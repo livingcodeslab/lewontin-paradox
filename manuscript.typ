@@ -37,7 +37,25 @@
 #v(0.6em)
 
 #block(inset: (x: 0.6em, y: 0.4em), stroke: (left: 1.5pt + luma(40)))[
-  *Abstract.* Lewontin's paradox may be a pattern rather than a paradox. In a uniform survey of within-individual heterozygosity from 527 phased assembly pairs spanning 515 species, diversity rises toward an upper edge at the low-census end, and that edge is approximately flat above $N_c approx 10^4$. We call this upper limit *Lewontin's Plateau*. Neutral theory with always-on GC-biased gene conversion supplies a candidate explanation for it: at GC-changing sites, mutation--selection--drift balance caps heterozygosity at $pi_(W/S)^max = mu_(S arrow W) \/ (u delta)$, an $N_e$-independent ceiling. Forces that suppress diversity—linked selection, demography, structure, census error—move species below the gBGC ceiling in the single-site account; they do not set the theoretical ceiling. Fitting that curve to an upper quantile of the observed GC-changing diversity puts the W/S ceiling at $0.0122$ ($u delta = 8.2 times 10^(-7)$): $approx 1.7$ times the measured-parameter central value $0.0071$ and inside the measured range, so the frontier sits slightly above the central prediction rather than at it. But the GC-changing stratum does not saturate in the bulk, so the single-site mechanism does not account for the compression of typical diversity in the sampled range. Repair biases a mismatch, but inheritance transmits a tract; biased conversion can therefore affect neighboring GC-conserving variation as well. How far that coupling extends, and whether it accounts for the height of the plateau, is the question the survey leaves open.
+  *Abstract.* Lewontin's paradox may be a pattern rather than a paradox.
+  In a uniform survey of within-individual heterozygosity from 527 phased
+  assembly pairs spanning 515 species, diversity rises to an upper edge that
+  is approximately flat above $N_c approx 10^4$: Lewontin's Plateau. Neutral
+  theory with always-on GC-biased gene conversion supplies a candidate
+  explanation: at GC-changing sites, mutation--selection--drift balance caps
+  heterozygosity at $pi_(W/S)^max = mu_(S arrow W) \/ (u delta)$. An
+  upper-quantile fit puts the W/S ceiling at $0.0122$ ($u delta = 8.2 times
+  10^(-7)$), inside the measured range but above the measured-parameter
+  central value $0.0071$. The GC-changing stratum does not saturate in the
+  bulk, however, so the single-site mechanism does not explain typical
+  diversity. We therefore measured the opportunity for tract-coupled
+  inheritance from observed heterozygote spacing. Conditional on a
+  conversion tract covering a GC-conserving variant, the estimated median
+  probability that it also carries a W/S mismatch is $0.637$ across 515
+  species, exceeding the random-spacing reference in all 509 species with a
+  W/S density. This establishes geometric opportunity, not biased
+  transmission. What sets the plateau's height, and the class-blind
+  compression below it, remains open.
 ]
 
 #text(size: 9pt, fill: luma(90))[Keywords: Lewontin's paradox of variation; nucleotide diversity; GC-biased gene conversion; effective population size; census size; vertebrate genomes; population genomics]
@@ -123,14 +141,16 @@ genealogical consequences in both classes (Lesecque et al. 2013; Liu et
 al. 2017). How far that coupling extends, and whether it accounts for
 the height of the plateau, is the open question.
 
-The next sections derive the ceiling and its magnitude at the
-single-site scale, confront it with compiled data and the VGP-500
-survey—separating the upper edge from the bulk and testing the
-single-site prediction—and machine-check the algebra. The empirical
-upper edge is real. Whether gBGC sets its height, alone or through
-tract-coupled inheritance, is what the paper asks.
+We first derive the ceiling and its magnitude at the single-site scale,
+then confront it with compiled data and the VGP-500 survey—separating
+the upper edge from the bulk and testing the single-site prediction.
+The empirical upper edge is real. Whether gBGC sets its height, alone
+or through tract-coupled inheritance, is what the paper asks. Methods
+and the machine-checked algebra are documented after the Discussion.
 
-= Unbiased gene conversion is a martingale: the marginal coalescent
+= Theoretical framework
+
+== Unbiased gene conversion is a martingale: the marginal coalescent
 
 Consider a biallelic `Aa` heterozygote and a gene-conversion tract spanning
 the focal site. With no DSB asymmetry, the DSB falls on each homolog with
@@ -168,7 +188,7 @@ stratified test, section 8). (Lean:
 #link("https://github.com/ekg/lewontin-paradox/blob/main/lean/src/LewontinParadox/Transmission.lean")[`Transmission.lean`],
 #link("https://github.com/ekg/lewontin-paradox/blob/main/lean/src/LewontinParadox/Coalescent.lean")[`Coalescent.lean`].)
 
-= GC-biased gene conversion is always on and selection-like
+== GC-biased gene conversion is always on and selection-like
 
 The unbiased case $delta = 0$ (where $delta = b - 1/2$, $b =
 "P"("transmit GC" | "W\/S, conversion")$) is a theoretical limit, not the
@@ -201,7 +221,7 @@ $2 f (1-f)$ and vanishes at fixation—gBGC "wins" by depleting AT, at
 which point it has no substrate and stops. (Lean:
 #link("https://github.com/ekg/lewontin-paradox/blob/main/lean/src/LewontinParadox/Saturation.lean")[`Saturation.lean`].)
 
-= The recombination requirement: why $delta > 0$ and $u$ are maintained
+== The recombination requirement: why $delta > 0$ and $u$ are maintained
 <sec-recomb>
 
 The flattening above requires $delta > 0$ and substantial $u$; these are
@@ -233,7 +253,7 @@ homology-dependent crossover resolution, not selection for GC bias
 specifically. (Lean:
 #link("https://github.com/ekg/lewontin-paradox/blob/main/lean/src/LewontinParadox/RecombinationHomology.lean")[`RecombinationHomology.lean`].)
 
-= Mutation–selection–drift balance at W/S sites: the saturation
+== Mutation–selection–drift balance at W/S sites: the saturation
 
 With $delta > 0$ always, gBGC acts as genic selection *against* the AT
 allele at every W/S site, with $s = 2 u delta$. In a finite population this
@@ -288,7 +308,9 @@ hence that heterozygosity is bounded by $mu_(S arrow W) \/ (u delta)$
 #link("https://github.com/ekg/lewontin-paradox/blob/main/lean/src/LewontinParadox/MutationSelectionDrift.lean")[`MutationSelectionDrift.lean`],
 #link("https://github.com/ekg/lewontin-paradox/blob/main/lean/src/LewontinParadox/Composition.lean")[`Composition.lean`].)
 
-= Magnitude and the effective conversion rate
+= Results
+
+== Magnitude and the effective conversion rate
 
 For the ceiling to address the paradox, it must lie at the observed
 diversity magnitude in large-$N_e$ species. Three of the four parameters
@@ -365,7 +387,7 @@ compressor, coinciding in magnitude with $mu_(S arrow W) \/ (u delta)$.
 #link("https://github.com/ekg/lewontin-paradox/blob/main/lean/src/LewontinParadox/ObservableFraction.lean")[`ObservableFraction.lean`],
 #link("https://github.com/ekg/lewontin-paradox/blob/main/lean/src/LewontinParadox/Bounds.lean")[`Bounds.lean`].)
 
-== The ceiling fitted to the upper quantile
+=== The ceiling fitted to the upper quantile
 
 Two objects are distinguished here, because they live on different axes.
 The theory's prediction is a W/S-stratum quantity: $4 N_e mu \/ (1 + 4 N_e u
@@ -408,7 +430,7 @@ quantile fit ($8.2 times 10^(-7)$)—so the height budget is not an artifact
 of one estimator, and it does not close: the frontier sits a little above the
 central measured prediction, inside the measured uncertainty.
 
-== The census-axis fit and its substitution
+=== The census-axis fit and its substitution
 
 The neutral-plus-gBGC expectation reaches the census axis only through
 the substitution $N_e := N_c$ (Methods). Fitting it as a one-sided
@@ -436,7 +458,7 @@ Methods and Supplementary Figs. 12--13.
 
 
 
-= A test against compiled cross-species data
+== A test against compiled cross-species data
 
 Using Buffalo's (2021) combined dataset of 172 metazoan taxa (census
 sizes $N_c$ estimated from body mass and range; pairwise diversity $pi$
@@ -501,7 +523,7 @@ from #link("https://github.com/vsbuffalo/paradox_variation")[`vsbuffalo/paradox_
 Fits and figure: Supplementary Fig. 15.)
 
 
-= VGP-500: a primary-data survey of within-individual diversity
+== VGP-500: a primary-data survey of within-individual diversity
 
 The compiled-data tests above rest on literature-curated $pi$ values and
 indirect census estimates. We therefore constructed a uniform primary-data
@@ -536,7 +558,7 @@ agreement, and why the plateau/cap result should be checked on the
 concordance subset and after removing likely captive or inbred
 individuals.
 
-== The body-mass axis
+=== The body-mass axis
 
 Adult body mass, an inverse census-size proxy, spans eight orders of
 magnitude across the 434 primary species with mass data. In the mass-axis
@@ -565,7 +587,7 @@ census-size differences stop translating into $pi$ differences.
 Within mammals ($n = 119$) the high-$N_c$ segment is flat ($p = 0.13$) with
 a weakly declining low-$N_c$ arm.
 
-== The census-size axis
+=== The census-size axis
 
 For 279 primary species we compiled actual census sizes from global
 abundance models (birds: Callaghan et al. 2021, $n = 122$; land mammals:
@@ -650,7 +672,7 @@ below quantifies the factor: $approx 1.78$ before estimator
 calibration and $1.35$ after. The reading consistent with all of this
 is a plateau approached from below, with the envelope's owner open.
 
-== Magnitude: the neutrality deficit
+=== Magnitude: the neutrality deficit
 
 The limit is the sample maximum of the census-bearing screened set
 plus a margin; the "pre-declaration" is a tolerance rule, so zero
@@ -737,7 +759,7 @@ downstream regression states which compartment or set it uses.
   compartments, one line per species, coloured by class.],
 ) <fig_two_speed>
 
-== The compression on actual census sizes
+=== The compression on actual census sizes
 
 Derived effective sizes $N_e = pi_(c o) slash (4 mu_(c o))$ span
 $approx 2.91$ orders of magnitude while the compiled census sizes span
@@ -757,7 +779,7 @@ axis in the paper; every $N_e$ is derived from $pi$.
   $mu_(c o) = 10^(-8)$ sets the vertical scale only.],
 ) <fig_ne_nc>
 
-== Conversion intensity against a coalescent effective size
+=== Conversion intensity against a coalescent effective size
 
 The model's own prediction here is a *scaling* prediction: where conversion
 engages, GC-biased conversion intensity should rise with $N_e$. Testing
@@ -812,7 +834,7 @@ remains the definitive version on the limits list.
   paired species; dashed line, the no-bias null.],
 ) <fig_gbgc_ne>
 
-== The stratified test: a prediction at the single-site scale
+=== The stratified test: a prediction at the single-site scale
 
 The mechanism can compress diversity only at sites where the GC class
 can flip—under the single-site assumption. Its discriminating
@@ -889,7 +911,7 @@ small; birds null; range 0.386–0.457 across 89 species spanning eleven
 orders of $N_c$), so the composition route to the ceiling is absent as
 well.
 
-== Tract-sharing opportunity
+=== Tract-sharing opportunity
 
 The phase-reversal schematic makes a species-specific prediction that uses
 no parameter of the plateau fit. For a GC-conserving variant whose nearest
@@ -911,7 +933,7 @@ that high-opportunity species should show greater tract-scale coupling of
 GC-changing and GC-conserving genealogies, even where the stratum ratio
 shows no net GC bias.
 
-== Within-genome recombination gradients: the local face of both forces
+=== Within-genome recombination gradients: the local face of both forces
 
 Within a single genome, recombination's local effects on diversity are
 the compressor's local face, and the three species for which a
@@ -976,7 +998,7 @@ the finch, not a demonstrated one. The local scale leaves the
 quantitative integration of the compression open (Discussion and
 Limits).
 
-== Reference anchors: yeast and insects live in different regimes
+=== Reference anchors: yeast and insects live in different regimes
 
 The ceiling is not a universal number: $mu slash (u delta)$ is built from
 lineage-specific parameters, and the theory therefore predicts that taxa
@@ -1013,7 +1035,7 @@ universal constant. Supplementary Fig. 16 compares observed diversity across
 lineages; it neither assigns conversion regimes nor tests the predicted W/S
 ceiling.
 
-= Discussion: the limit, the upper edge, and the bulk
+= Discussion
 
 Three objects must stay distinct. *Lewontin's Plateau* is the empirical
 upper edge: the approximately flat set of per-bin maxima of core
@@ -1058,7 +1080,45 @@ measured bound and a candidate mechanism, not a demonstrated
 resolution. The question is no longer why diversity is nearly constant,
 but why there is an upper edge and why species sit below it.
 
-= Limits and open questions
+== What the tract-sharing opportunity does—and does not—establish
+
+The tract calculation measures an opportunity for hitchhiking, not a
+realized transmission bias. Conditional on a conversion tract covering a
+GC-conserving variant, $q(a,b)$ is the probability that the same tract also
+covers at least one W/S mismatch. The median $q = 0.637$ therefore says that
+the geometric substrate for coupled transmission is common: in most such
+tracts, biased repair has a mismatch at which it could act. It does not say
+that repair acts there, that a donor is chosen, or that the passenger allele
+is transmitted more often. It is not a per-generation conversion rate, an
+estimate of $delta$, or evidence that any fraction of GC-conserving
+diversity is governed by gBGC.
+
+The generous reading is that this removes the sparsity objection to the
+tract-level mechanism. A GC-conserving allele can ride with a W/S mismatch
+whose repair is biased; phase reversal then changes the passenger's
+genealogy without requiring a net allelic preference at the passenger
+site. The observed spacing makes that configuration about twice as
+available as the homogeneous-spacing reference, and the sensitivity
+analyses put the median opportunity above one half under every tract model
+considered. Near-one-to-one scaling of the two strata, or cancellation of
+the effect in their ratio, therefore does not count against the mechanism.
+The prediction is correspondingly concrete: high-$q$ species should show
+greater tract-scale coupling of GC-changing and GC-conserving genealogies.
+
+The minimal reading is that this is a spacing statistic, and nothing more.
+Exceeding a Poisson reference demonstrates clustering, not its cause;
+mutation-rate variation, CpG effects, selection, demography and alignment
+structure can all cluster heterozygotes. Nor does co-occurrence guarantee a
+realized bias: conversion may rarely cover the focal site, the W/S mismatch
+may not determine donor choice, and several W/S mismatches with opposing
+phases may cancel. The tract-length distribution is borrowed from human
+noncrossovers, and its sensitivity range is substantial. On this reading,
+$q$ is a precondition that could have falsified the geometric mechanism had
+it been near zero; its high value leaves the mechanism viable but does not
+estimate its rate, sign or contribution to the plateau. The two readings
+are not currently distinguishable by the cross-species data.
+
+== Limits and open questions
 
 The plateau is measured; its cause is not. What compresses effective
 against census size, in a way that is blind to GC class, is the open
@@ -1135,53 +1195,16 @@ construction and now testable against the same 515-species dataset:
   clade-uniform claim, and no per-species census-axis claim, is made from
   this statistic.
 
-= The formalization
+== Conclusion
 
-The argument is machine-checked in a 19-module Lean 4 library (depending
-on Mathlib) at #link("https://github.com/ekg/lewontin-paradox/tree/main/lean/src/LewontinParadox")[`lean/src/LewontinParadox`].
-It contains, with no `sorry`, the marginal-coalescent invariance
-(neutrality of unbiased conversion), the gBGC
-strength and its $N_e$-linearity, the composition equilibrium, the
-self-limiting saturation, the mutation–selection–drift crossover, the
-asymmetric-mutation case showing that the ceiling is set by the GC → AT rate
-alone, the linkage-based distinction between repeat and single-copy
-diversity, the genome-mix flatness theorem, and the recombination-homology
-feedback. The two-mismatch phase reversal (Fig. 2D) is a proved lemma set
-(`PhaseReversal.lean`): orientation irrelevance (the W→S-phase and S→W-phase
-configurations are indistinguishable at the outcome level); the opposite-
-phase pair inside one tract nets the recipient $2 delta$ expected GC (neutral-
-drift contributions cancel, the pure bias doubles); the general $k_W$/$k_S$
-tract decomposition ($E["recipient GC gain"] = (k_W - k_S)/2 + (k_W + k_S) delta$);
-under phase balance the drift term cancels exactly and the gain is the pure
-bias $2k dot delta$—the bias term is phase-blind, the drift term is not,
-which is why gBGC survives orientation averaging as a selection-like force;
-the per-covered-site drive $u dot delta$ is exactly half the genic
-coefficient: `genicCoeff_eq_double_drive` records $s_"eff" = 2 u dot delta$
-(the factor 2 between the per-generation drive and the genic coefficient),
-and `AsymmetricMutation.heterozygosity_le_ceiling` proves the corrected
-bound $pi_(W/S) <= mu_(S arrow W) \/ (u delta)$. The joint-transmission
-program at coupled sites (the frequency of joint repair, the persistence
-of linkage, coalescence at coupled sites) remains the open next module—
-the seed of the extension, not the extension. The Kingman mean
-$E[T_"MRCA"] = 2 N_e$ is the single imported probabilistic hypothesis.
-Alongside it stand the *modeling inputs* of the balance:
-`wsDiversityStrong`, `equilibriumAT` and `s_eff` are definitions in
-`MutationSelectionDrift.lean`, not theorems derived from a finite-$N$ drift
-model (none is formalized), and the crossover is an algebraic identity of
-those definitions; `PhaseReversal` proves per-mismatch algebra under an
-independence assumption, not tract-level genealogical coupling (the two
-phase probabilities are defined identically). What is machine-checked is
-the algebra of the stated balance, the asymmetric-mutation bounds, and
-the phase-reversal combinatorics—not the empirical adequacy of the
-balance itself. The build is reproducible from two committed lock
-files (`lean-toolchain` for the Lean release, `lake-manifest.json` for the
-exact Mathlib commit) and is enforced rather than asserted: CI runs the same
-guards and build on every push, rejecting any `sorry`, `admit`, or `axiom`
-declaration.
-
-```sh
-cd lean && ./ci.sh
-```
+The survey turns Lewontin's paradox from an apparently narrow range of
+diversity into a measurable upper edge with structure below it. It separates
+the empirical plateau from the theoretical gBGC ceiling and establishes that
+the bulk is not saturated. The single-site mechanism is rejected in the
+bulk, while tract coupling remains a concrete, falsifiable route by which a
+GC-specific bias could have class-wide genealogical consequences. Deciding
+whether that route operates, and what class-blind compressor owns the rest of
+the deficit, is the next empirical step.
 
 = Methods
 
@@ -1430,6 +1453,54 @@ ENA/NCBI and processed identically. Dipteran literature $pi$ and
 per-lineage ceiling parameters ($mu$, conversion rates, gBGC bias) are
 compiled with per-value citations. All anchor artifacts:
 #link("https://github.com/livingcodeslab/lewontin-paradox/tree/main/results/vgp500/v1")[results/vgp500/v1].
+
+== Formalization
+
+The argument is machine-checked in a 19-module Lean 4 library (depending
+on Mathlib) at #link("https://github.com/ekg/lewontin-paradox/tree/main/lean/src/LewontinParadox")[`lean/src/LewontinParadox`].
+It contains, with no `sorry`, the marginal-coalescent invariance
+(neutrality of unbiased conversion), the gBGC
+strength and its $N_e$-linearity, the composition equilibrium, the
+self-limiting saturation, the mutation–selection–drift crossover, the
+asymmetric-mutation case showing that the ceiling is set by the GC → AT rate
+alone, the linkage-based distinction between repeat and single-copy
+diversity, the genome-mix flatness theorem, and the recombination-homology
+feedback. The two-mismatch phase reversal (Fig. 2D) is a proved lemma set
+(`PhaseReversal.lean`): orientation irrelevance (the W→S-phase and S→W-phase
+configurations are indistinguishable at the outcome level); the opposite-
+phase pair inside one tract nets the recipient $2 delta$ expected GC (neutral-
+drift contributions cancel, the pure bias doubles); the general $k_W$/$k_S$
+tract decomposition ($E["recipient GC gain"] = (k_W - k_S)/2 + (k_W + k_S) delta$);
+under phase balance the drift term cancels exactly and the gain is the pure
+bias $2k dot delta$—the bias term is phase-blind, the drift term is not,
+which is why gBGC survives orientation averaging as a selection-like force;
+the per-covered-site drive $u dot delta$ is exactly half the genic
+coefficient: `genicCoeff_eq_double_drive` records $s_"eff" = 2 u dot delta$
+(the factor 2 between the per-generation drive and the genic coefficient),
+and `AsymmetricMutation.heterozygosity_le_ceiling` proves the corrected
+bound $pi_(W/S) <= mu_(S arrow W) \/ (u delta)$. The joint-transmission
+program at coupled sites (the frequency of joint repair, the persistence
+of linkage, coalescence at coupled sites) remains the open next module—
+the seed of the extension, not the extension. The Kingman mean
+$E[T_"MRCA"] = 2 N_e$ is the single imported probabilistic hypothesis.
+Alongside it stand the *modeling inputs* of the balance:
+`wsDiversityStrong`, `equilibriumAT` and `s_eff` are definitions in
+`MutationSelectionDrift.lean`, not theorems derived from a finite-$N$ drift
+model (none is formalized), and the crossover is an algebraic identity of
+those definitions; `PhaseReversal` proves per-mismatch algebra under an
+independence assumption, not tract-level genealogical coupling (the two
+phase probabilities are defined identically). What is machine-checked is
+the algebra of the stated balance, the asymmetric-mutation bounds, and
+the phase-reversal combinatorics—not the empirical adequacy of the
+balance itself. The build is reproducible from two committed lock
+files (`lean-toolchain` for the Lean release, `lake-manifest.json` for the
+exact Mathlib commit) and is enforced rather than asserted: CI runs the same
+guards and build on every push, rejecting any `sorry`, `admit`, or `axiom`
+declaration.
+
+```sh
+cd lean && ./ci.sh
+```
 
 = Funding, acknowledgments, contributions
 
