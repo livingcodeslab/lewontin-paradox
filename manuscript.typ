@@ -12,11 +12,10 @@
 #show link: it => text(fill: rgb("#1a5276"), it)
 
 // figures: a caption is a label, not a section
-#set figure(gap: 0.9em)
+#set figure(numbering: "1", supplement: [Figure], gap: 0.9em)
 #show figure.caption: set text(size: 9.5pt)
 #show figure.caption: set par(justify: false, first-line-indent: 0em, leading: 0.6em)
 #show figure.caption: it => align(left, it)
-#show figure.where(kind: image): set figure(supplement: none)
 
 #align(center)[
   #text(size: 16pt, weight: "bold")[
@@ -66,9 +65,13 @@ edge, not a featureless narrow range.
   the 275 species with compiled census data. _A:_ the survey, with the
   empirical limit $L = 0.0165$ (dashed) and a one-parameter envelope with
   the neutral-plus-gBGC functional form, fitted to the upper quantile of
-  total $pi$ (solid); the theory's own object is the W/S-stratum fit, $0.0122$. _B:_ the fitted asymptote against the
-  quantile level. _C:_ cumulative distribution of core $pi$, locating the
-  measured-parameter prediction, the fitted ceiling and the limit.],
+  total $pi$ (solid); the theory's own object is the W/S-stratum fit, $0.0122$.
+  _B:_ the fitted asymptote against the quantile level. _C:_ cumulative
+  distribution of core $pi$, locating the measured-parameter prediction, the
+  fitted ceiling and the limit. The fitted curve diagnoses the height of the
+  upper edge, not the census-dependent transition; low-census species lie
+  systematically above its rising arm under the diagnostic substitution
+  $N_e := N_c$.],
 ) <fig_pi_vs_nc>
 
 Across the vertebrates we surveyed, heterozygosity rises with census
@@ -94,8 +97,8 @@ that typical diversity is flat.
   prediction—the GC-changing stratum saturates while the GC-conserving
   stratum keeps scaling. _C:_ $mu \/ (u delta)$ against $delta$ for the two
   measured conversion rates, with the measured $delta$ range shaded.
-  _D:_ repair acts on tracts—the same bias at site 1 carries a different
-  conserved allele at site 2.],
+  Curves are drawn only where $pi <= 1$. _D:_ repair acts on tracts—the same
+  bias at site 1 carries a different GC-conserving allele at site 2.],
 ) <fig_theory>
 
 Everything that suppresses diversity then has a defined place. Linked
@@ -371,7 +374,7 @@ fitted to total $pi$ is a *phenomenological envelope* sharing the functional
 form, not the prediction itself. Both are reported, and the face of each is
 stated.
 
-_On total core $pi$_ (Fig. 1B), the quantity the survey and the paradox are
+_On total core $pi$_ (Fig. 1A), the quantity the survey and the paradox are
 both about, we fit that form to an upper quantile rather than to the middle
 of the cloud (Methods); each species is weighted by $log_(10) N_c$, a mild
 preference for the more equilibrated large-census populations, which leaves
@@ -485,7 +488,8 @@ length, controlling for $N_c$, gives a *negative* partial correlation
 (Buffalo's recombination column is sparse: the recombination-rate
 column has only $n = 18$ joint values).
 
-gBGC over BGS, both from Buffalo's own data. But total $pi$ is
+These sign checks are consistent with gBGC rather than BGS, but neither is
+significant and neither establishes gBGC over BGS. Total $pi$ remains
 under-identified: the essential, discriminating test is *W/S-stratified*
 $pi$ (the saturation should be sharp at W/S sites and absent at non-W/S
 sites, a qualitative prediction not defeated by scatter) together with
@@ -653,14 +657,14 @@ is the exceedance on the screened vertebrate survey with core strata
 regardless of census ($2 slash 354 = 0.56%$, Coilia and Nannobrachium,
 both census-less). The committed set flow is 515 species $arrow$ 463
 primary $arrow$ 279 census-bearing $arrow$ 275 with strata and census
-$arrow$ 193 screened census-bearing core (the limit set; 194 with
+$arrow$ 192 screened census-bearing core (the limit set; 192 with
 species-specific composition nulls). The caps themselves are $pi_"ch" approx 0.0127$ and
 $pi_"co" approx 0.0038$, summing to the total cap $approx 0.0164$. Per-clade maxima vary, and no uniformity is claimed: core $pi_"ch"$
 maxima are fish 0.0112, mammalia 0.0122, aves 0.0095 (implied $u delta$
 at $mu = 10^(-8)$: $8.95 times 10^(-7)$, $8.23 times 10^(-7)$,
 $1.05 times 10^(-6)$). Frontier species individually sit 1.14--1.33 times their own
 species-specific composition nulls (median 1.21), and the CpG-free
-sensitivity drops frontier ratios 10--26% (Branta 5.39 $arrow$ 3.97)—
+sensitivity drops frontier ratios 10--26% (Peromyscus 5.20 $arrow$ 3.90)—
 together consistent with CpG-inclusion inflation of $pi_"ch"$ (the null
 is CpG-excluded, as is the divergence asymmetry; $pi_"ch"$ is not).
 Every species therefore has a distance below the plateau: the neutrality
@@ -672,7 +676,7 @@ the realized-fraction ranking (Spea first; Electrona second, realizing
 $approx 90%$ of the limit at $N_c approx 8.8 times 10^(12)$—the
 census-tail species is among the closest to neutral; Peromyscus,
 Tachyglossus, Mantella follow). The deficit is structured, not uniform:
-it falls with census size (Spearman $rho = -0.435$; maximum $2.96$ log
+it falls with census size (Spearman $rho = -0.430$; maximum $2.96$ log
 units)—small-census species sit farthest below, and the compressor
 pulls high-census species up toward the plateau. Electrona sits
 $approx 0.05$ log units below the plateau yet orders of magnitude below
@@ -685,9 +689,10 @@ question made quantitative.
 #figure(
   placement: top,
   image("results/vgp500/v1/figs/fig04_deficit.pdf", width: 100%),
-  caption: [Distance below the plateau. _A:_ species ranked by realised
-  fraction of the empirical limit $L$. _B:_ the deficit $-log_(10)(pi \/ L)$
-  against census size.],
+  caption: [Distance below the plateau. The 192 screened census-bearing
+  species with core strata. _A:_ species ranked by realised fraction of the
+  empirical limit $L$. _B:_ the deficit $-log_(10)(pi \/ L)$ against census
+  size.],
 ) <fig_deficit>
 
 *Every genome is two-speed.* Rather than excluding suspect windows, we
@@ -717,7 +722,7 @@ aggregate screen had flagged now resolve as median 11% junk (vs 4% in
 unflagged species) with *smaller* fringes—the old screen was catching
 junk, not fringe. Nothing is silently excluded: 53 species are set
 aside, 106 are screen-flagged, six non-vertebrates are excluded from
-vertebrate claims, the limit fit uses 193 species with strata and
+vertebrate claims, the limit fit uses 192 species with strata and
 census, and the median survey $pi$ is 0.0049 over the primary set; every
 downstream regression states which compartment or set it uses.
 
@@ -732,21 +737,22 @@ downstream regression states which compartment or set it uses.
 
 == The compression on actual census sizes
 
-Derived effective sizes $N_e = pi slash (4 mu)$ span only $approx 1.63$
-orders of magnitude while the compiled census sizes span $approx 11.24$
-(from $5 times 10^(1)$ to $9 times 10^(12)$). This is the plateau
-restated in coalescent units, not an independent discovery: $N_e$ here is
-the survey's $pi$ rescaled by a constant, so its weak correlation with
-$N_c$ (Spearman $rho approx 0.46$; slope $+0.087$ per decade) is the
-compression portrait (@fig_ne_nc), and the census-tail species sit far
-below the diagonal. $N_c$, however crude, is the only exogenous size
+Derived effective sizes $N_e = pi_(c o) slash (4 mu_(c o))$ span
+$approx 2.91$ orders of magnitude while the compiled census sizes span
+$approx 11.24$ (from $5 times 10^(1)$ to $9 times 10^(12)$). This is the
+plateau restated in coalescent units, not an independent discovery: $N_e$
+here is the survey's GC-conserving $pi$ rescaled by a constant, so its weak
+correlation with $N_c$ (Spearman $rho = 0.456$; ordinary log--log slope
+$+0.135$ per decade) is the compression portrait (@fig_ne_nc), and the
+census-tail species sit far below the diagonal. $N_c$, however crude, is the only exogenous size
 axis in the paper; every $N_e$ is derived from $pi$.
 
 #figure(
   placement: top,
   image("results/vgp500/v1/figs/fig06_ne_vs_nc.pdf", width: 100%),
-  caption: [Derived coalescent $N_e$ against actual census size, with the
-  identity line.],
+  caption: [GC-conserving-derived coalescent $N_e = pi_(c o) slash (4 mu_(c o))$
+  against actual census size, with the identity line. The constant
+  $mu_(c o) = 10^(-8)$ sets the vertical scale only.],
 ) <fig_ne_nc>
 
 == Conversion intensity against a coalescent effective size
@@ -788,8 +794,8 @@ canonical PGLS gives fish $+0.0745$ ($p = 0.002$), aves $+0.0498$
 ($p = 0.001$), mammalia n.s.; the clustered version gives fish $+0.050$
 ($p = 0.044$), mammalia $+0.036$ ($p = 0.022$), aves n.s. Fish is the
 only clade that survives both versions, and no per-clade claim is made
-in the headline. The earlier "every major clade" terminal-style claim is
-withdrawn.
+in the headline. The pooled association is the confirmatory result; no
+clade-uniform claim is made.
 
 A bound-based contamination check (analysis/contamination_check.R)
 puts realistic polymorphism contamination at a median 4% of observed
@@ -831,7 +837,7 @@ saturates in the bulk. The limit fit locates an upper-envelope
 fingerprint at the frontier rather than in the bulk: the maxima of the
 GC-changing stratum are approximately flat, but only Spea touches
 $pi_"ch" = 0.0127$ and the top-diversity species span $approx
-0.0090$--$0.0127$ (@fig_pi_vs_nc, panel B), while the bulk scales
+0.0090$--$0.0127$ (Supplementary Fig. 17A), while the bulk scales
 proportionally—a mostly-below-cap cloud.
 
 The single-site assumption is, however, exactly what the tract-level
@@ -850,8 +856,8 @@ mismatches with it regardless of base composition; a later tetrad
 analysis found no overall GC bias in its yeast data (Liu et al. 2017),
 so the prevalence and strength of the mechanism remain empirical
 questions—but the tract-level hypothesis has a concrete molecular
-precedent. Under this reading the near-one-to-one scaling of the stratum
-scatter (@fig_two_speed, panel B) is compatible with both classes
+precedent. Under this reading the near-one-to-one scaling of the two strata
+is compatible with both classes
 sharing the genealogical consequences of biased tract transmission;
 their coupling also arises under ordinary shared demography, so the
 figure leaves those explanations open—and the ratio itself can erase
@@ -979,10 +985,9 @@ population estimates ($0.017$) for the same species.
 
 
 The vertebrate ceiling is thus a prediction about a parameter regime, not a
-universal constant—and the taxa that live outside that regime land
-where the theory says they should. The regime canvas is shown as
-Supplementary Fig. 16; note that it plots a $pi$-derived quantity against
-a derived $N_e$, so it illustrates the regimes rather than testing them.
+universal constant. Supplementary Fig. 16 compares observed diversity across
+lineages; it neither assigns conversion regimes nor tests the predicted W/S
+ceiling.
 
 = Discussion: the limit, the upper edge, and the bulk
 
@@ -1102,9 +1107,9 @@ construction and now testable against the same 515-species dataset:
   coalescent-$N_e$ difference between the compared species (pooled PGLS
   $+0.054$ per decade, $p = 3.7 times 10^(-9)$, $n = 325$ pairs;
   clustered sensitivity $+0.036$, $p = 0.0018$). Per-clade slopes are
-  method-dependent and exploratory; only fish survives both versions. The
-  earlier "every major clade" terminal-style claim is withdrawn, and no
-  per-species census-axis claim is made from this statistic.
+  method-dependent and exploratory; only fish survives both versions. No
+  clade-uniform claim, and no per-species census-axis claim, is made from
+  this statistic.
 
 = The formalization
 

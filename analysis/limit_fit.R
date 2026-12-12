@@ -17,8 +17,6 @@
 #     (curve in (u, delta) space); we report the product and the locus.
 #
 # Inputs:
-#   results/vgp500/v1/variant_classes/species_rates_from_counts.tsv  (authoritative per-species
-#     pi_ch/pi_co recomputed from counts in all.tsv after header-drift decode)
 #   dataset nc_value, class; screen flags from swdef_audit/species_survey_protocol.tsv
 # Output:
 #   results/vgp500/v1/swdef_audit/limit_fit.tsv        (caps + approach)
@@ -26,7 +24,6 @@
 # Usage: Rscript analysis/limit_fit.R
 
 DS    <- "results/vgp500/v1/dataset/analysis_dataset_primary_swdef.tsv"
-RATES <- "results/vgp500/v1/variant_classes/species_rates_from_counts.tsv"
 FLAGS <- "results/vgp500/v1/swdef_audit/species_survey_protocol.tsv"
 COMP  <- "results/vgp500/v1/swdef_audit/two_compartment_1mb.tsv"
 # CORE strata (junk excluded by the two-compartment partition): the limit,
@@ -44,25 +41,21 @@ MEASURED_U <- 7.875e-6; MEASURED_DELTA <- 0.178
 n <- function(x) suppressWarnings(as.numeric(x))
 
 d  <- read.delim(DS, sep = "\t", quote = "", stringsAsFactors = FALSE)
-r  <- read.delim(RATES, sep = "\t", quote = "", stringsAsFactors = FALSE)
 fl <- read.delim(FLAGS, sep = "\t", quote = "", stringsAsFactors = FALSE)
 cp <- read.delim(COMP,  sep = "\t", quote = "", stringsAsFactors = FALSE)
 d  <- d[d$species != "?", ]
-key_of <- function(s) vapply(s, function(x) {
-  w <- strsplit(tolower(gsub("[()]", "", x)), "[ _]+")[[1]]
-  paste(w[1], w[2], sep = "_") }, "")
-r$k2  <- key_of(r$species)
-d$k2  <- key_of(d$species)
-fl$k2 <- key_of(fl$species)
 
-cp$k2 <- key_of(cp$species)
+# Join on the full species label. The old genus_species key collapsed the two
+# distinct wolf entries (Canis lupus (wolf) and Canis lupus baileyi), and a
+# second many-to-many merge through RATES quadrupled them. n_pairs was not
+# used downstream, so RATES is no longer an input here.
 cpc <- cp[is.finite(cp$pi_core) & is.finite(cp$ratio_core) & cp$ratio_core > 0,
-          c("k2","pi_core","ratio_core")]
+          c("species","pi_core","ratio_core")]
 cpc$pi_co <- cpc$pi_core / (1 + cpc$ratio_core)
 cpc$pi_ch <- cpc$pi_core - cpc$pi_co
-r <- merge(cpc[, c("k2","pi_ch","pi_co")], r[, c("k2","n_pairs")], by = "k2")
-m <- merge(r, unique(d[is.finite(n(d$nc_value)), c("k2","nc_value","class")]), by = "k2")
-m$flag <- fl$flag[match(m$k2, fl$k2)]
+m <- merge(cpc, unique(d[is.finite(n(d$nc_value)),
+                          c("species","nc_value","class")]), by = "species")
+m$flag <- fl$flag[match(m$species, fl$species)]
 m$pi_total <- m$pi_ch + m$pi_co
 m$nc <- n(m$nc_value)
 m <- m[is.finite(m$nc) & m$nc > 0, ]
@@ -74,8 +67,6 @@ caps <- function(x) { q <- unname(quantile(x, c(.995, .99, .95)))
 
 # ---- (1) caps, barely-encompassing, per stratum (screened set: flag != 1) ----
 scr <- m[is.na(m$flag) | m$flag != "TRUE", ]
-spmap <- setNames(d$species, d$k2)
-scr$species <- spmap[scr$k2]
 
 # ---- (0) PRE-DECLARED TOLERANCE (operator call, 2025-02): ZERO exclusions
 # from the screened set; the limit drawn as tight as possible while
@@ -175,7 +166,7 @@ for (v in c("nc")) {
   r <- cor(scr$deficit, log10(scr[[v]]), method = "spearman", use = "complete.obs")
   cat(sprintf("spearman(deficit, log10 %s) = %.3f\n", v, r))
 }
-def_out <- scr[ord, c("k2","species","class","nc","pi_total","realized_frac","deficit")]
+def_out <- scr[ord, c("species","class","nc","pi_total","realized_frac","deficit")]
 write.table(def_out, "results/vgp500/v1/swdef_audit/deficit_ranking.tsv",
             sep = "\t", row.names = FALSE, quote = FALSE)
 cat("wrote deficit_ranking.tsv\n")

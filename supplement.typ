@@ -266,25 +266,25 @@
 ) <fig_buffalo_supp>
 
 #figure(
-  image("results/vgp500/v1/figs/fig17_anchor_panel.png", width: 100%),
-  caption: [The three-regime canvas, schematic—kept as a consistency check
-    rather than a result. The ceiling $mu/(u delta)$ is built from
-    lineage-specific parameters, so taxa in different conversion or mutation
-    regimes should sit in visibly different places. *Top left:* drosophilids
-    (dark blue) have gBGC disengaged ($4 N_e u_"eff" delta < 1$). *Top right:*
-    vertebrates (green) sit at the dashed W/S ceiling $approx 0.0071$.
-    *Bottom left:* yeast (magenta; drift- and admixture-dominated) is
-    unconstrained by any ceiling. *Bottom right:* all anchors together—the
-    yeast modality, drosophilid literature values, and our own _Anopheles
-    coluzzii_ pri/alt pair. Each regime follows from cited, independently
-    measured lineage parameters, not from fitting. Note that the horizontal
-    axis is a derived $N_e$ and the vertical axis a $pi$-derived quantity, so
-    this panel is illustrative of the regimes rather than an independent test.],
+  image("results/vgp500/v1/figs/fig17_anchor_panel.pdf", width: 100%),
+  caption: [Total nucleotide diversity in vertebrates, yeast and dipterans.
+    Each coloured point is one vertebrate species. The vertical axis shows
+    within-individual heterozygosity in core aligned sequence; the horizontal
+    axis shows effective size derived from its GC-conserving component,
+    $N_(e,c o) = pi_(c o) slash (4 mu_(c o))$, with $mu_(c o) = 10^(-8)$.
+    Both axes are logarithmic. The right margin shares only the diversity
+    scale: yeast is shown by its within-individual median (0.0014) and range
+    (0.0002--0.0032) across 21 triploid isolates; _Anopheles coluzzii_ by one
+    primary/alternate assembly pair (0.0128); and published dipteran population
+    estimates by their reported range (0.001--0.033). No comparable effective
+    size is assigned to these anchors. This schematic compares diversity
+    magnitudes across estimators; it does not test the W/S ceiling or identify
+    a conversion regime.],
 ) <fig_anchor_supp>
 
 #figure(
   image("results/vgp500/v1/figs/fig03_ceiling_quantile_fit.pdf", width: 100%),
-  caption: [The upper-quantile fit behind main-text Fig. 1B, shown on the
+  caption: [The upper-quantile fit behind main-text Fig. 1A, shown on the
     theory's own stratum. _Panel A:_ core $pi_"GC-ch"$ against actual $N_c$
     for all 275 species, with the same one-free-scale curve fitted at
     $tau = 0.99$ and weights $log_(10) N_c$; here the asymptote is the W/S

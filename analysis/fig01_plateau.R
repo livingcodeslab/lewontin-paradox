@@ -86,7 +86,7 @@ pb <- ggplot(tau_tab, aes(tau, A)) +
   scale_x_continuous(breaks = c(0.5, 0.6, 0.7, 0.8, 0.9, 1.0),
                      limits = c(0.47, 1.03), expand = c(0, 0)) +
   labs(x = expression(paste("quantile level ", tau)),
-       y = "fitted ceiling (total core ", pi, ")",
+       y = expression(paste("fitted ceiling (total core ", pi, ")")),
        title = "B  Ceiling estimate vs the quantile fitted",) +
   theme_lewontin()
 

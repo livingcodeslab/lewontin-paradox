@@ -7,7 +7,7 @@
 source("analysis/theme_lewontin.R")
 
 d  <- read_fig_data()
-dc <- subset(d, has_census & !is.na(pi_total) & pi_total > 0)
+dc <- subset(d, has_census & flag == 0 & !is.na(pi_total) & pi_total > 0)
 L  <- 0.0165
 
 ## =================== Fig 4: the neutrality deficit ======================
@@ -75,9 +75,9 @@ cmp$comp <- factor(cmp$comp, levels = c("core", "fringe", "junk"))
 
 p5b <- ggplot(cmp, aes(comp, pi)) +
   geom_line(aes(group = species, colour = clade), alpha = 0.30,
-            linewidth = 0.22, key_glyph = "point") +
+            linewidth = 0.22, key_glyph = "point", show.legend = FALSE) +
   geom_boxplot(outlier.size = 0.4, width = 0.55, fill = NA,
-               colour = "grey15", linewidth = 0.4) +
+               colour = "grey15", linewidth = 0.4, show.legend = FALSE) +
   clade_scale +
   scale_y_log10(labels = label_log()) +
   labs(x = NULL, y = expression(paste("heterozygosity ", pi, " within the compartment")),
@@ -104,7 +104,7 @@ p6 <- ggplot(dn, aes(nc, Ne_gc)) +
   scale_x_log10(labels = label_log(), expand = expansion(mult = c(0.03, 0.22))) +
   scale_y_log10(labels = label_log()) +
   clade_scale +
-  coord_cartesian(clip = "off") +
+  coord_cartesian(clip = "on") +
   labs(x = expression(paste("actual census size ", italic(N)[c])),
        y = expression(paste("derived coalescent ", italic(N)[e])),
        title = "The compression, on the derived axis",) +
@@ -146,6 +146,6 @@ p7 <- ggplot(dv, aes(dNe, asym)) +
   theme_lewontin() + theme(legend.position = "bottom", legend.direction = "horizontal")
 save_fig(p7, "results/vgp500/v1/figs/fig07_conversion.pdf", width_mm = 180, height_mm = 95)
 
-cat(sprintf("wrote fig04-fig07 (vector)n  deficit rho %.2fn  fringe rho %.2fn  Ne-Nc rho %.2fn  asym slope %.4f p %.2e (n=%d)n",
+cat(sprintf("wrote fig04-fig07 (vector)\n  deficit rho %.2f\n  fringe rho %.2f\n  Ne-Nc rho %.2f\n  asym slope %.4f p %.2e (n=%d)\n",
             cc$estimate, cor(dm$nc, dm$f_fringe, method = "spearman"),
             rr$estimate, coef(lmfit)[2], ss$coefficients[2, 4], nrow(dv)))

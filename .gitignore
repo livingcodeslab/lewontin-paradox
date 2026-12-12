@@ -4,6 +4,8 @@
 *.ilean
 *.trace
 *.c
+!analysis/vc_count.c
+!analysis/vc_count_tract.c
 *.setup.json
 
 # editor / os
@@ -39,6 +41,12 @@ supplement.pdf
 
 # large PSMC run output (359 GB): never commit
 results/vgp500/v1/psmc/
+
+# local build products and per-pair tract-histogram scratch
+/bin/
+/bin-cluster/
+results/vgp500/v1/tract_opportunity_parts/
+results/vgp500/v1/tract_opportunity.tsv
 
 # throwaway pilot windows
 results/vgp500/v1/psmc_tasks*.tsv

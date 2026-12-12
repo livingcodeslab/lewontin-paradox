@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # (B) Reviewer addendum: the cap-ratio comparison must be done on ONE
 # declared set with SPECIES-SPECIFIC nulls, not across sets (the earlier
-# 1.04x compared the n~193 census-bearing cap ratio with the n~297
+# 1.04x compared the n~192 census-bearing cap ratio with the n~297
 # composition-table median). Also computes the CpG-free cap
 # approximation: the legacy all.tsv carries cpg_mismatches per pair;
 # CpG-context mismatches are predominantly GC-changing (the C->T
@@ -32,32 +32,29 @@ ds <- ds[ds$species != "?", ]
 VERT <- c("aves","mammalia","actinopterygii","teleostei","reptilia","amphibia",
           "elasmobranchii","squamata","testudines","chondrostei","holostei",
           "actinopteri","holocephali","myxini","petromyzonti")
-ds$k2 <- key_of(ds$species)
 lu <- unique(ds[is.finite(n(ds$nc_value)) & tolower(ds$class) %in% VERT &
-                is.finite(n(ds$pi_snv)), c("k2","nc_value","class","pi_snv")])
+                is.finite(n(ds$pi_snv)), c("species","nc_value","class","pi_snv")])
 fl <- read.delim("results/vgp500/v1/swdef_audit/species_survey_protocol.tsv",
                  sep = "\t", quote = "", stringsAsFactors = FALSE)
-fl$k2 <- key_of(fl$species); flagmap <- setNames(fl$flag, fl$k2)
+flagmap <- setNames(fl$flag, fl$species)
 
 # core strata (the limit-fit object)
 cp <- read.delim("results/vgp500/v1/swdef_audit/two_compartment_1mb.tsv",
                  sep = "\t", quote = "", stringsAsFactors = FALSE)
-cp$k2 <- key_of(cp$species)
 core <- cp[is.finite(cp$pi_core) & is.finite(cp$ratio_core) & cp$ratio_core > 0,
-           c("k2","pi_core","ratio_core")]
+           c("species","pi_core","ratio_core")]
 core$pi_co <- core$pi_core / (1 + core$ratio_core)
 core$pi_ch <- core$pi_core - core$pi_co
 
-set <- merge(core, lu, by = "k2")
-set$flag <- flagmap[set$k2]
+set <- merge(core, lu, by = "species")
+set$flag <- flagmap[set$species]
 set <- set[is.na(set$flag) | set$flag != "TRUE", ]
 cat(sprintf("declared set (limit-fit set): n = %d species\n", nrow(set)))
 
 # species-specific composition nulls (CpG-excluded approx)
 cn <- read.delim("results/vgp500/v1/swdef_audit/composition_nulls_swdef.tsv",
                  sep = "\t", quote = "", stringsAsFactors = FALSE)
-cn$k2 <- key_of(cn$species)
-set$fnull <- cn$f_gc_changing_cpg_excl_approx[match(set$k2, cn$k2)]
+set$fnull <- cn$f_gc_changing_cpg_excl_approx[match(set$species, cn$species)]
 set <- set[is.finite(set$fnull), ]
 cat(sprintf("with species-specific nulls: n = %d\n", nrow(set)))
 
@@ -80,7 +77,7 @@ fr$obs_ratio <- fr$pi_ch / fr$pi_co
 fr$null_ratio <- fr$fnull / (1 - fr$fnull)
 for (i in seq_len(nrow(fr)))
   cat(sprintf("  %-30s obs %.2f  own-null %.2f  obs/null %.2f\n",
-              substr(fr$k2[i], 1, 30), fr$obs_ratio[i], fr$null_ratio[i],
+              substr(fr$species[i], 1, 30), fr$obs_ratio[i], fr$null_ratio[i],
               fr$obs_ratio[i] / fr$null_ratio[i]))
 med_excess <- median(fr$obs_ratio / fr$null_ratio)
 cat(sprintf("  median obs/null across top-10 = %.2f\n", med_excess))
@@ -104,20 +101,19 @@ cat(sprintf("sum-rule verification: %d/%d rows pass the two authoritative rules 
 cat(sprintf("f21-layout diagnostic: %d rows have f21 == f10/f7 (the drift is row-eroded, not uniform)\n",
             sum(ok3)))
 a <- a[keep, ]
-agg <- data.frame(k2 = key_of(a$species), al = a[[6]], ch = a[[10]],
+agg <- data.frame(species = a[[2]], al = a[[6]], ch = a[[10]],
                   co = a[[11]], cpg = a[[14]])
-agg <- agg[is.finite(agg$al) & agg$al > 0 & !is.na(agg$k2), ]
-spc <- aggregate(cbind(al, ch, co, cpg) ~ k2, agg, sum)
+agg <- agg[is.finite(agg$al) & agg$al > 0 & !is.na(agg$species), ]
+spc <- aggregate(cbind(al, ch, co, cpg) ~ species, agg, sum)
 spc$chg_ncp <- (spc$ch - spc$cpg)   # approximation: CpG mm ~ GC-changing
-m2 <- merge(core[, c("k2","pi_ch","pi_co")], spc[, c("k2","chg_ncp","co")], by = "k2")
-m2 <- merge(m2, set[, c("k2","flag")], by = "k2", all.x = TRUE)
-m2 <- m2[is.na(m2$flag) | m2$flag != "TRUE", ]
+m2 <- merge(set[, c("species","pi_ch","pi_co","flag")],
+            spc[, c("species","chg_ncp","co")], by = "species")
 m2$ratio_ncp <- m2$chg_ncp / m2$co
 top <- m2[order(-m2$pi_ch), ][1:10, ]
 cat(sprintf("\nCpG-free (approx, sum-rule-verified rows): top-10 by core pi_ch:\n"))
 cat("whole-genome CpG-free ratio vs full ratio:\n")
 for (i in seq_len(nrow(top)))
-  cat(sprintf("  %-30s full %.2f  CpG-free %.2f\n", substr(top$k2[i], 1, 30),
+  cat(sprintf("  %-30s full %.2f  CpG-free %.2f\n", substr(top$species[i], 1, 30),
               top$pi_ch[i] / top$pi_co[i], top$ratio_ncp[i]))
 out <- data.frame(declared_n = nrow(set), fnull_med = fnull_med,
                   null_ratio = fnull_med / (1 - fnull_med),

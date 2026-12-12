@@ -15,7 +15,9 @@ ne  <- 10^seq(1, 15, length.out = 400)
 uds <- c(1e-8, 3e-8, 1e-7, 3e-7, 1e-6, 1e-5)
 dA  <- do.call(rbind, lapply(uds, function(ud) data.frame(
   ne = ne, pi = 4 * ne * MU / (1 + 4 * ne * ud), ud = factor(ud, levels = uds))))
+dA  <- dA[dA$pi <= 1, ]                       # physical heterozygosity bound
 dA_neutral <- data.frame(ne = ne, pi = 4 * ne * MU)
+dA_neutral <- dA_neutral[dA_neutral$pi <= 1, ]
 
 pA <- ggplot(dA, aes(ne, pi, colour = ud)) +
   geom_line(data = dA_neutral, aes(ne, pi), inherit.aes = FALSE,
@@ -38,6 +40,7 @@ dB <- rbind(
              stratum = "GC-changing"),
   data.frame(ne = ne_b, pi = (1 - X) * 4 * ne_b * MU,
              stratum = "GC-conserving"))
+dB <- dB[dB$pi <= 1, ]                         # same physical bound
 
 pB <- ggplot(dB, aes(ne, pi, colour = stratum, linetype = stratum)) +
   geom_vline(xintercept = 1 / (4 * ud_b), linetype = "dotted",
@@ -81,7 +84,10 @@ col <- function(cx, s2) {
                          ymin = c(1.60, 2.60), ymax = c(2.10, 3.10)),
        bases = data.frame(x = cx + c(-0.38, 0.38, -0.38, 0.38),
                           y = c(1.85, 1.85, 2.85, 2.85),
-                          b = c("A", s2, "G", ifelse(s2 == "C", "C", "G"))),
+                          # bottom haplotype G-s2, top A-(complement of s2):
+                          # site 1 is W/S (A/G), site 2 is GC-conserving (C/G).
+                          # Reversing phase reverses the rider, never the site.
+                          b = c("G", s2, "A", ifelse(s2 == "C", "G", "C"))),
        arrow = data.frame(x = cx - 0.38, xend = cx - 0.38, y = 2.18, yend = 2.52),
        ride  = ifelse(s2 == "C", "C rides", "G rides"))
 }
@@ -105,9 +111,11 @@ pD <- ggplot() +
                linewidth = 0.35) +
   scale_colour_manual(values = c(`TRUE` = CLADE_COL[["Mammals"]],
                                  `FALSE` = "grey35"), guide = "none") +
-  annotate("text", x = 1.55, y = 3.48, label = "site 1: W/S", size = 2.0,
+  annotate("text", x = c(1.17, 1.93, 3.67, 4.43), y = 3.30,
+           label = c("1", "2", "1", "2"), size = 2.0, fontface = "bold",
            colour = "grey30") +
-  annotate("text", x = 4.05, y = 3.48, label = "site 2: conserved", size = 2.0,
+  annotate("text", x = 2.80, y = 3.57,
+           label = "1: W/S     2: GC-conserving", size = 1.8,
            colour = "grey30") +
   annotate("text", x = 1.55, y = 1.20, label = c1$ride, size = 2.3) +
   annotate("text", x = 4.05, y = 1.20, label = c2$ride, size = 2.3) +
