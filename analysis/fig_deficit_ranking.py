@@ -6,14 +6,14 @@ The operator-directed companion to the limit fit (analysis/limit_fit.R):
 the plateau stops being a negative space ("nobody above the line") and
 becomes a positive per-species measurement ("everyone has a distance").
 
-Panel A: the ranking. Every screened species (n = 191) as one point,
+Panel A: the ranking. Every screened species as one point,
     ordered by realized fraction of the pre-declared limit
     (L = 0.0165, zero exclusions, frozen in limit_fit.R). The frontier
     species (Spea, Mantella, Peromyscus, Sardina, ...) top the ranking;
     the tail is the selection/demography/structure deficit.
 Panel B: the deficit is structured, not uniform: plateau-deficit
     (-log10(pi/L), log units below the limit) against log10 census size.
-    Small-census species sit farthest below (Spearman rho = -0.39):
+    Small-census species sit farthest below:
     the compressor pulls high-census species UP toward the plateau.
     Two annotated contrasts: the same species' deficit from CENSUS
     neutrality (-log10(pi / (4*Nc*mu)), mu = 1e-8) — orders of magnitude

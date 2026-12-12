@@ -69,9 +69,10 @@ edge, not a featureless narrow range.
   _B:_ the fitted asymptote against the quantile level. _C:_ cumulative
   distribution of core $pi$, locating the measured-parameter prediction, the
   fitted ceiling and the limit. The fitted curve diagnoses the height of the
-  upper edge, not the census-dependent transition; low-census species lie
-  systematically above its rising arm under the diagnostic substitution
-  $N_e := N_c$.],
+  upper edge, not the census-dependent transition: 39 of 275 species lie above
+  it, including all 19 below $N_c = 10^4$, whereas none of the 109 at or above
+  $N_c = 10^7$ does. It is a census-axis diagnostic under $N_e := N_c$, not a
+  theory test.],
 ) <fig_pi_vs_nc>
 
 Across the vertebrates we surveyed, heterozygosity rises with census
@@ -98,7 +99,8 @@ that typical diversity is flat.
   stratum keeps scaling. _C:_ $mu \/ (u delta)$ against $delta$ for the two
   measured conversion rates, with the measured $delta$ range shaded.
   Curves are drawn only where $pi <= 1$. _D:_ repair acts on tracts—the same
-  bias at site 1 carries a different GC-conserving allele at site 2.],
+  bias at site 1 carries a different GC-conserving allele at site 2; the
+  species-specific tract-sharing calculation is Supplementary Fig. 18.],
 ) <fig_theory>
 
 Everything that suppresses diversity then has a defined place. Linked
@@ -887,6 +889,28 @@ small; birds null; range 0.386–0.457 across 89 species spanning eleven
 orders of $N_c$), so the composition route to the ceiling is absent as
 well.
 
+== Tract-sharing opportunity
+
+The phase-reversal schematic makes a species-specific prediction that uses
+no parameter of the plateau fit. For a GC-conserving variant whose nearest
+GC-changing neighbours are at distances $a$ and $b$, the probability that a
+conversion tract covering the variant also carries a W/S mismatch is
+$q(a,b) = K(a) + K(b) - K(a+b)$, with $K$ defined in Methods. Evaluating
+this over the observed nearest-neighbour distances gives one number per
+species: the opportunity for biased repair elsewhere in the tract to
+influence what is transmitted at the focal site. Across 515 species the
+median opportunity under the human two-component tract model is 0.637
+(IQR 0.575--0.685); the four tract-length models give medians from 0.562
+to 0.752 (527 pairs; Supplementary Fig. 18A,B). For the 509
+species with a whole-genome W/S density, the
+homogeneous-spacing reference has median 0.301 (IQR 0.252--0.349), and
+observed spacing exceeds it in 509 of 509 (Supplementary Fig. 18C).
+This is an opportunity, not evidence of biased transmission: it measures
+where a tract can couple the two strata. The falsifiable prediction is
+that high-opportunity species should show greater tract-scale coupling of
+GC-changing and GC-conserving genealogies, even where the stratum ratio
+shows no net GC bias.
+
 == Within-genome recombination gradients: the local face of both forces
 
 Within a single genome, recombination's local effects on diversity are
@@ -1230,6 +1254,46 @@ f21-consistent layout); every read therefore uses
 (1038/1042 rows pass), not positional columns. Code:
 #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/analysis/ws_stratified_ceiling.R")[analysis/ws\_stratified\_ceiling.R].
 
+== Tract-sharing opportunity. The opportunity calculation repeats no
+alignment generation. It is a second, read-only pass over the same
+exact-1:1 PAFs and assemblies used for $pi$, implemented in
+`analysis/vc_count_tract.c`; a direction's histogram is accepted only
+if its `matches`, `mismatches` and `target_cols` reproduce the committed
+`.complete.json` counts. Within each query contig, sites are sorted in
+query-forward coordinates. For every GC-conserving heterozygote, the
+pass finds the nearest GC-changing heterozygote on each side and
+accumulates the joint $(a,b)$ distance histogram: 24 logarithmic bins
+(four per decade) plus an edge bin, with one-sided and no-neighbour
+sites retained. A mixed-strand, shuffled-record synthetic alignment
+with an independently constructed histogram is the regression test
+(`analysis/test_vc_count_tract.sh`).
+
+For a tract-length distribution $L$, let
+$K(d) = E[(L-d)_+] slash E[L]$, the probability that a tract covering a
+focal site also covers a second site $d$ bp away, and write
+$x_+ = max(x,0)$. If the nearest GC-changing neighbours of a
+GC-conserving site are at distances $a$ and $b$ on opposite sides, the
+probability that a covering tract carries at least one of them is
+$q(a,b) = K(a) + K(b) - K(a+b)$, the last term removing tracts that
+cover both. For a one-sided or absent neighbour the corresponding
+$K$ terms vanish. The histogram is joint, so any tract model can be
+applied without re-reading the alignments
+(`analysis/tract_opportunity.R`). We use the two-component human
+noncrossover fit of Masaki & Browning (2025): geometric components with
+means 16.9 and 724.7 bp and long-component event fraction 0.00525. Its
+exact kernel is $K(d) = [sum_j f_j m_j (1 - 1 slash m_j)^d] slash
+[sum_j f_j m_j]$. Sensitivities use the short component alone, a
+mean-matched single component, and a 2% long-component fraction. The
+per-species statistic is the conserving-site-weighted mean of
+$q(a,b)$; directions and then pairs are pooled by the same weights. One
+assembly pair has no resolved species label and is retained as `?`, not
+assigned a clade. The random-spacing reference replaces the observed
+nearest-neighbour
+distances with independent exponentials at a rate equal to the
+whole-genome GC-changing heterozygosity; it is a descriptive Poisson
+benchmark, not a fitted model. No parameter of the
+plateau fit enters the calculation.
+
 == Census-axis substitution fit. With $N_e := N_c$, the
 neutral-plus-gBGC expectation is the one-parameter W/S-stratum curve
 $H(N_c) = 4 N_c mu \/ (1 + 4 N_c u delta)$ at $mu = 10^(-8)$. For a
@@ -1425,4 +1489,5 @@ data are available from the corresponding author on reasonable request.
   - Clément Y, Sarah G, Holtz Y et al. (2017). Evolutionary forces affecting synonymous variations in plant genomes. _PLOS Genet_ 13: e1006799. \
   - Galtier N, Roux C et al. (2018). Codon usage bias in animals: disentangling the effects of natural selection, effective population size, and GC-biased gene conversion. _Mol Biol Evol_ 35: 1092–1103. \
   - Browning SR, Browning BL (2025). Estimating gene conversion rates from population data using multi-individual identity by descent. _Am J Hum Genet_. \
+  - Masaki N, Browning SR (2025). Modeling the length distribution of gene conversion tracts in humans from the UK Biobank sequence data. _PLOS Genetics_ 21: e1011951. \
 ]

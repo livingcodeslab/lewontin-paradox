@@ -694,6 +694,26 @@ supplement (S12); the percentile tier accounting stays at S14. The
 honest caveat that 0.0071 is not itself a bound (23/275, ~p90, excess at
 high census) is carried in the Results and in Fig 3C.
 
+## W. Observed-spacing tract opportunity (2026-12-12)
+
+W1. The tract-length prediction is now quantitative and species-specific.
+`analysis/vc_count_tract.c` re-processes the existing 1:1 PAFs (no alignment
+regeneration), validating matches/mismatches/target_cols against each
+`.complete.json`, and records each GC-conserving site's nearest GC-changing
+neighbours as a joint (a,b) histogram. All 527 pairs and 515 species are
+covered; 1,050 directions match the committed accounting. Four cache FASTAs
+were zero-length placeholders and were recovered from the immutable Freeze-1
+BGZF objects; the mixed-strand/shuffled-record coordinate regression test
+passes. `analysis/tract_opportunity.R` applies K(a)+K(b)-K(a+b) with the
+exact geometric-component kernels. Human two-component opportunity median
+0.637 (IQR 0.575-0.685); short-to-long sensitivity medians 0.562-0.752. The
+whole-genome random-spacing reference has median 0.301, and observed spacing
+exceeds it in all 509 species with a W/S density. This is opportunity for
+tract coupling, not evidence that biased repair used it. Output:
+`results/vgp500/v1/tract_opportunity.tsv.gz`, the per-species and per-pair
+tables plus summary in `swdef_audit/`, and supplementary Fig. S18
+(`analysis/fig18_tract_opportunity.R`).
+
 ## Acceptance criteria for "done"
 
 - Every item above resolved, superseded, or explicitly waived by the

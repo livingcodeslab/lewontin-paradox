@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Coordinate regression test for vc_count_tract: mixed-strand records and
+# shuffled order, checked against an independently constructed histogram.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BIN="${BIN:-$HERE/../bin/vc_count_tract}"
+HTS_PREFIX="${HTS_PREFIX:-/home/shuoc/tool/miniconda3/envs/BG}"
+export PATH="$HTS_PREFIX/bin:$PATH"
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+python3 - "$T" <<'PY'
+import random, sys
+out=sys.argv[1]; random.seed(7)
+q=list(''.join(random.choice('ACGT') for _ in range(1000)))
+def rc(s): return s.translate(str.maketrans('ACGT','TGCA'))[::-1]
+def mut(s,ch):
+    s=list(s)
+    for i,b in ch.items(): s[i]=b
+    return ''.join(s)
+# W/S at 100, 600, 800; GC-conserving at 200, 500, 900.
+for i,b in {100:'A',600:'A',800:'A',200:'T',500:'T',900:'T'}.items(): q[i]=b
+q=''.join(q)
+t1=mut(q[0:300],{100:'G',200:'A'})
+t2=mut(rc(q[300:700]),{99:'G',199:'T'})
+t3=mut(q[700:1000],{100:'G',200:'A'})
+open(out+'/q.fa','w').write('>Q\n'+q+'\n')
+open(out+'/t.fa','w').write('>T1\n'+t1+'\n>T2\n'+t2+'\n>T3\n'+t3+'\n')
+cig='100=1X99=1X99='
+open(out+'/a.paf','w').write('\n'.join([
+ f'Q\t400\t300\t700\t-\tT2\t400\t0\t400\t398\t400\t60\tcg:Z:99=1X99=1X200=',
+ f'Q\t300\t0\t300\t+\tT1\t300\t0\t300\t298\t300\t60\tcg:Z:{cig}',
+ f'Q\t300\t700\t1000\t+\tT3\t300\t0\t300\t298\t300\t60\tcg:Z:{cig}'])+'\n')
+PY
+bgzip -f "$T/q.fa"; bgzip -f "$T/t.fa"; bgzip -f "$T/a.paf"
+samtools faidx "$T/q.fa.gz"; samtools faidx "$T/t.fa.gz"
+"$BIN" "$T/a.paf.gz" "$T/q.fa.gz" "$T/t.fa.gz" > "$T/out.tsv"
+python3 - "$T/out.tsv" <<'PY'
+import collections, math, sys
+h=collections.Counter()
+for line in open(sys.argv[1]):
+    p=line.rstrip('\n').split('\t')
+    if p[0]=='tract': h[(int(p[1]),int(p[2]))]=int(p[3])
+def b(d): return 25 if d<=0 else int(math.log10(d)*4)+1
+expected=collections.Counter({(b(100),b(400)):1,(b(400),b(100)):1,(b(100),25):1})
+assert h==expected, f'histogram {dict(h)} != {dict(expected)}'
+print('vc_count_tract coordinate test: PASS')
+PY

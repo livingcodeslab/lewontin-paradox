@@ -324,3 +324,24 @@
     `analysis/fig01_plateau.R`;
     `results/vgp500/v1/swdef_audit/ceiling_total_quantile_fit.tsv`.],
 ) <tab_quantile_sweep>
+
+#figure(
+  image("results/vgp500/v1/figs/fig18_tract_opportunity.pdf", width: 100%),
+  caption: [Tract-sharing opportunity for GC-conserving variants,
+    computed from the observed spacing of heterozygotes. For each
+    conserving variant, the nearest GC-changing neighbours at distances
+    $a$ and $b$ give $q(a,b) = K(a) + K(b) - K(a+b)$, the probability
+    that a conversion tract covering the variant also carries a W/S
+    mismatch. _A:_ distribution across the surveyed species using the
+    two-component human noncrossover tract fit of Masaki & Browning
+    (2025): geometric components with mean lengths 16.9 and 724.7 bp,
+    long-component event fraction 0.00525. _B:_ sensitivity to the short
+    component alone, a mean-matched single geometric component, and a 2%
+    long-component fraction.
+    _C:_ observed opportunity against whole-genome $pi_"ch"$; the black
+    curve is a homogeneous-Poisson spacing reference, not a fit. Clade
+    colours follow the shared figure table where a species has one; the
+    remaining species are grey. The statistic measures opportunity for
+    tract-coupled transmission, not evidence that biased repair used it,
+    and no parameter of the plateau fit enters it.],
+) <fig_tract_opportunity>
