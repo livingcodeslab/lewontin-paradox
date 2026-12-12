@@ -47,6 +47,9 @@ results/vgp500/v1/psmc/
 /bin-cluster/
 results/vgp500/v1/tract_opportunity_parts/
 results/vgp500/v1/tract_opportunity.tsv
+results/vgp500/v1/windowed_1mb/
+results/vgp500/v1/core_masks/
+results/vgp500/v1/tract_work/
 
 # throwaway pilot windows
 results/vgp500/v1/psmc_tasks*.tsv

@@ -50,6 +50,54 @@
 
 static int64_t g_hist[TR_NB+1][TR_NB+1];
 static int64_t g_con_sites;
+static int64_t g_hist_core[TR_NB+1][TR_NB+1];
+static int64_t g_con_sites_core;
+
+/* Core-window masks are keyed by contig name after the last '#'. */
+typedef struct mask_t {
+    char *name; int64_t nwin; unsigned char *core; struct mask_t *next;
+} mask_t;
+static mask_t *g_masks;
+static const char *canon_contig(const char *s)
+{
+    const char *h = strrchr(s, '#');
+    return h ? h + 1 : s;
+}
+static mask_t *mask_find_c(const char *name, int create)
+{
+    name = canon_contig(name);
+    for (mask_t *m = g_masks; m; m = m->next)
+        if (!strcmp(canon_contig(m->name), name)) return m;
+    if (!create) return NULL;
+    mask_t *m = calloc(1, sizeof(*m));
+    m->name = strdup(name); m->next = g_masks; g_masks = m;
+    return m;
+}
+static void load_core_masks(const char *path, int64_t W)
+{
+    FILE *f = fopen(path, "r");
+    if (!f) { fprintf(stderr, "ERROR: cannot open core mask %s\n", path); exit(1); }
+    char line[4096], name[2048];
+    long long start, end;
+    int cls;
+    while (fgets(line, sizeof line, f)) {
+        if (line[0] == '#' || line[0] == '\n') continue;
+        int nf = sscanf(line, "%2047s %lld %lld %d", name, &start, &end, &cls);
+        if (nf < 3) continue;
+        if (nf == 3) cls = 1;
+        mask_t *m = mask_find_c(name, 1);
+        int64_t i = start / W;
+        if (i < 0) continue;
+        if (i >= m->nwin) {
+            int64_t nw = i + 1;
+            m->core = realloc(m->core, (size_t)nw);
+            memset(m->core + m->nwin, 0, (size_t)(nw - m->nwin));
+            m->nwin = nw;
+        }
+        m->core[i] = (cls != 0);
+    }
+    fclose(f);
+}
 
 /* log-spaced bin edges: 0 => <1bp, k => [10^((k-1)/4), 10^(k/4)) for k=1..24 */
 static int tr_bin(int64_t d)
@@ -64,35 +112,42 @@ static int tr_bin(int64_t d)
 }
 
 /* nearest-W/S distances for every conserving site in one query contig.
- * Positions are query-forward, so records on either strand and all contigs of
- * the other assembly share one coordinate system. */
+ * With core_only set, non-core sites are removed before neighbours are
+ * found, so both the focal site and its neighbours lie in the core. */
 typedef struct { int64_t p; unsigned char w; } site_t;
 static int site_cmp(const void *A, const void *B)
 {
     const site_t *a = A, *b = B;
     return (a->p > b->p) - (a->p < b->p);
 }
-static void accumulate_hist(const int64_t *pos, const unsigned char *ws, size_t n)
+static void accumulate_hist(const int64_t *pos, const unsigned char *ws,
+                            const unsigned char *cs, size_t n, int core_only,
+                            int64_t hist[TR_NB+1][TR_NB+1], int64_t *con_sites)
 {
-    if (n == 0) return;
-    site_t *s = malloc(sizeof(site_t) * n);
-    for (size_t i = 0; i < n; i++) { s[i].p = pos[i]; s[i].w = ws[i]; }
-    qsort(s, n, sizeof(site_t), site_cmp);
+    size_t m = 0;
+    for (size_t i = 0; i < n; i++) if (!core_only || cs[i]) m++;
+    if (m == 0) return;
+    site_t *s = malloc(sizeof(site_t) * m);
+    size_t j = 0;
+    for (size_t i = 0; i < n; i++) if (!core_only || cs[i]) {
+        s[j].p = pos[i]; s[j].w = ws[i]; j++;
+    }
+    qsort(s, m, sizeof(site_t), site_cmp);
 
     size_t nws = 0;
-    for (size_t i = 0; i < n; i++) if (s[i].w) nws++;
+    for (size_t i = 0; i < m; i++) if (s[i].w) nws++;
     int64_t *wsv = malloc(sizeof(int64_t) * (nws ? nws : 1));
     size_t k = 0;
-    for (size_t i = 0; i < n; i++) if (s[i].w) wsv[k++] = s[i].p;
+    for (size_t i = 0; i < m; i++) if (s[i].w) wsv[k++] = s[i].p;
     k = 0;
-    for (size_t i = 0; i < n; i++) {
+    for (size_t i = 0; i < m; i++) {
         if (s[i].w) continue;
         int64_t p = s[i].p, a = -1, b = -1;
         while (k < nws && wsv[k] < p) k++;
         if (k > 0)   a = p - wsv[k-1];
         if (k < nws) b = wsv[k] - p;
-        g_hist[tr_bin(a)][tr_bin(b)]++;
-        g_con_sites++;
+        hist[tr_bin(a)][tr_bin(b)]++;
+        (*con_sites)++;
     }
     free(wsv); free(s);
 }
@@ -106,8 +161,17 @@ typedef struct {
     int64_t ord[4][4];   /* ordered: [target(ancestral)][query(derived)] */
     int64_t ord_cpg[4][4];
     /* per-record heterozygous sites, in target coordinate order */
-    int64_t *pos; unsigned char *ws; size_t nsites, cap;
+    int64_t *pos; unsigned char *ws, *cs; size_t nsites, cap;
 } counts_t;
+
+static void flush_sites(counts_t *c)
+{
+    accumulate_hist(c->pos, c->ws, c->cs, c->nsites, 0, g_hist, &g_con_sites);
+    if (c->cs)
+        accumulate_hist(c->pos, c->ws, c->cs, c->nsites, 1,
+                        g_hist_core, &g_con_sites_core);
+    c->nsites = 0;
+}
 
 /* index order must match the CLASS[] table below */
 enum { C_AC = 0, C_AG, C_AT, C_CG, C_CT, C_GT };
@@ -166,7 +230,9 @@ static void walk_chunk(counts_t *c, const tok_t *toks, int nt,
                        const char *qseq, int64_t qlen,
                        const char *tseq_ext, int64_t tlen_ext, int64_t t_off,
                        int mask_x_run, int64_t *run_x, int anc_is_query,
-                       int64_t q_base, int rev)
+                       int64_t q_base, int rev, int64_t t_base,
+                       const unsigned char *core_mask, int64_t core_nwin,
+                       int64_t core_window)
 {
     int64_t qi = 0, ti = 0;
     for (int k = 0; k < nt; k++) {
@@ -195,10 +261,16 @@ static void walk_chunk(counts_t *c, const tok_t *toks, int nt,
                         c->cap = c->cap ? c->cap * 2 : 4096;
                         c->pos = realloc(c->pos, sizeof(int64_t) * c->cap);
                         c->ws  = realloc(c->ws,  sizeof(unsigned char) * c->cap);
-                        if (!c->pos || !c->ws) { fprintf(stderr, "OOM\n"); exit(1); }
+                        c->cs  = realloc(c->cs,  sizeof(unsigned char) * c->cap);
+                        if (!c->pos || !c->ws || !c->cs) { fprintf(stderr, "OOM\n"); exit(1); }
                     }
                     c->pos[c->nsites] = gpos;
                     c->ws[c->nsites] = (unsigned char)is_gc_changing(idx);
+                    c->cs[c->nsites] = 1;
+                    if (core_mask) {
+                        int64_t wi = (t_base + tp) / core_window;
+                        c->cs[c->nsites] = (wi >= 0 && wi < core_nwin && core_mask[wi]) ? 1 : 0;
+                    }
                     c->nsites++;
                 }
                 /* order the pair so ord[ancestral][derived] regardless of which
@@ -279,7 +351,7 @@ static int64_t fetch(faidx_t *fai, const char *name, int64_t beg, int64_t end,
 int main(int argc, char **argv)
 {
     if (argc < 4) {
-        fprintf(stderr, "usage: %s <paf.gz> <query.fa> <target.fa> [mask_x_run] [chunk]\n", argv[0]);
+        fprintf(stderr, "usage: %s <paf.gz> <query.fa> <target.fa> [mask_x_run] [chunk] [ancestral] [core.bed|none] [core_window]\n", argv[0]);
         return 2;
     }
     const char *paf_path = argv[1];
@@ -287,6 +359,9 @@ int main(int argc, char **argv)
     const char *t_path   = argv[3];
     int mask_x_run = (argc > 4) ? atoi(argv[4]) : DEF_MASK_RUN;
     int64_t chunk  = (argc > 5) ? atoll(argv[5]) : DEF_CHUNK;
+    const char *core_path = (argc > 7 && strcmp(argv[7], "none") != 0) ? argv[7] : NULL;
+    int64_t core_window = (argc > 8) ? atoll(argv[8]) : 1000000;
+    if (core_path) load_core_masks(core_path, core_window);
     /* which side is the ANCESTRAL sequence: "target" (default) or "query".
      * CpG context must always be evaluated on the ancestral molecule, otherwise
      * the CpG mask silently depends on which direction the PAF happens to be
@@ -307,6 +382,8 @@ int main(int argc, char **argv)
 
     kstring_t line = {0, 0, NULL};
     char *last_q = NULL, *last_t = NULL, *tdone = NULL;
+    char **seen = NULL;
+    int nseen = 0;
     int64_t last_qlen = 0, last_tlen = 0;
 
     while (bgzf_getline(fp, '\n', &line) >= 0) {
@@ -361,6 +438,34 @@ int main(int argc, char **argv)
             free(last_t); last_t = strdup(tres); last_tlen = l;
         }
         qname = qres; tname = tres;
+
+        /* Flush the previous query contig BEFORE adding this record's sites. */
+        if (!tdone) {
+            tdone = strdup(qname);
+            seen = realloc(seen, sizeof(char *) * (nseen + 1));
+            seen[nseen++] = strdup(qname);
+        } else if (strcmp(tdone, qname) != 0) {
+            flush_sites(&c);
+            for (int si = 0; si < nseen; si++)
+                if (!strcmp(seen[si], qname)) {
+                    fprintf(stderr, "ERROR: query contig %s is not contiguous in PAF\n", qname);
+                    return 1;
+                }
+            free(tdone); tdone = strdup(qname);
+            seen = realloc(seen, sizeof(char *) * (nseen + 1));
+            seen[nseen++] = strdup(qname);
+        }
+
+        const unsigned char *core_mask = NULL;
+        int64_t core_nwin = 0;
+        if (core_path) {
+            mask_t *cm = mask_find_c(tname, 0);
+            if (!cm) {
+                fprintf(stderr, "ERROR: no core mask for target contig %s\n", tname);
+                return 1;
+            }
+            core_mask = cm->core; core_nwin = cm->nwin;
+        }
 
         records++;
 
@@ -417,7 +522,8 @@ int main(int argc, char **argv)
                     int64_t t_off = t_fwd - tlo;
 
                                    walk_chunk(&c, toks, nt, qs, qgot, ts, tgot, t_off, mask_x_run, &run_x,
-                               anc_is_query, q_fwd, rev);
+                               anc_is_query, q_fwd, rev, t_fwd, core_mask,
+                               core_nwin, core_window);
                     free(qs); free(ts);
                     if (rev) q_fwd = qlo; else q_fwd = qhi;
                     t_fwd += chunk_t;
@@ -427,24 +533,15 @@ int main(int argc, char **argv)
         }
         free(toks);
 
-        /* Keep the site list open while the query CHROMOSOME is unchanged.
-         * Coordinates are query-forward, so contigs of the other assembly that
-         * map to this chromosome are linked into one tract-distance series.
-         * Flush and sort on a chromosome change. */
-        if (!tdone) {
-            tdone = strdup(qname);             /* first record: open, don't flush */
-        } else if (strcmp(tdone, qname) != 0) {
-            accumulate_hist(c.pos, c.ws, c.nsites);
-            free(tdone); tdone = strdup(qname);
-            c.nsites = 0;
-        }
     }
 
     /* final flush */
-    accumulate_hist(c.pos, c.ws, c.nsites);
+    flush_sites(&c);
     free(tdone);
+    for (int si = 0; si < nseen; si++) free(seen[si]);
+    free(seen);
     free(line.s); free(last_q); free(last_t);
-    free(c.pos); free(c.ws);
+    free(c.pos); free(c.ws); free(c.cs);
     bgzf_close(fp);
     fai_destroy(qfai); fai_destroy(tfai);
 
@@ -486,6 +583,11 @@ int main(int argc, char **argv)
             for (int ib = 0; ib <= TR_NB; ib++)
                 if (g_hist[ia][ib])
                     printf("tract\t%d\t%d\t%" PRId64 "\n", ia, ib, g_hist[ia][ib]);
+        printf("core_con_sites\t%" PRId64 "\n", g_con_sites_core);
+        for (int ia = 0; ia <= TR_NB; ia++)
+            for (int ib = 0; ib <= TR_NB; ib++)
+                if (g_hist_core[ia][ib])
+                    printf("core_tract\t%d\t%d\t%" PRId64 "\n", ia, ib, g_hist_core[ia][ib]);
         printf("pi_gc_changing\t%.10f\n", (double)gc_chg / (double)target_cols);
         printf("pi_gc_conserving\t%.10f\n", (double)gc_con / (double)target_cols);
     }

@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# One direction: 5 Mb windowed classes on a swdef PAF, aggregated to windows.
+# Windowed substitution-class census for one PAF.
+#   swdef_win_worker.sh PAF OUTDIR [QUERY_ACCESSION TARGET_ACCESSION]
+# Environment: WINDOW_BASES (default 5,000,000), WINDOW_SUFFIX (default .win5).
 set -u
-f="$1"; ROWS="$2"
-W=/moosefs/erikg/lewontin-paradox/bin/window_classes
-A=/moosefs/erikg/lewontin-paradox/analysis
-b=$(basename "$f" .paf)
-q=${b%%_vs_*}; t=${b##*_vs_}
-fa() { for p in /moosefs/erikg/vgp/pri_alt/asm_alt/$1.fna.gz /moosefs/erikg/vgp/pri_alt/asm_ncbi/$1.fna.gz /moosefs/erikg/vgp/pri_alt/asm_ncbi/$1.genomic.fna.gz /moosefs/erikg/vgp/pri_alt/asm_ncbi/$1.genomic.fna /moosefs/erikg/vgp/pri_alt/asm_alt/$1.fna; do [ -f "$p" ] && { printf '%s' "$p"; return; }; done; }
-qf=$(fa "$q"); tf=$(fa "$t")
-[ -z "$qf" ] || [ -z "$tf" ] && { printf 'MISSING_FASTA\t%s\n' "$b" >> "${ROWS}/_missing.tsv"; exit 0; }
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$HERE/fasta_paths.sh"
+f="$1"; ROWS="$2"; mkdir -p "$ROWS"
+W="${WINDOW_BASES:-5000000}"; SUFFIX="${WINDOW_SUFFIX:-.win5}"
+WCBIN="${WINDOW_CLASSES:-$HERE/../bin/window_classes}"
+b=$(basename "$f"); b=${b%.paf.gz}; b=${b%.paf}
+if [[ $# -ge 4 ]]; then q=$3; t=$4; outbase="${q}_vs_${t}"; else q=${b%%_vs_*}; t=${b##*_vs_}; outbase="$b"; fi
+qf=$(find_asm "$q"); tf=$(find_asm "$t")
+[[ -n "$qf" && -n "$tf" ]] || { printf 'MISSING_FASTA\t%s\n' "$b" >> "$ROWS/_missing.tsv"; exit 0; }
 tmp=$(mktemp)
-"$W" "$f" "$qf" "$tf" 5000000 "$tmp" 2>/dev/null || { printf 'WC_FAIL\t%s\n' "$b" >> "${ROWS}/_failures.tsv"; rm -f "$tmp"; exit 0; }
-awk -f "$A/aggregate_windows.awk" "$tmp" | sort -k1,1 -k2,2n > "${ROWS}/${b}.win5"
+"$WCBIN" "$f" "$qf" "$tf" "$W" "$tmp" 2>/dev/null \
+  || { printf 'WC_FAIL\t%s\n' "$b" >> "$ROWS/_failures.tsv"; rm -f "$tmp"; exit 0; }
+awk -f "$HERE/aggregate_windows.awk" "$tmp" | sort -k1,1 -k2,2n > "$ROWS/$outbase$SUFFIX"
 rm -f "$tmp"

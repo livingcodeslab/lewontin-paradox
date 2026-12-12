@@ -1,0 +1,15 @@
+n_win        max_abs=3.18e-12 max_rel=1.02e-15
+aligned      max_abs=3.34e-06 max_rel=1.77e-15
+mm           max_abs=3.35e-08 max_rel=2.25e-15
+f_core       max_abs=5.55e-16 max_rel=3.73e-15
+f_fringe     max_abs=5e-16 max_rel=1.18e-14
+f_junk       max_abs=5e-16 max_rel=4.33e-14
+pi_core      max_abs=1.01e-16 max_rel=1.22e-13
+pi_fringe    max_abs=3.05e-16 max_rel=5.55e-14
+pi_junk      max_abs=5e-16 max_rel=5.5e-14
+ts_core      max_abs=5.55e-16 max_rel=1.22e-15
+ts_fringe    max_abs=5.55e-16 max_rel=1.25e-15
+ts_junk      max_abs=6.11e-16 max_rel=2.44e-15
+ratio_core   max_abs=5.33e-15 max_rel=1.88e-15
+ratio_fringe max_abs=4.26e-14 max_rel=2.07e-15
+CORE MASK VALIDATION PASS: 511 species, worst relative difference 1.22e-13
