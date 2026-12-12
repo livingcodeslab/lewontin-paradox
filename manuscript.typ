@@ -109,6 +109,7 @@ ceiling*: a bound on diversity at directly affected sites, not a claim
 that typical diversity is flat.
 
 
+#block(breakable: false)[
 Everything that suppresses diversity then has a defined place: linked
 selection, demography, structure and census error move species below the
 frontier; they do not set the theoretical W/S ceiling. The ceiling applies
@@ -118,6 +119,7 @@ have class-wide genealogical effects; how far is the open question. We
 first derive the ceiling, then test it against the survey and the bulk,
 and finally measure the tract-sharing opportunity. Methods and the
 machine-checked algebra follow the Discussion.
+]
 
 #figure(
   placement: top,
