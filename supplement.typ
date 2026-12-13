@@ -225,7 +225,7 @@
   measured-parameter central value $mu_(S arrow W) \/ (u delta) = 0.0071$
   at $mu_(S arrow W) = 10^(-8)$ (midpoints of the cited conversion and
   bias ranges: $u = 7.875 times 10^(-6)$, $delta = 0.178$); the teal band
-  is the measured range $[0.004, 0.018]$; the dotted line is the fitted
+  is the wider sensitivity interval $[0.004, 0.018]$; the dotted line is the fitted
   one-sided envelope $0.012155$. The 23 species above the central value
   (red; 8.4%, 10.4% of the weighted mass) are the high-census ones.
   _Panel B:_ cumulative distribution of $pi_(c h)$, unweighted (solid) and
@@ -344,7 +344,7 @@ negative $b$--$N_e$ correlation (Clément et al. 2017; Galtier et al.
 load-minimizing maintenance story; Ahuja et al. (2021) supports
 homology-dependent crossover resolution, not selection for GC bias
 specifically. (Lean:
-#link("https://github.com/ekg/lewontin-paradox/blob/main/lean/src/LewontinParadox/RecombinationHomology.lean")[`RecombinationHomology.lean`].)
+#link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/lean/src/LewontinParadox/RecombinationHomology.lean")[`RecombinationHomology.lean`].)
 
 
 
@@ -521,11 +521,12 @@ with $N_c$, the fringe roughly twice as fast per decade in every clade:
 high-census species have smaller but denser fringes. Species the earlier
 aggregate screen had flagged now resolve as median 11% junk (vs 4% in
 unflagged species) with *smaller* fringes—the old screen was catching
-junk, not fringe. Nothing is silently excluded: 53 species are set
-aside, 106 are screen-flagged, six non-vertebrates are excluded from
-vertebrate claims, the limit fit uses 192 species with strata and
-census, and the median survey $pi$ is 0.0049 over the primary set; every
-downstream regression states which compartment or set it uses.
+junk, not fringe. Nothing is silently excluded: 52 named labels are set
+aside (46 vertebrates and six non-vertebrates), 106 are screen-flagged,
+non-vertebrate and unresolved rows are separated from vertebrate claims,
+the limit fit uses 192 species with strata and census, and the median
+survey $pi$ is 0.0049 over the primary set; every downstream regression
+states which compartment or set it uses.
 
 #figure(
   placement: top,
@@ -773,7 +774,7 @@ construction and now testable against the same 515-species dataset:
 - *Effective $u$* remains the one unmeasured parameter of the ceiling;
   the core cap implies $u delta approx 7.9 times 10^(-7)$ at $mu =
   10^(-8)$, a factor $approx 1.78$ below the measured central $1.40 times
-  10^(-6)$—yet inside the full measured parameter range $[0.004,
+  10^(-6)$—yet inside the wider sensitivity interval $[0.004,
   0.018]$. The implied crossover sits above most of the sampled
   derived-$N_e$ range ($N_e^* approx 1 \/ (4 u delta) approx 1.8 times
   10^(5)$ from the measured central parameters)—yet cap-touchers
@@ -814,7 +815,7 @@ GC bias is measured as a 67.6–68% transmission rate of the GC allele
 $delta = 0.176$–$0.18$. With a GC → AT mutation rate of
 $approx 0.6 times (1.2$–$1.45) times 10^(-8)$ per site per generation,
 
-For all cap and inversion arithmetic below I use $mu_(S arrow W) =
+All cap and inversion arithmetic below uses $mu_(S arrow W) =
 10^(-8)$ (the scale of the cap-implied inversion); the
 measured-rate alternative is part of the budget item below. The
 midpoints of the cited conversion and bias ranges give $u delta approx
@@ -822,9 +823,11 @@ midpoints of the cited conversion and bias ranges give $u delta approx
 
 $ mu_(S arrow W) \/ (u delta) approx 0.0071 quad [0.004, 0.018], $
 
-where the bracket spans the full measured parameter ranges ($u$
-7.0--8.75 $times 10^(-6)$; $delta$ 0.08--0.28 from the 58--78%
-transmission CI at the same $mu$). The pre-declared scenario-grid band
+where the bracket is a *sensitivity* interval, not a confidence interval
+on the ceiling: it spans $u = 7.0$--$8.75 times 10^(-6)$ and
+$delta = 0.08$--$0.28$ from the 58--78% transmission CI at the same $mu$.
+Using only the conversion and bias point-estimate ranges gives the
+narrower interval $0.00635$--$0.00812$. The pre-declared scenario-grid band
 $[0.0007, 0.27]$ is retained as the sensitivity test. The observed
 high-$N_c$ pile is *total* $pi$, not W/S-stratum: with the GC-changing
 fraction (median $f_(c h) = 0.835$ over the census-bearing species), the
@@ -836,7 +839,7 @@ bound, not evidence of agreement at the two-significant-digit level.
 The core cap implies $u delta = mu_(S arrow W) \/ "cap"_(c h) approx 7.9
 times 10^(-7)$ at the same $mu$—a factor $approx 1.78$ *below* the
 measured central $1.40 times 10^(-6)$. The W/S cap $0.0127$ compares
-directly against the full W/S interval $[0.004, 0.018]$ and sits inside
+directly against the wider W/S sensitivity interval $[0.004, 0.018]$ and sits inside
 it; converting that interval to total $pi$ at the survey median
 $f_(c h) = 0.835$ gives $[0.0048, 0.0216]$ (central equivalent $0.0085$): the total cap
 (0.0165) sits inside, and the pile sits just below it. The
@@ -874,8 +877,8 @@ cap. Either the true coalescent $N_e$ of cap-touchers is much higher than
 the GC-conserving-derived value, or the cap's owner is the class-blind
 compressor, coinciding in magnitude with $mu_(S arrow W) \/ (u delta)$.
 (Lean:
-#link("https://github.com/ekg/lewontin-paradox/blob/main/lean/src/LewontinParadox/ObservableFraction.lean")[`ObservableFraction.lean`],
-#link("https://github.com/ekg/lewontin-paradox/blob/main/lean/src/LewontinParadox/Bounds.lean")[`Bounds.lean`].)
+#link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/lean/src/LewontinParadox/ObservableFraction.lean")[`ObservableFraction.lean`],
+#link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/lean/src/LewontinParadox/Bounds.lean")[`Bounds.lean`].)
 
 
 
@@ -910,8 +913,8 @@ what one expects when a stratum prediction and a two-stratum envelope are
 compared.
 
 The measured-parameter central value is $mu \/ (u delta) = 0.0071$ at
-$u delta = 1.40 times 10^(-6)$, spanning $[0.004, 0.018]$ over the full
-measured ranges; on the total-$pi$ axis at $f_("ch") = 0.835$ that is
+$u delta = 1.40 times 10^(-6)$, with the wider sensitivity interval
+$[0.004, 0.018]$; on the total-$pi$ axis at $f_("ch") = 0.835$ that is
 $0.0085$, spanning $[0.0048, 0.0216]$. The empirical envelope is therefore
 $approx 1.7$--$1.8$ times the measured-parameter central prediction, and the
 prediction's band contains it. Equivalently, the data's envelope implies a
@@ -961,17 +964,19 @@ within-individual heterozygosity measured
 by a single modality for every species—phased diploid assemblies (haploid
 assembly 1 vs haploid assembly 2 of the same individual), aligned
 whole-genome and reduced to exact one-to-one syntenic blocks on both axes.
-The survey covers 527 primary/alternate assembly pairs spanning 515
-species (509 vertebrates and six non-vertebrate or unclassified rows);
-523 pairs were processed in both alignment directions (median
-forward/reverse discrepancy 1.2%), with a median of 69.7% of each assembly's
-bases retained in the one-to-one set. Triage removed one non-heterozygosity
-comparison and set aside 53 species (segmental-duplication screen candidates,
-high-divergence pairs with unconfirmed biosample identity, and
-direction-inconsistent pairs) into a sensitivity set; 463 species remain in
-the primary set. Six non-vertebrate or unclassified rows (four
-ascidiaceans, one asteroid, one class-NA) are excluded from all
-vertebrate claims. The screen is a coarse triage, not a junk filter:
+The survey covers 527 primary/alternate assembly pairs and 515
+pair-derived labels (503 named vertebrates, 11 named non-vertebrates and
+one unresolved label); 523 pairs were processed in both alignment
+directions (median forward/reverse discrepancy 1.2%), with a median of
+69.7% of each assembly's bases retained in the one-to-one set. Triage
+removed one non-heterozygosity comparison and set aside 52 named labels
+(segmental-duplication screen candidates, high-divergence pairs with
+unconfirmed biosample identity, and direction-inconsistent pairs) into a
+sensitivity set; 463 primary rows remain (462 named plus the unresolved
+label). The primary table has five named non-vertebrates (four
+ascidiaceans and one asteroid) and the unresolved class-NA row; six
+additional named non-vertebrates are in the set-aside tract labels. All non-vertebrate and unresolved rows are excluded from vertebrate
+claims. The screen is a coarse triage, not a junk filter:
 retained-haplotig contamination can pass it (the great white shark at
 11.6% dirty, survey $pi = 0.07$); the compartment partition is what
 removes junk from the strata on which the limit and caps are defined.
@@ -1015,7 +1020,7 @@ concentrates at high census rather than diminishing with it. The upper
 envelope is $approx 1.8$ times higher—$0.012155$ from the
 high-census one-sided fit of the next section, and $0.012659$ as the
 survey maximum, which is fit-free; only _Spea bombifrons_ exceeds the
-fitted envelope—and the envelope stays inside the full measured range
+fitted envelope—and the envelope stays inside the wider sensitivity interval
 $[0.004, 0.018]$ (Supplementary Fig. 14). The height budget
 below quantifies the factor: $approx 1.78$ before estimator
 calibration and $1.35$ after. The reading consistent with all of this
@@ -1076,10 +1081,112 @@ fits to the same rows.
 ) <tab_alignment_sensitivity>
 
 
+== Independent checks on the upper edge
+
+The free-slope checks use equal species weights and no asymptote. Each
+entry is the slope of log10 core heterozygosity on log10 census size above
+$N_c = 10^4$, except the final high-census row. The 99th-percentile slope
+is unstable: leaving out either _Spea bombifrons_ or _Tachyglossus
+aculatus_ raises the all-species value from 0.0033 to 0.0429. The
+high-census subset has too few species for a precise tail slope. These are
+exploratory diagnostics without phylogenetic correction, not estimates of
+a hard endpoint.
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto, auto, auto, auto),
+    align: center,
+    table.header([*sample*], [*n*], [*median*], [*q90*], [*q95*], [*q97.5*], [*q99*]),
+    [all], [256], [0.117], [0.054], [0.039], [0.031], [0.003],
+    [screened], [181], [0.122], [0.044], [0.029], [0.019], [0.003],
+    [matched, legacy], [255], [0.115], [0.054], [0.039], [0.031], [0.003],
+    [matched, current], [255], [0.111], [0.058], [0.042], [0.026], [0.009],
+    [$N_c >= 10^7$], [109], [0.104], [0.042], [0.035], [0.023], [0.095],
+  ),
+  caption: [Equal-weight conditional-quantile slopes of log10 core $pi$ on
+  log10 census size. The 99th-percentile leave-one-out range is
+  $0.0018$--$0.0429$. `analysis/edge_sensitivity.py`;
+  `results/vgp500/v1/swdef_audit/edge_sensitivity/quantile_slopes.tsv`.],
+) <tab_edge_slopes>
+
+The binned check uses half-decade bins with at least four species. On the
+original whole-alignment $pi_"snv"$ there are 14 eligible bins (270
+species), giving slopes $0.0655$ (q90) and $0.0391$ (maximum). On screened
+core values strictly above $10^4$ there are ten complete bins (167
+species), giving $0.0871$ (q90) and $0.0094$ (maximum). These are
+different responses and samples from the original q90 test; they are not
+interchangeable.
+
+The crossover calculation uses the proxy $N_(e,c o) = pi_(c o) \/
+(4 mu_(c o))$. With $mu_(c o) = 10^(-8)$, no screened species reaches
+either the central crossover $1.78 times 10^5$ or the fitted W/S crossover
+$3.05 times 10^5$. With $mu_(c o) = 2 times 10^(-9)$, 30 and 9 species
+respectively cross those thresholds. The multiplier cancels from
+log-scale slopes but controls regime assignment; neither choice is an
+independent calibration.
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto),
+    align: (left, right, right, right),
+    table.header([*$mu_(c o)$*], [*$u delta$*], [*crossover*], [*at or above*]),
+    [$10^(-8)$], [$1.40 times 10^(-6)$], [$1.78 times 10^5$], [0],
+    [$10^(-8)$], [$8.20 times 10^(-7)$], [$3.05 times 10^5$], [0],
+    [$2 times 10^(-9)$], [$1.40 times 10^(-6)$], [$1.78 times 10^5$], [30],
+    [$2 times 10^(-9)$], [$8.20 times 10^(-7)$], [$3.05 times 10^5$], [9],
+  ),
+  caption: [Sensitivity of regime assignments to the arbitrary
+  $mu_(c o)$ multiplier in the derived coalescent proxy.
+  `analysis/edge_sensitivity.py`;
+  `results/vgp500/v1/swdef_audit/edge_sensitivity/crossover_sensitivity.tsv`.],
+) <tab_crossover_sensitivity>
+
 = Supplementary methods
 
 Detailed estimators, sensitivity fits, and the proof inventory supporting
 the main Methods section.
+
+== Sample accounting
+
+The different tables use different units, so their counts are not
+interchangeable. The 527 assembly pairs map to 515 pair-derived labels:
+503 named vertebrates, 11 named non-vertebrates and one unresolved label.
+The primary analysis table has 463 rows: 457 named vertebrates, five named
+non-vertebrates and the same unresolved label. The set difference is
+therefore 52 named labels (46 vertebrates and six non-vertebrates), not
+53 species. The earlier wording subtracted counts on different units. The
+legacy compartment table has 511 labels (499 named vertebrates, 11 named
+non-vertebrates and one unresolved); the committed primary figure table
+has 458 named species (453 vertebrates and five non-vertebrates).
+
+#figure(
+  table(
+    columns: (auto, auto),
+    align: (left, right),
+    table.header([*quantity*], [*count*]),
+    [assembly pairs], [527],
+    [pair-derived labels], [515],
+    [named vertebrate labels], [503],
+    [named non-vertebrate labels], [11],
+    [unresolved labels], [1],
+    [primary-table rows], [463],
+    [named labels outside the primary table], [52],
+    [primary named vertebrate rows], [457],
+    [primary named non-vertebrate rows], [5],
+    [primary rows with a census estimate], [279],
+    [legacy compartment estimates], [511],
+    [primary rows with legacy compartments], [458],
+    [census-bearing core observations], [275],
+    [screened census-bearing core observations], [192],
+  ),
+  caption: [Sample accounting across the pair, species-label and core
+  tables. The four named census-bearing species absent from the legacy
+  compartment table are _Anas acuta_, _Larus fuscus_, _Larus
+  michahellis_ and _Phalacrocorax carbo_; they are recovered in the
+  current-PAF window census and remain a sensitivity, not a retroactive
+  change to the legacy core table. Non-vertebrate and unresolved rows are
+  excluded from vertebrate claims.],
+) <tab_sample_accounting>
 
 == Tier 1: compiled-data fits
 
@@ -1168,7 +1275,7 @@ compiled with per-value citations. All anchor artifacts:
 The legacy compartment summary (`two_compartment_1mb.tsv`) was computed
 from `pairs_swdef`, a different alignment set from the exact-1:1 PAFs used
 for the tract histogram. It therefore does not cover every current
-alignment contig. For the core-restricted tract calculation I regenerated
+alignment contig. The core-restricted tract calculation regenerated
 the 1 Mb window census from the current PAFs
 (`analysis/run_tract_windows.sh`), applied the same core/fringe/junk rule
 (`analysis/core_mask.py`), and used those masks for both the focal site
@@ -1218,7 +1325,7 @@ conclusion is unchanged: neither stratum saturates in the bulk.
 == Formalization
 
 The argument is machine-checked in a 19-module Lean 4 library (depending
-on Mathlib) at #link("https://github.com/ekg/lewontin-paradox/tree/main/lean/src/LewontinParadox")[`lean/src/LewontinParadox`].
+on Mathlib) at #link("https://github.com/livingcodeslab/lewontin-paradox/tree/main/lean/src/LewontinParadox")[`lean/src/LewontinParadox`].
 It contains, with no `sorry`, the marginal-coalescent invariance
 (neutrality of unbiased conversion), the gBGC
 strength and its $N_e$-linearity, the composition equilibrium, the

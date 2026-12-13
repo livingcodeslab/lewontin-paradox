@@ -134,8 +134,11 @@ cited-midpoint central 1.40e-6; per-clade maxima vary (see R3; the
 rho=-0.435, Electrona #2 closest to plateau. Commit 86ad276.
 [done, frozen, core; central-convention sweep applied]
 
-B13. (a) non-vertebrate rows — RESOLVED: 509 vertebrates + six rows
-stated, Methods excludes them; (b) screen hole — RESOLVED: triage-not-
+B13. (a) non-vertebrate rows — RESOLVED: exact named-label accounting is
+503 vertebrates + 11 non-vertebrates + one unresolved in the 515-label
+tract census, and 457 vertebrates + five non-vertebrates + the same
+unresolved in the 463-row primary table; Methods excludes all
+non-vertebrate and unresolved rows from vertebrate claims; (b) screen hole — RESOLVED: triage-not-
 junk-filter, partition credited. UPDATE (reviewer round 2): (c) the
 all.tsv drift is ROW-ERODED, not uniform — only 188/1042 rows have the
 f21-consistent layout; the two authoritative sum rules pass 1038/1042;
@@ -688,8 +691,8 @@ V2. The central figure is the neutral+gBGC ceiling fitted to the upper
 quantile of observed W/S diversity (analysis/ceiling_quantile_fit.py;
 main Fig 3). tau=0.99 with log10 Nc weights (ESS 257/275) gives
 u*d = 8.2e-7, W/S ceiling 0.0122, total-pi equivalent 0.0160 -- ~1.7x the
-measured-parameter central 0.0071 and inside the measured range
-[0.004, 0.018]. The one-sided/free-mu substitution diagnostic moved to the
+measured-parameter central 0.0071 and inside the wider sensitivity
+interval [0.004, 0.018]. The one-sided/free-mu substitution diagnostic moved to the
 supplement (S12); the percentile tier accounting stays at S14. The
 honest caveat that 0.0071 is not itself a bound (23/275, ~p90, excess at
 high census) is carried in the Results and in Fig 3C.
@@ -721,6 +724,19 @@ the exact geometric-component kernels and writes all/core summaries;
 S18 shows both. Output:
 `results/vgp500/v1/tract_opportunity.tsv.gz`, per-species and per-pair
 tables plus summary in `swdef_audit/`, and supplementary Fig. S18.
+
+W2. Physical-tract theory now precedes the single-site marginal limit, and
+the empirical upper edge leads the Results. The independent checks are
+saved: free conditional-quantile slopes, q99 leave-one-out, half-decade
+bin maxima, matched legacy/current heights and crossover sensitivity in
+`analysis/edge_sensitivity.py` and
+`results/vgp500/v1/swdef_audit/edge_sensitivity/`. The 53-set-aside and
+509-vertebrate labels are retired: 52 named labels are outside the primary
+table, the full tract census has 503 named vertebrates + 11
+non-vertebrates + one unresolved, and the primary table has 457 named
+vertebrates + five non-vertebrates + the same unresolved. The
+conversion/bias point-estimate range is 0.00635–0.00812; [0.004, 0.018]
+is the wider sensitivity interval, not a confidence interval.
 
 ## Acceptance criteria for "done"
 

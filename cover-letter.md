@@ -15,38 +15,44 @@ but not flat scaling (Achaz & Schertzer 2023). Charlesworth & Jensen
 (2022) catalog the candidate forces and conclude that none is
 sufficient.
 
-We suggest that the paradox is a pattern with a limit. In a uniform
-survey of within-individual heterozygosity from 527 phased assembly
-pairs spanning 515 species (509 vertebrates; VGP-500), diversity rises
-toward an upper edge at the low-census end, and that edge is
-approximately flat above N_c ~ 10^4. We call this upper limit
-Lewontin's Plateau. Neutral theory with always-on GC-biased gene
-conversion supplies a candidate explanation for it: at GC-changing
-sites, mutation--selection--drift balance caps heterozygosity at
-mu_(S→W) / (u delta), an N_e-independent gBGC ceiling. The paper
-derives this ceiling, machine-checks the algebra in a 19-module Lean 4
-library (with the modeling assumptions explicitly imported), and
-confronts it with the survey. Forces that suppress diversity—linked
-selection, demography, structure, census error—move species below
-the gBGC ceiling in the single-site account; they do not set it. The ceiling governs the GC-changing stratum as an
-upper bound; whether it governs total pi is part of the open question.
+We suggest that the paradox is a pattern with an upper edge. In a uniform
+survey of within-individual heterozygosity from 527 phased assembly pairs
+(515 pair-derived labels; VGP-500), diversity rises toward an empirical
+limit. Among 275 species with census estimates, the fitted total-face
+envelope is near 0.015 and the observed maxima are 0.0164–0.0169 across
+alignment sets; per-bin maxima above N_c ~ 10^4 are approximately flat.
+We call this empirical edge Lewontin's Plateau. The cause is open.
+
+Recombination copies and processes multi-base tracts. We therefore develop
+a tract/haplotype-level physical hypothesis first, then derive single-site
+gBGC as its analytically tractable marginal limit. At GC-changing sites,
+mutation--selection--drift balance supplies a candidate ceiling
+mu_(S→W) / (u delta), whose W/S upper-quantile fit is 0.0122. The paper
+machine-checks the algebra in a 19-module Lean 4 library with its modeling
+assumptions explicitly imported. Forces that suppress diversity—linked
+selection, demography, structure, census error—move species below the
+GC-changing ceiling in the single-site account; they do not set it. Whether
+the ceiling governs total pi is a separate, open question.
 
 The central gBGC ceiling is 0.0071 at the central parameters (midpoints of
-the cited conversion and bias ranges), 0.004 to 0.018 over their full
-ranges at mu_(S→W) = 1e-8. The core cap implies u-delta = mu_(S→W) /
-cap_ch ~ 7.9e-7, a factor ~1.78 below the measured central 1.40e-6,
-with total-pi quantities compared against the f_ch-converted interval
-(0.0048–0.0216 at f_ch 0.835). The neutrality deficit—every
+the cited conversion and bias ranges), 0.00635–0.00812 over the separate
+point-estimate ranges, and 0.004–0.018 over the wider transmission-CI
+sensitivity interval at mu_(S→W) = 1e-8. The core cap implies
+u-delta = mu_(S→W) / cap_ch ~ 7.9e-7, a factor ~1.78 below the measured
+central 1.40e-6, with total-pi quantities compared against the
+f_ch-converted sensitivity interval (0.0048–0.0216 at f_ch 0.835). The neutrality deficit—every
 species' distance below the plateau—is structured: the median
 census-bearing screened species realizes ~19% of the limit, the deficit
 falls with census size, and the census-tail lanternfish, at ~90%, is
 among the closest to neutral. But the GC-changing stratum does not
 saturate in the bulk, so the single-site mechanism does not account for
-the compression of typical diversity in the sampled range. Repair biases a mismatch, but
-inheritance transmits a tract; biased conversion can therefore affect
-neighboring GC-conserving variation as well. How far that coupling
-extends, and whether it accounts for the height of the plateau, is
-the question the survey leaves open.
+the compression of typical diversity in the sampled range. Repair biases a mismatch, but inheritance transmits a tract; biased
+conversion can therefore affect neighboring GC-conserving variation as
+well. On orthologous-core windows, the median geometric opportunity for
+such co-transmission is 0.490 versus 0.240 for a like-for-like random
+reference. That is an opportunity statistic, not evidence of biased
+transmission. How far the coupling extends, and whether it accounts for the
+height of the plateau, is the question the survey leaves open.
 
 All analysis code, the machine-checked Lean formalization, and
 per-species result tables are archived at
