@@ -181,8 +181,13 @@ The unbiased case $delta = 0$ (where $delta = b - 1/2$, $b =
 real regime. The GC bias is inherent to mismatch repair of heteroduplex
 mismatches; empirically $b approx 0.68$ ($delta approx 0.18$, often higher
 in hotspots). Any $delta > 0$ breaks the martingale and makes gBGC a
-directional force favoring GC, with a *discontinuity at zero*: the scaled
-strength is zero iff $delta = 0$, and positive otherwise.
+directional force favoring GC. For finite $N_e$, the scaled strength
+$gamma = 8 N_e u delta$ is continuous at zero and vanishes linearly with
+$delta$; the singular behaviour is in the order of limits. For any fixed
+$delta > 0$, $gamma$ grows without bound as $N_e$ increases, whereas at
+$delta = 0$ it is identically zero. "Always on" therefore means that no
+positive threshold in $delta$ is required, not that there is a finite-$N_e$
+jump.
 
 The word "selection-like" is deliberate. Meiotic double-strand-break
 repair does not edit a base; it copies and processes tracts. High-resolution
@@ -341,8 +346,8 @@ reconciliation; Methods).
     [birds (log mass)], [115], [$-0.466$], [$3.8 times 10^(-10)$],
     [mammals ($log N_c$)], [102], [$+0.338$], [$2.7 times 10^(-15)$],
     [mammals (log mass)], [112], [$-0.188$], [$0.142$],
-    [ray-finned fishes ($log N_c$)], [34], [$+0.0835$], [$1.8 times 10^(-3)$],
-    [ray-finned fishes (log mass)], [137], [$-0.0552$], [$0.049$],
+    [ray-finned fishes ($log N_c$)], [31], [$+0.0829$], [$3.3 times 10^(-3)$],
+    [ray-finned fishes (log mass)], [124], [$-0.0397$], [$0.171$],
   ),
   caption: [Independent-contrasts (PGLS) regressions of core
   within-individual heterozygosity on the actual-$N_c$ and body-mass axes,
@@ -403,6 +408,15 @@ a theory test: the ceiling acts through $N_e$, and a single
 GC-changing share cannot convert it into a total-$pi$ bound. Full
 sensitivity fits are in Supplementary Results.
 
+The fitted height is robust to the alignment set; the exact empirical
+limit is not. Repeating the upper-quantile fits on the 274 species shared
+by the legacy and current compartment tables gives a total-face asymptote
+of $0.01497$ versus $0.01480$ (a 1.1% relative change), while the W/S
+asymptote moves from $0.01215$ to $0.01254$. The highest observed total
+value, _Spea bombifrons_, moves from $0.01643$ to $0.01690$, slightly above
+the legacy $L = 0.0165$. I therefore report both alignment sets rather than
+attach false precision to the empirical limit (Supplementary Results).
+
 #figure(
   placement: top,
   image("results/vgp500/v1/figs/fig03_ceiling_quantile_fit.pdf", width: 100%),
@@ -435,8 +449,13 @@ birds ($+0.98$; all $p < 10^(-28)$): the class *mix* of standing
 variation is conserved along the population-size axis, where the
 single-site ceiling requires the touchable class to decouple. On the
 screened core strata the two components rise at $+0.131$ and $+0.124$
-per decade ($n = 192$); above $N_c = 10^7$ they rise at $+0.258$ and
-$+0.250$ ($n = 82$; both $p < 0.02$). Nothing saturates in the bulk. The limit fit locates an upper-envelope
+per decade ($n = 192$). Above $N_c = 10^7$ the point estimates are
+$+0.258$ and $+0.250$ ($n = 82$; both $p < 0.02$), but that high-census
+significance is sensitive to one species: excluding _Pipistrellus
+pipistrellus_ gives $+0.135$ ($p = 0.204$) and $+0.140$ ($p = 0.157$)
+($n = 81$). The robust result is the near-one-to-one coupling of the two
+strata, not significant growth in the high-census segment. The limit fit
+locates an upper-envelope
 fingerprint at the frontier rather than in the bulk: the maxima of the
 GC-changing stratum are approximately flat, but only Spea touches
 $pi_"ch" = 0.0127$ and the top-diversity species span $approx
@@ -746,8 +765,9 @@ species table and tree, with $pi_"ch"$ and $pi_"co"$ taken from the
 orthologous-core compartment rather than from whole-genome class counts.
 The screened fits use 192 species; the $N_c > 10^7$ subsets use 82.
 `analysis/ws_stratified_core.R` writes
-`results/vgp500/v1/pgls/ws_stratified_core_results.tsv` and
-`ws_stratified_core_ne_axis.tsv`. The earlier whole-genome regression is
+`results/vgp500/v1/pgls/ws_stratified_core_results.tsv`,
+`ws_stratified_core_ne_axis.tsv` and the high-census
+`ws_core_high_census_sensitivity.tsv`. The earlier whole-genome regression is
 a sensitivity analysis, not the core estimator; its inputs and outputs
 are retained in Supplementary Methods.
 
@@ -795,10 +815,10 @@ per-species statistic is the conserving-site-weighted mean of
 $q(a,b)$; directions and then pairs are pooled by the same weights. One
 assembly pair has no resolved species label and is retained as `?`, not
 assigned a clade. The random-spacing reference replaces the observed
-nearest-neighbour
-distances with independent exponentials at a rate equal to the
-whole-genome GC-changing heterozygosity; it is a descriptive Poisson
-benchmark, not a fitted model. No parameter of the
+nearest-neighbour distances with independent exponentials at a rate equal
+to the whole-genome or core GC-changing heterozygosity, matching the
+statistic under comparison; it is a descriptive Poisson benchmark, not a
+fitted model. No parameter of the
 plateau fit enters the calculation.
 
 == Census-axis substitution fit

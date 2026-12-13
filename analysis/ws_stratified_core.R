@@ -69,3 +69,13 @@ ne_res$slope <- signif(ne_res$slope, 4); ne_res$p <- signif(ne_res$p, 3)
 print(ne_res, row.names=FALSE)
 write.table(ne_res, "results/vgp500/v1/pgls/ws_stratified_core_ne_axis.tsv",
             sep="\t", row.names=FALSE, quote=FALSE)
+
+# High-census sensitivity to the most influential bat.
+no_bat <- d[d$flag == 0 & !grepl("^Pipistrellus pipistrellus", d$species), ]
+sens <- rbind(fit_one(no_bat, "pi_ch", "screened_no_pipistrellus"),
+              fit_one(no_bat, "pi_co", "screened_no_pipistrellus"))
+sens$slope <- signif(sens$slope, 4); sens$p <- signif(sens$p, 3)
+sens$high_slope <- signif(sens$high_slope, 4); sens$high_p <- signif(sens$high_p, 3)
+print(sens, row.names=FALSE)
+write.table(sens, "results/vgp500/v1/pgls/ws_core_high_census_sensitivity.tsv",
+            sep="\t", row.names=FALSE, quote=FALSE)

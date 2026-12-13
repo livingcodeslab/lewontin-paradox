@@ -5,8 +5,8 @@ aves:lognc	118	0.1192	5.68e-11
 aves:logmass	115	-0.4663	3.83e-10
 mammalia:lognc	102	0.3377	2.74e-15
 mammalia:logmass	112	-0.1878	0.142
-ray-finned:lognc	34	0.08351	0.00176
-ray-finned:logmass	137	-0.05521	0.0491
+ray-finned:lognc	31	0.08285	0.00327
+ray-finned:logmass	124	-0.03967	0.171
 reptilia:lognc	17	0.04866	0.54
 reptilia:logmass	33	-0.09154	0.509
 amphibia:lognc	4	NA	NA

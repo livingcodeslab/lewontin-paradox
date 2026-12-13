@@ -1045,6 +1045,37 @@ well.
 
 
 
+== Alignment-set sensitivity of the upper-quantile fits
+
+The same current-PAF window census used for the core-restricted tract
+calculation also tests the robustness of the fitted height. The following
+values are from `analysis/alignment_sensitivity.R`, which fits the
+upper-quantile curve independently in each compartment table on the 274
+species present in both tables and the census data. They are not two
+fits to the same rows.
+
+#figure(
+  table(
+    columns: (auto, auto, auto),
+    align: center,
+    table.header([*quantity*], [*legacy alignments*], [*current PAFs*]),
+    [species], [274], [274],
+    [total-$pi$ asymptote], [0.014966], [0.014804],
+    [W/S asymptote], [0.012155], [0.012541],
+    [highest total $pi$], [0.016427], [0.016895],
+    [highest W/S $pi$], [0.012659], [0.013061],
+  ),
+  caption: [Alignment-set sensitivity of the upper-quantile fits on the
+  274 shared census-bearing species. The total asymptote moves by 1.1%
+  relative and the W/S asymptote by 3.2%; the maximum observed total value
+  (both _Spea bombifrons_) moves above the legacy $L = 0.0165$. The W/S
+  fit on all 275 legacy species, without the common-species restriction,
+  is $0.012176$ (`ceiling_quantile_fit.tsv`).
+  `analysis/alignment_sensitivity.R`;
+  `results/vgp500/v1/swdef_audit/alignment_sensitivity.tsv`.],
+) <tab_alignment_sensitivity>
+
+
 = Supplementary methods
 
 Detailed estimators, sensitivity fits, and the proof inventory supporting

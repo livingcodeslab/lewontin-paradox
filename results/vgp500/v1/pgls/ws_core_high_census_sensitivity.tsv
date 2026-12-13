@@ -1,0 +1,3 @@
+set	stratum	n	slope	p	high_n	high_slope	high_p
+screened_no_pipistrellus	pi_ch	191	0.1242	5.92e-05	81	0.1354	0.204
+screened_no_pipistrellus	pi_co	191	0.119	3.9e-05	81	0.1402	0.157

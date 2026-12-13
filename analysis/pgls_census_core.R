@@ -27,7 +27,8 @@ groups <- list(
   ALL = d,
   aves = d[d$clade == "Birds", ],
   mammalia = d[d$clade == "Mammals", ],
-  `ray-finned` = d[d$clade == "Fish", ],
+  `ray-finned` = d[d$clade == "Fish" &
+                  !d$clade_raw %in% c("Elasmobranchii", "Petromyzonti"), ],
   reptilia = d[d$clade == "Reptiles", ],
   amphibia = d[d$clade == "Amphibians", ]
 )

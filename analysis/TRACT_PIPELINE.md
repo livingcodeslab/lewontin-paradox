@@ -72,6 +72,7 @@ Rscript analysis/tract_opportunity.R
 Rscript analysis/fig18_tract_opportunity.R
 Rscript analysis/ws_stratified_core.R
 Rscript analysis/pgls_census_core.R
+Rscript analysis/alignment_sensitivity.R
 ```
 
 `ws_stratified_core.R` and `pgls_census_core.R` use only the committed
