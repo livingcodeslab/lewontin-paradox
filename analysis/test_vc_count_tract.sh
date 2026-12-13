@@ -37,17 +37,23 @@ PY
 bgzip -f "$T/q.fa"; bgzip -f "$T/t.fa"; bgzip -f "$T/a.paf"
 samtools faidx "$T/q.fa.gz"; samtools faidx "$T/t.fa.gz"
 "$BIN" "$T/a.paf.gz" "$T/q.fa.gz" "$T/t.fa.gz" > "$T/out.tsv"
-python3 - "$T/out.tsv" <<'PY'
+for c in T1 T2 T3 T4; do printf '%s\t0\t1000000\t1\n' "$c"; done > "$T/core.bed"
+"$BIN" "$T/a.paf.gz" "$T/q.fa.gz" "$T/t.fa.gz" 20 8000000 target \
+    "$T/core.bed" 1000000 > "$T/out_core.tsv"
+python3 - "$T/out.tsv" "$T/out_core.tsv" <<'PY'
 import collections, math, sys
-h=collections.Counter()
-for line in open(sys.argv[1]):
-    p=line.rstrip('\n').split('\t')
-    if p[0]=='tract': h[(int(p[1]),int(p[2]))]=int(p[3])
+def load(path, kind):
+    h=collections.Counter()
+    for line in open(path):
+        p=line.rstrip('\n').split('\t')
+        if p[0]==kind: h[(int(p[1]),int(p[2]))]=int(p[3])
+    return h
 def b(d): return 25 if d<=0 else int(math.log10(d)*4)+1
 # Q2 is a different query contig with one GC-conserving variant and no
 # W/S neighbour: it must contribute only (none,none), never leak into Q.
 expected=collections.Counter({(b(100),b(400)):1,(b(400),b(100)):1,
                              (b(100),25):1,(25,25):1})
-assert h==expected, f'histogram {dict(h)} != {dict(expected)}'
-print('vc_count_tract coordinate test: PASS')
+assert load(sys.argv[1],'tract')==expected, 'all-site histogram/boundary regression'
+assert load(sys.argv[2],'core_tract')==expected, 'core-mask histogram regression'
+print('vc_count_tract coordinate + core-mask test: PASS')
 PY

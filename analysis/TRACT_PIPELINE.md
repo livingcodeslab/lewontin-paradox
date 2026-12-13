@@ -1,0 +1,82 @@
+# Tract-opportunity and core-stratification pipeline
+
+The tract calculation is a **re-processing of existing exact-1:1 PAFs**, not
+an alignment generation step. All scripts needed for the window masks and
+tract histograms live in this directory. Large alignments and FASTAs remain
+at the paths shown below.
+
+## 1. Build the two counters
+
+```bash
+bash analysis/build_vc_count_tract.sh
+bash analysis/build_window_classes.sh
+```
+
+## 2. Build the window census from the current PAFs
+
+```bash
+bash analysis/run_tract_windows.sh results/vgp500/v1/tract_work/windows 16
+```
+
+`run_tract_windows.sh` uses the authoritative directions in each pair's
+`.complete.json`, resolves the same assemblies as the tract pass, and calls
+`swdef_win_worker.sh` with `WINDOW_BASES=1000000` and
+`WINDOW_SUFFIX=.win`. One `.win` file is written per direction. Do not use
+the older `rows_win1` files here: they were generated from
+`results/pairs_swdef`, a different alignment set with incomplete coverage
+of the current PAFs.
+
+## 3. Classify windows and make core masks
+
+```bash
+python3 analysis/core_mask.py \
+  --all-dir results/vgp500/v1/tract_work/windows \
+  --outdir results/vgp500/v1/tract_work/core_masks \
+  --summary results/vgp500/v1/swdef_audit/current_core_mask_species_summary.tsv
+python3 analysis/compare_core_masks.py
+```
+
+`core_mask.py` applies the `two_compartment.R` rule to each direction:
+`core = density <= 2*d0`, `fringe = density > 2*d0 and ts >= ts0-0.05`,
+otherwise `junk`. The comparison file
+`swdef_audit/core_mask_current_vs_legacy.tsv` reports how the current-PAF
+compartments differ from the legacy summary; they are not silently
+substituted for one another.
+
+The classifier itself was checked against the legacy window files
+(`results/vgp500/v1/swdef_audit/core_mask_validation.txt`): all 511 legacy
+species and all 14 compartment metrics agree to better than
+$1.3\times10^{-13}$ relative error.
+
+## 4. Recompute all-site and core-only tract histograms
+
+```bash
+PARTS=results/vgp500/v1/tract_work/parts \
+MASK_DIR=results/vgp500/v1/tract_work/core_masks \
+  bash analysis/run_tract_opportunity.sh \
+  results/vgp500/v1/tract_work/tract_opportunity.tsv 16
+cp results/vgp500/v1/tract_work/tract_opportunity.tsv.gz \
+   results/vgp500/v1/tract_opportunity.tsv.gz
+```
+
+The runner validates every direction against `.complete.json`, checks that
+core sites do not exceed all sites, and writes both `tract` and
+`core_tract` histograms. A mixed-strand/two-contig synthetic regression test
+(`analysis/test_vc_count_tract.sh`) guards the coordinate and contig-boundary
+logic, including the core mask channel.
+
+## 5. Aggregate and plot
+
+```bash
+Rscript analysis/tract_opportunity.R
+Rscript analysis/fig18_tract_opportunity.R
+Rscript analysis/ws_stratified_core.R
+Rscript analysis/pgls_census_core.R
+```
+
+`ws_stratified_core.R` and `pgls_census_core.R` use only the committed
+figure table and official tree. The legacy whole-genome analyses are
+`run_pgls_vgptree_swdef.R` (input snapshot
+`results/vgp500/v1/dataset/analysis_dataset_swdef_legacy.tsv`) and
+`ws_stratified_ceiling.R`; their numbers are sensitivities, not core-stratum
+estimates.

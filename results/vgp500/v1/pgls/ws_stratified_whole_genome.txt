@@ -1,0 +1,30 @@
+Warning message:
+In FOO(lab[k]) : NAs introduced by coercion
+
+=== screened (flagged excluded) (n with Nc = 210) ===
+GC-conserving stratum        n=200 | PGLS slope +0.1357 (p=1.13e-12) | high-Nc(>1e7) n=84 slope +0.1019 (p=0.031) | median hi-Nc pi=0.00111
+GC-changing stratum          n=200 | PGLS slope +0.1582 (p=1.29e-14) | high-Nc(>1e7) n=84 slope +0.1539 (p=0.00121) | median hi-Nc pi=0.00507
+stratum x log10Nc interaction (OLS species-level): slope diff -0.0017 (p=0.923) [conserving minus reference]
+PGLS log10(pi_ch/pi_co) ~ log10Nc: slope +0.0225 (p=4.71e-08), n=199  [ceiling predicts negative]
+  mammalia  n= 68 ratio slope +0.0275 (p=3.94e-06)
+  aves      n= 62 ratio slope +0.0087 (p=0.407)
+  fish      n= 32 ratio slope -0.0050 (p=0.158)
+PGLS log10(pi_ch) ~ log10(Ne_gc) per clade [ceiling predicts slope 0]:
+  fish      n=132 slope +0.9391 (p=2.08e-82) | Ne span 1.5 orders
+  mammalia  n= 80 slope +1.0166 (p=5e-73) | Ne span 1.3 orders
+  aves      n= 65 slope +0.9077 (p=1.59e-31) | Ne span 1.2 orders
+ratio medians: low-Nc n=124 4.068 | high-Nc n=86 4.274
+
+=== all species (n with Nc = 298) ===
+GC-conserving stratum        n=285 | PGLS slope +0.0844 (p=1.13e-09) | high-Nc(>1e7) n=113 slope +0.0678 (p=0.0623) | median hi-Nc pi=0.00125
+GC-changing stratum          n=285 | PGLS slope +0.0948 (p=2.25e-13) | high-Nc(>1e7) n=113 slope +0.0574 (p=0.122) | median hi-Nc pi=0.00529
+stratum x log10Nc interaction (OLS species-level): slope diff -0.0072 (p=0.624) [conserving minus reference]
+PGLS log10(pi_ch/pi_co) ~ log10Nc: slope +0.0104 (p=0.0153), n=284  [ceiling predicts negative]
+  mammalia  n= 95 ratio slope +0.0098 (p=0.0334)
+  aves      n=113 ratio slope -0.0014 (p=0.881)
+  fish      n= 33 ratio slope -0.0040 (p=0.272)
+PGLS log10(pi_ch) ~ log10(Ne_gc) per clade [ceiling predicts slope 0]:
+  fish      n=132 slope +0.9391 (p=2.08e-82) | Ne span 1.5 orders
+  mammalia  n= 80 slope +1.0166 (p=5e-73) | Ne span 1.3 orders
+  aves      n= 65 slope +0.9077 (p=1.59e-31) | Ne span 1.2 orders
+ratio medians: low-Nc n=182 3.717 | high-Nc n=116 3.961

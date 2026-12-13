@@ -1,0 +1,5 @@
+set	stratum	n	slope	p	high_n	high_slope	high_p
+all	pi_ch	275	0.2183	2.49e-25	109	0.04804	0.464
+all	pi_co	275	0.2117	5.87e-26	109	0.0427	0.491
+screened	pi_ch	192	0.1308	2.72e-05	82	0.2583	0.0117
+screened	pi_co	192	0.1249	1.79e-05	82	0.2499	0.00854

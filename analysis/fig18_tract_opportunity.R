@@ -29,55 +29,60 @@ random_opportunity <- function(rho, model) {
   }, 0)
 }
 
-med <- median(q$human_2comp)
-pa <- ggplot(q, aes(human_2comp)) +
+q <- q[is.finite(q$core_human_2comp), ]
+med <- median(q$core_human_2comp)
+pa <- ggplot(q, aes(core_human_2comp)) +
   geom_histogram(bins = 28, fill = "grey65", colour = "white", linewidth = 0.2) +
   geom_vline(xintercept = med, linetype = "dashed", linewidth = 0.45,
              colour = "grey20") +
-  annotate("text", x = med + 0.02, y = Inf, label = "median",
+  annotate("text", x = med + 0.02, y = Inf, label = "core median",
            hjust = 0, vjust = 1.5, size = 2.1, colour = "grey20") +
   scale_x_continuous(expand = expansion(mult = c(0, 0.02))) +
   coord_cartesian(xlim = c(0, 1)) +
   labs(x = "P(tract also carries a W/S mismatch | focal covered)",
-       y = "species", title = "A  Tract-sharing opportunity across species") +
+       y = "species", title = "A  Core tract-sharing opportunity") +
   theme_lewontin()
 
 long <- do.call(rbind, lapply(names(tract_models), function(nm)
-  data.frame(model = model_lab[[nm]], q = q[[nm]])))
-long$model <- factor(long$model, levels = model_lab[c("short_only",
-  "mean_only", "human_2comp", "long_shift")])
-pb <- ggplot(long, aes(model, q)) +
-  geom_boxplot(width = 0.58, fill = "grey90", colour = "grey25",
-               outlier.size = 0.45, linewidth = 0.35) +
+  rbind(data.frame(model = model_lab[[nm]], compartment = "all-site", q = q[[nm]]),
+        data.frame(model = model_lab[[nm]], compartment = "core", q = q[[paste0("core_", nm)]]))))
+long$label <- factor(paste(long$model, long$compartment, sep = "\n"),
+                     levels = as.vector(t(outer(model_lab[c("short_only",
+                       "mean_only", "human_2comp", "long_shift")],
+                       c("all-site", "core"), paste, sep = "\n"))))
+pb <- ggplot(long, aes(label, q, fill = compartment)) +
+  geom_boxplot(width = 0.62, colour = "grey25", outlier.size = 0.4,
+               linewidth = 0.3, show.legend = FALSE) +
+  scale_fill_manual(values = c("all-site" = "grey82", "core" = CLADE_COL[["Fish"]])) +
   scale_y_continuous(limits = c(0, 1)) +
   labs(x = NULL, y = "tract-sharing opportunity",
-       title = "B  Tract-length sensitivity") +
-  theme_lewontin() + theme(axis.text.x = element_text(angle = 25, hjust = 1))
+       title = "B  All-site and core sensitivity") +
+  theme_lewontin() + theme(axis.text.x = element_text(angle = 30, hjust = 1))
 
 ## Species for which the shared figure table supplies a W/S density.
-pc_dat <- q[is.finite(q$pi_ch_wg) & q$pi_ch_wg > 0, ]
+pc_dat <- q[is.finite(q$pi_ch_core) & q$pi_ch_core > 0, ]
 pc_dat$clade <- factor(pc_dat$clade, levels = CLADE_ORDER)
-curve <- data.frame(pi_ch_wg = 10^seq(log10(min(pc_dat$pi_ch_wg)),
-                                      log10(max(pc_dat$pi_ch_wg)), length.out = 200))
-curve$q <- random_opportunity(curve$pi_ch_wg, tract_models$human_2comp)
-pc <- ggplot(pc_dat, aes(pi_ch_wg, human_2comp)) +
-  geom_line(data = curve, aes(pi_ch_wg, q), inherit.aes = FALSE,
+curve <- data.frame(pi_ch_core = 10^seq(log10(min(pc_dat$pi_ch_core)),
+                                        log10(max(pc_dat$pi_ch_core)), length.out = 200))
+curve$q <- random_opportunity(curve$pi_ch_core, tract_models$human_2comp)
+pc <- ggplot(pc_dat, aes(pi_ch_core, core_human_2comp)) +
+  geom_line(data = curve, aes(pi_ch_core, q), inherit.aes = FALSE,
             colour = "grey20", linewidth = 0.55) +
-  annotate("text", x = max(curve$pi_ch_wg),            y = 0.06,
-            label = "random-spacing reference", hjust = 1, size = 2.1,
+  annotate("text", x = max(curve$pi_ch_core), y = 0.06,
+            label = "core random-spacing reference", hjust = 1, size = 2.1,
             colour = "grey20") +
   geom_point(aes(colour = clade), size = 1.05, alpha = 0.7, stroke = 0) +
   scale_x_log10(labels = label_log()) +
   scale_y_continuous(limits = c(0, 1)) +
   clade_scale +
-  labs(x = expression(paste("whole-genome GC-changing heterozygosity ", pi[ch])),
-       y = "tract-sharing opportunity",
-       title = "C  Tract-sharing opportunity vs random-spacing reference") +
+  labs(x = expression(paste("core GC-changing heterozygosity ", pi[ch])),
+       y = "core tract-sharing opportunity",
+       title = "C  Core opportunity vs the like-for-like random reference") +
   theme_lewontin()
 
 fig <- (pa | pb) / pc + plot_layout(heights = c(1, 1.15), guides = "collect") &
   theme(legend.position = "bottom", legend.direction = "horizontal")
 save_fig(fig, "results/vgp500/v1/figs/fig18_tract_opportunity.pdf",
          width_mm = 180, height_mm = 150)
-cat(sprintf("wrote fig18_tract_opportunity.pdf (%d species; random reference n=%d)\n",
+cat(sprintf("wrote fig18_tract_opportunity.pdf (%d species; core reference n=%d)\n",
             nrow(q), nrow(pc_dat)))

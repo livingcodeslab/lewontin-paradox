@@ -52,12 +52,12 @@
   central value $0.0071$. The GC-changing stratum does not saturate in the
   bulk, however, so the single-site mechanism does not explain typical
   diversity. We therefore measured the opportunity for tract-coupled
-  inheritance from observed heterozygote spacing. Conditional on a
-  conversion tract covering a GC-conserving variant, the estimated median
-  probability that it also carries a W/S mismatch is $0.637$ across 515
-  species, exceeding the random-spacing reference in all 509 species with a
-  W/S density. This establishes geometric opportunity, not biased
-  transmission. What sets the plateau's height, and the class-blind
+  inheritance from observed heterozygote spacing. Conditional on a tract
+  covering a GC-conserving variant in the orthologous-core compartment, the
+  estimated median probability that it also carries a W/S mismatch is $0.490$
+  across 514 species; every one exceeds a like-for-like random-spacing
+  reference (median $0.240$). This establishes geometric opportunity, not
+  biased transmission. What sets the plateau's height, and the class-blind
   compression below it, remains open.
 ]
 
@@ -310,9 +310,9 @@ elevated in both species. The core cap implies
 $u delta = mu_(S arrow W) \/ "cap"_(c h) approx 7.9 times 10^(-7)$—
 a height budget, not a point-central agreement.
 
-On the actual-$N_c$ axis, $pi$ rises with $N_c$ overall (power-law slope
-$+0.090$, $p = 3.4 times 10^(-18)$). Because class membership is
-phylogenetically clumped, we re-estimated the relationships by
+On the actual-$N_c$ axis, core $pi$ rises with $N_c$ overall. Because
+class membership is phylogenetically clumped, we re-estimated the
+relationships by
 independent contrasts on the official VGP Phase 1 tree, pruned to the
 512 of our species it contains (99.8% name match after synonym
 reconciliation; Methods).
@@ -322,22 +322,22 @@ reconciliation; Methods).
     columns: (auto, auto, auto, auto),
     align: center,
     table.header([*group*], [*n*], [*PGLS slope*], [*p*]),
-    [all vertebrates ($log N_c$)], [275], [$+0.097$], [$3.2 times 10^(-16)$],
-    [all vertebrates (log mass)], [429], [$-0.046$], [$4 times 10^(-9)$],
-    [birds ($log N_c$)], [118], [$+0.094$], [$3 times 10^(-10)$],
-    [birds (log mass)], [121], [$-0.356$], [$1 times 10^(-8)$],
-    [mammals ($log N_c$)], [102], [$+0.108$], [$2 times 10^(-6)$],
-    [mammals (log mass)], [119], [$-0.041$], [$5 times 10^(-4)$],
-    [ray-finned fishes ($log N_c$)], [31], [$+0.085$], [$2 times 10^(-5)$],
-    [ray-finned fishes (log mass)], [122], [$-0.066$], [$5 times 10^(-4)$],
+    [all vertebrates ($log N_c$)], [275], [$+0.217$], [$1.8 times 10^(-25)$],
+    [all vertebrates (log mass)], [413], [$-0.164$], [$3.5 times 10^(-4)$],
+    [birds ($log N_c$)], [118], [$+0.119$], [$5.7 times 10^(-11)$],
+    [birds (log mass)], [115], [$-0.466$], [$3.8 times 10^(-10)$],
+    [mammals ($log N_c$)], [102], [$+0.338$], [$2.7 times 10^(-15)$],
+    [mammals (log mass)], [112], [$-0.188$], [$0.142$],
+    [ray-finned fishes ($log N_c$)], [34], [$+0.0835$], [$1.8 times 10^(-3)$],
+    [ray-finned fishes (log mass)], [137], [$-0.0552$], [$0.049$],
   ),
-  caption: [Independent-contrasts (PGLS) regressions of $log_(10) pi$ on the
-  actual-$N_c$ and body-mass axes, on the official VGP Phase 1 tree pruned
-  to the primary set.],
+  caption: [Independent-contrasts (PGLS) regressions of core
+  within-individual heterozygosity on the actual-$N_c$ and body-mass axes,
+  on the official VGP Phase 1 tree. `analysis/pgls_census_core.R`.],
 )
 
-The rise is robust across classes and across dated class-level trees,
-while every slope remains far below the neutral expectation of unity.
+The rise is robust across classes, while every census slope remains far
+below the neutral expectation of unity.
 The central W/S value is exceeded by 23 of 275 species and is therefore
 not a bound; the upper envelope stays within the measured range. The
 mass axis is only an inverse census proxy, and its class-internal
@@ -416,16 +416,14 @@ phylogenetically corrected.
 
 Under the single-site assumption the prediction fails in every clade.
 On the theory-native axis—the conversion-immune $N_e$ built from
-$pi_"co"$—the GC-changing component scales one-to-one with the immune
-component in fishes ($+0.94$ per decade, $p = 2 times 10^(-82)$),
-mammals ($+1.02$, $p = 5 times 10^(-73)$) and birds ($+0.91$, $p = 2
-times 10^(-31)$): the class *mix* of standing variation is conserved
-along the entire population-size axis, where the single-site ceiling
-requires the touchable class to decouple. Against census size, the
-touchable stratum rises *steeper* than the immune one ($+0.158$ vs
-$+0.136$ per decade) and does not attenuate at high $N_c$ (high-$N_c$
-segment $+0.154$, $p = 0.001$, vs $+0.102$, $p = 0.031$). Nothing
-saturates in the bulk. The limit fit locates an upper-envelope
+$pi_"co"$—the core GC-changing component scales approximately one-to-one
+with the immune component in fishes ($+0.94$), mammals ($+1.08$) and
+birds ($+0.98$; all $p < 10^(-28)$): the class *mix* of standing
+variation is conserved along the population-size axis, where the
+single-site ceiling requires the touchable class to decouple. On the
+screened core strata the two components rise at $+0.131$ and $+0.124$
+per decade ($n = 192$); above $N_c = 10^7$ they rise at $+0.258$ and
+$+0.250$ ($n = 82$; both $p < 0.02$). Nothing saturates in the bulk. The limit fit locates an upper-envelope
 fingerprint at the frontier rather than in the bulk: the maxima of the
 GC-changing stratum are approximately flat, but only Spea touches
 $pi_"ch" = 0.0127$ and the top-diversity species span $approx
@@ -470,33 +468,46 @@ conversion tract covering the variant also carries a W/S mismatch is
 $q(a,b) = K(a) + K(b) - K(a+b)$, with $K$ defined in Methods. Evaluating
 this over the observed nearest-neighbour distances gives one number per
 species: the opportunity for biased repair elsewhere in the tract to
-influence what is transmitted at the focal site. Across 515 species the
-median opportunity under the human two-component tract model is 0.637
-(IQR 0.575--0.685); the four tract-length models give medians from 0.562
-to 0.752 (527 pairs; Fig. 4A,B). For the 509
-species with a whole-genome W/S density, the
-homogeneous-spacing reference has median 0.301 (IQR 0.252--0.349), and
-observed spacing exceeds it in 509 of 509 (Fig. 4C).
+influence what is transmitted at the focal site.
+
+#figure(
+  placement: top,
+  image("results/vgp500/v1/figs/fig18_tract_opportunity.pdf", width: 100%),
+  caption: [Tract-sharing opportunity. For a GC-conserving variant with
+  nearest GC-changing neighbours at $a$ and $b$, $q(a,b) = K(a) + K(b) -
+  K(a+b)$ is the probability that a covering tract also carries a W/S
+  mismatch. _A:_ core distribution under the human two-component geometric
+  tract model (means 16.9 and 724.7 bp; long-component fraction 0.00525),
+  median marked. _B:_ all-site and core sensitivities (short-only,
+  mean-matched, human two-component and 2%-long). _C:_ core opportunity
+  against core $pi_"ch"$; the black curve is the like-for-like
+  homogeneous-Poisson spacing reference, not a fit. Clade colours follow
+  the shared table where available; remaining species are grey. Opportunity
+  is not evidence of biased transmission.],
+) <fig_tract_opportunity>
+
+
+#block(breakable: false)[
+The compartment matters. On all aligned windows the median opportunity is
+$0.634$, but this statistic is positively associated with the saturated-junk
+fraction (Spearman $rho = 0.539$). A fresh window census on the same PAFs,
+with both focal sites and neighbours restricted to the orthologous-core
+compartment, lowers the median to $0.490$ across 514 species (IQR
+$0.424$--$0.573$); one species has no classifiable core windows. The
+tract-model sensitivities give medians from $0.392$ to $0.642$
+(Fig. 4A,B). Every one of the 514 species exceeds the like-for-like
+random-spacing reference, whose median is $0.240$ (Fig. 4C). On the 191
+screened census-bearing species with core estimates, the median is
+$0.471$ against a reference median of $0.242$.
+]
+
+#block(breakable: false)[
 This is an opportunity, not evidence of biased transmission: it measures
 where a tract can couple the two strata. The falsifiable prediction is
 that high-opportunity species should show greater tract-scale coupling of
 GC-changing and GC-conserving genealogies, even where the stratum ratio
 shows no net GC bias.
-
-#figure(
-  placement: top,
-  image("results/vgp500/v1/figs/fig18_tract_opportunity.pdf", width: 100%),
-  caption: [Tract-sharing opportunity. For each GC-conserving variant, the
-  nearest GC-changing neighbours give $q(a,b) = K(a) + K(b) - K(a+b)$, the
-  probability that a covering tract also carries a W/S mismatch. _A:_
-  distribution across 515 species under the human two-component geometric
-  tract model (means 16.9 and 724.7 bp; long-component fraction 0.00525),
-  with the median marked. _B:_ short-only, mean-matched and 2%-long
-  sensitivities. _C:_ observed opportunity against whole-genome $pi_"ch"$;
-  the black curve is a homogeneous-Poisson spacing reference, not a fit.
-  Clade colours follow the shared table where available; remaining species
-  are grey. Opportunity is not evidence of biased transmission.],
-) <fig_tract_opportunity>
+]
 
 = Discussion
 
@@ -548,25 +559,26 @@ but why there is an upper edge and why species sit below it.
 The tract calculation measures an opportunity for hitchhiking, not a
 realized transmission bias. Conditional on a conversion tract covering a
 GC-conserving variant, $q(a,b)$ is the probability that the same tract also
-covers at least one W/S mismatch. The median $q = 0.637$ (@fig_tract_opportunity) therefore says that
-the geometric substrate for coupled transmission is common: in most such
+covers at least one W/S mismatch. The median core $q = 0.490$
+(@fig_tract_opportunity) therefore says that the geometric substrate for
+coupled transmission is common but not ubiquitous: in roughly half of such
 tracts, biased repair has a mismatch at which it could act. It does not say
 that repair acts there, that a donor is chosen, or that the passenger allele
 is transmitted more often. It is not a per-generation conversion rate, an
 estimate of $delta$, or evidence that any fraction of GC-conserving
 diversity is governed by gBGC.
 
-The generous reading is that this removes the sparsity objection to the
+The generous reading is that this weakens the sparsity objection to the
 tract-level mechanism. A GC-conserving allele can ride with a W/S mismatch
 whose repair is biased; phase reversal then changes the passenger's
 genealogy without requiring a net allelic preference at the passenger
-site. The observed spacing makes that configuration about twice as
-available as the homogeneous-spacing reference, and the sensitivity
-analyses put the median opportunity above one half under every tract model
-considered. Near-one-to-one scaling of the two strata, or cancellation of
-the effect in their ratio, therefore does not count against the mechanism.
-The prediction is correspondingly concrete: high-$q$ species should show
-greater tract-scale coupling of GC-changing and GC-conserving genealogies.
+site. Core spacing makes that configuration about twice as available as
+the like-for-like random reference, and it is not an artifact of the
+saturated-junk compartment. Near-one-to-one scaling of the two strata, or
+cancellation of the effect in their ratio, therefore does not count against
+the mechanism. The prediction is correspondingly concrete: high-$q$
+species should show greater tract-scale coupling of GC-changing and
+GC-conserving genealogies.
 
 The minimal reading is that this is a spacing statistic, and nothing more.
 Exceeding a Poisson reference demonstrates clustering, not its cause;
@@ -667,16 +679,19 @@ are the report, not an exclusion device.
 
 == Stratified ceiling test
 
-Per species, $pi_"ch"$ (GC-changing
-mismatches per aligned column: AG+CT+AC+GT) and $pi_"co"$
-(GC-conserving: AT+CG) are computed from the same census; regressions use
-independent contrasts on the official VGP tree, on the core strata
-(saturated-junk compartment excluded by the partition). The legacy
-variant-class table is row-eroded (only 188/1042 rows retain the
-f21-consistent layout); every read therefore uses
-`species_rates_from_counts.tsv`, built on the two authoritative sum rules
-(1038/1042 rows pass), not positional columns. Code:
-#link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/analysis/ws_stratified_ceiling.R")[analysis/ws\_stratified\_ceiling.R].
+The total-diversity census regression (Table 1) uses core $pi_"total"$
+from the committed figure table
+(`results/vgp500/v1/swdef_audit/figure_data_species.tsv`), with
+independent contrasts on the official VGP tree
+(`analysis/pgls_census_core.R`). The stratified tests use the same
+species table and tree, with $pi_"ch"$ and $pi_"co"$ taken from the
+orthologous-core compartment rather than from whole-genome class counts.
+The screened fits use 192 species; the $N_c > 10^7$ subsets use 82.
+`analysis/ws_stratified_core.R` writes
+`results/vgp500/v1/pgls/ws_stratified_core_results.tsv` and
+`ws_stratified_core_ne_axis.tsv`. The earlier whole-genome regression is
+a sensitivity analysis, not the core estimator; its inputs and outputs
+are retained in Supplementary Methods.
 
 == Tract-sharing opportunity
 
@@ -690,9 +705,17 @@ query-forward coordinates. For every GC-conserving heterozygote, the
 pass finds the nearest GC-changing heterozygote on each side and
 accumulates the joint $(a,b)$ distance histogram: 24 logarithmic bins
 (four per decade) plus an edge bin, with one-sided and no-neighbour
-sites retained. A mixed-strand, shuffled-record synthetic alignment
-with an independently constructed histogram is the regression test
-(`analysis/test_vc_count_tract.sh`).
+sites retained. For the core-restricted calculation, a 1 Mb window census
+is regenerated from the same PAFs (`analysis/run_tract_windows.sh`) and
+classified with the compartment rule (`analysis/core_mask.py`); only
+core focal sites and core neighbours enter the second histogram. The
+classifier reproduces the legacy compartment metrics on the legacy
+windows; masks for the tract calculation use the current PAFs, and the
+difference is quantified in Supplementary Methods. A mixed-strand,
+shuffled-record, two-contig synthetic alignment with a full-core mask is
+the regression test (`analysis/test_vc_count_tract.sh`), and a
+contiguity check rejects query contigs that reappear after another
+contig.
 
 For a tract-length distribution $L$, let
 $K(d) = E[(L-d)_+] slash E[L]$, the probability that a tract covering a
@@ -778,11 +801,10 @@ branch lengths in expected substitutions per site), matching 512 of our
 514 species after synonym reconciliation (99.8%; the name map ships with
 the results). Independent contrasts use these branch lengths directly—substitution-unit lengths are the natural scale for normalizing
 contrasts in $pi$, itself a substitution-scale quantity; regressions
-through contrasts are forced through the origin. As a sensitivity check
-we repeat every regression on dated class-level trees (mammals: Upham et
-al. 2019; birds: McTavish et al. 2025; ray-finned fishes: Rabosky et
-al. 2018) pruned to the primary set with binomial name reconciliation.
-Scripts and results:
+through contrasts are forced through the origin. The legacy whole-genome sensitivity on dated class-level trees
+(mammals: Upham et al. 2019; birds: McTavish et al. 2025; ray-finned
+fishes: Rabosky et al. 2018) is retained in Supplementary Methods; it is
+not a core-stratum result. Scripts and results:
 #link("https://github.com/livingcodeslab/lewontin-paradox/tree/main/results/vgp500/v1/pgls")[results/vgp500/v1/pgls].
 
 == Pre-registration and amendments

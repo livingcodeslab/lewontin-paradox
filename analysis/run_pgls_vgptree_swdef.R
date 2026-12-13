@@ -9,13 +9,13 @@
 # Inputs (relative to repo root /moosefs/erikg/lewontin-paradox):
 #   results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk
 #   results/vgp500/v1/pgls/vgp_tree_name_map.tsv
-#   /tmp/analysis_dataset_swdef.tsv
+#   results/vgp500/v1/dataset/analysis_dataset_swdef_legacy.tsv
 # Output:
 #   results/vgp500/v1/pgls/pgls_vgptree_results_swdef.tsv
 library(ape)
 
 TREE <- "results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk"
-DATA <- "/tmp/analysis_dataset_swdef.tsv"
+DATA <- "results/vgp500/v1/dataset/analysis_dataset_swdef_legacy.tsv"
 OUT  <- "results/vgp500/v1/pgls/pgls_vgptree_results_swdef.tsv"
 
 tre2 <- read.tree(TREE)

@@ -1132,6 +1132,58 @@ compiled with per-value citations. All anchor artifacts:
 #link("https://github.com/livingcodeslab/lewontin-paradox/tree/main/results/vgp500/v1")[results/vgp500/v1].
 
 
+== Current-PAF compartment masks
+
+The legacy compartment summary (`two_compartment_1mb.tsv`) was computed
+from `pairs_swdef`, a different alignment set from the exact-1:1 PAFs used
+for the tract histogram. It therefore does not cover every current
+alignment contig. For the core-restricted tract calculation I regenerated
+the 1 Mb window census from the current PAFs
+(`analysis/run_tract_windows.sh`), applied the same core/fringe/junk rule
+(`analysis/core_mask.py`), and used those masks for both the focal site
+and its neighbours. On the legacy windows the classifier reproduces all
+14 compartment metrics for all 511 legacy species to better than
+$1.3 times 10^(-13)$ relative error
+(`results/vgp500/v1/swdef_audit/core_mask_validation.txt`), so the
+difference is the alignment set, not the implementation. On the current
+PAFs, 510 species match the legacy table; rank agreement is 0.90 for core
+fraction, 0.91 for junk fraction and 0.96 for core $pi$, with median
+absolute differences 0.023, 0.009 and 0.00031 respectively
+(`core_mask_current_vs_legacy.tsv`). The current masks are consequently a
+clearly labelled current-PAF sensitivity, not a silent replacement for
+the legacy compartments used in the published core summaries.
+
+The masks are direction-specific because the two assemblies have different
+coverage, and the core opportunity inherits that sensitivity. Across pairs
+the median absolute direction difference is 0.005 for the all-site
+statistic and 0.013 for core; the largest core difference is 0.69, so
+a few compartment boundaries are unstable even though the median is not.
+Species estimates therefore pool directions by their core-site counts and
+are reported with the all-site and screened-census sensitivities. One
+species has no classifiable core windows under the current census and is
+absent from the core summaries (514 species rather than 515).
+
+== Whole-genome regression sensitivity
+
+The regression inputs are not interchangeable with the core strata.
+The legacy overall census PGLS uses total $pi_"snv"$ from the
+whole-genome analysis dataset, preserved as
+`results/vgp500/v1/dataset/analysis_dataset_swdef_legacy.tsv` and run by
+`analysis/run_pgls_vgptree_swdef.R`: slope $+0.09735$ ($n = 275$). The
+legacy W/S-stratified analysis
+(`analysis/ws_stratified_ceiling.R`, output in
+`results/vgp500/v1/pgls/ws_stratified_whole_genome.txt`) reads
+whole-genome pair-direction means from
+`results/vgp500/v1/variant_classes_swdef/all_swdef.tsv`; its screened
+slopes are $+0.158$ (GC-changing) and $+0.136$ (GC-conserving), with
+high-census slopes $+0.154$ and $+0.102$. Those are whole-genome
+sensitivities, not core-stratum estimates. The main text uses the
+orthologous-core compartment from the committed figure table and the
+same 275-species census set for total diversity (192 screened species
+for the stratified fits), giving the core slopes reported there and in
+`results/vgp500/v1/pgls/ws_stratified_core_results.tsv`. The qualitative
+conclusion is unchanged: neither stratum saturates in the bulk.
+
 == Formalization
 
 The argument is machine-checked in a 19-module Lean 4 library (depending

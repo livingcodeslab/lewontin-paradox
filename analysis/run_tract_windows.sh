@@ -5,10 +5,13 @@
 #   run_tract_windows.sh OUTDIR [JOBS]
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OUT="${1:?usage: run_tract_windows.sh OUTDIR [JOBS]}"
-JOBS="${2:-8}"
+if [[ "${1:-}" != "--one" ]]; then
+  OUT="${1:?usage: run_tract_windows.sh OUTDIR [JOBS]}"
+  JOBS="${2:-8}"
+  mkdir -p "$OUT"
+  export OUT
+fi
 PAIR_ROOT=/moosefs/erikg/vgp/pri_alt/results/pairs
-mkdir -p "$OUT"
 source "$HERE/fasta_paths.sh"
 
 one_pair() {
