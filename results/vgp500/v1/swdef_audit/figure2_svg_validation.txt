@@ -15,11 +15,12 @@ PASS: reversed: lower-GC haplotype is AAT
 PASS: reversed: higher-GC haplotype is GTC
 PASS: reversed: central passenger has the intended GC class
 PASS: reversed: favored passenger is on the higher-GC tract
-PASS: net-GC: lower-GC haplotype is ATG
-PASS: net-GC: higher-GC haplotype is GCT
-PASS: net-GC: central passenger has the intended GC class
-PASS: net-GC: favored passenger is on the higher-GC tract
-PASS: ATG to GCT gives a net gain of one GC base
+PASS: GC-count tie: lower-GC haplotype is ATC
+PASS: GC-count tie: higher-GC haplotype is GAT
+PASS: GC-count tie: central passenger has the intended GC class
+PASS: GC-count tie: favored passenger is on the higher-GC tract
+PASS: ATC and GAT have equal GC counts
+PASS: the separate ATG/GCT example is retained in prose, not repeated in Figure 2C
 PASS: composite SVG contains A</text>
 PASS: composite SVG contains B</text>
 PASS: composite SVG contains C</text>

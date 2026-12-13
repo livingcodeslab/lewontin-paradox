@@ -57,18 +57,20 @@ c = text_items("C-Linked-alleles.svg")
 examples = [
     ("original", [103.5, 127.6, 151.7], "ATT", "GAC", "A"),
     ("reversed", [245.2, 269.3, 293.4], "AAT", "GTC", "T"),
-    ("net-GC", [403.9, 428.0, 452.1], "ATG", "GCT", "T"),
+    ("GC-count tie", [403.9, 428.0, 452.1], "ATC", "GAT", "A"),
 ]
 for name, xs, lower, higher, passenger in examples:
     check(seq(c, xs, 56.2) == lower, f"{name}: lower-GC haplotype is {lower}")
     check(seq(c, xs, 79.3) == higher, f"{name}: higher-GC haplotype is {higher}")
-    expected = {"T", "C"} if name == "net-GC" else {"A", "T"}
+    expected = {"A", "T"}
     check(set(lower[1] + higher[1]) == expected,
           f"{name}: central passenger has the intended GC class")
     check(passenger in higher, f"{name}: favored passenger is on the higher-GC tract")
-check(sum(x in "GC" for x in "GCT") -
-      sum(x in "GC" for x in "ATG") == 1,
-      "ATG to GCT gives a net gain of one GC base")
+check(sum(x in "GC" for x in "ATC") ==
+      sum(x in "GC" for x in "GAT") == 1,
+      "ATC and GAT have equal GC counts")
+check("ATG" not in (D / "C-Linked-alleles.svg").read_text(),
+      "the separate ATG/GCT example is retained in prose, not repeated in Figure 2C")
 
 full = (D / "Figure-2.svg").read_text()
 for label in ("A</text>", "B</text>", "C</text>",

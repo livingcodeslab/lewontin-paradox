@@ -53,3 +53,9 @@ results/vgp500/v1/tract_work/
 
 # throwaway pilot windows
 results/vgp500/v1/psmc_tasks*.tsv
+
+# local phase-probe builds and raw direction draws (compact outputs are tracked)
+/analysis/bin/
+/analysis/phase/bin/
+results/vgp500/v1/phase_pilot/pilot-*/
+results/vgp500/v1/phase_pilot/run-*/

@@ -450,6 +450,110 @@ NCO tracts" and Extended Data Fig. 4).
   #link("https://doi.org/10.1038/s41586-026-10901-0")[doi:10.1038/s41586-026-10901-0].],
 ) <tab_multivariant_conversion>
 
+== Two-sided tract opportunity and local phase
+
+The intersection term is the new descriptive result. For nearest W/S
+neighbors at distances $a$ and $b$ on opposite sides,
+$q_"both" = K(a+b)$ under one contiguous tract. Its median is 0.213 over
+all 514 core entries and 0.202 over 191 screened census-bearing entries;
+the corresponding random references are 0.088 and 0.089. All 514 primary
+estimates exceed their entry-specific reference. The median within-entry
+ratio $q_"both" \/ q_"any"$ is 0.434, and the two-sided quartiles across
+entries are 0.179 and 0.262. These calculations are exploratory,
+model-based and dated 13 December 2026. A two-sided tract guarantees at
+least two W/S differences, but the criterion misses multiple differences
+on one side and is not the whole multi-W/S frequency.
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto, auto, auto),
+    align: (left, right, right, right, right, right),
+    table.header([*tract model*], [*any W/S*], [*both sides*], [*random both*], [*bin low*], [*bin high*]),
+    [human two-component], [0.490], [0.213], [0.088], [0.190], [0.241],
+    [short only], [0.392], [0.110], [0.002], [0.091], [0.134],
+    [mean-matched], [0.425], [0.130], [0.003], [0.109], [0.157],
+    [2% long], [0.642], [0.375], [0.219], [0.345], [0.409],
+  ),
+  caption: [Two-sided opportunity sensitivity across 514 core entries.
+  Bin low/high move every distance to conservative or permissive integer
+  bin edges; they are binning sensitivities, not confidence intervals.
+  `analysis/phase/both_flanks.py`;
+  `results/vgp500/v1/swdef_audit/phase/both_flanks_summary.tsv`.],
+) <tab_both_flanks_models>
+
+For the local-phase pilot, signed W/S differences were measured on the
+same retained, record-local intervals in each direction. There are 15
+entries with maternal/paternal haplotype labels, one with a single direction and 14 with two.
+The median retained fraction is 0.69 (range 0.39--0.82); long intervals
+are more likely to be censored, so the legacy 0.490 is not the expected
+baseline for these draws. Censoring is why the phase pilot's any-W/S
+and two-sided fractions are lower and must be compared only within the
+retained draws. For the 14 pairs with two directions, median absolute direction
+differences are 0.0064 for any-W/S, 0.0021 for two-sided coverage and
+0.0012 for the pair-sign product; the maxima are 0.0555, 0.0229 and
+0.0188. Direction variation is therefore not negligible, and pooled
+entries are descriptive summaries rather than exact biological
+replicates.
+
+Every entry has a positive pair-sign product in both independent
+replicate runs. Every entry also has more complete one-path-GC-contrast
+windows than its exact fair-swap reference in both runs (median 0.308
+versus 0.289 in the first run). The pair-sign product's median and range
+are 0.024 and 0.008--0.169 in the first run and 0.024 and
+0.008--0.172 in the second. The two runs use two and eight replicate
+draws, respectively; agreement is simulation stability, not biological
+replication.
+
+#figure(
+  image("results/vgp500/v1/figs/fig_s_phase_pilot.pdf", width: 100%),
+  caption: [Exploratory local-phase pilot, 13 December 2026. _A:_ complete
+  one-path GC contrast among multi-W/S windows against the exact
+  fair-swap reference for 15 entries with maternal/paternal haplotype labels. _B:_ pair-sign
+  product for two independent seeds and replicate counts. All 15 are
+  positive in both runs. This measures local arrangement, not
+  transmission direction. `analysis/phase/README.md`;
+  `results/vgp500/v1/phase_pilot/parents.entries.tsv`.],
+) <fig_phase_pilot>
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto, auto),
+    align: (left, right, right, right, right),
+    table.header([*entry*], [*retained*], [*one-path GC*], [*fair-swap*], [*pair-sign*]),
+    [Equus caballus], [0.75], [0.267], [0.266], [0.008],
+    [Gopherus flavomarginatus], [0.68], [0.272], [0.270], [0.008],
+    [Columba livia], [0.77], [0.266], [0.254], [0.011],
+    [Rissa tridactyla], [0.81], [0.254], [0.246], [0.011],
+    [Lonchura striata], [0.71], [0.296], [0.275], [0.016],
+    [Taeniopygia guttata], [0.69], [0.334], [0.316], [0.018],
+    [Grus americana], [0.78], [0.292], [0.289], [0.018],
+    [Anolis sagrei], [0.58], [0.332], [0.318], [0.024],
+    [Xenopus petersii], [0.56], [0.364], [0.338], [0.036],
+    [Dama dama], [0.78], [0.297], [0.287], [0.039],
+    [Dendropsophus ebraccatus], [0.53], [0.341], [0.302], [0.048],
+    [Engystomops pustulosus], [0.54], [0.346], [0.316], [0.052],
+    [Coilia mystus], [0.39], [0.339], [0.306], [0.053],
+    [Camelus dromedarius], [0.82], [0.308], [0.286], [0.090],
+    [Lycaon pictus], [0.67], [0.356], [0.306], [0.169],
+  ),
+  caption: [Exploratory local-phase entries, ordered by pair-sign product.
+  One-path GC is the fraction of multi-W/S windows with all GC changes
+  favoring one path; fair-swap is its exact reference. Two directions
+  are present for every entry except _Camelus dromedarius_. Complete
+  raw direction files remain on lab storage; compact pooled outputs and
+  commands are in `analysis/phase/README.md`.],
+) <tab_phase_entries>
+
+#figure(
+  image("results/vgp500/v1/figs/fig18_tract_opportunity.pdf", width: 100%),
+  caption: [Baseline tract-opportunity figure retained as a sensitivity:
+  the core distribution, all four tract-length models in both
+  compartments, and observed core opportunity against the like-for-like
+  random reference. The new main Figure 4 adds the two-sided
+  intersection; it does not replace the original any-W/S calculation.
+  `analysis/fig18_tract_opportunity.R`.],
+) <fig_tract_baseline>
+
 == A test against compiled cross-species data
 
 Using Buffalo's (2021) combined dataset of 172 metazoan taxa (census

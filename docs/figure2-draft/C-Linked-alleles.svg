@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <svg xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="180mm" height="41.5mm" viewBox="0 0 510.24 117.64">
   <title>Predicted inheritance of linked alleles under preferential transmission of a higher-GC tract</title>
-  <desc>Under matched break opportunity and preferential retention of a complete higher-GC tract, a passenger changes its predicted direction of transmission with phase. The third comparison illustrates a net gain of one GC base despite a local G-to-T change. Sites are shown on the same strand in the 5-prime to 3-prime direction.</desc>
+  <desc>Under matched break opportunity and preferential retention of a complete higher-GC tract, a passenger changes its predicted direction of transmission with phase. The third comparison has equal GC counts; sequence order and mismatch structure can still differ. Sites are shown on the same strand in the 5-prime to 3-prime direction.</desc>
   <g id="paper" inkscape:groupmode="layer" inkscape:label="Paper">
     <rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/>
   </g>
@@ -9,8 +9,8 @@
     <text x="2.83" y="14.48" font-size="11.60px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">C</text>
     <text x="22.68" y="13.96" font-size="10.10px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">Phase can reverse a linked allele’s bias</text>
     <text x="507.40" y="13.10" text-anchor="end" font-size="7.60px" fill="#485F6C" font-family="Liberation Sans, Arial, sans-serif">Predictions if repair favors the higher-GC tract</text>
-    <text x="3.40" y="55.44" font-size="7.90px" font-weight="bold" fill="#425764" font-family="Liberation Sans, Arial, sans-serif">Lower GC</text>
-    <text x="3.40" y="78.54" font-size="7.90px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">Higher GC</text>
+    <text x="3.40" y="55.44" font-size="7.90px" font-weight="bold" fill="#425764" font-family="Liberation Sans, Arial, sans-serif">Haplotype 1</text>
+    <text x="3.40" y="78.54" font-size="7.90px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">Haplotype 2</text>
   </g>
   <g id="C-example-same-phase" inkscape:groupmode="layer" inkscape:label="C example same phase" stroke-linejoin="round" stroke-linecap="round" fill="none">
     <text x="127.56" y="33.81" text-anchor="middle" font-size="8.05px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">Original phase</text>
@@ -44,21 +44,21 @@
     <text x="293.39" y="79.27" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">C</text>
     <text x="269.29" y="104.73" text-anchor="middle" font-size="7.80px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">T is favored over A</text>
   </g>
-  <g id="C-example-opposed-site" inkscape:groupmode="layer" inkscape:label="C example opposed site" stroke-linejoin="round" stroke-linecap="round" fill="none">
-    <text x="428.03" y="33.81" text-anchor="middle" font-size="8.05px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">Net gain of one GC base</text>
+  <g id="C-example-GC-count-tie" inkscape:groupmode="layer" inkscape:label="C example GC-count tie" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <text x="428.03" y="33.81" text-anchor="middle" font-size="8.05px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">Equal GC counts</text>
     <rect x="394.72" y="43.80" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
     <text x="403.94" y="56.17" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#425764" font-family="Liberation Sans, Arial, sans-serif">A</text>
-    <rect x="418.82" y="43.80" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
-    <text x="428.03" y="56.17" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#425764" font-family="Liberation Sans, Arial, sans-serif">T</text>
-    <rect x="442.91" y="43.80" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#FFF0C9"/>
-    <text x="452.13" y="56.17" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#8C560A" font-family="Liberation Sans, Arial, sans-serif">G</text>
+    <rect x="418.82" y="43.80" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#FFF0C9"/>
+    <text x="428.03" y="56.17" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#8C560A" font-family="Liberation Sans, Arial, sans-serif">T</text>
+    <rect x="442.91" y="43.80" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
+    <text x="452.13" y="56.17" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#425764" font-family="Liberation Sans, Arial, sans-serif">C</text>
     <rect x="394.72" y="66.90" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
     <text x="403.94" y="79.27" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">G</text>
-    <rect x="418.82" y="66.90" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
-    <text x="428.03" y="79.27" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">C</text>
-    <rect x="442.91" y="66.90" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#FFF0C9"/>
-    <text x="452.13" y="79.27" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#8C560A" font-family="Liberation Sans, Arial, sans-serif">T</text>
-    <text x="428.03" y="104.73" text-anchor="middle" font-size="7.80px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">T is favored over G at site 3</text>
+    <rect x="418.82" y="66.90" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#FFF0C9"/>
+    <text x="428.03" y="79.27" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#8C560A" font-family="Liberation Sans, Arial, sans-serif">A</text>
+    <rect x="442.91" y="66.90" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
+    <text x="452.13" y="79.27" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">T</text>
+    <text x="428.03" y="104.73" text-anchor="middle" font-size="7.80px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">No GC-count direction</text>
   </g>
   <g id="C-rules" inkscape:groupmode="layer" inkscape:label="C rules" stroke-linejoin="round" stroke-linecap="round" fill="none">
     <line x1="195.59" y1="25.23" x2="195.59" y2="110.55" stroke-width="0.62" stroke="#BCCDD5"/>

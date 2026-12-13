@@ -85,6 +85,12 @@ Rscript analysis/fig18_tract_opportunity.R
 Rscript analysis/fig_s_upper_edge.R
 Rscript analysis/fig_s_single_site_diagnostics.R
 Rscript analysis/fig_s_tract_sensitivity.R
+python3 analysis/phase/both_flanks.py \
+  --out results/vgp500/v1/swdef_audit/phase
+Rscript analysis/fig4_phase.R results/vgp500/v1/swdef_audit/phase
+Rscript analysis/fig_s_phase_pilot.R
+# Local-phase build, synthetic tests and run commands are in
+# analysis/phase/README.md; raw direction draws remain on lab storage.
 ```
 
 `leave_one_out_q99.tsv` retains full species identities; the two wolves

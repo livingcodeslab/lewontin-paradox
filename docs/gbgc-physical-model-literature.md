@@ -256,9 +256,12 @@ content increases the persistence of an already formed, extending
 D-loop. The rising relationship should be explicitly identified
 as a prediction.
 
-Panel C should demonstrate how preferential tract transmission
-can carry GC-conserving polymorphisms and even favor a locally
-GC-decreasing substitution when it occurs on the higher-GC tract.
+Panel C uses three diploids with identical unphased genotypes and
+spacing: ATT/GAC, AAT/GTC and ATC/GAT. The first two reverse the
+predicted passenger, and the third removes the GC-count contrast. The
+separate ATG/GCT comparison remains in prose: preferential copying of
+the higher-GC tract can favor T over G at the third site while producing
+a net gain of one GC base.
 
 ## 5. The decisive prediction
 

@@ -738,6 +738,20 @@ vertebrates + five non-vertebrates + the same unresolved. The
 conversion/bias point-estimate range is 0.00635–0.00812; [0.004, 0.018]
 is the wider sensitivity interval, not a confidence interval.
 
+W7. Local-phase revision: the central question is now whether an allele
+with no intrinsic GC advantage can acquire bias from its surroundings.
+The two-sided result uses the same joint histograms: median 0.213 over
+514 core entries (random 0.088), with model/bin sensitivities. Figure
+2C uses the matched ATT/GAC, AAT/GTC and ATC/GAT trio once; ATG/GCT is
+kept in prose. A 15-entry maternal/paternal-labelled phase pilot finds
+positive pair-sign correlation and more one-path GC contrast than the
+fair-swap reference in all 15 entries in both seeds, with strict
+record-local censoring and no transmission claim. Raw draws remain on
+lab storage; compact entries, source, tests and reproduction commands
+are in analysis/phase. The first Discussion sentence is conditional,
+the Lesecque terminal-mismatch challenge is explicit, and Rhie et al.
+2021 supports the assembly-phase caveat.
+
 W6. Final corrections before posting: RecQ pauses at more stable duplex
 regions, not less stable ones. The survival function is explicitly
 conditioned on extension initiation at t=0. Figure 1 uses ggrepel for

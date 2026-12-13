@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <svg xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="180mm" height="180.3mm" viewBox="0 0 510.24 511.09">
   <title>Strand invasion, a hypothesis for donor GC bias and its predicted effects on linked alleles</title>
-  <desc>Schematic of meiotic repair paths after Ahuja et al. (2021), Figure 7, doi 10.1016/j.molcel.2021.08.003. Repeated invasion can precede annealing. Selected intermediates are shown. Lengths are illustrative. Hypothesis for an existing D-loop during DNA synthesis. Two donor sequences compared in the same register have three or five G-C pairs in a nine-base extension. Gold marks the GC-conserving A/T variant. The dashed arrow predicts a direction at a fixed time after extension starts, at equal initial extension length, with other determinants matched. No measured probabilities or functional form are implied. Initial capture, successful invasion and eventual transmission are distinct events. Under matched break opportunity and preferential retention of a complete higher-GC tract, a passenger changes its predicted direction of transmission with phase. The third comparison illustrates a net gain of one GC base despite a local G-to-T change. Sites are shown on the same strand in the 5-prime to 3-prime direction.</desc>
+  <desc>Schematic of meiotic repair paths after Ahuja et al. (2021), Figure 7, doi 10.1016/j.molcel.2021.08.003. Repeated invasion can precede annealing. Selected intermediates are shown. Lengths are illustrative. Hypothesis for an existing D-loop during DNA synthesis. Two donor sequences compared in the same register have three or five G-C pairs in a nine-base extension. Gold marks the GC-conserving A/T variant. The dashed arrow predicts a direction at a fixed time after extension starts, at equal initial extension length, with other determinants matched. No measured probabilities or functional form are implied. Initial capture, successful invasion and eventual transmission are distinct events. Under matched break opportunity and preferential retention of a complete higher-GC tract, a passenger changes its predicted direction of transmission with phase. The third comparison has equal GC counts; sequence order and mismatch structure can still differ. Sites are shown on the same strand in the 5-prime to 3-prime direction.</desc>
   <g id="paper" inkscape:groupmode="layer" inkscape:label="Paper">
     <rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/>
   </g>
@@ -550,8 +550,8 @@
     <text x="2.83" y="407.93" font-size="11.60px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">C</text>
     <text x="22.68" y="407.41" font-size="10.10px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">Phase can reverse a linked allele’s bias</text>
     <text x="507.40" y="406.55" text-anchor="end" font-size="7.60px" fill="#485F6C" font-family="Liberation Sans, Arial, sans-serif">Predictions if repair favors the higher-GC tract</text>
-    <text x="3.40" y="448.89" font-size="7.90px" font-weight="bold" fill="#425764" font-family="Liberation Sans, Arial, sans-serif">Lower GC</text>
-    <text x="3.40" y="471.99" font-size="7.90px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">Higher GC</text>
+    <text x="3.40" y="448.89" font-size="7.90px" font-weight="bold" fill="#425764" font-family="Liberation Sans, Arial, sans-serif">Haplotype 1</text>
+    <text x="3.40" y="471.99" font-size="7.90px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">Haplotype 2</text>
   </g>
   <g id="C-example-same-phase" inkscape:groupmode="layer" inkscape:label="C example same phase" stroke-linejoin="round" stroke-linecap="round" fill="none">
     <text x="127.56" y="427.26" text-anchor="middle" font-size="8.05px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">Original phase</text>
@@ -585,21 +585,21 @@
     <text x="293.39" y="472.72" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">C</text>
     <text x="269.29" y="498.18" text-anchor="middle" font-size="7.80px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">T is favored over A</text>
   </g>
-  <g id="C-example-opposed-site" inkscape:groupmode="layer" inkscape:label="C example opposed site" stroke-linejoin="round" stroke-linecap="round" fill="none">
-    <text x="428.03" y="427.26" text-anchor="middle" font-size="8.05px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">Net gain of one GC base</text>
-    <rect x="394.72" y="437.24" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
-    <text x="403.94" y="449.61" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#425764" font-family="Liberation Sans, Arial, sans-serif">A</text>
-    <rect x="418.82" y="437.24" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
-    <text x="428.03" y="449.61" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#425764" font-family="Liberation Sans, Arial, sans-serif">T</text>
-    <rect x="442.91" y="437.24" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#FFF0C9"/>
-    <text x="452.13" y="449.61" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#8C560A" font-family="Liberation Sans, Arial, sans-serif">G</text>
-    <rect x="394.72" y="460.35" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
-    <text x="403.94" y="472.72" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">G</text>
-    <rect x="418.82" y="460.35" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
-    <text x="428.03" y="472.72" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">C</text>
-    <rect x="442.91" y="460.35" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#FFF0C9"/>
-    <text x="452.13" y="472.72" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#8C560A" font-family="Liberation Sans, Arial, sans-serif">T</text>
-    <text x="428.03" y="498.18" text-anchor="middle" font-size="7.80px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">T is favored over G at site 3</text>
+  <g id="C-example-GC-count-tie" transform="translate(0 393.44)" inkscape:groupmode="layer" inkscape:label="C example GC-count tie" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <text x="428.03" y="33.81" text-anchor="middle" font-size="8.05px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">Equal GC counts</text>
+    <rect x="394.72" y="43.80" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
+    <text x="403.94" y="56.17" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#425764" font-family="Liberation Sans, Arial, sans-serif">A</text>
+    <rect x="418.82" y="43.80" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#FFF0C9"/>
+    <text x="428.03" y="56.17" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#8C560A" font-family="Liberation Sans, Arial, sans-serif">T</text>
+    <rect x="442.91" y="43.80" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
+    <text x="452.13" y="56.17" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#425764" font-family="Liberation Sans, Arial, sans-serif">C</text>
+    <rect x="394.72" y="66.90" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
+    <text x="403.94" y="79.27" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">G</text>
+    <rect x="418.82" y="66.90" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#FFF0C9"/>
+    <text x="428.03" y="79.27" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#8C560A" font-family="Liberation Sans, Arial, sans-serif">A</text>
+    <rect x="442.91" y="66.90" width="18.43" height="17.86" stroke-width="0.71" stroke="none" fill="#E6F1FA"/>
+    <text x="452.13" y="79.27" text-anchor="middle" font-size="10.00px" font-weight="bold" fill="#146494" font-family="Liberation Sans, Arial, sans-serif">T</text>
+    <text x="428.03" y="104.73" text-anchor="middle" font-size="7.80px" font-weight="bold" fill="#162C3C" font-family="Liberation Sans, Arial, sans-serif">No GC-count direction</text>
   </g>
   <g id="C-rules" inkscape:groupmode="layer" inkscape:label="C rules" stroke-linejoin="round" stroke-linecap="round" fill="none">
     <line x1="195.59" y1="418.68" x2="195.59" y2="504.00" stroke-width="0.62" stroke="#BCCDD5"/>

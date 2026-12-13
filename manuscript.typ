@@ -41,27 +41,26 @@
 
 #block(inset: (x: 0.6em, y: 0.4em), stroke: (left: 1.5pt + luma(40)))[
   *Abstract.* Census estimates differ by more than seven orders of
-  magnitude between the plains spadefoot toad and the
-  Antarctic
+  magnitude between the plains spadefoot toad and the Antarctic
   lanternfish, yet both show about 1.5% heterozygosity in the aligned
-  core of their genomes. In a survey of assemblies from
-  275 vertebrate taxa with census estimates, typical heterozygosity
-  rises with census size while the upper edge changes much less. We call
-  this pattern Lewontin's Plateau. We propose that meiotic recombination could generate a limit on
-  diversity. During
-  noncrossover repair, a GC-rich donor segment may support more
-  persistent pairing with newly synthesized DNA, favoring transmission
-  of a contiguous haplotype. GC-biased gene conversion at single sites
-  would then be the tractable limit of this tract-level process. For an isolated polymorphism, mutation replenishes the alleles
-  that biased transmission removes. Their balance bounds expected
-  GC-changing heterozygosity at stationarity. Extending this argument to
-  other variants requires a mechanism for coupling their inheritance.
-  Using observed variant spacing and a human noncrossover tract-length
-  distribution, we estimate that a tract covering a GC-conserving
-  heterozygote also covers a GC-changing one with median probability
-  0.49, compared with 0.24 under random spacing. This establishes
-  frequent opportunities for coupled transmission. Whether they reduce
-  total diversity enough to explain the plateau remains open.
+  core of their genomes. In 275 vertebrate taxa with census estimates,
+  typical heterozygosity rises with census
+  size while the upper edge changes much less. We call this pattern
+  Lewontin's Plateau. We propose that meiotic recombination could
+  generate a limit on diversity: a GC-rich donor segment may support
+  more persistent pairing with newly synthesized DNA, favoring
+  transmission of a contiguous haplotype. Single-site GC-biased gene
+  conversion is the tractable limit of this tract-level process; for an
+  isolated polymorphism, mutation replenishes the alleles that biased
+  transmission removes. Can an allele with no GC advantage of its own
+  acquire a transmission bias from its surrounding sequence? Using
+  observed heterozygote spacing and a human noncrossover tract-length
+  distribution, we estimate that a modeled tract covering a
+  GC-conserving site reaches a GC-changing difference on each side with
+  median probability 0.21 across 514 survey entries, compared with 0.09
+  under homogeneous random spacing. This is geometric opportunity, not
+  evidence of biased transmission. Whether repeated biased transmission
+  reduces total diversity enough to explain the plateau remains open.
 ]
 
 #text(size: 9pt, fill: luma(90))[Keywords: Lewontin's paradox of variation; nucleotide diversity; GC-biased gene conversion; effective population size; census size; vertebrate genomes; population genomics]
@@ -94,6 +93,24 @@ neutral census-size expectation. They do not by themselves identify a
 nearly size-independent upper boundary. A transmission bias in
 recombination could add that boundary while leaving the initial rise
 intact.
+
+A difficulty for this explanation is that G and C can still vary even
+if biased conversion has driven A and T to low frequency
+(Charlesworth & Jensen 2022, “Biased Gene Conversion”). A C/G
+polymorphism gives neither allele a direct advantage under a rule that
+favors GC, but the two alleles occupy different stretches of DNA. If
+the fate of a repair intermediate depends on that surrounding sequence,
+the two alleles may have different probabilities of transmission. We
+use paired vertebrate assemblies to ask how often nearby differences
+could participate in the same repair event and what additional
+information their phase would provide. Genotype positions suffice for
+spacing; local phase assigns neighboring GC alleles to the same or
+opposite paths. This is a local comparative-pangenomic question, not a
+requirement for a whole-genome graph or telomere-to-telomere
+completeness. The present resource is mostly one pair per entry, not a
+population pangenome for each species. The central question is whether
+an allele with no GC advantage of its own can acquire a transmission
+bias from the sequence surrounding it.
 
 = The empirical plateau
 
@@ -252,14 +269,28 @@ function.
   A/T variant. Conditional on synthesis having begun, the dashed line
   predicts greater persistence of the higher-GC paired segment at a
   fixed elapsed time, with other determinants matched; it is a
-  hypothesis, not data or a fitted relationship. _C:_ under preferential
-  transmission of the complete higher-GC tract, the original phase
-  (ATT/GAC) favors A at the central GC-conserving site, reversing
-  passenger phase (AAT/GTC) favors T, and ATG/GCT can favor T over G at
-  site three while producing a net gain of one GC base. These are
-  conditional predictions for a tract-level mechanism, not measurements
-  of transmission.],
+  hypothesis, not data or a fitted relationship. _C:_ the three diploid
+  examples have the same unphased genotypes and spacing. Under
+  preferential transmission of the complete higher-GC tract, ATT/GAC
+  favors A at the central GC-conserving site, AAT/GTC favors T, and
+  ATC/GAT supplies no direction from GC count. Sequence order, mismatch
+  structure and stacking can still differ in the last example. These
+  are conditional predictions for a tract-level mechanism, not
+  measurements of transmission.],
 ) <fig_repair>
+
+The three diploids in panel C have identical unphased genotypes
+(A/G, A/T, T/C), spacing and total GC content. Swapping the central
+alleles changes which passenger travels with the higher-GC tract.
+Swapping one flanking pair instead places one GC gain on each homolog
+and removes the contrast. The arrangement of the same differences
+changes the prediction.
+
+A separate ATG/GCT comparison shows how a local change can oppose the
+tract-level direction. GCT has one more GC base than ATG, so preferential
+copying of the higher-GC tract can favor T over G at the third site
+while producing a net gain of one GC base. The local allele and the
+whole haplotype need not point the same way.
 
 == The physical complication
 
@@ -293,7 +324,10 @@ of extension to disruption of the D-loop intermediate, and define a
 conditional survival function
 $ S(t | C) = P(T_D > t | "extension initiated", C). $
 The origin $t = 0$ is the start of DNA synthesis, not initial strand
-recognition or completion of repair.
+recognition or completion of repair. The compared donor interval is
+defined before extension at matched initial extension length. Computing
+GC over the tract ultimately copied would define the predictor through
+the survival outcome itself.
 The directional hypothesis above is that otherwise comparable
 GC-richer copied segments can have greater conditional persistence at
 a fixed elapsed time after extension begins. Persistence is only one
@@ -390,7 +424,7 @@ absence of selective flattening here limits the explanation of typical
 diversity, not the high-$N_e$ prediction. That is the reason to examine
 coupled inheritance.
 
-== How often can variants travel together?
+== How often can phase matter within a repair tract?
 
 Suppose a noncrossover tract covers a heterozygous site at which the two
 alleles have the same GC class. How often does that tract also contain
@@ -399,37 +433,75 @@ is length-biased relative to a randomly selected event. Given the
 closest GC-changing neighbors on either side, we calculate the
 probability of reaching at least one, counting tracts spanning both only
 once. For distances $a$ and $b$,
-$q(a,b) = K(a) + K(b) - K(a+b)$, where
+$q_"any" = K(a) + K(b) - K(a+b)$, where
 $K(d) = E[(L-d)_+] \/ E[L]$ is the probability that a tract covering the
-focal site also reaches distance $d$. The human tract-length mixture
-and implementation are in Methods.
+focal site also reaches distance $d$. Under the human tract-length
+mixture, the median opportunity is 0.490 across 514 core survey
+entries, against 0.240 for the like-for-like homogeneous-random-spacing
+reference. In the 191 screened census-bearing entries the medians are
+0.471 and 0.242.
+
+Two GC-changing differences can reinforce one another if their GC
+alleles occur on the same homolog, or cancel in a count-based model if
+they occur on opposite homologs. For the same distances, a contiguous
+tract covers both flanks exactly when it spans their separation, so
+$q_"both" = K(a+b)$. The median estimated two-sided opportunity is
+0.213 across the 514 entries, against 0.088 under the matched random
+reference. In the screened census-bearing entries the medians are
+0.202 and 0.089. The median within-entry ratio
+$q_"both" \/ q_"any"$ is 0.434, and the quartiles of the two-sided
+distribution are 0.179 and 0.262. Every primary estimate exceeds its
+entry-specific random reference. This is a lower bound on modeled
+multiple-W/S configurations because multiple differences on one side
+are missed, and it is a model-based estimate from binned distances.
+
+The two leading species also have frequent two-sided opportunities:
+0.277 for _Spea_ and 0.335 for _Electrona_, against entry-specific
+random references of 0.176 and 0.164. Their census contrast does not
+remove the local opportunity.
 
 #figure(
   placement: top,
-  image("results/vgp500/v1/figs/fig18_tract_opportunity.pdf", width: 100%),
-  caption: [Tract-sharing opportunity, conditional on a tract covering a
-  GC-conserving heterozygote. _A:_ observed opportunity against core
-  GC-changing heterozygosity; the curve is the like-for-like
-  homogeneous-random-spacing reference, not a fitted mechanism. _B:_ the
-  core distribution across 514 evaluable survey entries. The observed
-  median is 0.490, compared with 0.240 under the random reference. In 191
-  screened census-bearing entries the medians are 0.471 and 0.242. The
-  statistic is co-coverage, not a fraction of the genome under selection
-  or a fraction of diversity lost.],
+  image("results/vgp500/v1/figs/fig4_phase.pdf", width: 100%),
+  caption: [Tract opportunity, conditional on a tract covering a
+  GC-conserving heterozygote. _A:_ probability of reaching at least one
+  W/S difference; medians are 0.490 and 0.240 for the observed spacing
+  and matched random reference. _B:_ probability of reaching a W/S
+  difference on each side; medians are 0.213 and 0.088. Each point is
+  one of 514 core survey entries, including non-vertebrates and one
+  unresolved entry; they are not 514 independently sampled vertebrate
+  species. Curves use each entry's core W/S mismatch density and the
+  human tract-length mixture. These are modeled co-coverage
+  probabilities, not transmission probabilities or estimates of lost
+  diversity.],
 ) <fig_tract_opportunity>
 
-Across all 514 evaluable entries the median opportunity is 0.490, and
-every entry exceeds its like-for-like random reference. Alternative
-tract-length models change the level (core medians 0.392–0.642), so the
-opportunity is model-dependent. It is not a transmission probability,
-an estimate of $delta$, or evidence that biased repair removes a
-measurable fraction of diversity. It establishes that the geometric
-configuration needed for coupled transmission is common.
+Alternative tract-length models move the two-sided median from 0.110
+with the short component alone to 0.375 with a 2% long component; moving
+all distances to conservative versus permissive integer bin edges gives
+0.190 and 0.241 under the primary mixture. These sensitivities are not
+confidence intervals (Supplementary Results).
+
+An exploratory local-phase pilot dated 13 December 2026 then asked
+whether the GC alleles in multi-W/S windows occur on one path more often
+than a matched fair-swap reference predicts. In 15 entries with
+maternal/paternal haplotype labels (14 with two directions and one with
+one direction), all 15 showed an
+excess of complete one-path GC contrast: the median was 0.308 of
+multi-W/S windows, against 0.289 under independent fair swaps. The
+normalized pair-sign product was positive in all 15 entries in both
+replicate draws (median 0.024, range 0.008–0.169). This is local
+arrangement, not transmission direction. Retention was incomplete
+(median 0.69, range 0.39–0.82), and assembly error, demography and local
+GC structure can also create sign correlation. The pilot establishes
+that phase changes the configuration presented to the proposed
+mechanism; it does not estimate biased transmission.
 
 = Discussion
 
-Overlapping noncrossover tracts repeatedly expose variants of every
-nucleotide class to selection-like transmission. A GC-conserving allele
+If repair favors particular haplotypes, overlapping noncrossover tracts
+could expose every nucleotide class to biased transmission. A
+GC-conserving allele
 can change its genealogical fate without changing its own base, and
 repeated copying of local haplotypes could accumulate effects on
 pairwise diversity across the genome. That is the biological extension
@@ -443,7 +515,20 @@ explain the plateau, repeated biased transmission must ultimately limit
 the accumulation of pairwise differences across both classes as
 effective size grows. The opportunity statistic measures the required
 spatial configuration; it does not quantify the resulting reduction in
-diversity.
+diversity. Even real passenger bias can cancel as linkage changes. Its long-term
+influence on genealogies and the height of a genome-wide diversity
+limit still needs quantitative explanation.
+
+Lesecque et al. (2013) provide the closest prior test. In yeast
+crossover tracts, the composition of terminal mismatches was more
+informative than aggregate GC richness. That is a substantive challenge
+to a simple total-GC rule, but it concerns crossovers rather than the
+noncrossover mechanism proposed here. A useful discriminator holds the
+outer mismatch types fixed and varies the internal GC contrast. A
+phase-dependent passenger effect would challenge a model in which the
+focal mismatch alone determines transmission. It would still be
+compatible with several forms of context-dependent repair, and it would
+not uniquely identify helicase-mediated D-loop stabilization.
 
 The decisive comparison is a phase-swap of otherwise identical
 backgrounds. An A/T polymorphism has two W alleles and a C/G
@@ -460,7 +545,9 @@ mismatch identity, tract coverage and ascertainment, surrounding
 sequence and mismatch density, and recombination pathway and event
 class. This challenges models in which the focal mismatch alone
 determines transmission. It does not uniquely identify helicase-mediated
-D-loop stabilization among context-dependent mechanisms.
+D-loop stabilization among context-dependent mechanisms. Distinguishing
+them requires transmission observations that resolve the participating
+haplotypes.
 
 Multi-variant conversion measurements bear directly on this regime,
 but the observations are not uniform. A high-resolution mouse study
@@ -545,12 +632,14 @@ census-bearing rows reduce to 275 with legacy compartment estimates.
 Four named census-bearing species lacking those estimates are recovered
 in current-PAF windows and retained as an alignment sensitivity, not
 silently added to the legacy core tables. The 275 fitted observations
-include named subspecies as separate assembly entries. In particular,
-_Canis lupus_ and _C. l. baileyi_ share the display label "Canis lupus"
-but have distinct alignments and tree tips; full species labels, not the
-short plotting name, are the join keys. Leave-one-out removes one full
-entry at a time, and a shared census estimate is not treated as a shared
-assembly.
+include named subspecies as separate assembly entries. Primary and
+alternate paths provide local phase, but collapse, polishing and
+misassembly can create or obscure differences (Rhie et al. 2021). In
+particular, _Canis lupus_ and _C. l. baileyi_ share the display label
+"Canis lupus" but have distinct alignments and tree tips; full species
+labels, not the short plotting name, are the join keys. Leave-one-out
+removes one full entry at a time, and a shared census estimate is not
+treated as a shared assembly.
 
 == Two-compartment partition
 
@@ -679,11 +768,15 @@ focal site also covers a second site $d$ bp away, and write
 $x_+ = max(x,0)$. If the nearest GC-changing neighbours of a
 GC-conserving site are at distances $a$ and $b$ on opposite sides, the
 probability that a covering tract carries at least one of them is
-$q(a,b) = K(a) + K(b) - K(a+b)$, the last term removing tracts that
-cover both. For a one-sided or absent neighbour the corresponding
-$K$ terms vanish. The histogram is joint, so any tract model can be
-applied without re-reading the alignments
-(`analysis/tract_opportunity.R`). We use the two-component human
+$q_"any" (a,b) = K(a) + K(b) - K(a+b)$; the last term removes tracts
+that cover both. If a tract covers both flanks, it includes their full
+separation, so the intersection is $q_"both" (a,b) = K(a+b)$. For an
+absent flank the corresponding $K$ terms vanish. The two-sided statistic
+misses multiple W/S differences on one side and is therefore a lower
+bound on modeled tracts with at least two W/S differences. Both
+statistics are model-based estimates from binned distances. The
+histogram is joint, so any tract model can be applied without re-reading
+the alignments (`analysis/tract_opportunity.R`). We use the two-component human
 noncrossover fit of Masaki & Browning (2025): geometric components with
 means 16.9 and 724.7 bp and long-component event fraction 0.00525. Its
 exact kernel is $K(d) = [sum_j f_j m_j (1 - 1 slash m_j)^d] slash
@@ -694,12 +787,64 @@ $q(a,b)$; directions and then pairs are pooled by the same weights. One
 assembly pair has no resolved species label and is retained as `?`, not
 assigned a clade. The full tract table has 515 entries; one named entry
 has no classifiable current-PAF core windows, leaving 514 core entries.
-The random-spacing reference replaces the observed
-nearest-neighbour distances with independent exponentials at a rate equal
-to the whole-genome or core GC-changing heterozygosity, matching the
-statistic under comparison; it is a descriptive Poisson benchmark, not a
-fitted model. No parameter of the
-plateau fit enters the calculation.
+For the random-spacing reference, replace the observed nearest-neighbor
+distances by independent exponentials at rate $rho$ equal to the
+whole-genome or core GC-changing heterozygosity, matching the statistic
+under comparison. For geometric components with event weights $f_j$,
+means $m_j$, $lambda_j = -log(1 - 1 \/ m_j)$ and length-biased weights
+$w_j = f_j m_j \/ sum_k f_k m_k$, define
+$z_j = rho \/ (rho + lambda_j)$. Then
+$q_"any"^0 = sum_j w_j (2 z_j - z_j^2)$ and
+$q_"both"^0 = sum_j w_j z_j^2$. The squared term is averaged within
+mixture components because both flanks belong to one tract. This is a
+descriptive Poisson benchmark, not a fitted model. No parameter of the
+plateau fit enters either calculation. Conservative and permissive
+integer bin-edge assignments, and alternative human tract-length
+mixtures, are sensitivity analyses, not confidence intervals.
+
+== Local phase pilot
+
+An exploratory local-phase pilot (13 December 2026) reused the same
+one-to-one PAFs and current-PAF core masks without realignment. At each
+A/T or C/G focal site, independent geometric failure counts were drawn
+for the two tract components and combined with weight
+$f_j m_j \/ E[L]$. A draw was retained only if the entire candidate
+interval lay in one contiguous, unmasked, ungapped core run of one PAF
+record. Missing or ambiguous sequence, indels, non-core windows and
+record boundaries break a run. Retention is therefore part of the
+estimand, and any-W/S and two-sided baselines were recomputed from the
+same retained draws rather than compared with the uncensored 0.490.
+
+At each W/S difference, the query carries the signed value
+$s_i = +1$ if it carries G/C and $-1$ if the target does. For a
+candidate interval, $N$ is the number of W/S differences,
+$D = sum_i s_i$, and $0 <= |D| <= N$. Exchanging homolog labels negates
+$D$ and preserves $|D|$; no donor or ancestral state is inferred.
+Complete cancellation is $D = 0$ among intervals with $N >= 2$. The
+matched reference keeps the focal position, genotypes, variant
+positions, sampled boundaries and $N$ fixed while swapping W/S alleles
+between paths independently and fairly. Its exact tie probability is
+zero for odd $N$ and $binom(N, N \/ 2) 2^(-N)$ for even $N$, and its
+probability that all signs agree is $2^(1-N)$. A pair-weighted sign
+correlation is
+$ [sum w(D^2 - N)] \/ [sum w N(N-1)]$, where $w$ is the window's
+component-mixture weight and the sums are over windows. Its expectation
+is zero under that reference and its value is one for complete one-path
+contrast.
+
+The pilot has 15 entries with maternal/paternal haplotype labels, not
+parent–offspring trios; 14 have two directions and one has one
+direction. Two seeds and replicate counts (1729 with two
+draws; 4513 with eight) test simulation stability. All 15 entries have
+a positive sign correlation in both runs, and all 15 have more
+one-path-contrast windows than their matched reference in both runs.
+This is an exploratory descriptive result, not a transmission
+estimate or independent population sample. Local switch-error evidence,
+long-range phase beyond callable runs, phylogenetic dependence and
+block-scale uncertainty remain to be assessed. Source and commands:
+`analysis/phase/README.md`; compact outputs:
+`results/vgp500/v1/phase_pilot/parents.entries.tsv`,
+`parents-seed4513.entries.tsv`, and `fig_s_phase_pilot.pdf`.
 
 == Census-axis substitution fit
 
@@ -861,6 +1006,7 @@ data are available from the corresponding author on reasonable request.
   - Upham NS, Esselstyn JA, Jetz W (2019). Inferring the mammal tree: species-level sets of phylogenies for questions in ecology, evolution, and conservation. _PLOS Biology_ 17: e3000494. \
   - McTavish EJ et al. (2025). A complete and dynamic tree of birds. _PNAS_ 122: e2409658122. \
   - Rabosky DL et al. (2018). An inverse clade-age--richness effect suffices to slow the diversification of ray-finned fishes. _Nat. Ecol. Evol._ 2: 1312. \
+  - Rhie A et al. (2021). Towards complete and error-free genome assemblies of all vertebrate species. _Nature_ 592: 737--746. \
   - Cole F, Jasin M, Keeney S (2012). Preaching about the converted. _DNA Repair_ 11: 617. \
   - Lesecque Y, Mouchiroud D, Duret L (2013). GC-biased gene conversion in yeast is specifically associated with crossovers: molecular mechanisms and evolutionary significance. _Mol Biol Evol_ 30: 1409--1419. \
   - Liu H et al. (2017). Tetrad analysis in plants and fungi finds large differences in gene conversion rates but no GC bias. _Nat Ecol Evol_ 1: 1650. \
