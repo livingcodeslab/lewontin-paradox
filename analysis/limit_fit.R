@@ -36,7 +36,7 @@ BAND_LO <- 0.004; BAND_HI <- 0.018; BAND_CENTRAL <- 0.0071
 MEASURED_U <- 7.875e-6; MEASURED_DELTA <- 0.178
 # u: midpoint of the cited estimates (7.0, 8.75e-6); delta: measured central;
 # u*delta = 1.40e-6 -> ceiling central mu/(u*delta) = 0.0071 at mu = 1e-8.
-# Full range from the u and delta endpoints: [0.004, 0.018].
+# Wider sensitivity interval from the u and delta endpoints: [0.004, 0.018].
 
 n <- function(x) suppressWarnings(as.numeric(x))
 

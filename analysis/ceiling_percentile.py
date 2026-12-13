@@ -124,7 +124,7 @@ CL = {"Aves": "#ee6677", "Mammalia": "#cc3311", "Actinopterygii": "#4477aa",
       "Chondrostei": "#228833", "Holostei": "#228833", "Myxini": "#bbbbbb",
       "Petromyzonti": "#bbbbbb"}
 ax.axhspan(CEIL_LO, CEIL_HI, color="#76b7b2", alpha=0.14,
-           label="measured-parameter range [0.004, 0.018]")
+           label="wider sensitivity interval [0.004, 0.018]")
 ax.scatter(nc[~above], y[~above], s=13, alpha=0.5, color="#9fc3da",
            edgecolors="none", label=f"below central ({int((~above).sum())})")
 ax.scatter(nc[above], y[above], s=26, alpha=0.9, color="#cc3311",

@@ -1,39 +1,21 @@
 #!/usr/bin/env Rscript
-# Fig 1 -- Lewontin's Plateau, on ordinary (total) core heterozygosity.
-#
-# One figure, three panels, two levels:
-#   A (full width, top)     observation: total core pi vs actual census size
-#   B (below, left)         the one-parameter ceiling fit against quantile level
-#   C (below, right)        the cumulative distribution, with the measured
-#                           central value, the upper-quantile fit, and the
-#                           empirical limit marked
-#
-# Everything is on total pi, the quantity the survey and Lewontin's paradox are
-# both about. The GC-changing share f_ch enters only once -- converting the
-# measured W/S-stratum central value to its total-pi equivalent; the fit itself
-# is on total pi and needs no conversion. Vector output at 180 mm / 8 pt.
-
+# Fig 1 -- the empirical upper edge and the checks that do not impose an
+# asymptote. A: census-diversity cloud with eligible observed bin maxima.
+# B: free conditional-quantile slopes with leave-one-out sensitivity.
+# C: upper-quantile heights in the two alignment sets, on shared species.
 source("analysis/theme_lewontin.R")
 
 d   <- read_fig_data()
 dc  <- subset(d, has_census & !is.na(pi_total) & pi_total > 0)
 L   <- 0.0165
 CEIL_CENTRAL_WS <- 0.0071
-CEIL_LO_WS <- 0.004; CEIL_HI_WS <- 0.018
 
-fch      <- dc$pi_ch / dc$pi_total
-fch_med  <- median(fch, na.rm = TRUE)
-fch_q    <- quantile(fch, c(.25, .75), na.rm = TRUE)
-th_central <- CEIL_CENTRAL_WS / fch_med
-th_lo      <- CEIL_LO_WS / fch_med
-th_hi      <- CEIL_HI_WS / fch_med
-
-UD   <- 10^seq(-13.5, -3, length.out = 30000)
+## retain the original total-face quantile fit for the supplementary table
+UD <- 10^seq(-13.5, -3, length.out = 30000)
 fit_ceiling <- function(tau) {
   f <- 4 * dc$nc %o% rep(1, length(UD)) * 1e-8 /
        (1 + 4 * dc$nc %o% UD)
-  y <- dc$pi_total
-  w <- log10(dc$nc); w <- w / sum(w)
+  y <- dc$pi_total; w <- log10(dc$nc); w <- w / sum(w)
   res <- y - f
   loss <- colSums(w * pmax(tau * res, (tau - 1) * res))
   ud <- UD[which.min(loss)]
@@ -42,77 +24,99 @@ fit_ceiling <- function(tau) {
 tau_tab <- data.frame(tau = c(0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99))
 tau_tab <- cbind(tau_tab, t(vapply(tau_tab$tau, fit_ceiling,
                                    c(u_delta = 0, A = 0))))
-fit <- fit_ceiling(0.99)
-A <- unname(fit["A"])
 write.table(tau_tab, "results/vgp500/v1/swdef_audit/ceiling_total_quantile_fit.tsv",
             sep = "\t", row.names = FALSE, quote = FALSE)
 
-## ---- A: observation + fit together --------------------------------------
-xl <- 10^seq(log10(min(dc$nc)), log10(max(dc$nc)), length.out = 500)
-curve_d <- data.frame(nc = xl, y = 4 * xl * 1e-8 / (1 + 4 * xl * fit["u_delta"]))
+## ---- A: observation + observed semi-decade maxima ----------------------
+bins <- read.delim("results/vgp500/v1/swdef_audit/edge_sensitivity/half_decade_bins.tsv",
+                    sep = "\t", stringsAsFactors = FALSE)
+bins <- bins[bins$sample == "screened_core_strict_above_1e4", ]
+bins$nc <- 10^bins$x; bins$pi_max <- 10^bins$mx
 lbl <- dc[dc$species_short %in% c("Spea bombifrons", "Electrona antarctica"), ]
 
 pa <- ggplot(dc, aes(nc, pi_total)) +
-  annotate("rect", xmin = min(dc$nc) * 0.6, xmax = max(dc$nc) * 1.8,
-           ymin = th_lo, ymax = th_hi, fill = "#76b7b2", alpha = 0.14) +
-  geom_hline(yintercept = L, linetype = "dashed", linewidth = 0.5,
-             colour = "grey25") +
-  geom_point(aes(colour = clade), size = 1.15, alpha = 0.62, stroke = 0) +
-  geom_line(data = curve_d, aes(nc, y), colour = "black", linewidth = 0.9,
-            inherit.aes = FALSE) +
-  geom_hline(yintercept = th_central, linetype = "dashed",
-             colour = "#0b6e62", linewidth = 0.55) +
+  geom_point(aes(colour = clade), size = 1.05, alpha = 0.55, stroke = 0) +
+  geom_point(data = bins, aes(nc, pi_max), shape = 23, size = 2.0,
+             fill = "grey15", colour = "white", stroke = 0.25) +
+  geom_text(data = bins, aes(nc, pi_max, label = n), vjust = -0.85,
+            size = 1.9, colour = "grey25") +
+  geom_hline(yintercept = L, linetype = "dashed", linewidth = 0.45,
+             colour = "grey35") +
+  annotate("text", x = min(dc$nc), y = L * 1.10, label = "L = 0.0165",
+           hjust = 0, size = 2.1, colour = "grey25") +
   geom_text(data = lbl, aes(label = species_short,
-                            hjust = ifelse(grepl("Electrona", species_short), 1.12, -0.1)),
-            vjust = -0.9, size = 2.4, colour = "grey15", show.legend = FALSE) +
-  scale_x_log10(labels = label_log(), expand = expansion(mult = c(0.03, 0.16))) +
+                            hjust = ifelse(grepl("Electrona", species_short), 1.10, -0.08)),
+            vjust = -0.7, size = 2.1, colour = "grey15", show.legend = FALSE) +
+  scale_x_log10(labels = label_log(), expand = expansion(mult = c(0.03, 0.14))) +
   scale_y_log10(labels = label_log()) +
   clade_scale +
   coord_cartesian(clip = "off") +
   labs(x = expression(paste("actual census size ", italic(N)[c])),
-       y = expression(paste("within-individual heterozygosity ", pi)),
-       title = "A  Lewontin's Plateau: observation and upper-quantile fit",) +
+       y = expression(paste("core within-individual heterozygosity ", pi)),
+       title = "A  The observed upper edge") +
   theme_lewontin()
 
-## ---- B: tau sweep -------------------------------------------------------
-pb <- ggplot(tau_tab, aes(tau, A)) +
-  annotate("rect", xmin = 0.47, xmax = 1.03,
-           ymin = th_lo, ymax = th_hi, fill = "#76b7b2", alpha = 0.13) +
-  geom_line(colour = "grey20", linewidth = 0.6) +
-  geom_point(size = 1.5, shape = 21, fill = "grey20", colour = "grey20") +
-  geom_hline(yintercept = th_central, linetype = "dashed",
-             colour = "#0b6e62", linewidth = 0.55) +
-  geom_vline(xintercept = 0.99, linetype = "dotted", linewidth = 0.4) +
-  scale_x_continuous(breaks = c(0.5, 0.6, 0.7, 0.8, 0.9, 1.0),
-                     limits = c(0.47, 1.03), expand = c(0, 0)) +
-  labs(x = expression(paste("quantile level ", tau)),
-       y = expression(paste("fitted ceiling (total core ", pi, ")")),
-       title = "B  Ceiling estimate vs the quantile fitted",) +
+## ---- B: free quantile slopes -------------------------------------------
+qs_all <- read.delim("results/vgp500/v1/swdef_audit/edge_sensitivity/quantile_slopes.tsv",
+                      sep = "\t", stringsAsFactors = FALSE)
+qs <- qs_all[qs_all$sample %in% c("all", "screened"), ]
+high_y <- qs_all$slope[qs_all$sample == "Nc>=1e7" &
+                         abs(qs_all$quantile - 0.99) < 1e-8]
+stopifnot(length(high_y) == 1)
+loo <- read.delim("results/vgp500/v1/swdef_audit/edge_sensitivity/leave_one_out_q99.tsv",
+                   sep = "\t", stringsAsFactors = FALSE)
+loo_range <- range(loo$slope)
+lab_b <- data.frame(tau = 0.5, y = c(0.135, 0.125),
+                    txt = c("all census", "screened"))
+pb <- ggplot(qs, aes(quantile, slope, linetype = sample)) +
+  geom_hline(yintercept = 0, colour = "grey75", linewidth = 0.35) +
+  geom_line(colour = "grey20", linewidth = 0.55) +
+  geom_point(size = 1.4, colour = "grey20") +
+  geom_errorbar(data = data.frame(quantile = 0.99,
+                                  ymin = loo_range[1], ymax = loo_range[2]),
+                aes(x = quantile, ymin = ymin, ymax = ymax), inherit.aes = FALSE,
+                width = 0.008, colour = "grey20", linewidth = 0.45) +
+  annotate("point", x = 0.99, y = high_y, size = 1.8, shape = 17) +
+  geom_text(data = lab_b, aes(tau, y, label = txt), inherit.aes = FALSE,
+            hjust = 0, size = 2.1, colour = "grey20") +
+  annotate("text", x = 0.99, y = 0.047, label = "leave-one-out range",
+           hjust = 1, size = 1.9, colour = "grey35") +
+  annotate("text", x = 0.965, y = 0.092, label = "Nc >= 1e7",
+           hjust = 0, size = 2.0, colour = "grey20") +
+  scale_x_continuous(breaks = c(0.5, 0.9, 0.95, 0.975, 0.99),
+                     limits = c(0.47, 1.04), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(-0.005, 0.15), breaks = seq(0, 0.15, 0.025),
+                     expand = c(0, 0)) +
+  labs(x = "conditional quantile", y = "free slope of log10 core π",
+       title = "B  Slopes without an imposed asymptote") +
   theme_lewontin()
 
-## ---- C: cumulative distribution ----------------------------------------
-o <- order(dc$pi_total)
-ecdf_d <- data.frame(x = dc$pi_total[o],
-                     y = 100 * seq_len(nrow(dc)) / nrow(dc))
-pct <- function(val) 100 * mean(dc$pi_total <= val)
-pc <- ggplot(ecdf_d, aes(x, y)) +
-  geom_line(colour = "#3288BD", linewidth = 0.7) +
-  geom_vline(xintercept = th_central, linetype = "dashed",
-             colour = "#0b6e62", linewidth = 0.55) +
-  geom_vline(xintercept = A, linetype = "dotted", linewidth = 0.45) +
-  geom_vline(xintercept = L, linetype = "dashed", linewidth = 0.45) +
-  scale_x_log10(labels = label_log()) +
-  coord_cartesian(ylim = c(0, 101)) +
-  labs(x = expression(paste("within-individual heterozygosity ", pi)),
-       y = "cumulative percent of species",
-       title = "C  Where the limit and the fit sit",) +
-  theme_lewontin()
+## ---- C: alignment-set sensitivity --------------------------------------
+fit <- read.delim("results/vgp500/v1/swdef_audit/edge_sensitivity/alignment_height_fits.tsv",
+                   sep = "\t", stringsAsFactors = FALSE)
+long <- rbind(
+  data.frame(dataset = fit$dataset, stratum = "total core",
+             A = fit$total_A, observed = fit$total_max),
+  data.frame(dataset = fit$dataset, stratum = "GC-changing",
+             A = fit$ws_A, observed = fit$ws_max))
+long$dataset <- factor(long$dataset, levels = c("legacy", "current"))
+long$stratum <- factor(long$stratum, levels = c("total core", "GC-changing"))
+pc <- ggplot(long, aes(dataset, A, group = stratum)) +
+  geom_line(colour = "grey55", linewidth = 0.45) +
+  geom_point(size = 1.8, shape = 16) +
+  geom_point(aes(y = observed), shape = 17, size = 1.8) +
+  geom_text(aes(label = sprintf("%.4f", A)), vjust = -0.9, size = 1.9) +
+  geom_text(aes(y = observed, label = sprintf("%.4f", observed)),
+            vjust = 1.5, size = 1.9, colour = "grey35") +
+  facet_wrap(~stratum, scales = "free_y") +
+  scale_y_log10(labels = label_log()) +
+  labs(x = NULL, y = "heterozygosity", title = "C  Same species, two alignment sets") +
+  theme_lewontin() + theme(strip.background = element_blank(),
+                           strip.text = element_text(size = 7))
 
 fig <- (pa / (pb | pc)) + plot_layout(heights = c(1, 1), guides = "collect") &
   theme(legend.position = "bottom", legend.direction = "horizontal",
         legend.spacing.x = unit(1.5, "mm"))
-
-save_fig(fig, "results/vgp500/v1/figs/fig01_plateau.pdf", width_mm = 190,
+save_fig(fig, "results/vgp500/v1/figs/fig01_plateau.pdf", width_mm = 180,
          height_mm = 200)
-cat(sprintf("wrote fig01_plateau (3 panels, vector): f_ch median %.3f; fitted A %.4f (%.2f L); measured total central %.4f\n",
-            fch_med, A, A / L, th_central))
+cat("wrote fig01_plateau: observed bins, free slopes, alignment sensitivity\n")

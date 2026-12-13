@@ -23,12 +23,14 @@ ic_run <- function(sub, xcol) {
   fit <- lm(pic(s$logpi[o], tr) ~ pic(s[[xcol]][o], tr) + 0)
   c(n=nrow(s), slope=unname(coef(fit)[1]), p=summary(fit)$coefficients[1,4])
 }
+vertebrates <- d[d$clade %in% c("Fish", "Mammals", "Birds", "Reptiles", "Amphibians"), ]
 groups <- list(
-  ALL = d,
+  ALL = vertebrates,
   aves = d[d$clade == "Birds", ],
   mammalia = d[d$clade == "Mammals", ],
   `ray-finned` = d[d$clade == "Fish" &
-                  !d$clade_raw %in% c("Elasmobranchii", "Petromyzonti"), ],
+                  !d$clade_raw %in% c("Elasmobranchii", "Petromyzonti",
+                                       "Holocephali", "Myxini"), ],
   reptilia = d[d$clade == "Reptiles", ],
   amphibia = d[d$clade == "Amphibians", ]
 )

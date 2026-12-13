@@ -62,10 +62,8 @@ dC <- do.call(rbind, lapply(U_MEAS, function(u) data.frame(
 dC$lab <- factor(sprintf("u = %.2e", as.numeric(as.character(dC$u))))
 
 pC <- ggplot(dC, aes(delta, ceiling, colour = lab)) +
-  annotate("rect", xmin = D_MEAS[1], xmax = D_MEAS[2], ymin = 0, ymax = Inf,
-           fill = "#76b7b2", alpha = 0.20) +
-  annotate("text", x = mean(D_MEAS), y = 0.0016, label = "measured",
-           size = 2.1, hjust = 0.5, colour = "#3d7d76", angle = 90) +
+  annotate("rect", xmin = D_MEAS[1], xmax = D_MEAS[2],
+           ymin = 1e-12, ymax = 1e2, fill = "#76b7b2", alpha = 0.20) +
   geom_hline(yintercept = CEIL_WS_CENTRAL, linetype = "dashed",
              colour = "#0b6e62", linewidth = 0.5) +
   geom_hline(yintercept = CEIL_FIT_WS, linetype = "dotted", linewidth = 0.45) +
@@ -131,5 +129,5 @@ fig <- (pA | pB) / (pC | pD) +
   theme(legend.position = "bottom", legend.direction = "horizontal",
         legend.spacing.x = unit(1.6, "mm"), legend.text = element_text(size = 6.5),
         legend.key.width = unit(3.5, "mm"))
-save_fig(fig, "results/vgp500/v1/figs/fig02_theory.pdf", width_mm = 190, height_mm = 185)
+save_fig(fig, "results/vgp500/v1/figs/fig02_theory.pdf", width_mm = 180, height_mm = 175)
 cat("wrote fig02_theory (vector, 4 panels)\n")

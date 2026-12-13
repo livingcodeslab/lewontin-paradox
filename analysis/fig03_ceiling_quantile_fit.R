@@ -45,7 +45,7 @@ pA <- ggplot(dc, aes(nc, pi_ch)) +
 
 ## ---------------- Panel B: estimate vs quantile level -------------------
 pB <- ggplot(tau_tab, aes(tau, ceiling_ws)) +
-  annotate("rect", xmin = min(dc$nc) * 0.6, xmax = max(dc$nc) * 1.8,
+  annotate("rect", xmin = 0.47, xmax = 1.03,
            ymin = CEIL_WS_LO, ymax = CEIL_WS_HI,
            fill = "#76b7b2", alpha = 0.13) +
   geom_line(colour = "grey20", linewidth = 0.6) +

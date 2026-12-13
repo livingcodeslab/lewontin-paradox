@@ -16,9 +16,9 @@ tau -> 1 approaches the one-sided envelope.
 Result at tau = 0.99: u*delta = 8.2e-7, W/S ceiling 0.0122 (total-pi
 descriptive central equivalent only at the median diversity share 0.8347 (not a bound; no constant-share column in the TSV)). For comparison the measured-parameter
 central is u*delta = 1.40e-6 -> ceiling 0.0071, spanning [0.004, 0.018] over
-the full measured ranges. The fitted ceiling is therefore ~1.7x ABOVE the
+the wider sensitivity range. The fitted ceiling is therefore ~1.7x ABOVE the
 measured central ceiling (equivalently the fitted u*delta is ~1.7x BELOW the
-measured central u*delta), and inside the measured range.
+measured central u*delta), and inside the wider sensitivity interval.
 
 The exceedance structure is the honest caveat and is reported in panel C: the
 measured central value 0.0071 is not itself a bound, 23 of 275 species sit
@@ -107,7 +107,7 @@ CL = {"Aves": "#ee6677", "Mammalia": "#cc3311", "Actinopterygii": "#4477aa",
       "Chondrostei": "#228833", "Holostei": "#228833", "Myxini": "#bbbbbb",
       "Petromyzonti": "#bbbbbb"}
 ax.axhspan(CEIL_LO, CEIL_HI, color="#76b7b2", alpha=0.13,
-           label="measured range [0.004, 0.018]")
+           label="wider sensitivity interval [0.004, 0.018]")
 for cl in sorted(r["class"].dropna().unique()):
     s = r[r["class"] == cl]
     ax.scatter(s.nc, s.pi_ch, s=12, alpha=0.55, color=CL.get(cl, "#888888"),
@@ -130,7 +130,7 @@ ax2.plot(res.tau, res.ceiling_ws, "o-", color="#333333", lw=2.0, ms=6,
 ax2.axhline(CEIL_CENTRAL, color="#0b6e62", ls="--", lw=1.5,
             label=f"measured central {CEIL_CENTRAL}")
 ax2.axhline(CEIL_HI, color="#76b7b2", ls=":", lw=1.3,
-            label=f"measured range top {CEIL_HI}")
+            label=f"sensitivity-interval top {CEIL_HI}")
 ax2.axvline(TAU, color="#cc3311", ls=":", lw=1.2)
 ax2.set_xlabel("quantile level τ (1 = one-sided envelope)")
 ax2.set_ylabel("implied W/S ceiling $\\mu/(u\\delta)$")
