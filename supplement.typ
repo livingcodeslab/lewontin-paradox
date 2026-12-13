@@ -1173,6 +1173,42 @@ other. A shared census estimate does not make them duplicate alignments.
 Named subspecies remain separate in observation counts, while tree tips
 are matched once per full label.
 
+The flagship comparison is illustrative, not a pair of exact census
+measurements. The _Spea_ value 550,000 is the midpoint of NatureServe's
+100,000--1,000,000 category, whose account says the total may exceed
+1,000,000. The _Electrona_ value 8.83 trillion comes from a model-based
+Southern Ocean estimate (95% CI 6.46--12.32 trillion; Yang et al. 2026,
+Table 2). We vary the toad value and also remove both flagship entries.
+The upper-scale fit and two-deletion fit are stable to the precision
+relevant here; the 99th-percentile slope is not.
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto, auto, auto),
+    align: (left, right, right, right, right, right),
+    table.header([*scenario*], [*Spea $N_c$*], [*$n$ for $A$*], [*$n$ for q99*], [*asymptote $A$*], [*q99 slope*]),
+    [category low], [100,000], [275], [256], [0.01497], [0.0033],
+    [reported midpoint], [550,000], [275], [256], [0.01497], [0.0033],
+    [category high], [1,000,000], [275], [256], [0.01497], [0.0429],
+    [both flagships removed], [—], [273], [254], [0.01450], [0.0429],
+  ),
+  caption: [Flagship census and omission sensitivity. $A$ is the
+  99th-percentile total-core upper-scale fit; q99 is the free log–log
+  slope at $N_c >= 10^4$. `analysis/edge_sensitivity.py`;
+  `edge_sensitivity/flagship_census_sensitivity.tsv`. The 1,000,000 row
+  is a scenario, not an upper bound on the toad category.],
+) <tab_flagship_sensitivity>
+
+A leave-one-out jackknife of the fitted upper scale spans 0.014496 to
+0.014966. Removing _Electrona_ alone gives 0.014496; removing both
+flagships gives the same value, while removing _Spea_ alone leaves the
+fit unchanged. Thus the roughly 1.5% upper-scale estimate is not a
+two-species artifact. The tail slope is much less stable: the q99
+leave-one-out range is 0.0018--0.0429, and the toad census scenario that
+reaches 1,000,000 raises it to 0.0429. This jackknife is a sensitivity
+description, not a confidence interval, and does not propagate the
+lanternfish model's uncertainty or the other census errors.
+
 The binned check uses half-decade bins with at least four entries. On the
 original whole-alignment $pi_"snv"$ there are 14 eligible bins (270
 species), giving slopes $0.0655$ (q90) and $0.0391$ (maximum). On screened

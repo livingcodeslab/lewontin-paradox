@@ -40,8 +40,9 @@
 #v(0.6em)
 
 #block(inset: (x: 0.6em, y: 0.4em), stroke: (left: 1.5pt + luma(40)))[
-  *Abstract.* Estimated census sizes differ by more than seven orders of
-  magnitude between the plains spadefoot toad and the Antarctic
+  *Abstract.* Census estimates differ by more than seven orders of
+  magnitude between the plains spadefoot toad and the
+  Antarctic
   lanternfish, yet both show about 1.5% heterozygosity in the aligned
   core of their genomes. In a survey of assemblies from
   275 vertebrate taxa with census estimates, typical heterozygosity
@@ -85,13 +86,28 @@ distribution of species below that height. We call the observed upper
 edge *Lewontin's Plateau*. It is not a claim that typical diversity is
 constant.
 
+Linked selection, reproductive skew, population structure and weak
+genetic draft can reduce $N_e$ below $N_c$ and lower diversity, with
+effects that depend on demography and genomic context (Buffalo 2021;
+Corbett-Detig et al. 2015; Charlesworth & Jensen 2022; Achaz &
+Schertzer 2023). These processes help explain why species fall below a
+neutral census-size expectation. They do not by themselves identify a
+nearly size-independent upper boundary. A transmission bias in
+recombination could add that boundary while leaving the initial rise
+intact.
+
 = The empirical plateau
 
 _Spea bombifrons_ has core heterozygosity 1.643% at an estimated census
 size of 550,000; _Electrona antarctica_ has 1.497% at about
-$8.83 times 10^(12)$ individuals. The full survey places those
-observations within a broad cloud whose upper edge is much less variable
-than its median (@fig_pi_vs_nc).
+$8.83 times 10^(12)$ individuals. These values are not equally precise.
+The lanternfish value is a model-based Southern Ocean estimate (95% CI
+6.46--12.32 trillion; Yang et al. 2026). The toad value is the midpoint
+of NatureServe's 100,000--1,000,000 category, which may exceed one
+million. The full survey places the observations within a broad cloud
+whose upper edge is much less variable than its median
+(@fig_pi_vs_nc); their ratio is an illustration, not an exact
+measurement.
 
 #figure(
   placement: top,
@@ -208,8 +224,9 @@ $w(H | C)$ that summarizes the repair histories producing it, and
 normalize the weights:
 $ P(H | C) = w(H | C) \/ sum_(H') w(H' | C). $
 At a W/S heterozygote $i$, sum over outcomes carrying S to obtain
-$b_i(C) = sum_(H: i in H) P(H | C)$. Averaging $b_i(C)$ over sampled
-repair contexts gives $b$, and the conditional excess is
+$b_i(C) = sum_(H: H_i in {"G","C"}) P(H | C)$, explicitly selecting
+outcomes whose inherited allele at $i$ is G or C. Averaging $b_i(C)$
+over sampled repair contexts gives $b$, and the conditional excess is
 $delta = b - 1/2$. With only one informative difference, the
 alternatives reduce to W and S. The model's content lies in the outcome
 weights and their contexts, not in the notation. The isolated-mismatch
@@ -724,6 +741,8 @@ data are available from the corresponding author on reasonable request.
 
 #text(size: 9pt)[
   - Achaz G, Schertzer E (2023). Weak genetic draft and Lewontin's paradox. _bioRxiv_ 2023.07.19.549703. \
+  - Charlesworth B, Jensen JD (2022). How can we resolve Lewontin's Paradox? _Genome Biol Evol_ 14: evac096. \
+  - NatureServe (n.d.). NatureServe Explorer: _Spea bombifrons_, ELEMENT_GLOBAL.2.100558. #link("https://explorer.natureserve.org/")[explorer.natureserve.org] (accessed 13 December 2026). \
   - Corbett-Detig R et al. (2015). Natural selection constrains neutral diversity across a wide range of species. _PLOS Biol_ 13: e1002112. \
   - Ahuja JS et al. (2021). Repeated strand invasion and extensive branch migration are hallmarks of meiotic recombination. _Mol Cell_ 81: 4258. \
   - Lee JY et al. (2015). Base triplet stepping by the Rad51/RecA family of recombinases during strand exchange. _Science_ 349: 977--981. \

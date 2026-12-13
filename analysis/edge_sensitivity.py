@@ -123,6 +123,34 @@ for suffix in ("", "_new"):
                      total_max=y.max(), ws_max=ch.max()))
 pd.DataFrame(fits).to_csv(OUT / "alignment_height_fits.tsv", sep="\t", index=False)
 
+# Flagship census uncertainty and a leave-one-out jackknife of the total
+# upper-scale fit. The toad census is a category midpoint, not an exact count.
+flagship = []
+for scenario, spea_nc in (("category_low", 100000),
+                          ("reported_midpoint", 550000),
+                          ("category_high", 1000000)):
+    z = f.copy()
+    z.loc[z.species_short == "Spea bombifrons", "nc"] = spea_nc
+    flagship.append(dict(scenario=scenario, spea_nc=spea_nc, n=len(z),
+                         q99_n=int((z.nc >= 1e4).sum()),
+                         A=height(z.nc.to_numpy(), z.pi_total.to_numpy()),
+                         q99_slope=slope(z[z.nc >= 1e4], .99, "pi_core")))
+z = f[~f.species_short.isin(["Spea bombifrons", "Electrona antarctica"])]
+flagship.append(dict(scenario="both_flagships_removed", spea_nc=np.nan,
+                     n=len(z), q99_n=int((z.nc >= 1e4).sum()),
+                     A=height(z.nc.to_numpy(), z.pi_total.to_numpy()),
+                     q99_slope=slope(z[z.nc >= 1e4], .99, "pi_core")))
+flagship = pd.DataFrame(flagship)
+flagship.to_csv(OUT / "flagship_census_sensitivity.tsv", sep="\t", index=False)
+
+jack = []
+for sp in f.species:
+    z = f[f.species != sp]
+    jack.append(dict(omitted_species=sp, n=len(z),
+                     A=height(z.nc.to_numpy(), z.pi_total.to_numpy())))
+jack = pd.DataFrame(jack)
+jack.to_csv(OUT / "upper_scale_jackknife.tsv", sep="\t", index=False)
+
 s = f[f.flag == 0]
 cross = []
 for mu_co in (1e-8, 2e-9):
@@ -139,10 +167,16 @@ with open(OUT / "summary.txt", "w") as fh:
     fh.write("Largest q99 leave-one-out slopes:\n" + loo.nlargest(4, "slope").to_string(index=False) + "\n\n")
     fh.write(pd.DataFrame(bins).to_string(index=False) + "\n\n")
     fh.write(pd.DataFrame(fits).to_string(index=False) + "\n\n")
-    fh.write(pd.DataFrame(cross).to_string(index=False) + "\n")
+    fh.write(pd.DataFrame(cross).to_string(index=False) + "\n\n")
+    fh.write("Flagship census sensitivity and two-flagship omission:\n")
+    fh.write(flagship.to_string(index=False) + "\n")
+    fh.write("Leave-one-out upper-scale jackknife summary:\n")
+    fh.write(jack.A.describe().to_string() + "\n")
 print(slopes.to_string(index=False))
 print("\nLeave-one-out q99 min/max:", loo.slope.min(), loo.slope.max())
 print(loo.nlargest(4, "slope").to_string(index=False))
 print("\n", pd.DataFrame(bins).to_string(index=False))
 print("\n", pd.DataFrame(fits).to_string(index=False))
 print("\n", pd.DataFrame(cross).to_string(index=False))
+print("\n", flagship.to_string(index=False))
+print("\nLeave-one-out upper-scale jackknife:\n", jack.A.describe())

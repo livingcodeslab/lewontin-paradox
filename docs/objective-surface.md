@@ -738,6 +738,16 @@ vertebrates + five non-vertebrates + the same unresolved. The
 conversion/bias point-estimate range is 0.00635–0.00812; [0.004, 0.018]
 is the wider sensitivity interval, not a confidence interval.
 
+W4. Final editorial qualification of 13 December 2026: the lanternfish
+census is a model estimate with a 95% interval, and the spadefoot value
+is a NatureServe category midpoint (100,000–1,000,000, possibly higher),
+not a precise ratio. A full-identity upper-scale jackknife and
+flagship census/omission scenarios are saved under edge_sensitivity. A
+varies only 1.4496–1.4966%; the q99 slope is less stable (0.0429 when
+the toad value is 1,000,000 or Spea is omitted). The outcome-to-SNP sum
+now explicitly selects H_i in {G,C}. The Introduction adds a concise
+Buffalo/linked-selection/reproductive-skew/weak-draft framing paragraph.
+
 W3. Editorial pass of 13 December 2026 uses a single full-width
 observed/fitted-upper-scale Figure 1. The alignment comparison,
 half-decade maxima, free slopes and threshold sensitivity move to the

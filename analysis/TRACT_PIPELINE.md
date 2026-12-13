@@ -89,6 +89,10 @@ are not collapsed to their shared short label.
 `threshold_sensitivity.tsv` records sample sizes and slopes over census
 cutoffs. `crossover_sensitivity.tsv` computes `max_Ne` from the same
 scenario's proxy values, including the lower-mutation scenario.
+`flagship_census_sensitivity.tsv` varies the NatureServe toad category
+midpoint and removes both flagship species. `upper_scale_jackknife.tsv`
+refits the total upper scale with one full-identity entry omitted at a
+time; it is a sensitivity description, not a confidence interval.
 
 `ws_stratified_core.R` and `pgls_census_core.R` use only the committed
 figure table and official tree. The legacy whole-genome analyses are

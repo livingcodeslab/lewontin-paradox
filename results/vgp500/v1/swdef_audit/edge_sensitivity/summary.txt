@@ -47,3 +47,19 @@ current 274 0.014804 0.012541   0.016895 0.013061
 1.000000e-08 8.200000e-07 304878.048780              0  94691.8188
 2.000000e-09 1.401750e-06 178348.492955             30 473459.0940
 2.000000e-09 8.200000e-07 304878.048780              9 473459.0940
+
+Flagship census sensitivity and two-flagship omission:
+              scenario   spea_nc   n  q99_n        A  q99_slope
+          category_low  100000.0 275    256 0.014966   0.003282
+     reported_midpoint  550000.0 275    256 0.014966   0.003282
+         category_high 1000000.0 275    256 0.014966   0.042919
+both_flagships_removed       NaN 273    254 0.014496   0.042919
+Leave-one-out upper-scale jackknife summary:
+count    275.000000
+mean       0.014964
+std        0.000028
+min        0.014496
+25%        0.014966
+50%        0.014966
+75%        0.014966
+max        0.014966
