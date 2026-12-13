@@ -72,10 +72,29 @@ check(sum(x in "GC" for x in "ATC") ==
 check("ATG" not in (D / "C-Linked-alleles.svg").read_text(),
       "the separate ATG/GCT example is retained in prose, not repeated in Figure 2C")
 
+def group_items(name, group_id):
+    root = ET.parse(D / name).getroot()
+    for e in root.iter():
+        if e.tag.endswith("g") and e.attrib.get("id") == group_id:
+            out = {}
+            for child in e.iter():
+                if child.tag.endswith("text"):
+                    text = "".join(child.itertext()).strip()
+                    if text and "x" in child.attrib and "y" in child.attrib:
+                        out[(round(float(child.attrib["x"]), 1),
+                             round(float(child.attrib["y"]), 1))] = text
+            return out
+    raise AssertionError("missing group " + group_id)
+
 full = (D / "Figure-2.svg").read_text()
 for label in ("A</text>", "B</text>", "C</text>",
               "Predicted D-loop survival", "Passenger phase reversed"):
     check(label in full, f"composite SVG contains {label}")
+full_third = group_items("Figure-2.svg", "C-example-GC-count-tie")
+check(seq(full_third, [403.9, 428.0, 452.1], 56.2) == "ATC",
+      "composite third example shows ATC")
+check(seq(full_third, [403.9, 428.0, 452.1], 79.3) == "GAT",
+      "composite third example shows GAT")
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("\n".join(lines) + "\n")

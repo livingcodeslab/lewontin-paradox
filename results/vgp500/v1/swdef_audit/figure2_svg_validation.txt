@@ -26,3 +26,5 @@ PASS: composite SVG contains B</text>
 PASS: composite SVG contains C</text>
 PASS: composite SVG contains Predicted D-loop survival
 PASS: composite SVG contains Passenger phase reversed
+PASS: composite third example shows ATC
+PASS: composite third example shows GAT
