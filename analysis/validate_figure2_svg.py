@@ -45,13 +45,13 @@ for label, xs in (("lower", lower_x), ("higher", higher_x)):
     check(bottom == top.translate(COMP),
           f"{label} donor base pairs are complementary")
 
-lower9 = seq(b, lower_x[2:11], 88.8)
-higher9 = seq(b, higher_x[2:11], 88.8)
-check(lower9 == "TCTACTGTA", "lower copied segment is TCTACTGTA")
-check(higher9 == "TCTGCAGCA", "higher copied segment is TCTGCAGCA")
+lower9 = seq(b, lower_x[3:12], 88.8)
+higher9 = seq(b, higher_x[3:12], 88.8)
+check(lower9 == "CTACTGTAA", "lower copied segment is CTACTGTAA")
+check(higher9 == "CTGCAGCAA", "higher copied segment is CTGCAGCAA")
 check(sum(c in "GC" for c in lower9) == 3, "lower copied segment has three G/C bases")
 check(sum(c in "GC" for c in higher9) == 5, "higher copied segment has five G/C bases")
-check(lower9[5] + higher9[5] == "TA", "central passenger is an A/T polymorphism")
+check(lower9[4] + higher9[4] == "TA", "central passenger is an A/T polymorphism")
 
 c = text_items("C-Linked-alleles.svg")
 examples = [

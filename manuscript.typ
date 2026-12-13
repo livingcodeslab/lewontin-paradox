@@ -201,10 +201,12 @@ accessible. The lifetime of short Rad51 recognition intermediates
 scales with the melting temperature of the paired microhomology (Qi et
 al. 2015), and homology recognition and strand exchange proceed through
 successive stabilization of base triplets (Lee et al. 2015, 2017).
-Disruption is sequence-dependent too. Bacterial RecQ helicase exhibits
-nonlinear amplification of pausing at less stable sequence, providing a
-physical precedent for preferential disruption of unstable invasions
-(Seol et al. 2019); the meiotic counterpart remains to be established.
+Disruption is sequence-dependent too. Bacterial RecQ unwinds less
+stable DNA more readily and pauses at more stable duplex regions; its
+HRDC domain amplifies those pauses. This provides a physical precedent
+for sequence-dependent processing that could discriminate between strand
+invasions (Seol et al. 2019); the meiotic counterpart remains to be
+established.
 GC pairs can also increase the residence time of a migrating Holliday
 junction (Karymov et al. 2008). Mismatch tolerance differs between
 RAD51 and DMC1 and depends on mismatch identity, position and
@@ -286,9 +288,12 @@ the focal site. Assign each outcome a weight $w(H | C)$ summarizing
 the probability of the repair histories that produce it, and normalize
 the weights:
 $ P(H | C) = w(H | C) \/ sum_(H') w(H' | C). $
-The relevant event has a finite duration. Let $T_D$ be the lifetime of
-the D-loop intermediate and define a conditional survival function
-$ S(t | C) = P(T_D > t | "invasion established", C). $
+The time origin matters. Let $T_D$ be the elapsed time from initiation
+of extension to disruption of the D-loop intermediate, and define a
+conditional survival function
+$ S(t | C) = P(T_D > t | "extension initiated", C). $
+The origin $t = 0$ is the start of DNA synthesis, not initial strand
+recognition or completion of repair.
 The directional hypothesis above is that otherwise comparable
 GC-richer copied segments can have greater conditional persistence at
 a fixed elapsed time after extension begins. Persistence is only one

@@ -35,8 +35,10 @@ helicase. *eLife* 8, e45909.
 https://doi.org/10.7554/eLife.45909
 
 **Key result.** Single-molecule measurements show that RecQ helicase
-unwinding depends on local duplex stability. Sequence-dependent
-pauses are amplified through interactions involving its HRDC domain.
+unwinding depends on local duplex stability. The helicase pauses at
+more stable, relatively GC-rich duplex regions; less stable DNA is
+unwound more readily. The HRDC domain stabilizes and nonlinearly
+amplifies these sequence-dependent pauses.
 
 The authors propose that this mechanism enables preferential
 disruption of unstable strand invasions while allowing more stable

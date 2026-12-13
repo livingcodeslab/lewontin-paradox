@@ -738,6 +738,12 @@ vertebrates + five non-vertebrates + the same unresolved. The
 conversion/bias point-estimate range is 0.00635–0.00812; [0.004, 0.018]
 is the wider sensitivity interval, not a confidence interval.
 
+W6. Final corrections before posting: RecQ pauses at more stable duplex
+regions, not less stable ones. The survival function is explicitly
+conditioned on extension initiation at t=0. Figure 1 uses ggrepel for
+the two flagship annotations, and the SVG validator now checks copied
+segment indices [3:12], the intended nine-base interval.
+
 W5. Physical-mechanism integration: Figure 2 now exports the editable
 vector source in docs/figure2-draft through analysis/theme_lewontin.R's
 Inkscape helper, and the physical section follows recognition, invasion,

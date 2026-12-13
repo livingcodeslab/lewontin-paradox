@@ -3,6 +3,7 @@
 # descriptive rising/saturating scale fitted to its upper conditional
 # quantile. One full-width panel; the molecular W/S model lives in Fig. 3.
 source("analysis/theme_lewontin.R")
+suppressPackageStartupMessages(library(ggrepel))
 
 d  <- read_fig_data()
 dc <- subset(d, has_census & !is.na(pi_total) & pi_total > 0)
@@ -47,26 +48,24 @@ lbl <- data.frame(
   species_short = c("Spea bombifrons", "Electrona antarctica"),
   nc = c(5.5e5, 8.83e12),
   pi = c(0.016427, 0.014966),
-  tx = c(1.8e5, 2.2e12),
-  ty = c(0.0255, 0.0255),
-  vy = c(0.0227, 0.0227),
   census = c("550,000", "8.83 × 10¹²")
 )
 lbl$value <- sprintf("%.2f%% · %s", 100 * lbl$pi, lbl$census)
+lbl$label <- paste(lbl$species_short, lbl$value, sep = "\n")
 
 p <- ggplot(dc, aes(nc, pi_total)) +
   geom_line(data = curve_d, aes(nc, y), colour = "grey15",
             linewidth = 0.9, inherit.aes = FALSE) +
   geom_point(aes(colour = clade), size = 1.15, alpha = 0.58, stroke = 0) +
-  geom_segment(data = lbl, aes(x = nc, xend = tx, y = pi, yend = ty * 0.91),
-               colour = "grey35", linewidth = 0.3, inherit.aes = FALSE) +
-  geom_text(data = lbl, aes(tx, ty, label = species_short),
-            fontface = "italic", size = 2.6, colour = "grey15",
-            hjust = 0, inherit.aes = FALSE) +
-  geom_text(data = lbl, aes(tx, vy, label = value),
-            size = 2.35, colour = "grey15", hjust = 0, inherit.aes = FALSE) +
-  annotate("text", x = 2.5e11, y = 0.0183,
-           label = "Fitted upper scale ≈ 1.5%", hjust = 1,
+  geom_text_repel(
+    data = lbl, aes(nc, pi, label = label),
+    nudge_x = c(-0.7, 0.7), nudge_y = 0.002,
+    size = 2.45, lineheight = 0.9, colour = "grey15",
+    segment.colour = "grey35", segment.size = 0.3,
+    min.segment.length = 0, box.padding = 0.45, point.padding = 0.3,
+    max.overlaps = Inf, seed = 42, show.legend = FALSE) +
+  annotate("text", x = 3e9, y = 0.0183,
+           label = "Fitted upper scale ≈ 1.5%", hjust = 0.5,
            size = 2.5, colour = "grey15") +
   scale_x_log10(labels = label_log(),
                 expand = expansion(mult = c(0.03, 0.12))) +

@@ -2,8 +2,8 @@ PASS: lower donor shows both 12-base strands
 PASS: lower donor base pairs are complementary
 PASS: higher donor shows both 12-base strands
 PASS: higher donor base pairs are complementary
-PASS: lower copied segment is TCTACTGTA
-PASS: higher copied segment is TCTGCAGCA
+PASS: lower copied segment is CTACTGTAA
+PASS: higher copied segment is CTGCAGCAA
 PASS: lower copied segment has three G/C bases
 PASS: higher copied segment has five G/C bases
 PASS: central passenger is an A/T polymorphism
