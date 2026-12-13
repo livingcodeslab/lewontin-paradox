@@ -12,8 +12,10 @@ independently of which haplotype carried it. An S→W-phase mismatch
 therefore *retains* the recipient's S with probability `b` — the
 would-be S→W change is suppressed — and the two phases are
 indistinguishable at the outcome level ("phase reversal", in the sense
-of Lesecque et al. 2013 and Liu et al. 2017; see also the manuscript's
-Fig. 1D).
+of Lesecque et al. 2013 and Liu et al. 2017). This is an
+orientation-invariance result for a stipulated per-mismatch resolution
+probability, not the phase-dependent linked-passenger prediction in
+manuscript Fig. 2C.
 
 ## What is proved here
 
@@ -41,8 +43,8 @@ over orientations while the drift part cancels under phase symmetry.
 
 This module is the seed of the biased-ARG extension, not the extension:
 the *joint* transmission of neighboring sites within one biased event
-(the genealogical coupling of Fig. 1D — a GC-conserving neighbor riding
-the same event), the frequency of joint repair, the persistence of
+(the genealogical coupling of manuscript Fig. 2C — a GC-conserving
+neighbor riding the same event), the frequency of joint repair, the persistence of
 linkage, and the effect on coalescence at coupled sites remain the open
 theory program. The statements here are expectation-level and
 per-mismatch; they do not claim the marginal-ARG result (which is the
@@ -136,9 +138,10 @@ bias contribution to the expected change is `δ` — the per-generation
 *drive* `u·δ`. The allele-frequency dynamics give the *genic* selection
 coefficient as twice the drive (a W/S heterozygote transmits the strong
 allele with probability `1/2 + δ` conditional on conversion, `1/2 + u·δ`
-per generation, hence `Δp = 2uδ·pq`): the
-tract-level phase reversal is the mechanistic seed of the selection-like
-coefficient, with the standard drive-to-selection factor of 2. -/
+per generation, hence `Δp = 2uδ·pq`): orientation averaging leaves the bias term as a
+selection-like coefficient, with the standard drive-to-selection factor
+of 2. This is per-mismatch algebra, not the linked-passenger mechanism
+of manuscript Fig. 2C. -/
 theorem genicCoeff_eq_double_drive (u δ : ℝ) :
     2 * u * δ = selectionCoeff u δ := by
   rfl

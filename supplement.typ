@@ -381,6 +381,24 @@ phylogenetic models of stabilizing selection on gBGC (Clessin et al.
 the biological maintenance claim.
 
 
+== Optional equilibrium weighting
+
+The physical hypothesis does not require an equilibrium distribution
+over completed repair outcomes. If that additional assumption is made
+as a caricature, an outcome $H$ in context $C$ can be assigned the
+Boltzmann weight
+
+$ w(H | C) prop exp[-G(H | C) \/ (k_B T)], $
+
+so that two equally accessible outcomes satisfy
+$ln[P(H_1) \/ P(H_2)] = -(G_1-G_2) \/ (k_B T)$. A driven, nonequilibrium
+repair history can produce different odds. No molecular energies or
+kinetic parameters are fitted in this paper. Equal-length, gap-free
+homologs differing only by A/T or C/G substitutions can have identical
+GC counts; a directional prediction then requires an independently
+specified sequence-order or kinetic asymmetry.
+
+
 = Supplementary results
 
 Secondary analyses and full sensitivity accounting. They qualify the
@@ -403,6 +421,34 @@ Tract-length and all-window controls are collected in
 @fig_tract_sensitivity. The current-PAF masks, spacing reference,
 histogram resolution, contig boundary checks and direction-pooling
 controls are in the tract methods and "Current-PAF compartment masks".
+
+== Multi-variant conversion observations
+
+The recent human sperm observations use converted SNPs as the
+sampling unit, not independent estimates of whole-tract transmission.
+The overall sample contains 1,815 converted SNPs in 1,692 noncrossover
+events from 15 sperm samples from 13 donors. The motif-restricted and
+multi-SNP rows below are subsets of that converted-SNP analysis. The
+pre-meiotic comparison comes from the same study's blood and
+low-recombination sperm components (Schweiger et al. 2026, "GC bias in
+NCO tracts" and Extended Data Fig. 4).
+
+#figure(
+  table(
+    columns: (auto, auto, auto),
+    align: (left, right, left),
+    table.header([*subset*], [*GC bias*], [*sampling unit and interval*]),
+    [all sperm NCOs], [60.7%], [1,815 converted SNPs in 1,692 events; 95% CI 58.4--63.0%],
+    [NCO reads overlapping a DSB–PRDM9 motif], [65.7%], [841 converted-SNP observations; 95% CI 62.4--68.9%],
+    [multi-SNP tracts], [62.3%], [218 converted-SNP observations; 95% CI 55.7--68.6%],
+    [blood NCOs], [44.4%], [converted-SNP observations; 95% CI 40.9--47.9%],
+  ),
+  caption: [GC-bias estimates whose conditioning must be preserved.
+  Multi-SNP refers to converted SNPs carried in tracts containing
+  multiple converted SNPs, not a direct estimate of whole-tract
+  transmission. `Schweiger et al. (2026)`,
+  #link("https://doi.org/10.1038/s41586-026-10901-0")[doi:10.1038/s41586-026-10901-0].],
+) <tab_multivariant_conversion>
 
 == A test against compiled cross-species data
 
@@ -1437,9 +1483,11 @@ self-limiting saturation, the mutation–selection–drift crossover, the
 asymmetric-mutation case showing that the ceiling is set by the GC → AT rate
 alone, the linkage-based distinction between repeat and single-copy
 diversity, the genome-mix flatness theorem, and the recombination-homology
-feedback. The two-mismatch phase reversal (Fig. 2B) is a proved lemma set
-(`PhaseReversal.lean`): orientation irrelevance (the W→S-phase and S→W-phase
-configurations are indistinguishable at the outcome level); the opposite-
+feedback. `PhaseReversal.lean` proves orientation irrelevance for a
+stipulated per-mismatch GC-resolution probability; it is not the
+phase-dependent linked-passenger prediction in Fig. 2C. Its results are
+orientation irrelevance (the W→S-phase and S→W-phase configurations are
+indistinguishable at the outcome level); the opposite-
 phase pair inside one tract nets the recipient $2 delta$ expected GC (neutral-
 drift contributions cancel, the pure bias doubles); the general $k_W$/$k_S$
 tract decomposition ($E["recipient GC gain"] = (k_W - k_S)/2 + (k_W + k_S) delta$);
@@ -1450,7 +1498,11 @@ the per-covered-site drive $u dot delta$ is exactly half the genic
 coefficient: `genicCoeff_eq_double_drive` records $s_"eff" = 2 u dot delta$
 (the factor 2 between the per-generation drive and the genic coefficient),
 and `AsymmetricMutation.heterozygosity_le_ceiling` proves the corrected
-bound $pi_(W/S) <= mu_(S arrow W) \/ (u delta)$. The joint-transmission
+bound $pi_(W/S) <= mu_(S arrow W) \/ (u delta)$. The Lean library does
+not establish sequence-dependent D-loop survival, preferential
+transmission of higher-GC haplotypes, passenger reversal under the
+physical model, or a genome-wide ceiling for every variant class. The
+joint-transmission
 program at coupled sites (the frequency of joint repair, the persistence
 of linkage, coalescence at coupled sites) remains the open next module—
 the seed of the extension, not the extension. The Kingman mean
@@ -1463,8 +1515,8 @@ those definitions; `PhaseReversal` proves per-mismatch algebra under an
 independence assumption, not tract-level genealogical coupling (the two
 phase probabilities are defined identically). What is machine-checked is
 the algebra of the stated balance, the asymmetric-mutation bounds, and
-the phase-reversal combinatorics—not the empirical adequacy of the
-balance itself. The build is reproducible from two committed lock
+the per-mismatch orientation algebra—not the tract-level passenger
+prediction or the empirical adequacy of the balance itself. The build is reproducible from two committed lock
 files (`lean-toolchain` for the Lean release, `lake-manifest.json` for the
 exact Mathlib commit) and is enforced rather than asserted: CI runs the same
 guards and build on every push, rejecting any `sorry`, `admit`, or `axiom`

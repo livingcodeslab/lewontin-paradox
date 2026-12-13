@@ -1,0 +1,27 @@
+PASS: lower donor shows both 12-base strands
+PASS: lower donor base pairs are complementary
+PASS: higher donor shows both 12-base strands
+PASS: higher donor base pairs are complementary
+PASS: lower copied segment is TCTACTGTA
+PASS: higher copied segment is TCTGCAGCA
+PASS: lower copied segment has three G/C bases
+PASS: higher copied segment has five G/C bases
+PASS: central passenger is an A/T polymorphism
+PASS: original: lower-GC haplotype is ATT
+PASS: original: higher-GC haplotype is GAC
+PASS: original: central passenger has the intended GC class
+PASS: original: favored passenger is on the higher-GC tract
+PASS: reversed: lower-GC haplotype is AAT
+PASS: reversed: higher-GC haplotype is GTC
+PASS: reversed: central passenger has the intended GC class
+PASS: reversed: favored passenger is on the higher-GC tract
+PASS: net-GC: lower-GC haplotype is ATG
+PASS: net-GC: higher-GC haplotype is GCT
+PASS: net-GC: central passenger has the intended GC class
+PASS: net-GC: favored passenger is on the higher-GC tract
+PASS: ATG to GCT gives a net gain of one GC base
+PASS: composite SVG contains A</text>
+PASS: composite SVG contains B</text>
+PASS: composite SVG contains C</text>
+PASS: composite SVG contains Predicted D-loop survival
+PASS: composite SVG contains Passenger phase reversed

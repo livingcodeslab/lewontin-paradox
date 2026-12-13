@@ -76,7 +76,9 @@ Rscript analysis/tract_opportunity.R
 Rscript analysis/ws_stratified_core.R
 Rscript analysis/pgls_census_core.R
 Rscript analysis/fig01_plateau.R
+# Figure 2 is an editable SVG exported as vector PDF by Inkscape.
 Rscript analysis/fig02_theory.R
+python3 analysis/validate_figure2_svg.py
 Rscript analysis/fig03_ceiling_quantile_fit.R
 Rscript analysis/fig18_tract_opportunity.R
 Rscript analysis/fig_s_upper_edge.R

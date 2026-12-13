@@ -120,3 +120,35 @@ read_fig_data <- function() {
 }
 
 fmt_log10 <- function(x) label_log10(x)
+
+## ---- editable SVG input, vector output ---------------------------------
+# Some schematics are authored as SVG rather than redrawn in ggplot2.  Export
+# them through Inkscape so their paths and text stay vector, preserving the
+# same 180 mm physical width and a PNG preview at the common 600 dpi.
+save_svg_fig <- function(svg, file, width_mm = 180, dpi = 600) {
+  if (!file.exists(svg)) stop("missing SVG source: ", svg)
+  inkscape <- Sys.which("inkscape")
+  if (!nzchar(inkscape))
+    stop("Inkscape is required for vector SVG export: ", svg)
+  header <- paste(readLines(svg, n = 3, warn = FALSE), collapse = " ")
+  if (!grepl(sprintf('width="%smm"', width_mm), header, fixed = TRUE))
+    stop(sprintf("expected %s to be authored at %d mm width", svg, width_mm))
+  dir.create(dirname(file), showWarnings = FALSE, recursive = TRUE)
+  pdf_file <- normalizePath(file, mustWork = FALSE)
+  status <- system2(inkscape, c(normalizePath(svg),
+                                "--export-type=pdf",
+                                paste0("--export-filename=", pdf_file)))
+  if (status != 0 || !file.exists(file))
+    stop("Inkscape failed to export ", file)
+  png_file <- sub("\\.pdf$", ".png", file)
+  status <- system2(inkscape, c(normalizePath(svg),
+                                "--export-type=png",
+                                paste0("--export-filename=", normalizePath(png_file, mustWork = FALSE)),
+                                paste0("--export-dpi=", dpi),
+                                "--export-background=white",
+                                "--export-background-opacity=255"))
+  if (status != 0 || !file.exists(png_file))
+    stop("Inkscape failed to export ", png_file)
+  cat(sprintf("exported %s -> %s (vector PDF, %d mm)\n", svg, file, width_mm))
+  invisible(file)
+}

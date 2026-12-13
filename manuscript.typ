@@ -49,11 +49,10 @@
   rises with census size while the upper edge changes much less. We call
   this pattern Lewontin's Plateau. We propose that meiotic recombination could generate a limit on
   diversity. During
-  noncrossover repair, sequence-dependent differences in the persistence
-  and processing of strand-invasion intermediates could favor
-  transmission of one local haplotype. GC-biased gene conversion at
-  single sites would then reflect the outcomes of repair across
-  tracts. For an isolated polymorphism, mutation replenishes the alleles
+  noncrossover repair, a GC-rich donor segment may support more
+  persistent pairing with newly synthesized DNA, favoring transmission
+  of a contiguous haplotype. GC-biased gene conversion at single sites
+  would then be the tractable limit of this tract-level process. For an isolated polymorphism, mutation replenishes the alleles
   that biased transmission removes. Their balance bounds expected
   GC-changing heterozygosity at stationarity. Extending this argument to
   other variants requires a mechanism for coupling their inheritance.
@@ -182,77 +181,125 @@ inherited across a short tract can change.
 
 = A physical model of biased transmission
 
-A broken chromatid can acquire sequence from its homolog without
-exchanging chromosome arms. A resected end invades the homologous
-duplex, forming a displacement loop in which DNA synthesis can copy the
-template. The extended strand can disengage and anneal to the other end
-of the break. Invasion and synthesis may occur more than once, sometimes
-using different templates. The inherited sequence records which parts
-of this history persisted through repair (@fig_repair).
-We hypothesize that local sequence influences whether an intermediate
-forms, persists, supports synthesis and contributes to the repaired
-chromosome. Together these steps determine a distribution over
-transmitted histories; a SNP reports one coordinate, not an isolated base.
+== Recombination acts on contiguous DNA
+
+Meiotic double-strand breaks are resected to single-stranded tails that
+recognize and invade a homologous duplex. The invading end forms a
+D-loop and primes DNA synthesis. The extended strand can disengage,
+reinvade, extend again and even use a different template before repair
+is completed. Noncrossover resolution retains the original flanking
+chromosome; crossover-associated branch migration shares early
+intermediates but resolves them differently. High-resolution yeast
+tetrads support repeated invasion in both outcome classes (Ahuja et al.
+2021). The inherited tract is the surviving record of this potentially
+more complicated molecular history.
+
+== Sequence determines the lifetime of the interactions
+
+The sequence dependence of these interactions is experimentally
+accessible. The lifetime of short Rad51 recognition intermediates
+scales with the melting temperature of the paired microhomology (Qi et
+al. 2015), and homology recognition and strand exchange proceed through
+successive stabilization of base triplets (Lee et al. 2015, 2017).
+Disruption is sequence-dependent too. Bacterial RecQ helicase exhibits
+nonlinear amplification of pausing at less stable sequence, providing a
+physical precedent for preferential disruption of unstable invasions
+(Seol et al. 2019); the meiotic counterpart remains to be established.
+GC pairs can also increase the residence time of a migrating Holliday
+junction (Karymov et al. 2008). Mismatch tolerance differs between
+RAD51 and DMC1 and depends on mismatch identity, position and
+distribution (Borgogno et al. 2016; Luo et al. 2021; Xu et al. 2021).
+The complete sequence context, not a GC count alone, is therefore the
+relevant physical object.
+
+== The persistence hypothesis
+
+We hypothesize that the sequence dependence of recombination
+intermediate stability contributes to GC-biased gene conversion. Once an
+invading strand has begun synthesis, a GC-rich donor may support more
+persistent pairing between the newly synthesized strand and its
+template. Greater resistance to disruption could allow additional
+synthesis and increase the probability that donor-derived sequence
+survives subsequent repair. Under this mechanism, the transmission
+advantage arises from the physical properties of a contiguous sequence
+and can extend to variants of any nucleotide class carried within it.
+
+An individual SNP reports one coordinate of this larger event. A
+GC-conserving allele can travel with a favored tract. Even an allele
+that locally decreases GC can be favored when its haplotype has
+properties that favor transmission. Reversing its phase relative to
+those haplotypes reverses the predicted passenger advantage
+(@fig_repair). We write W for A or T and S for G or C, and call the
+observable preference GC-biased gene conversion (gBGC). The dashed line
+in panel B is a qualitative prediction
+for persistence at a fixed elapsed time after synthesis begins, with
+other determinants matched; it is neither a measurement nor a fitted
+function.
 
 #figure(
   placement: top,
   image("results/vgp500/v1/figs/fig02_theory.pdf", width: 100%),
-  caption: [A noncrossover can copy sequence without exchanging flanks.
-  _A:_ a resected end invades the homolog, supports local synthesis and
-  returns to the broken chromosome; repeated invasion and template
-  switching are possible. Crossover-associated conversion uses related
-  early steps but resolves differently. _B:_ the A/G mismatch is fixed,
-  but phase determines whether the G-bearing tract carries C or G at the
-  neighboring GC-conserving site. _C:_ a specific net-GC model predicts
-  that copying GCT into ATG can transmit T in place of G at position
-  three. Thus a local allele can move against the aggregate GC bias. The
-  sign of the preference is a modeling choice to be tested, not an
-  established property of duplex stability.],
+  caption: [A physical hypothesis for tract-level GC-biased transmission.
+  _A:_ resected-end invasion, synthesis, D-loop disassembly and
+  reinvasion, followed by annealing and noncrossover repair; branch
+  migration and Holliday-junction resolution are the related
+  crossover pathway. Strand polarity and the recipient, donor and newly
+  synthesized DNA are distinguished. Pathway after Ahuja et al. (2021).
+  _B:_ lower- and higher-GC donor extensions have three and five G·C
+  pairs in the nine-base copied segment. Gold marks the GC-conserving
+  A/T variant. Conditional on synthesis having begun, the dashed line
+  predicts greater persistence of the higher-GC paired segment at a
+  fixed elapsed time, with other determinants matched; it is a
+  hypothesis, not data or a fitted relationship. _C:_ under preferential
+  transmission of the complete higher-GC tract, the original phase
+  (ATT/GAC) favors A at the central GC-conserving site, reversing
+  passenger phase (AAT/GTC) favors T, and ATG/GCT can favor T over G at
+  site three while producing a net gain of one GC base. These are
+  conditional predictions for a tract-level mechanism, not measurements
+  of transmission.],
 ) <fig_repair>
 
-We call an observable preference for GC GC-biased gene conversion
-(gBGC), and write W for A or T and S for G or C. The broken
-recipient, the template, the transient heteroduplex and the final
-product are distinct. A more persistent invasion could favor copying the
-template or retaining the recipient, depending on the step; absolute
-duplex stability alone does not determine the sign.
+== The physical complication
 
-To connect an outcome to a SNP, let $H$ be the local sequence inherited
-after repair and $C$ the parental sequences, phase and event conditions,
-including coverage of the focal site. Assign each outcome a weight
-$w(H | C)$ that summarizes the repair histories producing it, and
-normalize the weights:
-$ P(H | C) = w(H | C) \/ sum_(H') w(H' | C). $
-At a W/S heterozygote $i$, sum over outcomes carrying S to obtain
-$b_i(C) = sum_(H: H_i in {"G","C"}) P(H | C)$, explicitly selecting
-outcomes whose inherited allele at $i$ is G or C. Averaging $b_i(C)$
-over sampled repair contexts gives $b$, and the conditional excess is
-$delta = b - 1/2$. With only one informative difference, the
-alternatives reduce to W and S. The model's content lies in the outcome
-weights and their contexts, not in the notation. The isolated-mismatch
-calculation that follows is the marginal, single-site limit of this
-tract-level model; it is not a claim that repair acts on one base.
-
-One optional weighting is thermodynamic. For two equally accessible
-outcomes, $ln[P(H_1) \/ P(H_2)] = -(G_1-G_2) \/ (k_B T)$. A kinetic
-model can give different odds. The competing intermediates must be
-specified before assigning energies. Equal-length, gap-free homologs
+GC-rich pairing can stabilize an existing intermediate while a GC-rich
+donor duplex resists the opening required for initial invasion. Human
+DMC1 and RAD51 studies separate homologous pairing from productive
+strand exchange and show that substrate GC content can affect the two
+differently (Gupta et al. 1998, 1999, 2001). The net transmission bias
+therefore integrates recognition, invasion, extension, disengagement,
+annealing and subsequent repair. GC content alone does not determine
+the relevant free energies, and a longer intermediate lifetime does
+not necessarily mean greater donor transmission. The proposed effect
+concerns persistence and productive processing after an intermediate
+has become established; its sign requires experimental confirmation. Equal-length, gap-free homologs
 differing only by A/T or C/G substitutions can have identical GC counts;
 shared GC richness then supplies no directional contrast, although
-sequence order may do so.
-
-The physical evidence motivates the hypothesis without establishing its
-sign. High-resolution yeast tetrads support repeated invasion in both
-crossover and noncrossover outcomes (Ahuja et al. 2021).
-Single-molecule experiments show sequence-sensitive stabilization of
-strand-exchange intermediates in base-triplet steps (Lee et al. 2015),
-and human DMC1 structures show why mismatch tolerance depends on the
-recombinase (Luo et al. 2021). None demonstrates a universal preference
-for the more GC-rich haplotype.
+sequence order may.
 
 = From one mismatch to linked variation
 
-== The isolated-mismatch limit
+== From repair histories to the isolated-mismatch limit
+
+Let $H$ be the local sequence inherited after repair and $C$ the
+parental sequences, phase and event conditions, including coverage of
+the focal site. Assign each outcome a weight $w(H | C)$ summarizing
+the probability of the repair histories that produce it, and normalize
+the weights:
+$ P(H | C) = w(H | C) \/ sum_(H') w(H' | C). $
+The relevant event has a finite duration. Let $T_D$ be the lifetime of
+the D-loop intermediate and define a conditional survival function
+$ S(t | C) = P(T_D > t | "invasion established", C). $
+The directional hypothesis above is that otherwise comparable
+GC-richer copied segments can have greater conditional persistence at
+a fixed elapsed time after extension begins. Persistence is only one
+factor in final transmission, which also depends on later processing.
+At a W/S heterozygote $i$, sum over outcomes carrying a strong allele to
+obtain
+$ b_i(C) = sum_(H: H_i in {"G","C"}) P(H | C). $
+Averaging $b_i(C)$ over sampled repair contexts gives $b$, and the
+conditional excess is $delta = b - 1/2$. With only one informative
+difference, the alternatives reduce to W and S; this is the
+analytically tractable marginal limit of the physical model.
 
 With unbiased conversion, the expected allele frequency is unchanged.
 Conversion can alter associations among sites without changing the
@@ -376,30 +423,58 @@ configuration needed for coupled transmission is common.
 
 = Discussion
 
-Selection-like transmission across overlapping tracts could reach
-variants of every nucleotide class over time. Yet a passenger can switch
-backgrounds, and opposing phases can average out. Near-parallel class
-slopes are compatible with shared genealogies under several mechanisms,
-including shared demography and background selection. To explain the
-plateau, repeated biased transmission must ultimately limit the
-accumulation of pairwise differences across both classes as effective
-size grows. The present calculation does not show that it does.
+Overlapping noncrossover tracts repeatedly expose variants of every
+nucleotide class to selection-like transmission. A GC-conserving allele
+can change its genealogical fate without changing its own base, and
+repeated copying of local haplotypes could accumulate effects on
+pairwise diversity across the genome. That is the biological extension
+of the isolated-site calculation. The empirical plateau, the
+stationary W/S bound, this tract-level hypothesis and the measured
+opportunity for joint coverage are four distinct objects. A passenger
+can switch backgrounds, and opposing phases can cancel. Near-parallel
+class slopes are compatible with shared genealogies under several
+mechanisms, including shared demography and background selection. To
+explain the plateau, repeated biased transmission must ultimately limit
+the accumulation of pairwise differences across both classes as
+effective size grows. The opportunity statistic measures the required
+spatial configuration; it does not quantify the resulting reduction in
+diversity.
 
-The discriminating observation compares the same focal W/S mismatch on
-backgrounds where independently predicted differences in intermediate
-stability reinforce or oppose the S allele. Initiation asymmetry,
-polarity, tract ascertainment and phase must be measured and controlled.
-Ask whether transmission tracks the competing sequence contexts after
-controlling for local mismatch identity. If transmission ignores the
-predicted stability contrast, the proposed source of bias loses support
-even when co-copying is common.
+The decisive comparison is a phase-swap of otherwise identical
+backgrounds. An A/T polymorphism has two W alleles and a C/G
+polymorphism has two S alleles, so a simple GC-counting rule gives
+neither allele an intrinsic advantage. Under preferential tract
+transmission, however, the focal allele's transmission can depend on
+the GC contrast between the surrounding haplotypes. Reversing its phase
+relative to those haplotypes should reverse the predicted advantage.
+The strongest version places a W allele on the otherwise higher-GC
+haplotype at a W/S mismatch: the locally disfavored allele can then be
+transmitted as a passenger. The comparison must account for which
+homolog initiates the break, donor and recipient orientation, local
+mismatch identity, tract coverage and ascertainment, surrounding
+sequence and mismatch density, and recombination pathway and event
+class. This challenges models in which the focal mismatch alone
+determines transmission. It does not uniquely identify helicase-mediated
+D-loop stabilization among context-dependent mechanisms.
 
-Contrary observations are informative. A high-resolution mouse study
-inferred a large noncrossover share but found no aggregate GC bias in
-multi-SNP noncrossover tracts (Li et al. 2019). Long-read primate testis
-and human sperm data subsequently found bias in multi-variant events
-(Porsborg et al. 2025). Neither observation alone identifies the
-molecular step that creates the bias.
+Multi-variant conversion measurements bear directly on this regime,
+but the observations are not uniform. A high-resolution mouse study
+found no aggregate GC bias in multi-SNP noncrossovers (Li et al. 2019).
+Gergelits et al. (2021) reported substantial bias in both single- and
+multi-SNP noncrossovers and cautioned that historical GC bias in the
+surrounding sequence and hotspot ascertainment complicate the
+comparison. Long-read primate and human sperm data also found bias in
+multi-variant events (Porsborg et al. 2025). Schweiger et al. (2026)
+report 60.7% GC bias among 1,815 converted SNPs in 1,692 human sperm
+noncrossovers, 65.7% among converted SNPs in NCO reads overlapping a
+DSB–PRDM9 motif ($n = 841$), and 62.3% in multi-SNP tracts ($n = 218$
+converted SNPs, 95% CI 55.7--68.6%). Substantial GC bias can therefore
+persist in multi-variant tracts. These observations do not distinguish
+preferential whole-tract transmission from mismatch processing or their
+combination. Schweiger et al. also identify an apparently pre-meiotic
+component with little evidence of GC bias, so these percentages cannot
+be inserted directly into the population-genetic calibration without
+matching event classes and conditioning.
 
 Lewontin's paradox asks why diversity varies so little across enormous
 differences in population size. Our survey suggests that the answer has
@@ -707,12 +782,15 @@ of 503 vertebrates; and triage-not-junk-filter).
 == Formalization
 
 The 19-module Lean 4 library machine-checks the balance's algebra, the
-asymmetric-mutation bounds and the two-mismatch phase-reversal
-combinatorics, with no `sorry` and one imported probabilistic hypothesis,
-the Kingman mean coalescence time. It does not establish the empirical
-adequacy of those assumptions, and it does not formalize tract-level
-genealogical coupling. The module inventory, proof boundary and CI
-procedure are in Supplementary Methods.
+asymmetric-mutation bounds and a per-mismatch orientation-invariance
+result, with no `sorry` and one imported probabilistic hypothesis, the
+Kingman mean coalescence time. `PhaseReversal` stipulates a per-mismatch
+GC-resolution probability and proves its expected-GC-gain algebra. It
+does not prove sequence-dependent D-loop survival, preferential
+transmission of higher-GC haplotypes, or the phase-dependent passenger
+prediction in @fig_repair. It does not establish an all-class genomic
+ceiling or tract-level genealogical coupling. The module inventory,
+proof boundary and CI procedure are in Supplementary Methods.
 
 = Funding, acknowledgments, contributions
 
@@ -745,6 +823,17 @@ data are available from the corresponding author on reasonable request.
   - NatureServe (n.d.). NatureServe Explorer: _Spea bombifrons_, ELEMENT_GLOBAL.2.100558. #link("https://explorer.natureserve.org/")[explorer.natureserve.org] (accessed 13 December 2026). \
   - Corbett-Detig R et al. (2015). Natural selection constrains neutral diversity across a wide range of species. _PLOS Biol_ 13: e1002112. \
   - Ahuja JS et al. (2021). Repeated strand invasion and extensive branch migration are hallmarks of meiotic recombination. _Mol Cell_ 81: 4258. \
+  - Qi Z et al. (2015). DNA sequence alignment by microhomology sampling during homologous recombination. _Cell_ 160: 856--869. \
+  - Seol Y, Harami GM, Kovács M, Neuman KC (2019). Homology sensing via non-linear amplification of sequence-dependent pausing by RecQ helicase. _eLife_ 8: e45909. \
+  - Karymov MA, Bogdanov A, Lyubchenko YL (2008). Single molecule fluorescence analysis of branch migration of Holliday junctions: effect of DNA sequence. _Biophys J_ 95: 1239--1247. \
+  - Borgogno MV et al. (2016). Tolerance of DNA mismatches in Dmc1 recombinase-mediated DNA strand exchange. _J Biol Chem_ 291: 4928--4938. \
+  - Lee JY et al. (2017). Sequence imperfections and base triplet recognition by the Rad51/RecA family of recombinases. _J Biol Chem_ 292: 11125--11135. \
+  - Xu J et al. (2021). Mechanisms of distinctive mismatch tolerance between Rad51 and Dmc1 in homologous recombination. _Nucleic Acids Res_ 49: 13135--13149. \
+  - Gupta RC et al. (1998). Polarity of DNA strand exchange promoted by recombination proteins of the RecA family. _PNAS_ 95: 9843--9848. \
+  - Gupta RC, Folta-Stogniew E, Radding CM (1999). Human Rad51 protein can form homologous joints in the absence of net strand exchange. _J Biol Chem_ 274: 1248--1256. \
+  - Gupta RC, Golub E, Bi B, Radding CM (2001). The synaptic activity of HsDmc1, a human recombination protein specific to meiosis. _PNAS_ 98: 8433--8439. \
+  - Schweiger R et al. (2026). Long-read sequencing reveals pre-meiotic gene conversion in sperm. _Nature_ 657: 981--987. \
+  - Gergelits V, Parvanov E, Simecek P, Forejt J (2021). Chromosome-wide characterization of meiotic noncrossovers (gene conversions) in mouse hybrids. _Genetics_ 217: iyaa013. \
   - Lee JY et al. (2015). Base triplet stepping by the Rad51/RecA family of recombinases during strand exchange. _Science_ 349: 977--981. \
   - Luo S-C et al. (2021). Identification of fidelity-governing factors in human recombinases DMC1 and RAD51 from cryo-EM structures. _Nat Commun_ 12: 115. \
   - Li R et al. (2019). A high-resolution map of non-crossover events reveals impacts of genetic diversity on mammalian meiotic recombination. _Nat Commun_ 10: 3900. \

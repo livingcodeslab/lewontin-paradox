@@ -16,10 +16,11 @@ long-standing argument about apparent constancy into a measurable
 question about the upper edge.
 
 We then propose a physical route to such an edge. During noncrossover
-repair, sequence-dependent differences in the persistence and processing
-of strand-invasion intermediates could favor transmission of one local
-haplotype. Single-site GC-biased gene conversion is the analytically
-tractable limit of that tract-level process. For an isolated
+repair, a GC-richer donor segment may support more persistent pairing
+with newly synthesized DNA after synthesis begins. Resistance to
+disruption could favor transmission of a contiguous haplotype.
+Single-site GC-biased gene conversion is the analytically tractable
+limit of that tract-level process. For an isolated
 GC-changing polymorphism, mutation opposing biased transmission bounds
 expected heterozygosity at stationarity. Across the genome, observed
 variant spacing and a human noncrossover tract-length distribution give

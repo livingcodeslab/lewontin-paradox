@@ -738,6 +738,20 @@ vertebrates + five non-vertebrates + the same unresolved. The
 conversion/bias point-estimate range is 0.00635–0.00812; [0.004, 0.018]
 is the wider sensitivity interval, not a confidence interval.
 
+W5. Physical-mechanism integration: Figure 2 now exports the editable
+vector source in docs/figure2-draft through analysis/theme_lewontin.R's
+Inkscape helper, and the physical section follows recognition, invasion,
+persistence, disengagement and repair before introducing outcome
+probabilities. The directional hypothesis is conditional persistence
+of an established GC-richer copied segment; initial GC-driven opening
+is treated as a competing constraint (Gupta). Qi, Lee, Seol, Karymov,
+Borgogno, Luo and Xu supply mechanism precedents, with Seol explicitly
+identified as bacterial RecQ. Schweiger's converted-SNP sampling units
+are recorded alongside Gergelits's historical-GC complication.
+PhaseReversal is scoped to orientation invariance of a stipulated
+per-mismatch resolution probability, not the linked-passenger prediction
+of Fig. 2C or D-loop survival.
+
 W4. Final editorial qualification of 13 December 2026: the lanternfish
 census is a model estimate with a 95% interval, and the spadefoot value
 is a NatureServe category midpoint (100,000–1,000,000, possibly higher),
