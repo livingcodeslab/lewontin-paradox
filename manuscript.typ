@@ -184,6 +184,19 @@ in hotspots). Any $delta > 0$ breaks the martingale and makes gBGC a
 directional force favoring GC, with a *discontinuity at zero*: the scaled
 strength is zero iff $delta = 0$, and positive otherwise.
 
+The word "selection-like" is deliberate. Meiotic double-strand-break
+repair does not edit a base; it copies and processes tracts. High-resolution
+tetrad analysis supports repeated strand invasion and template switching in
+both noncrossovers and crossovers, with crossover-specific branch migration
+and resolution-associated strand processing (Ahuja et al. 2021). Those are
+physical steps at which the stability and fate of a multi-base
+recombination intermediate could bias which sequence is transmitted. They
+make a tract- or haplotype-level bias mechanistically intelligible without
+a base editor. They do not establish that GC-rich sequence is the relevant
+stability variable, however; that remains an open molecular question. I
+therefore treat $delta$ as an effective transmission bias, not a measured
+base-conversion probability.
+
 Because gBGC only manifests when a conversion tract spans the site, the
 effective per-site per-generation selection coefficient is
 
@@ -592,6 +605,51 @@ $q$ is a precondition that could have falsified the geometric mechanism had
 it been near zero; its high value leaves the mechanism viable but does not
 estimate its rate, sign or contribution to the plateau. The two readings
 are not currently distinguishable by the cross-species data.
+
+== A stability-weighted reading of linked diversity
+
+The opportunity calculation treats a W/S mismatch as the relevant local
+feature, but double-strand-break repair need not act locally. Repeated
+strand invasion, template switching and branch migration make the fate of
+a multi-base intermediate depend on its stability and processing, not on
+an isolated base being edited (Ahuja et al. 2021). A useful caricature,
+not a biochemical claim, is that a repair outcome $H$ is weighted by the
+free energy $G(H)$ of the corresponding intermediate:
+
+$ P(H) prop exp[-G(H) \/ (k_B T)], $
+
+so more stable tracts are transmitted more often. At one W/S site this
+reduces to the effective bias $delta$ used here. Along a tract it becomes
+a bias over the whole sequence: a GC-rich haplotype can be favoured as a
+unit, and sites that are themselves GC-conserving can be carried with it.
+Kinetic weights could play the same role; the model does not require an
+equilibrium repair process.
+
+This gives a specific meaning to *linked $pi$* between W/S and ordinary
+sites. A GC-conserving allele on a GC-rich tract experiences the tract's
+transmission bias even though it creates no W/S mismatch itself. Selection
+on the linked haplotype can therefore suppress or reshape ordinary-site
+heterozygosity alongside W/S heterozygosity. The linkage is genealogical,
+not a shared mutation rate: the two site classes sit in the same tract
+genealogies, so a bias that shortens or lengthens those genealogies moves
+both. Recombination makes the coupling decay with distance, and phase
+determines which ordinary allele is carried. The expected pattern is
+near-parallel scaling of the two strata, with the GC-conserving component
+attenuated by recombination distance, phase and the fraction of sites in
+GC-variable tracts. A plot of $pi_"co"$ against $pi_"ch"$ can look almost
+one-to-one while both are compressed; their ratio can hide the effect. Shared demography
+and background selection also produce correlated strata, so the
+near-parallel core slopes reported here do not identify this mechanism.
+
+The two readings make different predictions. If proximity to a W/S
+heterozygote is required, regular-site effects should vanish when the
+tract contains no W/S mismatch. If tract stability is the relevant
+variable, ordinary sites in GC-rich or otherwise stabilized tracts should
+show the attenuated pattern even without a nearby W/S heterozygote. The
+phase-resolved measurement is therefore not optional: it must establish
+which homolog carries the GC-rich tract and whether that homolog is
+transmitted or retained more often. The present opportunity statistic is
+phase-blind and cannot make that distinction.
 
 == Limits and open questions
 
