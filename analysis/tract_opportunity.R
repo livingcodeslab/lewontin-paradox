@@ -55,7 +55,7 @@ make_cells <- function(tr) {
 }
 
 ## pair -> species map, with unresolved labels retained rather than dropped
-inv <- read.delim("/moosefs/erikg/vgp/pri_alt/pair_inventory_species.tsv",
+inv <- read.delim("results/vgp500/v1/pair_inventory_species.tsv",
                   sep = "\t", stringsAsFactors = FALSE)
 inv$pair <- paste(inv$acc_a, inv$acc_b, sep = "__")
 inv$species <- ifelse(is.na(inv$org_a) | inv$org_a == "?", inv$org_b, inv$org_a)

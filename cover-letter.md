@@ -2,64 +2,44 @@
 
 Dear Editors,
 
-We are pleased to submit "Lewontin's Plateau" for consideration as a
+We are pleased to submit “Lewontin’s Plateau” for consideration as a
 research article in *Proceedings of the Royal Society B*.
 
-Lewontin's paradox of variation—neutral nucleotide diversity varying
-by only about two orders of magnitude across metazoans whose census
-sizes span seven—has stood for fifty years as a central tension in
-population genetics. The leading proposed resolutions have been shown
-quantitatively insufficient: linked selection cannot flatten the
-relationship (Buffalo 2021), and weak genetic draft gives a sub-linear
-but not flat scaling (Achaz & Schertzer 2023). Charlesworth & Jensen
-(2022) catalog the candidate forces and conclude that none is
-sufficient.
+The plains spadefoot toad and the Antarctic lanternfish differ roughly
+sixteen-millionfold in estimated census size, yet their aligned-core
+heterozygosities are about 1.64% and 1.50%. Our survey of 275 vertebrate
+taxa with census estimates shows why this pair is informative: typical
+heterozygosity rises with census size, while the highest observed values
+change much less. We call the upper edge Lewontin’s Plateau and separate
+it from the distribution of diversity below it. This framing turns a
+long-standing argument about apparent constancy into a measurable
+question about the upper edge.
 
-We suggest that the paradox is a pattern with an upper edge. In a uniform
-survey of within-individual heterozygosity from 527 phased assembly pairs
-(515 pair-derived labels; VGP-500), diversity rises toward an empirical
-limit. Among 275 species with census estimates, the fitted total-face
-envelope is near 0.015 and the observed maxima are 0.0164–0.0169 across
-alignment sets; per-bin maxima above N_c ~ 10^4 are approximately flat.
-We call this empirical edge Lewontin's Plateau. The cause is open.
+We then propose a physical route to such an edge. During noncrossover
+repair, sequence-dependent differences in the persistence and processing
+of strand-invasion intermediates could favor transmission of one local
+haplotype. Single-site GC-biased gene conversion is the analytically
+tractable limit of that tract-level process. For an isolated
+GC-changing polymorphism, mutation opposing biased transmission bounds
+expected heterozygosity at stationarity. Across the genome, observed
+variant spacing and a human noncrossover tract-length distribution give
+a median 0.49 probability that a tract covering a GC-conserving
+heterozygote also covers a GC-changing one, against 0.24 under random
+spacing. This is geometric opportunity, not evidence of biased
+transmission. We specify the phase- and background-controlled
+transmission observation that would test the proposed source of bias.
+The algebra is machine-checked in Lean 4 with its assumptions explicit;
+the stationary-mean argument and the open extension to total diversity
+are identified separately.
 
-Recombination copies and processes multi-base tracts. We therefore develop
-a tract/haplotype-level physical hypothesis first, then derive single-site
-gBGC as its analytically tractable marginal limit. At GC-changing sites,
-mutation--selection--drift balance supplies a candidate ceiling
-mu_(S→W) / (u delta), whose W/S upper-quantile fit is 0.0122. The paper
-machine-checks the algebra in a 19-module Lean 4 library with its modeling
-assumptions explicitly imported. Forces that suppress diversity—linked
-selection, demography, structure, census error—move species below the
-GC-changing ceiling in the single-site account; they do not set it. Whether
-the ceiling governs total pi is a separate, open question.
-
-The central gBGC ceiling is 0.0071 at the central parameters (midpoints of
-the cited conversion and bias ranges), 0.00635–0.00812 over the separate
-point-estimate ranges, and 0.004–0.018 over the wider transmission-CI
-sensitivity interval at mu_(S→W) = 1e-8. The core cap implies
-u-delta = mu_(S→W) / cap_ch ~ 7.9e-7, a factor ~1.78 below the measured
-central 1.40e-6, with total-pi quantities compared against the
-f_ch-converted sensitivity interval (0.0048–0.0216 at f_ch 0.835). The neutrality deficit—every
-species' distance below the plateau—is structured: the median
-census-bearing screened species realizes ~19% of the limit, the deficit
-falls with census size, and the census-tail lanternfish, at ~90%, is
-among the closest to neutral. But the GC-changing stratum does not
-saturate in the bulk, so the single-site mechanism does not account for
-the compression of typical diversity in the sampled range. Repair biases a mismatch, but inheritance transmits a tract; biased
-conversion can therefore affect neighboring GC-conserving variation as
-well. On orthologous-core windows, the median geometric opportunity for
-such co-transmission is 0.490 versus 0.240 for a like-for-like random
-reference. That is an opportunity statistic, not evidence of biased
-transmission. How far the coupling extends, and whether it accounts for the
-height of the plateau, is the question the survey leaves open.
-
-All analysis code, the machine-checked Lean formalization, and
-per-species result tables are archived at
-github.com/livingcodeslab/lewontin-paradox with SHA-256 provenance.
-
-We believe this work fits Proc B's scope in evolutionary genetics and
-population genomics, and we hope you will consider it.
+The paper therefore provides a phenomenon, a physical hypothesis, a
+calculation whose limits are explicit, and a genome-wide measurement of
+where the proposed coupling could act. All analysis code, the
+formalization and per-species result tables are archived at
+github.com/livingcodeslab/lewontin-paradox with SHA-256 provenance. We
+believe the combination of comparative genomics, recombination
+mechanism and explicit proof boundaries fits the scope of
+*Proceedings of the Royal Society B*.
 
 Sincerely,
 

@@ -738,6 +738,24 @@ vertebrates + five non-vertebrates + the same unresolved. The
 conversion/bias point-estimate range is 0.00635–0.00812; [0.004, 0.018]
 is the wider sensitivity interval, not a confidence interval.
 
+W3. Editorial pass of 13 December 2026 uses a single full-width
+observed/fitted-upper-scale Figure 1. The alignment comparison,
+half-decade maxima, free slopes and threshold sensitivity move to the
+supplementary upper-edge figure. A concrete noncrossover event, the
+outcome-to-SNP marginalization and a three-SNP opposing-signal example
+replace the old theory grid in main Figure 2. Figure 3 separates the
+theoretical effective-size axis from the measured census axis. The
+stationary-mean bound is analytical and explicitly outside Lean. The
+main text is shortened; observation, empirical edge, bound and
+opportunity use distinct terms. Leave-one-out now keys on full species
+identity and preserves both wolf entries; proxy max_Ne is scenario-correct;
+tract opportunity uses the committed pair_inventory_species.tsv. The
+conversion-rate denominator check is explicit: Halldorsson 7.0 SNP NCOs
+per Mb per generation = 7.0e-6/bp/generation, while Narasimhan
+8.75e-6/bp/generation comes from autozygous exome segments. Symmetric
+copying and the marginal-coalescent calculation move to Supplementary
+Theory; maintenance of GC bias is stated as open.
+
 ## Acceptance criteria for "done"
 
 - Every item above resolved, superseded, or explicitly waived by the

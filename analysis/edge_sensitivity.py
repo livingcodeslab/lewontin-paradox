@@ -50,8 +50,12 @@ for label, g, var in [
 slopes = pd.DataFrame(rows)
 slopes.to_csv(OUT / "quantile_slopes.tsv", sep="\t", index=False)
 
-loo = pd.Series({h.loc[i, "species_short"]: slope(h.drop(i), .99) for i in h.index})
-loo.rename("slope").to_csv(OUT / "leave_one_out_q99.tsv", sep="\t")
+loo = pd.DataFrame({
+    "species": [h.loc[i, "species"] for i in h.index],
+    "species_short": [h.loc[i, "species_short"] for i in h.index],
+    "slope": [slope(h.drop(i), .99) for i in h.index],
+})
+loo.to_csv(OUT / "leave_one_out_q99.tsv", sep="\t", index=False)
 
 def bin_details(nc, pi, sample):
     a = pd.DataFrame({"x": np.log10(nc), "y": np.log10(pi)}).dropna()
@@ -90,6 +94,16 @@ bins.append(dict(sample="screened_core_strict_above_1e4", bins=nb, species=ns, *
 pd.DataFrame(bins).to_csv(OUT / "half_decade_bin_slopes.tsv", sep="\t", index=False)
 pd.concat(bin_frames).to_csv(OUT / "half_decade_bins.tsv", sep="\t", index=False)
 
+threshold_rows = []
+for sample, base in (("all", f), ("screened", f[f.flag == 0])):
+    for cutoff in (0, 1e3, 1e4, 1e5, 1e6, 1e7):
+        g = base[base.nc >= cutoff]
+        for q in (.5, .9, .99):
+            threshold_rows.append(dict(sample=sample, cutoff=cutoff, n=len(g),
+                                       quantile=q, slope=slope(g, q, "pi_core")))
+pd.DataFrame(threshold_rows).to_csv(OUT / "threshold_sensitivity.tsv",
+                                        sep="\t", index=False)
+
 def height(nc, y):
     def loss(log_ud):
         r = y - 4 * nc * 1e-8 / (1 + 4 * nc * np.exp(log_ud))
@@ -116,19 +130,19 @@ for mu_co in (1e-8, 2e-9):
         ne_vals = s.pi_co / (4 * mu_co)
         cross.append(dict(mu_co=mu_co, u_delta=ud, crossover=1 / (4 * ud),
                           n_at_or_above=int((ne_vals >= 1 / (4 * ud)).sum()),
-                          max_Ne=s.Ne_gc.max()))
+                          max_Ne=ne_vals.max()))
 pd.DataFrame(cross).to_csv(OUT / "crossover_sensitivity.tsv", sep="\t", index=False)
 
 with open(OUT / "summary.txt", "w") as fh:
     fh.write(slopes.to_string(index=False) + "\n\n")
-    fh.write("Leave-one-out q99 min/max:\n" + str(loo.min()) + " " + str(loo.max()) + "\n")
-    fh.write("Largest q99 leave-one-out slopes:\n" + loo.nlargest(4).to_string() + "\n\n")
+    fh.write("Leave-one-out q99 min/max:\n" + str(loo.slope.min()) + " " + str(loo.slope.max()) + "\n")
+    fh.write("Largest q99 leave-one-out slopes:\n" + loo.nlargest(4, "slope").to_string(index=False) + "\n\n")
     fh.write(pd.DataFrame(bins).to_string(index=False) + "\n\n")
     fh.write(pd.DataFrame(fits).to_string(index=False) + "\n\n")
     fh.write(pd.DataFrame(cross).to_string(index=False) + "\n")
 print(slopes.to_string(index=False))
-print("\nLeave-one-out q99 min/max:", loo.min(), loo.max())
-print(loo.nlargest(4))
+print("\nLeave-one-out q99 min/max:", loo.slope.min(), loo.slope.max())
+print(loo.nlargest(4, "slope").to_string(index=False))
 print("\n", pd.DataFrame(bins).to_string(index=False))
 print("\n", pd.DataFrame(fits).to_string(index=False))
 print("\n", pd.DataFrame(cross).to_string(index=False))

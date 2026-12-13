@@ -68,15 +68,27 @@ logic, including the core mask channel.
 ## 5. Aggregate and plot
 
 ```bash
+python3 analysis/edge_sensitivity.py
+python3 analysis/ceiling_quantile_fit.py
+python3 analysis/ceiling_percentile.py
+Rscript analysis/alignment_sensitivity.R
 Rscript analysis/tract_opportunity.R
-Rscript analysis/fig18_tract_opportunity.R
 Rscript analysis/ws_stratified_core.R
 Rscript analysis/pgls_census_core.R
-Rscript analysis/alignment_sensitivity.R
-# Independent upper-edge slopes, half-decade maxima and crossover sensitivity:
-python3 analysis/edge_sensitivity.py
-Rscript analysis/pgls_census_core.R
+Rscript analysis/fig01_plateau.R
+Rscript analysis/fig02_theory.R
+Rscript analysis/fig03_ceiling_quantile_fit.R
+Rscript analysis/fig18_tract_opportunity.R
+Rscript analysis/fig_s_upper_edge.R
+Rscript analysis/fig_s_single_site_diagnostics.R
+Rscript analysis/fig_s_tract_sensitivity.R
 ```
+
+`leave_one_out_q99.tsv` retains full species identities; the two wolves
+are not collapsed to their shared short label.
+`threshold_sensitivity.tsv` records sample sizes and slopes over census
+cutoffs. `crossover_sensitivity.tsv` computes `max_Ne` from the same
+scenario's proxy values, including the lower-mutation scenario.
 
 `ws_stratified_core.R` and `pgls_census_core.R` use only the committed
 figure table and official tree. The legacy whole-genome analyses are

@@ -28,10 +28,11 @@ matched_current 255     0.990 0.009099
 Leave-one-out q99 min/max:
 0.0018109214976054222 0.04291946487368645
 Largest q99 leave-one-out slopes:
-Spea bombifrons           0.042919
-Tachyglossus aculeatus    0.042919
-Peromyscus maniculatus    0.019150
-Gymnoscopelus braueri     0.003282
+                                                       species          species_short    slope
+                       Spea bombifrons (plains spadefoot toad)        Spea bombifrons 0.042919
+                   Tachyglossus aculeatus (Australian echidna) Tachyglossus aculeatus 0.042919
+Peromyscus maniculatus sonoriensis (North American deer mouse) Peromyscus maniculatus 0.019150
+                           Gymnoscopelus braueri (bony fishes)  Gymnoscopelus braueri 0.003282
 
                         sample  bins  species      q90      max
       original_whole_alignment    14      270 0.065536 0.039108
@@ -42,7 +43,7 @@ dataset   n  total_A     ws_A  total_max   ws_max
 current 274 0.014804 0.012541   0.016895 0.013061
 
        mu_co      u_delta     crossover  n_at_or_above      max_Ne
-1.000000e-08 1.401750e-06 178348.492955              0 94691.81879
-1.000000e-08 8.200000e-07 304878.048780              0 94691.81879
-2.000000e-09 1.401750e-06 178348.492955             30 94691.81879
-2.000000e-09 8.200000e-07 304878.048780              9 94691.81879
+1.000000e-08 1.401750e-06 178348.492955              0  94691.8188
+1.000000e-08 8.200000e-07 304878.048780              0  94691.8188
+2.000000e-09 1.401750e-06 178348.492955             30 473459.0940
+2.000000e-09 8.200000e-07 304878.048780              9 473459.0940

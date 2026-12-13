@@ -1,95 +1,81 @@
 #!/usr/bin/env Rscript
-# Fig 3 -- the neutral+gBGC ceiling fitted to the upper quantile of the W/S stratum.
-#
-# Layout: two levels. Panel A full width on top; panels B and C side by side
-# beneath, stretched to the same width, all three at the same height.
-#
-# Why A plots pi_GC-ch and not the survey total of Fig 1: the theory bounds the
-# GC-changing stratum only, so the fit must be on that stratum. Panel A shows
-# the GC-conserving stratum faintly behind it so the reader can see that the
-# two differ by the GC-conserving share (median f_ch 0.835) and are not two different
-# surveys.
-
+# Fig 3 -- the isolated-W/S-site calculation and the measured GC-changing
+# component on their two distinct horizontal axes: effective size for the
+# theory, census size for the survey. Quantile and rate sweeps are in the
+# supplementary diagnostics figure.
 source("analysis/theme_lewontin.R")
 
+MU <- 1e-8
+UD_CENTRAL <- 7.875e-6 * 0.178
+BOUND <- MU / UD_CENTRAL
+NE_STAR <- 1 / (4 * UD_CENTRAL)
+
+## A: limiting regimes and a smooth interpolation on the theoretical axis.
+ne <- 10^seq(3, 7, length.out = 500)
+curve <- data.frame(ne = ne, pi = 4 * MU * ne / (1 + 4 * MU * ne / BOUND))
+neutral <- data.frame(ne = ne, pi = 4 * MU * ne)
+neutral <- neutral[neutral$pi <= 0.025, ]
+pA <- ggplot() +
+  annotate("rect", xmin = min(ne), xmax = max(ne),
+           ymin = CEIL_WS_LO, ymax = CEIL_WS_HI,
+           fill = "#76b7b2", alpha = 0.15) +
+  geom_line(data = neutral, aes(ne, pi), colour = "grey50",
+            linetype = "dashed", linewidth = 0.5) +
+  geom_line(data = curve, aes(ne, pi), colour = "grey15", linewidth = 0.9) +
+  geom_hline(yintercept = BOUND, linetype = "dashed",
+             colour = "#0b6e62", linewidth = 0.55) +
+  geom_vline(xintercept = NE_STAR, linetype = "dotted",
+             colour = "grey35", linewidth = 0.45) +
+  annotate("text", x = 3.0e4, y = 0.0015, label = "neutral  4Nₑμ",
+           hjust = 0, size = 2.3, colour = "grey35") +
+  annotate("text", x = NE_STAR * 1.18, y = 0.00055,
+           label = "crossover ≈ 1.8 × 10⁵", hjust = 0, size = 2.2,
+           colour = "grey25") +
+  annotate("text", x = 7.5e6, y = BOUND * 1.25,
+           label = "central W/S scale 0.71%", hjust = 1, size = 2.3,
+           colour = "#0b6e62") +
+  scale_x_log10(labels = label_log()) +
+  scale_y_log10(breaks = c(1e-4, 1e-3, 1e-2),
+                labels = c("0.01%", "0.1%", "1%")) +
+  labs(x = expression(paste("effective population size ", italic(N)[e])),
+       y = "expected W/S heterozygosity",
+       title = "A  Isolated W/S site: limiting regimes") +
+  theme_lewontin()
+
+## B: the survey quantity, which remains on the census axis.
 d  <- read_fig_data()
-dc <- subset(d, has_census)
-UD <- 8.212763393697676e-07          # tau = 0.99, weights log10(Nc)
-curve_ws <- function(nc) 4 * nc * 1e-8 / (1 + 4 * nc * UD)
-
-tau_tab <- read.delim("results/vgp500/v1/swdef_audit/ceiling_quantile_fit.tsv",
-                      sep = "\t")
-
-## ---------------- Panel A: the fit -------------------------------------
-nc_line <- 10^seq(log10(min(dc$nc)), log10(max(dc$nc)), length.out = 400)
-
-pA <- ggplot(dc, aes(nc, pi_ch)) +
-  annotate("rect", xmin = min(dc$nc) * 0.6, xmax = max(dc$nc) * 1.8,
+dc <- subset(d, has_census & !is.na(pi_ch) & pi_ch > 0)
+spea <- dc[dc$species_short == "Spea bombifrons", ]
+pB <- ggplot(dc, aes(nc, pi_ch)) +
+  annotate("rect", xmin = min(dc$nc) * 0.85, xmax = max(dc$nc) * 1.18,
            ymin = CEIL_WS_LO, ymax = CEIL_WS_HI,
-           fill = "#76b7b2", alpha = 0.13) +
-  geom_point(aes(nc, pi_co), size = 0.8, alpha = 0.22,
-             colour = "grey55", stroke = 0) +
+           fill = "#76b7b2", alpha = 0.15) +
   geom_point(aes(colour = clade), size = 1.15, alpha = 0.68, stroke = 0) +
-  geom_line(data = data.frame(nc = nc_line, y = curve_ws(nc_line)),
-            aes(nc, y), colour = "black", linewidth = 0.85, inherit.aes = FALSE) +
-  geom_hline(yintercept = CEIL_FIT_WS, linetype = "dotted", linewidth = 0.4) +
-  geom_hline(yintercept = CEIL_WS_CENTRAL, linetype = "dashed",
+  geom_hline(yintercept = BOUND, linetype = "dashed",
              colour = "#0b6e62", linewidth = 0.55) +
+  geom_hline(yintercept = CEIL_FIT_WS, linetype = "dotted",
+             linewidth = 0.5) +
+  geom_point(data = spea, shape = 21, size = 2.7, stroke = 0.55,
+             colour = "grey15", fill = NA) +
+  annotate("text", x = spea$nc, y = spea$pi_ch * 1.38,
+           label = "Spea: 1.27%", hjust = 0.5, size = 2.3) +
+  annotate("text", x = max(dc$nc), y = CEIL_FIT_WS * 1.10,
+           label = "upper fit 1.22%", hjust = 1, size = 2.2) +
+  annotate("text", x = max(dc$nc), y = BOUND * 0.78,
+           label = "central 0.71%", hjust = 1, size = 2.2,
+           colour = "#0b6e62") +
   scale_x_log10(labels = label_log()) +
-  scale_y_log10(labels = label_log()) +
+  scale_y_log10(breaks = c(0.0005, 0.001, 0.002, 0.005, 0.01, 0.02),
+                labels = c("0.05%", "0.1%", "0.2%", "0.5%", "1%", "2%")) +
   clade_scale +
-  labs(x = expression(paste("actual census size ", italic(N)[c])),
-       y = "core \u03c0 per aligned column",
-       title = "A  The ceiling fitted to the upper quantile of the GC-changing stratum",) +
-  theme_lewontin()
+  labs(x = expression(paste("estimated census size ", italic(N)[c])),
+       y = "GC-changing mismatches / aligned core column",
+       title = "B  Measured GC-changing component: census-size axis") +
+  theme_lewontin() +
+  theme(legend.position = "bottom", legend.direction = "horizontal")
 
-## ---------------- Panel B: estimate vs quantile level -------------------
-pB <- ggplot(tau_tab, aes(tau, ceiling_ws)) +
-  annotate("rect", xmin = 0.47, xmax = 1.03,
-           ymin = CEIL_WS_LO, ymax = CEIL_WS_HI,
-           fill = "#76b7b2", alpha = 0.13) +
-  geom_line(colour = "grey20", linewidth = 0.6) +
-  geom_point(size = 1.6, shape = 21, fill = "grey20", colour = "grey20") +
-  geom_hline(yintercept = CEIL_WS_CENTRAL, linetype = "dashed",
-             colour = "#0b6e62", linewidth = 0.55) +
-  scale_x_continuous(breaks = c(0.5, 0.6, 0.7, 0.8, 0.9, 1.0),
-                     limits = c(0.47, 1.03), expand = c(0, 0)) +
-  labs(x = expression(paste("quantile level ", tau, "   (1 = one-sided envelope)")),
-       y = "implied W/S ceiling \u03bc/(u\u03b4)",
-       title = "B  Ceiling estimate vs quantile level",) +
-  theme_lewontin()
-
-## ---------------- Panel C: where the two values sit --------------------
-w <- log10(dc$nc); w <- w / sum(w)
-o <- order(dc$pi_ch)
-ecdf_d <- data.frame(x = dc$pi_ch[o], y = 100 * cumsum(w[o]))
-pct_central <- stats::approx(ecdf_d$x, ecdf_d$y, CEIL_WS_CENTRAL)$y
-pct_fit     <- stats::approx(ecdf_d$x, ecdf_d$y, CEIL_FIT_WS)$y
-
-pC <- ggplot(ecdf_d, aes(x, y)) +
-  geom_line(colour = "#3288BD", linewidth = 0.7) +
-  geom_vline(xintercept = CEIL_WS_CENTRAL, linetype = "dashed",
-             colour = "#0b6e62", linewidth = 0.55) +
-  geom_vline(xintercept = CEIL_FIT_WS, linetype = "dotted", linewidth = 0.45) +
-  scale_x_log10(labels = label_log()) +
-  coord_cartesian(ylim = c(0, 101)) +
-  labs(x = expression(paste("core ", pi[GC-ch], " (W/S stratum)")),
-       y = "cumulative percent of species",
-       title = "C  Where the two values sit in the survey",) +
-  theme_lewontin()
-
-## ---------------- compose: A over (B | C) ------------------------------
-fig <- (pA / (pB | pC)) +
-  plot_layout(heights = c(1, 1), guides = "collect") &
-  theme(legend.position = "bottom",
-        legend.direction = "horizontal",
-        legend.key.width = unit(4, "mm"),
-        legend.spacing.x = unit(1.5, "mm"))
-
+fig <- pA / pB + plot_layout(heights = c(1, 1.08))
 save_fig(fig, "results/vgp500/v1/figs/fig03_ceiling_quantile_fit.pdf",
-         width_mm = 180, height_mm = 150)
-
-cat(sprintf("wrote fig03 (vector). tau=0.99 fit: u_delta=%.3e, ceiling_ws=%.5f\n",
-            UD, CEIL_FIT_WS))
-cat(sprintf("  central %.4f at p%.1f ; fitted %.4f at p%.1f\n",
-            CEIL_WS_CENTRAL, pct_central, CEIL_FIT_WS, pct_fit))
+         width_mm = 180, height_mm = 160)
+cat(sprintf("wrote fig03: bound=%.5f at Ne*=%.0f; fitted=%.5f\n",
+            BOUND, NE_STAR, CEIL_FIT_WS))
