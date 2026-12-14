@@ -26,9 +26,11 @@ stationarity. Across the genome, observed variant spacing and a human
 noncrossover tract-length distribution give a median 0.21 probability
 that a tract covering a GC-conserving site also reaches a GC-changing
 difference on each side, against 0.09 under random spacing. A signed
-per-allele analysis further finds a minority of W/S variants whose
-local A/T allele is on the GC-richer tract, opposing the single-site
-direction. These are geometric and phase exposures, not measurements of
+per-allele analysis finds a minority of W/S variants whose local A/T
+allele is on the GC-richer tract, opposing the single-site direction,
+but their frequency is not elevated above a conditional local-phase
+null that preserves the focal genotype and regional GC structure.
+These are geometric and phase exposures, not measurements of
 transmission. We specify the phase- and background-controlled
 transmission observation that would test the proposed source of bias.
 The algebra is machine-checked in Lean 4 with its assumptions explicit;

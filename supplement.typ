@@ -564,15 +564,45 @@ probability difference in $\[-1,1\]$, while the latter is an expected
 GC-count contrast with the tract kernel and has units of GC bases. The
 saturated response $D \/ (1+|D|)$ is a bounded sensitivity.
 
+The archived review in `docs/phase2-review-82f8a21` identified two
+defects in the initial probe: the local null overwrote the focal W/S
+sign instead of conditioning on it, and a match-only alignment record
+could leave a valid length that extended the next record. It also
+identified a W/S histogram-normalization error. We applied all three
+fixes, added conditional-null, boundary, fixed-site-convergence and
+direction-stratified tests, and regenerated the phase-2 outputs from
+the original PAFs and masks. Values in commits `82f8a21` and earlier
+are uncorrected and are not sources for this section.
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto, auto),
+    align: (left, right, right, right, right),
+    table.header([*15-entry W/S comparison*], [*observed, old / new*], [*null, old / new*], [*positive entries, old / new*], [*negative entries, old / new*]),
+    [sign $B^2$], [0.7303 / 0.7305], [0.7648 / 0.7303], [0 / 14], [15 / 1],
+    [linear $B^2$], [1.9929 / 1.9929], [2.3217 / 1.9846], [0 / 14], [15 / 1],
+    [sign opposition], [2.371% / 2.374%], [1.821% / 2.300%], [15 / 8], [0 / 7],
+    [linear opposition], [7.038% / 7.038%], [4.559% / 6.930%], [15 / 5], [0 / 10],
+  ),
+  caption: [Effect of the conditional-null correction on the 15
+  maternal/paternal entries, human tract mixture. Old and new observed
+  medians are similar; the corrected null is larger for the linear
+  response and for opposition. The old apparent depletion of W/S
+  mean-square exposure and apparent enrichment of opposition were
+  artifacts of overwriting the focal sign. Positive/negative counts are
+  entry-level observed-minus-null contrasts before and after correction
+  (`correction_comparison.tsv`).],
+) <tab_null_correction>
+
 #figure(
   table(
     columns: (auto, auto, auto, auto, auto, auto),
     align: (left, right, right, right, right, right),
     table.header([*class/response*], [*mean $|B|$*], [*observed $B^2$*], [*local-null $B^2$*], [*linear $B^2$*], [*local-null linear $B^2$*]),
-    [A/T], [0.221], [0.100], [0.100], [0.847], [0.825],
-    [C/G], [0.227], [0.103], [0.103], [0.842], [0.831],
-    [GC-conserving, combined], [0.223], [0.100], [0.100], [0.846], [0.834],
-    [W/S, W-oriented], [0.837], [0.748], [0.785], [2.069], [2.338],
+    [A/T], [0.220], [0.100], [0.100], [0.847], [0.828],
+    [C/G], [0.227], [0.102], [0.102], [0.842], [0.829],
+    [GC-conserving, combined], [0.222], [0.100], [0.100], [0.846], [0.834],
+    [W/S, W-oriented], [0.837], [0.748], [0.747], [2.069], [2.014],
   ),
   caption: [Exposure summaries over 125 haplotype-labelled entries, human
   tract mixture. Sign $|B|$ is the mean per-entry absolute signed
@@ -584,60 +614,158 @@ saturated response $D \/ (1+|D|)$ is a bounded sensitivity.
 
 The direct opposition to single-site gBGC is the subset in which the
 local W allele lies on the GC-richer tract. It is uncommon but not
-negligible, and it is more frequent than the local permutation
-reference in every entry:
+negligible. Under the corrected conditional null it is not systematically
+enriched:
 
 #figure(
   table(
     columns: (auto, auto, auto),
     align: (left, right, right),
     table.header([*response*], [*observed median*], [*local-null median*]),
-    [sign, $B_i > 0$], [2.31%], [1.79%],
-    [linear, $B_i > 0$], [7.41%], [4.80%],
+    [sign, $B_i > 0$], [2.30%], [2.27%],
+    [linear, $B_i > 0$], [7.41%], [7.34%],
   ),
   caption: [W/S variants whose local W allele is on the GC-richer tract.
   Sign probabilities use sampled-tract-complete sites; the run-local
   linear statistic uses all callable positions. Ranges across entries
-  are 0.3--7.1% (sign) and 2.2--14.4% (linear); every observed value
-  exceeds its matched local-null value. `phase2_entries.tsv`.],
+  are 0.25--7.13% (sign) and 2.22--14.40% (linear). Positive
+  point-estimate contrasts occur in 51/125 entries for the sign response
+  and 44/125 for the linear response. `phase2_entries.tsv`.],
 ) <tab_ws_opposition>
 
-The local null permutes W/S signs within 20 consecutive W/S variants
-inside 5-Mb blocks, preserving positions, regional GC counts and the
-focal genotype. Repeating the analysis with 5 or 100 W/S variants per
-permutation block on the 15-entry subset leaves the directions intact:
-W/S mean square remains below the null, while GC-conserving linear
-exposure remains slightly above it. The independent fair-swap reference
-removes regional GC asymmetry and answers a different question; its
-positive pair-sign result must not be confused with a test of local
-phase organization.
+The conditional local null permutes W/S signs within 20 consecutive W/S
+variants inside 5-Mb blocks, preserving positions, regional GC counts
+and the focal genotype. A conditional exchange returns the original
+focal label to its destination, including equal-sign exchanges. On the
+15-entry subset, null blocks of 5, 20 and 100 W/S variants give the
+same near-equivalence for W/S sign mean square (0.7305 versus
+0.7300, 0.7303 and 0.7300) and sign opposition (2.374% versus 2.320%,
+2.300% and 2.320%). GC-conserving linear exposure remains slightly
+above its null (0.732 versus 0.731, 0.727 and 0.730). The independent
+fair-swap reference removes regional GC asymmetry and answers a
+different question; its positive pair-sign result must not be confused
+with a test of local phase organization. That earlier calculation uses
+the independent phase probe and is not altered by the phase-2
+correction.
 
 The direct linear response is run-local and cannot be interpreted as a
 genome-wide exposure. In a separate 15-entry maternal/paternal
 sensitivity with eight draws per component, restricting it to sites at
 least 5 or 20 kb from callable-run edges changes median linear $B^2$
-for A/T variants from 0.798 to 0.115 and 0.116, for C/G variants from
-0.747 to 0.122 and 0.087, and for W/S variants from 1.993 to 1.140 and
-1.139. Median callable W/S counts fall from 5.34 million to 38,438 and
-1,310. Those large changes are a warning, not a calibration: long
+for A/T variants from 0.798 to 0.109 and 0.112, for C/G variants from
+0.747 to 0.115 and 0.081, and for W/S variants from 1.993 to 1.136 and
+1.089. Median callable W/S counts fall from 5.34 million to 34,692 and
+1,257. Those large changes are a warning, not a calibration: long
 callable runs are a small, selected subset. The sign and saturating
 responses use only fully contained tracts, and their complete-site
 fractions are reported separately. The linear calculation is a
 sensitivity, not a replacement for the censored tract analysis
 (`edge_sensitivity.tsv`).
 
-Block-bootstrap intervals (5 Mb blocks, 200 replicates within entry)
-quantify local genomic heterogeneity, not population or phylogenetic
-uncertainty. The W/S sign-response $B^2$ contrast is negative in all
-125 entries and all 125 block-bootstrap intervals exclude zero. The
-W/S linear-$B^2$ contrast is negative in 123 entries, with 123 intervals
-excluding zero. The sign-opposition fraction is higher than the local
-null in all 125 entries, with 122 intervals excluding zero; the linear
-opposition fraction is higher in all 125, and all 125 intervals exclude
-zero. For GC-conserving sign $B^2$, only 32 intervals are positive and
-21 negative, consistent with the near-zero median contrast. The
-intervals and exact-site counts are in
-`results/vgp500/v1/phase2_pilot/hap125/phase2_bootstrap.tsv`.
+Block-bootstrap intervals (5 Mb genomic blocks, 200 replicates) are
+computed separately within each assembly pair and alignment direction.
+Reciprocal directions are not independent biological blocks. The
+entry-direction interval counts below are descriptive, not independent
+sample sizes. A direction-concordant entry is one where every available
+direction excludes zero with the same sign. The intervals and exact
+counts are in `phase2_bootstrap.tsv` and `phase2_bootstrap_summary.tsv`.
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto),
+    align: (left, left, right, right),
+    table.header([*class/response*], [*metric*], [*entry-direction intervals, + / - / 0*], [*direction-concordant entries, + / -*]),
+    [GC-conserving], [$|B|$], [35 / 28 / 185], [10 / 12],
+    [GC-conserving], [$B^2$], [38 / 34 / 176], [12 / 13],
+    [GC-conserving], [saturated $B^2$], [57 / 32 / 159], [18 / 14],
+    [GC-conserving], [linear $B^2$], [196 / 1 / 51], [94 / 0],
+    [W/S], [$|B|$], [164 / 15 / 69], [77 / 6],
+    [W/S], [$B^2$], [174 / 13 / 61], [83 / 6],
+    [W/S], [saturated $B^2$], [180 / 11 / 57], [85 / 5],
+    [W/S], [linear $B^2$], [237 / 1 / 10], [118 / 0],
+    [W/S], [sign opposition], [73 / 109 / 66], [33 / 50],
+    [W/S], [linear opposition], [63 / 137 / 48], [26 / 67],
+  ),
+  caption: [Direction-stratified block-bootstrap contrasts (observed minus
+  conditional null). Zero means the interval includes zero. Concordant
+  entries require all available directions to exclude zero in the same
+  direction. Opposition is not enriched; the linear and sign
+  mean-square responses can be positive even though the W-on-GC-richer
+  fraction is not. These are genomic-block intervals, not population,
+  phylogenetic, assembly-class or transmission uncertainty.],
+) <tab_direction_bootstrap>
+
+A fixed-site convergence check separates response thresholding from
+site eligibility. On the 15 maternal/paternal entries, a 64-draw run
+compares first-16 and all-64 responses on the same sites and tract
+spans. For the human model, the sign of the W/S sign-$B^2$ contrast,
+linear-$B^2$ contrast and both opposition contrasts is unchanged in all
+15 entries between 16 and 64 draws. The median absolute change in the
+sign-opposition contrast is 0.000026 (0.0026 percentage points). This
+does not remove the finite-draw uncertainty of an individual
+near-zero $B_i$; it supports the stability of the paired comparison,
+not a transmission claim (`phase2_convergence_summary.tsv`).
+
+The remaining assembly classes are a stratified sensitivity, not
+additional observations to be pooled with the 125 haplotype-labelled
+entries. One pseudohaplotype pair and five other-class pairs have no
+callable phase blocks. The other class also contains nine
+duplicate-assembly pairs for a species already in that class, giving
+100 pairs but 91 class-specific species entries. Three species occur in
+a second assembly class, so entry counts are not additive across
+classes (`class_sensitivity.tsv`):
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto, auto, auto, auto),
+    align: (left, right, right, right, right, right, right),
+    table.header([*assembly class*], [*pairs / entries*], [*GC mean $|B|$*], [*W/S sign $B^2$*], [*W/S linear $B^2$*], [*sign opposition*], [*linear opposition*]),
+    [haplotype-labelled], [125 / 125], [0.222], [0.748 / 0.747], [2.069 / 2.014], [2.30 / 2.27%], [7.41 / 7.34%],
+    [pseudohaplotype], [302 / 301], [0.224], [0.757 / 0.755], [2.128 / 2.075], [2.19 / 2.28%], [7.10 / 7.19%],
+    [other], [100 / 91], [0.206], [0.767 / 0.766], [2.064 / 2.006], [1.94 / 1.94%], [6.89 / 6.93%],
+  ),
+  caption: [Directional-exposure sensitivity by assembly class. Values are
+  medians within each class; paired cells are observed / local null.
+  GC mean $|B|$ combines A/T and C/G within species before taking the
+  class median; it is a finite-draw absolute response, not the
+  independent-draw mean square. W/S sign $B^2$ uses sampled-tract-complete sites and
+  the linear $B^2$ uses all callable sites. Opposition is the fraction
+  of W/S sites whose local W allele is on the GC-richer tract. Component
+  retention, direction inventories and class-specific estimates are in
+  `results/vgp500/v1/phase2_pilot/class_sensitivity.tsv` and the three
+  class directories.],
+) <tab_exposure_classes>
+
+#figure(
+  table(
+    columns: (auto, auto, auto),
+    align: (left, right, right),
+    table.header([*assembly class*], [*sign opposition, + / -*], [*linear opposition, + / -*]),
+    [haplotype-labelled], [33 / 50], [26 / 67],
+    [pseudohaplotype], [65 / 129], [43 / 177],
+    [other], [18 / 30], [14 / 49],
+  ),
+  caption: [Direction-concordant block-bootstrap opposition contrasts by
+  assembly class. Entries are counted only when every available
+  direction excludes zero in the same direction; positive is
+  observed-minus-null enrichment and negative is depletion. The
+  pseudohaplotype intervals cover 301 pairs; the other-class intervals
+  cover 95 of 100 pairs, with five pairs lacking callable phase blocks
+  (`phase2_bootstrap_summary.tsv` in the class directories).],
+) <tab_opposition_classes>
+
+Both flagship species are pseudohaplotypes, and neither is enriched
+for W-on-GC-richer opposition relative to its conditional null. For
+_Spea bombifrons_, sign $B^2$ is 0.676 against 0.672 and linear $B^2$
+is 2.355 against 2.278, but sign opposition is 4.05% against 4.23% and
+linear opposition is 8.84% against 9.09%; its complete W/S fraction is
+19.8%. For _Electrona antarctica_, sign $B^2$ is 0.733 against 0.731
+and linear $B^2$ is 3.835 against 3.698, while sign opposition is
+3.17% against 3.27% and linear opposition is 7.92% against 8.10%, with
+11.9% complete W/S sites. The larger mean-square contrasts coexist with
+slightly lower opposition fractions. That response dependence and the
+substantial long-component censoring make these empirical links to the
+flagship survey, not transmission measurements.
 
 == A test against compiled cross-species data
 

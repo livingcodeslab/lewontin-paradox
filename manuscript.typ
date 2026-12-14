@@ -58,9 +58,9 @@
   difference on each side with median probability 0.21 across 514
   survey entries, compared with 0.09 under homogeneous random spacing.
   A minority of W/S variants have their local A/T allele on the
-  GC-richer tract, opposing the single-site direction. Whether
-  repeated biased transmission reduces total diversity enough to
-  explain the plateau remains open.
+  GC-richer tract, but their frequency is not elevated above a
+  conditional local-phase null. Whether repeated biased transmission
+  reduces total diversity enough to explain the plateau remains open.
 ]
 
 #text(size: 9pt, fill: luma(90))[Keywords: Lewontin's paradox of variation; nucleotide diversity; GC-biased gene conversion; effective population size; census size; vertebrate genomes; population genomics]
@@ -511,28 +511,50 @@ haplotype-labelled assembly pairs: 15 maternal/paternal and 110
 haplotype 1/2 entries. Pseudohaplotype and other assembly classes are
 not in this estimate; in particular, neither flagship species is in
 these 125 entries. Across the entries, the median per-entry mean
-absolute signed exposure for GC-conserving variants is 0.22. Their median mean-squared signed
-exposure is 0.1004, against 0.1001 under a local permutation that
-preserves regional GC counts and variant positions; the correlation
-with W/S density is $rho = 0.867$, against $0.856$ under local
-permutation, so a large part of the exposure is geometric. The response
-matters:
-GC-conserving linear exposure is slightly higher than the local
-permutation reference (median 0.846 versus 0.834), whereas W/S exposure
-is lower (sign 0.748 versus 0.785; linear 2.069 versus 2.338).
+absolute signed exposure for GC-conserving variants is 0.22. Their
+median mean-squared signed exposure is 0.1004, against 0.1000 under the
+conditional local null. That null preserves W/S positions, regional GC
+counts, variant density and the focal W/S genotype while permuting
+neighboring phase. Observed and null correlations with W/S density are
+nearly identical ($rho = 0.705$ and $0.700$), so most of this exposure
+is geometric. GC-conserving linear exposure is slightly higher than the
+null (median 0.846 versus 0.834), with 94 direction-concordant entries
+positive and none negative.
 
-The subset in which the local W allele sits on the GC-richer tract is
-the direct challenge to a focal-only rule. On sampled-tract-complete
-sites, the sign response gives 2.31%, compared with 1.79% under local
-permutation. On all callable core positions, the run-local linear
-response gives 7.41%, compared with 4.80% under local permutation.
-Point estimates of this opposition exceed the reference in every entry;
-5-Mb block-bootstrap intervals exclude zero for 122/125 sign responses
-and 125/125 linear responses. The fraction increases with W/S density
-(Spearman $rho = 0.75$ for the sign response and $0.44$ for the linear response).
-The sign and linear responses also give opposite density trends for
-W/S mean squared exposure ($rho = -0.856$ and $+0.313$); they should
-not be treated as interchangeable.
+The W/S response is likewise not directional enrichment. The median
+sign mean square is 0.748, against 0.747 under the conditional null,
+and the linear mean square is 2.069, against 2.014. The subset in which
+the local W allele sits on the GC-richer tract is the direct challenge
+to a focal-only rule, but its measured frequency is 2.30% against
+2.27% for the sign response and 7.41% against 7.34% for the linear
+response. Only 51 and 44 of the 125 entries have a positive
+point-estimate contrast for these two responses. Direction-concordant
+block-bootstrap intervals are mixed: 33 positive and 50 negative for
+sign opposition, and 26 positive and 67 negative for linear opposition.
+For mean squared exposure, 83 sign and 118 linear entries are
+direction-concordant positive, with 6 and 0 negative, respectively.
+The sign and linear responses therefore measure different aspects of
+phase and must not be interchanged. Their density correlations, and
+those of their matched nulls, are almost identical.
+
+Both flagship species are in the separate pseudohaplotype sensitivity.
+Their W/S opposition fractions are slightly below their conditional
+nulls: sign opposition is 4.05% against 4.23% for _Spea_ and 3.17%
+against 3.27% for _Electrona_. Their complete W/S fractions are 19.8%
+and 11.9%, so the flagship analysis also does not support directional
+enrichment.
+
+The class-stratified sensitivity gives the same qualitative answer for
+302 pseudohaplotype and 100 other pairs. Median sign-opposition
+fractions are 2.19% against 2.28% under the conditional null in
+pseudohaplotypes and 1.94% against 1.94% in the other class; linear
+opposition is also at or below its null. Direction-concordant intervals
+are negative more often than positive: pseudohaplotypes have 129
+negative and 65 positive for sign opposition and 177 versus 43 for
+linear opposition; the other class has 30 versus 18 and 49 versus 14.
+Mean-square contrasts remain response-dependent. One pseudohaplotype
+pair and five other-class pairs contribute no callable phase blocks.
+Assembly classes are not pooled.
 
 #figure(
   placement: top,
@@ -546,7 +568,8 @@ not be treated as interchangeable.
   local A/T allele is on the GC-richer tract, for sign and linear
   responses; this is the subset opposing the single-site direction.
   The sign calculation uses sampled-tract-complete sites; the linear
-  calculation uses all callable core positions.
+  calculation uses all callable core positions. The conditional null is
+  not systematically exceeded.
   _D:_ sensitivity of the run-local linear response to the tract-length
   model, relative to the human mixture. Each point is one tract-model
   ratio for one of the 125 haplotype-labelled entries. Exposure is not a
@@ -571,9 +594,13 @@ explain the plateau, repeated biased transmission must ultimately limit
 the accumulation of pairwise differences across both classes as
 effective size grows. The opportunity and directional-exposure statistics measure the
 configurations in which a tract-level mechanism could act; neither
-quantifies transmission or the resulting reduction in diversity. Even real passenger bias can cancel as linkage changes. Its long-term
-influence on genealogies and the height of a genome-wide diversity
-limit still needs quantitative explanation.
+quantifies transmission or the resulting reduction in diversity. The
+conditional null reproduces the observed frequency of W alleles on
+GC-richer tracts, so the present phase data do not supply positive
+evidence for the proposed directional bias. Even real passenger bias
+can cancel as linkage changes. Its long-term influence on genealogies
+and the height of a genome-wide diversity limit still needs
+quantitative explanation.
 
 Lesecque et al. (2013) provide the closest prior test. In yeast
 crossover tracts, the composition of terminal mismatches was more
@@ -890,37 +917,48 @@ the length-biased weights $f_j m_j \/ E[L]$. Their mean square is
 estimated from cross-products between distinct draws, avoiding the
 upward bias of squaring a one-draw mean. Per-site $|B_i|$ histograms
 remain finite-draw estimates and are described separately from the
-mean-square statistic. The direct linear response needs no sampling and
-is evaluated on all callable positions and, for like-for-like
-comparison, on the same complete sites as the sign response.
+mean-square statistic. A fixed-site comparison of first-16 and all-64
+draws leaves all human-model local-null contrast signs unchanged in 15
+parent entries; that stability does not remove the threshold
+uncertainty of an individual near-zero $B_i$. The direct linear
+response needs no sampling and is evaluated on all callable positions
+and, for like-for-like comparison, on the same complete sites as the
+sign response.
 
 Four tract models are retained: human two-component, short-only,
 long-shift and mean-only. The 125-entry estimate uses the
 maternal/paternal and haplotype 1/2 classes only. The 302
 pseudohaplotype and 100 other pairs are separate assembly classes and
 are not pooled into it; both flagship species belong to the
-pseudohaplotype class. Attempt-level retention is 70–80% for the
-16.9-bp component, 13–17% for the 724.7-bp component and 67–77% for the
-20.6-bp component. Complete two-draw site fractions are consequently
-model-dependent. The median human-model complete fraction is 47% for
-GC-conserving variants and 54% for W/S variants; ranges across entries
-are 8–77% and 9–83%. Censoring is part of the estimand, and inferred
-components are never silently reweighted after selection.
+pseudohaplotype class. Across categories, attempt-weighted retention
+is 77% for the 16.9-bp component, 16% for the 724.7-bp component and
+74% for the 20.6-bp component. Complete two-draw site fractions are
+consequently model-dependent. The median human-model complete fraction
+is 46% for GC-conserving variants and 53% for W/S variants; ranges
+across entries are 7–77% and 9–81%. Censoring is part of the estimand,
+and inferred components are never silently reweighted after selection.
 
 The local-null model permutes the signs of W/S differences within blocks
 of 20 consecutive W/S variants inside 5-Mb genomic blocks. It preserves
 W/S positions, variant density, regional GC counts and the focal
 genotype, while destroying phase order at that scale. A separate
 independent fair-swap reference is retained for the earlier pair-sign
-summary. Null-block sizes 5, 20 and 100 give the same qualitative
-contrasts on the 15-entry pilot. Uncertainty is estimated by resampling
-5-Mb blocks within each entry (200 replicates); this is genomic-block
-uncertainty, not population, phylogenetic or assembly-class uncertainty.
-Source, tests and exact commands:
-`analysis/phase2/README.md`. Compact outputs:
+summary. The conditional exchange returns the original focal label to
+its destination, including when the exchanged signs are equal.
+Null-block sizes 5, 20 and 100 give the same qualitative contrasts on
+the 15-entry pilot. Uncertainty is estimated by resampling 5-Mb blocks
+within each assembly pair and alignment direction (200 replicates);
+reciprocal directions are not treated as independent biological blocks.
+We report entry-direction intervals and a conservative concordance
+count: every available direction for an entry must exclude zero with
+the same sign. This is genomic-block uncertainty, not population,
+phylogenetic or assembly-class uncertainty. Source, tests and exact
+commands: `analysis/phase2/README.md`. Compact outputs:
 `results/vgp500/v1/phase2_pilot/hap125/phase2_entries.tsv`,
 `phase2_response_summary.tsv`, `phase2_retention.tsv`,
-`phase2_bootstrap.tsv`, and `null_block_sensitivity.tsv`.
+`phase2_bootstrap.tsv`, `phase2_bootstrap_summary.tsv`,
+`null_block_sensitivity.tsv`, and
+`convergence64_parents/phase2_convergence_summary.tsv`.
 
 == Census-axis substitution fit
 

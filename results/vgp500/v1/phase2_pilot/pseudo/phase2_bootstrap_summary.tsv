@@ -1,0 +1,11 @@
+cat	metric	pairs_total	pairs_with_intervals	entry_direction_intervals	intervals_positive	intervals_negative	intervals_include_zero	direction_concordant_pairs	concordant_positive	concordant_negative
+GC-conserving	lin_B2	302	301	601	504	2	95	233	232	1
+GC-conserving	sat_B2	302	301	601	129	60	412	57	42	15
+GC-conserving	sign_B2	302	301	601	87	71	443	39	23	16
+GC-conserving	sign_abs	302	301	601	85	65	451	39	24	15
+W/S	lin_B2	302	301	601	573	4	24	281	281	0
+W/S	sat_B2	302	301	601	468	46	87	245	226	19
+W/S	sign_B2	302	301	601	448	39	114	226	211	15
+W/S	sign_abs	302	301	601	436	64	101	233	206	27
+W/S	ws_linear_opposed	302	301	601	108	372	121	220	43	177
+W/S	ws_sign_opposed	302	301	601	140	288	173	194	65	129

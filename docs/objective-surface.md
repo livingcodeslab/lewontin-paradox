@@ -738,22 +738,31 @@ vertebrates + five non-vertebrates + the same unresolved. The
 conversion/bias point-estimate range is 0.00635–0.00812; [0.004, 0.018]
 is the wider sensitivity interval, not a confidence interval.
 
-W8. Directional-exposure extension. A new per-site signed probe
-estimates B_i = P(D>0)-P(D<0), its mean square from independent-draw
-U-statistics, a linear run-local kernel response, and a bounded
-D/(1+|D|) response. It covers 125 haplotype-labelled pairs (15
-maternal/paternal + 110 numbered), with component-specific censoring,
-local 20-W/S-sign-permutation nulls (5/100 sensitivity), 5-Mb block
-bootstrap, and separate A/T, C/G and W/S orientation. GC-conserving
-signed exposure is common (median entry mean |B| .22) and nearly
-identical to the local null. W/S sites whose local W allele is on the
-GC-richer tract are more frequent than the local null in all 125 entries
-(sign 2.31% vs 1.79%; linear 7.41% vs 4.80%). W/S mean-square exposure
-is below the local null in all 125 (sign) and 123/125 (linear); response
-direction must not be conflated. Run-local linear truncation is severe
-at 5/20 kb margins and is labeled a sensitivity, not a genome-wide
-estimate. Figure 5 is the new empirical centerpiece; old phase-pair
-summaries remain a sensitivity baseline.
+W8. Directional-exposure extension. A per-site signed probe estimates
+B_i = P(D>0)-P(D<0), independent-draw U-statistic mean squares, a
+linear run-local response, and bounded D/(1+|D|). The initial local
+null did not preserve the focal W/S label, and a match-only record
+could leak valid length into the next record. Both defects are fixed
+(archived review in docs/phase2-review-82f8a21), and all 527 pair
+outputs were regenerated with the corrected binary and fresh paths. In the corrected 125 haplotype-labelled pairs, GC-conserving
+signed exposure remains near the conditional null (sign B^2 .10043 vs
+.09987; linear .8456 vs .8338), but W/S opposition is not enriched:
+sign 2.30% vs 2.27%, linear 7.41% vs 7.34%, with only 51/125 and
+44/125 positive point contrasts. W/S sign B^2 is .7483 vs .7470 and
+linear 2.069 vs 2.014. Direction-concordant intervals are mixed for
+opposition (33+/50- sign, 26+/67- linear) but often positive for
+mean-square exposure (83+/6- sign, 118+/0- linear). Response form
+matters; none is a transmission estimate. The class-stratified sensitivity covers 302 pseudohaplotype
+pairs (301 entries) and 100 other pairs (91 entries): pseudohaplotype
+sign opposition is 2.19% vs 2.28% and linear 7.10% vs 7.19%; other-class
+sign opposition is 1.94% vs 1.94% and linear 6.89% vs 6.93%.
+Direction-concordant opposition contrasts are negative more often than
+positive in the pseudohaplotype (129/65 sign, 177/43 linear) and other
+(30/18 sign, 49/14 linear) classes. One pseudohaplotype pair and five
+other pairs have no callable phase blocks. The flagship
+pseudohaplotypes also have slightly lower opposition fractions than
+their nulls. Edge truncation is severe and belongs to the sensitivity
+analysis.
 
 W7. Local-phase revision: the central question is now whether an allele
 with no intrinsic GC advantage can acquire bias from its surroundings.
