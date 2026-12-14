@@ -640,25 +640,38 @@ whether its horizontal axis is census size or an effective-size proxy.
 == Within-individual diversity from paired assemblies
 
 We compared the two assemblies assigned to each individual using
-precomputed GenomeArk primary/alternate alignments in pairwise
-mapping format (PAF). The input inventory lists 1,053 directional
-files for 527 pairs. `docs/alignment-provenance.md` and
-`results/vgp500/v1/alignment_manifest.tsv` trace each direction,
-including its checksum and filtering branch. We used two ways of
-filtering these alignments.
+whole-genome alignments between a primary assembly and another
+haplotype assembly of the same specimen, in pairwise mapping format
+(PAF). Each ordered pair was aligned with FastGA at default settings
+and `-pafx` (CIGAR with `=`/`X`), without soft-masking. FastGA is not
+symmetric, so the two directions are separate runs rather than mirror
+images. Pair selection, runs and parameters are described in the
+vendored producer record at `docs/upstream-alignment-record/`.
 
-*Core diversity.* For the census analysis we used SweepGA
-(commit `018e4ce`, `--num-mappings 1:1`) with its default
-log-length-ANI scoring, 0.95 overlap tolerance and scaffolding.
-The resulting windows define the core used in Figures 1 and 3.
+Three filtered representations of that output exist, and they are not
+interchangeable. The producer's canonical set applies SweepGA 0.1.1 with
+`--num-mappings 1:1` and explicitly supplied scaffolding thresholds; we
+did not use it. Our census branch instead re-filtered the FastGA output
+with SweepGA `018e4ce` using `--num-mappings 1:1` and that build's
+defaults, and the per-direction logs record each command. The two sets
+therefore differ in both program revision and parameters and are not
+byte-comparable. Our tract branch re-derived an exact one-to-one
+backbone directly from the FastGA output with
+`enforce_exact_paf_multiplicity`, and rebuilt windows and masks from its
+own alignments. Because each branch filters independently, the
+compartment classification below is what removes residual divergent
+sequence from the census estimates.
 
-*Tract analyses and quality control.* For Figures 4 and 5 we used
-the exact one-to-one filter (`enforce_exact_paf_multiplicity`)
-and rebuilt masks from its own alignments. The pair-level SNV
-quality-control table for this filter contains both directions for
-523 pairs and one direction for four. The median absolute difference
-between reciprocal estimates divided by their mean was 2.92%
-(Supplementary Fig. S7). Median target coverage was 69.7%.
+The producer lists 528 pairs and 1,056 directional files; our
+synchronized input contains 1,053 directions for 527 pairs, of which
+1,050 pass the exact filter. `results/vgp500/v1/alignment_manifest.tsv`
+records the raw checksum, filtering branch and processing status of
+every direction, and `docs/alignment-provenance.md` reconciles all four
+counts. The pair-level SNV quality-control table for the exact filter
+contains both directions for 523 pairs and one direction for four. The
+median absolute difference between reciprocal estimates divided by their
+mean was 2.92% (Supplementary Fig. S7). Median target coverage was
+69.7%.
 
 We counted substitutions from the alignment CIGAR strings and
 excluded runs of at least 20 consecutive mismatches from both the

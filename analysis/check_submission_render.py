@@ -39,6 +39,23 @@ def validate_tables():
     check_style()
     inv = tsv(ROOT/"pair_inventory_species.tsv")
     assert len(inv)==527 and inv.n_dir.sum()==1053
+    # Producer inventory vs synchronized input: the three missing
+    # directions are one unsynchronized pair plus one reverse direction.
+    up = tsv(Path("docs/upstream-alignment-record/pairs.tsv"))
+    assert len(up)==1056 and up.main_accession.nunique()==516
+    man = tsv(ROOT/"alignment_manifest.tsv")
+    assert len(man)==1053 and int(man.upstream_listed.sum())==1053
+    synced = set(man.raw_direction)
+    only = set(up.file.str.replace(r"\.paf\.gz$","",regex=True)) - synced
+    assert len(only)==3, only
+    assert {o for o in only if "0447049" in o} == {
+        "GCA_044704965.1_vs_GCF_044704955.1",
+        "GCF_044704955.1_vs_GCA_044704965.1"}
+    assert "GCF_029289425.2_vs_GCA_028858825.2" in only
+    # Two distinct filtered representations, separable by PAF tags.
+    assert int(man.exact_present.sum())==1050
+    assert int(man.legacy_window_present.sum())==1045
+    assert int(man.current_window_present.sum())==1050
     tr = tsv(ROOT/"swdef_audit/tract_opportunity_by_direction.tsv")
     assert len(tr)==1050 and tr.pair.nunique()==527
     primary=tsv(ROOT/"dataset/analysis_dataset_primary_swdef.tsv")
@@ -211,4 +228,4 @@ if __name__ == "__main__":
     validate_tables()
     check_figures()
     compile_proof("manuscript","",5,1,21,dest)
-    compile_proof("supplement","S",28,17,36,dest)
+    compile_proof("supplement","S",28,19,37,dest)

@@ -1464,6 +1464,87 @@ assignment; neither choice is an independent calibration.
 Detailed estimators, sensitivity fits, and the proof inventory supporting
 the main Methods section.
 
+== Alignment source and direction accounting
+
+The source wave is described by the producer record vendored at
+`docs/upstream-alignment-record/`. It lists 528 haplotype pairs and
+1,056 directional files across 516 distinct main assemblies; one main
+assembly has three alternates. Pairs required the same binomial species
+name, an alternate pseudohaplotype or a haplotype-marked assembly name,
+and no conflicting ToLID. BioSample identifiers were not compared, so
+"same sample" rests on those rules. 493 pairs share a ToLID in both
+assembly names and those agree; 35 could not be checked this way.
+
+Each ordered pair was aligned with FastGA at default parameters and
+`-pafx`, giving CIGAR with `=`/`X` and no soft-masking. FastGA is not
+symmetric, so the two directions are separate alignment runs. Exact
+binary revisions were not recorded at run time.
+
+Three filtered representations of that output are involved, and the
+`cg:Z:`/`ch:Z:`/`st:Z:` tags distinguish them. The unfiltered FastGA
+files carry only `cg:Z:`. Both SweepGA outputs also carry `ch:Z:` and
+`st:Z:`.
+
+#figure(
+  table(
+    columns: (1.5fr, 1.25fr, 1.5fr, .8fr),
+    align: (left, left, left, right),
+    table.header([*Representation*], [*Program*], [*Parameters*], [*Used here*]),
+    [Unfiltered FastGA], [FastGA, defaults], [`-pafx`, no soft-mask], [input to both],
+    [Producer canonical], [SweepGA 0.1.1, local build], [`1:1`, jump `70k`, overlap `0.2206`, dist `50k`], [no],
+    [Census re-filter], [SweepGA `018e4ce`], [`1:1`, otherwise defaults], [yes],
+    [Exact backbone], [`enforce_exact_paf_multiplicity`], [applied to FastGA output], [yes],
+  ),
+  caption: [Filtered representations of the same FastGA output. The
+  producer's SweepGA build came from a local checkout with uncommitted
+  changes (binary md5 `4152cd263c7d15981533ca814e18b613`), so its commit
+  does not describe the binary. The census re-filter is not
+  byte-identical to the producer's set: under `bgzip -l 9` it is about
+  one fifth smaller, for example 9.55 MB against 11.78 MB for
+  `GCA_008658365.1_vs_GCA_008658355.1`. Program revision and the
+  scaffolding thresholds both differ
+  (`results/vgp500/v1/alignment_manifest.tsv`).],
+) <tab_alignment_representations>
+
+#figure(
+  table(
+    columns: (.55fr, .55fr, .55fr, 2fr),
+    align: (right, right, right, left),
+    table.header([*Stage*], [*Pairs*], [*Directions*], [*Note*]),
+    [Producer inventory], [528], [1,056], [authoritative `pairs.tsv`],
+    [Synchronized input], [527], [1,053], [one pair and one reverse direction absent],
+    [Exact filter passed], [527], [1,050], [three unreadable inputs excluded],
+    [Legacy census windows], [523], [1,045], [eight directions absent; four species],
+  ),
+  caption: [Direction accounting across the pipeline stages. Counts are
+  not interchangeable: they refer to inventory records, processed
+  directions and windowed directions respectively.],
+) <tab_direction_accounting>
+
+The 1,056 to 1,053 difference is three files and closes exactly. Two
+belong to *Pristiophorus japonicus* (`GCF_044704955.1` /
+`GCA_044704965.1`), a pair that was never synchronized, and one is the
+reverse direction of *Pan paniscus*, `GCF_029289425.2_vs_GCA_028858825.2`.
+Neither absence is a filtering failure; the files are not present in the
+synchronized input and we did not infer why. An earlier repository note
+reported 1,058 synchronized files, two more than the producer lists and
+five more than the inventory; the sync logs are empty and that residual
+difference is unresolved.
+
+Three further directions are present but unreadable, recorded in
+`results/vgp500/v1/summary.tsv`: one *Camelus dromedarius* direction
+(`CRC check failed`) and one direction each for *Saccopteryx leptura*
+and *Patagioenas fasciata* (`Compressed file ended before the
+end-of-stream marker was reached`). These are failed reads of present
+files, not evidence that the reverse alignments were absent.
+
+The legacy window directory holds 1,045 of 1,053 direction files. Eight
+directions for four species are missing, and those species are absent
+from the legacy compartment table: *Phalacrocorax carbo*, *Anas acuta*,
+*Larus fuscus* and *Larus michahellis*. `_missing.tsv` and
+`_failures.tsv` in that directory are empty, so the cause is not
+recorded.
+
 == Sample accounting
 
 The different tables use different units, so their counts are not
