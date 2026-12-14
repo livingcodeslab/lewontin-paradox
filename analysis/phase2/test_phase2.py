@@ -7,7 +7,7 @@ import os
 import subprocess as sp
 import sys
 
-from summarize2 import read_blocks, entries_for_rows
+from summarize2 import read_blocks, entries_for_rows, HISTS
 
 BINARY = Path(__file__).resolve().parent / "bin/phase2"
 MEANS = {0: 16.9, 1: 724.7, 2: 20.6}
@@ -15,9 +15,10 @@ MEANS = {0: 16.9, 1: 724.7, 2: 20.6}
 def rc(s):
     return s.translate(str.maketrans("ACGT", "TGCA"))[::-1]
 
-def make_case(root, muts, seed=5):
+def make_case(root, muts, seed=5, n=5000, block_size=None,
+              null_block=None):
     """muts: list of (position, query_base, target_base), 0-based."""
-    n = 5000
+    n = n
     rng = __import__("random").Random(seed)
     q = list("".join(rng.choice("ACGT") for _ in range(n)))
     t = q.copy()
@@ -45,10 +46,15 @@ def make_case(root, muts, seed=5):
     sp.run(["samtools", "faidx", str(root / "q.fa.gz")], check=True)
     sp.run(["samtools", "faidx", str(root / "t.fa.gz")], check=True)
     out = root / "out.tsv"
+    env = dict(os.environ, PHASE_REPS="8", PHASE_SEED="19",
+               PHASE_EDGE_BP="0")
+    if block_size is not None:
+        env["PHASE_BLOCK_SIZE"] = str(block_size)
+    if null_block is not None:
+        env["PHASE_NULL_BLOCK"] = str(null_block)
     with out.open("w") as fh:
         sp.run([BINARY, root / "a.paf.gz", root / "q.fa.gz", root / "t.fa.gz"],
-               env=dict(os.environ, PHASE_REPS="8", PHASE_SEED="19", PHASE_EDGE_BP="0"),
-               stdout=fh, check=True)
+               env=env, stdout=fh, check=True)
     return out
 
 def entry(path):
@@ -114,6 +120,53 @@ def test_all_same_null_invariant(tmp):
             if row["lin_all_n"]:
                 assert abs(row["lin_meanB2"] - row["null_lin_meanB2"]) < 1e-9
 
+def test_null_preserves_focal_sites(tmp):
+    """The null may rearrange W/S orientation, not the callable genotype.
+
+    Every oriented W/S site remains a W/S site, and tract retention is
+    unchanged. Per-block observed/null denominators and histogram totals
+    must therefore agree exactly, even when the permuted W/S signs have
+    different local patterns.
+    """
+    muts = [(400, "A", "T"), (600, "G", "A"), (800, "C", "A"),
+            (1000, "C", "G"), (1200, "A", "G"), (1400, "T", "C"),
+            (1800, "G", "A"), (2200, "C", "A")]
+    rows = read_blocks(make_case(tmp, muts), "PAIR", "d")
+    def key(r):
+        return (r["block_name"], r["start"], r["end"],
+                r["cat"], r["model"])
+    obs = {key(r): r for r in rows if not r["null"]}
+    null = {key(r): r for r in rows if r["null"]}
+    assert obs and obs.keys() == null.keys()
+    for key, row in obs.items():
+        other = null[key]
+        for field in ("n_sites", "n_complete", "lin_all_n",
+                      "lin_complete_n"):
+            assert row[field] == other[field], (key, field)
+        for field in HISTS:
+            assert sum(row[field]) == sum(other[field]), (key, field)
+        if row["cat"] == 2:
+            assert sum(row[c] for c in ("bw_pos", "bw_neg", "bw_zero")) == row["n_complete"]
+            assert sum(other[c] for c in ("bw_pos", "bw_neg", "bw_zero")) == other["n_complete"]
+            assert sum(row[c] for c in ("blw_pos", "blw_neg", "blw_zero")) == row["lin_all_n"]
+            assert sum(other[c] for c in ("blw_pos", "blw_neg", "blw_zero")) == other["lin_all_n"]
+
+def test_null_block_boundaries(tmp):
+    """Opposite orientations in adjacent blocks may not be exchanged."""
+    muts = [(400, "A", "T"), (500, "C", "G")]
+    # One orientation in block 0, the opposite orientation in block 1.
+    muts += [(600 + i, "G", "A") for i in (0, 100, 200, 300)]
+    muts += [(100600 + i, "A", "G") for i in (0, 100, 200, 300)]
+    entries = entry(make_case(tmp, muts, n=120000, block_size=100000,
+                              null_block=20))
+    assert entries
+    for row in entries:
+        for prefix in ("sign", "sat", "lin"):
+            obs = row[f"{prefix}_meanB2"]
+            ref = row[f"null_{prefix}_meanB2"]
+            if obs is not None:
+                assert abs(obs - ref) < 1e-12, (row["cat"], row["model"], prefix)
+
 def test_censoring(tmp):
     # A long all-X alignment is intentionally masked by the C counter, so
     # no phase sites are emitted; a broken record is censored instead.
@@ -130,9 +183,12 @@ def main():
         ref = test_invariants(root)
         test_linear_bruteforce(root)
         test_all_same_null_invariant(root)
+        test_null_preserves_focal_sites(root)
+        test_null_block_boundaries(root)
         test_censoring(root)
         print("PASS | phase swaps, linear brute force, local-null invariance,")
-        print("     orientation, W/S directional counts, censoring and parser")
+        print("     focal-genotype preservation, block boundaries, orientation,")
+        print("     W/S directional counts, censoring and parser")
 
 if __name__ == "__main__":
     main()

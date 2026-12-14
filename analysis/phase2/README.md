@@ -75,13 +75,16 @@ with `--edge`.
 export HTS_PREFIX=/home/shuoc/tool/miniconda3/envs/BG
 export PATH="$HTS_PREFIX/bin:$PATH"
 bash analysis/phase2/build2.sh
-python3 analysis/phase2/test_phase.py
+python3 analysis/phase2/test_phase2.py
 ```
 
 The synthetic suite checks phase swaps, exact cancellation, direction
 invariance, record boundaries, non-core windows, indels, component
 weights, the linear recurrence against a direct pairwise sum, and the
-local-permutation construction.
+local-permutation construction. Explicit checks require preserved
+focal-genotype/censoring denominators and histogram totals, and require
+opposite orientations in adjacent genomic blocks to stay in their
+blocks under permutation.
 
 ## Running and collecting
 
