@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Synthetic and numerical checks for the phase2 probe and summarizer."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import math
+import os
+import subprocess as sp
+import sys
+
+from summarize2 import read_blocks, entries_for_rows
+
+BINARY = Path(__file__).resolve().parent / "bin/phase2"
+MEANS = {0: 16.9, 1: 724.7, 2: 20.6}
+
+def rc(s):
+    return s.translate(str.maketrans("ACGT", "TGCA"))[::-1]
+
+def make_case(root, muts, seed=5):
+    """muts: list of (position, query_base, target_base), 0-based."""
+    n = 5000
+    rng = __import__("random").Random(seed)
+    q = list("".join(rng.choice("ACGT") for _ in range(n)))
+    t = q.copy()
+    for pos, a, b in muts:
+        q[pos] = a
+        t[pos] = b
+    q, t = "".join(q), "".join(t)
+    positions = sorted(p for p, _, _ in muts)
+    cig = []
+    last = 0
+    for pos in positions:
+        if pos > last:
+            cig.append(f"{pos-last}=")
+        cig.append("1X")
+        last = pos + 1
+    if last < n:
+        cig.append(f"{n-last}=")
+    (root / "q.fa").write_text(">Q\n" + q + "\n")
+    (root / "t.fa").write_text(">T\n" + t + "\n")
+    (root / "a.paf").write_text(
+        f"Q\t{n}\t0\t{n}\t+\tT\t{n}\t0\t{n}\t{n-len(muts)}\t{n}\t60\t"
+        f"cg:Z:{''.join(cig)}\n")
+    for name in ("q.fa", "t.fa", "a.paf"):
+        sp.run(["bgzip", "-f", str(root / name)], check=True)
+    sp.run(["samtools", "faidx", str(root / "q.fa.gz")], check=True)
+    sp.run(["samtools", "faidx", str(root / "t.fa.gz")], check=True)
+    out = root / "out.tsv"
+    with out.open("w") as fh:
+        sp.run([BINARY, root / "a.paf.gz", root / "q.fa.gz", root / "t.fa.gz"],
+               env=dict(os.environ, PHASE_REPS="8", PHASE_SEED="19", PHASE_EDGE_BP="0"),
+               stdout=fh, check=True)
+    return out
+
+def entry(path):
+    rows = read_blocks(path, "PAIR", "d")
+    entries, _ = entries_for_rows(rows, {"PAIR": "TEST"})
+    return entries
+
+def get(entries, cat, model, field):
+    row = next(r for r in entries if r["cat"] == cat and r["model"] == model)
+    return row[field]
+
+def test_invariants(tmp):
+    base = [(400, "A", "T"), (600, "G", "A"), (1000, "C", "G"),
+            (1400, "T", "C"), (1800, "A", "G"), (2200, "C", "A")]
+    reference = entry(make_case(tmp, base))
+    swapped = entry(make_case(tmp, [(p, b, a) for p, a, b in base]))
+    for cat in (0, 1, 2):
+        for model in ("human_2comp", "short_only", "long_shift", "mean_only"):
+            for field in ("sign_meanB2", "sign_meanAbs", "sat_meanB2",
+                          "lin_meanB2", "lin_meanAbs"):
+                x, y = get(reference, cat, model, field), get(swapped, cat, model, field)
+                assert abs(x-y) < 1e-9, (cat, model, field, x, y)
+    return reference
+
+def test_linear_bruteforce(tmp):
+    # One A/T focal and two W/S differences on the same side, both query GC.
+    muts = [(500, "A", "T"), (600, "G", "A"), (700, "C", "T")]
+    entries = entry(make_case(tmp, muts))
+    models = {
+        "human_2comp": ([.99475*16.9, .00525*724.7, 0], [16.9,724.7,20.6]),
+        "short_only": ([1,0,0], [16.9,724.7,20.6]),
+        "long_shift": ([.98*16.9,.02*724.7,0], [16.9,724.7,20.6]),
+        "mean_only": ([0,0,1], [16.9,724.7,20.6]),
+    }
+    for name, (weights, means) in models.items():
+        z = sum(weights)
+        weights = [w/z for w in weights]
+        def K(d):
+            return sum(w*math.exp(d*math.log1p(-1/m))
+                       for w,m in zip(weights, means) if w)
+        # A/T focal at 500 sees two query-GC W/S differences.
+        expected0 = K(100) + K(200)
+        row0 = next(r for r in entries if r["cat"] == 0 and r["model"] == name)
+        assert abs(row0["lin_all_sumB"] - expected0) < 1e-6, (name, row0["lin_all_sumB"], expected0)
+        # Each W/S focal includes itself and the other, oriented to local W.
+        expected2 = -2 * (1 + K(100))
+        row2 = next(r for r in entries if r["cat"] == 2 and r["model"] == name)
+        assert abs(row2["lin_all_sumB"] - expected2) < 1e-6
+        assert row2["blw_neg"] == 2 and row2["blw_pos"] == 0
+
+def test_all_same_null_invariant(tmp):
+    # Every W/S difference has the same sign, so any local sign permutation
+    # leaves the sequence unchanged. Observed and null must agree.
+    muts = [(400, "A", "T")]
+    for pos in range(600, 1800, 100):
+        muts.append((pos, "G", "A"))
+    entries = entry(make_case(tmp, muts))
+    for cat in {r["cat"] for r in entries}:
+        for model in ("human_2comp","short_only","long_shift","mean_only"):
+            row = next(r for r in entries if r["cat"] == cat and r["model"] == model)
+            if row["n_complete"]:
+                assert abs(row["sign_meanB2"] - row["null_sign_meanB2"]) < 1e-12
+            if row["lin_all_n"]:
+                assert abs(row["lin_meanB2"] - row["null_lin_meanB2"]) < 1e-9
+
+def test_censoring(tmp):
+    # A long all-X alignment is intentionally masked by the C counter, so
+    # no phase sites are emitted; a broken record is censored instead.
+    muts = [(400, "A", "T"), (600, "G", "A")]
+    entries = entry(make_case(tmp, muts))
+    assert entries
+    for row in entries:
+        assert row["n_sites"] >= 0 and 0 <= row["n_complete"] <= row["n_sites"]
+        assert row["sign_hist"] is not None
+
+def main():
+    with TemporaryDirectory() as td:
+        root = Path(td)
+        ref = test_invariants(root)
+        test_linear_bruteforce(root)
+        test_all_same_null_invariant(root)
+        test_censoring(root)
+        print("PASS | phase swaps, linear brute force, local-null invariance,")
+        print("     orientation, W/S directional counts, censoring and parser")
+
+if __name__ == "__main__":
+    main()

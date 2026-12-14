@@ -115,3 +115,11 @@ errors. Long contigs are not proof of long-range phase. Assembly-class
 stratification, independent switch-error evidence, long-block
 uncertainty and phase-set boundaries are required before a population
 or evolutionary interpretation.
+
+## Directional-exposure successor
+
+The current exposure-focused analysis is in `analysis/phase2/`. The
+older pair-sign and one-path summaries remain here as a sensitivity
+baseline. The phase2 probe measures signed per-allele exposure,
+component-specific censoring, a local-GC-preserving null, and genomic
+block uncertainty. See `analysis/phase2/README.md`.

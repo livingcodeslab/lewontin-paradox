@@ -1,0 +1,1126 @@
+species	cat	component	attempts	valid	retention
+Aegotheles albertisi (birds)	0	0	10206464	8404362	0.823435226930698
+Aegotheles albertisi (birds)	0	1	10206464	3259821	0.31938788987057615
+Aegotheles albertisi (birds)	0	2	10206464	8241258	0.8074547659208909
+Aegotheles albertisi (birds)	1	0	12287648	10455241	0.8508740647518549
+Aegotheles albertisi (birds)	1	1	12287648	3962640	0.3224897067363909
+Aegotheles albertisi (birds)	1	2	12287648	10269617	0.8357675122204021
+Aegotheles albertisi (birds)	2	0	123714064	112677534	0.9107900133326798
+Aegotheles albertisi (birds)	2	1	123714064	45042621	0.36408650353608946
+Aegotheles albertisi (birds)	2	2	123714064	111127362	0.8982597322160559
+Amazona ochrocephala (yellow-crowned parrot)	0	0	4949280	4265856	0.8619144602851324
+Amazona ochrocephala (yellow-crowned parrot)	0	1	4949280	1958154	0.395644214916109
+Amazona ochrocephala (yellow-crowned parrot)	0	2	4949280	4196447	0.84789040021983
+Amazona ochrocephala (yellow-crowned parrot)	1	0	8449888	7719130	0.9135186170514923
+Amazona ochrocephala (yellow-crowned parrot)	1	1	8449888	3760846	0.44507643178229106
+Amazona ochrocephala (yellow-crowned parrot)	1	2	8449888	7626850	0.9025977622425291
+Amazona ochrocephala (yellow-crowned parrot)	2	0	78895792	73437907	0.9308215956562044
+Amazona ochrocephala (yellow-crowned parrot)	2	1	78895792	36127642	0.45791595577112654
+Amazona ochrocephala (yellow-crowned parrot)	2	2	78895792	72609494	0.9203215045993834
+Amblyopsis spelaea (northern cavefish)	0	0	13144384	8633879	0.6568492673372902
+Amblyopsis spelaea (northern cavefish)	0	1	13144384	1402451	0.10669583298844586
+Amblyopsis spelaea (northern cavefish)	0	2	13144384	8190448	0.6231138712928654
+Amblyopsis spelaea (northern cavefish)	1	0	8292480	5744326	0.6927150864397623
+Amblyopsis spelaea (northern cavefish)	1	1	8292480	1013570	0.12222760862854055
+Amblyopsis spelaea (northern cavefish)	1	2	8292480	5492923	0.6623981004476345
+Amblyopsis spelaea (northern cavefish)	2	0	76786832	58110325	0.7567746120845303
+Amblyopsis spelaea (northern cavefish)	2	1	76786832	10684085	0.1391395467389513
+Amblyopsis spelaea (northern cavefish)	2	2	76786832	55751155	0.7260509848876172
+Amia ocellicauda (ray-finned fishes)	0	0	3911072	2661444	0.6804896458055489
+Amia ocellicauda (ray-finned fishes)	0	1	3911072	821654	0.2100840894772584
+Amia ocellicauda (ray-finned fishes)	0	2	3911072	2540193	0.6494876596493238
+Amia ocellicauda (ray-finned fishes)	1	0	2154688	1488917	0.6910128055662815
+Amia ocellicauda (ray-finned fishes)	1	1	2154688	439878	0.20414927822496806
+Amia ocellicauda (ray-finned fishes)	1	2	2154688	1419744	0.6589093177295274
+Amia ocellicauda (ray-finned fishes)	2	0	17916208	13786738	0.7695120529969288
+Amia ocellicauda (ray-finned fishes)	2	1	17916208	4546629	0.2537718360938877
+Amia ocellicauda (ray-finned fishes)	2	2	17916208	13286838	0.7416099433540847
+Anas platyrhynchos (mallard)	0	0	11403472	8833345	0.7746189055403477
+Anas platyrhynchos (mallard)	0	1	11403472	2222156	0.1948666160621958
+Anas platyrhynchos (mallard)	0	2	11403472	8588362	0.7531357116499255
+Anas platyrhynchos (mallard)	1	0	10202896	8619883	0.8448466984275838
+Anas platyrhynchos (mallard)	1	1	10202896	2263826	0.22188072876563675
+Anas platyrhynchos (mallard)	1	2	10202896	8437532	0.8269742237890105
+Anas platyrhynchos (mallard)	2	0	119554112	106381889	0.8898220832421054
+Anas platyrhynchos (mallard)	2	1	119554112	28886908	0.24162203638800814
+Anas platyrhynchos (mallard)	2	2	119554112	104408629	0.8733169211277317
+Anniella stebbinsi (lizards & snakes)	0	0	3708912	2718774	0.7330381524285289
+Anniella stebbinsi (lizards & snakes)	0	1	3708912	950523	0.2562808176629696
+Anniella stebbinsi (lizards & snakes)	0	2	3708912	2617135	0.7056341590202194
+Anniella stebbinsi (lizards & snakes)	1	0	2017216	1358012	0.673210999714458
+Anniella stebbinsi (lizards & snakes)	1	1	2017216	345623	0.17133663425235574
+Anniella stebbinsi (lizards & snakes)	1	2	2017216	1294685	0.6418177329547258
+Anniella stebbinsi (lizards & snakes)	2	0	25050176	19880072	0.7936100728394084
+Anniella stebbinsi (lizards & snakes)	2	1	25050176	5168947	0.20634373986035068
+Anniella stebbinsi (lizards & snakes)	2	2	25050176	19125984	0.7635069709689865
+Anolis sagrei (brown anole)	0	0	77734368	53528128	0.6886031156772253
+Anolis sagrei (brown anole)	0	1	77734368	4667245	0.06004094611021987
+Anolis sagrei (brown anole)	0	2	77734368	50990130	0.6559534902245555
+Anolis sagrei (brown anole)	1	0	49316640	35899835	0.7279456791865788
+Anolis sagrei (brown anole)	1	1	49316640	3225183	0.06539746016760266
+Anolis sagrei (brown anole)	1	2	49316640	34360375	0.696729846153347
+Anolis sagrei (brown anole)	2	0	599850752	473521596	0.7893990203749882
+Anolis sagrei (brown anole)	2	1	599850752	44306603	0.07386271143659415
+Anolis sagrei (brown anole)	2	2	599850752	454589659	0.7578379413284456
+Anomaloglossus baeobatrachus (frogs & toads)	0	0	193258720	131073805	0.6782297067889097
+Anomaloglossus baeobatrachus (frogs & toads)	0	1	193258720	17827767	0.09224818937018728
+Anomaloglossus baeobatrachus (frogs & toads)	0	2	193258720	124623790	0.6448546797784855
+Anomaloglossus baeobatrachus (frogs & toads)	1	0	149036736	102137936	0.6853205373472484
+Anomaloglossus baeobatrachus (frogs & toads)	1	1	149036736	14813851	0.09939731235123131
+Anomaloglossus baeobatrachus (frogs & toads)	1	2	149036736	97287072	0.6527724278663751
+Anomaloglossus baeobatrachus (frogs & toads)	2	0	1339714080	1011448434	0.7549733552102401
+Anomaloglossus baeobatrachus (frogs & toads)	2	1	1339714080	153398695	0.11450106951178717
+Anomaloglossus baeobatrachus (frogs & toads)	2	2	1339714080	969298935	0.7235117921579207
+Apteryx mantelli (North Island brown kiwi)	0	0	2583152	2175837	0.8423186092030202
+Apteryx mantelli (North Island brown kiwi)	0	1	2583152	1269696	0.49152972802219924
+Apteryx mantelli (North Island brown kiwi)	0	2	2583152	2144669	0.8302527299980799
+Apteryx mantelli (North Island brown kiwi)	1	0	3388464	2817664	0.8315460928609542
+Apteryx mantelli (North Island brown kiwi)	1	1	3388464	1487080	0.4388655154665949
+Apteryx mantelli (North Island brown kiwi)	1	2	3388464	2767562	0.8167600423082553
+Apteryx mantelli (North Island brown kiwi)	2	0	39733072	36802197	0.9262358822896956
+Apteryx mantelli (North Island brown kiwi)	2	1	39733072	21281328	0.5356074154044772
+Apteryx mantelli (North Island brown kiwi)	2	2	39733072	36434028	0.916969823022997
+Ara ararauna (blue-and-yellow macaw)	0	0	3247728	2759792	0.8497608174083544
+Ara ararauna (blue-and-yellow macaw)	0	1	3247728	1469098	0.45234637876078293
+Ara ararauna (blue-and-yellow macaw)	0	2	3247728	2710081	0.8344544247547824
+Ara ararauna (blue-and-yellow macaw)	1	0	4671280	4161634	0.8908979979791406
+Ara ararauna (blue-and-yellow macaw)	1	1	4671280	2296976	0.49172303950951346
+Ara ararauna (blue-and-yellow macaw)	1	2	4671280	4101651	0.8780571920330188
+Ara ararauna (blue-and-yellow macaw)	2	0	44957984	41424918	0.9214140473914488
+Ara ararauna (blue-and-yellow macaw)	2	1	44957984	24016672	0.53420260125543
+Ara ararauna (blue-and-yellow macaw)	2	2	44957984	40920416	0.910192414321781
+Arripis georgiana (Australian ruff)	0	0	11110288	8176153	0.7359082860858333
+Arripis georgiana (Australian ruff)	0	1	11110288	1697481	0.15278460828378165
+Arripis georgiana (Australian ruff)	0	2	11110288	7930977	0.7138408113273031
+Arripis georgiana (Australian ruff)	1	0	5878000	4628683	0.787458829533855
+Arripis georgiana (Australian ruff)	1	1	5878000	1019404	0.17342701599183397
+Arripis georgiana (Australian ruff)	1	2	5878000	4509843	0.767241068390609
+Arripis georgiana (Australian ruff)	2	0	59350032	50237216	0.8464564265104356
+Arripis georgiana (Australian ruff)	2	1	59350032	11329181	0.19088752976578008
+Arripis georgiana (Australian ruff)	2	2	59350032	49150402	0.8281444903012015
+Artibeus intermedius (bats)	0	0	33193728	26600374	0.8013674752049543
+Artibeus intermedius (bats)	0	1	33193728	5680328	0.1711265453521822
+Artibeus intermedius (bats)	0	2	33193728	25912344	0.7806397642349784
+Artibeus intermedius (bats)	1	0	36868880	31712070	0.8601310915872682
+Artibeus intermedius (bats)	1	1	36868880	7089701	0.1922949924163685
+Artibeus intermedius (bats)	1	2	36868880	31054142	0.842286014655178
+Artibeus intermedius (bats)	2	0	412536048	371055838	0.8994507020632534
+Artibeus intermedius (bats)	2	1	412536048	84751353	0.20543987225087298
+Artibeus intermedius (bats)	2	2	412536048	364271219	0.8830045780629575
+Artibeus lituratus (great fruit-eating bat)	0	0	33511408	26891639	0.8024622242073505
+Artibeus lituratus (great fruit-eating bat)	0	1	33511408	5711271	0.17042766451352925
+Artibeus lituratus (great fruit-eating bat)	0	2	33511408	26195268	0.7816821065829285
+Artibeus lituratus (great fruit-eating bat)	1	0	37562528	32359424	0.8614815275478797
+Artibeus lituratus (great fruit-eating bat)	1	1	37562528	7233130	0.19256238557745634
+Artibeus lituratus (great fruit-eating bat)	1	2	37562528	31691684	0.8437047687525184
+Artibeus lituratus (great fruit-eating bat)	2	0	415946432	374367929	0.9000388035543961
+Artibeus lituratus (great fruit-eating bat)	2	1	415946432	85488709	0.2055281700312794
+Artibeus lituratus (great fruit-eating bat)	2	2	415946432	367555603	0.8836609109319153
+Ascaphus truei (coastal tailed frog)	0	0	153361072	99281421	0.6473704161379362
+Ascaphus truei (coastal tailed frog)	0	1	153361072	12938738	0.084367811409143
+Ascaphus truei (coastal tailed frog)	0	2	153361072	93895462	0.612250949836866
+Ascaphus truei (coastal tailed frog)	1	0	104484576	61598620	0.5895474945507746
+Ascaphus truei (coastal tailed frog)	1	1	104484576	6618108	0.06334052597390068
+Ascaphus truei (coastal tailed frog)	1	2	104484576	57533418	0.5506402973774809
+Ascaphus truei (coastal tailed frog)	2	0	796568128	567831731	0.7128476661822954
+Ascaphus truei (coastal tailed frog)	2	1	796568128	76169131	0.09562161517966232
+Ascaphus truei (coastal tailed frog)	2	2	796568128	541316598	0.6795609552683484
+Balaenoptera ricei (Rice's whale)	0	0	78320	67658	0.8638661899897855
+Balaenoptera ricei (Rice's whale)	0	1	78320	53875	0.6878830439223698
+Balaenoptera ricei (Rice's whale)	0	2	78320	66801	0.8529239019407558
+Balaenoptera ricei (Rice's whale)	1	0	64960	57934	0.8918411330049261
+Balaenoptera ricei (Rice's whale)	1	1	64960	43827	0.674676724137931
+Balaenoptera ricei (Rice's whale)	1	2	64960	57291	0.8819427339901478
+Balaenoptera ricei (Rice's whale)	2	0	629728	584250	0.9277815183698359
+Balaenoptera ricei (Rice's whale)	2	1	629728	453191	0.7196615046496265
+Balaenoptera ricei (Rice's whale)	2	2	629728	578947	0.9193604222775548
+Balanoglossus misakiensis (hemichordates)	0	0	37626096	23160145	0.6155340963356921
+Balanoglossus misakiensis (hemichordates)	0	1	37626096	1210481	0.03217131535517265
+Balanoglossus misakiensis (hemichordates)	0	2	37626096	21601211	0.5741018414453628
+Balanoglossus misakiensis (hemichordates)	1	0	18262480	11578071	0.6339813103149189
+Balanoglossus misakiensis (hemichordates)	1	1	18262480	695777	0.03809871386580574
+Balanoglossus misakiensis (hemichordates)	1	2	18262480	10853517	0.594306852081426
+Balanoglossus misakiensis (hemichordates)	2	0	167173808	113849921	0.6810272635531518
+Balanoglossus misakiensis (hemichordates)	2	1	167173808	6452305	0.038596387060824744
+Balanoglossus misakiensis (hemichordates)	2	2	167173808	107020249	0.6401735432143772
+Bradypodion pumilum (lizards & snakes)	0	0	36509568	27623317	0.7566048713586532
+Bradypodion pumilum (lizards & snakes)	0	1	36509568	5985216	0.16393554697771281
+Bradypodion pumilum (lizards & snakes)	0	2	36509568	26718505	0.7318219980033727
+Bradypodion pumilum (lizards & snakes)	1	0	24192752	19171683	0.7924556495267674
+Bradypodion pumilum (lizards & snakes)	1	1	24192752	4555060	0.18828201107505257
+Bradypodion pumilum (lizards & snakes)	1	2	24192752	18654844	0.7710922676345379
+Bradypodion pumilum (lizards & snakes)	2	0	316713264	272042667	0.8589557114349338
+Bradypodion pumilum (lizards & snakes)	2	1	316713264	63122891	0.19930611747286972
+Bradypodion pumilum (lizards & snakes)	2	2	316713264	265280301	0.8376040133260727
+Branchiostoma lanceolatum (amphioxus)	0	0	59530016	33209792	0.5578663375464237
+Branchiostoma lanceolatum (amphioxus)	0	1	59530016	1420314	0.02385878747286075
+Branchiostoma lanceolatum (amphioxus)	0	2	59530016	30679877	0.515368196776564
+Branchiostoma lanceolatum (amphioxus)	1	0	32955232	19050077	0.5780592593006173
+Branchiostoma lanceolatum (amphioxus)	1	1	32955232	853961	0.025912759467146218
+Branchiostoma lanceolatum (amphioxus)	1	2	32955232	17683546	0.5365929755857887
+Branchiostoma lanceolatum (amphioxus)	2	0	299722304	191455606	0.6387766390585333
+Branchiostoma lanceolatum (amphioxus)	2	1	299722304	8963509	0.02990604596446716
+Branchiostoma lanceolatum (amphioxus)	2	2	299722304	178421851	0.5952905360022857
+Caloenas nicobarica (Nicobar pigeon)	0	0	6891552	5883691	0.8537541325959668
+Caloenas nicobarica (Nicobar pigeon)	0	1	6891552	2849660	0.4135004713016749
+Caloenas nicobarica (Nicobar pigeon)	0	2	6891552	5797774	0.8412871295174149
+Caloenas nicobarica (Nicobar pigeon)	1	0	9267152	8384758	0.9047826128243067
+Caloenas nicobarica (Nicobar pigeon)	1	1	9267152	4081368	0.44041232948375075
+Caloenas nicobarica (Nicobar pigeon)	1	2	9267152	8288217	0.8943650649088307
+Caloenas nicobarica (Nicobar pigeon)	2	0	91333280	85128694	0.9320665369731603
+Caloenas nicobarica (Nicobar pigeon)	2	1	91333280	42838818	0.4690384271757239
+Caloenas nicobarica (Nicobar pigeon)	2	2	91333280	84277014	0.9227415680242733
+Camelus dromedarius (Arabian camel)	0	0	994304	876359	0.8813793367018538
+Camelus dromedarius (Arabian camel)	0	1	994304	507502	0.510409291323378
+Camelus dromedarius (Arabian camel)	0	2	994304	865754	0.8707135845777549
+Camelus dromedarius (Arabian camel)	1	0	881136	803944	0.9123949083909861
+Camelus dromedarius (Arabian camel)	1	1	881136	479099	0.5437287773964519
+Camelus dromedarius (Arabian camel)	1	2	881136	795842	0.9031999600515698
+Camelus dromedarius (Arabian camel)	2	0	11272752	10609979	0.9412057499357743
+Camelus dromedarius (Arabian camel)	2	1	11272752	6422666	0.569751379255039
+Camelus dromedarius (Arabian camel)	2	2	11272752	10520614	0.9332782270025989
+Candoia aspera (snakes)	0	0	10408128	8257732	0.7933926254557976
+Candoia aspera (snakes)	0	1	10408128	2886323	0.2773143258806963
+Candoia aspera (snakes)	0	2	10408128	8051345	0.7735632190534167
+Candoia aspera (snakes)	1	0	7755584	6406160	0.8260061395763362
+Candoia aspera (snakes)	1	1	7755584	2148970	0.27708680609996617
+Candoia aspera (snakes)	1	2	7755584	6258227	0.8069317539465758
+Candoia aspera (snakes)	2	0	110079472	97473119	0.8854795288262284
+Candoia aspera (snakes)	2	1	110079472	33197921	0.30158139748344726
+Candoia aspera (snakes)	2	2	110079472	95535448	0.8678770552242474
+Canis lupus baileyi (Mexican gray wolf)	0	0	5745840	4400540	0.7658653913091906
+Canis lupus baileyi (Mexican gray wolf)	0	1	5745840	1414568	0.24618993915598067
+Canis lupus baileyi (Mexican gray wolf)	0	2	5745840	4278812	0.7446799771660888
+Canis lupus baileyi (Mexican gray wolf)	1	0	4694736	3788297	0.8069243936187254
+Canis lupus baileyi (Mexican gray wolf)	1	1	4694736	1220354	0.25994092106563604
+Canis lupus baileyi (Mexican gray wolf)	1	2	4694736	3699411	0.7879912736307217
+Canis lupus baileyi (Mexican gray wolf)	2	0	47471088	41800807	0.8805529588873127
+Canis lupus baileyi (Mexican gray wolf)	2	1	47471088	14653100	0.3086741976505784
+Canis lupus baileyi (Mexican gray wolf)	2	2	47471088	41082117	0.8654134280638354
+Chaetodon trifascialis (chevron butterflyfish)	0	0	4003936	2857932	0.7137806398503872
+Chaetodon trifascialis (chevron butterflyfish)	0	1	4003936	988605	0.24690829224043542
+Chaetodon trifascialis (chevron butterflyfish)	0	2	4003936	2764992	0.6905684806150748
+Chaetodon trifascialis (chevron butterflyfish)	1	0	2680784	1948737	0.7269280180723251
+Chaetodon trifascialis (chevron butterflyfish)	1	1	2680784	662618	0.2471732149997911
+Chaetodon trifascialis (chevron butterflyfish)	1	2	2680784	1887275	0.7040011429492268
+Chaetodon trifascialis (chevron butterflyfish)	2	0	27587824	23298432	0.844518654316484
+Chaetodon trifascialis (chevron butterflyfish)	2	1	27587824	9182215	0.3328357829164054
+Chaetodon trifascialis (chevron butterflyfish)	2	2	27587824	22801070	0.8264903386363491
+Coilia mystus (Osbeck's grenadier anchovy)	0	0	41984000	19927490	0.4746448647103659
+Coilia mystus (Osbeck's grenadier anchovy)	0	1	41984000	1259644	0.030002953506097562
+Coilia mystus (Osbeck's grenadier anchovy)	0	2	41984000	18296138	0.43578834794207316
+Coilia mystus (Osbeck's grenadier anchovy)	1	0	37217024	19090787	0.5129584514871474
+Coilia mystus (Osbeck's grenadier anchovy)	1	1	37217024	1222454	0.032846634916322164
+Coilia mystus (Osbeck's grenadier anchovy)	1	2	37217024	17643120	0.4740604729706491
+Coilia mystus (Osbeck's grenadier anchovy)	2	0	219098672	135311352	0.6175817989439936
+Coilia mystus (Osbeck's grenadier anchovy)	2	1	219098672	10501459	0.04793027225651098
+Coilia mystus (Osbeck's grenadier anchovy)	2	2	219098672	127081583	0.5800198688561654
+Colius striatus (speckled mousebird)	0	0	4149440	3426828	0.8258531271689674
+Colius striatus (speckled mousebird)	0	1	4149440	1375201	0.33141845646641477
+Colius striatus (speckled mousebird)	0	2	4149440	3360922	0.8099700200508985
+Colius striatus (speckled mousebird)	1	0	6123216	5320452	0.8688983044204223
+Colius striatus (speckled mousebird)	1	1	6123216	2171647	0.3546579117901443
+Colius striatus (speckled mousebird)	1	2	6123216	5231978	0.8544493612506892
+Colius striatus (speckled mousebird)	2	0	54183968	49321729	0.9102642501191497
+Colius striatus (speckled mousebird)	2	1	54183968	21016687	0.38787648405520986
+Colius striatus (speckled mousebird)	2	2	54183968	48636121	0.8976109132502071
+Columba livia (rock pigeon)	0	0	7079344	5945559	0.8398460365819206
+Columba livia (rock pigeon)	0	1	7079344	2391488	0.3378120910638048
+Columba livia (rock pigeon)	0	2	7079344	5839096	0.8248074962877916
+Columba livia (rock pigeon)	1	0	8329024	7421911	0.891090120523125
+Columba livia (rock pigeon)	1	1	8329024	3080314	0.3698289259341791
+Columba livia (rock pigeon)	1	2	8329024	7318461	0.8786696976740612
+Columba livia (rock pigeon)	2	0	85413984	78578421	0.9199713831402596
+Columba livia (rock pigeon)	2	1	85413984	33467166	0.39182302982144
+Columba livia (rock pigeon)	2	2	85413984	77601175	0.9085300950251893
+Corynorhinus townsendii (Townsend's big-eared bat)	0	0	8372608	6111015	0.7298818958202749
+Corynorhinus townsendii (Townsend's big-eared bat)	0	1	8372608	1942843	0.2320475292764214
+Corynorhinus townsendii (Townsend's big-eared bat)	0	2	8372608	5895103	0.704093993173931
+Corynorhinus townsendii (Townsend's big-eared bat)	1	0	7096704	5452150	0.7682650988402503
+Corynorhinus townsendii (Townsend's big-eared bat)	1	1	7096704	1868965	0.2633567639287196
+Corynorhinus townsendii (Townsend's big-eared bat)	1	2	7096704	5297137	0.7464221418844579
+Corynorhinus townsendii (Townsend's big-eared bat)	2	0	81957840	68935901	0.8411141752881726
+Corynorhinus townsendii (Townsend's big-eared bat)	2	1	81957840	24588094	0.30000905343527845
+Corynorhinus townsendii (Townsend's big-eared bat)	2	2	81957840	67204964	0.8199943287914859
+Ctenodactylus gundi (northern gundi)	0	0	7964672	6639537	0.8336234059607226
+Ctenodactylus gundi (northern gundi)	0	1	7964672	2633469	0.3306437477902417
+Ctenodactylus gundi (northern gundi)	0	2	7964672	6508465	0.8171667332942273
+Ctenodactylus gundi (northern gundi)	1	0	6952864	6064747	0.8722660187226444
+Ctenodactylus gundi (northern gundi)	1	1	6952864	2472983	0.35567832191166115
+Ctenodactylus gundi (northern gundi)	1	2	6952864	5959572	0.857139158769681
+Ctenodactylus gundi (northern gundi)	2	0	73285568	66720923	0.9104237685651833
+Ctenodactylus gundi (northern gundi)	2	1	73285568	28356847	0.38693630647714977
+Ctenodactylus gundi (northern gundi)	2	2	73285568	65808370	0.8979717534562875
+Cyanocitta cristata (blue jay)	0	0	12209584	10130147	0.8296881367948327
+Cyanocitta cristata (blue jay)	0	1	12209584	3352413	0.2745722540587787
+Cyanocitta cristata (blue jay)	0	2	12209584	9930230	0.8133143602599401
+Cyanocitta cristata (blue jay)	1	0	15485344	13360786	0.8628020146016776
+Cyanocitta cristata (blue jay)	1	1	15485344	4637287	0.2994629631734368
+Cyanocitta cristata (blue jay)	1	2	15485344	13121530	0.8473515344573553
+Cyanocitta cristata (blue jay)	2	0	139716480	126390167	0.904618889625619
+Cyanocitta cristata (blue jay)	2	1	139716480	44261212	0.316793065499503
+Cyanocitta cristata (blue jay)	2	2	139716480	124528382	0.8912934393995612
+Cyclura pinguis (lizards & snakes)	0	0	3952	3383	0.8560222672064778
+Cyclura pinguis (lizards & snakes)	0	1	3952	3014	0.7626518218623481
+Cyclura pinguis (lizards & snakes)	0	2	3952	3327	0.8418522267206477
+Cyclura pinguis (lizards & snakes)	1	0	2480	2128	0.8580645161290322
+Cyclura pinguis (lizards & snakes)	1	1	2480	1672	0.6741935483870968
+Cyclura pinguis (lizards & snakes)	1	2	2480	2093	0.8439516129032258
+Cyclura pinguis (lizards & snakes)	2	0	22464	20436	0.9097222222222222
+Cyclura pinguis (lizards & snakes)	2	1	22464	17273	0.7689191595441596
+Cyclura pinguis (lizards & snakes)	2	2	22464	20246	0.9012642450142451
+Cyprinella venusta (blacktail shiner)	0	0	43464432	26668494	0.6135705166928214
+Cyprinella venusta (blacktail shiner)	0	1	43464432	1989097	0.045763786813088916
+Cyprinella venusta (blacktail shiner)	0	2	43464432	25083439	0.5771026525780896
+Cyprinella venusta (blacktail shiner)	1	0	18559584	12595105	0.6786307818106267
+Cyprinella venusta (blacktail shiner)	1	1	18559584	985606	0.05310496183535148
+Cyprinella venusta (blacktail shiner)	1	2	18559584	11965428	0.6447034588706299
+Cyprinella venusta (blacktail shiner)	2	0	185559616	134443266	0.7245286927086548
+Cyprinella venusta (blacktail shiner)	2	1	185559616	11220418	0.06046799536381882
+Cyprinella venusta (blacktail shiner)	2	2	185559616	127986438	0.6897321775013805
+Dama dama (fallow deer)	0	0	798224	662167	0.8295503517809537
+Dama dama (fallow deer)	0	1	798224	363656	0.45558139068732584
+Dama dama (fallow deer)	0	2	798224	649783	0.8140359097195775
+Dama dama (fallow deer)	1	0	824640	721774	0.8752595071788902
+Dama dama (fallow deer)	1	1	824640	413608	0.5015618936748156
+Dama dama (fallow deer)	1	2	824640	711283	0.862537592161428
+Dama dama (fallow deer)	2	0	8877040	8152223	0.9183492470463127
+Dama dama (fallow deer)	2	1	8877040	4759695	0.5361804159945207
+Dama dama (fallow deer)	2	2	8877040	8053929	0.9072764119571388
+Dasypus novemcinctus (nine-banded armadillo)	0	0	11640656	9045047	0.7770221025344276
+Dasypus novemcinctus (nine-banded armadillo)	0	1	11640656	3098530	0.26618173408783835
+Dasypus novemcinctus (nine-banded armadillo)	0	2	11640656	8759859	0.752522795966138
+Dasypus novemcinctus (nine-banded armadillo)	1	0	8877072	7087454	0.7983999679173494
+Dasypus novemcinctus (nine-banded armadillo)	1	1	8877072	2431858	0.27394821175270406
+Dasypus novemcinctus (nine-banded armadillo)	1	2	8877072	6891342	0.7763079988536761
+Dasypus novemcinctus (nine-banded armadillo)	2	0	103026176	88199426	0.8560875441984763
+Dasypus novemcinctus (nine-banded armadillo)	2	1	103026176	31419944	0.30497049604170495
+Dasypus novemcinctus (nine-banded armadillo)	2	2	103026176	86012558	0.8348612104170497
+Dendropsophus ebraccatus (hourglass treefrog)	0	0	66061376	42905102	0.6494733321933833
+Dendropsophus ebraccatus (hourglass treefrog)	0	1	66061376	5258386	0.07959849337682581
+Dendropsophus ebraccatus (hourglass treefrog)	0	2	66061376	40735958	0.6166380488350712
+Dendropsophus ebraccatus (hourglass treefrog)	1	0	44737744	28694935	0.6414032634278564
+Dendropsophus ebraccatus (hourglass treefrog)	1	1	44737744	3495822	0.07814032822039484
+Dendropsophus ebraccatus (hourglass treefrog)	1	2	44737744	27240244	0.6088872965968065
+Dendropsophus ebraccatus (hourglass treefrog)	2	0	405806192	291279373	0.7177795182583119
+Dendropsophus ebraccatus (hourglass treefrog)	2	1	405806192	36962929	0.09108517742873672
+Dendropsophus ebraccatus (hourglass treefrog)	2	2	405806192	278212048	0.6855786172922664
+Dibamus cf. smithi (lizards & snakes)	0	0	21906640	15967873	0.7289056194834078
+Dibamus cf. smithi (lizards & snakes)	0	1	21906640	3954228	0.18050362812371043
+Dibamus cf. smithi (lizards & snakes)	0	2	21906640	15368005	0.7015226890111856
+Dibamus cf. smithi (lizards & snakes)	1	0	18043024	12772032	0.707865377777029
+Dibamus cf. smithi (lizards & snakes)	1	1	18043024	2871209	0.15913125205619635
+Dibamus cf. smithi (lizards & snakes)	1	2	18043024	12262419	0.6796210546524796
+Dibamus cf. smithi (lizards & snakes)	2	0	189164928	154567515	0.817104505757008
+Dibamus cf. smithi (lizards & snakes)	2	1	189164928	38099377	0.2014082494192581
+Dibamus cf. smithi (lizards & snakes)	2	2	189164928	149675315	0.7912424178333946
+Diretmus argenteus (silver spinyfin)	0	0	64371472	42240348	0.6561967077589899
+Diretmus argenteus (silver spinyfin)	0	1	64371472	4624790	0.07184533546164673
+Diretmus argenteus (silver spinyfin)	0	2	64371472	40123838	0.6233170805850144
+Diretmus argenteus (silver spinyfin)	1	0	44837584	29561152	0.6592940422481283
+Diretmus argenteus (silver spinyfin)	1	1	44837584	3215109	0.0717056699575963
+Diretmus argenteus (silver spinyfin)	1	2	44837584	28099776	0.6267013851593788
+Diretmus argenteus (silver spinyfin)	2	0	386174576	287309958	0.7439898322048005
+Diretmus argenteus (silver spinyfin)	2	1	386174576	33534633	0.08683801338594595
+Diretmus argenteus (silver spinyfin)	2	2	386174576	274867326	0.7117696065004548
+Dromaius novaehollandiae (emu)	0	0	1945680	1685653	0.8663567493112948
+Dromaius novaehollandiae (emu)	0	1	1945680	994754	0.5112629003741622
+Dromaius novaehollandiae (emu)	0	2	1945680	1663672	0.8550594136754245
+Dromaius novaehollandiae (emu)	1	0	2207024	1921194	0.8704907604085864
+Dromaius novaehollandiae (emu)	1	1	2207024	1061958	0.48117193107098066
+Dromaius novaehollandiae (emu)	1	2	2207024	1891876	0.8572068088067915
+Dromaius novaehollandiae (emu)	2	0	20094736	18555841	0.9234180036005449
+Dromaius novaehollandiae (emu)	2	1	20094736	10807422	0.5378235374677229
+Dromaius novaehollandiae (emu)	2	2	20094736	18364654	0.9139037208550538
+Dugong dugon (dugong)	0	0	5361008	4314974	0.8048810969877307
+Dugong dugon (dugong)	0	1	5361008	1908037	0.35591011988790167
+Dugong dugon (dugong)	0	2	5361008	4193150	0.7821570122633654
+Dugong dugon (dugong)	1	0	5359072	4556113	0.8501682754029056
+Dugong dugon (dugong)	1	1	5359072	2169404	0.4048096386837124
+Dugong dugon (dugong)	1	2	5359072	4454673	0.831239625069415
+Dugong dugon (dugong)	2	0	53366016	46955779	0.8798816647658315
+Dugong dugon (dugong)	2	1	53366016	23187854	0.4345059972249006
+Dugong dugon (dugong)	2	2	53366016	45972422	0.8614550128681144
+Eleutherodactylus coqui (Puerto Rican coqui)	0	0	79926176	55570953	0.6952785155141165
+Eleutherodactylus coqui (Puerto Rican coqui)	0	1	79926176	6266098	0.07839857120150474
+Eleutherodactylus coqui (Puerto Rican coqui)	0	2	79926176	52931848	0.6622592328200463
+Eleutherodactylus coqui (Puerto Rican coqui)	1	0	65078320	47427775	0.7287799531395401
+Eleutherodactylus coqui (Puerto Rican coqui)	1	1	65078320	5605795	0.08613920887939332
+Eleutherodactylus coqui (Puerto Rican coqui)	1	2	65078320	45383738	0.6973710753442929
+Eleutherodactylus coqui (Puerto Rican coqui)	2	0	580965728	450055766	0.774668357029143
+Eleutherodactylus coqui (Puerto Rican coqui)	2	1	580965728	54748353	0.09423680324220433
+Eleutherodactylus coqui (Puerto Rican coqui)	2	2	580965728	432075048	0.7437186518513532
+Emys orbicularis (European pond turtle)	0	0	5200656	3868751	0.7438967314892583
+Emys orbicularis (European pond turtle)	0	1	5200656	1281370	0.24638622512236918
+Emys orbicularis (European pond turtle)	0	2	5200656	3753463	0.721728758833501
+Emys orbicularis (European pond turtle)	1	0	5004512	3635856	0.7265155923294819
+Emys orbicularis (European pond turtle)	1	1	5004512	1106013	0.22100316674233172
+Emys orbicularis (European pond turtle)	1	2	5004512	3517387	0.7028431543375259
+Emys orbicularis (European pond turtle)	2	0	47425440	39179169	0.8261213601813711
+Emys orbicularis (European pond turtle)	2	1	47425440	12204660	0.25734415959029583
+Emys orbicularis (European pond turtle)	2	2	47425440	38126463	0.8039242862058844
+Engystomops pustulosus (Tungara frog)	0	0	121916032	80378996	0.6592979994624497
+Engystomops pustulosus (Tungara frog)	0	1	121916032	6293998	0.05162567954967563
+Engystomops pustulosus (Tungara frog)	0	2	121916032	76051978	0.6238062111470295
+Engystomops pustulosus (Tungara frog)	1	0	74590784	48851236	0.6549232141064505
+Engystomops pustulosus (Tungara frog)	1	1	74590784	4025019	0.053961344607934406
+Engystomops pustulosus (Tungara frog)	1	2	74590784	46313221	0.6208973617974038
+Engystomops pustulosus (Tungara frog)	2	0	672054240	485518573	0.7224395652946107
+Engystomops pustulosus (Tungara frog)	2	1	672054240	40009670	0.05953339420937215
+Engystomops pustulosus (Tungara frog)	2	2	672054240	461904429	0.6873023061352905
+Enoplosus armatus (ray-finned fishes)	0	0	4248768	3299486	0.7765747623781765
+Enoplosus armatus (ray-finned fishes)	0	1	4248768	1107750	0.2607226377152153
+Enoplosus armatus (ray-finned fishes)	0	2	4248768	3228418	0.7598480312410563
+Enoplosus armatus (ray-finned fishes)	1	0	2866752	2245131	0.7831619198312236
+Enoplosus armatus (ray-finned fishes)	1	1	2866752	724945	0.25288026309914496
+Enoplosus armatus (ray-finned fishes)	1	2	2866752	2193054	0.764996065233407
+Enoplosus armatus (ray-finned fishes)	2	0	26140608	22787699	0.8717356153307528
+Enoplosus armatus (ray-finned fishes)	2	1	26140608	8054885	0.3081368650645004
+Enoplosus armatus (ray-finned fishes)	2	2	26140608	22430735	0.8580800798512415
+Epinephelus rankini (ray-finned fishes)	0	0	12932592	8734163	0.675360592833981
+Epinephelus rankini (ray-finned fishes)	0	1	12932592	2063270	0.1595403303529563
+Epinephelus rankini (ray-finned fishes)	0	2	12932592	8346975	0.645421660251866
+Epinephelus rankini (ray-finned fishes)	1	0	7959248	5792249	0.7277382235105628
+Epinephelus rankini (ray-finned fishes)	1	1	7959248	1431374	0.17983784397721997
+Epinephelus rankini (ray-finned fishes)	1	2	7959248	5576722	0.7006594090295968
+Epinephelus rankini (ray-finned fishes)	2	0	83139792	66160810	0.7957779110152212
+Epinephelus rankini (ray-finned fishes)	2	1	83139792	17895660	0.21524783222936136
+Epinephelus rankini (ray-finned fishes)	2	2	83139792	64004611	0.7698432899615626
+Equus caballus (horse)	0	0	6193568	4977960	0.8037305798531638
+Equus caballus (horse)	0	1	6193568	2421458	0.39096333486610624
+Equus caballus (horse)	0	2	6193568	4848665	0.7828548907511793
+Equus caballus (horse)	1	0	7344608	6314014	0.859680189875348
+Equus caballus (horse)	1	1	7344608	3289229	0.44784268949411593
+Equus caballus (horse)	1	2	7344608	6192896	0.8431894527250468
+Equus caballus (horse)	2	0	66959792	59223525	0.88446399295864
+Equus caballus (horse)	2	1	66959792	30868607	0.46100213393733364
+Equus caballus (horse)	2	2	66959792	58106981	0.8677891502410879
+Erythrolamprus reginae (royal ground snake)	0	0	82170192	55034914	0.669767377445096
+Erythrolamprus reginae (royal ground snake)	0	1	82170192	4568925	0.055603192456943513
+Erythrolamprus reginae (royal ground snake)	0	2	82170192	52302224	0.6365109138360051
+Erythrolamprus reginae (royal ground snake)	1	0	59943808	44286976	0.7388081851590076
+Erythrolamprus reginae (royal ground snake)	1	1	59943808	3759069	0.06270987989284899
+Erythrolamprus reginae (royal ground snake)	1	2	59943808	42394572	0.707238552479015
+Erythrolamprus reginae (royal ground snake)	2	0	656041120	513632711	0.7829276174030066
+Erythrolamprus reginae (royal ground snake)	2	1	656041120	46225764	0.0704616869137715
+Erythrolamprus reginae (royal ground snake)	2	2	656041120	492765802	0.7511202986788389
+Eubalaena glacialis (North Atlantic right whale)	0	0	1599136	1325952	0.8291677505853161
+Eubalaena glacialis (North Atlantic right whale)	0	1	1599136	718751	0.44946208452564385
+Eubalaena glacialis (North Atlantic right whale)	0	2	1599136	1297784	0.8115532387489244
+Eubalaena glacialis (North Atlantic right whale)	1	0	1553248	1376813	0.886408995859
+Eubalaena glacialis (North Atlantic right whale)	1	1	1553248	773102	0.4977324934588681
+Eubalaena glacialis (North Atlantic right whale)	1	2	1553248	1354741	0.8721987731514864
+Eubalaena glacialis (North Atlantic right whale)	2	0	14851616	13467964	0.9068349195131358
+Eubalaena glacialis (North Atlantic right whale)	2	1	14851616	7687244	0.5176032022373862
+Eubalaena glacialis (North Atlantic right whale)	2	2	14851616	13260287	0.8928514580500869
+Euleptes europaea (tarantolino)	0	0	7960112	5950732	0.7475688784278413
+Euleptes europaea (tarantolino)	0	1	7960112	1403287	0.1762898562231285
+Euleptes europaea (tarantolino)	0	2	7960112	5754722	0.7229448530372437
+Euleptes europaea (tarantolino)	1	0	5560560	4196140	0.7546254334095847
+Euleptes europaea (tarantolino)	1	1	5560560	964218	0.17340303854288058
+Euleptes europaea (tarantolino)	1	2	5560560	4065107	0.7310607205029709
+Euleptes europaea (tarantolino)	2	0	66127280	55423751	0.8381374676230445
+Euleptes europaea (tarantolino)	2	1	66127280	12798266	0.19353988248117873
+Euleptes europaea (tarantolino)	2	2	66127280	53893200	0.8149919367619536
+Excalfactoria chinensis (blue-breasted quail)	0	0	17412832	14341797	0.8236338006362205
+Excalfactoria chinensis (blue-breasted quail)	0	1	17412832	3414867	0.19611209710172361
+Excalfactoria chinensis (blue-breasted quail)	0	2	17412832	14020562	0.8051856240271542
+Excalfactoria chinensis (blue-breasted quail)	1	0	9689616	8373166	0.8641380628499623
+Excalfactoria chinensis (blue-breasted quail)	1	1	9689616	2079416	0.21460251882014725
+Excalfactoria chinensis (blue-breasted quail)	1	2	9689616	8219610	0.848290582413173
+Excalfactoria chinensis (blue-breasted quail)	2	0	143411216	129651011	0.904050705490148
+Excalfactoria chinensis (blue-breasted quail)	2	1	143411216	33134397	0.2310446694768978
+Excalfactoria chinensis (blue-breasted quail)	2	2	143411216	127525456	0.8892293054679907
+Fundulus diaphanus (banded killifish)	0	0	2426304	1499826	0.6181525480731186
+Fundulus diaphanus (banded killifish)	0	1	2426304	226486	0.09334609348210282
+Fundulus diaphanus (banded killifish)	0	2	2426304	1414331	0.5829158258816702
+Fundulus diaphanus (banded killifish)	1	0	1555824	1031259	0.6628378274149261
+Fundulus diaphanus (banded killifish)	1	1	1555824	161415	0.10374888162157159
+Fundulus diaphanus (banded killifish)	1	2	1555824	979554	0.6296046339431709
+Fundulus diaphanus (banded killifish)	2	0	13338656	9520940	0.7137855568057232
+Fundulus diaphanus (banded killifish)	2	1	13338656	1416085	0.10616399433346208
+Fundulus diaphanus (banded killifish)	2	2	13338656	9050690	0.6785308804725154
+Gastrophryne carolinensis (eastern narrow-mouthed toad)	0	0	161793584	107914584	0.666989267015681
+Gastrophryne carolinensis (eastern narrow-mouthed toad)	0	1	161793584	10221444	0.06317583026036434
+Gastrophryne carolinensis (eastern narrow-mouthed toad)	0	2	161793584	102323576	0.6324328410946135
+Gastrophryne carolinensis (eastern narrow-mouthed toad)	1	0	112980512	73766669	0.6529149823643922
+Gastrophryne carolinensis (eastern narrow-mouthed toad)	1	1	112980512	7254324	0.06420863095398258
+Gastrophryne carolinensis (eastern narrow-mouthed toad)	1	2	112980512	69976686	0.6193695245424273
+Gastrophryne carolinensis (eastern narrow-mouthed toad)	2	0	1063336240	797814887	0.750294081014299
+Gastrophryne carolinensis (eastern narrow-mouthed toad)	2	1	1063336240	84891592	0.079835134745337
+Gastrophryne carolinensis (eastern narrow-mouthed toad)	2	2	1063336240	763651549	0.7181656378042753
+Gavia stellata (red-throated loon)	0	0	4792944	4137074	0.8631592607800133
+Gavia stellata (red-throated loon)	0	1	4792944	2200220	0.4590539760114034
+Gavia stellata (red-throated loon)	0	2	4792944	4080504	0.851356494046248
+Gavia stellata (red-throated loon)	1	0	7391360	6639622	0.898295036366785
+Gavia stellata (red-throated loon)	1	1	7391360	3560604	0.48172514936358124
+Gavia stellata (red-throated loon)	1	2	7391360	6560756	0.8876250108234479
+Gavia stellata (red-throated loon)	2	0	66707056	62105862	0.9310238784934535
+Gavia stellata (red-throated loon)	2	1	66707056	33959012	0.5090767609351551
+Gavia stellata (red-throated loon)	2	2	66707056	61472032	0.9215221849994399
+Gavialis gangeticus (Gharial)	0	0	912576	742109	0.8132024072515605
+Gavialis gangeticus (Gharial)	0	1	912576	453343	0.4967728715197419
+Gavialis gangeticus (Gharial)	0	2	912576	726457	0.7960509590434112
+Gavialis gangeticus (Gharial)	1	0	1184384	1013027	0.8553197273857127
+Gavialis gangeticus (Gharial)	1	1	1184384	648134	0.5472329920025938
+Gavialis gangeticus (Gharial)	1	2	1184384	995982	0.8409282800172917
+Gavialis gangeticus (Gharial)	2	0	12009760	10850829	0.9035009025992193
+Gavialis gangeticus (Gharial)	2	1	12009760	6957200	0.5792955063215252
+Gavialis gangeticus (Gharial)	2	2	12009760	10687689	0.8899169508799509
+Glossophaga mutica (Merriam's long-tongued bat)	0	0	15403264	12175899	0.7904752525179078
+Glossophaga mutica (Merriam's long-tongued bat)	0	1	15403264	3644932	0.23663374204324486
+Glossophaga mutica (Merriam's long-tongued bat)	0	2	15403264	11849918	0.7693121405956556
+Glossophaga mutica (Merriam's long-tongued bat)	1	0	16036336	13678491	0.8529685958188953
+Glossophaga mutica (Merriam's long-tongued bat)	1	1	16036336	4211263	0.2626075557409124
+Glossophaga mutica (Merriam's long-tongued bat)	1	2	16036336	13398358	0.8354999546030963
+Glossophaga mutica (Merriam's long-tongued bat)	2	0	201540848	181802184	0.902061223836867
+Glossophaga mutica (Merriam's long-tongued bat)	2	1	201540848	60023998	0.2978254710925896
+Glossophaga mutica (Merriam's long-tongued bat)	2	2	201540848	178809979	0.8872145809369623
+Gopherus flavomarginatus (Mexican gopher tortoise)	0	0	9135728	7118059	0.7791452416271588
+Gopherus flavomarginatus (Mexican gopher tortoise)	0	1	9135728	2547948	0.2788992842168681
+Gopherus flavomarginatus (Mexican gopher tortoise)	0	2	9135728	6929095	0.758461175726773
+Gopherus flavomarginatus (Mexican gopher tortoise)	1	0	9344192	7289229	0.7800812526112477
+Gopherus flavomarginatus (Mexican gopher tortoise)	1	1	9344192	2475465	0.2649201771538941
+Gopherus flavomarginatus (Mexican gopher tortoise)	1	2	9344192	7091502	0.7589208355307767
+Gopherus flavomarginatus (Mexican gopher tortoise)	2	0	95595952	82176113	0.8596191709038057
+Gopherus flavomarginatus (Mexican gopher tortoise)	2	1	95595952	28884369	0.3021505450356308
+Gopherus flavomarginatus (Mexican gopher tortoise)	2	2	95595952	80313688	0.8401369129102872
+Grus americana (Whooping crane)	0	0	1271248	1033362	0.8128720753149661
+Grus americana (Whooping crane)	0	1	1271248	587301	0.46198774747334903
+Grus americana (Whooping crane)	0	2	1271248	1013818	0.7974982064868539
+Grus americana (Whooping crane)	1	0	2020224	1769844	0.876063248431857
+Grus americana (Whooping crane)	1	1	2020224	1050148	0.5198176043844643
+Grus americana (Whooping crane)	1	2	2020224	1744784	0.8636586833935247
+Grus americana (Whooping crane)	2	0	20125824	18378848	0.9131972931890888
+Grus americana (Whooping crane)	2	1	20125824	11135529	0.5532955569918528
+Grus americana (Whooping crane)	2	2	20125824	18154927	0.9020712394185699
+Guaruba guarouba (birds)	0	0	4022096	3405129	0.8466056006619435
+Guaruba guarouba (birds)	0	1	4022096	1734993	0.43136538759890364
+Guaruba guarouba (birds)	0	2	4022096	3342011	0.8309127877604114
+Guaruba guarouba (birds)	1	0	4869936	4242508	0.8711629885895831
+Guaruba guarouba (birds)	1	1	4869936	2140680	0.43957045842080883
+Guaruba guarouba (birds)	1	2	4869936	4170083	0.8562911299039658
+Guaruba guarouba (birds)	2	0	49568000	45247791	0.9128427816333118
+Guaruba guarouba (birds)	2	1	49568000	24607875	0.4964468003550678
+Guaruba guarouba (birds)	2	2	49568000	44634012	0.9004602162685603
+Heliangelus exortis (birds)	0	0	13192080	10750962	0.8149557916568123
+Heliangelus exortis (birds)	0	1	13192080	3111331	0.23584840298118265
+Heliangelus exortis (birds)	0	2	13192080	10522020	0.7976012880455546
+Heliangelus exortis (birds)	1	0	12235776	10562134	0.8632173390555695
+Heliangelus exortis (birds)	1	1	12235776	3095250	0.25296720044564397
+Heliangelus exortis (birds)	1	2	12235776	10373490	0.8477999270336429
+Heliangelus exortis (birds)	2	0	123225168	109754709	0.8906841904244757
+Heliangelus exortis (birds)	2	1	123225168	33189092	0.26933695882646314
+Heliangelus exortis (birds)	2	2	123225168	107940343	0.8759602015718088
+Heptranchias perlo (sharpnose sevengill shark)	0	0	37122144	26626856	0.7172768900416958
+Heptranchias perlo (sharpnose sevengill shark)	0	1	37122144	7975538	0.2148458343354306
+Heptranchias perlo (sharpnose sevengill shark)	0	2	37122144	25514774	0.6873195147349248
+Heptranchias perlo (sharpnose sevengill shark)	1	0	26381936	17338144	0.6571975612403881
+Heptranchias perlo (sharpnose sevengill shark)	1	1	26381936	4344284	0.16466888555866407
+Heptranchias perlo (sharpnose sevengill shark)	1	2	26381936	16454141	0.6236896715995369
+Heptranchias perlo (sharpnose sevengill shark)	2	0	236281184	180431496	0.7636304040189675
+Heptranchias perlo (sharpnose sevengill shark)	2	1	236281184	55326135	0.23415379110339993
+Heptranchias perlo (sharpnose sevengill shark)	2	2	236281184	173592843	0.7346875449887706
+Heterodontus francisci (horn shark)	0	0	70670288	48504292	0.6863463185546944
+Heterodontus francisci (horn shark)	0	1	70670288	11391449	0.16119148969649028
+Heterodontus francisci (horn shark)	0	2	70670288	45971594	0.6505080890571721
+Heterodontus francisci (horn shark)	1	0	47503408	30698850	0.646245212554013
+Heterodontus francisci (horn shark)	1	1	47503408	6524740	0.13735309264547924
+Heterodontus francisci (horn shark)	1	2	47503408	28909139	0.6085697893506925
+Heterodontus francisci (horn shark)	2	0	393230128	290352373	0.7383777394594749
+Heterodontus francisci (horn shark)	2	1	393230128	80818121	0.20552372579142766
+Heterodontus francisci (horn shark)	2	2	393230128	277410043	0.7054648747564938
+Hippopotamus amphibius kiboko (hippopotamus)	0	0	8329856	7064146	0.8480513948860581
+Hippopotamus amphibius kiboko (hippopotamus)	0	1	8329856	2678923	0.321604959317424
+Hippopotamus amphibius kiboko (hippopotamus)	0	2	8329856	6921638	0.8309432960185626
+Hippopotamus amphibius kiboko (hippopotamus)	1	0	9480960	8511842	0.8977827139867692
+Hippopotamus amphibius kiboko (hippopotamus)	1	1	9480960	3494949	0.36862817689347915
+Hippopotamus amphibius kiboko (hippopotamus)	1	2	9480960	8387700	0.8846888922640745
+Hippopotamus amphibius kiboko (hippopotamus)	2	0	104982096	96899949	0.9230140442233121
+Hippopotamus amphibius kiboko (hippopotamus)	2	1	104982096	40020261	0.3812103446667706
+Hippopotamus amphibius kiboko (hippopotamus)	2	2	104982096	95581565	0.9104558647790763
+Hoplias malabaricus (trahira)	0	0	8057216	5381548	0.6679165607574626
+Hoplias malabaricus (trahira)	0	1	8057216	1026710	0.12742738931164313
+Hoplias malabaricus (trahira)	0	2	8057216	5127867	0.6364316160817831
+Hoplias malabaricus (trahira)	1	0	4447056	2888866	0.6496131373205105
+Hoplias malabaricus (trahira)	1	1	4447056	510705	0.11484114434358371
+Hoplias malabaricus (trahira)	1	2	4447056	2742252	0.6166443597741967
+Hoplias malabaricus (trahira)	2	0	38058880	28739459	0.7551314962500211
+Hoplias malabaricus (trahira)	2	1	38058880	5767881	0.15155151701784184
+Hoplias malabaricus (trahira)	2	2	38058880	27628001	0.72592785179175
+Hydrolagus colliei (spotted ratfish)	0	0	8204752	5701820	0.6949411755528991
+Hydrolagus colliei (spotted ratfish)	0	1	8204752	2351116	0.2865554010651388
+Hydrolagus colliei (spotted ratfish)	0	2	8204752	5492573	0.6694380281085888
+Hydrolagus colliei (spotted ratfish)	1	0	6596448	3937135	0.596856823551099
+Hydrolagus colliei (spotted ratfish)	1	1	6596448	1161271	0.1760448956771887
+Hydrolagus colliei (spotted ratfish)	1	2	6596448	3710993	0.5625744339984186
+Hydrolagus colliei (spotted ratfish)	2	0	49089808	37298779	0.7598069847818513
+Hydrolagus colliei (spotted ratfish)	2	1	49089808	15006543	0.305695695530119
+Hydrolagus colliei (spotted ratfish)	2	2	49089808	36170681	0.7368266952683946
+Hyla sarda (Sardinian treefrog)	0	0	128076544	85767155	0.6696554444816999
+Hyla sarda (Sardinian treefrog)	0	1	128076544	10554128	0.08240484690155288
+Hyla sarda (Sardinian treefrog)	0	2	128076544	81479323	0.6361767772247197
+Hyla sarda (Sardinian treefrog)	1	0	66837888	44677531	0.6684461813036342
+Hyla sarda (Sardinian treefrog)	1	1	66837888	5664034	0.08474286320956162
+Hyla sarda (Sardinian treefrog)	1	2	66837888	42552880	0.636658058375513
+Hyla sarda (Sardinian treefrog)	2	0	689321008	513031380	0.7442561216703844
+Hyla sarda (Sardinian treefrog)	2	1	689321008	66649602	0.09668877232303937
+Hyla sarda (Sardinian treefrog)	2	2	689321008	490938587	0.7122060423262191
+Hypanus sabinus (Atlantic stingray)	0	0	43490608	30156071	0.693392720561644
+Hypanus sabinus (Atlantic stingray)	0	1	43490608	6243675	0.14356375519054596
+Hypanus sabinus (Atlantic stingray)	0	2	43490608	28531327	0.6560342177786983
+Hypanus sabinus (Atlantic stingray)	1	0	26719664	17915116	0.6704843294436637
+Hypanus sabinus (Atlantic stingray)	1	1	26719664	3164772	0.11844355527824002
+Hypanus sabinus (Atlantic stingray)	1	2	26719664	16901097	0.6325340393501955
+Hypanus sabinus (Atlantic stingray)	2	0	243233888	183193996	0.7531598393066019
+Hypanus sabinus (Atlantic stingray)	2	1	243233888	42867155	0.17623841543000784
+Hypanus sabinus (Atlantic stingray)	2	2	243233888	174768387	0.7185198922610652
+Inia geoffrensis (Amazon river dolphin)	0	0	1352672	1040743	0.7693979028175345
+Inia geoffrensis (Amazon river dolphin)	0	1	1352672	477633	0.35310333916869724
+Inia geoffrensis (Amazon river dolphin)	0	2	1352672	1004788	0.7428171796266945
+Inia geoffrensis (Amazon river dolphin)	1	0	1264960	1039657	0.8218892296989628
+Inia geoffrensis (Amazon river dolphin)	1	1	1264960	504548	0.3988647862383
+Inia geoffrensis (Amazon river dolphin)	1	2	1264960	1009420	0.7979857070579307
+Inia geoffrensis (Amazon river dolphin)	2	0	11576688	9852161	0.8510345100429415
+Inia geoffrensis (Amazon river dolphin)	2	1	11576688	4963657	0.4287631315623259
+Inia geoffrensis (Amazon river dolphin)	2	2	11576688	9590547	0.8284361641256981
+Kogia breviceps (pygmy sperm whale)	0	0	30968512	25788895	0.83274569343209
+Kogia breviceps (pygmy sperm whale)	0	1	30968512	7716588	0.24917529134108865
+Kogia breviceps (pygmy sperm whale)	0	2	30968512	25229370	0.8146781479200551
+Kogia breviceps (pygmy sperm whale)	1	0	32581392	29244413	0.8975802200225208
+Kogia breviceps (pygmy sperm whale)	1	1	32581392	8982056	0.2756805479643104
+Kogia breviceps (pygmy sperm whale)	1	2	32581392	28783171	0.8834236118579587
+Kogia breviceps (pygmy sperm whale)	2	0	290122240	264587279	0.9119855099698665
+Kogia breviceps (pygmy sperm whale)	2	1	290122240	82794557	0.2853781805903608
+Kogia breviceps (pygmy sperm whale)	2	2	290122240	260510899	0.8979349497646234
+Lampris incognitus (smalleye Pacific opah)	0	0	13035104	8568548	0.6573440457398729
+Lampris incognitus (smalleye Pacific opah)	0	1	13035104	1529946	0.11737121545021811
+Lampris incognitus (smalleye Pacific opah)	0	2	13035104	8127189	0.6234847838574974
+Lampris incognitus (smalleye Pacific opah)	1	0	11033984	7447599	0.6749691679813927
+Lampris incognitus (smalleye Pacific opah)	1	1	11033984	1170266	0.10606015016878763
+Lampris incognitus (smalleye Pacific opah)	1	2	11033984	7063150	0.6401269024859924
+Lampris incognitus (smalleye Pacific opah)	2	0	94440336	71847564	0.760772007418525
+Lampris incognitus (smalleye Pacific opah)	2	1	94440336	12600993	0.13342808310211857
+Lampris incognitus (smalleye Pacific opah)	2	2	94440336	68807154	0.7285780304720644
+Lathamus discolor (Swift parrot)	0	0	6371760	5419309	0.8505199505317212
+Lathamus discolor (Swift parrot)	0	1	6371760	2317791	0.36375993446080834
+Lathamus discolor (Swift parrot)	0	2	6371760	5330035	0.8365090649993094
+Lathamus discolor (Swift parrot)	1	0	7249056	6423373	0.8860978588108576
+Lathamus discolor (Swift parrot)	1	1	7249056	2765069	0.38143849350867204
+Lathamus discolor (Swift parrot)	1	2	7249056	6330132	0.8732353564381349
+Lathamus discolor (Swift parrot)	2	0	79821136	73685990	0.9231388287934164
+Lathamus discolor (Swift parrot)	2	1	79821136	33047437	0.41401862534254086
+Lathamus discolor (Swift parrot)	2	2	79821136	72814709	0.9122234116036635
+Lepisosteus oculatus (spotted gar)	0	0	13047488	10875618	0.8335411383401924
+Lepisosteus oculatus (spotted gar)	0	1	13047488	3521365	0.269888349389553
+Lepisosteus oculatus (spotted gar)	0	2	13047488	10645487	0.8159031838159192
+Lepisosteus oculatus (spotted gar)	1	0	7921280	6696076	0.845327522824594
+Lepisosteus oculatus (spotted gar)	1	1	7921280	2148643	0.2712494697826614
+Lepisosteus oculatus (spotted gar)	1	2	7921280	6560515	0.8282140007675527
+Lepisosteus oculatus (spotted gar)	2	0	68353792	59821189	0.8751700125137168
+Lepisosteus oculatus (spotted gar)	2	1	68353792	19481541	0.28501039123037974
+Lepisosteus oculatus (spotted gar)	2	2	68353792	58665460	0.8582619673828776
+Leptodactylus fuscus (rufous frog)	0	0	21201456	13186407	0.6219576146091098
+Leptodactylus fuscus (rufous frog)	0	1	21201456	2195900	0.10357307535859801
+Leptodactylus fuscus (rufous frog)	0	2	21201456	12371428	0.583517848962826
+Leptodactylus fuscus (rufous frog)	1	0	17194368	11422970	0.6643436967267422
+Leptodactylus fuscus (rufous frog)	1	1	17194368	2114133	0.12295496990642517
+Leptodactylus fuscus (rufous frog)	1	2	17194368	10853507	0.6312245381743603
+Leptodactylus fuscus (rufous frog)	2	0	144719392	104477715	0.721933070310301
+Leptodactylus fuscus (rufous frog)	2	1	144719392	19811779	0.13689788718847024
+Leptodactylus fuscus (rufous frog)	2	2	144719392	99474324	0.6873600187596145
+Lethrinus nebulosus (spangled emperor)	0	0	28495424	19214357	0.6742962308614885
+Lethrinus nebulosus (spangled emperor)	0	1	28495424	2655866	0.09320324554567078
+Lethrinus nebulosus (spangled emperor)	0	2	28495424	18396075	0.6455799710156971
+Lethrinus nebulosus (spangled emperor)	1	0	18645248	14008922	0.7513400733527384
+Lethrinus nebulosus (spangled emperor)	1	1	18645248	2053783	0.11015047909258166
+Lethrinus nebulosus (spangled emperor)	1	2	18645248	13512932	0.7247386572707426
+Lethrinus nebulosus (spangled emperor)	2	0	180451328	145558593	0.8066363080464556
+Lethrinus nebulosus (spangled emperor)	2	1	180451328	23044933	0.12770719537181793
+Lethrinus nebulosus (spangled emperor)	2	2	180451328	140976974	0.781246530920515
+Liasis olivaceus (snakes)	0	0	50144	41062	0.8188816209317167
+Liasis olivaceus (snakes)	0	1	50144	31329	0.6247806317804723
+Liasis olivaceus (snakes)	0	2	50144	40531	0.8082921186981493
+Liasis olivaceus (snakes)	1	0	39680	35251	0.888382056451613
+Liasis olivaceus (snakes)	1	1	39680	27378	0.6899697580645161
+Liasis olivaceus (snakes)	1	2	39680	35004	0.8821572580645162
+Liasis olivaceus (snakes)	2	0	465072	414475	0.8912060928200365
+Liasis olivaceus (snakes)	2	1	465072	296937	0.6384753328516874
+Liasis olivaceus (snakes)	2	2	465072	409167	0.8797928062751574
+Lonchura striata (white-rumped munia)	0	0	7035152	5673055	0.8063869835363898
+Lonchura striata (white-rumped munia)	0	1	7035152	1965651	0.2794041976633909
+Lonchura striata (white-rumped munia)	0	2	7035152	5551225	0.7890696604707332
+Lonchura striata (white-rumped munia)	1	0	7455456	6067754	0.8138675890515618
+Lonchura striata (white-rumped munia)	1	1	7455456	2093621	0.2808172967555573
+Lonchura striata (white-rumped munia)	1	2	7455456	5937558	0.796404405042428
+Lonchura striata (white-rumped munia)	2	0	65908928	58036480	0.8805556661458672
+Lonchura striata (white-rumped munia)	2	1	65908928	21193934	0.3215639313690552
+Lonchura striata (white-rumped munia)	2	2	65908928	57052424	0.8656251244141007
+Loxodonta africana (African savanna elephant)	0	0	5506016	4273213	0.7760989070863579
+Loxodonta africana (African savanna elephant)	0	1	5506016	1680284	0.30517237872174724
+Loxodonta africana (African savanna elephant)	0	2	5506016	4139794	0.7518674119363257
+Loxodonta africana (African savanna elephant)	1	0	6331520	5351328	0.8451885171333265
+Loxodonta africana (African savanna elephant)	1	1	6331520	2455843	0.3878757391590013
+Loxodonta africana (African savanna elephant)	1	2	6331520	5230306	0.8260743075912261
+Loxodonta africana (African savanna elephant)	2	0	57873136	50453719	0.8717986009951145
+Loxodonta africana (African savanna elephant)	2	1	57873136	23161080	0.4002043366027374
+Loxodonta africana (African savanna elephant)	2	2	57873136	49360135	0.8529023725273848
+Lycaon pictus (African hunting dog)	0	0	3012416	2304328	0.7649434872208885
+Lycaon pictus (African hunting dog)	0	1	3012416	1064626	0.35341267607129956
+Lycaon pictus (African hunting dog)	0	2	3012416	2241892	0.744217266141197
+Lycaon pictus (African hunting dog)	1	0	2661888	2037669	0.7654976467830352
+Lycaon pictus (African hunting dog)	1	1	2661888	900870	0.3384327214368148
+Lycaon pictus (African hunting dog)	1	2	2661888	1980970	0.7441973516541642
+Lycaon pictus (African hunting dog)	2	0	23628048	20018371	0.8472291490181499
+Lycaon pictus (African hunting dog)	2	1	23628048	9574256	0.4052072350623293
+Lycaon pictus (African hunting dog)	2	2	23628048	19599665	0.8295084299811817
+Lycodopsis pacificus (blackbelly eelpout)	0	0	5685408	3760859	0.661493247274426
+Lycodopsis pacificus (blackbelly eelpout)	0	1	5685408	900204	0.1583358661330902
+Lycodopsis pacificus (blackbelly eelpout)	0	2	5685408	3596791	0.6326355118225464
+Lycodopsis pacificus (blackbelly eelpout)	1	0	4080448	2823082	0.6918558942547485
+Lycodopsis pacificus (blackbelly eelpout)	1	1	4080448	659900	0.16172243832049815
+Lycodopsis pacificus (blackbelly eelpout)	1	2	4080448	2703116	0.6624556911397964
+Lycodopsis pacificus (blackbelly eelpout)	2	0	36534208	28295843	0.7745027071614636
+Lycodopsis pacificus (blackbelly eelpout)	2	1	36534208	7259378	0.19870084497247073
+Lycodopsis pacificus (blackbelly eelpout)	2	2	36534208	27321535	0.7478343310466727
+Macaca nemestrina (pig-tailed macaque)	0	0	19293408	14954100	0.7750885691112737
+Macaca nemestrina (pig-tailed macaque)	0	1	19293408	5164882	0.26770190108455694
+Macaca nemestrina (pig-tailed macaque)	0	2	19293408	14538390	0.7535418314898021
+Macaca nemestrina (pig-tailed macaque)	1	0	19143808	16078101	0.83985908132802
+Macaca nemestrina (pig-tailed macaque)	1	1	19143808	5732827	0.29946116258583455
+Macaca nemestrina (pig-tailed macaque)	1	2	19143808	15721949	0.8212550501969096
+Macaca nemestrina (pig-tailed macaque)	2	0	202629664	177029360	0.8736596434370044
+Macaca nemestrina (pig-tailed macaque)	2	1	202629664	64939527	0.32048381129428316
+Macaca nemestrina (pig-tailed macaque)	2	2	202629664	173457276	0.8560310103460469
+Macrochelys suwanniensis (Suwannee snapping turtle)	0	0	22368	16425	0.7343079399141631
+Macrochelys suwanniensis (Suwannee snapping turtle)	0	1	22368	11413	0.5102378397711016
+Macrochelys suwanniensis (Suwannee snapping turtle)	0	2	22368	16026	0.716469957081545
+Macrochelys suwanniensis (Suwannee snapping turtle)	1	0	21504	15236	0.7085193452380952
+Macrochelys suwanniensis (Suwannee snapping turtle)	1	1	21504	10307	0.4793061755952381
+Macrochelys suwanniensis (Suwannee snapping turtle)	1	2	21504	14851	0.6906156994047619
+Macrochelys suwanniensis (Suwannee snapping turtle)	2	0	153728	128164	0.8337062864279767
+Macrochelys suwanniensis (Suwannee snapping turtle)	2	1	153728	100381	0.6529779870940883
+Macrochelys suwanniensis (Suwannee snapping turtle)	2	2	153728	125956	0.8193432556203164
+Malaclemys terrapin pileata (diamondback terrapin)	0	0	8033920	5636934	0.7016417888154226
+Malaclemys terrapin pileata (diamondback terrapin)	0	1	8033920	1923537	0.23942695471202102
+Malaclemys terrapin pileata (diamondback terrapin)	0	2	8033920	5421642	0.674843911813909
+Malaclemys terrapin pileata (diamondback terrapin)	1	0	8171536	5506473	0.6738602142852947
+Malaclemys terrapin pileata (diamondback terrapin)	1	1	8171536	1693971	0.20730141799534385
+Malaclemys terrapin pileata (diamondback terrapin)	1	2	8171536	5277395	0.6458265618605853
+Malaclemys terrapin pileata (diamondback terrapin)	2	0	81194192	64911679	0.7994620969933416
+Malaclemys terrapin pileata (diamondback terrapin)	2	1	81194192	21485041	0.2646130279860412
+Malaclemys terrapin pileata (diamondback terrapin)	2	2	81194192	62788132	0.7733081696286848
+Manis pentadactyla (Chinese pangolin)	0	0	2907952	2452943	0.8435293980093207
+Manis pentadactyla (Chinese pangolin)	0	1	2907952	1082114	0.3721223734091897
+Manis pentadactyla (Chinese pangolin)	0	2	2907952	2400042	0.8253375571536257
+Manis pentadactyla (Chinese pangolin)	1	0	2251856	1931847	0.8578910019113123
+Manis pentadactyla (Chinese pangolin)	1	1	2251856	854870	0.37962907042013344
+Manis pentadactyla (Chinese pangolin)	1	2	2251856	1891499	0.8399733375491151
+Manis pentadactyla (Chinese pangolin)	2	0	25794576	23249797	0.901344414422629
+Manis pentadactyla (Chinese pangolin)	2	1	25794576	11038883	0.42795365196155966
+Manis pentadactyla (Chinese pangolin)	2	2	25794576	22848497	0.8857868801565104
+Mantella aurantiaca (frogs & toads)	0	0	142506736	99316205	0.6969228808945565
+Mantella aurantiaca (frogs & toads)	0	1	142506736	12520937	0.08786207130587848
+Mantella aurantiaca (frogs & toads)	0	2	142506736	94699847	0.6645289174260507
+Mantella aurantiaca (frogs & toads)	1	0	67805392	44490962	0.6561566962108264
+Mantella aurantiaca (frogs & toads)	1	1	67805392	5182081	0.07642579516390083
+Mantella aurantiaca (frogs & toads)	1	2	67805392	42268652	0.6233818690997318
+Mantella aurantiaca (frogs & toads)	2	0	766106464	570762303	0.7450169523696905
+Mantella aurantiaca (frogs & toads)	2	1	766106464	69395201	0.09058166751090094
+Mantella aurantiaca (frogs & toads)	2	2	766106464	545327727	0.7118171593967911
+Marmota flaviventris (yellow-bellied marmot)	0	0	15483440	11914772	0.769517109892892
+Marmota flaviventris (yellow-bellied marmot)	0	1	15483440	3485723	0.22512587642022702
+Marmota flaviventris (yellow-bellied marmot)	0	2	15483440	11574617	0.7475481546736384
+Marmota flaviventris (yellow-bellied marmot)	1	0	10994208	9267684	0.8429605843367708
+Marmota flaviventris (yellow-bellied marmot)	1	1	10994208	2984255	0.2714388339751258
+Marmota flaviventris (yellow-bellied marmot)	1	2	10994208	9079787	0.8258700399337542
+Marmota flaviventris (yellow-bellied marmot)	2	0	120511888	105311045	0.873864369297741
+Marmota flaviventris (yellow-bellied marmot)	2	1	120511888	33842193	0.28082037018621764
+Marmota flaviventris (yellow-bellied marmot)	2	2	120511888	103248161	0.8567466887582078
+Mergus octosetaceus (Brazilian merganser)	0	0	810432	610955	0.753863371633894
+Mergus octosetaceus (Brazilian merganser)	0	1	810432	321926	0.3972276514254126
+Mergus octosetaceus (Brazilian merganser)	0	2	810432	594905	0.7340591190871042
+Mergus octosetaceus (Brazilian merganser)	1	0	622480	505620	0.8122670607891016
+Mergus octosetaceus (Brazilian merganser)	1	1	622480	272612	0.43794499421668165
+Mergus octosetaceus (Brazilian merganser)	1	2	622480	495129	0.7954135072612775
+Mergus octosetaceus (Brazilian merganser)	2	0	7738544	6718534	0.8681909671896936
+Mergus octosetaceus (Brazilian merganser)	2	1	7738544	3745287	0.4839782522396978
+Mergus octosetaceus (Brazilian merganser)	2	2	7738544	6598059	0.8526227931249083
+Microtus pennsylvanicus (meadow vole)	0	0	45069072	34864731	0.7735843995190316
+Microtus pennsylvanicus (meadow vole)	0	1	45069072	5724731	0.12702127525501303
+Microtus pennsylvanicus (meadow vole)	0	2	45069072	33777320	0.749456744971363
+Microtus pennsylvanicus (meadow vole)	1	0	34557104	27681097	0.8010247907347792
+Microtus pennsylvanicus (meadow vole)	1	1	34557104	4650781	0.13458248700469808
+Microtus pennsylvanicus (meadow vole)	1	2	34557104	26881315	0.7778810110939852
+Microtus pennsylvanicus (meadow vole)	2	0	408449712	351406673	0.8603425652556219
+Microtus pennsylvanicus (meadow vole)	2	1	408449712	62952668	0.1541258719261871
+Microtus pennsylvanicus (meadow vole)	2	2	408449712	342964729	0.8396743073232966
+Mixophyes fleayi (Fleay's barred frog)	0	0	91351040	65196491	0.7136918309851754
+Mixophyes fleayi (Fleay's barred frog)	0	1	91351040	10434692	0.11422630765889474
+Mixophyes fleayi (Fleay's barred frog)	0	2	91351040	62395362	0.6830284800260621
+Mixophyes fleayi (Fleay's barred frog)	1	0	49788176	35136651	0.7057228005299893
+Mixophyes fleayi (Fleay's barred frog)	1	1	49788176	5695448	0.11439358613980959
+Mixophyes fleayi (Fleay's barred frog)	1	2	49788176	33631783	0.6754973911878194
+Mixophyes fleayi (Fleay's barred frog)	2	0	517934288	402843435	0.7777886970093781
+Mixophyes fleayi (Fleay's barred frog)	2	1	517934288	68485886	0.13222890931677417
+Mixophyes fleayi (Fleay's barred frog)	2	2	517934288	387710953	0.7485717049109519
+Mobula birostris (giant manta)	0	0	16437008	11129622	0.6771075368461219
+Mobula birostris (giant manta)	0	1	16437008	2836834	0.1725882228687849
+Mobula birostris (giant manta)	0	2	16437008	10543913	0.6414739835863071
+Mobula birostris (giant manta)	1	0	13028144	9069961	0.696182126939954
+Mobula birostris (giant manta)	1	1	13028144	2544623	0.19531738365802528
+Mobula birostris (giant manta)	1	2	13028144	8631866	0.6625553110251161
+Mobula birostris (giant manta)	2	0	136751168	107753748	0.7879548641222575
+Mobula birostris (giant manta)	2	1	136751168	35990321	0.2631810866873181
+Mobula birostris (giant manta)	2	2	136751168	103682324	0.7581823652138752
+Molossus alvarezi (Alvarez's mastiff bat)	0	0	10119600	7902139	0.7808746393138069
+Molossus alvarezi (Alvarez's mastiff bat)	0	1	10119600	2726732	0.26945057116882093
+Molossus alvarezi (Alvarez's mastiff bat)	0	2	10119600	7665484	0.7574888335507333
+Molossus alvarezi (Alvarez's mastiff bat)	1	0	8177312	6576143	0.8041937252730481
+Molossus alvarezi (Alvarez's mastiff bat)	1	1	8177312	2308666	0.2823257813814613
+Molossus alvarezi (Alvarez's mastiff bat)	1	2	8177312	6395435	0.7820950209555414
+Molossus alvarezi (Alvarez's mastiff bat)	2	0	88827216	76136493	0.8571302403533619
+Molossus alvarezi (Alvarez's mastiff bat)	2	1	88827216	28338999	0.31903509167730754
+Molossus alvarezi (Alvarez's mastiff bat)	2	2	88827216	74350779	0.8370270098299603
+Molossus nigricans (northern black mastiff bat)	0	0	24346448	18779203	0.7713323520539834
+Molossus nigricans (northern black mastiff bat)	0	1	24346448	3813000	0.15661422150779447
+Molossus nigricans (northern black mastiff bat)	0	2	24346448	18159517	0.7458795221380958
+Molossus nigricans (northern black mastiff bat)	1	0	20308496	16318959	0.803553301042086
+Molossus nigricans (northern black mastiff bat)	1	1	20308496	3382579	0.16655979842131097
+Molossus nigricans (northern black mastiff bat)	1	2	20308496	15836317	0.7797877794593947
+Molossus nigricans (northern black mastiff bat)	2	0	217080384	184716962	0.850915032470184
+Molossus nigricans (northern black mastiff bat)	2	1	217080384	39160277	0.1803952815930158
+Molossus nigricans (northern black mastiff bat)	2	2	217080384	179831309	0.8284088395568713
+Morus bassanus (northern gannet)	0	0	1834608	1497515	0.8162588411257337
+Morus bassanus (northern gannet)	0	1	1834608	910368	0.49621935585149524
+Morus bassanus (northern gannet)	0	2	1834608	1469339	0.800900791885787
+Morus bassanus (northern gannet)	1	0	2659840	2217721	0.8337798514196343
+Morus bassanus (northern gannet)	1	1	2659840	1327088	0.4989352743022137
+Morus bassanus (northern gannet)	1	2	2659840	2177598	0.8186951094802695
+Morus bassanus (northern gannet)	2	0	24207328	21734814	0.8978609287237319
+Morus bassanus (northern gannet)	2	1	24207328	13437979	0.555120292499858
+Morus bassanus (northern gannet)	2	2	24207328	21413087	0.8845704490805428
+Narcine bancroftii (Caribbean electric ray)	0	0	22176528	14441262	0.651195804861789
+Narcine bancroftii (Caribbean electric ray)	0	1	22176528	3543509	0.1597864643193921
+Narcine bancroftii (Caribbean electric ray)	0	2	22176528	13613388	0.6138647131778248
+Narcine bancroftii (Caribbean electric ray)	1	0	11462208	6999452	0.6106547708783508
+Narcine bancroftii (Caribbean electric ray)	1	1	11462208	1476312	0.1287982210757299
+Narcine bancroftii (Caribbean electric ray)	1	2	11462208	6571825	0.5733472119856837
+Narcine bancroftii (Caribbean electric ray)	2	0	124074384	87246010	0.703175040546645
+Narcine bancroftii (Caribbean electric ray)	2	1	124074384	19854364	0.1600198474489303
+Narcine bancroftii (Caribbean electric ray)	2	2	124074384	82390751	0.6640432000855229
+Neogale vison (American mink)	0	0	5251904	4305408	0.8197804072580154
+Neogale vison (American mink)	0	1	5251904	1813300	0.34526525998952
+Neogale vison (American mink)	0	2	5251904	4219228	0.8033711202641937
+Neogale vison (American mink)	1	0	3942832	3459830	0.8774987115859869
+Neogale vison (American mink)	1	1	3942832	1503055	0.3812120323665832
+Neogale vison (American mink)	1	2	3942832	3410555	0.8650013492839664
+Neogale vison (American mink)	2	0	43280912	39573356	0.9143373873452574
+Neogale vison (American mink)	2	1	43280912	17549349	0.4054754899804329
+Neogale vison (American mink)	2	2	43280912	39066979	0.9026376107786268
+Neosynchiropus ocellatus (ocellated dragonet)	0	0	7879680	6210047	0.7881090348846653
+Neosynchiropus ocellatus (ocellated dragonet)	0	1	7879680	1977637	0.25097935449155295
+Neosynchiropus ocellatus (ocellated dragonet)	0	2	7879680	6048489	0.7676059180068227
+Neosynchiropus ocellatus (ocellated dragonet)	1	0	4596608	3765342	0.8191566476845534
+Neosynchiropus ocellatus (ocellated dragonet)	1	1	4596608	1281443	0.2787801352649606
+Neosynchiropus ocellatus (ocellated dragonet)	1	2	4596608	3688341	0.8024049473002701
+Neosynchiropus ocellatus (ocellated dragonet)	2	0	39729680	34274995	0.8627050356307929
+Neosynchiropus ocellatus (ocellated dragonet)	2	1	39729680	11869083	0.29874600047118427
+Neosynchiropus ocellatus (ocellated dragonet)	2	2	39729680	33623127	0.8462974531886489
+Nyctalus leisleri (lesser noctule)	0	0	27229040	19350546	0.7106584000023505
+Nyctalus leisleri (lesser noctule)	0	1	27229040	3710371	0.13626521537299882
+Nyctalus leisleri (lesser noctule)	0	2	27229040	18599290	0.6830681507684443
+Nyctalus leisleri (lesser noctule)	1	0	20500832	15588771	0.7603969926683951
+Nyctalus leisleri (lesser noctule)	1	1	20500832	3106906	0.15155023952198624
+Nyctalus leisleri (lesser noctule)	1	2	20500832	15101364	0.7366220063654002
+Nyctalus leisleri (lesser noctule)	2	0	217305232	183111530	0.8426466694552481
+Nyctalus leisleri (lesser noctule)	2	1	217305232	39245102	0.18059897425755492
+Nyctalus leisleri (lesser noctule)	2	2	217305232	178624197	0.8219967616794427
+Ochotona princeps (American pika)	0	0	31014544	22901765	0.738420174741244
+Ochotona princeps (American pika)	0	1	31014544	3588215	0.11569459154388986
+Ochotona princeps (American pika)	0	2	31014544	22071440	0.7116480577628354
+Ochotona princeps (American pika)	1	0	35804000	26395709	0.7372279354262093
+Ochotona princeps (American pika)	1	1	35804000	4499446	0.1256688079544185
+Ochotona princeps (American pika)	1	2	35804000	25519991	0.7127692715897666
+Ochotona princeps (American pika)	2	0	221138816	173182521	0.7831394059738477
+Ochotona princeps (American pika)	2	1	221138816	36987315	0.16725835685038667
+Ochotona princeps (American pika)	2	2	221138816	168341800	0.7612494407132938
+Opisthocomus hoazin (hoatzin)	0	0	2804048	2361412	0.8421439290625553
+Opisthocomus hoazin (hoatzin)	0	1	2804048	1252496	0.44667423667497846
+Opisthocomus hoazin (hoatzin)	0	2	2804048	2319586	0.8272276366167769
+Opisthocomus hoazin (hoatzin)	1	0	4671856	4094025	0.8763166073611858
+Opisthocomus hoazin (hoatzin)	1	1	4671856	2120728	0.45393693641242366
+Opisthocomus hoazin (hoatzin)	1	2	4671856	4028361	0.862261379631564
+Opisthocomus hoazin (hoatzin)	2	0	39443120	35991007	0.9124787035102699
+Opisthocomus hoazin (hoatzin)	2	1	39443120	19075653	0.4836243431047037
+Opisthocomus hoazin (hoatzin)	2	2	39443120	35488592	0.8997409941201406
+Pangshura tecta (Indian roofed turtle)	0	0	12392912	9276812	0.7485578853460753
+Pangshura tecta (Indian roofed turtle)	0	1	12392912	3164303	0.25533167668744844
+Pangshura tecta (Indian roofed turtle)	0	2	12392912	8984549	0.7249748081806762
+Pangshura tecta (Indian roofed turtle)	1	0	12395536	9268520	0.7477304732929662
+Pangshura tecta (Indian roofed turtle)	1	1	12395536	3031905	0.2445965224900319
+Pangshura tecta (Indian roofed turtle)	1	2	12395536	8972678	0.7238636554320845
+Pangshura tecta (Indian roofed turtle)	2	0	124577424	104895329	0.8420091348172363
+Pangshura tecta (Indian roofed turtle)	2	1	124577424	36292722	0.29132663716019686
+Pangshura tecta (Indian roofed turtle)	2	2	124577424	102199988	0.8203732644206867
+Passer domesticus (house sparrow)	0	0	13951536	10913590	0.7822500690963347
+Passer domesticus (house sparrow)	0	1	13951536	2794817	0.20032324756213224
+Passer domesticus (house sparrow)	0	2	13951536	10627200	0.7617225802234249
+Passer domesticus (house sparrow)	1	0	16670544	13819111	0.8289538121851332
+Passer domesticus (house sparrow)	1	1	16670544	3732118	0.2238749977205303
+Passer domesticus (house sparrow)	1	2	16670544	13504453	0.8100787232858148
+Passer domesticus (house sparrow)	2	0	123780416	107251053	0.8664622115989657
+Passer domesticus (house sparrow)	2	1	123780416	29018758	0.23443739274555356
+Passer domesticus (house sparrow)	2	2	123780416	105047279	0.8486583127980439
+Patagioenas fasciata (band-tailed pigeon)	0	0	2098576	1808978	0.8620026151066247
+Patagioenas fasciata (band-tailed pigeon)	0	1	2098576	873996	0.4164709784158401
+Patagioenas fasciata (band-tailed pigeon)	0	2	2098576	1784143	0.8501683999054597
+Patagioenas fasciata (band-tailed pigeon)	1	0	3254032	2976338	0.9146615644836928
+Patagioenas fasciata (band-tailed pigeon)	1	1	3254032	1489533	0.4577499545179642
+Patagioenas fasciata (band-tailed pigeon)	1	2	3254032	2944151	0.9047701436248937
+Patagioenas fasciata (band-tailed pigeon)	2	0	29042800	27049627	0.9313711832192488
+Patagioenas fasciata (band-tailed pigeon)	2	1	29042800	13501586	0.4648858236809123
+Patagioenas fasciata (band-tailed pigeon)	2	2	29042800	26776288	0.9219595906730756
+Pempheris klunzingeri (ray-finned fishes)	0	0	12124352	8749857	0.7216762594817439
+Pempheris klunzingeri (ray-finned fishes)	0	1	12124352	1663753	0.13722407597535935
+Pempheris klunzingeri (ray-finned fishes)	0	2	12124352	8469813	0.6985786126961672
+Pempheris klunzingeri (ray-finned fishes)	1	0	8354736	6429120	0.7695180314494677
+Pempheris klunzingeri (ray-finned fishes)	1	1	8354736	1250683	0.14969748894519228
+Pempheris klunzingeri (ray-finned fishes)	1	2	8354736	6246193	0.7476230248328612
+Pempheris klunzingeri (ray-finned fishes)	2	0	74114160	62260564	0.8400630055039415
+Pempheris klunzingeri (ray-finned fishes)	2	1	74114160	13061572	0.17623585020730181
+Pempheris klunzingeri (ray-finned fishes)	2	2	74114160	60864084	0.8212207221939775
+Podarcis siculus (Italian wall lizard)	0	0	17728064	13531059	0.7632564390561767
+Podarcis siculus (Italian wall lizard)	0	1	17728064	3104370	0.1751104914783701
+Podarcis siculus (Italian wall lizard)	0	2	17728064	13107619	0.7393711462232988
+Podarcis siculus (Italian wall lizard)	1	0	13472512	10891325	0.8084108590884908
+Podarcis siculus (Italian wall lizard)	1	1	13472512	2484689	0.18442655682919415
+Podarcis siculus (Italian wall lizard)	1	2	13472512	10596590	0.78653409252855
+Podarcis siculus (Italian wall lizard)	2	0	142335376	121926546	0.8566144933638985
+Podarcis siculus (Italian wall lizard)	2	1	142335376	28595756	0.20090406758752652
+Podarcis siculus (Italian wall lizard)	2	2	142335376	118917214	0.8354719490114672
+Poecile atricapillus (Black-capped chickadee)	0	0	11572288	9297262	0.8034074160615429
+Poecile atricapillus (Black-capped chickadee)	0	1	11572288	3067592	0.26508085522932023
+Poecile atricapillus (Black-capped chickadee)	0	2	11572288	9094815	0.7859132956248582
+Poecile atricapillus (Black-capped chickadee)	1	0	12081376	10207173	0.8448684156506676
+Poecile atricapillus (Black-capped chickadee)	1	1	12081376	3472057	0.2873892013624938
+Poecile atricapillus (Black-capped chickadee)	1	2	12081376	10015534	0.8290060668586094
+Poecile atricapillus (Black-capped chickadee)	2	0	109180672	97454604	0.8925994153983592
+Poecile atricapillus (Black-capped chickadee)	2	1	109180672	34252634	0.3137243375823882
+Poecile atricapillus (Black-capped chickadee)	2	2	109180672	95907347	0.8784278869432128
+Polymixia lowei (beardfish)	0	0	11725024	6694226	0.5709349507514867
+Polymixia lowei (beardfish)	0	1	11725024	870562	0.07424820622968448
+Polymixia lowei (beardfish)	0	2	11725024	6307607	0.5379611163269261
+Polymixia lowei (beardfish)	1	0	12006080	7500597	0.6247332185026253
+Polymixia lowei (beardfish)	1	1	12006080	992368	0.08265545456968469
+Polymixia lowei (beardfish)	1	2	12006080	7092208	0.5907180361949945
+Polymixia lowei (beardfish)	2	0	84336416	61453087	0.7286660960313989
+Polymixia lowei (beardfish)	2	1	84336416	9618502	0.11404921451724959
+Polymixia lowei (beardfish)	2	2	84336416	58972079	0.6992481041641608
+Pristipomoides typus (sharptooth jobfish)	0	0	11404432	7998932	0.7013880217796029
+Pristipomoides typus (sharptooth jobfish)	0	1	11404432	2258533	0.19803993745589435
+Pristipomoides typus (sharptooth jobfish)	0	2	11404432	7728291	0.6776568092124184
+Pristipomoides typus (sharptooth jobfish)	1	0	6676576	5036755	0.754391921847366
+Pristipomoides typus (sharptooth jobfish)	1	1	6676576	1403689	0.21024084800352755
+Pristipomoides typus (sharptooth jobfish)	1	2	6676576	4883067	0.7313729372660478
+Pristipomoides typus (sharptooth jobfish)	2	0	69770080	57757265	0.8278228289260955
+Pristipomoides typus (sharptooth jobfish)	2	1	69770080	17523044	0.2511541336916913
+Pristipomoides typus (sharptooth jobfish)	2	2	69770080	56353895	0.8077086195114008
+Pseudophryne corroboree (corroboree frog)	0	0	100666464	70337838	0.6987216517310074
+Pseudophryne corroboree (corroboree frog)	0	1	100666464	10334850	0.10266427953603298
+Pseudophryne corroboree (corroboree frog)	0	2	100666464	67008369	0.6656473897801755
+Pseudophryne corroboree (corroboree frog)	1	0	49383280	31686546	0.6416452289114858
+Pseudophryne corroboree (corroboree frog)	1	1	49383280	3874633	0.0784604222319781
+Pseudophryne corroboree (corroboree frog)	1	2	49383280	29999797	0.6074889517261712
+Pseudophryne corroboree (corroboree frog)	2	0	590693760	444938454	0.7532472562432351
+Pseudophryne corroboree (corroboree frog)	2	1	590693760	60102587	0.10174914832349
+Pseudophryne corroboree (corroboree frog)	2	2	590693760	425219791	0.7198650464836466
+Pseudopipra pipra (birds)	0	0	11842432	9826098	0.8297364933148866
+Pseudopipra pipra (birds)	0	1	11842432	3167357	0.26745832274992165
+Pseudopipra pipra (birds)	0	2	11842432	9634949	0.8135954675526108
+Pseudopipra pipra (birds)	1	0	13968928	12064768	0.8636860323140043
+Pseudopipra pipra (birds)	1	1	13968928	3855460	0.276002567985174
+Pseudopipra pipra (birds)	1	2	13968928	11844732	0.847934215138055
+Pseudopipra pipra (birds)	2	0	137816832	125226953	0.9086477405024083
+Pseudopipra pipra (birds)	2	1	137816832	42629061	0.3093167966594966
+Pseudopipra pipra (birds)	2	2	137816832	123391516	0.8953297954200543
+Pseudorca crassidens (false killer whale)	0	0	5474048	4352302	0.7950792539634289
+Pseudorca crassidens (false killer whale)	0	1	5474048	1966204	0.359186474068185
+Pseudorca crassidens (false killer whale)	0	2	5474048	4229130	0.7725781724968432
+Pseudorca crassidens (false killer whale)	1	0	5740480	4948001	0.8619490007804226
+Pseudorca crassidens (false killer whale)	1	1	5740480	2477602	0.43160188695022017
+Pseudorca crassidens (false killer whale)	1	2	5740480	4845004	0.8440067729527845
+Pseudorca crassidens (false killer whale)	2	0	54515728	48363190	0.8871419638750857
+Pseudorca crassidens (false killer whale)	2	1	54515728	24952446	0.45771095636840803
+Pseudorca crassidens (false killer whale)	2	2	54515728	47433451	0.8700874543948125
+Rhineura floridana (Florida worm lizard)	0	0	2290928	1681190	0.7338467206302424
+Rhineura floridana (Florida worm lizard)	0	1	2290928	563150	0.24581741547530084
+Rhineura floridana (Florida worm lizard)	0	2	2290928	1615124	0.7050086253256322
+Rhineura floridana (Florida worm lizard)	1	0	1693968	1300353	0.7676372871270295
+Rhineura floridana (Florida worm lizard)	1	1	1693968	436497	0.25767724065625797
+Rhineura floridana (Florida worm lizard)	1	2	1693968	1255232	0.7410010106448292
+Rhineura floridana (Florida worm lizard)	2	0	17185632	14125443	0.8219332870621225
+Rhineura floridana (Florida worm lizard)	2	1	17185632	4194573	0.24407441053084344
+Rhineura floridana (Florida worm lizard)	2	2	17185632	13669172	0.7953837251955587
+Rhinophrynus dorsalis (Mexican burrowing toad)	0	0	77795232	52642242	0.6766769716683922
+Rhinophrynus dorsalis (Mexican burrowing toad)	0	1	77795232	6488124	0.08340002122495116
+Rhinophrynus dorsalis (Mexican burrowing toad)	0	2	77795232	49954615	0.6421295202256098
+Rhinophrynus dorsalis (Mexican burrowing toad)	1	0	45806400	31885764	0.6960984491250131
+Rhinophrynus dorsalis (Mexican burrowing toad)	1	1	45806400	4353086	0.09503226623353941
+Rhinophrynus dorsalis (Mexican burrowing toad)	1	2	45806400	30412355	0.663932441754864
+Rhinophrynus dorsalis (Mexican burrowing toad)	2	0	478755360	371014569	0.7749564809049866
+Rhinophrynus dorsalis (Mexican burrowing toad)	2	1	478755360	51218711	0.1069830549782252
+Rhinophrynus dorsalis (Mexican burrowing toad)	2	2	478755360	355987166	0.7435680009932422
+Rhynchocyon petersi (black and rufous elephant shrew)	0	0	18901056	14700462	0.7777587664943165
+Rhynchocyon petersi (black and rufous elephant shrew)	0	1	18901056	5350136	0.28306016341097556
+Rhynchocyon petersi (black and rufous elephant shrew)	0	2	18901056	14245641	0.7536955078065479
+Rhynchocyon petersi (black and rufous elephant shrew)	1	0	11406176	9185763	0.8053323918550792
+Rhynchocyon petersi (black and rufous elephant shrew)	1	1	11406176	3376072	0.2959863147824477
+Rhynchocyon petersi (black and rufous elephant shrew)	1	2	11406176	8933089	0.7831800070417991
+Rhynchocyon petersi (black and rufous elephant shrew)	2	0	147714240	127091449	0.8603872517639464
+Rhynchocyon petersi (black and rufous elephant shrew)	2	1	147714240	50408425	0.3412563677002298
+Rhynchocyon petersi (black and rufous elephant shrew)	2	2	147714240	124078679	0.8399913170185894
+Rhynchonycteris naso (proboscis bat)	0	0	14408448	11308778	0.7848713476982393
+Rhynchonycteris naso (proboscis bat)	0	1	14408448	3582502	0.24863899290194197
+Rhynchonycteris naso (proboscis bat)	0	2	14408448	10953375	0.7602050547012419
+Rhynchonycteris naso (proboscis bat)	1	0	9827328	8009209	0.8149935567429926
+Rhynchonycteris naso (proboscis bat)	1	1	9827328	2673332	0.272030403381265
+Rhynchonycteris naso (proboscis bat)	1	2	9827328	7796910	0.7933906347686777
+Rhynchonycteris naso (proboscis bat)	2	0	122331680	104948953	0.8579049433474633
+Rhynchonycteris naso (proboscis bat)	2	1	122331680	35742369	0.2921759024318149
+Rhynchonycteris naso (proboscis bat)	2	2	122331680	102321522	0.8364270154713808
+Rissa tridactyla (black-legged kittiwake)	0	0	4292480	3639250	0.8478199083047562
+Rissa tridactyla (black-legged kittiwake)	0	1	4292480	1940011	0.4519557458625317
+Rissa tridactyla (black-legged kittiwake)	0	2	4292480	3587753	0.835822880945281
+Rissa tridactyla (black-legged kittiwake)	1	0	7443840	6775382	0.9101998430917376
+Rissa tridactyla (black-legged kittiwake)	1	1	7443840	3654901	0.49099671674834494
+Rissa tridactyla (black-legged kittiwake)	1	2	7443840	6704277	0.9006476496002064
+Rissa tridactyla (black-legged kittiwake)	2	0	70887952	66401749	0.9367141682975973
+Rissa tridactyla (black-legged kittiwake)	2	1	70887952	36757619	0.5185312590212791
+Rissa tridactyla (black-legged kittiwake)	2	2	70887952	65808632	0.9283472034852974
+Salminus brasiliensis (dorado)	0	0	19159488	11315975	0.5906199059181539
+Salminus brasiliensis (dorado)	0	1	19159488	1912395	0.09981451487638918
+Salminus brasiliensis (dorado)	0	2	19159488	10671215	0.5569676496574438
+Salminus brasiliensis (dorado)	1	0	8968240	5268505	0.5874625344549209
+Salminus brasiliensis (dorado)	1	1	8968240	887174	0.09892398062496097
+Salminus brasiliensis (dorado)	1	2	8968240	4968697	0.5540325638029312
+Salminus brasiliensis (dorado)	2	0	92665920	64653970	0.6977103340688788
+Salminus brasiliensis (dorado)	2	1	92665920	13022637	0.14053318631056597
+Salminus brasiliensis (dorado)	2	2	92665920	61787596	0.6667779913046782
+Sarcoramphus papa (king vulture)	0	0	1999616	1721736	0.8610333183971323
+Sarcoramphus papa (king vulture)	0	1	1999616	1083011	0.5416094890218922
+Sarcoramphus papa (king vulture)	0	2	1999616	1699645	0.8499856972538727
+Sarcoramphus papa (king vulture)	1	0	3583856	3220074	0.8984942475367313
+Sarcoramphus papa (king vulture)	1	1	3583856	2011574	0.5612876186989656
+Sarcoramphus papa (king vulture)	1	2	3583856	3184037	0.8884388770084513
+Sarcoramphus papa (king vulture)	2	0	31882960	29673922	0.9307141495018029
+Sarcoramphus papa (king vulture)	2	1	31882960	18646743	0.5848498069188055
+Sarcoramphus papa (king vulture)	2	2	31882960	29374551	0.9213244629733249
+Spinachia spinachia (sea stickleback)	0	0	587024	434499	0.7401724631360899
+Spinachia spinachia (sea stickleback)	0	1	587024	207033	0.3526823434816975
+Spinachia spinachia (sea stickleback)	0	2	587024	422008	0.7188939464144567
+Spinachia spinachia (sea stickleback)	1	0	560752	427495	0.7623601877478814
+Spinachia spinachia (sea stickleback)	1	1	560752	195739	0.3490651838959112
+Spinachia spinachia (sea stickleback)	1	2	560752	415441	0.7408640539846492
+Spinachia spinachia (sea stickleback)	2	0	3608336	2891387	0.8013075833292687
+Spinachia spinachia (sea stickleback)	2	1	3608336	1382982	0.3832741740237051
+Spinachia spinachia (sea stickleback)	2	2	3608336	2811646	0.779208477259324
+Stegostoma tigrinum (sharks & rays)	0	0	8245872	5362434	0.6503173951766411
+Stegostoma tigrinum (sharks & rays)	0	1	8245872	1869528	0.22672289843936458
+Stegostoma tigrinum (sharks & rays)	0	2	8245872	5074935	0.6154515859571916
+Stegostoma tigrinum (sharks & rays)	1	0	6343680	3947792	0.6223189063761098
+Stegostoma tigrinum (sharks & rays)	1	1	6343680	1245085	0.1962717224071832
+Stegostoma tigrinum (sharks & rays)	1	2	6343680	3722971	0.5868787517655367
+Stegostoma tigrinum (sharks & rays)	2	0	50108688	36945599	0.7373092466519977
+Stegostoma tigrinum (sharks & rays)	2	1	50108688	14360789	0.2865927960436721
+Stegostoma tigrinum (sharks & rays)	2	2	50108688	35437302	0.707208737933829
+Strix aluco (Tawny owl)	0	0	1859936	1482565	0.7971053842712867
+Strix aluco (Tawny owl)	0	1	1859936	822244	0.4420818780861277
+Strix aluco (Tawny owl)	0	2	1859936	1452182	0.780769875952721
+Strix aluco (Tawny owl)	1	0	2401280	2020672	0.841497867803838
+Strix aluco (Tawny owl)	1	1	2401280	1123297	0.4677909281716418
+Strix aluco (Tawny owl)	1	2	2401280	1982107	0.8254376832356076
+Strix aluco (Tawny owl)	2	0	25565712	22876531	0.8948129823257025
+Strix aluco (Tawny owl)	2	1	25565712	13294402	0.5200090652667917
+Strix aluco (Tawny owl)	2	2	25565712	22524517	0.8810439936114434
+Struthio camelus (African ostrich)	0	0	4138208	3385042	0.8179970653964228
+Struthio camelus (African ostrich)	0	1	4138208	1745916	0.42190146072889523
+Struthio camelus (African ostrich)	0	2	4138208	3331074	0.804955671633712
+Struthio camelus (African ostrich)	1	0	5553040	4618743	0.831750356561451
+Struthio camelus (African ostrich)	1	1	5553040	2173745	0.3914513491709046
+Struthio camelus (African ostrich)	1	2	5553040	4535819	0.8168172748620576
+Struthio camelus (African ostrich)	2	0	51624368	46949963	0.909453516215443
+Struthio camelus (African ostrich)	2	1	51624368	24571476	0.47596662103446963
+Struthio camelus (African ostrich)	2	2	51624368	46410412	0.8990020371774817
+Syngnathus typhle (broad-nosed pipefish)	0	0	3577952	2328924	0.6509097942062946
+Syngnathus typhle (broad-nosed pipefish)	0	1	3577952	380747	0.10641478700664514
+Syngnathus typhle (broad-nosed pipefish)	0	2	3577952	2216781	0.6195670036937332
+Syngnathus typhle (broad-nosed pipefish)	1	0	2913040	2215822	0.7606562216790707
+Syngnathus typhle (broad-nosed pipefish)	1	1	2913040	363603	0.12481908933622607
+Syngnathus typhle (broad-nosed pipefish)	1	2	2913040	2132633	0.7320987696701727
+Syngnathus typhle (broad-nosed pipefish)	2	0	21298704	16476841	0.7736076805424406
+Syngnathus typhle (broad-nosed pipefish)	2	1	21298704	2710900	0.1272800448327748
+Syngnathus typhle (broad-nosed pipefish)	2	2	21298704	15872668	0.7452410249938212
+Taeniopygia guttata (zebra finch)	0	0	20173744	16435288	0.8146870506535624
+Taeniopygia guttata (zebra finch)	0	1	20173744	3209470	0.15909144083517665
+Taeniopygia guttata (zebra finch)	0	2	20173744	16040382	0.79511180472995
+Taeniopygia guttata (zebra finch)	1	0	19698256	16382222	0.83165849809242
+Taeniopygia guttata (zebra finch)	1	1	19698256	3108946	0.15782848999424112
+Taeniopygia guttata (zebra finch)	1	2	19698256	15996989	0.8121017921586561
+Taeniopygia guttata (zebra finch)	2	0	177278336	156031212	0.8801482207053207
+Taeniopygia guttata (zebra finch)	2	1	177278336	31305495	0.17658951288892966
+Taeniopygia guttata (zebra finch)	2	2	177278336	152834436	0.8621156958512968
+Tapirus indicus (Asiatic tapir)	0	0	3632848	2941651	0.8097368786142443
+Tapirus indicus (Asiatic tapir)	0	1	3632848	1469347	0.4044614583379211
+Tapirus indicus (Asiatic tapir)	0	2	3632848	2871854	0.7905241287276539
+Tapirus indicus (Asiatic tapir)	1	0	4512640	3979050	0.8817565770812651
+Tapirus indicus (Asiatic tapir)	1	1	4512640	2183535	0.48387086051623884
+Tapirus indicus (Asiatic tapir)	1	2	4512640	3917303	0.8680734558927812
+Tapirus indicus (Asiatic tapir)	2	0	46467488	42248657	0.9092089720881834
+Tapirus indicus (Asiatic tapir)	2	1	46467488	23758091	0.5112841692669077
+Tapirus indicus (Asiatic tapir)	2	2	46467488	41634374	0.8959893420535235
+Tiliqua scincoides (lizards & snakes)	0	0	12922336	10241946	0.7925769767942886
+Tiliqua scincoides (lizards & snakes)	0	1	12922336	2745565	0.2124666159431236
+Tiliqua scincoides (lizards & snakes)	0	2	12922336	9978631	0.7722002430520302
+Tiliqua scincoides (lizards & snakes)	1	0	9131728	7314001	0.8009438082255625
+Tiliqua scincoides (lizards & snakes)	1	1	9131728	1952927	0.21386171379611832
+Tiliqua scincoides (lizards & snakes)	1	2	9131728	7136006	0.781451878549164
+Tiliqua scincoides (lizards & snakes)	2	0	114522480	100928362	0.8812973837101676
+Tiliqua scincoides (lizards & snakes)	2	1	114522480	28797645	0.2514584472847602
+Tiliqua scincoides (lizards & snakes)	2	2	114522480	98990259	0.8643740425460573
+Trichomycterus rosablanca (ray-finned fishes)	0	0	870288	467895	0.5376323699740776
+Trichomycterus rosablanca (ray-finned fishes)	0	1	870288	56327	0.06472225286341993
+Trichomycterus rosablanca (ray-finned fishes)	0	2	870288	431998	0.4963851047009726
+Trichomycterus rosablanca (ray-finned fishes)	1	0	401616	209879	0.5225862515437631
+Trichomycterus rosablanca (ray-finned fishes)	1	1	401616	24852	0.061880004780686025
+Trichomycterus rosablanca (ray-finned fishes)	1	2	401616	195099	0.48578492888729535
+Trichomycterus rosablanca (ray-finned fishes)	2	0	4136256	2575563	0.6226797857772827
+Trichomycterus rosablanca (ray-finned fishes)	2	1	4136256	287925	0.06961005314951492
+Trichomycterus rosablanca (ray-finned fishes)	2	2	4136256	2405738	0.5816221239691161
+Vulpes vulpes (red fox)	0	0	11505040	8970292	0.7796836864539367
+Vulpes vulpes (red fox)	0	1	11505040	2592195	0.22530951652493167
+Vulpes vulpes (red fox)	0	2	11505040	8736529	0.7593653737840111
+Vulpes vulpes (red fox)	1	0	10000624	8196464	0.8195952572559472
+Vulpes vulpes (red fox)	1	1	10000624	2335742	0.23355962587934512
+Vulpes vulpes (red fox)	1	2	10000624	8008511	0.8008011300094874
+Vulpes vulpes (red fox)	2	0	94397168	84201894	0.8919959759809744
+Vulpes vulpes (red fox)	2	1	94397168	25847837	0.2738200472285355
+Vulpes vulpes (red fox)	2	2	94397168	82823815	0.8773972435274753
+Xenopus petersii (Peter's clawed frog)	0	0	90738928	61396631	0.6766294505925836
+Xenopus petersii (Peter's clawed frog)	0	1	90738928	4515354	0.04976203818497834
+Xenopus petersii (Peter's clawed frog)	0	2	90738928	58238612	0.6418260969536691
+Xenopus petersii (Peter's clawed frog)	1	0	43342384	30158619	0.6958228001486951
+Xenopus petersii (Peter's clawed frog)	1	1	43342384	2379370	0.05489707257450352
+Xenopus petersii (Peter's clawed frog)	1	2	43342384	28705806	0.6623033472270469
+Xenopus petersii (Peter's clawed frog)	2	0	452715264	338775209	0.7483185037913809
+Xenopus petersii (Peter's clawed frog)	2	1	452715264	27188875	0.06005734103102828
+Xenopus petersii (Peter's clawed frog)	2	2	452715264	323123401	0.7137453200606022
+Zonotrichia albicollis (white-throated sparrow)	0	0	10299968	8195296	0.7956622777857174
+Zonotrichia albicollis (white-throated sparrow)	0	1	10299968	2448851	0.23775326292275858
+Zonotrichia albicollis (white-throated sparrow)	0	2	10299968	7996754	0.7763862955690736
+Zonotrichia albicollis (white-throated sparrow)	1	0	10966896	9129822	0.8324891564577616
+Zonotrichia albicollis (white-throated sparrow)	1	1	10966896	2734709	0.24936034772281965
+Zonotrichia albicollis (white-throated sparrow)	1	2	10966896	8930535	0.8143174695921253
+Zonotrichia albicollis (white-throated sparrow)	2	0	88940736	77748092	0.8741561571966303
+Zonotrichia albicollis (white-throated sparrow)	2	1	88940736	24416790	0.2745287603646545
+Zonotrichia albicollis (white-throated sparrow)	2	2	88940736	76265595	0.8574877882728562

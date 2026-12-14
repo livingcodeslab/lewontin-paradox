@@ -57,5 +57,14 @@ results/vgp500/v1/psmc_tasks*.tsv
 # local phase-probe builds and raw direction draws (compact outputs are tracked)
 /analysis/bin/
 /analysis/phase/bin/
+/analysis/phase2/bin/
 results/vgp500/v1/phase_pilot/pilot-*/
 results/vgp500/v1/phase_pilot/run-*/
+
+# Phase 2 raw direction/block draws stay on lab storage.
+results/vgp500/v1/phase2_pilot/*/GCA_*.tsv
+results/vgp500/v1/phase2_pilot/*/*.partial
+
+# Python bytecode
+__pycache__/
+*.py[cod]

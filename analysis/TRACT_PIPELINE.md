@@ -89,8 +89,15 @@ python3 analysis/phase/both_flanks.py \
   --out results/vgp500/v1/swdef_audit/phase
 Rscript analysis/fig4_phase.R results/vgp500/v1/swdef_audit/phase
 Rscript analysis/fig_s_phase_pilot.R
-# Local-phase build, synthetic tests and run commands are in
-# analysis/phase/README.md; raw direction draws remain on lab storage.
+# Local-phase baseline and directional-exposure commands are in
+# analysis/phase/README.md and analysis/phase2/README.md.
+# Raw direction draws remain on lab storage; compact entries, response
+# summaries, retention and block-bootstrap outputs are tracked.
+Rscript analysis/fig05_exposure.R results/vgp500/v1/phase2_pilot/hap125
+# After the pseudohaplotype and other collections finish:
+python3 analysis/phase2/collect_class_sensitivity.py \
+  results/vgp500/v1/phase2_pilot \
+  --out results/vgp500/v1/phase2_pilot/class_sensitivity.tsv
 ```
 
 `leave_one_out_q99.tsv` retains full species identities; the two wolves
