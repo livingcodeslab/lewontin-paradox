@@ -81,30 +81,34 @@ def main():
 
     summaries = []
     for cat in (0, 1, 2):
-        rs = [r for r in out if int(r["cat"]) == cat]
-        if not rs:
-            continue
-        rec = {"cat": cat, "entries": len(rs)}
-        for field in ("sign_meanAbs", "sign_meanB2",
-                      "null_sign_meanB2", "ws_sign_opposes_single",
-                      "null_ws_sign_opposes_single",
-                      "sign_B2_contrast", "opposition_contrast"):
-            a = [abs(float(r[field + "_16"]) - float(r[field + "_64"]))
-                 for r in rs if r[field + "_16"] is not None
-                 and r[field + "_64"] is not None]
-            rec["median_abs_delta_" + field] = (
-                sorted(a)[len(a)//2] if a else None)
-        rec["entries_sign_B2_16_lt_null"] = sum(
-            r["sign_B2_contrast_16"] < 0 for r in rs)
-        rec["entries_sign_B2_64_lt_null"] = sum(
-            r["sign_B2_contrast_64"] < 0 for r in rs)
-        if cat == 2:
-            rec["entries_opposition_16_gt_null"] = sum(
-                r["opposition_contrast_16"] > 0 for r in rs)
-            rec["entries_opposition_64_gt_null"] = sum(
-                r["opposition_contrast_64"] > 0 for r in rs)
-        summaries.append(rec)
-    fields2 = ["cat", "entries", "median_abs_delta_sign_meanAbs",
+        for model in ("human_2comp", "short_only", "long_shift",
+                      "mean_only"):
+            rs = [r for r in out if int(r["cat"]) == cat
+                  and r["model"] == model]
+            if not rs:
+                continue
+            rec = {"cat": cat, "model": model, "entries": len(rs)}
+            for field in ("sign_meanAbs", "sign_meanB2",
+                          "null_sign_meanB2", "ws_sign_opposes_single",
+                          "null_ws_sign_opposes_single",
+                          "sign_B2_contrast", "opposition_contrast"):
+                a = [abs(float(r[field + "_16"]) - float(r[field + "_64"]))
+                     for r in rs if r[field + "_16"] is not None
+                     and r[field + "_64"] is not None]
+                rec["median_abs_delta_" + field] = (
+                    sorted(a)[len(a)//2] if a else None)
+            rec["entries_sign_B2_16_lt_null"] = sum(
+                r["sign_B2_contrast_16"] < 0 for r in rs)
+            rec["entries_sign_B2_64_lt_null"] = sum(
+                r["sign_B2_contrast_64"] < 0 for r in rs)
+            if cat == 2:
+                rec["entries_opposition_16_gt_null"] = sum(
+                    r["opposition_contrast_16"] > 0 for r in rs)
+                rec["entries_opposition_64_gt_null"] = sum(
+                    r["opposition_contrast_64"] > 0 for r in rs)
+            summaries.append(rec)
+    fields2 = ["cat", "model", "entries",
+               "median_abs_delta_sign_meanAbs",
                "median_abs_delta_sign_meanB2",
                "median_abs_delta_null_sign_meanB2",
                "median_abs_delta_ws_sign_opposes_single",

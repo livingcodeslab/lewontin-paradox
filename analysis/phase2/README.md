@@ -102,9 +102,11 @@ defects in the first 125-pair run: the focal-sign overwrite described
 above and failure to clear a match-only run's valid length at a record
 boundary. Both are fixed in `phase_probe2.h`; the production reruns use
 fresh output directories and a versioned binary so later development
-cannot change jobs already started. Outputs from the old binary are
-local audit artifacts under `uncorrected_82f8a21/`, ignored by git, not
-sources for current claims.
+cannot change jobs already started. The frozen 16-draw binary is
+byte-identical to the current source on randomized synthetic cases;
+the freeze prevents mid-run version drift. Outputs from the old binary
+are local audit artifacts under `uncorrected_82f8a21/`, ignored by git,
+not sources for current claims.
 
 ## Running and collecting
 

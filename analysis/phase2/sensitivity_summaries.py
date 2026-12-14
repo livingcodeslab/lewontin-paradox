@@ -34,6 +34,8 @@ def human_ws(d):
     z["null_lin_B2"] = z.null_lin_meanB2
     z["ws_sign_opposed"] = z.ws_sign_opposes_single
     z["ws_linear_opposed"] = z.ws_linear_opposes_single
+    z["null_ws_sign_opposed"] = z.null_ws_sign_opposes_single
+    z["null_ws_linear_opposed"] = z.null_ws_linear_opposes_single
     return z
 
 
@@ -66,7 +68,8 @@ def main():
     null = pd.concat(frames, ignore_index=True)
     null = null[["null_block", "species", "cat", "n_complete",
                  "sign_B2", "null_sign_B2", "lin_B2", "null_lin_B2",
-                 "ws_sign_opposed", "ws_linear_opposed"]]
+                 "ws_sign_opposed", "null_ws_sign_opposed",
+                 "ws_linear_opposed", "null_ws_linear_opposed"]]
     null.to_csv(root / "null_block_sensitivity.tsv", sep="\t", index=False)
 
     # Run-edge sensitivity. The 0-kb condition is the same haplotype-
@@ -79,7 +82,7 @@ def main():
         d = d[d.species.isin(parent_species)]
         for _, r in d.iterrows():
             rows.append({"edge_bp": edge, "species": r.species,
-                         "cat": int(r.cat), "lin_B2": r.lin_meanB2,
+                         "cat": int(r["cat"]), "lin_B2": r.lin_meanB2,
                          "lin_meanAbs": r.lin_meanAbs,
                          "lin_all_n": r.lin_all_n,
                          "sign_B2": r.sign_meanB2})
