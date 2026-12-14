@@ -1,0 +1,187 @@
+diff --git a/analysis/phase2/phase_probe2.h b/analysis/phase2/phase_probe2.h
+--- a/analysis/phase2/phase_probe2.h
++++ b/analysis/phase2/phase_probe2.h
+@@ -201,7 +201,8 @@
+ static unsigned char *complete_mask;
+ 
+ static void pend(void) {
+-    if(!pn) return;
++    /* Even a match-only run ends at a gap, mask or record boundary. */
++    if(!pn) { plen=0; return; }
+     null_sign=calloc(pn,1);
+     complete_mask=calloc(pn,1);
+     if(!null_sign || !complete_mask){perror("phase scratch");exit(1);}
+@@ -211,6 +212,13 @@
+        its arrangement among flanking variants. */
+     size_t *widx=malloc(pn*sizeof(*widx));
+     if(!widx){perror("phase index");exit(1);}
++    /* Retain the permutation of site identities, including equal signs.
++       For each W/S focal, swap its original label back into place and
++       move the displaced label to the corresponding destination. This
++       conditions on the focal while preserving the block multiset. */
++    size_t *source=malloc(pn*sizeof(*source)), *dest=malloc(pn*sizeof(*dest));
++    if(!source || !dest){perror("phase permutation");exit(1);}
++    for(size_t i=0;i<pn;i++) source[i]=i;
+     size_t nw=0;
+     for(size_t i=0;i<pn;i++) if(psites[i].type<2) widx[nw++]=i;
+     for(size_t st=0; st<nw;) {
+@@ -220,10 +228,13 @@
+         for(size_t k=en-st;k>1;k--) {
+             size_t a=st+(size_t)(next64(&nrng)%k);
+             size_t ia=widx[st+k-1], ib=widx[a];
++            size_t z=source[ia]; source[ia]=source[ib]; source[ib]=z;
+             signed char tmp=null_sign[ia]; null_sign[ia]=null_sign[ib]; null_sign[ib]=tmp;
+         }
+         st=en;
+     }
++    for(size_t i=0;i<pn;i++) dest[source[i]]=i;
++    free(source);
+     free(widx);
+     for(int j=0;j<NP;j++) {
+         fa[j]=malloc(pn*sizeof(double)); ba[j]=malloc(pn*sizeof(double));
+@@ -242,6 +253,8 @@
+     for(size_t i=0;i<pn;i++) {
+         PSite *site=&psites[i];
+         int cat=cat_of(site->type), orient=orient_of(site->type);
++        int correction=cat==2 ? site->type-null_sign[i] : 0;
++        int64_t moved_x=psites[dest[i]].x;
+         Block *bl=NULL;
+         for(Block *p=blocks[site->block&65535];p;p=p->next)
+             if(p->key==site->block){bl=p;break;}
+@@ -267,9 +280,12 @@
+                 for(size_t a=i;a<pn && psites[a].x<=hi;a++) {
+                     if(psites[a].type<2){
+                         D+=psites[a].type;
+-                        Dn+= a==i ? psites[a].type : null_sign[a];
++                        Dn+=null_sign[a];
+                     }
+                 }
++                /* The focal is always covered. The two corrections cancel
++                   when the moved copy is also inside this tract. */
++                if(moved_x<lo || moved_x>hi) Dn+=correction;
+                 nv[j]++;
+                 int sg=(D>0)-(D<0), sn=(Dn>0)-(Dn<0);
+                 double sat=D/(1.0+abs(D)), satn=Dn/(1.0+abs(Dn));
+@@ -309,12 +325,18 @@
+             signed char so=obs_sign[i], sn=nul_sign[i];
+             for(int m=0;m<NM;m++) {
+                 double L=linear_at(i,so,fa,ba,m), Ln=linear_at(i,sn,fn,bn,m);
+-                if(cat==2) Ln += site->type - sn; /* keep focal genotype fixed */
++                if(correction) {
++                    double d=fabs((double)(site->x-moved_x)), kd=0;
++                    for(int j=0;j<NP;j++) if(mw[m][j]>0)
++                        kd+=mw[m][j]*exp(d*log1p(-1.0/pmean[j]));
++                    Ln+=correction*(1.0-kd);
++                }
+                 add_lin(&bl->obs[cat].m[m],cat,orient,L,mask&(1u<<m));
+                 add_lin(&bl->nullst[cat].m[m],cat,orient,Ln,mask&(1u<<m));
+             }
+         }
+     }
++    free(dest);
+     free(obs_sign); free(nul_sign); free(null_sign); free(complete_mask);
+     for(int j=0;j<NP;j++){free(fa[j]);free(ba[j]);free(fn[j]);free(bn[j]);}
+     pn=0; plen=0;
+diff --git a/analysis/phase2/test_phase2.py b/analysis/phase2/test_phase2.py
+--- a/analysis/phase2/test_phase2.py
++++ b/analysis/phase2/test_phase2.py
+@@ -16,7 +16,7 @@
+     return s.translate(str.maketrans("ACGT", "TGCA"))[::-1]
+ 
+ def make_case(root, muts, seed=5, n=5000, block_size=None,
+-              null_block=None):
++              null_block=None, phase_seed=19):
+     """muts: list of (position, query_base, target_base), 0-based."""
+     n = n
+     rng = __import__("random").Random(seed)
+@@ -46,7 +46,7 @@
+     sp.run(["samtools", "faidx", str(root / "q.fa.gz")], check=True)
+     sp.run(["samtools", "faidx", str(root / "t.fa.gz")], check=True)
+     out = root / "out.tsv"
+-    env = dict(os.environ, PHASE_REPS="8", PHASE_SEED="19",
++    env = dict(os.environ, PHASE_REPS="8", PHASE_SEED=str(phase_seed),
+                PHASE_EDGE_BP="0")
+     if block_size is not None:
+         env["PHASE_BLOCK_SIZE"] = str(block_size)
+@@ -167,6 +167,42 @@
+             if obs is not None:
+                 assert abs(obs - ref) < 1e-12, (row["cat"], row["model"], prefix)
+ 
++def test_conditional_null(tmp):
++    # Fixing one of two sign labels leaves the other determined. Equal
++    # counts must survive even when the original permutation was a swap.
++    muts = [(2500 + 40*k, "A", "G") if k%2 else (2500 + 40*k, "G", "A")
++            for k in range(2)]
++    for row in entry(make_case(tmp, muts, n=6000, null_block=2, phase_seed=3)):
++        if row["cat"] != 2:
++            continue
++        for name in ("sign_sumB2", "sat_sumB2", "lin_all_sumB2", "bw_pos",
++                     "blw_pos", "bw_neg", "blw_neg"):
++            a, b = row[name], row["null_"+name]
++            assert math.isclose(a, b, rel_tol=1e-10, abs_tol=1e-10), (name, a, b)
++    # In a tight 2:1 triplet, only the minority focal W is opposed.
++    muts = [(2500+k, "G", "A") if k != 1 else (2500+k, "A", "G")
++            for k in range(3)]
++    for row in entry(make_case(tmp, muts, n=6000)):
++        if row["cat"] == 2:
++            assert row["blw_pos"] == row["null_blw_pos"] == 1
++
++def test_match_only_prefix(tmp):
++    # A match-only alignment before the focal record cannot extend the
++    # valid left side of that record. Compare two otherwise identical runs.
++    make_case(tmp, [(4000, "A", "G")], n=6000)
++    prefix = "Q\t6000\t0\t4000\t+\tT\t6000\t0\t4000\t4000\t4000\t60\tcg:Z:4000=\n"
++    focal = "Q\t6000\t4000\t6000\t+\tT\t6000\t4000\t6000\t1999\t2000\t60\tcg:Z:1X1999=\n"
++    def run(text):
++        paf = tmp / "split.paf"
++        paf.write_text(text)
++        sp.run(["bgzip", "-f", str(paf)], check=True)
++        out = sp.check_output([BINARY, tmp / "split.paf.gz", tmp / "q.fa.gz",
++                               tmp / "t.fa.gz"], text=True,
++                              env=dict(os.environ, PHASE_REPS="64", PHASE_SEED="19"))
++        return [r for r in out.splitlines() if r.startswith("phase_qc2")]
++    one, two = run(focal), run(prefix+focal)
++    assert len(one) == 9 and one == two, (one, two)
++
+ def test_censoring(tmp):
+     # A long all-X alignment is intentionally masked by the C counter, so
+     # no phase sites are emitted; a broken record is censored instead.
+@@ -185,10 +221,12 @@
+         test_all_same_null_invariant(root)
+         test_null_preserves_focal_sites(root)
+         test_null_block_boundaries(root)
++        test_conditional_null(root)
++        test_match_only_prefix(root)
+         test_censoring(root)
+         print("PASS | phase swaps, linear brute force, local-null invariance,")
+         print("     focal-genotype preservation, block boundaries, orientation,")
+-        print("     W/S directional counts, censoring and parser")
++        print("     W/S directional counts, fixed focal signs and block totals,\n     match-only record boundaries, censoring and parser")
+ 
+ if __name__ == "__main__":
+     main()
+diff --git a/analysis/fig05_exposure.R b/analysis/fig05_exposure.R
+--- a/analysis/fig05_exposure.R
++++ b/analysis/fig05_exposure.R
+@@ -3,7 +3,7 @@
+ # alleles. Sign-response histograms, mean squared exposure, opposition to
+ # the single-site direction, and tract-length sensitivity.
+ source("analysis/theme_lewontin.R")
+-suppressPackageStartupMessages({library(dplyr); library(tidyr)})
++suppressPackageStartupMessages({library(dplyr)})
+ 
+ args <- commandArgs(trailingOnly = TRUE)
+ dir <- if (length(args)) args[1] else "results/vgp500/v1/phase2_pilot/final"
+@@ -55,7 +55,11 @@
+   group_by(species, null, bin) %>% summarise(n = sum(n), .groups = "drop") %>%
+   group_by(species, null) %>% mutate(frac = n / sum(n)) %>% ungroup()
+ ws_hist <- h[h$cat == 2, ] %>%
+-  group_by(species, null, bin) %>% mutate(frac = n / sum(n)) %>% ungroup()
++  group_by(species, null) %>% mutate(frac = n / sum(n)) %>% ungroup()
++for (dat in list(gc_hist, ws_hist)) {
++  sums <- dat %>% group_by(species, null) %>% summarise(total = sum(frac), .groups = "drop")
++  stopifnot(all(is.finite(sums$total)), all(abs(sums$total - 1) < 1e-10))
++}
+ hist_summary <- function(d) {
+   d %>% filter(is.finite(frac)) %>% group_by(null, bin) %>%
+     summarise(mid = median(frac), lo = quantile(frac, .25, na.rm = TRUE),
