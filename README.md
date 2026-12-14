@@ -1,18 +1,17 @@
-# Lewontin's Paradox, gBGC, and the Recombination Requirement
+# Lewontin’s Plateau
 
-A research project investigating whether **GC-biased gene conversion (gBGC),
-maintained by the recombination requirement, flattens the diversity–population-size
-relationship** and thereby resolves **Lewontin's paradox of variation**.
+The [manuscript](manuscript.typ) and [supplement](supplement.typ)
+describe an exploratory upper edge of within-individual core
+heterozygosity in a survey of 275 vertebrate taxa with census estimates.
+Typical diversity rises with census size. The original plan predicted a flat
+high-census segment. A subsequent test of the survey's binned
+90th percentile instead gave a positive slope. The inferred upper edge depends on the sample,
+alignment compartment and choice of upper-tail statistic.
 
-> Across metazoans, census population sizes span ~7 orders of magnitude, yet
-> neutral nucleotide diversity π varies by only ~2. The leading candidate
-> (linked selection) does not fully flatten the relationship
-> ([Buffalo 2021](https://doi.org/10.7554/eLife.67509)). We argue
-> that the standard **mutation–selection–drift balance at W/S sites under gBGC**
-> saturates to an Nₑ-independent floor `2μ/(uδ)` in large populations — the form
-> previously (and incorrectly) sought via "gene-conversion homogenization,"
-> here derived by the correct route, with the recombination requirement
-> explaining why the bias (δ>0) and conversion rate (u) are maintained.
+We propose that the stability of a repair intermediate after synthesis
+begins could affect which haplotype is transmitted. The paired assemblies
+measure opportunities for linked variants to share a tract and the
+distribution of phase. The survey has no direct transmission observations.
 
 ## Contents
 
@@ -20,45 +19,28 @@ relationship** and thereby resolves **Lewontin's paradox of variation**.
 |---|---|
 | `manuscript.typ` / `manuscript.pdf` | the draft manuscript (Typst) with the math |
 | `review.md` | full literature review + mathematical analysis |
-| `lean/` | a 16-module **Lean 4** formalization (depends on Mathlib), machine-checked, no `sorry` |
+| `lean/` | Lean 4 algebra, assumptions and proof boundaries |
 | `main.md` / `main.pdf` | the original research document that motivated the project |
+| `docs/alignment-provenance.md` | source alignments, both filtering branches and direction accounting |
+| `docs/ai-use.md` | draft AI-use record and verification status |
+| `results/vgp500/v1/alignment_manifest.tsv` | direction-level source, checksum and branch manifest |
 
-## The argument, in one figure
+## The isolated-site result
 
-```
-unbiased conversion  →  martingale, marginal Kingman  →  π = 4Nₑμ  (c-independent)
-        add δ > 0 (gBGC, always on)  →  selection-like, γ = 4Nₑ·u·δ
-   + finite-N drift  →  mutation–selection–drift balance at W/S sites
-        strong gBGC (large Nₑ)  →  π_W/S saturates to  2μ/(u·δ)   (Nₑ-independent)
-   recombination requires homology  →  selection maintains δ>0 and u  (always on)
-```
-
-The destination `μ/(c·L)` (≈ `2μ/(uδ)`, Nₑ-independent) is real — but reached
-by **mutation–selection–drift balance at W/S sites**, not by the flawed
-"IBD-homogenization" drain. The floor magnitude matches observed π in large-Nₑ
-species for a plausible effective conversion rate `u_eff ~ 10⁻⁵`.
+Let `u` denote conversion coverage and `δ` the conditional excess
+probability of transmitting S. With positive `uδ` the genic coefficient
+is `2uδ`. In the isolated-site model the stationary-mean balance gives
+`E[2f(1−f)] ≤ μ(S→W)/(uδ)`. In the symmetric weak-bias approximation
+the crossover is near `1/(4uδ)`. Extending this bound to total diversity
+requires a model of linked genealogies.
 
 ## The Lean formalization
 
-16 modules, `lake build` clean, one labeled imported hypothesis
-(`E[T_MRCA] = 2Nₑ`, the Kingman mean); everything else is proven. Modules:
-
-- `Heterozygosity` — `H(p)=2p(1−p)`, `θ=4Nₑμ`
-- `ObservableFraction` — the *correct* "silent conversion" detection fact (`obsFrac ≤ L·h`)
-- `Transmission` — unbiased conversion is a martingale; gBGC directional
-- `DocumentModel` — the original §5.2, formalized verbatim (`H*=μ/(c·L)`)
-- `Coalescent` — marginal Kingman: `E[π]=4Nₑμ`, `c`-independent
-- `Refutation` — `master_refutation`, `doc_eq_coalescent_iff`
-- `Selection` — generic `γ=4Nₑs`, `R=exp(−γ)`, BGS Nₑ-independent
-- `GBGC` — `γ=4Nₑuδ`, linear in Nₑ, `=0 ⟺ δ=0`
-- `Composition` — `f*_AT=μ/(uδ)`: the real home of `μ/(c·L)` (GC composition)
-- `Saturation` — gBGC self-limiting: rate `∝f(1−f)`, vanishes at fixation
-- `Bounds` — `4Nₑuδ ≥ ln F` to compress diversity by F
-- `Repeats` — linkage: `π_within≈2μ/g` vs single-copy `4Nₑμ`
-- `GenomeMix` — partial repeat fraction: flat ⟺ X=1 or μ=0
-- `Drift` — finite-N: per-gamete var `1/4` both; tetrad var `0` vs `1`
-- `MutationSelectionDrift` — the saturation: weak `4Nₑμ` → strong `2μ/(uδ)`, crossover `1/(2uδ)`
-- `RecombinationHomology` — the feedback: conversion needs homology; selection maintains it
+The [root file](lean/src/LewontinParadox.lean) imports 18 modules.
+They check algebra under specified assumptions, including a per-mismatch
+orientation calculation. The stationary-mean argument is presented in
+the manuscript. Tract-level passenger bias and a genome-wide limit
+remain hypotheses. See Supplementary Methods for the proof inventory.
 
 ### Build
 
@@ -66,19 +48,20 @@ species for a plausible effective conversion rate `u_eff ~ 10⁻⁵`.
 cd lean && lake build      # fetches+builds the Mathlib slice once (~15 min first time)
 ```
 
-## Status
+## Comparative analyses
 
-Draft, with a first empirical pass against Buffalo's (2021) 172-taxon
-metazoan dataset (`analysis/extend_buffalo.py`). Findings:
+The main assembly survey and phase analyses use [VGP tables](results/vgp500/v1).
+See the [phase analysis](analysis/phase2/README.md) for commands.
+The [original analysis plan](docs/vgp500_preregistration.md) and
+[amendment](docs/vgp500_preregistration_amendment_2026-12-12.md)
+record the changes in estimands and normalization. In the pairwise
+phylogenetic analysis, the historical count of 325 denotes independent
+contrasts from 326 pairs.
 
-- **Tier 1 (n=172):** the curve is a *rising-then-plateau* — low-Nc half
-  slope +0.118 (p=0.002), high-Nc half +0.018 (p=0.58, flat). AIC model
-  comparison: power law (slope 0.110, R²=0.264) ties a saturating power law
-  (ΔAIC≈0); pure Michaelis-Menten (X=1) is rejected (ΔAIC=+179). Total π is
-  *under-identified* for gBGC.
-- **Tier 2 (n=18–39):** recombination-residual sign test — BGS predicts +,
-  gBGC predicts −. Map-length partial r=−0.22 (ctrl Nc), genome-size
-  r=−0.23: the *gBGC direction*, not BGS (underpowered).
+In Buffalo’s separate 172-taxon compilation, the power law and saturating
+power law have similar AIC. The map-length subset is inconclusive.
+The following earlier analysis concerns a different sample.
+
 - **Tier 3 (new exact-species run):** 135 checksum-validated assemblies have
   whole-genome GC and 90 have GC3 from annotation native to the exact
   accession. The class-fixed GC3 effect is +0.00892 per log census-size unit

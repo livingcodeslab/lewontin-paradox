@@ -36,7 +36,7 @@ def normalize_class(c: str) -> str:
     return "Other"
 
 def parse_mass(v):
-    m = re.match(r"^([\d.]+)(?:-([\d.]+))?", (v or "").strip())
+    m = re.match(r"^([\d.]+(?:[eE][+-]?\d+)?)(?:-([\d.]+(?:[eE][+-]?\d+)?))?", (v or "").strip())
     if not m: return None
     lo = float(m.group(1)); hi = float(m.group(2)) if m.group(2) else lo
     return (lo + hi) / 2

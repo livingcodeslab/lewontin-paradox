@@ -3,7 +3,6 @@
 # descriptive rising/saturating scale fitted to its upper conditional
 # quantile. One full-width panel; the molecular W/S model lives in Fig. 3.
 source("analysis/theme_lewontin.R")
-suppressPackageStartupMessages(library(ggrepel))
 
 d  <- read_fig_data()
 dc <- subset(d, has_census & !is.na(pi_total) & pi_total > 0)
@@ -44,39 +43,33 @@ write.table(data.frame(n = nrow(dc), mu = MU, A = A, u_delta = ud,
 
 xl <- 10^seq(log10(min(dc$nc)), log10(max(dc$nc)), length.out = 500)
 curve_d <- data.frame(nc = xl, y = curve(xl))
-lbl <- data.frame(
-  species_short = c("Spea bombifrons", "Electrona antarctica"),
-  nc = c(5.5e5, 8.83e12),
-  pi = c(0.016427, 0.014966),
-  census = c("550,000", "8.83 × 10¹²")
-)
-lbl$value <- sprintf("%.2f%% · %s", 100 * lbl$pi, lbl$census)
-lbl$label <- paste(lbl$species_short, lbl$value, sep = "\n")
-
+# Direct data anchors avoid shifts from the label repulsion algorithm.
+lab <- dc[match(c("Spea bombifrons","Electrona antarctica"), dc$species_short), ]
+stopifnot(nrow(dc)==275, all(is.finite(lab$nc)))
+lab$tx <- c(4e4, 1.3e12)
+lab$ty <- c(.031, .031)
+lab$value <- sprintf("%.2f%%", 100*lab$pi_total)
+lab$tag <- paste0(lab$species_short,"\n",lab$value, "   ·   ",
+                  c("550,000","8.83 × 10¹²"))
 p <- ggplot(dc, aes(nc, pi_total)) +
-  geom_line(data = curve_d, aes(nc, y), colour = "grey15",
-            linewidth = 0.9, inherit.aes = FALSE) +
-  geom_point(aes(colour = clade), size = 1.15, alpha = 0.58, stroke = 0) +
-  geom_text_repel(
-    data = lbl, aes(nc, pi, label = label),
-    nudge_x = c(-0.7, 0.7), nudge_y = 0.002,
-    size = 2.45, lineheight = 0.9, colour = "grey15",
-    segment.colour = "grey35", segment.size = 0.3,
-    min.segment.length = 0, box.padding = 0.45, point.padding = 0.3,
-    max.overlaps = Inf, seed = 42, show.legend = FALSE) +
-  annotate("text", x = 3e9, y = 0.0183,
-           label = "Fitted upper scale ≈ 1.5%", hjust = 0.5,
-           size = 2.5, colour = "grey15") +
-  scale_x_log10(labels = label_log(),
-                expand = expansion(mult = c(0.03, 0.12))) +
-  scale_y_log10(breaks = c(0.001, 0.002, 0.005, 0.01, 0.02),
-                labels = c("0.1%", "0.2%", "0.5%", "1%", "2%")) +
-  clade_scale +
-  coord_cartesian(clip = "off") +
-  labs(x = expression(paste("estimated census size ", italic(N)[c])),
-       y = "core heterozygosity (% of aligned columns)") +
-  theme_lewontin() +
-  theme(legend.position = "bottom", legend.direction = "horizontal")
+  geom_line(data=curve_d, aes(nc,y), linewidth=.82, colour="grey18") +
+  geom_point(aes(colour=clade), size=1.28, alpha=.68, stroke=0) +
+  geom_segment(data=lab,aes(x=tx, y=ty/1.32, xend=nc, yend=pi_total),
+               linewidth=.27,colour="grey30") +
+  geom_point(data=lab,aes(fill=clade), shape=21, size=2.25, stroke=.45,
+             colour="grey15",show.legend=FALSE) +
+  geom_text(data=lab,aes(tx,ty,label=tag),size=2.7,lineheight=.95) +
+  annotate("text", x=3e8, y=.021, label="Fitted upper scale ≈ 1.5%",
+           size=2.75, colour="grey15") +
+  scale_x_log10(breaks=10^seq(2,14,2), labels=label_log(),
+                expand=expansion(mult=c(.025,.065))) +
+  scale_y_log10(breaks=c(1e-5,1e-4,1e-3,.005,.01,.02),
+                labels=c("0.001%","0.01%","0.1%","0.5%","1%","2%"),
+                expand=expansion(mult=c(.04,.055))) +
+  clade_scale + clade_fill +
+  labs(x=expression(paste("Estimated census size ",italic(N)[c])),
+       y="Core heterozygosity (% of aligned columns)") +
+  theme_lewontin(9) + theme(legend.position="bottom")
 
 save_fig(p, "results/vgp500/v1/figs/fig01_plateau.pdf",
          width_mm = 180, height_mm = 105)

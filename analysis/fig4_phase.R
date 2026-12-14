@@ -26,21 +26,24 @@ curves <- data.frame(
 
 panel <- function(y, title) {
   ggplot(z, aes(pi_ch_core, .data[[y]])) +
-    geom_line(data = curves, aes(pi_ch_core, .data[[y]]),
+    geom_line(data = curves, aes(pi_ch_core, .data[[y]], linetype="Random spacing"),
               linewidth = 0.55, colour = ink) +
     geom_point(aes(colour = clade), alpha = 0.72, size = 1.18, stroke = 0) +
     clade_scale +
+    scale_linetype_manual(values=c("Random spacing"="solid"), name=NULL) +
+    guides(colour=guide_legend(nrow=1,order=1),
+           linetype=guide_legend(order=2,keywidth=unit(9,"mm"))) +
     scale_y_continuous(limits = c(0, .85), breaks = (0:4) / 5,
                        labels = label_percent(accuracy = 1),
                        expand = c(.01, 0)) +
     scale_x_log10(breaks = 10^(-6:-2), labels = label_log()) +
     labs(title = title,
          x = expression(paste("core GC-changing heterozygosity ", pi[ch])),
-         y = "P(configuration | focal A/T or C/G site covered)") +
-    theme_lewontin(8.2) +
+         y = "Probability given focal-site coverage") +
+    theme_lewontin(9) +
     theme(plot.title = element_text(face = "bold", colour = ink, size = 9.1),
           legend.position = "bottom",
-          axis.title.y = element_text(margin = margin(r = 4)),
+          legend.box="horizontal", axis.title.y = element_text(margin = margin(r = 4)),
           axis.title.x = element_text(margin = margin(t = 4)))
 }
 
