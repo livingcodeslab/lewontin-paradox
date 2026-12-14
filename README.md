@@ -21,7 +21,8 @@ distribution of phase. The survey has no direct transmission observations.
 | `review.md` | full literature review + mathematical analysis |
 | `lean/` | Lean 4 algebra, assumptions and proof boundaries |
 | `main.md` / `main.pdf` | the original research document that motivated the project |
-| `docs/alignment-provenance.md` | source alignments, both filtering branches and direction accounting |
+| `docs/alignment-provenance.md` | source alignments, the three filtered representations and direction accounting |
+| `docs/upstream-alignment-record/` | vendored producer record: pairing rules, FastGA runs, SweepGA filtering and the 1,056-row file inventory |
 | `docs/ai-use.md` | draft AI-use record and verification status |
 | `results/vgp500/v1/alignment_manifest.tsv` | direction-level source, checksum and branch manifest |
 

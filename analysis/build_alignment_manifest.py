@@ -38,6 +38,8 @@ def main():
                     default=Path("/moosefs/erikg/lewontin-paradox/results/vgp500/v1/tract_work"))
     ap.add_argument("--summary", type=Path,
                     default=Path("results/vgp500/v1/summary.tsv"))
+    ap.add_argument("--upstream", type=Path,
+                    default=Path("docs/upstream-alignment-record/pairs.tsv"))
     ap.add_argument("--out", type=Path,
                     default=Path("results/vgp500/v1/alignment_manifest.tsv"))
     ap.add_argument("--hash-missing", action="store_true",
@@ -45,6 +47,11 @@ def main():
     args = ap.parse_args()
 
     inv = pd.read_csv(args.inventory, sep="\t", dtype=str)
+    upstream = {}
+    if args.upstream.is_file():
+        up = pd.read_csv(args.upstream, sep="\t", dtype=str)
+        for _, u in up.iterrows():
+            upstream[u["file"].replace(".paf.gz", "")] = u
     failures = {}
     summary = pd.read_csv(args.summary, sep="\t", dtype=str)
     for pair, g in summary.groupby("pair_id"):
@@ -103,6 +110,10 @@ def main():
                 "raw_present": raw_path.is_file(),
                 "raw_bytes": raw_path.stat().st_size if raw_path.is_file() else "",
                 "raw_sha256": sha,
+                "upstream_listed": stem in upstream,
+                "upstream_filtered_bytes": (
+                    upstream[stem]["filtered_bytes"]
+                    if stem in upstream else ""),
                 "exact_direction": direction or "",
                 "exact_paf_path": str(exact_path) if exact_path else "",
                 "exact_present": bool(exact_path and exact_path.is_file()),
@@ -126,6 +137,14 @@ def main():
           "legacy windows", int(out.legacy_window_present.sum()),
           "current windows", int(out.current_window_present.sum()),
           "current masks", int(out.current_mask_present.sum()))
+    if upstream:
+        missing = sorted(set(upstream) - set(out.raw_direction))
+        print("upstream directions", len(upstream),
+              "| synchronized", int(out.upstream_listed.sum()),
+              "| upstream-only", len(missing))
+        for name in missing:
+            print("   upstream-only:", name, "->",
+                  upstream[name]["organism"])
 
 
 if __name__ == "__main__":
