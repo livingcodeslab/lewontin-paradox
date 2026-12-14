@@ -41,7 +41,7 @@ from scipy import stats
 DATA_DIR = Path("/moosefs/erikg/vgp/pri_alt/results")
 OUT_DIR = Path("/moosefs/erikg/lewontin-paradox/results/vgp500/v1")
 
-MASS_RE = re.compile(r"^([\d.]+)(?:-([\d.]+))?")
+MASS_RE = re.compile(r"^([\d.]+(?:[eE][+-]?\d+)?)(?:-([\d.]+(?:[eE][+-]?\d+)?))?")
 
 
 def parse_mass(value: str) -> float | None:

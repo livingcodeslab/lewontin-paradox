@@ -1,12 +1,12 @@
 #!/usr/bin/env Rscript
 # Fig 5 -- potential tract-mediated directional exposure of individual
 # alleles. Sign-response histograms, mean squared exposure, opposition to
-# the single-site direction, and tract-length sensitivity.
+# the single-site direction, and neighboring GC reinforcement.
 source("analysis/theme_lewontin.R")
 suppressPackageStartupMessages({library(dplyr)})
 
 args <- commandArgs(trailingOnly = TRUE)
-dir <- if (length(args)) args[1] else "results/vgp500/v1/phase2_pilot/final"
+dir <- if (length(args)) args[1] else "results/vgp500/v1/phase2_pilot/hap125"
 entries <- read.delim(file.path(dir, "phase2_entries.tsv"),
                       stringsAsFactors = FALSE)
 hist_sign <- read.delim(file.path(dir, "phase2_sign_hist.tsv"),
@@ -73,33 +73,34 @@ pa_dat <- rbind(pa_gc, pa_ws)
 pa_dat$class <- factor(pa_dat$class, levels = c("GC-conserving", "GC-changing"))
 pa <- ggplot(pa_dat, aes((bin + .5) / 20, mid, colour = factor(null),
                          fill = factor(null))) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = .12, colour = NA) +
-  geom_line(linewidth = .65) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = .10, colour = NA) +
+  geom_line(aes(linetype=factor(null)),linewidth=.56) +
+  scale_linetype_manual(values=c("0"="solid","1"="22"),guide="none") +
   facet_wrap(~class, scales = "free_y") +
-  scale_colour_manual(values = c("0" = "#162C3C", "1" = "grey55"),
+  scale_colour_manual(values = c("0" = "#145176", "1" = "#A45432"),
                       labels = c("observed", "local permutation")) +
-  scale_fill_manual(values = c("0" = "#162C3C", "1" = "grey55"),
+  scale_fill_manual(values = c("0" = "#145176", "1" = "#A45432"),
                     labels = c("observed", "local permutation")) +
   scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, .25)) +
   labs(x = expression(paste("per-site directional exposure  ", abs(B[i]))),
-       y = "fraction of sites", title = "A  Directional exposure") +
-  theme_lewontin() +
-  theme(legend.position = "bottom", strip.background = element_blank())
+       y = "fraction of sites", title = "A  Absolute exposure") +
+  theme_lewontin(8.6) +
+  theme(legend.position = "bottom", strip.background = element_blank(), plot.title=element_text(face="bold"))
 
-## B: W/S mean squared exposure against total core heterozygosity, with
+## B: Mean squared exposure against core W/S heterozygosity, with
 ## the local sign-permutation reference.
 pb <- ggplot(b_dat, aes(pi_total, sign_meanB2)) +
   geom_segment(aes(xend = pi_total, yend = null_sign_meanB2),
                colour = "grey80", linewidth = .25) +
-  geom_point(aes(y = null_sign_meanB2), colour = "grey65", size = .8,
+  geom_point(aes(y = null_sign_meanB2), colour = "#A45432", size = 1.1,
              alpha = .65, stroke = 0) +
-  geom_point(colour = CLADE_COL[["Fish"]], size = 1.1, alpha = .8, stroke = 0) +
+  geom_point(colour = "#145176", size = 1.05, alpha = .8, stroke = 0) +
   facet_wrap(~class, scales = "free_y", ncol = 1) +
-  scale_x_log10(labels = label_log()) +
+  scale_x_log10(breaks=10^c(-6,-4,-2),labels=label_log()) +
   labs(x = "core GC-changing heterozygosity", y = expression(mean(B[i]^2)),
-       title = "B  Exposure against heterozygosity and local null") +
-  theme_lewontin() +
-  theme(strip.background = element_blank())
+       title = "B  Mean squared exposure") +
+  theme_lewontin(8.6) +
+  theme(strip.background = element_blank(), plot.title=element_text(face="bold"))
 
 ## C: the fraction of W/S variants whose local W allele sits on the
 ## GC-richer tract under the sign and linear responses.
@@ -121,17 +122,17 @@ ws_long$response <- factor(ws_long$response, levels = c("sign", "linear"))
 pc <- ggplot(ws_long, aes(pi_total, pct, colour = series)) +
   geom_point(size = .85, alpha = .55, stroke = 0) +
   facet_wrap(~response, scales = "free_y") +
-  scale_x_log10(labels = label_log()) +
-  scale_colour_manual(values = c(observed = "#162C3C",
-                                 `local permutation` = "grey60"),
+  scale_x_log10(breaks=10^c(-6,-4,-2),labels=label_log()) +
+  scale_colour_manual(values = c(observed = "#145176",
+                                 `local permutation` = "#A45432"),
                       guide = "none") +
   labs(x = "core GC-changing heterozygosity",
-       y = "W allele on the GC-richer tract (%)",
-       title = "C  Opposition to the single-site direction") +
-  theme_lewontin() +
-  theme(strip.background = element_blank())
+       y = "W/S sites with reversal (%)",
+       title = "C  Predicted reversals") +
+  theme_lewontin(8.6) +
+  theme(strip.background = element_blank(), plot.title=element_text(face="bold"))
 
-## D: exact run-local linear response under the four tract-length models.
+## S28: exact run-local linear response under the four tract-length models.
 lin <- entries[entries$cat %in% c(0,1,2), ]
 lin <- lin %>% group_by(species, model) %>%
   summarise(pi_total = first(pi_total),
@@ -144,28 +145,36 @@ lin$model <- factor(lin$model,
                     levels = c("short_only","mean_only","long_shift","human_2comp"),
                     labels = c("short only", "mean-matched", "2% long", "human mixture"))
 d_dat <- lin[lin$model != "human mixture", ]
-leg <- data.frame(
-  model = factor(c("short only", "mean-matched", "2% long"),
-                 levels = levels(lin$model)),
-  x = max(d_dat$pi_total, na.rm = TRUE),
-  y = max(d_dat$ratio, na.rm = TRUE) * c(.98, .88, .78)
-)
-pd <- ggplot(d_dat, aes(pi_total, ratio, colour = model)) +
-  geom_hline(yintercept = 1, linetype = "dotted", colour = "grey45") +
-  geom_point(size = 1.0, alpha = .65, stroke = 0) +
-  geom_text(data = leg, aes(x = x, y = y, label = model),
-            hjust = 1, size = 2.1, show.legend = FALSE) +
-  scale_x_log10(labels = label_log()) +
-  scale_colour_manual(values = c("short only" = "#3288BD",
-                                 "mean-matched" = "#66C2A5",
-                                 "2% long" = "#D53E4F"),
-                      guide = "none") +
-  labs(x = "core GC-changing heterozygosity",
-       y = expression(paste("mean squared linear exposure / human mixture")),
-       title = "D  Tract-length sensitivity") +
-  theme_lewontin()
+# Keep the original tract-model comparison in the supplement.
 
+old <- ggplot(d_dat,aes(pi_total,ratio,colour=model)) +
+  geom_hline(yintercept=1,linetype="dotted") +
+  geom_point(size=1.35,alpha=.72,stroke=0) +
+  scale_x_log10(labels=label_log()) +
+  scale_colour_manual(values=c("short only"="#3288BD","mean-matched"="#23856A","2% long"="#B34236")) +
+  labs(x="Core GC-changing heterozygosity", y="Mean square relative to human model") +
+  theme_lewontin(10) + theme(legend.position="bottom")
+save_fig(old,"results/vgp500/v1/figs/figS_exposure_length.pdf",width_mm=180,height_mm=88)
+
+# Each point is an entry, not a focal site. Summarise within-entry differences.
+r <- read.delim(file.path(dirname(dir),"reinforcement","reinforcement_entries.tsv"))
+r <- subset(r,assembly_class=="haplotype_labelled" & model=="human_2comp")
+r$eligibility <- factor(r$eligibility, levels=c("all","complete"),
+                        labels=c("All callable","Complete sites"))
+stopifnot(all(table(r$eligibility)==125), !anyDuplicated(r[c("species","eligibility")]))
+s <- r %>% group_by(eligibility) %>% summarise(
+  mid=median(delta), q1=quantile(delta,.25), q3=quantile(delta,.75),
+  tag=sprintf("%d/%d positive",sum(delta>0),n()),.groups="drop")
+pd <- ggplot(r,aes(eligibility,delta)) +
+  geom_hline(yintercept=0,linetype="dashed",colour="grey40",linewidth=.36) +
+  geom_point(position=position_jitter(width=.22,height=0,seed=8),
+             colour="#145176",size=.88,alpha=.52,stroke=0) +
+  geom_linerange(data=s,aes(y=mid,ymin=q1,ymax=q3),colour="grey12",linewidth=.9) +
+  geom_point(data=s,aes(y=mid),shape=21,size=2.2,colour="grey12",fill="white",stroke=.5) +
+  geom_text(data=s,aes(y=.058,label=tag),size=2.48) +
+  labs(x=NULL,y="Excess (weighted GC bases)",title="D  Neighboring GC reinforcement") +
+  theme_lewontin(8.6) + theme(plot.title=element_text(face="bold"))
 fig <- (pa | pb) / (pc | pd)
 save_fig(fig, "results/vgp500/v1/figs/fig05_exposure.pdf",
-         width_mm = 180, height_mm = 150)
+         width_mm = 180, height_mm = 154)
 cat("wrote fig05_exposure\n")

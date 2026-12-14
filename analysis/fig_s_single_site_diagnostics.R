@@ -62,7 +62,8 @@ pc <- ggplot(tau_tab, aes(tau, ceiling_ws)) +
   scale_y_log10(labels = label_log()) +
   labs(x = "conditional quantile", y = "fitted W/S scale",
        title = "C  Upper-quantile sweep") +
-  theme_lewontin()
+  theme_lewontin() +
+  theme(axis.text.x=element_text(angle=50,hjust=1))
 
 d <- read_fig_data(); dc <- subset(d, has_census)
 w <- log10(dc$nc); w <- w / sum(w); o <- order(dc$pi_ch)

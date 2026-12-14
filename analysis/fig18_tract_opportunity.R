@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Fig 4 -- how often a tract covering a GC-conserving heterozygote also
+# Supplementary Fig. S21 -- how often a tract covering a GC-conserving heterozygote also
 # reaches a GC-changing mismatch. A: observed opportunity against the
 # like-for-like random-spacing reference; B: the core distribution.
 source("analysis/theme_lewontin.R")
@@ -13,11 +13,14 @@ random_opportunity <- function(rho, model) {
   f <- model$f; m <- model$m; EL <- sum(f * m)
   w <- f * m / EL; lq <- log1p(-1 / m)
   vapply(rho, function(r) {
-    z <- lq / (r - lq)
-    1 - sum(w * z^2)
+    z <- r / (r - lq)
+    sum(w * (2*z - z^2))
   }, 0)
 }
 q <- q[is.finite(q$core_human_2comp), ]
+# Union of left and right within a component, then mix by length.
+pred <- random_opportunity(q$pi_ch_core,tract_models$human_2comp)
+stopifnot(length(pred)==514, max(abs(pred-q$core_random_human_2comp)) < 1e-9)
 med <- median(q$core_human_2comp)
 ref_med <- median(q$core_random_human_2comp)
 
@@ -30,10 +33,10 @@ pa <- ggplot(q, aes(pi_ch_core, core_human_2comp)) +
   geom_point(aes(colour = clade), size = 1.05, alpha = 0.68, stroke = 0) +
   annotate("text", x = max(curve$pi_ch_core), y = 0.055,
            label = "homogeneous random-spacing reference", hjust = 1,
-           size = 2.2, colour = "grey20") +
+           size = 2.55, colour = "grey20") +
   annotate("text", x = min(curve$pi_ch_core) * 1.15, y = 0.93,
            label = sprintf("observed median %.3f", med), hjust = 0,
-           size = 2.3) +
+           size = 2.55) +
   scale_x_log10(labels = label_log()) +
   scale_y_continuous(limits = c(0, 1)) +
   clade_scale +
@@ -51,10 +54,11 @@ pb <- ggplot(q, aes(core_human_2comp)) +
              colour = "#3288BD") +
   annotate("text", x = med + 0.02, y = Inf,
            label = sprintf("observed median %.3f", med),
-           hjust = 0, vjust = 1.5, size = 2.2) +
+           hjust = 0, vjust = 1.5, size = 2.55) +
   annotate("text", x = ref_med - 0.02, y = Inf,
            label = sprintf("random median %.3f", ref_med),
-           hjust = 1, vjust = 1.5, size = 2.2, colour = "#3288BD") +
+           hjust = 1, vjust = 1.5, size = 2.55, colour = "#3288BD") +
+  scale_y_continuous(expand=expansion(mult=c(0,.15))) +
   scale_x_continuous(expand = c(0, 0)) +
   coord_cartesian(xlim = c(0, 1)) +
   labs(x = "core tract-sharing opportunity",
