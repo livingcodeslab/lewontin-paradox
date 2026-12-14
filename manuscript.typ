@@ -40,27 +40,27 @@
 #v(0.6em)
 
 #block(inset: (x: 0.6em, y: 0.4em), stroke: (left: 1.5pt + luma(40)))[
-  *Abstract.* Census estimates differ by more than seven orders of
-  magnitude between the plains spadefoot toad and the Antarctic
-  lanternfish, yet both show about 1.5% heterozygosity in the aligned
-  core of their genomes. In 275 vertebrate taxa with census estimates,
-  typical heterozygosity rises with census
-  size while the upper edge changes much less. We call this pattern
+  *Abstract.* Census estimates for the plains spadefoot toad and
+  Antarctic lanternfish differ by over seven orders of magnitude, yet
+  both have about 1.5% heterozygosity in their aligned cores. Across
+  275 vertebrate taxa with census estimates, typical heterozygosity
+  rises while the upper edge changes much less. We call this pattern
   Lewontin's Plateau. We propose that meiotic recombination could
   generate a limit on diversity: a GC-rich donor segment may support
-  more persistent pairing with newly synthesized DNA, favoring
-  transmission of a contiguous haplotype. Single-site GC-biased gene
-  conversion is the tractable limit of this tract-level process; for an
-  isolated polymorphism, mutation replenishes the alleles that biased
-  transmission removes. Can an allele with no GC advantage of its own
-  acquire a transmission bias from its surrounding sequence? Using
-  observed heterozygote spacing and a human noncrossover tract-length
-  distribution, we estimate that a modeled tract covering a
-  GC-conserving site reaches a GC-changing difference on each side with
-  median probability 0.21 across 514 survey entries, compared with 0.09
-  under homogeneous random spacing. This is geometric opportunity, not
-  evidence of biased transmission. Whether repeated biased transmission
-  reduces total diversity enough to explain the plateau remains open.
+  persistent pairing with newly synthesized DNA, favoring transmission
+  of a contiguous haplotype. Single-site GC-biased gene conversion is
+  its tractable limit; for an isolated polymorphism, mutation
+  replenishes the alleles that biased transmission removes. Can an
+  allele with no GC advantage of its own acquire a transmission bias
+  from its surrounding sequence? Using observed heterozygote spacing
+  and a human noncrossover tract distribution, we estimate that a
+  modeled tract covering a GC-conserving site reaches a GC-changing
+  difference on each side with median probability 0.21 across 514
+  survey entries, compared with 0.09 under homogeneous random spacing.
+  A minority of W/S variants have their local A/T allele on the
+  GC-richer tract, opposing the single-site direction. Whether
+  repeated biased transmission reduces total diversity enough to
+  explain the plateau remains open.
 ]
 
 #text(size: 9pt, fill: luma(90))[Keywords: Lewontin's paradox of variation; nucleotide diversity; GC-biased gene conversion; effective population size; census size; vertebrate genomes; population genomics]
@@ -482,20 +482,76 @@ all distances to conservative versus permissive integer bin edges gives
 0.190 and 0.241 under the primary mixture. These sensitivities are not
 confidence intervals (Supplementary Results).
 
-An exploratory local-phase pilot dated 13 December 2026 then asked
-whether the GC alleles in multi-W/S windows occur on one path more often
-than a matched fair-swap reference predicts. In 15 entries with
-maternal/paternal haplotype labels (14 with two directions and one with
-one direction), all 15 showed an
-excess of complete one-path GC contrast: the median was 0.308 of
-multi-W/S windows, against 0.289 under independent fair swaps. The
-normalized pair-sign product was positive in all 15 entries in both
-replicate draws (median 0.024, range 0.008–0.169). This is local
-arrangement, not transmission direction. Retention was incomplete
-(median 0.69, range 0.39–0.82), and assembly error, demography and local
-GC structure can also create sign correlation. The pilot establishes
-that phase changes the configuration presented to the proposed
-mechanism; it does not estimate biased transmission.
+An initial draw-level summary gives the scale of the configuration.
+Across the 15 maternal/paternal-labelled entries, a median 31.0% of
+retained windows contained at least one W/S difference and 14.7%
+contained at least two; 27.3% had a nonzero net GC difference, rising to
+72.1% among multi-W/S windows and 70.1% for the long component alone.
+Net nonzero contrast correlates with core W/S density (Spearman
+$rho = 0.946$), but the exact fair-swap reference has the same
+correlation, so much of this trend is geometric. These are censored,
+model-based window fractions, not fractions of the genome under
+selection.
+
+== Directional exposure of individual alleles
+
+A nonzero $|D|$ says that a tract has a GC contrast; it does not say
+which allele benefits. For each heterozygous variant $i$, we therefore
+orient the contrast to one focal allele and estimate
+$B_i = P(D_i > 0 | i in T) - P(D_i < 0 | i in T)$. For an A/T or C/G
+variant the absolute value is independent of the chosen allele. For a
+W/S variant we orient to the local W allele, so $B_i > 0$ means that W sits on the GC-richer
+tract and the tract-level direction opposes the single-site direction.
+We also calculate the linear response
+$B_i^"lin" = sum_j s_(i j) K(|x_i-x_j|)$ and a bounded response
+$B_i^"sat" = D_i \/ (1+|D_i|)$ (Methods).
+
+The expanded local-exposure analysis covers 125 explicitly
+haplotype-labelled assembly pairs: 15 maternal/paternal and 110
+haplotype 1/2 entries. Pseudohaplotype and other assembly classes are
+not in this estimate; in particular, neither flagship species is in
+these 125 entries. Across the entries, the median per-entry mean
+absolute signed exposure for GC-conserving variants is 0.22. Their median mean-squared signed
+exposure is 0.1004, against 0.1001 under a local permutation that
+preserves regional GC counts and variant positions; the correlation
+with W/S density is $rho = 0.867$, against $0.856$ under local
+permutation, so a large part of the exposure is geometric. The response
+matters:
+GC-conserving linear exposure is slightly higher than the local
+permutation reference (median 0.846 versus 0.834), whereas W/S exposure
+is lower (sign 0.748 versus 0.785; linear 2.069 versus 2.338).
+
+The subset in which the local W allele sits on the GC-richer tract is
+the direct challenge to a focal-only rule. On sampled-tract-complete
+sites, the sign response gives 2.31%, compared with 1.79% under local
+permutation. On all callable core positions, the run-local linear
+response gives 7.41%, compared with 4.80% under local permutation.
+Point estimates of this opposition exceed the reference in every entry;
+5-Mb block-bootstrap intervals exclude zero for 122/125 sign responses
+and 125/125 linear responses. The fraction increases with W/S density
+(Spearman $rho = 0.75$ for the sign response and $0.44$ for the linear response).
+The sign and linear responses also give opposite density trends for
+W/S mean squared exposure ($rho = -0.856$ and $+0.313$); they should
+not be treated as interchangeable.
+
+#figure(
+  placement: top,
+  image("results/vgp500/v1/figs/fig05_exposure.pdf", width: 100%),
+  caption: [Potential tract-mediated directional exposure of individual
+  alleles. _A:_ distributions of per-site $|B_i|$ estimates for
+  GC-conserving and GC-changing variants, with the local sign-permutation
+  reference; bands are interquartile ranges across entries. _B:_ mean
+  squared signed exposure against core W/S density, with the local
+  permutation reference in grey. _C:_ the fraction of W/S variants whose
+  local A/T allele is on the GC-richer tract, for sign and linear
+  responses; this is the subset opposing the single-site direction.
+  The sign calculation uses sampled-tract-complete sites; the linear
+  calculation uses all callable core positions.
+  _D:_ sensitivity of the run-local linear response to the tract-length
+  model, relative to the human mixture. Each point is one tract-model
+  ratio for one of the 125 haplotype-labelled entries. Exposure is not a
+  transmission measurement.],
+) <fig_exposure>
 
 = Discussion
 
@@ -513,9 +569,9 @@ class slopes are compatible with shared genealogies under several
 mechanisms, including shared demography and background selection. To
 explain the plateau, repeated biased transmission must ultimately limit
 the accumulation of pairwise differences across both classes as
-effective size grows. The opportunity statistic measures the required
-spatial configuration; it does not quantify the resulting reduction in
-diversity. Even real passenger bias can cancel as linkage changes. Its long-term
+effective size grows. The opportunity and directional-exposure statistics measure the
+configurations in which a tract-level mechanism could act; neither
+quantifies transmission or the resulting reduction in diversity. Even real passenger bias can cancel as linkage changes. Its long-term
 influence on genealogies and the height of a genome-wide diversity
 limit still needs quantitative explanation.
 
@@ -802,49 +858,69 @@ plateau fit enters either calculation. Conservative and permissive
 integer bin-edge assignments, and alternative human tract-length
 mixtures, are sensitivity analyses, not confidence intervals.
 
-== Local phase pilot
+== Directional exposure and local phase
 
-An exploratory local-phase pilot (13 December 2026) reused the same
-one-to-one PAFs and current-PAF core masks without realignment. At each
-A/T or C/G focal site, independent geometric failure counts were drawn
-for the two tract components and combined with weight
-$f_j m_j \/ E[L]$. A draw was retained only if the entire candidate
-interval lay in one contiguous, unmasked, ungapped core run of one PAF
-record. Missing or ambiguous sequence, indels, non-core windows and
-record boundaries break a run. Retention is therefore part of the
-estimand, and any-W/S and two-sided baselines were recomputed from the
-same retained draws rather than compared with the uncensored 0.490.
+The phase pilot reused the same one-to-one PAFs and current-PAF core
+masks without realignment. At each W/S difference $j$, $s_(i j) = +1$
+if the query carries G/C and $-1$ if the target does. A sampled tract
+containing focal variant $i$ has $D_i = sum_j s_(i j)$, the GC-count
+contrast between the two haplotypes. For a W/S focal variant we orient
+$D_i$ to the local W allele, written $D_i^W$, so a positive value puts
+W on the GC-richer tract. For A/T and C/G variants the homolog label is
+arbitrary and we use $|B_i|$.
 
-At each W/S difference, the query carries the signed value
-$s_i = +1$ if it carries G/C and $-1$ if the target does. For a
-candidate interval, $N$ is the number of W/S differences,
-$D = sum_i s_i$, and $0 <= |D| <= N$. Exchanging homolog labels negates
-$D$ and preserves $|D|$; no donor or ancestral state is inferred.
-Complete cancellation is $D = 0$ among intervals with $N >= 2$. The
-matched reference keeps the focal position, genotypes, variant
-positions, sampled boundaries and $N$ fixed while swapping W/S alleles
-between paths independently and fairly. Its exact tie probability is
-zero for odd $N$ and $binom(N, N \/ 2) 2^(-N)$ for even $N$, and its
-probability that all signs agree is $2^(1-N)$. A pair-weighted sign
-correlation is
-$ [sum w(D^2 - N)] \/ [sum w N(N-1)]$, where $w$ is the window's
-component-mixture weight and the sums are over windows. Its expectation
-is zero under that reference and its value is one for complete one-path
-contrast.
+For the sign response, the directional exposure is
+$B_i = P(D_i > 0 | i in T) - P(D_i < 0 | i in T)$, or the corresponding
+W-oriented quantity for a W/S variant. We also report the saturated
+response $B_i^"sat" = D_i \/ (1+|D_i|)$ and the linear response
+$B_i^"lin" = sum_j s_(i j) K(|x_i - x_j|)$, where $K$ is the same tract
+kernel used for co-coverage. The linear sum uses callable core differences in the
+same PAF record, with no tract-span rejection; it is a run-local
+approximation because differences beyond a callable run and in masked
+sequence are not observed. Edge margins of 5 and 20 kb change it
+substantially and are reported as sensitivity analyses, not hidden.
+For the sign and saturated responses, the full tract must lie in one
+contiguous, unmasked, ungapped core run of one record. Missing or
+ambiguous sequence, indels, non-core windows and record boundaries
+break a run.
 
-The pilot has 15 entries with maternal/paternal haplotype labels, not
-parent–offspring trios; 14 have two directions and one has one
-direction. Two seeds and replicate counts (1729 with two
-draws; 4513 with eight) test simulation stability. All 15 entries have
-a positive sign correlation in both runs, and all 15 have more
-one-path-contrast windows than their matched reference in both runs.
-This is an exploratory descriptive result, not a transmission
-estimate or independent population sample. Local switch-error evidence,
-long-range phase beyond callable runs, phylogenetic dependence and
-block-scale uncertainty remain to be assessed. Source and commands:
-`analysis/phase/README.md`; compact outputs:
-`results/vgp500/v1/phase_pilot/parents.entries.tsv`,
-`parents-seed4513.entries.tsv`, and `fig_s_phase_pilot.pdf`.
+The sign and saturating responses are estimated from 16 independent
+draws per component per site, stratified by component and combined with
+the length-biased weights $f_j m_j \/ E[L]$. Their mean square is
+estimated from cross-products between distinct draws, avoiding the
+upward bias of squaring a one-draw mean. Per-site $|B_i|$ histograms
+remain finite-draw estimates and are described separately from the
+mean-square statistic. The direct linear response needs no sampling and
+is evaluated on all callable positions and, for like-for-like
+comparison, on the same complete sites as the sign response.
+
+Four tract models are retained: human two-component, short-only,
+long-shift and mean-only. The 125-entry estimate uses the
+maternal/paternal and haplotype 1/2 classes only. The 302
+pseudohaplotype and 100 other pairs are separate assembly classes and
+are not pooled into it; both flagship species belong to the
+pseudohaplotype class. Attempt-level retention is 70–80% for the
+16.9-bp component, 13–17% for the 724.7-bp component and 67–77% for the
+20.6-bp component. Complete two-draw site fractions are consequently
+model-dependent. The median human-model complete fraction is 47% for
+GC-conserving variants and 54% for W/S variants; ranges across entries
+are 8–77% and 9–83%. Censoring is part of the estimand, and inferred
+components are never silently reweighted after selection.
+
+The local-null model permutes the signs of W/S differences within blocks
+of 20 consecutive W/S variants inside 5-Mb genomic blocks. It preserves
+W/S positions, variant density, regional GC counts and the focal
+genotype, while destroying phase order at that scale. A separate
+independent fair-swap reference is retained for the earlier pair-sign
+summary. Null-block sizes 5, 20 and 100 give the same qualitative
+contrasts on the 15-entry pilot. Uncertainty is estimated by resampling
+5-Mb blocks within each entry (200 replicates); this is genomic-block
+uncertainty, not population, phylogenetic or assembly-class uncertainty.
+Source, tests and exact commands:
+`analysis/phase2/README.md`. Compact outputs:
+`results/vgp500/v1/phase2_pilot/hap125/phase2_entries.tsv`,
+`phase2_response_summary.tsv`, `phase2_retention.tsv`,
+`phase2_bootstrap.tsv`, and `null_block_sensitivity.tsv`.
 
 == Census-axis substitution fit
 

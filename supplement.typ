@@ -554,6 +554,91 @@ replication.
   `analysis/fig18_tract_opportunity.R`.],
 ) <fig_tract_baseline>
 
+== Directional exposure of individual alleles
+
+The phase-2 probe retains signed information for each focal variant.
+At a W/S variant the contrast is oriented to the local W allele. At an
+A/T or C/G variant the homolog label is arbitrary and absolute exposure
+is used. The sign and linear responses are distinct: the former is a
+probability difference in $\[-1,1\]$, while the latter is an expected
+GC-count contrast with the tract kernel and has units of GC bases. The
+saturated response $D \/ (1+|D|)$ is a bounded sensitivity.
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto, auto, auto),
+    align: (left, right, right, right, right, right),
+    table.header([*class/response*], [*mean $|B|$*], [*observed $B^2$*], [*local-null $B^2$*], [*linear $B^2$*], [*local-null linear $B^2$*]),
+    [A/T], [0.221], [0.100], [0.100], [0.847], [0.825],
+    [C/G], [0.227], [0.103], [0.103], [0.842], [0.831],
+    [GC-conserving, combined], [0.223], [0.100], [0.100], [0.846], [0.834],
+    [W/S, W-oriented], [0.837], [0.748], [0.785], [2.069], [2.338],
+  ),
+  caption: [Exposure summaries over 125 haplotype-labelled entries, human
+  tract mixture. Sign $|B|$ is the mean per-entry absolute signed
+  response. Squared responses are means of independent-draw U-statistics.
+  Linear values are run-local and are not on the sign response's scale.
+  `analysis/phase2/key_metrics.py`;
+  `results/vgp500/v1/phase2_pilot/hap125/phase2_response_summary.tsv`.],
+) <tab_response_metrics>
+
+The direct opposition to single-site gBGC is the subset in which the
+local W allele lies on the GC-richer tract. It is uncommon but not
+negligible, and it is more frequent than the local permutation
+reference in every entry:
+
+#figure(
+  table(
+    columns: (auto, auto, auto),
+    align: (left, right, right),
+    table.header([*response*], [*observed median*], [*local-null median*]),
+    [sign, $B_i > 0$], [2.31%], [1.79%],
+    [linear, $B_i > 0$], [7.41%], [4.80%],
+  ),
+  caption: [W/S variants whose local W allele is on the GC-richer tract.
+  Sign probabilities use sampled-tract-complete sites; the run-local
+  linear statistic uses all callable positions. Ranges across entries
+  are 0.3--7.1% (sign) and 2.2--14.4% (linear); every observed value
+  exceeds its matched local-null value. `phase2_entries.tsv`.],
+) <tab_ws_opposition>
+
+The local null permutes W/S signs within 20 consecutive W/S variants
+inside 5-Mb blocks, preserving positions, regional GC counts and the
+focal genotype. Repeating the analysis with 5 or 100 W/S variants per
+permutation block on the 15-entry subset leaves the directions intact:
+W/S mean square remains below the null, while GC-conserving linear
+exposure remains slightly above it. The independent fair-swap reference
+removes regional GC asymmetry and answers a different question; its
+positive pair-sign result must not be confused with a test of local
+phase organization.
+
+The direct linear response is run-local and cannot be interpreted as a
+genome-wide exposure. In a separate 15-entry maternal/paternal
+sensitivity with eight draws per component, restricting it to sites at
+least 5 or 20 kb from callable-run edges changes median linear $B^2$
+for A/T variants from 0.798 to 0.115 and 0.116, for C/G variants from
+0.747 to 0.122 and 0.087, and for W/S variants from 1.993 to 1.140 and
+1.139. Median callable W/S counts fall from 5.34 million to 38,438 and
+1,310. Those large changes are a warning, not a calibration: long
+callable runs are a small, selected subset. The sign and saturating
+responses use only fully contained tracts, and their complete-site
+fractions are reported separately. The linear calculation is a
+sensitivity, not a replacement for the censored tract analysis
+(`edge_sensitivity.tsv`).
+
+Block-bootstrap intervals (5 Mb blocks, 200 replicates within entry)
+quantify local genomic heterogeneity, not population or phylogenetic
+uncertainty. The W/S sign-response $B^2$ contrast is negative in all
+125 entries and all 125 block-bootstrap intervals exclude zero. The
+W/S linear-$B^2$ contrast is negative in 123 entries, with 123 intervals
+excluding zero. The sign-opposition fraction is higher than the local
+null in all 125 entries, with 122 intervals excluding zero; the linear
+opposition fraction is higher in all 125, and all 125 intervals exclude
+zero. For GC-conserving sign $B^2$, only 32 intervals are positive and
+21 negative, consistent with the near-zero median contrast. The
+intervals and exact-site counts are in
+`results/vgp500/v1/phase2_pilot/hap125/phase2_bootstrap.tsv`.
+
 == A test against compiled cross-species data
 
 Using Buffalo's (2021) combined dataset of 172 metazoan taxa (census

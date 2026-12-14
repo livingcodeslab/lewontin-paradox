@@ -738,6 +738,23 @@ vertebrates + five non-vertebrates + the same unresolved. The
 conversion/bias point-estimate range is 0.00635–0.00812; [0.004, 0.018]
 is the wider sensitivity interval, not a confidence interval.
 
+W8. Directional-exposure extension. A new per-site signed probe
+estimates B_i = P(D>0)-P(D<0), its mean square from independent-draw
+U-statistics, a linear run-local kernel response, and a bounded
+D/(1+|D|) response. It covers 125 haplotype-labelled pairs (15
+maternal/paternal + 110 numbered), with component-specific censoring,
+local 20-W/S-sign-permutation nulls (5/100 sensitivity), 5-Mb block
+bootstrap, and separate A/T, C/G and W/S orientation. GC-conserving
+signed exposure is common (median entry mean |B| .22) and nearly
+identical to the local null. W/S sites whose local W allele is on the
+GC-richer tract are more frequent than the local null in all 125 entries
+(sign 2.31% vs 1.79%; linear 7.41% vs 4.80%). W/S mean-square exposure
+is below the local null in all 125 (sign) and 123/125 (linear); response
+direction must not be conflated. Run-local linear truncation is severe
+at 5/20 kb margins and is labeled a sensitivity, not a genome-wide
+estimate. Figure 5 is the new empirical centerpiece; old phase-pair
+summaries remain a sensitivity baseline.
+
 W7. Local-phase revision: the central question is now whether an allele
 with no intrinsic GC advantage can acquire bias from its surroundings.
 The two-sided result uses the same joint histograms: median 0.213 over

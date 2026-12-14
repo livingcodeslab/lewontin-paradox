@@ -20,13 +20,15 @@ repair, a GC-richer donor segment may support more persistent pairing
 with newly synthesized DNA after synthesis begins. Resistance to
 disruption could favor transmission of a contiguous haplotype.
 Single-site GC-biased gene conversion is the analytically tractable
-limit of that tract-level process. For an isolated
-GC-changing polymorphism, mutation opposing biased transmission bounds
-expected heterozygosity at stationarity. Across the genome, observed
-variant spacing and a human noncrossover tract-length distribution give
-a median 0.49 probability that a tract covering a GC-conserving
-heterozygote also covers a GC-changing one, against 0.24 under random
-spacing. This is geometric opportunity, not evidence of biased
+limit of that tract-level process. For an isolated GC-changing polymorphism,
+mutation opposing biased transmission bounds expected heterozygosity at
+stationarity. Across the genome, observed variant spacing and a human
+noncrossover tract-length distribution give a median 0.21 probability
+that a tract covering a GC-conserving site also reaches a GC-changing
+difference on each side, against 0.09 under random spacing. A signed
+per-allele analysis further finds a minority of W/S variants whose
+local A/T allele is on the GC-richer tract, opposing the single-site
+direction. These are geometric and phase exposures, not measurements of
 transmission. We specify the phase- and background-controlled
 transmission observation that would test the proposed source of bias.
 The algebra is machine-checked in Lean 4 with its assumptions explicit;
