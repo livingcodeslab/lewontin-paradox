@@ -1,0 +1,181 @@
+null_block	species	model	all_delta	complete_delta
+20	Gopherus flavomarginatus (Mexican gopher tortoise)	human_2comp	-8.100837067304134e-05	0.000467469750200733
+20	Gopherus flavomarginatus (Mexican gopher tortoise)	short_only	-0.0007510997051551893	-0.0014795128463387375
+20	Gopherus flavomarginatus (Mexican gopher tortoise)	long_shift	0.0009434820578380076	0.001490906282064497
+20	Gopherus flavomarginatus (Mexican gopher tortoise)	mean_only	-0.0002906398621340678	-0.0011422298254855079
+20	Dendropsophus ebraccatus (hourglass treefrog)	human_2comp	0.030727548568802998	0.02150410501792055
+20	Dendropsophus ebraccatus (hourglass treefrog)	short_only	0.03597961463004573	0.037348988250988535
+20	Dendropsophus ebraccatus (hourglass treefrog)	long_shift	0.02269776049041039	0.01777607800174552
+20	Dendropsophus ebraccatus (hourglass treefrog)	mean_only	0.035247464722810484	0.036719013380475785
+20	Rissa tridactyla (black-legged kittiwake)	human_2comp	0.0035942094795493595	0.00028793960324025036
+20	Rissa tridactyla (black-legged kittiwake)	short_only	0.0026382786544714154	0.00210168446577641
+20	Rissa tridactyla (black-legged kittiwake)	long_shift	0.005055714696154068	0.002483853282804205
+20	Rissa tridactyla (black-legged kittiwake)	mean_only	0.0033331358708788006	0.002692537452764654
+20	Grus americana (Whooping crane)	human_2comp	0.002476702524152108	0.0012901601321242406
+20	Grus americana (Whooping crane)	short_only	0.0008032633495949071	0.00022219145137714058
+20	Grus americana (Whooping crane)	long_shift	0.0050351931785821424	0.0034913391061168753
+20	Grus americana (Whooping crane)	mean_only	0.0017249584035674559	0.00094958855118632
+20	Columba livia (rock pigeon)	human_2comp	0.0027488445357406466	-0.00026269816742008345
+20	Columba livia (rock pigeon)	short_only	0.001952043388067315	0.001482906027612918
+20	Columba livia (rock pigeon)	long_shift	0.003967059288385588	0.0015743788223590016
+20	Columba livia (rock pigeon)	mean_only	0.0027642121029716193	0.002183137203855212
+20	Camelus dromedarius (Arabian camel)	human_2comp	0.008344423288789926	0.0031139385104272943
+20	Camelus dromedarius (Arabian camel)	short_only	0.007977937986858308	0.007518834478615455
+20	Camelus dromedarius (Arabian camel)	long_shift	0.008904735987335322	0.0045338888346042605
+20	Camelus dromedarius (Arabian camel)	mean_only	0.008554017816926773	0.008123311667914468
+20	Equus caballus (horse)	human_2comp	-0.0034469722550678483	4.2252420809685276e-05
+20	Equus caballus (horse)	short_only	-0.005654970915266677	-0.006095369829783648
+20	Equus caballus (horse)	long_shift	-7.120334589227895e-05	0.002787338129923267
+20	Equus caballus (horse)	mean_only	-0.00487850402139256	-0.005359260522759257
+20	Anolis sagrei (brown anole)	human_2comp	0.011163156138033425	0.0027603043310129305
+20	Anolis sagrei (brown anole)	short_only	0.012771012115542435	0.011709908013934678
+20	Anolis sagrei (brown anole)	long_shift	0.008704934438372947	0.003004508414419238
+20	Anolis sagrei (brown anole)	mean_only	0.013235406593951504	0.011848025619898062
+20	Xenopus petersii (Peter's clawed frog)	human_2comp	0.01566191373166559	0.009788176655664005
+20	Xenopus petersii (Peter's clawed frog)	short_only	0.018409998496640823	0.01811505443631467
+20	Xenopus petersii (Peter's clawed frog)	long_shift	0.01146041702046574	0.007796322583921711
+20	Xenopus petersii (Peter's clawed frog)	mean_only	0.018181696049052842	0.017714079970104102
+20	Engystomops pustulosus (Tungara frog)	human_2comp	0.017495496666910304	0.014313194557412867
+20	Engystomops pustulosus (Tungara frog)	short_only	0.020420811112476178	0.020440224102981963
+20	Engystomops pustulosus (Tungara frog)	long_shift	0.013023036726680148	0.012216462681769125
+20	Engystomops pustulosus (Tungara frog)	mean_only	0.01990303923072001	0.019830139579231743
+20	Lycaon pictus (African hunting dog)	human_2comp	0.012909085015926358	0.004683158319177982
+20	Lycaon pictus (African hunting dog)	short_only	0.014147330222891163	0.013820350152843996
+20	Lycaon pictus (African hunting dog)	long_shift	0.011015954486828017	0.004796763134776061
+20	Lycaon pictus (African hunting dog)	mean_only	0.01450120464711202	0.014029500349677315
+20	Lonchura striata (white-rumped munia)	human_2comp	0.011168149854998477	0.003921169845056527
+20	Lonchura striata (white-rumped munia)	short_only	0.011893542347429564	0.011516482677974782
+20	Lonchura striata (white-rumped munia)	long_shift	0.010059110494208712	0.004670853034002054
+20	Lonchura striata (white-rumped munia)	mean_only	0.01253246320424517	0.011990223553161483
+20	Dama dama (fallow deer)	human_2comp	0.00471559645443187	0.0022213708715690395
+20	Dama dama (fallow deer)	short_only	0.004205077463178997	0.003626670210117089
+20	Dama dama (fallow deer)	long_shift	0.005496119635906238	0.0032568095968028565
+20	Dama dama (fallow deer)	mean_only	0.004652971603826828	0.004112659076463299
+20	Coilia mystus (Osbeck's grenadier anchovy)	human_2comp	0.01831842113529203	0.011852987683444116
+20	Coilia mystus (Osbeck's grenadier anchovy)	short_only	0.021353056493138345	0.0236001849884504
+20	Coilia mystus (Osbeck's grenadier anchovy)	long_shift	0.013678822445170713	0.0101294029982133
+20	Coilia mystus (Osbeck's grenadier anchovy)	mean_only	0.021854021116274325	0.024723037682883087
+20	Taeniopygia guttata (zebra finch)	human_2comp	0.009230891949540077	0.00419685897855504
+20	Taeniopygia guttata (zebra finch)	short_only	0.009942369059808609	0.009414342227619166
+20	Taeniopygia guttata (zebra finch)	long_shift	0.008143127562869612	0.004587029188414693
+20	Taeniopygia guttata (zebra finch)	mean_only	0.010811939054158337	0.010110052143461612
+5	Gopherus flavomarginatus (Mexican gopher tortoise)	human_2comp	-0.0005213616815615829	0.0007046819564549001
+5	Gopherus flavomarginatus (Mexican gopher tortoise)	short_only	-0.001020650352701491	-0.0015371210381649458
+5	Gopherus flavomarginatus (Mexican gopher tortoise)	long_shift	0.0002419916681601908	0.0012293135054672888
+5	Gopherus flavomarginatus (Mexican gopher tortoise)	mean_only	-0.00060916398890698	-0.0011484343737830915
+5	Dendropsophus ebraccatus (hourglass treefrog)	human_2comp	0.017729928075002066	0.014603608762241871
+5	Dendropsophus ebraccatus (hourglass treefrog)	short_only	0.02104060898283322	0.02158836223995153
+5	Dendropsophus ebraccatus (hourglass treefrog)	long_shift	0.012668288374689807	0.011304039574334235
+5	Dendropsophus ebraccatus (hourglass treefrog)	mean_only	0.020172825534356287	0.02076806964725897
+5	Rissa tridactyla (black-legged kittiwake)	human_2comp	0.0005086936310403356	-0.000646934975821134
+5	Rissa tridactyla (black-legged kittiwake)	short_only	-3.478920246258177e-05	-0.00035592512943605215
+5	Rissa tridactyla (black-legged kittiwake)	long_shift	0.0013396146298394473	0.0005648770478348109
+5	Rissa tridactyla (black-legged kittiwake)	mean_only	0.00034354697002747514	-2.768137346720323e-05
+5	Grus americana (Whooping crane)	human_2comp	-8.475816554565085e-05	0.00027133600214335196
+5	Grus americana (Whooping crane)	short_only	-0.0011000219984296233	-0.00148160876148129
+5	Grus americana (Whooping crane)	long_shift	0.0014674602045563478	0.0015432569154885112
+5	Grus americana (Whooping crane)	mean_only	-0.0004690501789512691	-0.0009653005349972155
+5	Columba livia (rock pigeon)	human_2comp	-0.00010341038184225049	-0.0013159096497212808
+5	Columba livia (rock pigeon)	short_only	-0.0004758838482772365	-0.0007878118780266785
+5	Columba livia (rock pigeon)	long_shift	0.000466057512444662	-0.00044232906437291497
+5	Columba livia (rock pigeon)	mean_only	-3.038049967840628e-05	-0.0003632007822262917
+5	Camelus dromedarius (Arabian camel)	human_2comp	0.004118315701568509	0.0018307022178285504
+5	Camelus dromedarius (Arabian camel)	short_only	0.003837763794459992	0.003527289537925249
+5	Camelus dromedarius (Arabian camel)	long_shift	0.004547246398822091	0.002777339174058646
+5	Camelus dromedarius (Arabian camel)	mean_only	0.004115131896806901	0.003782060010143251
+5	Equus caballus (horse)	human_2comp	-0.0030704064904629735	-0.0009728314475359046
+5	Equus caballus (horse)	short_only	-0.004322365442933407	-0.004656128104805424
+5	Equus caballus (horse)	long_shift	-0.0011563092656983187	0.00037793365392024825
+5	Equus caballus (horse)	mean_only	-0.0037327334699939207	-0.004089814286805771
+5	Anolis sagrei (brown anole)	human_2comp	0.004268070784192668	0.0012636050295260493
+5	Anolis sagrei (brown anole)	short_only	0.004989839698885223	0.004277592066975089
+5	Anolis sagrei (brown anole)	long_shift	0.003164571444981279	0.0011911326893498941
+5	Anolis sagrei (brown anole)	mean_only	0.0051315023552747085	0.00427081322793077
+5	Xenopus petersii (Peter's clawed frog)	human_2comp	0.009193634977122	0.0066760560580325645
+5	Xenopus petersii (Peter's clawed frog)	short_only	0.01094923657226432	0.010671321737951045
+5	Xenopus petersii (Peter's clawed frog)	long_shift	0.006509527695318651	0.0050086246268608026
+5	Xenopus petersii (Peter's clawed frog)	mean_only	0.010567342267487678	0.010196010646518427
+5	Engystomops pustulosus (Tungara frog)	human_2comp	0.01064501132152218	0.009171741750673812
+5	Engystomops pustulosus (Tungara frog)	short_only	0.012715044528935016	0.012644970653938437
+5	Engystomops pustulosus (Tungara frog)	long_shift	0.007480175278650858	0.006769067925592065
+5	Engystomops pustulosus (Tungara frog)	mean_only	0.012032938751659339	0.011908603064461731
+5	Lycaon pictus (African hunting dog)	human_2comp	0.007216218533127483	0.0038310931269323056
+5	Lycaon pictus (African hunting dog)	short_only	0.007702769232473594	0.007431458061033069
+5	Lycaon pictus (African hunting dog)	long_shift	0.006472340036269175	0.004008170595580118
+5	Lycaon pictus (African hunting dog)	mean_only	0.007927070928954505	0.007541213447091799
+5	Lonchura striata (white-rumped munia)	human_2comp	0.005079363105550794	0.0016750229127773242
+5	Lonchura striata (white-rumped munia)	short_only	0.005680244248478461	0.005360244041915596
+5	Lonchura striata (white-rumped munia)	long_shift	0.004160686878199815	0.0017568642763683417
+5	Lonchura striata (white-rumped munia)	mean_only	0.005891065153051489	0.005514310720253102
+5	Dama dama (fallow deer)	human_2comp	0.0017599942648374167	0.0011796769400360674
+5	Dama dama (fallow deer)	short_only	0.001545666843653537	0.0011576086162037313
+5	Dama dama (fallow deer)	long_shift	0.002087675553578805	0.0014437975316032858
+5	Dama dama (fallow deer)	mean_only	0.0017711740150367916	0.0013896011977820866
+5	Coilia mystus (Osbeck's grenadier anchovy)	human_2comp	0.008575359223643053	0.006685408788260183
+5	Coilia mystus (Osbeck's grenadier anchovy)	short_only	0.010148417634467943	0.011091818427381384
+5	Coilia mystus (Osbeck's grenadier anchovy)	long_shift	0.006170338889482929	0.005069400054094952
+5	Coilia mystus (Osbeck's grenadier anchovy)	mean_only	0.010213103716567584	0.011336518253304728
+5	Taeniopygia guttata (zebra finch)	human_2comp	0.003958439840816785	0.0015645118722675821
+5	Taeniopygia guttata (zebra finch)	short_only	0.004488344141662104	0.004072401766705536
+5	Taeniopygia guttata (zebra finch)	long_shift	0.0031482788131158568	0.0015419022708691443
+5	Taeniopygia guttata (zebra finch)	mean_only	0.0048608439800339465	0.004373820916700577
+100	Gopherus flavomarginatus (Mexican gopher tortoise)	human_2comp	0.0006832287508689028	0.0015424969926629561
+100	Gopherus flavomarginatus (Mexican gopher tortoise)	short_only	-0.0003185088230652777	-0.0010226888520210586
+100	Gopherus flavomarginatus (Mexican gopher tortoise)	long_shift	0.0022147670704808498	0.003420144022596938
+100	Gopherus flavomarginatus (Mexican gopher tortoise)	mean_only	0.0001959365582830941	-0.000631637783441219
+100	Dendropsophus ebraccatus (hourglass treefrog)	human_2comp	0.03187161548098727	0.02299028929980107
+100	Dendropsophus ebraccatus (hourglass treefrog)	short_only	0.03709997889313654	0.03854280625688
+100	Dendropsophus ebraccatus (hourglass treefrog)	long_shift	0.023878065950969196	0.019630665462553543
+100	Dendropsophus ebraccatus (hourglass treefrog)	mean_only	0.03650593580473305	0.03814771500401282
+100	Rissa tridactyla (black-legged kittiwake)	human_2comp	0.004371590165844985	0.0007494867185842136
+100	Rissa tridactyla (black-legged kittiwake)	short_only	0.0031767962733477706	0.0026622739018233865
+100	Rissa tridactyla (black-legged kittiwake)	long_shift	0.0061982887720988256	0.0032203007412974216
+100	Rissa tridactyla (black-legged kittiwake)	mean_only	0.003966676958716997	0.0033726912503349027
+100	Grus americana (Whooping crane)	human_2comp	0.002239726653452845	0.0010758849212602062
+100	Grus americana (Whooping crane)	short_only	0.0004106899416778109	-0.00027235341167397564
+100	Grus americana (Whooping crane)	long_shift	0.005036107546487534	0.0036150600511806186
+100	Grus americana (Whooping crane)	mean_only	0.0013277450127577861	0.0004875308718237381
+100	Columba livia (rock pigeon)	human_2comp	0.003914402891830537	0.00031554581250725633
+100	Columba livia (rock pigeon)	short_only	0.002917562976539889	0.002402715642904951
+100	Columba livia (rock pigeon)	long_shift	0.00543845327036796	0.002509605971391826
+100	Columba livia (rock pigeon)	mean_only	0.003860275577074912	0.003223949796878234
+100	Camelus dromedarius (Arabian camel)	human_2comp	0.008949676019855968	0.0029141739995846017
+100	Camelus dromedarius (Arabian camel)	short_only	0.008605627877045219	0.008274468288516967
+100	Camelus dromedarius (Arabian camel)	long_shift	0.009475684954562302	0.0042032302908923125
+100	Camelus dromedarius (Arabian camel)	mean_only	0.009276588162869137	0.008845450077562322
+100	Equus caballus (horse)	human_2comp	-0.0029544131672036844	0.0003653322891408184
+100	Equus caballus (horse)	short_only	-0.0052892752751871885	-0.005750316338447359
+100	Equus caballus (horse)	long_shift	0.0006153149551890724	0.0034494173585379873
+100	Equus caballus (horse)	mean_only	-0.004487908585113942	-0.005015218500558971
+100	Anolis sagrei (brown anole)	human_2comp	0.012084189925605449	0.003916326477190202
+100	Anolis sagrei (brown anole)	short_only	0.013687836757588556	0.01264967219423685
+100	Anolis sagrei (brown anole)	long_shift	0.009632403511762755	0.004319873621275283
+100	Anolis sagrei (brown anole)	mean_only	0.01424131905806636	0.01289452241042044
+100	Xenopus petersii (Peter's clawed frog)	human_2comp	0.016331074601421802	0.009777237906231306
+100	Xenopus petersii (Peter's clawed frog)	short_only	0.01914073494857349	0.018892474875465082
+100	Xenopus petersii (Peter's clawed frog)	long_shift	0.012035436104902875	0.00784903553572236
+100	Xenopus petersii (Peter's clawed frog)	mean_only	0.018981608569867303	0.018609098963980664
+100	Engystomops pustulosus (Tungara frog)	human_2comp	0.018726442603110183	0.01802090255221933
+100	Engystomops pustulosus (Tungara frog)	short_only	0.021309424489721174	0.02140307985702794
+100	Engystomops pustulosus (Tungara frog)	long_shift	0.01477736867345758	0.018322895652784776
+100	Engystomops pustulosus (Tungara frog)	mean_only	0.02091991113309355	0.020962155895470014
+100	Lycaon pictus (African hunting dog)	human_2comp	0.013396231521416224	0.004929306493500096
+100	Lycaon pictus (African hunting dog)	short_only	0.014573685003197445	0.014294788532008162
+100	Lycaon pictus (African hunting dog)	long_shift	0.011596044353046508	0.005363257574633629
+100	Lycaon pictus (African hunting dog)	mean_only	0.014919979602719069	0.01446584634068726
+100	Lonchura striata (white-rumped munia)	human_2comp	0.012415407169220405	0.00489295198377615
+100	Lonchura striata (white-rumped munia)	short_only	0.012854862087702035	0.01246931180941413
+100	Lonchura striata (white-rumped munia)	long_shift	0.011743532553910141	0.006183746910917387
+100	Lonchura striata (white-rumped munia)	mean_only	0.013619683698128382	0.01317400123788337
+100	Dama dama (fallow deer)	human_2comp	0.005477682917000015	0.0035778343951677893
+100	Dama dama (fallow deer)	short_only	0.004479765334619135	0.00407397318520708
+100	Dama dama (fallow deer)	long_shift	0.007003380920982627	0.005489353099086047
+100	Dama dama (fallow deer)	mean_only	0.005086854430295995	0.004495279546197883
+100	Coilia mystus (Osbeck's grenadier anchovy)	human_2comp	0.019655108395207233	0.013024301532675864
+100	Coilia mystus (Osbeck's grenadier anchovy)	short_only	0.02281899003809995	0.02531673290883263
+100	Coilia mystus (Osbeck's grenadier anchovy)	long_shift	0.01481790741543132	0.011195123901990067
+100	Coilia mystus (Osbeck's grenadier anchovy)	mean_only	0.023509519585167116	0.02673087668666252
+100	Taeniopygia guttata (zebra finch)	human_2comp	0.01053165543547152	0.0056160073116748865
+100	Taeniopygia guttata (zebra finch)	short_only	0.010966822230484174	0.01046261568029383
+100	Taeniopygia guttata (zebra finch)	long_shift	0.009866336853616042	0.006704968522388777
+100	Taeniopygia guttata (zebra finch)	mean_only	0.01200497408122625	0.011336235659090255

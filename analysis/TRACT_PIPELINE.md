@@ -104,6 +104,15 @@ python3 analysis/phase2/collect_class_sensitivity.py \
   results/vgp500/v1/phase2_pilot \
   --out results/vgp500/v1/phase2_pilot/class_sensitivity.tsv
 Rscript analysis/fig05_exposure.R results/vgp500/v1/phase2_pilot/hap125
+python3 analysis/phase2/reinforcement.py \
+  results/vgp500/v1/phase2_pilot \
+  --out-dir results/vgp500/v1/phase2_pilot/reinforcement
+python3 analysis/phase2/reinforcement_bootstrap.py \
+  results/vgp500/v1/phase2_pilot \
+  --out-dir results/vgp500/v1/phase2_pilot/reinforcement --samples 1000
+python3 analysis/phase2/test_reinforcement.py
+python3 analysis/phase2/verify_reinforcement.py
+Rscript analysis/figS_reinforcement.R
 ```
 
 `leave_one_out_q99.tsv` retains full species identities; the two wolves

@@ -167,6 +167,54 @@ and tract-length sensitivity. The three responses are distinct:
 sign(D), D/(1+|D|), and D. They should not be compared as if they had
 the same units.
 
+## Haplotypic reinforcement
+
+A complementary calculation asks whether the sequence surrounding a
+W/S variant reinforces the GC allele's local advantage rather than
+reversing it. The W-oriented linear response includes the focal W
+contribution $-1$ through $K(0)=1$. Removing it and reversing
+orientation gives
+
+```
+R_obs  = -1 - lin_meanB
+R_null = -1 - null_lin_meanB
+delta  = R_obs - R_null = null_lin_meanB - lin_meanB
+```
+
+For complete-site eligibility use `lin_complete_meanB` and
+`null_lin_complete_meanB`. The operation is exact for the existing
+run-local linear estimator and needs no new alignments or C-probe
+draws. It is not a transmission statistic.
+
+```bash
+python3 analysis/phase2/reinforcement.py \
+  results/vgp500/v1/phase2_pilot \
+  --out-dir results/vgp500/v1/phase2_pilot/reinforcement
+python3 analysis/phase2/reinforcement_bootstrap.py \
+  results/vgp500/v1/phase2_pilot \
+  --out-dir results/vgp500/v1/phase2_pilot/reinforcement --samples 1000
+python3 analysis/phase2/test_reinforcement.py
+python3 analysis/phase2/verify_reinforcement.py
+Rscript analysis/figS_reinforcement.R
+```
+
+The first command writes per-entry contrasts, four-model and
+complete-site summaries, model consistency, clade and retention
+stratifications, and permutation-block/edge sensitivities. The
+bootstrap reads `lin_all_sumB`, `lin_all_n`, `lin_complete_sumB` and
+`lin_complete_n` from the raw W/S block rows and resamples identical
+5-Mb blocks within assembly pair and alignment direction. It keeps
+reciprocal directions separate and reports direction-concordant
+intervals. All directions use 1,000 replicates; matrix operations are
+chunked for fragmented assemblies.
+
+The reinforcement output directory contains entry-level contrasts,
+class/model summaries, model consistency, clade and complete-fraction
+strata, null-block and edge summaries, and direction-level and
+summary bootstrap tables. `reinforcement_retention.tsv` uses the
+sampled-tract-complete fraction because the direct linear estimator's
+callable fraction is one at every W/S site.
+
 ## Interpretation boundary
 
 The measured object is **exposure**, not transmission. The local

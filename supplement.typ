@@ -698,13 +698,17 @@ counts are in `phase2_bootstrap.tsv` and `phase2_bootstrap_summary.tsv`.
 A fixed-site convergence check separates response thresholding from
 site eligibility. On the 15 maternal/paternal entries, a 64-draw run
 compares first-16 and all-64 responses on the same sites and tract
-spans. For the human model, the sign of the W/S sign-$B^2$ contrast,
-linear-$B^2$ contrast and both opposition contrasts is unchanged in all
-15 entries between 16 and 64 draws. The median absolute change in the
-sign-opposition contrast is 0.000026 (0.0026 percentage points). This
-does not remove the finite-draw uncertainty of an individual
-near-zero $B_i$; it supports the stability of the paired comparison,
-not a transmission claim (`phase2_convergence_summary.tsv`).
+spans. For the human model, the sign of the W/S sign-$B^2$ contrast
+and both opposition contrasts is unchanged in all 15 entries between
+16 and 64 draws. The C/G sign-$B^2$ contrast changes sign in two
+entries, so the stability claim is specific to the principal W/S
+comparisons. The median absolute change in the sign-opposition
+contrast is 0.000026 (0.0026 percentage points). The direct linear
+response is deterministic on the common callable sites and is not a
+draw-convergence check. These calculations do not remove the
+finite-draw uncertainty of an individual near-zero $B_i$; they support
+the stability of the paired comparison, not a transmission claim
+(`phase2_convergence_summary.tsv`).
 
 The remaining assembly classes are a stratified sensitivity, not
 additional observations to be pooled with the 125 haplotype-labelled
@@ -721,7 +725,7 @@ classes (`class_sensitivity.tsv`):
     align: (left, right, right, right, right, right, right),
     table.header([*assembly class*], [*pairs / entries*], [*GC mean $|B|$*], [*W/S sign $B^2$*], [*W/S linear $B^2$*], [*sign opposition*], [*linear opposition*]),
     [haplotype-labelled], [125 / 125], [0.222], [0.748 / 0.747], [2.069 / 2.014], [2.30 / 2.27%], [7.41 / 7.34%],
-    [pseudohaplotype], [302 / 301], [0.224], [0.757 / 0.755], [2.128 / 2.075], [2.19 / 2.28%], [7.10 / 7.19%],
+    [pseudohap.], [302 / 301], [0.224], [0.757 / 0.755], [2.128 / 2.075], [2.19 / 2.28%], [7.10 / 7.19%],
     [other], [100 / 91], [0.206], [0.767 / 0.766], [2.064 / 2.006], [1.94 / 1.94%], [6.89 / 6.93%],
   ),
   caption: [Directional-exposure sensitivity by assembly class. Values are
@@ -730,8 +734,9 @@ classes (`class_sensitivity.tsv`):
   class median; it is a finite-draw absolute response, not the
   independent-draw mean square. W/S sign $B^2$ uses sampled-tract-complete sites and
   the linear $B^2$ uses all callable sites. Opposition is the fraction
-  of W/S sites whose local W allele is on the GC-richer tract. Component
-  retention, direction inventories and class-specific estimates are in
+  of W/S sites whose local W allele is on the GC-richer tract.
+  “Pseudohap.” abbreviates pseudohaplotype. Component retention,
+  direction inventories and class-specific estimates are in
   `results/vgp500/v1/phase2_pilot/class_sensitivity.tsv` and the three
   class directories.],
 ) <tab_exposure_classes>
@@ -742,7 +747,7 @@ classes (`class_sensitivity.tsv`):
     align: (left, right, right),
     table.header([*assembly class*], [*sign opposition, + / -*], [*linear opposition, + / -*]),
     [haplotype-labelled], [33 / 50], [26 / 67],
-    [pseudohaplotype], [65 / 129], [43 / 177],
+    [pseudohap.], [65 / 129], [43 / 177],
     [other], [18 / 30], [14 / 49],
   ),
   caption: [Direction-concordant block-bootstrap opposition contrasts by
@@ -766,6 +771,103 @@ and linear $B^2$ is 3.835 against 3.698, while sign opposition is
 slightly lower opposition fractions. That response dependence and the
 substantial long-component censoring make these empirical links to the
 flagship survey, not transmission measurements.
+
+== Haplotypic reinforcement of the focal GC allele
+
+Reversal and reinforcement are different properties of the local
+haplotype distribution. A W/S polymorphism can have a minority of
+GC-richer tracts on which its W allele sits while the surrounding
+sequence systematically reinforces its S allele. For the run-local
+linear response, $K(0)=1$ makes the focal W contribution exactly $-1$.
+Removing it and orienting toward the S-bearing homolog gives
+$R_i^"obs" = -1-B_i^"lin"$, $R_i^"null" = -1-(B_i^"lin")^"null"$ and
+$Delta_i^R = R_i^"obs"-R_i^"null"$. A positive value is excess
+reinforcement relative to the conditional local null. The same
+calculation uses the complete-site linear response. No new alignments
+or C-probe draws are needed.
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto, auto),
+    align: (left, right, right, right, right),
+    table.header([*assembly class*], [*all callable: positive / n*], [*median paired excess (IQR)*], [*complete sites: positive / n*], [*median paired excess (IQR)*]),
+    [haplotype-labelled], [112 / 125], [0.00884 (0.00305, 0.01739)], [113 / 125], [0.00459 (0.00225, 0.00903)],
+    [pseudohaplotype], [279 / 301], [0.01175 (0.00509, 0.01835)], [261 / 301], [0.00551 (0.00278, 0.01034)],
+    [other], [82 / 91], [0.00972 (0.00362, 0.01632)], [80 / 91], [0.00459 (0.00252, 0.00823)],
+  ),
+  caption: [Reinforcement of the focal GC allele by its surrounding
+  sequence, human tract mixture. Positive entries have excess
+  S-bearing-homolog GC contrast relative to the conditional local null.
+  The tabled interval is the interquartile range across entries. The
+  matched complete-site set requires the sampled tract to be fully
+  contained; it has 113, 261 and 80 positive entries in the three
+  classes. `reinforcement_summary.tsv`.],
+) <tab_reinforcement>
+
+The excess is positive under all four tract-length models in 107/125
+haplotype-labelled entries (13/15 maternal/paternal and 94/110
+haplotype 1/2), 270/301 pseudohaplotypes and 81/91 other-class
+entries. The complete-site version is positive under all four models
+in 100/125, 245/301 and 73/91 entries. Increasing the local
+permutation block from 20 to 100 W/S variants leaves 14/15 positive in
+the 15-entry sensitivity (median 0.01053), while reducing to 5 leaves
+11/15 positive (median 0.00412). Edge-restricted samples are smaller
+and more selected: the 5-kb and 20-kb margins give 14/15 and 11/15
+positive, with medians 0.00372 and 0.00941. These are not calibrations
+of the run-local linear statistic.
+
+The median reinforcement contrast is positively associated with core
+W/S heterozygosity in all three classes (Spearman 0.315, 0.226 and
+0.361 for haplotype-labelled, pseudohaplotype and other entries). It
+is negatively associated with the sampled-tract-complete fraction
+($-0.560$, $-0.589$ and $-0.618$): the excess is larger where the long
+component is more often censored, and its magnitude is attenuated on
+the matched complete-site set. Every dataset clade label with at least
+two entries has a positive median contrast; those labels are not
+independent phylogenetic replicates. The pattern is compatible with
+local organization of variation, but shared ancestry, clustered
+mutation, regional GC structure and assembly artifacts are alternative
+explanations.
+
+Uncertainty uses 1,000 genomic-block bootstrap replicates within each
+assembly pair and alignment direction. The ratio estimator preserves
+callable W/S count weighting. Direction-concordant entries require all
+available directions to exclude zero with the same sign; the remaining
+entry-direction intervals are descriptive:
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto, auto),
+    align: (left, right, right, right, right),
+    table.header([*assembly class*], [*all sites: intervals + / - / 0*], [*all: concordant + / -*], [*complete: intervals + / - / 0*], [*complete: concordant + / -*]),
+    [haplotype-labelled], [204 / 13 / 31], [101 / 5], [197 / 12 / 39], [97 / 5],
+    [pseudohaplotype], [531 / 30 / 40], [255 / 11], [482 / 49 / 70], [234 / 22],
+    [other], [163 / 14 / 12], [79 / 7], [153 / 11 / 25], [75 / 4],
+  ),
+  caption: [Genomic-block uncertainty for haplotypic reinforcement
+  under the human tract mixture. Positive intervals have more
+  S-homolog GC contrast than the conditional null. “All sites” uses
+  every callable W/S position; “complete” uses matched complete sites.
+  The other-class intervals cover 95 pairs with callable phase blocks
+  and the pseudohaplotype intervals cover 301 pairs. Intervals measure
+  genomic-block heterogeneity, not population, phylogenetic,
+  assembly-class or transmission uncertainty
+  (`reinforcement_bootstrap_summary.tsv`).],
+) <tab_reinforcement_bootstrap>
+
+#figure(
+  placement: top,
+  image("results/vgp500/v1/figs/figS_reinforcement.pdf", width: 100%),
+  caption: [Haplotypic reinforcement by assembly class. _A:_ density of
+  paired reinforcement contrasts; labels give positive counts. _B:_
+  contrast against core GC-changing heterozygosity. _C:_ median
+  contrast under four tract-length models. _D:_ all-callable against
+  matched complete-site contrasts; the dotted line is identity.
+  Positive values mean that neighboring GC alleles reinforce the focal
+  S allele more strongly than the conditional local null. They do not
+  measure transmission, D-loop persistence or a population-genetic
+  diversity limit.],
+) <fig_s_reinforcement>
 
 == A test against compiled cross-species data
 

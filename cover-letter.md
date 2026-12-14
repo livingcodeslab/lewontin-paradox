@@ -30,8 +30,11 @@ per-allele analysis finds a minority of W/S variants whose local A/T
 allele is on the GC-richer tract, opposing the single-site direction,
 but their frequency is not elevated above a conditional local-phase
 null that preserves the focal genotype and regional GC structure.
-These are geometric and phase exposures, not measurements of
-transmission. We specify the phase- and background-controlled
+A complementary calculation finds a small excess of neighboring GC
+alleles reinforcing the focal S allele (median paired excess 0.0088
+weighted GC bases; 112/125 haplotype-labelled entries), distinct from
+the frequency of reversals. These are geometric and phase exposures,
+not measurements of transmission. We specify the phase- and background-controlled
 transmission observation that would test the proposed source of bias.
 The algebra is machine-checked in Lean 4 with its assumptions explicit;
 the stationary-mean argument and the open extension to total diversity

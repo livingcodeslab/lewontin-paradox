@@ -764,6 +764,22 @@ pseudohaplotypes also have slightly lower opposition fractions than
 their nulls. Edge truncation is severe and belongs to the sensitivity
 analysis.
 
+W9. Haplotypic reinforcement. Remove the focal W contribution from
+the run-local linear response and reverse orientation to the
+S-bearing homolog: R_obs = -1 - lin_meanB, R_null = -1 -
+null_lin_meanB, delta = R_obs - R_null. This is exact for the existing
+K(0)=1 estimator and needs no new alignments. Human-model delta is
+positive in 112/125 haplotype-labelled (median .00884), 279/301
+pseudohaplotype (.01175) and 82/91 other (.00972) entries; matched
+complete sites give 113/125, 261/301 and 80/91. Positive under all
+four tract models: 107/125, 270/301, 81/91. Direction-concordant
+1,000-replicate block-bootstrap intervals are positive for 101/106
+haplotype-labelled, 255/266 pseudohaplotype and 79/86 other entries.
+Reinforcement coexists with no reversal enrichment. It is exploratory
+local haplotype organization, not transmission evidence. New code:
+reinforcement.py, reinforcement_bootstrap.py,
+test_reinforcement.py; supplementary figS_reinforcement.pdf.
+
 W7. Local-phase revision: the central question is now whether an allele
 with no intrinsic GC advantage can acquire bias from its surroundings.
 The two-sided result uses the same joint histograms: median 0.213 over

@@ -1,0 +1,9 @@
+assembly_class	subgroup	eligibility	n	positive_all_models	negative_all_models	median_min_model_delta	median_max_model_delta
+haplotype_labelled	maternal_paternal	all	15	13	1	0.008143127562869612	0.010811939054158337
+haplotype_labelled	maternal_paternal	complete	15	12	0	0.0031139385104272943	0.010110052143461612
+haplotype_labelled	haplotype_1_2	all	110	94	3	0.007526756302253301	0.009783906109437135
+haplotype_labelled	haplotype_1_2	complete	110	88	3	0.004071809306737784	0.009404941016529667
+pseudohaplotype	pseudohaplotype	all	301	270	12	0.010256467562677951	0.01333854916817856
+pseudohaplotype	pseudohaplotype	complete	301	245	13	0.005193972434337946	0.012585518189053513
+other	other	all	91	81	7	0.007911650112019553	0.011023076868255766
+other	other	complete	91	73	2	0.004020841284241294	0.011060648729805722

@@ -516,45 +516,50 @@ median mean-squared signed exposure is 0.1004, against 0.1000 under the
 conditional local null. That null preserves W/S positions, regional GC
 counts, variant density and the focal W/S genotype while permuting
 neighboring phase. Observed and null correlations with W/S density are
-nearly identical ($rho = 0.705$ and $0.700$), so most of this exposure
+nearly identical ($rho = 0.870$ and $0.859$), so most of this exposure
 is geometric. GC-conserving linear exposure is slightly higher than the
-null (median 0.846 versus 0.834), with 94 direction-concordant entries
-positive and none negative.
+null (median 0.846 versus 0.834; Supplementary Tables).
 
-The W/S response is likewise not directional enrichment. The median
-sign mean square is 0.748, against 0.747 under the conditional null,
-and the linear mean square is 2.069, against 2.014. The subset in which
-the local W allele sits on the GC-richer tract is the direct challenge
-to a focal-only rule, but its measured frequency is 2.30% against
-2.27% for the sign response and 7.41% against 7.34% for the linear
-response. Only 51 and 44 of the 125 entries have a positive
-point-estimate contrast for these two responses. Direction-concordant
-block-bootstrap intervals are mixed: 33 positive and 50 negative for
-sign opposition, and 26 positive and 67 negative for linear opposition.
-For mean squared exposure, 83 sign and 118 linear entries are
-direction-concordant positive, with 6 and 0 negative, respectively.
-The sign and linear responses therefore measure different aspects of
-phase and must not be interchanged. Their density correlations, and
-those of their matched nulls, are almost identical.
+The W/S response is not directional enrichment. The median sign
+mean square is 0.748, against 0.747 under the conditional null, and
+the linear mean square is 2.069, against 2.014. The W-on-GC-richer
+fraction is 2.30% against 2.27% for the sign response and 7.41% against
+7.34% for the linear response. Only 51 and 44 of the 125 entries have
+a positive point-estimate contrast. Direction-concordant intervals are
+negative more often than positive for both responses (Supplementary
+Tables). Mean-square contrasts are response-dependent, so this is not
+evidence for a GC transmission advantage.
 
 Both flagship species are in the separate pseudohaplotype sensitivity.
 Their W/S opposition fractions are slightly below their conditional
 nulls: sign opposition is 4.05% against 4.23% for _Spea_ and 3.17%
-against 3.27% for _Electrona_. Their complete W/S fractions are 19.8%
-and 11.9%, so the flagship analysis also does not support directional
-enrichment.
+against 3.27% for _Electrona_; their complete W/S fractions are 19.8%
+and 11.9%. The class-stratified sensitivity gives the same qualitative
+answer for 302 pseudohaplotype and 100 other pairs: median opposition
+fractions are at or below their conditional nulls, and
+direction-concordant intervals are negative more often than positive.
+One pseudohaplotype pair and five other-class pairs contribute no
+callable phase blocks. Assembly classes are not pooled.
 
-The class-stratified sensitivity gives the same qualitative answer for
-302 pseudohaplotype and 100 other pairs. Median sign-opposition
-fractions are 2.19% against 2.28% under the conditional null in
-pseudohaplotypes and 1.94% against 1.94% in the other class; linear
-opposition is also at or below its null. Direction-concordant intervals
-are negative more often than positive: pseudohaplotypes have 129
-negative and 65 positive for sign opposition and 177 versus 43 for
-linear opposition; the other class has 30 versus 18 and 49 versus 14.
-Mean-square contrasts remain response-dependent. One pseudohaplotype
-pair and five other-class pairs contribute no callable phase blocks.
-Assembly classes are not pooled.
+A complementary question is whether the sequence around a W/S variant
+reinforces the GC allele's local advantage even when it does not
+reverse it. Because $K(0)=1$, the focal W allele contributes $-1$ to
+its own linear response. Removing that contribution and orienting to
+the S-bearing homolog gives
+$R_i^"obs" = -1-B_i^"lin"$, with a matched null
+$R_i^"null" = -1-(B_i^"lin")^"null"$. Under the human tract model, the
+median paired excess $R_i^"obs"-R_i^"null"$ is positive in 112 of 125
+haplotype-labelled entries, 279 of 301 pseudohaplotypes and 82 of 91
+other-class entries. The median excess is 0.0088 weighted GC bases per
+focal site in the haplotype-labelled class, and 0.0046 under the
+matched complete-site restriction, where 113 entries are positive.
+The excess is positive under all four tract-length models in 107 of
+125 entries. Direction-concordant block-bootstrap intervals are
+positive in 101 of 106 haplotype-labelled entries, 255 of 266
+pseudohaplotypes and 79 of 86 other-class entries. This exploratory
+reinforcement is a property of local haplotype organization, distinct
+from reversal; shared ancestry, clustered mutation, regional GC
+structure and assembly errors remain alternative explanations.
 
 #figure(
   placement: top,
@@ -918,12 +923,28 @@ estimated from cross-products between distinct draws, avoiding the
 upward bias of squaring a one-draw mean. Per-site $|B_i|$ histograms
 remain finite-draw estimates and are described separately from the
 mean-square statistic. A fixed-site comparison of first-16 and all-64
-draws leaves all human-model local-null contrast signs unchanged in 15
-parent entries; that stability does not remove the threshold
-uncertainty of an individual near-zero $B_i$. The direct linear
-response needs no sampling and is evaluated on all callable positions
-and, for like-for-like comparison, on the same complete sites as the
-sign response.
+draws on 15 parent entries leaves the principal W/S sign-mean-square
+and both opposition contrast signs unchanged; two C/G sign-mean-square
+contrasts change sign (Supplementary). This stability does not remove
+the threshold uncertainty of an individual near-zero $B_i$. The direct
+linear response needs no sampling and is evaluated on all callable
+positions and, for like-for-like comparison, on the same complete sites
+as the sign response.
+
+For reinforcement, the focal W contribution is removed from the linear
+response and orientation is reversed toward the S-bearing homolog:
+$R_i^"obs" = -1-B_i^"lin"$, $R_i^"null" = -1-(B_i^"lin")^"null"$, and
+$Delta_i^R = R_i^"obs"-R_i^"null"$. A positive value means that the
+surrounding sequence carries more weighted GC contrast on the
+S-bearing homolog than expected under the conditional null. The same
+calculation uses complete-site responses and all four tract models.
+The quantity is computed from existing sufficient statistics, so it
+needs no new alignments or C-probe draws. Its block uncertainty uses
+the raw observed and null block sums and resamples the same 5-Mb
+blocks within assembly pair and alignment direction. Null-block-size,
+edge-margin, clade and retention sensitivities are in the Supplement.
+Source and tests: `analysis/phase2/reinforcement.py`,
+`reinforcement_bootstrap.py`, and `test_reinforcement.py`.
 
 Four tract models are retained: human two-component, short-only,
 long-shift and mean-only. The 125-entry estimate uses the
@@ -957,8 +978,9 @@ commands: `analysis/phase2/README.md`. Compact outputs:
 `results/vgp500/v1/phase2_pilot/hap125/phase2_entries.tsv`,
 `phase2_response_summary.tsv`, `phase2_retention.tsv`,
 `phase2_bootstrap.tsv`, `phase2_bootstrap_summary.tsv`,
-`null_block_sensitivity.tsv`, and
-`convergence64_parents/phase2_convergence_summary.tsv`.
+`null_block_sensitivity.tsv`,
+`convergence64_parents/phase2_convergence_summary.tsv`, and the
+`reinforcement/` directory.
 
 == Census-axis substitution fit
 
