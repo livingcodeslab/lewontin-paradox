@@ -55,12 +55,19 @@ unchanged `analysis/vc_count_tract.c` through `instrument2.py`. It:
   the same kernel, without tract-span rejection; callable core-run
   boundaries are a separate truncation;
 - assigns sites to 5-Mb genomic blocks for block-bootstrap intervals;
-- builds a local sign-permutation reference within blocks of 20
+ - builds a local sign-permutation reference within blocks of 20
   consecutive W/S variants and 5-Mb genomic blocks. This preserves
   local W/S positions, variant density and per-haplotype GC counts while
   destroying phase order beyond that scale. The focal W/S genotype is
-  held fixed. The exact independent fair-swap reference is retained as a
-  secondary check.
+  held fixed by exchanging the displaced label back to the focal
+  destination, including equal-sign exchanges. An earlier version
+  overwrote the focal sign and was biased. The exact independent
+  fair-swap reference is retained as a secondary check.
+- emits an additional first-16-draw sufficient-statistics set in runs
+  with more than 16 draws. The full and early sets use the same sites
+  and the same first-16 tract spans. This separates Monte Carlo error
+  from changes in site eligibility. Runs with at most 16 draws do not
+  emit the extra set.
 
 The complete-case requirement is at least two valid draws in every
 component used by a model. Complete fractions and component retention
@@ -76,6 +83,8 @@ export HTS_PREFIX=/home/shuoc/tool/miniconda3/envs/BG
 export PATH="$HTS_PREFIX/bin:$PATH"
 bash analysis/phase2/build2.sh
 python3 analysis/phase2/test_phase2.py
+python3 docs/phase2-review-82f8a21/null_check.py
+python3 docs/phase2-review-82f8a21/draw_check.py
 ```
 
 The synthetic suite checks phase swaps, exact cancellation, direction
@@ -84,26 +93,41 @@ weights, the linear recurrence against a direct pairwise sum, and the
 local-permutation construction. Explicit checks require preserved
 focal-genotype/censoring denominators and histogram totals, and require
 opposite orientations in adjacent genomic blocks to stay in their
-blocks under permutation.
+blocks under permutation. The review's independent null calibration
+centers the conditional null on random input; a match-only prefix test
+protects alignment-record boundaries.
+
+The review archived in `docs/phase2-review-82f8a21/` found two production
+defects in the first 125-pair run: the focal-sign overwrite described
+above and failure to clear a match-only run's valid length at a record
+boundary. Both are fixed in `phase_probe2.h`; the production reruns use
+fresh output directories and a versioned binary so later development
+cannot change jobs already started. Outputs from the old binary are
+local audit artifacts under `uncorrected_82f8a21/`, ignored by git, not
+sources for current claims.
 
 ## Running and collecting
 
 ```bash
 export PAIR_ROOT=/moosefs/erikg/vgp/pri_alt/results/pairs
 export MASK_DIR="$PWD/results/vgp500/v1/tract_work/core_masks"
+export PHASE2_BIN="$PWD/analysis/phase2/bin/phase2_fixed_0230632"
 python3 analysis/phase2/run_phase2.py \
   --pairs $(cat results/vgp500/v1/phase2_pilot/parents.ids) \
-  --run --jobs 4 --reps 16 --bootstrap 0 \
+  --run --raw-only --jobs 4 --reps 16 --bootstrap 0 \
   --out results/vgp500/v1/phase2_pilot/parents
-# or, without rerunning the C probe:
 python3 analysis/phase2/collect_phase2.py \
   results/vgp500/v1/phase2_pilot/parents --bootstrap 200
+python3 analysis/phase2/bootstrap_summary.py \
+  results/vgp500/v1/phase2_pilot/parents \
+  --ids results/vgp500/v1/phase2_pilot/parents.ids \
+  --out results/vgp500/v1/phase2_pilot/parents/phase2_bootstrap_summary.tsv
 ```
 
 Raw `GCA_*.tsv` direction files contain per-block sufficient statistics
 and are local-storage artifacts. Compact `phase2_entries.tsv`,
-`phase2_response_summary.tsv`, `phase2_retention.tsv`, histogram tables
-and block-bootstrap intervals are retained. `collect_phase2.py` also
+`phase2_response_summary.tsv`, `phase2_retention.tsv`, histogram tables,
+block-bootstrap intervals and `phase2_bootstrap_summary.tsv` are retained. `collect_phase2.py` also
 accepts the other assembly strata selected with
 `analysis/phase/collect.py`.
 
@@ -114,10 +138,14 @@ The complete command is:
 ```bash
 mapfile -t pairs < results/vgp500/v1/phase2_pilot/hap125.ids
 python3 analysis/phase2/run_phase2.py --pairs "${pairs[@]}" --run \
-  --jobs 6 --reps 16 --bootstrap 0 \
+  --raw-only --jobs 6 --reps 16 --bootstrap 0 \
   --out results/vgp500/v1/phase2_pilot/hap125
 python3 analysis/phase2/collect_phase2.py \
   results/vgp500/v1/phase2_pilot/hap125 --bootstrap 200
+python3 analysis/phase2/bootstrap_summary.py \
+  results/vgp500/v1/phase2_pilot/hap125 \
+  --ids results/vgp500/v1/phase2_pilot/hap125.ids \
+  --out results/vgp500/v1/phase2_pilot/hap125/phase2_bootstrap_summary.tsv
 Rscript analysis/fig05_exposure.R results/vgp500/v1/phase2_pilot/hap125
 python3 analysis/phase2/validate_collection.py \
   results/vgp500/v1/phase2_pilot/hap125 \
@@ -145,9 +173,10 @@ and density; it removes phase order beyond the chosen block scale. It
 is complementary to the exact fair-swap reference and can give a
 different answer because regional GC asymmetry is itself part of the
 biology. Block bootstrap intervals quantify genomic-block sampling
-within an entry, not population or phylogenetic uncertainty. A positive
-exposure at a W allele does not show that the allele is transmitted
-more often. Establishing transmission requires informative meioses or
+within an entry, not population or phylogenetic uncertainty. They are
+stratified by assembly pair and alignment direction; reciprocal
+directions are not independent biological blocks. A positive exposure
+at a W allele does not show that the allele is transmitted more often. Establishing transmission requires informative meioses or
 direct molecular observations.
 
 ## Assembly-class sensitivity
@@ -178,6 +207,45 @@ python3 analysis/phase2/collect_class_sensitivity.py \
   --out results/vgp500/v1/phase2_pilot/class_sensitivity.tsv
 ```
 
+After collection, run `bootstrap_summary.py` on each class to write
+`phase2_bootstrap_summary.tsv`. Bootstrap intervals are stratified by
+assembly pair and alignment direction. The summary reports
+entry-direction intervals and a conservative direction-concordant entry
+count; reciprocal alignments are not treated as independent genomic
+samples.
+
 The summary is not pooled. It reports both pair counts and
 unique-species entry counts; duplicate assemblies of one species in the
 other class are not independent entries.
+
+The corrected edge and permutation-block summaries are regenerated by
+`sensitivity_summaries.py` after collecting the `parents_null5`,
+`parents_null100`, `parents_edge5k` and `parents_edge20k` directories.
+The 20-W/S-variant and 0-kb conditions come from the corrected 125-entry
+run's 15-parent subset.
+
+## Fixed-site draw convergence
+
+The sign response is a threshold of a finite-draw estimate. A separate
+64-draw run uses the same fixed 15-parent set and seed. Its first-16
+statistics are accumulated only where both 16 and 64 draws are
+eligible, so early and full estimates use the same sites and tract
+spans. `convergence_check.py` compares the responses without changing
+the production 16-draw estimand:
+
+```bash
+mapfile -t pairs < results/vgp500/v1/phase2_pilot/parents.ids
+export PHASE2_BIN="$PWD/analysis/phase2/bin/phase2"
+python3 analysis/phase2/run_phase2.py --pairs "${pairs[@]}" --run \
+  --raw-only --jobs 4 --reps 64 --seed 20261213 \
+  --out results/vgp500/v1/phase2_pilot/convergence64_parents
+python3 analysis/phase2/convergence_check.py \
+  results/vgp500/v1/phase2_pilot/convergence64_parents \
+  --out results/vgp500/v1/phase2_pilot/convergence64_parents/phase2_convergence.tsv \
+  --summary results/vgp500/v1/phase2_pilot/convergence64_parents/phase2_convergence_summary.tsv
+```
+
+The 16-draw sign response remains a finite-draw estimator; the
+independent-draw mean-square correction does not remove threshold
+uncertainty. `draw_check.py` quantifies that uncertainty in a
+single-variant exact example, not its frequency in vertebrate genomes.

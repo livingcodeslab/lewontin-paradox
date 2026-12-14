@@ -2,12 +2,14 @@
 """Synthetic and numerical checks for the phase2 probe and summarizer."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import csv
 import math
 import os
 import subprocess as sp
 import sys
 
-from summarize2 import read_blocks, entries_for_rows, HISTS
+from summarize2 import (FIELDS, NUM, HISTS, read_blocks,
+                        entries_for_rows, bootstrap_key)
 
 BINARY = Path(__file__).resolve().parent / "bin/phase2"
 MEANS = {0: 16.9, 1: 724.7, 2: 20.6}
@@ -16,7 +18,7 @@ def rc(s):
     return s.translate(str.maketrans("ACGT", "TGCA"))[::-1]
 
 def make_case(root, muts, seed=5, n=5000, block_size=None,
-              null_block=None):
+              null_block=None, phase_seed=19, reps=8, edge_bp=0):
     """muts: list of (position, query_base, target_base), 0-based."""
     n = n
     rng = __import__("random").Random(seed)
@@ -46,8 +48,8 @@ def make_case(root, muts, seed=5, n=5000, block_size=None,
     sp.run(["samtools", "faidx", str(root / "q.fa.gz")], check=True)
     sp.run(["samtools", "faidx", str(root / "t.fa.gz")], check=True)
     out = root / "out.tsv"
-    env = dict(os.environ, PHASE_REPS="8", PHASE_SEED="19",
-               PHASE_EDGE_BP="0")
+    env = dict(os.environ, PHASE_REPS=str(reps),
+               PHASE_SEED=str(phase_seed), PHASE_EDGE_BP=str(edge_bp))
     if block_size is not None:
         env["PHASE_BLOCK_SIZE"] = str(block_size)
     if null_block is not None:
@@ -167,6 +169,94 @@ def test_null_block_boundaries(tmp):
             if obs is not None:
                 assert abs(obs - ref) < 1e-12, (row["cat"], row["model"], prefix)
 
+def test_conditional_null(tmp):
+    # Fixing one of two sign labels leaves the other determined. Equal
+    # counts must survive even when the original permutation was a swap.
+    muts = [(2500 + 40*k, "A", "G") if k%2 else (2500 + 40*k, "G", "A")
+            for k in range(2)]
+    for row in entry(make_case(tmp, muts, n=6000, null_block=2, phase_seed=3)):
+        if row["cat"] != 2:
+            continue
+        for name in ("sign_sumB2", "sat_sumB2", "lin_all_sumB2", "bw_pos",
+                     "blw_pos", "bw_neg", "blw_neg"):
+            a, b = row[name], row["null_"+name]
+            assert math.isclose(a, b, rel_tol=1e-10, abs_tol=1e-10), (name, a, b)
+    # In a tight 2:1 triplet, only the minority focal W is opposed.
+    muts = [(2500+k, "G", "A") if k != 1 else (2500+k, "A", "G")
+            for k in range(3)]
+    for row in entry(make_case(tmp, muts, n=6000)):
+        if row["cat"] == 2:
+            assert row["blw_pos"] == row["null_blw_pos"] == 1
+
+def test_match_only_prefix(tmp):
+    # A match-only alignment before the focal record cannot extend the
+    # valid left side of that record. Compare two otherwise identical runs.
+    make_case(tmp, [(4000, "A", "G")], n=6000)
+    prefix = "Q\t6000\t0\t4000\t+\tT\t6000\t0\t4000\t4000\t4000\t60\tcg:Z:4000=\n"
+    focal = "Q\t6000\t4000\t6000\t+\tT\t6000\t4000\t6000\t1999\t2000\t60\tcg:Z:1X1999=\n"
+    def run(text):
+        paf = tmp / "split.paf"
+        paf.write_text(text)
+        sp.run(["bgzip", "-f", str(paf)], check=True)
+        out = sp.check_output([BINARY, tmp / "split.paf.gz", tmp / "q.fa.gz",
+                               tmp / "t.fa.gz"], text=True,
+                              env=dict(os.environ, PHASE_REPS="64", PHASE_SEED="19"))
+        return [r for r in out.splitlines() if r.startswith("phase_qc2")]
+    one, two = run(focal), run(prefix+focal)
+    assert len(one) == 9 and one == two, (one, two)
+
+def test_direction_bootstrap(tmp):
+    muts = [(400, "A", "T"), (600, "G", "A"), (800, "C", "A"),
+            (100400, "C", "G"), (100600, "A", "G"),
+            (100800, "T", "C")]
+    rows = read_blocks(make_case(tmp, muts, n=120000,
+                                 block_size=100000),
+                       "PAIR", "direction_a")
+    entries, blocks = entries_for_rows(rows, {"PAIR": "TEST"})
+    boot = bootstrap_key(blocks, samples=5)
+    assert boot
+    assert all(r["pair"] == "PAIR" for r in boot)
+    assert all(r["direction"] == "direction_a" for r in boot)
+    assert {r["cat"] for r in boot} == {"GC-conserving", "W/S"}
+
+def read_kind(path, kind):
+    rows = []
+    with open(path) as handle:
+        for row in csv.DictReader(handle, fieldnames=FIELDS,
+                                  delimiter="\t"):
+            if row["kind"] != kind:
+                continue
+            for key in NUM:
+                row[key] = float(row[key])
+            for key in HISTS:
+                row[key] = [int(x) for x in row[key].split(",")]
+            rows.append(row)
+    return rows
+
+def test_early_draw_convergence(tmp):
+    # At 64 draws the full and first-16 statistics use the same sites and
+    # the same first-16 tract spans. This isolates Monte Carlo error from
+    # changes in site eligibility.
+    rng = __import__("random").Random(12)
+    muts = [(400, "A", "T"), (500, "C", "G")]
+    positions = sorted(rng.sample(range(700, 4200), 28))
+    for pos in positions:
+        muts.append((pos, "G", "A") if rng.randrange(2) else
+                    (pos, "A", "G"))
+    out = make_case(tmp, muts, n=5000, reps=64)
+    full = read_kind(out, "phase_block")
+    early = read_kind(out, "phase_block_early")
+    assert full and early
+    key = lambda r: (r["block_name"], r["start"], r["end"],
+                     r["cat"], r["model"])
+    fmap = {key(r): r for r in full}
+    emap = {key(r): r for r in early}
+    assert fmap.keys() == emap.keys()
+    for k in fmap:
+        assert fmap[k]["n_sites"] == emap[k]["n_sites"]
+        assert fmap[k]["n_complete"] == emap[k]["n_complete"]
+    assert any(fmap[k]["sign_sumB2"] != emap[k]["sign_sumB2"] for k in fmap)
+
 def test_censoring(tmp):
     # A long all-X alignment is intentionally masked by the C counter, so
     # no phase sites are emitted; a broken record is censored instead.
@@ -185,10 +275,16 @@ def main():
         test_all_same_null_invariant(root)
         test_null_preserves_focal_sites(root)
         test_null_block_boundaries(root)
+        test_conditional_null(root)
+        test_direction_bootstrap(root)
+        test_early_draw_convergence(root)
+        test_match_only_prefix(root)
         test_censoring(root)
         print("PASS | phase swaps, linear brute force, local-null invariance,")
         print("     focal-genotype preservation, block boundaries, orientation,")
-        print("     W/S directional counts, censoring and parser")
+        print("     W/S directional counts, fixed focal signs and block totals,")
+        print("     match-only record boundaries, direction-stratified bootstrap,")
+        print("     fixed-site draw convergence, censoring and parser")
 
 if __name__ == "__main__":
     main()

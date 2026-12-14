@@ -21,6 +21,7 @@ from summarize2 import (read_counts, read_qc, read_blocks, entries_for_rows,
                         bootstrap_key, write_tsv, histogram_rows)
 
 BASE = Path(__file__).resolve().parent
+BINARY = Path(os.environ.get("PHASE2_BIN", BASE / "bin/phase2"))
 V = Path("results/vgp500/v1")
 
 def table(file):
@@ -48,6 +49,12 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--pairs", nargs="+", help="Exact pair IDs; defaults to parents.ids")
     p.add_argument("--run", action="store_true")
+    p.add_argument("--raw-only", action="store_true",
+                   help="produce direction files only; collect separately")
+    p.add_argument("--resume", action="store_true",
+                   help="reuse validated output files and retry failures")
+    p.add_argument("--retries", type=int, default=3,
+                   help="retries per direction after transient I/O errors")
     p.add_argument("--jobs", default=2, type=int)
     p.add_argument("--reps", default=8, type=int)
     p.add_argument("--seed", default=1729, type=int)
@@ -95,38 +102,53 @@ def main():
             if not mask.is_file() or not mask.stat().st_size:
                 raise FileNotFoundError(mask)
             inputs.append((pair, direction, expected, paf, resolve(q), resolve(t), mask))
-    a.out.mkdir(exist_ok=False, parents=True)
+    a.out.mkdir(exist_ok=a.resume, parents=True)
     def execute(job):
         pair, direction, expected, paf, q, t, mask = job
         name = pair + "." + direction
+        out = a.out / (name + ".tsv")
+        if a.resume and out.is_file() and out.stat().st_size:
+            return pair, direction, out
         seed = int.from_bytes(
             hashlib.sha256((name + "/" + str(a.seed)).encode()).digest()[:8], "big")
         tmp = a.out / (name + ".partial")
         start = time.monotonic()
-        with tmp.open("w") as fw:
-            sp.run([BASE / "bin/phase2", paf, q, t, "20", "8000000", "target",
-                    mask, "1000000"],
-                   env=dict(os.environ, PHASE_REPS=str(a.reps),
-                            PHASE_SEED=str(seed), PHASE_NULL_BLOCK=str(a.null_block),
-                            PHASE_BLOCK_SIZE=str(a.block_size),
-                            PHASE_EDGE_BP=str(a.edge)),
-                   stdout=fw, check=True)
-        counts = read_counts(tmp)
-        for key in ("matches", "mismatches", "target_cols"):
-            if counts[key] != int(expected[key]):
-                raise ValueError(name + " failed " + key)
-        row = known[pair, direction]
-        for key, field in (("con_sites", "n"), ("core_con_sites", "core_n")):
-            exp = 0 if row[field] in ("NA", "") else int(row[field])
-            if counts[key] != exp:
-                raise ValueError(name + " failed " + key)
-        out = a.out / (name + ".tsv")
-        tmp.rename(out)
+        for attempt in range(a.retries + 1):
+            try:
+                with tmp.open("w") as fw:
+                    sp.run([BINARY, paf, q, t, "20", "8000000", "target",
+                            mask, "1000000"],
+                           env=dict(os.environ, PHASE_REPS=str(a.reps),
+                                    PHASE_SEED=str(seed),
+                                    PHASE_NULL_BLOCK=str(a.null_block),
+                                    PHASE_BLOCK_SIZE=str(a.block_size),
+                                    PHASE_EDGE_BP=str(a.edge)),
+                           stdout=fw, check=True)
+                counts = read_counts(tmp)
+                for key in ("matches", "mismatches", "target_cols"):
+                    if counts[key] != int(expected[key]):
+                        raise ValueError(name + " failed " + key)
+                row = known[pair, direction]
+                for key, field in (("con_sites", "n"),
+                                   ("core_con_sites", "core_n")):
+                    exp = 0 if row[field] in ("NA", "") else int(row[field])
+                    if counts[key] != exp:
+                        raise ValueError(name + " failed " + key)
+                tmp.rename(out)
+                break
+            except Exception:
+                tmp.unlink(missing_ok=True)
+                if attempt >= a.retries:
+                    raise
+                time.sleep(5 * (attempt + 1))
         elapsed = round(time.monotonic() - start, 2)
         print("Validated", name, "seconds", elapsed, flush=True)
         return pair, direction, out
     with ThreadPoolExecutor(max_workers=a.jobs) as ex:
         done = list(ex.map(execute, inputs))
+    if a.raw_only:
+        print("Wrote raw directions", len(done), flush=True)
+        return
     all_rows = []
     qc_rows = []
     for pair, direction, path in done:

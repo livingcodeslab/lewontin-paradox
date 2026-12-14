@@ -48,6 +48,9 @@ typedef struct Block {
     char *name;
     int64_t start, end;
     CatStat obs[3], nullst[3]; /* AT, CG, W/S */
+    /* First 16 draws, present only for convergence runs with preps > 16.
+       They use the same sites and first-16 tract spans as the full run. */
+    CatStat *early, *earlynull;
     struct Block *next;
 } Block;
 static Block *blocks[65536];
@@ -79,6 +82,11 @@ static Block *get_block(uint64_t key, const char *name, int64_t pos) {
     if(!p){perror("phase2 block");exit(1);}
     p->key=key; p->name=strdup(name);
     p->start=(pos/block_size)*block_size; p->end=p->start+block_size;
+    if(preps>16) {
+        p->early=calloc(3,sizeof(*p->early));
+        p->earlynull=calloc(3,sizeof(*p->earlynull));
+        if(!p->early || !p->earlynull){perror("phase early");exit(1);}
+    }
     p->next=blocks[b]; blocks[b]=p;
     return p;
 }
@@ -201,7 +209,8 @@ static signed char *null_sign;
 static unsigned char *complete_mask;
 
 static void pend(void) {
-    if(!pn) return;
+    /* Even a match-only run ends at a gap, mask or record boundary. */
+    if(!pn) { plen=0; return; }
     null_sign=calloc(pn,1);
     complete_mask=calloc(pn,1);
     if(!null_sign || !complete_mask){perror("phase scratch");exit(1);}
@@ -211,6 +220,13 @@ static void pend(void) {
        its arrangement among flanking variants. */
     size_t *widx=malloc(pn*sizeof(*widx));
     if(!widx){perror("phase index");exit(1);}
+    /* Retain the permutation of site identities, including equal signs.
+       For each W/S focal, swap its original label back into place and
+       move the displaced label to the corresponding destination. This
+       conditions on the focal while preserving the block multiset. */
+    size_t *source=malloc(pn*sizeof(*source)), *dest=malloc(pn*sizeof(*dest));
+    if(!source || !dest){perror("phase permutation");exit(1);}
+    for(size_t i=0;i<pn;i++) source[i]=i;
     size_t nw=0;
     for(size_t i=0;i<pn;i++) if(psites[i].type<2) widx[nw++]=i;
     for(size_t st=0; st<nw;) {
@@ -220,10 +236,13 @@ static void pend(void) {
         for(size_t k=en-st;k>1;k--) {
             size_t a=st+(size_t)(next64(&nrng)%k);
             size_t ia=widx[st+k-1], ib=widx[a];
+            size_t z=source[ia]; source[ia]=source[ib]; source[ib]=z;
             signed char tmp=null_sign[ia]; null_sign[ia]=null_sign[ib]; null_sign[ib]=tmp;
         }
         st=en;
     }
+    for(size_t i=0;i<pn;i++) dest[source[i]]=i;
+    free(source);
     free(widx);
     for(int j=0;j<NP;j++) {
         fa[j]=malloc(pn*sizeof(double)); ba[j]=malloc(pn*sizeof(double));
@@ -242,15 +261,20 @@ static void pend(void) {
     for(size_t i=0;i<pn;i++) {
         PSite *site=&psites[i];
         int cat=cat_of(site->type), orient=orient_of(site->type);
+        int correction=cat==2 ? site->type-null_sign[i] : 0;
+        int64_t moved_x=psites[dest[i]].x;
         Block *bl=NULL;
         for(Block *p=blocks[site->block&65535];p;p=p->next)
             if(p->key==site->block){bl=p;break;}
         if(!bl){fprintf(stderr,"missing phase block\n");exit(1);}
         bl->obs[cat].n_sites++; bl->nullst[cat].n_sites++;
-        int nv[NP]={0};
+        int nv[NP]={0}, nev[NP]={0};
+        int early_reps=preps>16?16:preps;
         double ss[NP]={0}, ss2[NP]={0}, sd[NP]={0}, sd2[NP]={0};
         double sa[NP]={0}, sa2[NP]={0};
         double ss_n[NP]={0}, ss2_n[NP]={0}, sa_n[NP]={0}, sa2_n[NP]={0};
+        double se[NP]={0}, se2[NP]={0}, sae[NP]={0}, sae2[NP]={0};
+        double se_n[NP]={0}, se2_n[NP]={0}, sae_n[NP]={0}, sae2_n[NP]={0};
         for(int j=0;j<NP;j++) {
             for(int r=0;r<preps;r++) {
                 int64_t lo=site->x-(int64_t)(log(((next64(&prng)>>12)+0.5)*0x1p-52)/
@@ -267,20 +291,29 @@ static void pend(void) {
                 for(size_t a=i;a<pn && psites[a].x<=hi;a++) {
                     if(psites[a].type<2){
                         D+=psites[a].type;
-                        Dn+= a==i ? psites[a].type : null_sign[a];
+                        Dn+=null_sign[a];
                     }
                 }
+                /* The focal is always covered. The two corrections cancel
+                   when the moved copy is also inside this tract. */
+                if(moved_x<lo || moved_x>hi) Dn+=correction;
                 nv[j]++;
                 int sg=(D>0)-(D<0), sn=(Dn>0)-(Dn<0);
                 double sat=D/(1.0+abs(D)), satn=Dn/(1.0+abs(Dn));
                 ss[j]+=sg; ss2[j]+=sg*sg; sa[j]+=sat; sa2[j]+=sat*sat; sd[j]+=D; sd2[j]+=D*D;
                 ss_n[j]+=sn; ss2_n[j]+=sn*sn; sa_n[j]+=satn; sa2_n[j]+=satn*satn;
+                if(preps>16 && r<early_reps) {
+                    nev[j]++;
+                    se[j]+=sg; se2[j]+=sg*sg; sae[j]+=sat; sae2[j]+=sat*sat;
+                    se_n[j]+=sn; se2_n[j]+=sn*sn; sae_n[j]+=satn; sae2_n[j]+=satn*satn;
+                }
             }
         }
         unsigned mask=0;
         for(int m=0;m<NM;m++) {
             int ok=1;
-            for(int j=0;j<NP;j++) if(mw[m][j]>0 && nv[j]<2) ok=0;
+            for(int j=0;j<NP;j++) if(mw[m][j]>0 &&
+                (nv[j]<2 || (preps>16 && nev[j]<2))) ok=0;
             if(!ok) continue;
             mask |= 1u<<m;
             double B=0,B2=0,S=0,S2=0,Bn=0,Bn2=0,Sn=0,Sn2=0;
@@ -303,18 +336,52 @@ static void pend(void) {
             }
             add_sign(&bl->obs[cat].m[m],cat,orient,B,B2,S,S2);
             add_sign(&bl->nullst[cat].m[m],cat,orient,Bn,Bn2,Sn,Sn2);
+            if(bl->early) {
+                int early_ok=1;
+                for(int j=0;j<NP;j++) if(mw[m][j]>0 && nev[j]<2)
+                    early_ok=0;
+                if(!early_ok) continue;
+                double BE=0,BE2=0,SE=0,SE2=0,BEn=0,BEn2=0,SEn=0,SEn2=0;
+                for(int j=0;j<NP;j++) if(mw[m][j]>0) {
+                    double w=mw[m][j], mj=se[j]/nev[j], mn=se_n[j]/nev[j];
+                    BE += w*mj; BEn += w*mn;
+                    BE2 += w*w*crossprod(se[j],se2[j],nev[j]);
+                    BEn2 += w*w*crossprod(se_n[j],se2_n[j],nev[j]);
+                    double aj=sae[j]/nev[j], an=sae_n[j]/nev[j];
+                    SE += w*aj; SEn += w*an;
+                    SE2 += w*w*crossprod(sae[j],sae2[j],nev[j]);
+                    SEn2 += w*w*crossprod(sae_n[j],sae2_n[j],nev[j]);
+                    for(int k=j+1;k<NP;k++) if(mw[m][k]>0) {
+                        double wk=mw[m][k];
+                        BE2 += 2*w*wk*mj*(se[k]/nev[k]);
+                        BEn2 += 2*w*wk*mn*(se_n[k]/nev[k]);
+                        SE2 += 2*w*wk*aj*(sae[k]/nev[k]);
+                        SEn2 += 2*w*wk*an*(sae_n[k]/nev[k]);
+                    }
+                }
+                add_sign(&bl->early[cat].m[m],cat,orient,BE,BE2,SE,SE2);
+                add_sign(&bl->earlynull[cat].m[m],cat,orient,BEn,BEn2,SEn,SEn2);
+            }
         }
+        if(bl->early) bl->early[cat].n_sites++;
+        if(bl->early) bl->earlynull[cat].n_sites++;
         complete_mask[i]=mask;
         if(plen>=2*edge_bp && site->x>=edge_bp && site->x<=plen-1-edge_bp) {
             signed char so=obs_sign[i], sn=nul_sign[i];
             for(int m=0;m<NM;m++) {
                 double L=linear_at(i,so,fa,ba,m), Ln=linear_at(i,sn,fn,bn,m);
-                if(cat==2) Ln += site->type - sn; /* keep focal genotype fixed */
+                if(correction) {
+                    double d=fabs((double)(site->x-moved_x)), kd=0;
+                    for(int j=0;j<NP;j++) if(mw[m][j]>0)
+                        kd+=mw[m][j]*exp(d*log1p(-1.0/pmean[j]));
+                    Ln+=correction*(1.0-kd);
+                }
                 add_lin(&bl->obs[cat].m[m],cat,orient,L,mask&(1u<<m));
                 add_lin(&bl->nullst[cat].m[m],cat,orient,Ln,mask&(1u<<m));
             }
         }
     }
+    free(dest);
     free(obs_sign); free(nul_sign); free(null_sign); free(complete_mask);
     for(int j=0;j<NP;j++){free(fa[j]);free(ba[j]);free(fn[j]);free(bn[j]);}
     pn=0; plen=0;
@@ -323,11 +390,12 @@ static void pend(void) {
 static void print_hist(const long *h) {
     for(int k=0;k<NH;k++) printf("%s%ld",k?",":"",h[k]);
 }
-static void emit(const char *prefix, Block *b, int cat, int m, int isnull) {
-    CatStat *cs=isnull?&b->nullst[cat]:&b->obs[cat];
+static void emit_stat(const char *prefix, const char *name,
+                      int64_t start, int64_t end, int cat, int m,
+                      CatStat *cs) {
     MStat *s=&cs->m[m];
     printf("%s\t%s\t%" PRId64 "\t%" PRId64 "\t%d\t%s\t%ld\t%ld\t",
-           prefix,b->name,b->start,b->end,cat,mname[m],cs->n_sites,s->n_complete);
+           prefix,name,start,end,cat,mname[m],cs->n_sites,s->n_complete);
     printf("%.12g\t%.12g\t%.12g\t",s->sumB,s->sumAbs,s->sumB2); print_hist(s->sign_hist);
     printf("\t%.12g\t%.12g\t%.12g\t",s->sat_sumB,s->sat_sumAbs,s->sat_sumB2); print_hist(s->sat_hist);
     printf("\t%ld\t%ld\t%ld\t%ld\t%.12g\t%.12g\t%.12g\t",
@@ -336,6 +404,15 @@ static void emit(const char *prefix, Block *b, int cat, int m, int isnull) {
     printf("\t%ld\t%.12g\t%.12g\t%.12g\t",s->lin_complete_n,
            s->lin_complete_sumB,s->lin_complete_sumAbs,s->lin_complete_sumB2); print_hist(s->lin_complete_hist);
     printf("\t%ld\t%ld\t%ld\n",s->blw_pos,s->blw_neg,s->blw_zero);
+}
+static void emit(const char *prefix, Block *b, int cat, int m, int isnull) {
+    emit_stat(prefix,b->name,b->start,b->end,cat,m,
+              isnull?&b->nullst[cat]:&b->obs[cat]);
+}
+static void emit_early(const char *prefix, Block *b, int cat, int m,
+                       int isnull) {
+    emit_stat(prefix,b->name,b->start,b->end,cat,m,
+              isnull?&b->earlynull[cat]:&b->early[cat]);
 }
 static void pout(void) {
     printf("phase_settings2\t%" PRIu64 "\t%d\t%d\t%d\t%" PRId64 "\n",
@@ -347,6 +424,10 @@ static void pout(void) {
         for(int cat=0;cat<3;cat++) for(int m=0;m<NM;m++) {
             emit("phase_block",p,cat,m,0);
             emit("phase_block_null",p,cat,m,1);
+            if(p->early) {
+                emit_early("phase_block_early",p,cat,m,0);
+                emit_early("phase_block_early_null",p,cat,m,1);
+            }
         }
     free(psites);
 }

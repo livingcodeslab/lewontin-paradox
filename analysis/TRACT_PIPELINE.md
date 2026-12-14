@@ -93,11 +93,17 @@ Rscript analysis/fig_s_phase_pilot.R
 # analysis/phase/README.md and analysis/phase2/README.md.
 # Raw direction draws remain on lab storage; compact entries, response
 # summaries, retention and block-bootstrap outputs are tracked.
-Rscript analysis/fig05_exposure.R results/vgp500/v1/phase2_pilot/hap125
-# After the pseudohaplotype and other collections finish:
+# Corrected flow: recollect each raw direction directory with
+# --bootstrap 200, then validate it with validate_collection.py --raw.
+# Direction-stratified bootstrap summaries are written by
+# bootstrap_summary.py for each class. The 64-draw fixed-site comparison
+# is checked by convergence_check.py. See analysis/phase2/README.md.
+python3 analysis/phase2/sensitivity_summaries.py \
+  results/vgp500/v1/phase2_pilot
 python3 analysis/phase2/collect_class_sensitivity.py \
   results/vgp500/v1/phase2_pilot \
   --out results/vgp500/v1/phase2_pilot/class_sensitivity.tsv
+Rscript analysis/fig05_exposure.R results/vgp500/v1/phase2_pilot/hap125
 ```
 
 `leave_one_out_q99.tsv` retains full species identities; the two wolves

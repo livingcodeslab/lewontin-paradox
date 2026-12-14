@@ -73,21 +73,35 @@ def main():
             assert counts[key] >= 0
 
     boot = read_tsv(args.directory / "phase2_bootstrap.tsv")
+    assert boot and all("pair" in r and "direction" in r for r in boot)
+    boot_keys = [(r["pair"], r["direction"], r["cat"], r["metric"])
+                 for r in boot]
+    assert len(set(boot_keys)) == len(boot_keys), "duplicate bootstrap keys"
     got = Counter((r["cat"], r["metric"]) for r in boot)
     for cat, metrics in BOOT.items():
         for metric in metrics:
-            assert got[cat, metric] == n, (cat, metric, got[cat, metric])
+            assert got[cat, metric] > 0, (cat, metric, got[cat, metric])
+
+    expected = set()
+    for pair in ids:
+        root = PAIR_ROOT / pair
+        record = json.loads((root / ".complete.json").read_text())["per_direction"]
+        for direction in record:
+            paf = root / f"{pair}.{direction}.1to1.paf.gz"
+            if paf.exists():
+                expected.add(f"{pair}.{direction}")
+    expected_pairs = {(pair, direction) for pair, direction in
+                      (name.rsplit(".", 1) for name in expected)}
+    for cat, metrics in BOOT.items():
+        for metric in metrics:
+            observed_pairs = {(r["pair"], r["direction"]) for r in boot
+                              if r["cat"] == cat and r["metric"] == metric}
+            assert observed_pairs == expected_pairs, (
+                cat, metric, sorted(expected_pairs - observed_pairs),
+                sorted(observed_pairs - expected_pairs))
 
     raw_n = "not checked"
     if args.raw:
-        expected = set()
-        for pair in ids:
-            root = PAIR_ROOT / pair
-            record = json.loads((root / ".complete.json").read_text())["per_direction"]
-            for direction in record:
-                paf = root / f"{pair}.{direction}.1to1.paf.gz"
-                if paf.exists():
-                    expected.add(f"{pair}.{direction}")
         observed = {p.stem for p in args.directory.glob("GCA_*.tsv")}
         assert observed == expected, (sorted(expected - observed),
                                       sorted(observed - expected))

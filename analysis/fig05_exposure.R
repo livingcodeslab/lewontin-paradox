@@ -3,7 +3,7 @@
 # alleles. Sign-response histograms, mean squared exposure, opposition to
 # the single-site direction, and tract-length sensitivity.
 source("analysis/theme_lewontin.R")
-suppressPackageStartupMessages({library(dplyr); library(tidyr)})
+suppressPackageStartupMessages({library(dplyr)})
 
 args <- commandArgs(trailingOnly = TRUE)
 dir <- if (length(args)) args[1] else "results/vgp500/v1/phase2_pilot/final"
@@ -55,7 +55,11 @@ gc_hist <- h[h$cat %in% c(0,1), ] %>%
   group_by(species, null, bin) %>% summarise(n = sum(n), .groups = "drop") %>%
   group_by(species, null) %>% mutate(frac = n / sum(n)) %>% ungroup()
 ws_hist <- h[h$cat == 2, ] %>%
-  group_by(species, null, bin) %>% mutate(frac = n / sum(n)) %>% ungroup()
+  group_by(species, null) %>% mutate(frac = n / sum(n)) %>% ungroup()
+for (dat in list(gc_hist, ws_hist)) {
+  sums <- dat %>% group_by(species, null) %>% summarise(total = sum(frac), .groups = "drop")
+  stopifnot(all(is.finite(sums$total)), all(abs(sums$total - 1) < 1e-10))
+}
 hist_summary <- function(d) {
   d %>% filter(is.finite(frac)) %>% group_by(null, bin) %>%
     summarise(mid = median(frac), lo = quantile(frac, .25, na.rm = TRUE),

@@ -51,14 +51,20 @@ def read_qc(path, pair=None, direction=None, species=None):
                                  component=j,cat=cat,attempts=attempt,valid=valid))
     return rows
 
-def read_blocks(path, pair=None, direction=None):
+def read_blocks(path, pair=None, direction=None, early=False):
     rows = []
+    kinds = {"phase_block", "phase_block_null"}
+    if early:
+        kinds |= {"phase_block_early", "phase_block_early_null"}
     with open(path) as fh:
         reader = csv.DictReader(fh, fieldnames=FIELDS, delimiter="\t")
         for row in reader:
-            if row["kind"] not in ("phase_block", "phase_block_null"):
+            if row["kind"] not in kinds:
                 continue
-            row["null"] = int(row["kind"] == "phase_block_null")
+            row["null"] = int(row["kind"] in ("phase_block_null",
+                                               "phase_block_early_null"))
+            if early:
+                row["early"] = int(row["kind"].startswith("phase_block_early"))
             for key in NUM:
                 row[key] = float(row[key])
             for key in HISTS:
@@ -133,7 +139,9 @@ def blocks_for_entries(rows, species_map):
         d = dict(r)
         d["species"] = species_map[r["pair"]]
         keyed.append(d)
-    return aggregate_blocks(keyed, ["species","block_name","start","end","cat","model","null"])
+    return aggregate_blocks(
+        keyed, ["species", "pair", "direction", "block_name", "start", "end",
+                "cat", "model", "null"])
 
 def entries_for_rows(rows, species_map):
     blocks = blocks_for_entries(rows, species_map)
@@ -183,23 +191,27 @@ def bootstrap_key(blocks, samples=200, seed=20261213):
 
     A/T and C/G are combined within each genomic block. Observed and
     local-permutation rows are resampled together, so the intervals also
-    apply to their paired contrast.
+    apply to their paired contrast. Resampling is stratified by assembly
+    pair and alignment direction: reciprocal target contigs are not
+    independent biological blocks.
     """
     by = {}
     for r in blocks:
         if r["model"] != "human_2comp" or r["cat"] not in (0, 1, 2):
             continue
-        by.setdefault((r["species"], r["null"], r["cat"]), []).append(r)
+        by.setdefault((r["species"], r["pair"], r["direction"],
+                       r["null"], r["cat"]), []).append(r)
     rng = np.random.default_rng(seed)
     fields = ("n_complete", "sign_sumB2", "sign_sumAbs", "sat_sumB2",
               "lin_all_n", "lin_all_sumB2", "bw_pos", "blw_pos")
 
-    def collapse(rs, sp, null_flag, label):
+    def collapse(rs, sp, pair, direction, null_flag, label):
         merged = {}
         for r in rs:
             key = (r["block_name"], r["start"], r["end"])
             d = merged.setdefault(key, {
-                "species": sp, "block_name": key[0], "start": key[1],
+                "species": sp, "pair": pair, "direction": direction,
+                "block_name": key[0], "start": key[1],
                 "end": key[2], "cat": label, "model": "human_2comp",
                 "null": null_flag,
                 **{f: 0 for f in fields},
@@ -209,20 +221,23 @@ def bootstrap_key(blocks, samples=200, seed=20261213):
         return merged
 
     out = []
-    species = sorted({k[0] for k in by})
-    for sp in species:
+    entries = sorted({(k[0], k[1], k[2]) for k in by})
+    for sp, pair, direction in entries:
         for null_flag in (0,):
             for label, cats in (("GC-conserving", (0,1)), ("W/S", (2,))):
                 rs = []
                 for cat in cats:
-                    rs.extend(by.get((sp, null_flag, cat), []))
+                    rs.extend(by.get((sp, pair, direction,
+                                      null_flag, cat), []))
                 other_rs = []
                 for cat in cats:
-                    other_rs.extend(by.get((sp, 1-null_flag, cat), []))
+                    other_rs.extend(by.get((sp, pair, direction,
+                                            1-null_flag, cat), []))
                 if not rs or not other_rs:
                     continue
-                obs_map = collapse(rs, sp, null_flag, label)
-                null_map = collapse(other_rs, sp, 1-null_flag, label)
+                obs_map = collapse(rs, sp, pair, direction, null_flag, label)
+                null_map = collapse(other_rs, sp, pair, direction,
+                                    1-null_flag, label)
                 keys = [k for k in obs_map if k in null_map]
                 if len(keys) < 2:
                     continue
@@ -242,7 +257,8 @@ def bootstrap_key(blocks, samples=200, seed=20261213):
                     est_o = num_o.sum()/den_o.sum()
                     est_n = num_n.sum()/den_n.sum()
                     contrast = vals_o - vals_n
-                    out.append(dict(species=sp, cat=label, model="human_2comp",
+                    out.append(dict(species=sp, pair=pair, direction=direction,
+                        cat=label, model="human_2comp",
                         metric=metric, blocks=len(keys), estimate=est_o,
                         lo=float(np.quantile(vals_o,.025)),
                         hi=float(np.quantile(vals_o,.975)),

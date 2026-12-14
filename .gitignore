@@ -68,3 +68,9 @@ results/vgp500/v1/phase2_pilot/*/*.partial
 # Python bytecode
 __pycache__/
 *.py[cod]
+
+# Pre-correction phase-2 outputs retained locally for audit only.
+results/vgp500/v1/phase2_pilot/uncorrected_*/
+
+# Local raw directions for null-block and edge sensitivity reruns.
+results/vgp500/v1/phase2_pilot/parents_*/

@@ -60,7 +60,8 @@ def main():
             row = {"assembly_class": label, "response": response,
                    "n_pairs": n_pairs, "n_entries": len(d)}
             for c in METRICS:
-                row[c] = d[c].median() if c in d else float("nan")
+                row[c] = (d[c].median() if c in d and d[c].notna().any()
+                         else float("nan"))
             for source, prefix in (("sign_meanB2", "sign_B2"),
                                    ("lin_meanB2", "linear_B2")):
                 delta = d[source] - d["null_" + source]
