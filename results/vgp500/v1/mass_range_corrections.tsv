@@ -1,0 +1,17 @@
+species	body_mass_g	midpoint_raw_g	unit_factor	verdict	note	corrected_midpoint_g
+Ammospiza caudacuta	14-23.1	18.55	1	plausible	species range 14-23 g; midpoint retained	18.55
+Ammospiza nelsoni	17-21	19	1	plausible	17-21 g, both sexes	19
+Astur gentilis	357-2200	1278.5	1	plausible	male min to female max composite; midpoint retained	1278.5
+Bombina variegata	2300-12000	7150	1000	unit error: mg	published 2.3-12 g; /1000	7.15
+Bufo bufo	30000-100000	65000	1000	unit error: mg	published 30-100 g (male 30-50, female 50-100); /1000	65
+Cnephaeus nilssonii	8000-16000	12000	1000	unit error: mg	published 8-16 g; /1000	12
+Doryrhina cyclops	29-35	32	1	plausible	30-39 g published; midpoint retained	32
+Dryobates pubescens	20-33	26.5	1	plausible	20-33 g published verbatim	26.5
+Eleutherodactylus coqui	54-117	85.5	10	scale error: x10	published 2-8 g; mg ruled out; /10 inferred (aggregator copy error)	8.55
+Erethizon dorsatum	3500-18000	10750	1	plausible	3.5-18 kg documented; midpoint retained	10750
+Leucopleurus acutus	180000-230000	205000	1	plausible	180-235 kg; midpoint retained	205000
+Megascapheus bottae	120-250	185	1	plausible	female min to male max composite; midpoint retained	185
+Neogale vison	400-1580	990	1	plausible	female min to male max composite; midpoint retained	990
+Pseudopipra pipra	11.0-12.8	11.9	1	plausible	endpoints are male and female means	11.9
+Psittacula echo	167-193	180	1	plausible	167-193 g published verbatim	180
+Urocitellus parryii	700-800	750	1	plausible	endpoints are sex means; midpoint retained	750

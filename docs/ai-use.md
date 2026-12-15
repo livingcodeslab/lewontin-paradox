@@ -1,84 +1,79 @@
-# AI-assisted research and review
+# AI-assisted analysis: disclosure record
 
-**Author-review draft.** The tool record below was checked against local
-session metadata on 2026-12-14. It contains no prompts, transcripts or
-run logs. Before submission the authors must confirm the role and version
-labels, complete the missing months and interface identifiers, and record
-the checks performed by named authors. The declaration is deliberately
-not inserted into the compiled paper yet.
+Verified against local session metadata on 2026-12-14 by the authors.
+The roles below were confirmed by the author. No prompts, transcripts or
+run logs are reproduced here.
 
-## Production workflow
+## Roles
 
-The following aliases occur in pi session metadata for this repository.
-The provider in every record is `lunaroute`. Counts below are numbers of
-sessions in which a model/provider pair occurs, not counts of messages.
+**The author wrote and owns the paper.** Erik Garrison designed the
+study, wrote the manuscript and the figures, directed the analyses,
+reviewed and managed the work, and takes responsibility for its content.
+The submitted text was drafted by the author. AI systems were used for
+the computational analysis and for a separate review of the argument,
+analyses and text.
 
-| Logged model identifier | Author-facing label | Interface | Months observed | Sessions |
-|---|---|---|---|---:|
-| `deepseek-4.1-flash` | DeepSeek-V4.1-Flash | pi coding agent, LunaRoute | 2026-11, 2026-12 | 2 |
-| `glm-5.3` | GLM-5.3 | pi coding agent, LunaRoute | 2026-11, 2026-12 | 3 |
-| `glm-5.3-flash` | GLM-5.3-Flash | pi coding agent, LunaRoute | 2026-12 | 2 |
-| `ergo` | Amazon Ergo | pi coding agent, LunaRoute | 2026-12 | 2 |
+**Production analyses used pi.dev.** All analysis work ran through the
+pi coding-agent runtime on models served by LunaRoute. For these tools the
+author's identification is the LunaRoute model identifier; no separate
+deployment hash was recorded in the session metadata.
 
-These agents assisted with analysis implementation and execution, code
-tests, figure preparation and manuscript editing. The retained repository
-contains the scripts, regression tests, summary tables and vector figures
-from that work. Session aliases do not establish a release version or
-deployment hash; the authors must confirm those details before using a
-formal declaration.
+| LunaRoute model identifier | Author-facing name | Months observed |
+|---|---|---:|
+| `deepseek-4.1-flash`, `deepseek-4.1-flash-1214` | DeepSeek-V4.1-Flash (including a small amount of the 1214 build) | 2026-11, 2026-12 |
+| `glm-5.3`, `glm-5.3-flash` | GLM-5.3 | 2026-11, 2026-12 |
+| `ergo` | Amazon Ergo | 2026-12 |
+| `muse-spark-open` | Muse-Spark-Open | 2026-12 |
 
-## External secondary review
+Background-variant identifiers (`glm-5.3-background`, `ergo-background`)
+appeared in the same sessions and are treated as the same models.
 
-The authors identify **OpenAI GPT-6.3 Astra**, used through external
-application interfaces rather than through pi, as the source of final
-copy-editing guidance, final editing guidance and design guidance. The
-application identifier and month of use remain to be confirmed for the
-portal record. No OpenAI prompts or review transcripts are published here.
+**One final review session used the OpenAI web interface.** The author
+used **OpenAI GPT-6.3 Astra** — and **GPT-6.2 Astra** — through the
+OpenAI web interface, not through pi, for final copy-editing guidance,
+final editing guidance and design guidance, including a review of the
+argument, analyses, code and figures. The archived review of the local
+phase permutation (`docs/phase2-review-82f8a21/`) was prepared by the
+author using GPT-6.3 Astra.
 
-A separate, archived review artifact is retained at
-`docs/phase2-review-82f8a21/`. Its patch identified the focal-sign error
-in the phase permutation and the match-only alignment-boundary error.
-The production workflow applied those corrections in commit `5ef98ae`,
-fixed the related W/S histogram normalization, and regenerated all
-527 pair outputs in commit `cbfddde`. Regression tests and independent
-null calibration are retained at those commits. The assignment of that
-review to a particular external tool or model remains an author
-verification item.
+## What the review changed
 
-## Draft Methods paragraph
+The review identified two real defects in the phase-analysis code: the
+local sign permutation overwrote the focal W/S sign instead of
+conditioning on it, and a match-only alignment record could carry a
+valid length into the next record. The production workflow applied the
+corrections in commit `5ef98ae`, fixed the related W/S histogram
+normalisation, and regenerated all 527 pair outputs in commit `cbfddde`.
+Regression tests and the independent null calibration are retained at
+those commits and in `analysis/phase2/` and
+`docs/phase2-review-82f8a21/`. The review also proposed figure-layout
+changes, including the present arrangement of Figure 5 and the survey
+supplementary figures.
 
-The following is a candidate paragraph, not a claim that the named
-authors have already performed checks they have not documented.
+## Methods passage (in the manuscript)
 
-> The authors directed the computational analyses. AI-assisted coding
-> agents implemented and ran analysis scripts. Automated tests evaluated
-> the local-phase permutation on synthetic data, checked alignment
-> boundary handling and repeated the affected analyses after correcting
-> the code. The source, regression tests and summary tables are
-> available in the versioned repository.
+The manuscript carries this passage in Methods:
 
-Before inserting it, name the author who checked each material output
-(or reword accordingly), and describe any actual contribution to
-estimand choice, metadata extraction, proofs or schematics that the
-logs establish. Do not claim that a model increased efficiency or that
-a person reviewed work which was only checked by software.
+> AI coding agents implemented and ran the analysis code under the
+> author's direction. We tested the local-phase permutation on synthetic
+> data, checked alignment-boundary handling, and repeated affected
+> analyses after correcting the code. `docs/ai-use.md` records tool
+> roles, versions and dates.
 
-## Draft declaration for the submission system
+## Declaration for the submission system
 
-> We used DeepSeek-V4.1-Flash, GLM-5.3 and Amazon Ergo [deployment
-> identifiers] through pi with LunaRoute in November–December 2026 to
-> assist with implementing and running computational analyses, testing
-> code, preparing figures and editing the manuscript. We used OpenAI
-> GPT-6.3 Astra [application identifier and month] for final
-> copy-editing guidance, final editing guidance and design guidance.
-> [State the verified contribution to the phase-analysis corrections
-> and Figure 2 schematic.] The authors [name the checks performed],
-> determined the interpretation, and take responsibility for the work.
-> The analysis code, tests and supporting documentation are available
-> at [release and persistent identifier].
+> E.G. designed the study, wrote the manuscript and figures, directed
+> the analyses and takes responsibility for the work. AI coding agents in
+> pi.dev, on LunaRoute-served models (DeepSeek-V4.1-Flash including the
+> 1214 build, GLM-5.3 and GLM-5.3-Flash, Amazon Ergo, Muse-Spark-Open),
+> implemented and ran the analyses, tests and figure preparation in
+> November–December 2026. A separate OpenAI web-interface review
+> (GPT-6.3 Astra, GPT-6.2 Astra) gave final copy-editing and design
+> guidance and identified errors in the local phase permutation and
+> alignment-boundary handling, which were corrected. The submitted text
+> was drafted by the author. The analysis code, tests and supporting
+> documentation are available at [release and persistent identifier].
 
-This declaration must not be submitted until the bracketed fields are
-resolved and the authors approve the final wording. For Proceedings B,
-the declaration belongs in Details & Comments as well as in the
-manuscript. For bioRxiv, retain the same transparent account; the
+For Proceedings B the same disclosure belongs in Details & Comments and
+in the manuscript. For bioRxiv, retain the same account; the
 journal-specific portal field is not a bioRxiv requirement.

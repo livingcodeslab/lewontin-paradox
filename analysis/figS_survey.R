@@ -17,16 +17,31 @@ trend <- geom_smooth(method="lm",formula=y~x,se=FALSE,linewidth=.5,colour="grey1
 ly <- function() scale_y_log10(labels=c('0.0001%','0.001%','0.01%','0.1%','1%','10%','100%'),breaks=10^seq(-6,0))
 lx <- function() scale_x_log10(labels=label_log(),breaks=10^seq(-4,14,2))
 hy <- "Survey SNV heterozygosity"
-# Retain positive scalar gram values, including scientific notation.
-# Mixed-unit ranges need source verification. Do not guess a multiplier.
+# Parse scalar gram values and "lo-hi" ranges (midpoint), including
+# scientific notation. Unit errors and corrections are recorded in
+# mass_range_corrections.tsv; each factor carries its evidence.
 parsemass <- function(v) {
-  x <- suppressWarnings(as.numeric(as.character(v)))
+  s <- trimws(as.character(v))
+  hi <- suppressWarnings(as.numeric(sub("^[^-]+-","",s)))
+  lo <- suppressWarnings(as.numeric(sub("-.*$","",s)))
+  x <- ifelse(grepl("-",s), (lo+hi)/2, suppressWarnings(as.numeric(s)))
   x[!is.finite(x) | x<=0] <- NA_real_
   x
+}
+masskey <- function(s) {
+  w <- strsplit(tolower(gsub("[()]", "", s)), "[ _]+")[[1]]
+  paste(w[1], w[2], sep=" ")
+}
+massfactor <- function() {
+  c <- gettab("mass_range_corrections.tsv")
+  setNames(c$unit_factor, tolower(c$species))
 }
 massset <- function(n) {
   a <- gettab(paste0(if(n=="primary_swdef") "dataset/" else "", "analysis_dataset_",n,".tsv"))
   a$mass <- coalesce(parsemass(a$body_mass_g),parsemass(a$myhrvold_body_mass_g))
+  fac <- massfactor()[masskey(a$species)]
+  fac[is.na(fac)] <- 1
+  a$mass <- a$mass / as.numeric(fac)
   a$group <- factor(case_when(
     a$class=="Aves" ~ "Birds", a$class=="Mammalia" ~ "Mammals",
     a$class %in% c("Actinopterygii","Teleostei","Actinopteri","Chondrostei","Holostei",
@@ -42,7 +57,7 @@ buf <- readtab("analysis/data/buffalo/combined_data.tsv")
 b <- subset(buf,is.finite(diversity) & is.finite(pred_log10_N) & diversity>0 & pred_log10_N>0)
 x <- b$pred_log10_N
 y <- log10(b$diversity)
-stopifnot(nrow(m)==418,nrow(bc)==30,nrow(b)==172)
+stopifnot(nrow(m)==434,nrow(bc)==30,nrow(b)==172)
 p <- ggplot(bc,aes(buffalo_log10Nc,log10(pi_snv)))+geom_point(colour=blue)+trend+
   labs(x="log10 estimated census size",y="log10 SNV heterozygosity",title="A   Paired assemblies (30 entries)")+th
 q <- ggplot(b,aes(pred_log10_N,log10(diversity)))+geom_point(colour=blue,alpha=.65)+trend+
@@ -87,14 +102,14 @@ emit(9,(a+geom_point(aes(x=mass),size=2,colour=blue)+lx()+labs(x="Median body ma
        (a+geom_point(aes(x=h),size=2,colour=blue)+scale_x_log10(labels=label_percent(accuracy=.01))+
           labs(x="Median SNV heterozygosity",y=NULL)+theme(axis.text.y=element_blank(),axis.ticks.y=element_blank())),max(108,3.9*nrow(o)+15))
 small <- subset(m,mass<100)
-stopifnot(nrow(small)==153,!any(grepl("^Balaenoptera |^Elephas ",small$species)))
+stopifnot(nrow(small)==159,!any(grepl("^Balaenoptera |^Elephas ",small$species)))
 emit(10,ggplot(small,aes(pi_snv))+geom_histogram(bins=28,fill=blue,colour="white",linewidth=.2)+
        geom_vline(xintercept=.0165,linetype=2,colour=rust)+scale_x_log10(labels=label_percent(accuracy=.001))+
        labs(x=hy,y="Entries per log bin")+th)
 # The same processing generation is required for both groups.
 pri <- massset("primary")
 sen <- massset("sensitivity")
-stopifnot(nrow(pri)==418,nrow(sen)==42,sum(pri$pi_snv>.0165)==12,sum(sen$pi_snv>.0165)==16)
+stopifnot(nrow(pri)==434,nrow(sen)==46,sum(pri$pi_snv>.0165)==12,sum(sen$pi_snv>.0165)==18)
 rr <- rbind(data.frame(group="Primary (418)",pri[c("mass","pi_snv")]),
             data.frame(group="Set aside (42)",sen[c("mass","pi_snv")]))
 emit(11,ggplot(rr,aes(mass,pi_snv,colour=group,shape=group))+dot+geom_hline(yintercept=.0165,linetype=2)+

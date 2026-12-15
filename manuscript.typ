@@ -170,11 +170,11 @@ on the census range. These exploratory fits omit phylogenetic covariance.
     align: center,
     table.header([*group*], [*n*], [*log–log slope*], [*p*]),
     [all vertebrates ($log N_c$)], [275], [$+0.217$], [$1.8 times 10^(-25)$],
-    [all vertebrates (log mass)], [411], [$-0.164$], [$3.6 times 10^(-4)$],
+    [all vertebrates (log mass)], [427], [$-0.163$], [$3.1 times 10^(-4)$],
     [birds ($log N_c$)], [118], [$+0.119$], [$5.7 times 10^(-11)$],
-    [birds (log mass)], [115], [$-0.466$], [$3.8 times 10^(-10)$],
+    [birds (log mass)], [121], [$-0.459$], [$1.6 times 10^(-9)$],
     [mammals ($log N_c$)], [102], [$+0.338$], [$2.7 times 10^(-15)$],
-    [mammals (log mass)], [112], [$-0.188$], [$0.142$],
+    [mammals (log mass)], [119], [$-0.187$], [$0.130$],
     [ray-finned fishes ($log N_c$)], [31], [$+0.0829$], [$3.3 times 10^(-3)$],
     [ray-finned fishes (log mass)], [122], [$-0.0394$], [$0.177$],
   ),
@@ -534,11 +534,11 @@ positive. The positive direction persists even as the median nearly halves. Shar
 clustered mutation, regional GC structure and assembly error could
 also generate this pattern.
 
-In separate sensitivity analyses the excess was positive for 279 of
-301 pseudohaplotype entries and 82 of 91 other entries. Both _Spea_
-and _Electrona_ are pseudohaplotypes. Their sign reversal fractions
-were slightly below their own nulls (4.05% versus 4.23% and 3.17%
-versus 3.27%), with only 19.8% and 11.9% of W/S sites retained.
+In sensitivity analyses the excess was positive for 279 of 301
+pseudohaplotype and 82 of 91 other entries. Both _Spea_ and _Electrona_
+are pseudohaplotypes; their reversal fractions were slightly below
+their own nulls (4.05% versus 4.23% and 3.17% versus 3.27%), with 19.8%
+and 11.9% of W/S sites retained.
 
 #figure(
   image("results/vgp500/v1/figs/fig05_exposure.pdf", width: 100%),
@@ -648,19 +648,16 @@ symmetric, so the two directions are separate runs rather than mirror
 images. Pair selection, runs and parameters are described in the
 vendored producer record at `docs/upstream-alignment-record/`.
 
-Three filtered representations of that output exist, and they are not
-interchangeable. The producer's canonical set applies SweepGA 0.1.1 with
-`--num-mappings 1:1` and explicitly supplied scaffolding thresholds; we
-did not use it. Our census branch instead re-filtered the FastGA output
-with SweepGA `018e4ce` using `--num-mappings 1:1` and that build's
-defaults, and the per-direction logs record each command. The two sets
-therefore differ in both program revision and parameters and are not
-byte-comparable. Our tract branch re-derived an exact one-to-one
-backbone directly from the FastGA output with
-`enforce_exact_paf_multiplicity`, and rebuilt windows and masks from its
-own alignments. Because each branch filters independently, the
-compartment classification below is what removes residual divergent
-sequence from the census estimates.
+Three filtered representations of that output exist and are not
+interchangeable. The producer's canonical set applies SweepGA 0.1.1
+with `--num-mappings 1:1` and explicitly supplied scaffolding
+thresholds; we did not use it. Our census branch re-filtered the FastGA
+output with SweepGA `018e4ce` and `--num-mappings 1:1` (defaults
+otherwise, logged per direction); the two sets differ in program
+revision and parameters and are not byte-comparable. Our tract branch
+re-derived an exact one-to-one backbone with
+`enforce_exact_paf_multiplicity`. The compartment classification below
+removes residual divergent sequence from the census estimates.
 
 The producer lists 528 pairs and 1,056 directional files; our
 synchronized input contains 1,053 directions for 527 pairs, of which
@@ -676,10 +673,10 @@ mean was 2.92% (Supplementary Fig. S7). Median target coverage was
 We counted substitutions from the alignment CIGAR strings and
 excluded runs of at least 20 consecutive mismatches from both the
 mismatch count and its denominator. The pair-level SNV estimate
-averages the available directions (`analysis/vgp500_pi.py`).
-The tract statistics instead weight directions by eligible focal
-sites. We separated comparisons flagged for potential duplication,
-uncertain sample identity or disagreement between directions.
+averages the available directions (`analysis/vgp500_pi.py`); the tract
+statistics weight directions by eligible focal sites. Comparisons
+flagged for potential duplication, uncertain sample identity or
+direction disagreement were separated.
 
 The 527 pairs give 515 survey entries: 503 named vertebrates, 11 named
 non-vertebrates and one unresolved entry. The primary table has 463 rows (462 named plus the
@@ -749,11 +746,10 @@ interval.
 The two conversion-rate estimates have different ascertainment and
 denominators. Halldorsson et al. (2016) report 7.0 SNP noncrossover
 conversions per megabase per generation in an Icelandic pedigree set,
-which is $7.0 times 10^(-6)$ per base per generation. Narasimhan et al.
-(2017) report $8.75 times 10^(-6)$ per base per generation from
-autozygous segments in exome-sequence data. They are endpoint
-sensitivities, not a confidence interval or two exchangeable
-measurements of one genome-wide rate. Likewise, the GC transmission
+which is $7.0 times 10^(-6)$ per base per generation; Narasimhan et al.
+(2017) report $8.75 times 10^(-6)$ from autozygous segments in
+exome-sequence data. They are endpoint sensitivities, not a confidence
+interval or two measurements of one genome-wide rate. Likewise, the GC transmission
 fraction is measured per informative conversion event; the model's
 $delta$ is that fraction minus $1/2$. The analysis takes $u$ to be
 coverage of a W/S heterozygote per generation on the same event
@@ -1020,24 +1016,30 @@ and amended in a dated supersession packet
 the original plan remains available. It specified a test of the
 high-census segment slope. The amendment reports a separate test of
 the binned 90th percentile across the survey ($+0.0655$ per decade,
-$p=0.006$). The original prediction remains unconfirmed. The core partition, binned maxima
-and exploratory upper-tail fits address different questions. The
-amendment records the factor-of-two correction, the change to pairwise
-asymmetry, the revised handling of flagged alignments and the GC3 and
-PSMC analyses. The local-phase and reinforcement analyses are exploratory.
+$p=0.006$), so the original prediction remains unconfirmed. The
+amendment also records the factor-of-two correction, the
+pairwise-asymmetry change, the revised handling of flagged alignments
+and the GC3 and PSMC analyses; the local-phase and reinforcement
+analyses are exploratory.
 
 == Formalization
 
-The Lean 4 library (18 modules and a root file) machine-checks the balance's algebra, the
-asymmetric-mutation bounds and a per-mismatch orientation-invariance
-result, with no `sorry` and one imported probabilistic hypothesis, the
-Kingman mean coalescence time. `PhaseReversal` stipulates a per-mismatch
-GC-resolution probability and proves its expected-GC-gain algebra. It
-does not prove sequence-dependent D-loop survival, preferential
-transmission of higher-GC haplotypes, or the phase-dependent passenger
-prediction in @fig_repair. It does not establish an all-class genomic
-ceiling or tract-level genealogical coupling. The module inventory,
-proof boundary and CI procedure are in Supplementary Methods.
+The Lean 4 library (18 modules and a root file) machine-checks the
+balance's algebra, the asymmetric-mutation bounds and a per-mismatch
+orientation-invariance result, with no `sorry` and one imported
+probabilistic hypothesis, the Kingman mean coalescence time. It does
+not prove sequence-dependent D-loop survival, preferential transmission
+of higher-GC haplotypes, the passenger prediction in @fig_repair, an
+all-class genomic ceiling or tract-level genealogical coupling. The
+module inventory and proof boundary are in Supplementary Methods.
+
+== Analysis implementation
+
+AI coding agents implemented and ran the analysis code under the
+author's direction. We tested the local-phase permutation on synthetic
+data, checked alignment-boundary handling, and repeated affected
+analyses after correcting the code. `docs/ai-use.md` records tool
+roles, versions and dates.
 
 = Funding, acknowledgments, contributions
 
@@ -1056,6 +1058,19 @@ duplication exclusion methodology.
 
 // Before release, add the verified tool names, versions, dates, roles and
 // human checks from the disclosure handoff. Rebuild after the authors edit it.
+= AI-use declaration
+
+E.G. designed the study, wrote the manuscript and figures, directed the
+analyses and takes responsibility for the work. AI coding agents in
+pi.dev, on LunaRoute-served models (DeepSeek-V4.1-Flash including the
+1214 build, GLM-5.3 and GLM-5.3-Flash, Amazon Ergo, Muse-Spark-Open),
+implemented and ran the analyses, tests and figure preparation in
+November–December 2026. A separate OpenAI web-interface review
+(GPT-6.3 Astra, GPT-6.2 Astra) gave final copy-editing and design
+guidance and identified errors in the local phase permutation and
+alignment-boundary handling, which were corrected. The submitted text
+was drafted by the author.
+
 = Data availability
 
 The analysis scripts, Lean formalization, direction-level alignment
@@ -1069,6 +1084,7 @@ require separate access as described in
 = References
 
 #text(size: 9pt)[
+  #set par(leading: .6em, spacing: .55em)
   - Achaz G, Schertzer E (2023). Weak genetic draft and Lewontin's paradox. _bioRxiv_ 2023.07.19.549703. \
   - Charlesworth B, Jensen JD (2022). How can we resolve Lewontin's Paradox? _Genome Biol Evol_ 14: evac096. \
   - NatureServe (n.d.). NatureServe Explorer: _Spea bombifrons_, ELEMENT_GLOBAL.2.100558. #link("https://explorer.natureserve.org/")[explorer.natureserve.org] (accessed 13 December 2026). \

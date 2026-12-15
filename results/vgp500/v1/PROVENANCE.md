@@ -1,5 +1,10 @@
 # VGP-500 pri/alt heterozygosity — v1 artifacts
 
+> **Update 2026-12-14.** The aligner is confirmed: the source wave was
+> FastGA at default parameters with `-pafx`. The producer record is
+> vendored at `docs/upstream-alignment-record/` and the full pipeline
+> and direction accounting is in `docs/alignment-provenance.md`.
+
 Generated 2026-11-26 by the VGP-500 pre-registered survey
 (docs/vgp500_preregistration.md). Pipeline: `analysis/vgp500_pi.py` at
 commit 8801270 (pair-relative both-direction processing, exact-1:1

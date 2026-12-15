@@ -35,11 +35,15 @@ date and checksums). Its `README.upstream.md` records:
   `pairs.tsv` is the raw file modification date.
 - **Canonical filtering.** The producer filtered each file with
   **SweepGA 0.1.1** using `--num-mappings 1:1`, `--scaffold-jump 70k`,
-  `--scaffold-overlap 0.2206` and `--scaffold-dist 50k`, from a local
-  checkout with uncommitted changes (binary md5
-  `4152cd263c7d15981533ca814e18b613`). Output records carry `ch:Z:` and
-  `st:Z:` tags. This canonical set is the one the producer advises
-  using.
+  `--scaffold-overlap 0.2206` and `--scaffold-dist 50k` (binary md5
+  `4152cd263c7d15981533ca814e18b613`). Version 0.1.1 is the 0.1.1
+  development line of pangenome/sweepga — commits from 2025-11-06 up to
+  the v0.2.0 tag of 2026-11-15 — and the exact commit was not recorded
+  at run time. Output records carry `ch:Z:` and `st:Z:` tags. This
+  canonical set is the one the producer advises using. It was
+  re-verified on 2026-12-14: `s3://genomeark/working/staging/all_vs_all_alignments/pri_alt/cmaes/`
+  holds 1,056 objects totalling 95.9 GiB whose names and byte sizes
+  match `pairs.tsv` exactly.
 
 `results/vgp500/v1/PROVENANCE.md` previously recorded the aligner as
 unconfirmed. That gap is closed: the aligner is FastGA, and the
@@ -50,7 +54,7 @@ filtering program and parameters are as above.
 | Representation | Location | Produced by | Used for |
 |---|---|---|---|
 | Unfiltered FastGA | `/moosefs/erikg/vgp/pri_alt/raw` | FastGA defaults, `-pafx` | input to both branches |
-| Producer canonical SweepGA 0.1.1 | `s3://genomeark/.../pri_alt/cmaes/` | SweepGA 0.1.1, uncommitted local build, md5 `4152cd26…` | **not used** |
+| Producer canonical SweepGA 0.1.1 | `s3://genomeark/.../pri_alt/cmaes/` | SweepGA 0.1.1, md5 `4152cd26…` | **not used** |
 | Lab re-filter | `/moosefs/erikg/vgp/pri_alt/results/pairs_swdef` | SweepGA `018e4ce49d2c125820e0ac50dc5feaa02d423683`, `--num-mappings 1:1`, defaults otherwise, 2026-12-08/09 | census/core branch |
 
 The tag test separates them: our unfiltered FastGA files carry only
@@ -79,8 +83,12 @@ stage.
    belonging to four pairs are absent, and those species are absent from
    `two_compartment_1mb.tsv`: *Phalacrocorax carbo*, *Anas acuta*,
    *Larus fuscus* and *Larus michahellis*. `_missing.tsv` and
-   `_failures.tsv` in that directory are empty, so the absence is
-   recorded without a cause.
+   `_failures.tsv` in that directory are empty, so the cause is not
+   recorded. These four species are also exactly the census-bearing rows
+   absent from the legacy compartment table (279 census-bearing primary
+   rows reduce to 275 with legacy compartment estimates); they are
+   recovered in the current-PAF window census and retained as a
+   sensitivity.
 4. **Compartments and figures.** `analysis/two_compartment.R`
    classifies windows relative to each direction's median density and
    transition fraction, producing
@@ -138,8 +146,10 @@ The 1,056 minus 1,053 difference is three files, and it closes exactly:
 | *Pan paniscus* `GCA_028858825.2` / `GCF_029289425.2` | 2 | 1 | reverse direction not synchronized |
 | all other pairs | 1,052 | 1,052 | — |
 
-Neither absence is a filtering failure. The files are simply not present
-in the synchronized input, and we did not infer why. An earlier note in
+Neither absence is a filtering failure. The author reports that these
+are sync/job failures uncovered during review and that they are to be
+recovered in a future revision; the files are simply not present in this
+synchronized input. An earlier note in
 `results/vgp500/v1/PROVENANCE.md` reported 1,058 synchronized files,
 which is two more than the producer lists and five more than this
 inventory. The sync logs are empty and that residual discrepancy is

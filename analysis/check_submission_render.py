@@ -63,14 +63,29 @@ def validate_tables():
     old=tsv(ROOT/"analysis_dataset_primary.tsv")[["species","pi_snv"]].rename(columns={"pi_snv":"prior"})
     a=primary.merge(survey,how="left",on="species",validate="1:1").merge(
         old,how="left",on="species",validate="1:1")
-    mass=pd.to_numeric(a.body_mass_g,errors="coerce").fillna(
-        pd.to_numeric(a.myhrvold_body_mass_g,errors="coerce"))
+    # Range masses enter at their midpoint; documented unit errors are
+    # divided by the recorded factor (mass_range_corrections.tsv).
+    def parse_mass(v):
+        t=str(v).strip()
+        m=re.fullmatch(r"([\d.]+)-([\d.]+)",t)
+        if m: return (float(m.group(1))+float(m.group(2)))/2
+        try:
+            x=float(t); return x if np.isfinite(x) and x>0 else np.nan
+        except ValueError: return np.nan
+    corr=tsv(ROOT/"mass_range_corrections.tsv")
+    assert len(corr)==16 and (corr.unit_factor>0).all()
+    def mkey(s):
+        w=str(s).lower().replace("("," ").replace(")"," ").split()
+        return " ".join(w[:2])
+    fac={mkey(k):float(v) for k,v in zip(corr.species,corr.unit_factor)}
+    mass=(a.body_mass_g.map(parse_mass).fillna(a.myhrvold_body_mass_g.map(parse_mass))
+          / a.species.map(lambda s: fac.get(mkey(s),1.0)))
     a["basis"]=np.where(a.flag.isna(),"prior",np.where(a.flag==True,"core","whole"))
     np.testing.assert_allclose(a.pi_snv,
         np.select([a.basis=="core",a.basis=="whole"],[a.pi_c,a.pi_g],default=a.prior),
         rtol=0,atol=1e-12)
     m=a.loc[(mass>0)&(a.pi_snv>0)]
-    assert m.basis.value_counts().to_dict()==dict(whole=320,core=94,prior=4)
+    assert m.basis.value_counts().to_dict()==dict(whole=332,core=98,prior=4)
     c=a.loc[(a.nc_value>0)&(a.pi_snv>0)].copy()
     c["bin"]=np.ceil(2*np.log10(c.nc_value))
     c=c.groupby("bin").filter(lambda z:len(z)>=4)

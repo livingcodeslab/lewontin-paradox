@@ -10,6 +10,7 @@ Columns: species, species_short, clade, nc, mass_g, pi_total, pi_ch, pi_co,
          ratio_core, f_core, f_fringe, f_junk, flag, has_census, has_mass
 """
 from pathlib import Path
+import re
 import numpy as np
 import pandas as pd
 
@@ -18,6 +19,20 @@ DS = ROOT / "results/vgp500/v1/dataset/analysis_dataset_primary_swdef.tsv"
 RATES = ROOT / "results/vgp500/v1/swdef_audit/two_compartment_1mb.tsv"
 FLAGS = ROOT / "results/vgp500/v1/swdef_audit/species_survey_protocol.tsv"
 OUT = ROOT / "results/vgp500/v1/swdef_audit/figure_data_species.tsv"
+MASS_CORR = ROOT / "results/vgp500/v1/mass_range_corrections.tsv"
+
+def parse_mass_g(v):
+    """Scalar mass or 'lo-hi' range in grams -> midpoint; NaN if unusable."""
+    s = str(v).strip()
+    m = re.fullmatch(r"([\d.]+)-([\d.]+)", s)
+    if m:
+        x = (float(m.group(1)) + float(m.group(2))) / 2
+    else:
+        try:
+            x = float(s)
+        except ValueError:
+            return np.nan
+    return x if np.isfinite(x) and x > 0 else np.nan
 
 def key_of(s):
     w = "".join(c for c in s.lower().replace("(", " ").replace(")", "")
@@ -41,12 +56,17 @@ out = pd.DataFrame({
     "species": r.species.values,
     "clade_raw": lu.loc[r.k2, "class"].values,
     "nc": pd.to_numeric(lu.loc[r.k2, "nc_value"], errors="coerce").values,
-    "mass_g": pd.to_numeric(lu.loc[r.k2, "body_mass_g"], errors="coerce")
-              .fillna(pd.to_numeric(lu.loc[r.k2, "myhrvold_body_mass_g"],
-                                    errors="coerce")).values,
+    "mass_g": lu.loc[r.k2, "body_mass_g"].map(parse_mass_g)
+              .fillna(lu.loc[r.k2, "myhrvold_body_mass_g"].map(parse_mass_g))
+              .values,
     "pi_total": pi_core.values,
     "pi_co": pi_co.values,
 })
+# Unit corrections established in mass_range_corrections.tsv (mg rows
+# and one decimal-shift row); the factor is stored with the evidence.
+corr = pd.read_csv(MASS_CORR, sep="\t")
+factor = dict(zip(corr.species.map(key_of), corr.unit_factor))
+out["mass_g"] = out.mass_g / out.species.map(key_of).map(factor).fillna(1.0)
 out["pi_ch"] = out.pi_total - out.pi_co
 out["ratio_core"] = ratio_core.values
 for c in ["f_core", "f_fringe", "f_junk", "pi_core", "pi_fringe", "pi_junk",
