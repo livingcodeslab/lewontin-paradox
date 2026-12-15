@@ -1,0 +1,18 @@
+{
+  "model": "lunaroute/glm-5.3:max",
+  "branch": "cand/discussion/glm",
+  "commit": "1814488",
+  "words": 520,
+  "checks": {
+    "unit": "discussion",
+    "words_original": 498,
+    "words_candidate": 520,
+    "numbers_missing": [],
+    "numbers_added": [],
+    "citation_keys_missing": [],
+    "citation_keys_added": [],
+    "labels_missing": [],
+    "labels_added": [],
+    "spaced_em_dash": false
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "model": "lunaroute/glm-5.3:max",
+  "branch": "cand/physical_model/glm",
+  "commit": "d4572cf",
+  "words": 928,
+  "checks": {
+    "unit": "physical_model",
+    "words_original": 1143,
+    "words_candidate": 928,
+    "numbers_missing": [
+      "1",
+      "2",
+      "2",
+      "2"
+    ],
+    "numbers_added": [],
+    "citation_keys_missing": [
+      "lee2015",
+      "lee2017",
+      "seol2019"
+    ],
+    "citation_keys_added": [],
+    "labels_missing": [],
+    "labels_added": [],
+    "spaced_em_dash": false
+  }
+}

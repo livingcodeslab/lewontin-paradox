@@ -1,0 +1,18 @@
+{
+  "model": "openai-codex/gpt-6.2-sol:max",
+  "branch": "cand/discussion/sol",
+  "commit": "c764f52",
+  "words": 492,
+  "checks": {
+    "unit": "discussion",
+    "words_original": 498,
+    "words_candidate": 492,
+    "numbers_missing": [],
+    "numbers_added": [],
+    "citation_keys_missing": [],
+    "citation_keys_added": [],
+    "labels_missing": [],
+    "labels_added": [],
+    "spaced_em_dash": false
+  }
+}

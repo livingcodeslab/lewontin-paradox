@@ -1,0 +1,18 @@
+{
+  "model": "openai-codex/gpt-6.3-astra:max",
+  "branch": "cand/discussion/astra",
+  "commit": "8524284",
+  "words": 516,
+  "checks": {
+    "unit": "discussion",
+    "words_original": 498,
+    "words_candidate": 516,
+    "numbers_missing": [],
+    "numbers_added": [],
+    "citation_keys_missing": [],
+    "citation_keys_added": [],
+    "labels_missing": [],
+    "labels_added": [],
+    "spaced_em_dash": false
+  }
+}

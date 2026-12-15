@@ -1,0 +1,18 @@
+{
+  "model": "lunaroute/ergo:max",
+  "branch": "cand/physical_model/ergo",
+  "commit": "99c08d6",
+  "words": 731,
+  "checks": {
+    "unit": "physical_model",
+    "words_original": 1143,
+    "words_candidate": 731,
+    "numbers_missing": [],
+    "numbers_added": [],
+    "citation_keys_missing": [],
+    "citation_keys_added": [],
+    "labels_missing": [],
+    "labels_added": [],
+    "spaced_em_dash": false
+  }
+}

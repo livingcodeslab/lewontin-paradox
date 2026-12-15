@@ -1,0 +1,37 @@
+{
+  "model": "lunaroute/glm-5.3:max",
+  "branch": "cand/linked/glm",
+  "commit": "9ad7287",
+  "words": 968,
+  "checks": {
+    "unit": "linked",
+    "words_original": 1170,
+    "words_candidate": 968,
+    "numbers_missing": [
+      "0.089",
+      "0.164",
+      "0.176",
+      "0.190",
+      "0.202",
+      "0.241",
+      "0.242",
+      "0.277",
+      "0.335",
+      "0.471",
+      "0.946",
+      "14.7%",
+      "15",
+      "191",
+      "27.3%",
+      "31.0%",
+      "70.1%",
+      "72.1%"
+    ],
+    "numbers_added": [],
+    "citation_keys_missing": [],
+    "citation_keys_added": [],
+    "labels_missing": [],
+    "labels_added": [],
+    "spaced_em_dash": false
+  }
+}
