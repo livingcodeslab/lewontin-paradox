@@ -42,6 +42,18 @@ def sample_multinomial(rng, n, P):
     counts[:, 7] = rem
     return counts
 
+def recombine_dist(Y, r):
+    """Mix with the product of the three locus marginals (unbiased crossover)."""
+    if r == 0:
+        return Y
+    pL = Y[:, [4,5,6,7]].sum(1); pC = Y[:, [2,3,6,7]].sum(1); pR = Y[:, [1,3,5,7]].sum(1)
+    prod = np.column_stack([
+        (1-pL)*(1-pC)*(1-pR), (1-pL)*(1-pC)*pR,
+        (1-pL)*pC*(1-pR), (1-pL)*pC*pR,
+        pL*(1-pC)*(1-pR), pL*(1-pC)*pR,
+        pL*pC*(1-pR), pL*pC*pR])
+    return (1 - r) * Y + r * prod
+
 def simulate(M, delta, carry, masks, alpha, beta, nu, R=200, burn=None, gens=None, seed=1, rrec=0.0):
     if burn is None: burn = 20 * M
     if gens is None: gens = 40 * M
@@ -57,12 +69,7 @@ def simulate(M, delta, carry, masks, alpha, beta, nu, R=200, burn=None, gens=Non
         Y = np.einsum('ai,aj,ijk->ak', X, X, C) @ mut
         Y = np.clip(Y, 0.0, None)
         Y /= Y.sum(axis=1, keepdims=True)
-        if rrec > 0:
-            pL = Y[:, [4,5,6,7]].sum(1); pC = Y[:, [2,3,6,7]].sum(1); pR = Y[:, [1,3,5,7]].sum(1)
-            prod = np.column_stack([
-                pL*pC*pR, pL*pC*(1-pR), pL*(1-pC)*pR, pL*(1-pC)*(1-pR),
-                (1-pL)*pC*pR, (1-pL)*pC*(1-pR), (1-pL)*(1-pC)*pR, (1-pL)*(1-pC)*(1-pR)])
-            Y = (1 - rrec) * Y + rrec * prod
+        Y = recombine_dist(Y, rrec)
         counts = sample_multinomial(rng, M, Y)
         X = counts / M
         if t >= burn:
@@ -87,6 +94,19 @@ def simulate(M, delta, carry, masks, alpha, beta, nu, R=200, burn=None, gens=Non
     H2 = M / (M - 1) * (2 * p[n:] * (1 - p[n:])).mean()
     return dict(M=M, Hcenter=Hstar, se=se, HL=HL, HR=HR,
                 split_diff=abs(H1 - H2), n_samples=len(S))
+
+def test_recombination():
+    rng = np.random.default_rng(0)
+    for _ in range(100):
+        Y = rng.dirichlet(np.ones(8), size=3)
+        Z = recombine_dist(Y, 0.3)
+        for idxs in ([4,5,6,7], [2,3,6,7], [1,3,5,7]):
+            assert np.allclose(Z[:, idxs].sum(1), Y[:, idxs].sum(1))
+            assert np.allclose(Z.sum(1), 1.0)
+    for k in range(8):
+        mono = np.zeros((1, 8)); mono[0, k] = 1.0
+        Z = recombine_dist(mono, 0.5)
+        assert np.allclose(Z, mono), k
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()

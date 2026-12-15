@@ -304,12 +304,17 @@ shared intervals and an empirical joint spacing distribution (15% of focal
 GC-conserving sites have both flanking GC-changing differences within 10 bp)
 were used with fixed (a,b) configurations weighted by the empirical
 histogram: at M = 32, u = 0.25 the linked reduction is 0.7%
-(0.282934 vs 0.285026). Matched scaled-rate runs with explicit recombination
-(mu = 1e-8, u delta = 1.4e-6, r = 1e-8) at scaled M = 32--128 give larger
-linked reductions when M s is 0.6--5.6, but neutral H drifts with M by about
-10% in that approximation. Finite-sample noise is large at small M; the
-passenger remains GC-conserving. See `analysis/passenger/VERDICT.md` and
-`analysis/passenger/tract_final.py` for commands, seeds and tables.
+(0.282934 vs 0.285026). A corrected matched scaled-rate experiment (Ne = 1e6, u delta = 1.4e-6,
+mu = 1e-8, r = 1e-8, explicit crossover, scaled tract opportunity) gives
+neutral centre heterozygosity 0.0366 at M = 64 and 0.0363 at M = 128, with
+linked values 0.0357 and 0.0378: differences of 2.6% and -2.4%, both within
+about one standard error. A 60-configuration Monte Carlo over the full
+empirical joint spacing distribution (u = 0.25, M = 32) gives neutral
+0.28417, gBGC control 0.28455 and linked 0.28364 (linked-neutral -0.19%,
+not significant). Finite-sample noise is large; the passenger remains
+GC-conserving. See `analysis/passenger/VERDICT.md`,
+`tract_matched.py`, `tract_empirical_mc.py` and `tract_final.py` for
+commands, seeds and tables.
 
 == Maintenance of conversion and bias is open
 

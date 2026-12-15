@@ -197,3 +197,35 @@ Reproduce all: `python3 analysis/passenger/passenger_reference.py`,
 The earlier VERDICT entries that quote naive SEs, the single-nu T estimates
 at nu=1e-3, and the mean-mask-only spacing statement are superseded by this
 section.
+
+## Corrections after review of 07c0138 (recombination bug; scaled tract opportunity)
+
+* `tract_scaling.recombine_dist`: product distribution had been written in
+  reverse haplotype order (index bit order 4=left, 2=centre, 1=right), which
+  amounted to extra mutation (monomorphic 000 produced 111). Fixed; added
+  `test_recombination` asserting preservation of all three marginals and
+  that every monomorphic haplotype is fixed by recombination.
+* Matched scaled-rate experiments redone with the corrected recombination
+  and with the actual tract-opportunity law: keep delta = 0.178 fixed and
+  scale u, mutation and crossover together (s = M_target/M):
+  u_s = s*7.87e-6, alpha=beta=nu = s*1e-8, r = s*1e-8,
+  masks from the inclusion-exclusion law at u_s, a = b = 20 bp.
+  `tract_matched.py` -> `results/vgp500/v1/tract_matched.tsv`:
+  Ne=1e5: M=32 neutral .00353, gbgc .00367, linked .00464; M=64 .00372,
+  .00381, .00331; M=128 .00359, .00429, .00344.
+  Ne=1e6: M=64 neutral .03663, gbgc .03853, linked .03566;
+  M=128 .03633, .03783, .03779. (Neutral H ~ 0.0366 at both M, matching the
+  reviewer's ~0.037 expectation.) None of the linked-neutral differences is
+  statistically convincing (differences are ~0.5-1.5 SE).
+* Full empirical spacing distribution via unbiased probability-weighted
+  Monte Carlo (`tract_empirical_mc.py`; K=60 draws from the core_tract
+  histogram, fixed (a,b) configurations simulated separately, M=32,
+  u=0.25): neutral 0.28417±0.00060, gBGC control 0.28455±0.00053,
+  linked 0.28364±0.00045; linked-neutral = -0.00053 (-0.19%, not
+  significant). All three arms included. This supersedes the six-bin
+  subset result (which covered 10.6% of mass and was renormalized).
+* The earlier matched Ne=1e5/1e6 table (from tract_final.py) is invalid
+  because of the recombination order bug and because INTERVALS were held
+  fixed while only delta was scaled; it is superseded and must not be used.
+* Direct ancestry tracking was not implemented; T/M values still rest on
+  low-nu quadratic extrapolation (validated only at M=64 neutral).
