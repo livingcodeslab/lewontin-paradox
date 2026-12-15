@@ -1,0 +1,71 @@
+diff --git a/manuscript.typ b/manuscript.typ
+index 70a08ad..2f9a6f3 100644
+--- a/manuscript.typ
++++ b/manuscript.typ
+@@ -142,8 +142,8 @@ $8.83 times 10^(12)$ individuals. These values are not equally precise.
+ The lanternfish value is a model-based Southern Ocean estimate
+ @yang2026, with 95% CI 6.46--12.32 trillion. The toad value is the midpoint
+ of NatureServe's 100,000--1,000,000 category, which may exceed one
+-million. The full survey places the observations within a broad cloud
+-whose upper edge is much less variable than its median
++million. The full survey places both within a broad cloud whose upper
++edge—Lewontin's Plateau—is much less variable than its median
+ (@fig_pi_vs_nc); their ratio is an illustration, not an exact
+ measurement.
+ 
+@@ -162,18 +162,17 @@ measurement.
+   of the transition.],
+ ) <fig_pi_vs_nc>
+ 
+-We fixed the mutation rate at $10^(-8)$ and fitted the height of the
+-curve to the upper tail of all 275 observations, weighting each by the
+-logarithm of census size. The fitted height was 1.497%. It is not a
+-strict bound or a calibrated prediction interval. Thirty-nine of 275
+-observations lie above it,
+-including all 19 below $N_c = 10^4$ and none of the 109 at or above
+-$10^7$. At _Spea_ it gives 0.89%, against the observed 1.64%; its
+-half-height is at $N_c approx 374,000$. The $10^4$ cutoff used below defines a sample for
+-comparing slopes. Outside the census sample, _Coilia mystus_ (1.954%)
+-and _Nannobrachium achirus_ (1.757%) both exceed the fitted scale.
+-The numerical height therefore depends on which taxa can be placed
+-on the census axis.
++We fixed the mutation rate at $10^(-8)$ and fitted the curve's height
++to the upper tail of all 275 observations, weighting each by log census
++size. The fitted height was 1.497%—not a strict bound or a calibrated
++prediction interval. Thirty-nine of the 275 lie above it, including all
++19 below $N_c = 10^4$ and none of the 109 at or above $10^7$. The
++curve gives _Spea_ 0.89%, against the observed 1.64%; its half-height
++is at $N_c approx 374,000$. The $10^4$ cutoff used below defines the
++sample for comparing slopes. Outside the census sample, _Coilia mystus_
++(1.954%) and _Nannobrachium achirus_ (1.757%) both exceed the fitted
++scale. The numerical height therefore depends on which taxa can be
++placed on the census axis.
+ 
+ Because the fitted curve has a horizontal asymptote by construction, we
+ also estimated quantile slopes directly, without assuming that the upper
+@@ -190,7 +189,7 @@ across the broader range, but its slope depends on a few entries and
+ on the census range. These exploratory fits omit phylogenetic covariance.
+ 
+ Does the shallow upper edge extend to variants that preserve GC content?
+-We separated A/T and C/G differences from differences between an A or T
++We separated A/T and C/G differences from those between an A or T
+ and a G or C. Among the 256 entries with $N_c >= 10^4$, the log–log
+ slope for GC-conserving diversity fell from 0.150 at the median to
+ 0.018 at the 99th percentile. For GC-changing diversity it fell from
+@@ -203,11 +202,11 @@ test of the survey's binned 90th percentile gave a positive slope
+ exploratory. A rising quantile can approach a limit from below.
+ 
+ A process that limits diversity can leave the initial rise intact. What
+-could bring mutation and the loss of variation into balance at a level
+-that becomes nearly independent of effective population size? We ask
+-whether the repair of meiotic DNA breaks could do this. A break can be
+-repaired without an exchange of chromosome arms, yet the sequence
+-inherited across a short tract can change.
++could hold mutation and the loss of variation in balance at a level
++nearly independent of effective population size? We ask whether the
++repair of meiotic DNA breaks could do this: repair without an exchange
++of chromosome arms can still change the sequence inherited across a
++short tract.
+ 
+ At a site where one chromosome carries C and the other G, conversion
+ favouring G or C gives neither chromosome a direct advantage. But one of

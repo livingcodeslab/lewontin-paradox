@@ -1,0 +1,18 @@
+{
+  "model": "openai-codex/gpt-6.2-sol:max",
+  "branch": "cand/empirical/sol",
+  "commit": "75535f5c1f94225135776aa36b23b44c2e06d573",
+  "words": 553,
+  "checks": {
+    "unit": "empirical",
+    "words_original": 564,
+    "words_candidate": 553,
+    "numbers_missing": [],
+    "numbers_added": [],
+    "citation_keys_missing": [],
+    "citation_keys_added": [],
+    "labels_missing": [],
+    "labels_added": [],
+    "spaced_em_dash": false
+  }
+}

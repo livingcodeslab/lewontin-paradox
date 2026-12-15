@@ -1,0 +1,18 @@
+{
+  "model": "lunaroute/glm-5.3:max",
+  "branch": "cand/empirical/glm",
+  "commit": "228241a",
+  "words": 553,
+  "checks": {
+    "unit": "empirical",
+    "words_original": 564,
+    "words_candidate": 553,
+    "numbers_missing": [],
+    "numbers_added": [],
+    "citation_keys_missing": [],
+    "citation_keys_added": [],
+    "labels_missing": [],
+    "labels_added": [],
+    "spaced_em_dash": false
+  }
+}

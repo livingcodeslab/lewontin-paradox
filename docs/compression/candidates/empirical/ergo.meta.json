@@ -1,0 +1,18 @@
+{
+  "model": "lunaroute/ergo:max",
+  "branch": "cand/empirical/ergo",
+  "commit": "5497ff4c4407040bbf4d39df45db76bcd1855928",
+  "words": 550,
+  "checks": {
+    "unit": "empirical",
+    "words_original": 564,
+    "words_candidate": 550,
+    "numbers_missing": [],
+    "numbers_added": [],
+    "citation_keys_missing": [],
+    "citation_keys_added": [],
+    "labels_missing": [],
+    "labels_added": [],
+    "spaced_em_dash": false
+  }
+}

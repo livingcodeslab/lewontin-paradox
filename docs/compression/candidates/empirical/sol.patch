@@ -1,0 +1,136 @@
+diff --git a/manuscript.typ b/manuscript.typ
+index 70a08ad..12794ee 100644
+--- a/manuscript.typ
++++ b/manuscript.typ
+@@ -136,16 +136,16 @@ total diversity open.
+ 
+ = The empirical plateau
+ 
+-_Spea bombifrons_ has core heterozygosity 1.643% at an estimated census
+-size of 550,000; _Electrona antarctica_ has 1.497% at about
+-$8.83 times 10^(12)$ individuals. These values are not equally precise.
+-The lanternfish value is a model-based Southern Ocean estimate
+-@yang2026, with 95% CI 6.46--12.32 trillion. The toad value is the midpoint
+-of NatureServe's 100,000--1,000,000 category, which may exceed one
+-million. The full survey places the observations within a broad cloud
+-whose upper edge is much less variable than its median
+-(@fig_pi_vs_nc); their ratio is an illustration, not an exact
+-measurement.
++The toad and lanternfish sit near the same upper edge in @fig_pi_vs_nc,
++but far apart on the census axis. _Spea bombifrons_ has 1.643% core
++heterozygosity at an estimated 550,000 individuals; _Electrona
++antarctica_ has 1.497% at about $8.83 times 10^(12)$ individuals.
++The census estimates differ in precision. The toad's is the midpoint
++of NatureServe's 100,000--1,000,000 category, though the population may
++exceed one million. The lanternfish estimate comes from a Southern
++Ocean model, with 95% CI 6.46--12.32 trillion @yang2026. Their census
++ratio is illustrative, not exact. Across the survey's broad cloud, the
++upper edge varies much less with census size than the median.
+ 
+ #figure(
+   placement: top,
+@@ -162,59 +162,59 @@ measurement.
+   of the transition.],
+ ) <fig_pi_vs_nc>
+ 
+-We fixed the mutation rate at $10^(-8)$ and fitted the height of the
+-curve to the upper tail of all 275 observations, weighting each by the
+-logarithm of census size. The fitted height was 1.497%. It is not a
+-strict bound or a calibrated prediction interval. Thirty-nine of 275
+-observations lie above it,
+-including all 19 below $N_c = 10^4$ and none of the 109 at or above
+-$10^7$. At _Spea_ it gives 0.89%, against the observed 1.64%; its
+-half-height is at $N_c approx 374,000$. The $10^4$ cutoff used below defines a sample for
+-comparing slopes. Outside the census sample, _Coilia mystus_ (1.954%)
+-and _Nannobrachium achirus_ (1.757%) both exceed the fitted scale.
+-The numerical height therefore depends on which taxa can be placed
+-on the census axis.
+-
++Fixing the mutation rate at $10^(-8)$, we fitted the curve's height to
++the upper tail of all 275 observations, weighting by log census size.
++The fitted height of 1.497% is not a strict bound or a calibrated
++prediction interval. Thirty-nine of 275 observations lie above the
++curve, including all 19 below $N_c = 10^4$; none of the 109 at or above
++$10^7$ do. The curve reaches half-height at $N_c approx 374,000$ and
++gives just 0.89% at _Spea_'s census, against 1.64% observed. The fitted
++scale depends on which taxa have census estimates: _Coilia mystus_
++(1.954%) and _Nannobrachium achirus_ (1.757%) both exceed it but are
++outside the census sample.
++
++Typical diversity rises with census size: the phylogenetic regression
++of log core heterozygosity on $log N_c$ has slope $+0.217$
++($p = 1.8 times 10^(-25)$, $n = 275$; Supplementary Table S20).
+ Because the fitted curve has a horizontal asymptote by construction, we
+ also estimated quantile slopes directly, without assuming that the upper
+-edge flattens. Typical diversity nevertheless continues to rise. The
+-phylogenetic regression of log core heterozygosity on $log N_c$ has slope
+-$+0.217$ ($p = 1.8 times 10^(-25)$, $n = 275$; Supplementary Table S20). Among the
+-256 observations with $N_c >= 10^4$, the equal-weight log–log slope
+-declines from $0.117$ at the median to $0.054$ at the 90th percentile
+-and $0.003$ at the 99th. Omitting either _Spea bombifrons_ or
+-_Tachyglossus aculeatus_ raises the last estimate to $0.043$. Among the 109 entries with $N_c >= 10^7$, the median and
+-99th-percentile slopes are 0.104 and 0.095. Only about one observation
+-lies in the top 1% of a sample that size. The upper edge looks shallow
+-across the broader range, but its slope depends on a few entries and
+-on the census range. These exploratory fits omit phylogenetic covariance.
+-
+-Does the shallow upper edge extend to variants that preserve GC content?
+-We separated A/T and C/G differences from differences between an A or T
+-and a G or C. Among the 256 entries with $N_c >= 10^4$, the log–log
+-slope for GC-conserving diversity fell from 0.150 at the median to
+-0.018 at the 99th percentile. For GC-changing diversity it fell from
+-0.114 to 0.003. Thus the upper slope was shallow even for differences that preserve GC
+-content (Supplementary results).
++edge flattens. Among the 256 observations with $N_c >= 10^4$, the
++equal-weight log–log slope drops from $0.117$ at the median to $0.054$
++at the 90th percentile and $0.003$ at the 99th.
++
++The last estimate rises to $0.043$ if we omit either _Spea bombifrons_
++or _Tachyglossus aculeatus_. With a census cutoff of $10^7$ rather than
++$10^4$, 109 entries remain; the slopes are 0.104 at the median and 0.095
++at the 99th percentile. Only about one observation lies in the top 1%
++of a sample that size. The upper edge looks shallow over the broader
++range, but its slope depends on a few entries and on the range itself.
++
++The shallow upper edge extends to GC-conserving differences. Among the
++256 entries with $N_c >= 10^4$, the log–log slope for GC-conserving
++(A/T or C/G) diversity falls from 0.150 at the median to 0.018 at the
++99th percentile. For GC-changing (W/S) diversity it falls from 0.114 to
++0.003 (Supplementary results). All these quantile fits are exploratory
++and omit phylogenetic covariance. The component fits are an internal
++check: their slopes and the total slope come from separate regressions
++on the same genomes and are neither additive nor independent replications.
+ 
+ Our original plan predicted a flat high-census segment. A subsequent
+ test of the survey's binned 90th percentile gave a positive slope
+ ($+0.0655$ per decade, $p=0.006$). The core-maximum analysis was
+ exploratory. A rising quantile can approach a limit from below.
+ 
+-A process that limits diversity can leave the initial rise intact. What
+-could bring mutation and the loss of variation into balance at a level
+-that becomes nearly independent of effective population size? We ask
+-whether the repair of meiotic DNA breaks could do this. A break can be
+-repaired without an exchange of chromosome arms, yet the sequence
+-inherited across a short tract can change.
+-
+-At a site where one chromosome carries C and the other G, conversion
+-favouring G or C gives neither chromosome a direct advantage. But one of
+-those alleles may share a stretch of DNA with several other differences.
+-Paired assemblies let us locate those differences and, where phase is
+-resolved, ask which alleles lie together. Could repair transmit that
+-whole stretch preferentially?
++A limit need not erase the initial rise. We ask whether meiotic break
++repair could balance mutation and the loss of variation at a level
++that becomes nearly independent of effective population size. Even
++without an exchange of chromosome arms, repair can change the sequence
++inherited across a short tract.
++
++At a C/G site, a conversion bias towards GC gives neither allele a
++direct advantage. But the DNA around those alleles may differ at
++several other sites. Paired assemblies locate those differences and,
++where phase is resolved, show which alleles lie together. Could repair
++give one allele an advantage by favouring transmission of the whole
++stretch that carries it?
+ 
+ = A physical model of biased transmission
+ 
