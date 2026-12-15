@@ -298,7 +298,7 @@ fixture rates, 300 replicates, replicate-level standard errors) gives linked
 center-diversity reductions of 6.2% (M = 8), 9.9% (M = 16), 9.4% (M = 32)
 and 7.0% (M = 64) relative to neutral, with the exact M = 4 values as the
 reference (neutral 0.07079, gBGC control 0.07079, linked 0.06849). At
-M = 64, extrapolating H_*/(2 nu) to nu = 0 recovers the neutral T = 64.21
+M = 64, extrapolating $H_* / (2 nu)$ to $nu = 0$ recovers the neutral T = 64.21
 (true 64) and gives linked T/M = 0.81. The inclusion-exclusion mask law for
 shared intervals and an empirical joint spacing distribution (15% of focal
 GC-conserving sites have both flanking GC-changing differences within 10 bp)
@@ -1233,6 +1233,39 @@ $mu_(S arrow W) \/ (u delta)$.
 #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/lean/src/LewontinParadox/Bounds.lean")[`Bounds.lean`].)
 
 
+
+== Component-specific upper edges
+
+Free log--log quantile regressions of total, GC-changing and GC-conserving
+diversity were fit with unconstrained intercept and slope at each quantile
+(256 entries with $N_c >= 10^4$):
+
+#table(
+  columns: (auto, auto, auto, auto, auto),
+  align: center,
+  table.header([*component*], [*50th*], [*90th*], [*95th*], [*99th*]),
+  [total], [0.117], [0.054], [0.039], [0.003],
+  [GC-changing], [0.114], [0.066], [0.046], [0.003],
+  [GC-conserving], [0.150], [0.090], [0.057], [0.018],
+)
+
+At $N_c >= 10^7$ (109 entries) the 99th-percentile slopes are 0.095
+(total), 0.115 (GC-changing) and 0.036 (GC-conserving). The GC-conserving
+99th-percentile slope is 0.0176 after screening (181 entries) and 0.0178 /
+0.0165 on the primary and alternate core definitions (255 matched entries;
+leave-one-out range 0.0090--0.0306). These regressions omit phylogenetic
+covariance and are sensitive to the census range and to single entries.
+
+Among the 18 census entries with $pi_"total" >= 1%$, the median GC-changing
+share $f = pi_(c h)\/pi_"total"$ is 0.799 (range 0.728--0.858). The fitted
+GC-changing scale 1.2176% divided by this median gives 1.524%, against the
+independently fitted total scale 1.4973%; the two taxa labelled in Figure 1 also hold the two
+highest GC-conserving components (0.3768%
+and 0.3788% primary; 0.3834% and 0.3610% alternate). These use the same
+observations and the taxa were selected for high total diversity, so the
+relation is an internal consistency check: a bounded W/S component together
+with a share $f >= f_0 > 0$ would bound total diversity, but a sample median
+does not supply such a bound.
 
 == Upper-quantile fit details
 

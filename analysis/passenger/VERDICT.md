@@ -366,3 +366,14 @@ Poisson denominator 20.616.
 
 Not yet run: M=128/256 at fixed Q, fixed-per-generation-rate M sweep,
 two neutral ancestry labels (winner vs fair), and δ=0 control pairs.
+
+## Component integrity check (review note)
+
+Simulation (linked, Q=10, 1201-1800) yields W/S share of total ~26%; the
+18 census entries with total >=1% have median W/S share 0.799 (range
+0.728-0.858). Fitted total scale 1.4973%, W/S scale 1.2176%; dividing the
+latter by 0.799 gives 1.524% (internal consistency only; same observations).
+Empirical free quantile slopes (256 entries, Nc>=1e4): total .117/.054/.039/.003;
+W/S .114/.066/.046/.003; conserving .150/.090/.057/.018. The simulator's
+uniform 3-alternative mutation rule and full-excess whole-tract choice are
+unvalidated for this composition; composition is an outcome to predict.

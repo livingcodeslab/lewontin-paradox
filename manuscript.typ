@@ -176,6 +176,18 @@ lies in the top 1% of a sample that size. The upper edge looks shallow
 across the broader range, but its slope depends on a few entries and
 on the census range. These exploratory fits omit phylogenetic covariance.
 
+The same free-slope regressions applied to the two diversity components
+give a similar picture (Supplementary Methods). Among the 256 entries with
+$N_c >= 10^4$, the 99th-percentile slopes are 0.003 for GC-changing and
+0.018 for GC-conserving diversity (90th-percentile slopes 0.066 and
+0.090). Among the 18 census entries at or above 1% total diversity, the
+median GC-changing share is 0.799. Dividing the fitted GC-changing scale
+(1.218%) by this share gives 1.524%, close to the independently fitted
+total scale (1.497%); the two taxa labelled in @fig_pi_vs_nc also hold the
+two highest GC-conserving components (0.377% and 0.379%). The share is an
+internal consistency check, not an independent bound, and those two taxa
+were chosen for their high total diversity.
+
 
 #figure(
   table(
