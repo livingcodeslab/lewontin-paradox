@@ -24,3 +24,4 @@ import LewontinParadox.RandomPhase
 import LewontinParadox.LinkedDynamics
 import LewontinParadox.TractKernel
 import LewontinParadox.TractChoice
+import LewontinParadox.LineageConcentration
