@@ -61,9 +61,9 @@
   neighbour. Across 514 entries, the median probability was 49%, versus
   24% under random spacing. Linked transmission reduced GC-conserving
   diversity in a three-site simulation with synthetic rates. In a
-  separate model, doubling the number of gene copies still nearly
-  doubled the time to common ancestry. Whether linked transmission can
-  limit total diversity remains open.
+  separate model with strong bias, mean time to common ancestry remained
+  about 20% below the neutral expectation as population size doubled.
+  Whether linked transmission can limit total diversity remains open.
 ]
 
 #text(size: 9pt, fill: luma(90))[Keywords: Lewontin’s paradox; heterozygosity; pangenomics; population size; GC-biased gene conversion; genetic linkage]
@@ -180,7 +180,7 @@ slope changed across the distribution without imposing a plateau.
 Typical diversity nevertheless continues to rise. The phylogenetic
 regression of log core heterozygosity on $log N_c$ has slope $+0.217$
 ($p = 1.8 times 10^(-25)$, $n = 275$; Table 1). We then allowed the slope
-to vary across the distribution without imposing a plateau. Among the
+to vary. Among the
 256 observations with $N_c >= 10^4$, the equal-weight log–log slope
 declines from $0.117$ at the median to $0.054$ at the 90th percentile
 and $0.003$ at the 99th. Omitting either _Spea bombifrons_ or
@@ -196,7 +196,7 @@ and a G or C. Among the 256 entries with $N_c >= 10^4$, the log–log
 slope for GC-conserving diversity fell from 0.150 at the median to
 0.018 at the 99th percentile. For GC-changing diversity it fell from
 0.114 to 0.003. Thus the upper slope was shallow even for differences that preserve GC
-content (Supplementary Methods).
+content (Supplementary results).
 
 
 #figure(
