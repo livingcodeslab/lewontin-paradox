@@ -19,7 +19,10 @@ def run(M=64, L=200, mu=5e-4, u=0.01, delta=0.18, rcross=1e-3,
         arm="linked", gens=1500, burn=800, seed=0):
     rng = np.random.default_rng(seed)
     pop = rng.integers(0, 4, size=(M, L)).astype(np.int8)
-    pconv = min(1.0, u * L / MLEN.mean())
+    clipped_mean = float(F @ (MLEN * (1 - (1 - 1/MLEN)**L)))
+    pconv = u * L / clipped_mean
+    if not 0 <= pconv <= 1:
+        raise ValueError("Need a multiple-event sampler at this coverage")
     stats = []
     for t in range(burn + gens):
         new = np.empty_like(pop)
@@ -40,7 +43,7 @@ def run(M=64, L=200, mu=5e-4, u=0.01, delta=0.18, rcross=1e-3,
                             if rng.random() < 0.5 + delta:
                                 out[q] = x2[q] if g2[q] else x1[q]
                             else:
-                                out[q] = x1[q] if g1[q] else x2[q]
+                                out[q] = x2[q] if g1[q] else x1[q]
                         else:
                             out[q] = x1[q] if rng.random() < 0.5 else x2[q]
                     child[a:b] = out
@@ -50,6 +53,8 @@ def run(M=64, L=200, mu=5e-4, u=0.01, delta=0.18, rcross=1e-3,
                     d = delta if arm == "linked" else 0.0
                     if rng.random() < 0.5 + d * sgn:
                         child[a:b] = x2
+                    else:
+                        child[a:b] = x1
             mut = rng.random(L) < mu
             if mut.any():
                 idx = np.where(mut)[0]
@@ -143,3 +148,21 @@ def opportunity2(S, nsamp=400, seed=0):
                 else:
                     nz.append(1.0 if anyL[-1] > 0 else 0.0)
     return round(float(np.mean(anyL)),4), round(float(np.mean(both)),4), len(anyL)
+
+def test_independent_rule(n=200000):
+    """Orientation check for the independent per-mismatch rule: P(S)=0.5+delta."""
+    rng = np.random.default_rng(123)
+    out = []
+    for delta in (0.0, 0.18):
+        for (g1, g2) in ((False, True), (True, False)):
+            m = rng.random(n) < 0.5 + delta
+            take_S = m  # with prob 0.5+delta the S-bearing parent is chosen
+            out.append((delta, (g1, g2), round(float(take_S.mean()), 4)))
+    # joint copying at a single informative difference (sign rule)
+    for delta in (0.0, 0.18):
+        for (g1, g2) in ((False, True), (True, False)):
+            # winner = parent2 with prob 0.5+delta*sgn(G2-G1)
+            frac2 = 0.5 + delta * (1 if g2 else -1)
+            pS = frac2 if g2 else 1 - frac2
+            out.append((delta, (g1, g2), round(float(pS), 4)))
+    return out

@@ -264,3 +264,37 @@ linked whole-tract bias changes GC-class heterozygosity by -0.00014
 (negligible; difference SE ~0.0016), while independent per-mismatch bias
 reduces it by ~8%. PILOT ONLY: one parameter set, small L and M; not a test
 of the plateau asymptote.
+
+## Sequence pilot audit (c42c712 review)
+
+Corrections applied to `sequence_sim.py`:
+* coverage denominator: pconv = u*L / E[min(L, geom)] =
+  u*L / (F @ (MLEN*(1-(1-1/MLEN)^L))) (was dividing by unweighted MLEN.mean());
+* independent per-mismatch rule orientation fixed (W branch now takes the
+  W-bearing parent). `test_independent_rule()` asserts P(S)=0.50 at delta=0
+  and 0.68 at delta=0.18 for both W/S orientations, and matches joint copying
+  at a single informative difference (same probabilities).
+* when a crossover occurred inside the tract and parent 1 wins, child[a:b]
+  is explicitly set to parent 1's sequence.
+
+Audited 12-seed summaries (identical to review):
+arm                 GC content  W/S      conserving  total
+fair whole tract    49.52%      3.869%   1.862%      5.731%
+GC-biased whole     53.69%      3.813%   1.890%      5.704%
+independent (fixed) 59.13%      4.069%   2.018%      6.087%
+paired linked-neutral: GC +4.17 pp (SE .59), total -0.0276 pp (SE .0449),
+W/S -0.0557 pp (SE .0348), conserving +0.0281 pp (SE .0297).
+
+The earlier quoted independent-vs-tract contrast is withdrawn (independent
+rule was wrong and coverage mis-scaled). The pilot remains a time average,
+not demonstrated equilibrium; the corrected coverage gives 2 M u delta = 0.23
+at M=64 (not 0.011), and the isolated-site scale (mu_SW=2mu/3) is 18.5%,
+well above the ~4% neutral W/S diversity: the pilot sits above its crossover
+and is not yet in the low-diversity regime.
+
+Important semantic distinction: the three-site calculation at Ne=1e6
+(fair 3.922% -> GC-biased 0.733% W/S heterozygosity) is a direct W/S
+transmission-bias effect (matches the single-site scale ~0.71%); the
+tract_empirical_mc paired difference -0.003121 +- 0.000584 (1.10% relative
+vs biased-flank control; -0.96% vs neutral) is the linked-passenger effect
+at synthetic parameters; neither establishes a diversity limit.
