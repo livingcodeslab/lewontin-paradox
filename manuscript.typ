@@ -115,8 +115,8 @@ enough as population size increases to limit total diversity.
 _Spea bombifrons_ has core heterozygosity 1.643% at an estimated census
 size of 550,000; _Electrona antarctica_ has 1.497% at about
 $8.83 times 10^(12)$ individuals. These values are not equally precise.
-The lanternfish value is a model-based Southern Ocean estimate (95% CI
-6.46--12.32 trillion; #cite(<yang2026>, form: "prose")). The toad value is the midpoint
+The lanternfish value is a model-based Southern Ocean estimate
+@yang2026, with 95% CI 6.46--12.32 trillion. The toad value is the midpoint
 of NatureServe's 100,000--1,000,000 category, which may exceed one
 million. The full survey places the observations within a broad cloud
 whose upper edge is much less variable than its median
