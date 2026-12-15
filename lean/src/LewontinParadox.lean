@@ -16,3 +16,4 @@ import LewontinParadox.RecombinationHomology
 import LewontinParadox.Repeats
 import LewontinParadox.GenomeMix
 import LewontinParadox.PhaseReversal
+import LewontinParadox.StationaryMean
