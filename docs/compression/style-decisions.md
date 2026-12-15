@@ -73,3 +73,21 @@ recorded here.
 * "Expected W/S-site heterozygosity" where the bound applies.
 * "Recombination-associated conversion" or "biased gene conversion"; do not
   attribute an unmeasured D-loop lifetime as fact.
+## Pilot decisions (empirical unit)
+
+* **39 above the curve.** "Thirty-nine of 275 observations lie above the
+  curve" is the exact statement; the count is defined by
+  `analysis/fig01_plateau.R` as `pi_total > curve(nc)`. Do not rewrite it
+  as "above the fitted height" or leave the antecedent as "above it" after
+  a sentence naming 1.497%. The curve is below its 1.497% asymptote at
+  finite $N_c$; 39/275 is the count above the curve.
+* **Explicit numerical referents.** Keep the referent of every number
+  explicit; the pilot showed that a clean deterministic check can still
+  hide a pronoun shift.
+* **Component boundary.** Where the text discusses total and component
+  slopes, keep the explicit boundary: separate regressions on the same
+  genomes, neither additive nor independent replications, exploratory and
+  without phylogenetic covariance.
+* **Judge calibration.** The blind judge can be wrong about the meaning of
+  a source number. Record and resolve such disagreements against the
+  analysis scripts/data, not by majority.
