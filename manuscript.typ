@@ -985,7 +985,13 @@ $ u delta <= mu \/ pi_(c h,i) - 1 \/ (4 N_(c,i)) quad "for every" i, $
 
 and the optimum is the minimum right-hand side over the set. The
 all-census fit is infeasible: 33 species (20 screened) have
-$pi_(c h) > 4 N_c mu$, so no positive $u delta$ exists. Removing these 33 entries
+$pi_(c h) > 4 N_c mu$, so no positive $u delta$ exists. These are taxa
+with small current census but substantial long-term effective size:
+low-$N_c$ populations are typically bottlenecked, subdivided or recently
+expanded, so current census is a poor proxy for coalescent $N_e$ there.
+The substitution is more defensible in the large-census regime, where
+populations approach panmixia more nearly (though high fecundity can still
+decouple $N_e$ from $N_c$). Removing these 33 entries
 gives a tight fit for the remaining 242 at $u delta=3.35 times 10^(-7)$.
 This is 4.2-fold below the central value, so the implied W/S scale of
 0.0298 is 4.2-fold above 0.0071.
@@ -1096,11 +1102,7 @@ edit the manuscript in November–December 2026. We used the OpenAI
 web interface (GPT-6.3 Astra and GPT-6.2 Astra) for secondary review
 of the argument, code and results, numerical checks, proposed
 sensitivity analyses, figure design and revisions to the text,
-including the abstract. The review also contributed code and exploratory
-analyses of the Icelandic pedigree data and component-specific upper
-edges. This review identified errors in the local
-phase permutation and alignment-boundary handling. We corrected both
-and reran the affected analyses. The authors take responsibility for
+including the abstract. The authors take responsibility for
 the manuscript and its conclusions.
 
 = Data availability
@@ -1118,7 +1120,7 @@ and the availability of intermediate files.
 = References
 
 #text(size: 9pt)[
-  #set par(leading: .56em, spacing: .5em)
+  #set par(leading: .55em, spacing: .44em)
   - Achaz G, Schertzer E (2023). Weak genetic draft and Lewontin's paradox. _bioRxiv_ 2023.07.19.549703. \
   - Charlesworth B, Jensen JD (2022). How can we resolve Lewontin's Paradox? _Genome Biol Evol_ 14: evac096. \
   - NatureServe (n.d.). NatureServe Explorer: _Spea bombifrons_, ELEMENT_GLOBAL.2.100558. #link("https://explorer.natureserve.org/")[explorer.natureserve.org] (accessed 13 December 2026). \

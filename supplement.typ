@@ -1381,7 +1381,13 @@ the substitution $N_e := N_c$ (Methods). Fitting it as a one-sided
 envelope makes the limits of that substitution explicit: 33 species
 (20 screened) have $pi_(c h) > 4 N_c mu$, so no positive $u delta$ puts
 every species below the curve, and their current censuses are small
-while their long-term effective sizes are not. In the high-census
+while their long-term effective sizes are not. This asymmetry is expected:
+low-$N_c$ taxa are commonly bottlenecked, subdivided or recently expanded,
+so current census understates long-term $N_e$; large-census taxa such as
+sardines are commonly treated as approaching panmixia, although high
+fecundity and sweepstakes reproductive success can still decouple $N_e$
+from $N_c$. The census substitution is therefore most suspect at low
+census, where it also binds the one-sided fit. In the high-census
 regime ($N_c >= 10^7$; 82 screened species, 109 overall) the tight
 envelope is $u delta = 8.23 times 10^(-7)$, with W/S ceiling $0.01215$,
 binding on _Peromyscus maniculatus_ and with every point in the regime on
