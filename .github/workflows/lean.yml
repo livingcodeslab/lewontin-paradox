@@ -59,16 +59,16 @@ jobs:
           lint: false
           auto-config: true
           lake-package-directory: lean
+          use-github-cache: true
 
       - name: Count compiled artifacts
         run: |
           n=$(find lean/.lake/build/lib/lean -name '*.olean' | wc -l)
           echo "compiled .olean artifacts under lean/.lake/build/lib/lean: $n"
           test "$n" -ge 29
-          use-github-cache: true
 
       - name: Report artifact
         run: |
           echo "Lean toolchain: $(cat lean/lean-toolchain)"
-          echo "Modules: $(find lean/src/LewontinParadox -name '*.olean' | wc -l)"
+          echo "modules under lean/src: $(find lean/src -name '*.lean' | wc -l)"
           find lean/src -name '*.lean' | sort
