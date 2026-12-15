@@ -103,3 +103,40 @@ explicit opportunity/phase/transmission structure. Applied small
 clarifications: opening now names *Lewontin's Plateau*, and the isolated-site
 sentence says it can "bound expected W/S-site heterozygosity".
 Selected text: `docs/compression/selected/discussion.typ` (519 words).
+
+## Methods
+
+Blinding key: A = GLM, B = Ergo, C = Sol, D = Astra.
+Judge report: `docs/compression/judge/methods/report.md`.
+
+**Winner: C (GPT-6.2 Sol), 1,198 words** before revision, the judge's top rank
+and the only candidate combining near-target length with complete kernel
+and estimator definitions. Revisions applied (`docs/compression/selected/methods.typ`,
+1,304 words):
+
+1. Restored the coverage/conditional-bias product assumption.
+2. Restored the high-census numbers and qualifier ($u delta = 8.23 times
+   10^(-7)$, 82 screened / all 109, ceiling 0.01215; a height-budget
+   consistency check, not an independent estimate; substitution remains an
+   assumption).
+3. Restored the per-species conserving-site-weighted $q(a,b)$ estimator.
+4. Restored the lower-bound framing for $q_"both"$ (missing same-side
+   multiples) and the "combining component means with length-biased weights"
+   link.
+5. Restored the names of the four retained tract models
+   (human two-component, short-only, long-shift, mean-only), which were
+   absent from both the supplement and every candidate.
+6. Replaced "33 neutral-line violators" with the explicit condition and
+   restored "20 screened"; restored the minimum-four-entry rule for
+   half-decade bins; tightened the $L=0.0165$ scope to "maximum in the
+   screened census sample plus a margin" (matching `analysis/limit_fit.R`
+   and the supplement).
+
+**Target feasibility.** The 950-word target is not achievable while keeping
+all unsupplemented methods; the judge estimates the practical floor for a
+self-contained Methods section at roughly 1,200–1,300 words. The selected
+1,304-word Methods is about 37% above the brief's aim but 58% below the
+3,141-word base. The remaining unsupplemented items the judge identified
+(four-model names now restored; the others) should be moved into
+`supplement.typ` if the nine-page target is enforced. This is carried to the
+restructuring round and the final report.

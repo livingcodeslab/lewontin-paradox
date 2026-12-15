@@ -1,0 +1,38 @@
+{
+  "intro_theory": {
+    "A": "ergo",
+    "B": "sol",
+    "C": "astra",
+    "D": "glm"
+  },
+  "physical_model": {
+    "A": "astra",
+    "B": "sol",
+    "C": "ergo",
+    "D": "glm"
+  },
+  "linked": {
+    "A": "ergo",
+    "B": "glm",
+    "C": "astra",
+    "D": "sol"
+  },
+  "discussion": {
+    "A": "ergo",
+    "B": "sol",
+    "C": "astra",
+    "D": "glm"
+  },
+  "empirical": {
+    "A": "ergo",
+    "B": "sol",
+    "C": "astra",
+    "D": "glm"
+  },
+  "methods": {
+    "A": "glm",
+    "B": "ergo",
+    "C": "sol",
+    "D": "astra"
+  }
+}
