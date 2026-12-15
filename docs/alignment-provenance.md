@@ -212,15 +212,12 @@ The phase and reinforcement suites, the independent null calibration,
 the tract-counter coordinate test and `lean/ci.sh` also passed. Lean
 completed with 19 files, no `sorry` and no declared axioms.
 
-## Draft availability statement (not for insertion yet)
+## Data availability
 
-> The analysis code, validation tests and summary tables are available
-> at [release and persistent identifier]. The direction-level alignment
-> manifest at [manifest identifier] lists assembly accessions, source
-> filenames and SHA-256 checksums, and identifies the FastGA input, the
-> producer's canonical SweepGA set and the lab re-filter. Raw alignments
-> are available from [verified public alignment identifiers].
-> Instructions for reproducing the full workflow are at [link].
-
-Do not replace the manuscript's interim availability statement until the
-identifiers and an independent access test exist.
+The analysis code, validation tests, summary tables and manifest are
+archived at doi:10.5281/zenodo.25216897 (release snapshot `e0e5cba`) and
+in github.com/livingcodeslab/lewontin-paradox. The manifest lists source
+accessions, raw checksums, filtering branches and processing failures.
+The raw FastGA alignments (~721 GiB) are not deposited; they are
+reproducible from the public assembly accessions with FastGA and
+SweepGA, as described above.

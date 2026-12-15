@@ -72,7 +72,7 @@ The manuscript carries this passage in Methods:
 > guidance and identified errors in the local phase permutation and
 > alignment-boundary handling, which were corrected. The submitted text
 > was drafted by the author. The analysis code, tests and supporting
-> documentation are available at [release and persistent identifier].
+> documentation are available at doi:10.5281/zenodo.25216897.
 
 For Proceedings B the same disclosure belongs in Details & Comments and
 in the manuscript. For bioRxiv, retain the same account; the

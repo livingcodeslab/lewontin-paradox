@@ -1074,12 +1074,13 @@ was drafted by the author.
 = Data availability
 
 The analysis scripts, Lean formalization, direction-level alignment
-manifest and per-entry summary tables are in
-#link("https://github.com/livingcodeslab/lewontin-paradox")[github.com/livingcodeslab/lewontin-paradox].
+manifest and per-entry summary tables are archived at
+#link("https://doi.org/10.5281/zenodo.25216897")[doi:10.5281/zenodo.25216897]
+and #link("https://github.com/livingcodeslab/lewontin-paradox")[github.com/livingcodeslab/lewontin-paradox].
 The manifest records source accessions, raw checksums, filtering branches
-and processing failures. The raw alignments and window-level inputs
-require separate access as described in
-`docs/alignment-provenance.md`.
+and processing failures. Raw alignments are not deposited; they can be
+regenerated from the public assembly accessions with FastGA and SweepGA
+as described in `docs/alignment-provenance.md`.
 
 = References
 
