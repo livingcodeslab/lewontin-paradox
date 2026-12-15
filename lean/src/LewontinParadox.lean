@@ -22,3 +22,5 @@ import LewontinParadox.TractTransmission
 import LewontinParadox.WrightFisherMoments
 import LewontinParadox.RandomPhase
 import LewontinParadox.LinkedDynamics
+import LewontinParadox.TractKernel
+import LewontinParadox.TractChoice
