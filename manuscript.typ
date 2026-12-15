@@ -580,10 +580,13 @@ The assembly comparisons separate three questions. Nearby variants
 share modeled tracts more often than homogeneous spacing predicts.
 Once their positions are fixed, local phase adds a small excess of
 reinforcement, with little evidence for excess reversals. Whether a
-GC-richer tract is actually transmitted more often remains unmeasured
-in this survey. A passenger can switch backgrounds, so even a
-transmission advantage in one event could average away across
-generations. Shared demography and background selection could also
+GC-richer tract is actually transmitted more often is not measured by
+these assemblies. Pedigree data show that a GC-conserving passenger can
+travel with a favored neighboring allele (next paragraph), but because
+both markers were converted that observation does not separate
+whole-tract GC preference from ordinary co-copying. A passenger can
+switch backgrounds, so even a transmission advantage in one event could
+average away across generations. Shared demography and background selection could also
 produce similar diversity slopes across nucleotide classes.
 
 A GC-conserving allele can travel with a favored neighbor even if
@@ -592,7 +595,9 @@ pedigree data (Pálsson et al. 2025, Supplementary Methods). In 459
 noncrossovers with one GC-changing and one GC-conserving SNP, the
 allele linked to S was transmitted in 286 events. Because both markers
 were converted by definition, this count illustrates how a passenger
-can inherit the bias at the neighboring marker.
+can inherit the bias at the neighboring marker. It measures
+co-transmission, not preferential transmission of a GC-richer tract;
+the phase-controlled comparison below is needed for that.
 
 The models separate transmission in one event from its effects over
 generations. In a three-site simulation with observed marker spacings
