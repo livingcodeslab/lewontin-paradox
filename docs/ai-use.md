@@ -11,8 +11,6 @@ directed the analyses. Erik Garrison led manuscript preparation.
 The authors are responsible for the work.
 The model identifiers below are from the original production record.
 The separate review contributed proposed text, code and figure edits.
-It also contributed the exploratory analysis of the Icelandic pedigree
-tables and the component-specific upper-edge regressions.
 
 **Production analyses used pi.dev.** The production analysis ran through the
 pi coding-agent runtime on models served by LunaRoute. For these tools the
@@ -71,11 +69,7 @@ The manuscript carries this passage in Methods:
 > web interface (GPT-6.3 Astra and GPT-6.2 Astra) for secondary review
 > of the argument, code and results, numerical checks, proposed
 > sensitivity analyses, figure design and revisions to the text,
-> including the abstract. The review also contributed code and exploratory
-> analyses of the Icelandic pedigree data and component-specific upper
-> edges. This review identified errors in the local
-> phase permutation and alignment-boundary handling. We corrected both
-> and reran the affected analyses. The authors take responsibility for
+> including the abstract. The authors take responsibility for
 > the manuscript and its conclusions.
 
 For Philosophical Transactions B the same disclosure belongs in the
