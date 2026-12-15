@@ -264,9 +264,11 @@ completed with 19 files, no `sorry` and no declared axioms.
 ## Data availability
 
 The analysis code, validation tests, summary tables and manifest are
-archived at doi:10.5281/zenodo.25216897 (release snapshot `e0e5cba`) and
-in github.com/livingcodeslab/lewontin-paradox. The manifest lists source
+archived at doi:10.5281/zenodo.25220683 (release `v2.0-biorxiv`), with
+the manuscript, supplement and a combined PDF, and in
+github.com/livingcodeslab/lewontin-paradox. The manifest lists source
 accessions, raw checksums, filtering branches and processing failures.
 The raw FastGA alignments (~721 GiB) are available separately through
-the GenomeArk paths above. The `e0e5cba` archive predates the new
-SweepGA comparison and subsequent proofreading changes.
+the GenomeArk paths above. An earlier snapshot (`e0e5cba`,
+doi:10.5281/zenodo.25216897) predates the SweepGA comparison and the
+proofreading changes; the `v2.0-biorxiv` release includes both.

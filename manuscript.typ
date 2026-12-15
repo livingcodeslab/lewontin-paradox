@@ -1070,14 +1070,15 @@ the manuscript and its conclusions.
 
 = Data availability
 
-#link("https://doi.org/10.5281/zenodo.25216897")[Zenodo (10.5281/zenodo.25216897)]
+#link("https://doi.org/10.5281/zenodo.25220683")[Zenodo (10.5281/zenodo.25220683)]
 archives the analysis code, Lean formalization, summary tables and
-alignment manifest at revision `e0e5cba`. The
+alignment manifest at release `v2.0-biorxiv`, with the manuscript,
+supplement and a combined PDF. The
 #link("https://github.com/livingcodeslab/lewontin-paradox")[project repository]
-also contains the subsequent SweepGA comparison. The manifest lists
-public GenomeArk URLs and SHA-256 checksums for all 1,053 raw input
-files. See `docs/alignment-provenance.md` for retrieval and filtering
-instructions and the availability of intermediate files.
+holds the full commit history. The manifest lists public GenomeArk URLs
+and SHA-256 checksums for all 1,053 raw input files. See
+`docs/alignment-provenance.md` for retrieval and filtering instructions
+and the availability of intermediate files.
 
 = References
 
