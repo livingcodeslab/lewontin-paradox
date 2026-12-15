@@ -110,6 +110,46 @@ Can biased transmission at one difference reduce diversity at another?
 If it can, the next question is whether that reduction grows strong
 enough as population size increases to limit total diversity.
 
+= What a diversity limit would require
+
+A diversity limit must come from a balance of rates that grows with
+population size and opposes the neutral rise. The neutral expectation
+$E[pi] approx 4 N_e mu$ grows without bound with effective population
+size. Linked selection, reproductive skew and structure can reduce
+$N_e$ below $N_c$, but their strength depends on demography, recombination
+and the distribution of selected sites. A ceiling set by conserved
+molecular parameters would be different.
+
+Biased gene conversion supplies candidate parameters that are measurable
+per generation: conversion covers a site with probability
+$u approx 7.0$--$8.75 times 10^(-6)$ per base per generation
+@halldorsson2016 @narasimhan2017, and a converted W/S site transmits G or
+C with excess probability $delta approx 0.18$ @williams2015
+@halldorsson2016. At a W/S site, mutation creates the weak allele at
+rate $mu_(S arrow W)$, while biased conversion removes heterozygotes at
+a rate proportional to $u delta$. At stationarity of the mean this
+balance bounds expected W/S heterozygosity:
+
+$ E[H_(W\/S)] <= mu_(S arrow W) \/ (u delta) approx 0.71%. $
+
+We verified the stationary-mean inequality in Lean (`StationaryMean`);
+individual generations may exceed it. Because the bound is a ratio of
+molecular rates, it does not depend on $N_e$. Diversity rises neutrally
+at small $N_e$ and crosses over to this ceiling near
+$N_e approx 1\/(4 u delta)$. The curve
+$H(N) = 4 mu N \/ (1 + 4 mu N \/ A)$ with $A = mu\/(u delta)$ is a smooth
+interpolation between these two regimes; we use it below only as a
+descriptive scale.
+
+The balance applies only where GC content differs. A GC-conserving
+polymorphism (A/T or C/G) receives no direct bias; its diversity can
+inherit the ceiling only through linkage, if the same repair tract covers
+a GC-changing difference and the conserving site. We therefore ask two
+questions: how often nearby differences share a tract, and does local
+phase place a GC-conserving allele with the GC-richer tract? We first
+examine the empirical upper edge, then the tract-level opportunity and
+phase.
+
 = The empirical plateau
 
 _Spea bombifrons_ has core heterozygosity 1.643% at an estimated census
@@ -138,7 +178,7 @@ measurement.
   of the transition.],
 ) <fig_pi_vs_nc>
 
-The dark curve in @fig_pi_vs_nc illustrates a possible limit,
+The dark curve in @fig_pi_vs_nc is the interpolation introduced above,
 $H(x) = 4 mu x \/ (1 + 4 mu x \/ A)$, with $mu = 10^(-8)$ and
 $A = 0.01497$ estimated by a 99th-percentile fit weighted by
 $log_(10) N_c$ (Methods). It is not a strict bound or a calibrated
