@@ -21,3 +21,4 @@ import LewontinParadox.TwoLocus
 import LewontinParadox.TractTransmission
 import LewontinParadox.WrightFisherMoments
 import LewontinParadox.RandomPhase
+import LewontinParadox.LinkedDynamics
