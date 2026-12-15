@@ -58,6 +58,13 @@ jobs:
           test: false
           lint: false
           auto-config: true
+          lake-package-directory: lean
+
+      - name: Count compiled artifacts
+        run: |
+          n=$(find lean/.lake/build/lib/lean -name '*.olean' | wc -l)
+          echo "compiled .olean artifacts under lean/.lake/build/lib/lean: $n"
+          test "$n" -ge 29
           use-github-cache: true
 
       - name: Report artifact

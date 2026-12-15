@@ -58,8 +58,10 @@
   In 112 of 125 haplotype-labelled entries, neighboring GC alleles
   showed a small excess on the focal GC allele's haplotype relative to
   randomized phase. We found no consistent excess of cases in which
-  the local A or T allele occupied the GC-richer tract. Whether this organization affects transmission enough to
-  limit total diversity remains open.
+  the local A or T allele occupied the GC-richer tract. Linked
+  transmission reduced passenger diversity in a simple model. Whether
+  repeated transmission of tracts containing several differences can
+  account for a low diversity limit across species remains unresolved.
 ]
 
 #text(size: 9pt, fill: luma(90))[Keywords: Lewontin's paradox of variation; nucleotide diversity; GC-biased gene conversion; effective population size; census size; vertebrate genomes; population genomics]
@@ -107,6 +109,18 @@ which variants lie together on each homolog. This is the contribution
 of comparative pangenomics here. Even a single assembly pair per taxon
 can reveal the local configurations available to repair, although it
 cannot measure their frequencies in a population.
+
+Exchanging the flanking backgrounds can reverse the predicted
+transmission bias at a G/C difference. Opposite shifts can cancel in
+mean allele frequency while still changing heterozygosity. In a finite
+population model, carrying a neighboring allele with a biased conversion
+tract reduced its equilibrium diversity. We then asked whether the
+reduction grew with population size. In a simplified model with one
+GC-changing neighbor and strong transmission bias, doubling the number of
+gene copies from 256 to 512 nearly doubled the mean time to common
+ancestry of the passenger. In that example, linked transmission
+shortened genealogies while leaving their growth with population size
+nearly intact.
 
 = The empirical plateau
 

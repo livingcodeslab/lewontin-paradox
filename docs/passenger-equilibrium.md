@@ -41,11 +41,13 @@ These identities are formalized in `lean/src/LewontinParadox/PassengerEquilibriu
 Exact finite-state calculations (fixture rates only) compare the neutral, gBGC
 control and linked arms. Every control gives `T = M` for the mean center
 pair-coalescence time `T = lim_{nu -> 0} H_*/(2 nu)`. With full tract coupling
-the center time is reduced by a roughly constant fraction (`T/M ~ 0.79` at
-`M = 256-512`, log-log slope near 1): diversity still grows with `M`, so there
-is no finite limit. At spacings and tract lengths taken from the human
-tract-length mixture the conditional co-coverage is small and the reduction
-is negligible (`T/M > 0.99` for spacings up to a few hundred bp).
+the center time is reduced by a slowly growing fraction (`T/M = 0.798` at
+`M = 256` and `0.794` at `M = 512`, log-log slope 0.993 over 256-512):
+diversity still grows with `M`, so there is no finite limit. Spacing-dependent
+co-coverage `k = K(d)` from the human tract-length mixture gives `T/M = 0.818`
+at 1 bp and `0.996` at 100 bp (`M = 256`, `r = 0`). The eight-haplotype
+three-site calculation (M = 4) gives a 3.25% reduction, distinct from the
+two-locus 1.63% at the same M.
 
 See `analysis/passenger/VERDICT.md` for the table, figure command and open
 questions (asymptotics, arbitrary spacing/joint coverage, GC-switching real

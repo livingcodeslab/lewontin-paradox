@@ -34,7 +34,7 @@ def K(d):
     return np.sum(F[None, :] * M_LEN[None, :] * (1 - 1 / M_LEN[None, :]) ** d, axis=1) / np.sum(F * M_LEN)
 
 def main():
-    M_grid = [4, 8, 16, 32, 64, 128, 256]
+    M_grid = [4, 8, 16, 32, 64, 128, 256, 512]
     alpha, beta, nu, s = 0.125, 0.0625, 0.01, 0.25
     rows = []
     arms = [
@@ -48,7 +48,7 @@ def main():
             T, H, pi = reduced(M, ss, kk, rr, alpha, beta, nu)
             rows.append(dict(arm=name, M=M, s=ss, k=kk, r=rr, T=T, T_over_M=T / M, H=H))
     # spacings: conditional co-coverage k = K(d) at a few separations (bp)
-    for d in [50.0, 100.0, 300.0, 1000.0, 3000.0]:
+    for d in [1.0, 5.0, 10.0, 20.0, 30.0, 50.0, 100.0]:
         kk = float(K(d)[0])
         for M in M_grid:
             T, H, pi = reduced(M, s, kk, 0.0, alpha, beta, nu)
@@ -57,14 +57,25 @@ def main():
     # log-log slopes of T vs M within size windows
     def slope(arm, lo, hi):
         xs = [(r["M"], r["T"]) for r in rows if r["arm"] == arm and lo <= r["M"] <= hi]
+        if len(xs) < 2:
+            return float("nan")
         lx = np.log(np.array([x for x, _ in xs], float))
         ly = np.log(np.array([y for _, y in xs], float))
         return float(np.polyfit(lx, ly, 1)[0])
     for r in rows:
         r["slope_4_32"] = slope(r["arm"], 4, 32)
         r["slope_32_256"] = slope(r["arm"], 32, 256)
+        r["slope_256_512"] = slope(r["arm"], 256, 512)
+        # dimensionless scaled rates (fixed per-generation rates; not matched)
+        r["Ms"] = r["M"] * r["s"]
+        r["Malpha"] = r["M"] * alpha
+        r["Mbeta"] = r["M"] * beta
+        r["Mnu"] = r["M"] * nu
+        r["Mr"] = r["M"] * r["r"]
     OUT.mkdir(parents=True, exist_ok=True)
-    cols = ["arm", "M", "s", "k", "r", "T", "T_over_M", "H", "slope_4_32", "slope_32_256"]
+    cols = ["arm", "M", "s", "k", "r", "T", "T_over_M", "H",
+            "slope_4_32", "slope_32_256", "slope_256_512",
+            "Ms", "Malpha", "Mbeta", "Mnu", "Mr"]
     with open(OUT / "passenger_scaling.tsv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols, delimiter="\t")
         w.writeheader()
@@ -96,8 +107,11 @@ def main():
     print("arm\tM\tT\tT/M\tslope32_256")
     for arm in arms0:
         for r in rows:
-            if r["arm"] == arm and r["M"] in (32, 256):
-                print(f"{arm}\t{r['M']}\t{r['T']:.5f}\t{r['T_over_M']:.6f}\t{r['slope_32_256']:.4f}")
+            if r["arm"] == arm and r["M"] in (32, 256, 512):
+                print(f"{arm}\t{r['M']}\t{r['T']:.5f}\t{r['T_over_M']:.6f}\t{r['slope_32_256']:.4f}\t{r['slope_256_512']:.4f}")
+    for r in rows:
+        if r["arm"].startswith("spacing") and r["M"] == 256:
+            print(f"{r['arm']}\t{r['k']:.4f}\t{r['T_over_M']:.4f}")
 
 if __name__ == "__main__":
     main()

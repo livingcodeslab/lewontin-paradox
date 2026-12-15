@@ -233,6 +233,58 @@ theorem passenger_equilibrium_D
               - expect w (fun ω => 2 * (carryCoeff u δ k * D ω) ^ 2)) :=
   passenger_equilibrium w hw1 M hM ν p (fun ω => carryCoeff u δ k * D ω) hstat
 
+/-- **From conditional sampling moments and an invariant law to the stationarity
+premise.** If `P` is the one-generation transition kernel on population states,
+`w` is invariant (`w ω = ∑ ω', w ω' · P ω' ω`), and conditional on state `ω`
+the sampling moments give
+`E[het(p') | ω] = (1 − 1/M)·het(ν + (1 − 2ν)(p ω + a ω))`, then the stationarity
+premise `hstat` of `passenger_equilibrium` holds. -/
+theorem hstat_of_invariant_law
+    (w : Ω → ℝ) (M : ℕ) (hM : 1 < M) (ν : ℝ) (p a : Ω → ℝ)
+    (P : Ω → Ω → ℝ)
+    (hinv : ∀ ω, w ω = ∑ ω', w ω' * P ω' ω)
+    (hsamp : ∀ ω, ∑ ω', P ω ω' * het (p ω')
+      = (1 - 1 / (M : ℝ)) * het (ν + (1 - 2 * ν) * (p ω + a ω))) :
+    expect w (fun ω => het (p ω))
+      = (1 - 1 / (M : ℝ)) * expect w (fun ω =>
+          het (ν + (1 - 2 * ν) * (p ω + a ω))) := by
+  unfold WrightFisherMoments.expect
+  calc ∑ ω, w ω * het (p ω)
+      = ∑ ω, (∑ ω', w ω' * P ω' ω) * het (p ω) := by
+          refine Finset.sum_congr rfl (fun ω _ => ?_)
+          rw [hinv ω]
+    _ = ∑ ω, ∑ ω', w ω' * P ω' ω * het (p ω) := by
+          refine Finset.sum_congr rfl (fun ω _ => ?_)
+          rw [Finset.sum_mul]
+    _ = ∑ ω', ∑ ω, w ω' * P ω' ω * het (p ω) := Finset.sum_comm
+    _ = ∑ ω', w ω' * ∑ ω, P ω' ω * het (p ω) := by
+          refine Finset.sum_congr rfl (fun ω' _ => ?_)
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl (fun ω _ => by ring)
+    _ = ∑ ω', w ω' * ((1 - 1 / (M : ℝ))
+          * het (ν + (1 - 2 * ν) * (p ω' + a ω'))) := by
+          refine Finset.sum_congr rfl (fun ω' _ => ?_)
+          rw [hsamp ω']
+    _ = (1 - 1 / (M : ℝ)) * ∑ ω', w ω'
+          * het (ν + (1 - 2 * ν) * (p ω' + a ω')) := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl (fun ω' _ => by ring)
+
+/-- **Passenger marginal applied to actual haplotype frequencies.** For a
+collection of haplotype-frequency vectors `x ω` (each normalised), the
+expected center-A shift of the two-locus biased tract rule is `b·D(x ω)` with
+`b = carryCoeff u δ k` (`TractTransmission.passenger_marginal`). -/
+theorem passenger_shift_eq_carry {Ω : Type*} [Fintype Ω]
+    (x : Ω → LewontinParadox.TwoLocus.Hap → ℝ)
+    (hn : ∀ ω, ∑ i, x ω i = 1) (s b : ℝ) :
+    (fun ω => LewontinParadox.TwoLocus.p
+        (LewontinParadox.TractTransmission.gametes s b (x ω))
+        - LewontinParadox.TwoLocus.p (x ω))
+      = fun ω => b * LewontinParadox.TwoLocus.D (x ω) := by
+  funext ω
+  rw [LewontinParadox.TractTransmission.passenger_marginal (x ω) (hn ω) s b]
+  ring
+
 /-! ## The whole-tract shift formula -/
 
 /-- A three-site haplotype: at the flank sites `true` means S (G/C); at the
@@ -252,6 +304,14 @@ noncomputable def centerAfter (I : Finset (Fin 3)) (δ : ℝ) (x : Hap3 → ℝ)
   ∑ h1, ∑ h2, x h1 * x h2
     * ((1 / 2 + δ * sgn (gcCount I h2 - gcCount I h1)) * centerA h2
       + (1 / 2 - δ * sgn (gcCount I h2 - gcCount I h1)) * centerA h1)
+
+/-- Interval average of the whole-tract shift over a distribution `μ` on
+intervals; intervals not containing the centre contribute zero shift. -/
+noncomputable def intervalShift (μ : Finset (Fin 3) → ℝ) (x : Hap3 → ℝ) (δ : ℝ) : ℝ :=
+  ∑ I, if (1 : Fin 3) ∈ I then
+      μ I * (δ * ∑ h1, ∑ h2, x h1 * x h2
+        * ((centerA h2 - centerA h1) * sgn (gcCount I h2 - gcCount I h1)))
+    else 0
 
 /-- **Whole-tract shift.** For an interval containing the centre, the
 expected central-A shift of the whole-tract sign rule equals

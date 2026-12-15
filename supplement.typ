@@ -255,6 +255,46 @@ multi-site genealogy are separate assumptions. Lean modules
 the imported probabilistic hypothesis is the Kingman mean coalescence
 time.
 
+== Linked pseudoselection at a GC-conserving passenger (synthetic diagnostics)
+
+A single biased conversion event that favors a tract can also carry linked
+alleles with no GC advantage of their own. The synthetic diagnostics here
+use the exact eight-haplotype chain at $M = 2, 3, 4$
+(`analysis/passenger/passenger_reference.py`). With two W/S flanks and a
+GC-conserving A/T center, the neutral and biased-flank controls give center
+heterozygosity $0.0707901$ at $M = 4$; sharing the winning tract gives
+$0.0684876$, a 3.25% reduction. A separate two-locus solver with one W/S
+marker and a permanently GC-conserving passenger gives $0.0696376$ at the
+same $M$ (1.63% reduction); the event rules differ, so these are distinct
+tests.
+
+For the passenger frequency $p$ with expected pre-mutation shift $a(x)$,
+symmetric center mutation $nu$ and $lambda = (1 - 2 nu)^2$, stationarity
+plus the sampling moments gives
+
+$ [1 - lambda(1 - 1\/M)] H_* = 2 nu(1 - nu) + lambda{2E[(1 - 2p)a] - 2E[a^2]}, $
+
+with $H_* = M\/(M - 1) dot E[2p(1 - p)]$ (`PassengerEquilibrium.lean`,
+`passenger_equilibrium`). Both moments are reported: opposite-phase effects
+can cancel in $E[a]$ while changing diversity through $E[(1-2p)a]$ and
+$E[a^2]$. For the whole tract with central-$A$ indicator $z$ and covered
+interval $I$,
+$a(x) = delta dot E[1_("centre" in I)(z_2 - z_1) "sgn"(G_2 - G_1) | x]$,
+and the fair part cancels by exchangeability (`tract_shift`).
+
+In the two-locus stress test (fixed synthetic rates $s = 0.25$,
+$alpha = 0.125$, $beta = 0.0625$, $nu = 0.01$), the neutral and
+biased-flank controls give mean center pair-coalescence time $T = M$
+exactly; full coupling at $M = 256$ gives $T\/M = 0.798$ ($T$ falls 20.2%
+while $H_*$ at $nu = 0.01$ falls 1.79%), and $T$ keeps growing nearly
+linearly ($T\/M = 0.794$ at $M = 512$). These rates are stress tests: with
+$u delta = 1.40 times 10^(-6)$ the corresponding $s = 2 u delta$ is about
+$89,000$ times smaller. Spacing-dependent conditional co-coverage
+$k = K(d)$ from the human tract-length mixture gives $T\/M$ from $0.818$ at
+1 bp to $0.996$ at 100 bp ($M = 256$, $r = 0$). The model keeps the
+passenger GC-conserving; real nucleotides that switch GC class are not
+covered. See `analysis/passenger/VERDICT.md` for the full table and limits.
+
 == Maintenance of conversion and bias is open
 
 Meiotic recombination is essential for chromosome segregation and
