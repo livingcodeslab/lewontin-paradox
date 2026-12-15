@@ -108,23 +108,6 @@ of comparative pangenomics here. Even a single assembly pair per taxon
 can reveal the local configurations available to repair, although it
 cannot measure their frequencies in a population.
 
-One candidate deserves a direct statement of what changed our
-assessment. GC-biased gene conversion is a selection-like force whose
-strength grows with effective size, and it was initially natural to ask
-whether it could impose the plateau (Charlesworth & Jensen 2022).
-Reading that literature closely showed more than meets the eye. Biased
-conversion acts only at W/S sites; a GC-conserving polymorphism receives
-no directional bias of its own. Mechanistic studies also indicate that
-mismatch context can matter more than a whole-tract GC count and that
-conversion events are heterogeneous (Lesecque et al. 2013; Schweiger et
-al. 2026). Carrying a bias from a W/S site to a linked allele requires
-signed linkage disequilibrium, which recombination erodes each
-generation and random phase dissipates. The formal analysis below makes
-that requirement precise. We therefore drop biased conversion as an
-explanation for the plateau and retain the plateau as an empirical
-feature.
-
-
 = The empirical plateau
 
 _Spea bombifrons_ has core heterozygosity 1.643% at an estimated census
@@ -582,17 +565,6 @@ shows how a fixed transmission bias can generate a limit for one class
 of variants. Extending that argument to total diversity requires an
 effect on the genealogies of linked variants that persists as
 recombination changes their backgrounds.
-
-The formal results explain why we no longer present biased conversion
-as the cause of the plateau. The stationary-mean bound is an exact
-single-site statement, but it concerns expected W/S heterozygosity under
-stationarity of the mean. A linked passenger changes in proportion to
-signed linkage disequilibrium; recombination multiplies that association
-by $1-r$ every generation, random phase leaves only a drift-scale loss,
-and a bounded lineage-concentration ratio permits no uniformly bounded
-pairwise coalescence time. These are properties of the stated rules, not
-measurements of repair. They leave the fitted envelope as a description
-of the plateau's height, not an identified mechanism.
 
 The assembly comparisons separate three questions. Nearby variants
 share modeled tracts more often than homogeneous spacing predicts.
