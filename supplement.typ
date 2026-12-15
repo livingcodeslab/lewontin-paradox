@@ -293,7 +293,16 @@ $89,000$ times smaller. Spacing-dependent conditional co-coverage
 $k = K(d)$ from the human tract-length mixture gives $T\/M$ from $0.818$ at
 1 bp to $0.996$ at 100 bp ($M = 256$, $r = 0$). The model keeps the
 passenger GC-conserving; real nucleotides that switch GC class are not
-covered. See `analysis/passenger/VERDICT.md` for the full table and limits.
+covered. Forward simulation of the original eight-haplotype rule (M = 4 to 64,
+fixture rates, 300 replicates) gives linked center-diversity reductions of
+about 6--10% relative to neutral, with the exact M = 4 values as the
+reference (neutral 0.07079, gBGC control 0.07079, linked 0.06849). The
+inclusion-exclusion mask law for shared intervals and an empirical joint
+spacing distribution (15% of focal GC-conserving sites have both flanking
+GC-changing differences within 10 bp) give small effects at u = 0.25 under
+the fixture rates. Finite-sample noise is still large at small M; fixed-rate
+scaling only, and the passenger remains GC-conserving. See
+`analysis/passenger/VERDICT.md` for the full table and limits.
 
 == Maintenance of conversion and bias is open
 

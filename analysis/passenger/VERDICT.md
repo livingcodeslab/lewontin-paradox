@@ -86,3 +86,57 @@ calibrated distance mapping.
   <= M/epsilon^2 (epsilon = min(alpha, beta, 1-alpha, 1-beta), b = s k) is
   a verification target, not in Lean.
 * Real nucleotides that switch GC class; mapping M to census size.
+
+## Eight-haplotype simulation scaling (original tract() model)
+
+`analysis/passenger/tract_scaling.py` (forward multinomial WF simulation of
+the original tract() rule, same INTERVALS, shared uniform draw, mutation
+matrix alpha=.125 beta=.0625 nu=.01; R=300 replicates, burn=100M, gens=100M,
+replicate-level SE) gives `results/vgp500/v1/tract_scaling.tsv`:
+
+| M | neutral H_center | gBGC control H_center | linked H_center | linked reduction |
+|---:|---:|---:|---:|---:|
+| 4 | 0.0686 (exact 0.07079) | 0.0710 | 0.06854 (exact 0.06849) | 3.2% (exact) |
+| 8 | 0.1253 | 0.1243 | 0.1163 | 6.2% |
+| 16 | 0.1994 | 0.1985 | 0.1791 | 9.9% |
+| 32 | 0.2845 | 0.2868 | 0.2578 | 9.4% |
+| 64 | 0.3630 | 0.3624 | 0.3375 | 7.0% |
+
+(M=4 neutral simulation is ~3 SE below the exact enumeration; exact M=4
+values remain the reference.) Flank diversities HL, HR are in the TSV: they
+are identical between gBGC control and linked arms, and larger than neutral
+in both.
+
+Small-ν runs (nu=1e-3, R=200) give T=H_*/(2 nu) estimates: neutral T/M
+0.90-0.93, linked 0.87 (M=8), 0.81 (M=16), 0.76 (M=32), 0.64 (M=64).
+These are noisy (SE ~0.2-0.4 T units) and downward-biased at small M; they
+are consistent with a growing fractional reduction with M but do not yet
+give a clean slope.
+
+## Shared-interval mask law and empirical spacing
+
+`analysis/passenger/tract_experiment.py`:
+* inclusion-exclusion mask law (111: uC; 110/011: u(A-C), u(B-C);
+  100/001: u(1-A), u(1-B); 010: u(1-A-B+C); 000: 1-u(3-A-B)) sums to 1 and
+  is nonnegative on the tested spacings (u=0.1, 0.25, 0.3);
+* empirical joint spacing from `tract_opportunity.tsv.gz` (core_tract,
+  1.2e9 counts over 576 bins; 15.0% of mass has both flank distances <=10 bp)
+  gives, at u = 0.25, an average mask law
+  [000: .465, 001: .143, 010: .103, 011: .040, 100: .142, 101: 0, 110: .040,
+  111: .068];
+* at M=32/64 with this empirical-average law (u=0.25, fixture rates) linked
+  and neutral center diversity are within simulation noise (M=32: 0.2829 vs
+  0.2859; M=64: 0.3635 vs 0.3620); individual spacing examples (5/5, 30/30,
+  100/100 bp) give linked-neutral differences within noise at M=16.
+  A u=0.25 fixture stress test is not a biological coverage estimate;
+  the Figure 4 opportunity probabilities are not an event rate and were
+  not converted into one.
+
+## Constraints carried forward
+
+* Fixed-rate scaling only; matched scaled-rate (Ms, Malpha, Mbeta, Mnu, Mr)
+  sweeps are not done for the three-site model.
+* No exact-enumeration check beyond M=4; simulation SEs assume independent
+  replicates and may understate autocorrelation in the linked arm.
+* The model keeps the passenger GC-conserving; real nucleotides switching GC
+  class are not represented.
