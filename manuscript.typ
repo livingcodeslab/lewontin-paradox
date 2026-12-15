@@ -1056,8 +1056,6 @@ within-genome diversity information is derived (the whole-genome
 assembly alignment pipeline). F.S. contributed the segmental-
 duplication exclusion methodology.
 
-// Before release, add the verified tool names, versions, dates, roles and
-// human checks from the disclosure handoff. Rebuild after the authors edit it.
 = AI-use declaration
 
 E.G. designed the study, wrote the manuscript and figures, directed the
