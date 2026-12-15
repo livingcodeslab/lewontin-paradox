@@ -40,34 +40,33 @@
 #v(0.6em)
 
 #block(inset: (x: 0.6em, y: 0.4em), stroke: (left: 1.5pt + luma(40)))[
-  *Abstract.* The plains spadefoot toad and the Antarctic lanternfish
-  differ roughly sixteen-millionfold in estimated census size, yet both
-  have about 1.5% heterozygosity in their aligned cores. Across 275
-  vertebrate taxa, typical diversity rises with census size while its
-  upper edge, *Lewontin's Plateau*, rises little. Could GC-biased gene
-  conversion during recombination impose a ceiling? At an isolated
-  GC-changing (W/S) site, mutation toward A or T opposes preferential
-  transmission of G or C. The ratio of mutation rate to per-generation
-  transmission advantage, μ/(uδ), bounds expected heterozygosity at
-  stationarity, regardless of effective population size. Only linkage
-  could extend this ceiling to A/T and C/G variants. Yet both
-  GC-changing and GC-conserving diversity showed shallow upper edges
-  in exploratory fits sensitive to individual taxa and census range.
-  The link may lie in the repair tract. A GC-richer template might
-  hold newly synthesized DNA longer, allowing neighboring alleles to
-  travel together. Under a human tract-length model, GC-conserving
-  variants shared tracts with GC-changing neighbors more often than
-  random spacing predicted. Relative to randomized phase, neighboring
-  differences slightly reinforced the local GC contrast, with no
-  consistent excess of reversals. In Icelandic pedigrees, G or C
-  traveled with its GC-conserving neighbor in 286 of 459 noncrossovers
-  converting both markers. Such co-transmission need not imply
-  preferential copying of GC-richer tracts. Whether repeated biased
-  transmission of tracts carrying several differences can explain a low
-  limit on diversity across species remains unresolved.
+  *Abstract.* The plains spadefoot toad and Antarctic lanternfish differ
+  roughly sixteen millionfold in estimated abundance, yet both have
+  about 1.5% heterozygosity in their aligned genome cores. Across 275
+  vertebrate taxa, typical heterozygosity rose with census size. The
+  upper edge, which we call Lewontin’s Plateau, rose more slowly. Its
+  slope depended on taxon sampling and census range.
+
+  In exploratory fits, this pattern extended to variants that preserve
+  guanine and cytosine (GC) content. At GC-changing sites, mutation
+  opposing GC-biased gene conversion can bound expected heterozygosity
+  at equilibrium regardless of effective population size. At a C/G
+  site, neither allele has a direct advantage. Could the surrounding
+  sequence confer one?
+
+  A GC-richer template might sustain pairing longer after synthesis
+  begins, favouring transmission of neighbouring alleles. Using paired
+  assemblies and a human tract-length model, we estimated how often
+  tracts covering GC-conserving variants reached a GC-changing
+  neighbour. Across 514 entries, the median probability was 49%, versus
+  24% under random spacing. Linked transmission reduced GC-conserving
+  diversity in a three-site simulation with synthetic rates. In a
+  separate model, doubling the number of gene copies still nearly
+  doubled the time to common ancestry. Whether linked transmission can
+  limit total diversity remains open.
 ]
 
-#text(size: 9pt, fill: luma(90))[Keywords: Lewontin's paradox of variation; nucleotide diversity; GC-biased gene conversion; effective population size; census size; vertebrate genomes; population genomics]
+#text(size: 9pt, fill: luma(90))[Keywords: Lewontin’s paradox; heterozygosity; pangenomics; population size; GC-biased gene conversion; genetic linkage]
 
 = Introduction
 
@@ -82,7 +81,7 @@ little?
 
 The familiar neutral benchmark at low mutation-scaled diversity is
 $E[pi] approx 4 N_e mu$. It concerns effective population size, whereas
-the survey measures census size, $N_c$. Lewontin's question therefore
+the survey measures census size, $N_c$. Lewontin's question @lewontin1974 therefore
 contains two distinct objects: the height of the upper edge and the
 distribution of species below that height. We call the shallow upper edge *Lewontin's Plateau*. We ask whether
 it reflects a limit approached as effective population size grows.
@@ -115,43 +114,25 @@ enough as population size increases to limit total diversity.
 
 = What a diversity limit would require
 
-A diversity limit must come from a balance of rates that grows with
-population size and opposes the neutral rise. The neutral expectation
-$E[pi] approx 4 N_e mu$ grows without bound with effective population
-size. Linked selection, reproductive skew and structure can reduce
-$N_e$ below $N_c$, but their strength depends on demography, recombination
-and the distribution of selected sites. A ceiling set by conserved
-molecular parameters would be different.
+When diversity is low, the neutral approximation $E[pi] approx 4 N_e mu$
+predicts an initial rise with effective population size $N_e$. What
+could slow that rise while diversity is still only a few per cent?
 
-Biased gene conversion supplies candidate parameters that are measurable
-per generation: conversion covers a site with probability
-$u approx 7.0$--$8.75 times 10^(-6)$ per base per generation
-@halldorsson2016 @narasimhan2017, and a converted W/S site transmits G or
-C with excess probability $delta approx 0.18$ @williams2015
-@halldorsson2016. At a W/S site, mutation creates the weak allele at
-rate $mu_(S arrow W)$, while biased conversion removes heterozygotes at
-a rate proportional to $u delta$. At stationarity of the mean this
-balance bounds expected W/S heterozygosity:
+Write W for A or T and S for G or C. At an isolated W/S site, mutation
+can restore W while biased conversion favours S. If conversion covers
+the site with probability $u$ per generation and increases the chance
+of transmitting S by $delta$ above one half, our fixed-rate model gives
+$E[H_(W\/S)] <= mu_(S arrow W) \/ (u delta)$ at stationarity of the
+mean. This bound is independent of $N_e$. We derive it below.
 
-$ E[H_(W\/S)] <= mu_(S arrow W) \/ (u delta) approx 0.71%. $
-
-We verified the stationary-mean inequality in Lean (`StationaryMean`);
-individual generations may exceed it. Because the bound is a ratio of
-molecular rates, it does not depend on $N_e$. Diversity rises neutrally
-at small $N_e$ and crosses over to this ceiling near
-$N_e approx 1\/(4 u delta)$. The curve
-$H(N) = 4 mu N \/ (1 + 4 mu N \/ A)$ with $A = mu\/(u delta)$ is a smooth
-interpolation between these two regimes; we use it below only as a
-descriptive scale.
-
-The balance applies only where GC content differs. A GC-conserving
-polymorphism (A/T or C/G) receives no direct bias; its diversity can
-inherit the ceiling only through linkage, if the same repair tract covers
-a GC-changing difference and the conserving site. We therefore ask two
-questions: how often nearby differences share a tract, and does local
-phase place a GC-conserving allele with the GC-richer tract? We first
-examine the empirical upper edge, then the tract-level opportunity and
-phase.
+For total heterozygosity we ask what a transition from an initial rise
+to a plateau might look like. We use the descriptive curve
+$H(x) = 4 mu x \/ (1 + 4 mu x \/ A)$. For small $x$ it follows
+$4 mu x$. For large $x$ it approaches the fitted height $A$.
+In @fig_pi_vs_nc we have estimates of census size $N_c$, so we plot
+the curve with $x = N_c$. This substitution can move the apparent bend.
+The isolated-site calculation leaves the height of a possible limit on
+total diversity open.
 
 = The empirical plateau
 
@@ -181,11 +162,11 @@ measurement.
   of the transition.],
 ) <fig_pi_vs_nc>
 
-The dark curve in @fig_pi_vs_nc is the interpolation introduced above,
-$H(x) = 4 mu x \/ (1 + 4 mu x \/ A)$, with $mu = 10^(-8)$ and
-$A = 0.01497$ estimated by a 99th-percentile fit weighted by
-$log_(10) N_c$ (Methods). It is not a strict bound or a calibrated
-prediction interval. Thirty-nine of 275 observations lie above it,
+We fixed the mutation rate at $10^(-8)$ and fitted the height of the
+curve to the upper tail of all 275 observations, weighting each by the
+logarithm of census size. The fitted height was 1.497%. It is not a
+strict bound or a calibrated prediction interval. Thirty-nine of 275
+observations lie above it,
 including all 19 below $N_c = 10^4$ and none of the 109 at or above
 $10^7$. At _Spea_ it gives 0.89%, against the observed 1.64%; its
 half-height is at $N_c approx 374,000$. The $10^4$ cutoff used below defines a sample for
@@ -194,6 +175,8 @@ and _Nannobrachium achirus_ (1.757%) both exceed the fitted scale.
 The numerical height therefore depends on which taxa can be placed
 on the census axis.
 
+Because this curve levels off by construction, we also estimated how the
+slope changed across the distribution without imposing a plateau.
 Typical diversity nevertheless continues to rise. The phylogenetic
 regression of log core heterozygosity on $log N_c$ has slope $+0.217$
 ($p = 1.8 times 10^(-25)$, $n = 275$; Table 1). We then allowed the slope
@@ -248,6 +231,13 @@ that becomes nearly independent of effective population size? We ask
 whether the repair of meiotic DNA breaks could do this. A break can be
 repaired without an exchange of chromosome arms, yet the sequence
 inherited across a short tract can change.
+
+At a site where one chromosome carries C and the other G, conversion
+favouring G or C gives neither chromosome a direct advantage. But one of
+those alleles may share a stretch of DNA with several other differences.
+Paired assemblies let us locate those differences and, where phase is
+resolved, ask which alleles lie together. Could repair transmit that
+whole stretch preferentially?
 
 = A physical model of biased transmission
 
@@ -609,6 +599,30 @@ and 11.9% of W/S sites retained.
   the sign calculation.],
 ) <fig_exposure>
 
+== Human pedigrees and finite models
+
+In Icelandic pedigrees @palsson2025, 286 of 459 noncrossovers converting
+both a GC-changing and a GC-conserving marker transmitted the allele
+linked to G or C at the first marker. Because we selected events in which
+both markers copied the same source, this count follows directly from
+transmission at the GC-changing marker. In 33 events selected using the
+flanking markers, we could also observe retention of the middle allele.
+The middle allele on the GC-richer background was transmitted in 20
+events, compared with 21.3 expected from randomly pairing the observed
+flank sources and middle-marker copying outcomes (Supplementary theory,
+“Conditional co-transmission in human noncrossovers”).
+
+In a three-site simulation with observed marker spacings and synthetic
+rates, copying the middle allele with the selected tract reduced its
+heterozygosity by 1.10% relative to fair transmission at that site with
+the same bias at the flanks. A separate scaled experiment at fixed
+spacing did not resolve this difference. In a two-locus model with strong
+bias, the mean time to common ancestry was 0.798 and 0.794 times the
+neutral expectation at 256 and 512 gene copies, respectively. The
+proportional reduction changed little as the number of copies doubled
+(Supplementary theory, “Linked pseudoselection at a GC-conserving
+passenger”).
+
 #pagebreak(weak: true)
 = Discussion
 
@@ -626,33 +640,12 @@ Once their positions are fixed, local phase adds a small excess of
 reinforcement, with little evidence for excess reversals. Whether a
 GC-richer tract is actually transmitted more often is not measured by
 these assemblies. Pedigree data show that a GC-conserving passenger can
-travel with a favored neighboring allele (next paragraph), but because
+travel with a favored neighboring allele (see above), but because
 both markers were converted that observation does not separate
 whole-tract GC preference from ordinary co-copying. A passenger can
 switch backgrounds, so even a transmission advantage in one event could
 average away across generations. Shared demography and background selection could also
 produce similar diversity slopes across nucleotide classes.
-
-A GC-conserving allele can travel with a favored neighbor even if
-the bias originates at a single mismatch. We examined Icelandic
-pedigree data @palsson2025[Supplementary Methods]. In 459
-noncrossovers with one GC-changing and one GC-conserving SNP, the
-allele linked to S was transmitted in 286 events. Because both markers
-were converted by definition, this count illustrates how a passenger
-can inherit the bias at the neighboring marker. It measures
-co-transmission, not preferential transmission of a GC-richer tract;
-the phase-controlled comparison below is needed for that.
-
-The models separate transmission in one event from its effects over
-generations. In a three-site simulation with observed marker spacings
-and synthetic rates, carrying the passenger with the winning tract
-reduced its mean heterozygosity by 1.10% relative to fair
-transmission of the passenger with the same bias at the flanks.
-In a separate two-locus model with strong bias, linked transmission
-shortened the time to common ancestry, yet that time nearly doubled
-when the number of gene copies rose from 256 to 512. A reduction in
-diversity can therefore coexist with continued growth of genealogical
-time (Supplementary Methods).
 
 Does tract composition itself affect transmission? The prediction in
 @fig_repair is that changing phase can reverse which passenger is
@@ -686,12 +679,13 @@ component with little evidence of GC bias, so these percentages cannot
 be inserted directly into the population-genetic calibration without
 matching event classes and conditioning.
 
-A diversity limit must explain both the initial rise and the eventual
-flattening. The isolated-site calculation supplies this behavior for
-GC-changing polymorphisms under a fixed bias. The assemblies show how
-often linked variants could share a tract. The quantitative challenge
-is to predict how much repeated biased transmission shortens their
-shared genealogies as effective population size grows.
+The assembly comparisons identify where biased transmission could reach
+variants that preserve GC content. The models show why that reach alone
+may be insufficient. If biased transmission always shortens genealogies
+by the same fraction, their lengths can still grow with population size.
+The next test is whether repeated conversion shortens them by an
+increasing fraction as effective population size grows, even as
+recombination changes which alleles travel together.
 
 #pagebreak(weak: true)
 = Methods

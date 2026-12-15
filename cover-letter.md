@@ -29,9 +29,13 @@ Neighboring GC alleles showed modest excess reinforcement in 112 of
 125 haplotype-labelled entries. Reversals of the single-site prediction
 showed no consistent enrichment.
 
-These measurements characterize local haplotypes. We specify a
-transmission comparison that could test the proposed mechanism and
-explain what remains to be established for a limit on total diversity.
+The shallow upper edge also appears among differences that preserve GC
+content. Paired assemblies let us measure how often these differences
+could share a conversion tract with a GC-changing neighbour. We use
+human pedigree data and finite models to distinguish co-transmission in
+individual repair events from a sustained reduction in diversity across
+generations. This distinction identifies what a recombination-based
+explanation of Lewontin’s Plateau still has to predict.
 
 Sincerely,
 
