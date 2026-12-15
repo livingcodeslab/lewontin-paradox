@@ -298,3 +298,49 @@ transmission-bias effect (matches the single-site scale ~0.71%); the
 tract_empirical_mc paired difference -0.003121 +- 0.000584 (1.10% relative
 vs biased-flank control; -0.96% vs neutral) is the linked-passenger effect
 at synthetic parameters; neither establishes a diversity limit.
+
+## Sequence scaling sweep (2 M u delta = 0.1 .. 10)
+
+Correction: 2 M u delta = 0.2304 corresponds to 4 N_e u delta = 0.2304,
+which is BELOW the crossover (approx 1), not above. The earlier "above the
+crossover" statement is wrong.
+
+`sequence_scaling.py` (M=64, L=400 sites, delta=0.178, mu/u=r/u=0.00127,
+multiple conversion events by Poisson draw, burn=300, gens=300, seeds 1-3;
+`results/vgp500/v1/sequence_scaling.tsv`): Q=2Mu delta swept 0.1..10.
+
+Q     arm          GC%    H_WS%  H_cons%  H_total%
+0.1   neutral      51.2   0.062  0.035    0.096
+0.1   linked       52.0   0.071  0.029    0.101
+0.1   independent  51.3   0.129  0.059    0.188
+0.25  neutral      53.3   0.180  0.086    0.266
+0.25  linked       54.5   0.196  0.066    0.262
+0.25  independent  60.7   0.179  0.078    0.257
+0.5   neutral      48.6   0.279  0.147    0.427
+0.5   linked       53.1   0.239  0.170    0.410
+0.5   independent  57.4   0.265  0.198    0.463
+1.0   neutral      50.9   0.547  0.287    0.834
+1.0   linked       57.2   0.510  0.293    0.803
+1.0   independent  71.4   0.434  0.278    0.713
+2.0   neutral      49.8   1.029  0.527    1.556
+2.0   linked       63.7   0.744  0.547    1.291
+2.0   independent  88.6   0.709  0.423    1.132
+5.6   neutral      51.3   2.586  1.230    3.816
+5.6   linked       84.6   1.237  1.342    2.579
+5.6   independent  98.8   0.607  1.131    1.738
+10.0  neutral      48.1   4.492  1.955    6.447
+10.0  linked       94.3   1.194  2.095    3.289
+10.0  independent  99.4   0.735  2.212    2.947
+
+Observation: neutral total H grows roughly with Q up to 10; linked total H
+is below neutral for Q>=1 (3.29% vs 6.45% at Q=10, ~49% reduction) and its
+GC content rises to ~94-99%, i.e. the linked arm is driven toward GC
+saturation at strong Q. H_WS shrinks while H_conserving rises (GC-conserving
+sites dominate the residual diversity). The independent arm also falls at
+larger Q.
+
+Caveats: M=64 fixed; u varied to sweep Q; mu and r scale with u; L=400;
+only 3 seeds; burn=300/gens=300 is not a demonstrated equilibrium (no
+split-half stationarity test or multi-start check was run); no direct
+ancestry tracking; opportunity of actual tracts not yet instrumented in this
+sweep. Preliminary, not a final test of the plateau.
