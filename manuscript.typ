@@ -90,9 +90,9 @@ effects that depend on demography and genomic context @buffalo2021
 @corbettdetig2015 @charlesworth2022 @achaz2023. These processes help
 explain why species fall below a
 neutral census-size expectation. They do not by themselves identify a
-nearly size-independent upper boundary. A transmission bias in
-recombination could add that boundary while leaving the initial rise
-intact.
+nearly size-independent upper boundary. Here, we examine the possibility
+that a transmission bias in recombination could add that boundary while
+leaving the initial rise intact.
 
 A difficulty for this explanation is that G and C can still vary even
 if biased conversion has driven A and T to low frequency
