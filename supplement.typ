@@ -299,25 +299,35 @@ center-diversity reductions of 6.2% (M = 8), 9.9% (M = 16), 9.4% (M = 32)
 and 7.0% (M = 64) relative to neutral, with the exact M = 4 values as the
 reference (neutral 0.07079, gBGC control 0.07079, linked 0.06849). At
 M = 64, extrapolating $H_* / (2 nu)$ to $nu = 0$ recovers the neutral T = 64.21
-(true 64) and gives linked T/M = 0.81. The inclusion-exclusion mask law for
-shared intervals and an empirical joint spacing distribution (15% of focal
-GC-conserving sites have both flanking GC-changing differences within 10 bp)
-were used with fixed (a,b) configurations weighted by the empirical
-histogram. A corrected matched scaled-rate experiment (Ne = 1e6, u delta = 1.4e-6,
-mu = 1e-8, r = 1e-8, explicit crossover, scaled tract opportunity) gives
-neutral centre heterozygosity 0.0366 at M = 64 and 0.0363 at M = 128, with
-linked values 0.0357 and 0.0378: differences of 2.6% and -2.4%, both within
-about one standard error. With the same synthetic rates, we sampled 60
-pairs of flanking distances in proportion to their frequencies in the
-two-sided core histogram. Mean center heterozygosity was 0.28423 under
-neutrality, 0.28463 with biased flanks and fair center transmission, and
-0.28151 when the center followed the winning tract. Linked transmission
-reduced center heterozygosity by 1.10% relative to the biased-flank control
-(paired difference -0.00312, Monte Carlo SE 0.00058) and by 0.96% relative
-to neutrality (-0.00272, SE 0.00064). Finite-sample noise is large; the
-passenger remains GC-conserving. See `analysis/passenger/VERDICT.md`,
-`tract_matched.py`, `tract_empirical_mc.py` and `tract_final.py` for
-commands, seeds and tables.
+(true 64) and gives linked T/M = 0.81.
+
+We varied the spacing between the passenger and its two flanking W/S
+markers in a separate simulation. We drew 60 distance pairs with
+replacement, in proportion to their frequencies in the two-sided core
+histogram. The distances came from the assemblies. The rates were
+synthetic ($M = 32$, $u = 0.25$, $delta = 0.25$, $alpha = 0.125$,
+$beta = 0.0625$, $nu = 0.01$), with no additional recombination step.
+Each distance pair used 20 replicates per arm. We used one random seed
+per draw and shared it across arms. Mean center heterozygosity was
+0.28423 under neutrality, 0.28463 with biased flanks and fair center
+transmission, and 0.28151 when the center followed the winning tract.
+Linked transmission reduced center heterozygosity by 1.10% relative
+to the biased-flank control (paired difference $-0.00312$, Monte Carlo
+SE 0.00058) and by 0.96% relative to neutrality ($-0.00272$, SE 0.00064).
+These SEs describe variation among simulated draws.
+
+In a second experiment we fixed both distances at 20 bp and scaled
+rates to a target $N_e = 10^6$ with $u = 7.87 times 10^(-6)$,
+$delta = 0.178$ and $mu = r = 10^(-8)$ before scaling. The additional
+recombination step mixed the gamete distribution with the product of
+its three marginal distributions. At $M = 64$ and $M = 128$, respectively,
+mean center heterozygosity was 0.03663 and 0.03633 under neutrality,
+0.03853 and 0.03783 with biased flanks and fair center transmission,
+and 0.03566 and 0.03778 with linked transmission. The two copy counts
+represent the same target population size. Neither comparison clearly
+resolved the effect of carrying the passenger. See the scripts
+`tract_empirical_mc.py`, `tract_matched.py` and `tract_final.py`
+under `analysis/passenger/`.
 
 == Conditional co-transmission in human noncrossovers
 
@@ -345,7 +355,10 @@ W-richer source. Thus 20 of 33 transmitted the passenger on the S-richer
 background (60.6%, Wilson 95% interval 43.7--75.3%). Given the observed
 27 S-richer sources and 24 copied centers, at least 18 transmissions
 would favor that background. Randomly pairing those two outcomes across
-events would give 21.3 on average. The median span between the outer
+events would give 21.3 on average. This comparison holds the frequencies of S-richer sources
+and center copying fixed.
+It asks whether center copying depends on which background supplied the
+flanks. The median span between the outer
 markers, inclusive, was 3,269 bp. Only eight events spanned at most 1 kb.
 
 As a separate check, we required both converted outer markers to be
@@ -1201,9 +1214,10 @@ compared.
 == The height budget
 
 For the ceiling to address the paradox, it must lie at the observed
-diversity magnitude in large-$N_e$ species. Three of the four parameters
-in $mu_(S arrow W) \/ (u delta)$ are now measured directly rather than
-assumed. Halldorsson et al. (2016) report 7.0 SNP noncrossover
+diversity magnitude in large-$N_e$ species. We compare a reference
+mutation rate with estimates of
+conversion coverage and conditional GC bias from human studies.
+Halldorsson et al. (2016) report 7.0 SNP noncrossover
 conversions per megabase per generation from 3,176 tracts, equivalent to
 $7.0 times 10^(-6)$ per base per generation in their pedigree
 ascertainment. Narasimhan et al. (2017) report $8.75 times 10^(-6)$ per
@@ -1286,7 +1300,7 @@ $mu_(S arrow W) \/ (u delta)$.
 
 == Component-specific upper edges
 
-Free log--log quantile regressions of total, GC-changing and GC-conserving
+Free log–log quantile regressions of total, GC-changing and GC-conserving
 diversity were fit with unconstrained intercept and slope at each quantile
 (256 entries with $N_c >= 10^4$):
 
@@ -1301,16 +1315,19 @@ diversity were fit with unconstrained intercept and slope at each quantile
 
 At $N_c >= 10^7$ (109 entries) the 99th-percentile slopes are 0.095
 (total), 0.115 (GC-changing) and 0.036 (GC-conserving). The GC-conserving
-99th-percentile slope is 0.0176 after screening (181 entries) and 0.0178 /
-0.0165 on the primary and alternate core definitions (255 matched entries;
-leave-one-out range 0.0090--0.0306). These regressions omit phylogenetic
+99th-percentile slope was 0.0176 after screening (181 entries).
+For 255 matched entries it was 0.0178 on the primary core definition
+and 0.0165 on the alternate one. The leave-one-out range for the 256
+primary entries was 0.0090--0.0306. These regressions omit phylogenetic
 covariance and are sensitive to the census range and to single entries.
+See `analysis/edge_sensitivity.py` and its `component_slopes.tsv` and
+`component_conserving_loo.tsv` outputs.
 
 Among the 18 census entries with $pi_"total" >= 1%$, the median GC-changing
 share $f = pi_(c h)\/pi_"total"$ is 0.799 (range 0.728--0.858). The fitted
 GC-changing scale 1.2176% divided by this median gives 1.524%, against the
-independently fitted total scale 1.4973%; the two taxa labelled in Figure 1 also hold the two
-highest GC-conserving components (0.3768%
+total scale of 1.4973% fitted separately to the same taxa. Among the 275
+census entries, the two taxa labelled in Figure 1 also have the highest GC-conserving components (0.3768%
 and 0.3788% primary; 0.3834% and 0.3610% alternate). These use the same
 observations and the taxa were selected for high total diversity, so the
 relation is an internal consistency check: a bounded W/S component together
@@ -1865,7 +1882,7 @@ conclusion is unchanged: neither stratum saturates in the bulk.
 
 == Formalization
 
-The algebra is machine-checked in a Lean 4 library (27 modules and a root
+The algebra is machine-checked in a Lean 4 library (28 modules and a root
 file, depending on Mathlib) at #link("https://github.com/livingcodeslab/lewontin-paradox/tree/main/lean/src/LewontinParadox")[`lean/src/LewontinParadox`].
 It contains, with no `sorry`, the marginal-coalescent invariance
 (neutrality of unbiased conversion), the gBGC
@@ -1892,9 +1909,10 @@ and `AsymmetricMutation.heterozygosity_le_ceiling` proves the corrected
 bound $pi_(W/S) <= mu_(S arrow W) \/ (u delta)$. The Lean library does
 not establish sequence-dependent D-loop survival, preferential
 transmission of higher-GC haplotypes, passenger reversal under the
-physical model, or a genome-wide ceiling for every variant class. We have yet to model how often
-linked sites undergo joint repair, how long their association persists
-and how both processes affect their genealogies. The Kingman mean
+physical model, or a genome-wide ceiling for every variant class.
+It remains to establish how often linked sites undergo joint repair
+in natural populations and how strongly that process changes their
+genealogies. The Kingman mean
 $E[T_"MRCA"] = 2 N_e$ is the single imported probabilistic hypothesis.
 Alongside it stand the *modeling inputs* of the balance:
 `wsDiversityStrong`, `equilibriumAT` and `s_eff` are definitions in

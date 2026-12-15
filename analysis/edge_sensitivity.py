@@ -57,6 +57,31 @@ loo = pd.DataFrame({
 })
 loo.to_csv(OUT / "leave_one_out_q99.tsv", sep="\t", index=False)
 
+# Component-specific upper edges. Keep the original total-only files intact.
+matched = d.loc[d.nc >= 1e4].copy()
+matched["pi_total_new"] = matched.pi_core_new
+matched["pi_co_new"] = matched.pi_core_new / (1 + matched.ratio_core_new)
+matched["pi_ch_new"] = matched.pi_core_new - matched.pi_co_new
+component_rows = []
+for label, g, suffix in [
+    ("primary", h, ""), ("screened", h[h.flag == 0], ""),
+    ("matched_primary", matched, ""), ("matched_alternate", matched, "_new"),
+    ("high_census", h[h.nc >= 1e7], ""),
+]:
+    for col in ("pi_total", "pi_ch", "pi_co"):
+        for q in (.5, .9, .95, .99):
+            component_rows.append(dict(sample=label, n=len(g), component=col,
+                                       quantile=q, slope=slope(g, q, col + suffix)))
+pd.DataFrame(component_rows).to_csv(OUT / "component_slopes.tsv", sep="\t", index=False)
+component_loo = pd.DataFrame({
+    "omitted_species": h.species.to_numpy(),
+    "q99_slope": [slope(h.drop(i), .99, "pi_co") for i in h.index],
+})
+component_loo.to_csv(OUT / "component_conserving_loo.tsv", sep="\t", index=False)
+high_pi = f.loc[f.pi_total >= .01, ["species", "pi_total", "pi_ch", "pi_co"]].copy()
+high_pi["ws_share"] = high_pi.pi_ch / high_pi.pi_total
+high_pi.to_csv(OUT / "component_high_diversity.tsv", sep="\t", index=False)
+
 def bin_details(nc, pi, sample):
     a = pd.DataFrame({"x": np.log10(nc), "y": np.log10(pi)}).dropna()
     b = a.groupby(np.ceil(2 * a.x)).agg(

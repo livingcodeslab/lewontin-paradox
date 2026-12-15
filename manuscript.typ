@@ -100,27 +100,15 @@ if biased conversion has driven A and T to low frequency
 polymorphism gives neither allele a direct advantage under a rule that
 favors GC, but the two alleles occupy different stretches of DNA. If
 the fate of a repair intermediate depends on that surrounding sequence,
-the two alleles may have different probabilities of transmission. We
-use paired vertebrate assemblies to ask how often nearby differences
-could participate in the same repair event and what additional
-information their phase would provide. Positions tell us how often variants can share a tract.
-Paired assemblies add the information that matters for transmission:
-which variants lie together on each homolog. This is the contribution
-of comparative pangenomics here. Even a single assembly pair per taxon
-can reveal the local configurations available to repair, although it
-cannot measure their frequencies in a population.
+the two alleles may have different probabilities of transmission.
+Paired vertebrate assemblies let us identify nearby differences and
+establish which alleles lie together on each homolog. A single pair
+can reveal the combinations available to repair, although it cannot
+measure their population frequencies.
 
-Exchanging the flanking backgrounds can reverse the predicted
-transmission bias at a G/C difference. Opposite shifts can cancel in
-mean allele frequency while still changing heterozygosity. In a finite
-population model, carrying a neighboring allele with a biased conversion
-tract reduced its equilibrium diversity. We then asked whether the
-reduction grew with population size. In a simplified model with one
-GC-changing neighbor and strong transmission bias, doubling the number of
-gene copies from 256 to 512 nearly doubled the mean time to common
-ancestry of the passenger. In that example, linked transmission
-shortened genealogies while leaving their growth with population size
-nearly intact.
+Can biased transmission at one difference reduce diversity at another?
+If it can, the next question is whether that reduction grows strong
+enough as population size increases to limit total diversity.
 
 = The empirical plateau
 
@@ -176,17 +164,13 @@ lies in the top 1% of a sample that size. The upper edge looks shallow
 across the broader range, but its slope depends on a few entries and
 on the census range. These exploratory fits omit phylogenetic covariance.
 
-The same free-slope regressions applied to the two diversity components
-give a similar picture (Supplementary Methods). Among the 256 entries with
-$N_c >= 10^4$, the 99th-percentile slopes are 0.003 for GC-changing and
-0.018 for GC-conserving diversity (90th-percentile slopes 0.066 and
-0.090). Among the 18 census entries at or above 1% total diversity, the
-median GC-changing share is 0.799. Dividing the fitted GC-changing scale
-(1.218%) by this share gives 1.524%, close to the independently fitted
-total scale (1.497%); the two taxa labelled in @fig_pi_vs_nc also hold the
-two highest GC-conserving components (0.377% and 0.379%). The share is an
-internal consistency check, not an independent bound, and those two taxa
-were chosen for their high total diversity.
+Does the shallow upper edge extend to variants that preserve GC content?
+We separated A/T and C/G differences from differences between an A or T
+and a G or C. Among the 256 entries with $N_c >= 10^4$, the log–log
+slope for GC-conserving diversity fell from 0.150 at the median to
+0.018 at the 99th percentile. For GC-changing diversity it fell from
+0.114 to 0.003. Thus the upper slope was shallow even for differences that preserve GC
+content (Supplementary Methods).
 
 
 #figure(
@@ -602,24 +586,36 @@ transmission advantage in one event could average away across
 generations. Shared demography and background selection could also
 produce similar diversity slopes across nucleotide classes.
 
-A direct test follows from @fig_repair. In noncrossovers with the same
-unphased genotypes, spacing and terminal mismatch types, compare the
-transmission of a central A/T or C/G variant when its phase relative to
-the GC-richer background is reversed. Under preferential transmission
-of that tract the favored passenger should switch. The comparison must
-account for break initiation, donor orientation, mismatch context,
-coverage and event ascertainment. Terminal mismatch composition was
-more informative than total GC in yeast crossovers (Lesecque et al.
-2013), a challenge for a simple GC-count rule. A passenger switch
-would implicate haplotype context. Resolving whether D-loop persistence
-mediates it would require an independent measure of intermediate
-stability after synthesis begins.
+A GC-conserving allele can travel with a favored neighbor even if
+the bias originates at a single mismatch. We examined Icelandic
+pedigree data (Pálsson et al. 2025, Supplementary Methods). In 459
+noncrossovers with one GC-changing and one GC-conserving SNP, the
+allele linked to S was transmitted in 286 events. Because both markers
+were converted by definition, this count illustrates how a passenger
+can inherit the bias at the neighboring marker.
 
-In Icelandic pedigrees the S-linked allele at a nearby marker was
-transmitted in 286 of 459 two-marker noncrossovers (Pálsson et al. 2025,
-Supplementary Methods); both markers were converted, so this directly
-illustrates co-transmission but does not isolate a tract-composition
-effect.
+The models separate transmission in one event from its effects over
+generations. In a three-site simulation with observed marker spacings
+and synthetic rates, carrying the passenger with the winning tract
+reduced its mean heterozygosity by 1.10% relative to fair
+transmission of the passenger with the same bias at the flanks.
+In a separate two-locus model with strong bias, linked transmission
+shortened the time to common ancestry, yet that time nearly doubled
+when the number of gene copies rose from 256 to 512. A reduction in
+diversity can therefore coexist with continued growth of genealogical
+time (Supplementary Methods).
+
+Does tract composition itself affect transmission? The prediction in
+@fig_repair is that changing phase can reverse which passenger is
+favored. A test of the additional contribution of tract composition
+would compare transmission with that expected under mismatch-specific
+bias and ordinary co-copying. It would require events identified
+independently of the passenger outcome and controls for break
+initiation, donor orientation, marker spacing, mismatch context and
+event detection. In yeast crossovers, terminal mismatches were more
+informative than total GC content (Lesecque et al. 2013). Identifying
+D-loop persistence as the mediator would additionally require a
+measure of intermediate stability after synthesis begins.
 
 Multi-variant conversion measurements bear directly on this regime,
 but the observations are not uniform. A high-resolution mouse study
@@ -1055,13 +1051,14 @@ analyses are exploratory.
 
 == Formalization
 
-The Lean 4 library (27 modules and a root file) machine-checks the
+The Lean 4 library (28 modules and a root file) machine-checks the
 balance's algebra, the asymmetric-mutation bounds, the stationary-mean
 bound on expected W/S heterozygosity, a per-mismatch orientation-invariance
 result, the two-locus biased tract-transmission kernel and its sampling
 moments, partial randomization, mutation and the neutral low-mutation
-baseline, the tract reach kernel, the whole-tract choice rule and a
-lineage-concentration bound, with no `sorry` and one imported
+baseline, the tract reach kernel, the whole-tract choice rule, an identity
+for stationary passenger heterozygosity and a bound on lineage
+concentration, with no `sorry` and one imported
 probabilistic hypothesis, the Kingman mean coalescence time. It does not
 prove sequence-dependent D-loop survival, preferential transmission of
 higher-GC haplotypes, or an all-class genomic ceiling. The module
@@ -1099,7 +1096,9 @@ edit the manuscript in November–December 2026. We used the OpenAI
 web interface (GPT-6.3 Astra and GPT-6.2 Astra) for secondary review
 of the argument, code and results, numerical checks, proposed
 sensitivity analyses, figure design and revisions to the text,
-including the abstract. This review identified errors in the local
+including the abstract. The review also contributed code and exploratory
+analyses of the Icelandic pedigree data and component-specific upper
+edges. This review identified errors in the local
 phase permutation and alignment-boundary handling. We corrected both
 and reran the affected analyses. The authors take responsibility for
 the manuscript and its conclusions.
