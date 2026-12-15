@@ -1492,20 +1492,27 @@ files carry only `cg:Z:`. Both SweepGA outputs also carry `ch:Z:` and
     columns: (1.5fr, 1.25fr, 1.5fr, .8fr),
     align: (left, left, left, right),
     table.header([*Representation*], [*Program*], [*Parameters*], [*Used here*]),
-    [Unfiltered FastGA], [FastGA, defaults], [`-pafx`, no soft-mask], [input to both],
+    [Unfiltered FastGA], [FastGA `5671357`, defaults], [`-pafx`, no soft-mask], [input to both],
     [Producer canonical], [SweepGA 0.1.1], [`1:1`, jump `70k`, overlap `0.2206`, dist `50k`], [no],
-    [Census re-filter], [SweepGA `018e4ce`], [`1:1`, otherwise defaults], [yes],
+    [Census re-filter], [SweepGA 0.2.0 (`59ecb30`)], [`1:1`, otherwise defaults], [yes],
     [Exact backbone], [`enforce_exact_paf_multiplicity`], [applied to FastGA output], [yes],
   ),
-  caption: [Filtered representations of the same FastGA output. The
-  producer's SweepGA filtering ran version 0.1.1 (the 0.1.1 line, before
-  the v0.2.0 tag of 2026-11-15); the exact commit was not recorded. Its
-  binary md5 was `4152cd263c7d15981533ca814e18b613`. The census
-  re-filter is not byte-identical to the producer's set: under
-  `bgzip -l 9` it is about one fifth smaller, for example 9.55 MB
-  against 11.78 MB for `GCA_008658365.1_vs_GCA_008658355.1`. Program
-  revision and the scaffolding thresholds both differ
-  (`results/vgp500/v1/alignment_manifest.tsv`).],
+  caption: [Filtered representations of the same FastGA output. Alignment
+  used FastGA commit `5671357` at default settings with `-pafx` (no
+  soft-masking). The producer's SweepGA filtering ran version 0.1.1
+  (the 0.1.1 line, before the v0.2.0 tag of 2026-11-15); the exact commit
+  was not recorded. Its binary md5 was
+  `4152cd263c7d15981533ca814e18b613`. The census re-filter uses SweepGA
+  0.2.0 (`origin/main` commit `59ecb30`, 55 commits past the v0.2.0 tag;
+  fastga-rs `5a20e21`) with `--num-mappings 1:1` and otherwise defaults.
+  It is not byte-identical to the producer's set: under `bgzip -l 9` it
+  is about one fifth smaller, for example 9.55 MB against 11.78 MB for
+  `GCA_008658365.1_vs_GCA_008658355.1`; program revision and the
+  scaffolding thresholds both differ
+  (`results/vgp500/v1/alignment_manifest.tsv`). Re-running the census
+  filter on all ordered directions with this SweepGA 0.2.0 build
+  reproduced the earlier 0.1.1 records after normalising chain labels
+  (`swdef_audit/sweepga_v020_reproduction.tsv`).],
 ) <tab_alignment_representations>
 
 #figure(

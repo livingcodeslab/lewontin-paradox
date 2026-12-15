@@ -29,10 +29,12 @@ date and checksums). Its `README.upstream.md` records:
   BioSample identifiers were not compared. 493 pairs share a ToLID in
   both assembly names and those agree; 35 could not be checked this way.
 - **Alignments.** Each ordered pair was aligned with **FastGA** at
-  default parameters and `-pafx`, producing CIGAR with `=`/`X` and no
-  soft-masking. FastGA is not symmetric, so directions are separate
-  runs. Exact binary revisions were not recorded upstream; `raw_date` in
-  `pairs.tsv` is the raw file modification date.
+  upstream commit `5671357153851ea67b612d0400ba646947bd647e` (confirmed
+  by the aligner author, 2026-12-15) with default parameters and
+  `-pafx`, i.e. `FastGA -T24 -k -P/tmp -pafx A B`, producing CIGAR with
+  `=`/`X` and no soft-masking. FastGA is not symmetric, so directions
+  are separate runs. `raw_date` in `pairs.tsv` is the raw file
+  modification date.
 - **Canonical filtering.** The producer filtered each file with
   **SweepGA 0.1.1** using `--num-mappings 1:1`, `--scaffold-jump 70k`,
   `--scaffold-overlap 0.2206` and `--scaffold-dist 50k` (binary md5
@@ -43,7 +45,8 @@ date and checksums). Its `README.upstream.md` records:
   canonical set is the one the producer advises using. It was
   re-verified on 2026-12-14: `s3://genomeark/working/staging/all_vs_all_alignments/pri_alt/cmaes/`
   holds 1,056 objects totalling 95.9 GiB whose names and byte sizes
-  match `pairs.tsv` exactly.
+  match `pairs.tsv` exactly. The producer confirmed on 2026-12-15 that
+  this location is stable enough to cite for now.
 
 `results/vgp500/v1/PROVENANCE.md` previously recorded the aligner as
 unconfirmed. That gap is closed: the aligner is FastGA, and the
@@ -53,9 +56,9 @@ filtering program and parameters are as above.
 
 | Representation | Location | Produced by | Used for |
 |---|---|---|---|
-| Unfiltered FastGA | `/moosefs/erikg/vgp/pri_alt/raw` | FastGA defaults, `-pafx` | input to both branches |
+| Unfiltered FastGA | `/moosefs/erikg/vgp/pri_alt/raw` | FastGA `5671357`, defaults, `-pafx` | input to both branches |
 | Producer canonical SweepGA 0.1.1 | `s3://genomeark/.../pri_alt/cmaes/` | SweepGA 0.1.1, md5 `4152cd26…` | **not used** |
-| Lab re-filter | `/moosefs/erikg/vgp/pri_alt/results/pairs_swdef` | SweepGA `018e4ce49d2c125820e0ac50dc5feaa02d423683`, `--num-mappings 1:1`, defaults otherwise, 2026-12-08/09 | census/core branch |
+| Census re-filter | `/moosefs/erikg/vgp/pri_alt/results/pairs_swdef` | SweepGA 0.2.0 (`59ecb30`), `--num-mappings 1:1`, defaults otherwise | census/core branch |
 
 The tag test separates them: our unfiltered FastGA files carry only
 `cg:Z:`, while both SweepGA outputs also carry `ch:Z:` and `st:Z:`.
@@ -70,12 +73,29 @@ parameters. Per-direction logs for all 1,053 lab re-filters record the
 binary path, input path and exact command, and are the record for that
 stage.
 
+### Census re-filter: SweepGA 0.2.0
+
+The census re-filter uses SweepGA 0.2.0 built from pangenome/sweepga
+`origin/main` commit `59ecb30` (55 commits past the v0.2.0 tag
+`11ddaec`; fastga-rs `5a20e21`; binary sha256 `2a9f1b31…`), invoked as
+`sweepga <raw.paf.gz> --num-mappings 1:1 --output-file <out.paf>` with
+otherwise defaults. An earlier pass of the same filter with SweepGA
+0.1.1 from a local checkout at `018e4ce` (2026-12-08/09, per-direction
+logs in `pairs_swdef/*.log`) produced the same records: record counts
+are identical for all directions, and after replacing the renumbered
+`ch:Z:chain_N` label with a placeholder and sorting, the record
+multiset matches the 0.2.0 output for every compared direction
+(`results/vgp500/v1/swdef_audit/sweepga_v020_reproduction.tsv`). A
+`window_classes` spot check on a 0.2.0 PAF reproduced the stored legacy
+`.win` file byte-identically. The census filtering is therefore
+reproducible at a pinned commit.
+
 ## Branch A: census/core diversity
 
 1. **FastGA** raw wave (above).
-2. **Lab SweepGA re-filter** to `results/pairs_swdef`, one `.paf` and one
-   `.log` per direction, 1,053 of each. The logged command in every file
-   is the `018e4ce` binary with `--num-mappings 1:1` and no other flags.
+2. **Census re-filter** to `results/pairs_swdef`, one `.paf` and one
+   `.log` per direction, 1,053 of each: SweepGA 0.2.0 (`59ecb30`) with
+   `--num-mappings 1:1` and otherwise defaults.
 3. **1 Mb windows.** `analysis/run_window_classes.sh` runs
    `window_classes` over `pairs_swdef` and `aggregate_windows.awk`,
    writing `/moosefs/erikg/vgp/pri_alt/results/windowed_swdef/rows_win1`.
@@ -184,7 +204,7 @@ absence and the direction accounting above. It does not rerun
 alignments, bootstrap draws, phylogenetic fits or Lean.
 
 A full raw-input reproduction requires lab storage, `htslib`, `bgzip`,
-`samtools`, FastGA, SweepGA `018e4ce`, the scripts named above and
+`samtools`, FastGA (`5671357`), SweepGA 0.2.0 (`59ecb30`), the scripts named above and
 `analysis/build_alignment_manifest.py`. External reproduction also
 requires a stable archive for the 721 GiB FastGA output, the producer's
 canonical filtered set, and the recovered legacy-window manifest. Those

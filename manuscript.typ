@@ -642,22 +642,20 @@ whether its horizontal axis is census size or an effective-size proxy.
 We compared the two assemblies assigned to each individual using
 whole-genome alignments between a primary assembly and another
 haplotype assembly of the same specimen, in pairwise mapping format
-(PAF). Each ordered pair was aligned with FastGA at default settings
-and `-pafx` (CIGAR with `=`/`X`), without soft-masking. FastGA is not
-symmetric, so the two directions are separate runs rather than mirror
-images. Pair selection, runs and parameters are described in the
-vendored producer record at `docs/upstream-alignment-record/`.
+(PAF). Each ordered pair was aligned with FastGA (commit `5671357`) at default
+settings and `-pafx` (CIGAR with `=`/`X`), without soft-masking. FastGA is not
+symmetric, so directions are separate runs. Pair selection and
+parameters are in `docs/upstream-alignment-record/`.
 
-Three filtered representations of that output exist and are not
-interchangeable. The producer's canonical set applies SweepGA 0.1.1
-with `--num-mappings 1:1` and explicitly supplied scaffolding
-thresholds; we did not use it. Our census branch re-filtered the FastGA
-output with SweepGA `018e4ce` and `--num-mappings 1:1` (defaults
-otherwise, logged per direction); the two sets differ in program
-revision and parameters and are not byte-comparable. Our tract branch
-re-derived an exact one-to-one backbone with
-`enforce_exact_paf_multiplicity`. The compartment classification below
-removes residual divergent sequence from the census estimates.
+Three filtered representations exist and are not interchangeable. The
+producer's canonical SweepGA 0.1.1 set (explicit scaffolding thresholds)
+was not used. Our census branch re-filtered the FastGA output with
+SweepGA 0.2.0 (commit `59ecb30`) and `--num-mappings 1:1` (defaults
+otherwise, logged per direction); it differs from the producer set in
+program revision and parameters and is not byte-comparable. Our tract
+branch re-derived an exact one-to-one backbone with
+`enforce_exact_paf_multiplicity`. The compartment classification removes
+residual divergent sequence from the census estimates.
 
 The producer lists 528 pairs and 1,056 directional files; our
 synchronized input contains 1,053 directions for 527 pairs, of which
@@ -1083,7 +1081,7 @@ as described in `docs/alignment-provenance.md`.
 = References
 
 #text(size: 9pt)[
-  #set par(leading: .6em, spacing: .55em)
+  #set par(leading: .56em, spacing: .5em)
   - Achaz G, Schertzer E (2023). Weak genetic draft and Lewontin's paradox. _bioRxiv_ 2023.07.19.549703. \
   - Charlesworth B, Jensen JD (2022). How can we resolve Lewontin's Paradox? _Genome Biol Evol_ 14: evac096. \
   - NatureServe (n.d.). NatureServe Explorer: _Spea bombifrons_, ELEMENT_GLOBAL.2.100558. #link("https://explorer.natureserve.org/")[explorer.natureserve.org] (accessed 13 December 2026). \

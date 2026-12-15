@@ -34,3 +34,18 @@ This record resolves the aligner identity that
 `results/vgp500/v1/PROVENANCE.md` left unconfirmed. See
 `docs/alignment-provenance.md` for how the two filtered branches in this
 repository relate to the upstream canonical files.
+
+## Producer confirmations (2026-12-15)
+
+The aligner author confirmed: FastGA at upstream commit
+`5671357153851ea67b612d0400ba646947bd647e`, default parameters, with the
+command `FastGA -T24 -k -P/tmp -pafx A B`. The producer also confirmed
+that the `cmaes/` location
+(`s3://genomeark/working/staging/all_vs_all_alignments/pri_alt/cmaes/`)
+is stable enough to cite for now.
+
+The census re-filter in `results/vgp500/v1` was run with SweepGA 0.2.0
+(`origin/main` commit `59ecb30`); it reproduces the earlier 0.1.1
+(`018e4ce`) filtering record-for-record (see
+`results/vgp500/v1/swdef_audit/sweepga_v020_reproduction.tsv` and
+`docs/alignment-provenance.md`).
