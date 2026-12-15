@@ -175,12 +175,11 @@ and _Nannobrachium achirus_ (1.757%) both exceed the fitted scale.
 The numerical height therefore depends on which taxa can be placed
 on the census axis.
 
-Because this curve levels off by construction, we also estimated how the
-slope changed across the distribution without imposing a plateau.
-Typical diversity nevertheless continues to rise. The phylogenetic
-regression of log core heterozygosity on $log N_c$ has slope $+0.217$
-($p = 1.8 times 10^(-25)$, $n = 275$; Table 1). We then allowed the slope
-to vary. Among the
+Because the fitted curve has a horizontal asymptote by construction, we
+also estimated quantile slopes directly, without assuming that the upper
+edge flattens. Typical diversity nevertheless continues to rise. The
+phylogenetic regression of log core heterozygosity on $log N_c$ has slope
+$+0.217$ ($p = 1.8 times 10^(-25)$, $n = 275$; Table 1). Among the
 256 observations with $N_c >= 10^4$, the equal-weight log–log slope
 declines from $0.117$ at the median to $0.054$ at the 90th percentile
 and $0.003$ at the 99th. Omitting either _Spea bombifrons_ or
