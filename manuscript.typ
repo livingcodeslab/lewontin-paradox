@@ -1133,5 +1133,7 @@ and the availability of intermediate files.
 
 #text(size: 9pt)[
   #set par(leading: .55em, spacing: .44em)
-  #bibliography("references.bib", style: "cse-name-year", full: true, title: none)
+  // Typst 0.15 renamed the CSE name-year style; support both 0.14 and 0.15.
+  #let cse-style = if sys.version >= version(0, 15) { "cse-name-year" } else { "council-of-science-editors-author-date" }
+  #bibliography("references.bib", style: cse-style, full: true, title: none)
 ]
