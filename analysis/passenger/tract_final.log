@@ -1,0 +1,47 @@
+fixture M=4 neutral    0.068585 ± 0.001174
+fixture M=4 gbgc_ctrl  0.070975 ± 0.001341
+fixture M=4 linked     0.068544 ± 0.001345
+fixture M=8 neutral    0.125304 ± 0.001420
+fixture M=8 gbgc_ctrl  0.124279 ± 0.001346
+fixture M=8 linked     0.116289 ± 0.001237
+fixture M=16 neutral    0.199446 ± 0.001203
+fixture M=16 gbgc_ctrl  0.198499 ± 0.001207
+fixture M=16 linked     0.179141 ± 0.001152
+fixture M=32 neutral    0.284476 ± 0.001022
+fixture M=32 gbgc_ctrl  0.286765 ± 0.000931
+fixture M=32 linked     0.257829 ± 0.000875
+fixture M=64 neutral    0.362952 ± 0.000594
+fixture M=64 gbgc_ctrl  0.362359 ± 0.000620
+fixture M=64 linked     0.337481 ± 0.000636
+low-nu M=16 neutral  T_est=[15.03, 15.69, 17.03] -> T0=19.06 T0/M=1.191
+low-nu M=16 linked   T_est=[13.08, 12.68, 14.23] -> T0=16.96 T0/M=1.060
+low-nu M=32 neutral  T_est=[28.57, 28.52, 30.56] -> T0=33.95 T0/M=1.061
+low-nu M=32 linked   T_est=[23.0, 23.9, 23.42] -> T0=22.31 T0/M=0.697
+low-nu M=64 neutral  T_est=[51.17, 57.98, 61.16] -> T0=64.21 T0/M=1.003
+low-nu M=64 linked   T_est=[40.7, 44.03, 47.41] -> T0=51.91 T0/M=0.811
+top empirical bins (a,b,weight): [(13.3, 13.3, 0.02), (23.7, 23.7, 0.018), (13.3, 23.7, 0.0179), (23.7, 13.3, 0.0179), (42.2, 42.2, 0.0163), (13.3, 7.5, 0.0161)]
+fixed spacing a=13.3 b=13.3 w=0.188 neutral H=0.286070
+fixed spacing a=13.3 b=13.3 w=0.188 linked H=0.281316
+fixed spacing a=23.7 b=23.7 w=0.169 neutral H=0.284164
+fixed spacing a=23.7 b=23.7 w=0.169 linked H=0.284585
+fixed spacing a=13.3 b=23.7 w=0.168 neutral H=0.282946
+fixed spacing a=13.3 b=23.7 w=0.168 linked H=0.282161
+fixed spacing a=23.7 b=13.3 w=0.168 neutral H=0.287088
+fixed spacing a=23.7 b=13.3 w=0.168 linked H=0.284388
+fixed spacing a=42.2 b=42.2 w=0.154 neutral H=0.285568
+fixed spacing a=42.2 b=42.2 w=0.154 linked H=0.282371
+fixed spacing a=13.3 b=7.5 w=0.152 neutral H=0.284165
+fixed spacing a=13.3 b=7.5 w=0.152 linked H=0.282909
+fixed-spacing aggregate: {'neutral': 0.285026, 'linked': 0.282934}
+matched Ne1e5 M=32 neutral  H=0.009057 ± 0.001260
+matched Ne1e5 M=32 linked   H=0.007484 ± 0.000852
+matched Ne1e5 M=64 neutral  H=0.008660 ± 0.000868
+matched Ne1e5 M=64 linked   H=0.006702 ± 0.000765
+matched Ne1e5 M=128 neutral  H=0.008245 ± 0.000880
+matched Ne1e5 M=128 linked   H=0.008392 ± 0.000915
+matched Ne1e6 M=32 neutral  H=0.075469 ± 0.002440
+matched Ne1e6 M=32 linked   H=0.048271 ± 0.001974
+matched Ne1e6 M=64 neutral  H=0.070860 ± 0.002400
+matched Ne1e6 M=64 linked   H=0.057062 ± 0.002323
+matched Ne1e6 M=128 neutral  H=0.067770 ± 0.002538
+matched Ne1e6 M=128 linked   H=0.059947 ± 0.002299

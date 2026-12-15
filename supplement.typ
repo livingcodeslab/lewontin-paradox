@@ -294,15 +294,22 @@ $k = K(d)$ from the human tract-length mixture gives $T\/M$ from $0.818$ at
 1 bp to $0.996$ at 100 bp ($M = 256$, $r = 0$). The model keeps the
 passenger GC-conserving; real nucleotides that switch GC class are not
 covered. Forward simulation of the original eight-haplotype rule (M = 4 to 64,
-fixture rates, 300 replicates) gives linked center-diversity reductions of
-about 6--10% relative to neutral, with the exact M = 4 values as the
-reference (neutral 0.07079, gBGC control 0.07079, linked 0.06849). The
-inclusion-exclusion mask law for shared intervals and an empirical joint
-spacing distribution (15% of focal GC-conserving sites have both flanking
-GC-changing differences within 10 bp) give small effects at u = 0.25 under
-the fixture rates. Finite-sample noise is still large at small M; fixed-rate
-scaling only, and the passenger remains GC-conserving. See
-`analysis/passenger/VERDICT.md` for the full table and limits.
+fixture rates, 300 replicates, replicate-level standard errors) gives linked
+center-diversity reductions of 6.2% (M = 8), 9.9% (M = 16), 9.4% (M = 32)
+and 7.0% (M = 64) relative to neutral, with the exact M = 4 values as the
+reference (neutral 0.07079, gBGC control 0.07079, linked 0.06849). At
+M = 64, extrapolating H_*/(2 nu) to nu = 0 recovers the neutral T = 64.21
+(true 64) and gives linked T/M = 0.81. The inclusion-exclusion mask law for
+shared intervals and an empirical joint spacing distribution (15% of focal
+GC-conserving sites have both flanking GC-changing differences within 10 bp)
+were used with fixed (a,b) configurations weighted by the empirical
+histogram: at M = 32, u = 0.25 the linked reduction is 0.7%
+(0.282934 vs 0.285026). Matched scaled-rate runs with explicit recombination
+(mu = 1e-8, u delta = 1.4e-6, r = 1e-8) at scaled M = 32--128 give larger
+linked reductions when M s is 0.6--5.6, but neutral H drifts with M by about
+10% in that approximation. Finite-sample noise is large at small M; the
+passenger remains GC-conserving. See `analysis/passenger/VERDICT.md` and
+`analysis/passenger/tract_final.py` for commands, seeds and tables.
 
 == Maintenance of conversion and bias is open
 

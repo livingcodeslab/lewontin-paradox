@@ -140,3 +140,60 @@ give a clean slope.
   replicates and may understate autocorrelation in the linked arm.
 * The model keeps the passenger GC-conserving; real nucleotides switching GC
   class are not represented.
+
+## Corrections and final experiment run (d5dd595 review)
+
+Credit: review found (i) replicate-dimension reshape bug in tract_scaling.py
+(SE ~2x too small), (ii) apparent T/M from H/(2nu) at nu=0.001 confounded by
+mutation saturation (neutral apparent T/M 0.798 at M=64), (iii) mean-mask
+averaging destroys fixed-spacing heterogeneity.
+
+Fixes committed:
+* `tract_scaling.simulate`: `S.reshape(gens, R, 8).transpose(1,0,2)`; flank
+  heterozygosities also multiplied by M/(M-1). SE now replicate-level
+  (corrected values ~2x larger).
+* T no longer read from H/(2nu) at a single nu. `tract_final.py` computes
+  H_*/(2nu) at nu = .001, .0005, .00025 and extrapolates quadratically to
+  nu = 0. Neutral validation: M=64 gives T0 = 64.21 (true 64); M=32 gives
+  33.95 (true 32; noisy); M=16 gives 19.06 (true 16; noisy). Linked: M=32
+  T0 = 22.31 (T/M 0.70), M=64 T0 = 51.91 (T/M 0.81), M=16 T0 = 16.96.
+  Extrapolation noise is large at M<=32; only M=64 neutral validation is
+  tight.
+* Empirical spacing heterogeneity is preserved in `tract_final.py`: fixed
+  (a,b) configurations (top six empirical bins, weights 0.15-0.19 each,
+  u=0.25, M=32) simulated separately and aggregated with empirical weights:
+  neutral 0.285026, linked 0.282934 (0.7% reduction). The mean-mask
+  calculation is retained as a separate sensitivity analysis. The empirical
+  histogram conditions on focal sites observed to be polymorphic; no
+  correction for that conditioning has been applied.
+* Matched scaled-rate experiments with explicit recombination
+  (`tract_final.py`, `rrec` mixes with the three-locus product marginals):
+  targets from u*delta = 1.4e-6 (s = 2.8e-6), mu = 1e-8, r = 1e-8, simulated
+  at M = 32,64,128 with rates = target/M (rates are scaled, not biological
+  per-generation values).
+  Ne=1e5 (Ms=0.56, Mmu=0.002, Mr=0.002): linked H vs neutral 0.00748 vs
+  0.00906 (M=32), 0.00670 vs 0.00866 (M=64), 0.00839 vs 0.00825 (M=128,
+  noise).
+  Ne=1e6 (Ms=5.6, Mmu=0.02, Mr=0.02): linked vs neutral 0.0483 vs 0.0755
+  (M=32), 0.0571 vs 0.0709 (M=64), 0.0599 vs 0.0678 (M=128).
+  Neutral H itself drifts with M by ~10% in the matched family (finite-M
+  corrections), so these are qualitative only.
+
+Corrected fixture scaling table (nu=0.01, R=300, replicate SE):
+M=4: neutral .06859±.00117 (exact .070790), gbgc .07098±.00134, linked
+.06854±.00135 (exact .068488).
+M=8: .12530±.00142, .12428±.00135, .11629±.00124.
+M=16: .19945±.00120, .19850±.00121, .17914±.00115.
+M=32: .28448±.00102, .28677±.00093, .25783±.00088.
+M=64: .36295±.00059, .36236±.00062, .33748±.00064.
+So the linked reduction is 6.2% (M=8), 9.9% (M=16), 9.4% (M=32), 7.0%
+(M=64), with the M=4 exact reference 3.25%.
+
+Reproduce all: `python3 analysis/passenger/passenger_reference.py`,
+`python3 analysis/passenger/scaling_study.py` (two-locus),
+`python3 analysis/passenger/tract_final.py` (three-site; log in
+`analysis/passenger/tract_final.log`).
+
+The earlier VERDICT entries that quote naive SEs, the single-nu T estimates
+at nu=1e-3, and the mean-mask-only spacing statement are superseded by this
+section.

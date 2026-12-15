@@ -42,7 +42,7 @@ def sample_multinomial(rng, n, P):
     counts[:, 7] = rem
     return counts
 
-def simulate(M, delta, carry, masks, alpha, beta, nu, R=200, burn=None, gens=None, seed=1):
+def simulate(M, delta, carry, masks, alpha, beta, nu, R=200, burn=None, gens=None, seed=1, rrec=0.0):
     if burn is None: burn = 20 * M
     if gens is None: gens = 40 * M
     rng = np.random.default_rng(seed)
@@ -57,6 +57,12 @@ def simulate(M, delta, carry, masks, alpha, beta, nu, R=200, burn=None, gens=Non
         Y = np.einsum('ai,aj,ijk->ak', X, X, C) @ mut
         Y = np.clip(Y, 0.0, None)
         Y /= Y.sum(axis=1, keepdims=True)
+        if rrec > 0:
+            pL = Y[:, [4,5,6,7]].sum(1); pC = Y[:, [2,3,6,7]].sum(1); pR = Y[:, [1,3,5,7]].sum(1)
+            prod = np.column_stack([
+                pL*pC*pR, pL*pC*(1-pR), pL*(1-pC)*pR, pL*(1-pC)*(1-pR),
+                (1-pL)*pC*pR, (1-pL)*pC*(1-pR), (1-pL)*(1-pC)*pR, (1-pL)*(1-pC)*(1-pR)])
+            Y = (1 - rrec) * Y + rrec * prod
         counts = sample_multinomial(rng, M, Y)
         X = counts / M
         if t >= burn:
@@ -67,14 +73,14 @@ def simulate(M, delta, carry, masks, alpha, beta, nu, R=200, burn=None, gens=Non
     Hc = 2 * p * (1 - p)
     Hstar = M / (M - 1) * Hc.mean()
     # replicate-level standard error (samples within a replicate are correlated)
-    S3 = S.reshape(R, gens, 8)
+    S3 = S.reshape(gens, R, 8).transpose(1, 0, 2)
     p3 = S3[:, :, [2, 3, 6, 7]].sum(axis=2)
     rep_mean = (2 * p3 * (1 - p3)).mean(axis=1)
     se = M / (M - 1) * rep_mean.std(ddof=1) / math.sqrt(R)
     # flank S frequencies (left bit 4, right bit 1)
     qL = S[:, [4, 5, 6, 7]].sum(axis=1)
     qR = S[:, [1, 3, 5, 7]].sum(axis=1)
-    HL = (2 * qL * (1 - qL)).mean(); HR = (2 * qR * (1 - qR)).mean()
+    HL = M / (M - 1) * (2 * qL * (1 - qL)).mean(); HR = M / (M - 1) * (2 * qR * (1 - qR)).mean()
     # split-half convergence
     n = len(S) // 2
     H1 = M / (M - 1) * (2 * p[:n] * (1 - p[:n])).mean()
