@@ -68,6 +68,22 @@ for name,rows in [("pairs",pairs),("triples",triples)]:
     for limit in [100,1000]:
         w=x[x.span<=limit]
         print("maximum marker span",limit,"hits",int(w.hit.sum()),"n",len(w))
+    if name == "triples":
+        from scipy.stats import hypergeom
+        N = len(x)
+        R = int(x.richer_source.sum())
+        C = int(x.copied.sum())
+        K = int((x.richer_source & x.copied).sum())
+        assert (x.hit == (x.richer_source == x.copied)).all()
+        def hits(k):
+            return N - R - C + 2*k
+        lower = hits(max(0, R + C - N))
+        upper = hits(min(R, C))
+        avg = hits(R*C/N)
+        print("rich flank source, copied center, joint", R, C, K)
+        print("observed, minimum, maximum, random overlap mean",
+              hits(K), lower, upper, avg)
+        print("random overlap upper tail", hypergeom.sf(K-1, N, R, C))
     if name=="pairs":
         assert x.copied.all()
         print("sex-weighted marker benchmark",x.sex.map(rates).mean())

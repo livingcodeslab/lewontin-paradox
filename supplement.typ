@@ -303,39 +303,61 @@ M = 64, extrapolating $H_* / (2 nu)$ to $nu = 0$ recovers the neutral T = 64.21
 shared intervals and an empirical joint spacing distribution (15% of focal
 GC-conserving sites have both flanking GC-changing differences within 10 bp)
 were used with fixed (a,b) configurations weighted by the empirical
-histogram: at M = 32, u = 0.25 the linked reduction is 0.7%
-(0.282934 vs 0.285026). A corrected matched scaled-rate experiment (Ne = 1e6, u delta = 1.4e-6,
+histogram. A corrected matched scaled-rate experiment (Ne = 1e6, u delta = 1.4e-6,
 mu = 1e-8, r = 1e-8, explicit crossover, scaled tract opportunity) gives
 neutral centre heterozygosity 0.0366 at M = 64 and 0.0363 at M = 128, with
 linked values 0.0357 and 0.0378: differences of 2.6% and -2.4%, both within
-about one standard error. A 60-configuration Monte Carlo over the full
-empirical joint spacing distribution (u = 0.25, M = 32) gives neutral
-0.28417, gBGC control 0.28455 and linked 0.28364 (linked-neutral -0.19%,
-not significant). Finite-sample noise is large; the passenger remains
-GC-conserving. See `analysis/passenger/VERDICT.md`,
+about one standard error. With the same synthetic rates, we sampled 60
+pairs of flanking distances in proportion to their frequencies in the
+two-sided core histogram. Mean center heterozygosity was 0.28423 under
+neutrality, 0.28463 with biased flanks and fair center transmission, and
+0.28151 when the center followed the winning tract. Linked transmission
+reduced center heterozygosity by 1.10% relative to the biased-flank control
+(paired difference -0.00312, Monte Carlo SE 0.00058) and by 0.96% relative
+to neutrality (-0.00272, SE 0.00064). Finite-sample noise is large; the
+passenger remains GC-conserving. See `analysis/passenger/VERDICT.md`,
 `tract_matched.py`, `tract_empirical_mc.py` and `tract_final.py` for
 commands, seeds and tables.
 
 == Conditional co-transmission in human noncrossovers
 
-In the public Icelandic pedigree tables of Pálsson et al. (2025; release
-eb30d91) we examined 28,660 observed noncrossovers (28,498 without
-ambiguous-owner flags). Among 459 unambiguous two-marker noncrossovers
-containing one W/S difference and one GC-conserving passenger (A/T or
-C/G), the passenger allele linked to the stronger base was transmitted in
-286/459 events (62.3%; proband-clustered 95% CI 57.8--66.8%). For A/T the
-S-linked passenger was transmitted in 51/79 (64.6%) versus 25/66 (37.9%)
-for the W-linked allele; for C/G, 103/158 (65.2%) versus 65/156 (41.7%).
-In this subset both markers were converted by construction, so
-transmission of the S-linked passenger is the same event as transmission
-of S at the other marker; the pattern illustrates co-transmission but does
-not identify a whole-tract GC-count rule. In 33 three-marker events with
-two converted W/S flanks and a middle passenger, the richer background's
-passenger was transmitted in 20/33 (60.6%; Wilson 95% CI 43.7--75.3%;
-median span 3,269 bp). Neutral endpoints gave 17/38. The de novo mutation
-table gives 520,763/618,192 (84.24%) W/S substitutions (80.69% excluding
-CpG>TpG). All are exploratory; individual pedigree records are not
-deposited (reproduction script `analysis/passenger/passenger_check.py`).
+We used the #link("https://doi.org/10.5281/zenodo.14025565")[public
+Icelandic pedigree tables] of Pálsson et al. (2025). Of 28,660 observed
+noncrossovers, 28,498 lacked an ambiguous-owner flag. We required
+informative SNPs with consistent grandparental phase. We defined the
+GC-richer background using the typed markers in each comparison.
+
+In 459 events with two converted SNPs, one W/S and one A/T or C/G,
+the allele on the S-bearing haplotype at the GC-conserving marker was
+transmitted in 286 events (62.3%, approximate 95% interval clustered by
+proband 57.8--66.8%). At A/T markers, A was transmitted in 51 of 79
+events when linked to S and 25 of 66 when linked to W. At C/G markers
+the corresponding counts for C were 103 of 158 and 65 of 156. Because
+we required both markers to be converted from the same source, copying
+the S-linked passenger and copying S are the same outcome in this set.
+
+We next identified 33 events with exactly three informative SNPs.
+The two converted outer markers were W/S differences with both S alleles
+on the same haplotype. We included the middle A/T or C/G marker regardless
+of its conversion status. The middle marker copied the source of the
+flanks in 19 of 27 events with an S-richer source and 5 of 6 with a
+W-richer source. Thus 20 of 33 transmitted the passenger on the S-richer
+background (60.6%, Wilson 95% interval 43.7--75.3%). Given the observed
+27 S-richer sources and 24 copied centers, at least 18 transmissions
+would favor that background. Randomly pairing those two outcomes across
+events would give 21.3 on average. The median span between the outer
+markers, inclusive, was 3,269 bp. Only eight events spanned at most 1 kb.
+
+As a separate check, we required both converted outer markers to be
+GC-conserving and the interior SNPs to give a nonzero net GC contrast,
+including interior markers whether converted or retained. The source of
+the outer alleles was richer at the interior markers in 17 of 38 events
+(median span 7,882 bp). These exploratory comparisons show how a
+GC-conserving allele can travel with a favored background. They do not
+resolve whether repair favors the overall GC content of the tract.
+
+We used `analysis/passenger/passenger_check.py` with the
+#link("https://github.com/DecodeGenetics/PalssonEtAl_Nature_2024/tree/eb30d9114012a17710d1d5f0e8088de97466316d")[pinned data release].
 
 == Maintenance of conversion and bias is open
 
@@ -1168,6 +1190,13 @@ the same 515-entry dataset:
   this statistic.
 
 
+
+Of 618,192 single-base de novo substitutions in the Icelandic release,
+520,763 (84.24%) changed GC class. Excluding the CpG-to-TpG category gave
+407,157 of 504,586 (80.69%). These human mutation fractions illustrate the
+sensitivity to sequence context. The expected fraction of standing
+diversity also depends on population history and on which sites are
+compared.
 
 == The height budget
 

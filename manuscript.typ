@@ -615,6 +615,12 @@ would implicate haplotype context. Resolving whether D-loop persistence
 mediates it would require an independent measure of intermediate
 stability after synthesis begins.
 
+In Icelandic pedigrees the S-linked allele at a nearby marker was
+transmitted in 286 of 459 two-marker noncrossovers (Pálsson et al. 2025,
+Supplementary Methods); both markers were converted, so this directly
+illustrates co-transmission but does not isolate a tract-composition
+effect.
+
 Multi-variant conversion measurements bear directly on this regime,
 but the observations are not uniform. A high-resolution mouse study
 found no aggregate GC bias in multi-SNP noncrossovers (Li et al. 2019).
@@ -1133,6 +1139,7 @@ and the availability of intermediate files.
   - Lee JY et al. (2015). Base triplet stepping by the Rad51/RecA family of recombinases during strand exchange. _Science_ 349: 977--981. \
   - Luo S-C et al. (2021). Identification of fidelity-governing factors in human recombinases DMC1 and RAD51 from cryo-EM structures. _Nat Commun_ 12: 115. \
   - Li R et al. (2019). A high-resolution map of non-crossover events reveals impacts of genetic diversity on mammalian meiotic recombination. _Nat Commun_ 10: 3900. \
+  - Pálsson G et al. (2025). #link("https://doi.org/10.1038/s41586-024-08450-5")[Complete human recombination maps]. _Nature_ 639: 700--707. \
   - Porsborg PS et al. (2025). Long-read sequencing of primate testis and human sperm allows identification of recombination events in individuals. _Nat Commun_ 16: 10337. \
   - Buffalo V (2021). Quantifying the relationship between genetic diversity and population size suggests natural selection cannot explain Lewontin's Paradox. _eLife_ 10: e67509. \
   - Leffler EM et al. (2012). Revisiting an old riddle: what determines intraspecific variation? _PLOS Biology_ 10: e1001388. \
