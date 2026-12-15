@@ -35,33 +35,33 @@ def main():
     delta, alpha, beta, nu = 0.25, 0.125, 0.0625, 0.01
     idx = rng.choice(len(keys), size=K, p=w)
     rows = []
-    for k_i in idx:
+    for di, k_i in enumerate(idx):
         ia, ib = keys[k_i]
         a, b = mid(ia), mid(ib)
         masks = mask_law(a, b, u)
+        stream = 10000 + di          # independent stream per draw, shared by all arms
         H = {}
         for name, d, carry in [("neutral", 0.0, True), ("gbgc_ctrl", delta, False),
                                ("linked", delta, True)]:
             r = simulate(M, d, carry, masks, alpha, beta, nu,
-                         R=20, burn=100*M, gens=100*M, seed=9000, rrec=0.0)
+                         R=20, burn=100*M, gens=100*M, seed=stream, rrec=0.0)
             H[name] = r["Hcenter"]
-        rows.append(dict(ia=ia, ib=ib, a=a, b=b, H_neutral=H["neutral"],
-                         H_gbgc_ctrl=H["gbgc_ctrl"], H_linked=H["linked"]))
-    # weight by empirical probability of the sampled bin (importance weights)
-    ww = np.array([hist[keys[k_i]] for k_i in idx], float); ww /= ww.sum()
+        rows.append(dict(draw=di, ia=ia, ib=ib, a=a, b=b,
+                         H_neutral=H["neutral"], H_gbgc_ctrl=H["gbgc_ctrl"],
+                         H_linked=H["linked"],
+                         contrast=H["linked"] - H["neutral"],
+                         contrast_gbgc=H["gbgc_ctrl"] - H["neutral"]))
+    # Equal average over draws (draws are already in proportion to histogram mass)
+    def col(k): return np.array([r[k] for r in rows])
     res = {}
     for nm in ("neutral", "gbgc_ctrl", "linked"):
-        col = np.array([r["H_"+nm] for r in rows])
-        res[nm] = float(ww @ col)
-        # bootstrap over configurations
-        boots = []
-        for _ in range(500):
-            bi = rng.integers(0, K, size=K)
-            boots.append(float(ww[bi] @ col[bi] / ww[bi].sum()))
-        res[nm+"_se"] = float(np.std(boots, ddof=1))
-    print("empirical MC (K=%d, M=%d, u=%.2f):" % (K, M, u), {k: round(v,6) for k,v in res.items()})
-    print("linked-neutral diff:", round(res["linked"]-res["neutral"],6),
-          "rel", round((res["linked"]-res["neutral"])/res["neutral"]*100,2), "%")
+        res[nm] = float(col("H_"+nm).mean())
+        res[nm+"_se"] = float(col("H_"+nm).std(ddof=1)/np.sqrt(K))
+    cc = col("contrast")
+    res["contrast"] = float(cc.mean()); res["contrast_se"] = float(cc.std(ddof=1)/np.sqrt(K))
+    res["contrast_rel_pct"] = float(cc.mean()/col("H_neutral").mean()*100)
+    print("empirical MC (K=%d, M=%d, u=%.2f) equal-weight:" % (K, M, u),
+          {k: round(v,6) for k,v in res.items()})
     with open(ROOT/"results/vgp500/v1/tract_empirical_mc.tsv","w",newline="") as fh:
         wtr = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), delimiter="\t")
         wtr.writeheader(); wtr.writerows(rows)

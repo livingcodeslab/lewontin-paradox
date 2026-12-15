@@ -229,3 +229,38 @@ section.
   fixed while only delta was scaled; it is superseded and must not be used.
 * Direct ancestry tracking was not implemented; T/M values still rest on
   low-nu quadratic extrapolation (validated only at M=64 neutral).
+
+## Evolving-sequence pilot (response to 54bb9c2 review)
+
+Reproduced the reviewer's opportunity audit at 54bb9c2 (linked Ne=1e6):
+M=64 H=0.035661, any W/S 0.563%, both 0.00155%; M=128 H=0.037785,
+any 0.617%, both 0.00103%; if both flanks differ, any = 2K(20)-K(40)
+= 0.5949.
+
+`tract_empirical_mc.py` fixed: draws are now equally averaged (samples were
+already probability-weighted), independent stream per draw, arms paired
+within draw, per-draw contrasts retained. Rerun (60 draws, M=32, u=0.25):
+neutral 0.284229, gBGC 0.284627, linked 0.281506, paired contrast
+-0.002723 +- 0.000643 (-0.96%, ~4 SE). (Reviewer's -0.29% used a common
+seed for all draws; the equal-weight result with independent streams is
+-0.96%.)
+
+New pilot `sequence_sim.py`: 4-nucleotide evolving sequence (L=200, M=64,
+mu=5e-4 per site/gen, per-site coverage u=0.01, delta=0.18, crossover
+r=1e-3), overlapping tracts, mutation across nucleotide classes, three arms
+(neutral; linked whole-tract bias; independent per-mismatch bias toward S).
+`results/vgp500/v1/sequence_pilot.tsv`, 5 seeds:
+
+arm          mean GC-class H   SE
+neutral      0.03789           0.00113
+linked       0.03775           0.00112
+independent  0.03472           0.00105
+
+Opportunity measured from the simulated pairs (nearest W/S differences,
+tract-reach law K): any = 0.69, both = 0.27, comparable to the survey's
+0.49 / 0.21 (so the evolving sequence does generate the linked-variation
+landscape the sparse three-site model lacked). Under these pilot rates the
+linked whole-tract bias changes GC-class heterozygosity by -0.00014
+(negligible; difference SE ~0.0016), while independent per-mismatch bias
+reduces it by ~8%. PILOT ONLY: one parameter set, small L and M; not a test
+of the plateau asymptote.
