@@ -74,6 +74,6 @@ The manuscript carries this passage in Methods:
 > and reran the affected analyses. The authors take responsibility for
 > the manuscript and its conclusions.
 
-For Proceedings B the same disclosure belongs in Details & Comments and
-in the manuscript. For bioRxiv, retain the same account; the
+For Philosophical Transactions B the same disclosure belongs in the
+submission system and in the manuscript. For bioRxiv, retain the same account; the
 journal-specific portal field is not a bioRxiv requirement.

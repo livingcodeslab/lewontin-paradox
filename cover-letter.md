@@ -1,8 +1,10 @@
-# Cover letter—Proceedings of the Royal Society B
+# Cover letter—Philosophical Transactions B
 
 Dear Editors,
 
-Please consider “Lewontin’s Plateau” for *Proceedings of the Royal Society B*.
+Please consider “Lewontin’s Plateau” for the “Pangenomics transforms
+evolutionary biology” issue of *Philosophical Transactions of the Royal
+Society B*.
 
 The plains spadefoot toad and Antarctic lanternfish differ roughly
 sixteen-millionfold in estimated census size. Their aligned-core

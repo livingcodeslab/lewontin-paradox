@@ -292,7 +292,7 @@ right; operator eyeball requested at the read-through (implementer
 flag). The E.G. expansion (measurement pipeline + Lean formalization)
 reads as a fair unpacking of "theoretical model and data analysis."
 
-D4. Proc B formatting: DONE — abstract halved then corrected through
+D4. Phil. Trans. B formatting: DONE — abstract halved then corrected through
 the review rounds (current form ~300 words; all four blocking
 overclaims removed: two-cap, 12% central agreement, clade-uniform
 height, terminal-branch/every-clade). Current abstract anchors: L =
