@@ -25,3 +25,4 @@ import LewontinParadox.LinkedDynamics
 import LewontinParadox.TractKernel
 import LewontinParadox.TractChoice
 import LewontinParadox.LineageConcentration
+import LewontinParadox.PassengerEquilibrium
