@@ -86,9 +86,9 @@ it reflects a limit approached as effective population size grows.
 
 Linked selection, reproductive skew, population structure and weak
 genetic draft can reduce $N_e$ below $N_c$ and lower diversity, with
-effects that depend on demography and genomic context (Buffalo 2021;
-Corbett-Detig et al. 2015; Charlesworth & Jensen 2022; Achaz &
-Schertzer 2023). These processes help explain why species fall below a
+effects that depend on demography and genomic context @buffalo2021
+@corbettdetig2015 @charlesworth2022 @achaz2023. These processes help
+explain why species fall below a
 neutral census-size expectation. They do not by themselves identify a
 nearly size-independent upper boundary. A transmission bias in
 recombination could add that boundary while leaving the initial rise
@@ -96,7 +96,7 @@ intact.
 
 A difficulty for this explanation is that G and C can still vary even
 if biased conversion has driven A and T to low frequency
-(Charlesworth & Jensen 2022, “Biased Gene Conversion”). A C/G
+@charlesworth2022[“Biased Gene Conversion”]. A C/G
 polymorphism gives neither allele a direct advantage under a rule that
 favors GC, but the two alleles occupy different stretches of DNA. If
 the fate of a repair intermediate depends on that surrounding sequence,
@@ -116,7 +116,7 @@ _Spea bombifrons_ has core heterozygosity 1.643% at an estimated census
 size of 550,000; _Electrona antarctica_ has 1.497% at about
 $8.83 times 10^(12)$ individuals. These values are not equally precise.
 The lanternfish value is a model-based Southern Ocean estimate (95% CI
-6.46--12.32 trillion; Yang et al. 2026). The toad value is the midpoint
+6.46--12.32 trillion; #cite(<yang2026>, form: "prose")). The toad value is the midpoint
 of NatureServe's 100,000--1,000,000 category, which may exceed one
 million. The full survey places the observations within a broad cloud
 whose upper edge is much less variable than its median
@@ -217,27 +217,27 @@ reinvade, extend again and even use a different template before repair
 is completed. Noncrossover resolution retains the original flanking
 chromosome; crossover-associated branch migration shares early
 intermediates but resolves them differently. High-resolution yeast
-tetrads support repeated invasion in both outcome classes (Ahuja et al.
-2021). The inherited tract is the surviving record of this potentially
+tetrads support repeated invasion in both outcome classes @ahuja2021.
+The inherited tract is the surviving record of this potentially
 more complicated molecular history.
 
 == Sequence can affect the lifetime of repair intermediates
 
 The sequence dependence of these interactions is experimentally
 accessible. The lifetime of short Rad51 recognition intermediates
-scales with the melting temperature of the paired microhomology (Qi et
-al. 2015), and homology recognition and strand exchange proceed through
-successive stabilization of base triplets (Lee et al. 2015, 2017).
+scales with the melting temperature of the paired microhomology
+@qi2015, and homology recognition and strand exchange proceed through
+successive stabilization of base triplets @lee2015 @lee2017.
 Disruption is sequence-dependent too. Bacterial RecQ unwinds less
 stable DNA more readily and pauses at more stable duplex regions; its
 HRDC domain amplifies those pauses. This provides a physical precedent
 for sequence-dependent processing that could discriminate between strand
-invasions (Seol et al. 2019); the meiotic counterpart remains to be
+invasions @seol2019; the meiotic counterpart remains to be
 established.
 GC pairs can also increase the residence time of a migrating Holliday
-junction (Karymov et al. 2008). Mismatch tolerance differs between
+junction @karymov2008. Mismatch tolerance differs between
 RAD51 and DMC1 and depends on mismatch identity, position and
-distribution (Borgogno et al. 2016; Luo et al. 2021; Xu et al. 2021).
+distribution @borgogno2016 @luo2021 @xu2021.
 The complete sequence context, not a GC count alone, is therefore the
 relevant physical object.
 
@@ -264,7 +264,8 @@ phase can change the predicted direction of transmission (@fig_repair).
   reinvasion, followed by annealing and noncrossover repair; branch
   migration and Holliday-junction resolution are the related
   crossover pathway. Strand polarity and the recipient, donor and newly
-  synthesized DNA are distinguished. Pathway after Ahuja et al. (2021).
+  synthesized DNA are distinguished. Pathway after
+  #cite(<ahuja2021>, form: "prose").
   _B:_ lower- and higher-GC donor extensions have three and five G·C
   pairs in the nine-base copied segment. Gold marks the GC-conserving
   A/T variant. Conditional on synthesis having begun, the dashed line
@@ -299,7 +300,7 @@ GC-rich pairing can stabilize an existing intermediate while a GC-rich
 donor duplex resists the opening required for initial invasion. Human
 DMC1 and RAD51 studies separate homologous pairing from productive
 strand exchange and show that substrate GC content can affect the two
-differently (Gupta et al. 1998, 1999, 2001). The net transmission bias
+differently @gupta1998 @gupta1999 @gupta2001. The net transmission bias
 therefore integrates recognition, invasion, extension, disengagement,
 annealing and subsequent repair. GC content alone does not determine
 the relevant free energies, and a longer intermediate lifetime does
@@ -591,7 +592,7 @@ produce similar diversity slopes across nucleotide classes.
 
 A GC-conserving allele can travel with a favored neighbor even if
 the bias originates at a single mismatch. We examined Icelandic
-pedigree data (Pálsson et al. 2025, Supplementary Methods). In 459
+pedigree data @palsson2025[Supplementary Methods]. In 459
 noncrossovers with one GC-changing and one GC-conserving SNP, the
 allele linked to S was transmitted in 286 events. Because both markers
 were converted by definition, this count illustrates how a passenger
@@ -618,18 +619,19 @@ bias and ordinary co-copying. It would require events identified
 independently of the passenger outcome and controls for break
 initiation, donor orientation, marker spacing, mismatch context and
 event detection. In yeast crossovers, terminal mismatches were more
-informative than total GC content (Lesecque et al. 2013). Identifying
+informative than total GC content @lesecque2013. Identifying
 D-loop persistence as the mediator would additionally require a
 measure of intermediate stability after synthesis begins.
 
 Multi-variant conversion measurements bear directly on this regime,
 but the observations are not uniform. A high-resolution mouse study
-found no aggregate GC bias in multi-SNP noncrossovers (Li et al. 2019).
-Gergelits et al. (2021) reported substantial bias in both single- and
+found no aggregate GC bias in multi-SNP noncrossovers @li2019.
+#cite(<gergelits2021>, form: "prose") reported substantial bias in both
+single- and
 multi-SNP noncrossovers and cautioned that historical GC bias in the
 surrounding sequence and hotspot ascertainment complicate the
 comparison. Long-read primate and human sperm data also found bias in
-multi-variant events (Porsborg et al. 2025). Schweiger et al. (2026)
+multi-variant events @porsborg2025. #cite(<schweiger2026>, form: "prose")
 report 60.7% GC bias among 1,815 converted SNPs in 1,692 human sperm
 noncrossovers, 65.7% among converted SNPs in NCO reads overlapping a
 DSB–PRDM9 motif ($n = 841$), and 62.3% in multi-SNP tracts ($n = 218$
@@ -719,7 +721,7 @@ in current-PAF windows and retained as an alignment sensitivity, not
 silently added to the legacy core tables. The 275 fitted observations
 include named subspecies as separate assembly entries. Primary and
 alternate paths provide local phase, but collapse, polishing and
-misassembly can create or obscure differences (Rhie et al. 2021). In
+misassembly can create or obscure differences @rhie2021. In
 particular, _Canis lupus_ and _C. l. baileyi_ share the display label
 "Canis lupus" but have distinct alignments and tree tips; full species
 labels distinguish the two core estimates. Leave-one-out
@@ -776,10 +778,11 @@ interval.
 == Conversion-rate parameterization
 
 The two conversion-rate estimates have different ascertainment and
-denominators. Halldorsson et al. (2016) report 7.0 SNP noncrossover
-conversions per megabase per generation in an Icelandic pedigree set,
-which is $7.0 times 10^(-6)$ per base per generation; Narasimhan et al.
-(2017) report $8.75 times 10^(-6)$ from autozygous segments in
+denominators. #cite(<halldorsson2016>, form: "prose") report 7.0 SNP
+noncrossover conversions per megabase per generation in an Icelandic
+pedigree set, which is $7.0 times 10^(-6)$ per base per generation;
+#cite(<narasimhan2017>, form: "prose") report $8.75 times 10^(-6)$ from
+autozygous segments in
 exome-sequence data. They are endpoint sensitivities, not a confidence
 interval or two measurements of one genome-wide rate. Likewise, the GC transmission
 fraction is measured per informative conversion event; the model's
@@ -862,7 +865,8 @@ bound on modeled tracts with at least two W/S differences. Both
 statistics are model-based estimates from binned distances. The
 histogram is joint, so any tract model can be applied without re-reading
 the alignments (`analysis/tract_opportunity.R`). We use the two-component human
-noncrossover fit of Masaki & Browning (2025): geometric components with
+noncrossover fit of #cite(<masaki2025>, form: "prose"): geometric
+components with
 means 16.9 and 724.7 bp and long-component event fraction 0.00525. Its
 exact kernel is $K(d) = [sum_j f_j m_j (1 - 1 slash m_j)^d] slash
 [sum_j f_j m_j]$. Sensitivities use the short component alone, a
@@ -1019,8 +1023,9 @@ sensitivity table (thresholds, screened/all, nonviolators, free-$mu$):
 == Census sizes
 
 Census estimates are compiled from global abundance
-models (birds: Callaghan et al. 2021; land mammals: Greenspoon et al.
-2023), stock-assessment total biomass (RAM Legacy v4.63) converted to
+models (birds: #cite(<callaghan2021>, form: "prose")\; land mammals:
+#cite(<greenspoon2023>, form: "prose")), stock-assessment total biomass
+(RAM Legacy v4.63; #cite(<ricard2023>, form: "prose")) converted to
 individuals by adult body mass, and species-specific literature totals
 extracted from IUCN assessment text; sub-global values are excluded from
 the axis and retained separately. Body mass comes from Myhrvold et al.
@@ -1040,8 +1045,10 @@ branch lengths in expected substitutions per site), matching 512 of our
 the results). Independent contrasts use these branch lengths directly—substitution-unit lengths are the natural scale for normalizing
 contrasts in $pi$, itself a substitution-scale quantity; regressions
 through contrasts are forced through the origin. The legacy whole-genome sensitivity on dated class-level trees
-(mammals: Upham et al. 2019; birds: McTavish et al. 2025; ray-finned
-fishes: Rabosky et al. 2018) is retained in Supplementary Methods; it is
+(mammals: #cite(<upham2019>, form: "prose")\; birds:
+#cite(<mctavish2025>, form: "prose")\; ray-finned fishes:
+#cite(<rabosky2018>, form: "prose")) is retained in Supplementary
+Methods; it is
 not a core-stratum result. Scripts and results:
 #link("https://github.com/livingcodeslab/lewontin-paradox/tree/main/results/vgp500/v1/pgls")[results/vgp500/v1/pgls].
 
@@ -1126,56 +1133,5 @@ and the availability of intermediate files.
 
 #text(size: 9pt)[
   #set par(leading: .55em, spacing: .44em)
-  - Achaz G, Schertzer E (2023). Weak genetic draft and Lewontin's paradox. _bioRxiv_ 2023.07.19.549703. \
-  - Charlesworth B, Jensen JD (2022). How can we resolve Lewontin's Paradox? _Genome Biol Evol_ 14: evac096. \
-  - NatureServe (n.d.). NatureServe Explorer: _Spea bombifrons_, ELEMENT_GLOBAL.2.100558. #link("https://explorer.natureserve.org/")[explorer.natureserve.org] (accessed 13 December 2026). \
-  - Corbett-Detig R et al. (2015). Natural selection constrains neutral diversity across a wide range of species. _PLOS Biol_ 13: e1002112. \
-  - Ahuja JS et al. (2021). Repeated strand invasion and extensive branch migration are hallmarks of meiotic recombination. _Mol Cell_ 81: 4258. \
-  - Qi Z et al. (2015). DNA sequence alignment by microhomology sampling during homologous recombination. _Cell_ 160: 856--869. \
-  - Seol Y, Harami GM, Kovács M, Neuman KC (2019). Homology sensing via non-linear amplification of sequence-dependent pausing by RecQ helicase. _eLife_ 8: e45909. \
-  - Karymov MA, Bogdanov A, Lyubchenko YL (2008). Single molecule fluorescence analysis of branch migration of Holliday junctions: effect of DNA sequence. _Biophys J_ 95: 1239--1247. \
-  - Borgogno MV et al. (2016). Tolerance of DNA mismatches in Dmc1 recombinase-mediated DNA strand exchange. _J Biol Chem_ 291: 4928--4938. \
-  - Lee JY et al. (2017). Sequence imperfections and base triplet recognition by the Rad51/RecA family of recombinases. _J Biol Chem_ 292: 11125--11135. \
-  - Xu J et al. (2021). Mechanisms of distinctive mismatch tolerance between Rad51 and Dmc1 in homologous recombination. _Nucleic Acids Res_ 49: 13135--13149. \
-  - Gupta RC et al. (1998). Polarity of DNA strand exchange promoted by recombination proteins of the RecA family. _PNAS_ 95: 9843--9848. \
-  - Gupta RC, Folta-Stogniew E, Radding CM (1999). Human Rad51 protein can form homologous joints in the absence of net strand exchange. _J Biol Chem_ 274: 1248--1256. \
-  - Gupta RC, Golub E, Bi B, Radding CM (2001). The synaptic activity of HsDmc1, a human recombination protein specific to meiosis. _PNAS_ 98: 8433--8439. \
-  - Schweiger R et al. (2026). Long-read sequencing reveals pre-meiotic gene conversion in sperm. _Nature_ 657: 981--987. \
-  - Gergelits V, Parvanov E, Simecek P, Forejt J (2021). Chromosome-wide characterization of meiotic noncrossovers (gene conversions) in mouse hybrids. _Genetics_ 217: iyaa013. \
-  - Lee JY et al. (2015). Base triplet stepping by the Rad51/RecA family of recombinases during strand exchange. _Science_ 349: 977--981. \
-  - Luo S-C et al. (2021). Identification of fidelity-governing factors in human recombinases DMC1 and RAD51 from cryo-EM structures. _Nat Commun_ 12: 115. \
-  - Li R et al. (2019). A high-resolution map of non-crossover events reveals impacts of genetic diversity on mammalian meiotic recombination. _Nat Commun_ 10: 3900. \
-  - Pálsson G et al. (2025). #link("https://doi.org/10.1038/s41586-024-08450-5")[Complete human recombination maps]. _Nature_ 639: 700--707. \
-  - Porsborg PS et al. (2025). Long-read sequencing of primate testis and human sperm allows identification of recombination events in individuals. _Nat Commun_ 16: 10337. \
-  - Buffalo V (2021). Quantifying the relationship between genetic diversity and population size suggests natural selection cannot explain Lewontin's Paradox. _eLife_ 10: e67509. \
-  - Leffler EM et al. (2012). Revisiting an old riddle: what determines intraspecific variation? _PLOS Biology_ 10: e1001388. \
-  - Romiguier J et al. (2014). Comparative population genomics in animals uncovers the determinants of genetic diversity. _Nature_ 515: 261--263. \
-  - Singhal S, Leffler EM et al. (2015). Stable recombination hotspots in birds. _Science_ 350: 928–932. \
-  - Kivikoski M, Rastas P, Löytynoja A, Merilä J (2022). Predicting recombination frequency from map distance. _Heredity_ 130: 114–121. \
-  - Elferink MG, van As P, Veenendaal T, Crooijmans RP, Groenen MAM (2010). Regional differences in recombination hotspots between two chicken populations. _BMC Genet_ 11: 11. \
-  - Peichel CL, Sullivan ST, Liachko I, White MA (2017). Improvement of the threespine stickleback genome using a Hi-C-based proximity-guided assembly. _J Hered_ 108: 693–700. \
-  - Lewontin RC (1974). _The Genetic Basis of Evolutionary Change._ Columbia Univ. Press. \
-  - Wiuf C, Hein J (2000). The coalescent with gene conversion. _Genetics_ 155: 451–462. \
-  - Callaghan CT, Nakagawa S, Cornwell WK (2021). Global abundance estimates for 9,700 bird species. _PNAS_ 118: e2023170118. \
-  - Greenspoon L, Krieger E, Sender R et al. (2023). The global biomass of wild mammals. _PNAS_ 120: e2204892120. \
-  - Ricard D, Minto C, Jensen OP, Baum JK (2012--2023). RAM Legacy Stock Assessment Database v4.63. _Zenodo_ 10357891. \
-  - Yang ZJ et al. (2026). Dynamics of daily vertical migration in mesopelagic fish communities across the Southern Ocean. _Proc. R. Soc. B_ 293: 20252264. \
-  - Formenti G et al. (2026). The Vertebrate Genomes Project Phase I: a global reference genome resource. _bioRxiv_ 2026.06.24.732306. \
-  - VGP (2025). vgp-trees: trees related to VGP (ROADIES v1.1.16b). #link("https://github.com/VGP/vgp-trees")[github.com/VGP/vgp-trees]. \
-  - Upham NS, Esselstyn JA, Jetz W (2019). Inferring the mammal tree: species-level sets of phylogenies for questions in ecology, evolution, and conservation. _PLOS Biology_ 17: e3000494. \
-  - McTavish EJ et al. (2025). A complete and dynamic tree of birds. _PNAS_ 122: e2409658122. \
-  - Rabosky DL et al. (2018). An inverse clade-age--richness effect suffices to slow the diversification of ray-finned fishes. _Nat. Ecol. Evol._ 2: 1312. \
-  - Rhie A et al. (2021). Towards complete and error-free genome assemblies of all vertebrate species. _Nature_ 592: 737--746. \
-  - Cole F, Jasin M, Keeney S (2012). Preaching about the converted. _DNA Repair_ 11: 617. \
-  - Lesecque Y, Mouchiroud D, Duret L (2013). GC-biased gene conversion in yeast is specifically associated with crossovers: molecular mechanisms and evolutionary significance. _Mol Biol Evol_ 30: 1409--1419. \
-  - Liu H et al. (2017). Tetrad analysis in plants and fungi finds large differences in gene conversion rates but no GC bias. _Nat Ecol Evol_ 1: 1650. \
-  - Halldorsson BV et al. (2016). The rate of meiotic gene conversion varies by sex and age. _Nat Genet_ 48: 1377--1384. \
-  - Williams AL et al. (2015). Non-crossover gene conversions show strong GC bias and unexpected clustering in humans. _eLife_ 4: e04637. \
-  - Narasimhan VM et al. (2017). Estimating the human mutation rate from autozygous segments reveals population differences in human mutational processes. _Nat Commun_ 8: 303. \
-  - Boman J, Mugal CF, Backström N (2021). The effects of GC-biased gene conversion on patterns of genetic diversity among and across butterfly genomes. _Genome Biol Evol_ 13: evab064. \
-  - Clessin A, Joseph J, Lartillot N (2025). Evolution of GC-biased gene conversion by natural selection. _Genetics_ 230: iyaf111. \
-  - Clément Y, Sarah G, Holtz Y et al. (2017). Evolutionary forces affecting synonymous variations in plant genomes. _PLOS Genet_ 13: e1006799. \
-  - Galtier N, Roux C et al. (2018). Codon usage bias in animals: disentangling the effects of natural selection, effective population size, and GC-biased gene conversion. _Mol Biol Evol_ 35: 1092–1103. \
-  - Browning SR, Browning BL (2025). Estimating gene conversion rates from population data using multi-individual identity by descent. _Am J Hum Genet_. \
-  - Masaki N, Browning SR (2025). Modeling the length distribution of gene conversion tracts in humans from the UK Biobank sequence data. _PLOS Genetics_ 21: e1011951. \
+  #bibliography("references.bib", style: "cse-name-year", full: true, title: none)
 ]
