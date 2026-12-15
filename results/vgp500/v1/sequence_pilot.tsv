@@ -1,4 +1,6 @@
-arm	mean_H_gcclass	se
-neutral	0.03789	0.00113
-linked	0.03775	0.00112
-independent	0.03472	0.00105
+arm	GC_content	H_WS	H_conserving	H_total
+fair_whole_tract	0.4952	0.03869	0.01862	0.05731
+GC_biased_whole	0.5369	0.03813	0.01890	0.05704
+independent_fixed	0.5913	0.04069	0.02018	0.06087
+paired_linked_minus_neutral_pp	GC_content=4.1704	H_WS=-0.0557	H_conserving=0.0281	H_total=-0.0276
+paired_SE_pp	GC_content=0.5902	H_WS=0.0348	H_conserving=0.0297	H_total=0.0449
