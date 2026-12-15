@@ -344,3 +344,25 @@ only 3 seeds; burn=300/gens=300 is not a demonstrated equilibrium (no
 split-half stationarity test or multi-start check was run); no direct
 ancestry tracking; opportunity of actual tracts not yet instrumented in this
 sweep. Preliminary, not a final test of the plateau.
+
+## check_eb7 reproduction and ancestry (review of eb7d42f)
+
+`check_eb7.py` reproduces the committed window (seeds 1-3, burn 300, gens 300):
+Q=5.6 linked: GC 84.61%, WS 1.237%, cons 1.342%, total 2.579%; neutral
+51.32/2.586/1.230/3.816. Q=10 linked 94.26/1.194/2.095/3.289; neutral
+48.07/4.492/1.955/6.447. (Mean over seeds; earlier single-seed check noted.)
+
+Extended windows (1800 gens, same seeds): pair-coalescence T by window
+(Q=5.6 linked/neutral): 58.79/61.25, 60.72/63.33, 60.49/62.74; Q=10:
+60.06/63.07, 61.89/62.69, 61.84/63.05. Linked-minus-neutral differences
+-2 to -3 generations (modest); switch fraction 20 bp: 11.87% (Q=5.6),
+18.5% (Q=10), identical across arms. T still << M (64) because the census
+window is finite; T/M ~ 0.94-0.99 with linked slightly lower.
+
+Realized coverage at Q=5.6 and 10: nominal u = 24.58% and 43.89%; using
+clipped-geometric tract-hit probability with Poisson thinning gives
+19.65% and 32.25% (as reviewer computed). Clipped mean length 18.426 bp,
+Poisson denominator 20.616.
+
+Not yet run: M=128/256 at fixed Q, fixed-per-generation-rate M sweep,
+two neutral ancestry labels (winner vs fair), and δ=0 control pairs.
