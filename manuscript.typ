@@ -108,6 +108,22 @@ of comparative pangenomics here. Even a single assembly pair per taxon
 can reveal the local configurations available to repair, although it
 cannot measure their frequencies in a population.
 
+One candidate deserves a direct statement of what changed our
+assessment. GC-biased gene conversion is a selection-like force whose
+strength grows with effective size, and it was initially natural to ask
+whether it could impose the plateau (Charlesworth & Jensen 2022).
+Reading that literature closely showed more than meets the eye. Biased
+conversion acts only at W/S sites; a GC-conserving polymorphism receives
+no directional bias of its own. Mechanistic studies also indicate that
+mismatch context can matter more than a whole-tract GC count and that
+conversion events are heterogeneous (Lesecque et al. 2013; Schweiger et
+al. 2026). Carrying a bias from a W/S site to a linked allele requires
+signed linkage disequilibrium, which recombination erodes each
+generation and random phase dissipates. The formal analysis below makes
+that requirement precise. We therefore drop biased conversion as an
+explanation for the plateau and retain the plateau as an empirical
+feature.
+
 
 = The empirical plateau
 
@@ -353,8 +369,10 @@ noise conditional on $f$,
 $ E[2 f(1-f)] = [mu_(S arrow W) - (mu_(S arrow W) + mu_(W arrow S)) E[f]]
       \/ (u delta) <= mu_(S arrow W) \/ (u delta). $
 This is a bound on expected heterozygosity at a W/S site, not on every
-generation, every species, or total heterozygosity. The analytic
-argument is not part of the checked Lean library.
+generation, every species, or total heterozygosity. For a finite state
+space, we verified in Lean that the specified conditional mean update and
+stationarity of the mean imply this bound on expected W/S heterozygosity.
+Individual generations may exceed the bound.
 
 In the weak-bias, low-diversity regime the symmetric-mutation
 approximation recovers approximately $4 N_e mu$. As $N_e$ grows, the
@@ -564,6 +582,17 @@ shows how a fixed transmission bias can generate a limit for one class
 of variants. Extending that argument to total diversity requires an
 effect on the genealogies of linked variants that persists as
 recombination changes their backgrounds.
+
+The formal results explain why we no longer present biased conversion
+as the cause of the plateau. The stationary-mean bound is an exact
+single-site statement, but it concerns expected W/S heterozygosity under
+stationarity of the mean. A linked passenger changes in proportion to
+signed linkage disequilibrium; recombination multiplies that association
+by $1-r$ every generation, random phase leaves only a drift-scale loss,
+and a bounded lineage-concentration ratio permits no uniformly bounded
+pairwise coalescence time. These are properties of the stated rules, not
+measurements of repair. They leave the fitted envelope as a description
+of the plateau's height, not an identified mechanism.
 
 The assembly comparisons separate three questions. Nearby variants
 share modeled tracts more often than homogeneous spacing predicts.
@@ -1022,14 +1051,17 @@ analyses are exploratory.
 
 == Formalization
 
-The Lean 4 library (18 modules and a root file) machine-checks the
-balance's algebra, the asymmetric-mutation bounds and a per-mismatch
-orientation-invariance result, with no `sorry` and one imported
-probabilistic hypothesis, the Kingman mean coalescence time. It does
-not prove sequence-dependent D-loop survival, preferential transmission
-of higher-GC haplotypes, the passenger prediction in @fig_repair, an
-all-class genomic ceiling or tract-level genealogical coupling. The
-module inventory and proof boundary are in Supplementary Methods.
+The Lean 4 library (27 modules and a root file) machine-checks the
+balance's algebra, the asymmetric-mutation bounds, the stationary-mean
+bound on expected W/S heterozygosity, a per-mismatch orientation-invariance
+result, the two-locus biased tract-transmission kernel and its sampling
+moments, partial randomization, mutation and the neutral low-mutation
+baseline, the tract reach kernel, the whole-tract choice rule and a
+lineage-concentration bound, with no `sorry` and one imported
+probabilistic hypothesis, the Kingman mean coalescence time. It does not
+prove sequence-dependent D-loop survival, preferential transmission of
+higher-GC haplotypes, or an all-class genomic ceiling. The module
+inventory and proof boundary are in Supplementary Methods.
 
 == Analysis implementation
 

@@ -37,11 +37,14 @@ requires a model of linked genealogies.
 
 ## The Lean formalization
 
-The [root file](lean/src/LewontinParadox.lean) imports 18 modules.
+The [root file](lean/src/LewontinParadox.lean) imports 27 modules.
 They check algebra under specified assumptions, including a per-mismatch
-orientation calculation. The stationary-mean argument is presented in
-the manuscript. Tract-level passenger bias and a genome-wide limit
-remain hypotheses. See Supplementary Methods for the proof inventory.
+orientation calculation, the stationary-mean bound on expected W/S
+heterozygosity, the two-locus biased tract-transmission kernel and its
+sampling moments, the tract reach kernel, the whole-tract choice rule and
+a lineage-concentration bound. Tract-level passenger bias and a
+genome-wide limit remain hypotheses. See Supplementary Methods for the
+proof inventory.
 
 ### Build
 

@@ -101,6 +101,15 @@ src/LewontinParadox/
   DocumentModel.lean      main.md §5.2, formalized verbatim
   Coalescent.lean         marginal coalescent → E[π] = 4Nₑμ, c-independent
   Refutation.lean         assembles the master theorem
+  StationaryMean.lean     stationary-mean bound on expected W/S heterozygosity
+  TwoLocus.lean           two-locus state p, q, D and passenger-label swap
+  TractTransmission.lean  ordered-pair biased tract-transmission kernel
+  WrightFisherMoments.lean sampling moments and expected heterozygosity
+  RandomPhase.lean        random-phase moments and the exact control
+  LinkedDynamics.lean     recombination, mutation, sampling, neutral baseline
+  TractKernel.lean        tract reach kernel K(d)
+  TractChoice.lean        whole-tract vs independent per-mismatch resolution
+  LineageConcentration.lean  concentration bound and neutral coalescence
   LewontinParadox.lean    root import
 ```
 

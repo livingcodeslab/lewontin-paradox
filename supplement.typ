@@ -1721,7 +1721,7 @@ conclusion is unchanged: neither stratum saturates in the bulk.
 
 == Formalization
 
-The algebra is machine-checked in a Lean 4 library (18 modules and a root
+The algebra is machine-checked in a Lean 4 library (27 modules and a root
 file, depending on Mathlib) at #link("https://github.com/livingcodeslab/lewontin-paradox/tree/main/lean/src/LewontinParadox")[`lean/src/LewontinParadox`].
 It contains, with no `sorry`, the marginal-coalescent invariance
 (neutrality of unbiased conversion), the gBGC
@@ -1766,6 +1766,24 @@ files (`lean-toolchain` for the Lean release, `lake-manifest.json` for the
 exact Mathlib commit) and is enforced rather than asserted: CI runs the same
 guards and build on every push, rejecting any `sorry`, `admit`, or `axiom`
 declaration.
+
+`StationaryMean.lean` proves the stationary-mean bound: for a finite state
+space, the specified conditional mean update and stationarity of the mean
+imply `E[2f(1−f)] ≤ μ_(S→W)/(u δ)`, with individual generations allowed to
+exceed the bound. In a two-locus model of biased tract transmission
+(`TwoLocus.lean`, `TractTransmission.lean`, `WrightFisherMoments.lean`,
+`RandomPhase.lean`), the change in expected passenger frequency is
+proportional to signed linkage disequilibrium. Randomizing phase at fixed
+allele counts yields an additional one-generation loss of expected
+heterozygosity proportional to the inverse number of gene copies. The
+long-term effect depends on how linkage is maintained
+(`LinkedDynamics.lean`): recombination multiplies the association by
+`1 − r` per generation. `TractKernel.lean` derives the reach kernel
+`K(d) = E[(L − d)_+]/E[L]`; `TractChoice.lean` compares whole-tract with
+independent per-mismatch resolution and gives the conditional predictions
+of Fig. 2C under the stated sign rule. `LineageConcentration.lean` bounds
+the co-ancestry `Q_t` by a geometric series with ratio
+`R = (1 − 1/M)B²` for a bounded gamete-mass ratio `B`.
 
 ```sh
 cd lean && ./ci.sh
