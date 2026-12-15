@@ -7,7 +7,7 @@ All numbers below are **synthetic fixtures**, not estimates of real rates.
 
 * `python3 analysis/passenger/passenger_reference.py`
   - two-locus pair-genealogy solver matches full four-haplotype forward
-    enumeration in 60 comparisons (M = 2,3,4,6);
+    enumeration in 40 comparisons (M = 2,3,4,6);
   - three-site eight-haplotype fixture: center A transmission is .75 / .25 /
     .50 for ATT/GAC, AAT/GTC, ATC/GAT at delta = 0.25; the gBGC control and
     the linked arm share the identical flank law;
