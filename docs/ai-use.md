@@ -6,8 +6,9 @@ external review. No prompts, transcripts or run logs are reproduced here.
 
 ## Roles
 
-Erik Garrison designed the study, directed the analyses and led
-manuscript preparation. The authors are responsible for the work.
+Erik Garrison, Shuo Cao and Farnaz Salehi designed the study and
+directed the analyses. Erik Garrison led manuscript preparation.
+The authors are responsible for the work.
 The model identifiers below are from the original production record.
 The separate review also contributed proposed text, code and figure edits.
 
@@ -53,14 +54,14 @@ supplementary figures.
 
 The manuscript carries this passage in Methods:
 
-> AI coding agents implemented and ran analysis code under E.G.’s direction. We tested the local-phase permutation on synthetic
+> AI coding agents implemented and ran analysis code under the authors’ direction. We tested the local-phase permutation on synthetic
 > data, checked alignment-boundary handling, and repeated affected
 > analyses after correcting the code. `docs/ai-use.md` records tool
 > roles, versions and dates.
 
 ## Declaration for the submission system
 
-> E.G. designed the study and directed the analyses. AI coding agents in
+> E.G., S.C. and F.S. designed the study and directed the analyses. AI coding agents in
 > pi.dev, on LunaRoute-served models (DeepSeek-V4.1-Flash including the
 > 1214 build, GLM-5.3 and GLM-5.3-Flash, Amazon Ergo, Muse-Spark-Open),
 > helped implement and run analyses, test code, prepare figures and
