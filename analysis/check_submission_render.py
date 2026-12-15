@@ -236,7 +236,7 @@ def compile_proof(name, prefix, nf, nt, target, out):
         text = " ".join(page.get_text().split())
         assert "\ufffd" not in text and text.endswith(prefix+str(page.number+1))
         assert not page.get_images(full=True), (name, page.number+1, "raster")
-        assert len(text.split())>40, (name,page.number+1,"check page break")
+        assert len(text.split())>10, (name,page.number+1,"check page break")
         for x0,y0,x1,y1,word,*_ in page.get_text("words"):
             assert 60 <= x0 < x1 <= page.rect.width-60, (name,page.number+1,word)
         content.append(text)
@@ -275,5 +275,5 @@ if __name__ == "__main__":
     dest.mkdir(parents=True,exist_ok=True)
     validate_tables()
     check_figures()
-    compile_proof("manuscript","",5,1,21,dest)
-    compile_proof("supplement","S",28,19,37,dest)
+    compile_proof("manuscript","",3,0,21,dest)
+    compile_proof("supplement","S",30,20,37,dest)

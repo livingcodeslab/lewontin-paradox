@@ -179,7 +179,7 @@ Because the fitted curve has a horizontal asymptote by construction, we
 also estimated quantile slopes directly, without assuming that the upper
 edge flattens. Typical diversity nevertheless continues to rise. The
 phylogenetic regression of log core heterozygosity on $log N_c$ has slope
-$+0.217$ ($p = 1.8 times 10^(-25)$, $n = 275$; Table 1). Among the
+$+0.217$ ($p = 1.8 times 10^(-25)$, $n = 275$; Supplementary Table S20). Among the
 256 observations with $N_c >= 10^4$, the equal-weight log–log slope
 declines from $0.117$ at the median to $0.054$ at the 90th percentile
 and $0.003$ at the 99th. Omitting either _Spea bombifrons_ or
@@ -196,28 +196,6 @@ slope for GC-conserving diversity fell from 0.150 at the median to
 0.018 at the 99th percentile. For GC-changing diversity it fell from
 0.114 to 0.003. Thus the upper slope was shallow even for differences that preserve GC
 content (Supplementary results).
-
-
-#figure(
-  table(
-    columns: (auto, auto, auto, auto),
-    align: center,
-    table.header([*group*], [*n*], [*log–log slope*], [*p*]),
-    [all vertebrates ($log N_c$)], [275], [$+0.217$], [$1.8 times 10^(-25)$],
-    [all vertebrates (log mass)], [427], [$-0.163$], [$3.1 times 10^(-4)$],
-    [birds ($log N_c$)], [118], [$+0.119$], [$5.7 times 10^(-11)$],
-    [birds (log mass)], [121], [$-0.459$], [$1.6 times 10^(-9)$],
-    [mammals ($log N_c$)], [102], [$+0.338$], [$2.7 times 10^(-15)$],
-    [mammals (log mass)], [119], [$-0.187$], [$0.130$],
-    [ray-finned fishes ($log N_c$)], [31], [$+0.0829$], [$3.3 times 10^(-3)$],
-    [ray-finned fishes (log mass)], [122], [$-0.0394$], [$0.177$],
-  ),
-  caption: [Separate regressions of phylogenetic independent contrasts
-  in log core heterozygosity on contrasts in log census size or log body
-  mass, through the origin on the VGP Phase 1 tree. Vertebrate rows exclude non-vertebrate entries; ray-finned
-  excludes elasmobranchs, chimaeras and jawless fishes.
-  `analysis/pgls_census_core.R`.],
-) <tab_pgls>
 
 Our original plan predicted a flat high-census segment. A subsequent
 test of the survey's binned 90th percentile gave a positive slope
@@ -287,7 +265,6 @@ Write W for A or T and S for G or C. GC-biased gene conversion
 The persistence hypothesis predicts a further effect. Even an allele
 that decreases GC locally can travel with a favored tract. Changing its
 phase can change the predicted direction of transmission (@fig_repair).
-
 
 #figure(
   image("results/vgp500/v1/figs/fig02_theory.pdf", width: 100%),
@@ -421,23 +398,7 @@ central scale. It falls inside the wider sensitivity interval
 separate conversion and bias point estimates. That quantitative
 discrepancy requires explanation. The central value is exceeded by 23
 of 275 species and is not itself an empirical bound
-(@fig_single_site).
-
-#figure(
-  placement: top,
-  image("results/vgp500/v1/figs/fig03_ceiling_quantile_fit.pdf", width: 100%),
-  caption: [The isolated-W/S-site calculation and its survey counterpart.
-  _A:_ neutral rise and a smooth interpolation to the central W/S scale
-  on the theoretical effective-size axis; the teal interval is the wider
-  parameter sensitivity range. _B:_ measured GC-changing mismatches per
-  aligned core column against census size, not effective size. The dashed
-  and dotted lines are the central 0.71% scale and the 1.22%
-  upper-quantile fit. _Spea_ has the largest W/S value in this sample. With
-  mutation and conversion rates expressed per aligned base, averaging
-  $2f(1-f)$ over columns gives the surveyed mismatch density. The
-  GC-changing share of observed diversity is not a site-density
-  conversion factor.],
-) <fig_single_site>
+(Supplementary Fig. S29).
 
 == GC-changing and GC-conserving diversity rise together
 
@@ -542,7 +503,7 @@ We used 125 haplotype-labelled pairs (15 maternal/paternal and 110
 haplotype 1/2). Within each entry we compared observed phase with a
 local permutation that preserves variant positions, regional GC counts
 and the focal genotype. We report medians across entries
-(@fig_exposure). For GC-conserving variants, either allele can serve
+(Supplementary Fig. S30). For GC-conserving variants, either allele can serve
 as the focal allele because swapping the orientation leaves $|B_i|$
 unchanged. The median entry mean of $|B_i|$ was 0.222. The mean square
 was 0.1004 versus 0.0999 under permutation. Both tracked local W/S
@@ -582,21 +543,6 @@ pseudohaplotype and 82 of 91 other entries. Both _Spea_ and _Electrona_
 are pseudohaplotypes; their reversal fractions were slightly below
 their own nulls (4.05% versus 4.23% and 3.17% versus 3.27%), with 19.8%
 and 11.9% of W/S sites retained.
-
-#figure(
-  image("results/vgp500/v1/figs/fig05_exposure.pdf", width: 100%),
-  caption: [Local phase and modeled tract exposure in 125 haplotype-labelled
-  pairs under the human tract mixture. _A–C:_ blue shows observed phase,
-  rust the local permutation. _A:_ median fraction of eligible sites per
-  $|B_i|$ bin and interquartile range across entries. _B:_ mean squared
-  sign response by entry. _C:_ fractions of W/S variants with a positive
-  W-oriented response. Each facet has its own vertical scale. _D:_ each
-  point is an entry's mean excess reinforcement of S over its permutation
-  reference. Open circles and bars give medians and interquartile ranges.
-  The dashed line marks zero excess. Both columns use the same linear
-  response, first on all callable sites and then on sites eligible for
-  the sign calculation.],
-) <fig_exposure>
 
 == Human pedigrees and finite models
 
@@ -790,7 +736,7 @@ weighted quantile loss with weights $log_(10) N_c$. The fit gives
 its asymptote $A = 0.0149729$ and $u delta = 6.68 times 10^(-7)$; the
 latter is only a descriptive bend parameter, not an independent molecular conversion
 estimate. Its half-height is $x = A \/ (4 mu) = 374,322$. The W/S fit in
-@fig_single_site uses the same quantile and weights on $pi_(c h)$ and
+Supplementary Fig. S29 uses the same quantile and weights on $pi_(c h)$ and
 gives $u delta = 8.21 times 10^(-7)$ and a 1.22% upper scale. The
 legacy empirical reference $L = 0.0165$ is the census-bearing maximum
 plus a margin, not a fitted limit. Fits and loss functions:
@@ -842,7 +788,7 @@ normalization are therefore kept separate throughout.
 
 == Stratified ceiling test
 
-The total-diversity census regression (Table 1) uses core $pi_"total"$
+The total-diversity census regression (Supplementary Table S20) uses core $pi_"total"$
 from the committed figure table
 (`results/vgp500/v1/swdef_audit/figure_data_species.tsv`), with
 independent contrasts on the official VGP tree
@@ -910,7 +856,7 @@ mean-matched single component, and a 2% long-component fraction. The
 per-species statistic is the conserving-site-weighted mean of
 $q(a,b)$; directions and then pairs are pooled by the same weights. The frozen taxon label `?` corresponds to
 _Callospermophilus lateralis_ in the producer inventory. We color this
-entry as a mammal in Figures 4 and S21 and retain the original analysis
+entry as a mammal in Figures 3 and S21 and retain the original analysis
 groups. One of 515 entries lacks classifiable core windows.
 For the random-spacing reference, replace the observed nearest-neighbor
 distances by independent exponentials at rate $rho$ equal to the

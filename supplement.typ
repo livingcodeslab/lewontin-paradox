@@ -64,7 +64,7 @@ and S15 uses Buffalo's compilation.
   image("results/vgp500/v1/figs/survey_s04.pdf", width: 100%),
   caption: [Body mass and survey SNV heterozygosity in four vertebrate
   groups. Lines are descriptive least-squares fits on log scales. These fits
-  omit phylogeny. See main Table 1 for phylogenetically adjusted estimates
+  omit phylogeny. See Supplementary Table S20 for phylogenetically adjusted estimates
   using the core compartment.],
 )
 
@@ -554,7 +554,7 @@ replication.
   homogeneous random-spacing reference. _B:_ the histogram shows
   entry-level opportunities for observed spacing. The dashed and dotted
   lines mark the observed and reference medians. Figure S19 compares
-  four tract models. Colors follow main Figure 4, whose panel B
+  four tract models. Colors follow main Figure 3, whose panel B
   requires both flanks.
   `analysis/fig18_tract_opportunity.R`.],
 ) <fig_tract_baseline>
@@ -911,7 +911,7 @@ See `analysis/extend_buffalo.py` and Buffalo's
 Body mass is an imperfect proxy for census size. The 434 entries with
 a positive mass and survey SNV estimate in Figure S2
 differ from the 430 entries with a positive mass and core
-estimate in Figure S23. Main Table 1 uses the 427 vertebrates with
+estimate in Figure S23. Supplementary Table S20 uses the 427 vertebrates with
 a matched tree tip for the mass regression. The slopes differ across
 clades. A weak association within a clade cannot establish that its
 members have reached a common diversity limit.
@@ -1327,7 +1327,7 @@ Among the 18 census entries with $pi_"total" >= 1%$, the median GC-changing
 share $f = pi_(c h)\/pi_"total"$ is 0.799 (range 0.728--0.858). The fitted
 GC-changing scale 1.2176% divided by this median gives 1.524%, against the
 total scale of 1.4973% fitted separately to the same taxa. Among the 275
-census entries, the two taxa labelled in Figure 1 also have the highest GC-conserving components (0.3768%
+census entries, the two taxa labelled in main Figure 1 also have the highest GC-conserving components (0.3768%
 and 0.3788% primary; 0.3834% and 0.3610% alternate). These use the same
 observations and the taxa were selected for high total diversity, so the
 relation is an internal consistency check: a bounded W/S component together
@@ -1353,7 +1353,7 @@ form gives $A=0.0037$ (Table S1).
 
 _On the GC-changing stratum_, the same procedure returns the W/S ceiling
 $mu \/ (u delta) = 0.0122$, i.e. $u delta = 8.2 times 10^(-7)$ (Methods;
-Supplementary Fig. S18 and main Fig. 3). Its total-$pi$ equivalent at the median
+Supplementary Fig. S18 and Supplementary Fig. S29). Its total-$pi$ equivalent at the median
 diversity share $f_("ch") = 0.835$ is $0.0146$—close to, but not
 identical with, the descriptive total-core asymptote of $0.015$, which is
 what one expects when a stratum prediction and a two-stratum envelope are
@@ -1966,6 +1966,66 @@ cd lean && ./ci.sh
   over all callable variants, divide by their count, then normalize by
   that entry's human-mixture estimate. The dotted line marks equal
   estimates. This statistic combines nucleotide classes and differs
-  from the W/S reinforcement contrast in main Figure 5D.
+  from the W/S reinforcement contrast in Supplementary Fig. S30D.
   `analysis/fig05_exposure.R`.],
 ) <fig_length_linear>
+
+= Figures and table moved from the main text
+
+This section collects the three displays moved from the main article to
+bring it within the invited printed length: former main Figure 3 (now
+Supplementary Figure S29), former main Figure 5 (now Supplementary
+Figure S30) and former main Table 1 (now Supplementary Table S20). The
+main text refers to these numbers.
+
+#figure(
+  placement: top,
+  image("results/vgp500/v1/figs/fig03_ceiling_quantile_fit.pdf", width: 100%),
+  caption: [The isolated-W/S-site calculation and its survey counterpart.
+  _A:_ neutral rise and a smooth interpolation to the central W/S scale
+  on the theoretical effective-size axis; the teal interval is the wider
+  parameter sensitivity range. _B:_ measured GC-changing mismatches per
+  aligned core column against census size, not effective size. The dashed
+  and dotted lines are the central 0.71% scale and the 1.22%
+  upper-quantile fit. _Spea_ has the largest W/S value in this sample. With
+  mutation and conversion rates expressed per aligned base, averaging
+  $2f(1-f)$ over columns gives the surveyed mismatch density. The
+  GC-changing share of observed diversity is not a site-density
+  conversion factor.],
+) <fig_single_site>
+
+#figure(
+  image("results/vgp500/v1/figs/fig05_exposure.pdf", width: 100%),
+  caption: [Local phase and modeled tract exposure in 125 haplotype-labelled
+  pairs under the human tract mixture. _A–C:_ blue shows observed phase,
+  rust the local permutation. _A:_ median fraction of eligible sites per
+  $|B_i|$ bin and interquartile range across entries. _B:_ mean squared
+  sign response by entry. _C:_ fractions of W/S variants with a positive
+  W-oriented response. Each facet has its own vertical scale. _D:_ each
+  point is an entry's mean excess reinforcement of S over its permutation
+  reference. Open circles and bars give medians and interquartile ranges.
+  The dashed line marks zero excess. Both columns use the same linear
+  response, first on all callable sites and then on sites eligible for
+  the sign calculation.],
+) <fig_exposure>
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto),
+    align: center,
+    table.header([*group*], [*n*], [*log–log slope*], [*p*]),
+    [all vertebrates ($log N_c$)], [275], [$+0.217$], [$1.8 times 10^(-25)$],
+    [all vertebrates (log mass)], [427], [$-0.163$], [$3.1 times 10^(-4)$],
+    [birds ($log N_c$)], [118], [$+0.119$], [$5.7 times 10^(-11)$],
+    [birds (log mass)], [121], [$-0.459$], [$1.6 times 10^(-9)$],
+    [mammals ($log N_c$)], [102], [$+0.338$], [$2.7 times 10^(-15)$],
+    [mammals (log mass)], [119], [$-0.187$], [$0.130$],
+    [ray-finned fishes ($log N_c$)], [31], [$+0.0829$], [$3.3 times 10^(-3)$],
+    [ray-finned fishes (log mass)], [122], [$-0.0394$], [$0.177$],
+  ),
+  caption: [Separate regressions of phylogenetic independent contrasts
+  in log core heterozygosity on contrasts in log census size or log body
+  mass, through the origin on the VGP Phase 1 tree. Vertebrate rows exclude non-vertebrate entries; ray-finned
+  excludes elasmobranchs, chimaeras and jawless fishes.
+  `analysis/pgls_census_core.R`.],
+) <tab_pgls>
