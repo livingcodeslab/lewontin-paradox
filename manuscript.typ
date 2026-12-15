@@ -40,28 +40,31 @@
 #v(0.6em)
 
 #block(inset: (x: 0.6em, y: 0.4em), stroke: (left: 1.5pt + luma(40)))[
-  *Abstract.* The plains spadefoot toad and Antarctic lanternfish differ
-  roughly sixteen-millionfold in estimated census size, yet both have
-  about 1.5% heterozygosity in their aligned cores. Across 275 vertebrate
-  taxa, typical heterozygosity rises with census size. Among 256 taxa
-  with at least 10,000 estimated individuals, exploratory log–log slopes
-  fell from 0.117 at the median to 0.003 at the 99th percentile, with
-  the latter sensitive to individual taxa. We call this shallow upper
-  edge Lewontin's Plateau. Could recombination impose a diversity limit?
-  During noncrossover repair, a GC-richer donor might sustain pairing
-  with newly synthesized DNA for longer, favoring transmission of linked
-  alleles. At an isolated GC-changing site, mutation opposing biased
-  transmission bounds expected heterozygosity at stationarity. Under a
-  human tract-length model, a tract covering a GC-conserving variant
-  reached GC-changing differences on both sides with median probability
-  0.213 across 514 survey entries, versus 0.088 under random spacing.
-  In 112 of 125 haplotype-labelled entries, neighboring GC alleles
-  showed a small excess on the focal GC allele's haplotype relative to
-  randomized phase. We found no consistent excess of cases in which
-  the local A or T allele occupied the GC-richer tract. Linked
-  transmission reduced passenger diversity in a simple model. Whether
-  repeated transmission of tracts containing several differences can
-  account for a low diversity limit across species remains unresolved.
+  *Abstract.* The plains spadefoot toad and the Antarctic lanternfish
+  differ roughly sixteen-millionfold in estimated census size, yet both
+  have about 1.5% heterozygosity in their aligned cores. Across 275
+  vertebrate taxa, typical diversity rises with census size while its
+  upper edge, *Lewontin's Plateau*, rises little. Could GC-biased gene
+  conversion during recombination impose a ceiling? At an isolated
+  GC-changing (W/S) site, mutation toward A or T opposes preferential
+  transmission of G or C. The ratio of mutation rate to per-generation
+  transmission advantage, μ/(uδ), bounds expected heterozygosity at
+  stationarity, regardless of effective population size. Only linkage
+  could extend this ceiling to A/T and C/G variants. Yet both
+  GC-changing and GC-conserving diversity showed shallow upper edges
+  in exploratory fits sensitive to individual taxa and census range.
+  The link may lie in the repair tract. A GC-richer template might
+  hold newly synthesized DNA longer, allowing neighboring alleles to
+  travel together. Under a human tract-length model, GC-conserving
+  variants shared tracts with GC-changing neighbors more often than
+  random spacing predicted. Relative to randomized phase, neighboring
+  differences slightly reinforced the local GC contrast, with no
+  consistent excess of reversals. In Icelandic pedigrees, G or C
+  traveled with its GC-conserving neighbor in 286 of 459 noncrossovers
+  converting both markers. Such co-transmission need not imply
+  preferential copying of GC-richer tracts. Whether repeated biased
+  transmission of tracts carrying several differences can explain a low
+  limit on diversity across species remains unresolved.
 ]
 
 #text(size: 9pt, fill: luma(90))[Keywords: Lewontin's paradox of variation; nucleotide diversity; GC-biased gene conversion; effective population size; census size; vertebrate genomes; population genomics]
