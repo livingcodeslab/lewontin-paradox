@@ -316,6 +316,27 @@ GC-conserving. See `analysis/passenger/VERDICT.md`,
 `tract_matched.py`, `tract_empirical_mc.py` and `tract_final.py` for
 commands, seeds and tables.
 
+== Conditional co-transmission in human noncrossovers
+
+In the public Icelandic pedigree tables of Pálsson et al. (2025; release
+eb30d91) we examined 28,660 observed noncrossovers (28,498 without
+ambiguous-owner flags). Among 459 unambiguous two-marker noncrossovers
+containing one W/S difference and one GC-conserving passenger (A/T or
+C/G), the passenger allele linked to the stronger base was transmitted in
+286/459 events (62.3%; proband-clustered 95% CI 57.8--66.8%). For A/T the
+S-linked passenger was transmitted in 51/79 (64.6%) versus 25/66 (37.9%)
+for the W-linked allele; for C/G, 103/158 (65.2%) versus 65/156 (41.7%).
+In this subset both markers were converted by construction, so
+transmission of the S-linked passenger is the same event as transmission
+of S at the other marker; the pattern illustrates co-transmission but does
+not identify a whole-tract GC-count rule. In 33 three-marker events with
+two converted W/S flanks and a middle passenger, the richer background's
+passenger was transmitted in 20/33 (60.6%; Wilson 95% CI 43.7--75.3%;
+median span 3,269 bp). Neutral endpoints gave 17/38. The de novo mutation
+table gives 520,763/618,192 (84.24%) W/S substitutions (80.69% excluding
+CpG>TpG). All are exploratory; individual pedigree records are not
+deposited (reproduction script `analysis/passenger/passenger_check.py`).
+
 == Maintenance of conversion and bias is open
 
 Meiotic recombination is essential for chromosome segregation and
