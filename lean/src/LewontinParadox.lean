@@ -17,3 +17,5 @@ import LewontinParadox.Repeats
 import LewontinParadox.GenomeMix
 import LewontinParadox.PhaseReversal
 import LewontinParadox.StationaryMean
+import LewontinParadox.TwoLocus
+import LewontinParadox.TractTransmission
