@@ -22,8 +22,8 @@ The authoritative description is vendored verbatim at
 date and checksums). Its `README.upstream.md` records:
 
 - **Pairs.** 528 haplotype pairs and 1,056 directional files across 516
-  distinct main assemblies; one main assembly (`GCA_029215775.1`) has
-  three alternates. Pairs were selected by specimen-level BioProject and
+  distinct main assemblies; 506 have one alternate, eight have two and two
+  (`GCA_029215775.1` and `GCF_024166365.1`) have three. Pairs were selected by specimen-level BioProject and
   ToLID matching, requiring the same binomial, an alternate
   pseudohaplotype or haplotype-marked name, and no conflicting ToLID.
   BioSample identifiers were not compared. 493 pairs share a ToLID in
@@ -52,16 +52,19 @@ date and checksums). Its `README.upstream.md` records:
 unconfirmed. That gap is closed: the aligner is FastGA, and the
 filtering program and parameters are as above.
 
-## The three representations in this repository
+## Raw data and three filtered representations
 
 | Representation | Location | Produced by | Used for |
 |---|---|---|---|
 | Unfiltered FastGA | `/moosefs/erikg/vgp/pri_alt/raw` | FastGA `5671357`, defaults, `-pafx` | input to both branches |
 | Producer canonical SweepGA 0.1.1 | `s3://genomeark/.../pri_alt/cmaes/` | SweepGA 0.1.1, md5 `4152cd26…` | **not used** |
-| Census re-filter | `/moosefs/erikg/vgp/pri_alt/results/pairs_swdef` | SweepGA 0.2.0 (`59ecb30`), `--num-mappings 1:1`, defaults otherwise | census/core branch |
+| Census re-filter | `/moosefs/erikg/vgp/pri_alt/results/pairs_swdef` | SweepGA `018e4ce`, replicated at `59ecb30`, `--num-mappings 1:1` | census/core branch |
+| Exact one-to-one | `results/pairs/` on lab storage | Greedy disjoint-interval filter | tract and phase branch |
 
-The tag test separates them: our unfiltered FastGA files carry only
-`cg:Z:`, while both SweepGA outputs also carry `ch:Z:` and `st:Z:`.
+The `ch:Z:` and `st:Z:` tags identify SweepGA output but cannot tell
+the two SweepGA runs apart. Use the run records. The exact filter
+retains the tags on selected FastGA records, so tags alone cannot
+separate the raw alignments from the exact subset.
 
 The lab re-filter is **not** byte-identical to the producer's canonical
 set and is not interchangeable with it. Under `bgzip -l 9` the lab
@@ -94,8 +97,9 @@ reproducible at a pinned commit.
 
 1. **FastGA** raw wave (above).
 2. **Census re-filter** to `results/pairs_swdef`, one `.paf` and one
-   `.log` per direction, 1,053 of each: SweepGA 0.2.0 (`59ecb30`) with
-   `--num-mappings 1:1` and otherwise defaults.
+   `.log` per direction, 1,053 of each. The original logs document
+   `018e4ce` with `--num-mappings 1:1` and otherwise defaults. See the
+   `59ecb30` reproduction above.
 3. **1 Mb windows.** `analysis/run_window_classes.sh` runs
    `window_classes` over `pairs_swdef` and `aggregate_windows.awk`,
    writing `/moosefs/erikg/vgp/pri_alt/results/windowed_swdef/rows_win1`.
@@ -116,8 +120,8 @@ reproducible at a pinned commit.
    `analysis/export_figure_data.py` joins these to the survey table as
    `swdef_audit/figure_data_species.tsv`, used by the survey and
    supplementary figures. `analysis/figS_survey.R` states the survey
-   estimator composition: 94 core, 320 whole-alignment and four retained
-   earlier estimates among 418 mass-annotated entries, and 81 / 185 / 4
+   estimator composition: 98 core, 332 whole-alignment and four retained
+   earlier estimates among 434 mass-annotated entries, and 81 / 185 / 4
    among the 270 entries in the binned analysis.
 
 The 1 Mb legacy census is not the mask set used for the tract/phase
@@ -203,15 +207,40 @@ mass parsers, figure labels, caption sequences, page margins, raster
 absence and the direction accounting above. It does not rerun
 alignments, bootstrap draws, phylogenetic fits or Lean.
 
-A full raw-input reproduction requires lab storage, `htslib`, `bgzip`,
-`samtools`, FastGA (`5671357`), SweepGA 0.2.0 (`59ecb30`), the scripts named above and
-`analysis/build_alignment_manifest.py`. External reproduction also
-requires a stable archive for the 721 GiB FastGA output, the producer's
-canonical filtered set, and the recovered legacy-window manifest. Those
-identifiers must be supplied before submission; a local mount name is
-not an accession.
+### Public input access and limits of reproduction
 
-## Author-pass verification record
+The 1,053 `raw_s3_uri` values refer to the study input under
+`s3://genomeark/working/staging/all_vs_all_alignments/pri_alt/raw/`.
+An anonymous inventory check on 14 December 2026 matched all 1,053
+filenames and byte counts. One compressed file,
+`GCA_008658365.1_vs_GCA_008658355.1.paf.gz`, also matched its SHA-256.
+Run `python3 analysis/check_genomeark_inventory.py --example` to
+repeat both checks with curl. Neither check establishes that every
+file decompresses successfully. The three files with read failures
+remain in this inventory.
+
+The producer describes a broader `all_raw/` prefix. The three additional
+directions listed upstream returned HTTP 200 there on the same date.
+Do not add those files to the frozen sample. A staging URL may change.
+Record a persistent release identifier when available.
+
+The manifest carries original inventory names, including `?` for 11
+pairs. For the analysis labels join `pair` to `pair_id` in
+`pi_per_pair_qc.tsv`. Only one of those 11 pairs still has the label `?`
+in the QC table. The producer’s accessions identify it as
+_Callospermophilus lateralis_. The analysis retained the original
+groups. The tract plots use the later identification for color only.
+Run `python3 analysis/check_pairing_sensitivity.py` with NumPy, pandas
+and SciPy to repeat the single-pair, matching-ToLID sensitivity.
+
+Rebuilding from raw PAFs requires adapting the lab paths and supplying
+the relevant assemblies, htslib, bgzip, samtools, SweepGA `018e4ce`
+and the scripts listed above. The producer's separately filtered
+alignments were unused. Historical window inputs, per-block inputs
+and a stable archival release are separate from the public raw PAFs.
+The producer confirmed FastGA revision `5671357`.
+
+## Previous author-pass verification record (8941839)
 
 The source patch was extracted from the supplied Markdown file, its
 SHA-256 digest verified, and applied to the pinned source tree. The
@@ -238,6 +267,6 @@ The analysis code, validation tests, summary tables and manifest are
 archived at doi:10.5281/zenodo.25216897 (release snapshot `e0e5cba`) and
 in github.com/livingcodeslab/lewontin-paradox. The manifest lists source
 accessions, raw checksums, filtering branches and processing failures.
-The raw FastGA alignments (~721 GiB) are not deposited; they are
-reproducible from the public assembly accessions with FastGA and
-SweepGA, as described above.
+The raw FastGA alignments (~721 GiB) are available separately through
+the GenomeArk paths above. The `e0e5cba` archive predates the new
+SweepGA comparison and subsequent proofreading changes.

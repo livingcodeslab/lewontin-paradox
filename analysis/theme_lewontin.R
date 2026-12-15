@@ -119,6 +119,42 @@ read_fig_data <- function() {
   d
 }
 
+# Plotting only. The core census table omits named taxa that are still in
+# the tract analysis. Key on the complete species string, never the binomial.
+tract_plot_clades <- function(d) {
+  tax <- read.delim("results/vgp500/v1/analysis_dataset.tsv",
+                    quote="", comment.char="", stringsAsFactors=FALSE)
+  stopifnot(!anyDuplicated(tax$species), !anyDuplicated(d$species))
+  key <- match(d$species,tax$species)
+  stopifnot(all(!is.na(key) | d$species=="?"))
+  k <- tax$class[key]
+  # The QC label '?' is unique. Resolve by accession in the producer table.
+  qc <- read.delim("results/vgp500/v1/pi_per_pair_qc.tsv",quote="",comment.char="")
+  u <- read.delim("docs/upstream-alignment-record/pairs.tsv",quote="",comment.char="")
+  accession <- qc$pair_id[qc$species == "?"]
+  hit <- paste(u$query_accession,u$target_accession,sep="__") %in% accession
+  stopifnot(sum(d$species=="?")==1, length(accession)==1,
+            sum(hit)==1, u$organism[hit]=="Callospermophilus lateralis")
+  k[d$species=="?"] <- "Mammalia"
+  fish <- c("Actinopterygii","Actinopteri","Teleostei","Chondrostei",
+            "Holostei","Elasmobranchii","Holocephali","Myxini",
+            "Petromyzonti","Coelacanthi","Dipneusti")
+  group <- case_when(
+    k %in% fish ~ "Fish",
+    k == "Mammalia" ~ "Mammals",
+    k == "Aves" ~ "Birds",
+    k %in% c("Reptilia","Testudines","Squamata") ~ "Reptiles",
+    k == "Amphibia" ~ "Amphibians",
+    k %in% c("Ascidiacea","Asteroidea","Leptocardii","Enteropneusta",
+             "Thaliacea") ~ "Other",
+    TRUE ~ NA_character_)
+  stopifnot(!anyNA(group), all(d$clade=="Other" | d$clade==group))
+  out <- factor(group, levels=CLADE_ORDER)
+  # Targets for the 514 entries in the current tract data freeze.
+  stopifnot(identical(as.integer(table(out)), c(159L,137L,130L,47L,30L,11L)))
+  out
+}
+
 fmt_log10 <- function(x) label_log10(x)
 
 ## ---- editable SVG input, vector output ---------------------------------

@@ -22,15 +22,16 @@ hy <- "Survey SNV heterozygosity"
 # mass_range_corrections.tsv; each factor carries its evidence.
 parsemass <- function(v) {
   s <- trimws(as.character(v))
-  hi <- suppressWarnings(as.numeric(sub("^[^-]+-","",s)))
-  lo <- suppressWarnings(as.numeric(sub("-.*$","",s)))
-  x <- ifelse(grepl("-",s), (lo+hi)/2, suppressWarnings(as.numeric(s)))
+  x <- suppressWarnings(as.numeric(s))
+  pair <- grepl("^[0-9.]+-[0-9.]+$",s)
+  x[pair] <- vapply(strsplit(s[pair],"-",fixed=TRUE),
+                    function(w) mean(as.numeric(w)), numeric(1))
   x[!is.finite(x) | x<=0] <- NA_real_
   x
 }
 masskey <- function(s) {
-  w <- strsplit(tolower(gsub("[()]", "", s)), "[ _]+")[[1]]
-  paste(w[1], w[2], sep=" ")
+  w <- strsplit(tolower(gsub("[()]", " ", s)), "[ _]+")
+  vapply(w, function(z) paste(z[1], z[2]), character(1), USE.NAMES=FALSE)
 }
 massfactor <- function() {
   c <- gettab("mass_range_corrections.tsv")
@@ -40,6 +41,7 @@ massset <- function(n) {
   a <- gettab(paste0(if(n=="primary_swdef") "dataset/" else "", "analysis_dataset_",n,".tsv"))
   a$mass <- coalesce(parsemass(a$body_mass_g),parsemass(a$myhrvold_body_mass_g))
   fac <- massfactor()[masskey(a$species)]
+  stopifnot(length(fac)==nrow(a))
   fac[is.na(fac)] <- 1
   a$mass <- a$mass / as.numeric(fac)
   a$group <- factor(case_when(
@@ -51,7 +53,20 @@ massset <- function(n) {
     TRUE ~ "Other"),levels=CLADE_ORDER)
   subset(a,mass>0 & pi_snv>0)
 }
+# Check every corrected mass and compare survey and core estimates by label.
+verify_masses <- function(a) {
+  corr <- gettab("mass_range_corrections.tsv")
+  k <- match(tolower(corr$species),masskey(a$species))
+  stopifnot(nrow(corr)==16, !anyNA(k),
+            all(abs(a$mass[k]-corr$corrected_midpoint_g)<1e-8))
+}
 m <- massset("primary_swdef")
+verify_masses(m)
+core_mass <- subset(read_fig_data(),has_mass)
+idx <- match(core_mass$species,m$species)
+stopifnot(nrow(core_mass)==430, !anyNA(idx),
+          all(abs(m$mass[idx]-core_mass$mass_g) <= 1e-8*pmax(1,core_mass$mass_g)))
+
 bc <- subset(m,is.finite(buffalo_log10Nc))
 buf <- readtab("analysis/data/buffalo/combined_data.tsv")
 b <- subset(buf,is.finite(diversity) & is.finite(pred_log10_N) & diversity>0 & pred_log10_N>0)
@@ -102,16 +117,17 @@ emit(9,(a+geom_point(aes(x=mass),size=2,colour=blue)+lx()+labs(x="Median body ma
        (a+geom_point(aes(x=h),size=2,colour=blue)+scale_x_log10(labels=label_percent(accuracy=.01))+
           labs(x="Median SNV heterozygosity",y=NULL)+theme(axis.text.y=element_blank(),axis.ticks.y=element_blank())),max(108,3.9*nrow(o)+15))
 small <- subset(m,mass<100)
-stopifnot(nrow(small)==159,!any(grepl("^Balaenoptera |^Elephas ",small$species)))
+stopifnot(nrow(small)==162,!any(grepl("^Balaenoptera |^Elephas ",small$species)))
 emit(10,ggplot(small,aes(pi_snv))+geom_histogram(bins=28,fill=blue,colour="white",linewidth=.2)+
        geom_vline(xintercept=.0165,linetype=2,colour=rust)+scale_x_log10(labels=label_percent(accuracy=.001))+
        labs(x=hy,y="Entries per log bin")+th)
 # The same processing generation is required for both groups.
 pri <- massset("primary")
 sen <- massset("sensitivity")
+verify_masses(pri)
 stopifnot(nrow(pri)==434,nrow(sen)==46,sum(pri$pi_snv>.0165)==12,sum(sen$pi_snv>.0165)==18)
-rr <- rbind(data.frame(group="Primary (418)",pri[c("mass","pi_snv")]),
-            data.frame(group="Set aside (42)",sen[c("mass","pi_snv")]))
+rr <- rbind(data.frame(group=sprintf("Primary (%d)",nrow(pri)),pri[c("mass","pi_snv")]),
+            data.frame(group=sprintf("Set aside (%d)",nrow(sen)),sen[c("mass","pi_snv")]))
 emit(11,ggplot(rr,aes(mass,pi_snv,colour=group,shape=group))+dot+geom_hline(yintercept=.0165,linetype=2)+
        scale_colour_manual(values=c(blue,rust))+lx()+ly()+
        labs(x="Body mass (g)",y="Whole-alignment SNV heterozygosity")+th)

@@ -42,3 +42,14 @@ for (g in names(groups)) for (x in c("lognc","logmass")) {
 }
 print(res, row.names=FALSE)
 write.table(res, OUT, sep="\t", row.names=FALSE, quote=FALSE)
+
+# Check influence of the inferred coqui factor and all range-valued records.
+# Keep the full-sample table above as the primary analysis.
+ranges <- read.delim("results/vgp500/v1/mass_range_corrections.tsv",quote="",comment.char="")
+no_coqui <- subset(vertebrates,species_short!="Eleutherodactylus coqui")
+no_ranges <- subset(vertebrates,!species_short %in% ranges$species)
+mass_check <- rbind(no_coqui=ic_run(no_coqui,"logmass"),
+                    no_ranges=ic_run(no_ranges,"logmass"))
+print(mass_check)
+stopifnot(all(mass_check[,"n"]==c(426,411)),
+          all(round(mass_check[,"slope"],4)==c(-.1632,-.1641)))

@@ -2,7 +2,7 @@
 """Rebuild both Typst proofs and check the submitted figures against the frozen tables.
 
 Run at the repository root after the R scripts. No access to lab storage is needed.
-Counts are regression targets for the bf07887 analysis freeze. On a new data
+Counts are regression targets for the 990c19c analysis freeze. On a new data
 freeze inspect differences before updating these expectations.
 """
 import argparse
@@ -52,7 +52,17 @@ def validate_tables():
         "GCA_044704965.1_vs_GCF_044704955.1",
         "GCF_044704955.1_vs_GCA_044704965.1"}
     assert "GCF_029289425.2_vs_GCA_028858825.2" in only
-    # Two distinct filtered representations, separable by PAF tags.
+    # Count distinct alternates once, not once per alignment direction.
+    assert up.groupby("main_accession").alt_accession.nunique().value_counts().to_dict() == {1:506, 2:8, 3:2}
+    assert man.raw_filename.is_unique and up.file.is_unique
+    assert set(man.raw_filename).issubset(set(up.file))
+    assert man.pair.nunique()==527
+    rep = tsv(ROOT/"swdef_audit/sweepga_v020_reproduction.tsv")
+    assert rep.stem.is_unique and set(rep.stem)==set(man.raw_direction)
+    assert rep[["hash_new","hash_old","n_new","n_old"]].notna().all().all()
+    assert (rep.n_new>0).all() and (rep.n_new==rep.n_old).all()
+    assert (rep.hash_new==rep.hash_old).all()
+    # Both processed branches start with the synchronized files.
     assert int(man.exact_present.sum())==1050
     assert int(man.legacy_window_present.sum())==1045
     assert int(man.current_window_present.sum())==1050
@@ -86,6 +96,11 @@ def validate_tables():
         rtol=0,atol=1e-12)
     m=a.loc[(mass>0)&(a.pi_snv>0)]
     assert m.basis.value_counts().to_dict()==dict(whole=332,core=98,prior=4)
+    assert (mass.loc[m.index]<100).sum()==162
+    cf = a.assign(mass=mass,key=a.species.map(mkey))
+    joined = corr.assign(key=corr.species.map(mkey)).merge(cf[["key","mass"]],on="key",how="left")
+    assert len(joined)==16
+    np.testing.assert_allclose(joined.mass,joined.corrected_midpoint_g,rtol=0,atol=1e-8)
     c=a.loc[(a.nc_value>0)&(a.pi_snv>0)].copy()
     c["bin"]=np.ceil(2*np.log10(c.nc_value))
     c=c.groupby("bin").filter(lambda z:len(z)>=4)
@@ -150,6 +165,17 @@ def validate_tables():
         assert result == expected.pop(key), (key,result)
         print("By interval sign", key, result)
     assert not expected
+    # Restrict to the same pair measured in both query orientations.
+    gd = dirs[(dirs.assembly_class == "hap125") & (dirs.eligibility == "all")]
+    both = gd[gd.pair.isin(qc.loc[qc.direction_coverage == "both","pair_id"])]
+    assert both.pair.nunique() == both.species.nunique() == 123
+    assert (both.groupby("pair").direction.nunique() == 2).all()
+    v = entries[(entries.eligibility == "all") & entries.species.isin(both.species)]
+    assert len(v) == 123 and (v.delta > 0).sum() == 110
+    assert round(v.delta.median(),5) == .00901
+    z = both.groupby("pair").agg(lo=("ci_low","min"),hi=("ci_high","max"))
+    assert (z.lo > 0).sum() == 99 and (z.hi < 0).sum() == 5
+    print("PASS  Reciprocal-only reinforcement, 110/123 positive, 99/5/19 intervals")
     # Exercise legacy parsers without importing modules with top-level pipeline actions.
     for f in ["analysis/vgp500_figures.py", "analysis/vgp500_p1.py"]:
         nodes = ast.parse(Path(f).read_text()).body
@@ -224,6 +250,13 @@ def compile_proof(name, prefix, nf, nt, target, out):
     if prefix:
         assert not re.search(r"\bFigure (?:1[5-9]|2[0-8])\b",full)
         assert "2.92%" in full
+        for phrase in ("434 primary entries","162 mass-annotated", "Primary (434)", "Set aside (46)"):
+            assert phrase in full, phrase
+        assert "Primary (418)" not in full and "Set aside (42)" not in full
+        page = next(pg for pg in doc if pg.search_for("Table S17:"))
+        left = page.search_for("Greedy filter")
+        right = page.search_for("Disjoint on both axes")
+        assert left and right and left[0].x1 + 2 < right[0].x0, "Check S17 last row"
     else:
         assert "101 of 106" not in full and "2.92%" in full
         assert "Random spacing" in full and "0.00459" in full

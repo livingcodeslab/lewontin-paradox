@@ -457,10 +457,9 @@ and 0.335 in _Electrona_. Random spacing at the same densities gave
   GC-conserving heterozygote. _A:_ probability of reaching at least one
   W/S difference; medians are 0.490 and 0.240 for the observed spacing
   and matched random reference. _B:_ probability of reaching a W/S
-  difference on each side; medians are 0.213 and 0.088. Each point is
-  one of 514 core survey entries, including non-vertebrates and one
-  unresolved entry; they are not 514 independently sampled vertebrate
-  species. Points use observed spacing. The dark curve in each panel gives
+  difference on each side; medians are 0.213 and 0.088. Each point represents one
+  of 514 core survey entries. “Other” denotes 11 non-vertebrate entries.
+  Points use observed spacing. The dark curve in each panel gives
   the homogeneous random-spacing prediction at the density on the
   horizontal axis. Both use the same human tract-length mixture. These are modeled co-coverage
   probabilities, not transmission probabilities or estimates of lost
@@ -639,34 +638,34 @@ whether its horizontal axis is census size or an effective-size proxy.
 
 == Within-individual diversity from paired assemblies
 
-We compared the two assemblies assigned to each individual using
-whole-genome alignments between a primary assembly and another
-haplotype assembly of the same specimen, in pairwise mapping format
-(PAF). Each ordered pair was aligned with FastGA (commit `5671357`) at default
-settings and `-pafx` (CIGAR with `=`/`X`), without soft-masking. FastGA is not
-symmetric, so directions are separate runs. Pair selection and
-parameters are in `docs/upstream-alignment-record/`.
+We estimated heterozygosity from pairs of assemblies assigned to the
+same individual. The alignment team selected pairs using project,
+species and haplotype records. Of 528 candidate
+pairs, 493 had matching specimen identifiers (ToLIDs) in the two
+assembly names. The other 35 lacked a comparable identifier in at least
+one name. The pairing procedure did not compare BioSample identifiers.
+Supplementary Methods report a sensitivity analysis for these assignments.
 
-Three filtered representations exist and are not interchangeable. The
-producer's canonical SweepGA 0.1.1 set (explicit scaffolding thresholds)
-was not used. Our census branch re-filtered the FastGA output with
-SweepGA 0.2.0 (commit `59ecb30`) and `--num-mappings 1:1` (defaults
-otherwise, logged per direction); it differs from the producer set in
-program revision and parameters and is not byte-comparable. Our tract
-branch re-derived an exact one-to-one backbone with
-`enforce_exact_paf_multiplicity`. The compartment classification removes
-residual divergent sequence from the census estimates.
+The team aligned each ordered pair separately with FastGA (`5671357`) at default
+settings, using `-pafx` to report matches and mismatches in the CIGAR
+string and no soft-masking. We used the unfiltered alignments in
+pairwise mapping format (PAF) for two analyses. For the census
+comparison (Figures 1 and 3), we ran SweepGA (`018e4ce`)
+with `--num-mappings 1:1` and otherwise default settings. We repeated
+the filter with SweepGA 0.2.0 (`59ecb30`). After normalizing chain
+labels and record order, the two runs agreed on all 1,053 input
+directions (Supplementary Table S17). For the tract
+analyses (Figures 4 and 5), we retained alignments in decreasing order
+of score, skipping any that overlapped a retained interval on either
+assembly. We rebuilt windows and masks for this set. Neither analysis
+used the producer’s separately filtered SweepGA files.
 
-The producer lists 528 pairs and 1,056 directional files; our
-synchronized input contains 1,053 directions for 527 pairs, of which
-1,050 pass the exact filter. `results/vgp500/v1/alignment_manifest.tsv`
-records the raw checksum, filtering branch and processing status of
-every direction, and `docs/alignment-provenance.md` reconciles all four
-counts. The pair-level SNV quality-control table for the exact filter
-contains both directions for 523 pairs and one direction for four. The
-median absolute difference between reciprocal estimates divided by their
-mean was 2.92% (Supplementary Fig. S7). Median target coverage was
-69.7%.
+Of 1,056 directions in the producer inventory, 1,053 were present in
+our input for 527 pairs. We could read 1,050 directions for the tract
+analysis (523 reciprocal and four single-direction pairs). Among
+reciprocal pairs the median absolute difference in SNV estimates
+divided by their mean was 2.92% (Supplementary Fig. S7). Median
+target coverage was 69.7%.
 
 We counted substitutions from the alignment CIGAR strings and
 excluded runs of at least 20 consecutive mismatches from both the
@@ -676,10 +675,11 @@ statistics weight directions by eligible focal sites. Comparisons
 flagged for potential duplication, uncertain sample identity or
 direction disagreement were separated.
 
-The 527 pairs give 515 survey entries: 503 named vertebrates, 11 named
-non-vertebrates and one unresolved entry. The primary table has 463 rows (462 named plus the
-unresolved entry); 52 named labels are outside it by triage. Its 279
-census-bearing rows reduce to 275 with legacy compartment estimates.
+The frozen tables group the 527 pairs under 515 survey labels.
+Of these, 503 were assigned to vertebrates, 11 to non-vertebrates and
+one was unclassified at analysis time. The primary table retained 463
+labels after triage. Of 279 with census estimates, 275 also had legacy
+compartment estimates.
 Four named census-bearing species lacking those estimates are recovered
 in current-PAF windows and retained as an alignment sensitivity, not
 silently added to the legacy core tables. The 275 fitted observations
@@ -688,7 +688,7 @@ alternate paths provide local phase, but collapse, polishing and
 misassembly can create or obscure differences (Rhie et al. 2021). In
 particular, _Canis lupus_ and _C. l. baileyi_ share the display label
 "Canis lupus" but have distinct alignments and tree tips; full species
-labels, not the short plotting name, are the join keys. Leave-one-out
+labels distinguish the two core estimates. Leave-one-out
 removes one full entry at a time, and a shared census estimate is not
 treated as a shared assembly.
 
@@ -834,10 +834,10 @@ exact kernel is $K(d) = [sum_j f_j m_j (1 - 1 slash m_j)^d] slash
 [sum_j f_j m_j]$. Sensitivities use the short component alone, a
 mean-matched single component, and a 2% long-component fraction. The
 per-species statistic is the conserving-site-weighted mean of
-$q(a,b)$; directions and then pairs are pooled by the same weights. One
-assembly pair has no resolved species label and is retained as `?`, not
-assigned a clade. The full tract table has 515 entries; one named entry
-has no classifiable current-PAF core windows, leaving 514 core entries.
+$q(a,b)$; directions and then pairs are pooled by the same weights. The frozen taxon label `?` corresponds to
+_Callospermophilus lateralis_ in the producer inventory. We color this
+entry as a mammal in Figures 4 and S21 and retain the original analysis
+groups. One of 515 entries lacks classifiable core windows.
 For the random-spacing reference, replace the observed nearest-neighbor
 distances by independent exponentials at rate $rho$ equal to the
 whole-genome or core GC-changing heterozygosity, matching the statistic
@@ -1033,8 +1033,7 @@ module inventory and proof boundary are in Supplementary Methods.
 
 == Analysis implementation
 
-AI coding agents implemented and ran the analysis code under the
-author's direction. We tested the local-phase permutation on synthetic
+AI coding agents implemented and ran analysis code under E.G.’s direction. We tested the local-phase permutation on synthetic
 data, checked alignment-boundary handling, and repeated affected
 analyses after correcting the code. `docs/ai-use.md` records tool
 roles, versions and dates.
@@ -1056,27 +1055,29 @@ duplication exclusion methodology.
 
 = AI-use declaration
 
-E.G. designed the study, wrote the manuscript and figures, directed the
-analyses and takes responsibility for the work. AI coding agents in
+E.G. designed the study and directed the analyses. AI coding agents in
 pi.dev, on LunaRoute-served models (DeepSeek-V4.1-Flash including the
 1214 build, GLM-5.3 and GLM-5.3-Flash, Amazon Ergo, Muse-Spark-Open),
-implemented and ran the analyses, tests and figure preparation in
-November–December 2026. A separate OpenAI web-interface review
-(GPT-6.3 Astra, GPT-6.2 Astra) gave final copy-editing and design
-guidance and identified errors in the local phase permutation and
-alignment-boundary handling, which were corrected. The submitted text
-was drafted by the author.
+helped implement and run analyses, test code, prepare figures and
+edit the manuscript in November–December 2026. We used the OpenAI
+web interface (GPT-6.3 Astra and GPT-6.2 Astra) for secondary review
+of the argument, code and results, numerical checks, proposed
+sensitivity analyses, figure design and revisions to the text,
+including the abstract. This review identified errors in the local
+phase permutation and alignment-boundary handling. We corrected both
+and reran the affected analyses. The authors take responsibility for
+the manuscript and its conclusions.
 
 = Data availability
 
-The analysis scripts, Lean formalization, direction-level alignment
-manifest and per-entry summary tables are archived at
-#link("https://doi.org/10.5281/zenodo.25216897")[doi:10.5281/zenodo.25216897]
-and #link("https://github.com/livingcodeslab/lewontin-paradox")[github.com/livingcodeslab/lewontin-paradox].
-The manifest records source accessions, raw checksums, filtering branches
-and processing failures. Raw alignments are not deposited; they can be
-regenerated from the public assembly accessions with FastGA and SweepGA
-as described in `docs/alignment-provenance.md`.
+#link("https://doi.org/10.5281/zenodo.25216897")[Zenodo (10.5281/zenodo.25216897)]
+archives the analysis code, Lean formalization, summary tables and
+alignment manifest at revision `e0e5cba`. The
+#link("https://github.com/livingcodeslab/lewontin-paradox")[project repository]
+also contains the subsequent SweepGA comparison. The manifest lists
+public GenomeArk URLs and SHA-256 checksums for all 1,053 raw input
+files. See `docs/alignment-provenance.md` for retrieval and filtering
+instructions and the availability of intermediate files.
 
 = References
 

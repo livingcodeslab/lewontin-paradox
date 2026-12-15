@@ -10,6 +10,7 @@ dir <- if (length(args)) args[1] else "results/vgp500/v1/swdef_audit/phase"
 z <- read.delim(file.path(dir, "both_flanks_by_entry.tsv"),
                 stringsAsFactors = FALSE)
 stopifnot(nrow(z) == 514)
+z$clade <- tract_plot_clades(z)
 ink <- "#162C3C"
 
 m <- c(16.9, 724.7)

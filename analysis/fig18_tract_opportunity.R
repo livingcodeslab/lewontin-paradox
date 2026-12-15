@@ -18,6 +18,7 @@ random_opportunity <- function(rho, model) {
   }, 0)
 }
 q <- q[is.finite(q$core_human_2comp), ]
+q$clade <- tract_plot_clades(q)
 # Union of left and right within a component, then mix by length.
 pred <- random_opportunity(q$pi_ch_core,tract_models$human_2comp)
 stopifnot(length(pred)==514, max(abs(pred-q$core_random_human_2comp)) < 1e-9)
