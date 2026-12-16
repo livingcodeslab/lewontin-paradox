@@ -90,7 +90,10 @@ accumulate along each. At neutral sites in a diploid population at
 equilibrium, the expected fraction of differences is
 $E[pi] approx 4 N_e mu$ when diversity is low. Here $N_e$ is
 effective population size and $mu$ is the mutation rate per site
-per generation.
+per generation. At a fixed mutation rate, neutral theory therefore
+predicts that diversity increases in direct proportion to effective
+population size. In this low-diversity regime, doubling effective
+population size doubles expected heterozygosity.
 
 How much more variation should we expect in the Antarctic lanternfish
 (_Electrona antarctica_) than in the plains spadefoot toad
@@ -108,9 +111,6 @@ population. Species of similar abundance can differ in $N_e$ because
 of population history, unequal reproductive success, population
 structure and selection at linked sites @buffalo2021
 @corbettdetig2015 @charlesworth2022 @achaz2023.
-
-The toad raises a different question. Among species with much
-larger populations, how much more diversity do we find?
 
 = How does heterozygosity vary with abundance?
 
