@@ -208,14 +208,14 @@ that becomes nearly independent of effective population size. Even
 without an exchange of chromosome arms, repair can change the sequence
 inherited across a short tract.
 
+= A physical model of biased transmission
+
 At a C/G site, a conversion bias towards GC gives neither allele a
 direct advantage. But the DNA around those alleles may differ at
 several other sites. Paired assemblies locate those differences and,
 where phase is resolved, show which alleles lie together. Could repair
 give one allele an advantage by favouring transmission of the whole
 stretch that carries it?
-
-= A physical model of biased transmission
 
 At a resected meiotic double-strand break, a single-stranded tail
 invades a homologous duplex, forms a D-loop and primes synthesis.
@@ -300,8 +300,6 @@ Fix the compared donor intervals before extension, matching initial
 extension length; computing GC over the tract ultimately copied would
 define the predictor through the survival outcome itself.
 
-= From one mismatch to linked variation
-
 == From repair histories to the isolated-mismatch limit
 
 For each inherited sequence $H$, normalise the probability weight
@@ -368,6 +366,8 @@ the fitted and central scales remains unexplained.
   GC-changing share of observed diversity is not a site-density
   conversion factor.],
 ) <fig_single_site>
+
+= Linked variation: opportunity, phase and transmission
 
 == GC-changing and GC-conserving diversity rise together
 
@@ -437,18 +437,7 @@ versus 0.176 under random spacing; for _Electrona_, 0.335 versus 0.164.
 The two-sided median was 0.110 with the short component alone and
 0.375 with a 2% long component. Under the primary mixture, conservative
 and permissive integer bin edges gave 0.190 and 0.241, respectively.
-These are sensitivities, not confidence intervals (Supplementary Results).
-
-An initial draw-level summary gives the scale of the configuration.
-Across the 15 maternal/paternal-labelled entries, a median 31.0% of
-retained windows contained at least one W/S difference and 14.7%
-contained at least two; 27.3% had a nonzero net GC difference, rising to
-72.1% among multi-W/S windows and 70.1% for the long component alone.
-Net nonzero contrast correlates with core W/S density (Spearman
-$rho = 0.946$), but the exact fair-swap reference has the same
-correlation, so much of this trend is geometric. These are censored,
-model-based window fractions, not fractions of the genome under
-selection.
+These are sensitivities, not confidence intervals (Supplementary Results). The draw-level window pilot is summarised in Supplementary Results.
 
 == Which allele shares the GC-richer tract?
 
@@ -517,7 +506,7 @@ versus 3.27%; 11.9% retained).
   the sign calculation.],
 ) <fig_exposure>
 
-== Human pedigrees and finite models
+== What human pedigrees show
 
 In Icelandic pedigrees @palsson2025, we selected 459 noncrossovers in
 which a W/S and a GC-conserving marker copied the same source. The 286
@@ -531,6 +520,8 @@ from randomly pairing observed flank sources and middle-marker copying
 outcomes (Supplementary theory, “Conditional co-transmission in human
 noncrossovers”). Co-transmission does not establish preferential
 transmission of a GC-richer tract.
+
+== Linked diversity in finite models
 
 Can linked transmission reduce diversity? In a three-site simulation
 with observed marker spacings and synthetic rates, we held the flank

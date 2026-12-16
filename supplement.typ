@@ -495,6 +495,17 @@ differences are 0.0064 for any-W/S, 0.0021 for two-sided coverage and
 entries are descriptive summaries rather than exact biological
 replicates.
 
+An initial draw-level summary gives the scale of the configuration.
+Across the 15 maternal/paternal-labelled entries, a median 31.0% of
+retained windows contained at least one W/S difference and 14.7%
+contained at least two; 27.3% had a nonzero net GC difference, rising to
+72.1% among multi-W/S windows and 70.1% for the long component alone.
+Net nonzero contrast correlates with core W/S density (Spearman
+$rho = 0.946$), but the exact fair-swap reference has the same
+correlation, so much of this trend is geometric. These are censored,
+model-based window fractions, not fractions of the genome under
+selection.
+
 Every entry has a positive pair-sign product in both independent
 replicate runs. Every entry also has more complete one-path-GC-contrast
 windows than its exact fair-swap reference in both runs (median 0.308
