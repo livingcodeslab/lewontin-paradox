@@ -34,7 +34,7 @@
   #v(0.2em)
   #text(size: 9pt, fill: luma(90))[
     Correspondence: E. Garrison (ORCID 0000-0003-3821-631X), egarris5\@uthsc.edu.
-    Lean 4 formalization: #link("https://github.com/livingcodeslab/lewontin-paradox")[github.com/livingcodeslab/lewontin-paradox]
+    Lean 4 formalisation: #link("https://github.com/livingcodeslab/lewontin-paradox")[github.com/livingcodeslab/lewontin-paradox]
   ]
 ]
 #v(0.6em)
@@ -255,7 +255,7 @@ or even W (@fig_repair).
   hypothesis, not data or a fitted relationship. _C:_ the three diploid
   examples have the same unphased genotypes and spacing. Under
   preferential transmission of the complete higher-GC tract, ATT/GAC
-  favors A at the central GC-conserving site, AAT/GTC favors T, and
+  favours A at the central GC-conserving site, AAT/GTC favours T, and
   ATC/GAT supplies no direction from GC count. Sequence order, mismatch
   structure and stacking can still differ in the last example. These
   are conditional predictions for a tract-level mechanism, not
@@ -341,8 +341,11 @@ transition and the behaviour of total diversity remain open.
 
 == How close is the single-site calculation?
 
-The central W/S scale from human parameters is 0.71%, not an empirical
-bound: the observed GC-changing component exceeds the central scale
+Taking the midpoints of the human conversion-coverage and transmission-bias
+estimates gives $u = 7.875 times 10^(-6)$ and $delta = 0.178$. With
+$mu_(S arrow W) = 10^(-8)$, these values yield an expected heterozygosity
+bound of 0.71% and a crossover near $N_e = 178,000$. This central W/S scale
+is not an empirical bound: the observed GC-changing component exceeds it
 in 23 of 275 census entries (@fig_single_site). The exploratory
 upper-quantile fit puts the GC-changing scale at 1.22%, about 1.7 times
 the central scale. In the census sample, _Spea_ has the largest observed
@@ -372,7 +375,7 @@ the fitted and central scales remains unexplained.
 == GC-changing and GC-conserving diversity rise together
 
 In phylogenetic regressions on screened cores ($n = 192$), slopes per
-decade of $N_c$ were $+0.131$ for GC-changing and $+0.124$ for
+decade of $N_c$ were $+0.131$ for GC-changing and $+0.125$ for
 GC-conserving diversity. In fishes, mammals and birds, GC-changing diversity scaled almost
 one-to-one with the effective-size proxy $N_(e,c o) = pi_(c o)\/(4mu_(c o))$
 derived from GC-conserving diversity.
@@ -429,7 +432,7 @@ versus 0.176 under random spacing; for _Electrona_, 0.335 versus 0.164.
   of 514 core survey entries. “Other” denotes 11 non-vertebrate entries.
   Points use observed spacing. The dark curve in each panel gives
   the homogeneous random-spacing prediction at the density on the
-  horizontal axis. Both use the same human tract-length mixture. These are modeled co-coverage
+  horizontal axis. Both use the same human tract-length mixture. These are modelled co-coverage
   probabilities, not transmission probabilities or estimates of lost
   diversity.],
 ) <fig_tract_opportunity>
@@ -493,7 +496,7 @@ versus 3.27%; 11.9% retained).
 
 #figure(
   image("results/vgp500/v1/figs/fig05_exposure.pdf", width: 100%),
-  caption: [Local phase and modeled tract exposure in 125 haplotype-labelled
+  caption: [Local phase and modelled tract exposure in 125 haplotype-labelled
   pairs under the human tract mixture. _A–C:_ blue shows observed phase,
   rust the local permutation. _A:_ median fraction of eligible sites per
   $|B_i|$ bin and interquartile range across entries. _B:_ mean squared
@@ -640,7 +643,7 @@ but collapse, polishing and misassembly can distort differences @rhie2021.
 
 We classify 1 Mb windows in each direction: orthologous core at or below
 2× the species' median mismatch density; fast fringe above it with
-transition fraction within 0.05 of the low-density baseline; otherwise
+transition fraction at least the low-density baseline minus 0.05; otherwise
 transversion-heavy high divergence (`junk`). We report aligned fractions,
 $pi$, transition fractions and class ratios by compartment rather than
 excluding windows (amendment A4; `analysis/two_compartment.R`).
@@ -798,7 +801,7 @@ partial phase randomisation, mutation and the neutral low-mutation
 baseline. `PhaseReversal.lean` proves orientation invariance only for a
 stipulated per-mismatch resolution probability. The library does not
 prove sequence-dependent D-loop survival, preferential transmission of
-GC-richer tracts or an all-class ceiling (“Formalization”, Supplementary
+GC-richer tracts or an all-class ceiling (“Formalisation”, Supplementary
 Methods).
 
 Data and code are listed under Data availability. AI agents implemented
@@ -814,7 +817,7 @@ Translational Genomics. We thank the Vertebrate Genomes Project and the
 G10K consortium for producing the assemblies and the alignment resource
 surveyed here. All authors wrote the manuscript. E.G. conceived the
 study, designed the theoretical model and the data analysis, developed
-the measurement pipeline and the Lean formalization, and compiled the
+the measurement pipeline and the Lean formalisation, and compiled the
 census sizes. S.C. developed the alignments from which the
 within-genome diversity information is derived (the whole-genome
 assembly alignment pipeline). F.S. contributed the segmental-
@@ -836,7 +839,7 @@ the manuscript and its conclusions.
 = Data availability
 
 #link("https://doi.org/10.5281/zenodo.25220683")[Zenodo (10.5281/zenodo.25220683)]
-archives the analysis code, Lean formalization, summary tables and
+archives the analysis code, Lean formalisation, summary tables and
 alignment manifest at release `v2.0-biorxiv`, with the manuscript,
 supplement and a combined PDF. The
 #link("https://github.com/livingcodeslab/lewontin-paradox")[project repository]

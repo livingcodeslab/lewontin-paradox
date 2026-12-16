@@ -95,7 +95,7 @@ def main():
         ax[2].plot([r["M"] for r in d], [r["H"] for r in d], "o-", label=labels[arm])
     ax[0].plot(M_grid, M_grid, "k--", lw=1, label="T = M")
     ax[0].set_xscale("log"); ax[0].set_yscale("log")
-    ax[0].set_xlabel("M = 2N"); ax[0].set_ylabel("mean center pair coalescence T")
+    ax[0].set_xlabel("M = 2N"); ax[0].set_ylabel("mean centre pair coalescence T")
     ax[1].set_xscale("log"); ax[1].set_xlabel("M"); ax[1].set_ylabel("T / M")
     ax[1].axhline(1.0, ls="--", lw=1)
     ax[2].set_xscale("log"); ax[2].set_xlabel("M"); ax[2].set_ylabel("H_* (nu=0.01)")

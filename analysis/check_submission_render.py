@@ -194,7 +194,7 @@ def check_figures():
         "fig03_ceiling_quantile_fit": ("Neutral","upper fit 1.22%","0.71%"),
         "fig4_phase": ("Random spacing","At least one","on each side"),
         "fig05_exposure": ("112/125 positive","113/125 positive","local permutation",
-                           "Neighboring GC reinforcement","Complete sites"),
+                           "Neighbouring GC reinforcement","Complete sites"),
         "fig_s_upper_edge": ("97.5%","99%","90%"),
         "fig_s_single_site_diagnostics": ("95%","99%"),
         "figS_reinforcement": ("112 / 125 positive","279 / 301 positive","82 / 91 positive",

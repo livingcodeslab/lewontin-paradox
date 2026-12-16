@@ -23,7 +23,7 @@ pa <- ggplot(p1, aes(null_all_same_given_multi, all_same_given_multi)) +
   scale_x_continuous(labels = label_percent(accuracy = 1)) +
   scale_y_continuous(labels = label_percent(accuracy = 1)) +
   labs(x = "fair-swap reference", y = "observed local phase",
-       title = "A  All GC changes favor one path") +
+       title = "A  All GC changes favour one path") +
   theme_lewontin()
 
 pb <- ggplot(p1, aes(pair_sign_product, p2$pair_sign_product)) +

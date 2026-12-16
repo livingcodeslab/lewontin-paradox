@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <svg xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="180mm" height="58mm" viewBox="0 0 510.24 164.41">
-  <title>Hypothesis that persistence during extension can favor copying the GC-richer donor</title>
+  <title>Hypothesis that persistence during extension can favour copying the GC-richer donor</title>
   <desc>Hypothesis for an existing D-loop during DNA synthesis. Two donor sequences compared in the same register have three or five G-C pairs in a nine-base extension. Gold marks the GC-conserving A/T variant. The dashed arrow predicts a direction at a fixed time after extension starts, at equal initial extension length, with other determinants matched. No measured probabilities or functional form are implied. Initial capture, successful invasion and eventual transmission are distinct events.</desc>
   <g id="paper" inkscape:groupmode="layer" inkscape:label="Paper">
     <rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/>

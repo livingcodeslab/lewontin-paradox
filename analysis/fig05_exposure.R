@@ -172,7 +172,7 @@ pd <- ggplot(r,aes(eligibility,delta)) +
   geom_linerange(data=s,aes(y=mid,ymin=q1,ymax=q3),colour="grey12",linewidth=.9) +
   geom_point(data=s,aes(y=mid),shape=21,size=2.2,colour="grey12",fill="white",stroke=.5) +
   geom_text(data=s,aes(y=.058,label=tag),size=2.48) +
-  labs(x=NULL,y="Excess (weighted GC bases)",title="D  Neighboring GC reinforcement") +
+  labs(x=NULL,y="Excess (weighted GC bases)",title="D  Neighbouring GC reinforcement") +
   theme_lewontin(8.6) + theme(plot.title=element_text(face="bold"))
 fig <- (pa | pb) / (pc | pd)
 save_fig(fig, "results/vgp500/v1/figs/fig05_exposure.pdf",
