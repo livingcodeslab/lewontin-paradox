@@ -131,3 +131,22 @@ supplementary home.
 6. **Supplement.** Not compressed; moved-display numbering and main-text
    pointers are consistent, but the items above may require a short
    supplement addition if the nine-page target is enforced.
+
+## Final integration after restructuring
+
+The architecture decision (`restructuring.md`) kept the theory-before-data
+order and five figures, re-headed §5, moved the single-site derivation into
+§4, moved the C/G question to open §4, moved the draw-level pilot paragraph
+to the supplement, and split the pedigree/model subsections.
+
+Final prose counts after restructuring (same `slice.py` methodology):
+intro_theory 474, empirical 493 (C/G question moved to §4), physical_model
+814 (includes the single-site material; formerly spread over two units),
+linked 900 (pilot moved to supplement), discussion 519, methods 1,304.
+Unit total **4,504 words** (from 7,032; −36%). Main article retains five
+figures and no tables; Table 1 is Supplementary Table S20. Both PDFs compile
+with zero Typst warnings; `check_submission_render.py` reports 20 manuscript
+pages, 5 figures, 0 tables and supplement 41 pages, 28 figures, 20 tables.
+With the brief's five-figure allowance (~2,100–2,400 equivalent words) the
+worksheet estimate is about **10–11 printed pages** (from the pre-compression
+14–15), consistent with the author's choice to keep all five figures.
