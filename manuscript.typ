@@ -312,29 +312,6 @@ of more neighbouring bases. For this to favour transmission, the
 extra sequence must survive the remaining steps of repair. We call
 an allele carried along with the copied sequence a passenger.
 
-#figure(
-  placement: top,
-  gap: 1.2em,
-  image("results/vgp500/v1/figs/fig02_theory.pdf", width: 100%),
-  caption: [#set text(size: 9.85pt)
-  *How could tract composition influence transmission?*
-  _A:_ The invading strand can extend, disengage and invade again.
-  The upper route ends in a noncrossover. The lower route shows
-  branch migration and resolution in a crossover. Pathways after
-  #cite(<ahuja2021>, form: "prose").
-  _B:_ The two nine-base segments contain three and five G·C pairs.
-  Gold marks the A/T difference. The dashed line depicts the
-  hypothesis that, at a fixed time after synthesis begins, more of
-  the GC-richer intermediates remain paired, other conditions being
-  equal. _C:_ Under preferential copying of the GC-richer tract,
-  the middle A is favoured in ATT/GAC and the middle T in AAT/GTC.
-  In ATC/GAT the two sequences have equal GC counts. The rule then
-  gives no preference, although the sequences differ in base order,
-  mismatch structure and stacking.],
-) <fig_repair>
-#place.flush()
-#pagebreak(weak: true)
-
 In @fig_repair, ATC and GAT each contain one G or C base, so a rule
 based only on the GC count of the tract cannot distinguish them. A
 bias confined to the first site could carry the middle A with G,
@@ -375,6 +352,29 @@ $ S(t | C) = P(T_D > t | "extension initiated", C). $
 The comparison requires matched initial extension lengths and donor
 intervals specified in advance. Otherwise, longer pairing might
 itself determine how much sequence enters the GC count.
+
+#figure(
+  placement: top,
+  gap: 1.2em,
+  image("results/vgp500/v1/figs/fig02_theory.pdf", width: 100%),
+  caption: [#set text(size: 9.85pt)
+  *How could tract composition influence transmission?*
+  _A:_ The invading strand can extend, disengage and invade again.
+  The upper route ends in a noncrossover. The lower route shows
+  branch migration and resolution in a crossover. Pathways after
+  #cite(<ahuja2021>, form: "prose").
+  _B:_ The two nine-base segments contain three and five G·C pairs.
+  Gold marks the A/T difference. The dashed line depicts the
+  hypothesis that, at a fixed time after synthesis begins, more of
+  the GC-richer intermediates remain paired, other conditions being
+  equal. _C:_ Under preferential copying of the GC-richer tract,
+  the middle A is favoured in ATT/GAC and the middle T in AAT/GTC.
+  In ATC/GAT the two sequences have equal GC counts. The rule then
+  gives no preference, although the sequences differ in base order,
+  mismatch structure and stacking.],
+) <fig_repair>
+#place.flush()
+#pagebreak(weak: true)
 
 == How does the model reduce to one mismatch?
 
