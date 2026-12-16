@@ -6,11 +6,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 UNITS = [
-    ("intro_theory", "= Introduction", "= The empirical plateau", 470),
-    ("empirical", "= The empirical plateau", "= A physical model of biased transmission", 550),
+    ("intro_theory", "= Introduction", "= How does heterozygosity vary with abundance?", 470),
+    ("empirical", "= How does heterozygosity vary with abundance?", "= A physical model of biased transmission", 550),
     ("physical_model", "= A physical model of biased transmission",
-     "= Linked variation: opportunity, phase and transmission", 720),
-    ("linked", "= Linked variation: opportunity, phase and transmission",
+     "= Can biased transmission affect neighbouring variants?", 720),
+    ("linked", "= Can biased transmission affect neighbouring variants?",
      "\n= Discussion", 950),
     ("discussion", "= Discussion", "\n= Methods", 570),
     ("methods", "= Methods", "\n= Funding,", 950),

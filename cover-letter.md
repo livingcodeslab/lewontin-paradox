@@ -7,35 +7,34 @@ evolutionary biology” issue of *Philosophical Transactions of the Royal
 Society B*.
 
 The plains spadefoot toad and Antarctic lanternfish differ roughly
-sixteen-millionfold in estimated census size. Their aligned-core
-heterozygosities are 1.64% and 1.50%. Across 275 vertebrate taxa,
-typical heterozygosity rises with census size. An exploratory analysis
-suggests a much shallower upper edge. We report its sensitivity to
-individual taxa and the positive slope of the survey's binned 90th
-percentile. The original prediction of a flat high-census segment
-remains unconfirmed.
+sixteen millionfold in estimated abundance. Yet the two genome copies
+in each animal differ at about one in 65 sites in the aligned core.
+Across 275 vertebrate taxa, typical heterozygosity rises with census
+size. In an exploratory analysis of 256 taxa with at least 10,000
+individuals, a tenfold difference in abundance corresponds to a 31%
+increase in fitted median heterozygosity and less than a 1% increase
+at the 99th percentile. That contrast depends on which taxa we include.
+The binned 90th percentile rises, and our original prediction of a flat
+relationship at high census sizes remains unconfirmed.
 
-We ask whether recombination could generate such a limit. Once DNA
-synthesis begins during noncrossover repair, a GC-richer donor might
-support longer-lived pairing and thereby favour linked alleles. An
-isolated-site calculation shows how mutation and biased transmission
-can bound expected heterozygosity at a GC-changing polymorphism.
+Could biased gene conversion limit diversity as effective population
+size increases? A preference for G or C can limit variation at sites
+where one allele contributes more to GC content than the other.
+But the pattern also appears in GC-conserving diversity. In both
+the toad and the lanternfish, about 38 of every 10,000 aligned sites
+differ by A versus T or C versus G. Neither allele in either pair
+has a direct GC advantage.
 
-Paired assemblies let us examine which variants would share a tract.
-Under a human tract-length model, the median probability of spanning
-GC-changing differences on both sides of a GC-conserving variant was
-0.213 across 514 entries, compared with 0.088 under random spacing.
-Neighbouring GC alleles showed modest excess reinforcement in 112 of
-125 haplotype-labelled entries. Reversals of the single-site prediction
-showed no consistent enrichment.
-
-The shallow upper edge also appears among differences that preserve GC
-content. Paired assemblies let us measure how often these differences
-could share a conversion tract with a GC-changing neighbour. We use
-human pedigree data and finite models to distinguish co-transmission in
-individual repair events from a sustained reduction in diversity across
-generations. This distinction identifies what a recombination-based
-explanation of Lewontin’s Plateau still has to predict.
+Paired assemblies let us ask which alleles a single repair event
+could copy together. Given a tract covering a GC-conserving variant,
+a model based on human tract lengths gives a median probability of
+49% that it also covers a GC-changing neighbour, compared with 24%
+under random spacing. We propose that longer pairing with a GC-richer
+template after synthesis begins could favour the neighbouring allele.
+Pedigree data and simulations help separate three questions. How
+often can two variants travel together? Does the composition of the
+tract influence which copy is transmitted? Can the resulting bias
+persist long enough to limit diversity across generations?
 
 Sincerely,
 
