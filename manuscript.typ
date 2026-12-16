@@ -100,10 +100,13 @@ How much more variation should we expect in the Antarctic lanternfish
 (_Spea bombifrons_)? The fish may outnumber the toad by a factor of
 sixteen million. Yet in the individual we examined from each species,
 the two genome copies differ at about one in 65 aligned core sites.
-Both species are near the high end of vertebrate diversity. Across
-vertebrates, heterozygosity tends to rise with census size, but much
-more slowly. This narrow range of diversity across species of vastly
-different abundances is Lewontin's paradox @lewontin1974.
+Across the 275 vertebrate taxa in our survey, heterozygosity tends
+to rise with census size, but varies far less than abundance does.
+That mismatch is Lewontin's paradox @lewontin1974.
+
+Most vertebrates with small census populations have low heterozygosity,
+though some are highly diverse. The five most abundant species in
+the survey, all fishes, fall within a narrow band of high heterozygosity.
 
 Census size $N_c$ counts individuals. Effective population size
 $N_e$ measures the strength of drift by comparison with an ideal
@@ -141,10 +144,8 @@ trillion) @yang2026.
   come from separate fits that allow heterozygosity to keep rising.],
 ) <fig_pi_vs_nc>
 
-Most species with census sizes similar to the toad's have much
-lower heterozygosity (@fig_pi_vs_nc). High heterozygosity becomes
-more common as census size increases. Yet none of the five most
-abundant species, all fishes, is more diverse than the toad.
+High heterozygosity becomes more common as census size increases
+(@fig_pi_vs_nc).
 
 To compare a typical species with an unusually diverse one at the
 same census size, we estimated the median and 99th percentile of
