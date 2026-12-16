@@ -651,20 +651,21 @@ pseudoselection at a GC-conserving passenger”).
 The plains spadefoot toad and the Antarctic lanternfish differ roughly
 sixteen millionfold in estimated abundance. Yet in each individual,
 about 38 of every 10,000 aligned core sites differ by A versus T or C
-versus G. Their resemblance extends to variation that a direct
-preference for G or C leaves unexplained.
+versus G. Their resemblance extends to this GC-conserving variation,
+which a direct preference for G or C leaves unexplained.
 
 Across the broader range of census sizes, the median of each
-component rises faster than its 99th percentile. The contrast
-depends on a few species. Restricting the comparison to taxa with
-at least ten million individuals brings the two slopes for total heterozygosity
-close together. Demographic history and background selection
+component rises faster than its 99th percentile. This
+median–99th-percentile contrast depends on a few species.
+Restricting the comparison to taxa with at least ten million
+individuals brings the median and 99th-percentile slopes for total
+heterozygosity close together. Demographic history and background selection
 could make both components rise together.
 
-What could link them during repair? Under the human tract-length
-model, a tract covering an A/T or C/G difference reaches a
-GC-changing neighbour about twice as often as random spacing
-predicts. Where phase is resolved, we can see which alleles
+What could link the two components during repair? Under the human
+tract-length model, a tract covering an A/T or C/G difference
+reaches a GC-changing neighbour about twice as often as random
+spacing predicts. Where phase is resolved, we can see which alleles
 lie together. An offspring can inherit A together with G even if
 only G has a direct advantage. The two-marker pedigree counts
 therefore cannot distinguish bias at one mismatch from a preference
@@ -675,9 +676,10 @@ A preference for GC-richer tracts makes a further prediction.
 With the focal mismatch and marker spacing held fixed, changing
 which chromosome carries the surrounding G and C alleles could
 alter transmission beyond what mismatch-specific bias and joint
-copying predict (@fig_repair). Events would have to be identified
-independently of the passenger outcome, accounting for break
-initiation, donor orientation, mismatch context and event detection.
+copying predict (@fig_repair). Tests of this prediction would require
+events identified independently of the passenger outcome, accounting
+for break initiation, donor orientation, mismatch context and event
+detection.
 In yeast crossovers the terminal mismatches were more informative
 than total GC content @lesecque2013. To attribute an effect to D-loop
 persistence we would also need to measure how long the intermediate
@@ -686,20 +688,21 @@ remains paired after synthesis begins.
 
 One mouse study found no aggregate GC bias in noncrossovers
 involving several SNPs @li2019. #cite(<gergelits2021>, form: "prose")
-found substantial bias in both single- and multi-SNP noncrossovers
-and noted that past GC bias in the surrounding sequence and hotspot
-ascertainment complicate the comparison. Long-read primate and human
+by contrast found substantial bias in both single- and multi-SNP
+noncrossovers and noted that historical GC bias in the surrounding
+sequence and hotspot ascertainment complicate the comparison. Long-read primate and human
 sperm data also show bias in multi-variant events @porsborg2025.
 
 #cite(<schweiger2026>, form: "prose") report 60.7% GC bias among
 1,815 converted SNPs in 1,692 human sperm noncrossovers. The
-estimate is 65.7% for converted SNPs in noncrossover reads overlapping
-a DSB–PRDM9 motif ($n = 841$) and 62.3% in multi-SNP tracts
-($n = 218$ converted SNPs, 95% CI 55.7--68.6%). Both whole-tract
-preference and mismatch processing could produce these observations.
-An apparently pre-meiotic component shows little evidence of GC bias.
-The choice of events therefore affects the bias estimate used in the
-population model.
+corresponding estimate is 65.7% for converted SNPs in noncrossover
+reads overlapping a DSB–PRDM9 motif ($n = 841$) and 62.3% in
+multi-SNP tracts ($n = 218$ converted SNPs, 95% CI 55.7--68.6%).
+Both whole-tract preference and mismatch processing could produce
+these observations. The same study also identifies an apparently
+pre-meiotic component with little evidence of GC bias. The choice of
+events therefore affects the bias estimate used in the population
+model.
 
 The strength of the effect over many generations depends on how
 long the alleles remain associated. Gene conversion can carry an
