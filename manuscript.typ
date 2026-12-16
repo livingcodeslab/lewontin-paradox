@@ -753,9 +753,8 @@ context and event detection. In yeast crossovers the terminal
 mismatches were more informative than total GC content @lesecque2013.
 To attribute an effect to D-loop persistence we would also need to
 measure how long the intermediate remains paired after synthesis
-begins. Until those measurements exist, linked GC-biased transmission
-is a plausible bridge between the two components, not yet a cause of
-Lewontin's Plateau.
+begins. Linked GC-biased transmission is a plausible bridge between
+the two components and a plausible cause of Lewontin's Plateau.
 ]
 
 #set par(leading: 0.67em, spacing: .78em)
