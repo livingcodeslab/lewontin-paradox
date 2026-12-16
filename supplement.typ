@@ -393,29 +393,29 @@ write $Q$ for the transient pair transition matrix and $rho$ for the
 stationary weights of a random pair. The expected coalescence time is
 $ E[T] = sum_(t >= 0) rho^T Q^t 1. $
 If every transient state has one-step coalescence probability
-$c_i = 1 - sum_j Q_(i j)$ in $[epsilon^2 \/ M, (1+s k)\/(epsilon M)]$,
+$c_i = 1 - sum_j Q_(i j)$ in $[epsilon^2 \/ M, (1+b)\/(epsilon M)]$,
 the survival probability $S_t = rho^T Q^t 1$ obeys
 $S_(t+1) <= (1 - epsilon^2\/M) S_t$ and, when
-$(1+s k)\/(epsilon M) <= 1$, also
-$S_(t+1) >= (1 - (1+s k)\/(epsilon M)) S_t$. Summing the geometric
+$(1+b)\/(epsilon M) <= 1$, also
+$S_(t+1) >= (1 - (1+b)\/(epsilon M)) S_t$. Summing the geometric
 series gives
-$ epsilon M \/ (1+s k) <= E[T] <= M \/ epsilon^2. $
-When $(1+s k)\/(epsilon M) > 1$ the lower bound is trivial because
+$ epsilon M \/ (1+b) <= E[T] <= M \/ epsilon^2. $
+When $(1+b)\/(epsilon M) > 1$ the lower bound is trivial because
 $E[T] >= 1$. `TwoLocusCoalescence.lean` formalises this absorption
 argument.
 
 For a pair block in `passenger_reference.py`, let $i$ be the parental
-S count, $q=i\/M$, and let $a,b$ be the conditional parental-S
+S count, $q=i\/M$, and let $a_0,a_1$ be the conditional parental-S
 probabilities for the two sampled lineages. The block is
-$ C = 1\/M + (a-q)(b-q)\/(M q(1-q)) = (a b \/ q + (1-a)(1-b)\/(1-q))\/M. $
-From $|a-b| <= 1-2 epsilon$ and $0 <= a, b <= 1$,
-$ a b + (1-a)(1-b) >= epsilon^2, $
+$ C = 1\/M + (a_0-q)(a_1-q)\/(M q(1-q)) = (a_0 a_1 \/ q + (1-a_0)(1-a_1)\/(1-q))\/M. $
+From $|a_0-a_1| <= 1-2 epsilon$ and $0 <= a_0, a_1 <= 1$,
+$ a_0 a_1 + (1-a_0)(1-a_1) >= epsilon^2, $
 which gives the lower step bound because $1\/q >= 1$ and
 $1\/(1-q) >= 1$. From
-$(a-q)^2 <= q(1-q)(1-epsilon)\/epsilon$ and the same for $b$,
+$(a_0-q)^2 <= q(1-q)(1-epsilon)\/epsilon$ and the same for $a_1$,
 using $x y <= (x^2+y^2)\/2$ gives
-$ (a-q)(b-q) <= q(1-q)(1-epsilon)\/epsilon, $
-which gives $C <= 1\/(epsilon M) <= (1+s k)\/(epsilon M)$.
+$ (a_0-q)(a_1-q) <= q(1-q)(1-epsilon)\/epsilon, $
+which gives $C <= 1\/(epsilon M) <= (1+b)\/(epsilon M)$.
 `verify_bounds.py` checks these structural inequalities and the two
 step bounds against `passenger_reference.py` on deterministic and
 random parameter sets and checks the final solver values; no

@@ -645,11 +645,17 @@ In a two-locus model with strong bias, mean time to common ancestry
 is 0.798 of the neutral expectation at 256 gene copies and 0.794 at
 512. The reduction stays near 20% even as the time available for
 mutation nearly doubles (Supplementary theory, “Linked
-pseudoselection at a GC-conserving passenger”). Across this model,
-the expected coalescence time is bounded between
-$epsilon M \/ (1 + s k)$ and $M \/ epsilon^2$, where
-$epsilon = min(alpha, beta, 1-alpha, 1-beta)$ (Supplementary theory,
-“Two-locus coalescence-time bound”). For fixed rates with
+pseudoselection at a GC-conserving passenger”). Let $M$ be the number of
+gene copies, $b$ the strength of marker drive transmitted to a
+GC-conserving passenger, and
+$epsilon = min(alpha, beta, 1-alpha, 1-beta)$ the mutation margin for
+marker mutation rates $alpha$ ($S arrow W$) and $beta$ ($W arrow S$).
+Provided each pair state's one-step coalescence probability lies
+between $epsilon^2 \/ M$ and $(1+b) \/ (epsilon M)$, as checked
+against the model's exact solver in Supplementary theory, expected
+coalescence time is bounded between $epsilon M \/ (1+b)$ and
+$M \/ epsilon^2$ (Supplementary theory, “Two-locus coalescence-time
+bound”). For fixed rates with
 $epsilon > 0$, linked transmission therefore changes the coefficient
 relating genealogical time to copy number but does not impose a finite
 ceiling on that time. The same bound holds for symmetric four-nucleotide
@@ -727,10 +733,10 @@ within-species heterozygosity, biased transmission would have to
 offset the extra time for mutation in larger populations even as
 recombination changes which alleles travel together. The two-locus
 coalescence-time bound makes this requirement explicit: at fixed
-rates, expected genealogical time remains between $epsilon M \/(1 +
-s k)$ and $M \/ epsilon^2$, so linked transmission alone cannot
-cap genealogical time as copy number grows (Supplementary theory,
-“Two-locus coalescence-time bound”).
+rates, linked transmission changes the proportionality between
+genealogical time and copy number but cannot cap genealogical time
+as copy number grows (Supplementary theory, “Two-locus
+coalescence-time bound”).
 
 #set par(leading: 0.67em, spacing: .78em)
 #pagebreak(weak: true)
