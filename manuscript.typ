@@ -469,11 +469,12 @@ discrepancy therefore depends on that uncertainty.
 
 == The two components of diversity rise together
 
-In 192 taxa that pass the alignment screen, the phylogenetically
-adjusted log–log slopes against census size are $+0.131$ for
-GC-changing and $+0.125$ for GC-conserving diversity. Biased
-transmission, shared demography and background selection could
-each shorten genealogies for both components.
+Among the 192 taxa that pass the alignment screen, the
+phylogenetically adjusted log–log slopes of both components against
+census size are similar: $+0.131$ for GC-changing and $+0.125$ for
+GC-conserving diversity. Biased transmission, shared demography and
+background selection could each shorten genealogies for both
+components.
 
 Do these species span the predicted transition near 178,000?
 In fishes, mammals and birds, GC-changing diversity rises almost
@@ -520,10 +521,10 @@ on opposite sides, adding $K(a)$ and $K(b)$ counts tracts reaching
 both neighbours twice. Subtracting $q_"both" = K(a+b)$ gives
 $q_"any" = K(a) + K(b) - K(a+b)$.
 
-Two G or C alleles on the same chromosome each add to its GC count.
-On opposite chromosomes their contributions cancel. A tract can
-also reach multiple W/S sites on one side, so $q_"both"$ gives a
-lower bound on the probability of reaching multiple W/S sites.
+Two S alleles on the same chromosome each add to its GC count; on
+opposite chromosomes their contributions cancel. Because a tract can
+also reach multiple W/S sites on one side, $q_"both"$ gives a lower
+bound on the probability of reaching multiple W/S sites.
 
 All 514 entries have a higher probability of reaching both neighbours
 than random spacing predicts. The median is 0.213 (quartiles 0.179
@@ -535,8 +536,9 @@ _Electrona_ it is 0.335 against 0.164.
 
 With short tracts alone, the median probability of reaching both
 neighbours is 0.110. Allowing just 2% of events to have long tracts
-raises it to 0.375. Using opposite ends of the distance bins in
-the primary model gives 0.190 and 0.241 (Supplementary results).
+raises it to 0.375. Under the primary tract model, using the lower
+and upper integer ends of the distance bins gives $q_"both"$ values
+of 0.190 and 0.241, respectively (Supplementary results).
 
 == Which allele shares the GC-richer tract?
 
@@ -544,16 +546,18 @@ Spacing tells us which sites could be copied together. Phase tells
 us which alleles would travel together.
 
 We compared 125 pairs with haplotype labels (15 maternal/paternal and
-110 haplotype 1/2) with copies in which we shuffled phase locally.
-This preserves the positions of variants, regional GC counts and
-the genotype at the focal site (@fig_exposure).
+110 haplotype 1/2) with phase-shuffled copies. Local shuffling
+preserves the positions of variants, regional GC counts and the
+genotype at the focal site (@fig_exposure).
 
-For tract $T$ covering site $i$, let $D_i$ denote the excess GC
-count on the chromosome carrying the focal allele. Positive values
-favour that chromosome under the tract rule. The sign response
+For tract $T$ covering site $i$, let $D_i$ be the GC count on the
+chromosome carrying the focal allele minus that on the other
+chromosome. Positive values favour the focal chromosome under the
+tract rule. The sign response
 $B_i = P(D_i > 0 | i in T) - P(D_i < 0 | i in T)$ measures the
 balance of the two directions. The linear response $B_i^"lin"$
-retains the magnitude of the count difference within the alignment.
+retains the magnitude of the GC-count difference rather than only
+its sign.
 
 #figure(
   placement: top,
@@ -570,24 +574,27 @@ retains the magnitude of the count difference within the alignment.
   eligible for the sign calculation (right).],
 ) <fig_exposure>
 
-At A/T and C/G sites either allele gives the same $|B_i|$.
-Within entries we averaged $|B_i|$ over sites. The median across
-entries is 0.222. We also calculated the mean of $B_i^2$ in each
-entry. Shuffling phase barely changes its median (0.1004 versus
-0.0999) or its correlation with local W/S density (Spearman
+At A/T and C/G sites, both alleles contribute the same number of G
+or C bases, so either focal allele gives the same $|B_i|$. Within
+entries we averaged $|B_i|$ over sites; the median across entries is
+0.222. We also calculated the mean of $B_i^2$ in each entry. Its
+median is 0.1004 under observed phase and 0.0999 after shuffling, and
+its correlation with local W/S density barely changes (Spearman
 $rho = 0.870$ versus $0.859$).
 
 #block(breakable: false)[
 *Can W lie on the GC-richer stretch?* When W is the focal allele,
 a positive $B_i$ predicts a reversal of the single-site preference.
-We estimated $B_i$ at sites with enough complete tracts (median
-retention 53%). Predicted reversals occur at a median 2.30% of
-W/S sites versus 2.27% after shuffling.
+We estimated $B_i$ at sites with enough complete tracts (median 53%
+of W/S sites retained). Predicted reversals occur at a median 2.30%
+of W/S sites versus 2.27% after shuffling.
 ]
 
-Only 51 of 125 entries exceed their shuffled values. For $B_i^"lin"$
-across all callable W/S sites, the medians are 7.41% and 7.34%,
-with 44 entries above their shuffled values.
+For the sign response, 51 of 125 entries exceed their shuffled
+values. For $B_i^"lin"$ across all callable W/S sites, the fraction
+with a positive W-oriented response has observed and shuffled medians
+of 7.41% and 7.34%, respectively; 44 entries exceed their shuffled
+values.
 
 *Does S tend to lie beside other G or C alleles?* Removing the
 focal W contribution ($-1$) and reversing the sign to view the
@@ -601,8 +608,9 @@ block bootstrap intervals lie above zero in every available alignment
 direction. Five lie below zero and 19 are unresolved.
 
 The excess is greater where fewer sites have enough complete tracts
-($rho = -0.560$). Restricting both comparisons to those sites nearly
-halves the median to 0.00459, with 113 of 125 entries still positive.
+($rho = -0.560$). Restricting the observed and shuffled estimates to
+those sites nearly halves the median to 0.00459, with 113 of 125
+entries still positive.
 Shared ancestry, clustered mutation, regional GC structure or assembly
 error could also produce this pattern.
 
@@ -618,9 +626,9 @@ versus 3.27%, 11.9% retained).
 
 In Icelandic pedigrees @palsson2025 we identified 459 noncrossovers
 in which a W/S marker and a GC-conserving marker were copied
-together. Offspring inherited the GC-conserving allele linked to S
-in 286 events. By requiring joint copying we had simply counted
-the 286 transmissions of S.
+together. Because joint copying was required, the 286 offspring
+inheriting the GC-conserving allele linked to S are simply the events
+that transmitted S.
 
 We then used a different selection rule. In 33 events with three
 informative markers, both outer W/S markers were copied together.
