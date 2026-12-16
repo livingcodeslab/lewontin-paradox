@@ -69,8 +69,9 @@
   Lewontin’s Plateau. Its recurrence across vertebrates suggests a shared
   molecular cause. We investigate GC-biased gene conversion as one
   explanation. Adding this bias to neutral theory can explain why
-  diversity levels off at sites where G or C competes with A or T. Yet we
-  see a similar pattern at sites where neither allele changes GC content.
+  diversity levels off at sites where G or C competes with A or T. Yet the
+  same genomes show a shallow upper edge at sites where neither allele
+  changes GC content.
   Gene conversion copies tracts, so a bias favouring GC-rich sequence can
   also carry neighbouring alleles that contribute nothing to it. Repeated
   across the genome, such events could produce linked selection favouring
@@ -87,14 +88,15 @@ At any one position in the genome, the two copies an individual
 inherits trace back to a common ancestor. The longer the two
 lineages have been separate, the more time mutations have had to
 accumulate along each. At neutral sites in a diploid population at
-equilibrium, expected pairwise diversity is
+equilibrium, expected pairwise diversity $pi$, the fraction of
+differences between two genome copies, is
 $pi = frac(4 N_e mu, 1 + 4 N_e mu)$, where $N_e$ is the effective
 population size and $mu$ is the mutation rate per site per
 generation. At the low diversity typical of most species, this is
-approximately $pi approx 4 N_e mu$. Replacing
-$N_e$ with census size $N_c$ gives the naive neutral expectation
-$pi approx 4 N_c mu$: at a fixed mutation rate, diversity would then
-rise in direct proportion to abundance.
+approximately $pi approx 4 N_e mu$. Using census size $N_c$ in place
+of $N_e$ gives the neutral expectation $pi approx 4 N_c mu$: at a
+fixed mutation rate, diversity would then rise in direct proportion
+to abundance.
 
 An estimated 8.83 trillion Antarctic lanternfish
 (_Electrona antarctica_) outnumber roughly 550,000 plains spadefoot
@@ -109,13 +111,15 @@ though some are highly diverse. The five most abundant species in
 the survey, all fishes, fall within a narrow band of high heterozygosity.
 
 How much diversity should a species of a given abundance have?
-We can infer long-term effective population size from heterozygosity
-if we assume a mutation rate and the neutral relationship above.
-That estimate already contains the diversity we are trying to explain.
-We instead compare heterozygosity with independently estimated census
-sizes. A census counts individuals alive today. The time their genome
-copies have spent evolving apart depends on how many individuals
-reproduced and how population size changed over generations.
+Inferring long-term effective population size from heterozygosity
+would assume a mutation rate and the neutral relationship above, and
+would reuse the diversity we are trying to explain. We therefore
+compare heterozygosity with independently estimated census sizes, as
+Buffalo @buffalo2021 did across metazoans. Census size is a proxy for
+effective size, not a direct estimate: a census counts individuals
+alive today, whereas the time their genome copies have spent evolving
+apart depends on how many individuals reproduced and how population
+size changed over generations.
 
 After a population expands, diversity can take a long time to reach
 the level expected for its new size @charlesworth2022. Selection can
