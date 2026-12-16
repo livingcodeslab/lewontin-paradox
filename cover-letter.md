@@ -17,7 +17,7 @@ remains unconfirmed.
 
 We ask whether recombination could generate such a limit. Once DNA
 synthesis begins during noncrossover repair, a GC-richer donor might
-support longer-lived pairing and thereby favor linked alleles. An
+support longer-lived pairing and thereby favour linked alleles. An
 isolated-site calculation shows how mutation and biased transmission
 can bound expected heterozygosity at a GC-changing polymorphism.
 
@@ -25,7 +25,7 @@ Paired assemblies let us examine which variants would share a tract.
 Under a human tract-length model, the median probability of spanning
 GC-changing differences on both sides of a GC-conserving variant was
 0.213 across 514 entries, compared with 0.088 under random spacing.
-Neighboring GC alleles showed modest excess reinforcement in 112 of
+Neighbouring GC alleles showed modest excess reinforcement in 112 of
 125 haplotype-labelled entries. Reversals of the single-site prediction
 showed no consistent enrichment.
 

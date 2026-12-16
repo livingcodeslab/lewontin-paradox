@@ -3,11 +3,22 @@
 // argument is in the Lean 4 library at lean/src/LewontinParadox/.
 
 #set page(paper: "us-letter", margin: (x: 0.95in, y: 0.95in), numbering: "1")
+#set document(title: [Lewontin’s Plateau], author: ("Erik Garrison", "Shuo Cao", "Farnaz Salehi"))
+#set page(header: context {
+  if counter(page).get().first() > 1 {
+    set text(size: 8.5pt, fill: luma(78))
+    [#emph[Lewontin’s Plateau]#h(1fr)Garrison, Cao and Salehi]
+    v(4pt)
+    line(length: 100%, stroke: 0.4pt + luma(178))
+  }
+})
 #set text(font: "New Computer Modern", size: 11pt)
-#set par(justify: true, leading: 0.72em, first-line-indent: 1.2em, spacing: 0.8em)
+#set par(justify: true, leading: 0.72em, first-line-indent: 1.2em, spacing: 0.85em)
 #set heading(numbering: "1.")
-#show heading: set text(weight: "bold", size: 12pt)
-#show heading: it => v(0.6em) + it + v(0.3em)
+#show heading.where(level: 1): set text(size: 13pt, weight: "bold")
+#show heading.where(level: 2): set text(size: 11.5pt, weight: "bold")
+#show heading: set text(hyphenate: false)
+#show heading: set block(above: 1.25em, below: 0.65em, sticky: true)
 
 #show link: it => text(fill: rgb("#1a5276"), it)
 
@@ -18,10 +29,13 @@
 #show figure.where(kind: table): set figure(supplement: [Table])
 
 #show figure.caption: set par(justify: false, first-line-indent: 0em, leading: 0.6em)
-#show figure.caption: it => align(left, it)
+#show figure.caption: it => align(left)[
+  #strong[#it.supplement~#it.counter.display(it.numbering):] #it.body
+]
+#show figure.caption: set text(hyphenate: false)
 
 #align(center)[
-  #text(size: 16pt, weight: "bold")[
+  #text(size: 19pt, weight: "bold")[
     Lewontin's Plateau
   ]
   #v(0.5em)
@@ -31,15 +45,18 @@
     Department of Genetics, Genomics and Informatics, University of Tennessee
     Health Science Center, Memphis, TN, USA
   ]
-  #v(0.2em)
-  #text(size: 9pt, fill: luma(90))[
-    Correspondence: E. Garrison (ORCID 0000-0003-3821-631X), egarris5\@uthsc.edu.
-    Lean 4 formalisation: #link("https://github.com/livingcodeslab/lewontin-paradox")[github.com/livingcodeslab/lewontin-paradox]
+  #v(0.35em)
+  #text(size: 9pt, fill: luma(65))[
+    Correspondence: E. Garrison, #link("mailto:egarris5@uthsc.edu")[egarris5\@uthsc.edu] #h(0.22em) · #h(0.22em)
+    #link("https://orcid.org/0000-0003-3821-631X")[ORCID 0000-0003-3821-631X] #h(0.22em) · #h(0.22em)
+    #link("https://github.com/livingcodeslab/lewontin-paradox")[Code and Lean 4]
   ]
 ]
 #v(0.6em)
 
-#block(inset: (x: 0.6em, y: 0.4em), stroke: (left: 1.5pt + luma(40)))[
+#block(width: 100%, inset: (y: 0.7em), stroke: (top: 0.5pt + luma(130)))[
+  #set text(size: 10.5pt)
+  #set par(first-line-indent: 0pt, spacing: 0.96em)
   *Abstract.* The plains spadefoot toad and Antarctic lanternfish differ
   roughly sixteen millionfold in estimated abundance, yet both have
   about 1.5% heterozygosity in their aligned genome cores. Across 275
@@ -66,7 +83,7 @@
   Whether linked transmission can limit total diversity remains open.
 ]
 
-#text(size: 9pt, fill: luma(90))[Keywords: Lewontin’s paradox; heterozygosity; pangenomics; population size; GC-biased gene conversion; genetic linkage]
+#text(size: 9pt, fill: luma(60))[*Keywords*#h(0.4em)Lewontin’s paradox; heterozygosity; pangenomics; population size; GC-biased gene conversion; genetic linkage]
 
 = Introduction
 
@@ -121,12 +138,14 @@ conversion favours S. Conversion covers the site with probability $u$
 per generation; among covered events, the chance of transmitting S
 exceeds one half by $delta$. At stationarity of the mean, our fixed-rate
 model gives an $N_e$-independent bound on expected W/S-site
-heterozygosity: $E[H_(W\/S)] <= mu_(S arrow W) \/ (u delta)$. We derive
-the bound below.
+heterozygosity
+$ E[H_(W\/S)] <= frac(mu_(S arrow W), u delta). $
+We derive the bound below.
 
 To illustrate a possible transition from a neutral rise to a limit in
 total heterozygosity, we use the descriptive curve
-$H(x) = 4 mu x \/ (1 + 4 mu x \/ A)$. It follows $4 mu x$ at small $x$
+$ H(x) = frac(4 mu x, 1 + (4 mu x) \/ A). $
+It follows $4 mu x$ at small $x$
 and approaches the fitted height $A$ at large $x$. In @fig_pi_vs_nc we
 set $x = N_c$, substituting estimated census size for effective size.
 That substitution can shift the apparent bend. The isolated-site bound
@@ -192,7 +211,7 @@ The shallow upper edge extends to GC-conserving differences. Among the
 256 entries with $N_c >= 10^4$, the log–log slope for GC-conserving
 (A/T or C/G) diversity falls from 0.150 at the median to 0.018 at the
 99th percentile. For GC-changing (W/S) diversity it falls from 0.114 to
-0.003 (Supplementary results). All these quantile fits are exploratory
+0.003 (Supplementary Table S21). All these quantile fits are exploratory
 and omit phylogenetic covariance. The component fits are an internal
 check: their slopes and the total slope come from separate regressions
 on the same genomes and are neither additive nor independent replications.
@@ -239,13 +258,16 @@ and ordinary co-copying, could also favour a GC-conserving passenger
 or even W (@fig_repair).
 
 #figure(
+  placement: top,
+  gap: 1.2em,
   image("results/vgp500/v1/figs/fig02_theory.pdf", width: 100%),
-  caption: [A physical hypothesis for tract-level GC-biased transmission.
+  caption: [#set text(size: 9.85pt)
+  A physical hypothesis for tract-level GC-biased transmission.
   _A:_ resected-end invasion, synthesis, D-loop disassembly and
   reinvasion, followed by annealing and noncrossover repair; branch
   migration and Holliday-junction resolution are the related
   crossover pathway. Strand polarity and the recipient, donor and newly
-  synthesized DNA are distinguished. Pathway after
+  synthesised DNA are distinguished. Pathway after
   #cite(<ahuja2021>, form: "prose").
   _B:_ lower- and higher-GC donor extensions have three and five G·C
   pairs in the nine-base copied segment. Gold marks the GC-conserving
@@ -282,6 +304,7 @@ residence during migration @karymov2008; RAD51 and DMC1 tolerate
 mismatches differently depending on identity, position and distribution
 @borgogno2016 @luo2021 @xu2021.
 
+#block(breakable: false)[
 GC-rich pairing may stabilise intermediates even as GC-rich duplexes
 resist opening for invasion. In human DMC1 and RAD51 studies, substrate
 GC can affect homologous pairing and productive strand exchange
@@ -291,6 +314,7 @@ bias reflects the whole pathway; its sign needs testing. Equal-length,
 gap-free homologues differing only at A/T or C/G sites can have identical
 GC counts; direction then requires an independently motivated asymmetry,
 perhaps in sequence order.
+]
 
 Let $T_D$ measure time from extension initiation ($t = 0$) to D-loop
 disruption. For parental sequences, phase and event conditions $C$
@@ -304,10 +328,10 @@ define the predictor through the survival outcome itself.
 
 For each inherited sequence $H$, normalise the probability weight
 $w(H | C)$ of the repair histories producing it:
-$ P(H | C) = w(H | C) \/ sum_(H') w(H' | C). $
+$ P(H | C) = frac(w(H | C), sum_(H') w(H' | C)). $
 Transmission of S at a covered W/S heterozygote $i$ has probability
-$ b_i(C) = sum_(H: H_i in {"G","C"}) P(H | C). $
-Averaging $b_i(C)$ over sampled contexts gives $b$ and conditional
+$ b_(i)(C) = sum_(H: H_i in {"G","C"}) P(H | C). $
+Averaging $b_(i)(C)$ over sampled contexts gives $b$ and conditional
 excess $delta = b - 1/2$. With one informative difference, the alternatives reduce to W and
 S: the analytically tractable marginal limit of the physical model.
 Unbiased conversion can change associations among
@@ -324,8 +348,8 @@ $ E[Delta f] = mu_(S arrow W)(1-E[f]) - mu_(W arrow S)E[f]
       - 2 u delta E[f(1-f)]. $
 At stationarity of the mean, with $u delta > 0$ and zero-mean sampling
 noise conditional on $f$,
-$ E[2 f(1-f)] = [mu_(S arrow W) - (mu_(S arrow W) + mu_(W arrow S)) E[f]]
-      \/ (u delta) <= mu_(S arrow W) \/ (u delta). $
+$ E[2 f(1-f)] = frac(mu_(S arrow W) - (mu_(S arrow W) + mu_(W arrow S)) E[f], u delta)
+      <= frac(mu_(S arrow W), u delta). $
 Lean verifies this implication on a finite state space. The
 $N_e$-independent bound concerns expected W/S-site heterozygosity at
 these rates, not individual generations, all species or total diversity.
@@ -495,6 +519,7 @@ versus 4.23%; 19.8% of W/S sites retained) and _Electrona_ (3.17%
 versus 3.27%; 11.9% retained).
 
 #figure(
+  placement: top,
   image("results/vgp500/v1/figs/fig05_exposure.pdf", width: 100%),
   caption: [Local phase and modelled tract exposure in 125 haplotype-labelled
   pairs under the human tract mixture. _A–C:_ blue shows observed phase,
@@ -540,7 +565,6 @@ at 512. Doubling the number of copies scarcely changed the proportional
 reduction (Supplementary theory, “Linked pseudoselection at a
 GC-conserving passenger”).
 
-#pagebreak(weak: true)
 = Discussion
 
 The empirical question is whether Lewontin's Plateau reflects a limit
@@ -568,6 +592,7 @@ average away across generations. Shared demography and background
 selection could also produce similar diversity slopes across
 nucleotide classes.
 
+#block(breakable: false)[
 Does tract composition itself affect transmission? The prediction in
 @fig_repair is that changing phase can reverse which passenger is
 favoured. A test of the additional contribution of tract composition
@@ -579,6 +604,7 @@ event detection. In yeast crossovers, terminal mismatches were more
 informative than total GC content @lesecque2013. Identifying D-loop
 persistence as the mediator would additionally require a measure of
 intermediate stability after synthesis begins.
+]
 
 Multi-variant conversion measurements bear directly on this regime,
 but the observations are not uniform. A high-resolution mouse study
@@ -610,6 +636,7 @@ effective population size grows, even as recombination changes which
 alleles travel together.
 
 #pagebreak(weak: true)
+#set par(leading: 0.67em, spacing: .78em)
 = Methods
 
 == Notation
@@ -619,7 +646,7 @@ $N_(e,c o) = pi_(c o) \/ (4 mu_(c o))$ uses
 $pi_(c o) = (n_(A T) + n_(C G)) \/ n_"aligned"$, and $N_(e,c o r e)$
 restricts it to the orthologous core. By default $mu = mu_(c o) = 10^(-8)$.
 None calibrates demography: tract coupling can affect GC-conserving
-genealogies without direct bias. Model $pi_(W/S) = E[2f(1-f)]$ is
+genealogies without direct bias. Model $pi_(W\/S) = E[2f(1-f)]$ is
 heterozygosity per W/S site; survey $pi_(c h)$ is GC-changing mismatch
 density per aligned core column (@fig_single_site).
 
@@ -651,8 +678,8 @@ excluding windows (amendment A4; `analysis/two_compartment.R`).
 == Census sizes and survey fits
 
 Global census estimates come from bird and land-mammal abundance models
-(#cite(<callaghan2021>, form: "prose")\; #cite(<greenspoon2023>, form: "prose")),
-stock biomass (RAM Legacy v4.63; #cite(<ricard2023>, form: "prose")) divided
+@callaghan2021 @greenspoon2023,
+RAM Legacy v4.63 stock biomass @ricard2023 divided
 by adult mass, and literature totals from IUCN assessments. Mass comes
 from Myhrvold et al. (2015), FishBase, GBIF and targeted literature. We
 record sources, flag conversions and keep sub-global values off the
@@ -682,15 +709,14 @@ ASTRAL-Pro3, 581 tips) matches 512 of 514 named labels after synonym
 reconciliation (99.6%; map with results). Independent contrasts use
 branch lengths in expected substitutions per site; regressions through
 the origin use total core diversity (Supplementary Table S20) and core
-components (192 screened entries; 82 at $N_c > 10^7$). Dated class trees
-serve only the whole-genome sensitivity (mammals: #cite(<upham2019>, form: "prose")\;
-birds: #cite(<mctavish2025>, form: "prose")\; ray-finned fishes:
-#cite(<rabosky2018>, form: "prose")).
+components (192 screened entries; 82 at $N_c > 10^7$). Only the whole-genome
+sensitivity analysis uses dated class trees for mammals @upham2019,
+birds @mctavish2025 and ray-finned fishes @rabosky2018.
 
 == Conversion and the census substitution
 
-Pedigree and autozygous exome conversion rates (#cite(<halldorsson2016>, form: "prose")\;
-#cite(<narasimhan2017>, form: "prose")) are denominator-specific sensitivities,
+Pedigree and autozygous exome conversion rates @halldorsson2016
+@narasimhan2017 are denominator-specific sensitivities,
 not a confidence interval. Coverage $u$ and informative-event GC
 transmission $1/2 + delta$ share ascertainment; $d = u delta$ gives the
 excess per W/S heterozygote per generation without a diploidy factor.
@@ -729,7 +755,7 @@ mask; interleaved contigs are rejected. For core estimates both focal
 sites and neighbours must pass the current-PAF masks. Per-species
 values are conserving-site-weighted means of $q(a,b)$.
 
-The human noncrossover mixture (#cite(<masaki2025>, form: "prose")) has
+The human noncrossover mixture @masaki2025 has
 geometric means 16.9 and 724.7 bp and long-event fraction 0.00525.
 `analysis/tract_opportunity.R` reuses the histogram across length models.
 Event fractions $f_j$ and means $m_j$ give reach
@@ -741,17 +767,20 @@ For flank distances $a$ and $b$, $q_"both" = K(a+b)$ and
 $q_"any" = K(a) + K(b) - K(a+b)$; absent flanks contribute zero. The
 two-sided statistic is a model-based lower bound missing same-side
 multiples.
+
+#block(breakable: false)[
 The Poisson benchmark takes independent exponential flank distances at
-matching whole-genome or core GC-changing heterozygosity $rho$. With
+matching whole-genome or core GC-changing heterozygosity~$rho$. With
 $z_j = rho \/ (rho - log(1 - 1 \/ m_j))$, the any-side and two-sided
 references are $sum_j w_j (2 z_j - z_j^2)$ and $sum_j w_j z_j^2$:
 both flanks share one component. Co-coverage is not transmission and
 uses no plateau parameters. The `?` entry is coloured as a mammal only
 for display.
+]
 
 == Directional exposure and local phase
 
-On the same core masks, orient $D_i(T) = a_i sum_(j in T) s_j$ to W
+On the same core masks, orient $D_(i)(T) = a_i sum_(j in T) s_j$ to W
 ($a_i = -s_i$) at W/S sites and to the query ($a_i = 1$) otherwise:
 $s_j = +1$ for query G/C, $-1$ for target G/C, and zero for GC-conserving
 differences. Sign and bounded responses require tracts within one
@@ -808,7 +837,8 @@ Data and code are listed under Data availability. AI agents implemented
 and ran code under author direction; synthetic permutation tests,
 boundary checks and corrected reruns are documented in `docs/ai-use.md`.
 
-= Funding, acknowledgments, contributions
+#pagebreak(weak: true)
+= Funding, acknowledgements, contributions
 
 E.G. is funded by NSF PPoSS Award #2118709, NIH R01HG013618,
 U01HG013760, U01DA057530, U41HG010972, and R01HG013017; computational
@@ -850,8 +880,8 @@ and the availability of intermediate files.
 
 = References
 
-#text(size: 9pt)[
-  #set par(leading: .55em, spacing: .44em)
+#text(size: 9.65pt)[
+  #set par(justify: false, first-line-indent: 0pt, hanging-indent: 1.25em, leading: .61em, spacing: 1em)
   // Typst 0.15 renamed the CSE name-year style; support both 0.14 and 0.15.
   #let cse-style = if sys.version >= version(0, 15) { "cse-name-year" } else { "council-of-science-editors-author-date" }
   #bibliography("references.bib", style: cse-style, full: true, title: none)

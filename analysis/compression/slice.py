@@ -11,9 +11,9 @@ UNITS = [
     ("physical_model", "= A physical model of biased transmission",
      "= Linked variation: opportunity, phase and transmission", 720),
     ("linked", "= Linked variation: opportunity, phase and transmission",
-     "#pagebreak(weak: true)\n= Discussion", 950),
-    ("discussion", "= Discussion", "#pagebreak(weak: true)\n= Methods", 570),
-    ("methods", "= Methods", "= Funding, acknowledgments, contributions", 950),
+     "\n= Discussion", 950),
+    ("discussion", "= Discussion", "\n= Methods", 570),
+    ("methods", "= Methods", "\n= Funding,", 950),
 ]
 
 FIG_RE = re.compile(r"#figure\(.*?\) <[^>]+>", re.S)

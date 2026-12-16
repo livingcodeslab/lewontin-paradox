@@ -1,6 +1,15 @@
 // Supplementary material for "Lewontin's Plateau"
 // Compile: typst compile supplement.typ
 #set page(paper: "us-letter", margin: (x: 0.95in, y: 0.95in), numbering: "S1")
+#set document(title: [Lewontin’s Plateau—Supplementary material], author: ("Erik Garrison", "Shuo Cao", "Farnaz Salehi"))
+#set page(header: context {
+  if counter(page).get().first() > 1 {
+    set text(size: 8.5pt, fill: luma(78))
+    [#emph[Lewontin’s Plateau]#h(1fr)Supplementary material]
+    v(4pt)
+    line(length: 100%, stroke: 0.4pt + luma(178))
+  }
+})
 #set text(font: "New Computer Modern", size: 10.5pt)
 #set par(leading: .62em)
 #set figure(numbering: n => [S#n])
@@ -8,15 +17,33 @@
 #show figure.where(kind: table): set figure(supplement: [Table], numbering: n => [S#n])
 #show figure.caption: set text(size: 9.5pt)
 #show figure.caption: set par(justify: false, leading: .52em)
-#show figure.caption: it => align(left, it)
-#set table(inset: (x: 4pt, y: 4pt), stroke: .35pt + luma(180))
+#show figure.caption: it => align(left)[
+  #strong[#it.supplement~#it.counter.display(it.numbering):] #it.body
+]
+#show figure.caption: set text(hyphenate: false)
+#set table(inset: (x: 4pt, y: 4pt), stroke: .35pt + luma(180),
+  fill: (_, y) => if y == 0 { luma(242) })
+#show link: set text(fill: rgb("#1a5276"))
+#show heading: set text(hyphenate: false)
 #show table: set text(size: 9pt)
 
 #align(center)[
-  #text(size: 16pt, weight: "bold")[Supplementary material]
-  #v(.3em)
-  #text(size: 11pt)[Garrison, Cao, Salehi—_Lewontin's Plateau_]
+  #text(size: 18pt, weight: "bold")[Lewontin’s Plateau]
+  #v(0.3em)
+  #text(size: 12pt)[Supplementary material]
+  #v(0.3em)
+  #text(size: 10.5pt)[Erik Garrison, Shuo Cao, Farnaz Salehi]
 ]
+#v(0.65em)
+#line(length: 100%, stroke: 0.5pt + luma(150))
+#block[
+  #set text(size: 10pt)
+  #set par(leading: 0.44em, spacing: 0.58em)
+  #show outline.entry.where(level: 1): set text(weight: "bold")
+  #show outline.entry.where(level: 1): set block(above: 1em)
+  #outline(title: none, depth: 2, indent: 1.15em)
+]
+#pagebreak(weak: true)
 
 = Supplementary figures
 
@@ -64,7 +91,7 @@ and S15 uses Buffalo's compilation.
   image("results/vgp500/v1/figs/survey_s04.pdf", width: 100%),
   caption: [Body mass and survey SNV heterozygosity in four vertebrate
   groups. Lines are descriptive least-squares fits on log scales. These fits
-  omit phylogeny. See Supplementary Table S20 for phylogenetically adjusted estimates
+  omit phylogeny. See @tab_pgls for phylogenetically adjusted estimates
   using the core compartment.],
 )
 
@@ -239,7 +266,7 @@ and S15 uses Buffalo's compilation.
 
 Consider one gamete from an `Aa` heterozygote with a conversion tract
 covering the focal site. With no DSB or resolution asymmetry, the DSB
-falls on each homolog with probability $1\/2$, and the uncut homolog is
+falls on each homologue with probability $1\/2$, and the uncut homologue is
 the donor. The gamete carries `A` with probability
 
 $ "P"("A" | "Aa", "conversion") = 1/2 dot 1/4 + 1/2 dot 3/4 = 1/2, $
@@ -260,7 +287,7 @@ A single biased conversion event that favours a tract can also carry linked
 alleles with no GC advantage of their own. The synthetic diagnostics here
 use the exact eight-haplotype chain at $M = 2, 3, 4$
 (`analysis/passenger/passenger_reference.py`). With two W/S flanks and a
-GC-conserving A/T center, the neutral and biased-flank controls give center
+GC-conserving A/T centre, the neutral and biased-flank controls give centre
 heterozygosity $0.0707901$ at $M = 4$; sharing the winning tract gives
 $0.0684876$, a 3.25% reduction. A separate two-locus solver with one W/S
 marker and a permanently GC-conserving passenger gives $0.0696376$ at the
@@ -268,7 +295,7 @@ same $M$ (1.63% reduction); the event rules differ, so these are distinct
 tests.
 
 For the passenger frequency $p$ with expected pre-mutation shift $a(x)$,
-symmetric center mutation $nu$ and $lambda = (1 - 2 nu)^2$, stationarity
+symmetric centre mutation $nu$ and $lambda = (1 - 2 nu)^2$, stationarity
 plus the sampling moments gives
 
 $ [1 - lambda(1 - 1\/M)] H_* = 2 nu(1 - nu) + lambda{2E[(1 - 2p)a] - 2E[a^2]}, $
@@ -283,7 +310,7 @@ and the fair part cancels by exchangeability (`tract_shift`).
 
 In the two-locus stress test (fixed synthetic rates $s = 0.25$,
 $alpha = 0.125$, $beta = 0.0625$, $nu = 0.01$), the neutral and
-biased-flank controls give mean center pair-coalescence time $T = M$
+biased-flank controls give mean centre pair-coalescence time $T = M$
 exactly; full coupling at $M = 256$ gives $T\/M = 0.798$ ($T$ falls 20.2%
 while $H_*$ at $nu = 0.01$ falls 1.79%), and $T$ keeps growing nearly
 linearly ($T\/M = 0.794$ at $M = 512$). These rates are stress tests: with
@@ -294,7 +321,7 @@ $k = K(d)$ from the human tract-length mixture gives $T\/M$ from $0.818$ at
 passenger GC-conserving; real nucleotides that switch GC class are not
 covered. Forward simulation of the original eight-haplotype rule (M = 4 to 64,
 fixture rates, 300 replicates, replicate-level standard errors) gives linked
-center-diversity reductions of 6.2% (M = 8), 9.9% (M = 16), 9.4% (M = 32)
+centre-diversity reductions of 6.2% (M = 8), 9.9% (M = 16), 9.4% (M = 32)
 and 7.0% (M = 64) relative to neutral, with the exact M = 4 values as the
 reference (neutral 0.07079, gBGC control 0.07079, linked 0.06849). At
 M = 64, extrapolating $H_* / (2 nu)$ to $nu = 0$ recovers the neutral T = 64.21
@@ -307,10 +334,10 @@ histogram. The distances came from the assemblies. The rates were
 synthetic ($M = 32$, $u = 0.25$, $delta = 0.25$, $alpha = 0.125$,
 $beta = 0.0625$, $nu = 0.01$), with no additional recombination step.
 Each distance pair used 20 replicates per arm. We used one random seed
-per draw and shared it across arms. Mean center heterozygosity was
-0.28423 under neutrality, 0.28463 with biased flanks and fair center
-transmission, and 0.28151 when the center followed the winning tract.
-Linked transmission reduced center heterozygosity by 1.10% relative
+per draw and shared it across arms. Mean centre heterozygosity was
+0.28423 under neutrality, 0.28463 with biased flanks and fair centre
+transmission, and 0.28151 when the centre followed the winning tract.
+Linked transmission reduced centre heterozygosity by 1.10% relative
 to the biased-flank control (paired difference $-0.00312$, Monte Carlo
 SE 0.00058) and by 0.96% relative to neutrality ($-0.00272$, SE 0.00064).
 These SEs describe variation among simulated draws.
@@ -320,8 +347,8 @@ rates to a target $N_e = 10^6$ with $u = 7.87 times 10^(-6)$,
 $delta = 0.178$ and $mu = r = 10^(-8)$ before scaling. The additional
 recombination step mixed the gamete distribution with the product of
 its three marginal distributions. At $M = 64$ and $M = 128$, respectively,
-mean center heterozygosity was 0.03663 and 0.03633 under neutrality,
-0.03853 and 0.03783 with biased flanks and fair center transmission,
+mean centre heterozygosity was 0.03663 and 0.03633 under neutrality,
+0.03853 and 0.03783 with biased flanks and fair centre transmission,
 and 0.03566 and 0.03778 with linked transmission. The two copy counts
 represent the same target population size. Neither comparison clearly
 resolved the effect of carrying the passenger. See the scripts
@@ -355,8 +382,8 @@ background (60.6%, Wilson 95% interval 43.7--75.3%). Given the observed
 27 S-richer sources and 24 copied centres, at least 18 transmissions
 would favour that background. Randomly pairing those two outcomes across
 events would give 21.3 on average. This comparison holds the frequencies of S-richer sources
-and center copying fixed.
-It asks whether center copying depends on which background supplied the
+and centre copying fixed.
+It asks whether centre copying depends on which background supplied the
 flanks. The median span between the outer
 markers, inclusive, was 3,269 bp. Only eight events spanned at most 1 kb.
 
@@ -398,7 +425,7 @@ so that two equally accessible outcomes satisfy
 $ln[P(H_1) \/ P(H_2)] = -(G_1-G_2) \/ (k_B T)$. A driven, nonequilibrium
 repair history can produce different odds. No molecular energies or
 kinetic parameters are fitted in this paper. Equal-length, gap-free
-homologs differing only by A/T or C/G substitutions can have identical
+homologues differing only by A/T or C/G substitutions can have identical
 GC counts; a directional prediction then requires an independently
 specified sequence-order or kinetic asymmetry.
 
@@ -556,6 +583,7 @@ replication.
 ) <tab_phase_entries>
 
 #figure(
+  placement: top,
   image("results/vgp500/v1/figs/fig18_tract_opportunity.pdf", width: 100%),
   caption: [Probability of sharing a tract with at least one W/S
   difference under the human mixture. _A:_ the black curve gives the
@@ -571,7 +599,7 @@ replication.
 
 The phase-2 probe retains signed information for each focal variant.
 At a W/S variant the contrast is oriented to the local W allele. At an
-A/T or C/G variant the homolog label is arbitrary and absolute exposure
+A/T or C/G variant the homologue label is arbitrary and absolute exposure
 is used. The sign and linear responses are distinct: the former is a
 probability difference in $\[-1,1\]$, while the latter is an expected
 GC-count contrast with the tract kernel and has units of GC bases. The
@@ -792,7 +820,7 @@ haplotype distribution. A W/S polymorphism can have a minority of
 GC-richer tracts on which its W allele sits while the surrounding
 sequence systematically reinforces its S allele. For the run-local
 linear response, $K(0)=1$ makes the focal W contribution exactly $-1$.
-Removing it and orienting toward the S-bearing homolog gives
+Removing it and orienting toward the S-bearing homologue gives
 $R_i^"obs" = -1-B_i^"lin"$, $R_i^"null" = -1-(B_i^"lin")^"null"$ and
 $Delta_i^R = R_i^"obs"-R_i^"null"$. A positive value is excess
 reinforcement relative to the conditional local null. The same
@@ -813,7 +841,7 @@ in an entry, then summarise those entry means across each assembly class.
   ),
   caption: [Reinforcement of the focal GC allele by its surrounding
   sequence, human tract mixture. Positive entries have excess
-  S-bearing-homolog GC contrast relative to the conditional local null.
+  S-bearing-homologue GC contrast relative to the conditional local null.
   The tabled interval is the interquartile range across entries. The
   complete-site set requires at least two accepted draws in each
   component with positive weight. Units are weighted GC bases per focal site. `reinforcement_summary.tsv`.],
@@ -876,6 +904,7 @@ negative in both for five and unresolved for 19.
 ) <tab_reinforcement_bootstrap>
 
 #figure(
+  placement: top,
   image("results/vgp500/v1/figs/figS_reinforcement.pdf", width: 100%),
   caption: [Haplotypic reinforcement by assembly class. _A:_ density of
   paired reinforcement contrasts; labels give positive counts. _B:_
@@ -919,7 +948,7 @@ See `analysis/extend_buffalo.py` and Buffalo's
 Body mass is an imperfect proxy for census size. The 434 entries with
 a positive mass and survey SNV estimate in Figure S2
 differ from the 430 entries with a positive mass and core
-estimate in Figure S23. Supplementary Table S20 uses the 427 vertebrates with
+estimate in Figure S23. @tab_pgls uses the 427 vertebrates with
 a matched tree tip for the mass regression. The slopes differ across
 clades. A weak association within a clade cannot establish that its
 members have reached a common diversity limit.
@@ -946,7 +975,7 @@ The committed set flow is 515 survey entries $arrow$ 463 primary rows
 $arrow$ 279 census-bearing rows $arrow$ 275 with legacy strata and census
 $arrow$ 192 screened census-bearing core (the limit set; 192 with
 species-specific composition nulls). The screened frontier maxima are $pi_"ch" approx 0.0127$ and
-$pi_"co" approx 0.0038$, summing to $approx 0.0164$, just below the
+$pi_"co" approx 0.0038$, summing to #box[$approx 0.0164$], just below the
 historical reference $L=0.0165$. Per-clade maxima vary, and no uniformity is claimed: core $pi_"ch"$
 maxima are fish 0.0112, mammalia 0.0122, aves 0.0095 (implied $u delta$
 at $mu = 10^(-8)$: $8.95 times 10^(-7)$, $8.23 times 10^(-7)$,
@@ -965,7 +994,6 @@ sample reference. It cannot assign contributions to selection,
 demography, population structure or census error.
 
 #figure(
-  placement: top,
   image("results/vgp500/v1/figs/fig04_deficit.pdf", width: 100%),
   caption: [Distance below the historical core reference. The 192 screened census-bearing
   species with core strata. _A:_ species ranked by realised fraction of the
@@ -1014,7 +1042,6 @@ census-tail species sit far below the diagonal. $N_c$, however crude, is the onl
 axis in the paper; every $N_e$ is derived from $pi$.
 
 #figure(
-  placement: top,
   image("results/vgp500/v1/figs/fig06_ne_vs_nc.pdf", width: 100%),
   caption: [GC-conserving-derived coalescent $N_e = pi_(c o) slash (4 mu_(c o))$
   against estimated census size, with the dashed identity line. The constant
@@ -1150,7 +1177,7 @@ the same 515-entry dataset:
 
 - *Census uncertainty* can change the upper-tail slopes. The
   sensitivity analysis varies the toad estimate and removes both
-  flagship entries (Table S15). It does not propagate uncertainty
+  flagship entries (@tab_flagship_sensitivity). It does not propagate uncertainty
   through the entire census axis.
 
 - *Alignment and sampling.* The divergence counts use earlier alignments.
@@ -1299,16 +1326,7 @@ $mu_(S arrow W) \/ (u delta)$.
 
 Free log–log quantile regressions of total, GC-changing and GC-conserving
 diversity were fit with unconstrained intercept and slope at each quantile
-(256 entries with $N_c >= 10^4$):
-
-#table(
-  columns: (auto, auto, auto, auto, auto),
-  align: center,
-  table.header([*component*], [*50th*], [*90th*], [*95th*], [*99th*]),
-  [total], [0.117], [0.054], [0.039], [0.003],
-  [GC-changing], [0.114], [0.066], [0.046], [0.003],
-  [GC-conserving], [0.150], [0.090], [0.057], [0.018],
-)
+(256 entries with $N_c >= 10^4$, @tab_component_slopes).
 
 At $N_c >= 10^7$ (109 entries) the 99th-percentile slopes are 0.095
 (total), 0.115 (GC-changing) and 0.036 (GC-conserving). The GC-conserving
@@ -1893,7 +1911,7 @@ the per-covered-site drive $u dot delta$ is exactly half the genic
 coefficient: `genicCoeff_eq_double_drive` records $s_"eff" = 2 u dot delta$
 (the factor 2 between the per-generation drive and the genic coefficient),
 and `AsymmetricMutation.heterozygosity_le_ceiling` proves the corrected
-bound $pi_(W/S) <= mu_(S arrow W) \/ (u delta)$. The Lean library does
+bound $pi_(W\/S) <= mu_(S arrow W) \/ (u delta)$. The Lean library does
 not establish sequence-dependent D-loop survival, preferential
 transmission of higher-GC haplotypes, passenger reversal under the
 physical model, or a genome-wide ceiling for every variant class.
@@ -1918,7 +1936,7 @@ declaration.
 
 `StationaryMean.lean` proves the stationary-mean bound: for a finite state
 space, the specified conditional mean update and stationarity of the mean
-imply `E[2f(1−f)] ≤ μ_(S→W)/(u δ)`, with individual generations allowed to
+imply $E[2f(1-f)] <= mu_(S arrow W) \/ (u delta)$, with individual generations allowed to
 exceed the bound. In a two-locus model of biased tract transmission
 (`TwoLocus.lean`, `TractTransmission.lean`, `WrightFisherMoments.lean`,
 `RandomPhase.lean`), the change in expected passenger frequency is
@@ -1951,7 +1969,7 @@ cd lean && ./ci.sh
   `analysis/fig05_exposure.R`.],
 ) <fig_length_linear>
 
-= Phylogenetic regressions of core heterozygosity
+= Regression tables
 
 #figure(
   table(
@@ -1973,3 +1991,18 @@ cd lean && ./ci.sh
   excludes elasmobranchs, chimaeras and jawless fishes.
   `analysis/pgls_census_core.R`.],
 ) <tab_pgls>
+
+#figure(
+  table(
+    columns: (auto, auto, auto, auto, auto),
+    align: center,
+    table.header([*component*], [*50th*], [*90th*], [*95th*], [*99th*]),
+    [total], [0.117], [0.054], [0.039], [0.003],
+    [GC-changing], [0.114], [0.066], [0.046], [0.003],
+    [GC-conserving], [0.150], [0.090], [0.057], [0.018],
+  ),
+  caption: [Log–log slopes of core heterozygosity against census size at four
+  conditional quantiles. The 256 entries have $N_c >= 10^4$. Each component
+  and quantile was fitted separately with a free intercept and slope.
+  See “Component-specific upper edges” for sensitivity analyses.],
+) <tab_component_slopes>
