@@ -658,10 +658,9 @@ against the model's exact solver in Supplementary theory, expected
 coalescence time is bounded between $epsilon M \/ (1+b)$ and
 $M \/ epsilon^2$ (Supplementary theory, “Two-locus coalescence-time
 bound”). For fixed rates with
-$epsilon > 0$, linked transmission therefore changes the coefficient
-relating genealogical time to copy number but does not impose a finite
-ceiling on that time. The same bound holds for symmetric four-nucleotide
-mutation under a GC-only tract rule.
+$epsilon > 0$, linked transmission can therefore shorten genealogies
+but cannot cap genealogical time as copy number grows. The same bound
+holds for symmetric four-nucleotide mutation under a GC-only tract rule.
 
 #pagebreak(weak: true)
 = Discussion
@@ -735,10 +734,9 @@ within-species heterozygosity, biased transmission would have to
 offset the extra time for mutation in larger populations even as
 recombination changes which alleles travel together. The two-locus
 coalescence-time bound makes this requirement explicit: at fixed
-rates, linked transmission changes the proportionality between
-genealogical time and copy number but cannot cap genealogical time
-as copy number grows (Supplementary theory, “Two-locus
-coalescence-time bound”).
+rates, linked transmission can shorten genealogies but cannot cap
+genealogical time as copy number grows (Supplementary theory,
+“Two-locus coalescence-time bound”).
 
 #set par(leading: 0.67em, spacing: .78em)
 #pagebreak(weak: true)
