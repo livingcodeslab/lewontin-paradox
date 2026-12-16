@@ -672,12 +672,12 @@ through commit `82f8a21` predate these corrections
   ),
   caption: [Effect of the conditional-null correction on the 15
   maternal/paternal entries, human tract mixture. Old and new observed
-  medians are similar; the corrected null is larger for the linear
-  response and for opposition. The old apparent depletion of W/S
-  mean-square exposure and apparent enrichment of opposition were
-  artefacts of overwriting the focal sign. Positive/negative counts are
-  entry-level observed-minus-null contrasts before and after correction
-  (`correction_comparison.tsv`).],
+  medians are similar. The corrected null is larger for both opposition
+  rows and slightly smaller for the two mean-square exposure rows. The
+  old apparent depletion of W/S mean-square exposure and apparent
+  enrichment of opposition were artefacts of overwriting the focal
+  sign. Positive/negative counts are entry-level observed-minus-null
+  contrasts before and after correction (`correction_comparison.tsv`).],
 ) <tab_null_correction>
 
 #figure(
