@@ -260,24 +260,31 @@ are rates per generation. Balancing them bounds the expected
 heterozygosity at equilibrium without specifying $N_e$. The time
 to reach equilibrium can still depend on $N_e$.
 
-As #cite(<charlesworth2022>, form: "prose") point out, even if A and T
+That bound concerns W/S differences. As
+#cite(<charlesworth2022>, form: "prose") point out, even if A and T
 become rare, C and G can still vary. At a position where one
 homologue carries C and the other G, each contributes one base to
 the GC count. At an A/T difference each contributes zero. A direct
-preference for G or C cannot distinguish the alleles in either pair.
+preference for G or C cannot distinguish the alleles in either pair,
+so the single-site bound places no limit on these GC-conserving
+differences.
 
-We count A/T and C/G differences and divide by all aligned core sites,
-including matches. This gives *GC-conserving diversity*. _Spea_ and
-_Electrona_ also have the highest GC-conserving diversity among the
-275 taxa (0.377% and 0.379%, respectively).
+To ask whether the survey pattern extends to variation that this
+bias cannot affect, we count A/T and C/G differences and divide by
+all aligned core sites, including matches. This gives *GC-conserving
+diversity*. The same two case-study taxa also have the highest
+GC-conserving diversity among the 275 taxa (0.377% and 0.379%,
+respectively).
 
 Across the 256 taxa, fitted median GC-conserving diversity rises by
-41% per tenfold increase in census size and the 99th percentile by
-4% (slopes 0.150 and 0.018, Supplementary Table S21). The corresponding
-slopes for GC-changing diversity are 0.114 and 0.003. Both components
-come from the same genomes and together make up total heterozygosity.
-The contrast thus extends to alleles that contribute equally to GC
-content.
+41% per tenfold increase in census size and the fitted 99th
+percentile by 4% (slopes 0.150 and 0.018, Supplementary Table S21).
+The corresponding slopes for GC-changing (W/S) diversity are 0.114
+and 0.003. Both components come from the same genomes, so this is a
+contrast within the same data rather than an independent
+replication; the separately fitted percentile slopes need not add.
+Thus the contrast between a rising median and a nearly flat 99th
+percentile is not confined to differences that change GC content.
 
 = How can a preference for G or C affect the transmission of A or T?
 
