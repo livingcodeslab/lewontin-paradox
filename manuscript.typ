@@ -142,9 +142,11 @@ between C and G.
 But conversion copies stretches of DNA. Paired genome assemblies
 from long reads let us see which neighbouring alleles occur
 together on each copy of a chromosome. We use these assemblies to
-ask how often a conversion tract can carry a GC-conserving variant
-along with a nearby allele favoured by GC-biased gene conversion,
-and whether that linkage can limit diversity.
+ask how often a conversion tract can carry a GC-conserving
+variant—an A/T or C/G difference that leaves GC content unchanged
+and that the bias cannot favour directly—along with a nearby allele
+favoured by GC-biased gene conversion, and whether that linkage can
+limit diversity.
 
 = How does heterozygosity vary with abundance?
 
@@ -242,8 +244,11 @@ prediction interval.
 = What can a single-site bias explain?
 
 During recombination, GC-biased gene conversion (gBGC) can favour G
-or C over A or T. Write W for A or T and S for G or C. Suppose
-conversion covers a W/S heterozygote with probability $u$ per
+or C over A or T. Write W for A or T and S for G or C. A W/S
+difference changes the GC content of a site; an A/T or C/G
+difference does not. We call the former GC-changing and the latter
+GC-conserving differences. Suppose conversion covers a W/S
+heterozygote with probability $u$ per
 generation and transmits S with probability $1\/2 + delta$ when it
 does. As conversion removes W, mutation restores it at rate
 $mu_(S arrow W)$. At equilibrium the loss cannot exceed the supply.
@@ -257,19 +262,16 @@ to reach equilibrium can still depend on $N_e$.
 
 That bound concerns W/S differences. As
 #cite(<charlesworth2022>, form: "prose") point out, even if A and T
-become rare, C and G can still vary. At a position where one
-homologue carries C and the other G, each contributes one base to
-the GC count. At an A/T difference each contributes zero. A direct
-preference for G or C cannot distinguish the alleles in either pair,
-so the single-site bound places no limit on these GC-conserving
-differences.
+become rare, C and G can still vary. A bias for G or C cannot
+distinguish C from G, or A from T, because both alleles in each pair
+contribute equally to GC content. The single-site bound therefore
+places no limit on GC-conserving differences.
 
 To ask whether the survey pattern extends to variation that this
-bias cannot affect, we count A/T and C/G differences and divide by
-all aligned core sites, including matches. This gives *GC-conserving
-diversity*. The same two case-study taxa also have the highest
-GC-conserving diversity among the 275 taxa (0.377% and 0.379%,
-respectively).
+bias cannot affect, we measure *GC-conserving diversity* as A/T and
+C/G differences divided by all aligned core sites, including matches.
+The same two case-study taxa also have the highest GC-conserving
+diversity among the 275 taxa (0.377% and 0.379%, respectively).
 
 Across the 256 taxa, fitted median GC-conserving diversity rises by
 41% per tenfold increase in census size and the fitted 99th
@@ -748,11 +750,11 @@ We count single-base differences between homologues. Both components
 use all aligned core sites, including matches, as their denominator.
 $ pi_(c o) = frac(n_(A T) + n_(C G), n_"aligned"), quad
   pi_(c h) = frac(n_(A C) + n_(A G) + n_(T C) + n_(T G), n_"aligned"), $
-and $pi = pi_(c o) + pi_(c h)$. The share of differences that
-conserve GC is $pi_(c o) \/ pi$. In the toad, for example,
-GC-conserving differences account for 0.377% of aligned sites and
-about 23% of all
-single-base differences. The model quantity
+and $pi = pi_(c o) + pi_(c h)$. Here $pi_(c o)$ is GC-conserving
+diversity and $pi_(c h)$ is GC-changing diversity. The share of
+differences that conserve GC is $pi_(c o) \/ pi$. In the toad, for
+example, GC-conserving differences account for 0.377% of aligned
+sites and about 23% of all single-base differences. The model quantity
 $pi_(W\/S) = E[2f(1-f)]$, with $f$ the W frequency, is expected
 heterozygosity at a W/S site (@fig_single_site).
 
