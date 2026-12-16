@@ -87,10 +87,11 @@ At any one position in the genome, the two copies an individual
 inherits trace back to a common ancestor. The longer the two
 lineages have been separate, the more time mutations have had to
 accumulate along each. At neutral sites in a diploid population at
-equilibrium, the expected fraction of differences is
-$E[pi] approx 4 N_e mu$ when diversity is low. Here $N_e$ is
-effective population size and $mu$ is the mutation rate per site
-per generation. At a fixed mutation rate, neutral theory therefore
+equilibrium, the fraction of differences between two genome
+copies—known as $pi$ or pairwise heterozygosity—is expected to be
+approximately $4 N_e mu$ when diversity is low, where $N_e$ is the
+effective population size and $mu$ is the mutation rate per site per
+generation. At a fixed mutation rate, neutral theory therefore
 predicts that diversity increases in direct proportion to effective
 population size. In this low-diversity regime, doubling effective
 population size doubles expected heterozygosity.
