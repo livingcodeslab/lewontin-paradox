@@ -48,8 +48,13 @@
   #v(0.35em)
   #text(size: 9pt, fill: luma(65))[
     Correspondence: E. Garrison, #link("mailto:egarris5@uthsc.edu")[egarris5\@uthsc.edu] #h(0.22em) · #h(0.22em)
-    #link("https://orcid.org/0000-0003-3821-631X")[ORCID 0000-0003-3821-631X] #h(0.22em) · #h(0.22em)
     #link("https://github.com/livingcodeslab/lewontin-paradox")[Code and formal proofs]
+  ]
+  #v(0.2em)
+  #text(size: 8.5pt, fill: luma(65))[
+    ORCIDs: #link("https://orcid.org/0000-0003-3821-631X")[E. Garrison 0000-0003-3821-631X] #h(0.22em) · #h(0.22em)
+    #link("https://orcid.org/0009-0006-5754-7332")[S. Cao 0009-0006-5754-7332] #h(0.22em) · #h(0.22em)
+    #link("https://orcid.org/0009-0003-8541-8579")[F. Salehi 0009-0003-8541-8579]
   ]
 ]
 #v(0.6em)
