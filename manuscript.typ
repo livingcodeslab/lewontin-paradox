@@ -87,14 +87,14 @@ At any one position in the genome, the two copies an individual
 inherits trace back to a common ancestor. The longer the two
 lineages have been separate, the more time mutations have had to
 accumulate along each. At neutral sites in a diploid population at
-equilibrium, the fraction of differences between two genome
-copies—known as $pi$ or pairwise heterozygosity—is expected to be
-approximately $4 N_e mu$ when diversity is low, where $N_e$ is the
-effective population size and $mu$ is the mutation rate per site per
-generation. At a fixed mutation rate, neutral theory therefore
-predicts that diversity increases in direct proportion to effective
-population size. In this low-diversity regime, doubling effective
-population size doubles expected heterozygosity.
+equilibrium, expected pairwise diversity is
+$ pi = frac(4 N_e mu, 1 + 4 N_e mu), $
+where $N_e$ is the effective population size and $mu$ is the mutation
+rate per site per generation. Within the lower-diversity range this
+is approximately $pi approx 4 N_e mu$. Replacing $N_e$ with census
+size $N_c$ gives the naive neutral expectation
+$pi approx 4 N_c mu$: at a fixed mutation rate, diversity would then
+rise in direct proportion to abundance.
 
 How much more variation should we expect in the Antarctic lanternfish
 (_Electrona antarctica_) than in the plains spadefoot toad
