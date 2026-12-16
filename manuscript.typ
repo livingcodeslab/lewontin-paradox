@@ -102,18 +102,38 @@ sixteen million. Yet in the individual we examined from each species,
 the two genome copies differ at about one in 65 aligned core sites.
 Across the 275 vertebrate taxa in our survey, heterozygosity tends
 to rise with census size, but varies far less than abundance does.
-That mismatch is Lewontin's paradox @lewontin1974.
-
-Most vertebrates with small census populations have low heterozygosity,
+That mismatch is Lewontin's paradox @lewontin1974. Most vertebrates
+with small census populations have low heterozygosity,
 though some are highly diverse. The five most abundant species in
 the survey, all fishes, fall within a narrow band of high heterozygosity.
 
-Census size $N_c$ counts individuals. Effective population size
-$N_e$ measures the strength of drift by comparison with an ideal
-population. Species of similar abundance can differ in $N_e$ because
-of population history, unequal reproductive success, population
-structure and selection at linked sites @buffalo2021
-@corbettdetig2015 @charlesworth2022 @achaz2023.
+How much diversity should a species of a given abundance have?
+We can infer long-term effective population size from heterozygosity
+if we assume a mutation rate and the neutral relationship above.
+That estimate already contains the diversity we are trying to explain.
+We instead compare heterozygosity with independently estimated census
+sizes. A census counts individuals alive today. The time their genome
+copies have spent evolving apart depends on how many individuals
+reproduced and how population size changed over generations.
+
+After a population expands, diversity can take a long time to reach
+the level expected for its new size @charlesworth2022. Selection can
+also remove diversity: when an advantageous allele spreads, it can
+carry nearby variants with it. Corbett-Detig and colleagues
+@corbettdetig2015 estimated a larger reduction in diversity from linked selection
+in species thought to be more abundant. Buffalo @buffalo2021 found
+that standard models of selective sweeps and background selection
+fell short of explaining the size of the discrepancy.
+
+Another possibility is GC-biased gene conversion. Charlesworth and
+Jensen @charlesworth2022 pointed out that even if the bias makes A
+and T rare, it can leave substantial variation between C and G.
+But conversion copies stretches of DNA. Paired genome assemblies
+from long reads let us see which neighbouring alleles occur
+together on each copy of a chromosome. We use these assemblies to
+ask how often a conversion tract can carry a GC-conserving variant
+along with a nearby allele favoured by GC-biased gene conversion,
+and whether that linkage can limit diversity.
 
 = How does heterozygosity vary with abundance?
 
