@@ -1516,7 +1516,7 @@ The free-slope checks use equal entry weights and no asymptote. Each
 entry is the slope of log10 core heterozygosity on log10 census size above
 $N_c = 10^4$, except the final high-census row. The 99th-percentile slope
 is unstable: leaving out either _Spea bombifrons_ or _Tachyglossus
-aculatus_ raises the full-sample value from 0.0033 to 0.0429. The
+aculeatus_ raises the full-sample value from 0.0033 to 0.0429. The
 high-census subset has too few species for a precise tail slope. These are
 exploratory diagnostics without phylogenetic correction, not estimates of
 a hard endpoint.

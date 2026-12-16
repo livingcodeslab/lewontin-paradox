@@ -6,10 +6,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 UNITS = [
-    ("intro_theory", "= Introduction", "= How does heterozygosity vary with abundance?", 470),
-    ("empirical", "= How does heterozygosity vary with abundance?", "= A physical model of biased transmission", 550),
-    ("physical_model", "= A physical model of biased transmission",
-     "= Can biased transmission affect neighbouring variants?", 720),
+    ("intro", "= Introduction", "= How does heterozygosity vary with abundance?", 470),
+    ("empirical", "= How does heterozygosity vary with abundance?", "= What can a single-site bias explain?", 550),
+    ("single_site", "= What can a single-site bias explain?", "= Why the physical unit of copying matters", 650),
+    ("physical_model", "= Why the physical unit of copying matters",
+     "= Can biased transmission affect neighbouring variants?", 800),
     ("linked", "= Can biased transmission affect neighbouring variants?",
      "\n= Discussion", 950),
     ("discussion", "= Discussion", "\n= Methods", 570),

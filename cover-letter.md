@@ -25,16 +25,17 @@ the toad and the lanternfish, about 38 of every 10,000 aligned sites
 differ by A versus T or C versus G. Neither allele in either pair
 has a direct GC advantage.
 
-Paired assemblies let us ask which alleles a single repair event
-could copy together. Given a tract covering a GC-conserving variant,
-a model based on human tract lengths gives a median probability of
-49% that it also covers a GC-changing neighbour, compared with 24%
-under random spacing. We propose that longer pairing with a GC-richer
-template after synthesis begins could favour the neighbouring allele.
-Pedigree data and simulations help separate three questions. How
-often can two variants travel together? Does the composition of the
-tract influence which copy is transmitted? Can the resulting bias
-persist long enough to limit diversity across generations?
+Pairing adds a second use for the same assemblies. Beyond comparing
+diversity across species, they reveal which differences lie close
+enough to be copied together. Given a tract covering a GC-conserving
+variant, a model based on human tract lengths gives a median
+probability of 49% that it also covers a GC-changing neighbour,
+compared with 24% under random spacing. This is modelled tract
+coverage, not a transmission probability or an estimate of lost
+diversity. We propose that longer pairing with a GC-richer template
+after synthesis begins could favour the neighbouring allele. Pedigree
+data and simulations help separate questions of joint transmission,
+tract composition and long-term diversity, which remain unresolved.
 
 Sincerely,
 
