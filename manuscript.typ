@@ -341,17 +341,20 @@ an allele carried along with the copied sequence a passenger.
 #place.flush()
 #pagebreak(weak: true)
 
-Now consider ATC and GAT in @fig_repair. A bias confined to the
-first site could carry the middle A with G. A bias confined to the
-last site could carry T with C. A rule based only on the GC count
-of the tract gives no preference because each tract contains one
-G or C. The same rule could favour T over G at the last site of
-GCT versus ATG. With a fixed resolution probability at each mismatch,
-reversing orientation leaves that probability unchanged
+Equal GC content alone does not fix which sequence is copied. In
+@fig_repair, ATC and GAT each contain one G or C. A bias confined to
+the first site could carry the middle A with G. A bias confined to
+the last site could carry T with C. A rule based only on the GC
+count of the tract gives no preference. The same rule could favour
+T over G at the last site of GCT versus ATG. With a fixed
+resolution probability at each mismatch, reversing orientation
+leaves that probability unchanged
 (`PhaseReversal.lean`).
 
-Short Rad51 recognition intermediates last longer as the melting
-temperature of the paired microhomology rises @qi2015. Homology
+Several biochemical observations suggest that sequence composition
+could affect pairing and strand exchange. Short Rad51 recognition
+intermediates last longer as the melting temperature of the paired
+microhomology rises @qi2015. Homology
 recognition and strand exchange stabilise successive base triplets
 @lee2015 @lee2017. Bacterial RecQ unwinds less stable DNA more readily
 and pauses at stable regions. Its HRDC domain prolongs these pauses
@@ -361,10 +364,12 @@ tolerance of mismatches according to mismatch identity, position and
 distribution @borgogno2016 @luo2021 @xu2021.
 
 #block(breakable: false)[
-Longer pairing after synthesis could have little effect on transmission
-if the GC-richer duplex is invaded less often. In human DMC1 and
-RAD51 studies, substrate GC affects pairing and productive strand
-exchange differently @gupta1998 @gupta1999 @gupta2001. Equal-length,
+These observations do not establish that altered persistence changes
+transmission. For example, longer pairing after synthesis could have
+little effect if the GC-richer duplex is invaded less often. In
+human DMC1 and RAD51 studies, substrate GC affects pairing and
+productive strand exchange differently @gupta1998 @gupta1999
+@gupta2001. Equal-length,
 gap-free sequences differing only at A/T or C/G sites necessarily
 have equal GC counts. Any bias between them would require some
 other asymmetry, such as a difference in base order.
@@ -416,15 +421,15 @@ Lean verifies this implication on a finite state space. The bound
 applies to the expected W/S heterozygosity at these rates. It
 leaves the contribution of A/T and C/G differences undetermined.
 
-With symmetric mutation, weak bias and low diversity,
-heterozygosity approaches $4 N_e mu$. The effect of bias relative
-to drift grows with $N_e$. The two scales meet near
-$N_e^* approx 1\/(4u delta)$. With weak drift and W rare,
+At the other extreme, with symmetric mutation, weak bias and low
+diversity, heterozygosity approaches $4 N_e mu$. The effect of bias
+relative to drift grows with $N_e$, and the neutral expectation
+reaches the bound near $N_e^* approx 1\/(4u delta)$. With weak drift and W rare,
 $f^* approx mu_(S arrow W)\/(2u delta)$ and
 $E[2f(1-f)] approx mu_(S arrow W)\/(u delta)$.
 To join these regimes smoothly we use
 $H(N_e) = 4 mu N_e \/ (1 + 4 mu N_e \/ B)$, with $B = mu\/(u delta)$.
-The bound alone does not specify the curve between them. In
+The bound alone does not specify the curve between these limits. In
 @fig_pi_vs_nc we use the same shape for total heterozygosity and
 estimate its asymptote separately.
 
@@ -433,16 +438,17 @@ estimate its asymptote separately.
 At the midpoints of the human estimates of conversion coverage and
 bias, $u = 7.875 times 10^(-6)$ and $delta = 0.178$. Taking
 $mu_(S arrow W) = 10^(-8)$ gives a bound of 0.71% for expected
-W/S heterozygosity and places the transition near $N_e = 178,000$
-(@fig_single_site).
+W/S heterozygosity and places the crossover between these regimes
+near $N_e = 178,000$ (@fig_single_site).
 
 In 23 of 275 taxa, GC-changing differences alone exceed 0.71% of
 aligned core sites. The largest value is 1.27% in _Spea_. Fitting
 the curve to GC-changing diversity gives an asymptote of 1.22%,
-about 1.7 times the central human estimate. This falls outside
-the range from the individual point estimates (0.635--0.812%)
-but within the wider range that allows for uncertainty in
-transmission bias (0.4--1.8%).
+about 1.7 times the central human estimate. That fitted asymptote
+lies above the range from the individual point estimates
+(0.635--0.812%) but within the wider range that allows for
+uncertainty in transmission bias (0.4--1.8%). The apparent
+discrepancy therefore depends on that uncertainty.
 
 #figure(
   placement: top,
