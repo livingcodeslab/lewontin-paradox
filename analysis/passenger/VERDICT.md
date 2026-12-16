@@ -82,10 +82,19 @@ calibrated distance mapping.
   (111: uC; 110/011: u(A-C), u(B-C); 100/001: u(1-A), u(1-B);
   010: u(1-A-B+C); 000: 1-u(3-A-B)); joint distance distribution; pooling
   across spacings with appropriate focal-site weights.
-* Asymptotic proof for T/M -> c; the proposed bound epsilon M/(1+b) <= E[T]
-  <= M/epsilon^2 (epsilon = min(alpha, beta, 1-alpha, 1-beta), b = s k) is
-  a verification target, not in Lean.
-* Real nucleotides that switch GC class; mapping M to census size.
+* Asymptotic proof for T/M -> c. The two-locus coalescence-time bound
+  epsilon M/(1+sk) <= E[T] <= M/epsilon^2 (epsilon = min(alpha, beta,
+  1-alpha, 1-beta)) is formalised in
+  `lean/src/LewontinParadox/TwoLocusCoalescence.lean`; its one-step
+  assumptions and structural inequalities are checked against this
+  solver by `analysis/passenger/verify_bounds.py` (21,952 structural
+  cases, 400 exact solver cases, plus 24 symmetric four-nucleotide
+  cases; no violations). The bound is conditional on those checks and
+  does not establish the asymptotic limit T/M -> c.
+* Mapping M to census size; event-level conversion bias versus
+  marker-level rates. Real nucleotides that switch GC class reduce to
+  the two-state GC-class process when mutation is symmetric and tract
+  choice depends only on GC content (see Supplementary theory).
 
 ## Eight-haplotype simulation scaling (original tract() model)
 

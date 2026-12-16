@@ -26,3 +26,4 @@ import LewontinParadox.TractKernel
 import LewontinParadox.TractChoice
 import LewontinParadox.LineageConcentration
 import LewontinParadox.PassengerEquilibrium
+import LewontinParadox.TwoLocusCoalescence

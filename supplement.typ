@@ -382,6 +382,56 @@ passenger. See the scripts
 `tract_empirical_mc.py`, `tract_matched.py` and `tract_final.py`
 under `analysis/passenger/`.
 
+== Two-locus coalescence-time bound
+
+Let $M$ be the number of gene copies, $s$ the marker drive, $k$ the
+fraction of drive transmitted to a GC-conserving passenger ($b = s k$),
+and $epsilon = min(alpha, beta, 1-alpha, 1-beta)$, where $alpha$ and
+$beta$ are the marker mutation probabilities $S arrow W$ and $W arrow S$.
+In the two-locus model of `analysis/passenger/passenger_reference.py`,
+write $Q$ for the transient pair transition matrix and $rho$ for the
+stationary weights of a random pair. The expected coalescence time is
+$ E[T] = sum_(t >= 0) rho^T Q^t 1. $
+If every transient state has one-step coalescence probability
+$c_i = 1 - sum_j Q_(i j)$ in $[epsilon^2 \/ M, (1+s k)\/(epsilon M)]$,
+the survival probability $S_t = rho^T Q^t 1$ obeys
+$S_(t+1) <= (1 - epsilon^2\/M) S_t$ and, when
+$(1+s k)\/(epsilon M) <= 1$, also
+$S_(t+1) >= (1 - (1+s k)\/(epsilon M)) S_t$. Summing the geometric
+series gives
+$ epsilon M \/ (1+s k) <= E[T] <= M \/ epsilon^2. $
+When $(1+s k)\/(epsilon M) > 1$ the lower bound is trivial because
+$E[T] >= 1$. `TwoLocusCoalescence.lean` formalises this absorption
+argument.
+
+For a pair block in `passenger_reference.py`, let $i$ be the parental
+S count, $q=i\/M$, and let $a,b$ be the conditional parental-S
+probabilities for the two sampled lineages. The block is
+$ C = 1\/M + (a-q)(b-q)\/(M q(1-q)) = (a b \/ q + (1-a)(1-b)\/(1-q))\/M. $
+From $|a-b| <= 1-2 epsilon$ and $0 <= a, b <= 1$,
+$ a b + (1-a)(1-b) >= epsilon^2, $
+which gives the lower step bound because $1\/q >= 1$ and
+$1\/(1-q) >= 1$. From
+$(a-q)^2 <= q(1-q)(1-epsilon)\/epsilon$ and the same for $b$,
+using $x y <= (x^2+y^2)\/2$ gives
+$ (a-q)(b-q) <= q(1-q)(1-epsilon)\/epsilon, $
+which gives $C <= 1\/(epsilon M) <= (1+s k)\/(epsilon M)$.
+`verify_bounds.py` checks these structural inequalities and the two
+step bounds against `passenger_reference.py` on deterministic and
+random parameter sets and checks the final solver values; no
+counterexample was found. The structural inequalities are finite-grid
+numerical checks, not a symbolic proof for every real parameter tuple.
+
+*Four nucleotides.* If mutation is symmetric among A, C, G and T and
+tract choice depends only on GC content, the GC/AT class process is
+the two-state mutation process. With total per-base mutation
+probability $theta$ divided equally among the three alternative bases,
+the class transition probability is $2 theta \/ 3$ in each direction.
+Mutations within a GC class do not enter the GC-only tract rule, so
+the same pair process and bound apply with
+$epsilon = min(2 theta \/ 3, 1 - 2 theta \/ 3)$. `verify_bounds.py`
+checks the class lumping on the symmetric four-state matrices.
+
 == Conditional co-transmission in human noncrossovers
 
 We used the #link("https://doi.org/10.5281/zenodo.14025565")[public
@@ -537,8 +587,9 @@ estimates date from 13 December 2026.
     [2% long], [0.642], [0.375], [0.219], [0.345], [0.409],
   ),
   caption: [Probability of reaching both neighbours under four
-  tract-length models for 514 core entries. Bin low and bin high
-  use opposite integer endpoints of every distance bin. Their
+  tract-length models for 514 core entries. Bin low uses the upper
+  integer endpoint of each distance bin, giving a lower bound; bin
+  high uses the lower integer endpoint, giving an upper bound. Their
   separation measures the effect of grouping distances.
   `analysis/phase/both_flanks.py`;
   `results/vgp500/v1/swdef_audit/phase/both_flanks_summary.tsv`.],
@@ -1285,15 +1336,20 @@ compared.
 == How do human conversion rates compare with the survey?
 
 Halldorsson et al. (2016) report 7.0 SNP noncrossover conversions
-per megabase per generation from 3,176 tracts, equivalent to
-$7.0 times 10^(-6)$ per base per generation. Narasimhan et al. (2017)
+per megabase per generation from 3,176 converted SNP markers (marker
+observations, not tracts), equivalent to $7.0 times 10^(-6)$ per base
+per generation. Narasimhan et al. (2017)
 estimate $8.75 times 10^(-6)$ from autozygous segments in the exomes
 of 3,222 individuals. The two studies identify events differently
 and use different denominators.
 
-The G or C allele is transmitted in 67.6--68% of conversions
-(Williams et al. 2015, 95% CI 58--78%, and Halldorsson et al. 2016).
-Subtracting one half gives $delta = 0.176$--$0.18$. The midpoints
+The G or C allele is transmitted in 67.6--68% of converted SNP
+markers (Williams et al. 2015, 95% CI 58--78%, and Halldorsson et al.
+2016); a tract can contribute more than one converted marker.
+Subtracting one half gives the marker-level excess
+$delta = 0.176$--$0.18$; their product is the per-marker excess used
+below. A tract-event coverage and event-level bias would require event
+counts and marker weights. The midpoints
 of the coverage and bias ranges give
 $u delta approx 7.875 times 10^(-6) times 0.178 approx 1.40 times 10^(-6)$.
 At the reference mutation rate $mu_(S arrow W) = 10^(-8)$, the
@@ -1480,17 +1536,19 @@ individual may be compared with a laboratory or bottlenecked
 population. Given this roughly twofold uncertainty we report the
 observed values without adjustment.
 
-== Whole-genome and core estimates of diversity
+== Mixed-estimator and core estimates of diversity
 
-The earlier whole-genome analysis gives a phylogenetically adjusted
+The earlier mixed survey estimator gives a phylogenetically adjusted
 log–log slope of $+0.097$ for diversity against census size
-($p = 3.2 times 10^(-16)$, $n = 275$). The corresponding core analysis
-gives $+0.217$ (@tab_pgls). Both analyses use the same sample size,
-but they measure diversity over different sets of sites. In the
-whole-genome analysis the slopes are $+0.094$ in birds, $+0.108$ in
-mammals and $+0.085$ in ray-finned fishes ($n = 31$). In that analysis,
-diversity declines with body mass in the pooled sample ($-0.046$,
-$p = 4 times 10^(-9)$) and in fishes ($-0.066$).
+($p = 3.2 times 10^(-16)$, $n = 275$); it uses core values for flagged
+entries, whole-alignment values for other entries with compartments,
+and retained earlier estimates for four. The corresponding core
+analysis gives $+0.217$ (@tab_pgls). Both analyses use the same sample
+size, but they use different estimators and site sets. In the earlier
+analysis the slopes are $+0.094$ in birds, $+0.108$ in mammals and
+$+0.085$ in ray-finned fishes ($n = 31$). In that analysis, diversity
+declines with body mass in the pooled sample ($-0.046$, $p = 4 times
+10^(-9)$) and in fishes ($-0.066$).
 
 Using dated class trees (Upham et al. 2019, McTavish et al. 2025,
 Rabosky et al. 2018) and screened survey values gives positive census
@@ -1881,11 +1939,11 @@ subset. One of
 515 entries has no classifiable core windows under these masks,
 leaving 514 for the core tract analysis.
 
-== Whole-genome regression sensitivity
+== Mixed-estimator and whole-alignment regression sensitivity
 
 For the 275 census taxa, the phylogenetic log–log slope of total
-heterozygosity on census size is $+0.09735$ across whole alignments
-and $+0.217$ in the core. The whole-alignment fit uses
+heterozygosity on census size is $+0.09735$ for the legacy mixed
+survey estimator and $+0.217$ in the core. The legacy fit uses
 `results/vgp500/v1/dataset/analysis_dataset_swdef_legacy.tsv`
 and `analysis/run_pgls_vgptree_swdef.R`.
 
@@ -1902,7 +1960,7 @@ and give slopes of $+0.131$ and $+0.125$, respectively
 
 == Formalisation
 
-The Lean 4 library has 28 modules and a root file. It depends on
+The Lean 4 library has 29 modules and a root file. It depends on
 Mathlib and is available at
 #link("https://github.com/livingcodeslab/lewontin-paradox/tree/main/lean/src/LewontinParadox")[`lean/src/LewontinParadox`].
 
@@ -1958,9 +2016,11 @@ in natural populations depends on the persistence of these
 associations and their effect on genealogies.
 
 *Reproducibility.* `lean-toolchain` and `lake-manifest.json` fix
-the Lean release and Mathlib commit. Continuous integration runs
-the build on each push and rejects `sorry`, `admit` and `axiom`
-declarations. To reproduce the check locally, run
+the Lean release and Mathlib commit. `TwoLocusCoalescence.lean`
+proves the two-locus coalescence-time bound from the one-step checks
+verified by `analysis/passenger/verify_bounds.py`. Continuous
+integration runs the build on each push and rejects `sorry`, `admit`
+and `axiom` declarations. To reproduce the check locally, run
 
 ```sh
 cd lean && ./ci.sh

@@ -527,9 +527,10 @@ _Electrona_ it is 0.335 against 0.164.
 
 With short tracts alone, the median probability of reaching both
 neighbours is 0.110. Allowing just 2% of events to have long tracts
-raises it to 0.375. Under the primary tract model, using the lower
-and upper integer ends of the distance bins gives $q_"both"$ values
-of 0.190 and 0.241, respectively (Supplementary results).
+raises it to 0.375. Under the primary tract model, using the upper
+integer ends of the distance bins gives a lower bound of 0.190,
+and using the lower ends gives an upper bound of 0.241
+(Supplementary results).
 
 == Which allele shares the GC-richer tract?
 
@@ -643,7 +644,15 @@ In a two-locus model with strong bias, mean time to common ancestry
 is 0.798 of the neutral expectation at 256 gene copies and 0.794 at
 512. The reduction stays near 20% even as the time available for
 mutation nearly doubles (Supplementary theory, “Linked
-pseudoselection at a GC-conserving passenger”).
+pseudoselection at a GC-conserving passenger”). Across this model,
+the expected coalescence time is bounded between
+$epsilon M \/ (1 + s k)$ and $M \/ epsilon^2$, where
+$epsilon = min(alpha, beta, 1-alpha, 1-beta)$ (Supplementary theory,
+“Two-locus coalescence-time bound”). For fixed rates with
+$epsilon > 0$, linked transmission therefore changes the coefficient
+relating genealogical time to copy number but does not impose a finite
+ceiling on that time. The same bound holds for symmetric four-nucleotide
+mutation under a GC-only tract rule.
 
 #pagebreak(weak: true)
 = Discussion
@@ -715,7 +724,12 @@ expected number of differences. Shortening that time by a fixed
 fraction still allows diversity to rise. To set an upper limit on
 within-species heterozygosity, biased transmission would have to
 offset the extra time for mutation in larger populations even as
-recombination changes which alleles travel together.
+recombination changes which alleles travel together. The two-locus
+coalescence-time bound makes this requirement explicit: at fixed
+rates, expected genealogical time remains between $epsilon M \/(1 +
+s k)$ and $M \/ epsilon^2$, so linked transmission alone cannot
+cap genealogical time as copy number grows (Supplementary theory,
+“Two-locus coalescence-time bound”).
 
 #set par(leading: 0.67em, spacing: .78em)
 #pagebreak(weak: true)

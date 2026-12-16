@@ -110,6 +110,7 @@ src/LewontinParadox/
   TractKernel.lean        tract reach kernel K(d)
   TractChoice.lean        whole-tract vs independent per-mismatch resolution
   LineageConcentration.lean  concentration bound and neutral coalescence
+  TwoLocusCoalescence.lean   two-locus pair-coalescence time bounds
   LewontinParadox.lean    root import
 ```
 
