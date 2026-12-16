@@ -88,10 +88,10 @@ inherits trace back to a common ancestor. The longer the two
 lineages have been separate, the more time mutations have had to
 accumulate along each. At neutral sites in a diploid population at
 equilibrium, expected pairwise diversity is
-$ pi = frac(4 N_e mu, 1 + 4 N_e mu), $
-where $N_e$ is the effective population size and $mu$ is the mutation
-rate per site per generation. At the low diversity typical of most
-species, this is approximately $pi approx 4 N_e mu$. Replacing
+$pi = frac(4 N_e mu, 1 + 4 N_e mu)$, where $N_e$ is the effective
+population size and $mu$ is the mutation rate per site per
+generation. At the low diversity typical of most species, this is
+approximately $pi approx 4 N_e mu$. Replacing
 $N_e$ with census size $N_c$ gives the naive neutral expectation
 $pi approx 4 N_c mu$: at a fixed mutation rate, diversity would then
 rise in direct proportion to abundance.
