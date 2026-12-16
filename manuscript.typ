@@ -49,7 +49,7 @@
   #text(size: 9pt, fill: luma(65))[
     Correspondence: E. Garrison, #link("mailto:egarris5@uthsc.edu")[egarris5\@uthsc.edu] #h(0.22em) · #h(0.22em)
     #link("https://orcid.org/0000-0003-3821-631X")[ORCID 0000-0003-3821-631X] #h(0.22em) · #h(0.22em)
-    #link("https://github.com/livingcodeslab/lewontin-paradox")[Code and Lean 4]
+    #link("https://github.com/livingcodeslab/lewontin-paradox")[Code and formal proofs]
   ]
 ]
 #v(0.6em)
@@ -57,33 +57,26 @@
 #block(width: 100%, inset: (y: 0.7em), stroke: (top: 0.5pt + luma(130)))[
   #set text(size: 10.5pt)
   #set par(first-line-indent: 0pt, spacing: 0.96em)
-  *Abstract.* At a fixed mutation rate, neutral theory predicts
-  that genetic diversity increases with effective population size.
-  Yet species differ far more in abundance than in genetic
-  diversity. This is Lewontin’s paradox.
-
-  From paired genome assemblies of 275 vertebrate taxa, we estimate
-  heterozygosity as the fraction of aligned core sites where an
-  individual’s two genome copies differ. Most species with small
-  populations harbour little genetic variation. A few are as
-  diverse as the most abundant species. High heterozygosity becomes
-  more common as census size increases.
-
-  Could heterozygosity rise with effective population size and then
-  level off? We call the proposed upper limit on within-species
-  heterozygosity Lewontin’s Plateau.
-
-  During recombination, gene conversion can favour G or C over A or
-  T. We show how this bias can limit equilibrium heterozygosity at
-  GC-changing sites. Neither allele in an A/T or C/G pair has this
-  advantage. Yet such differences are as frequent in the plains
-  spadefoot toad as in the far more abundant Antarctic lanternfish.
-
-  Gene conversion copies stretches of DNA. We propose that longer
-  pairing with a GC-richer template favours transmission of
-  neighbouring alleles. In simulations, linkage can reduce
-  GC-conserving diversity. Whether it can make total heterozygosity
-  level off remains open.
+  *Abstract.* At a fixed mutation rate, neutral theory predicts that
+  genetic diversity increases with effective population size. Yet species
+  differ far more in abundance than in diversity. This is Lewontin’s
+  paradox. In paired genome assemblies from 275 vertebrate taxa, most
+  species with small census populations have low heterozygosity, but a few
+  are as diverse as the most abundant species. High heterozygosity becomes
+  more common as census size increases, while the highest observed
+  diversity values change little. We call the proposed upper limit on
+  within-species heterozygosity at large effective population sizes
+  Lewontin’s Plateau. Its recurrence across vertebrates suggests a shared
+  molecular cause. We investigate GC-biased gene conversion as one
+  explanation. Adding this bias to neutral theory can explain why
+  diversity levels off at sites where G or C competes with A or T. Yet we
+  see a similar pattern at sites where neither allele changes GC content.
+  Gene conversion copies tracts, so a bias favouring GC-rich sequence can
+  also carry neighbouring alleles that contribute nothing to it. Repeated
+  across the genome, such events could produce linked selection favouring
+  GC-rich haplotypes. In simulations, this linkage reduces diversity at
+  GC-conserving sites. Whether it sets a limit on total heterozygosity
+  remains open.
 ]
 
 #text(size: 9pt, fill: luma(60))[*Keywords*#h(0.4em)Lewontin’s paradox; heterozygosity; pangenomics; population size; GC-biased gene conversion; genetic linkage]
@@ -104,8 +97,10 @@ How much more variation should we expect in the Antarctic lanternfish
 (_Spea bombifrons_)? The fish may outnumber the toad by a factor of
 sixteen million. Yet in the individual we examined from each species,
 the two genome copies differ at about one in 65 aligned core sites.
-This narrow range of diversity across species of vastly different
-abundance is Lewontin's paradox @lewontin1974.
+Both species are near the high end of vertebrate diversity. Across
+vertebrates, heterozygosity tends to rise with census size, but much
+more slowly. This narrow range of diversity across species of vastly
+different abundances is Lewontin's paradox @lewontin1974.
 
 Census size $N_c$ counts individuals. Effective population size
 $N_e$ measures the strength of drift by comparison with an ideal
@@ -921,7 +916,7 @@ labels. The authors take responsibility for the manuscript and its conclusions.
 = Data availability
 
 #link("https://doi.org/10.5281/zenodo.25267028")[Zenodo (10.5281/zenodo.25267028)]
-archives the analysis code, Lean formalisation, summary tables,
+archives the analysis code, formal proofs, summary tables,
 alignment manifest and AI session records for release `v3.0-ptrsb`,
 alongside that release’s manuscript, supplement and combined PDF. The
 #link("https://github.com/livingcodeslab/lewontin-paradox")[project repository]
