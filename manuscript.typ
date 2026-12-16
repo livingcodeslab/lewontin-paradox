@@ -149,12 +149,11 @@ and whether that linkage can limit diversity.
 = How does heterozygosity vary with abundance?
 
 For 275 vertebrate taxa with census estimates, we compared the
-two genome assemblies from one individual per taxon. We measured
-heterozygosity as the number of single-base differences divided by
-the number of aligned core sites. Heterozygosity generally rises
-with census size (@fig_pi_vs_nc). The phylogenetically adjusted
-log–log slope is $+0.217$ ($p = 1.8 times 10^(-25)$, Supplementary
-Table S20).
+two genome assemblies of one individual per taxon. We measured
+heterozygosity as single-base differences per aligned core site in
+that individual. Heterozygosity generally rises with census size
+(@fig_pi_vs_nc). A phylogenetically adjusted log–log fit gives a
+slope of $+0.217$ ($p = 1.8 times 10^(-25)$, Supplementary Table S20).
 
 We chose _Spea_ and _Electrona_ for their high heterozygosity
 (1.643% and 1.497%). For _Spea_ we use 550,000 individuals, the
@@ -175,31 +174,34 @@ trillion) @yang2026.
   come from separate fits that allow heterozygosity to keep rising.],
 ) <fig_pi_vs_nc>
 
-High heterozygosity becomes more common as census size increases
+The pattern is not confined to the typical value: high
+heterozygosity becomes more common as census size increases
 (@fig_pi_vs_nc).
 
 To compare a typical species with an unusually diverse one at the
-same census size, we estimated the median and 99th percentile of
-heterozygosity separately across the 256 taxa with at least
-10,000 individuals.
+same census size, we fitted separate log–log regressions for the
+median, 90th and 99th percentiles of heterozygosity across the
+256 taxa with at least 10,000 individuals.
 
 For each tenfold increase in census size, fitted median
-heterozygosity rises by 31% and the 99th percentile by less than 1%.
-The log–log slope falls from 0.117 at the median to 0.054 at the
-90th percentile and 0.003 at the 99th.
+heterozygosity rises by 31% and the fitted 99th percentile by less
+than 1%. The log–log slope falls from 0.117 at the median to 0.054
+at the 90th percentile and 0.003 at the 99th.
 
-Omitting either _Spea bombifrons_ or _Tachyglossus aculeatus_ raises
-the 99th-percentile slope to 0.043. Among the 109 taxa with at least
-ten million individuals, the slopes at the median and 99th percentile
-are similar (0.104 and 0.095). In a sample of 109, about one observation
-falls in the top 1%.
+The 99th-percentile slope is sensitive to single taxa: omitting
+either _Spea bombifrons_ or _Tachyglossus aculeatus_ raises it to
+0.043. Among the 109 taxa with at least ten million individuals,
+however, the median and 99th-percentile slopes are similar (0.104
+and 0.095). In a sample of 109, about one observation falls in the
+top 1%.
 
 We had predicted that heterozygosity would level off among the
 most abundant species. The data leave that prediction unresolved.
-In a separate analysis across the survey, the binned 90th percentile
-increases with abundance (slope $+0.0655$ per decade, $p=0.006$).
-The analyses of maximum core diversity and the separate percentile
-slopes are exploratory.
+In a separate analysis across the whole survey, the binned 90th
+percentile increases with abundance (slope $+0.0655$ per decade,
+$p=0.006$). The separate percentile fits have free intercepts and
+slopes and are exploratory, as is the analysis of maximum core
+diversity.
 
 == A proposed upper limit on within-species heterozygosity
 
@@ -209,22 +211,24 @@ is that heterozygosity initially rises with $N_e$ as neutral theory
 predicts, then levels off even as $N_e$ continues to grow. We call
 this proposed upper limit on within-species heterozygosity
 *Lewontin's Plateau*. The black curve in @fig_pi_vs_nc illustrates
-this second possibility.
+this second possibility. To describe it, we use
 $ H(x) = frac(4 mu x, 1 + (4 mu x) \/ A). $
-When $4 mu x$ is small compared with $A$, the denominator is close
-to one and $H(x) approx 4 mu x$. At large $x$ the numerator and
-denominator grow in proportion, so $H(x)$ approaches $A$. We plot
-$N_c$ for $x$ because we can estimate abundance across species.
-The position of the bend therefore depends on how $N_c$ relates
-to $N_e$.
+Here $x$ is population size and $A$ is the upper asymptote. When
+$4 mu x$ is small compared with $A$, the denominator is close to one
+and $H(x) approx 4 mu x$. At large $x$ the numerator and denominator
+grow in proportion, so $H(x)$ approaches $A$. We use $N_c$ for $x$
+because we can estimate abundance across species. The position of the bend
+therefore depends on how $N_c$ relates to $N_e$.
 
-With $mu = 10^(-8)$ the fit to all 275 taxa gives $A = 1.497%$.
+With $mu = 10^(-8)$ fixed, a weighted 99th-percentile fit to all 275
+taxa gives $A = 1.497%$.
 The curve reaches half this value at $N_c approx 374,000$. It
 predicts 0.89% heterozygosity at the toad's census size, well
 below the observed 1.64%. In all, 39 taxa lie above the curve,
 including all 19 below $N_c = 10^4$ and none at $N_c >= 10^7$.
-Two species without census estimates also exceed the asymptote,
-_Coilia mystus_ (1.954%) and _Nannobrachium achirus_ (1.757%).
+Two species without census estimates, and therefore outside the
+fit, also exceed the asymptote: _Coilia mystus_ (1.954%) and
+_Nannobrachium achirus_ (1.757%).
 We imposed the flattening and estimated its height. The resulting
 curve gives neither a strict bound nor a calibrated prediction
 interval.
