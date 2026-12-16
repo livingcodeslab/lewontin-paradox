@@ -11,14 +11,13 @@ record. The aim is not merely fewer words. Every section should be a pleasure
 to read: **human readability, clarity, conceptual cleanliness, and
 enjoyability**, while preserving every scientific claim and qualification.
 
-The editorial brief's target is a ~6,130-word main text (plus captions,
+The editorial brief's target was a ~6,130-word main text (plus captions,
 references, and three retained figures) for nine printed pages in
-*Philosophical Transactions B*. The three retained main-text displays are
-Figure 1 (plateau), Figure 2 (repair schematic), and Figure 3 (tract
-opportunity; formerly Figure 4). Moved displays: Supplementary Figure S29
-(single-site calculation; formerly main Fig. 3), Supplementary Figure S30
-(local phase/exposure; formerly main Fig. 5), Supplementary Table S20
-(phylogenetic regressions; formerly main Table 1).
+*Philosophical Transactions B*. The author directed on 15 December 2026 that
+all five figures be kept in main: Figure 1 (plateau), Figure 2 (repair
+schematic), Figure 3 (single-site calculation), Figure 4 (tract opportunity)
+and Figure 5 (local phase/exposure). Table 1 remains Supplementary Table S20
+(phylogenetic regressions).
 
 ## Editing units
 

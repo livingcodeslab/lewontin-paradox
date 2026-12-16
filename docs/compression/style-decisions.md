@@ -91,3 +91,13 @@ recorded here.
 * **Judge calibration.** The blind judge can be wrong about the meaning of
   a source number. Record and resolve such disagreements against the
   analysis scripts/data, not by majority.
+
+## Figure and table map (author decision, 15 December 2026)
+
+* Main article keeps all five figures in the original order: Figure 1
+  plateau, Figure 2 repair schematic, Figure 3 single-site calculation,
+  Figure 4 tract opportunity, Figure 5 local phase/exposure.
+* Table 1 (phylogenetic regressions) remains Supplementary Table S20.
+* Supplement contains Figures S1--S28 and Tables S1--S20.
+* Do not restore the brief's three-figure layout; the author wants five
+  figures.

@@ -233,7 +233,6 @@ and S15 uses Buffalo's compilation.
   `analysis/fig_s_tract_sensitivity.R`.],
 ) <fig_tract_sensitivity>
 
-
 = Supplementary theory
 
 == Symmetric copying and the marginal coalescent
@@ -386,7 +385,6 @@ phylogenetic models of stabilizing selection on gBGC (Clessin et al.
 `RecombinationHomology.lean` checks the homology/conversion algebra, not
 the biological maintenance claim.
 
-
 == Optional equilibrium weighting
 
 The physical hypothesis does not require an equilibrium distribution
@@ -403,7 +401,6 @@ kinetic parameters are fitted in this paper. Equal-length, gap-free
 homologs differing only by A/T or C/G substitutions can have identical
 GC counts; a directional prediction then requires an independently
 specified sequence-order or kinetic asymmetry.
-
 
 = Supplementary results
 
@@ -554,7 +551,7 @@ replication.
   homogeneous random-spacing reference. _B:_ the histogram shows
   entry-level opportunities for observed spacing. The dashed and dotted
   lines mark the observed and reference medians. Figure S19 compares
-  four tract models. Colors follow main Figure 3, whose panel B
+  four tract models. Colors follow main Figure 4, whose panel B
   requires both flanks.
   `analysis/fig18_tract_opportunity.R`.],
 ) <fig_tract_baseline>
@@ -928,7 +925,6 @@ mass ranges gave $-0.1641$ ($n=411$) (`analysis/pgls_census_core.R`).
   Each panel uses entries with both measurements.],
 )
 
-
 == Distance from the historical reference
 
 The reference $L=0.0165$ is the maximum in the screened census sample
@@ -955,7 +951,6 @@ census size (Spearman $rho=-0.430$). _Electrona_ falls about 0.05 log
 units below $L$. This distance says how close a value comes to the
 sample reference. It cannot assign contributions to selection,
 demography, population structure or census error.
-
 
 #figure(
   placement: top,
@@ -984,7 +979,6 @@ high-divergence fraction of 11% versus 4% for unflagged entries.
 This difference makes the choice of compartment important for
 comparisons near the upper edge.
 
-
 #figure(
   placement: top,
   image("results/vgp500/v1/figs/fig05_two_speed.pdf", width: 100%),
@@ -994,7 +988,6 @@ comparisons near the upper edge.
   compartment with a positive estimate. Lines connect observations
   within entries. Boxes summarize distributions on the log scale.],
 ) <fig_two_speed>
-
 
 == Diversity-derived effective size and estimated census size
 
@@ -1015,7 +1008,6 @@ axis in the paper; every $N_e$ is derived from $pi$.
   against estimated census size, with the dashed identity line. The constant
   $mu_(c o) = 10^(-8)$ sets the vertical scale only.],
 ) <fig_ne_nc>
-
 
 == Pairwise GC asymmetry and relative effective size
 
@@ -1063,7 +1055,6 @@ estimates a median polymorphism contribution of 4% of observed
 asymmetry (maximum 6.7%) under its assumptions. Directly masking
 polymorphic sites would provide a stronger check.
 
-
 #figure(
   placement: top,
   image("results/vgp500/v1/figs/fig07_conversion.pdf", width: 100%),
@@ -1073,7 +1064,6 @@ polymorphic sites would provide a stronger check.
   the plotted points. The phylogenetic slope reported in the text
   uses 325 independent contrasts.],
 ) <fig_gbgc_ne>
-
 
 == Within-genome recombination gradients
 
@@ -1132,8 +1122,6 @@ to a conversion regime would also require comparable estimates of
 coverage, conditional bias and mutation per generation.
 
 == Supplementary limits and sensitivities
-
-
 
 The plateau is measured; its cause is not. What compresses effective
 against census size in both GC classes is the open question. The
@@ -1201,8 +1189,6 @@ the same 515-entry dataset:
   method-dependent and exploratory; only fish survives both versions. No
   clade-uniform claim, and no per-species census-axis claim, is made from
   this statistic.
-
-
 
 Of 618,192 single-base de novo substitutions in the Icelandic release,
 520,763 (84.24%) changed GC class. Excluding the CpG-to-TpG category gave
@@ -1296,8 +1282,6 @@ $mu_(S arrow W) \/ (u delta)$.
 #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/lean/src/LewontinParadox/ObservableFraction.lean")[`ObservableFraction.lean`],
 #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/lean/src/LewontinParadox/Bounds.lean")[`Bounds.lean`].)
 
-
-
 == Component-specific upper edges
 
 Free log–log quantile regressions of total, GC-changing and GC-conserving
@@ -1353,7 +1337,7 @@ form gives $A=0.0037$ (Table S1).
 
 _On the GC-changing stratum_, the same procedure returns the W/S ceiling
 $mu \/ (u delta) = 0.0122$, i.e. $u delta = 8.2 times 10^(-7)$ (Methods;
-Supplementary Fig. S18 and Supplementary Fig. S29). Its total-$pi$ equivalent at the median
+Supplementary Fig. S18 and main Fig. 3). Its total-$pi$ equivalent at the median
 diversity share $f_("ch") = 0.835$ is $0.0146$—close to, but not
 identical with, the descriptive total-core asymptote of $0.015$, which is
 what one expects when a stratum prediction and a two-stratum envelope are
@@ -1371,8 +1355,6 @@ routes agree on that factor—the cap at the frontier ($u delta = 7.9 times
 quantile fit ($8.2 times 10^(-7)$)—so the height budget is not an artifact
 of one estimator. The observed edge exceeds the central prediction by
 about 70% and lies inside the wider sensitivity range.
-
-
 
 == Census-axis substitution details
 
@@ -1406,10 +1388,6 @@ non-identifiability rather than support. Full derivation, sensitivity
 fits, the infeasibility accounting and the power-law scaling check:
 Methods and Supplementary Figs. 12--13.
 
-
-
-
-
 == Survey construction and published-pi concordance
 
 The survey includes 527 pairs of assemblies assigned to 515 labels
@@ -1438,8 +1416,6 @@ why the height comparison is expressed as a budget rather than a point
 agreement, and why the plateau/cap result should be checked on the
 concordance subset and after removing likely captive or inbred
 individuals.
-
-
 
 == Census-size PGLS and height-budget details
 
@@ -1472,8 +1448,6 @@ below quantifies the factor: $approx 1.78$ before estimator
 calibration and $1.35$ after. The reading consistent with all of this
 is a plateau approached from below, with the envelope's owner open.
 
-
-
 == Clade-specific class mix
 
 The class mix is clade-specific on the census axis (the honest axis for
@@ -1493,8 +1467,6 @@ PGLS $+0.0008$, $p = 0.075$; mammals $+0.0009$, $p = 0.033$—trivially
 small; birds null; range 0.386–0.457 across 89 species spanning eleven
 orders of $N_c$), so the composition route to the ceiling is absent as
 well.
-
-
 
 == Alignment-set sensitivity of the upper-quantile fits
 
@@ -1525,7 +1497,6 @@ fits to the same rows.
   `analysis/alignment_sensitivity.R`;
   `results/vgp500/v1/swdef_audit/alignment_sensitivity.tsv`.],
 ) <tab_alignment_sensitivity>
-
 
 == Independent checks on the upper edge
 
@@ -1763,7 +1734,6 @@ by AIC; class-fixed slopes and bootstrap CIs as in the source. The
 recombination-residual sign test partials out $N_c$ before testing the gBGC
 direction. Data and fitting code: #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/analysis/extend_buffalo.py")[analysis/extend\_buffalo.py].
 
-
 == Power-law $N_e$–$N_c$ scaling fit
 
 The census-axis substitution
@@ -1789,7 +1759,6 @@ law; it identifies the low-census points as the binding constraint.
 Script and full parameter table:
 #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/analysis/central_gbgc_scaling_fit.py")[analysis/central_gbgc_scaling_fit.py],
 #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/results/vgp500/v1/swdef_audit/central_gbgc_scaling_fit.tsv")[central_gbgc_scaling_fit.tsv].
-
 
 == Measuring pairwise GC asymmetry
 
@@ -1821,7 +1790,6 @@ results: #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/res
 analysis scripts: #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/analysis/pairwise_asym_pgls.R")[analysis/pairwise_asym_pgls.R],
 #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/analysis/fig04_remaining.R")[analysis/fig04_remaining.R].
 
-
 == Yeast and dipteran anchors
 
 The 235-genome yeast panel's phased
@@ -1832,7 +1800,6 @@ ENA/NCBI and processed identically. Dipteran literature $pi$ and
 per-lineage ceiling parameters ($mu$, conversion rates, gBGC bias) are
 compiled with per-value citations. All anchor artifacts:
 #link("https://github.com/livingcodeslab/lewontin-paradox/tree/main/results/vgp500/v1")[results/vgp500/v1].
-
 
 == Current-PAF compartment masks
 
@@ -1966,48 +1933,15 @@ cd lean && ./ci.sh
   over all callable variants, divide by their count, then normalize by
   that entry's human-mixture estimate. The dotted line marks equal
   estimates. This statistic combines nucleotide classes and differs
-  from the W/S reinforcement contrast in Supplementary Fig. S30D.
+  from the W/S reinforcement contrast in main Figure 5D.
   `analysis/fig05_exposure.R`.],
 ) <fig_length_linear>
 
-= Figures and table moved from the main text
+= Table moved from the main text
 
-This section collects the three displays moved from the main article to
-bring it within the invited printed length: former main Figure 3 (now
-Supplementary Figure S29), former main Figure 5 (now Supplementary
-Figure S30) and former main Table 1 (now Supplementary Table S20). The
-main text refers to these numbers.
-
-#figure(
-  placement: top,
-  image("results/vgp500/v1/figs/fig03_ceiling_quantile_fit.pdf", width: 100%),
-  caption: [The isolated-W/S-site calculation and its survey counterpart.
-  _A:_ neutral rise and a smooth interpolation to the central W/S scale
-  on the theoretical effective-size axis; the teal interval is the wider
-  parameter sensitivity range. _B:_ measured GC-changing mismatches per
-  aligned core column against census size, not effective size. The dashed
-  and dotted lines are the central 0.71% scale and the 1.22%
-  upper-quantile fit. _Spea_ has the largest W/S value in this sample. With
-  mutation and conversion rates expressed per aligned base, averaging
-  $2f(1-f)$ over columns gives the surveyed mismatch density. The
-  GC-changing share of observed diversity is not a site-density
-  conversion factor.],
-) <fig_single_site>
-
-#figure(
-  image("results/vgp500/v1/figs/fig05_exposure.pdf", width: 100%),
-  caption: [Local phase and modeled tract exposure in 125 haplotype-labelled
-  pairs under the human tract mixture. _A–C:_ blue shows observed phase,
-  rust the local permutation. _A:_ median fraction of eligible sites per
-  $|B_i|$ bin and interquartile range across entries. _B:_ mean squared
-  sign response by entry. _C:_ fractions of W/S variants with a positive
-  W-oriented response. Each facet has its own vertical scale. _D:_ each
-  point is an entry's mean excess reinforcement of S over its permutation
-  reference. Open circles and bars give medians and interquartile ranges.
-  The dashed line marks zero excess. Both columns use the same linear
-  response, first on all callable sites and then on sites eligible for
-  the sign calculation.],
-) <fig_exposure>
+This section contains the one display moved from the main article to bring
+it within the invited printed length: former main Table 1, now Supplementary
+Table S20. The main text refers to it as Supplementary Table S20.
 
 #figure(
   table(

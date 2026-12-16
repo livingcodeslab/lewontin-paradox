@@ -4,14 +4,21 @@ Branch: `edit/compression-2026-12` (pushed; `main` untouched at `e960a74`).
 Worktree: `/mnt/nvme1n1/erikg/lewontin-compression`.
 Base mechanical commit: `9680e1a`. Selected-draft commit: `464c562`.
 
-## What was moved first
+## What was moved first, and the author's figure decision
 
-`9680e1a` moved former main Figure 3 (single-site calculation), former main
-Figure 5 (local phase/exposure) and former main Table 1 (phylogenetic
-regressions) into the supplement as Supplementary Fig. S29, S30 and
-Supplementary Table S20. Main retains Figure 1 (plateau), Figure 2 (repair
-schematic) and Figure 3 (tract opportunity, formerly Figure 4). All
-main/supplement references were updated and both documents rebuilt.
+`9680e1a` initially moved former main Figure 3 (single-site calculation),
+former main Figure 5 (local phase/exposure) and former main Table 1
+(phylogenetic regressions) into the supplement as Supplementary Fig. S29,
+S30 and Supplementary Table S20, following the editorial brief's
+nine-page plan.
+
+On 15 December 2026 the author directed that the paper keep **all five
+figures**. Figures 3 (single-site) and 5 (local phase/exposure) were
+restored to main at their original positions, reference numbers returned
+to the five-figure order (1 plateau, 2 repair schematic, 3 single-site,
+4 tract opportunity, 5 exposure), and the supplement returned to Figures
+S1--S28. Table 1 remains Supplementary Table S20. Both documents were
+rebuilt and checked.
 
 ## Candidates and selections
 
@@ -80,20 +87,23 @@ sample plus a margin", matching `analysis/limit_fit.R` and the supplement.
 
 ## Current document state
 
-Applied to `manuscript.typ` at `464c562` on the compression branch:
-**18 pages** (from 22), 3 figures, 0 tables, 40 pp supplement (43 pp both
-documents compile cleanly with zero Typst warnings). Deterministic checks
-show no missing or added citation keys or labels in any unit; numbers in five
-of six units match exactly; the Methods reductions are itemised in the Sol
-candidate report and in `selection.md`, with supplementary locations.
+Applied to `manuscript.typ` on the compression branch with all five figures
+restored: **20 pages** (from 22), 5 figures, 0 tables; supplement 41 pages,
+28 figures, 20 tables; both compile with zero Typst warnings. Deterministic
+checks show no missing or added citation keys or labels in any unit; numbers
+in five of six units match exactly; the Methods reductions are itemised in the
+Sol candidate report and in `selection.md`, with supplementary locations.
 
 Using the editorial brief's worksheet estimate: selected unit prose 4,581 +
 fixed text (title/abstract/keywords, back matter, captions, references)
-≈ 6,500 words; plus retained-figure allowance ≈ 1,200 words; divide by 850
-≈ **9.1 → about 10 printed pages**. The brief's nine-page target requires
-about 6,130 words of text. The selected narrative units are essentially on
-budget (5 non-Methods units: 3,277 vs 3,260 target), and the entire overage
-is Methods (1,304 vs 950), because several methodological details have no
+≈ 6,500 words; plus five-figure allowance ≈ 2,100 words; divide by 850
+≈ **10.1 → about 10–11 printed pages**. The brief's nine-page target required
+moving two figures and cutting Methods to 950. The author chose to keep the
+five figures; the text compression still removed roughly 2,450 prose words
+(35%) from the six units and reduced the reported estimate from 14–15 to
+about 10–11 printed pages. The selected narrative units are essentially on
+budget (5 non-Methods units: 3,277 vs 3,260 target); the entire overage is
+Methods (1,304 vs 950), because several methodological details have no
 supplementary home.
 
 ## Open items for the restructuring decision

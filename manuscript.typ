@@ -345,13 +345,29 @@ transition and the behaviour of total diversity remain open.
 
 The central W/S scale from human parameters is 0.71%, not an empirical
 bound: the observed GC-changing component exceeds the central scale
-in 23 of 275 census entries (Supplementary Fig. S29). The exploratory
+in 23 of 275 census entries (@fig_single_site). The exploratory
 upper-quantile fit puts the GC-changing scale at 1.22%, about 1.7 times
 the central scale. In the census sample, _Spea_ has the largest observed
 GC-changing component, 1.27%. The fitted scale falls within the wider
 sensitivity interval (0.4--1.8%) but outside the interval from separate
 conversion and bias point estimates (0.635--0.812%). The gap between
 the fitted and central scales remains unexplained.
+
+#figure(
+  placement: top,
+  image("results/vgp500/v1/figs/fig03_ceiling_quantile_fit.pdf", width: 100%),
+  caption: [The isolated-W/S-site calculation and its survey counterpart.
+  _A:_ neutral rise and a smooth interpolation to the central W/S scale
+  on the theoretical effective-size axis; the teal interval is the wider
+  parameter sensitivity range. _B:_ measured GC-changing mismatches per
+  aligned core column against census size, not effective size. The dashed
+  and dotted lines are the central 0.71% scale and the 1.22%
+  upper-quantile fit. _Spea_ has the largest W/S value in this sample. With
+  mutation and conversion rates expressed per aligned base, averaging
+  $2f(1-f)$ over columns gives the surveyed mismatch density. The
+  GC-changing share of observed diversity is not a site-density
+  conversion factor.],
+) <fig_single_site>
 
 == GC-changing and GC-conserving diversity rise together
 
@@ -439,7 +455,7 @@ selection.
 To separate phase from spacing, we permuted phase locally in 125
 haplotype-labelled pairs (15 maternal/paternal, 110 haplotype 1/2),
 preserving variant positions, regional GC counts and the focal genotype
-within each entry (Supplementary Fig. S30).
+within each entry (@fig_exposure).
 
 For a tract $T$ covering variant $i$, let $D_i$ be the GC count on the
 focal allele's haplotype minus that on the other. The sign response
@@ -485,6 +501,21 @@ entries showed positive excess. Sign reversal fractions fell slightly
 below local nulls in both flagship pseudohaplotypes: _Spea_ (4.05%
 versus 4.23%; 19.8% of W/S sites retained) and _Electrona_ (3.17%
 versus 3.27%; 11.9% retained).
+
+#figure(
+  image("results/vgp500/v1/figs/fig05_exposure.pdf", width: 100%),
+  caption: [Local phase and modeled tract exposure in 125 haplotype-labelled
+  pairs under the human tract mixture. _A–C:_ blue shows observed phase,
+  rust the local permutation. _A:_ median fraction of eligible sites per
+  $|B_i|$ bin and interquartile range across entries. _B:_ mean squared
+  sign response by entry. _C:_ fractions of W/S variants with a positive
+  W-oriented response. Each facet has its own vertical scale. _D:_ each
+  point is an entry's mean excess reinforcement of S over its permutation
+  reference. Open circles and bars give medians and interquartile ranges.
+  The dashed line marks zero excess. Both columns use the same linear
+  response, first on all callable sites and then on sites eligible for
+  the sign calculation.],
+) <fig_exposure>
 
 == Human pedigrees and finite models
 
@@ -596,7 +627,7 @@ restricts it to the orthologous core. By default $mu = mu_(c o) = 10^(-8)$.
 None calibrates demography: tract coupling can affect GC-conserving
 genealogies without direct bias. Model $pi_(W/S) = E[2f(1-f)]$ is
 heterozygosity per W/S site; survey $pi_(c h)$ is GC-changing mismatch
-density per aligned core column (Supplementary Fig. S29).
+density per aligned core column (@fig_single_site).
 
 == Paired assemblies and the aligned core
 
@@ -639,7 +670,7 @@ and entry weights $log_(10) N_c$. Its asymptote is
 $A = mu \/ (u delta) = 0.0149729$; half-height is at
 $N_c = A \/ (4 mu) = 374,322$. Here $u delta = 6.68 times 10^(-7)$ describes
 the bend, not a molecular rate. The same procedure on $pi_(c h)$ gives
-$u delta = 8.21 times 10^(-7)$ (Supplementary Fig. S29). The historical
+$u delta = 8.21 times 10^(-7)$ (@fig_single_site). The historical
 $L = 0.0165$ is the maximum in the screened census sample plus a margin,
 not a fitted limit.
 
