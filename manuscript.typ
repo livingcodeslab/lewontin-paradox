@@ -226,9 +226,9 @@ The curve reaches half this value at $N_c approx 374,000$. It
 predicts 0.89% heterozygosity at the toad's census size, well
 below the observed 1.64%. In all, 39 taxa lie above the curve,
 including all 19 below $N_c = 10^4$ and none at $N_c >= 10^7$.
-Two species without census estimates, and therefore outside the
-fit, also exceed the asymptote: _Coilia mystus_ (1.954%) and
-_Nannobrachium achirus_ (1.757%).
+Two small pelagic fishes without census estimates, and therefore
+outside the fit, also exceed the asymptote: _Coilia mystus_ (1.954%)
+and _Nannobrachium achirus_ (1.757%).
 We imposed the flattening and estimated its height. The resulting
 curve gives neither a strict bound nor a calibrated prediction
 interval.
