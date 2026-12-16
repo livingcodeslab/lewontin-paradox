@@ -664,78 +664,99 @@ holds for symmetric four-nucleotide mutation under a GC-only tract rule.
 
 = Discussion
 
-The plains spadefoot toad and the Antarctic lanternfish differ roughly
-sixteen millionfold in estimated abundance. Yet in each individual,
-about 38 of every 10,000 aligned core sites differ by A versus T or C
-versus G. Their resemblance extends to this GC-conserving variation,
-which a direct preference for G or C leaves unexplained.
+The survey changes the question from whether abundance matters to what
+more abundance can buy. At the top of the census distribution, median
+heterozygosity still rises while the 99th percentile barely moves:
+abundance can make a species diverse, but more abundance adds little
+to the most diverse. The same shallow upper edge appears in GC-changing
+and GC-conserving differences. That is the fact a mechanism has to
+explain. The survey alone does not make it a hard ceiling: the
+median–99th-percentile contrast depends on a few species, taxa above
+ten million have similar median and upper slopes, and demographic
+history or background selection could move both components together.
+What the survey establishes is a target for explanation, not an
+explanation by itself.
 
-Across the broader range of census sizes, the median of each
-component rises faster than its 99th percentile. This
-median–99th-percentile contrast depends on a few species.
-Restricting the comparison to taxa with at least ten million
-individuals brings the median and 99th-percentile slopes for total
-heterozygosity close together. Demographic history and background selection
-could make both components rise together.
+Single-site bias gets part of the way. If conversion removes W and
+mutation restores it, expected W/S heterozygosity is bounded by the
+ratio of mutation supply to conversion loss, and that bound does not
+depend on effective population size. GC-biased gene conversion could
+therefore explain why GC-changing diversity might saturate. But the
+bound applies only to W/S sites. At GC-conserving sites a preference
+for G or C cannot distinguish the two alleles, and yet the same upper
+edge appears there too. Even the fitted GC-changing upper scale lies
+above the central human-rate prediction, leaving the height of the
+component it can bound not fully accounted for. Single-site bias is a
+partial solution, not a solution to Lewontin's Plateau.
 
-What could link the two components during repair? Under the human
-tract-length model, a tract covering an A/T or C/G difference
-reaches a GC-changing neighbour about twice as often as random
-spacing predicts. Where phase is resolved, we can see which alleles
-lie together. An offspring can inherit A together with G even if
-only G has a direct advantage. The two-marker pedigree counts
-therefore cannot distinguish bias at one mismatch from a preference
-for a GC-richer tract.
+Linkage is the natural way to bring the unexplained component within
+reach. Conversion copies tracts rather than single bases, so a tract
+covering a GC-conserving site has roughly twice the chance of reaching
+a GC-changing neighbour as random spacing predicts. Where phase is
+resolved, we can see which alleles lie together: an offspring can
+inherit A together with G even when only G has a direct advantage.
+But opportunity is not transmission, and the Icelandic pedigrees show
+the difficulty directly. In the two-marker events, both markers were
+identified because they copied together, so the count of GC-linked
+passengers is simply the transmission of S. That cannot distinguish
+bias at one mismatch from a preference for a GC-richer tract. The
+three-marker events let the middle site choose; offspring inherited
+the GC-richer allele at about the random expectation. Those data leave
+a preference for GC-richer tracts possible, not demonstrated.
 
-#block(breakable: false)[
-A preference for GC-richer tracts makes a further prediction.
-With the focal mismatch and marker spacing held fixed, changing
-which chromosome carries the surrounding G and C alleles could
-alter transmission beyond what mismatch-specific bias and joint
-copying predict (@fig_repair). Tests of this prediction would require
-events identified independently of the passenger outcome, accounting
-for break initiation, donor orientation, mismatch context and event
-detection.
-In yeast crossovers the terminal mismatches were more informative
-than total GC content @lesecque2013. To attribute an effect to D-loop
-persistence we would also need to measure how long the intermediate
-remains paired after synthesis begins.
-]
-
-One mouse study found no aggregate GC bias in noncrossovers
-involving several SNPs @li2019. #cite(<gergelits2021>, form: "prose")
-by contrast found substantial bias in both single- and multi-SNP
-noncrossovers and noted that historical GC bias in the surrounding
-sequence and hotspot ascertainment complicate the comparison. Long-read primate and human
+The wider literature sharpens the same distinction between what
+happens at a marker and what happens to a tract. One mouse study
+found no aggregate GC bias in noncrossovers involving several SNPs
+@li2019. By contrast, #cite(<gergelits2021>, form: "prose") found
+substantial bias in both single- and multi-SNP noncrossovers and noted
+that historical GC bias in the surrounding sequence and hotspot
+ascertainment complicate the comparison. Long-read primate and human
 sperm data also show bias in multi-variant events @porsborg2025.
-
 #cite(<schweiger2026>, form: "prose") report 60.7% GC bias among
-1,815 converted SNPs in 1,692 human sperm noncrossovers. The
+1,815 converted SNPs in 1,692 human sperm noncrossovers; the
 corresponding estimate is 65.7% for converted SNPs in noncrossover
 reads overlapping a DSB–PRDM9 motif ($n = 841$) and 62.3% in
-multi-SNP tracts ($n = 218$ converted SNPs, 95% CI 55.7--68.6%).
-Both whole-tract preference and mismatch processing could produce
-these observations. The same study also identifies an apparently
-pre-meiotic component with little evidence of GC bias. The choice of
-events therefore affects the bias estimate used in the population
-model.
+multi-SNP tracts ($n = 218$ converted SNPs, 95% CI 55.7--68.6%). These
+data show that multi-variant events carry GC bias, but both whole-tract
+preference and mismatch processing could produce it. The same study
+identifies an apparently pre-meiotic component with little evidence of
+GC bias, so the choice of events also changes the bias estimate used in
+the population model.
 
-The strength of the effect over many generations depends on how
-long the alleles remain associated. Gene conversion can carry an
-allele along with a favoured neighbour. Recombination can also
-separate them.
+Even a genuine tract-level bias would have to clear a second barrier:
+it must change the genealogy, not merely tilt a single transmission.
+Gene conversion can carry an allele with a favoured neighbour, but
+recombination can separate them again, so the effect over many
+generations depends on how long the association lasts. At a given
+mutation rate and low diversity, doubling the time since two copies
+shared a common ancestor roughly doubles the expected number of
+differences. Shortening that time by a fixed fraction still allows
+diversity to rise. The two-locus coalescence-time bound makes the
+requirement explicit: at fixed rates, even strong bias shortens
+genealogies without capping genealogical time as copy number grows
+(Supplementary theory, “Two-locus coalescence-time bound”). Linked
+transmission shifts the height of the diversity curve but does not by
+itself produce a plateau. To set an upper limit on total
+heterozygosity, biased transmission would need to offset the extra
+time for mutation as populations grow, even as recombination changes
+which alleles travel together.
 
-At a given mutation rate and low diversity, doubling the time
-since two copies shared a common ancestor roughly doubles the
-expected number of differences. Shortening that time by a fixed
-fraction still allows diversity to rise. To set an upper limit on
-within-species heterozygosity, biased transmission would have to
-offset the extra time for mutation in larger populations even as
-recombination changes which alleles travel together. The two-locus
-coalescence-time bound makes this requirement explicit: at fixed
-rates, linked transmission can shorten genealogies but cannot cap
-genealogical time as copy number grows (Supplementary theory,
-“Two-locus coalescence-time bound”).
+#block(breakable: false)[
+The decisive test is to change phase rather than read it backwards
+from the passenger. With the focal mismatch and marker spacing held
+fixed, changing which chromosome carries the surrounding G and C
+alleles could alter transmission beyond what mismatch-specific bias
+and joint copying predict (@fig_repair). Tests of this prediction
+would require events identified independently of the passenger
+outcome, accounting for break initiation, donor orientation, mismatch
+context and event detection. In yeast crossovers the terminal
+mismatches were more informative than total GC content @lesecque2013.
+To attribute an effect to D-loop persistence we would also need to
+measure how long the intermediate remains paired after synthesis
+begins. Until those measurements exist, linked GC-biased transmission
+is a plausible bridge between the two components, not yet a cause of
+Lewontin's Plateau.
+]
 
 #set par(leading: 0.67em, spacing: .78em)
 = Methods
