@@ -51,8 +51,8 @@ We write W for A or T and S for G or C. At a W/S difference
 the two genome copies differ in GC content. At an A/T or C/G
 difference they contribute equally to GC content. Dividing the
 number of A/T and C/G differences by all aligned sites, including
-matches, gives GC-conserving diversity. Dividing by all single-base
-differences gives the GC-conserving share of variation.
+matches, gives GC-conserving diversity. Dividing the same count by all
+single-base differences gives the GC-conserving share of variation.
 
 Figures S1A--S6, S9 and S10 draw on 434 entries with positive
 single-nucleotide variant (SNV) heterozygosity and body mass
@@ -119,8 +119,8 @@ core sample with census estimates and S15 Buffalo's compilation.
   image("results/vgp500/v1/figs/survey_s07.pdf", width: 100%),
   caption: [Reciprocal-alignment agreement for the 523 pairs with two directions.
   The dashed line marks the median absolute difference in SNV
-  heterozygosity divided by the pair mean (2.92%). Four single-direction
-  pairs are excluded. Source `pi_per_pair_qc.tsv`.],
+  heterozygosity divided by the pair mean (2.92%). Four further
+  single-direction pairs are excluded. Source `pi_per_pair_qc.tsv`.],
 )
 
 #figure(
@@ -205,8 +205,8 @@ core sample with census estimates and S15 Buffalo's compilation.
     $N_(e,c o) = pi_(c o) slash (4 mu_(c o))$, with $mu_(c o) = 10^(-8)$.
     Both axes are logarithmic. The points at right use only the
     vertical scale because we lack comparable effective-size estimates.
-    They show the median (0.0014) and range (0.0002--0.0032) across
-    21 triploid yeast isolates, one primary/alternate assembly pair
+    They show, for 21 triploid yeast isolates, the median (0.0014) and
+    range (0.0002--0.0032), plus one primary/alternate assembly pair
     for _Anopheles coluzzii_ (0.0128) and published dipteran population
     estimates (0.001--0.033). The sampling units differ, so we cannot
     infer a common upper bound on GC-changing heterozygosity.],
@@ -237,8 +237,8 @@ core sample with census estimates and S15 Buffalo's compilation.
   caption: [*How sensitive are the fits to taxon sampling?*
   _A:_ Maximum screened heterozygosity and number of species in each
   eligible half-decade of census size. The dashed line marks the
-  earlier maximum plus a margin. _B:_ Slopes of percentiles fitted without
-  assuming that heterozygosity levels off. Labels are equally spaced. The vertical
+  earlier maximum plus a margin ($L=0.0165$). _B:_ Slopes of percentiles fitted without
+  assuming that heterozygosity levels off. The quantile labels are equally spaced. The vertical
   interval spans estimates obtained by omitting one taxon at a time.
   The triangle gives the 99th-percentile slope for the
   $N_c >= 10^7$ subset ($n = 109$, slope $0.095$). _C:_ fitted scales and
@@ -281,17 +281,19 @@ core sample with census estimates and S15 Buffalo's compilation.
 
 Suppose conversion covers a site in an `Aa` heterozygote. A
 double-strand break is equally likely on either homologue, and
-the unbroken copy serves as donor. With symmetric resolution,
-the probability that a gamete carries `A` is
+the unbroken copy serves as donor, so a conversion gives a 3:1
+tetrad either way. With symmetric resolution, the probability that
+a gamete carries `A` is
 
 $ "P"("A" | "Aa", "conversion") = 1/2 dot 1/4 + 1/2 dot 3/4 = 1/2, $
 
-so the mean and variance for a single gamete are unchanged.
+so the mean and variance for a single gamete are unchanged by
+conversion.
 With unbiased gene conversion, each site's marginal genealogy
 follows the Kingman coalescent even though associations among
 sites can change (Wiuf & Hein 2000). In this model, heterozygosity
 can still rise with effective population size. `Transmission.lean` and
-`Coalescent.lean` check the algebra, taking the Kingman mean
+`Coalescent.lean` check the algebra; the latter takes the Kingman mean
 coalescence time as an input.
 
 == Linked pseudoselection at a GC-conserving passenger
@@ -307,7 +309,7 @@ confined to the flanks. Copying the centre with the tract gives
 
 A separate two-locus model with one W/S marker and a permanently
 GC-conserving passenger gives 0.0696376 at the same $M$, a reduction
-of 1.63%. The two models use different rules for copying.
+of 1.63% from neutrality. The two models use different rules for copying.
 
 For the passenger frequency $p$ with expected pre-mutation shift $a(x)$,
 symmetric centre mutation $nu$ and $lambda = (1 - 2 nu)^2$, stationarity
@@ -318,30 +320,36 @@ $ [1 - lambda(1 - 1\/M)] H_* = 2 nu(1 - nu) + lambda{2E[(1 - 2p)a] - 2E[a^2]}, $
 with $H_* = M\/(M - 1) dot E[2p(1 - p)]$ (`PassengerEquilibrium.lean`,
 `passenger_equilibrium`). Opposite phases can cancel in $E[a]$.
 Diversity can still change because it depends on $E[(1-2p)a]$ and
-$E[a^2]$ as well. For a tract covering interval $I$, with $z$
-indicating a central A allele,
+$E[a^2]$ as well. For a tract covering interval $I$, with subscripts
+indexing the two haplotypes, $z$ indicating a central A allele and $G$
+counting GC bases in $I$,
 $a(x) = delta dot E[1_("centre" in I)(z_2 - z_1) "sgn"(G_2 - G_1) | x]$,
-and the fair part cancels by exchangeability (`tract_shift`).
+and the fair part, the unbiased choice between the two haplotypes,
+cancels by exchangeability (`tract_shift`).
 
-The two-locus example uses strong bias ($s = 0.25$, $alpha = 0.125$,
-$beta = 0.0625$, $nu = 0.01$). For comparison, the human estimate
-$u delta = 1.40 times 10^(-6)$ gives $s = 2 u delta$ about 89,000
-times smaller. The neutral and biased-flank controls give a mean
-time to common ancestry $T = M$ at the centre. With full coupling
-at $M = 256$, $T\/M = 0.798$. Time falls by 20.2% while $H_*$
-falls by 1.79% at $nu = 0.01$. At $M = 512$, $T\/M = 0.794$.
-Thus $T$ still grows nearly in proportion to $M$.
+The two-locus example uses strong bias ($s = 0.25$, with marker
+mutation rates $alpha = 0.125$ and $beta = 0.0625$ and centre
+mutation $nu = 0.01$). For comparison, the human estimate
+$u delta = 1.40 times 10^(-6)$ gives $s = 2 u delta$, about 89,000
+times smaller than 0.25. The neutral and biased-flank controls give
+a mean time to common ancestry $T = M$ at the centre. With full
+coupling at $M = 256$, $T\/M = 0.798$, so time falls by 20.2%
+relative to the controls while $H_*$ falls by 1.79% at $nu = 0.01$.
+At $M = 512$, $T\/M = 0.794$. Thus $T$ still grows nearly in
+proportion to $M$.
 
-Using the human tract-length mixture to set $k = K(d)$ gives
-$T\/M$ from 0.818 at 1 bp to 0.996 at 100 bp ($M = 256$, $r = 0$).
-The model keeps the passenger GC-conserving throughout.
+Using the human tract-length mixture rather than full coupling, so that
+$k = K(d)$ is the probability that a tract covering the passenger also
+reaches the flanking marker $d$ bases away, gives $T\/M$ from 0.818 at
+1 bp to 0.996 at 100 bp ($M = 256$, $r = 0$). The model keeps the
+passenger GC-conserving throughout.
 
 We also simulated the eight-haplotype rule at the original synthetic
 rates from $M = 4$ to 64, with 300 replicates and replicate-level
 standard errors. Exact values at $M = 4$ are 0.07079 for both
 controls and 0.06849 under linked transmission. Relative to neutrality,
-centre diversity falls by 6.2%, 9.9%, 9.4% and 7.0% at $M = 8$,
-16, 32 and 64. At $M = 64$, extrapolating $H_* \/ (2 nu)$ to
+centre diversity under linked transmission falls by 6.2%, 9.9%, 9.4%
+and 7.0% at $M = 8$, 16, 32 and 64. At $M = 64$, extrapolating $H_* \/ (2 nu)$ to
 $nu = 0$ gives $T = 64.21$ under neutrality (expected 64) and
 $T\/M = 0.81$ under linked transmission.
 
@@ -366,10 +374,11 @@ $delta = 0.178$ and $mu = r = 10^(-8)$ before scaling. The additional
 recombination step mixed the gamete distribution with the product of
 its three marginal distributions. At $M = 64$ and $M = 128$, respectively,
 mean centre heterozygosity was 0.03663 and 0.03633 under neutrality,
-0.03853 and 0.03783 with biased flanks and fair centre transmission,
+0.03853 and 0.03783 with biased flanks and equal centre transmission,
 and 0.03566 and 0.03778 with linked transmission. The two copy counts
-represent the same target population size. Neither comparison clearly
-resolved the effect of carrying the passenger. See the scripts
+represent the same target population size. Neither the $M = 64$ nor the
+$M = 128$ comparison clearly resolved the effect of carrying the
+passenger. See the scripts
 `tract_empirical_mc.py`, `tract_matched.py` and `tract_final.py`
 under `analysis/passenger/`.
 
@@ -385,8 +394,9 @@ In 459 events with two converted SNPs, one W/S and one A/T or C/G,
 the allele on the S-bearing haplotype at the GC-conserving marker was
 transmitted in 286 events (62.3%, approximate 95% interval clustered by
 proband 57.8--66.8%). At A/T markers, A was transmitted in 51 of 79
-events when linked to S and 25 of 66 when linked to W. At C/G markers
-the corresponding counts for C were 103 of 158 and 65 of 156. Because
+events when on the S-bearing haplotype and 25 of 66 when on the
+W-bearing haplotype. At C/G markers the corresponding counts for C
+were 103 of 158 and 65 of 156. Because
 we required both markers to be converted from the same source, copying
 the S-linked passenger and copying S are the same outcome in this set.
 
@@ -395,13 +405,15 @@ both outer W/S markers to be converted and both S alleles to lie
 on one haplotype. We included the central A/T or C/G site whether
 or not it was copied. The centre followed the flanks in 19 of
 27 events with an S-richer donor and in 5 of 6 with a W-richer
-donor. The S-linked allele therefore reached the offspring in
-$19 + (6 - 5) = 20$ events (60.6%, Wilson 95% interval 43.7--75.3%).
+donor, so in one of those 6 events the centre came from the S-bearing
+haplotype. The S-linked allele therefore reached the offspring
+in $19 + (6 - 5) = 20$ events (60.6%, Wilson 95% interval 43.7--75.3%).
 
 Of the 33 events, 27 had an S-richer donor and 24 copied the centre.
 Those totals alone imply at least 18 transmissions of the S-linked
 allele. Pairing donor status and centre copying at random gives an
-expectation of $(27 times 24 + 6 times 9) \/ 33 approx 21.3$.
+expectation of $(27 times 24 + 6 times 9) \/ 33 approx 21.3$, where 9 is
+the number of events that did not copy the centre.
 The median span between outer markers, inclusive, was 3,269 bp.
 Only eight spanned at most 1 kb.
 
@@ -409,8 +421,9 @@ As a separate check, we required both converted outer markers to be
 GC-conserving and the interior SNPs to give a nonzero net GC contrast,
 including interior markers whether converted or retained. The source of
 the outer alleles was richer at the interior markers in 17 of 38 events
-(median span 7,882 bp). Neither comparison resolves a preference
-for the GC content of the tract as a whole.
+(median span 7,882 bp). Neither the centre-copying comparison nor this
+interior-marker contrast resolves a preference for the GC content of
+the tract as a whole.
 
 We used `analysis/passenger/passenger_check.py` with the
 #link("https://github.com/DecodeGenetics/PalssonEtAl_Nature_2024/tree/eb30d9114012a17710d1d5f0e8088de97466316d")[pinned data release].
@@ -418,14 +431,14 @@ We used `analysis/passenger/passenger_check.py` with the
 == Why might a transmission bias persist?
 
 Meiotic recombination contributes to chromosome segregation and
-fertility. Why should repair favour G or C? One hypothesis is that
+fertility, so why should repair favour G or C? One hypothesis is that
 homology promotes conversion, which in turn maintains homology.
 Repeated invasion and template switching occur in both crossover
 and noncrossover repair (Ahuja et al. 2021). Whether this feedback
 would maintain a particular conversion rate or a preference for GC
 remains unclear. Phylogenetic models of stabilising selection on
-gBGC (Clessin et al. 2025) leave the molecular origin of the bias
-unspecified. `RecombinationHomology.lean` checks the algebra of
+GC-biased gene conversion (gBGC; Clessin et al. 2025) leave the
+molecular origin of the bias unspecified. `RecombinationHomology.lean` checks the algebra of
 the proposed feedback.
 
 == Relating transmission odds to energy
@@ -437,7 +450,8 @@ outcome $H$ in context $C$ can be given the Boltzmann weight
 $ w(H | C) prop exp[-G(H | C) \/ (k_B T)], $
 
 so that two equally accessible outcomes satisfy
-$ln[P(H_1) \/ P(H_2)] = -(G_1-G_2) \/ (k_B T)$. A driven, nonequilibrium
+$ln[P(H_1) \/ P(H_2)] = -(G_1-G_2) \/ (k_B T)$, where $G$ is a free
+energy and $T$ is temperature. A driven, nonequilibrium
 repair history can give different odds. We did not fit molecular
 energies or kinetic parameters. Equal-length, gap-free sequences
 differing only by A/T or C/G have equal GC counts. Predicting a
@@ -449,9 +463,10 @@ or repair kinetics.
 
 == Which comparisons depend on the sample?
 
-Among taxa with $N_c > 10^7$, omitting one bat, _Pipistrellus
-pipistrellus_, gives slopes of $+0.135$ for GC-changing diversity
-($p = 0.204$) and $+0.140$ for GC-conserving diversity ($p = 0.157$).
+Among the screened taxa with $N_c > 10^7$, omitting one bat,
+_Pipistrellus pipistrellus_, gives slopes of $+0.135$ for GC-changing
+diversity ($p = 0.204$) and $+0.140$ for GC-conserving diversity
+($p = 0.157$).
 Both estimates are positive, but neither is clearly distinguishable
 from zero in this subset
 (`results/vgp500/v1/pgls/ws_core_high_census_sensitivity.tsv`).
@@ -459,9 +474,11 @@ from zero in this subset
 @fig_upper_edge_checks shows how the choice of species and census
 range affects the fitted percentiles. @fig_single_site_diagnostics
 varies the single-site parameters. @fig_tract_sensitivity compares
-tract lengths and alignment compartments. The tract methods and
-“Current-PAF compartment masks” describe the spacing reference,
-distance bins, contig boundaries and pooling of alignment directions.
+tract lengths and alignment compartments. The Methods section
+“Probability that a tract spans neighbouring differences” and the
+Supplementary methods section “Current-PAF compartment masks”
+describe the spacing reference, distance bins, contig boundaries and
+pooling of alignment directions.
 
 == Multi-variant conversion observations
 
@@ -495,15 +512,18 @@ Suppose the nearest W/S differences lie $a$ bases to the left and
 $b$ to the right of a GC-conserving site. A tract spanning both
 must cover the distance $a+b$. Conditional on covering the focal
 site, its probability of covering both neighbours is
-$q_"both" = K(a+b)$. A tract may reach two W/S differences on the
-same side, so this criterion misses some tracts carrying several
-W/S differences.
+$q_"both" = K(a+b)$, where $K(d)$ is the probability that a tract
+covering the focal site also reaches a site at distance $d$. A tract
+may reach two W/S differences on the same side, so this criterion
+misses some tracts carrying several W/S differences.
 
-Across 514 core entries, the median is 0.213 (quartiles 0.179 and
-0.262), compared with 0.088 under random spacing. Each entry exceeds
-its own random reference. In the 191 screened entries with census
-estimates the medians are 0.202 and 0.089. The median within-entry
-ratio $q_"both" \/ q_"any"$ is 0.434. These exploratory model
+Across 514 core entries, the median $q_"both"$ under the human
+two-component model is 0.213 (quartiles 0.179 and 0.262), compared
+with 0.088 under random spacing. Each entry exceeds its own random
+reference. In the 191 screened entries with census estimates, the
+medians for observed and random spacing are 0.202 and 0.089. The
+median within-entry ratio $q_"both" \/ q_"any"$, where $q_"any"$ is
+the probability of reaching at least one neighbour, is 0.434. These exploratory model
 estimates date from 13 December 2026.
 
 #figure(
@@ -534,15 +554,18 @@ fewer long tracts than the mixture used to estimate 0.490 in main
 Figure 4. We compare observed and shuffled arrangements on the
 same retained intervals.
 
-Fourteen pairs have two alignment directions and one has one.
-Across the 14, median absolute differences between directions are
+Fourteen of the 15 entries have two alignment directions and one
+has a single direction. Across the 14, median absolute differences
+between directions are
 0.0064 for reaching at least one W/S neighbour, 0.0021 for reaching
 both and 0.0012 for the pair-sign product defined below. The maxima
 are 0.0555, 0.0229 and 0.0188. Both directions measure the same
-individual.
+individual, so the differences between them reflect the alignment
+direction, not a difference between individuals.
 
 Across entries, the median fraction of retained windows with at
-least one W/S difference is 31.0%, and 14.7% have at least two.
+least one W/S difference is 31.0%, and the median fraction with at
+least two is 14.7%.
 The two sequences differ in GC count in 27.3% of retained windows,
 72.1% of windows with multiple W/S differences and 70.1% of windows
 from the long component.
@@ -560,8 +583,8 @@ runs using two and eight replicate draws, respectively. The median
 is 0.024 in both runs (ranges 0.008--0.169 and 0.008--0.172).
 In both runs every entry has more multi-W/S windows with all S
 alleles on one chromosome than its fair-swap reference predicts
-(first-run medians 0.308 and 0.289). The two runs resample the
-same genomes.
+(first-run medians 0.308 observed and 0.289 fair-swap). The two runs
+resample the same genomes.
 
 #figure(
   image("results/vgp500/v1/figs/fig_s_phase_pilot.pdf", width: 100%),
@@ -569,8 +592,8 @@ same genomes.
   2026. _A:_ Among windows with multiple W/S differences, how often
   do all S alleles lie on one chromosome? Points compare observed
   fractions with the fair-swap prediction. _B:_ Mean pair-sign
-  products are positive in every entry with two different seeds
-  and replicate counts. `analysis/phase/README.md` and
+  products for two runs with different seeds and replicate counts
+  are positive in every entry. `analysis/phase/README.md` and
   `results/vgp500/v1/phase_pilot/parents.entries.tsv`.],
 ) <fig_phase_pilot>
 
@@ -597,7 +620,7 @@ same genomes.
   ),
   caption: [Exploratory local-phase entries, ordered by pair-sign product.
   One-path GC is the fraction of multi-W/S windows with all GC changes
-  favouring one path; fair-swap is its exact reference. Two directions
+  favouring one chromosome; fair-swap is its exact reference. Two directions
   are present for every entry except _Camelus dromedarius_. Complete
   raw direction files remain on lab storage; compact pooled outputs and
   commands are in `analysis/phase/README.md`.],
@@ -621,10 +644,11 @@ same genomes.
 At a W/S difference we ask whether the chromosome carrying W has
 more G or C bases across the tract. At an A/T or C/G difference
 either homologue can be the reference, so we use the absolute
-response. The sign response is a difference between probabilities
+response. The sign response $B$ is a difference between probabilities
 and lies between $-1$ and $1$. The linear response is an expected
-difference in GC count, in bases. We also average $D \/ (1+|D|)$
-over eligible tracts to limit the weight of large differences.
+difference in GC count, in bases. We also average the saturating
+measure $D \/ (1+|D|)$ over eligible tracts to limit the weight of
+large differences.
 
 An earlier permutation changed the focal W/S sign along with
 neighbouring signs. This changed the comparison at the focal site.
@@ -697,7 +721,8 @@ before shuffling and 2.27% afterwards.
 
 The local permutation preserves the number of S alleles on each
 chromosome within 20 consecutive W/S variants in a 5-Mb block.
-We restore the focal label by exchange, even for equal signs.
+We restore the focal label by exchange, even when the two
+exchanged signs are equal.
 The earlier fair-swap reference randomises each site independently,
 so regional GC differences can disappear. The correction to the
 conditional permutation leaves the fair-swap results unchanged.
@@ -743,8 +768,9 @@ excludes zero with the same sign (`phase2_bootstrap.tsv` and
     [W/S], [linear opposition], [63 / 137 / 48], [26 / 67],
   ),
   caption: [Observed minus locally shuffled responses by alignment
-  direction. Zero denotes an interval containing zero. Concordance
-  requires the same nonzero sign in every available direction.
+  direction. In the + / - / 0 column, 0 counts intervals containing
+  zero. Concordance requires the same nonzero sign in every
+  available direction.
   A larger mean square can arise without more positive W-oriented
   responses. Intervals reflect variation among genomic blocks
   within an assembly pair.],
@@ -753,18 +779,20 @@ excludes zero with the same sign (`phase2_bootstrap.tsv` and
 Do more draws change the result at the same sites? For the 15
 maternal/paternal entries we compared the first 16 draws with all
 64 using the same eligible sites and tract spans. Under the human
-model, all 15 entries retain the direction of the observed-minus-null
-difference in both W/S mean squared sign response and the fraction
+tract mixture, all 15 entries retain the direction of the
+observed-minus-null difference in both W/S mean squared sign response
+and the fraction
 opposing the single-site preference. For the latter, the median
 absolute change is 0.000026 (0.0026 percentage points). The C/G
 sign-$B^2$ difference changes sign in two entries. Individual
 estimates near zero remain sensitive to sampling. At fixed sites
-the linear response requires no draws (`phase2_convergence_summary.tsv`).
+the linear response is deterministic and so requires no draws
+(`phase2_convergence_summary.tsv`).
 
 We summarise each assembly class separately. One pseudohaplotype
 pair and five of 100 other pairs lack callable phase blocks.
 The other class includes nine additional assembly pairs for species
-already represented, giving 91 distinct species entries overall.
+already represented, giving 91 distinct species entries in that class.
 Three species occur in two classes, so adding the class counts
 would count them twice (`class_sensitivity.tsv`).
 
@@ -779,8 +807,8 @@ would count them twice (`class_sensitivity.tsv`).
   ),
   caption: [Medians by assembly class. Paired values give observed
   and locally shuffled estimates. We combine A/T and C/G within each
-  species before taking the median of mean $|B|$. This absolute value
-  depends on the number of draws. W/S sign $B^2$ uses independent
+  species before taking the median of mean $|B|$. Mean $|B|$ depends
+  on the number of draws. W/S sign $B^2$ uses independent
   draws at sites with enough fully observed tracts. Linear $B^2$ uses
   all callable sites. Opposition denotes a positive W-oriented response.
   “Pseudohap.” abbreviates pseudohaplotype. Component retention,
@@ -824,8 +852,7 @@ fully observed tracts for the sign calculation.
 A few tracts may favour W even when the average GC count around
 S exceeds the shuffled expectation. We measure the first pattern
 by the frequency of reversals and the second by reinforcement.
-For the linear response,
-linear response, $K(0)=1$ makes the focal W contribution exactly $-1$.
+For the linear response, $K(0)=1$ makes the focal W contribution exactly $-1$.
 Removing it and orienting toward the S-bearing homologue gives
 $R_i^"obs" = -1-B_i^"lin"$, $R_i^"null" = -1-(B_i^"lin")^"null"$ and
 $Delta_i^R = R_i^"obs"-R_i^"null"$. A positive value is excess
@@ -869,16 +896,16 @@ Across haplotype-labelled, pseudohaplotype and other entries,
 reinforcement increased with core W/S heterozygosity (Spearman
 $rho=0.315$, $0.226$, $0.361$) and decreased with the fraction of
 sampled-tract-complete sites ($rho=-0.560$, $-0.589$, $-0.618$). Restricting the
-comparison to complete sites reduced its magnitude. Within assembly
-classes, the median was positive in each recorded taxonomic group with
-at least two entries. The grouped tables omit unannotated entries.
+comparison to complete sites reduced the magnitude of the excess. Within assembly
+classes, the median excess was positive in each recorded taxonomic group with
+at least two entries. The taxonomic-group tables omit unannotated entries.
 Shared ancestry, clustered mutation, regional GC structure
 and assembly errors could all contribute.
 
-We resampled 5-Mb blocks 1,000 times within each pair and direction,
-weighting by callable W/S counts. We assigned a sign only when the
-95% percentile intervals excluded zero with that sign in every
-available direction. Repeated labels reduce 95 other-class pairs
+To quantify genomic-block uncertainty, we resampled 5-Mb blocks 1,000
+times within each pair and direction, weighting by callable W/S
+counts. We assigned a sign only when the 95% bootstrap percentile
+intervals excluded zero with that sign in every available direction. Repeated species labels reduce 95 other-class pairs
 to 91 entry estimates.
 
 Among the 123 haplotype-labelled pairs with both directions, 110 had
@@ -935,17 +962,19 @@ diversity estimates from
 #link("https://doi.org/10.1371/journal.pbio.1002112")[Corbett-Detig et al. 2015]
 and #link("https://doi.org/10.1038/nature13685")[Romiguier et al. 2014].
 
-The power law has slope 0.110 and $R^2=0.264$. A saturating power law
-with low-census slope 0.16 and fitted asymptote near 0.026 gives
-$R^2=0.272$. Their AIC values are nearly identical. A quadratic adds
-little ($Delta "AIC" = +1.0$), and forcing a unit low-census slope in
-a simple saturating model fits poorly ($Delta "AIC"=+179$).
+The log–log power law has slope 0.110 and $R^2=0.264$. A saturating
+power law with low-census slope 0.16 and fitted asymptote near 0.026
+gives $R^2=0.272$. Their AIC values are nearly identical. Relative to
+the power law, a quadratic adds little ($Delta "AIC" = +1.0$), and
+forcing a unit low-census slope in a simple saturating model fits
+poorly ($Delta "AIC"=+179$).
 
 Among 39 taxa with genetic maps, map length and log diversity have
 a partial correlation of $-0.22$ after adjustment for log census
 size. Total diversity combines the W/S differences subject to
 direct bias with A/T and C/G differences that could respond through
-linkage. Their separate responses cannot be recovered from the total.
+linkage. The separate responses of the two kinds of difference cannot
+be recovered from the total.
 See `analysis/extend_buffalo.py` and Buffalo's
 #link("https://github.com/vsbuffalo/paradox_variation")[compilation].
 
@@ -958,9 +987,11 @@ leaving 427 vertebrates (@tab_pgls). Because mass only indirectly
 reflects census size, a weak relationship with mass need not mean
 that diversity has stopped increasing with abundance.
 
-The vertebrate log–log mass slope was $-0.1633$ ($n=427$). Omitting
-_E. coqui_ gave $-0.1632$ ($n=426$). Omitting all 16 entries with
-mass ranges gave $-0.1641$ ($n=411$) (`analysis/pgls_census_core.R`).
+The vertebrate log–log slope of core heterozygosity on mass was
+$-0.1633$ ($n=427$). Omitting _E. coqui_, whose mass carries an
+inferred correction, gave $-0.1632$ ($n=426$). Omitting all 16 entries
+whose mass is recorded as a range gave $-0.1641$ ($n=411$)
+(`analysis/pgls_census_core.R`).
 
 #figure(
   image("results/vgp500/v1/figs/fig03_mass.pdf", width: 100%),
@@ -978,7 +1009,7 @@ Two of the 354 screened vertebrates with core estimates exceed $L$,
 _Coilia mystus_ and _Nannobrachium achirus_. Both lack census estimates.
 Of 515 survey entries, 463 enter the primary survey, 279 have census
 estimates and 275 have both census estimates and the original core
-measurements. Of these, 192 pass the alignment screen and have
+measurements. Of those 275, 192 pass the alignment screen and have
 species-specific composition controls. Within this set the largest
 GC-changing contribution is about 0.0127 and the largest GC-conserving
 contribution about 0.0038. The highest *total* core heterozygosity is
@@ -986,15 +1017,16 @@ about 0.0164, just below the historical reference $L=0.0165$. Each
 component has its own maximum, so their sum need not occur in any
 one individual.
 
-Maximum core GC-changing diversity is 0.0112 in fishes, 0.0122 in
-mammals and 0.0095 in birds. Equating these maxima to the W/S bound
+Among the 192 screened census entries, maximum core GC-changing diversity
+is 0.0112 in fishes, 0.0122 in mammals and 0.0095 in birds. Equating these maxima to the W/S bound
 at $mu = 10^(-8)$ would give $u delta$ values of $8.95 times 10^(-7)$,
 $8.23 times 10^(-7)$ and $1.05 times 10^(-6)$, respectively.
 
-For the ten species with the highest GC-changing diversity, the
-ratio of GC-changing to GC-conserving diversity is 1.14--1.33
-times the ratio predicted from each species' base composition
-(median 1.21). The composition model approximately excludes CpGs.
+For the ten species with the highest GC-changing diversity in the
+192-entry set, the ratio of GC-changing to GC-conserving diversity
+(the class ratio) is 1.14--1.33 times the ratio predicted from each
+species' base composition (median 1.21). This composition-based
+prediction approximately excludes CpGs.
 In a separate comparison we subtracted CpG mismatches from
 GC-changing counts in whole alignments. The resulting class ratios
 are 10--26% lower than the core ratios. In _Peromyscus_ the ratio
@@ -1002,10 +1034,12 @@ changes from 5.20 to 3.90. Both the sequence included and the
 treatment of CpGs differ (`analysis/cap_ratio_null.R`).
 
 For the 192 screened census entries, the distance from the historical
-reference is $D = -log_(10)(pi \/ L)$ (@fig_deficit). Median $D$ is
-0.72, so median heterozygosity is 19% of the reference value.
+reference is $D = -log_(10)(pi \/ L)$, where $pi$ is total core
+heterozygosity (@fig_deficit). Median $D$ is 0.72, so median
+heterozygosity is 19% of the reference value.
 Distance declines with estimated census size (Spearman
-$rho=-0.430$). _Electrona_ lies about 0.05 log units below $L$.
+$rho=-0.430$). The lanternfish, _Electrona_, lies about 0.05 log units
+below $L$.
 The distance measures proximity to the sample reference regardless
 of the processes that generated the differences.
 
@@ -1027,7 +1061,8 @@ retained haplotigs or alignments between paralogues. Windows of
 different origins can have similar divergence.
 
 The chimpanzee core estimate is 0.0013, compared with a published
-estimate of 0.00176, whereas a second mode is near 0.15. The mouse
+estimate of 0.00176, whereas a second mode in the distribution is
+near 0.15. The mouse
 core estimate is approximately 0.008. Across entries, both the fringe
 fraction and the high-divergence fraction decline with census size
 (phylogenetic slopes of $-0.017$ and $-0.006$ per decade,
@@ -1075,7 +1110,7 @@ increasing strength of biased conversion relative to drift as
 $N_e$ grows.
 
 We could estimate effective size for 510 species from A/T and C/G
-differences, $pi_"gc" = (n_"AT" + n_"CG") \/ n_"aligned"$, with
+(GC-conserving) differences, $pi_"gc" = (n_"AT" + n_"CG") \/ n_"aligned"$, with
 $N_e = pi_"gc" \/ (4 mu_"gc")$. The common transversion rate
 $mu_"gc" = 10^(-8)$ cancels in log differences. A single-site GC
 preference cannot favour either allele in these pairs. Linkage to
@@ -1091,9 +1126,10 @@ Delta log_(10) N_e = log_(10) N_e^("query") - log_(10) N_e^("outgroup"). $
 
 The pooled phylogenetic slope is $+0.0543$ per decade of difference
 in $N_e$ ($p = 3.65 times 10^(-9)$, 325 contrasts from 326 pairs).
-Retaining both orientations with errors clustered by pair gives
-$+0.036$ ($p = 0.0018$). Mean $Delta log_(10) N_e$ is 0.000 for
-reciprocal rows and $+0.046$ for non-reciprocal rows.
+Retaining both orientations (two rows for each reciprocal pair), with
+errors clustered by pair, gives $+0.036$ ($p = 0.0018$). Mean
+$Delta log_(10) N_e$ is 0.000 for reciprocal rows and $+0.046$ for
+non-reciprocal (single-orientation) rows.
 
 Only fishes have slopes distinguishable from zero in both analyses
 ($+0.0745$, $p = 0.002$ and $+0.050$, $p = 0.044$). In birds only
@@ -1111,7 +1147,7 @@ polymorphic sites would provide a stronger check.
 #figure(
   placement: top,
   image("results/vgp500/v1/figs/fig07_conversion.pdf", width: 100%),
-  caption: [Pairwise GC asymmetry against the difference in $N_e$ between the
+  caption: [Pairwise GC asymmetry against the difference in $log_(10) N_e$ between the
   paired species for 326 eligible pairs. The dashed line marks zero.
   The solid line and shaded 95% band describe ordinary regression on
   the plotted points. The phylogenetic slope reported in the text
@@ -1137,8 +1173,8 @@ A 3 Mb window contains about 1--3 Mb of one-to-one alignment.
 Smaller windows contain fewer informative sites, while larger
 windows leave few observations per chromosome in small genomes.
 After excluding CpG-rich windows we compared recombination with
-$pi_"ch"$, $pi_"co"$ and their ratio on the corrected SweepGA
-alignments. We first pooled windows, then centred values within
+GC-changing and GC-conserving diversity, $pi_"ch"$ and $pi_"co"$,
+and their ratio on the corrected SweepGA alignments. We first pooled windows, then centred values within
 chromosomes and finally adjusted the centred values for GC content
 (`analysis_recomb/swdef/` and `analysis/f6b_within_genome_triad.R`).
 
@@ -1153,9 +1189,10 @@ These patterns are compatible with relief of linked selection.
 
 In the finch, the pooled correlation between recombination and
 the class ratio changes from $-0.20$ to $+0.002$ after adjustment
-for GC content ($p=0.97$). Within chromosomes, the adjusted
-correlations are $-0.229$ at 3 Mb ($p=4.3 times 10^(-4)$) and
-$-0.360$ at 6 Mb ($p=1.3 times 10^(-4)$). At 6 Mb the association
+for GC content ($p=0.97$ for the adjusted value). Within chromosomes,
+the adjusted correlations are $-0.229$ with 3 Mb windows
+($p=4.3 times 10^(-4)$) and $-0.360$ with 6 Mb windows
+($p=1.3 times 10^(-4)$). At 6 Mb the association
 is weak in stickleback ($-0.123$, $p=0.48$) and chicken ($+0.043$,
 $p=0.66$). These correlations do not identify which alleles were
 transmitted.
@@ -1208,14 +1245,16 @@ heterozygosity rise slowly with abundance.
 - *CpG sites.* Polymorphism counts include CpG transitions, whereas
   divergence asymmetry excludes CpGs and the composition nulls use
   CpG-excluded approximations. This affects comparisons of the
-  GC-changing upper scale with the calculated bound.
+  fitted GC-changing upper scale (the asymptote) with the calculated
+  bound.
 
 - *Effective coverage.* With $mu=10^(-8)$ the upper GC-changing
   reference implies $u delta approx 7.9 times 10^(-7)$, about 1.78-fold
-  below the central $1.40 times 10^(-6)$. The corresponding
+  below the central $u delta$ of $1.40 times 10^(-6)$. The corresponding
   heterozygosity scale of 0.0127 falls inside the wider sensitivity
   range $[0.004,0.018]$.
-  The central rates put the transition near $N_e = 1.8 times 10^5$.
+  The central coverage and bias estimates put the predicted W/S transition
+  near $N_e = 1.8 times 10^5$.
   Some species with high GC-changing diversity have much lower
   estimates of effective size based on GC-conserving diversity.
   Undetected conversions would increase $u$ and lower the predicted
@@ -1264,7 +1303,7 @@ $ mu_(S arrow W) \/ (u delta) approx 0.0071 quad [0.004, 0.018], $
 
 The bracket gives a sensitivity range. It combines $u = 7.0$--$8.75
 times 10^(-6)$ and $delta = 0.08$--$0.28$ from the 58--78% transmission
-confidence interval at the same mutation rate. Using only the point
+confidence interval at the same reference mutation rate. Using only the point
 estimates gives $0.00635$--$0.00812$. With a GC-to-AT mutation
 rate of approximately 0.6 times $1.2$--$1.45 times 10^(-8)$ per
 site per generation, the central coverage and bias estimates instead
@@ -1283,15 +1322,15 @@ This rescaling assumes a fixed share for illustration.
 The primary survey (463 entries) has median single-nucleotide
 heterozygosity 0.00494 (`pi_snv` in `analysis_dataset_primary_swdef.tsv`).
 For the aligned core, median heterozygosity is 0.00449 among the 109
-taxa with $N_c >= 10^7$ and 0.00527 among the 82 that pass screening
+taxa with $N_c >= 10^7$ and 0.00527 among the 82 of those that pass screening
 (`pi_total` in `figure_data_species.tsv`). All three medians fall
-below the rescaled value, but none describes how much variation
+below the rescaled central value, but none describes how much variation
 the most diverse species harbour.
 
 The largest screened GC-changing component (0.0127) falls within
 the wider W/S range. Equating that maximum to the bound would give
 $u delta = mu_(S arrow W) \/ pi_(c h)^"max" approx 7.9 times 10^(-7)$.
-The central human estimate is about 1.78 times as large.
+The central human $u delta$ estimate is about 1.78 times as large.
 Unobserved conversions would increase the true coverage $u$ and
 lower the predicted bound still further.
 
@@ -1307,7 +1346,8 @@ with the highest diversity, so we do not apply this adjustment.
 Other uncertainties include the mutation rate, variation in $u$
 and $delta$ among species (Clessin et al. 2025) and processes
 affecting both components. The 10--26% change in class ratios
-compares core estimates with a whole-alignment approximation that
+described above compares core estimates with a whole-alignment
+approximation that
 subtracts CpG mismatches. Estimates of conversion coverage
 could come from comparing local heterozygosity with detected tract
 rates in UK Biobank or from multi-individual inference using identity
@@ -1318,11 +1358,11 @@ The central parameters give $N_e^* approx 1 \/ (4 u delta) approx
 $0.0127 \/ (4 mu) approx 3.2 times 10^(5)$. _Mantella_ illustrates
 the uncertainty. Its effective size inferred from GC-conserving
 diversity is about $8 times 10^4$, four times smaller than the latter
-estimate, yet it has high GC-changing diversity. The proxy may
-underestimate its effective size, or a process affecting both
+estimate, yet it has high GC-changing diversity. This GC-conserving
+proxy may underestimate its effective size, or a process affecting both
 components may contribute to the pattern.
 
-(Lean:
+(Lean formalisations:
 #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/lean/src/LewontinParadox/ObservableFraction.lean")[`ObservableFraction.lean`],
 #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/lean/src/LewontinParadox/Bounds.lean")[`Bounds.lean`].)
 
@@ -1336,10 +1376,10 @@ each percentile of each component and their sum across 256 taxa
 with $N_c >= 10^4$ (@tab_component_slopes).
 
 At $N_c >= 10^7$ (109 entries) the 99th-percentile slopes are 0.095
-(total), 0.115 (GC-changing) and 0.036 (GC-conserving). The GC-conserving
-99th-percentile slope was 0.0176 after screening (181 entries).
-For 255 matched entries it was 0.0178 on the primary core definition
-and 0.0165 on the alternate one. The leave-one-out range for the 256
+(total), 0.115 (GC-changing) and 0.036 (GC-conserving). In the full
+$N_c >= 10^4$ sample, the GC-conserving 99th-percentile slope was
+0.0176 after screening (181 entries). For 255 matched entries it was
+0.0178 on the primary core definition and 0.0165 on the alternate one. The leave-one-out range for the 256
 primary entries was 0.0090--0.0306. These regressions omit phylogenetic
 covariance and are sensitive to the census range and to single entries.
 See `analysis/edge_sensitivity.py` and its `component_slopes.tsv` and
@@ -1366,13 +1406,13 @@ approaches $mu \/ (u delta)$ for large effective populations. The
 fit to total core heterozygosity in Figure 1 uses the same shape
 with estimated census size on the horizontal axis. It includes
 GC-conserving differences, to which the single-site bound does not
-apply. We set $mu = 10^(-8)$ for both comparisons.
+apply. We set $mu = 10^(-8)$ throughout.
 
 For total core heterozygosity (main Fig. 1) each entry receives weight
 proportional to $log_(10) N_c$. The effective sample size under these
 weights is 257 of 275. The fitted total-core asymptote is $A=0.01497$ (1.497%), about 9%
-below the historical reference $L=0.0165$. At the median the same functional
-form gives $A=0.0037$ (Table S1).
+below the historical reference $L=0.0165$. At the median percentile the same
+functional form gives $A=0.0037$ (Table S1).
 
 Fitting the same curve to the GC-changing component gives an asymptote
 of 0.0122, equivalent to $u delta = 8.2 times 10^(-7)$ (Methods,
@@ -1390,8 +1430,8 @@ respectively. All three use overlapping observations.
 
 == Census-axis substitution details
 
-For this check we set $N_e = N_c$ and ask whether a single W/S curve
-can lie above every observation. Even the neutral line $4 N_c mu$
+For this check we set $N_e = N_c$ and ask whether a single W/S
+(GC-changing) curve can lie above every observation. Even the neutral line $4 N_c mu$
 falls below the GC-changing component in 33 species (20 screened).
 Any positive $u delta$ lowers the curve further. Current abundance
 can be a poor guide to the time to common ancestry, particularly
@@ -1408,8 +1448,8 @@ dividing the fitted value by one common fraction cannot bound each
 species' total heterozygosity. The historical reference $L=0.0165$
 is the screened maximum plus a margin.
 
-When both rates are free, the fitted values are hundreds of times
-the molecular estimates. Similar fits can arise from very different
+When both $mu$ and $u delta$ are free, the fitted values are hundreds of
+times the molecular estimates. Similar fits can arise from very different
 assumptions about the rates (Methods and Supplementary Figs. S12--S13).
 
 == How do individual and population estimates compare?
@@ -1418,8 +1458,8 @@ The survey includes 527 assembly pairs with 515 labels (503 named
 vertebrates, 11 named non-vertebrates and one unclassified entry).
 For 523 pairs the exact one-to-one filter gave estimates in both
 directions. The median relative difference was 2.92% (Figure S7)
-and median target coverage was 69.7%. The core census analysis used
-the separate SweepGA alignment set.
+and median target coverage was 69.7%. By contrast, the core census
+analysis used the separate SweepGA alignment set.
 
 Screening removed one comparison unsuitable for estimating
 heterozygosity and set aside 52 named labels because of possible
@@ -1447,10 +1487,10 @@ log–log slope of $+0.097$ for diversity against census size
 ($p = 3.2 times 10^(-16)$, $n = 275$). The corresponding core analysis
 gives $+0.217$ (@tab_pgls). Both analyses use the same sample size,
 but they measure diversity over different sets of sites. In the
-whole-genome comparison the slopes are $+0.094$ in birds, $+0.108$ in
-mammals and $+0.085$ in ray-finned fishes ($n = 31$). Diversity declines
-with body mass in the pooled analysis ($-0.046$, $p = 4 times
-10^(-9)$) and in fishes ($-0.066$).
+whole-genome analysis the slopes are $+0.094$ in birds, $+0.108$ in
+mammals and $+0.085$ in ray-finned fishes ($n = 31$). In that analysis,
+diversity declines with body mass in the pooled sample ($-0.046$,
+$p = 4 times 10^(-9)$) and in fishes ($-0.066$).
 
 Using dated class trees (Upham et al. 2019, McTavish et al. 2025,
 Rabosky et al. 2018) and screened survey values gives positive census
@@ -1473,24 +1513,26 @@ Fig. S18).
 The ratio of GC-changing to GC-conserving diversity rises with census
 size in mammals ($+0.014$ per decade, $p=0.035$), falls in fishes
 ($-0.007$, $p=0.039$) and shows no clear trend in birds ($p=0.31$).
-A direct GC preference predicts a decrease. Changes in the mutation
-spectrum as repair evolves could contribute to the mammalian pattern.
-The estimated substitution slopes are positive in all three groups.
+A direct GC preference predicts a decrease with census size. Changes in
+the mutation spectrum as repair evolves could contribute to the mammalian
+pattern. The estimated slopes of GC asymmetry in substitutions are
+positive in all three groups.
 
 Across 89 species spanning eleven orders of magnitude in census
 size, genome-wide GC content ranges from 0.386 to 0.457. The pooled
-phylogenetic slope is $+0.0008$ ($p=0.075$) and the mammalian slope
-is $+0.0009$ ($p=0.033$). We detect no association in birds.
+phylogenetic slope of GC content against census size is $+0.0008$
+($p=0.075$) and the mammalian slope is $+0.0009$ ($p=0.033$). We
+detect no association in birds.
 These estimates offer little evidence that shifts in overall GC
 content account for the differences among groups.
 
 == Alignment-set sensitivity of the upper-quantile fits
 
 We held the set of 274 species with census estimates and both
-alignments fixed. For each alignment set, we classified windows
-and refitted the curve to the resulting core estimates. The
-second alignment set also supplies the masks for the tract analysis
-(`analysis/alignment_sensitivity.R`).
+alignments (legacy and current PAFs) fixed. For each alignment set,
+we classified windows and refitted the curve to the resulting core
+estimates. The current PAFs also supply the masks for the tract
+analysis (`analysis/alignment_sensitivity.R`).
 
 #figure(
   table(
@@ -1506,19 +1548,20 @@ second alignment set also supplies the masks for the tract analysis
   caption: [Alignment-set sensitivity of the upper-quantile fits on the
   274 shared census-bearing species. The total asymptote moves by 1.1%
   relative and the W/S asymptote by 3.2%; the maximum observed total value
-  (both _Spea bombifrons_) moves above the legacy $L = 0.0165$. The W/S
-  fit on all 275 legacy species, without the common-species restriction,
-  is $0.012176$ (`ceiling_quantile_fit.tsv`).
+  (in both sets, _Spea bombifrons_) moves above the historical reference
+  $L = 0.0165$. The W/S fit on all 275 legacy species, without the
+  common-species restriction, is $0.012176$ (`ceiling_quantile_fit.tsv`).
   `analysis/alignment_sensitivity.R`;
   `results/vgp500/v1/swdef_audit/alignment_sensitivity.tsv`.],
 ) <tab_alignment_sensitivity>
 
 == Sensitivity of the estimated slopes
 
-Each column reports how a percentile of total core heterozygosity
-changes with census size. We fitted separate log–log regressions
-with equal weights, free slopes and no phylogenetic correction.
-We use $N_c >= 10^4$ except in the last row ($N_c >= 10^7$).
+Each of the percentile columns below reports how one percentile of
+total core heterozygosity changes with census size. We fitted
+separate log–log regressions with equal weights, free slopes and no
+phylogenetic correction. We use $N_c >= 10^4$ except in the last row
+($N_c >= 10^7$).
 Omitting either _Spea bombifrons_ or _Tachyglossus aculeatus_
 changes the 99th-percentile slope from 0.0033 to 0.0429. The
 high-census sample contains too few species to estimate that
@@ -1545,12 +1588,12 @@ Two assemblies labelled _Canis lupus_ share a census estimate
 but have different full labels and tree tips. We keep named
 subspecies separate and omit only one full label at a time.
 
-For _Spea_ we use the midpoint (550,000) of NatureServe's
-100,000--1,000,000 category. The account allows totals above one
-million. For _Electrona_ we use a Southern Ocean model estimate
-of 8.83 trillion (95% CI 6.46--12.32 trillion, Yang et al. 2026,
-Table 2). We varied the toad estimate and repeated the analysis
-without either species.
+For _Spea_ (the toad) we use the midpoint (550,000) of NatureServe's
+100,000--1,000,000 category. The NatureServe account allows totals
+above one million. For _Electrona_ (the lanternfish) we use a Southern
+Ocean model estimate of 8.83 trillion (95% CI 6.46--12.32 trillion,
+Yang et al. 2026, Table 2). We varied the toad estimate and repeated
+the analysis without either species.
 
 #figure(
   table(
@@ -1571,15 +1614,17 @@ without either species.
 ) <tab_flagship_sensitivity>
 
 Omitting one taxon at a time gives fitted asymptotes from 0.014496
-to 0.014966. Removing _Electrona_ alone or both labelled taxa gives
-0.014496. Removing _Spea_ alone leaves the fit unchanged. The freely
-fitted 99th-percentile slope ranges from 0.0018 to 0.0429 and reaches
-0.0429 when the toad estimate is one million. These ranges reflect
-the omissions tested. They exclude uncertainty in the lanternfish
-model and in the other census estimates.
+to 0.014966. Removing _Electrona_ alone or both of these taxa gives
+0.014496. Removing _Spea_ alone leaves the asymptote unchanged. The
+freely fitted 99th-percentile slope ranges from 0.0018 to 0.0429 and
+reaches 0.0429 when the toad estimate is one million. These ranges
+reflect the omissions tested. They exclude uncertainty in the
+lanternfish model and in the other census estimates.
 
-The binned check uses half-decade bins with at least four entries. On the
-survey SNV estimates there are 14 eligible bins (270 entries). Of
+A binned check groups entries into half-decade bins of census size,
+keeps bins with at least four entries, and fits log10 $pi$ on log10
+census size across the bins. On the survey SNV estimates there are 14
+eligible bins (270 entries). Of
 these entries, 81 use core values, 185 use whole-alignment values and
 four retain original estimates. The slopes are 0.0655 for the 90th
 percentile and 0.0391 for the maximum. On screened core values strictly
@@ -1589,10 +1634,11 @@ change between comparisons.
 
 The proxy $N_(e,c o) = pi_(c o) \/ (4 mu_(c o))$ increases fivefold
 when $mu_(c o)$ drops from $10^(-8)$ to $2 times 10^(-9)$. At the
-first rate no screened species reaches either transition
-($1.78 times 10^5$ from the human rates, $3.05 times 10^5$ from
-the W/S fit). At the second, 30 and nine entries reach the respective
-thresholds and the maximum is 473,459. The rescaling leaves log–log
+first rate no screened species reaches either predicted transition in
+W/S heterozygosity ($1.78 times 10^5$ at the human $u delta$, $3.05
+times 10^5$ at the W/S fit). At the second rate, 30 and nine entries
+reach the respective thresholds and the maximum $N_(e,c o)$ is
+473,459. The rescaling leaves log–log
 slopes unchanged. Neither rate is independently calibrated here.
 
 #figure(
@@ -1624,16 +1670,16 @@ had one alternate, eight had two and two had three. The upstream
 selection required a shared binomial, an alternate pseudohaplotype or
 haplotype marker and no conflicting ToLIDs. The alignments used
 FastGA revision `5671357`. The `cg:Z:` tag records the CIGAR.
-Both SweepGA outputs contain `ch:Z:` and `st:Z:` tags, so we
-distinguish the runs by their processing records.
+The original and repeat SweepGA outputs contain `ch:Z:` and `st:Z:` tags,
+so we distinguish the runs by their processing records.
 
 To check whether pair assignment affects the estimates, we
 restricted the fits to taxa with one assembly pair and matching
 ToLIDs in both assembly names. Of 275 census entries, 251 remain,
 including _Spea_ and _Electrona_. The fitted asymptote remains
-0.01497. Median and 99th-percentile slopes are 0.117 and 0.003
-for $N_c >= 10^4$ ($n=233$) and 0.104 and 0.095 for $N_c >= 10^7$
-($n=100$). In the restricted haplotype-labelled sample, 105 of 117
+0.01497. Median and 99th-percentile log–log slopes of core heterozygosity
+on census size are 0.117 and 0.003 for $N_c >= 10^4$ ($n=233$)
+and 0.104 and 0.095 for $N_c >= 10^7$ ($n=100$). In the restricted haplotype-labelled sample, 105 of 117
 entries show positive reinforcement (all callable sites under the
 human mixture, median 0.00878 weighted GC bases per focal site,
 `analysis/check_pairing_sensitivity.py`).
@@ -1649,8 +1695,8 @@ human mixture, median 0.00878 weighted GC bases per focal site,
     [Repeat filter], [SweepGA `59ecb30`], [1:1, otherwise defaults], [Check],
     [Exact filter], [Greedy filter], [Disjoint on both axes], [Tracts],
   ),
-  caption: [Both analyses start from the same raw alignments. The
-  producer used a separate SweepGA 0.1.1 build with explicit
+  caption: [The census and tract analyses start from the same raw alignments.
+  The producer used a separate SweepGA 0.1.1 build with explicit
   scaffolding thresholds. Its exact commit was not recorded. In the
   census analysis the original filtering run and its repeat with
   SweepGA 0.2.0 (`59ecb30`) produced identical record counts and
@@ -1697,7 +1743,8 @@ inventory subsequently identified the sole `?` label in
 group assignments in statistical summaries.
 The primary analysis includes 463 rows (457 named vertebrates, five
 named non-vertebrates and the unclassified entry). We set aside
-52 labels (46 vertebrates and six non-vertebrates). The original
+the remaining 52 labels (46 vertebrates and six non-vertebrates).
+The original
 compartment table covers 511 labels (499 named vertebrates, 11 named
 non-vertebrates and one initially unclassified entry). The primary
 figure table includes 458 named species (453 vertebrates and five
@@ -1759,8 +1806,8 @@ $K = 1.08 times 10^(3)$ and $a = 0.0393$. This implies effective
 sizes of $1.8 times 10^(12)$ at one million individuals and
 $8.0 times 10^(25)$ at $N_c = 10^(12)$.
 
-Fixing $b = 1$ requires $N_e = 2{,}479 N_c$. Using the fixed
-sensitivity value $b = 0.087$ drives $K$ to its lower boundary.
+Fixing $b = 1$ requires $N_e = 2{,}479 N_c$. Using the fixed sensitivity value $b = 0.087$ from the regression of
+diversity-derived $N_e$ on $N_c$ drives $K$ to its lower boundary.
 The curve then becomes nearly flat and the data cannot determine
 the normalisation. A few observations at small census sizes impose
 the tightest constraints. The script and parameter table are
@@ -1783,13 +1830,13 @@ extant relative, excluding CpGs. The comparison cannot assign
 changes to a terminal branch. We therefore use one row per pair
 in a phylogenetic regression on the VGP Phase 1 tree. The predictor
 is $Delta log_(10) N_e = log_(10) N_e^("query") - log_(10) N_e^("outgroup")$.
-A second fit retains both orientations and clusters errors by pair.
-The mean difference is 0.000 for reciprocal rows and $+0.046$ for
-non-reciprocal rows.
+A second fit retains both orientations of each pair and clusters
+errors by pair. The mean $Delta log_(10) N_e$ is 0.000 for reciprocal
+rows and $+0.046$ for non-reciprocal rows.
 
-For exploratory group fits we pool ray-finned, cartilaginous and
-jawless fishes, group Reptilia, Squamata and Testudines together
-and retain mammals, birds and amphibians separately. The inputs are
+For exploratory group fits of the same relationship, we pool ray-finned,
+cartilaginous and jawless fishes, group Reptilia, Squamata and
+Testudines together and retain mammals, birds and amphibians separately. The inputs are
 #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/results/vgp500/v1/ne_gccons_swdef.tsv")[results/vgp500/v1/ne_gccons_swdef.tsv],
 #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/results/vgp500/v1/divergence_v2.tsv")[results/vgp500/v1/divergence_v2.tsv];
 analysis scripts: #link("https://github.com/livingcodeslab/lewontin-paradox/blob/main/analysis/pairwise_asym_pgls.R")[analysis/pairwise_asym_pgls.R],
@@ -1815,11 +1862,11 @@ We therefore recomputed 1 Mb windows for the latter
 rule (`analysis/core_mask.py`). Both the focal site and its
 neighbours must pass the resulting mask.
 
-On the original windows the classifier reproduces all 14 metrics
-for 511 species to within $1.3 times 10^(-13)$ relative error
+On the original windows the classifier reproduces all 14 compartment
+metrics for 511 species to within $1.3 times 10^(-13)$ relative error
 (`results/vgp500/v1/swdef_audit/core_mask_validation.txt`).
-Across the 510 species shared by both alignment sets, rank
-correlations are 0.90 for core fraction, 0.91 for the fraction
+Across the 510 species shared by the census and tract alignment sets,
+rank correlations are 0.90 for core fraction, 0.91 for the fraction
 labelled `junk` and 0.96 for core heterozygosity. Median absolute
 differences are 0.023, 0.009 and 0.00031, respectively
 (`core_mask_current_vs_legacy.tsv`).
@@ -1829,25 +1876,27 @@ each mask separately. The median absolute difference between
 directions in the probability of reaching a W/S neighbour is 0.005
 for all sites and 0.013 for the core. The largest core difference
 is 0.69. We pool directions by core-site counts and repeat the
-comparison for all sites and the screened census subset. One of
+current-versus-legacy comparison for all sites and the screened census
+subset. One of
 515 entries has no classifiable core windows under these masks,
 leaving 514 for the core tract analysis.
 
 == Whole-genome regression sensitivity
 
-For the same 275 census taxa, the phylogenetic log–log slope of total
+For the 275 census taxa, the phylogenetic log–log slope of total
 heterozygosity on census size is $+0.09735$ across whole alignments
 and $+0.217$ in the core. The whole-alignment fit uses
 `results/vgp500/v1/dataset/analysis_dataset_swdef_legacy.tsv`
 and `analysis/run_pgls_vgptree_swdef.R`.
 
-In screened samples the whole-alignment slopes are $+0.158$ for
-GC-changing and $+0.136$ for GC-conserving diversity. At high
-census sizes they are $+0.154$ and $+0.102$. We used direction
-means from `results/vgp500/v1/variant_classes_swdef/all_swdef.tsv`
+In the screened sample the whole-alignment slopes are $+0.158$ for
+GC-changing and $+0.136$ for GC-conserving diversity. At high census
+sizes ($N_c > 10^7$) they are $+0.154$ and $+0.102$. We averaged the
+two alignment directions for each species from
+`results/vgp500/v1/variant_classes_swdef/all_swdef.tsv`
 (`analysis/ws_stratified_ceiling.R`, results in
 `results/vgp500/v1/pgls/ws_stratified_whole_genome.txt`).
-The main component fits use aligned core sites in 192 screened taxa
+The main-text component fits use aligned core sites in 192 screened taxa
 and give slopes of $+0.131$ and $+0.125$, respectively
 (`results/vgp500/v1/pgls/ws_stratified_core_results.tsv`).
 
@@ -1861,7 +1910,7 @@ Mathlib and is available at
 reference is the Kingman mean $E[T_"MRCA"] = 2 N_e$.
 In `StationaryMean.lean` the stated conditional mean update on a
 finite state space and stationarity of the mean imply
-$E[2f(1-f)] <= mu_(S arrow W) \/ (u delta)$.
+$E[2f(1-f)] <= mu_(S arrow W) \/ (u delta)$, with $f$ the W frequency.
 A single generation may exceed this bound.
 `AsymmetricMutation.heterozygosity_le_ceiling` gives the W/S bound
 with the GC-to-AT mutation rate in the numerator. The relation
@@ -1869,25 +1918,27 @@ $s_"eff" = 2 u dot delta$ between genic coefficient and transmission
 excess is checked in `genicCoeff_eq_double_drive`.
 
 *Model inputs.* In `MutationSelectionDrift.lean`, `wsDiversityStrong`,
-`equilibriumAT` and `s_eff` are definitions. The transition follows
-algebraically from them. This calculation leaves the finite-population
+`equilibriumAT` and `s_eff` are definitions. The transition between
+the neutral reference and the bound follows algebraically from them. This calculation leaves the finite-population
 drift trajectory unspecified. Related modules check the algebra
 of unbiased conversion, the dependence of scaled bias on $N_e$,
 composition equilibrium, saturation, repeat and single-copy diversity,
 mixtures of sequence classes and feedback between recombination
 and homology.
 
-*Mismatch resolution.* In `PhaseReversal.lean` the two orientations
+*Mismatch resolution.* In `PhaseReversal.lean` the two mismatch phases
 have the same stipulated resolution probability under independent
-mismatch repair. For $k_W$ and $k_S$ mismatches the expected gain is
+mismatch repair. For $k_W$ and $k_S$ mismatches in those phases the
+expected gain is
 $ E["recipient GC gain"] = (k_W - k_S)\/2 + (k_W + k_S) delta. $
 Equal counts cancel the first term. An opposite-phase pair then
 gives $2 delta$, and $k$ such pairs give $2k dot delta$.
 
-*Tract choice.* `TractKernel.lean` derives
-`K(d) = E[(L − d)_+]/E[L]`. Under a specified rule favouring
-the GC-richer sequence, `TractChoice.lean` gives the conditional
-predictions in Fig. 2C and compares them with independent mismatch
+*Tract choice.* `TractKernel.lean` derives the tract reach probability
+`K(d) = E[(L − d)_+]/E[L]` for tract length $L$ and distance $d$.
+Under a specified rule favouring the GC-richer sequence,
+`TractChoice.lean` gives the conditional predictions in main Fig. 2C
+and compares them with independent mismatch
 resolution. Demonstrating that meiotic repair follows this rule
 would require evidence of preferential transmission. The calculation
 does not derive a D-loop lifetime from sequence.
@@ -1896,11 +1947,12 @@ does not derive a D-loop lifetime from sequence.
 passenger frequency is proportional to signed linkage disequilibrium
 (`TwoLocus.lean`, `TractTransmission.lean`, `WrightFisherMoments.lean`
 and `RandomPhase.lean`). Randomising phase at fixed allele counts
-adds a one-generation loss of expected heterozygosity proportional
-to the inverse number of gene copies. Recombination multiplies the
-association by `1 − r` per generation (`LinkedDynamics.lean`).
-`LineageConcentration.lean` bounds co-ancestry `Q_t` by a geometric
-series with ratio `R = (1 − 1/M)B²` for bounded gamete-mass ratio
+adds an extra one-generation loss of expected heterozygosity
+proportional to the inverse number of gene copies. Recombination
+multiplies the disequilibrium by `1 − r` per generation
+(`LinkedDynamics.lean`). `LineageConcentration.lean` bounds co-ancestry
+`Q_t` by a geometric series with ratio `R = (1 − 1/M)B²` for `M` gene
+copies and bounded gamete-mass ratio
 `B`. Whether repeated conversion can limit total heterozygosity
 in natural populations depends on the persistence of these
 associations and their effect on genealogies.
@@ -1921,8 +1973,9 @@ cd lean && ./ci.sh
   caption: [Sensitivity of the mean squared linear response to tract
   length. For each haplotype-labelled entry we sum squared responses
   over all callable variants, divide by their count, then normalise by
-  that entry's human-mixture estimate. The dotted line marks equal
-  estimates. This statistic combines nucleotide classes and differs
+  that entry's human-mixture estimate. The dotted line marks agreement
+  with the human-mixture estimate. This statistic combines nucleotide
+  classes and differs
   from the W/S reinforcement contrast in main Figure 5D.
   `analysis/fig05_exposure.R`.],
 ) <fig_length_linear>
@@ -1946,8 +1999,8 @@ cd lean && ./ci.sh
   ),
   caption: [Regressions through the origin on the VGP Phase 1 tree.
   We regressed independent contrasts in log core heterozygosity on
-  contrasts in log census size or log body mass. The ray-finned
-  fish analysis excludes elasmobranchs, chimaeras and jawless fishes.
+  contrasts in log census size or log body mass. Rows labelled
+  ray-finned fishes exclude elasmobranchs, chimaeras and jawless fishes.
   `analysis/pgls_census_core.R`.],
 ) <tab_pgls>
 

@@ -728,15 +728,15 @@ use all aligned core sites, including matches, as their denominator.
 $ pi_(c o) = frac(n_(A T) + n_(C G), n_"aligned"), quad
   pi_(c h) = frac(n_(A C) + n_(A G) + n_(T C) + n_(T G), n_"aligned"), $
 and $pi = pi_(c o) + pi_(c h)$. The share of differences that
-conserve GC is $pi_(c o) \/ pi$. In the toad, for example, these
-differences account for 0.377% of aligned sites and about 23% of all
+conserve GC is $pi_(c o) \/ pi$. In the toad, for example,
+GC-conserving differences account for 0.377% of aligned sites and
+about 23% of all
 single-base differences. The model quantity
-$pi_(W\/S) = E[2f(1-f)]$ is expected heterozygosity at a W/S site
-(@fig_single_site).
+$pi_(W\/S) = E[2f(1-f)]$, with $f$ the W frequency, is expected
+heterozygosity at a W/S site (@fig_single_site).
 
-We approximate effective size by $pi \/ (4 mu)$ or by
-$N_(e,c o) = pi_(c o) \/ (4 mu_(c o))$, denoted $N_(e,c o r e)$
-for the core. Both estimates reuse heterozygosity and could
+We approximate effective size by $pi \/ (4 mu)$ or, for the core, by
+$N_(e,c o) = pi_(c o) \/ (4 mu_(c o))$, denoted $N_(e,c o r e)$. Both estimates reuse heterozygosity and could
 themselves reflect linked transmission. We estimate census size
 independently from abundance records. Unless stated otherwise,
 $mu = mu_(c o) = 10^(-8)$.
@@ -758,33 +758,39 @@ CIGAR counts and denominators omit runs of at least 20 consecutive
 mismatches. SNV estimates average available directions (`analysis/vgp500_pi.py`);
 tract statistics weight directions, then pairs, by eligible focal sites.
 Median relative SNV discrepancy across reciprocal pairs was 2.92%
-(Supplementary Fig. S7). Primary and alternate paths give local phase,
-but collapse, polishing and misassembly can distort differences @rhie2021.
+(Supplementary Fig. S7). Primary and alternate assembly paths give local
+phase, but collapse, polishing and misassembly can distort differences
+@rhie2021.
 
 We classify 1 Mb windows separately in each direction. Core windows
 have at most twice the species’ median mismatch density. Among
-denser windows, we assign those with a transition fraction at least
-as high as the low-density baseline minus 0.05 to the fast fringe.
-We group the remainder as transversion-rich windows (`junk` in the
-code). For each group we report aligned fractions, $pi$, transition
-fractions and class ratios (amendment A4, `analysis/two_compartment.R`).
+denser windows, we assign those whose transition fraction falls no
+more than 0.05 below the low-density baseline (the median transition
+fraction of the core windows) to the fast fringe. We group the
+remainder as transversion-rich windows (`junk` in the code). For each
+group we report aligned fractions, $pi$, transition fractions and
+class ratios of GC-changing to GC-conserving differences (amendment
+A4, `analysis/two_compartment.R`).
 
 == Census sizes and survey fits
 
 We used global abundance estimates for birds and land mammals
 @callaghan2021 @greenspoon2023, RAM Legacy v4.63 stock biomass
-@ricard2023 divided by adult mass, and totals from IUCN assessments.
+@ricard2023 divided by adult mass to give numbers of individuals, and
+totals from IUCN assessments.
 Body masses came from Myhrvold et al. (2015), FishBase, GBIF and
 the primary literature. We recorded conversions and excluded
 estimates covering only part of a species’ range (`results/vgp500/v1`).
 
 For the 256 taxa with $N_c >= 10^4$, we fitted a separate log–log
-regression at each percentile, giving each taxon equal weight.
+regression of heterozygosity on census size at each percentile,
+giving each taxon equal weight.
 These exploratory fits have free intercepts and slopes and omit
 phylogenetic covariance. A slope $b$ gives a relative change of
 $100 (10^b - 1)$ per cent per tenfold difference in census size.
 Within a genome the two components of heterozygosity add. Their
-separately fitted percentile slopes need not.
+separately fitted percentile slopes need not sum to the slope of
+total heterozygosity.
 
 For the black curve in @fig_pi_vs_nc we used the original core
 alignments of all 275 taxa, weighting each by $log_(10) N_c$. We
@@ -794,19 +800,21 @@ the curve reaches half that value at $N_c = A \/ (4 mu) = 374,322$.
 Here $u delta = 6.68 times 10^(-7)$ sets the bend in the curve.
 The fit cannot identify a molecular rate. Fitting $pi_(c h)$ gives
 $u delta = 8.21 times 10^(-7)$ (@fig_single_site). The historical
-reference $L = 0.0165$ is the screened census maximum plus a margin.
+reference $L = 0.0165$ is the maximum diversity in the screened
+census sample plus a margin.
 
 For the binned analysis we retained half-decade bins with at least
-four entries and weighted them by size. The survey uses core estimates
+four entries and weighted each bin by its entry count. The survey uses core estimates
 for flagged entries, whole-alignment values for other entries with
 compartments, and original SNV estimates otherwise. Analyses of
 screened core maxima are exploratory (“Sensitivity of the estimated
 slopes”).
 
-The official VGP Phase 1 tree (#link("https://github.com/VGP/vgp-trees")[VGP/vgp-trees];
-ROADIES v1.1.16b, 123,141 deep-mode gene trees reconciled by constrained
-ASTRAL-Pro3, 581 tips) matches 512 of 514 named labels after synonym
-reconciliation (99.6%; map with results). Independent contrasts use
+Phylogenetic analyses use the official VGP Phase 1 tree
+(#link("https://github.com/VGP/vgp-trees")[VGP/vgp-trees]; ROADIES
+v1.1.16b, 123,141 deep-mode gene trees reconciled by constrained
+ASTRAL-Pro3, 581 tips), which matches 512 of 514 named labels after
+synonym reconciliation (99.6%; name map with results). Independent contrasts use
 branch lengths in expected substitutions per site; regressions through
 the origin use total core diversity (Supplementary Table S20) and core
 components (192 screened entries; 82 at $N_c > 10^7$). Only the whole-genome
@@ -835,13 +843,13 @@ the largest admissible $u delta$ is $3.35 times 10^(-7)$, giving an
 asymptote of 0.0298, 4.2 times the central value of 0.0071.
 
 At $N_c >= 10^7$, the 82 screened taxa and all 109 taxa give the same
-result. _Peromyscus maniculatus_ ($pi_(c h) = 0.012145$ at
-$N_c = 4.0 times 10^8$) sets the maximum $u delta = 8.23 times
+maximum $u delta$. _Peromyscus maniculatus_ ($pi_(c h) = 0.012145$ at
+$N_c = 4.0 times 10^8$) sets this maximum at $u delta = 8.23 times
 10^(-7)$, giving $mu \/ (u delta) = 0.01215$. At high census sizes
 the fit primarily constrains this ratio. It provides no independent
-estimate of the molecular rates or of $N_e$. Fitting both parameters
+estimate of the molecular rates or of $N_e$. Fitting both rates
 to total core $pi$ gives $A = 0.01646$ at roughly 387 times the reference
-mutation rate and 168 times the central bias product. The data cannot
+mutation rate and 168 times the central $u delta$ product. The data cannot
 reliably distinguish the two rates (“Census-axis substitution details”,
 `analysis/central_gbgc_fit.py`).
 
@@ -852,13 +860,14 @@ records the joint distances to the nearest W/S difference on each
 side, including sites with one or both neighbours missing. It sorts
 sites by query coordinate within contigs and uses 24 logarithmic
 bins (four per decade) plus an edge bin. Focal sites and neighbours
-must pass the current PAF core masks. We average $q(a,b)$ within
-species, weighting bins by their counts of GC-conserving sites.
+must pass the current PAF core masks. We average each of $q_"both"$ and
+$q_"any"$ within species, weighting bins by their counts of
+GC-conserving sites.
 
-For each direction, `matches`, `mismatches` and `target_cols` must
-agree with `.complete.json`. The regression test uses a shuffled
-two-contig alignment with both strands and a full-core mask.
-The program rejects interleaved contigs.
+For each direction, the program's `matches`, `mismatches` and
+`target_cols` counts must agree with those in `.complete.json`. Its
+regression test uses a shuffled two-contig alignment with both
+strands and a full-core mask. The program rejects interleaved contigs.
 
 The human model @masaki2025 mixes two geometric tract-length
 distributions with means of 16.9 and 724.7 bp. Long events account
@@ -881,8 +890,8 @@ One tract spans both sides, so they share its length component.
 With $z_j = rho \/ (rho - log(1 - 1 \/ m_j))$, the reference probabilities
 for at least one side and both sides are $sum_j w_j (2 z_j - z_j^2)$
 and $sum_j w_j z_j^2$. Neither calculation uses the asymptote
-fitted in Figure 1. The unclassified entry (`?`) uses the mammal
-colour in the plot only.
+fitted in Figure 1. For plotting only, the unclassified entry (`?`) uses the mammal
+colour.
 ]
 
 == Directional exposure and local phase
@@ -890,14 +899,16 @@ colour in the plot only.
 On the same core masks, orient $D_(i)(T) = a_i sum_(j in T) s_j$ to W
 ($a_i = -s_i$) at W/S sites and to the query ($a_i = 1$) otherwise:
 $s_j = +1$ for query G/C, $-1$ for target G/C, and zero for GC-conserving
-differences. Sign and bounded responses require tracts within one
-unmasked, ungapped core run. Missing or ambiguous bases, indels, non-core
+differences. The sign response and the bounded response
+($D_i(T) \/ (1 + |D_i(T)|)$) require tracts within one unmasked,
+ungapped core run. Missing or ambiguous bases, indels, non-core
 windows and record boundaries break runs. Complete sites require at least
 two accepted draws per positive-weight component (16 attempts each).
 We estimate the sign response only from tracts we can observe in full,
 retaining the original weights for short and long tracts. Across
 classes, attempt-weighted retention is 77% for the short component, 16%
-for the long component and 74% for the 20.6-bp component. Human-mixture
+for the long component and 74% for the 20.6-bp component of the
+mean-only model. Human-mixture
 median complete fractions are 46% for GC-conserving sites (entry range
 7--77%) and 53% for W/S sites (9--81%).
 
@@ -913,7 +924,8 @@ We shuffle signs in groups of 20 consecutive W/S variants within
 5-Mb blocks, preserving positions, regional GC counts and the focal
 genotype. We average observed minus shuffled reinforcement over W/S
 sites within each entry and weight entries equally. For each pair
-and direction we resample the same blocks for both sums
+and direction we resample the same blocks for the observed and
+shuffled sums
 (“Directional exposure of individual alleles” and “Haplotypic
 reinforcement of the focal GC allele”, Supplementary Results,
 `analysis/phase2/README.md`).
@@ -951,7 +963,9 @@ U01HG013760, U01DA057530, U41HG010972, and R01HG013017; computational
 resources were supported by the UTHSC Center for Integrative and
 Translational Genomics. We thank the Vertebrate Genomes Project and the
 G10K consortium for producing the assemblies and the alignment resource
-surveyed here. All authors wrote the manuscript. E.G. conceived the
+surveyed here.
+
+All authors wrote the manuscript. E.G. conceived the
 study, designed the theoretical model and the data analysis, developed
 the measurement pipeline and the Lean formalisation, and compiled the
 census sizes. S.C. developed the alignments used to estimate
@@ -963,13 +977,13 @@ contributed the method for excluding segmental duplications.
 E.G., S.C. and F.S. designed the study and directed the analyses. AI coding agents in
 pi.dev, on LunaRoute-served models (DeepSeek-V4.1-Flash including the
 1214 build, GLM-5.3 and GLM-5.3-Flash, Amazon Ergo, Muse-Spark-Open),
-helped implement and run analyses, test code, prepare figures and
+helped implement and run analyses, test code, prepare figures, and
 edit the manuscript in November–December 2026. We used the OpenAI
 web interface (GPT-6.3 Astra and GPT-6.2 Astra) for secondary review
 of the argument, code and results, numerical checks, proposed
 sensitivity analyses, figure design and revisions to the text,
 including the abstract. A subsequent ChatGPT editorial pass helped revise
-the order and wording of the manuscript and supplement and clarify figure
+the order and wording of the manuscript and supplement, and clarify figure
 labels. The authors take responsibility for the manuscript and its conclusions.
 
 = Data availability
@@ -979,10 +993,10 @@ archives the analysis code, formal proofs, summary tables,
 alignment manifest and AI session records for release `v3.0-ptrsb`,
 alongside that release’s manuscript, supplement and combined PDF. The
 #link("https://github.com/livingcodeslab/lewontin-paradox")[project repository]
-holds the full commit history. The manifest lists public GenomeArk URLs
+holds the full commit history. The alignment manifest lists public GenomeArk URLs
 and SHA-256 checksums for all 1,053 raw input files. See
-`docs/alignment-provenance.md` for retrieval and filtering instructions
-and the availability of intermediate files.
+`docs/alignment-provenance.md` for retrieval and filtering instructions,
+and for the availability of intermediate files.
 
 = References
 
