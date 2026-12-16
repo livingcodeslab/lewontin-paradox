@@ -57,10 +57,10 @@
 #block(width: 100%, inset: (y: 0.7em), stroke: (top: 0.5pt + luma(130)))[
   #set text(size: 10.5pt)
   #set par(first-line-indent: 0pt, spacing: 0.96em)
-  *Abstract.* At a fixed mutation rate, neutral theory predicts that
-  genetic diversity increases with effective population size. Yet species
-  differ far more in abundance than in diversity. This is Lewontin’s
-  paradox. In paired genome assemblies from 275 vertebrate taxa, most
+  *Abstract.* Neutral theory predicts that genetic diversity increases
+  with effective population size. Yet species differ far more in abundance
+  than in diversity. This is Lewontin’s paradox. In paired genome
+  assemblies from 275 vertebrate taxa, most
   species with small census populations have low heterozygosity, but a few
   are as diverse as the most abundant species. High heterozygosity becomes
   more common as census size increases, while the highest observed
@@ -96,11 +96,11 @@ $N_e$ with census size $N_c$ gives the naive neutral expectation
 $pi approx 4 N_c mu$: at a fixed mutation rate, diversity would then
 rise in direct proportion to abundance.
 
-How much more variation should we expect in the Antarctic lanternfish
-(_Electrona antarctica_) than in the plains spadefoot toad
-(_Spea bombifrons_)? The fish may outnumber the toad by a factor of
-sixteen million. Yet in the individual we examined from each species,
-the two genome copies differ at about one in 65 aligned core sites.
+An estimated 8.83 trillion Antarctic lanternfish
+(_Electrona antarctica_) outnumber roughly 550,000 plains spadefoot
+toads (_Spea bombifrons_) by a factor of sixteen million, yet in the
+individual we examined from each species, the two genome copies
+differ at about one in 65 aligned core sites.
 Across the 275 vertebrate taxa in our survey, heterozygosity tends
 to rise with census size, but varies far less than abundance does.
 That mismatch is Lewontin's paradox @lewontin1974. Most vertebrates
