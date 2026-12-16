@@ -341,15 +341,13 @@ an allele carried along with the copied sequence a passenger.
 #place.flush()
 #pagebreak(weak: true)
 
-Equal GC content alone does not fix which sequence is copied. In
-@fig_repair, ATC and GAT each contain one G or C. A bias confined to
-the first site could carry the middle A with G. A bias confined to
-the last site could carry T with C. A rule based only on the GC
-count of the tract gives no preference. The same rule could favour
-T over G at the last site of GCT versus ATG. With a fixed
-resolution probability at each mismatch, reversing orientation
-leaves that probability unchanged
-(`PhaseReversal.lean`).
+In @fig_repair, ATC and GAT each contain one G or C base, so a rule
+based only on the GC count of the tract cannot distinguish them. A
+bias confined to the first site could carry the middle A with G,
+whereas a bias confined to the last site could carry T with C. The
+same rule could favour T over G at the last site of GCT versus ATG.
+With a fixed resolution probability at each mismatch, reversing
+orientation leaves that probability unchanged (`PhaseReversal.lean`).
 
 Several biochemical observations suggest that sequence composition
 could affect pairing and strand exchange. Short Rad51 recognition
