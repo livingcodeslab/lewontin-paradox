@@ -868,10 +868,10 @@ the manuscript and its conclusions.
 
 = Data availability
 
-#link("https://doi.org/10.5281/zenodo.25220683")[Zenodo (10.5281/zenodo.25220683)]
-archives the analysis code, Lean formalisation, summary tables and
-alignment manifest at release `v2.0-biorxiv`, with the manuscript,
-supplement and a combined PDF. The
+#link("https://doi.org/10.5281/zenodo.25267028")[Zenodo (10.5281/zenodo.25267028)]
+archives the analysis code, Lean formalisation, summary tables,
+alignment manifest and agentic session traces at release `v3.0-ptrsb`,
+with the manuscript, supplement and a combined PDF. The
 #link("https://github.com/livingcodeslab/lewontin-paradox")[project repository]
 holds the full commit history. The manifest lists public GenomeArk URLs
 and SHA-256 checksums for all 1,053 raw input files. See
