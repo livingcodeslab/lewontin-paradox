@@ -24,7 +24,7 @@ pa <- ggplot(dc, aes(nc, pi_total)) +
   scale_x_log10(breaks=10^seq(2,14,2),labels = label_log()) +
   scale_y_log10(labels = label_log()) +
   labs(x = expression(paste("estimated census size ", italic(N)[c])),
-       y = "core heterozygosity", title = "A  Eligible half-decade maxima") +
+       y = "core heterozygosity", title = "A  Highest heterozygosity in each census bin") +
   theme_lewontin()
 
 qs_all <- read.delim("results/vgp500/v1/swdef_audit/edge_sensitivity/quantile_slopes.tsv",

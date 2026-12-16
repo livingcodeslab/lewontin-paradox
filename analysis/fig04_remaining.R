@@ -22,7 +22,7 @@ p4a <- ggplot(dc, aes(rank, pi_total / L)) +
            size = 2.3, colour = "grey30") +
   scale_y_log10(labels = label_log()) +
   clade_scale +
-  labs(x = "species rank (closest to the plateau first)",
+  labs(x = "species ranked by heterozygosity, highest first",
        y = expression(paste("realised fraction of ", L)),
        title = "A  Screened census sample",) +
   theme_lewontin()

@@ -59,7 +59,7 @@ p <- ggplot(dc, aes(nc, pi_total)) +
   geom_point(data=lab,aes(fill=clade), shape=21, size=2.25, stroke=.45,
              colour="grey15",show.legend=FALSE) +
   geom_text(data=lab,aes(tx,ty,label=tag),size=2.7,lineheight=.95) +
-  annotate("text", x=3e8, y=.021, label="Fitted upper scale ≈ 1.5%",
+  annotate("text", x=3e8, y=.021, label="Fitted asymptote ≈ 1.5%",
            size=2.75, colour="grey15") +
   scale_x_log10(breaks=10^seq(2,14,2), labels=label_log(),
                 expand=expansion(mult=c(.025,.065))) +

@@ -39,7 +39,7 @@ pA <- ggplot() +
                 labels = c("0.01%", "0.1%", "1%")) +
   labs(x = expression(paste("effective population size ", italic(N)[e])),
        y = "expected W/S heterozygosity",
-       title = "A  Isolated W/S site: limiting regimes") +
+       title = "A  Expected diversity at a W/S site") +
   theme_lewontin(9)
 
 ## B: the survey quantity, which remains on the census axis.

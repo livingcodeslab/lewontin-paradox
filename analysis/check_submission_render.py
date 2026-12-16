@@ -190,7 +190,7 @@ def validate_tables():
 
 def check_figures():
     must = {
-        "fig01_plateau": ("Spea bombifrons","Electrona antarctica","Fitted upper scale"),
+        "fig01_plateau": ("Spea bombifrons","Electrona antarctica","Fitted asymptote"),
         "fig03_ceiling_quantile_fit": ("Neutral","upper fit 1.22%","0.71%"),
         "fig4_phase": ("Random spacing","At least one","on each side"),
         "fig05_exposure": ("112/125 positive","113/125 positive","local permutation",

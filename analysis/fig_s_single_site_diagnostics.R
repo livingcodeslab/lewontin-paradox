@@ -42,7 +42,7 @@ pb <- ggplot(dB, aes(ne, pi, colour = stratum, linetype = stratum)) +
   scale_linetype_manual(values = c("GC-changing" = "solid",
                                    "GC-conserving" = "22")) +
   labs(x = expression(italic(N)[e]), y = expression(pi),
-       title = "B  Stratum prediction") +
+       title = "B  Bias confined to W/S sites") +
   theme_lewontin() +
   theme(legend.position = "bottom")
 

@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]
 UNITS = [
     ("intro", "= Introduction", "= How does heterozygosity vary with abundance?", 470),
     ("empirical", "= How does heterozygosity vary with abundance?", "= What can a single-site bias explain?", 550),
-    ("single_site", "= What can a single-site bias explain?", "= Why the physical unit of copying matters", 650),
-    ("physical_model", "= Why the physical unit of copying matters",
+    ("single_site", "= What can a single-site bias explain?", "= How can a preference for G or C affect the transmission of A or T?", 650),
+    ("physical_model", "= How can a preference for G or C affect the transmission of A or T?",
      "= Can biased transmission affect neighbouring variants?", 800),
     ("linked", "= Can biased transmission affect neighbouring variants?",
      "\n= Discussion", 950),

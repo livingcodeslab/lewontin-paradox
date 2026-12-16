@@ -23,7 +23,7 @@ pa <- ggplot(p1, aes(null_all_same_given_multi, all_same_given_multi)) +
   scale_x_continuous(labels = label_percent(accuracy = 1)) +
   scale_y_continuous(labels = label_percent(accuracy = 1)) +
   labs(x = "fair-swap reference", y = "observed local phase",
-       title = "A  All GC changes favour one path") +
+       title = "A  All S alleles on one haplotype") +
   theme_lewontin()
 
 pb <- ggplot(p1, aes(pair_sign_product, p2$pair_sign_product)) +
@@ -32,11 +32,11 @@ pb <- ggplot(p1, aes(pair_sign_product, p2$pair_sign_product)) +
   geom_vline(xintercept = 0, linewidth = .3, colour = "grey60") +
   geom_point(size = 2, colour = CLADE_COL[["Mammals"]], alpha = .85) +
   annotate("text", x = 0.005, y = max(p2$pair_sign_product),
-           label = "all 15 positive in both draws", hjust = 0,
+           label = "All 15 positive in both runs", hjust = 0,
            size = 2.2, colour = ink) +
   labs(x = "pair-sign product, seed 1729 / 2 draws",
        y = "pair-sign product, seed 4513 / 8 draws",
-       title = "B  Local sign correlation is reproducible") +
+       title = "B  Mean pair-sign products across runs") +
   theme_lewontin()
 
 fig <- pa | pb

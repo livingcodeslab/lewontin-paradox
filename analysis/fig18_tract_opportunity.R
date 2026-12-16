@@ -43,7 +43,7 @@ pa <- ggplot(q, aes(pi_ch_core, core_human_2comp)) +
   clade_scale +
   labs(x = expression(paste("core GC-changing heterozygosity ", pi[ch])),
        y = "P(tract carries a W/S mismatch | focal site covered)",
-       title = "A  Observed opportunity and the like-for-like reference") +
+       title = "A  Observed and random spacing") +
   theme_lewontin() +
   theme(legend.position = "bottom", legend.direction = "horizontal")
 

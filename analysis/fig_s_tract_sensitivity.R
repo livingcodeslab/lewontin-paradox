@@ -27,7 +27,7 @@ pa <- ggplot(q_plot, aes(human_2comp, core_human_2comp)) +
   scale_x_continuous(limits = c(0, 1)) +
   scale_y_continuous(limits = c(0, 1)) +
   labs(x = "all-window opportunity", y = "core opportunity",
-       title = "A  Core restriction changes the opportunity") +
+       title = "A  Tract sharing in all windows and in the core") +
   theme_lewontin()
 
 long <- do.call(rbind, lapply(names(tract_models), function(nm)
