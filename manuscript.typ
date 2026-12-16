@@ -158,9 +158,8 @@ slope of $+0.217$ ($p = 1.8 times 10^(-25)$, Supplementary Table S20).
 Two taxa illustrate the upper edge. _Spea_ and _Electrona_ have high
 heterozygosity (1.643% and 1.497%) despite estimated census sizes
 that differ roughly sixteen-millionfold. They serve as case studies
-in the component and tract analyses below, not as an independent
-test of the survey-wide relationship. Their census estimates come
-from different sources. For _Spea_ we use 550,000 individuals, the
+in the component and tract analyses below. Their census estimates
+come from different sources. For _Spea_ we use 550,000 individuals, the
 midpoint of NatureServe's 100,000--1,000,000 category, although
 the population may exceed one million. For _Electrona_, a Southern
 Ocean model estimates $8.83 times 10^(12)$ lanternfish (95% CI
@@ -194,18 +193,17 @@ The 99th-percentile slope is sensitive to single taxa: omitting
 either _Spea bombifrons_ or _Tachyglossus aculeatus_ raises it to
 0.043. Among the 109 taxa with at least ten million individuals,
 however, the median and 99th-percentile slopes are similar (0.104
-and 0.095). That comparison is itself sparse: in a sample of 109,
-about one observation falls in the top 1%.
+and 0.095). In a sample of 109, about one observation falls in the
+top 1%.
 
 We had predicted that heterozygosity would level off among the
 most abundant species, but these checks leave that prediction
 unresolved. In a separate analysis across the whole survey, the
 binned 90th
 percentile increases with abundance (slope $+0.0655$ per decade,
-$p=0.006$). That survey-wide trend does not test the prediction
-among the most abundant species. The separate percentile fits, which
-have free intercepts and slopes, and the analysis of maximum core
-diversity are exploratory.
+$p=0.006$). The separate percentile fits, which have free
+intercepts and slopes, and the analysis of maximum core diversity are
+exploratory.
 
 == A proposed upper limit on within-species heterozygosity
 
@@ -223,13 +221,9 @@ Here $x$ is population size, $mu$ is the mutation rate per site per
 generation and $A$ is the upper asymptote. When $4 mu x$ is small
 compared with $A$, the denominator is close to one and
 $H(x) approx 4 mu x$; at large $x$ the numerator and denominator
-grow in proportion, so $H(x)$ approaches $A$. The curve is
-descriptive: it does not test whether a ceiling exists. Because
-census sizes can be estimated across species, we use $N_c$ for $x$.
-Inferring $N_e$ from the heterozygosity itself would reuse the
-diversity we are trying to explain. Census size is therefore a proxy
-for effective size, not a direct estimate, and the position of the
-bend depends on how $N_c$ relates to $N_e$.
+grow in proportion, so $H(x)$ approaches $A$. Because census sizes
+can be estimated across species, we use $N_c$ for $x$. The position
+of the bend therefore depends on how $N_c$ relates to $N_e$.
 
 With $mu = 10^(-8)$ fixed, a weighted 99th-percentile fit to all 275
 taxa gives $A = 1.497%$. The curve reaches half this value at
@@ -280,11 +274,10 @@ Across the 256 taxa, fitted median GC-conserving diversity rises by
 41% per tenfold increase in census size and the fitted 99th
 percentile by 4% (slopes 0.150 and 0.018, Supplementary Table S21).
 The corresponding slopes for GC-changing (W/S) diversity are 0.114
-and 0.003. Both components come from the same genomes, so this is a
-contrast within the same data rather than an independent
-replication; the separately fitted percentile slopes need not add.
-Thus the contrast between a rising median and a nearly flat 99th
-percentile is not confined to differences that change GC content.
+and 0.003. Both components come from the same genomes and together make up
+total heterozygosity. Thus the contrast between a rising median and
+a nearly flat 99th percentile is not confined to differences that
+change GC content.
 
 = How can a preference for G or C affect the transmission of A or T?
 
@@ -362,15 +355,14 @@ tolerance of mismatches according to mismatch identity, position and
 distribution @borgogno2016 @luo2021 @xu2021.
 
 #block(breakable: false)[
-These observations do not establish that altered persistence changes
-transmission. For example, longer pairing after synthesis could have
-little effect if the GC-richer duplex is invaded less often. In
+Longer pairing after synthesis could have little effect on
+transmission if the GC-richer duplex is invaded less often. In
 human DMC1 and RAD51 studies, substrate GC affects pairing and
 productive strand exchange differently @gupta1998 @gupta1999
-@gupta2001. Equal-length,
-gap-free sequences differing only at A/T or C/G sites necessarily
-have equal GC counts. Any bias between them would require some
-other asymmetry, such as a difference in base order.
+@gupta2001. Equal-length, gap-free sequences differing only at A/T
+or C/G sites necessarily have equal GC counts. Any bias between them
+would require some other asymmetry, such as a difference in base
+order.
 ]
 
 A comparison of persistence must start at the onset of synthesis.
@@ -445,8 +437,7 @@ the curve to GC-changing diversity gives an asymptote of 1.22%,
 about 1.7 times the central human estimate. That fitted asymptote
 lies above the range from the individual point estimates
 (0.635--0.812%) but within the wider range that allows for
-uncertainty in transmission bias (0.4--1.8%). The apparent
-discrepancy therefore depends on that uncertainty.
+uncertainty in transmission bias (0.4--1.8%).
 
 #figure(
   placement: top,
