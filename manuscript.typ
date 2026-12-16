@@ -152,8 +152,9 @@ For 275 vertebrate taxa with census estimates, we compared the
 two genome assemblies of one individual per taxon, measuring
 heterozygosity as single-base differences per aligned core site in
 that individual. Heterozygosity generally rises with census size
-(@fig_pi_vs_nc), and a phylogenetically adjusted log–log fit gives a
-slope of $+0.217$ ($p = 1.8 times 10^(-25)$, Supplementary Table S20).
+(@fig_pi_vs_nc). Among the 192 screened taxa, a phylogenetically
+adjusted log–log fit gives a slope of $+0.130$
+($p = 2.5 times 10^(-5)$, Supplementary Table S20).
 
 Two taxa illustrate the upper edge. _Spea_ and _Electrona_ have high
 heterozygosity (1.643% and 1.497%) despite estimated census sizes

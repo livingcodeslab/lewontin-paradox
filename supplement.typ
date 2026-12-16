@@ -1033,15 +1033,15 @@ See `analysis/extend_buffalo.py` and Buffalo's
 
 The mass comparison includes 434 entries with positive survey SNV
 estimates (Figure S2) and 430 with positive core estimates (Figure
-S23). The phylogenetic regression requires a matching tree tip,
-leaving 427 vertebrates (@tab_pgls). Because mass only indirectly
-reflects census size, a weak relationship with mass need not mean
-that diversity has stopped increasing with abundance.
+S23). After the screen and matching to tree tips, 329 vertebrates
+remain (@tab_pgls). Because mass only indirectly reflects census
+size, a weak relationship with mass need not mean that diversity has
+stopped increasing with abundance.
 
 The vertebrate log–log slope of core heterozygosity on mass was
-$-0.1633$ ($n=427$). Omitting _E. coqui_, whose mass carries an
-inferred correction, gave $-0.1632$ ($n=426$). Omitting all 16 entries
-whose mass is recorded as a range gave $-0.1641$ ($n=411$)
+$-0.1375$ ($n=329$). Omitting _E. coqui_, whose mass carries an
+inferred correction, gave $-0.1374$ ($n=328$). Omitting range-valued
+mass entries gave $-0.1397$ ($n=317$)
 (`analysis/pgls_census_core.R`).
 
 #figure(
@@ -1543,10 +1543,10 @@ log–log slope of $+0.097$ for diversity against census size
 ($p = 3.2 times 10^(-16)$, $n = 275$); it uses core values for flagged
 entries, whole-alignment values for other entries with compartments,
 and retained earlier estimates for four. The corresponding core
-analysis gives $+0.217$ (@tab_pgls). Both analyses use the same sample
-size, but they use different estimators and site sets. In the earlier
-analysis the slopes are $+0.094$ in birds, $+0.108$ in mammals and
-$+0.085$ in ray-finned fishes ($n = 31$). In that analysis, diversity
+analysis on the 192 screened taxa gives $+0.130$ (@tab_pgls). The two
+analyses use different sample sizes, estimators and site sets. In the
+earlier analysis the slopes are $+0.094$ in birds, $+0.108$ in mammals
+and $+0.085$ in ray-finned fishes ($n = 31$). In that analysis, diversity
 declines with body mass in the pooled sample ($-0.046$, $p = 4 times
 10^(-9)$) and in fishes ($-0.066$).
 
@@ -1941,9 +1941,9 @@ leaving 514 for the core tract analysis.
 
 == Mixed-estimator and whole-alignment regression sensitivity
 
-For the 275 census taxa, the phylogenetic log–log slope of total
-heterozygosity on census size is $+0.09735$ for the legacy mixed
-survey estimator and $+0.217$ in the core. The legacy fit uses
+Across the 275 census taxa, the legacy mixed survey estimator gives a
+phylogenetic log–log slope of total heterozygosity on census size of
+$+0.09735$; the 192 screened core taxa give $+0.130$. The legacy fit uses
 `results/vgp500/v1/dataset/analysis_dataset_swdef_legacy.tsv`
 and `analysis/run_pgls_vgptree_swdef.R`.
 
@@ -2048,20 +2048,20 @@ cd lean && ./ci.sh
     columns: (auto, auto, auto, auto),
     align: center,
     table.header([*group*], [*n*], [*log–log slope*], [*p*]),
-    [all vertebrates ($log N_c$)], [275], [$+0.217$], [$1.8 times 10^(-25)$],
-    [all vertebrates (log mass)], [427], [$-0.163$], [$3.1 times 10^(-4)$],
-    [birds ($log N_c$)], [118], [$+0.119$], [$5.7 times 10^(-11)$],
-    [birds (log mass)], [121], [$-0.459$], [$1.6 times 10^(-9)$],
-    [mammals ($log N_c$)], [102], [$+0.338$], [$2.7 times 10^(-15)$],
-    [mammals (log mass)], [119], [$-0.187$], [$0.130$],
-    [ray-finned fishes ($log N_c$)], [31], [$+0.0829$], [$3.3 times 10^(-3)$],
-    [ray-finned fishes (log mass)], [122], [$-0.0394$], [$0.177$],
+    [screened vertebrates ($log N_c$)], [192], [$+0.130$], [$2.5 times 10^(-5)$],
+    [screened vertebrates (log mass)], [329], [$-0.138$], [$3.3 times 10^(-4)$],
+    [birds ($log N_c$)], [65], [$+0.172$], [$4.2 times 10^(-7)$],
+    [birds (log mass)], [68], [$-0.437$], [$1.2 times 10^(-10)$],
+    [mammals ($log N_c$)], [74], [$+0.177$], [$0.0097$],
+    [mammals (log mass)], [86], [$-0.198$], [$0.067$],
+    [ray-finned fishes ($log N_c$)], [31], [$+0.0829$], [$0.0033$],
+    [ray-finned fishes (log mass)], [121], [$-0.0393$], [$0.18$],
   ),
-  caption: [Regressions through the origin on the VGP Phase 1 tree.
-  We regressed independent contrasts in log core heterozygosity on
-  contrasts in log census size or log body mass. Rows labelled
-  ray-finned fishes exclude elasmobranchs, chimaeras and jawless fishes.
-  `analysis/pgls_census_core.R`.],
+  caption: [Regressions through the origin on the VGP Phase 1 tree
+  for screened taxa. We regressed independent contrasts in log core
+  heterozygosity on contrasts in log census size or log body mass.
+  Rows labelled ray-finned fishes exclude elasmobranchs, chimaeras and
+  jawless fishes. `analysis/pgls_census_core.R`.],
 ) <tab_pgls>
 
 #figure(
