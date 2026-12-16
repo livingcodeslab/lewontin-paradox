@@ -662,7 +662,6 @@ $epsilon > 0$, linked transmission can therefore shorten genealogies
 but cannot cap genealogical time as copy number grows. The same bound
 holds for symmetric four-nucleotide mutation under a GC-only tract rule.
 
-#pagebreak(weak: true)
 = Discussion
 
 The plains spadefoot toad and the Antarctic lanternfish differ roughly
@@ -739,7 +738,6 @@ genealogical time as copy number grows (Supplementary theory,
 “Two-locus coalescence-time bound”).
 
 #set par(leading: 0.67em, spacing: .78em)
-#pagebreak(weak: true)
 = Methods
 
 == Measuring diversity
@@ -997,15 +995,14 @@ contributed the method for excluding segmental duplications.
 
 E.G., S.C. and F.S. designed the study and directed the analyses. AI coding agents in
 pi.dev, on LunaRoute-served models (DeepSeek-V4.1-Flash including the
-1214 build, GLM-5.3 and GLM-5.3-Flash, Amazon Ergo, Muse-Spark-Open),
-helped implement and run analyses, test code, prepare figures, and
-edit the manuscript in November–December 2026. We used the OpenAI
-web interface (GPT-6.3 Astra and GPT-6.2 Astra) for secondary review
-of the argument, code and results, numerical checks, proposed
-sensitivity analyses, figure design and revisions to the text,
-including the abstract. A subsequent ChatGPT editorial pass helped revise
-the order and wording of the manuscript and supplement, and clarify figure
-labels. The authors take responsibility for the manuscript and its conclusions.
+1214 build, GLM-5.3 and GLM-5.3-Flash, inkling-2-small, Amazon Ergo,
+Muse-Spark-Open), helped implement and run analyses, test code, prepare
+figures, and edit the manuscript in November–December 2026. We used the
+OpenAI web interface (GPT-6.3 Astra and GPT-6.2 Astra) for secondary
+review of the argument, code and results, numerical checks, proposed
+sensitivity analyses, and figure design. Final copy editing suggestions
+were aided by these models. The authors take responsibility for the
+manuscript and its conclusions.
 
 = Data availability
 
