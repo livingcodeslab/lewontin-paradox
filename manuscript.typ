@@ -149,18 +149,22 @@ and whether that linkage can limit diversity.
 = How does heterozygosity vary with abundance?
 
 For 275 vertebrate taxa with census estimates, we compared the
-two genome assemblies of one individual per taxon. We measured
+two genome assemblies of one individual per taxon, measuring
 heterozygosity as single-base differences per aligned core site in
 that individual. Heterozygosity generally rises with census size
-(@fig_pi_vs_nc). A phylogenetically adjusted log–log fit gives a
+(@fig_pi_vs_nc), and a phylogenetically adjusted log–log fit gives a
 slope of $+0.217$ ($p = 1.8 times 10^(-25)$, Supplementary Table S20).
 
-We chose _Spea_ and _Electrona_ for their high heterozygosity
-(1.643% and 1.497%). For _Spea_ we use 550,000 individuals, the
+Two taxa illustrate the upper edge. _Spea_ and _Electrona_ have high
+heterozygosity (1.643% and 1.497%) despite estimated census sizes
+that differ roughly sixteen-millionfold. They serve as case studies
+in the component and tract analyses below, not as an independent
+test of the survey-wide relationship. Their census estimates come
+from different sources. For _Spea_ we use 550,000 individuals, the
 midpoint of NatureServe's 100,000--1,000,000 category, although
-the population may exceed one million. A Southern Ocean model
-estimates $8.83 times 10^(12)$ lanternfish (95% CI 6.46--12.32
-trillion) @yang2026.
+the population may exceed one million. For _Electrona_, a Southern
+Ocean model estimates $8.83 times 10^(12)$ lanternfish (95% CI
+6.46--12.32 trillion) @yang2026.
 
 #figure(
   placement: top,
@@ -176,62 +180,69 @@ trillion) @yang2026.
 
 The pattern is not confined to the typical value: high
 heterozygosity becomes more common as census size increases
-(@fig_pi_vs_nc).
-
+(@fig_pi_vs_nc). A ceiling would constrain this upper edge first.
 To compare a typical species with an unusually diverse one at the
 same census size, we fitted separate log–log regressions for the
 median, 90th and 99th percentiles of heterozygosity across the
-256 taxa with at least 10,000 individuals.
-
-For each tenfold increase in census size, fitted median
-heterozygosity rises by 31% and the fitted 99th percentile by less
-than 1%. The log–log slope falls from 0.117 at the median to 0.054
-at the 90th percentile and 0.003 at the 99th.
+256 taxa with at least 10,000 individuals. For each tenfold increase
+in census size, fitted median heterozygosity rises by 31% and the
+fitted 99th percentile by less than 1%; the log–log slope falls from
+0.117 at the median to 0.054 at the 90th percentile and 0.003 at
+the 99th.
 
 The 99th-percentile slope is sensitive to single taxa: omitting
 either _Spea bombifrons_ or _Tachyglossus aculeatus_ raises it to
 0.043. Among the 109 taxa with at least ten million individuals,
 however, the median and 99th-percentile slopes are similar (0.104
-and 0.095). In a sample of 109, about one observation falls in the
-top 1%.
+and 0.095). That comparison is itself sparse: in a sample of 109,
+about one observation falls in the top 1%.
 
 We had predicted that heterozygosity would level off among the
-most abundant species. The data leave that prediction unresolved.
-In a separate analysis across the whole survey, the binned 90th
+most abundant species, but these checks leave that prediction
+unresolved. In a separate analysis across the whole survey, the
+binned 90th
 percentile increases with abundance (slope $+0.0655$ per decade,
-$p=0.006$). The separate percentile fits have free intercepts and
-slopes and are exploratory, as is the analysis of maximum core
-diversity.
+$p=0.006$). That survey-wide trend does not test the prediction
+among the most abundant species. The separate percentile fits, which
+have free intercepts and slopes, and the analysis of maximum core
+diversity are exploratory.
 
 == A proposed upper limit on within-species heterozygosity
 
-The toad and lanternfish could have similar effective population
-sizes despite their very different abundances. Another possibility
-is that heterozygosity initially rises with $N_e$ as neutral theory
-predicts, then levels off even as $N_e$ continues to grow. We call
-this proposed upper limit on within-species heterozygosity
+Similar heterozygosity at very different census sizes could mean
+that effective population sizes are also similar, or that
+heterozygosity initially rises with $N_e$ as neutral theory
+predicts and then levels off even as $N_e$ continues to grow. We
+call this proposed upper limit on within-species heterozygosity
 *Lewontin's Plateau*. The black curve in @fig_pi_vs_nc illustrates
-this second possibility. To describe it, we use
+this second possibility.
+
+To describe that possibility, we use
 $ H(x) = frac(4 mu x, 1 + (4 mu x) \/ A). $
-Here $x$ is population size and $A$ is the upper asymptote. When
-$4 mu x$ is small compared with $A$, the denominator is close to one
-and $H(x) approx 4 mu x$. At large $x$ the numerator and denominator
-grow in proportion, so $H(x)$ approaches $A$. We use $N_c$ for $x$
-because we can estimate abundance across species. The position of the bend
-therefore depends on how $N_c$ relates to $N_e$.
+Here $x$ is population size, $mu$ is the mutation rate per site per
+generation and $A$ is the upper asymptote. When $4 mu x$ is small
+compared with $A$, the denominator is close to one and
+$H(x) approx 4 mu x$; at large $x$ the numerator and denominator
+grow in proportion, so $H(x)$ approaches $A$. The curve is
+descriptive: it does not test whether a ceiling exists. Because
+census sizes can be estimated across species, we use $N_c$ for $x$.
+Inferring $N_e$ from the heterozygosity itself would reuse the
+diversity we are trying to explain. Census size is therefore a proxy
+for effective size, not a direct estimate, and the position of the
+bend depends on how $N_c$ relates to $N_e$.
 
 With $mu = 10^(-8)$ fixed, a weighted 99th-percentile fit to all 275
-taxa gives $A = 1.497%$.
-The curve reaches half this value at $N_c approx 374,000$. It
-predicts 0.89% heterozygosity at the toad's census size, well
-below the observed 1.64%. In all, 39 taxa lie above the curve,
-including all 19 below $N_c = 10^4$ and none at $N_c >= 10^7$.
-Two small pelagic fishes without census estimates, and therefore
-outside the fit, also exceed the asymptote: _Coilia mystus_ (1.954%)
-and _Nannobrachium achirus_ (1.757%).
-We imposed the flattening and estimated its height. The resulting
-curve gives neither a strict bound nor a calibrated prediction
-interval.
+taxa gives $A = 1.497%$. The curve reaches half this value at
+$N_c approx 374,000$. For example, at the toad's census size, the
+curve predicts 0.89% heterozygosity, well below the observed 1.64%.
+
+In all, 39 taxa lie above the curve, including all 19 below
+$N_c = 10^4$ and none at $N_c >= 10^7$. Two species without census
+estimates, and therefore outside the fit, also exceed the
+asymptote: _Coilia mystus_ (1.954%) and _Nannobrachium achirus_
+(1.757%). We imposed the flattening and estimated its height, so
+the resulting curve gives neither a strict bound nor a calibrated
+prediction interval.
 
 = What can a single-site bias explain?
 
@@ -256,10 +267,9 @@ the GC count. At an A/T difference each contributes zero. A direct
 preference for G or C cannot distinguish the alleles in either pair.
 
 We count A/T and C/G differences and divide by all aligned core sites,
-including matches. This gives *GC-conserving diversity*. The two
-species we chose for high total heterozygosity also have the highest
-GC-conserving diversity among the 275 taxa, 0.377% in the toad and
-0.379% in the lanternfish.
+including matches. This gives *GC-conserving diversity*. _Spea_ and
+_Electrona_ also have the highest GC-conserving diversity among the
+275 taxa (0.377% and 0.379%, respectively).
 
 Across the 256 taxa, fitted median GC-conserving diversity rises by
 41% per tenfold increase in census size and the 99th percentile by
