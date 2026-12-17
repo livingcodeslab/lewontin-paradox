@@ -23,9 +23,15 @@ deployment hash was recorded in the session metadata.
 | `glm-5.3`, `glm-5.3-flash` | GLM-5.3 | 2026-11, 2026-12 |
 | `ergo` | Amazon Ergo | 2026-12 |
 | `muse-spark-open` | Muse-Spark-Open | 2026-12 |
+| `inkling-2-small` | inkling-2-small | 2026-12 |
 
 Background-variant identifiers (`glm-5.3-background`, `ergo-background`)
-appeared in the same sessions and are treated as the same models.
+appeared in the same sessions and are treated as the same models. The
+trace inventory also records provider/model identifiers from exploratory
+July 2026 sessions and later review or editorial subagents (OpenRouter,
+OpenAI Codex and additional LunaRoute models); Appendix F and
+`docs/agentic-token-usage.md` tabulate these sessions. They are not
+part of the production-analysis record above.
 
 **Secondary review through the OpenAI web interface.** The authors
 used GPT-6.3 Astra and GPT-6.2 Astra to review the argument, analyses,
@@ -63,14 +69,16 @@ The manuscript carries this passage in Methods:
 
 > E.G., S.C. and F.S. designed the study and directed the analyses. AI coding agents in
 > pi.dev, on LunaRoute-served models (DeepSeek-V4.1-Flash including the
-> 1214 build, GLM-5.3 and GLM-5.3-Flash, Amazon Ergo, Muse-Spark-Open),
-> helped implement and run analyses, test code, prepare figures and
-> edit the manuscript in November–December 2026. We used the OpenAI
-> web interface (GPT-6.3 Astra and GPT-6.2 Astra) for secondary review
-> of the argument, code and results, numerical checks, proposed
-> sensitivity analyses, figure design and revisions to the text,
-> including the abstract. The authors take responsibility for
-> the manuscript and its conclusions.
+> 1214 build, GLM-5.3 and GLM-5.3-Flash, inkling-2-small, Amazon Ergo,
+> Muse-Spark-Open), helped implement and run analyses, test code, prepare
+> figures, and edit the manuscript in November–December 2026. We used the
+> OpenAI web interface (GPT-6.3 Astra and GPT-6.2 Astra) for secondary
+> review of the argument, code and results, numerical checks, proposed
+> sensitivity analyses, and figure design. Final copy editing suggestions
+> were aided by these models. Appendix F records all provider/model
+> identifiers and token usage observed in the pi session traces,
+> including exploratory and review-subagent sessions. The authors take
+> responsibility for the manuscript and its conclusions.
 
 For Philosophical Transactions B the same disclosure belongs in the
 submission system and in the manuscript. For bioRxiv, retain the same account; the

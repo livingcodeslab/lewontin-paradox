@@ -58,7 +58,8 @@
     #link(<appendix-b>)[Appendix B—Theory] \
     #link(<appendix-c>)[Appendix C—Additional results] \
     #link(<appendix-d>)[Appendix D—Extended methods] \
-    #link(<appendix-e>)[Appendix E—Regression tables]
+    #link(<appendix-e>)[Appendix E—Regression tables] \
+    #link(<appendix-f>)[Appendix F—AI systems used]
   ]
   #v(0.8em)
   #counter(figure.where(kind: image)).update(0)
@@ -2121,4 +2122,79 @@ cd lean && ./ci.sh
   census size. We fitted each log–log slope and intercept separately
   using the 256 taxa with $N_c >= 10^4$. See #choose-ref(mode, <sec-component-slopes>, [“Diversity at GC-changing and GC-conserving sites”], [“Diversity at GC-changing and GC-conserving sites”]) for sensitivity analyses.],
 ) <tab_component_slopes>
+
+#pagebreak(weak: true)
+#appendix-title(mode, "F", [AI systems used], [AI systems used], <appendix-f>)
+
+These counts cover the local Lewontin pi session directory and the
+two Lewontin session directories copied from `erik@puppost`,
+spanning 2026-07-03 to 2026-12-17. They include production, review,
+editorial and exploratory sessions and their subagents; the `puppost`
+directories also contain earlier sessions from the `lewontin_paradox`
+repository. The snapshot at `2026-12-17T04:22:56Z` reads explicit
+provider `usage` metadata from canonical session files; transcript
+mirrors are deduplicated by `responseId`. A main-session user prompt
+is an operator message in a coordinating session, while a subagent
+task prompt is an assignment sent by a coordinating agent to a child
+session. Tool calls are counted from assistant `toolCall` records.
+Web-interface use that did not run through pi is outside this tally
+and is described in the AI-use declaration.
+
+#figure(
+  table(
+    columns: (auto, auto),
+    align: (left, right),
+    table.header([*measure*], [*count*]),
+    [main-session user prompts], [648],
+    [subagent task prompts], [230],
+    [total user-role messages], [878],
+    [assistant responses with positive usage], [13,553],
+    [tool calls], [15,330],
+    [total tokens], [4,236,069,693],
+    [input tokens], [44,804,180],
+    [output tokens], [14,519,018],
+    [cache-read tokens], [4,139,948,927],
+    [cache-write tokens], [36,797,568],
+    [reasoning tokens (logged separately)], [8,340,759],
+  ),
+  caption: [Trace totals for the local and `puppost` Lewontin pi
+  sessions at the 2026-12-17 snapshot. Reasoning is reported as logged
+  and is not added to total tokens. `analysis/tally_agent_tokens.py`.],
+) <tab_ai_activity>
+
+Tool calls were dominated by `bash` (9,229), `read` (1,687), `grep`
+(812), `web_search` (684), `fetch_content` (623), `edit` (594),
+`get_search_content` (494), `write` (346), `agent_comms` (229), and
+`process` (216); all other tools accounted for 416 calls. Recorded
+provider cost was \$70.34, though most providers did not report cost in
+session metadata.
+
+#figure(
+  table(
+    columns: (auto, 1fr, auto, auto, auto, auto, auto),
+    align: (left, left, right, right, right, right, right),
+    table.header([*provider*], [*model*], [*calls*], [*sessions*], [*tool calls*], [*total tokens*], [*share*]),
+    [lunaroute], [`deepseek-4.1-flash-1214`], [3,311], [29], [3,518], [1,474,637,289], [34.81%],
+    [lunaroute], [`ergo`], [2,895], [17], [3,129], [1,278,895,537], [30.19%],
+    [lunaroute], [`deepseek-4.1-flash`], [3,600], [74], [4,477], [802,924,053], [18.95%],
+    [lunaroute], [`glm-5.3`], [2,429], [25], [2,417], [530,290,907], [12.52%],
+    [openrouter], [`z-ai/glm-5.2`], [249], [1], [244], [73,131,563], [1.73%],
+    [openai-codex], [`gpt-6.3-astra`], [336], [13], [582], [32,402,314], [0.76%],
+    [openai-codex], [`gpt-6.2-sol`], [173], [9], [339], [11,773,353], [0.28%],
+    [lunaroute], [`glm-5.2-nvfp4`], [111], [1], [103], [7,559,254], [0.18%],
+    [lunaroute], [`glm-5.3-flash`], [83], [2], [86], [5,180,982], [0.12%],
+    [lunaroute], [`muse-spark-open`], [20], [3], [20], [4,003,736], [0.09%],
+    [openai-codex], [`gpt-6.2-astra`], [82], [2], [145], [3,896,444], [0.09%],
+    [openrouter], [`qwen/qwen3.6-35b-a3b`], [60], [1], [72], [3,721,073], [0.09%],
+    [lunaroute], [`inkling-2-small`], [119], [32], [102], [3,062,546], [0.07%],
+    [openrouter], [`nvidia/nemotron-3-ultra-550b-a55b:free`], [35], [1], [44], [2,795,808], [0.07%],
+    [lunaroute], [`glm-5.3-vision`], [30], [6], [33], [907,362], [0.02%],
+    [openai-codex], [`gpt-5.6-sol`], [18], [2], [18], [664,872], [0.02%],
+    [lunaroute], [`deepseek-4.1-flash-1214-background`], [2], [1], [1], [222,600], [0.01%],
+  ),
+  caption: [Token usage by exact provider and model identifier at the
+  2026-12-17 snapshot. Sessions may switch models, so session counts
+  are not additive across rows. Shares are of 4,236,069,693 total
+  tokens. `analysis/tally_agent_tokens.py`.],
+) <tab_ai_models>
 ]

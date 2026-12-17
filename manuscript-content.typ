@@ -1062,8 +1062,10 @@ figures, and edit the manuscript in November–December 2026. We used the
 OpenAI web interface (GPT-6.3 Astra and GPT-6.2 Astra) for secondary
 review of the argument, code and results, numerical checks, proposed
 sensitivity analyses, and figure design. Final copy editing suggestions
-were aided by these models. The authors take responsibility for the
-manuscript and its conclusions.
+were aided by these models. Appendix F records all provider/model
+identifiers and token usage observed in the pi session traces,
+including exploratory and review-subagent sessions. The authors take
+responsibility for the manuscript and its conclusions.
 
 = Data availability
 

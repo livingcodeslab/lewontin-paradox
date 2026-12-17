@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Tally token usage from pi session JSONL traces without emitting content.
+"""Tally token usage and activity from pi session JSONL traces without emitting content.
 
 Canonical session records and subagent transcript mirrors can contain the same
 assistant response. Responses are therefore deduplicated by responseId.
 Transcript records are read last so that their canonical session file provides
-the source-file identity. Only explicit model/provider/usage fields are read.
+the source-file identity. Token counts use explicit model/provider/usage fields;
+prompt and tool-call counts use message roles and toolCall names from canonical
+session files. No prompt or message text is emitted.
 """
 from __future__ import annotations
 
@@ -19,6 +21,10 @@ FIELDS = ("input", "output", "cacheRead", "cacheWrite", "reasoning", "totalToken
 
 def is_transcript(path: Path) -> bool:
     return "subagent-artifacts" in path.parts and path.name.endswith("_transcript.jsonl")
+
+
+def is_subagent_session(path: Path) -> bool:
+    return path.name == "session.jsonl" and any(part.startswith("run-") for part in path.parts)
 
 
 def records(paths: list[Path]):
@@ -100,6 +106,45 @@ def main() -> None:
     args = ap.parse_args()
     paths = sorted({p for root in args.session_dirs for p in root.rglob("*.jsonl")})
     recs = list(records(paths))
+    # Prompt and tool-call counts use canonical session files only; transcript
+    # mirrors repeat the same messages and would double-count them.
+    human_prompts = 0
+    subagent_prompts = 0
+    tool_counts: collections.Counter[str] = collections.Counter()
+    tool_calls_by_model: dict[tuple[str, str], int] = collections.defaultdict(int)
+    tool_calls_by_family: dict[str, int] = collections.defaultdict(int)
+    for path in (p for p in paths if not is_transcript(p)):
+        subagent = is_subagent_session(path)
+        try:
+            handle = path.open(errors="ignore")
+        except OSError:
+            continue
+        with handle:
+            for line in handle:
+                try:
+                    obj = json.loads(line)
+                except (json.JSONDecodeError, UnicodeDecodeError):
+                    continue
+                if not isinstance(obj, dict) or obj.get("type") != "message":
+                    continue
+                message = obj.get("message") if isinstance(obj.get("message"), dict) else {}
+                role = message.get("role")
+                if role == "user":
+                    if subagent:
+                        subagent_prompts += 1
+                    else:
+                        human_prompts += 1
+                elif role == "assistant":
+                    content = message.get("content")
+                    if isinstance(content, list):
+                        model = str(message.get("model") or obj.get("model") or "unknown")
+                        provider = str(message.get("provider") or obj.get("provider") or "unknown")
+                        for item in content:
+                            if isinstance(item, dict) and item.get("type") == "toolCall":
+                                name = str(item.get("name") or "unknown")
+                                tool_counts[name] += 1
+                                tool_calls_by_model[(provider, model)] += 1
+                                tool_calls_by_family[family(model)] += 1
     totals = {key: sum(r[key] for r in recs) for key in FIELDS}
     cost = sum(r["cost"] for r in recs)
     snap = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
@@ -131,9 +176,11 @@ def main() -> None:
         f"Snapshot: `{snap.isoformat().replace('+00:00', 'Z')}`",
         "",
         "This report counts explicit provider `usage` records in pi session JSONL traces. "
-        "It reads no prompt or message content. Canonical sessions and subagent transcript "
-        "mirrors are deduplicated by `responseId`; rows with zero reported tokens are ignored. "
-        "`reasoning` is reported as logged and is not added to `totalTokens`.",
+        "Prompt and tool-call counts inspect only message roles and `toolCall` names in "
+        "canonical session files; no prompt or message text is emitted. Canonical sessions "
+        "and subagent transcript mirrors are deduplicated by `responseId` for token counts; "
+        "rows with zero reported tokens are ignored. `reasoning` is reported as logged and "
+        "is not added to `totalTokens`.",
         "",
         f"- Assistant responses: **{len(recs):,}**",
         f"- Session files with usage: **{len({r['file'] for r in recs}):,}**",
@@ -144,28 +191,51 @@ def main() -> None:
         f"- Reasoning (as logged): **{int(totals['reasoning']):,}**",
         f"- Recorded provider cost: **${cost:,.2f}**",
         "",
+        "## Conversation and tool activity",
+        "",
+        "Main-session user prompts count operator messages in top-level sessions; subagent "
+        "task prompts count user-role messages in child sessions. Tool calls count assistant "
+        "`toolCall` records across canonical sessions.",
+        "",
+        "| Measure | Count |",
+        "|---|---:|",
+        f"| Main-session user prompts | {human_prompts:,} |",
+        f"| Subagent task prompts | {subagent_prompts:,} |",
+        f"| Total user-role messages | {human_prompts + subagent_prompts:,} |",
+        f"| Assistant responses with positive usage | {len(recs):,} |",
+        f"| Tool calls | {sum(tool_counts.values()):,} |",
+        "",
+        "| Tool | Calls |",
+        "|---|---:|",
+    ]
+    for name, count in tool_counts.most_common():
+        lines.append(f"| `{name}` | {count:,} |")
+    lines += [
+        "",
         "## By model",
         "",
-        "| Provider | Model | Calls | Sessions | Input | Output | Cache read | Cache write | Reasoning | Total tokens | Share |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "| Provider | Model | Calls | Sessions | Tool calls | Input | Output | Cache read | Cache write | Reasoning | Total tokens | Share |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for (provider, model), d in sorted(by_model.items(), key=lambda kv: -kv[1]["totalTokens"]):
         lines.append(
             f"| {provider} | `{model}` | {int(d['calls']):,} | {len(sessions_by_model[(provider, model)]):,} | "
-            f"{int(d['input']):,} | {int(d['output']):,} | {int(d['cacheRead']):,} | {int(d['cacheWrite']):,} | "
-            f"{int(d['reasoning']):,} | {int(d['totalTokens']):,} | {100*d['totalTokens']/totals['totalTokens']:.2f}% |"
+            f"{tool_calls_by_model[(provider, model)]:,} | {int(d['input']):,} | {int(d['output']):,} | "
+            f"{int(d['cacheRead']):,} | {int(d['cacheWrite']):,} | {int(d['reasoning']):,} | {int(d['totalTokens']):,} | "
+            f"{100*d['totalTokens']/totals['totalTokens']:.2f}% |"
         )
     lines += [
         "",
         "## Grouped by model family",
         "",
-        "| Model | Calls | Sessions | Total tokens | Share |",
-        "|---|---:|---:|---:|---:|",
+        "| Model | Calls | Sessions | Tool calls | Total tokens | Share |",
+        "|---|---:|---:|---:|---:|---:|",
     ]
     for name, d in sorted(by_family.items(), key=lambda kv: -kv[1]["totalTokens"]):
         lines.append(
             f"| {name} | {int(d['calls']):,} | {len(sessions_by_family[name]):,} | "
-            f"{int(d['totalTokens']):,} | {100*d['totalTokens']/totals['totalTokens']:.2f}% |"
+            f"{tool_calls_by_family[name]:,} | {int(d['totalTokens']):,} | "
+            f"{100*d['totalTokens']/totals['totalTokens']:.2f}% |"
         )
     lines += [
         "",
@@ -181,10 +251,11 @@ def main() -> None:
     else:
         print(markdown)
     if args.out_tsv:
-        rows = ["provider\tmodel\tcalls\tsessions\tinput\toutput\tcacheRead\tcacheWrite\treasoning\ttotalTokens\tcost"]
+        rows = ["provider\tmodel\tcalls\tsessions\ttool_calls\tinput\toutput\tcacheRead\tcacheWrite\treasoning\ttotalTokens\tcost"]
         for (provider, model), d in sorted(by_model.items(), key=lambda kv: -kv[1]["totalTokens"]):
             rows.append("\t".join([
-                provider, model, str(int(d["calls"])), str(len(sessions_by_model[(provider, model)]))
+                provider, model, str(int(d["calls"])), str(len(sessions_by_model[(provider, model)])),
+                str(tool_calls_by_model[(provider, model)]),
             ] + [str(int(d[k])) for k in FIELDS] + [f"{d['cost']:.6f}"]))
         args.out_tsv.write_text("\n".join(rows) + "\n")
 

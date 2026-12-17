@@ -280,4 +280,4 @@ if __name__ == "__main__":
     validate_tables()
     check_figures()
     compile_proof("manuscript","",5,0,18,dest)
-    compile_proof("supplement","S",28,21,41,dest)
+    compile_proof("supplement","S",28,23,41,dest)
