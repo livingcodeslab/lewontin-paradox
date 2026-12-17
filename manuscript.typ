@@ -73,16 +73,16 @@
   population sizes Lewontin’s Plateau. Its recurrence suggests a shared
   cause. We investigate GC-biased gene conversion as an explanation. This
   bias can explain why diversity levels off where G or C competes with A
-  or T. Yet the same genomes show a shallow upper edge at sites where
-  neither allele changes GC content.
+  or T. Yet the same flattening appears at sites where neither allele
+  changes GC content.
   Gene conversion copies tracts, so a bias favouring GC-rich sequence can
   also carry neighbouring alleles that contribute nothing to it.
   Genome-wide, such events could produce linked selection favouring
   GC-rich haplotypes. In simulations, this linkage reduces GC-conserving
   diversity without imposing a fixed upper limit. Together, direct bias and
   linkage can reduce diversity at both GC-changing and GC-conserving sites.
-  Whether total heterozygosity is limited, or the edge is truly flat,
-  remains open.
+  Whether total heterozygosity is limited, or whether the plateau has a
+  shallow gradient, remains open.
 ]
 
 #text(size: 9pt, fill: luma(60))[*Keywords*#h(0.4em)Lewontin’s paradox; heterozygosity; pangenomics; population size; GC-biased gene conversion; genetic linkage]
@@ -150,7 +150,7 @@ long reads let us see which neighbouring alleles occur together on each
 chromosome. We use them to ask how often a tract reaches a GC-conserving
 site, whether transmission then favours one allele, and whether such
 linkage can flatten diversity where direct bias cannot act. We also ask
-whether the observed upper edge is truly flat, and whether variation in
+whether the observed plateau is truly flat, and whether variation in
 mutation supply could move the single-site ceiling itself.
 
 = How does heterozygosity vary with abundance?
@@ -247,7 +247,7 @@ In a separate analysis across the whole survey, the binned 90th
 percentile increases with abundance (slope $+0.0655$ per decade,
 $p=0.006$). These percentile fits are exploratory, as is the analysis
 of maximum core diversity. The data therefore cannot distinguish a
-flat upper edge from a shallow positive slope over the sampled census
+flat plateau from one with a shallow gradient over the sampled census
 range.
 
 = What can a single-site bias explain?
@@ -696,12 +696,12 @@ The survey changes the question from whether abundance matters to what
 more abundance can buy. In the broad sample, median heterozygosity rises
 while the 99th percentile barely moves: abundance can make a species
 diverse, but more abundance adds little to the most diverse. The same
-shallow upper edge appears in GC-changing and GC-conserving differences.
-That edge is not known to be flat: its 99th-percentile slope is sensitive
-to a few species, taxa above ten million have similar median and upper
-slopes, and demographic history or background selection could move both
-components together. The survey therefore gives us a flattening to
-explain, not a proven asymptote.
+flattening appears in GC-changing and GC-conserving differences; it is
+not known to be flat. Its 99th-percentile slope is sensitive to a few
+species, taxa above ten million have similar median and upper slopes, and
+demographic history or background selection could move both components
+together. The survey therefore gives us a flattening to explain, not a
+proven asymptote; a plateau can have a shallow gradient.
 
 Single-site bias gives the clean positive result. If conversion removes
 W and mutation restores it, expected W/S heterozygosity is bounded by the
@@ -709,7 +709,7 @@ ratio of mutation supply to conversion loss, and that bound does not
 depend on effective population size. This is a true ceiling for
 GC-changing diversity. It cannot act on GC-conserving sites: there a
 preference for G or C cannot distinguish the two alleles, and yet the
-same upper edge appears there. Even for that component, the fitted upper
+same flattening appears there. Even for that component, the fitted upper
 scale lies above the central human-rate prediction, leaving its height
 not fully accounted for. Single-site bias is therefore a genuine ceiling
 for one component, not a solution to total diversity.
