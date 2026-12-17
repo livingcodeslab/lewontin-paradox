@@ -778,10 +778,10 @@ model, linked transmission can lower and flatten the diversity curve,
 but does not by itself set a fixed upper limit. The two mechanisms
 therefore differ in their population-size dependence: the single-site
 ceiling is independent of $M$, whereas the linked additional rate of
-diversity loss, $C_M$, is $O(1\/M)$. At finite $M$, this extra rate can
-still lower genealogical time by a substantial fraction—about 20% in
-the strong-bias example above—even though its absolute value vanishes
-as $M$ grows. To cap total
+diversity loss, $C_M$, is $O(1\/M)$. Ordinary drift also scales as
+$1\/M$, so the linked effect can remain substantial relative to drift
+even as both rates vanish. In the strong-bias example above,
+genealogical time is still about 20% shorter than neutral. To cap total
 heterozygosity, biased transmission would need to offset the extra
 time for mutation as populations grow, even as recombination changes
 which alleles travel together.
