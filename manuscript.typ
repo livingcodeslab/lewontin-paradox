@@ -112,9 +112,10 @@ estimated 8 trillion Antarctic lanternfish (_Electrona antarctica_)
 outnumber roughly half a million plains spadefoot toads (_Spea bombifrons_)
 by a factor of sixteen million, yet both species have pairwise
 diversity around 1.5%. Most vertebrates with small census populations
-have low heterozygosity, though some are highly diverse. However, the five
-most abundant species in the survey, all fishes, fall within a narrow
-band of high heterozygosity.
+have low heterozygosity, though some are highly diverse. However, the five most abundant species in the survey—all fishes—sit
+at the upper right of @fig_pi_vs_nc: all fall in the top tenth of
+heterozygosity across the full census range, and the most abundant is
+the second most diverse species overall.
 
 How much diversity should a species of a given abundance have?
 Inferring long-term effective population size from heterozygosity
