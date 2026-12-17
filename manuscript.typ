@@ -192,22 +192,6 @@ fitted 99th percentile by less than 1%; the log–log slope falls from
 0.117 at the median to 0.054 at the 90th percentile and 0.003 at
 the 99th.
 
-The 99th-percentile slope is sensitive to single taxa: omitting
-either _Spea bombifrons_ or _Tachyglossus aculeatus_ raises it to
-0.043. Among the 109 taxa with at least ten million individuals,
-however, the median and 99th-percentile slopes are similar (0.104
-and 0.095). In a sample of 109, about one observation falls in the
-top 1%.
-
-We had predicted that heterozygosity would level off among the
-most abundant species, but these checks leave that prediction
-unresolved. In a separate analysis across the whole survey, the
-binned 90th
-percentile increases with abundance (slope $+0.0655$ per decade,
-$p=0.006$). The separate percentile fits, which have free
-intercepts and slopes, and the analysis of maximum core diversity are
-exploratory.
-
 == A proposed upper limit on within-species heterozygosity
 
 Similar heterozygosity at very different census sizes could mean
@@ -240,6 +224,26 @@ asymptote: _Coilia mystus_ (1.954%) and _Nannobrachium achirus_
 (1.757%). We imposed the flattening and estimated its height, so
 the resulting curve gives neither a strict bound nor a calibrated
 prediction interval.
+
+== Is the plateau truly flat?
+
+The curve imposes a horizontal asymptote, so it cannot test whether
+the upper edge is itself flat. The separate percentile fits have free
+intercepts and slopes. The 99th-percentile slope is sensitive to
+single taxa: omitting either _Spea bombifrons_ or _Tachyglossus
+aculeatus_ raises it from 0.003 to 0.043. Among the 109 taxa with at
+least ten million individuals, however, the median and
+99th-percentile slopes are similar (0.104 and 0.095). In a sample of
+109, about one observation falls in the top 1%.
+
+We had predicted that heterozygosity would level off among the most
+abundant species, but these checks leave that prediction unresolved.
+In a separate analysis across the whole survey, the binned 90th
+percentile increases with abundance (slope $+0.0655$ per decade,
+$p=0.006$). The separate percentile fits, which have free intercepts
+and slopes, and the analysis of maximum core diversity are
+exploratory. The data therefore cannot distinguish a flat upper edge
+from a shallow positive slope over the sampled census range.
 
 = What can a single-site bias explain?
 
