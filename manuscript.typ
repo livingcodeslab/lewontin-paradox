@@ -71,17 +71,18 @@
   increases, while the highest diversity values change little. We
   call the proposed upper limit on heterozygosity at large effective
   population sizes Lewontin’s Plateau. Its recurrence suggests a shared
-  molecular cause. We investigate GC-biased gene conversion as an
-  explanation. Adding this bias to neutral theory can explain why
-  diversity levels off at sites where G or C competes with A or T. Yet the
-  same genomes show a shallow upper edge at sites where neither allele
-  changes GC content.
+  cause. We investigate GC-biased gene conversion as an explanation. This
+  bias can explain why diversity levels off where G or C competes with A
+  or T. Yet the same genomes show a shallow upper edge at sites where
+  neither allele changes GC content.
   Gene conversion copies tracts, so a bias favouring GC-rich sequence can
   also carry neighbouring alleles that contribute nothing to it.
   Genome-wide, such events could produce linked selection favouring
   GC-rich haplotypes. In simulations, this linkage reduces GC-conserving
-  diversity without imposing a fixed upper limit. Whether it limits total
-  heterozygosity, or whether the upper edge is truly flat, remains open.
+  diversity without imposing a fixed upper limit. Together, direct bias and
+  linkage can reduce diversity at both GC-changing and GC-conserving sites.
+  Whether total heterozygosity is limited, or the edge is truly flat,
+  remains open.
 ]
 
 #text(size: 9pt, fill: luma(60))[*Keywords*#h(0.4em)Lewontin’s paradox; heterozygosity; pangenomics; population size; GC-biased gene conversion; genetic linkage]
