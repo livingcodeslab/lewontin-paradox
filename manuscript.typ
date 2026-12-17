@@ -80,9 +80,9 @@
   GC-rich haplotypes. In simulations, this linkage reduces GC-conserving
   diversity without setting a low ceiling independent of population size.
   Direct bias and linkage can therefore reduce diversity at both
-  GC-changing and GC-conserving sites. Whether they suffice to limit total
-  heterozygosity, or whether the plateau has a shallow gradient, remains
-  open.
+  GC-changing and GC-conserving sites. Whether they limit total
+  heterozygosity, and whether the plateau is flat or has a shallow gradient,
+  remain open.
 ]
 
 #text(size: 9pt, fill: luma(60))[*Keywords*#h(0.4em)Lewontin’s paradox; heterozygosity; pangenomics; population size; GC-biased gene conversion; genetic linkage]
@@ -710,9 +710,9 @@ ratio of mutation supply to conversion loss, and that bound does not
 depend on effective population size. This is a true ceiling for
 GC-changing diversity. It cannot act on GC-conserving sites: there a
 preference for G or C cannot distinguish the two alleles, and yet the
-same flattening appears there. Even for that component, the fitted upper
-scale lies above the central human-rate prediction, leaving its height
-not fully accounted for. Single-site bias is therefore a genuine ceiling
+same flattening appears there. Even for GC-changing diversity, the fitted
+upper scale lies above the central human-rate prediction, leaving its
+height not fully accounted for. Single-site bias is therefore a genuine ceiling
 for one component, not a solution to total diversity.
 
 This ceiling need not be fixed across species. If mutation spectra vary
