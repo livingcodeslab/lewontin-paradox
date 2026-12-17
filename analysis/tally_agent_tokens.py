@@ -81,8 +81,10 @@ def family(model: str) -> str:
         return "DeepSeek-V4.1-Flash"
     if model == "ergo":
         return "Amazon Ergo"
-    if model.startswith("glm-"):
+    if model.startswith("glm-5.3"):
         return "GLM-5.3 family"
+    if model in {"glm-5.2-nvfp4", "z-ai/glm-5.2"}:
+        return "GLM-5.2 family"
     if model in {"gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.2-astra"}:
         return {"gpt-6.3-astra": "GPT-6.3 Astra", "gpt-6.2-sol": "GPT-6.2 Sol", "gpt-6.2-astra": "GPT-6.2 Astra"}[model]
     if model == "muse-spark-open":
@@ -169,8 +171,8 @@ def main() -> None:
         "",
         "Notes: provider/model labels are exact session metadata. Sessions may switch models, "
         "so per-model session counts are not additive. The snapshot includes the local Lewontin "
-        "pi session directory only. Remote `erik@puppost` sessions were not reachable with the "
-        "available SSH credentials at export time.",
+        "pi session directory and the two Lewontin session directories copied from "
+        "`erik@puppost`.",
         "",
     ]
     markdown = "\n".join(lines)
