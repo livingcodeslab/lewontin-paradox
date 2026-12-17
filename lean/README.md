@@ -111,7 +111,9 @@ src/LewontinParadox/
   TractChoice.lean        whole-tract vs independent per-mismatch resolution
   LineageConcentration.lean  concentration bound and neutral coalescence
   TwoLocusCoalescence.lean   two-locus pair-coalescence time bounds
-  LewontinParadox.lean    root import
+  ParentalBounds.lean       conditional parental-S and pair-coalescence bounds
+  PassengerCM.lean          passenger extra-rate identity and envelopes
+  LewontinParadox.lean      root import
 ```
 
 Read the module docstrings (the `/-- ... -/` blocks) — they contain the

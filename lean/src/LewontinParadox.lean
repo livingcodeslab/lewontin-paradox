@@ -27,3 +27,5 @@ import LewontinParadox.TractChoice
 import LewontinParadox.LineageConcentration
 import LewontinParadox.PassengerEquilibrium
 import LewontinParadox.TwoLocusCoalescence
+import LewontinParadox.ParentalBounds
+import LewontinParadox.PassengerCM
