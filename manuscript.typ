@@ -69,7 +69,7 @@
   populations have low heterozygosity, but a few are as diverse as the most
   abundant species. High heterozygosity becomes more common as census size
   increases, while the highest values change little. We
-  call the proposed upper limit on heterozygosity at large effective
+  call the apparent upper limit on heterozygosity at large effective
   population sizes Lewontin’s Plateau. Its recurrence suggests a shared
   cause. We investigate GC-biased gene conversion, which can explain why
   diversity levels off where G or C competes with A or T. Yet the same
