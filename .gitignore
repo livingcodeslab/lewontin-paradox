@@ -18,6 +18,7 @@
 # typst build output (optional; uncomment to ignore)
 manuscript.pdf
 main.pdf
+combined.pdf
 .wg
 .wg-worktrees/
 analysis/data/

@@ -56,7 +56,8 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=None,
                     help="optional directory to write each unit as <unit>.typ")
     args = ap.parse_args()
-    text = (ROOT / "manuscript.typ").read_text()
+    source = ROOT / ("manuscript-content.typ" if (ROOT / "manuscript-content.typ").exists() else "manuscript.typ")
+    text = source.read_text()
     for name, _start, _end, target in UNITS:
         unit = extract(text, name)
         print(f"{name:14s} words={count_words(unit):5d} target={target:4d} chars={len(unit):6d}")

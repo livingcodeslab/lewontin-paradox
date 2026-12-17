@@ -19,7 +19,7 @@ species. In exploratory fits the median heterozygosity rises faster
 with census size than the 99th percentile. This contrast depends
 on the species and census range sampled. We ask whether heterozygosity
 rises with effective population size and then levels off. We call
-this proposed upper limit on within-species heterozygosity
+this apparent upper limit on within-species heterozygosity
 Lewontin’s Plateau.
 
 Gene conversion can favour G or C over A or T. How could it affect
@@ -33,6 +33,10 @@ predicts. An allele without a direct GC advantage can travel with
 that neighbour. We propose that longer pairing with a GC-richer
 template after DNA synthesis begins could also influence which
 sequence is inherited.
+
+The enclosed combined PDF contains the manuscript and its five
+appendices for review; the appendices can be supplied separately for
+online publication.
 
 The pedigree analysis explains why joint inheritance alone cannot
 establish a preference for a GC-richer tract. In simulations, linked

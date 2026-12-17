@@ -27,7 +27,7 @@ def tsv(path):
 def check_style():
     # \s includes newlines. A soft wrap immediately after an em dash
     # can introduce a real space in Typst, even when the line looks tidy.
-    for path in ("manuscript.typ","supplement.typ","cover-letter.md"):
+    for path in ("manuscript.typ","manuscript-content.typ","supplement.typ","supplement-content.typ","submission-refs.typ","combined.typ","cover-letter.md"):
         s = Path(path).read_text()
         issues = [(s.count("\n",0,m.start())+1, repr(s[max(0,m.start()-18):m.end()+18]))
                   for m in re.finditer(r"(?<=\s)—|—(?=\s)|(?<!-)---(?!-)",s)]
@@ -224,7 +224,11 @@ def check_figures():
 
 def compile_proof(name, prefix, nf, nt, target, out):
     src = Path(name+".typ")
-    paths = re.findall(r'image\("([^"]+)"',src.read_text())
+    src_text = src.read_text()
+    content = Path(name+"-content.typ")
+    if content.exists():
+        src_text += content.read_text()
+    paths = re.findall(r'image\("([^"]+)"',src_text)
     assert len(paths) == nf and len(set(paths)) == nf
     assert all(Path(p).is_file() and p.endswith(".pdf") for p in paths)
     blob,warnings = typst.compile_with_warnings(str(src))
