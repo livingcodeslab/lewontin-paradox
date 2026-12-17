@@ -406,8 +406,6 @@ itself determine how much sequence enters the GC count.
   gives no preference, although the sequences differ in base order,
   mismatch structure and stacking.],
 ) <fig_repair>
-#place.flush()
-#pagebreak(weak: true)
 
 == How does the model reduce to one mismatch?
 
@@ -509,7 +507,6 @@ $mu_(c o) = 10^(-8)$ the largest estimate is 94,692. Lowering the
 assumed rate to $2 times 10^(-9)$ puts 30 estimates above 178,000
 and nine above the transition inferred from the fitted W/S curve.
 
-#place.flush()
 == How often do neighbouring variants share a tract?
 
 If a tract covers an A/T or C/G difference, how often would it also
@@ -647,7 +644,6 @@ are slightly less frequent than after shuffling in _Spea_ (4.05%
 versus 4.23%, 19.8% of sites retained) and _Electrona_ (3.17%
 versus 3.27%, 11.9% retained).
 
-#place.flush()
 == What human pedigrees show
 
 In Icelandic pedigrees @palsson2025 we identified 459 noncrossovers
