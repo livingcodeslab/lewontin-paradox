@@ -1069,9 +1069,9 @@ responsibility for the manuscript and its conclusions.
 
 = Data availability
 
-#link("https://doi.org/10.5281/zenodo.25267028")[Zenodo (10.5281/zenodo.25267028)]
+#link("https://doi.org/10.5281/zenodo.25315175")[Zenodo (10.5281/zenodo.25315175)]
 archives the analysis code, formal proofs, summary tables,
-alignment manifest and AI session records for release `v3.0-ptrsb`,
+alignment manifest and AI session records for release `v4.0-ptrsb`,
 alongside that release’s manuscript, supplement and combined PDF. The
 #link("https://github.com/livingcodeslab/lewontin-paradox")[project repository]
 holds the full commit history. The alignment manifest lists public GenomeArk URLs

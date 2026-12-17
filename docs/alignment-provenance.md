@@ -264,13 +264,14 @@ completed with 19 files, no `sorry` and no declared axioms.
 ## Data availability
 
 The analysis code, validation tests, summary tables, manifest and
-agentic session traces are archived at doi:10.5281/zenodo.25267028
-(release `v3.0-ptrsb`), with the manuscript, supplement and a combined
+agentic session traces are archived at doi:10.5281/zenodo.25315175
+(release `v4.0-ptrsb`), with the manuscript, supplement and a combined
 PDF, and in github.com/livingcodeslab/lewontin-paradox. The manifest
 lists source accessions, raw checksums, filtering branches and
 processing failures. The raw FastGA alignments (~721 GiB) are available
 separately through the GenomeArk paths above. Earlier snapshots
 (`e0e5cba`, doi:10.5281/zenodo.25216897; `ade21b5`,
-doi:10.5281/zenodo.25220683, release `v2.0-biorxiv`) predate the
-compression and editorial pass; the `v3.0-ptrsb` release includes them
-in its history.
+doi:10.5281/zenodo.25220683, release `v2.0-biorxiv`; `8138043`,
+doi:10.5281/zenodo.25267028, release `v3.0-ptrsb`) predate the current
+combined-PDF architecture and AI-system appendix; the `v4.0-ptrsb`
+release includes them in its history.
