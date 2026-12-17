@@ -114,8 +114,8 @@ by a factor of sixteen million, yet both species have pairwise
 diversity around 1.5%. Most vertebrates with small census populations
 have low heterozygosity, though some are highly diverse. However, the five
 most abundant species in the survey, all fishes, fall within a narrow
-band of high heterozygosity—the same upper range reached by species with
-far smaller populations (@fig_pi_vs_nc).
+band of high heterozygosity—the same upper range reached across the
+census range (@fig_pi_vs_nc).
 
 How much diversity should a species of a given abundance have?
 Inferring long-term effective population size from heterozygosity
