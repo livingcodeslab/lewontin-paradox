@@ -684,8 +684,9 @@ GC-conserving passenger, and
 $epsilon = min(alpha, beta, 1-alpha, 1-beta)$ the mutation margin for
 marker mutation rates $alpha$ ($S arrow W$) and $beta$ ($W arrow S$).
 Provided each pair state's one-step coalescence probability lies
-between $epsilon^2 \/ M$ and $(1+b) \/ (epsilon M)$, as checked
-against the model's exact solver in Supplementary theory, expected
+between $epsilon^2 \/ M$ and $(1+b) \/ (epsilon M)$, which follows
+from the pair-block inequalities proved symbolically in Supplementary
+theory, expected
 coalescence time is bounded between $epsilon M \/ (1+b)$ and
 $M \/ epsilon^2$ (Supplementary theory, “Two-locus coalescence-time
 bound”). For fixed rates with
@@ -776,8 +777,11 @@ genealogies without capping genealogical time as copy number grows
 model, linked transmission can lower and flatten the diversity curve,
 but does not by itself set a fixed upper limit. The two mechanisms
 therefore differ in their population-size dependence: the single-site
-ceiling is independent of $M$, while the linked contribution here is
-$O(1\/M)$. To cap total
+ceiling is independent of $M$, whereas the linked additional rate of
+diversity loss, $C_M$, is $O(1\/M)$. At finite $M$, this extra rate can
+still lower genealogical time by a substantial fraction—about 20% in
+the strong-bias example above—even though its absolute value vanishes
+as $M$ grows. To cap total
 heterozygosity, biased transmission would need to offset the extra
 time for mutation as populations grow, even as recombination changes
 which alleles travel together.
