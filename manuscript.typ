@@ -793,7 +793,7 @@ the two components and a candidate contributor to Lewontin's Plateau.
 In the two-locus model at fixed rates, it can shorten genealogies
 without stopping their growth as copy number increases. Whether linked
 transmission measurably contributes to the observed flattening, and what
-sets its height, remains open.
+sets its height, remain open.
 ]
 
 #set par(leading: 0.67em, spacing: .78em)
