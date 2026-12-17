@@ -68,21 +68,21 @@
   assemblies from 275 vertebrate taxa, most species with small census
   populations have low heterozygosity, but a few are as diverse as the most
   abundant species. High heterozygosity becomes more common as census size
-  increases, while the highest diversity values change little. We
+  increases, while the highest values change little. We
   call the proposed upper limit on heterozygosity at large effective
   population sizes Lewontin’s Plateau. Its recurrence suggests a shared
-  cause. We investigate GC-biased gene conversion as an explanation. This
-  bias can explain why diversity levels off where G or C competes with A
-  or T. Yet the same flattening appears at sites where neither allele
-  changes GC content.
+  cause. We investigate GC-biased gene conversion, which can explain why
+  diversity levels off where G or C competes with A or T. Yet the same
+  flattening appears where neither allele changes GC content.
   Gene conversion copies tracts, so a bias favouring GC-rich sequence can
   also carry neighbouring alleles that contribute nothing to it.
   Genome-wide, such events could produce linked selection favouring
   GC-rich haplotypes. In simulations, this linkage reduces GC-conserving
-  diversity without imposing a fixed upper limit. Together, direct bias and
-  linkage can reduce diversity at both GC-changing and GC-conserving sites.
-  Whether total heterozygosity is limited, or whether the plateau has a
-  shallow gradient, remains open.
+  diversity without setting a low ceiling independent of population size.
+  Direct bias and linkage can therefore reduce diversity at both
+  GC-changing and GC-conserving sites. Whether they suffice to limit total
+  heterozygosity, or whether the plateau has a shallow gradient, remains
+  open.
 ]
 
 #text(size: 9pt, fill: luma(60))[*Keywords*#h(0.4em)Lewontin’s paradox; heterozygosity; pangenomics; population size; GC-biased gene conversion; genetic linkage]
@@ -686,9 +686,10 @@ against the model's exact solver in Supplementary theory, expected
 coalescence time is bounded between $epsilon M \/ (1+b)$ and
 $M \/ epsilon^2$ (Supplementary theory, “Two-locus coalescence-time
 bound”). For fixed rates with
-$epsilon > 0$, linked transmission can therefore shorten genealogies
-but cannot cap genealogical time as copy number grows. The same bound
-holds for symmetric four-nucleotide mutation under a GC-only tract rule.
+$epsilon > 0$, linked transmission in this model can therefore shorten
+genealogies but cannot cap genealogical time as copy number grows. The
+same bound holds for symmetric four-nucleotide mutation under a GC-only
+tract rule.
 
 = Discussion
 
@@ -768,12 +769,12 @@ differences. Shortening that time by a fixed fraction still allows
 diversity to rise. The two-locus coalescence-time bound makes the
 requirement explicit: at fixed rates, even strong bias shortens
 genealogies without capping genealogical time as copy number grows
-(Supplementary theory, “Two-locus coalescence-time bound”). Linked
-transmission can lower and flatten the diversity curve, but does not by
-itself set a fixed upper limit. To cap total heterozygosity, biased
-transmission would need to offset the extra time for mutation as
-populations grow, even as recombination changes which alleles travel
-together.
+(Supplementary theory, “Two-locus coalescence-time bound”). In this
+model, linked transmission can lower and flatten the diversity curve,
+but does not by itself set a fixed upper limit. To cap total
+heterozygosity, biased transmission would need to offset the extra
+time for mutation as populations grow, even as recombination changes
+which alleles travel together.
 
 #block(breakable: false)[
 The decisive test is to change phase rather than read it backwards
@@ -788,10 +789,11 @@ mismatches were more informative than total GC content @lesecque2013.
 To attribute an effect to D-loop persistence we would also need to
 measure how long the intermediate remains paired after synthesis
 begins. Linked GC-biased transmission is a plausible bridge between
-the two components and a candidate contributor to Lewontin's Plateau,
-but at fixed rates it cannot by itself set a common upper limit.
-Whether the observed upper edge is flat, and what sets its height, remains
-open.
+the two components and a candidate contributor to Lewontin's Plateau.
+In the two-locus model at fixed rates, it can shorten genealogies
+without stopping their growth as copy number increases. Whether linked
+transmission measurably contributes to the observed flattening, and what
+sets its height, remains open.
 ]
 
 #set par(leading: 0.67em, spacing: .78em)
