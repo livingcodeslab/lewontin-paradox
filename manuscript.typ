@@ -103,9 +103,11 @@ of $N_e$ gives the neutral expectation $pi approx 4 N_c mu$: at a
 fixed mutation rate, diversity would then rise in direct proportion
 to abundance.
 
-Across the 275 vertebrate taxa in this survey, heterozygosity tends
-to rise with census size, but varies far less than abundance does.
-That mismatch is Lewontin's paradox @lewontin1974. For instance, an
+Under this neutral expectation, species with very large populations
+should have proportionally higher genetic diversity. Our survey of 275
+vertebrate taxa shows otherwise: heterozygosity tends to rise with
+census size, but varies far less than abundance does. That mismatch is
+Lewontin's paradox @lewontin1974. For instance, an
 estimated 8.83 trillion Antarctic lanternfish (_Electrona antarctica_)
 outnumber roughly 550,000 plains spadefoot toads (_Spea bombifrons_)
 by a factor of sixteen million, yet both species have pairwise
