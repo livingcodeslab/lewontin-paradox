@@ -327,6 +327,15 @@ $a(x) = delta dot E[1_("centre" in I)(z_2 - z_1) "sgn"(G_2 - G_1) | x]$,
 and the fair part, the unbiased choice between the two haplotypes,
 cancels by exchangeability (`tract_shift`).
 
+Define the additional rate
+$ C_M = (2E[(2p-1)a] + 2E[a^2]) \/ H_* . $
+The equilibrium identity rearranges to
+$ H_* = frac(2 nu(1 - nu), 4 nu(1 - nu) + (1 - 2 nu)^2 (1\/M + C_M)) . $
+This rearrangement is proved in `PassengerCM.lean`
+(`passengerCM_fixed_point`). The systematic term $2E[(2p-1)a]\/H_*$
+and the quadratic term $2E[a^2]\/H_*$ are defined separately as
+`systematicCM` and `quadraticCM`.
+
 The two-locus example uses strong bias ($s = 0.25$, with marker
 mutation rates $alpha = 0.125$ and $beta = 0.0625$ and centre
 mutation $nu = 0.01$). For comparison, the human estimate
@@ -416,11 +425,24 @@ $(a_0-q)^2 <= q(1-q)(1-epsilon)\/epsilon$ and the same for $a_1$,
 using $x y <= (x^2+y^2)\/2$ gives
 $ (a_0-q)(a_1-q) <= q(1-q)(1-epsilon)\/epsilon, $
 which gives $C <= 1\/(epsilon M) <= (1+b)\/(epsilon M)$.
-`verify_bounds.py` checks these structural inequalities and the two
-step bounds against `passenger_reference.py` on deterministic and
-random parameter sets and checks the final solver values; no
-counterexample was found. The structural inequalities are finite-grid
-numerical checks, not a symbolic proof for every real parameter tuple.
+In this pair representation the bound on $1\/M+C_M$ is
+$ epsilon^2 \/ M <= 1\/M + C_M <= 1\/(epsilon M) . $
+`PassengerCM.lean` proves this from the pair-block bounds and the
+stationarity identity (`passengerCM_two_locus_bounds`), given the
+pair-process decomposition described above. The additional rate is
+therefore $O(1\/M)$ at fixed positive mutation margin.
+
+`ParentalBounds.lean` proves the structural inequalities symbolically
+for every real parameter tuple in the stated domain
+(`two_locus_structural_bounds`, `parentalS_pairCoal_bounds`).
+`PassengerCM.lean` derives the pair-coalescence bound on $1\/M+C_M$
+from them and the pair-block decomposition
+(`passengerCM_two_locus_bounds`). `verify_bounds.py` remains a
+numerical regression check against `passenger_reference.py` on
+deterministic and random parameter sets. The reduction from the full
+haplotype chain to the reversed pair process and the averaging of
+blocks over stationary marker counts are paper arguments, not
+formalised end to end in Lean.
 
 *Four nucleotides.* If mutation is symmetric among A, C, G and T and
 tract choice depends only on GC content, the GC/AT class process is
@@ -1960,7 +1982,7 @@ and give slopes of $+0.131$ and $+0.125$, respectively
 
 == Formalisation
 
-The Lean 4 library has 29 modules and a root file. It depends on
+The Lean 4 library has 31 modules and a root file. It depends on
 Mathlib and is available at
 #link("https://github.com/livingcodeslab/lewontin-paradox/tree/main/lean/src/LewontinParadox")[`lean/src/LewontinParadox`].
 
@@ -2017,8 +2039,13 @@ associations and their effect on genealogies.
 
 *Reproducibility.* `lean-toolchain` and `lake-manifest.json` fix
 the Lean release and Mathlib commit. `TwoLocusCoalescence.lean`
-proves the two-locus coalescence-time bound from the one-step checks
-verified by `analysis/passenger/verify_bounds.py`. Continuous
+proves the two-locus coalescence-time bound from the one-step bounds;
+`ParentalBounds.lean` proves the structural inequalities for the
+pair blocks, and `PassengerCM.lean` proves the resulting bound on
+$1\/M+C_M$. `analysis/passenger/verify_bounds.py` remains a numerical
+regression check. The reduction from the full haplotype chain to the
+reversed pair process is set out above rather than formalised end to
+end. Continuous
 integration runs the build on each push and rejects `sorry`, `admit`
 and `axiom` declarations. To reproduce the check locally, run
 
