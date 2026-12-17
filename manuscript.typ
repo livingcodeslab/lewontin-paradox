@@ -65,24 +65,23 @@
   *Abstract.* Neutral theory predicts that genetic diversity increases
   with effective population size. Yet species differ far more in abundance
   than in diversity. This is Lewontin’s paradox. In paired genome
-  assemblies from 275 vertebrate taxa, most
-  species with small census populations have low heterozygosity, but a few
-  are as diverse as the most abundant species. High heterozygosity becomes
-  more common as census size increases, while the highest observed
-  diversity values change little. We call the proposed upper limit on
-  within-species heterozygosity at large effective population sizes
-  Lewontin’s Plateau. Its recurrence across vertebrates suggests a shared
-  molecular cause. We investigate GC-biased gene conversion as one
-  explanation. Adding this bias to neutral theory can explain why
-  diversity levels off at sites where G or C competes with A or T. Yet the
-  same genomes show a shallow upper edge at sites where neither allele
-  changes GC content.
+  assemblies from 275 vertebrate taxa, most small-census species have
+  low heterozygosity, but a few are as diverse as the most abundant
+  species. High heterozygosity becomes more common as census size
+  increases, while the highest observed diversity values change little.
+  We call this proposed upper limit on heterozygosity Lewontin’s Plateau.
+  Its recurrence suggests a shared molecular cause. We investigate
+  GC-biased gene conversion as one explanation. At sites where G or C
+  competes with A or T, mutation and biased conversion can balance at a
+  ceiling independent of population size. Yet the same genomes show a
+  shallow upper edge at sites where neither allele changes GC content.
   Gene conversion copies tracts, so a bias favouring GC-rich sequence can
-  also carry neighbouring alleles that contribute nothing to it. Repeated
-  across the genome, such events could produce linked selection favouring
-  GC-rich haplotypes. In simulations, this linkage reduces diversity at
-  GC-conserving sites. Whether it sets a limit on total heterozygosity
-  remains open.
+  carry neighbouring alleles that contribute nothing to it. Genome-wide,
+  such events could produce linked selection favouring GC-rich haplotypes.
+  In simulations, this linkage reduces diversity at GC-conserving sites
+  without capping genealogical time at fixed rates. Whether the upper edge
+  is flat, whether mutation spectra shift its level with abundance, and
+  what sets total diversity remain open.
 ]
 
 #text(size: 9pt, fill: luma(60))[*Keywords*#h(0.4em)Lewontin’s paradox; heterozygosity; pangenomics; population size; GC-biased gene conversion; genetic linkage]
@@ -135,18 +134,24 @@ in species thought to be more abundant @corbettdetig2015.
 that standard models of selective sweeps and background selection
 fell short of explaining the size of the discrepancy.
 
-Another possibility is GC-biased gene conversion.
-#cite(<charlesworth2022>, form: "prose") pointed out that even if
-the bias makes A and T rare, it can leave substantial variation
-between C and G.
-But conversion copies stretches of DNA. Paired genome assemblies
-from long reads let us see which neighbouring alleles occur
-together on each copy of a chromosome. We use these assemblies to
-ask how often a conversion tract can carry a GC-conserving
-variant—an A/T or C/G difference that leaves GC content unchanged
-and that the bias cannot favour directly—along with a nearby allele
-favoured by GC-biased gene conversion, and whether that linkage can
-limit diversity.
+Another possibility is GC-biased gene conversion. At a site where G or
+C competes with A or T, mutation and biased conversion can balance at a
+ceiling on expected heterozygosity that does not depend on population
+size. We call differences that change GC content GC-changing. A bias for
+G or C cannot distinguish C from G, or A from T, because both alleles
+contribute equally to GC content; we call such A/T or C/G differences
+GC-conserving. #cite(<charlesworth2022>, form: "prose") pointed out that
+even if A and T become rare, C and G can still vary.
+
+Conversion copies stretches of DNA, however, so a bias at one site can
+carry a GC-conserving neighbour with it. Paired genome assemblies from
+long reads let us see which neighbouring alleles occur together on each
+chromosome. We use them to ask how often a tract can reach a
+GC-conserving site, whether its transmission is biased, and whether
+linked transmission can extend the flattening seen at the upper edge to
+differences that a direct bias cannot favour. We also ask whether the
+observed upper edge is truly flat, and whether variation in mutation
+supply could move the single-site ceiling itself.
 
 = How does heterozygosity vary with abundance?
 
@@ -248,10 +253,9 @@ from a shallow positive slope over the sampled census range.
 = What can a single-site bias explain?
 
 During recombination, GC-biased gene conversion (gBGC) can favour G
-or C over A or T. Write W for A or T and S for G or C. A W/S
-difference changes the GC content of a site; an A/T or C/G
-difference does not. We call the former GC-changing and the latter
-GC-conserving differences. Suppose conversion covers a W/S
+or C over A or T. Write W for A or T and S for G or C; W/S differences
+are GC-changing and A/T or C/G differences are GC-conserving. Suppose
+conversion covers a W/S
 heterozygote with probability $u$ per
 generation and transmits S with probability $1\/2 + delta$ when it
 does. As conversion removes W, mutation restores it at rate
@@ -286,9 +290,30 @@ total heterozygosity. Thus the contrast between a rising median and
 a nearly flat 99th percentile is not confined to differences that
 change GC content.
 
+== Could mutation supply shift the ceiling?
+
+The bound assumes that the mutation supply $mu_(S arrow W)$ is fixed.
+If the mutation spectrum changes with abundance, life history or
+sequence context, the ceiling itself can move. Across 89 species
+spanning eleven orders of magnitude in census size, genome-wide GC
+content ranges from 0.386 to 0.457. Its pooled phylogenetic slope
+against census size is $+0.0008$ ($p=0.075$), rising slightly in
+mammals ($+0.0009$, $p=0.033$) and showing no association in birds.
+These estimates offer little evidence that shifts in overall GC content
+account for the differences among groups.
+
+The ratio of GC-changing to GC-conserving differences rises with census
+size in mammals ($+0.014$ per decade, $p=0.035$), falls in fishes
+($-0.007$, $p=0.039$) and shows no clear trend in birds ($p=0.31$). A
+direct GC preference predicts a decrease. Changes in the spectrum of
+new mutations as repair evolves could contribute to the mammalian
+pattern. These exploratory patterns do not establish such a change.
+
 = How can a preference for G or C affect the transmission of A or T?
 
-Gene conversion copies stretches of DNA, called tracts. In the
+The single-site bound leaves open whether a conversion tract can carry a
+GC-conserving allele along with a favoured GC-changing neighbour. Gene
+conversion copies stretches of DNA, called tracts. In the
 first example in @fig_repair, panel C, one chromosome carries ATT
 and the other GAC. If repair favours G at the first site and copies
 the middle site with it, A gains an advantage. In the second example,
@@ -669,29 +694,36 @@ holds for symmetric four-nucleotide mutation under a GC-only tract rule.
 = Discussion
 
 The survey changes the question from whether abundance matters to what
-more abundance can buy. At the top of the census distribution, median
-heterozygosity still rises while the 99th percentile barely moves:
-abundance can make a species diverse, but more abundance adds little
-to the most diverse. The same shallow upper edge appears in GC-changing
-and GC-conserving differences. That is the fact a mechanism has to
-explain. The survey alone does not make it a hard ceiling: the
-median–99th-percentile contrast depends on a few species, taxa above
-ten million have similar median and upper slopes, and demographic
-history or background selection could move both components together.
-What the survey establishes is a target for explanation, not an
-explanation by itself.
+more abundance can buy. In the broad sample, median heterozygosity rises
+while the 99th percentile barely moves: abundance can make a species
+diverse, but more abundance adds little to the most diverse. The same
+shallow upper edge appears in GC-changing and GC-conserving differences.
+The edge is not known to be flat: the upper-quantile slope is sensitive
+to a few species, taxa above ten million have similar median and upper
+slopes, and demographic history or background selection could move both
+components together. What the survey establishes is a flattening at the
+top—a target for explanation, not a proven asymptote.
 
-Single-site bias gets part of the way. If conversion removes W and
-mutation restores it, expected W/S heterozygosity is bounded by the
-ratio of mutation supply to conversion loss, and that bound does not
-depend on effective population size. GC-biased gene conversion could
-therefore explain why GC-changing diversity might saturate. But the
-bound applies only to W/S sites. At GC-conserving sites a preference
-for G or C cannot distinguish the two alleles, and yet the same upper
-edge appears there too. Even the fitted GC-changing upper scale lies
+Single-site bias gives the clean positive result. If conversion removes
+W and mutation restores it, expected W/S heterozygosity is bounded by
+the ratio of mutation supply to conversion loss, and that bound does not
+depend on effective population size. That is a true ceiling for
+GC-changing sites. It cannot act on GC-conserving sites: there a
+preference for G or C cannot distinguish the two alleles, and yet the
+same upper edge appears. Even the fitted GC-changing upper scale lies
 above the central human-rate prediction, leaving the height of the
-component it can bound not fully accounted for. Single-site bias is a
-partial solution, not a solution to Lewontin's Plateau.
+component it can bound not fully accounted for. Single-site bias is
+therefore a genuine ceiling for one component, not a solution to total
+diversity.
+
+The ceiling need not be fixed across species. If mutation spectra vary
+with abundance, life history or GC context, the mutation supply itself
+moves. The survey gives mixed hints: in mammals the ratio of
+GC-changing to GC-conserving differences rises with census size, in
+fishes it falls, and birds show no clear trend, while overall GC content
+varies only slightly. These exploratory patterns do not establish a
+changing mutation spectrum, but they identify a simple way for the upper
+edge to slope rather than remain flat.
 
 Linkage is the natural way to bring the unexplained component within
 reach. Conversion copies tracts rather than single bases, so a tract
@@ -738,9 +770,9 @@ differences. Shortening that time by a fixed fraction still allows
 diversity to rise. The two-locus coalescence-time bound makes the
 requirement explicit: at fixed rates, even strong bias shortens
 genealogies without capping genealogical time as copy number grows
-(Supplementary theory, “Two-locus coalescence-time bound”). Linked
-transmission shifts the height of the diversity curve but does not by
-itself produce a plateau. To set an upper limit on total
+(Supplementary theory, “Two-locus coalescence-time bound”). It can
+lower and flatten the diversity curve, but does not by itself set a
+fixed upper limit. To set an upper limit on total
 heterozygosity, biased transmission would need to offset the extra
 time for mutation as populations grow, even as recombination changes
 which alleles travel together.
@@ -758,7 +790,10 @@ mismatches were more informative than total GC content @lesecque2013.
 To attribute an effect to D-loop persistence we would also need to
 measure how long the intermediate remains paired after synthesis
 begins. Linked GC-biased transmission is a plausible bridge between
-the two components and a plausible cause of Lewontin's Plateau.
+the two components and a candidate contributor to Lewontin's Plateau,
+but at fixed rates it cannot by itself set a common upper limit.
+Whether the observed edge is flat, and what sets its height, remains
+open.
 ]
 
 #set par(leading: 0.67em, spacing: .78em)
