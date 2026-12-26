@@ -1667,6 +1667,14 @@ def _individual_variance_sensitivity(measure):
     return pd.DataFrame(rows)
 
 
+def _upper_edge_calibration_available(null_max, null_min, null_range):
+    try:
+        return bool(np.isfinite(null_max) and np.isfinite(null_min) and
+                    np.isfinite(null_range) and null_max > 0 and null_min > 0 and null_range > 0)
+    except Exception:
+        return False
+
+
 def _upper_edge_sensitivity(primary):
     """Calibrated scalar upper-edge/lower-tail statistic with independent validation and power."""
     B = 200000
@@ -1693,6 +1701,30 @@ def _upper_edge_sensitivity(primary):
         null_max = float(lp.max() + shift); null_min = float(lp.min() + shift)
         obs_max = float(hp.max()); obs_min = float(hp.min())
         null_range = null_max - null_min; obs_range = obs_max - obs_min
+        cal_valid = _upper_edge_calibration_available(null_max, null_min, null_range)
+        if not cal_valid:
+            rows.append(dict(mask=mask, high_n=len(h), lower_n=len(low),
+                             high_mean=float(hp.mean()), lower_mean=float(lp.mean()),
+                             additive_shift=shift, high_max=obs_max, high_min=obs_min,
+                             null_max=null_max, null_min=null_min,
+                             upper_edge_shortfall=np.nan, lower_tail_elevation=np.nan,
+                             range_ratio=np.nan, raw_threshold_met=False,
+                             calibrated_statistic_T=np.nan, calibrated_null_T_q95=np.nan,
+                             calibrated_p_value=np.nan, matched_null_B=B,
+                             matched_null_seed=null_seed, matched_null_criterion_rate=np.nan,
+                             matched_null_both_tail_rate=np.nan, validation_seed=val_seed,
+                             validation_B=valB, validation_false_support_rate=np.nan,
+                             validation_power_scale_0_5=np.nan, validation_power_scale_0_25=np.nan,
+                             validation_power_scale_0_1=np.nan,
+                             perfect_concentration_supported=False,
+                             calibration_valid=False,
+                             calibration_status="unavailable: nonpositive or nonfinite shifted null",
+                             calibrated_upper_edge_supported=False, passes_criterion=False,
+                             threshold_text="unavailable undefined upper-edge calibration"))
+            power_rows.append(dict(mask=mask, scenario="unavailable_upper_edge_calibration",
+                                   n_sim=0, support_rate=np.nan, threshold_T=np.nan, seed=val_seed))
+            val_flags[mask] = np.zeros(valB, dtype=bool)
+            continue
         shortfall = 1.0 - obs_max / null_max if null_max > 0 else np.nan
         elevation = obs_min / null_min - 1.0 if null_min > 0 else np.nan
         range_ratio = obs_range / null_range if null_range > 0 else np.nan
@@ -1768,6 +1800,8 @@ def _upper_edge_sensitivity(primary):
                          validation_power_scale_0_25=power_vals[0.25],
                          validation_power_scale_0_1=power_vals[0.1],
                          perfect_concentration_supported=perfect_supported,
+                         calibration_valid=True,
+                         calibration_status="available",
                          calibrated_upper_edge_supported=supported,
                          passes_criterion=supported,
                          threshold_text="T=min(shortfall,elevation) empirical p<=0.05 (B=200000 seed42) and range_ratio<=0.95; validated false-support seed20261226 and power scenarios recorded"))
@@ -1779,6 +1813,27 @@ def _upper_edge_sensitivity(primary):
         out["validation_simultaneous_false_support_rate"] = np.nan
     return out, pd.DataFrame(power_rows)
 
+
+
+def _null_bootstrap_valid(null):
+    cols = {"residual_bootstrap_trend", "var_ratio_residual_ci_low_trend_fixed",
+            "var_ratio_residual_ci_high_trend_fixed", "var_ratio_residual_ci_low",
+            "var_ratio_residual_ci_high"}
+    if null is None or not cols.issubset(set(null.columns)) or len(null) == 0:
+        return False
+    if set(null["residual_bootstrap_trend"]) != {"lower_census_trend_refit_each_resample"}:
+        return False
+    vals = null[["var_ratio_residual_ci_low", "var_ratio_residual_ci_high",
+                 "var_ratio_residual_ci_low_trend_fixed",
+                 "var_ratio_residual_ci_high_trend_fixed"]].to_numpy(float)
+    if not np.isfinite(vals).all():
+        return False
+    if not (null["var_ratio_residual_ci_low"] <= null["var_ratio_residual_ci_high"]).all():
+        return False
+    if not (null["var_ratio_residual_ci_low_trend_fixed"] <=
+            null["var_ratio_residual_ci_high_trend_fixed"]).all():
+        return False
+    return True
 
 
 def _forecast_evidence(primary_frames):
@@ -2190,11 +2245,20 @@ def _upper_edge_mask_support_valid(upper_edge):
 def _upper_edge_supported(upper_edge):
     if not _upper_edge_mask_support_valid(upper_edge):
         return False
+    if "calibration_valid" in upper_edge.columns and not upper_edge["calibration_valid"].map(
+            lambda v: isinstance(v, (bool, np.bool_)) and bool(v)).all():
+        return False
     return bool(all(bool(v) for v in upper_edge["passes_criterion"]))
 
 
 def _upper_edge_consistency(upper_edge):
     if not _upper_edge_mask_support_valid(upper_edge):
+        return False
+    if "calibration_valid" in upper_edge.columns and not upper_edge["calibration_valid"].map(
+            lambda v: isinstance(v, (bool, np.bool_)) and bool(v)).all():
+        return False
+    if not np.isfinite(upper_edge[["calibrated_p_value", "calibrated_null_T_q95",
+                                    "range_ratio"]].to_numpy(float)).all():
         return False
     vals = list(upper_edge["passes_criterion"])
     expected = ((upper_edge["calibrated_p_value"].astype(float) <= 0.05) &
@@ -2663,17 +2727,7 @@ def main():
                     len(phylo_pic_slopes) > 0 and pic_numeric_ok)
     null_boot_cols = {"residual_bootstrap_trend", "var_ratio_residual_ci_low_trend_fixed",
                       "var_ratio_residual_ci_high_trend_fixed"}
-    null_boot_cols = {"residual_bootstrap_trend", "var_ratio_residual_ci_low_trend_fixed",
-                      "var_ratio_residual_ci_high_trend_fixed",
-                      "var_ratio_residual_ci_low", "var_ratio_residual_ci_high"}
-    null_boot_ok = bool(null_boot_cols.issubset(set(null.columns)) and
-                        set(null["residual_bootstrap_trend"]) ==
-                        {"lower_census_trend_refit_each_resample"} and
-                        null[["var_ratio_residual_ci_low", "var_ratio_residual_ci_high",
-                              "var_ratio_residual_ci_low_trend_fixed",
-                              "var_ratio_residual_ci_high_trend_fixed"]].notna().all().all() and
-                        null["var_ratio_residual_ci_low"].le(null["var_ratio_residual_ci_high"]).all() and
-                        null["var_ratio_residual_ci_low_trend_fixed"].le(null["var_ratio_residual_ci_high_trend_fixed"]).all())
+    null_boot_ok = _null_bootstrap_valid(null)
     cov_model = covar[covar["model"] == "logNc+logMass+clade"]
     cov_diag_ok = bool(
         len(cov_model) == 2 and

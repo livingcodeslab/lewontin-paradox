@@ -1,4 +1,4 @@
-# Stage 1 (revision 35): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 36): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 35 is the current frozen protocol
+audit rejections. Revision 36 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 35 prospectively
+is classified as an inspected corrective analysis; revision 36 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -693,6 +693,15 @@ bounds; it checks structural presence, finiteness and ordered interval bounds
 only. The report chronology consistently records original paired 3.808%,
 temporary independent-seed 0.245%, and restored paired 3.801%.
 
+**Revision 36 unavailable upper-edge calibrations and finite bootstrap bounds.**
+If the shifted null maximum/minimum/range is nonpositive or nonfinite, the
+upper-edge row is marked `calibration_valid=false` and
+`calibration_status=unavailable`, with NaN p-value/threshold, support false,
+and rejection by both consistency and finite-range helpers; tiny p-values from
+NaN comparisons can no longer create positive support. Production bootstrap
+validation now requires all interval bounds explicitly finite (not merely
+nonmissing), and checks verify positive-infinity substitutions fail.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -752,7 +761,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 35; superseded v1-v34 retained; provenance in
+(revision 36; superseded v1-v35 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

@@ -156,5 +156,7 @@
   "v34_freeze_time_utc": "2026-12-26T21:08:00Z",
   "v34_status": "Revision 34 was prospectively frozen at 2026-12-26T21:08:00Z, executed, and independently audited; auditor identified production bootstrap ordering gate and contradictory chronology paragraph.",
   "v35_freeze_time_utc": "2026-12-26T21:12:26Z",
-  "v35_status": "Revision 35 prospectively freezes outcome-agnostic production bootstrap validation (no required refit-vs-fixed ordering) and fully reconciled chronology (original paired 3.808%, temporary independent 0.245%, restored paired 3.801%)."
+  "v35_status": "Revision 35 was prospectively frozen at 2026-12-26T21:12:26Z, executed, and independently audited; auditor identified undefined nonpositive-null upper-edge calibration returning tiny p/support and nonfinite bootstrap upper bounds passing validation.",
+  "v36_freeze_time_utc": "2026-12-26T21:17:29Z",
+  "v36_status": "Revision 36 prospectively freezes explicit unavailable handling for undefined/nonpositive upper-edge nulls, finite-value bootstrap validation helper, production-helper regression tests for invalid calibrations/infinite bounds, and synchronized documentation."
 }

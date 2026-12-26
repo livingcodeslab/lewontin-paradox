@@ -403,6 +403,34 @@ def main():
                        float(np.nanquantile(rres_fixed, 0.025))) <= 1e-10
             assert abs(float(row["var_ratio_residual_ci_high_trend_fixed"]) -
                        float(np.nanquantile(rres_fixed, 0.975))) <= 1e-10
+    # Production bootstrap validator must reject infinite bounds.
+    assert ses._null_bootstrap_valid(nl) is True
+    nl_inf = nl.copy(); nl_inf.loc[0, "var_ratio_residual_ci_high"] = np.inf
+    assert ses._null_bootstrap_valid(nl_inf) is False
+    nl_inf2 = nl.copy(); nl_inf2.loc[0, "var_ratio_residual_ci_high_trend_fixed"] = np.inf
+    assert ses._null_bootstrap_valid(nl_inf2) is False
+    # Undefined/nonpositive shifted-null upper-edge calibration must be unavailable.
+    low_vals = ([1e-3, 1.0] * 5) * 10
+    synth_frames = {}
+    for m in ("legacy_primary", "current_paf_matched"):
+        nc = ([1e9] * 9) + ([1e7] * len(low_vals))
+        pi = ([0.01] * 9) + low_vals
+        synth_frames[m] = pd.DataFrame(dict(species=[f"sp{i}" for i in range(len(nc))],
+                                            nc=nc, pi_total=pi))
+    ue_bad, up_bad = ses._upper_edge_sensitivity(synth_frames)
+    assert (ue_bad["calibration_valid"] == False).all()
+    assert (ue_bad["passes_criterion"] == False).all()
+    assert ue_bad["calibrated_p_value"].isna().all()
+    assert ses._upper_edge_supported(ue_bad) is False
+    assert ses._upper_edge_consistency(ue_bad) is False
+    ue_other = pd.DataFrame([dict(mask="legacy_primary", passes_criterion=True),
+                             dict(mask="current_paf_matched", passes_criterion=True)])
+    good_comp_syn = {"legacy_primary": 0.01, "current_paf_matched": 0.01}
+    good_cov_syn = {"legacy_primary": 0.6, "current_paf_matched": 0.6}
+    good_neg_syn = {"legacy_primary": 0.0, "current_paf_matched": 0.0}
+    dec_bad_ue = ses._finite_range_decision(good_comp_syn, good_comp_syn, good_cov_syn, good_neg_syn, ue_bad)
+    assert dec_bad_ue["persist_ok"] is False
+    assert dec_bad_ue["upper_ok"] is False
     # Phylogenetic sensitivity and high-census PIC.
     psel = pd.read_csv(OUT / "stage1_phylogeny_sensitivity.tsv", sep="\t")
     ppic = pd.read_csv(OUT / "stage1_phylogeny_high_pic.tsv", sep="\t")
@@ -1387,11 +1415,12 @@ def main():
     assert "prospectively" in prov["v33_status"].lower()
     assert "prospectively" in prov["v34_status"].lower()
     assert "prospectively" in prov["v35_status"].lower()
+    assert "prospectively" in prov["v36_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline") and prov.get("v25_timeline") and prov.get("v26_timeline")
     assert prov.get("v28_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 35
+    assert design["revision"] == 36
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1442,7 +1471,8 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 35" in report.lower()
+    assert "revision 36" in report.lower()
+    assert "unavailable" in report.lower() and "finite" in report.lower()
     assert "individual" in report.lower() and "upper-edge" in report.lower()
     assert "additive" in report.lower() and "lower-tail" in report.lower()
     assert "infeasible" in report.lower()
@@ -1460,7 +1490,7 @@ def main():
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v35 effective-sampling checks PASS")
+    print("stage1 v36 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,
