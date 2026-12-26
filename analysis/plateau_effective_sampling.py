@@ -42,6 +42,7 @@ NULL_SIGMAS = (0.15, 0.25, 0.40)
 BOOT_B = 2000
 BOOT_SEED = 20261233
 N_WORKERS = min(16, os.cpu_count() or 1)
+SLOPE_IMPROVEMENT_MARGIN = 1e-6
 
 
 def _read_win(path: Path) -> pd.DataFrame:
@@ -1289,6 +1290,9 @@ def _genealogical_sensitivity(hc: pd.DataFrame, measure: pd.DataFrame) -> pd.Dat
                     note="species-level genomic/technical averaging with general effective genealogical units G; not estimated true genealogical replication"))
             # Per-species phi and G profiles using each species's own values.
             for _, sr in sub_h.iterrows():
+                denom_s = obs_var - float(sr["t_s"])
+                gbreak_s = (float(sr["b_s"]) * float(sr["g_s"]) / denom_s
+                            if denom_s > 0 else np.nan)
                 for phi in phis:
                     phi_s = float(phi)
                     pred = float(sr["t_s"] + phi_s * sr["g_s"])
@@ -1310,8 +1314,9 @@ def _genealogical_sensitivity(hc: pd.DataFrame, measure: pd.DataFrame) -> pd.Dat
                         latent_var_after_proxy=max(0.0, obs_var - pred),
                         latent_sd_after_proxy=float(np.sqrt(max(0.0, obs_var - pred))),
                         phi_break_even=float(phi_break) if np.isfinite(phi_break) else np.nan,
-                        g_break_even=float(G_break) if np.isfinite(G_break) else np.nan,
-                        note="species-specific genomic/technical variances; operational bound only; not estimated true genealogical replication"))
+                        g_break_even=float(gbreak_s) if np.isfinite(gbreak_s) else np.nan,
+                        group_g_break_even=float(G_break) if np.isfinite(G_break) else np.nan,
+                        note="species-specific genomic/technical variances; species-specific G_break; operational bound only; not estimated true genealogical replication"))
                 for G in Gs:
                     phi_s = float(sr["b_s"]) / float(G)
                     pred = float(sr["t_s"] + phi_s * sr["g_s"])
@@ -1333,8 +1338,9 @@ def _genealogical_sensitivity(hc: pd.DataFrame, measure: pd.DataFrame) -> pd.Dat
                         latent_var_after_proxy=max(0.0, obs_var - pred),
                         latent_sd_after_proxy=float(np.sqrt(max(0.0, obs_var - pred))),
                         phi_break_even=float(phi_break) if np.isfinite(phi_break) else np.nan,
-                        g_break_even=float(G_break) if np.isfinite(G_break) else np.nan,
-                        note="species-specific genomic/technical variances with general effective genealogical units G; not estimated true genealogical replication"))
+                        g_break_even=float(gbreak_s) if np.isfinite(gbreak_s) else np.nan,
+                        group_g_break_even=float(G_break) if np.isfinite(G_break) else np.nan,
+                        note="species-specific genomic/technical variances with species-specific G_break and general effective genealogical units G; not estimated true genealogical replication"))
     return pd.DataFrame(rows)
 
 def _compensation_bounds(g, gc) -> pd.DataFrame:
@@ -1505,10 +1511,15 @@ def _provenance_valid(df):
         ref = str(r.get("source_reference", "")).strip()
         flag = str(r.get("independent_of_diversity", "")).strip().lower() in ("true", "1", "yes")
         ref_ok = bool(re.search(
-            r"^(10\.[0-9]{4,9}/[A-Za-z0-9._;()/:-]{4,}|https?://[A-Za-z0-9.-]+\.[A-Za-z]{2,}/\S+|"
-            r"doi:10\.[0-9]{4,9}/\S{4,}|PMID:[0-9]{5,}|accession[: ][A-Za-z0-9_.-]{4,})$",
+            r"^(10\.[0-9]{4,9}/[A-Za-z0-9][A-Za-z0-9._/-]{3,}|https?://[A-Za-z0-9.-]+\.[A-Za-z]{2,}/\S+|"
+            r"doi:10\.[0-9]{4,9}/[A-Za-z0-9][A-Za-z0-9._/-]{3,}|PMID:[1-9][0-9]{4,}|"
+            r"accession[: ](?=[A-Za-z0-9_.-]*[0-9])[A-Za-z0-9_.-]{4,})$",
             ref, re.I))
-        formula_bad = bool(re.search(r"(pi_total|4\s*\*\s*mu|4\s*mu|circular|diversity|heterozygosity|observed_pi|psmc_from_pi|[πμ])", ref, re.I))
+        formula_bad = bool(re.search(r"(pi_total|4\s*\*\s*mu|4\s*mu|circular|diversity|heterozygosity|observed_pi|psmc_from_pi|[πμ=();])", ref, re.I))
+        if re.match(r"^accession[: ](unknown|none|na|n/a)$", ref, re.I):
+            ref_ok = False
+        if re.match(r"^PMID:0+$", ref, re.I):
+            ref_ok = False
         if not (st in ALLOWED_SOURCE_TYPES and ref_ok and flag and not formula_bad):
             bad += 1
     return bad == 0, bad
@@ -1594,6 +1605,7 @@ def _eval_mutation_calibration(df_mu, high_set, cb_sum, hc):
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
                    decision="criterion not met: mutation calibration independent_source label not in exact allowlist")
         return out, False
+    df["mutation_rate"] = pd.to_numeric(df["mutation_rate"], errors="coerce")
     df = df[np.isfinite(df["mutation_rate"]) & (df["mutation_rate"] > 0)]
     df = df.drop_duplicates(subset=["species", "mutation_rate", "independent_source",
                                     "independent_of_diversity", "source_type", "source_reference"])
@@ -1626,7 +1638,7 @@ def _eval_mutation_calibration(df_mu, high_set, cb_sum, hc):
         return out, False
     required_rho = {}
     ok_all = bool(sigma_mu > 0 and len(slopes) == 2 and
-                  all(slopes[m] > 0 and slopes[m] > raw_slopes[m] for m in slopes))
+                  all(slopes[m] > 0 and slopes[m] > raw_slopes[m] + SLOPE_IMPROVEMENT_MARGIN for m in slopes))
     if sigma_mu > 0:
         for _, r in cb_sum.iterrows():
             obs_var = float(r["high_resid_sd"]) ** 2; low_var = float(r["lower_resid_sd"]) ** 2
@@ -1762,7 +1774,7 @@ def _eval_gbgc(df_gb, high_set):
                           if coverage_ok else "required data absent: coverage incomplete")))
     return out, passes
 
-def _eval_genealogy_calibration(df_gen, high_set, geneal_sens):
+def _eval_genealogy_calibration(df_gen, high_set, geneal_sens, hc):
     """Test indicative G=max(1,4NeM) against observed variance in all four mask-threshold groups."""
     gg = geneal_sens[geneal_sens["row_type"] == "group_effective_units_scenario"].drop_duplicates(["mask", "threshold"])
     g_break = {f"{r['mask']}|{r['threshold']:g}": float(r["g_break_even"]) for _, r in gg.iterrows()}
@@ -1777,6 +1789,7 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens):
     df = df_gen[df_gen["species"].isin(high_set)].copy()
     df["genetic_map_length_M"] = pd.to_numeric(df["genetic_map_length_M"], errors="coerce")
     df["Ne"] = pd.to_numeric(df["Ne"], errors="coerce")
+    df = df[np.isfinite(df["genetic_map_length_M"]) & np.isfinite(df["Ne"])]
     prov_ok, prov_bad = _provenance_valid(df)
     src = df["Ne_source"].astype(str).str.lower()
     formula_bad = src.str.contains("pi_total|4\\s*\\*?\\s*mu|circular|diversity|heterozygosity|observed_pi|psmc_from_pi|[πμ]", regex=True)
@@ -1788,6 +1801,15 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens):
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
                    decision="criterion not met: Ne calibration lacks valid structured independent provenance")
         return out, False
+    # Numeric anti-circularity: reject exactly diversity-proportional Ne across high species.
+    pi_med = hc.groupby("species")["pi_total"].median()
+    j = df.set_index("species")["Ne"].reindex(pi_med.index).dropna()
+    if len(j) >= 3:
+        ratios = j.to_numpy(float) / pi_med.reindex(j.index).to_numpy(float)
+        if np.std(ratios) / max(abs(np.mean(ratios)), 1e-300) < 1e-9:
+            out.update(passes_criterion=False, test_status="computed_criterion_not_met",
+                       decision="criterion not met: Ne values are exactly proportional to observed diversity")
+            return out, False
     df = df[(df["genetic_map_length_M"] > 0) & (df["Ne"] > 0)].dropna()
     df["C_4NeM"] = 4.0 * df["Ne"] * df["genetic_map_length_M"]
     cov_ok = bool(df["species"].nunique() == len(high_set) and len(df) == len(high_set))
@@ -1914,7 +1936,7 @@ def _discrimination_criteria(g, gc, hc, clade_matched, source_sens,
     gg = geneal_sens[geneal_sens["row_type"] == "group_effective_units_scenario"].drop_duplicates(["mask", "threshold"])
     g_break = {f"{r['mask']}|{r['threshold']:g}": float(r["g_break_even"]) for _, r in gg.iterrows()}
     tech_frac = {f"{r['mask']}|{r['threshold']:g}": float(r["technical_fraction"]) for _, r in gg.iterrows()}
-    st, ok = _eval_genealogy_calibration(df, high_set, geneal_sens); st["data_source"] = src; st["technical_fraction"] = tech_frac
+    st, ok = _eval_genealogy_calibration(df, high_set, geneal_sens, hc); st["data_source"] = src; st["technical_fraction"] = tech_frac
     rows.append(dict(hypothesis="genealogical_replication",
         executable_test="Parse map/Ne table for 9 unique high species with allowlisted independent provenance; assume G=min(B_eff,max(1,4NeM)) and require predicted group measurement variance<=observed in all four mask-threshold groups.",
         computed_statistic=json.dumps(st, sort_keys=True),
@@ -2326,7 +2348,8 @@ def main():
         "prospectively" in str(prov.get("v14_status", "")).lower() and
         "prospectively" in str(prov.get("v15_status", "")).lower() and
         "prospectively" in str(prov.get("v16_status", "")).lower() and
-        "prospectively" in str(prov.get("v17_status", "")).lower())
+        "prospectively" in str(prov.get("v17_status", "")).lower() and
+        "prospectively" in str(prov.get("v18_status", "")).lower())
     readme_text = (OUT / "README.md").read_text()
     reproduction_ok = bool(
         "VGP_LEGACY_WINDOWS" in readme_text and
