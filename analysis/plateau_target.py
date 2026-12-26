@@ -396,7 +396,7 @@ def main() -> None:
             "clade_leave_one_out": ["Birds", "Mammals", "Fish", "Reptiles"],
             "source_split": ["leave-one-source-group-out for groups with n >= 10"],
             "quality_split": ["screened_flag0", "flagged_flag1"],
-            "census_interval_holdouts": ["nc>=1e6", "nc>=1e7"],
+            "census_threshold_holdouts": ["nc>=1e6", "nc>=1e7"],
         },
         "cutoffs": [1e4, 1e5, 1e6, 1e7],
         "reproduction_max_abs_error": max_err,
