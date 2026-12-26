@@ -1,4 +1,4 @@
-# Stage 1 (revision 37): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 38): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 37 is the current frozen protocol
+audit rejections. Revision 38 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 37 prospectively
+is classified as an inspected corrective analysis; revision 38 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -710,6 +710,16 @@ analysis: any missing required file raises an error before tasks run, and the
 discovered mapped inventory is compared to the tracked manifest before any
 write, so missing inputs cannot silently redefine it.
 
+**Revision 38 positive bootstrap bounds, pre-write manifest check and block-deletion
+reconciliation.** All raw, refitted and fixed-trend bootstrap CI bounds must be
+strictly positive and ordered; zero/negative bounds fail. Required-window
+manifest comparison now occurs before writing species, pair, direction and
+manifest output files, so any mismatch aborts with no output overwrite. An
+earlier preliminary 1.09% statement about 10 Mb fixed-mask directional block
+deletions is superseded: for Atlantic mackerel the fixed-mask 10 Mb deletion
+results reach 1.396% legacy and 1.344% current, which are reported as the
+reconciled values.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -769,7 +779,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 37; superseded v1-v36 retained; provenance in
+(revision 38; superseded v1-v37 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

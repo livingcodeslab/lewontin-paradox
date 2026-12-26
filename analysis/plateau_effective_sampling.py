@@ -1839,7 +1839,15 @@ def _null_bootstrap_valid(null):
             return False
     if not (null[["var_ratio_raw", "var_ratio_residual"]] > 0).all().all():
         return False
+    if not (vals > 0).all():
+        return False
     return True
+
+
+def _manifest_matches(existing, discovered):
+    a = existing[["mask", "file_name"]].sort_values(["mask", "file_name"]).reset_index(drop=True)
+    b = discovered[["mask", "file_name"]].sort_values(["mask", "file_name"]).reset_index(drop=True)
+    return bool(a.equals(b))
 
 
 def _missing_required_windows(manifest, window_dirs):
@@ -2534,17 +2542,17 @@ def main():
     species = pd.DataFrame(species_rows)
     pairs = pd.DataFrame(pair_rows)
     directions = pd.DataFrame(direction_rows)
-    species.to_csv(OUT / "stage1_window_mapping_coverage.tsv", sep="\t", index=False)
-    species.to_csv(OUT / "stage1_window_precision.tsv", sep="\t", index=False)
-    pairs.to_csv(OUT / "stage1_window_pair_precision.tsv", sep="\t", index=False)
-    directions.to_csv(OUT / "stage1_window_direction_precision.tsv", sep="\t", index=False)
-    # Manifest of every required mapped direction file (529 legacy + 527 current).
+    # Manifest comparison must occur before ANY output write.
     req_manifest = (directions[["mask", "window_file"]]
                     .assign(file_name=lambda d: d["window_file"].map(lambda x: Path(str(x)).name))
                     [["mask", "file_name"]]
                     .drop_duplicates().sort_values(["mask", "file_name"]).reset_index(drop=True))
-    if not req_manifest.equals(existing_manifest):
-        raise RuntimeError("Discovered mapped window inventory differs from tracked required-window manifest; refusing to overwrite")
+    if not _manifest_matches(existing_manifest, req_manifest):
+        raise RuntimeError("Discovered mapped window inventory differs from tracked required-window manifest; refusing to write any outputs")
+    species.to_csv(OUT / "stage1_window_mapping_coverage.tsv", sep="\t", index=False)
+    species.to_csv(OUT / "stage1_window_precision.tsv", sep="\t", index=False)
+    pairs.to_csv(OUT / "stage1_window_pair_precision.tsv", sep="\t", index=False)
+    directions.to_csv(OUT / "stage1_window_direction_precision.tsv", sep="\t", index=False)
     req_manifest.to_csv(OUT / "stage1_required_windows.tsv", sep="\t", index=False)
     mask_rows = []
     for _, r in directions.iterrows():

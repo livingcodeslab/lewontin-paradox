@@ -416,6 +416,12 @@ def main():
     nl_raw_rev = nl.copy(); nl_raw_rev.loc[0, "var_ratio_raw_ci_low"] = (
         float(nl_raw_rev.loc[0, "var_ratio_raw_ci_high"]) + 1.0)
     assert ses._null_bootstrap_valid(nl_raw_rev) is False
+    for paircols in [("var_ratio_raw_ci_low", "var_ratio_raw_ci_high"),
+                     ("var_ratio_residual_ci_low", "var_ratio_residual_ci_high"),
+                     ("var_ratio_residual_ci_low_trend_fixed", "var_ratio_residual_ci_high_trend_fixed")]:
+        for lo, hi in [(0.0, 1.0), (-2.0, -1.0), (1.0, 0.0)]:
+            bad = nl.copy(); bad.loc[0, paircols[0]] = lo; bad.loc[0, paircols[1]] = hi
+            assert ses._null_bootstrap_valid(bad) is False
     # Undefined/nonpositive shifted-null upper-edge calibration must be unavailable.
     low_vals = ([1e-3, 1.0] * 5) * 10
     synth_frames = {}
@@ -551,6 +557,9 @@ def main():
     miss = ses._missing_required_windows(fake_manifest, {"legacy_primary": legacy_dir,
                                                          "current_paf_matched": current_dir})
     assert miss == {"current_paf_matched": ["MISSING_REQUIRED.win"]}
+    assert ses._manifest_matches(manifest, manifest.copy()) is True
+    bad_man = manifest.copy(); bad_man.loc[0, "file_name"] = "DIFFERENT_REQUIRED.win"
+    assert ses._manifest_matches(manifest, bad_man) is False
     readme = (OUT / "README.md").read_text()
     for req in ["## Requirements", "## Input staging", "VGP_LEGACY_WINDOWS",
                 "VGP_CURRENT_WINDOWS", "numpy", "pandas", "scipy", "Rscript",
@@ -1430,11 +1439,12 @@ def main():
     assert "prospectively" in prov["v35_status"].lower()
     assert "prospectively" in prov["v36_status"].lower()
     assert "prospectively" in prov["v37_status"].lower()
+    assert "prospectively" in prov["v38_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline") and prov.get("v25_timeline") and prov.get("v26_timeline")
     assert prov.get("v28_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 37
+    assert design["revision"] == 38
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1485,9 +1495,10 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 37" in report.lower()
+    assert "revision 38" in report.lower()
     assert "unavailable" in report.lower() and "finite" in report.lower()
     assert "raw" in report.lower() and "manifest" in report.lower()
+    assert "1.396" in report and "1.344" in report and "1.09" in report
     assert "individual" in report.lower() and "upper-edge" in report.lower()
     assert "additive" in report.lower() and "lower-tail" in report.lower()
     assert "infeasible" in report.lower()
@@ -1505,7 +1516,7 @@ def main():
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v37 effective-sampling checks PASS")
+    print("stage1 v38 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

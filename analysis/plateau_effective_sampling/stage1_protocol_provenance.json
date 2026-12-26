@@ -160,5 +160,7 @@
   "v36_freeze_time_utc": "2026-12-26T21:17:29Z",
   "v36_status": "Revision 36 was prospectively frozen at 2026-12-26T21:17:29Z, executed, and independently audited; auditor identified omitted raw bootstrap CI checks and main manifest overwrite after missing inputs.",
   "v37_freeze_time_utc": "2026-12-26T21:23:57Z",
-  "v37_status": "Revision 37 prospectively freezes finite/ordered validation of both refit and raw bootstrap CI columns, and pre-run required-window manifest validation that fails before analysis or manifest overwrite when any required file is missing."
+  "v37_status": "Revision 37 was prospectively frozen at 2026-12-26T21:23:57Z, executed, and independently audited; auditor identified positivity only on point estimates and inventory comparison after four writes, plus stale 1.09% preliminary block-deletion claim.",
+  "v38_freeze_time_utc": "2026-12-26T21:28:43Z",
+  "v38_status": "Revision 38 prospectively freezes strict positivity for every raw/refit/fixed bootstrap CI bound, manifest comparison before any output write, and reconciliation of the preliminary 1.09% block-deletion claim with 1.396%/1.344% fixed-mask 10Mb deletion results for Atlantic mackerel."
 }
