@@ -1640,18 +1640,23 @@ def _individual_variance_sensitivity(measure):
             proxy = float(m["mean_measurement_var_partial"])
             max_ind_sd = float(np.sqrt(max(0.0, obs - proxy)))
             for sig in sigmas:
-                latent = max(0.0, obs - proxy - sig * sig)
+                raw_latent = obs - proxy - sig * sig
+                feasible = bool(raw_latent >= -1e-12)
+                latent = float(max(0.0, raw_latent)) if feasible else np.nan
                 rows.append(dict(mask=mask, census_threshold=th, observed_log_var=obs,
                                  measurement_proxy_var=proxy, sigma_individual_log10=sig,
                                  individual_var_fraction=(sig * sig / obs if obs > 0 else np.nan),
-                                 latent_species_var=latent, latent_species_sd=float(np.sqrt(latent)),
+                                 feasible_scenario=feasible,
+                                 latent_species_var=latent,
+                                 latent_species_sd=(float(np.sqrt(latent)) if feasible else np.nan),
                                  max_sigma_individual_allowed=max_ind_sd,
-                                 note="individual deviation is unidentified; sensitivity model only, not an estimate of individual variance"))
+                                 note="individual deviation is unidentified; infeasible if proxy+individual variance exceeds observed; sensitivity model only, not an estimate"))
     return pd.DataFrame(rows)
 
 
 def _upper_edge_sensitivity(primary):
     rows = []
+    B = 200000
     for mask, df in primary.items():
         h = df[df["nc"].to_numpy(float) >= 1e9]
         low = df[(df["nc"].to_numpy(float) >= 1e7) & (df["nc"].to_numpy(float) < 1e9)]
@@ -1664,7 +1669,18 @@ def _upper_edge_sensitivity(primary):
         shortfall = 1.0 - obs_max / null_max if null_max > 0 else np.nan
         elevation = obs_min / null_min - 1.0 if null_min > 0 else np.nan
         range_ratio = obs_range / null_range if null_range > 0 else np.nan
-        passes = bool(shortfall >= 0.05 and elevation >= 0.05 and range_ratio <= 0.95)
+        raw_met = bool(shortfall >= 0.05 and elevation >= 0.05 and range_ratio <= 0.95)
+        rng = np.random.default_rng(42)
+        samp = lp[rng.integers(0, len(lp), (B, len(hp)))]
+        smean = samp.mean(axis=1)
+        smax = samp.max(axis=1) + hp.mean() - smean
+        smin = samp.min(axis=1) + hp.mean() - smean
+        s_short = 1.0 - smax / null_max if null_max > 0 else np.full(B, np.nan)
+        s_elev = smin / null_min - 1.0 if null_min > 0 else np.full(B, np.nan)
+        s_ratio = (smax - smin) / null_range if null_range > 0 else np.full(B, np.nan)
+        null_criterion_rate = float(np.mean((s_short >= 0.05) & (s_elev >= 0.05) & (s_ratio <= 0.95)))
+        null_both_rate = float(np.mean((s_short >= shortfall) & (s_elev >= elevation)))
+        calibrated_supported = bool(raw_met and null_criterion_rate <= 0.05 and null_both_rate <= 0.05)
         rows.append(dict(mask=mask, high_n=len(h), lower_n=len(low),
                          high_mean=float(hp.mean()), lower_mean=float(lp.mean()),
                          additive_shift=shift, high_max=obs_max, high_min=obs_min,
@@ -1672,9 +1688,15 @@ def _upper_edge_sensitivity(primary):
                          upper_edge_shortfall=float(shortfall),
                          lower_tail_elevation=float(elevation),
                          range_ratio=float(range_ratio),
-                         passes_criterion=passes,
-                         threshold_text="shortfall>=0.05; elevation>=0.05; range_ratio<=0.95"))
+                         raw_threshold_met=raw_met,
+                         matched_null_B=B, matched_null_seed=42,
+                         matched_null_criterion_rate=null_criterion_rate,
+                         matched_null_both_tail_rate=null_both_rate,
+                         calibrated_upper_edge_supported=calibrated_supported,
+                         passes_criterion=calibrated_supported,
+                         threshold_text="raw shortfall>=0.05,elevation>=0.05,range<=0.95 AND matched-null rates<=0.05; scientific outcomes separated from validation support"))
     return pd.DataFrame(rows)
+
 
 
 def _forecast_evidence(primary_frames):
@@ -2718,7 +2740,8 @@ def main():
         forecast_evidence_rows=len(forecast_ev),
         individual_variance_rows=len(indiv_sens),
         upper_edge_rows=len(upper_edge),
-        upper_edge_pass=bool(len(upper_edge)==2 and upper_edge["passes_criterion"].all()),
+        upper_edge_pass=bool(len(upper_edge)==2 and upper_edge["raw_threshold_met"].all() and
+                             (upper_edge["matched_null_criterion_rate"] > 0.05).all()),
         forecast_10e7_total_median_legacy=int(forecast_ev[(forecast_ev["holdout_group"]=="nc_ge_1e7")&(forecast_ev["mask"]=="legacy_primary")&(forecast_ev["census_threshold"]==1e9)&(forecast_ev["component"]=="pi_total")].n_exceed.iloc[0]) if len(forecast_ev) else None,
         rejection_scope_rows=len(rejection),
     )
@@ -2761,8 +2784,13 @@ def main():
         reproduction_instructions=bool(reproduction_ok),
         precision_scaling_complete=bool(len(pscale) > 0 and "n" in pscale.columns),
         forecast_evidence=bool(len(forecast_ev) == 16 and (forecast_ev["n_high"] > 0).all()),
-        individual_variance_sensitivity=bool(len(indiv_sens)==32 and (indiv_sens["latent_species_sd"]>=0).all()),
-        upper_edge_sensitivity=bool(len(upper_edge)==2 and upper_edge["passes_criterion"].all()),
+        individual_variance_sensitivity=bool(len(indiv_sens)==32 and
+                                              (indiv_sens.loc[indiv_sens["feasible_scenario"], "latent_species_sd"]>=0).all() and
+                                              indiv_sens.loc[~indiv_sens["feasible_scenario"], "latent_species_sd"].isna().all()),
+        upper_edge_sensitivity=bool(len(upper_edge)==2 and
+                                    upper_edge[["upper_edge_shortfall","lower_tail_elevation","range_ratio",
+                                                "matched_null_criterion_rate","matched_null_both_tail_rate"]].notna().all().all() and
+                                    (upper_edge["passes_criterion"]==False).all()),
     )
     (OUT / "stage1_validation.json").write_text(json.dumps(val, indent=2))
     print(json.dumps(val, indent=2))

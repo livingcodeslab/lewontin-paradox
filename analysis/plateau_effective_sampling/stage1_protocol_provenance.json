@@ -105,5 +105,17 @@
   "v24_freeze_time_utc": "2026-12-26T20:16:23Z",
   "v24_status": "Revision 24 was prospectively frozen at 2026-12-26T20:16:23Z, executed, and independently audited; auditor identified missing individual variance sensitivity, linked/gBGC invalid duplicate/infinite evidence, and incomplete upper-edge/lower-tail criterion.",
   "v25_freeze_time_utc": "2026-12-26T20:23:12Z",
-  "v25_status": "Revision 25 prospectively freezes individual-variance hierarchical sensitivity, finite/deduplicated linked-selection and gBGC evidence requirements, and additive-shift upper-edge/lower-tail depletion sensitivity with explicit thresholds."
+  "v25_status": "Revision 25 was written at 2026-12-26T20:23:12Z after upper-edge group means/extrema/tail diagnostics were inspected at 20:22:44Z; upper-edge analysis is classified as inspected exploratory, not prospectively frozen.",
+  "v25_timeline": [
+    {
+      "time": "2026-12-26T20:22:44Z",
+      "event": "upper-edge means/extrema/tail diagnostics inspected"
+    },
+    {
+      "time": "2026-12-26T20:23:12Z",
+      "event": "revision 25 design written"
+    }
+  ],
+  "v26_freeze_time_utc": "2026-12-26T20:28:00Z",
+  "v26_status": "Revision 26 prospectively freezes sample-size-matched (n=9, B=200000 seed42) upper-edge calibration separating scientific outcomes from validation support, explicit infeasible marking for individual-variance scenarios, and chronology-corrected documentation."
 }

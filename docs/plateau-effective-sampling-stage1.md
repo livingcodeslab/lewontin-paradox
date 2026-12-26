@@ -1,4 +1,4 @@
-# Stage 1 (revision 25): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 26): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 25 is the current frozen protocol
+audit rejections. Revision 26 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 25 prospectively
+is classified as an inspected corrective analysis; revision 26 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -590,6 +590,20 @@ and range ratio <=0.95. Linked selection now rejects nonfinite metrics and
 deduplicates exact observations; gBGC excludes infinite values before species
 aggregation.
 
+**Revision 26 sample-size-matched upper-edge calibration and infeasible
+individual scenarios.** Revision 25 upper-edge group means/extrema/tail
+diagnostics observed at 20:22:44Z preceded the 20:23:12Z protocol write and are
+classified as inspected exploratory analyses. To separate scientific outcomes
+from validation support, the additive-shift upper-edge/lower-tail test is now
+calibrated against 200,000 sample-size-matched n=9 resamples from the lower
+comparator (recentered to high mean, seed 42): the raw threshold criterion
+passes in 76.9% legacy/78.4% current resamples and both observed tail
+displacements or larger occur in 38.2%/22.1%, so
+`calibrated_upper_edge_supported` is false and the criterion cannot establish
+an upper-edge restriction. Individual-variance scenarios where proxy plus
+individual variance exceeds observed variance (22/32) are marked infeasible with
+NaN latent variance/SD rather than clipped to zero.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -649,7 +663,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 25; superseded v1-v24 retained; provenance in
+(revision 26; superseded v1-v25 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
