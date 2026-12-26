@@ -1,0 +1,20 @@
+{
+  "stage": 1,
+  "dialectic_run": "d-20261226T173537-aa575a53",
+  "executor_environment": {
+    "PI_PROVIDER": "lunaroute",
+    "PI_MODEL": "deepseek-4.1-flash",
+    "PI_REASONING_LEVEL": "max",
+    "PI_SESSION_ID": "01a261c4-9443-74a4-ae14-9e31b7a6ca75"
+  },
+  "seed_subagent": {
+    "agent": "sxgc.codex-astra-63-max-writer",
+    "run_id": "1a2a5f79-4f1b-4f70-b233-eeb4f9357db0",
+    "output": "/home/erikg/.pi/agent/sessions/--moosefs-erikg-lewontin-paradox--/subagent-artifacts/1a2a5f79-4f1b-4f70-b233-eeb4f9357db0_sxgc.codex-astra-63-max-writer_output.md"
+  },
+  "worker_subagents": "Only the operator-requested GPT-6.3 Astra seeding perspective was run; no analysis worker subagents were spawned in Stage 1.",
+  "reproducibility_commands": [
+    "python3 analysis/plateau_effective_sampling.py",
+    "python3 analysis/plateau_effective_sampling_checks.py"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "n_primary_legacy": 256,
+  "n_primary_current": 255,
+  "window_mapping": {
+    "legacy_primary": 256,
+    "current_paf_matched": 255
+  },
+  "window_precision_ok": {
+    "legacy_primary": 256,
+    "current_paf_matched": 255
+  },
+  "window_precision_status": {
+    "legacy_primary": {
+      "ok": 256
+    },
+    "current_paf_matched": {
+      "ok": 255
+    }
+  },
+  "max_block_weighted_mean_error": 3.469446951953614e-18,
+  "max_jackknife_identity_error": 0.0,
+  "high_census_rows": 18,
+  "concentration_rows": 20,
+  "measurement_rows": 18,
+  "null_rows": 12,
+  "rejection_scope_rows": 6,
+  "finite_b_eff": true,
+  "missing_species_high_census": 0,
+  "passes": {
+    "all_primary_mapped": true,
+    "block_consistency": true,
+    "jackknife": true,
+    "high_census_complete": true,
+    "finite_b_eff": true,
+    "outputs_complete": true
+  }
+}
