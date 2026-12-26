@@ -81,5 +81,7 @@
   "v17_freeze_time_utc": "2026-12-26T19:40:48Z",
   "v17_status": "Revision 17 was prospectively frozen at 2026-12-26T19:40:48Z, executed, and independently audited; auditor identified formula-DOI/unknown-accession/zero-PMID/infinite-Ne provenance bypasses, floating-point slope-restoration tolerance, non-isolated slope regression, and species rows copying group G_break.",
   "v18_freeze_time_utc": "2026-12-26T19:46:15Z",
-  "v18_status": "Revision 18 prospectively freezes strict reference payload/finite-value checks and diversity-proportional Ne rejection, slope improvement margin 1e-6 with positive-but-reduced slope regression isolated from covariance, and species-specific G_break formula/reporting; revision-18 docs/criteria aligned."
+  "v18_status": "Revision 18 was prospectively frozen at 2026-12-26T19:46:15Z, executed, and independently audited; auditor identified per-response/pi_co circular Ne bypass, duplicate-row ValueError, species phi_break copied from group, and omitted flexible-comparator/Stage3-4 evidence in rejection reassessment.",
+  "v19_freeze_time_utc": "2026-12-26T19:50:42Z",
+  "v19_status": "Revision 19 prospectively freezes per-mask/response (pi_total, pi_ch, pi_co) numeric circularity checks, duplicate-row-safe genealogy calibration, species-specific phi_break_even with separate group label, and complete rejection reassessment including flexible comparator contracting spread, 29/30 GC-conserving loss deterioration, and 9/9 total-median/5/5 GC-conserving q95 exceedances."
 }

@@ -1293,6 +1293,8 @@ def _genealogical_sensitivity(hc: pd.DataFrame, measure: pd.DataFrame) -> pd.Dat
                 denom_s = obs_var - float(sr["t_s"])
                 gbreak_s = (float(sr["b_s"]) * float(sr["g_s"]) / denom_s
                             if denom_s > 0 else np.nan)
+                phi_break_s = (denom_s / float(sr["g_s"])
+                               if denom_s > 0 and float(sr["g_s"]) > 0 else np.nan)
                 for phi in phis:
                     phi_s = float(phi)
                     pred = float(sr["t_s"] + phi_s * sr["g_s"])
@@ -1313,10 +1315,11 @@ def _genealogical_sensitivity(hc: pd.DataFrame, measure: pd.DataFrame) -> pd.Dat
                         inflated_total_var=pred,
                         latent_var_after_proxy=max(0.0, obs_var - pred),
                         latent_sd_after_proxy=float(np.sqrt(max(0.0, obs_var - pred))),
-                        phi_break_even=float(phi_break) if np.isfinite(phi_break) else np.nan,
+                        phi_break_even=float(phi_break_s) if np.isfinite(phi_break_s) else np.nan,
+                        group_phi_break_even=float(phi_break) if np.isfinite(phi_break) else np.nan,
                         g_break_even=float(gbreak_s) if np.isfinite(gbreak_s) else np.nan,
                         group_g_break_even=float(G_break) if np.isfinite(G_break) else np.nan,
-                        note="species-specific genomic/technical variances; species-specific G_break; operational bound only; not estimated true genealogical replication"))
+                        note="species-specific genomic/technical variances; species-specific phi_break and G_break; operational bound only; not estimated true genealogical replication"))
                 for G in Gs:
                     phi_s = float(sr["b_s"]) / float(G)
                     pred = float(sr["t_s"] + phi_s * sr["g_s"])
@@ -1337,10 +1340,11 @@ def _genealogical_sensitivity(hc: pd.DataFrame, measure: pd.DataFrame) -> pd.Dat
                         inflated_total_var=pred,
                         latent_var_after_proxy=max(0.0, obs_var - pred),
                         latent_sd_after_proxy=float(np.sqrt(max(0.0, obs_var - pred))),
-                        phi_break_even=float(phi_break) if np.isfinite(phi_break) else np.nan,
+                        phi_break_even=float(phi_break_s) if np.isfinite(phi_break_s) else np.nan,
+                        group_phi_break_even=float(phi_break) if np.isfinite(phi_break) else np.nan,
                         g_break_even=float(gbreak_s) if np.isfinite(gbreak_s) else np.nan,
                         group_g_break_even=float(G_break) if np.isfinite(G_break) else np.nan,
-                        note="species-specific genomic/technical variances with species-specific G_break and general effective genealogical units G; not estimated true genealogical replication"))
+                        note="species-specific genomic/technical variances with species-specific phi_break and G_break and general effective genealogical units G; not estimated true genealogical replication"))
     return pd.DataFrame(rows)
 
 def _compensation_bounds(g, gc) -> pd.DataFrame:
@@ -1801,15 +1805,32 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens, hc):
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
                    decision="criterion not met: Ne calibration lacks valid structured independent provenance")
         return out, False
-    # Numeric anti-circularity: reject exactly diversity-proportional Ne across high species.
-    pi_med = hc.groupby("species")["pi_total"].median()
-    j = df.set_index("species")["Ne"].reindex(pi_med.index).dropna()
-    if len(j) >= 3:
-        ratios = j.to_numpy(float) / pi_med.reindex(j.index).to_numpy(float)
-        if np.std(ratios) / max(abs(np.mean(ratios)), 1e-300) < 1e-9:
-            out.update(passes_criterion=False, test_status="computed_criterion_not_met",
-                       decision="criterion not met: Ne values are exactly proportional to observed diversity")
-            return out, False
+    # Duplicate-safe calibration rows: exact duplicates collapse; conflicting species rows fail.
+    df = df.drop_duplicates(subset=["species", "genetic_map_length_M", "Ne", "Ne_source",
+                                    "source_type", "source_reference", "independent_of_diversity"])
+    if df["species"].duplicated().any():
+        out.update(passes_criterion=False, test_status="computed_criterion_not_met",
+                   decision="criterion not met: conflicting duplicate calibration rows for a species")
+        return out, False
+    # Numeric anti-circularity: reject exact affine/proportional Ne from each mask's actual responses.
+    for mask in ("legacy_primary", "current_paf_matched"):
+        hm = hc[hc["mask"] == mask]
+        for resp in ("pi_total", "pi_ch", "pi_co"):
+            rv = hm.groupby("species")[resp].median()
+            j = df.set_index("species")["Ne"].reindex(rv.index).dropna()
+            if len(j) >= 3:
+                x = rv.reindex(j.index).to_numpy(float)
+                y = j.to_numpy(float)
+                if np.all(np.isfinite(x)) and np.all(np.isfinite(y)) and np.std(x) > 0:
+                    b1, b0 = np.polyfit(x, y, 1)
+                    pred = b0 + b1 * x
+                    ss_res = float(np.sum((y - pred) ** 2))
+                    ss_tot = float(np.sum((y - y.mean()) ** 2))
+                    r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
+                    if b1 > 0 and r2 > 1.0 - 1e-12:
+                        out.update(passes_criterion=False, test_status="computed_criterion_not_met",
+                                   decision=f"criterion not met: Ne is an exact affine function of observed {resp} in {mask}")
+                        return out, False
     df = df[(df["genetic_map_length_M"] > 0) & (df["Ne"] > 0)].dropna()
     df["C_4NeM"] = 4.0 * df["Ne"] * df["genetic_map_length_M"]
     cov_ok = bool(df["species"].nunique() == len(high_set) and len(df) == len(high_set))
@@ -2349,7 +2370,8 @@ def main():
         "prospectively" in str(prov.get("v15_status", "")).lower() and
         "prospectively" in str(prov.get("v16_status", "")).lower() and
         "prospectively" in str(prov.get("v17_status", "")).lower() and
-        "prospectively" in str(prov.get("v18_status", "")).lower())
+        "prospectively" in str(prov.get("v18_status", "")).lower() and
+        "prospectively" in str(prov.get("v19_status", "")).lower())
     readme_text = (OUT / "README.md").read_text()
     reproduction_ok = bool(
         "VGP_LEGACY_WINDOWS" in readme_text and

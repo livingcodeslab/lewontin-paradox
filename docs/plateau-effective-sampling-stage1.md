@@ -1,4 +1,4 @@
-# Stage 1 (revision 18): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 19): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 18 is the current frozen protocol
+audit rejections. Revision 19 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 18 prospectively
+is classified as an inspected corrective analysis; revision 19 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -510,6 +510,25 @@ phylogenetic/demographic/mutation model with explicit reciprocal-direction and
 assembly-pair covariance, individual sampling and an independent neutral-growth
 calibration.
 
+**Rejection reassessment and model-misspecification context.** The Stage 3
+fitted cap was not identified because the flexible comparator allows a
+contracting spread slope to absorb high-census compression, making k=0
+near-optimal; adding that cap worsened GC-conserving loss in **29/30**
+profiles. Independently reproduced exploratory Stage 4 predictions show **9/9**
+high-census taxa above total-median forecasts and **5/5** above GC-conserving
+q95 forecasts under both masks. These facts directly constrain the distinction
+between relative compression and parametric model misspecification and are
+reported here alongside the descriptive anomaly; they do not reinstate the
+rejected cap or share-slope correction.
+
+**Revision 19 calibration and sensitivity details.** Genealogical calibration
+rejects exact affine/proportional Ne derived from each mask's actual
+`pi_total`, `pi_ch` or `pi_co` responses, handles exact duplicate rows safely
+and rejects conflicting duplicates. Species-level genealogical rows use
+species-specific `phi_break` (legacy range about 16.4-258.0) and species-
+specific `G_break` separately from labeled group values; group phi break
+remains 56.71/64.15.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -569,7 +588,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 18; superseded v1-v17 retained; provenance in
+(revision 19; superseded v1-v18 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

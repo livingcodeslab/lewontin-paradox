@@ -691,6 +691,19 @@ def main():
         assert abs(float(rr["group_g_break_even"]) - float(grp_g[(grp_g["mask"] == rr["mask"]) & (grp_g["threshold"] == rr["threshold"])].iloc[0]["g_break_even"])) <= 1e-8
     leg_sp = sp_g[(sp_g["mask"] == "legacy_primary") & (sp_g["threshold"] == 1e9)]["g_break_even"]
     assert leg_sp.min() < 2.0 and leg_sp.max() > 8.0
+    # Species rows must also carry species-specific phi_break, distinct from group value.
+    sp_phi = gs[gs["row_type"] == "high_species_effective_units_scenario"].drop_duplicates(["mask", "threshold", "species"])
+    for _, rr in sp_phi.iterrows():
+        hrow = hc_out[(hc_out["mask"] == rr["mask"]) & (hc_out["species"] == rr["species"])].iloc[0]
+        grp_obs = grp_g[(grp_g["mask"] == rr["mask"]) & (grp_g["threshold"] == rr["threshold"])].iloc[0]["observed_log_var"]
+        g_s = max(0.0, float(hrow["log10_var_within"]))
+        t_s = max(0.0, float(hrow["log10_var_total"]) - g_s)
+        exp_phi = (float(grp_obs) - t_s) / g_s if g_s > 0 else np.nan
+        if np.isfinite(exp_phi):
+            assert abs(float(rr["phi_break_even"]) - exp_phi) <= 1e-8
+        assert abs(float(rr["group_phi_break_even"]) - float(leg1["phi_break_even"])) <= 1e-8 if rr["mask"] == "legacy_primary" and rr["threshold"] == 1e9 else True
+    leg_phi = sp_phi[(sp_phi["mask"] == "legacy_primary") & (sp_phi["threshold"] == 1e9)]["phi_break_even"]
+    assert leg_phi.min() < 20.0 and leg_phi.max() > 200.0
 
     # Mutation-ancestry covariance and genealogical-shortening bounds.
     cb = pd.read_csv(OUT / "stage1_compensation_bounds.tsv", sep="\t")
@@ -873,9 +886,23 @@ def main():
     assert inf_ok is False
     # Exactly diversity-proportional Ne must fail numeric circularity check.
     prop_ne = df_gen_small.copy()
-    prop_ne["Ne"] = [float(hc[hc["species"] == sp]["pi_total"].median()) * 1e6 for sp in high_sp_list]
+    leg_h = hc[hc["mask"] == "legacy_primary"]
+    prop_ne["Ne"] = [float(leg_h[leg_h["species"] == sp]["pi_total"].median()) * 1e6 for sp in high_sp_list]
     pne_st, pne_ok = ses._eval_genealogy_calibration(prop_ne, high_set_checks, gs, hc)
-    assert pne_ok is False and "proportional to observed diversity" in pne_st["decision"]
+    assert pne_ok is False and "exact affine function" in pne_st["decision"]
+    for mask in ("legacy_primary", "current_paf_matched"):
+        for resp in ("pi_total", "pi_co"):
+            resp_ne = df_gen_small.copy()
+            hsub = hc[hc["mask"] == mask]
+            resp_ne["Ne"] = [float(hsub[hsub["species"] == sp][resp].median()) / 4e-8 for sp in high_sp_list]
+            rn_st, rn_ok = ses._eval_genealogy_calibration(resp_ne, high_set_checks, gs, hc)
+            assert rn_ok is False and "exact affine function" in rn_st["decision"]
+    dup_exact = pd.concat([df_gen_small, df_gen_small.iloc[[0]]], ignore_index=True)
+    dex_st, dex_ok = ses._eval_genealogy_calibration(dup_exact, high_set_checks, gs, hc)
+    assert dex_st["schema_valid"] is True
+    dup_conf = pd.concat([df_gen_small, df_gen_small.assign(Ne=df_gen_small["Ne"] + 1.0).iloc[[0]]], ignore_index=True)
+    dcf_st, dcf_ok = ses._eval_genealogy_calibration(dup_conf, high_set_checks, gs, hc)
+    assert dcf_ok is False and "conflicting duplicate" in dcf_st["decision"]
     assert ses._independent_label_valid("pedigree") is True
     assert ses._independent_label_valid("not independent: inferred from observed pi") is False
     # Mutation evaluator must enforce independent_source label too.
@@ -999,9 +1026,10 @@ def main():
     assert "prospectively" in prov["v16_status"].lower()
     assert "prospectively" in prov["v17_status"].lower()
     assert "prospectively" in prov["v18_status"].lower()
+    assert "prospectively" in prov["v19_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 18
+    assert design["revision"] == 19
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1056,9 +1084,12 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 18" in report.lower()
+    assert "revision 19" in report.lower()
     assert "species-specific" in report.lower() or "species-level" in report.lower()
-    print("stage1 v18 effective-sampling checks PASS")
+    assert "29/30" in report
+    assert "9/9" in report and "5/5" in report
+    assert "contracting spread" in report.lower() or "flexible comparator" in report.lower()
+    print("stage1 v19 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,
