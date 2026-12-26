@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 41)
+# Stage 1 effective-sampling reproducibility (revision 42)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -185,3 +185,14 @@ precision is undefined (NaN), not claimed. Exceedance fractions are 70.8%
 (`Nc>=1e9`) and 91.9% (`Nc>=1e10`), and no complete grid scenario is valid;
 the independent calibration registry remains empty, so neutral-growth
 compatibility remains unresolved and model-relative only.
+
+## Revision 42 independent calibration
+
+`stage1_neutral_calibration.tsv` and `stage1_independence_registry.tsv` now hold
+published clade mutation, recombination and Ne/Nc calibration values with
+lineage hashes; `stage1_neutral_growth_sensitivity.tsv` uses only those values
+(no arbitrary demographic multiplier), caps G at aligned bases, includes the
+correct zero-rule lower tail, and varies conditional probabilities with
+recombination and Ne/Nc. These are clade-level published proxies, not
+species-specific high-census calibration; neutral comparison remains
+model-relative.

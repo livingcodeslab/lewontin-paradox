@@ -1,4 +1,4 @@
-# Stage 1 (revision 41): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 42): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 41 is the current frozen protocol
-(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v40 are retained as
+audit rejections. Revision 42 is the current frozen protocol
+(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v41 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 41 prospectively
+is classified as an inspected corrective analysis; revision 42 prospectively
 freezes the remaining corrections, including prior audit corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -762,6 +762,31 @@ independent empirical mutation/demography calibration or genetic map length is
 available. The independent neutral-growth comparison remains deferred and
 unresolved, not claimed compatible.
 
+
+**Revision 42 independent publication-calibrated neutral-growth comparison.**
+The calibration registry is populated from tracked `stage1_neutral_calibration.tsv`
+with audited lineage hashes: published clade per-generation mutation means and
+95% CIs (Bergeron et al. 2023, DOI:10.1038/s41586-023-05752-y), published
+recombination map means (1.99 cM/Mb birds, 1.60 cM/Mb teleost), and published
+Ne/Nc points (0.1 general empirical range, 0.001 for highly fecund marine
+fish, and 1e-6 for reported tiny marine-fish estimates). The grid no longer uses arbitrary 0.1/1/10 demographic multipliers:
+`demography_scale` is fixed at 1, while `Ne_over_Nc` and recombination are
+calibrated values, and mutation log-SD is derived from the published CI widths
+plus the reported 40-fold across-vertebrate range. Genomic precision uses the
+physical bound `G_eff=min(1+4*Ne*M, aligned_bp)`; raw G exceeds aligned bases
+in 0--100% of species within calibrated scenarios (mean 51.9% for `Nc>=1e9`;
+66.7% for `Nc>=1e10`) and the excess is capped rather than substituted by zero.
+The bounded predicted genomic log10 SD is 1.5e-5--1.16e-3. Conditional
+noncentral chi-square probabilities now vary with calibrated recombination and
+Ne/Nc as well as census elasticity and mutation SD: compatible-cell fractions
+at p>=0.05 are 13.3% (`Nc>=1e9`) and 26.7% (`Nc>=1e10`) current, and 26.7% at
+both thresholds legacy. The deterministic zero-scale rule is p=1 when predicted
+dispersion <= observed dispersion and 0 otherwise, verified by synthetic tests.
+This supplies the requested independent-calibrated comparison while remaining
+model-relative: clade-level literature proxies are not species-specific
+high-census measurements, and the grid does not establish a universal ceiling
+or mechanism.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -821,7 +846,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 41; superseded v1-v40 retained; provenance in
+(revision 42; superseded v1-v41 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

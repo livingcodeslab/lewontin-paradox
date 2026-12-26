@@ -178,5 +178,7 @@
   "v40_freeze_time_utc": "2026-12-26T21:45:27Z",
   "v40_status": "Revision 40 was prospectively frozen at 2026-12-26T21:45:27Z, executed, and independently audited; auditor identified arbitrary-grid genomic precision exceeding aligned bases, central chi-square miscalibration for census-dependent means, and additive/quadrature formula inconsistency.",
   "v41_freeze_time_utc": "2026-12-26T21:52:46Z",
-  "v41_status": "Revision 41 prospectively freezes G<=aligned-bases genomic-precision validity, conditional noncentral chi-square compatibility given observed census distribution, quadrature SD combination matching design, outcome-agnostic checks and explicit unresolved independent-calibration limitation."
+  "v41_status": "Revision 41 was prospectively frozen, executed, and audited; auditor identified empty calibration registry, zero physical genomic variance fallback, wrong deterministic zero rule, and validation gaps.",
+  "v42_freeze_time_utc": "2026-12-26T22:04:47Z",
+  "v42_status": "Revision 42 prospectively freezes independent published clade calibration (mutation CI, recombination map means, Ne/Nc range), physical G cap at aligned bases, deterministic zero-rule lower tail, and stratified outcome-agnostic checks."
 }

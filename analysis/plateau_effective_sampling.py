@@ -1898,14 +1898,43 @@ def _block_deletion_cohorts(primary, directions):
     return pd.DataFrame(rows)
 
 
-def _neutral_growth_sensitivity(primary):
-    """Model-relative neutral-growth sensitivity with explicit G validity and conditional p."""
+def _conditional_lower_tail_probability(obs_sd, between_pred, scale, dfree, ssx, alpha):
+    """Conditional lower-tail probability for a census-dependent Gaussian null."""
     from scipy.stats import ncx2
+    if scale > 0:
+        stat = float(dfree * obs_sd * obs_sd / scale)
+        ncparam = float((alpha ** 2) * ssx / scale)
+        return float(ncx2.cdf(stat, dfree, ncparam))
+    # Deterministic predicted dispersion: lower tail is one when prediction <= observed.
+    return 1.0 if between_pred <= obs_sd else 0.0
+
+
+def _neutral_growth_sensitivity(primary):
+    """Independent-calibrated neutral-growth sensitivity with bounded genomic precision."""
+    from scipy.stats import ncx2
+    cal_path = OUT / "stage1_neutral_calibration.tsv"
+    cal = pd.read_csv(cal_path, sep="\t")
+    registry = _load_independence_registry()
+    if not _lineage_valid(cal, ["value"], registry,
+                          ["parameter", "clade", "ci_low", "ci_high"]):
+        raise ValueError("neutral calibration lineage validation failed")
+    def vals(param):
+        z = cal[cal["parameter"] == param]["value"].astype(float).to_numpy()
+        return sorted(set(float(v) for v in z if np.isfinite(v)))
+    recomb_values = vals("recomb_cM_per_Mb")
+    ne_values = sorted(set(float(v) for v in cal.loc[
+        cal["parameter"].astype(str).str.startswith("Ne_over_Nc"), "value"].astype(float)
+        if np.isfinite(float(v))))
+    mut = cal[cal["parameter"] == "mutation_per_generation"].copy()
+    sigmas = []
+    for _, mr in mut.iterrows():
+        lo = float(mr["ci_low"]); hi = float(mr["ci_high"])
+        if np.isfinite(lo) and np.isfinite(hi) and lo > 0 and hi > lo:
+            sigmas.append((np.log10(hi) - np.log10(lo)) / (2.0 * 1.96))
+    # Global 40-fold across-vertebrate variation reported in the same source.
+    sigmas.append(np.log10(40.0) / (2.0 * 1.96))
+    sigmas = sorted(set(round(float(x), 8) for x in sigmas))
     alphas = (0.0, 0.1, 0.2, 0.5, 1.0)
-    recomb = (0.1, 1.0, 4.0)
-    ne_ratios = (0.001, 0.01, 1.0)
-    demog = (0.1, 1.0, 10.0)
-    sig_mu = (0.0, 0.05, 0.1, 0.2)
     rows = []
     for mask, df in primary.items():
         for th in (1e9, 1e10):
@@ -1920,50 +1949,50 @@ def _neutral_growth_sensitivity(primary):
             dfree = len(sub) - 1
             ssx = float(np.sum((x - x.mean()) ** 2))
             for alpha in alphas:
-                for r in recomb:
+                for r in recomb_values:
                     M = r * (aligned / 1e6) * 0.01
-                    for nr in ne_ratios:
-                        for dscale in demog:
-                            Ne = nr * dscale * nc
-                            G_raw = 1.0 + 4.0 * Ne * M
-                            exceeds = (G_raw > aligned) | ~np.isfinite(G_raw) | ~np.isfinite(aligned) | (aligned <= 0)
-                            n_exceed = int(np.sum(exceeds))
-                            valid = bool(n_exceed == 0)
-                            med_G = float(np.nanmedian(G_raw)) if np.isfinite(G_raw).any() else np.nan
-                            geneal_sd = (1.0 / (np.log(10.0) * np.sqrt(G_raw))) if valid else np.full(len(G_raw), np.nan)
-                            med_geneal = float(np.nanmedian(geneal_sd)) if valid else np.nan
-                            for smu in sig_mu:
-                                between_pred = float(np.sqrt((alpha * lnc_sd) ** 2 + smu ** 2))
-                                scale = smu * smu + (med_geneal ** 2 if valid else 0.0)
-                                if scale > 0:
-                                    stat = float(dfree * obs_sd * obs_sd / scale)
-                                    ncparam = float((alpha ** 2) * ssx / scale)
-                                    p_low = float(ncx2.cdf(stat, dfree, ncparam))
-                                else:
-                                    p_low = 1.0 if (alpha == 0 and obs_sd == 0) else 0.0
-                                total_pred = (float(np.sqrt(between_pred ** 2 + med_geneal ** 2))
-                                              if valid else np.nan)
-                                rows.append(dict(
-                                    mask=mask, census_threshold=th, alpha=alpha,
-                                    recomb_cM_per_Mb=r, Ne_over_Nc=nr,
-                                    demography_scale=dscale, sigma_mu_log10=smu,
-                                    n_high=len(sub), observed_log10_sd=obs_sd,
-                                    high_log10_nc_sd=lnc_sd,
-                                    median_genealogical_G=med_G,
-                                    n_high_G_exceeds_aligned=n_exceed,
-                                    fraction_high_G_exceeds_aligned=float(n_exceed / len(sub)),
-                                    genomic_precision_valid=valid,
-                                    predicted_genomic_log10_sd=med_geneal,
-                                    predicted_between_species_log10_sd=between_pred,
-                                    predicted_total_log10_sd=total_pred,
-                                    conditional_lower_tail_p=p_low,
-                                    compatible_at_alpha05=bool(np.isfinite(p_low) and p_low >= 0.05),
-                                    note=("model-relative neutral recombination/demography sensitivity; "
-                                          "conditional noncentral chi-square given observed censuses; "
-                                          "no independent empirical mutation/demography calibration; "
-                                          "genomic precision undefined where G>aligned bases")))
+                    for nr in ne_values:
+                        # No arbitrary demographic multiplier: Ne/Nc is calibrated.
+                        dscale = 1.0
+                        Ne = nr * dscale * nc
+                        G_raw = 1.0 + 4.0 * Ne * M
+                        exceeds = (G_raw > aligned) | ~np.isfinite(G_raw) | ~np.isfinite(aligned) | (aligned <= 0)
+                        n_exceed = int(np.sum(exceeds))
+                        # Physical bound: independent segments cannot exceed aligned bases.
+                        G_eff = np.minimum(G_raw, aligned)
+                        valid = bool(np.all(np.isfinite(G_eff) & (G_eff >= 1.0)))
+                        if not valid:
+                            raise ValueError("neutral G_eff invalid")
+                        geneal_sd = 1.0 / (np.log(10.0) * np.sqrt(G_eff))
+                        genomic_var = float(np.mean(geneal_sd ** 2))
+                        pred_genomic = float(np.sqrt(genomic_var))
+                        med_G = float(np.nanmedian(G_eff))
+                        for smu in sigmas:
+                            between_pred = float(np.sqrt((alpha * lnc_sd) ** 2 + smu ** 2))
+                            scale = smu * smu + genomic_var
+                            p_low = _conditional_lower_tail_probability(
+                                obs_sd, between_pred, scale, dfree, ssx, alpha)
+                            total_pred = float(np.sqrt(between_pred ** 2 + genomic_var))
+                            rows.append(dict(
+                                mask=mask, census_threshold=th, alpha=alpha,
+                                recomb_cM_per_Mb=r, Ne_over_Nc=nr,
+                                demography_scale=dscale, sigma_mu_log10=smu,
+                                n_high=len(sub), observed_log10_sd=obs_sd,
+                                high_log10_nc_sd=lnc_sd,
+                                median_genealogical_G=med_G,
+                                n_high_G_exceeds_aligned=n_exceed,
+                                fraction_high_G_exceeds_aligned=float(n_exceed / len(sub)),
+                                G_bound_applied=bool(n_exceed > 0),
+                                genomic_precision_valid=valid,
+                                predicted_genomic_log10_sd=pred_genomic,
+                                predicted_between_species_log10_sd=between_pred,
+                                predicted_total_log10_sd=total_pred,
+                                conditional_lower_tail_p=p_low,
+                                compatible_at_alpha05=bool(np.isfinite(p_low) and p_low >= 0.05),
+                                note=("independent clade-calibrated mutation/recombination/Ne:Nc sensitivity "
+                                      "(published lineage hashes); conditional noncentral chi-square; "
+                                      "G capped at aligned bases (physical bound); no arbitrary demographic multiplier")))
     return pd.DataFrame(rows)
-
 
 
 def _forecast_evidence(primary_frames):
