@@ -2175,6 +2175,34 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens, hc, registry=None
                           if cov_ok else "required data absent: coverage incomplete")))
     return out, passes
 
+def _upper_edge_mask_support_valid(upper_edge):
+    if upper_edge is None or len(upper_edge) != 2:
+        return False
+    if "mask" not in upper_edge.columns or "passes_criterion" not in upper_edge.columns:
+        return False
+    masks = ("legacy_primary", "current_paf_matched")
+    if set(upper_edge["mask"].astype(str)) != set(masks) or upper_edge["mask"].nunique() != 2:
+        return False
+    vals = list(upper_edge["passes_criterion"])
+    return bool(all(isinstance(v, (bool, np.bool_)) and not pd.isna(v) for v in vals))
+
+
+def _upper_edge_supported(upper_edge):
+    if not _upper_edge_mask_support_valid(upper_edge):
+        return False
+    return bool(all(bool(v) for v in upper_edge["passes_criterion"]))
+
+
+def _upper_edge_consistency(upper_edge):
+    if not _upper_edge_mask_support_valid(upper_edge):
+        return False
+    vals = list(upper_edge["passes_criterion"])
+    expected = ((upper_edge["calibrated_p_value"].astype(float) <= 0.05) &
+                (upper_edge["range_ratio"].astype(float) <= 0.95)).tolist()
+    return bool(all(isinstance(v, (bool, np.bool_)) and bool(v) == bool(e)
+                    for v, e in zip(vals, expected)))
+
+
 def _finite_range_decision(comp_p, src_p, int_cov, neg_frac, upper_edge):
     masks = ("legacy_primary", "current_paf_matched")
     missing = [m for m in masks if m not in comp_p or m not in src_p or
@@ -2184,13 +2212,7 @@ def _finite_range_decision(comp_p, src_p, int_cov, neg_frac, upper_edge):
         [src_p[m] for m in masks if m in src_p],
         [int_cov[m] for m in masks if m in int_cov],
         [neg_frac[m] for m in masks if m in neg_frac], 0.05, 0.50)
-    up_masks = set(upper_edge["mask"].astype(str)) if upper_edge is not None and len(upper_edge) else set()
-    uvals = list(upper_edge["passes_criterion"]) if upper_edge is not None and len(upper_edge) else []
-    bools_ok = bool(len(uvals) == len(masks) and
-                    all(isinstance(v, (bool, np.bool_)) and not pd.isna(v) for v in uvals))
-    upper_ok = bool(upper_edge is not None and len(upper_edge) == 2 and
-                    up_masks == set(masks) and upper_edge["mask"].nunique() == 2 and
-                    bools_ok and all(bool(v) for v in uvals))
+    upper_ok = _upper_edge_supported(upper_edge)
     persist_ok = bool(persist_base and upper_ok and len(missing) == 0)
     return dict(persist_ok=persist_ok, persist_base=bool(persist_base),
                 upper_ok=upper_ok, missing_masks=missing,
@@ -2615,13 +2637,30 @@ def main():
     phylo_sens_resid_types = set(phylo_sens.get("resid_type", pd.Series(dtype=str)))
     phylo_pic_methods = set(phylo_pic.get("pic_method", pd.Series(dtype=str)))
     phylo_pic_slopes = [float(v) for v in phylo_pic.get("pic_slope_logNc", pd.Series(dtype=float))]
+    # Independently verify PIC slope/residual SD from exported contrasts; no sign requirement.
+    pic_numeric_ok = False
+    try:
+        con = pd.read_csv(OUT / "stage1_phylogeny_high_contrasts.tsv", sep="\t")
+        pic_numeric_ok = len(phylo_pic) == 2 and len(con) > 0
+        for _, pr in phylo_pic.iterrows():
+            sub = con[con["mask"] == pr["mask"]]
+            px = sub["px"].to_numpy(float); py = sub["py"].to_numpy(float)
+            if len(px) < 2 or np.sum(px * px) <= 0:
+                pic_numeric_ok = False; break
+            slope = float(np.sum(px * py) / np.sum(px * px))
+            resid = py - slope * px
+            if (abs(slope - float(pr["pic_slope_logNc"])) > 1e-10 or
+                abs(float(np.std(resid, ddof=1)) - float(pr["pic_resid_sd"])) > 1e-10):
+                pic_numeric_ok = False; break
+    except Exception:
+        pic_numeric_ok = False
     phylo_ok = bool(len(phylo_sens) >= 4 and len(phylo_pic) >= 2 and
                     phylo_high_n == 9 and phylo_pic_n == 9 and
                     phylo_sens_resid_types == {"response"} and
                     any("named" in str(x).lower() for x in phylo_pic_methods) and
                     phylo_sens[["low_resid_sd", "high_resid_sd"]].notna().all().all() and
                     phylo_pic[["pic_slope_logNc", "pic_resid_sd"]].notna().all().all() and
-                    len(phylo_pic_slopes) > 0 and all(v > 0 for v in phylo_pic_slopes))
+                    len(phylo_pic_slopes) > 0 and pic_numeric_ok)
     null_boot_cols = {"residual_bootstrap_trend", "var_ratio_residual_ci_low_trend_fixed",
                       "var_ratio_residual_ci_high_trend_fixed"}
     null_boot_ok = bool(null_boot_cols.issubset(set(null.columns)) and
@@ -2854,13 +2893,11 @@ def main():
         forecast_evidence_rows=len(forecast_ev),
         individual_variance_rows=len(indiv_sens),
         upper_edge_rows=len(upper_edge),
-        upper_edge_supported=bool(len(upper_edge)==2 and upper_edge["passes_criterion"].all()),
-        upper_edge_supported_by_mask={str(r["mask"]): bool(r["passes_criterion"])
-                                      for _, r in upper_edge.iterrows()},
-        upper_edge_support_consistency=bool(len(upper_edge)==2 and
-                                            (upper_edge["passes_criterion"] ==
-                                             ((upper_edge["calibrated_p_value"] <= 0.05) &
-                                              (upper_edge["range_ratio"] <= 0.95))).all()),
+        upper_edge_supported=_upper_edge_supported(upper_edge),
+        upper_edge_supported_by_mask=({str(r["mask"]): bool(r["passes_criterion"])
+                                      for _, r in upper_edge.iterrows()}
+                                     if _upper_edge_mask_support_valid(upper_edge) else {}),
+        upper_edge_support_consistency=_upper_edge_consistency(upper_edge),
         upper_edge_power_rows=len(upper_power),
         forecast_10e7_total_median_legacy=int(forecast_ev[(forecast_ev["holdout_group"]=="nc_ge_1e7")&(forecast_ev["mask"]=="legacy_primary")&(forecast_ev["census_threshold"]==1e9)&(forecast_ev["component"]=="pi_total")].n_exceed.iloc[0]) if len(forecast_ev) else None,
         rejection_scope_rows=len(rejection),
@@ -2907,13 +2944,11 @@ def main():
         individual_variance_sensitivity=bool(len(indiv_sens)==32 and
                                               (indiv_sens.loc[indiv_sens["feasible_scenario"], "latent_species_sd"]>=0).all() and
                                               indiv_sens.loc[~indiv_sens["feasible_scenario"], "latent_species_sd"].isna().all()),
-        upper_edge_sensitivity=bool(len(upper_edge)==2 and
+        upper_edge_sensitivity=bool(_upper_edge_mask_support_valid(upper_edge) and
+                                    _upper_edge_consistency(upper_edge) and
                                     upper_edge[["upper_edge_shortfall","lower_tail_elevation","range_ratio",
                                                 "calibrated_p_value","calibrated_null_T_q95",
                                                 "validation_false_support_rate"]].notna().all().all() and
-                                    (upper_edge["passes_criterion"] ==
-                                     ((upper_edge["calibrated_p_value"] <= 0.05) &
-                                      (upper_edge["range_ratio"] <= 0.95))).all() and
                                     len(upper_power) > 0),
     )
     (OUT / "stage1_validation.json").write_text(json.dumps(val, indent=2))

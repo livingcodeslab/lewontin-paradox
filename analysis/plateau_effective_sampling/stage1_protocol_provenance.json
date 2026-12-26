@@ -150,5 +150,7 @@
   "v31_freeze_time_utc": "2026-12-26T20:50:44Z",
   "v31_status": "Revision 31 was prospectively frozen at 2026-12-26T20:50:44Z, executed, and independently audited; auditor identified NaN upper-edge bools passing, remaining fixed observed p-value checks/PIC threshold, and decision checks calling production helper.",
   "v32_freeze_time_utc": "2026-12-26T20:55:50Z",
-  "v32_status": "Revision 32 prospectively freezes explicit nonmissing Boolean upper-edge support per mask, independent source-table decision reconstruction and empirical p-value recomputation in checks, contrast-export PIC verification without fixed slope threshold, removal of fixed observed p-value report checks, and reconciled calibration numbers."
+  "v32_status": "Revision 32 was prospectively frozen at 2026-12-26T20:55:50Z, executed, and independently audited; auditor identified main-validation upper-edge bool/mask bypass and PIC positive-slope validation dependency.",
+  "v33_freeze_time_utc": "2026-12-26T21:00:42Z",
+  "v33_status": "Revision 33 prospectively freezes shared production upper-edge mask/boolean helpers used by validation and decision code, production-helper synthetic tests in checks, and direction-agnostic PIC numerical verification via exported contrasts."
 }

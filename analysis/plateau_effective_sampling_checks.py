@@ -1198,6 +1198,20 @@ def main():
     assert _indep_dec(good_comp, good_src, good_cov, good_neg, ue_nan) is False
     assert _indep_dec({"legacy_primary": 0.01}, good_src, good_cov, good_neg, ue_good) is False
     assert _indep_dec({"legacy_primary": 0.2, "current_paf_matched": 0.01}, good_src, good_cov, good_neg, ue_good) is False
+    # Exercise production decision/validation helpers directly (including NaN/duplicate/int).
+    prod_pos = ses._finite_range_decision(good_comp, good_src, good_cov, good_neg, ue_good)
+    assert prod_pos["persist_ok"] is True and prod_pos["test_status"] == "computed_criterion_met"
+    prod_nan = ses._finite_range_decision(good_comp, good_src, good_cov, good_neg, ue_nan)
+    assert prod_nan["persist_ok"] is False
+    prod_dup = ses._finite_range_decision(good_comp, good_src, good_cov, good_neg, ue_dup)
+    assert prod_dup["persist_ok"] is False
+    ue_int = pd.DataFrame([dict(mask="legacy_primary", passes_criterion=1),
+                           dict(mask="current_paf_matched", passes_criterion=1)])
+    assert ses._upper_edge_mask_support_valid(ue_int) is False
+    assert ses._upper_edge_supported(ue_int) is False
+    assert ses._upper_edge_mask_support_valid(ue_nan) is False
+    assert ses._upper_edge_mask_support_valid(ue_dup) is False
+    assert ses._upper_edge_supported(ue_good) is True
     # Every serialized mechanism criterion must match actual tracked source availability.
     tracked = set(subprocess.check_output(["git", "ls-files"], cwd=str(ROOT), text=True).splitlines())
     source_map = {
@@ -1339,11 +1353,12 @@ def main():
     assert "prospectively" in prov["v30_status"].lower()
     assert "prospectively" in prov["v31_status"].lower()
     assert "prospectively" in prov["v32_status"].lower()
+    assert "prospectively" in prov["v33_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline") and prov.get("v25_timeline") and prov.get("v26_timeline")
     assert prov.get("v28_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 32
+    assert design["revision"] == 33
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1394,7 +1409,7 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 32" in report.lower()
+    assert "revision 33" in report.lower()
     assert "individual" in report.lower() and "upper-edge" in report.lower()
     assert "additive" in report.lower() and "lower-tail" in report.lower()
     assert "infeasible" in report.lower()
@@ -1404,13 +1419,14 @@ def main():
     assert "4.9865" in report or "0.049865" in report
     assert "3.801" in report or "0.03801" in report
     assert "outcome-agnostic" in report.lower() or "outcome agnostic" in report.lower()
+    assert "contrast" in report.lower() and "nonmissing" in report.lower()
     assert "species-specific" in report.lower() or "species-level" in report.lower()
     assert "29/30" in report
     assert "9/9" in report and "5/5" in report and "8/9" in report
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v32 effective-sampling checks PASS")
+    print("stage1 v33 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

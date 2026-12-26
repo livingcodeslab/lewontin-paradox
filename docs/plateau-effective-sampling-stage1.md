@@ -1,4 +1,4 @@
-# Stage 1 (revision 32): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 33): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 32 is the current frozen protocol
+audit rejections. Revision 33 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 32 prospectively
+is classified as an inspected corrective analysis; revision 33 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -669,6 +669,15 @@ fixed observed p-value and PIC-slope thresholds were removed from validation
 checks, and calibration numbers are reconciled everywhere as 5.073%/4.9865%
 marginal and 3.801% simultaneous.
 
+**Revision 33 strict upper-edge Boolean validation and direction-agnostic PIC
+checks.** A shared production helper enforces exactly two distinct required
+masks and explicit nonmissing Boolean `passes_criterion` values in finite-range
+and validation fields; NaN, duplicate-mask and integer support values fail.
+Checks exercise these production helpers directly alongside independent
+source-table reconstruction. PIC validation requires independently recomputed
+contrast slopes and residual SDs but no positive-slope requirement; observed
+slope signs are reported, not gates.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -728,7 +737,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 32; superseded v1-v31 retained; provenance in
+(revision 33; superseded v1-v32 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
