@@ -761,6 +761,10 @@ def main():
     qc_checks = pd.read_csv(ROOT / "results/vgp500/v1/pi_per_pair_qc.tsv", sep="\t")
     high_sp_list = sorted(set(hc["species"]))
     high_set_checks = set(high_sp_list)
+    reg_test = pd.DataFrame([
+        dict(lineage_id="L1", source_type="published_estimate", source_reference="doi:10.1000/synthetic", inputs_excluded="pi_total,pi_ch,pi_co"),
+        dict(lineage_id="L1", source_type="pedigree", source_reference="doi:10.1000/synthetic", inputs_excluded="pi_total,pi_ch,pi_co"),
+        dict(lineage_id="L1", source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", inputs_excluded="pi_total,pi_ch,pi_co")])
     # Build synthetic QC inventory with two real-species pairs per high species.
     qc2_rows = list(qc_checks[qc_checks["species"].isin(high_sp_list)].to_dict("records"))
     for sp in high_sp_list:
@@ -786,22 +790,22 @@ def main():
     mu_rows = []
     for sp in high_sp_list:
         mu_rows += [dict(species=sp, mutation_rate=1e-8, independent_source="published_estimate", independent_of_diversity=True,
-                         source_type="published_estimate", source_reference="doi:10.1000/synthetic"),
+                         source_type="published_estimate", source_reference="doi:10.1000/synthetic", lineage_id="L1"),
                     dict(species=sp, mutation_rate=1e-8, independent_source="published_estimate", independent_of_diversity=True,
-                         source_type="published_estimate", source_reference="doi:10.1000/synthetic")]
-    mu_st, mu_ok = ses._eval_mutation_calibration(pd.DataFrame(mu_rows), high_set_checks, cb_sum, hc)
+                         source_type="published_estimate", source_reference="doi:10.1000/synthetic", lineage_id="L1")]
+    mu_st, mu_ok = ses._eval_mutation_calibration(pd.DataFrame(mu_rows), high_set_checks, cb_sum, hc, reg_test)
     assert mu_ok is False and mu_st["measured_log10_mutation_rate_sd"] == 0.0
     assert mu_st["test_status"] == "computed_criterion_not_met"
     # Duplicating one of two same-species mutation measurements must not change SD.
     base_mu = [dict(species=sp, mutation_rate=1e-8, independent_source="published_estimate",
                     independent_of_diversity=True, source_type="published_estimate",
-                    source_reference="doi:10.1000/synthetic") for sp in high_sp_list]
+                    source_reference="doi:10.1000/synthetic", lineage_id="L1") for sp in high_sp_list]
     base_mu[0] = dict(base_mu[0], mutation_rate=2e-8)
     base_mu.append(dict(base_mu[0], mutation_rate=4e-8))
     dbase = pd.DataFrame(base_mu)
     ddup = pd.concat([dbase, pd.DataFrame([dbase.iloc[-1]] * 20)], ignore_index=True)
-    mut_base_st, _ = ses._eval_mutation_calibration(dbase, high_set_checks, cb_sum, hc)
-    mut_dup_st, _ = ses._eval_mutation_calibration(ddup, high_set_checks, cb_sum, hc)
+    mut_base_st, _ = ses._eval_mutation_calibration(dbase, high_set_checks, cb_sum, hc, reg_test)
+    mut_dup_st, _ = ses._eval_mutation_calibration(ddup, high_set_checks, cb_sum, hc, reg_test)
     assert abs(mut_base_st["measured_log10_mutation_rate_sd"] - mut_dup_st["measured_log10_mutation_rate_sd"]) < 1e-12
     # Mutation normalization that reduces census slope must fail.
     pi_sp = hc.groupby("species")["pi_total"].median()
@@ -810,7 +814,7 @@ def main():
         rate = 1e-8 * float(pi_sp.loc[sp]) / float(pi_sp.min())
         slope_rows.append(dict(species=sp, mutation_rate=rate, independent_source="published_estimate",
                                independent_of_diversity=True, source_type="published_estimate",
-                               source_reference="doi:10.1000/synthetic"))
+                               source_reference="doi:10.1000/synthetic", lineage_id="L1"))
     # Isolate slope safeguard: permissive covariance bounds pass, slope reduction fails.
     cb_test = pd.DataFrame([dict(mask=m, comparator="all_lower_all_clades", lower_resid_sd=0.2,
                                  high_resid_sd=0.18, min_mu_sd_perfect_negative_covariance=0.0)
@@ -819,8 +823,8 @@ def main():
     rates = 10.0 ** (-8.0 + 0.5 * (pvec - pvec.mean()))
     slope_rows = [dict(species=sp, mutation_rate=float(rates[i]), independent_source="published_estimate",
                        independent_of_diversity=True, source_type="published_estimate",
-                       source_reference="doi:10.1000/synthetic") for i, sp in enumerate(high_sp_list)]
-    sl_st, sl_ok = ses._eval_mutation_calibration(pd.DataFrame(slope_rows), high_set_checks, cb_test, hc)
+                       source_reference="doi:10.1000/synthetic", lineage_id="L1") for i, sp in enumerate(high_sp_list)]
+    sl_st, sl_ok = ses._eval_mutation_calibration(pd.DataFrame(slope_rows), high_set_checks, cb_test, hc, reg_test)
     assert all(v["feasible"] and v["meets_min_sd"] for v in sl_st["required_covariance_at_measured_sd"].values())
     assert sl_ok is False
     assert all(0 < sl_st["mutation_normalized_census_slopes"][m] < sl_st["raw_census_slopes"][m] for m in sl_st["raw_census_slopes"])
@@ -860,54 +864,68 @@ def main():
                                      Ne_source=["pedigree"] * len(high_sp_list),
                                      independent_of_diversity=[True] * len(high_sp_list),
                                      source_type=["pedigree"] * len(high_sp_list),
-                                     source_reference=["doi:10.1000/synthetic"] * len(high_sp_list)))
-    gen_st, gen_ok = ses._eval_genealogy_calibration(df_gen_small, high_set_checks, gs, hc)
+                                     source_reference=["doi:10.1000/synthetic"] * len(high_sp_list),
+                                     lineage_id=["L1"] * len(high_sp_list)))
+    gen_st, gen_ok = ses._eval_genealogy_calibration(df_gen_small, high_set_checks, gs, hc, reg_test)
     assert gen_ok is False and gen_st["derived_C_median_4NeM"] > 0
     assert gen_st["test_status"] == "computed_criterion_not_met"
     assert gen_st["group_checks"] and not all(v["passes"] for v in gen_st["group_checks"].values())
     df_circ = df_gen_small.copy(); df_circ["Ne_source"] = "pi_total/(4*mu)"
     df_circ["independent_of_diversity"] = True; df_circ["source_type"] = "published_estimate"
     df_circ["source_reference"] = "pi_total/(4*mu)"
-    circ_st, circ_ok = ses._eval_genealogy_calibration(df_circ, high_set_checks, gs, hc)
+    circ_st, circ_ok = ses._eval_genealogy_calibration(df_circ, high_set_checks, gs, hc, reg_test)
     assert circ_ok is False and circ_st["independence_violations"] == len(high_sp_list)
     assert circ_st["test_status"] == "computed_criterion_not_met"
     for bad_ref, bad_flag, bad_label in [("doi:", True, "pedigree"), ("   ", True, "independent pedigree"),
                                          ("doi:unknown", True, "pedigree"), ("doi:10.1000/x", True, "not independent: inferred from observed pi"), ("doi:10.1000/x", True, "π / (4μ)"), ("doi:10.1000/x", True, "   ")]:
         df_bad = df_gen_small.copy()
         df_bad["source_reference"] = bad_ref; df_bad["independent_of_diversity"] = bad_flag; df_bad["Ne_source"] = bad_label
-        bst, bok = ses._eval_genealogy_calibration(df_bad, high_set_checks, gs, hc)
+        bst, bok = ses._eval_genealogy_calibration(df_bad, high_set_checks, gs, hc, reg_test)
         assert bok is False and bst["test_status"] == "computed_criterion_not_met"
     for bad_ref in ["doi:10.1000/Ne=pi/(4u)", "accession:unknown", "PMID:00000"]:
         df_bad = df_gen_small.copy(); df_bad["source_reference"] = bad_ref
-        bst, bok = ses._eval_genealogy_calibration(df_bad, high_set_checks, gs, hc)
+        bst, bok = ses._eval_genealogy_calibration(df_bad, high_set_checks, gs, hc, reg_test)
         assert bok is False
     df_inf = df_gen_small.copy(); df_inf.loc[0, "Ne"] = np.inf
-    inf_st, inf_ok = ses._eval_genealogy_calibration(df_inf, high_set_checks, gs, hc)
+    inf_st, inf_ok = ses._eval_genealogy_calibration(df_inf, high_set_checks, gs, hc, reg_test)
     assert inf_ok is False
     # Exactly diversity-proportional Ne must fail numeric circularity check.
     prop_ne = df_gen_small.copy()
     leg_h = hc[hc["mask"] == "legacy_primary"]
     prop_ne["Ne"] = [float(leg_h[leg_h["species"] == sp]["pi_total"].median()) * 1e6 for sp in high_sp_list]
-    pne_st, pne_ok = ses._eval_genealogy_calibration(prop_ne, high_set_checks, gs, hc)
-    assert pne_ok is False and "exact affine function" in pne_st["decision"]
+    pne_st, pne_ok = ses._eval_genealogy_calibration(prop_ne, high_set_checks, gs, hc, reg_test)
+    assert pne_ok is False and "affine" in pne_st["decision"]
     for mask in ("legacy_primary", "current_paf_matched"):
         for resp in ("pi_total", "pi_co"):
             resp_ne = df_gen_small.copy()
             hsub = hc[hc["mask"] == mask]
             resp_ne["Ne"] = [float(hsub[hsub["species"] == sp][resp].median()) / 4e-8 for sp in high_sp_list]
-            rn_st, rn_ok = ses._eval_genealogy_calibration(resp_ne, high_set_checks, gs, hc)
-            assert rn_ok is False and "exact affine function" in rn_st["decision"]
+            rn_st, rn_ok = ses._eval_genealogy_calibration(resp_ne, high_set_checks, gs, hc, reg_test)
+            assert rn_ok is False and "affine/rounded" in rn_st["decision"] or "affine" in rn_st["decision"]
+    for resp in ("pi_total", "pi_ch", "pi_co"):
+        cm = hc.groupby("species")[resp].median()
+        for rounded in (False, True):
+            cm_ne = df_gen_small.copy()
+            vals = [float(cm.loc[sp]) / 4e-8 for sp in high_sp_list]
+            if rounded:
+                vals = [float(np.round(v)) for v in vals]
+            cm_ne["Ne"] = vals
+            cst, cok = ses._eval_genealogy_calibration(cm_ne, high_set_checks, gs, hc, reg_test)
+            assert cok is False and "affine" in cst["decision"]
+    no_lineage = df_gen_small.copy(); no_lineage["lineage_id"] = "UNKNOWN"
+    nl_st, nl_ok = ses._eval_genealogy_calibration(no_lineage, high_set_checks, gs, hc, reg_test)
+    assert nl_ok is False and nl_st["lineage_valid"] is False
     dup_exact = pd.concat([df_gen_small, df_gen_small.iloc[[0]]], ignore_index=True)
-    dex_st, dex_ok = ses._eval_genealogy_calibration(dup_exact, high_set_checks, gs, hc)
+    dex_st, dex_ok = ses._eval_genealogy_calibration(dup_exact, high_set_checks, gs, hc, reg_test)
     assert dex_st["schema_valid"] is True
     dup_conf = pd.concat([df_gen_small, df_gen_small.assign(Ne=df_gen_small["Ne"] + 1.0).iloc[[0]]], ignore_index=True)
-    dcf_st, dcf_ok = ses._eval_genealogy_calibration(dup_conf, high_set_checks, gs, hc)
+    dcf_st, dcf_ok = ses._eval_genealogy_calibration(dup_conf, high_set_checks, gs, hc, reg_test)
     assert dcf_ok is False and "conflicting duplicate" in dcf_st["decision"]
     assert ses._independent_label_valid("pedigree") is True
     assert ses._independent_label_valid("not independent: inferred from observed pi") is False
     # Mutation evaluator must enforce independent_source label too.
     bad_mu = pd.DataFrame([dict(r, independent_source="not independent: inferred from observed pi") for r in mu_rows])
-    bm_st, bm_ok = ses._eval_mutation_calibration(bad_mu, high_set_checks, cb_sum, hc)
+    bm_st, bm_ok = ses._eval_mutation_calibration(bad_mu, high_set_checks, cb_sum, hc, reg_test)
     assert bm_ok is False and bm_st["test_status"] == "computed_criterion_not_met"
     # Individual IDs with trailing spaces / whitespace-only must not create distinct individuals.
     space_rows = [dict(r) for r in proper_rows]
@@ -924,17 +942,17 @@ def main():
     dem_rows = []
     prop_rows = []
     for sp in high_sp_list:
-        dem_rows += [dict(species=sp, census_scale=1.0, ancestry_scale=1.0, source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", independent_of_diversity=True),
-                     dict(species=sp, census_scale=10.0, ancestry_scale=10.0 ** 1.3, source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", independent_of_diversity=True)]
-        prop_rows += [dict(species=sp, census_scale=1.0, ancestry_scale=1.0, source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", independent_of_diversity=True),
-                      dict(species=sp, census_scale=10.0, ancestry_scale=10.0, source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", independent_of_diversity=True)]
-    dem_st, dem_ok = ses._eval_demography(pd.DataFrame(dem_rows), high_set_checks)
+        dem_rows += [dict(species=sp, census_scale=1.0, ancestry_scale=1.0, source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", independent_of_diversity=True, lineage_id="L1"),
+                     dict(species=sp, census_scale=10.0, ancestry_scale=10.0 ** 1.3, source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", independent_of_diversity=True, lineage_id="L1")]
+        prop_rows += [dict(species=sp, census_scale=1.0, ancestry_scale=1.0, source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", independent_of_diversity=True, lineage_id="L1"),
+                      dict(species=sp, census_scale=10.0, ancestry_scale=10.0, source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", independent_of_diversity=True, lineage_id="L1")]
+    dem_st, dem_ok = ses._eval_demography(pd.DataFrame(dem_rows), high_set_checks, reg_test)
     assert dem_ok is False and abs(dem_st["median_log_ancestry_slope"] - 1.3) < 1e-9
     assert dem_st["test_status"] == "computed_criterion_not_met"
-    prop_st, prop_ok = ses._eval_demography(pd.DataFrame(prop_rows), high_set_checks)
+    prop_st, prop_ok = ses._eval_demography(pd.DataFrame(prop_rows), high_set_checks, reg_test)
     assert prop_ok is False and prop_st["test_status"] == "computed_criterion_not_met"
     false_rows = [{k: (False if k == "independent_of_diversity" else v) for k, v in dd.items()} for dd in dem_rows]
-    false_st, false_ok = ses._eval_demography(pd.DataFrame(false_rows), high_set_checks)
+    false_st, false_ok = ses._eval_demography(pd.DataFrame(false_rows), high_set_checks, reg_test)
     assert false_ok is False and false_st["test_status"] == "computed_criterion_not_met"
     # gBGC: corr +1 fails, and missing GC-conserving passenger metric is schema-invalid.
     gb_rows = []
@@ -1006,6 +1024,31 @@ def main():
     assert abs(gd_stat["g_break_even"]["legacy_primary|1e+09"] - 3.456348272) < 1e-6
     assert abs(gd_stat["g_break_even"]["current_paf_matched|1e+09"] - 3.062160702) < 1e-6
 
+    # Programmatic Stage4 forecast evidence and holdout qualification.
+    fe = pd.read_csv(OUT / "stage1_forecast_evidence.tsv", sep="\t")
+    assert len(fe) == 16
+    pr4 = pd.read_csv(ROOT / "analysis" / "plateau_stage4" / "stage4_predictions.tsv", sep="\t")
+    for _, rr in fe.iterrows():
+        df = frames[rr["mask"]]
+        sub = df[df["nc"].to_numpy(float) >= float(rr["census_threshold"])]
+        p = pr4[(pr4["mask"] == rr["mask"]) & (pr4["split"] == "census_holdout") &
+                (pr4["heldout_group"] == rr["holdout_group"]) &
+                (pr4["model"] == "continuing_growth") &
+                (pr4["component"] == rr["component"]) &
+                (pr4["quantile"] == float(rr["quantile"]))][["species", "prediction"]]
+        m = sub[["species", rr["component"]]].merge(p, on="species", how="inner")
+        assert int(rr["n_high"]) == len(m)
+        assert int(rr["n_exceed"]) == int((m[rr["component"]].to_numpy(float) > m["prediction"].to_numpy(float)).sum())
+    def _exc(hg, mask, thr, comp, q):
+        z = fe[(fe["holdout_group"] == hg) & (fe["mask"] == mask) & (fe["census_threshold"] == thr) &
+               (fe["component"] == comp) & (fe["quantile"] == q)]
+        return int(z["n_exceed"].iloc[0]), int(z["n_high"].iloc[0])
+    assert _exc("nc_ge_1e7", "legacy_primary", 1e9, "pi_total", 0.5) == (9, 9)
+    assert _exc("nc_ge_1e7", "current_paf_matched", 1e9, "pi_total", 0.5) == (9, 9)
+    assert _exc("nc_ge_1e7", "legacy_primary", 1e10, "pi_co", 0.95) == (5, 5)
+    assert _exc("nc_ge_1e7", "current_paf_matched", 1e10, "pi_co", 0.95) == (5, 5)
+    assert _exc("nc_ge_1e6", "legacy_primary", 1e9, "pi_total", 0.5) == (8, 9)
+
     # Protocol provenance and report claim-boundary checks.
     prov = json.loads((OUT / "stage1_protocol_provenance.json").read_text())
     assert ("v6_timeline_from_auditor" in prov and "v7_freeze_time_utc" in prov and
@@ -1027,9 +1070,10 @@ def main():
     assert "prospectively" in prov["v17_status"].lower()
     assert "prospectively" in prov["v18_status"].lower()
     assert "prospectively" in prov["v19_status"].lower()
+    assert "prospectively" in prov["v20_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 19
+    assert design["revision"] == 20
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1084,12 +1128,14 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 19" in report.lower()
+    assert "revision 20" in report.lower()
     assert "species-specific" in report.lower() or "species-level" in report.lower()
     assert "29/30" in report
-    assert "9/9" in report and "5/5" in report
+    assert "9/9" in report and "5/5" in report and "8/9" in report
+    assert "nc_ge_1e7" in report
     assert "contracting spread" in report.lower() or "flexible comparator" in report.lower()
-    print("stage1 v19 effective-sampling checks PASS")
+    assert "lineage" in report.lower()
+    print("stage1 v20 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

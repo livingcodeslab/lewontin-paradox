@@ -139,6 +139,8 @@
   "high_census_interval_coverage": [
     0.2222222222222222
   ],
+  "forecast_evidence_rows": 16,
+  "forecast_10e7_total_median_legacy": 9,
   "rejection_scope_rows": 6,
   "passes": {
     "mapped_all": true,
@@ -170,6 +172,7 @@
     "individual_criterion_test": true,
     "protocol_provenance": true,
     "reproduction_instructions": true,
-    "precision_scaling_complete": true
+    "precision_scaling_complete": true,
+    "forecast_evidence": true
   }
 }

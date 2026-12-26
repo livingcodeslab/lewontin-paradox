@@ -1,0 +1,17 @@
+holdout_group	mask	census_threshold	component	quantile	n_high	n_exceed	fraction_exceed	qualification
+nc_ge_1e7	legacy_primary	1000000000.0	pi_total	0.5	9	9	1.0	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e7	legacy_primary	1000000000.0	pi_co	0.95	9	7	0.7777777777777778	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e7	legacy_primary	10000000000.0	pi_total	0.5	5	5	1.0	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e7	legacy_primary	10000000000.0	pi_co	0.95	5	5	1.0	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e7	current_paf_matched	1000000000.0	pi_total	0.5	9	9	1.0	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e7	current_paf_matched	1000000000.0	pi_co	0.95	9	7	0.7777777777777778	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e7	current_paf_matched	10000000000.0	pi_total	0.5	5	5	1.0	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e7	current_paf_matched	10000000000.0	pi_co	0.95	5	5	1.0	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e6	legacy_primary	1000000000.0	pi_total	0.5	9	8	0.8888888888888888	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e6	legacy_primary	1000000000.0	pi_co	0.95	9	6	0.6666666666666666	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e6	legacy_primary	10000000000.0	pi_total	0.5	5	4	0.8	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e6	legacy_primary	10000000000.0	pi_co	0.95	5	5	1.0	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e6	current_paf_matched	1000000000.0	pi_total	0.5	9	9	1.0	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e6	current_paf_matched	1000000000.0	pi_co	0.95	9	9	1.0	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e6	current_paf_matched	10000000000.0	pi_total	0.5	5	5	1.0	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration
+nc_ge_1e6	current_paf_matched	10000000000.0	pi_co	0.95	5	5	1.0	exploratory Stage4 continuing-growth census-holdout forecast; not independent neutral calibration

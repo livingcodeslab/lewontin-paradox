@@ -83,5 +83,7 @@
   "v18_freeze_time_utc": "2026-12-26T19:46:15Z",
   "v18_status": "Revision 18 was prospectively frozen at 2026-12-26T19:46:15Z, executed, and independently audited; auditor identified per-response/pi_co circular Ne bypass, duplicate-row ValueError, species phi_break copied from group, and omitted flexible-comparator/Stage3-4 evidence in rejection reassessment.",
   "v19_freeze_time_utc": "2026-12-26T19:50:42Z",
-  "v19_status": "Revision 19 prospectively freezes per-mask/response (pi_total, pi_ch, pi_co) numeric circularity checks, duplicate-row-safe genealogy calibration, species-specific phi_break_even with separate group label, and complete rejection reassessment including flexible comparator contracting spread, 29/30 GC-conserving loss deterioration, and 9/9 total-median/5/5 GC-conserving q95 exceedances."
+  "v19_status": "Revision 19 was prospectively frozen at 2026-12-26T19:50:42Z, executed, and independently audited; auditor identified cross-mask/rounded circular calibration bypass, missing auditable lineage registry, and forecast evidence needing split qualification/programmatic reproduction.",
+  "v20_freeze_time_utc": "2026-12-26T19:55:48Z",
+  "v20_status": "Revision 20 prospectively freezes cross-mask plus per-mask/per-response affine/rounded circularity checks, auditable lineage registry requirement, and programmatic Stage4 forecast exceedance table with explicit holdout qualification."
 }

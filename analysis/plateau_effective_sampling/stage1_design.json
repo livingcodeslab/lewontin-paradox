@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "prospective revision 19 freeze for per-mask/response circularity checks, duplicate-safe calibration, species phi_break separation, and complete rejection reassessment evidence",
+  "frozen_before": "prospective revision 20 freeze for cross-mask/rounded circularity checks, lineage registry validation, and programmatic forecast evidence table/holdout qualification",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -237,9 +237,10 @@
     "provenance_payload": "assert DOI payload excludes =/(); accession requires digit and rejects unknown; PMID nonzero; all Ne/map/mutation values finite; exact Ne proportional to observed diversity rejected",
     "slope_margin": "assert improvement margin 1e-6; regression has positive normalized slopes below raw and isolated feasible covariance",
     "species_gbreak": "assert species rows compute G_break_s=b_s*g_s/(obs_group-t_s), not group G_break",
-    "circularity": "assert exact affine proportionality to each mask pi_total/pi_ch/pi_co rejected; duplicate calibration rows handled safely",
+    "circularity": "assert cross-mask median and per-mask/response affine/rounded circular Ne rejected; lineage_id must match tracked independence registry",
     "species_phi": "assert species rows contain formula phi_break_s=(obs_group-t_s)/g_s and separate group_phi_break_even",
-    "rejection_evidence": "report includes flexible comparator contracting spread, 29/30 GC-conserving loss deterioration and 9/9 total-median/5/5 GC-conserving q95 exceedances"
+    "rejection_evidence": "report includes flexible comparator contracting spread, 29/30 GC-conserving loss deterioration and 9/9 total-median/5/5 GC-conserving q95 exceedances",
+    "forecast": "programmatically compute Stage4 exceedances for nc_ge_1e7 and nc_ge_1e6 holdouts and report qualification"
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -264,6 +265,7 @@
       "stage1_design_v16_superseded.json",
       "stage1_design_v17_superseded.json",
       "stage1_design_v18_superseded.json",
+      "stage1_design_v19_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -271,6 +273,7 @@
       "stage1_design_v8_superseded.json",
       "stage1_design_v9_superseded.json",
       "stage1_discrimination_criteria.tsv",
+      "stage1_forecast_evidence.tsv",
       "stage1_genealogical_sensitivity.tsv",
       "stage1_high_census_taxa.tsv",
       "stage1_interval_sensitivity.tsv",
@@ -300,8 +303,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 19,
-  "revision_reason": "Auditor at 67d18a7 identified per-response/pi_co circularity bypass, duplicate calibration ValueError, species phi_break copying group value, and missing material rejection evidence. Revision 19 fixes all.",
+  "revision": 20,
+  "revision_reason": "Auditor at af045d3 identified missing cross-mask/rounded circularity checks, lineage registry requirement, and holdout-qualified programmatic forecast evidence. Revision 20 fixes all.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",
