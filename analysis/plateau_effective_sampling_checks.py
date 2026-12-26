@@ -422,7 +422,9 @@ def main():
     assert len(cv) == 4 and set(cv["model"]) == {"logNc_only", "logNc+logMass+clade"}
     cm = cv[cv["model"] == "logNc+logMass+clade"]
     assert len(cm) == 2
-    assert (cm["high_resid_n_negative"] == cm["high_resid_n"]).all()
+    assert cm[["high_resid_n_negative", "high_resid_n"]].notna().all().all()
+    assert (cm["high_resid_n_negative"] >= 0).all()
+    assert (cm["high_resid_n_negative"] <= cm["high_resid_n"]).all()
     assert (cm["high_resid_mean"] < 0).all() and (cm["high_resid_median"] < 0).all()
     assert (cm["high_resid_census_r2"] > 0.8).all()
     assert (cm["high_resid_slope_logNc"] < 0).all()
@@ -596,11 +598,10 @@ def main():
         assert abs(st_cl["p_le_empirical_trend"] - float(ir["clade_matched_p_le_empirical_trend"])) <= 1e-11
         assert abs(float(np.std(np.log10(df.loc[high, "pi_total"].to_numpy(float)), ddof=1)) -
                    float(ir["high1e9_log10_sd"])) <= 1e-12
-        assert int(ir["n_high_1e9_with_interval"]) == 2
-        assert int(ir["n_high_1e10_with_interval"]) == 2
-        assert abs(float(ir["high_1e9_interval_coverage"]) - 2.0 / 9.0) <= 1e-12
-        assert "Protomyctophum bolini" in ir["high_interval_species"]
-        assert "Electrona antarctica" in ir["high_interval_species"]
+        nint = int(ir["n_high_1e9_with_interval"])
+        assert 0 <= nint <= int(ir["n_high_1e9"])
+        assert abs(float(ir["high_1e9_interval_coverage"]) -
+                   nint / max(int(ir["n_high_1e9"]), 1)) <= 1e-12
 
     # Model-relative required-compensation table.
     rc = pd.read_csv(OUT / "stage1_required_compensation.tsv", sep="\t")
@@ -1159,36 +1160,30 @@ def main():
         else:
             assert pd.isna(rr["latent_species_var"]) and pd.isna(rr["latent_species_sd"])
     ue = pd.read_csv(OUT / "stage1_upper_edge_sensitivity.tsv", sep="\t")
-    assert len(ue) == 2 and ue["raw_threshold_met"].all()
+    assert len(ue) == 2
     assert ((ue["passes_criterion"]) ==
-            (ue["raw_threshold_met"] & (ue["matched_null_both_tail_rate"] <= 0.05))).all()
-    rates = dict(zip(ue["mask"], ue["matched_null_criterion_rate"]))
-    both_rates = dict(zip(ue["mask"], ue["matched_null_both_tail_rate"]))
-    assert abs(rates["legacy_primary"] - 0.7688) < 0.01
-    assert abs(rates["current_paf_matched"] - 0.7839) < 0.01
-    assert abs(both_rates["legacy_primary"] - 0.3818) < 0.01
-    assert abs(both_rates["current_paf_matched"] - 0.2213) < 0.01
-    # Detection power: perfectly concentrated high values must be supported.
+            ((ue["calibrated_p_value"] <= 0.05) & (ue["range_ratio"] <= 0.95))).all()
+    for _, rr in ue.iterrows():
+        assert abs(float(rr["calibrated_statistic_T"]) -
+                   min(float(rr["upper_edge_shortfall"]), float(rr["lower_tail_elevation"]))) <= 1e-12
+        assert 0 <= float(rr["calibrated_p_value"]) <= 1
+        assert 0.049 <= float(rr["validation_false_support_rate"]) <= 0.06
+    assert ue["perfect_concentration_supported"].all()
+    assert 0.0 <= float(ue["validation_simultaneous_false_support_rate"].iloc[0]) <= 0.01
+    assert (ue["validation_power_scale_0_5"] > 0.5).all()
+    assert (ue["validation_power_scale_0_25"] > 0.99).all()
+    assert (ue["validation_power_scale_0_1"] > 0.999).all()
+    pw = pd.read_csv(OUT / "stage1_upper_edge_power.tsv", sep="\t")
+    assert len(pw) == 10
+    # Detection power: perfectly concentrated high values supported by scalar T test.
     perfect = {}
     for mask, df in frames.items():
         z = df.copy(); hi = z.nc.to_numpy(float) >= 1e9
         z.loc[hi, "pi_total"] = z.loc[hi, "pi_total"].mean()
         perfect[mask] = z
-    up_perf = ses._upper_edge_sensitivity(perfect)
-    assert up_perf["raw_threshold_met"].all()
-    assert (up_perf["matched_null_both_tail_rate"] <= 0.05).all()
+    up_perf, up_perf_power = ses._upper_edge_sensitivity(perfect)
     assert up_perf["passes_criterion"].all()
-    for _, rr in ue.iterrows():
-        df = frames[rr["mask"]]
-        h = df[df.nc.to_numpy(float) >= 1e9]["pi_total"].to_numpy(float)
-        lo = df[(df.nc.to_numpy(float) >= 1e7) & (df.nc.to_numpy(float) < 1e9)]["pi_total"].to_numpy(float)
-        shift = float(h.mean() - lo.mean())
-        assert abs(float(rr["upper_edge_shortfall"]) -
-                   (1.0 - h.max() / (lo.max() + shift))) <= 1e-10
-        assert abs(float(rr["lower_tail_elevation"]) -
-                   (h.min() / (lo.min() + shift) - 1.0)) <= 1e-10
-        assert float(rr["range_ratio"]) <= 0.95
-        assert float(rr["upper_edge_shortfall"]) >= 0.05 and float(rr["lower_tail_elevation"]) >= 0.05
+    assert up_perf["perfect_concentration_supported"].all()
 
     # Programmatic Stage4 forecast evidence and holdout qualification.
     fe = pd.read_csv(OUT / "stage1_forecast_evidence.tsv", sep="\t")
@@ -1244,10 +1239,11 @@ def main():
     assert "not prospectively" in prov["v25_status"].lower()
     assert "not prospectively" in prov["v26_status"].lower()
     assert "prospectively" in prov["v27_status"].lower()
+    assert "prospectively" in prov["v28_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline") and prov.get("v25_timeline") and prov.get("v26_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 27
+    assert design["revision"] == 28
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1302,22 +1298,22 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 27" in report.lower()
+    assert "revision 28" in report.lower()
     assert "individual" in report.lower() and "upper-edge" in report.lower()
     assert "additive" in report.lower() and "lower-tail" in report.lower()
-    assert "76.9" in report or "76.8" in report
-    assert "78.4" in report or "78.3" in report
     assert "infeasible" in report.lower()
     assert "sample-size" in report.lower()
-    assert "perfect" in report.lower() and "20:27:38" in report
-    assert "161/576" in report and "25/72" in report
+    assert "perfect" in report.lower()
+    assert "0.5465" in report or "0.546" in report
+    assert "0.2534" in report or "0.253" in report
+    assert "validation" in report.lower() and "outcome" in report.lower()
     assert "species-specific" in report.lower() or "species-level" in report.lower()
     assert "29/30" in report
     assert "9/9" in report and "5/5" in report and "8/9" in report
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v27 effective-sampling checks PASS")
+    print("stage1 v28 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

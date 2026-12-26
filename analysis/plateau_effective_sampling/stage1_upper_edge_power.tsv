@@ -1,0 +1,11 @@
+mask	scenario	n_sim	support_rate	threshold_T	seed
+legacy_primary	perfect_concentration	200000	1.0	0.3580359968644144	20261226
+legacy_primary	independent_null_validation	200000	0.050335	0.3580359968644144	20261226
+legacy_primary	nondegenerate_scale_0.5	200000	0.61815	0.3580359968644144	20261726
+legacy_primary	nondegenerate_scale_0.25	200000	0.999855	0.3580359968644144	20261476
+legacy_primary	nondegenerate_scale_0.1	200000	1.0	0.3580359968644144	20261326
+current_paf_matched	perfect_concentration	200000	1.0	0.3542983241156379	20261227
+current_paf_matched	independent_null_validation	200000	0.05014	0.3542983241156379	20261227
+current_paf_matched	nondegenerate_scale_0.5	200000	0.55502	0.3542983241156379	20261726
+current_paf_matched	nondegenerate_scale_0.25	200000	0.9993	0.3542983241156379	20261476
+current_paf_matched	nondegenerate_scale_0.1	200000	1.0	0.3542983241156379	20261326

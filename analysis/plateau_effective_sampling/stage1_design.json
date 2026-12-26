@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "prospective revision 27 freeze for matched-null both-tail upper-edge criterion and power test, non-inferential validation, and infeasible genealogical latent variance flags; revision-26 resample results documented as inspected exploratory",
+  "frozen_before": "prospective revision 28 freeze for calibrated scalar upper-edge p-value and power validation, outcome-agnostic validation gates, and non-contradictory upper_edge_supported fields",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -245,12 +245,14 @@
     "individual_variance": "assert table has sigma grid/max allowed and latent SD across both masks/thresholds; report no individual effect estimate",
     "upper_edge": "assert additive-shift metrics and criterion computed for both masks; report thresholds and values",
     "mechanism_finite_dedup": "assert linked selection deduplicates exact rows and rejects nonfinite metrics; gBGC requires finite passenger/exposure/share values",
-    "upper_edge_calibration": "assert sample-size-matched rates ~0.77/0.78 and both-tail ~0.38/0.22; calibrated support false; raw threshold separately reported",
+    "upper_edge_calibration": "assert empirical p-value formula, independent false-support rates near <=0.05, nondegenerate/perfect power recorded; perfect concentration supported",
     "individual_infeasible": "assert infeasible scenarios have NaN latent variance and are not counted as valid decompositions; expect 22/32 infeasible",
     "chronology": "assert v25 upper-edge inspected at 20:22:44 before 20:23:12 write and labeled exploratory/post-inspection",
     "upper_edge_power": "assert perfectly concentrated high values yield calibrated support true and current observed data false; rate diagnostics match",
     "genealogy_infeasible": "assert predicted variance>observed rows have feasible_scenario=false and NaN latent variance/SD; report 161/576 and 25/72 counts",
-    "validation_inference": "validation gates must not require a negative scientific criterion outcome"
+    "validation_inference": "validation gates must not require a negative scientific criterion outcome",
+    "validation_outcome_agnostic": "assert validation passes structure/invariance and does not require all-negative covariate residuals, observed low interval coverage, or negative scientific support",
+    "json_fields": "assert upper_edge_supported reports actual scientific support by mask/overall while upper_edge_support_consistency reports computation match"
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -283,6 +285,7 @@
       "stage1_design_v24_superseded.json",
       "stage1_design_v25_superseded.json",
       "stage1_design_v26_superseded.json",
+      "stage1_design_v27_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -308,6 +311,7 @@
       "stage1_required_windows.tsv",
       "stage1_source_sensitivity.tsv",
       "stage1_spatial_psd_checks.tsv",
+      "stage1_upper_edge_power.tsv",
       "stage1_upper_edge_sensitivity.tsv",
       "stage1_validation.json",
       "stage1_window_direction_precision.tsv",
@@ -322,8 +326,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 27,
-  "revision_reason": "Auditor at 21e054e identified false revision-26 prospective chronology, non-discriminating upper-edge gate/negative-outcome validation, and clipped infeasible genealogy scenarios. Revision 27 fixes all.",
+  "revision": 28,
+  "revision_reason": "Auditor at 758ab89 identified uncalibrated upper-edge test (>5% false support), validation forcing negative scientific decisions, and JSON upper_edge_supported contradiction. Revision 28 fixes all.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",
@@ -377,7 +381,9 @@
     "finite_range_compression_vs_extrapolation": {
       "alpha": 0.05,
       "rule": "all reweighted and source-matched lower-tail p <= alpha; high-census interval coverage >= 0.50 in both masks; high covariate residual negative fraction < 1.0",
-      "orientation": "lower p supports compression; p=0.0001 passes and p=0.9999 fails when other conditions hold"
+      "orientation": "lower p supports compression; p=0.0001 passes and p=0.9999 fails when other conditions hold",
+      "upper_edge_component": "calibrated_upper_edge_supported (p<=0.05 and range_ratio<=0.95) is an explicit component of finite-range decision, matching implementation/report",
+      "validation_rule": "validation gates must not require negative covariate residual fraction, low interval coverage, or unsupported upper edge; they verify computation/consistency only"
     },
     "linked_selection_interference": {
       "min_high_species_with_paired_within_species_low_high_contrast": 1,
@@ -423,5 +429,5 @@
     "mechanism_data_rule": "A criterion may pass only after parsing a tracked table with required numeric columns and sufficient high-census species coverage; existence of a matching filename or unvalidated metadata column name never passes."
   },
   "individual_variance_model": "Mark proxy+sigma_ind^2 > observed variance as infeasible with NaN latent variance/SD (no zero clipping); report infeasible count and max allowed sigma.",
-  "upper_edge_model": "Raw additive-shift shortfall/elevation/range thresholds plus sample-size-matched n=9 null; calibrated support = raw thresholds met AND matched-null both-tail displacement rate <=0.05. Matched-null criterion rate retained as diagnostic but not a gate. Demonstrate power with perfectly concentrated high values (should be supported). Validation checks computation/invariance, not a predetermined negative outcome."
+  "upper_edge_model": "For each mask use fixed additive-shift null endpoints from full lower comparator. Define scalar T=min(shortfall,elevation). Draw B=200000 recentered n=9 lower samples seed42; compute null T distribution and empirical p=(1+count(T_null>=T_obs))/(B+1); support if p<=0.05 and range_ratio<=0.95. Validate false-support with M=200000 independent pseudo-observations seed20261226 (per-mask and simultaneous) and power under perfect concentration and nondegenerate scale 0.5,0.25,0.1. Scientific support separate from validity."
 }

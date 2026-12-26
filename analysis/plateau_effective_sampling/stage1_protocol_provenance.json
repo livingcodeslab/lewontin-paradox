@@ -129,5 +129,7 @@
     }
   ],
   "v27_freeze_time_utc": "2026-12-26T20:31:49Z",
-  "v27_status": "Revision 27 prospectively freezes discriminating upper-edge criterion using matched-null both-tail displacement probability without independent null-criterion-rate gate, detection-power test with perfectly concentrated high values, validation/inference separation, and infeasible/missing latent variance flags for genealogical sensitivity."
+  "v27_status": "Revision 27 was prospectively frozen at 2026-12-26T20:31:49Z, executed, and independently audited; auditor identified uncalibrated 13% false-support upper-edge probability, validation requiring negative covariate/interval outcomes, and mislabeled upper_edge_supported JSON field.",
+  "v28_freeze_time_utc": "2026-12-26T20:36:24Z",
+  "v28_status": "Revision 28 prospectively freezes calibrated scalar upper-edge statistic T=min(shortfall,elevation) with B=200000 empirical null seed42 and independent-seed false-positive/power validation, validation gates independent of scientific outcome signs, and separate support/consistency JSON fields."
 }
