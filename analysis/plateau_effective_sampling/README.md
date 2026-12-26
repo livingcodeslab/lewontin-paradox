@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 40)
+# Stage 1 effective-sampling reproducibility (revision 41)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -153,6 +153,7 @@ Under `analysis/plateau_effective_sampling/`:
   `stage1_precision_scaling.tsv`;
 - `stage1_phylogeny_input.tsv`, `stage1_phylogeny_sensitivity.tsv`,
   `stage1_phylogeny_high_pic.tsv`;
+- `stage1_neutral_growth_sensitivity.tsv`;
 - `stage1_protocol_provenance.json`, `stage1_validation.json`,
   `stage1_required_windows.tsv`.
 
@@ -173,3 +174,14 @@ reversal-invariance and named-vector alignment, phylogenetic outputs, protocol
 provenance and reporting claim boundaries.
 
 No manuscript, supplement, release or deposit file is modified.
+
+## Revision 41 neutral-growth correction
+
+Revision 41 prospectively fixes the neutral-growth grid to use quadrature SD
+combination and a census-conditional noncentral chi-square probability given
+observed censuses, and adds per-species `G=1+4*Ne*M <= aligned_bp` validity.
+Where G exceeds aligned bases, `genomic_precision_valid` is false and genomic
+precision is undefined (NaN), not claimed. Exceedance fractions are 70.8%
+(`Nc>=1e9`) and 91.9% (`Nc>=1e10`), and no complete grid scenario is valid;
+the independent calibration registry remains empty, so neutral-growth
+compatibility remains unresolved and model-relative only.

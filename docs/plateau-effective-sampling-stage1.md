@@ -1,4 +1,4 @@
-# Stage 1 (revision 40): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 41): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,14 +23,14 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 40 is the current frozen protocol
-(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
+audit rejections. Revision 41 is the current frozen protocol
+(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v40 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 40 prospectively
-freezes the remaining corrections. It addresses all prior audit findings and
+is classified as an inspected corrective analysis; revision 41 prospectively
+freezes the remaining corrections, including prior audit corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
 1. Current-PAF precision scaling uses the current core-mask summary for
@@ -737,20 +737,30 @@ chronology correction.** Cohort-specific deletion results were obtained at
 21:34:57Z before the revision-39 design write at 21:35:26Z and are classified
 as an inspected corrective calculation; the active design field now records
 both cohorts (Nc>=1e10: 1.0885%/0.9015%; Nc>=1e9: 1.3962%/1.3437%) without
-superseding the narrower 1.09% finding. An executable model-relative
-neutral-growth sensitivity grid (`stage1_neutral_growth_sensitivity.tsv`,
-2,160 combinations of census elasticity alpha, recombination r cM/Mb,
-Ne/Nc ratio, demographic scale and mutation log-SD) uses
-G=1+4*Ne*M with Ne=k*d*Nc and M=r*aligned_length_proxy; genomic precision
-median SD is 4.7e-6/5.3e-6 (Nc>=1e9) and 6.9e-7/7.8e-7 (Nc>=1e10), far below
-observed high-census dispersion (0.1329/0.1252 and 0.0988/0.0804). At full
-census elasticity alpha=1 the lower-tail compatibility p is <0.01, and only
-35%/35% (Nc>=1e9) or 55%/30% (Nc>=1e10) of grid combinations are compatible at
-alpha=0.05, requiring strong flattening and/or mutation variation. This is
-model-relative and no independent empirical mutation/demography calibration or
-genetic map length is available; it does not establish compatibility with
-independently constrained neutral growth, and the independent calibration
-registry remains empty.
+superseding the narrower 1.09% finding. Revision 40 introduced the executable
+model-relative neutral-growth sensitivity grid (`stage1_neutral_growth_sensitivity.tsv`,
+2,160 combinations); revision 41 corrects its probability calibration and
+physical validity bound as follows.
+
+**Revision 41 conditional neutral-growth probability and physical G validity.**
+Quadrature SD combination and the census-conditional noncentral chi-square
+probability are frozen in both design and execution. For x=log10(Nc),
+y=log10(pi), df=n-1 and scale=sigma_mu^2+valid_genomic_var, the observed
+statistic is df*Var(y)/scale and the noncentrality is
+alpha^2*sum((x-mean(x))^2)/scale; the lower-tail probability is
+p=ncx2.cdf(statistic, df, noncentrality). For the current `Nc>=1e9` cohort at
+alpha=0.1 and sigma_mu=0.05 this gives p=0.02298 (legacy 0.06089), rather than
+the central-chi-square 0.228/0.295; compatibility at alpha=0.05 is 15%/20%
+current and 25%/30% legacy for `Nc>=1e9`/`Nc>=1e10`. Each grid cell computes
+G=1+4*Ne*M per high-census species and requires G<=aligned bases; species-grid
+exceedances are 70.8% (`Nc>=1e9`) and 91.9% (`Nc>=1e10`), and no complete grid
+scenario passes that bound. Consequently `genomic_precision_valid` is false
+throughout, genomic precision is undefined and not established, and no genomic
+SD is claimed. Demographic, mutation and Ne/Nc multipliers remain arbitrary
+scenario assumptions; the independent calibration registry is empty and no
+independent empirical mutation/demography calibration or genetic map length is
+available. The independent neutral-growth comparison remains deferred and
+unresolved, not claimed compatible.
 
 ## 8. Validation, reproducibility and claim boundaries
 
@@ -811,7 +821,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 40; superseded v1-v39 retained; provenance in
+(revision 41; superseded v1-v40 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

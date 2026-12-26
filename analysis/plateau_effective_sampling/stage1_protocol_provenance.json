@@ -176,5 +176,7 @@
     }
   ],
   "v40_freeze_time_utc": "2026-12-26T21:45:27Z",
-  "v40_status": "Revision 40 prospectively freezes an executable neutral-growth recombination/demographic sensitivity model (census elasticity alpha, recombination rate, Ne/Nc, demographic scale, mutation SD; coalescent G=1+4NeM and genomic precision) with explicit model-relative claims, cohort-specific block-deletion text and corrected chronology/design fields."
+  "v40_status": "Revision 40 was prospectively frozen at 2026-12-26T21:45:27Z, executed, and independently audited; auditor identified arbitrary-grid genomic precision exceeding aligned bases, central chi-square miscalibration for census-dependent means, and additive/quadrature formula inconsistency.",
+  "v41_freeze_time_utc": "2026-12-26T21:52:46Z",
+  "v41_status": "Revision 41 prospectively freezes G<=aligned-bases genomic-precision validity, conditional noncentral chi-square compatibility given observed census distribution, quadrature SD combination matching design, outcome-agnostic checks and explicit unresolved independent-calibration limitation."
 }
