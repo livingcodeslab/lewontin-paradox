@@ -927,7 +927,7 @@ def _required_compensation(null, clade_matched, source):
             r["low_residual_sd"], r["high_residual_sd"],
             r["p_le_empirical_trend"], r["required_sigma_empirical_alpha05"])
     for _, r in clade_matched.iterrows():
-        add(r["mask"], "clade_matched_Birds_Fish", r["n_low"], r["n_high"],
+        add(r["mask"], str(r["comparator"]), r["n_low"], r["n_high"],
             r["low_resid_sd"], r["high_resid_sd"],
             r["p_le_empirical_trend"], r["required_sigma_alpha05"])
     for _, r in source[source["analysis"] == "lower_matched_high_source_groups"].iterrows():
@@ -1194,14 +1194,19 @@ def _phylogeny_input_and_run(g, gc):
 
 
 def _genealogical_sensitivity(hc: pd.DataFrame, measure: pd.DataFrame) -> pd.DataFrame:
-    """Operational phi-scaling from spatial HAC window counts to genealogy bounds.
+    """Operational sensitivity from spatial HAC windows to genealogical dependence.
 
-    N_gene(phi) = B_eff_min / phi and Var_gen(phi) = phi * Var_proxy.
-    phi=1 treats HAC effective 1 Mb windows as operational genealogical units;
-    phi>1 is unmeasured long-range/demographic/recombination dependence. This
-    is a sensitivity envelope, not an estimate of true genealogical replication.
+    Technical (reciprocal-direction/assembly) variance is held FIXED; only the
+    genomic within-direction HAC variance is inflated by phi:
+      Var_total(phi) = Var_technical + phi * Var_genomic.
+    An operational coalescent recombination-map parameterization is also
+    reported: C = 4*Ne*M_genome (expected recombinations per coalescent interval
+    across the genome), N_gene(C) = min(B_eff_min, max(1, 1+C)),
+    phi(C)=B_eff_min/N_gene(C). These are model-relative sensitivity envelopes,
+    not estimates of genealogical replication, genetic map length or Ne.
     """
-    phis = [1, 2, 5, 10, 20, 50, 100]
+    phis = [1, 2, 5, 10, 20, 50, 100, 200]
+    cs = [0.1, 1.0, 2.0, 5.0, 10.0, 50.0, 100.0, 1000.0]
     rows = []
     for mask in ("legacy_primary", "current_paf_matched"):
         hcm = hc[hc["mask"] == mask]
@@ -1217,50 +1222,121 @@ def _genealogical_sensitivity(hc: pd.DataFrame, measure: pd.DataFrame) -> pd.Dat
                 continue
             m = mrow.iloc[0]
             obs_var = float(m["observed_log_var"])
-            proxy = float(m["mean_measurement_var_partial"])
+            total_proxy = float(m["mean_measurement_var_partial"])
             within = float(m["mean_measurement_var_partial_within"])
+            tech = max(0.0, total_proxy - within)
+            tech_frac = tech / total_proxy if total_proxy > 0 else np.nan
             med_b = float(sub_h["b_eff_min"].median())
-            phi_break = obs_var / proxy if proxy > 0 else np.nan
-            phi_break_within = obs_var / within if within > 0 else np.nan
+            obs_minus_tech = obs_var - tech
+            if obs_minus_tech > 0 and within > 0:
+                n_gene_break = med_b * within / obs_minus_tech
+                phi_break = med_b / n_gene_break if n_gene_break > 0 else np.nan
+                c_break = max(0.0, min(med_b, n_gene_break) - 1.0)
+                n_gene_break_clipped = min(med_b, max(1.0, n_gene_break))
+            else:
+                n_gene_break = np.nan
+                phi_break = 0.0
+                c_break = 0.0
+                n_gene_break_clipped = med_b
+            # Primary phi scenarios: technical fixed, genomic inflated.
             for phi in phis:
-                geff = med_b / float(phi)
-                inflated = float(phi) * proxy
-                latent = max(0.0, obs_var - inflated)
+                inflated_gen = float(phi) * within
+                inflated_total = tech + inflated_gen
+                latent = max(0.0, obs_var - inflated_total)
                 rows.append(dict(
                     row_type="group_phi_scenario", mask=mask, threshold=th,
                     species="", n_high=int(len(sub_h)), phi=float(phi),
-                    median_b_eff_min=med_b,
-                    effective_genealogical_units=geff,
+                    C=np.nan, median_b_eff_min=med_b,
+                    b_eff_min=np.nan,
+                    effective_genealogical_units=med_b / float(phi),
+                    n_gene_coalescent=np.nan, phi_coalescent=np.nan,
                     relative_se_inflation=float(np.sqrt(phi)),
                     observed_log_var=obs_var,
-                    mean_proxy_measurement_var=proxy,
-                    inflated_proxy_var=inflated,
+                    total_proxy_measurement_var=total_proxy,
+                    genomic_proxy_var=within, technical_proxy_var=tech,
+                    technical_fraction=tech_frac,
+                    inflated_genomic_var=inflated_gen,
+                    inflated_total_var=inflated_total,
                     latent_var_after_proxy=latent,
                     latent_sd_after_proxy=float(np.sqrt(latent)),
-                    phi_break_even=phi_break,
-                    phi_break_even_within=phi_break_within,
-                    n_gene_at_break_even=(med_b / phi_break if phi_break and phi_break > 0 else np.nan),
-                    note="operational sensitivity bound only; not estimated true genealogical replication"))
+                    phi_break_even=float(phi_break),
+                    n_gene_break_even=float(n_gene_break_clipped) if np.isfinite(n_gene_break) else np.nan,
+                    c_break_even=float(c_break),
+                    note="operational sensitivity bound only; technical variance held fixed; not estimated true genealogical replication"))
+            # Coalescent recombination-map sensitivity.
+            for C in cs:
+                n_gene_c = float(min(med_b, max(1.0, 1.0 + C)))
+                phi_c = med_b / n_gene_c
+                inflated_gen = phi_c * within
+                inflated_total = tech + inflated_gen
+                latent = max(0.0, obs_var - inflated_total)
+                rows.append(dict(
+                    row_type="group_coalescent_scenario", mask=mask, threshold=th,
+                    species="", n_high=int(len(sub_h)), phi=np.nan,
+                    C=float(C), median_b_eff_min=med_b, b_eff_min=np.nan,
+                    effective_genealogical_units=np.nan,
+                    n_gene_coalescent=n_gene_c, phi_coalescent=phi_c,
+                    relative_se_inflation=float(np.sqrt(phi_c)),
+                    observed_log_var=obs_var,
+                    total_proxy_measurement_var=total_proxy,
+                    genomic_proxy_var=within, technical_proxy_var=tech,
+                    technical_fraction=tech_frac,
+                    inflated_genomic_var=inflated_gen,
+                    inflated_total_var=inflated_total,
+                    latent_var_after_proxy=latent,
+                    latent_sd_after_proxy=float(np.sqrt(latent)),
+                    phi_break_even=float(phi_break),
+                    n_gene_break_even=float(n_gene_break_clipped) if np.isfinite(n_gene_break) else np.nan,
+                    c_break_even=float(c_break),
+                    note="operational coalescent recombination-map sensitivity C=4Ne*M_genome; not estimated true genealogical replication"))
+            # Per-species phi profiles.
             for _, sr in sub_h.iterrows():
                 for phi in phis:
                     rows.append(dict(
                         row_type="high_species_phi_scenario", mask=mask,
                         threshold=th, species=sr["species"], n_high=len(sub_h),
-                        phi=float(phi), median_b_eff_min=med_b,
+                        phi=float(phi), C=np.nan, median_b_eff_min=med_b,
                         b_eff_min=float(sr["b_eff_min"]),
                         effective_genealogical_units=float(sr["b_eff_min"]) / float(phi),
+                        n_gene_coalescent=np.nan, phi_coalescent=np.nan,
                         relative_se_inflation=float(np.sqrt(phi)),
                         observed_log_var=obs_var,
-                        mean_proxy_measurement_var=proxy,
-                        inflated_proxy_var=float(phi) * proxy,
-                        latent_var_after_proxy=max(0.0, obs_var - float(phi) * proxy),
-                        latent_sd_after_proxy=float(np.sqrt(max(0.0, obs_var - float(phi) * proxy))),
-                        phi_break_even=phi_break,
-                        phi_break_even_within=phi_break_within,
-                        n_gene_at_break_even=(med_b / phi_break if phi_break and phi_break > 0 else np.nan),
-                        note="operational sensitivity bound only; not estimated true genealogical replication"))
+                        total_proxy_measurement_var=total_proxy,
+                        genomic_proxy_var=within, technical_proxy_var=tech,
+                        technical_fraction=tech_frac,
+                        inflated_genomic_var=float(phi) * within,
+                        inflated_total_var=tech + float(phi) * within,
+                        latent_var_after_proxy=max(0.0, obs_var - (tech + float(phi) * within)),
+                        latent_sd_after_proxy=float(np.sqrt(max(0.0, obs_var - (tech + float(phi) * within)))),
+                        phi_break_even=float(phi_break),
+                        n_gene_break_even=float(n_gene_break_clipped) if np.isfinite(n_gene_break) else np.nan,
+                        c_break_even=float(c_break),
+                        note="operational sensitivity bound only; technical variance held fixed; not estimated true genealogical replication"))
+            for _, sr in sub_h.iterrows():
+                for C in cs:
+                    n_gene_c = float(min(float(sr["b_eff_min"]), max(1.0, 1.0 + C)))
+                    phi_c = float(sr["b_eff_min"]) / n_gene_c
+                    rows.append(dict(
+                        row_type="high_species_coalescent_scenario", mask=mask,
+                        threshold=th, species=sr["species"], n_high=len(sub_h),
+                        phi=np.nan, C=float(C), median_b_eff_min=med_b,
+                        b_eff_min=float(sr["b_eff_min"]),
+                        effective_genealogical_units=np.nan,
+                        n_gene_coalescent=n_gene_c, phi_coalescent=phi_c,
+                        relative_se_inflation=float(np.sqrt(phi_c)),
+                        observed_log_var=obs_var,
+                        total_proxy_measurement_var=total_proxy,
+                        genomic_proxy_var=within, technical_proxy_var=tech,
+                        technical_fraction=tech_frac,
+                        inflated_genomic_var=phi_c * within,
+                        inflated_total_var=tech + phi_c * within,
+                        latent_var_after_proxy=max(0.0, obs_var - (tech + phi_c * within)),
+                        latent_sd_after_proxy=float(np.sqrt(max(0.0, obs_var - (tech + phi_c * within)))),
+                        phi_break_even=float(phi_break),
+                        n_gene_break_even=float(n_gene_break_clipped) if np.isfinite(n_gene_break) else np.nan,
+                        c_break_even=float(c_break),
+                        note="operational coalescent recombination-map sensitivity C=4Ne*M_genome; not estimated true genealogical replication"))
     return pd.DataFrame(rows)
-
 
 def _compensation_bounds(g, gc) -> pd.DataFrame:
     """Operational genealogical-shortening and mutation-ancestry covariance bounds."""
@@ -1271,21 +1347,38 @@ def _compensation_bounds(g, gc) -> pd.DataFrame:
                    (df["nc"].to_numpy(float) < 1e9))
         high_clades = sorted(df.loc[high, "clade"].dropna().unique())
         high_groups = sorted(df.loc[high, "census_source_group"].dropna().unique())
-        comps = {
-            "all_lower_all_clades": low_all,
-            "clade_matched_Birds_Fish": low_all & df["clade"].isin(high_clades).to_numpy(),
-            "source_matched_high_groups": low_all & df["census_source_group"].isin(high_groups).to_numpy(),
-        }
+        low_clade = low_all & df["clade"].isin(high_clades).to_numpy()
+        low_source = low_all & df["census_source_group"].isin(high_groups).to_numpy()
         x = np.log10(df["nc"].to_numpy(float))
         y = np.log10(df["pi_total"].to_numpy(float))
-        for comp, low in comps.items():
+        comps = [
+            ("all_lower_all_clades", low_all, None),
+            ("clade_matched_Birds_Fish", low_clade, None),
+            ("clade_proportion_reweighted", low_clade, "clade_weight"),
+            ("source_matched_high_groups", low_source, None),
+        ]
+        for comp, low, weighting in comps:
             if low.sum() < 3 or high.sum() < 2:
                 continue
             X = np.column_stack([np.ones(int(low.sum())), x[low]])
-            b = np.linalg.lstsq(X, y[low], rcond=None)[0]
-            low_res = y[low] - X @ b
+            if weighting == "clade_weight":
+                hp = df.loc[high, "clade"].value_counts(normalize=True)
+                lc = df.loc[low, "clade"].value_counts()
+                w = np.array([hp.get(cl, 0.0) / lc.get(cl, 1.0)
+                              for cl in df.loc[low, "clade"]], float)
+                if w.sum() <= 0:
+                    continue
+                w = w / w.sum()
+                sw = np.sqrt(w)
+                b = np.linalg.lstsq(X * sw[:, None], y[low] * sw, rcond=None)[0]
+                low_res = y[low] - X @ b
+                low_sd = float(np.sqrt(np.sum(w * low_res ** 2) /
+                                       max(1e-300, 1.0 - np.sum(w ** 2))))
+            else:
+                b = np.linalg.lstsq(X, y[low], rcond=None)[0]
+                low_res = y[low] - X @ b
+                low_sd = float(np.std(low_res, ddof=1))
             hi_res = y[high] - (b[0] + b[1] * x[high])
-            low_sd = float(np.std(low_res, ddof=1))
             obs_sd = float(np.std(hi_res, ddof=1))
             mean_res = float(np.mean(hi_res))
             low_var, obs_var = low_sd ** 2, obs_sd ** 2
@@ -1308,7 +1401,6 @@ def _compensation_bounds(g, gc) -> pd.DataFrame:
                 scenario_type="summary",
                 note="operational model-relative bound; not independent demographic/mutation calibration or biological evidence")
             rows.append(base)
-            # Mutation-ancestry covariance with T residual SD fixed at lower_sd.
             for mu in (0.05, 0.10, 0.15, 0.20, 0.25, 0.30):
                 cov_req = (obs_var - low_var - mu * mu) / 2.0
                 rho_req = (cov_req / (low_sd * mu)) if low_sd > 0 and mu > 0 else np.nan
@@ -1319,7 +1411,6 @@ def _compensation_bounds(g, gc) -> pd.DataFrame:
                            feasible=bool(abs(rho_req) <= 1.0) if np.isfinite(rho_req) else False,
                            note="T residual SD fixed at lower comparator; negative covariance required; model-relative bound, not independent calibration")
                 rows.append(row)
-            # Combined T-shortening and mutation covariance grid.
             for tf in (0.5, 0.75, 0.9, 1.0):
                 for mf in (0.05, 0.10, 0.20, 0.30):
                     st = tf * low_sd
@@ -1335,47 +1426,130 @@ def _compensation_bounds(g, gc) -> pd.DataFrame:
                     rows.append(row)
     return pd.DataFrame(rows)
 
-
-def _discrimination_criteria() -> pd.DataFrame:
-    rows = [
-        dict(hypothesis="finite_range_compression_vs_extrapolation",
-             executable_criterion="Compression persists under composition-proportion-reweighted comparator, source/interval qualification, independent neutral calibration and high-recombination neutral windows; high-census upper edge is not an artefact of comparator composition or extrapolation.",
-             required_data="Independent mutation/demography calibration, recombination maps and fuller census intervals",
-             stage1_evidence="unweighted Birds+Fish p=0.117/0.146; source-matched p=0.070/0.091; only 2/9 high-census taxa have intervals; covariate model shows systematic negative extrapolation residuals",
-             stage1_decision="not discriminated; finite-range compression remains descriptive"),
-        dict(hypothesis="linked_selection_interference",
-             executable_criterion="Compression is stronger in low-recombination/high-functional-density regions and census elasticity recovers in high-recombination neutral regions.",
-             required_data="Primary-panel recombination maps and functional/GC-class maps",
-             stage1_evidence="no primary-panel recombination maps; window GC/GC-conserving components available but not a mechanism test",
-             stage1_decision="not tested in Stage1"),
-        dict(hypothesis="mutation_rate_life_history_compensation",
-             executable_criterion="Independent mutation-rate proxy has negative covariance with genealogical depth sufficient to satisfy the compensation bounds without unphysical correlation (|rho|<=1).",
-             required_data="Independent per-generation mutation-rate and life-history calibration",
-             stage1_evidence="ratio_core and ts_core are diversity-derived proxies, not independent calibration",
-             stage1_decision="not tested in Stage1; compensation bounds are operational only"),
-        dict(hypothesis="reproductive_skew_demography",
-             executable_criterion="Pairwise ancestry grows sublinearly with census in independent demographic trajectories and explains high-census compression.",
-             required_data="Independent historical demographic trajectories (e.g., independent PSMC/coalcalibration) across high-census taxa",
-             stage1_evidence="demographic calibration not available in primary panel analysis",
-             stage1_decision="not tested in Stage1"),
-        dict(hypothesis="repair_linked_gBGC",
-             executable_criterion="GC-changing versus GC-conserving diversity responds to measured conversion exposure with linked passenger transmission; GC-conserving compression requires measurable transmission or genealogical shortening.",
-             required_data="Direct conversion-exposure and linked-passenger measurements",
-             stage1_evidence="prior Stage3/4 rejected specific cap/share-slope corrections; Stage1 does not test mechanism",
-             stage1_decision="not identified; prior model-relative corrections rejected"),
-        dict(hypothesis="individual_representativeness",
-             executable_criterion="Multiple individuals or pedigree/within-species sampling separate individual deviation from species mean.",
-             required_data="Replicate individuals/pedigrees across species",
-             stage1_evidence="one individual per species; single-individual variance unidentifiable",
-             stage1_decision="not identifiable in Stage1"),
-        dict(hypothesis="genealogical_replication",
-             executable_criterion="Independent genealogy/recombination calibration identifies phi and effective genealogical units; N_gene(phi)=B_eff/phi envelope brackets observed dispersion.",
-             required_data="Independent genealogical/recombination calibration",
-             stage1_evidence="phi sensitivity shows break-even dependence on unmeasured dependence; B_eff is effective 1Mb window count, not genealogical count",
-             stage1_decision="operational bounds only; not identified"),
-    ]
+def _discrimination_criteria(g, gc, hc, clade_matched, source_sens,
+                             interval_sens, comp_bounds, geneal_sens, covar,
+                             qc) -> pd.DataFrame:
+    """Compute hypothesis discrimination diagnostics from archived outputs."""
+    rows = []
+    masks = ["legacy_primary", "current_paf_matched"]
+    # 1. Upper-edge / extrapolation criterion, evaluated from actual outputs.
+    rew = clade_matched[clade_matched["comparator"] == "clade_proportion_reweighted"].set_index("mask")
+    srcm = source_sens[source_sens["analysis"] == "lower_matched_high_source_groups"].set_index("mask")
+    cov_int = interval_sens.groupby("mask")["high_1e9_interval_coverage"].min()
+    cv_model = covar[covar["model"] == "logNc+logMass+clade"]
+    neg_frac = (cv_model["high_resid_n_negative"] / cv_model["high_resid_n"]).to_dict()
+    comp_p = {m: float(rew.loc[m, "p_le_empirical_trend"]) for m in masks if m in rew.index}
+    src_p = {m: float(srcm.loc[m, "p_le_empirical_trend"]) for m in masks if m in srcm.index}
+    int_cov = {m: float(cov_int.loc[m]) for m in masks if m in cov_int.index}
+    persist_ok = (bool(len(comp_p) == 2 and min(comp_p.values()) >= 0.05) and
+                  bool(len(src_p) == 2 and min(src_p.values()) >= 0.05) and
+                  bool(len(int_cov) == 2 and min(int_cov.values()) >= 0.50) and
+                  bool(max(neg_frac.values()) < 1.0))
+    stat = json.dumps(dict(reweighted_clade_p=comp_p, source_matched_p=src_p,
+                           high_interval_coverage=int_cov,
+                           high_resid_negative_fraction=neg_frac), sort_keys=True)
+    rows.append(dict(
+        hypothesis="finite_range_compression_vs_extrapolation",
+        executable_test="Evaluate persistence under clade-proportion-reweighted and source-matched lower comparators, require >=50% high-census interval coverage, and require absence of all-negative systematic covariate residuals.",
+        computed_statistic=stat,
+        threshold_or_requirement="all reweighted/source-matched p >= 0.05; interval coverage >= 0.50; high residual negative fraction < 1.0",
+        passes_criterion=bool(persist_ok),
+        test_status="computed",
+        decision=("criterion_met" if persist_ok else
+                  "not discriminated: composition/source/extrapolation criterion not met")))
+    # 2. Linked selection: evaluate availability of map data for high-census taxa.
+    map_species = {"Gallus gallus", "Taeniopygia guttata", "Gasterosteus aculeatus"}
+    high_sp = sorted(set(hc["species"]))
+    n_map = sum(1 for sp in high_sp if any(k.lower() in sp.lower() for k in map_species))
+    linked_ok = n_map >= 1
+    rows.append(dict(
+        hypothesis="linked_selection_interference",
+        executable_test="Count high-census species with an available recombination map and require a direct low-vs-high recombination/functional-density contrast.",
+        computed_statistic=json.dumps(dict(n_high_census_species=len(high_sp),
+                                           n_high_species_with_recombination_map=n_map)),
+        threshold_or_requirement=">=1 high-census species with primary-panel recombination map and direct contrast",
+        passes_criterion=bool(linked_ok),
+        test_status="computed_required_data_absent" if not linked_ok else "computed",
+        decision=("criterion_met" if linked_ok else
+                  "not testable: no high-census species has a recombination map in archived inputs")))
+    # 3. Mutation compensation: evaluate compensation requirements and independent data availability.
+    cb_sum = comp_bounds[comp_bounds["scenario_type"] == "summary"]
+    min_mu = {f"{r['mask']}|{r['comparator']}": float(r["min_mu_sd_perfect_negative_covariance"])
+              for _, r in cb_sum.iterrows()}
+    indep_mu = False
+    rows.append(dict(
+        hypothesis="mutation_rate_life_history_compensation",
+        executable_test="Check for an independent mutation-rate calibration and test whether required mutation-ancestry covariance is feasible within |rho|<=1.",
+        computed_statistic=json.dumps(dict(min_mu_for_perfect_negative_covariance=min_mu,
+                                           independent_mutation_calibration_available=indep_mu)),
+        threshold_or_requirement="independent mutation calibration and feasible |rho|<=1 required",
+        passes_criterion=bool(indep_mu),
+        test_status="computed_required_data_absent",
+        decision="not testable: no independent mutation calibration; compensation grids are model-relative algebra"))
+    # 4. Reproductive skew/demography: evaluate archived PSMC coverage for high taxa.
+    psmc_root = ROOT / "results" / "vgp500" / "v1" / "psmc"
+    high_qc = qc[qc["species"].isin(high_sp)]
+    pair_ids = sorted(set(high_qc["pair_id"].astype(str)))
+    n_psmc = sum(1 for pid in pair_ids if (psmc_root / pid).exists())
+    rows.append(dict(
+        hypothesis="reproductive_skew_demography",
+        executable_test="Check for independent demographic trajectories covering high-census species and test sublinear ancestry scaling.",
+        computed_statistic=json.dumps(dict(high_species=len(high_sp), high_pair_ids=len(pair_ids),
+                                           pair_ids_with_psmc_directory=n_psmc,
+                                           independent_demography_available=False)),
+        threshold_or_requirement="independent demographic calibration covering high-census taxa",
+        passes_criterion=False,
+        test_status="computed_required_data_absent",
+        decision="not testable: PSMC directories exist for a subset but are not independent of diversity and do not identify skew"))
+    # 5. repair/gBGC: evaluate prior model decisions and direct exposure availability.
+    dec = json.loads((ROOT / "analysis" / "plateau_stage4" / "stage4_decision.json").read_text())
+    near = pd.read_csv(ROOT / "analysis" / "plateau_stage3" / "stage3_near_optimal.tsv", sep="\t")
+    rows.append(dict(
+        hypothesis="repair_linked_gBGC",
+        executable_test="Require direct conversion-exposure/linked-passenger measurement and test GC-changing versus GC-conserving response; evaluate archived prior parametric corrections.",
+        computed_statistic=json.dumps(dict(stage4_overall=dec.get("overall"),
+                                           stage4_strict_overall=dec.get("strict_overall"),
+                                           stage3_k0_within_near=int(near["k0_within_near"].sum()),
+                                           stage3_fits=len(near),
+                                           direct_conversion_exposure_available=False)),
+        threshold_or_requirement="direct conversion exposure/passenger data; prior cap/correction criteria satisfied",
+        passes_criterion=False,
+        test_status="computed_prior_corrections_rejected",
+        decision="not identified: direct exposure/passenger test absent; prior cap/share-slope corrections rejected"))
+    # 6. Individual representativeness: count independent assembly pairs per high species.
+    max_pairs = int(hc["n_pairs"].max()) if len(hc) else 0
+    ind_ok = max_pairs >= 2
+    rows.append(dict(
+        hypothesis="individual_representativeness",
+        executable_test="Require >=2 independent biological individuals or separately identified pedigree samples per high-census species.",
+        computed_statistic=json.dumps(dict(max_estimable_assembly_pairs_per_high_species=max_pairs,
+                                           high_rows=int(len(hc)),
+                                           independent_individuals_available=False)),
+        threshold_or_requirement=">=2 independent individuals/pedigrees per species",
+        passes_criterion=bool(ind_ok),
+        test_status="computed_insufficient_replication" if not ind_ok else "computed",
+        decision=("criterion_met" if ind_ok else "not identifiable: one assembly pair per high-census species")))
+    # 7. Genealogical replication: evaluate phi and coalescent break-even values.
+    gg = geneal_sens[geneal_sens["row_type"] == "group_phi_scenario"]
+    unique_g = gg.drop_duplicates(["mask", "threshold"])
+    phi_break = {f"{r['mask']}|{r['threshold']:g}": float(r["phi_break_even"])
+                 for _, r in unique_g.iterrows()}
+    c_break = {f"{r['mask']}|{r['threshold']:g}": float(r["c_break_even"])
+               for _, r in unique_g.iterrows()}
+    tech_frac = {f"{r['mask']}|{r['threshold']:g}": float(r["technical_fraction"])
+                 for _, r in unique_g.iterrows()}
+    rows.append(dict(
+        hypothesis="genealogical_replication",
+        executable_test="Compute technical-fixed genomic phi and coalescent C=4Ne*M_genome break-even values; require independent map/Ne calibration to identify true genealogical units.",
+        computed_statistic=json.dumps(dict(technical_fraction=tech_frac,
+                                           phi_break_even=phi_break,
+                                           c_break_even=c_break,
+                                           independent_map_ne_calibration_available=False)),
+        threshold_or_requirement="independent genetic map and Ne calibration required",
+        passes_criterion=False,
+        test_status="computed_operational_only",
+        decision="operational sensitivity only: independent recombination/population-history calibration absent"))
     return pd.DataFrame(rows)
-
 
 def _rejection_scope(null, hc):
     near = pd.read_csv(ROOT / "analysis/plateau_stage3/stage3_near_optimal.tsv", sep="\t")
@@ -1497,6 +1671,12 @@ def main():
     species.to_csv(OUT / "stage1_window_precision.tsv", sep="\t", index=False)
     pairs.to_csv(OUT / "stage1_window_pair_precision.tsv", sep="\t", index=False)
     directions.to_csv(OUT / "stage1_window_direction_precision.tsv", sep="\t", index=False)
+    # Manifest of every required mapped direction file (529 legacy + 527 current).
+    req_manifest = (directions[["mask", "window_file"]]
+                    .assign(file_name=lambda d: d["window_file"].map(lambda x: Path(str(x)).name))
+                    [["mask", "file_name"]]
+                    .drop_duplicates().sort_values(["mask", "file_name"]))
+    req_manifest.to_csv(OUT / "stage1_required_windows.tsv", sep="\t", index=False)
     mask_rows = []
     for _, r in directions.iterrows():
         mask_rows.append(dict(
@@ -1626,12 +1806,14 @@ def main():
     geneal_sens.to_csv(OUT / "stage1_genealogical_sensitivity.tsv", sep="\t", index=False)
     comp_bounds = _compensation_bounds(g, gc)
     comp_bounds.to_csv(OUT / "stage1_compensation_bounds.tsv", sep="\t", index=False)
-    discrim = _discrimination_criteria()
-    discrim.to_csv(OUT / "stage1_discrimination_criteria.tsv", sep="\t", index=False)
     clade = _clade_sensitivity(g, gc)
     clade.to_csv(OUT / "stage1_clade_sensitivity.tsv", sep="\t", index=False)
     covar = _covariate_sensitivity(g, gc)
     covar.to_csv(OUT / "stage1_covariate_sensitivity.tsv", sep="\t", index=False)
+    discrim = _discrimination_criteria(g, gc, hc, clade_matched, source_sens,
+                                       interval_sens, comp_bounds, geneal_sens,
+                                       covar, qc)
+    discrim.to_csv(OUT / "stage1_discrimination_criteria.tsv", sep="\t", index=False)
     pscale = _precision_scaling(g, gc, species)
     pscale.to_csv(OUT / "stage1_precision_scaling.tsv", sep="\t", index=False)
     # 5. Phylogenetic PGLS and high-census PIC sensitivity.
@@ -1759,38 +1941,47 @@ def main():
     provenance_ok = bool(
         "v6_timeline_from_auditor" in prov and
         "v7_freeze_time_utc" in prov and "v8_freeze_time_utc" in prov and
+        "v9_freeze_time_utc" in prov and
         "post-inspection" in str(prov.get("v6_status", "")).lower() and
         "prospectively" in str(prov.get("v7_status", "")).lower() and
-        "prospectively" in str(prov.get("v8_status", "")).lower())
+        "prospectively" in str(prov.get("v8_status", "")).lower() and
+        "prospectively" in str(prov.get("v9_status", "")).lower())
     readme_text = (OUT / "README.md").read_text()
     reproduction_ok = bool(
         "VGP_LEGACY_WINDOWS" in readme_text and
         "VGP_CURRENT_WINDOWS" in readme_text and
         "Input staging" in readme_text and
         "Requirements" in readme_text and
-        "1,045" in readme_text and "1,053" in readme_text)
+        "1,045" in readme_text and "1,053" in readme_text and
+        "stage1_required_windows.tsv" in readme_text)
     geneal_ok = bool(
         len(geneal_sens) > 0 and
-        {"group_phi_scenario", "high_species_phi_scenario"}.issubset(set(geneal_sens["row_type"])) and
+        {"group_phi_scenario", "group_coalescent_scenario",
+         "high_species_phi_scenario", "high_species_coalescent_scenario"}.issubset(set(geneal_sens["row_type"])) and
         geneal_sens["phi_break_even"].notna().all() and
-        (geneal_sens["effective_genealogical_units"] > 0).all() and
+        geneal_sens["technical_fraction"].notna().all() and
         geneal_sens["note"].str.contains("not estimated true genealogical replication").all())
     comp_rows = comp_bounds[comp_bounds["scenario_type"] != "summary"].copy()
     comp_bounds_ok = bool(
         len(comp_bounds) > 0 and
         {"summary", "mutation_ancestry_covariance", "combined"}.issubset(set(comp_bounds["scenario_type"])) and
+        {"all_lower_all_clades", "clade_matched_Birds_Fish",
+         "clade_proportion_reweighted", "source_matched_high_groups"}.issubset(set(comp_bounds["comparator"])) and
         comp_rows["cov_required"].notna().all() and
         comp_rows["rho_required"].notna().all() and
         (comp_rows.apply(lambda r: bool(r["feasible"]) == (abs(float(r["rho_required"])) <= 1.0), axis=1)).all() and
-        comp_bounds["note"].str.contains("model-relative").all())
+        comp_bounds["note"].str.contains("model-relative").all() and
+        {"clade_matched_Birds_Fish", "clade_proportion_reweighted"}.issubset(set(required_comp["comparator"])))
     discrim_ok = bool(
         len(discrim) >= 7 and
         {"finite_range_compression_vs_extrapolation", "linked_selection_interference",
          "mutation_rate_life_history_compensation", "reproductive_skew_demography",
          "repair_linked_gBGC", "individual_representativeness",
          "genealogical_replication"}.issubset(set(discrim["hypothesis"])) and
-        discrim["executable_criterion"].notna().all() and
-        discrim["stage1_decision"].notna().all())
+        {"executable_test", "computed_statistic", "threshold_or_requirement",
+         "passes_criterion", "test_status", "decision"}.issubset(set(discrim.columns)) and
+        discrim["computed_statistic"].notna().all() and
+        discrim["decision"].notna().all())
     val = dict(
         n_primary_legacy=len(g), n_primary_current=len(gc),
         n_species_rows=len(species),

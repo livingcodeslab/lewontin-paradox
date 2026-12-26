@@ -30,5 +30,17 @@
   "v7_status": "Revision 7 sensitivity suite was prospectively frozen at 2026-12-26T18:36:47Z and subsequently executed/independently verified; its results are post-inspection for revision 8 planning.",
   "protected_files_unchanged": true,
   "v8_freeze_time_utc": "2026-12-26T18:46:18Z",
-  "v8_status": "Revision 8 prospectively freezes the operational genealogical-replication sensitivity (phi mapping), mutation-ancestry covariance / genealogical-shortening bounds, clade-composition/reweighted and interval-coverage qualifications, executable mechanism/upper-edge discrimination criteria, and the reproduction override fix. No new numerical outcomes for these analyses were computed before this freeze."
+  "v8_status": "Revision 8 was prospectively frozen at 2026-12-26T18:46:18Z and executed; independently audited; auditor identified technical/genomic variance conflation in the genealogy phi analysis, hard-coded discrimination prose, duplicate comparator identifiers, a source fraction reporting error, and restrictive directory-count checks.",
+  "v9_pre_freeze_audit_values": [
+    {
+      "item": "genomic-vs-technical decomposition of high-census measurement proxy",
+      "auditor_values": "technical fraction 89.3% legacy / 88.0% current; phi-break with technical variance fixed 56.71/64.15"
+    },
+    {
+      "item": "source-matched genealogical SD fractions",
+      "auditor_values": "0.619/0.649"
+    }
+  ],
+  "v9_freeze_time_utc": "2026-12-26T18:55:08Z",
+  "v9_status": "Revision 9 prospectively freezes and implements: decomposed genomic/technical phylogenetic-window sensitivity with technical variance held fixed and a coalescent recombination-map parameterization C=4Ne*M_genome; data-evaluated discrimination criteria replacing hard-coded prose; distinct comparator identifiers for unweighted vs reweighted clade comparators and explicit source fractions; and nonrestrictive required-file reproduction validation with a required-window manifest. No new coalescent/compensation values were computed before this freeze."
 }

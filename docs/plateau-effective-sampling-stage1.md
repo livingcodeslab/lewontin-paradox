@@ -1,4 +1,4 @@
-# Stage 1 (revision 8): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 9): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,22 +23,14 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 8 is the current frozen protocol
-(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v7 are retained as
+audit rejections. Revision 9 is the current frozen protocol
+(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v8 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
-protocol history. Revision 6 corrective analyses (current covariates and
-trend-refit bootstrap) were inspected before the revision-6 document was
-written and are therefore documented as **post-inspection** corrective
-analyses, not prospectively frozen confirmatory tests. Two revision-7 scoping
-diagnostics (the Scomber scombrus reclassified-mask jackknife and the
-birds+fish clade-matched comparator) were likewise inspected before the
-revision-7 freeze; revision 7's sensitivity suite was then prospectively frozen
-and independently verified. Revision 8 prospectively freezes the operational
-genealogical-replication sensitivity, mutation-ancestry compensation bounds,
-clade-composition and interval-coverage qualifications, executable
-discrimination criteria and reproduction-input fix. It addresses the audit
-findings at `3513e22`, `8c27c33` and `1025124`, and keeps the earlier `4a85def`
-corrections:
+protocol history. Revision 6 corrective analyses and revision-7/8 sensitivity
+results were audited and are documented in the provenance file; revision-9
+analyses were prospectively frozen before execution. It addresses the audit
+findings at `3513e22`, `8c27c33`, `1025124` and `5f64198`, and keeps the
+earlier `4a85def` corrections:
 
 1. Current-PAF precision scaling uses the current core-mask summary for
    `aligned`, `n_win`, `ratio_core`, `ts_core`, `f_core`, `f_fringe` and
@@ -72,11 +64,13 @@ corrections:
    clade-proportion-reweighted lower comparator is added, and only 2/9
    high-census taxa have archived census intervals, so unchanged high-group
    membership is weak evidence about census uncertainty.
-7. Operational sensitivity bounds connect `B_eff` to genealogical replication
-   (`N_gene(phi)=B_eff/phi`), and mutation-ancestry covariance /
-   genealogical-shortening bounds plus executable mechanism and upper-edge
-   discrimination criteria are reported; these are model-relative bounds, not
-   independent biological calibration or mechanism identification.
+7. Genealogical sensitivity now holds technical reciprocal-direction variance
+   fixed and inflates only genomic within-direction variance, with a coalescent
+   recombination-map parameterization `C=4Ne*M_genome`; mutation-ancestry
+   covariance / genealogical-shortening bounds use distinct comparator IDs, and
+   discrimination tests are data-evaluated rather than prose-only. These remain
+   model-relative sensitivity bounds, not independent biological calibration or
+   mechanism identification.
 
 ## 2. Primary estimator, core masks and multi-pair components
 
@@ -189,21 +183,28 @@ therefore explicitly conditional on the fixed original core mask, and the
 re-estimated jackknife is a descriptive sensitivity, not a replacement primary
 estimator.
 
-**Operational genealogical-replication sensitivity.** To connect effective
-window counts to the operator's genealogical-replication argument, we define
-`N_gene(phi)=B_eff_min/phi` and `Var_gen(phi)=phi*Var_proxy`, where `phi>=1` is
-an unmeasured long-range/demographic/recombination dependence inflation factor
-relative to spatial HAC windows (`phi=1` makes HAC effective windows operational
-genealogical units). This is a sensitivity envelope, not an estimate of true
-genealogical replication. Over `phi` in 1,2,5,10,20,50,100
-(`stage1_genealogical_sensitivity.tsv`), median high-census `B_eff_min` is
-233.5 legacy/230.4 current, giving 2.3-233 operational units; the break-even
-`phi=observed_log_var/mean_proxy_var` is 6.97 legacy/8.59 current for
-`Nc>=1e9` (5.68/8.59 for `Nc>=1e10`), at which effective genealogical units
-are 33.5/26.8 (the converse would require `phi>=6.97`/`8.59` for unmeasured
-genealogical dependence alone to account for the high-census variance). The
-range is explicitly an operational bound, not a claim that windows are
-genealogical replicates.
+**Operational genealogical-replication sensitivity.** The high-census
+measurement proxy is decomposed into genomic within-direction spatial HAC
+variance and technical reciprocal-direction/assembly variance. Technical
+variance is **held fixed** and only genomic variance is inflated by `phi`:
+`Var_total(phi)=Var_technical + phi*Var_genomic`. Technical components account
+for 89.3% legacy/88.0% current of the proxy; multiplying the whole proxy by phi
+would therefore conflate technical error with genealogical dependence and
+produce the incorrect break-even 6.97/8.59. With technical variance fixed, the
+genomic break-even `phi=(observed_log_var-Var_technical)/Var_genomic` is
+**56.71 legacy/64.15 current** for `Nc>=1e9` (42.57/35.81 for `Nc>=1e10`), and
+the corresponding `N_gene(phi)=B_eff_min/phi` at break-even is 4.12/3.59
+operational units. To avoid treating arbitrary phi as a model of recombination
+or population history, we also report the coalescent parameterization
+`C=4Ne*M_genome` (expected recombinations per coalescent interval across the
+genome), with `N_gene(C)=min(B_eff_min,max(1,1+C))` and
+`phi(C)=B_eff_min/N_gene(C)` over `C` in 0.1,1,2,5,10,50,100,1000
+(`stage1_genealogical_sensitivity.tsv`). The break-even `C` is 3.12 legacy/2.59
+current for `Nc>=1e9` (4.49/5.10 for `Nc>=1e10`): only if `4Ne*M_genome` is
+below about 2.6-3.1 could unmeasured genealogical replication alone account for
+the high-census dispersion under this operational model. This is a
+model-relative sensitivity envelope, not an estimate of true genealogical
+replication or of genetic map length/Ne, which remain unmeasured.
 
 ## 4. Concentration, absolute versus log dispersion, and calibration
 
@@ -310,20 +311,28 @@ minimum mutation SD for perfect negative mutation-ancestry covariance is
 `0.274`/`0.348`; for the unweighted Birds+Fish comparator the mean residual is
 negative (`-0.130`/`-0.144`; multiplicative shift `0.742`/`0.718`), required
 mean log10 shortening is `0.130`/`0.144`, pure T-SD fraction is
-`0.680`/`0.710`, and minimum mutation SD is `0.084`/`0.073`; source-matched
-values are `-0.103`/`-0.119`, `0.167`/`0.168`, and `0.103`/`0.091`. The table
-also reports required covariance and correlation for a mutation-SD grid and a
-combined `(sigma_T, sigma_mu)` grid, with feasibility `|rho|<=1`; many
-combined scenarios are infeasible, showing that compensation requires either
-genealogical shortening or a strongly negative mutation-ancestry covariance
-under this operational model. These are model-relative sensitivity bounds, not
-an independent mutation/demography calibration or biological evidence.
-`stage1_discrimination_criteria.tsv` gives executable criteria and current
-status for finite-range compression versus extrapolation, linked
-selection/interference, mutation-rate compensation, reproductive skew and
-demography, repair/gBGC, individual representativeness, and genealogical
-replication. Stage 1 marks them not discriminated, not tested or not
-identifiable; no mechanism is claimed.
+`0.680`/`0.710`, and minimum mutation SD is `0.084`/`0.073`; source-matched values are mean `-0.103`/`-0.119`,
+required mean log10 shortening `0.103`/`0.119`, pure T SD fraction
+**`0.619`/`0.649`** (T SD `0.167`/`0.168`), and minimum mutation SD
+`0.103`/`0.091`. The table also reports required covariance and correlation for a mutation-SD
+grid and a combined `(sigma_T, sigma_mu)` grid, with feasibility `|rho|<=1`;
+many combined scenarios are infeasible, showing that compensation requires
+either genealogical shortening or a strongly negative mutation-ancestry
+covariance under this operational model. Unweighted and reweighted clade
+comparators have distinct machine-readable identifiers
+(`clade_matched_Birds_Fish`, `clade_proportion_reweighted`), with reweighted
+T-SD fractions `0.581`/`0.643`. These are model-relative sensitivity bounds,
+not an independent mutation/demography calibration or biological evidence.
+`stage1_discrimination_criteria.tsv` now stores computed statistics and
+thresholds for every hypothesis: the finite-range-versus-extrapolation test
+fails its composition/source/interval criterion (legacy reweighted p `0.048`
+below `0.05`, source p `0.070`/`0.091`, interval coverage `2/9`, all-negative
+covariate residuals); linked selection lacks high-census recombination maps;
+mutation compensation and demography lack independent calibrations; repair/gBGC
+has prior parametric corrections rejected and no direct exposure data;
+individual representativeness has one assembly pair per high species; and
+genealogical replication is operational only with no map/Ne calibration. No
+mechanism is claimed.
 
 ## 5. Measurement variance: what is and is not established
 
@@ -446,11 +455,14 @@ trend-refit (fixed-trend reference columns retained); covariate high-residual
 diagnostic columns verify 9/9 negative residuals and census-explained residual
 variance; clade-matched, census-source and 89-interval endpoint sensitivities
 and model-relative required-compensation rows recompute independently; the
-protocol provenance file records post-inspection v6 corrective analyses and
-the prospective v7/v8 freezes; genealogical `phi` bounds, mutation-ancestry
-compensation bounds, clade counts/reweighting, interval coverage (2/9) and
-discrimination criteria recompute independently; and rejection-scope
-classifications are populated. The
+protocol provenance file records post-inspection v6 corrective analyses and the
+prospective v7/v8/v9 freezes; decomposed genomic/technical genealogical bounds
+(technical fractions `0.893`/`0.880`, phi break-evens `56.71`/`64.15`, coalescent
+C break-evens `3.12`/`2.59`), mutation-ancestry compensation bounds with
+distinct comparator IDs (including source T-SD fraction `0.619`/`0.649`), clade
+counts/reweighting, interval coverage (`2/9`) and data-evaluated discrimination
+criteria recompute independently; and rejection-scope classifications are
+populated. The
 independent neutral-growth comparison remains deferred and no claim of
 genealogical replication, required biological compensation or mechanism
 discrimination is made. Earlier raw Toeplitz spatial covariance, disabled
@@ -467,7 +479,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 8; superseded v1-v7 retained; provenance in
+(revision 9; superseded v1-v8 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

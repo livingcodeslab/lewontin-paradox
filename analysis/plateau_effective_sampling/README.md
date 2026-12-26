@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 8)
+# Stage 1 effective-sampling reproducibility (revision 9)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -33,8 +33,12 @@ must be present (or pointed to by environment variables) before the analysis:
    export VGP_LEGACY_WINDOWS=/moosefs/erikg/vgp/pri_alt/results/windowed_swdef/rows_win1
    ```
 
-   The checks require every mapped legacy direction file, not a hard-coded
-   total of 1,053 entries, so the 1,045-file upstream override passes.
+   Users may restore **only the required mapped files** listed in
+   `stage1_required_windows.tsv` (529 legacy + 527 current direction names).
+   The checks verify that every file in the manifest exists and do not require
+   any directory total (1,045/1,050/1,053 are reference counts only), so the
+   1,045-file upstream override and a minimal 529-file legacy staging both
+   pass.
 
 2. **Current-PAF windows.** `results/vgp500/v1/tract_work/windows/` contains
    **1,050** `.win` files (about 308 MB), including all **527 required current
@@ -56,10 +60,10 @@ must be present (or pointed to by environment variables) before the analysis:
 
 The main script resolves the two window directories from
 `VGP_LEGACY_WINDOWS` / `VGP_CURRENT_WINDOWS` and fails if required mapped files
-are missing. The independent checks verify that all 529 required legacy and 527
-required current mapped direction files exist in the selected directories; they
-do not require the legacy upstream directory to contain the 8 extra local
-working-archive entries.
+are missing. The independent checks verify that all files in
+`stage1_required_windows.tsv` (529 legacy + 527 current) exist in the selected
+directories; they do not impose any directory-total lower bound, so required-
+only staging or the 1,045-file upstream override passes.
 
 ## Run
 
@@ -75,18 +79,18 @@ high-census phylogenetic independent contrasts.
 
 ## Frozen protocol and provenance
 
-`stage1_design.json` is the frozen revision-8 protocol; v1-v7 are retained as
-superseded design files. Revision 6 corrective analyses (current-mask
-covariates and trend-refit residual bootstrap) and the two revision-7 scoping
-diagnostics were inspected before their protocol freeze and are documented as
-post-inspection analyses in `stage1_protocol_provenance.json`. Revision 7's
-sensitivity suite was prospectively frozen and independently verified; where
-necessary its results are labelled post-inspection in revision-8 provenance.
-Revision 8 prospectively freezes the operational genealogical-replication
-sensitivity, mutation-ancestry compensation bounds, composition/interval
-qualifications, discrimination criteria and the reproduction override fix.
+`stage1_design.json` is the frozen revision-9 protocol; v1-v8 are retained as
+superseded design files. Revision 6 corrective analyses and revision-7/8
+sensitivity results are documented in `stage1_protocol_provenance.json`;
+revision-9’s new analyses were prospectively frozen before execution. Revision
+9 corrects the genomic/technical variance decomposition (holding technical
+reciprocal-direction variance fixed while inflating only genomic variance),
+adds a coalescent `C=4*Ne*M_genome` sensitivity grid instead of arbitrary phi
+alone, replaces prose discrimination criteria with data-evaluated tests,
+distinguishes unweighted and reweighted clade comparator IDs, corrects the
+source-matched T-SD fraction, and makes required-file staging nonrestrictive.
 
-Revision 8 includes:
+Revision 9 includes:
 
 - current-PAF precision scaling with current core-mask summary covariates
   (`stage1_current_covariate_audit.tsv`);
@@ -108,14 +112,15 @@ Revision 8 includes:
   comparator and high-census interval-coverage qualification
   (`stage1_clade_matched_null.tsv`, `stage1_interval_sensitivity.tsv`),
   all explicitly exploratory and not biological calibration;
-- operational genealogical-replication sensitivity mapping
-  `N_gene(phi)=B_eff/phi` over a phi grid
-  (`stage1_genealogical_sensitivity.tsv`), explicitly a sensitivity bound, not
-  an estimate of true genealogical replication;
+- decomposed genealogical-replication sensitivity holding technical variance
+  fixed while inflating genomic variance, plus coalescent
+  `C=4Ne*M_genome` scenarios (`stage1_genealogical_sensitivity.tsv`), explicitly
+  a sensitivity bound, not an estimate of true genealogical replication;
 - mutation-ancestry covariance and genealogical-shortening bounds
-  (`stage1_compensation_bounds.tsv`) and executable mechanism/upper-edge
-  discrimination criteria (`stage1_discrimination_criteria.tsv`), explicitly
-  model-relative and not independent biological calibration;
+  (`stage1_compensation_bounds.tsv`, distinct comparator IDs) and
+  data-evaluated mechanism/upper-edge discrimination tests
+  (`stage1_discrimination_criteria.tsv`), explicitly model-relative and not
+  independent biological calibration;
 - covariate residual diagnostics showing systematic negative high-census
   extrapolation, order-invariant PGLS response residuals and tree-tip-aligned
   named-vector PICs (`stage1_phylogeny_*`);
@@ -148,11 +153,12 @@ Under `analysis/plateau_effective_sampling/`:
   `stage1_precision_scaling.tsv`;
 - `stage1_phylogeny_input.tsv`, `stage1_phylogeny_sensitivity.tsv`,
   `stage1_phylogeny_high_pic.tsv`;
-- `stage1_protocol_provenance.json`, `stage1_validation.json`.
+- `stage1_protocol_provenance.json`, `stage1_validation.json`,
+  `stage1_required_windows.tsv`.
 
 `plateau_effective_sampling_checks.py` independently checks required mapped
-legacy/current window files (529/527; upstream legacy override passes with its
-1,045 files), concentration recomputation, core-masked primary reconstruction,
+manifest window files (529/527; required-only staging or upstream legacy
+override passes), concentration recomputation, core-masked primary reconstruction,
 direction core sums, weighted-HAC recomputation at 5/10/20 Mb for all 22
 supported high-census directions, largest-sequence Bartlett-kernel PSD
 eigenvalues, B_eff bounds, high-census support/status, fixed and reclassified
