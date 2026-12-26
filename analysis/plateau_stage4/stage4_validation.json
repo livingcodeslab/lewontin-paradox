@@ -1,0 +1,67 @@
+{
+  "design_path": "analysis/plateau_stage4/stage4_design.json",
+  "n_inner_splits": 30,
+  "n_inner_fallbacks": 0,
+  "n_outer_folds": 28,
+  "n_predictions": 112590,
+  "n_decomposition_rows": 37530,
+  "n_residual_rows": 6255,
+  "max_decomposition_identity_error": 1.1102230246251565e-16,
+  "max_integration_abs_error": 7.250277875292532e-08,
+  "max_integration_order_step": 7.729961517682904e-06,
+  "max_abs_unchanged_total": 0.0,
+  "max_abs_unchanged_in_support": 0.0,
+  "min_prediction": 0.0,
+  "min_quantile_step": 0.0,
+  "max_component_above_total": 0.0,
+  "baseline_reconciliation_max_abs_error": 1.1102230246251565e-16,
+  "baseline_reconciliation_rows": 1032,
+  "decision": {
+    "comparator": "continuing_growth",
+    "per_aggregation": {
+      "continuing_growth": {
+        "equal_fold_mean": {
+          "decision": "negative_calibration_and_component_harm",
+          "calibration_pass_all": false,
+          "component_guard_pass_all": false,
+          "n_mask_region": 4
+        },
+        "observation_pooled": {
+          "decision": "negative_calibration_not_met",
+          "calibration_pass_all": false,
+          "component_guard_pass_all": true,
+          "n_mask_region": 4
+        }
+      },
+      "held_T": {
+        "equal_fold_mean": {
+          "decision": "negative_calibration_and_component_harm",
+          "calibration_pass_all": false,
+          "component_guard_pass_all": false,
+          "n_mask_region": 4
+        },
+        "observation_pooled": {
+          "decision": "negative_calibration_and_component_harm",
+          "calibration_pass_all": false,
+          "component_guard_pass_all": false,
+          "n_mask_region": 4
+        }
+      }
+    },
+    "overall": "negative",
+    "rule_note": "Primary favor decision requires calibration and component-guard criteria to pass in both masks and both primary regions under both equal-fold and observation-pooled aggregations; held_T comparator reported separately."
+  },
+  "thresholds": {
+    "decomposition_identity": 1e-12,
+    "integration": 0.0001,
+    "unchanged": 1e-12
+  },
+  "passes": {
+    "decomposition": true,
+    "integration": true,
+    "unchanged_total": true,
+    "unchanged_in_support": true,
+    "component_coherence": true,
+    "baseline_reconciliation": true
+  }
+}

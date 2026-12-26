@@ -1,0 +1,505 @@
+fold_id	mask	split	heldout_group	model	component	quantile	n_test	integration_order	max_abs_error	mean_abs_error	max_order_step
+0	legacy_primary	census_holdout	nc_ge_1e6	continuing_growth	pi_total	0.9	169	0	2.220446049250313e-16	7.751853071347247e-17	0.0
+0	legacy_primary	census_holdout	nc_ge_1e6	continuing_growth	pi_total	0.95	169	0	1.1102230246251565e-16	9.197113813462836e-18	0.0
+0	legacy_primary	census_holdout	nc_ge_1e6	continuing_growth	pi_ch	0.9	169	12	3.654718749857011e-09	1.3861513824502955e-09	7.608677767736993e-06
+0	legacy_primary	census_holdout	nc_ge_1e6	continuing_growth	pi_ch	0.95	169	12	5.085087621814477e-09	3.042412864744802e-09	5.710595926515516e-06
+0	legacy_primary	census_holdout	nc_ge_1e6	continuing_growth	pi_co	0.9	169	12	7.250277875292532e-08	1.1274890974093623e-08	3.892832768359611e-07
+0	legacy_primary	census_holdout	nc_ge_1e6	continuing_growth	pi_co	0.95	169	12	2.9115577462879294e-08	7.061138127731988e-09	5.4345930519672514e-08
+0	legacy_primary	census_holdout	nc_ge_1e6	held_T	pi_total	0.9	169	0	0.0	0.0	0.0
+0	legacy_primary	census_holdout	nc_ge_1e6	held_T	pi_total	0.95	169	0	0.0	0.0	0.0
+0	legacy_primary	census_holdout	nc_ge_1e6	held_T	pi_ch	0.9	169	12	1.1567950208846156e-08	3.41333655883022e-09	7.602615312407579e-06
+0	legacy_primary	census_holdout	nc_ge_1e6	held_T	pi_ch	0.95	169	12	3.879282679808416e-09	2.8891231114428045e-09	6.8140649213260795e-06
+0	legacy_primary	census_holdout	nc_ge_1e6	held_T	pi_co	0.9	169	12	2.7343465311413517e-08	1.0795937278356175e-08	2.6410671206539282e-06
+0	legacy_primary	census_holdout	nc_ge_1e6	held_T	pi_co	0.95	169	12	1.4301150333406731e-08	6.097133737447261e-09	5.089756437356985e-07
+0	legacy_primary	census_holdout	nc_ge_1e6	corrected	pi_total	0.9	169	0	2.220446049250313e-16	7.751853071347247e-17	0.0
+0	legacy_primary	census_holdout	nc_ge_1e6	corrected	pi_total	0.95	169	0	1.1102230246251565e-16	9.197113813462836e-18	0.0
+0	legacy_primary	census_holdout	nc_ge_1e6	corrected	pi_ch	0.9	169	12	8.250886196492502e-09	1.3270272702859774e-09	7.728523005165466e-06
+0	legacy_primary	census_holdout	nc_ge_1e6	corrected	pi_ch	0.95	169	12	5.481857204281404e-09	3.1781143297259616e-09	5.004919145429332e-06
+0	legacy_primary	census_holdout	nc_ge_1e6	corrected	pi_co	0.9	169	12	2.377443968082371e-08	1.0006431197857444e-08	3.927989582486191e-07
+0	legacy_primary	census_holdout	nc_ge_1e6	corrected	pi_co	0.95	169	12	1.139905334707203e-08	5.494276857481749e-09	5.3900418170438336e-08
+1	legacy_primary	census_holdout	nc_ge_1e7	continuing_growth	pi_total	0.9	109	0	2.220446049250313e-16	8.046570545448382e-17	0.0
+1	legacy_primary	census_holdout	nc_ge_1e7	continuing_growth	pi_total	0.95	109	0	1.1102230246251565e-16	2.750093730722865e-17	0.0
+1	legacy_primary	census_holdout	nc_ge_1e7	continuing_growth	pi_ch	0.9	109	12	1.2692528403301928e-08	5.374859180562973e-09	7.042170635462863e-06
+1	legacy_primary	census_holdout	nc_ge_1e7	continuing_growth	pi_ch	0.95	109	12	4.896857558334133e-09	3.187437470819315e-09	7.029522308098224e-06
+1	legacy_primary	census_holdout	nc_ge_1e7	continuing_growth	pi_co	0.9	109	12	5.5219737365996835e-08	1.5496178920196866e-08	6.648760179042701e-06
+1	legacy_primary	census_holdout	nc_ge_1e7	continuing_growth	pi_co	0.95	109	12	1.8285643291204856e-08	8.055211554483088e-09	2.6340343457220694e-06
+1	legacy_primary	census_holdout	nc_ge_1e7	held_T	pi_total	0.9	109	0	0.0	0.0	0.0
+1	legacy_primary	census_holdout	nc_ge_1e7	held_T	pi_total	0.95	109	0	1.1102230246251565e-16	3.972357611044138e-17	0.0
+1	legacy_primary	census_holdout	nc_ge_1e7	held_T	pi_ch	0.9	109	12	1.6407715852650995e-08	6.6700901327439356e-09	7.026438854015882e-06
+1	legacy_primary	census_holdout	nc_ge_1e7	held_T	pi_ch	0.95	109	12	4.0289620598099596e-09	2.8669527067737592e-09	7.259766697423342e-06
+1	legacy_primary	census_holdout	nc_ge_1e7	held_T	pi_co	0.9	109	12	2.5872343781263574e-08	1.3155490725704888e-08	7.719976630238268e-06
+1	legacy_primary	census_holdout	nc_ge_1e7	held_T	pi_co	0.95	109	12	1.501698466965795e-08	7.281242719933511e-09	5.25377893365736e-06
+1	legacy_primary	census_holdout	nc_ge_1e7	corrected	pi_total	0.9	109	0	2.220446049250313e-16	8.046570545448382e-17	0.0
+1	legacy_primary	census_holdout	nc_ge_1e7	corrected	pi_total	0.95	109	0	1.1102230246251565e-16	2.750093730722865e-17	0.0
+1	legacy_primary	census_holdout	nc_ge_1e7	corrected	pi_ch	0.9	109	12	1.143634639766411e-08	5.394724866239461e-09	7.039432441027782e-06
+1	legacy_primary	census_holdout	nc_ge_1e7	corrected	pi_ch	0.95	109	12	5.057094049076838e-09	3.179237340514667e-09	7.089452207335867e-06
+1	legacy_primary	census_holdout	nc_ge_1e7	corrected	pi_co	0.9	109	12	7.084874754925696e-08	1.6592658625520873e-08	6.577255584214181e-06
+1	legacy_primary	census_holdout	nc_ge_1e7	corrected	pi_co	0.95	109	12	2.988334980857932e-08	8.746333284983044e-09	2.5718786663131432e-06
+2	legacy_primary	clade_holdout	Birds	continuing_growth	pi_total	0.9	114	0	1.1102230246251565e-16	7.304098846218136e-17	0.0
+2	legacy_primary	clade_holdout	Birds	continuing_growth	pi_total	0.95	114	0	1.1102230246251565e-16	9.73879846162418e-19	0.0
+2	legacy_primary	clade_holdout	Birds	continuing_growth	pi_ch	0.9	114	12	6.595429410949372e-09	2.287418408438927e-09	7.723059272504718e-06
+2	legacy_primary	clade_holdout	Birds	continuing_growth	pi_ch	0.95	114	12	3.763443966187108e-09	2.5997908258451706e-09	5.999981885655703e-06
+2	legacy_primary	clade_holdout	Birds	continuing_growth	pi_co	0.9	114	12	1.8250051359025576e-08	8.632192253762264e-09	3.4829318166784695e-06
+2	legacy_primary	clade_holdout	Birds	continuing_growth	pi_co	0.95	114	12	1.0209869748256661e-08	5.100730256236657e-09	8.131667179125945e-07
+2	legacy_primary	clade_holdout	Birds	held_T	pi_total	0.9	114	0	1.1102230246251565e-16	7.304098846218136e-17	0.0
+2	legacy_primary	clade_holdout	Birds	held_T	pi_total	0.95	114	0	1.1102230246251565e-16	9.73879846162418e-19	0.0
+2	legacy_primary	clade_holdout	Birds	held_T	pi_ch	0.9	114	12	6.595429410949372e-09	2.287418408438927e-09	7.723059272504718e-06
+2	legacy_primary	clade_holdout	Birds	held_T	pi_ch	0.95	114	12	3.763443966187108e-09	2.5997908258451706e-09	5.999981885655703e-06
+2	legacy_primary	clade_holdout	Birds	held_T	pi_co	0.9	114	12	1.8250051359025576e-08	8.632192253762264e-09	3.4829318166784695e-06
+2	legacy_primary	clade_holdout	Birds	held_T	pi_co	0.95	114	12	1.0209869748256661e-08	5.100730256236657e-09	8.131667179125945e-07
+2	legacy_primary	clade_holdout	Birds	corrected	pi_total	0.9	114	0	1.1102230246251565e-16	7.304098846218136e-17	0.0
+2	legacy_primary	clade_holdout	Birds	corrected	pi_total	0.95	114	0	1.1102230246251565e-16	9.73879846162418e-19	0.0
+2	legacy_primary	clade_holdout	Birds	corrected	pi_ch	0.9	114	12	6.595429410949372e-09	2.287418408438927e-09	7.723059272504718e-06
+2	legacy_primary	clade_holdout	Birds	corrected	pi_ch	0.95	114	12	3.763443966187108e-09	2.5997908258451706e-09	5.999981885655703e-06
+2	legacy_primary	clade_holdout	Birds	corrected	pi_co	0.9	114	12	1.8250051359025576e-08	8.632192253762264e-09	3.4829318166784695e-06
+2	legacy_primary	clade_holdout	Birds	corrected	pi_co	0.95	114	12	1.0209869748256661e-08	5.100730256236657e-09	8.131667179125945e-07
+3	legacy_primary	clade_holdout	Fish	continuing_growth	pi_total	0.9	32	0	1.1102230246251565e-16	7.632783294297951e-17	0.0
+3	legacy_primary	clade_holdout	Fish	continuing_growth	pi_total	0.95	32	0	1.1102230246251565e-16	1.0408340855860843e-17	0.0
+3	legacy_primary	clade_holdout	Fish	continuing_growth	pi_ch	0.9	32	12	6.344223840715202e-09	2.7247167772893877e-09	7.726969888322e-06
+3	legacy_primary	clade_holdout	Fish	continuing_growth	pi_ch	0.95	32	12	5.369766881146987e-09	3.1315354697379616e-09	5.9439998790350446e-06
+3	legacy_primary	clade_holdout	Fish	continuing_growth	pi_co	0.9	32	12	3.671268541949324e-08	1.3175229298615504e-08	2.179008940061955e-06
+3	legacy_primary	clade_holdout	Fish	continuing_growth	pi_co	0.95	32	12	1.6140858566382477e-08	6.6691671319566576e-09	3.5795361587320773e-07
+3	legacy_primary	clade_holdout	Fish	held_T	pi_total	0.9	32	0	1.1102230246251565e-16	8.326672684688674e-17	0.0
+3	legacy_primary	clade_holdout	Fish	held_T	pi_total	0.95	32	0	1.1102230246251565e-16	1.0408340855860843e-17	0.0
+3	legacy_primary	clade_holdout	Fish	held_T	pi_ch	0.9	32	12	4.967944208789099e-09	2.2536826992276826e-09	7.668418387646314e-06
+3	legacy_primary	clade_holdout	Fish	held_T	pi_ch	0.95	32	12	4.5488922767455975e-09	2.954969049616049e-09	5.9439998790350446e-06
+3	legacy_primary	clade_holdout	Fish	held_T	pi_co	0.9	32	12	2.6024541521785238e-08	1.2575450034600644e-08	2.179008940061955e-06
+3	legacy_primary	clade_holdout	Fish	held_T	pi_co	0.95	32	12	1.5620688728623655e-08	6.136202769643426e-09	3.5795361587320773e-07
+3	legacy_primary	clade_holdout	Fish	corrected	pi_total	0.9	32	0	1.1102230246251565e-16	7.632783294297951e-17	0.0
+3	legacy_primary	clade_holdout	Fish	corrected	pi_total	0.95	32	0	1.1102230246251565e-16	1.0408340855860843e-17	0.0
+3	legacy_primary	clade_holdout	Fish	corrected	pi_ch	0.9	32	12	6.2348377294352275e-09	2.866763124196453e-09	7.690309509145177e-06
+3	legacy_primary	clade_holdout	Fish	corrected	pi_ch	0.95	32	12	4.534763481389703e-09	2.9257795585140717e-09	5.9439998790350446e-06
+3	legacy_primary	clade_holdout	Fish	corrected	pi_co	0.9	32	12	2.011392175038651e-08	1.232229692761655e-08	2.179008940061955e-06
+3	legacy_primary	clade_holdout	Fish	corrected	pi_co	0.95	32	12	1.1908572433716458e-08	6.1281539337400964e-09	3.5795361587320773e-07
+4	legacy_primary	clade_holdout	Mammals	continuing_growth	pi_total	0.9	94	0	1.1102230246251565e-16	8.031400603671346e-17	0.0
+4	legacy_primary	clade_holdout	Mammals	continuing_growth	pi_total	0.95	94	0	1.1102230246251565e-16	7.086529944415892e-18	0.0
+4	legacy_primary	clade_holdout	Mammals	continuing_growth	pi_ch	0.9	94	12	7.241286598125285e-09	2.6737532198626856e-09	7.723591702549215e-06
+4	legacy_primary	clade_holdout	Mammals	continuing_growth	pi_ch	0.95	94	12	3.72715436292026e-09	2.4861871418712738e-09	5.113717980460841e-06
+4	legacy_primary	clade_holdout	Mammals	continuing_growth	pi_co	0.9	94	12	2.2230623258900906e-08	8.963278723110915e-09	8.083149849180682e-07
+4	legacy_primary	clade_holdout	Mammals	continuing_growth	pi_co	0.95	94	12	1.108261550586409e-08	4.687461856241459e-09	5.255941570164735e-08
+4	legacy_primary	clade_holdout	Mammals	held_T	pi_total	0.9	94	0	1.1102230246251565e-16	8.031400603671346e-17	0.0
+4	legacy_primary	clade_holdout	Mammals	held_T	pi_total	0.95	94	0	1.1102230246251565e-16	7.086529944415892e-18	0.0
+4	legacy_primary	clade_holdout	Mammals	held_T	pi_ch	0.9	94	12	7.241286598125285e-09	2.6737532198626856e-09	7.723591702549215e-06
+4	legacy_primary	clade_holdout	Mammals	held_T	pi_ch	0.95	94	12	3.72715436292026e-09	2.4861871418712738e-09	5.113717980460841e-06
+4	legacy_primary	clade_holdout	Mammals	held_T	pi_co	0.9	94	12	2.2230623258900906e-08	8.963278723110915e-09	8.083149849180682e-07
+4	legacy_primary	clade_holdout	Mammals	held_T	pi_co	0.95	94	12	1.108261550586409e-08	4.687461856241459e-09	5.255941570164735e-08
+4	legacy_primary	clade_holdout	Mammals	corrected	pi_total	0.9	94	0	1.1102230246251565e-16	8.031400603671346e-17	0.0
+4	legacy_primary	clade_holdout	Mammals	corrected	pi_total	0.95	94	0	1.1102230246251565e-16	7.086529944415892e-18	0.0
+4	legacy_primary	clade_holdout	Mammals	corrected	pi_ch	0.9	94	12	7.241286598125285e-09	2.6737532198626856e-09	7.723591702549215e-06
+4	legacy_primary	clade_holdout	Mammals	corrected	pi_ch	0.95	94	12	3.72715436292026e-09	2.4861871418712738e-09	5.113717980460841e-06
+4	legacy_primary	clade_holdout	Mammals	corrected	pi_co	0.9	94	12	2.2230623258900906e-08	8.963278723110915e-09	8.083149849180682e-07
+4	legacy_primary	clade_holdout	Mammals	corrected	pi_co	0.95	94	12	1.108261550586409e-08	4.687461856241459e-09	5.255941570164735e-08
+5	legacy_primary	clade_holdout	Reptiles	continuing_growth	pi_total	0.9	14	0	1.1102230246251565e-16	7.930164461608261e-17	0.0
+5	legacy_primary	clade_holdout	Reptiles	continuing_growth	pi_total	0.95	14	0	0.0	0.0	0.0
+5	legacy_primary	clade_holdout	Reptiles	continuing_growth	pi_ch	0.9	14	12	7.59029478158979e-09	4.476971948917465e-09	7.561907356623543e-06
+5	legacy_primary	clade_holdout	Reptiles	continuing_growth	pi_ch	0.95	14	12	3.7053609902581996e-09	2.9162033190041228e-09	6.2382613395875475e-06
+5	legacy_primary	clade_holdout	Reptiles	continuing_growth	pi_co	0.9	14	12	1.658351636568689e-08	7.662741078567109e-09	3.956070471711204e-06
+5	legacy_primary	clade_holdout	Reptiles	continuing_growth	pi_co	0.95	14	12	9.206926082638844e-09	5.0679274442696644e-09	1.013020136962639e-06
+5	legacy_primary	clade_holdout	Reptiles	held_T	pi_total	0.9	14	0	1.1102230246251565e-16	7.930164461608261e-17	0.0
+5	legacy_primary	clade_holdout	Reptiles	held_T	pi_total	0.95	14	0	0.0	0.0	0.0
+5	legacy_primary	clade_holdout	Reptiles	held_T	pi_ch	0.9	14	12	7.59029478158979e-09	4.476971948917465e-09	7.561907356623543e-06
+5	legacy_primary	clade_holdout	Reptiles	held_T	pi_ch	0.95	14	12	3.7053609902581996e-09	2.9162033190041228e-09	6.2382613395875475e-06
+5	legacy_primary	clade_holdout	Reptiles	held_T	pi_co	0.9	14	12	1.658351636568689e-08	7.662741078567109e-09	3.956070471711204e-06
+5	legacy_primary	clade_holdout	Reptiles	held_T	pi_co	0.95	14	12	9.206926082638844e-09	5.0679274442696644e-09	1.013020136962639e-06
+5	legacy_primary	clade_holdout	Reptiles	corrected	pi_total	0.9	14	0	1.1102230246251565e-16	7.930164461608261e-17	0.0
+5	legacy_primary	clade_holdout	Reptiles	corrected	pi_total	0.95	14	0	0.0	0.0	0.0
+5	legacy_primary	clade_holdout	Reptiles	corrected	pi_ch	0.9	14	12	7.59029478158979e-09	4.476971948917465e-09	7.561907356623543e-06
+5	legacy_primary	clade_holdout	Reptiles	corrected	pi_ch	0.95	14	12	3.7053609902581996e-09	2.9162033190041228e-09	6.2382613395875475e-06
+5	legacy_primary	clade_holdout	Reptiles	corrected	pi_co	0.9	14	12	1.658351636568689e-08	7.662741078567109e-09	3.956070471711204e-06
+5	legacy_primary	clade_holdout	Reptiles	corrected	pi_co	0.95	14	12	9.206926082638844e-09	5.0679274442696644e-09	1.013020136962639e-06
+6	legacy_primary	quality_holdout	flagged_flag1	continuing_growth	pi_total	0.9	75	0	1.1102230246251565e-16	7.549516567451065e-17	0.0
+6	legacy_primary	quality_holdout	flagged_flag1	continuing_growth	pi_total	0.95	75	0	1.1102230246251565e-16	1.4802973661668755e-18	0.0
+6	legacy_primary	quality_holdout	flagged_flag1	continuing_growth	pi_ch	0.9	75	12	5.958954260587568e-09	2.435038029731847e-09	7.723957208660703e-06
+6	legacy_primary	quality_holdout	flagged_flag1	continuing_growth	pi_ch	0.95	75	12	3.919969272792034e-09	2.699913167666009e-09	5.921574078478209e-06
+6	legacy_primary	quality_holdout	flagged_flag1	continuing_growth	pi_co	0.9	75	12	2.1863829871571205e-08	1.0396257561865833e-08	2.443701409421406e-06
+6	legacy_primary	quality_holdout	flagged_flag1	continuing_growth	pi_co	0.95	75	12	1.2166245566547218e-08	5.114090071700605e-09	4.42100608913365e-07
+6	legacy_primary	quality_holdout	flagged_flag1	held_T	pi_total	0.9	75	0	1.1102230246251565e-16	7.549516567451065e-17	0.0
+6	legacy_primary	quality_holdout	flagged_flag1	held_T	pi_total	0.95	75	0	1.1102230246251565e-16	1.4802973661668755e-18	0.0
+6	legacy_primary	quality_holdout	flagged_flag1	held_T	pi_ch	0.9	75	12	5.958954260587568e-09	2.435038029731847e-09	7.723957208660703e-06
+6	legacy_primary	quality_holdout	flagged_flag1	held_T	pi_ch	0.95	75	12	3.919969272792034e-09	2.699913167666009e-09	5.921574078478209e-06
+6	legacy_primary	quality_holdout	flagged_flag1	held_T	pi_co	0.9	75	12	2.1863829871571205e-08	1.0396257561865833e-08	2.443701409421406e-06
+6	legacy_primary	quality_holdout	flagged_flag1	held_T	pi_co	0.95	75	12	1.2166245566547218e-08	5.114090071700605e-09	4.42100608913365e-07
+6	legacy_primary	quality_holdout	flagged_flag1	corrected	pi_total	0.9	75	0	1.1102230246251565e-16	7.549516567451065e-17	0.0
+6	legacy_primary	quality_holdout	flagged_flag1	corrected	pi_total	0.95	75	0	1.1102230246251565e-16	1.4802973661668755e-18	0.0
+6	legacy_primary	quality_holdout	flagged_flag1	corrected	pi_ch	0.9	75	12	5.958954260587568e-09	2.435038029731847e-09	7.723957208660703e-06
+6	legacy_primary	quality_holdout	flagged_flag1	corrected	pi_ch	0.95	75	12	3.919969272792034e-09	2.699913167666009e-09	5.921574078478209e-06
+6	legacy_primary	quality_holdout	flagged_flag1	corrected	pi_co	0.9	75	12	2.1863829871571205e-08	1.0396257561865833e-08	2.443701409421406e-06
+6	legacy_primary	quality_holdout	flagged_flag1	corrected	pi_co	0.95	75	12	1.2166245566547218e-08	5.114090071700605e-09	4.42100608913365e-07
+7	legacy_primary	quality_holdout	screened_flag0	continuing_growth	pi_total	0.9	181	0	2.220446049250313e-16	7.728624370318769e-17	0.0
+7	legacy_primary	quality_holdout	screened_flag0	continuing_growth	pi_total	0.95	181	0	1.1102230246251565e-16	2.6375464120929134e-17	0.0
+7	legacy_primary	quality_holdout	screened_flag0	continuing_growth	pi_ch	0.9	181	12	9.132584577464797e-09	2.3780576326419933e-09	7.729961517682904e-06
+7	legacy_primary	quality_holdout	screened_flag0	continuing_growth	pi_ch	0.95	181	12	7.242024452347451e-09	3.1852976125366036e-09	5.777120841585215e-06
+7	legacy_primary	quality_holdout	screened_flag0	continuing_growth	pi_co	0.9	181	12	3.566855953651693e-08	1.1580706678222984e-08	2.107598420952872e-06
+7	legacy_primary	quality_holdout	screened_flag0	continuing_growth	pi_co	0.95	181	12	1.606312698132495e-08	6.908690966112203e-09	3.418481465677914e-07
+7	legacy_primary	quality_holdout	screened_flag0	held_T	pi_total	0.9	181	0	2.220446049250313e-16	7.544609504358799e-17	0.0
+7	legacy_primary	quality_holdout	screened_flag0	held_T	pi_total	0.95	181	0	1.1102230246251565e-16	2.5148698347862662e-17	0.0
+7	legacy_primary	quality_holdout	screened_flag0	held_T	pi_ch	0.9	181	12	7.850993702374076e-09	2.3201661247561627e-09	7.729961517682904e-06
+7	legacy_primary	quality_holdout	screened_flag0	held_T	pi_ch	0.95	181	12	5.094354257884071e-09	3.125933875237501e-09	5.777120841585215e-06
+7	legacy_primary	quality_holdout	screened_flag0	held_T	pi_co	0.9	181	12	3.103368897972025e-08	1.1570146782646845e-08	2.107598420952872e-06
+7	legacy_primary	quality_holdout	screened_flag0	held_T	pi_co	0.95	181	12	1.5640885170364882e-08	6.800784919483484e-09	3.418481465677914e-07
+7	legacy_primary	quality_holdout	screened_flag0	corrected	pi_total	0.9	181	0	2.220446049250313e-16	7.728624370318769e-17	0.0
+7	legacy_primary	quality_holdout	screened_flag0	corrected	pi_total	0.95	181	0	1.1102230246251565e-16	2.6375464120929134e-17	0.0
+7	legacy_primary	quality_holdout	screened_flag0	corrected	pi_ch	0.9	181	12	9.219345037392301e-09	2.3057690639413117e-09	7.729961517682904e-06
+7	legacy_primary	quality_holdout	screened_flag0	corrected	pi_ch	0.95	181	12	5.376365297404817e-09	3.143686057980027e-09	5.777120841585215e-06
+7	legacy_primary	quality_holdout	screened_flag0	corrected	pi_co	0.9	181	12	3.056771284704052e-08	1.1291712337334129e-08	2.107598420952872e-06
+7	legacy_primary	quality_holdout	screened_flag0	corrected	pi_co	0.95	181	12	1.7241310455717862e-08	7.1126490540616036e-09	3.418481465677914e-07
+8	legacy_primary	source_holdout	Bird Callaghan2021	continuing_growth	pi_total	0.9	109	0	1.1102230246251565e-16	7.741004575368064e-17	0.0
+8	legacy_primary	source_holdout	Bird Callaghan2021	continuing_growth	pi_total	0.95	109	0	1.1102230246251565e-16	3.0556597008031833e-18	0.0
+8	legacy_primary	source_holdout	Bird Callaghan2021	continuing_growth	pi_ch	0.9	109	12	5.449117268518933e-09	2.13048248678425e-09	7.723768633949302e-06
+8	legacy_primary	source_holdout	Bird Callaghan2021	continuing_growth	pi_ch	0.95	109	12	3.7593221452469905e-09	2.701648547651321e-09	5.805833708093233e-06
+8	legacy_primary	source_holdout	Bird Callaghan2021	continuing_growth	pi_co	0.9	109	12	1.8877706425834972e-08	8.987994075431608e-09	2.5097112190813897e-06
+8	legacy_primary	source_holdout	Bird Callaghan2021	continuing_growth	pi_co	0.95	109	12	1.1523499772458923e-08	5.2625802895491e-09	4.6320509057562465e-07
+8	legacy_primary	source_holdout	Bird Callaghan2021	held_T	pi_total	0.9	109	0	1.1102230246251565e-16	7.741004575368064e-17	0.0
+8	legacy_primary	source_holdout	Bird Callaghan2021	held_T	pi_total	0.95	109	0	1.1102230246251565e-16	3.0556597008031833e-18	0.0
+8	legacy_primary	source_holdout	Bird Callaghan2021	held_T	pi_ch	0.9	109	12	5.449117268518933e-09	2.13048248678425e-09	7.723768633949302e-06
+8	legacy_primary	source_holdout	Bird Callaghan2021	held_T	pi_ch	0.95	109	12	3.7593221452469905e-09	2.701648547651321e-09	5.805833708093233e-06
+8	legacy_primary	source_holdout	Bird Callaghan2021	held_T	pi_co	0.9	109	12	1.8877706425834972e-08	8.987994075431608e-09	2.5097112190813897e-06
+8	legacy_primary	source_holdout	Bird Callaghan2021	held_T	pi_co	0.95	109	12	1.1523499772458923e-08	5.2625802895491e-09	4.6320509057562465e-07
+8	legacy_primary	source_holdout	Bird Callaghan2021	corrected	pi_total	0.9	109	0	1.1102230246251565e-16	7.741004575368064e-17	0.0
+8	legacy_primary	source_holdout	Bird Callaghan2021	corrected	pi_total	0.95	109	0	1.1102230246251565e-16	3.0556597008031833e-18	0.0
+8	legacy_primary	source_holdout	Bird Callaghan2021	corrected	pi_ch	0.9	109	12	5.449117268518933e-09	2.13048248678425e-09	7.723768633949302e-06
+8	legacy_primary	source_holdout	Bird Callaghan2021	corrected	pi_ch	0.95	109	12	3.7593221452469905e-09	2.701648547651321e-09	5.805833708093233e-06
+8	legacy_primary	source_holdout	Bird Callaghan2021	corrected	pi_co	0.9	109	12	1.8877706425834972e-08	8.987994075431608e-09	2.5097112190813897e-06
+8	legacy_primary	source_holdout	Bird Callaghan2021	corrected	pi_co	0.95	109	12	1.1523499772458923e-08	5.2625802895491e-09	4.6320509057562465e-07
+9	legacy_primary	source_holdout	Greenspoon models	continuing_growth	pi_total	0.9	68	0	2.220446049250313e-16	7.673600317262111e-17	0.0
+9	legacy_primary	source_holdout	Greenspoon models	continuing_growth	pi_total	0.95	68	0	1.1102230246251565e-16	1.6326809185664067e-18	0.0
+9	legacy_primary	source_holdout	Greenspoon models	continuing_growth	pi_ch	0.9	68	12	6.718771775049426e-09	2.866550642484285e-09	7.723569180384526e-06
+9	legacy_primary	source_holdout	Greenspoon models	continuing_growth	pi_ch	0.95	68	12	3.788169583573975e-09	2.5684004507552503e-09	5.868724334147368e-06
+9	legacy_primary	source_holdout	Greenspoon models	continuing_growth	pi_co	0.9	68	12	1.9591693684040123e-08	8.462652861766213e-09	2.787846566987273e-06
+9	legacy_primary	source_holdout	Greenspoon models	continuing_growth	pi_co	0.95	68	12	1.184689062128097e-08	5.171287144824151e-09	5.608052204703062e-07
+9	legacy_primary	source_holdout	Greenspoon models	held_T	pi_total	0.9	68	0	2.220446049250313e-16	7.673600317262111e-17	0.0
+9	legacy_primary	source_holdout	Greenspoon models	held_T	pi_total	0.95	68	0	1.1102230246251565e-16	1.6326809185664067e-18	0.0
+9	legacy_primary	source_holdout	Greenspoon models	held_T	pi_ch	0.9	68	12	6.718771775049426e-09	2.866550642484285e-09	7.723569180384526e-06
+9	legacy_primary	source_holdout	Greenspoon models	held_T	pi_ch	0.95	68	12	3.788169583573975e-09	2.5684004507552503e-09	5.868724334147368e-06
+9	legacy_primary	source_holdout	Greenspoon models	held_T	pi_co	0.9	68	12	1.9591693684040123e-08	8.462652861766213e-09	2.787846566987273e-06
+9	legacy_primary	source_holdout	Greenspoon models	held_T	pi_co	0.95	68	12	1.184689062128097e-08	5.171287144824151e-09	5.608052204703062e-07
+9	legacy_primary	source_holdout	Greenspoon models	corrected	pi_total	0.9	68	0	2.220446049250313e-16	7.673600317262111e-17	0.0
+9	legacy_primary	source_holdout	Greenspoon models	corrected	pi_total	0.95	68	0	1.1102230246251565e-16	1.6326809185664067e-18	0.0
+9	legacy_primary	source_holdout	Greenspoon models	corrected	pi_ch	0.9	68	12	6.718771775049426e-09	2.866550642484285e-09	7.723569180384526e-06
+9	legacy_primary	source_holdout	Greenspoon models	corrected	pi_ch	0.95	68	12	3.788169583573975e-09	2.5684004507552503e-09	5.868724334147368e-06
+9	legacy_primary	source_holdout	Greenspoon models	corrected	pi_co	0.9	68	12	1.9591693684040123e-08	8.462652861766213e-09	2.787846566987273e-06
+9	legacy_primary	source_holdout	Greenspoon models	corrected	pi_co	0.95	68	12	1.184689062128097e-08	5.171287144824151e-09	5.608052204703062e-07
+10	legacy_primary	source_holdout	IUCN	continuing_growth	pi_total	0.9	24	0	1.1102230246251565e-16	1.0177044392397268e-16	0.0
+10	legacy_primary	source_holdout	IUCN	continuing_growth	pi_total	0.95	24	0	0.0	0.0	0.0
+10	legacy_primary	source_holdout	IUCN	continuing_growth	pi_ch	0.9	24	12	7.4318668163986246e-09	5.2990711882130075e-09	7.489707179453298e-06
+10	legacy_primary	source_holdout	IUCN	continuing_growth	pi_ch	0.95	24	12	3.6471726472253607e-09	2.971427267145036e-09	6.3042353537420825e-06
+10	legacy_primary	source_holdout	IUCN	continuing_growth	pi_co	0.9	24	12	1.727935654283197e-08	9.138037449993308e-09	3.860792168269844e-06
+10	legacy_primary	source_holdout	IUCN	continuing_growth	pi_co	0.95	24	12	9.910406377489078e-09	4.74158372287814e-09	9.687705053093576e-07
+10	legacy_primary	source_holdout	IUCN	held_T	pi_total	0.9	24	0	1.1102230246251565e-16	1.0177044392397268e-16	0.0
+10	legacy_primary	source_holdout	IUCN	held_T	pi_total	0.95	24	0	0.0	0.0	0.0
+10	legacy_primary	source_holdout	IUCN	held_T	pi_ch	0.9	24	12	7.4318668163986246e-09	5.2990711882130075e-09	7.489707179453298e-06
+10	legacy_primary	source_holdout	IUCN	held_T	pi_ch	0.95	24	12	3.6471726472253607e-09	2.971427267145036e-09	6.3042353537420825e-06
+10	legacy_primary	source_holdout	IUCN	held_T	pi_co	0.9	24	12	1.727935654283197e-08	9.138037449993308e-09	3.860792168269844e-06
+10	legacy_primary	source_holdout	IUCN	held_T	pi_co	0.95	24	12	9.910406377489078e-09	4.74158372287814e-09	9.687705053093576e-07
+10	legacy_primary	source_holdout	IUCN	corrected	pi_total	0.9	24	0	1.1102230246251565e-16	1.0177044392397268e-16	0.0
+10	legacy_primary	source_holdout	IUCN	corrected	pi_total	0.95	24	0	0.0	0.0	0.0
+10	legacy_primary	source_holdout	IUCN	corrected	pi_ch	0.9	24	12	7.4318668163986246e-09	5.2990711882130075e-09	7.489707179453298e-06
+10	legacy_primary	source_holdout	IUCN	corrected	pi_ch	0.95	24	12	3.6471726472253607e-09	2.971427267145036e-09	6.3042353537420825e-06
+10	legacy_primary	source_holdout	IUCN	corrected	pi_co	0.9	24	12	1.727935654283197e-08	9.138037449993308e-09	3.860792168269844e-06
+10	legacy_primary	source_holdout	IUCN	corrected	pi_co	0.95	24	12	9.910406377489078e-09	4.74158372287814e-09	9.687705053093576e-07
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continuing_growth	pi_total	0.9	21	0	1.1102230246251565e-16	8.987519723156029e-17	0.0
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continuing_growth	pi_total	0.95	21	0	0.0	0.0	0.0
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continuing_growth	pi_ch	0.9	21	12	5.630168178893946e-09	2.8263449312430447e-09	7.724961841371059e-06
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continuing_growth	pi_ch	0.95	21	12	4.809146331163916e-09	2.8642958322626963e-09	5.991099395696864e-06
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continuing_growth	pi_co	0.9	21	12	2.9053897510067372e-08	8.176044093078345e-09	2.5940583766592695e-06
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continuing_growth	pi_co	0.95	21	12	1.6196813404367738e-08	6.1947038593323006e-09	4.896940158441443e-07
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	held_T	pi_total	0.9	21	0	1.1102230246251565e-16	8.987519723156029e-17	0.0
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	held_T	pi_total	0.95	21	0	0.0	0.0	0.0
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	held_T	pi_ch	0.9	21	12	5.630168178893946e-09	2.8263449312430447e-09	7.724961841371059e-06
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	held_T	pi_ch	0.95	21	12	4.809146331163916e-09	2.8642958322626963e-09	5.991099395696864e-06
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	held_T	pi_co	0.9	21	12	2.9053897510067372e-08	8.176044093078345e-09	2.5940583766592695e-06
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	held_T	pi_co	0.95	21	12	1.6196813404367738e-08	6.1947038593323006e-09	4.896940158441443e-07
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	corrected	pi_total	0.9	21	0	1.1102230246251565e-16	8.987519723156029e-17	0.0
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	corrected	pi_total	0.95	21	0	0.0	0.0	0.0
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	corrected	pi_ch	0.9	21	12	5.630168178893946e-09	2.8263449312430447e-09	7.724961841371059e-06
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	corrected	pi_ch	0.95	21	12	4.809146331163916e-09	2.8642958322626963e-09	5.991099395696864e-06
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	corrected	pi_co	0.9	21	12	2.9053897510067372e-08	8.176044093078345e-09	2.5940583766592695e-06
+11	legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	corrected	pi_co	0.95	21	12	1.6196813404367738e-08	6.1947038593323006e-09	4.896940158441443e-07
+12	legacy_primary	source_holdout	NatureServe/BirdLife	continuing_growth	pi_total	0.9	12	0	1.1102230246251565e-16	5.551115123125783e-17	0.0
+12	legacy_primary	source_holdout	NatureServe/BirdLife	continuing_growth	pi_total	0.95	12	0	1.1102230246251565e-16	3.700743415417188e-17	0.0
+12	legacy_primary	source_holdout	NatureServe/BirdLife	continuing_growth	pi_ch	0.9	12	12	5.0156481468111025e-09	2.025705713124918e-09	7.619178770609802e-06
+12	legacy_primary	source_holdout	NatureServe/BirdLife	continuing_growth	pi_ch	0.95	12	12	3.904256959397223e-09	3.3818493173678097e-09	5.782528223252648e-06
+12	legacy_primary	source_holdout	NatureServe/BirdLife	continuing_growth	pi_co	0.9	12	12	1.677429777025008e-08	8.901699316323416e-09	2.067631765606537e-06
+12	legacy_primary	source_holdout	NatureServe/BirdLife	continuing_growth	pi_co	0.95	12	12	1.0686051127306584e-08	7.341012769890298e-09	3.2860684458235756e-07
+12	legacy_primary	source_holdout	NatureServe/BirdLife	held_T	pi_total	0.9	12	0	1.1102230246251565e-16	5.551115123125783e-17	0.0
+12	legacy_primary	source_holdout	NatureServe/BirdLife	held_T	pi_total	0.95	12	0	1.1102230246251565e-16	3.700743415417188e-17	0.0
+12	legacy_primary	source_holdout	NatureServe/BirdLife	held_T	pi_ch	0.9	12	12	5.0156481468111025e-09	2.025705713124918e-09	7.619178770609802e-06
+12	legacy_primary	source_holdout	NatureServe/BirdLife	held_T	pi_ch	0.95	12	12	3.904256959397223e-09	3.3818493173678097e-09	5.782528223252648e-06
+12	legacy_primary	source_holdout	NatureServe/BirdLife	held_T	pi_co	0.9	12	12	1.677429777025008e-08	8.901699316323416e-09	2.067631765606537e-06
+12	legacy_primary	source_holdout	NatureServe/BirdLife	held_T	pi_co	0.95	12	12	1.0686051127306584e-08	7.341012769890298e-09	3.2860684458235756e-07
+12	legacy_primary	source_holdout	NatureServe/BirdLife	corrected	pi_total	0.9	12	0	1.1102230246251565e-16	5.551115123125783e-17	0.0
+12	legacy_primary	source_holdout	NatureServe/BirdLife	corrected	pi_total	0.95	12	0	1.1102230246251565e-16	3.700743415417188e-17	0.0
+12	legacy_primary	source_holdout	NatureServe/BirdLife	corrected	pi_ch	0.9	12	12	5.0156481468111025e-09	2.025705713124918e-09	7.619178770609802e-06
+12	legacy_primary	source_holdout	NatureServe/BirdLife	corrected	pi_ch	0.95	12	12	3.904256959397223e-09	3.3818493173678097e-09	5.782528223252648e-06
+12	legacy_primary	source_holdout	NatureServe/BirdLife	corrected	pi_co	0.9	12	12	1.677429777025008e-08	8.901699316323416e-09	2.067631765606537e-06
+12	legacy_primary	source_holdout	NatureServe/BirdLife	corrected	pi_co	0.95	12	12	1.0686051127306584e-08	7.341012769890298e-09	3.2860684458235756e-07
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	continuing_growth	pi_total	0.9	22	0	1.1102230246251565e-16	7.065055611250996e-17	0.0
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	continuing_growth	pi_total	0.95	22	0	1.1102230246251565e-16	1.5139404881252134e-17	0.0
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	continuing_growth	pi_ch	0.9	22	12	9.22784099133267e-09	3.4287154662188627e-09	7.722436769094787e-06
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	continuing_growth	pi_ch	0.95	22	12	5.292987985405784e-09	2.987546887593042e-09	5.927323538927609e-06
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	continuing_growth	pi_co	0.9	22	12	3.605652983129648e-08	1.077117555880015e-08	2.6895561069523177e-06
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	continuing_growth	pi_co	0.95	22	12	1.4865873032565702e-08	6.8320160971130865e-09	5.242624734613788e-07
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	held_T	pi_total	0.9	22	0	1.1102230246251565e-16	7.569702440626067e-17	0.0
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	held_T	pi_total	0.95	22	0	1.1102230246251565e-16	1.0092936587501423e-17	0.0
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	held_T	pi_ch	0.9	22	12	8.352411401402193e-09	3.469320863420061e-09	7.722436769094787e-06
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	held_T	pi_ch	0.95	22	12	4.366514615161687e-09	2.8989423339746564e-09	5.927323538927609e-06
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	held_T	pi_co	0.9	22	12	2.8664835061142924e-08	1.0443163836218712e-08	2.6895561069523177e-06
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	held_T	pi_co	0.95	22	12	1.6851683194707423e-08	6.355505603802067e-09	5.242624734613788e-07
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	corrected	pi_total	0.9	22	0	1.1102230246251565e-16	7.065055611250996e-17	0.0
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	corrected	pi_total	0.95	22	0	1.1102230246251565e-16	1.5139404881252134e-17	0.0
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	corrected	pi_ch	0.9	22	12	7.285078151841873e-09	3.386131782795959e-09	7.722436769094787e-06
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	corrected	pi_ch	0.95	22	12	6.0686819042254925e-09	3.0024593581569965e-09	5.927323538927609e-06
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	corrected	pi_co	0.9	22	12	1.4532562042646191e-08	8.234049680725082e-09	2.6895561069523177e-06
+13	legacy_primary	source_holdout	Other/misc (incl. FAO and other)	corrected	pi_co	0.95	22	12	1.3252661613949446e-08	6.3753125969688955e-09	5.242624734613788e-07
+14	current_paf_matched	census_holdout	nc_ge_1e6	continuing_growth	pi_total	0.9	169	0	2.220446049250313e-16	1.0116825194809119e-16	0.0
+14	current_paf_matched	census_holdout	nc_ge_1e6	continuing_growth	pi_total	0.95	169	0	1.1102230246251565e-16	3.744539195481297e-17	0.0
+14	current_paf_matched	census_holdout	nc_ge_1e6	continuing_growth	pi_ch	0.9	169	12	1.0260286981145228e-08	1.896749770396244e-09	7.729817907795034e-06
+14	current_paf_matched	census_holdout	nc_ge_1e6	continuing_growth	pi_ch	0.95	169	12	7.5869544535756e-09	3.460497758414205e-09	4.9509473557807215e-06
+14	current_paf_matched	census_holdout	nc_ge_1e6	continuing_growth	pi_co	0.9	169	12	5.813901134132937e-08	1.3506285956589846e-08	7.057826911377463e-07
+14	current_paf_matched	census_holdout	nc_ge_1e6	continuing_growth	pi_co	0.95	169	12	3.789281424054769e-08	7.977583636216842e-09	5.4404713768774204e-08
+14	current_paf_matched	census_holdout	nc_ge_1e6	held_T	pi_total	0.9	169	0	0.0	0.0	0.0
+14	current_paf_matched	census_holdout	nc_ge_1e6	held_T	pi_total	0.95	169	0	0.0	0.0	0.0
+14	current_paf_matched	census_holdout	nc_ge_1e6	held_T	pi_ch	0.9	169	12	7.836343643430332e-09	1.9667183422596313e-09	7.619197755312501e-06
+14	current_paf_matched	census_holdout	nc_ge_1e6	held_T	pi_ch	0.95	169	12	4.303774475689082e-09	3.160615222122504e-09	6.233692258383883e-06
+14	current_paf_matched	census_holdout	nc_ge_1e6	held_T	pi_co	0.9	169	12	2.4788822300392255e-08	9.928511224540289e-09	9.177688204131673e-07
+14	current_paf_matched	census_holdout	nc_ge_1e6	held_T	pi_co	0.95	169	12	1.37535193650562e-08	6.10322077960128e-09	4.863546346212111e-08
+14	current_paf_matched	census_holdout	nc_ge_1e6	corrected	pi_total	0.9	169	0	2.220446049250313e-16	1.0116825194809119e-16	0.0
+14	current_paf_matched	census_holdout	nc_ge_1e6	corrected	pi_total	0.95	169	0	1.1102230246251565e-16	3.744539195481297e-17	0.0
+14	current_paf_matched	census_holdout	nc_ge_1e6	corrected	pi_ch	0.9	169	12	1.5029699804158803e-08	2.393406066203287e-09	7.729780722012802e-06
+14	current_paf_matched	census_holdout	nc_ge_1e6	corrected	pi_ch	0.95	169	12	8.06425073246464e-09	3.279029397858917e-09	4.944877757859234e-06
+14	current_paf_matched	census_holdout	nc_ge_1e6	corrected	pi_co	0.9	169	12	5.50415659161807e-08	1.2922288141410821e-08	7.075152433227982e-07
+14	current_paf_matched	census_holdout	nc_ge_1e6	corrected	pi_co	0.95	169	12	2.7205318491041464e-08	7.46421363393082e-09	5.431635868857754e-08
+15	current_paf_matched	census_holdout	nc_ge_1e7	continuing_growth	pi_total	0.9	109	0	2.220446049250313e-16	8.148425868808489e-17	0.0
+15	current_paf_matched	census_holdout	nc_ge_1e7	continuing_growth	pi_total	0.95	109	0	1.1102230246251565e-16	3.870502287684032e-17	0.0
+15	current_paf_matched	census_holdout	nc_ge_1e7	continuing_growth	pi_ch	0.9	109	12	6.728762588781301e-09	3.2988379214826567e-09	7.21882574802879e-06
+15	current_paf_matched	census_holdout	nc_ge_1e7	continuing_growth	pi_ch	0.95	109	12	5.64573560124515e-09	3.5351899909607565e-09	6.410319905690576e-06
+15	current_paf_matched	census_holdout	nc_ge_1e7	continuing_growth	pi_co	0.9	109	12	3.3587671408041864e-08	1.3392361317907745e-08	2.6840128077992853e-06
+15	current_paf_matched	census_holdout	nc_ge_1e7	continuing_growth	pi_co	0.95	109	12	3.7327592253277864e-08	8.111281802761802e-09	5.236451958018362e-07
+15	current_paf_matched	census_holdout	nc_ge_1e7	held_T	pi_total	0.9	109	0	1.1102230246251565e-16	1.1102230246251565e-16	0.0
+15	current_paf_matched	census_holdout	nc_ge_1e7	held_T	pi_total	0.95	109	0	0.0	0.0	0.0
+15	current_paf_matched	census_holdout	nc_ge_1e7	held_T	pi_ch	0.9	109	12	1.188520457051645e-08	5.1042859442187775e-09	7.201351997082606e-06
+15	current_paf_matched	census_holdout	nc_ge_1e7	held_T	pi_ch	0.95	109	12	4.482686832840699e-09	3.0758873191856993e-09	7.084532995603465e-06
+15	current_paf_matched	census_holdout	nc_ge_1e7	held_T	pi_co	0.9	109	12	2.6982353004689763e-08	1.4520457398015005e-08	7.611694777628908e-06
+15	current_paf_matched	census_holdout	nc_ge_1e7	held_T	pi_co	0.95	109	12	1.685156408165467e-08	7.049805025936892e-09	3.89979116656447e-06
+15	current_paf_matched	census_holdout	nc_ge_1e7	corrected	pi_total	0.9	109	0	2.220446049250313e-16	8.148425868808489e-17	0.0
+15	current_paf_matched	census_holdout	nc_ge_1e7	corrected	pi_total	0.95	109	0	1.1102230246251565e-16	3.870502287684032e-17	0.0
+15	current_paf_matched	census_holdout	nc_ge_1e7	corrected	pi_ch	0.9	109	12	1.030526403100751e-08	3.2719921426971535e-09	7.216447425989481e-06
+15	current_paf_matched	census_holdout	nc_ge_1e7	corrected	pi_ch	0.95	109	12	6.88054726388776e-09	3.50103905308548e-09	6.560400103314268e-06
+15	current_paf_matched	census_holdout	nc_ge_1e7	corrected	pi_co	0.9	109	12	7.069304749918182e-08	1.601430817172868e-08	2.560985046223818e-06
+15	current_paf_matched	census_holdout	nc_ge_1e7	corrected	pi_co	0.95	109	12	4.431516292813242e-08	8.765746463616481e-09	4.825940450731148e-07
+16	current_paf_matched	clade_holdout	Birds	continuing_growth	pi_total	0.9	114	0	1.1102230246251565e-16	7.011934892369409e-17	0.0
+16	current_paf_matched	clade_holdout	Birds	continuing_growth	pi_total	0.95	114	0	0.0	0.0	0.0
+16	current_paf_matched	clade_holdout	Birds	continuing_growth	pi_ch	0.9	114	12	6.3454036330901076e-09	2.4254504192115314e-09	7.72318146263773e-06
+16	current_paf_matched	clade_holdout	Birds	continuing_growth	pi_ch	0.95	114	12	3.9523407324715265e-09	2.7734315011484266e-09	6.1071251236041735e-06
+16	current_paf_matched	clade_holdout	Birds	continuing_growth	pi_co	0.9	114	12	1.8397409623505112e-08	9.840177959013748e-09	4.082516584014151e-06
+16	current_paf_matched	clade_holdout	Birds	continuing_growth	pi_co	0.95	114	12	1.0756164167680105e-08	5.006069831574628e-09	1.0702327267256284e-06
+16	current_paf_matched	clade_holdout	Birds	held_T	pi_total	0.9	114	0	1.1102230246251565e-16	7.011934892369409e-17	0.0
+16	current_paf_matched	clade_holdout	Birds	held_T	pi_total	0.95	114	0	0.0	0.0	0.0
+16	current_paf_matched	clade_holdout	Birds	held_T	pi_ch	0.9	114	12	6.3454036330901076e-09	2.4254504192115314e-09	7.72318146263773e-06
+16	current_paf_matched	clade_holdout	Birds	held_T	pi_ch	0.95	114	12	3.9523407324715265e-09	2.7734315011484266e-09	6.1071251236041735e-06
+16	current_paf_matched	clade_holdout	Birds	held_T	pi_co	0.9	114	12	1.8397409623505112e-08	9.840177959013748e-09	4.082516584014151e-06
+16	current_paf_matched	clade_holdout	Birds	held_T	pi_co	0.95	114	12	1.0756164167680105e-08	5.006069831574628e-09	1.0702327267256284e-06
+16	current_paf_matched	clade_holdout	Birds	corrected	pi_total	0.9	114	0	1.1102230246251565e-16	7.011934892369409e-17	0.0
+16	current_paf_matched	clade_holdout	Birds	corrected	pi_total	0.95	114	0	0.0	0.0	0.0
+16	current_paf_matched	clade_holdout	Birds	corrected	pi_ch	0.9	114	12	6.3454036330901076e-09	2.4254504192115314e-09	7.72318146263773e-06
+16	current_paf_matched	clade_holdout	Birds	corrected	pi_ch	0.95	114	12	3.9523407324715265e-09	2.7734315011484266e-09	6.1071251236041735e-06
+16	current_paf_matched	clade_holdout	Birds	corrected	pi_co	0.9	114	12	1.8397409623505112e-08	9.840177959013748e-09	4.082516584014151e-06
+16	current_paf_matched	clade_holdout	Birds	corrected	pi_co	0.95	114	12	1.0756164167680105e-08	5.006069831574628e-09	1.0702327267256284e-06
+17	current_paf_matched	clade_holdout	Fish	continuing_growth	pi_total	0.9	32	0	2.220446049250313e-16	9.367506770274758e-17	0.0
+17	current_paf_matched	clade_holdout	Fish	continuing_growth	pi_total	0.95	32	0	1.1102230246251565e-16	3.469446951953614e-18	0.0
+17	current_paf_matched	clade_holdout	Fish	continuing_growth	pi_ch	0.9	32	12	6.515161563025451e-09	3.120309785293457e-09	7.725904552169371e-06
+17	current_paf_matched	clade_holdout	Fish	continuing_growth	pi_ch	0.95	32	12	4.97622769379813e-09	3.3852480998530082e-09	6.171373776862887e-06
+17	current_paf_matched	clade_holdout	Fish	continuing_growth	pi_co	0.9	32	12	2.863096887351091e-08	1.1085002346155476e-08	3.460002438435139e-06
+17	current_paf_matched	clade_holdout	Fish	continuing_growth	pi_co	0.95	32	12	1.554994025210199e-08	5.423656333726143e-09	8.048783917274926e-07
+17	current_paf_matched	clade_holdout	Fish	held_T	pi_total	0.9	32	0	2.220446049250313e-16	1.0408340855860843e-16	0.0
+17	current_paf_matched	clade_holdout	Fish	held_T	pi_total	0.95	32	0	1.1102230246251565e-16	3.469446951953614e-18	0.0
+17	current_paf_matched	clade_holdout	Fish	held_T	pi_ch	0.9	32	12	6.515161563025451e-09	2.868235836773342e-09	7.726050647111071e-06
+17	current_paf_matched	clade_holdout	Fish	held_T	pi_ch	0.95	32	12	4.847262154161758e-09	3.3101705356787525e-09	6.171373776862887e-06
+17	current_paf_matched	clade_holdout	Fish	held_T	pi_co	0.9	32	12	2.247730673810011e-08	1.0405195278312407e-08	3.460002438435139e-06
+17	current_paf_matched	clade_holdout	Fish	held_T	pi_co	0.95	32	12	1.554994025210199e-08	6.133241255146249e-09	8.048783917274926e-07
+17	current_paf_matched	clade_holdout	Fish	corrected	pi_total	0.9	32	0	2.220446049250313e-16	9.367506770274758e-17	0.0
+17	current_paf_matched	clade_holdout	Fish	corrected	pi_total	0.95	32	0	1.1102230246251565e-16	3.469446951953614e-18	0.0
+17	current_paf_matched	clade_holdout	Fish	corrected	pi_ch	0.9	32	12	9.467899547699332e-09	3.1253961259303242e-09	7.725904552169371e-06
+17	current_paf_matched	clade_holdout	Fish	corrected	pi_ch	0.95	32	12	4.837988260009141e-09	3.2941795328859935e-09	6.171373776862887e-06
+17	current_paf_matched	clade_holdout	Fish	corrected	pi_co	0.9	32	12	2.247730673810011e-08	1.0942398032381256e-08	3.460002438435139e-06
+17	current_paf_matched	clade_holdout	Fish	corrected	pi_co	0.95	32	12	1.554994025210199e-08	6.526247441768218e-09	8.048783917274926e-07
+18	current_paf_matched	clade_holdout	Mammals	continuing_growth	pi_total	0.9	94	0	1.1102230246251565e-16	7.440856441636688e-17	0.0
+18	current_paf_matched	clade_holdout	Mammals	continuing_growth	pi_total	0.95	94	0	0.0	0.0	0.0
+18	current_paf_matched	clade_holdout	Mammals	continuing_growth	pi_ch	0.9	94	12	7.163392823361647e-09	2.8549627490708974e-09	7.724519582086309e-06
+18	current_paf_matched	clade_holdout	Mammals	continuing_growth	pi_ch	0.95	94	12	4.101395695288446e-09	2.581903974676165e-09	5.781936568693968e-06
+18	current_paf_matched	clade_holdout	Mammals	continuing_growth	pi_co	0.9	94	12	1.91248715891712e-08	9.110017363262245e-09	2.7458762398707703e-06
+18	current_paf_matched	clade_holdout	Mammals	continuing_growth	pi_co	0.95	94	12	1.1616961892446653e-08	4.91740189281539e-09	5.522125947204914e-07
+18	current_paf_matched	clade_holdout	Mammals	held_T	pi_total	0.9	94	0	1.1102230246251565e-16	7.440856441636688e-17	0.0
+18	current_paf_matched	clade_holdout	Mammals	held_T	pi_total	0.95	94	0	0.0	0.0	0.0
+18	current_paf_matched	clade_holdout	Mammals	held_T	pi_ch	0.9	94	12	7.163392823361647e-09	2.8549627490708974e-09	7.724519582086309e-06
+18	current_paf_matched	clade_holdout	Mammals	held_T	pi_ch	0.95	94	12	4.101395695288446e-09	2.581903974676165e-09	5.781936568693968e-06
+18	current_paf_matched	clade_holdout	Mammals	held_T	pi_co	0.9	94	12	1.91248715891712e-08	9.110017363262245e-09	2.7458762398707703e-06
+18	current_paf_matched	clade_holdout	Mammals	held_T	pi_co	0.95	94	12	1.1616961892446653e-08	4.91740189281539e-09	5.522125947204914e-07
+18	current_paf_matched	clade_holdout	Mammals	corrected	pi_total	0.9	94	0	1.1102230246251565e-16	7.440856441636688e-17	0.0
+18	current_paf_matched	clade_holdout	Mammals	corrected	pi_total	0.95	94	0	0.0	0.0	0.0
+18	current_paf_matched	clade_holdout	Mammals	corrected	pi_ch	0.9	94	12	7.163392823361647e-09	2.8549627490708974e-09	7.724519582086309e-06
+18	current_paf_matched	clade_holdout	Mammals	corrected	pi_ch	0.95	94	12	4.101395695288446e-09	2.581903974676165e-09	5.781936568693968e-06
+18	current_paf_matched	clade_holdout	Mammals	corrected	pi_co	0.9	94	12	1.91248715891712e-08	9.110017363262245e-09	2.7458762398707703e-06
+18	current_paf_matched	clade_holdout	Mammals	corrected	pi_co	0.95	94	12	1.1616961892446653e-08	4.91740189281539e-09	5.522125947204914e-07
+19	current_paf_matched	clade_holdout	Reptiles	continuing_growth	pi_total	0.9	13	0	1.1102230246251565e-16	7.686159401251084e-17	0.0
+19	current_paf_matched	clade_holdout	Reptiles	continuing_growth	pi_total	0.95	13	0	1.1102230246251565e-16	1.708035422500241e-17	0.0
+19	current_paf_matched	clade_holdout	Reptiles	continuing_growth	pi_ch	0.9	13	12	6.009707856358126e-09	3.606607011972753e-09	7.60765693655352e-06
+19	current_paf_matched	clade_holdout	Reptiles	continuing_growth	pi_ch	0.95	13	12	3.9606473101194695e-09	2.973007446530703e-09	6.053175482134687e-06
+19	current_paf_matched	clade_holdout	Reptiles	continuing_growth	pi_co	0.9	13	12	1.7101523211437986e-08	1.1174004952088431e-08	3.2354574795862012e-06
+19	current_paf_matched	clade_holdout	Reptiles	continuing_growth	pi_co	0.95	13	12	9.178172763468773e-09	6.594971094338213e-09	7.217990120253481e-07
+19	current_paf_matched	clade_holdout	Reptiles	held_T	pi_total	0.9	13	0	1.1102230246251565e-16	7.686159401251084e-17	0.0
+19	current_paf_matched	clade_holdout	Reptiles	held_T	pi_total	0.95	13	0	1.1102230246251565e-16	1.708035422500241e-17	0.0
+19	current_paf_matched	clade_holdout	Reptiles	held_T	pi_ch	0.9	13	12	6.009707856358126e-09	3.606607011972753e-09	7.60765693655352e-06
+19	current_paf_matched	clade_holdout	Reptiles	held_T	pi_ch	0.95	13	12	3.9606473101194695e-09	2.973007446530703e-09	6.053175482134687e-06
+19	current_paf_matched	clade_holdout	Reptiles	held_T	pi_co	0.9	13	12	1.7101523211437986e-08	1.1174004952088431e-08	3.2354574795862012e-06
+19	current_paf_matched	clade_holdout	Reptiles	held_T	pi_co	0.95	13	12	9.178172763468773e-09	6.594971094338213e-09	7.217990120253481e-07
+19	current_paf_matched	clade_holdout	Reptiles	corrected	pi_total	0.9	13	0	1.1102230246251565e-16	7.686159401251084e-17	0.0
+19	current_paf_matched	clade_holdout	Reptiles	corrected	pi_total	0.95	13	0	1.1102230246251565e-16	1.708035422500241e-17	0.0
+19	current_paf_matched	clade_holdout	Reptiles	corrected	pi_ch	0.9	13	12	6.009707856358126e-09	3.606607011972753e-09	7.60765693655352e-06
+19	current_paf_matched	clade_holdout	Reptiles	corrected	pi_ch	0.95	13	12	3.9606473101194695e-09	2.973007446530703e-09	6.053175482134687e-06
+19	current_paf_matched	clade_holdout	Reptiles	corrected	pi_co	0.9	13	12	1.7101523211437986e-08	1.1174004952088431e-08	3.2354574795862012e-06
+19	current_paf_matched	clade_holdout	Reptiles	corrected	pi_co	0.95	13	12	9.178172763468773e-09	6.594971094338213e-09	7.217990120253481e-07
+20	current_paf_matched	quality_holdout	flagged_flag1	continuing_growth	pi_total	0.9	75	0	2.220446049250313e-16	6.217248937900877e-17	0.0
+20	current_paf_matched	quality_holdout	flagged_flag1	continuing_growth	pi_total	0.95	75	0	1.1102230246251565e-16	1.4802973661668755e-18	0.0
+20	current_paf_matched	quality_holdout	flagged_flag1	continuing_growth	pi_ch	0.9	75	12	6.918616402007416e-09	2.8202615391196654e-09	7.725943693026593e-06
+20	current_paf_matched	quality_holdout	flagged_flag1	continuing_growth	pi_ch	0.95	75	12	4.190281163718446e-09	2.801447659868857e-09	6.212831035662392e-06
+20	current_paf_matched	quality_holdout	flagged_flag1	continuing_growth	pi_co	0.9	75	12	2.2458932630309292e-08	9.409725354273905e-09	4.073912258192869e-06
+20	current_paf_matched	quality_holdout	flagged_flag1	continuing_growth	pi_co	0.95	75	12	1.2965285130228654e-08	5.625414843205926e-09	1.0654266192969275e-06
+20	current_paf_matched	quality_holdout	flagged_flag1	held_T	pi_total	0.9	75	0	2.220446049250313e-16	6.217248937900877e-17	0.0
+20	current_paf_matched	quality_holdout	flagged_flag1	held_T	pi_total	0.95	75	0	1.1102230246251565e-16	1.4802973661668755e-18	0.0
+20	current_paf_matched	quality_holdout	flagged_flag1	held_T	pi_ch	0.9	75	12	6.918616402007416e-09	2.8202615391196654e-09	7.725943693026593e-06
+20	current_paf_matched	quality_holdout	flagged_flag1	held_T	pi_ch	0.95	75	12	4.190281163718446e-09	2.801447659868857e-09	6.212831035662392e-06
+20	current_paf_matched	quality_holdout	flagged_flag1	held_T	pi_co	0.9	75	12	2.2458932630309292e-08	9.409725354273905e-09	4.073912258192869e-06
+20	current_paf_matched	quality_holdout	flagged_flag1	held_T	pi_co	0.95	75	12	1.2965285130228654e-08	5.625414843205926e-09	1.0654266192969275e-06
+20	current_paf_matched	quality_holdout	flagged_flag1	corrected	pi_total	0.9	75	0	2.220446049250313e-16	6.217248937900877e-17	0.0
+20	current_paf_matched	quality_holdout	flagged_flag1	corrected	pi_total	0.95	75	0	1.1102230246251565e-16	1.4802973661668755e-18	0.0
+20	current_paf_matched	quality_holdout	flagged_flag1	corrected	pi_ch	0.9	75	12	6.918616402007416e-09	2.8202615391196654e-09	7.725943693026593e-06
+20	current_paf_matched	quality_holdout	flagged_flag1	corrected	pi_ch	0.95	75	12	4.190281163718446e-09	2.801447659868857e-09	6.212831035662392e-06
+20	current_paf_matched	quality_holdout	flagged_flag1	corrected	pi_co	0.9	75	12	2.2458932630309292e-08	9.409725354273905e-09	4.073912258192869e-06
+20	current_paf_matched	quality_holdout	flagged_flag1	corrected	pi_co	0.95	75	12	1.2965285130228654e-08	5.625414843205926e-09	1.0654266192969275e-06
+21	current_paf_matched	quality_holdout	screened_flag0	continuing_growth	pi_total	0.9	180	0	2.220446049250313e-16	8.450030798535913e-17	0.0
+21	current_paf_matched	quality_holdout	screened_flag0	continuing_growth	pi_total	0.95	180	0	1.1102230246251565e-16	3.14563190310461e-17	0.0
+21	current_paf_matched	quality_holdout	screened_flag0	continuing_growth	pi_ch	0.9	180	12	9.5261342980546e-09	2.5967827127030646e-09	7.729664581457296e-06
+21	current_paf_matched	quality_holdout	screened_flag0	continuing_growth	pi_ch	0.95	180	12	5.257610728726103e-09	3.2821505566623294e-09	5.9562474481189565e-06
+21	current_paf_matched	quality_holdout	screened_flag0	continuing_growth	pi_co	0.9	180	12	2.7388657952709394e-08	1.116950980803444e-08	3.1083651970686965e-06
+21	current_paf_matched	quality_holdout	screened_flag0	continuing_growth	pi_co	0.95	180	12	1.950673725326091e-08	6.980611469960109e-09	6.770983156378918e-07
+21	current_paf_matched	quality_holdout	screened_flag0	held_T	pi_total	0.9	180	0	2.220446049250313e-16	8.388351741612294e-17	0.0
+21	current_paf_matched	quality_holdout	screened_flag0	held_T	pi_total	0.95	180	0	1.1102230246251565e-16	2.960594732333751e-17	0.0
+21	current_paf_matched	quality_holdout	screened_flag0	held_T	pi_ch	0.9	180	12	7.527367465454127e-09	2.550513562926065e-09	7.729664581457296e-06
+21	current_paf_matched	quality_holdout	screened_flag0	held_T	pi_ch	0.95	180	12	5.608627041964187e-09	3.2789160023712535e-09	5.9562474481189565e-06
+21	current_paf_matched	quality_holdout	screened_flag0	held_T	pi_co	0.9	180	12	3.119949609775574e-08	1.1201320693981436e-08	3.1083651970686965e-06
+21	current_paf_matched	quality_holdout	screened_flag0	held_T	pi_co	0.95	180	12	1.8053937997364322e-08	7.147501076762431e-09	6.770983156378918e-07
+21	current_paf_matched	quality_holdout	screened_flag0	corrected	pi_total	0.9	180	0	2.220446049250313e-16	8.450030798535913e-17	0.0
+21	current_paf_matched	quality_holdout	screened_flag0	corrected	pi_total	0.95	180	0	1.1102230246251565e-16	3.14563190310461e-17	0.0
+21	current_paf_matched	quality_holdout	screened_flag0	corrected	pi_ch	0.9	180	12	1.0223704327572136e-08	2.685970443900349e-09	7.729664581457296e-06
+21	current_paf_matched	quality_holdout	screened_flag0	corrected	pi_ch	0.95	180	12	7.38614020640016e-09	3.296926735284046e-09	5.9562474481189565e-06
+21	current_paf_matched	quality_holdout	screened_flag0	corrected	pi_co	0.9	180	12	2.980587690548653e-08	1.1267346666248166e-08	3.1083651970686965e-06
+21	current_paf_matched	quality_holdout	screened_flag0	corrected	pi_co	0.95	180	12	1.7416591176211416e-08	7.074902841275938e-09	6.770983156378918e-07
+22	current_paf_matched	source_holdout	Bird Callaghan2021	continuing_growth	pi_total	0.9	109	0	1.1102230246251565e-16	7.129872635207428e-17	0.0
+22	current_paf_matched	source_holdout	Bird Callaghan2021	continuing_growth	pi_total	0.95	109	0	0.0	0.0	0.0
+22	current_paf_matched	source_holdout	Bird Callaghan2021	continuing_growth	pi_ch	0.9	109	12	6.387479406511076e-09	2.3245604387606704e-09	7.723811132398506e-06
+22	current_paf_matched	source_holdout	Bird Callaghan2021	continuing_growth	pi_ch	0.95	109	12	3.987498060908923e-09	2.811449790418076e-09	6.115098505718453e-06
+22	current_paf_matched	source_holdout	Bird Callaghan2021	continuing_growth	pi_co	0.9	109	12	1.8360105880077526e-08	9.235143130730404e-09	3.962227195813961e-06
+22	current_paf_matched	source_holdout	Bird Callaghan2021	continuing_growth	pi_co	0.95	109	12	1.0716374232444537e-08	5.372992517966307e-09	1.0171318444440747e-06
+22	current_paf_matched	source_holdout	Bird Callaghan2021	held_T	pi_total	0.9	109	0	1.1102230246251565e-16	7.129872635207428e-17	0.0
+22	current_paf_matched	source_holdout	Bird Callaghan2021	held_T	pi_total	0.95	109	0	0.0	0.0	0.0
+22	current_paf_matched	source_holdout	Bird Callaghan2021	held_T	pi_ch	0.9	109	12	6.387479406511076e-09	2.3245604387606704e-09	7.723811132398506e-06
+22	current_paf_matched	source_holdout	Bird Callaghan2021	held_T	pi_ch	0.95	109	12	3.987498060908923e-09	2.811449790418076e-09	6.115098505718453e-06
+22	current_paf_matched	source_holdout	Bird Callaghan2021	held_T	pi_co	0.9	109	12	1.8360105880077526e-08	9.235143130730404e-09	3.962227195813961e-06
+22	current_paf_matched	source_holdout	Bird Callaghan2021	held_T	pi_co	0.95	109	12	1.0716374232444537e-08	5.372992517966307e-09	1.0171318444440747e-06
+22	current_paf_matched	source_holdout	Bird Callaghan2021	corrected	pi_total	0.9	109	0	1.1102230246251565e-16	7.129872635207428e-17	0.0
+22	current_paf_matched	source_holdout	Bird Callaghan2021	corrected	pi_total	0.95	109	0	0.0	0.0	0.0
+22	current_paf_matched	source_holdout	Bird Callaghan2021	corrected	pi_ch	0.9	109	12	6.387479406511076e-09	2.3245604387606704e-09	7.723811132398506e-06
+22	current_paf_matched	source_holdout	Bird Callaghan2021	corrected	pi_ch	0.95	109	12	3.987498060908923e-09	2.811449790418076e-09	6.115098505718453e-06
+22	current_paf_matched	source_holdout	Bird Callaghan2021	corrected	pi_co	0.9	109	12	1.8360105880077526e-08	9.235143130730404e-09	3.962227195813961e-06
+22	current_paf_matched	source_holdout	Bird Callaghan2021	corrected	pi_co	0.95	109	12	1.0716374232444537e-08	5.372992517966307e-09	1.0171318444440747e-06
+23	current_paf_matched	source_holdout	Greenspoon models	continuing_growth	pi_total	0.9	68	0	1.1102230246251565e-16	7.673600317262111e-17	0.0
+23	current_paf_matched	source_holdout	Greenspoon models	continuing_growth	pi_total	0.95	68	0	1.1102230246251565e-16	3.2653618371328133e-18	0.0
+23	current_paf_matched	source_holdout	Greenspoon models	continuing_growth	pi_ch	0.9	68	12	7.291113171548069e-09	3.4131130640314897e-09	7.725702560260062e-06
+23	current_paf_matched	source_holdout	Greenspoon models	continuing_growth	pi_ch	0.95	68	12	4.011006138338047e-09	2.6169292293815692e-09	6.1647411012596964e-06
+23	current_paf_matched	source_holdout	Greenspoon models	continuing_growth	pi_co	0.9	68	12	1.837810525984196e-08	9.179518612554544e-09	4.375986716265157e-06
+23	current_paf_matched	source_holdout	Greenspoon models	continuing_growth	pi_co	0.95	68	12	1.125243329069825e-08	5.1634189504723756e-09	1.2107785550066752e-06
+23	current_paf_matched	source_holdout	Greenspoon models	held_T	pi_total	0.9	68	0	1.1102230246251565e-16	7.673600317262111e-17	0.0
+23	current_paf_matched	source_holdout	Greenspoon models	held_T	pi_total	0.95	68	0	1.1102230246251565e-16	3.2653618371328133e-18	0.0
+23	current_paf_matched	source_holdout	Greenspoon models	held_T	pi_ch	0.9	68	12	7.291113171548069e-09	3.4131130640314897e-09	7.725702560260062e-06
+23	current_paf_matched	source_holdout	Greenspoon models	held_T	pi_ch	0.95	68	12	4.011006138338047e-09	2.6169292293815692e-09	6.1647411012596964e-06
+23	current_paf_matched	source_holdout	Greenspoon models	held_T	pi_co	0.9	68	12	1.837810525984196e-08	9.179518612554544e-09	4.375986716265157e-06
+23	current_paf_matched	source_holdout	Greenspoon models	held_T	pi_co	0.95	68	12	1.125243329069825e-08	5.1634189504723756e-09	1.2107785550066752e-06
+23	current_paf_matched	source_holdout	Greenspoon models	corrected	pi_total	0.9	68	0	1.1102230246251565e-16	7.673600317262111e-17	0.0
+23	current_paf_matched	source_holdout	Greenspoon models	corrected	pi_total	0.95	68	0	1.1102230246251565e-16	3.2653618371328133e-18	0.0
+23	current_paf_matched	source_holdout	Greenspoon models	corrected	pi_ch	0.9	68	12	7.291113171548069e-09	3.4131130640314897e-09	7.725702560260062e-06
+23	current_paf_matched	source_holdout	Greenspoon models	corrected	pi_ch	0.95	68	12	4.011006138338047e-09	2.6169292293815692e-09	6.1647411012596964e-06
+23	current_paf_matched	source_holdout	Greenspoon models	corrected	pi_co	0.9	68	12	1.837810525984196e-08	9.179518612554544e-09	4.375986716265157e-06
+23	current_paf_matched	source_holdout	Greenspoon models	corrected	pi_co	0.95	68	12	1.125243329069825e-08	5.1634189504723756e-09	1.2107785550066752e-06
+24	current_paf_matched	source_holdout	IUCN	continuing_growth	pi_total	0.9	24	0	1.1102230246251565e-16	8.789265611615822e-17	0.0
+24	current_paf_matched	source_holdout	IUCN	continuing_growth	pi_total	0.95	24	0	1.1102230246251565e-16	4.625929269271485e-18	0.0
+24	current_paf_matched	source_holdout	IUCN	continuing_growth	pi_ch	0.9	24	12	8.024121353478186e-09	5.417681410551285e-09	7.470136233617142e-06
+24	current_paf_matched	source_holdout	IUCN	continuing_growth	pi_ch	0.95	24	12	3.896568748218421e-09	3.1303609033620874e-09	6.368550256756478e-06
+24	current_paf_matched	source_holdout	IUCN	continuing_growth	pi_co	0.9	24	12	1.8464564321973853e-08	8.528672499711712e-09	4.4746520197758155e-06
+24	current_paf_matched	source_holdout	IUCN	continuing_growth	pi_co	0.95	24	12	9.33555484305959e-09	5.237620179001275e-09	1.2508724986926012e-06
+24	current_paf_matched	source_holdout	IUCN	held_T	pi_total	0.9	24	0	1.1102230246251565e-16	8.789265611615822e-17	0.0
+24	current_paf_matched	source_holdout	IUCN	held_T	pi_total	0.95	24	0	1.1102230246251565e-16	4.625929269271485e-18	0.0
+24	current_paf_matched	source_holdout	IUCN	held_T	pi_ch	0.9	24	12	8.024121353478186e-09	5.417681410551285e-09	7.470136233617142e-06
+24	current_paf_matched	source_holdout	IUCN	held_T	pi_ch	0.95	24	12	3.896568748218421e-09	3.1303609033620874e-09	6.368550256756478e-06
+24	current_paf_matched	source_holdout	IUCN	held_T	pi_co	0.9	24	12	1.8464564321973853e-08	8.528672499711712e-09	4.4746520197758155e-06
+24	current_paf_matched	source_holdout	IUCN	held_T	pi_co	0.95	24	12	9.33555484305959e-09	5.237620179001275e-09	1.2508724986926012e-06
+24	current_paf_matched	source_holdout	IUCN	corrected	pi_total	0.9	24	0	1.1102230246251565e-16	8.789265611615822e-17	0.0
+24	current_paf_matched	source_holdout	IUCN	corrected	pi_total	0.95	24	0	1.1102230246251565e-16	4.625929269271485e-18	0.0
+24	current_paf_matched	source_holdout	IUCN	corrected	pi_ch	0.9	24	12	8.024121353478186e-09	5.417681410551285e-09	7.470136233617142e-06
+24	current_paf_matched	source_holdout	IUCN	corrected	pi_ch	0.95	24	12	3.896568748218421e-09	3.1303609033620874e-09	6.368550256756478e-06
+24	current_paf_matched	source_holdout	IUCN	corrected	pi_co	0.9	24	12	1.8464564321973853e-08	8.528672499711712e-09	4.4746520197758155e-06
+24	current_paf_matched	source_holdout	IUCN	corrected	pi_co	0.95	24	12	9.33555484305959e-09	5.237620179001275e-09	1.2508724986926012e-06
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continuing_growth	pi_total	0.9	21	0	1.1102230246251565e-16	7.930164461608261e-17	0.0
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continuing_growth	pi_total	0.95	21	0	1.1102230246251565e-16	1.057355261547768e-17	0.0
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continuing_growth	pi_ch	0.9	21	12	7.798462514641002e-09	3.5411833392866365e-09	7.712343649504683e-06
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continuing_growth	pi_ch	0.95	21	12	4.293372338204371e-09	2.7336975434655828e-09	6.408117224888932e-06
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continuing_growth	pi_co	0.9	21	12	2.7623789575215163e-08	9.359454053712408e-09	5.026620274836691e-06
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continuing_growth	pi_co	0.95	21	12	1.2343661801028638e-08	6.8875214225721805e-09	1.5330455045287072e-06
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	held_T	pi_total	0.9	21	0	1.1102230246251565e-16	7.930164461608261e-17	0.0
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	held_T	pi_total	0.95	21	0	1.1102230246251565e-16	1.057355261547768e-17	0.0
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	held_T	pi_ch	0.9	21	12	7.798462514641002e-09	3.5411833392866365e-09	7.712343649504683e-06
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	held_T	pi_ch	0.95	21	12	4.293372338204371e-09	2.7336975434655828e-09	6.408117224888932e-06
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	held_T	pi_co	0.9	21	12	2.7623789575215163e-08	9.359454053712408e-09	5.026620274836691e-06
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	held_T	pi_co	0.95	21	12	1.2343661801028638e-08	6.8875214225721805e-09	1.5330455045287072e-06
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	corrected	pi_total	0.9	21	0	1.1102230246251565e-16	7.930164461608261e-17	0.0
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	corrected	pi_total	0.95	21	0	1.1102230246251565e-16	1.057355261547768e-17	0.0
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	corrected	pi_ch	0.9	21	12	7.798462514641002e-09	3.5411833392866365e-09	7.712343649504683e-06
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	corrected	pi_ch	0.95	21	12	4.293372338204371e-09	2.7336975434655828e-09	6.408117224888932e-06
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	corrected	pi_co	0.9	21	12	2.7623789575215163e-08	9.359454053712408e-09	5.026620274836691e-06
+25	current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	corrected	pi_co	0.95	21	12	1.2343661801028638e-08	6.8875214225721805e-09	1.5330455045287072e-06
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	continuing_growth	pi_total	0.9	12	0	1.1102230246251565e-16	7.401486830834377e-17	0.0
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	continuing_growth	pi_total	0.95	12	0	1.1102230246251565e-16	9.25185853854297e-18	0.0
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	continuing_growth	pi_ch	0.9	12	12	5.260791843819668e-09	2.9941256291428817e-09	7.5751006552715605e-06
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	continuing_growth	pi_ch	0.95	12	12	3.733574442665866e-09	3.4535408190613146e-09	5.904820298809066e-06
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	continuing_growth	pi_co	0.9	12	12	1.5102789019394436e-08	8.384312729046531e-09	2.7226520697976042e-06
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	continuing_growth	pi_co	0.95	12	12	9.489940347440218e-09	4.900292253570693e-09	5.3752191576939e-07
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	held_T	pi_total	0.9	12	0	1.1102230246251565e-16	7.401486830834377e-17	0.0
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	held_T	pi_total	0.95	12	0	1.1102230246251565e-16	9.25185853854297e-18	0.0
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	held_T	pi_ch	0.9	12	12	5.260791843819668e-09	2.9941256291428817e-09	7.5751006552715605e-06
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	held_T	pi_ch	0.95	12	12	3.733574442665866e-09	3.4535408190613146e-09	5.904820298809066e-06
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	held_T	pi_co	0.9	12	12	1.5102789019394436e-08	8.384312729046531e-09	2.7226520697976042e-06
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	held_T	pi_co	0.95	12	12	9.489940347440218e-09	4.900292253570693e-09	5.3752191576939e-07
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	corrected	pi_total	0.9	12	0	1.1102230246251565e-16	7.401486830834377e-17	0.0
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	corrected	pi_total	0.95	12	0	1.1102230246251565e-16	9.25185853854297e-18	0.0
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	corrected	pi_ch	0.9	12	12	5.260791843819668e-09	2.9941256291428817e-09	7.5751006552715605e-06
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	corrected	pi_ch	0.95	12	12	3.733574442665866e-09	3.4535408190613146e-09	5.904820298809066e-06
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	corrected	pi_co	0.9	12	12	1.5102789019394436e-08	8.384312729046531e-09	2.7226520697976042e-06
+26	current_paf_matched	source_holdout	NatureServe/BirdLife	corrected	pi_co	0.95	12	12	9.489940347440218e-09	4.900292253570693e-09	5.3752191576939e-07
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	continuing_growth	pi_total	0.9	21	0	2.220446049250313e-16	7.401486830834377e-17	0.0
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	continuing_growth	pi_total	0.95	21	0	1.1102230246251565e-16	1.057355261547768e-17	0.0
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	continuing_growth	pi_ch	0.9	21	12	6.860450721402067e-09	3.321449997315117e-09	7.726732247553825e-06
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	continuing_growth	pi_ch	0.95	21	12	4.462813285588396e-09	2.9851336832314736e-09	6.047041380893847e-06
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	continuing_growth	pi_co	0.9	21	12	2.0025378841270758e-08	9.829757335480923e-09	3.3565425649056957e-06
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	continuing_growth	pi_co	0.95	21	12	1.5181507134753858e-08	6.002857333563591e-09	7.676080169549682e-07
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	held_T	pi_total	0.9	21	0	1.1102230246251565e-16	6.872809200060493e-17	0.0
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	held_T	pi_total	0.95	21	0	1.1102230246251565e-16	5.28677630773884e-18	0.0
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	held_T	pi_ch	0.9	21	12	6.823566614522214e-09	3.2309793782235917e-09	7.726732247553825e-06
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	held_T	pi_ch	0.95	21	12	3.949856788865169e-09	2.899697178138623e-09	6.047041380893847e-06
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	held_T	pi_co	0.9	21	12	2.3374734439696176e-08	9.819664188263447e-09	3.3565425649056957e-06
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	held_T	pi_co	0.95	21	12	1.8640725810148417e-08	6.386640253359348e-09	7.676080169549682e-07
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	corrected	pi_total	0.9	21	0	2.220446049250313e-16	7.401486830834377e-17	0.0
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	corrected	pi_total	0.95	21	0	1.1102230246251565e-16	1.057355261547768e-17	0.0
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	corrected	pi_ch	0.9	21	12	1.0697766644751638e-08	3.333331975520691e-09	7.726732247553825e-06
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	corrected	pi_ch	0.95	21	12	4.142242084059777e-09	2.8420278613959847e-09	6.047041380893847e-06
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	corrected	pi_co	0.9	21	12	3.055126404638564e-08	1.1596946038393087e-08	3.3565425649056957e-06
+27	current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	corrected	pi_co	0.95	21	12	1.7310692913830028e-08	6.262222149233136e-09	7.676080169549682e-07

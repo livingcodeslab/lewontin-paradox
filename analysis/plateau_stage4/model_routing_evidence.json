@@ -1,0 +1,17 @@
+{
+  "stage": 4,
+  "executor_environment": {
+    "PI_PROVIDER": "lunaroute",
+    "PI_MODEL": "deepseek-4.1-flash",
+    "PI_REASONING_LEVEL": "max",
+    "PI_SESSION_ID": "01a261c4-9443-74a4-ae14-9e31b7a6ca75"
+  },
+  "worker_subagents": [],
+  "worker_override_policy": "No worker subagents were spawned in stage 4; derivation, implementation, validation and writing were performed in the executor session with lunaroute/deepseek-4.1-flash:max. Dialectician/auditor remain openai-codex/gpt-6.3-astra:xhigh in the run state.",
+  "dialectic_run_settings_path": ".pi/dialectic/runs/d-20261226T115637-574a0569/run.json",
+  "reproducibility_commands": [
+    "python3 analysis/plateau_stage4.py",
+    "python3 analysis/plateau_stage4_sensitivity.py",
+    "python3 analysis/plateau_stage4_checks.py"
+  ]
+}

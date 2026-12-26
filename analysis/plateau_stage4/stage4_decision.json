@@ -1,0 +1,35 @@
+{
+  "comparator": "continuing_growth",
+  "per_aggregation": {
+    "continuing_growth": {
+      "equal_fold_mean": {
+        "decision": "negative_calibration_and_component_harm",
+        "calibration_pass_all": false,
+        "component_guard_pass_all": false,
+        "n_mask_region": 4
+      },
+      "observation_pooled": {
+        "decision": "negative_calibration_not_met",
+        "calibration_pass_all": false,
+        "component_guard_pass_all": true,
+        "n_mask_region": 4
+      }
+    },
+    "held_T": {
+      "equal_fold_mean": {
+        "decision": "negative_calibration_and_component_harm",
+        "calibration_pass_all": false,
+        "component_guard_pass_all": false,
+        "n_mask_region": 4
+      },
+      "observation_pooled": {
+        "decision": "negative_calibration_and_component_harm",
+        "calibration_pass_all": false,
+        "component_guard_pass_all": false,
+        "n_mask_region": 4
+      }
+    }
+  },
+  "overall": "negative",
+  "rule_note": "Primary favor decision requires calibration and component-guard criteria to pass in both masks and both primary regions under both equal-fold and observation-pooled aggregations; held_T comparator reported separately."
+}

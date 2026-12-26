@@ -1,0 +1,17 @@
+mask	model	species	component	quantile	direct_integral	nominal_exceedance	abs_error
+legacy_primary	continuing_growth	Electrona antarctica (ray-finned fishes)	pi_ch	0.9	0.09999999822044056	0.09999999999999998	1.7795594164926598e-09
+legacy_primary	continuing_growth	Electrona antarctica (ray-finned fishes)	pi_ch	0.95	0.049999996808792906	0.050000000000000044	3.191207138819596e-09
+legacy_primary	continuing_growth	Electrona antarctica (ray-finned fishes)	pi_co	0.9	0.09999994638773625	0.09999999999999998	5.3612263725688614e-08
+legacy_primary	continuing_growth	Electrona antarctica (ray-finned fishes)	pi_co	0.95	0.04999998420814684	0.050000000000000044	1.579185320704779e-08
+legacy_primary	held_T	Electrona antarctica (ray-finned fishes)	pi_ch	0.9	0.0999999991300356	0.09999999999999998	8.699643783138811e-10
+legacy_primary	held_T	Electrona antarctica (ray-finned fishes)	pi_ch	0.95	0.04999999846315758	0.050000000000000044	1.536842465788002e-09
+legacy_primary	held_T	Electrona antarctica (ray-finned fishes)	pi_co	0.9	0.0999999825637096	0.09999999999999998	1.7436290383754383e-08
+legacy_primary	held_T	Electrona antarctica (ray-finned fishes)	pi_co	0.95	0.049999998529781264	0.050000000000000044	1.4702187800530453e-09
+current_paf_matched	continuing_growth	Electrona antarctica (ray-finned fishes)	pi_ch	0.9	0.09999998947200328	0.09999999999999998	1.0527996696652053e-08
+current_paf_matched	continuing_growth	Electrona antarctica (ray-finned fishes)	pi_ch	0.95	0.04999999608655881	0.050000000000000044	3.913441237735071e-09
+current_paf_matched	continuing_growth	Electrona antarctica (ray-finned fishes)	pi_co	0.9	0.09999999433002232	0.09999999999999998	5.6699776540547475e-09
+current_paf_matched	continuing_growth	Electrona antarctica (ray-finned fishes)	pi_co	0.95	0.04999996290323756	0.050000000000000044	3.709676248131455e-08
+current_paf_matched	held_T	Electrona antarctica (ray-finned fishes)	pi_ch	0.9	0.09999999643574568	0.09999999999999998	3.5642542944858135e-09
+current_paf_matched	held_T	Electrona antarctica (ray-finned fishes)	pi_ch	0.95	0.04999999873697031	0.050000000000000044	1.2630297363536158e-09
+current_paf_matched	held_T	Electrona antarctica (ray-finned fishes)	pi_co	0.9	0.09999998647434935	0.09999999999999998	1.3525650627288499e-08
+current_paf_matched	held_T	Electrona antarctica (ray-finned fishes)	pi_co	0.95	0.049999984787849616	0.050000000000000044	1.5212150428212112e-08
