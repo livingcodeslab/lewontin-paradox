@@ -1551,7 +1551,9 @@ def _canonical_calibration(df, value_cols, include_cols=()):
     if "source_type" in d.columns:
         d["source_type"] = d["source_type"].astype(str).str.strip().str.lower()
     if "independent_of_diversity" in d.columns:
-        d["independent_of_diversity"] = d["independent_of_diversity"].astype(str).str.strip().str.lower()
+        b = d["independent_of_diversity"].astype(str).str.strip().str.lower()
+        d["independent_of_diversity"] = np.where(b.isin(["true", "1", "yes"]), "true",
+                                                 np.where(b.isin(["false", "0", "no"]), "false", b))
     if "independent_source" in d.columns:
         d["independent_source"] = d["independent_source"].astype(str).str.strip().str.lower()
     if "Ne_source" in d.columns:
@@ -1563,8 +1565,16 @@ def _canonical_calibration(df, value_cols, include_cols=()):
     return d.sort_values(base).reset_index(drop=True)
 
 
-def _lineage_valid(df, value_cols, registry=None):
-    """Bind calibration values to an audited tracked registry row + source-artifact hash."""
+def _lineage_estimate_hash(df, value_cols, include_cols=()):
+    cols = ["species", "lineage_id", "source_type", "source_reference"] + list(value_cols) + list(include_cols)
+    if df is None or any(c not in df.columns for c in cols):
+        return None
+    use = df[cols].sort_values("species").fillna("")
+    return hashlib.sha256(use.to_csv(index=False).encode()).hexdigest()
+
+
+def _lineage_valid(df, value_cols, registry=None, include_cols=()):
+    """Bind calibration values and all dedup/scoring metadata to audited tracked lineage hashes."""
     if df is None or len(df) == 0 or "lineage_id" not in df.columns:
         return False
     registry = _load_independence_registry()
@@ -1572,11 +1582,14 @@ def _lineage_valid(df, value_cols, registry=None):
         return False
     required_excl = {"pi_total", "pi_ch", "pi_co"}
     tracked = _tracked_repo_files()
-    cols = ["species", "lineage_id", "source_type", "source_reference"] + list(value_cols)
-    if any(c not in df.columns for c in cols):
+    # Canonicalize input hash view identically to evaluator scoring frame.
+    canon = _canonical_calibration(df, value_cols, include_cols)
+    if len(canon) == 0:
         return False
-    use = df[cols].sort_values("species").fillna("")
-    estimate_sha = hashlib.sha256(use.to_csv(index=False).encode()).hexdigest()
+    estimate_sha = _lineage_estimate_hash(canon, value_cols, include_cols)
+    if estimate_sha is None:
+        return False
+    df = canon
     for _, r in df.iterrows():
         lid = str(r.get("lineage_id", "")).strip()
         st = str(r.get("source_type", "")).strip().lower()
@@ -1721,7 +1734,7 @@ def _eval_mutation_calibration(df_mu, high_set, cb_sum, hc, registry=None):
             return out, False
         df = df[df["independent_of_diversity"].isin(["true", "1", "yes"]) & label_ok]
         df = df[np.isfinite(df["mutation_rate"]) & (df["mutation_rate"] > 0)].reset_index(drop=True)
-    lineage_ok = _lineage_valid(df, ["mutation_rate"], registry)
+    lineage_ok = _lineage_valid(df, ["mutation_rate"], registry, ["independent_of_diversity", "independent_source"])
     out["lineage_valid"] = bool(lineage_ok)
     if not prov_ok:
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
@@ -1837,8 +1850,9 @@ def _eval_demography(df_dem, high_set, registry=None):
                                 include_cols=["independent_of_diversity"])
     if len(df):
         df = df[df["independent_of_diversity"].isin(["true", "1", "yes"])]
-        df = df[(df["census_scale"] > 0) & (df["ancestry_scale"] > 0)].reset_index(drop=True)
-    lineage_ok = _lineage_valid(df, ["census_scale", "ancestry_scale"], registry)
+        df = df[np.isfinite(df["census_scale"]) & np.isfinite(df["ancestry_scale"]) &
+                (df["census_scale"] > 0) & (df["ancestry_scale"] > 0)].reset_index(drop=True)
+    lineage_ok = _lineage_valid(df, ["census_scale", "ancestry_scale"], registry, ["independent_of_diversity"])
     out["lineage_valid"] = bool(lineage_ok)
     if not prov_ok:
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
@@ -1924,7 +1938,7 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens, hc, registry=None
     if len(df):
         df = df[df["independent_of_diversity"].isin(["true", "1", "yes"])]
         df = df[np.isfinite(df["genetic_map_length_M"]) & np.isfinite(df["Ne"])].reset_index(drop=True)
-    lineage_ok = _lineage_valid(df, ["genetic_map_length_M", "Ne"], registry)
+    lineage_ok = _lineage_valid(df, ["genetic_map_length_M", "Ne"], registry, ["independent_of_diversity", "Ne_source"])
     out["lineage_valid"] = bool(lineage_ok)
     src = df["Ne_source"].astype(str).str.lower() if len(df) else pd.Series(dtype=str)
     formula_bad = src.str.contains("pi_total|4\\s*\\*?\\s*mu|circular|diversity|heterozygosity|observed_pi|psmc_from_pi|[πμ]", regex=True)
