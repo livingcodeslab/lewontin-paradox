@@ -155,27 +155,40 @@ from `0.00012984` to `0.00013209`. The current-PAF full fit moves from
 cap gain is modest and component-incoherent even under the corrected
 six-quantile objective.
 
-Seed reconciliation now compares like objectives: deterministic relative
-changes are smooth across the five simulation-derived `A_hat` values and are
-of the same sign and scale as the Stage 2 draw-based changes: full legacy
-`-0.40%` to `-0.42%` (simulation `-0.29%` to `-0.54%`), full current-PAF
-`-0.18%` to `-0.19%` (simulation `-0.08%` to `-0.32%`), and legacy
-`Nc >= 1e7` `-0.001%` to `-0.043%` (simulation `-0.0001%` to `-0.125%`).
-Simulation-seed roughness is therefore numerical, but the finite-cap
-preference remains weak and split-dependent.
+Seed reconciliation now covers all 150 audited Stage 2 seed results (30
+fitted models × 5 seeds) with the same six-quantile objective. Of 135 seeds
+where the simulation draw objective improves under its fitted cap, 125 remain
+deterministic improvements and **10 reverse sign**, becoming small
+deterministic losses (`stage3_seed_reconciliation.tsv`). The reversals include
+all three finite current-PAF `Nc >= 1e7` seeds (`0.175`, `0.306`, `0.363`),
+two current-PAF `Nc >= 1e6` seeds, two current-PAF screened seeds, one
+current-PAF Other/misc seed, one legacy `Nc >= 1e6` seed and one legacy
+screened seed. The largest reversal is a small simulation gain (`-0.304%`)
+becoming `+0.010%` in legacy `Nc >= 1e6`; current-PAF reversals reach
+`+0.21%`. Medians otherwise agree in sign and scale: full legacy
+deterministic median `-0.411%` versus simulation `-0.377%`, full current-PAF
+`-0.186%` versus `-0.164%`, and legacy `Nc >= 1e7` `-0.009%` versus
+`-0.027%`. Thus finite-draw roughness explains part but not all of the seed
+variation; cap stability is not restored by removing the draw error, and the
+reversals reinforce the weak, split-dependent identification result.
 
 ### 4.2 Bootstrap uncertainty
 
-In the 40 training-only bootstrap replicates, both full-sample fits select
-nonzero grid `k` in every replicate (median `k=5`; 5th--95th percentiles
-`5--5` legacy and `4.78--5` current; ranges `5--5` legacy and `0.5--5`
-current), but `k=0` remains within
-the 1% near-optimal band in `95%` (legacy) and `100%` (current) of replicates.
-In the high-census `Nc >= 1e7` holdout fits, `k=0` is itself the best grid
-point in `30%` (legacy) and `47.5%` (current) of replicates, and is within
-the near-optimal band in `100%` of replicates in both masks. Sampling
-uncertainty therefore does not yield stable finite-cap identification across
-the splits used for high-census prediction.
+The bootstrap now uses the **same full 16-point `k` grid as the fixed
+profiles**, removing the grid-resolution confound of the earlier coarse
+bootstrap. In the 40 training-only replicates, both full-sample fits select
+nonzero grid `k` in every replicate (legacy median `10`, 5th--95th
+`2--10`, range `2--10`; current median `5`, 5th--95th `2--10`, range
+`2--10`), but `k=0` remains within the 1% near-optimal band in `92.5%`
+(legacy) and `97.5%` (current) of replicates. In the high-census
+`Nc >= 1e7` holdout fits, `k=0` is itself the best grid point in `25%`
+(legacy) and `45%` (current) of replicates (legacy median `3.5`, range
+`0--20`; current median `0.35`, range `0--10`), and is within the
+near-optimal band in `100%` of replicates in both masks. Resolving the full
+grid changes the finite-mode values (for example `k=10` and `k=2` displace
+`k=5` in many replicates) but not the conclusion: sampling uncertainty does
+not yield stable finite-cap identification across the splits used for
+high-census prediction.
 
 ### 4.3 Census intervals and cutoffs
 
@@ -207,15 +220,17 @@ points. Current-PAF `pi_co` q95 similarly moves from `0.000154`/`0.8034` to
 and current-PAF from `0.6915` to `0.7932`; loss at q90 is essentially
 unchanged for legacy (`+0.31%`) and improves for current-PAF (`-5.0%`).
 
-The gain is not free: for extrapolating legacy taxa, `hold_T` raises q95
-`pi_total` loss by `28.15%` and `pi_ch` loss by `30.11%` and pushes q95
-weighted coverage to `0.9763`; current-PAF rises `18.85%`/`24.08%` to
-`0.9695`. `hold_both` is almost identical to `hold_T`; `hold_p` alone has
-negligible effect, and interactions remain small. The tail trade-off is
-therefore structural and component-dependent: continuing the fitted decline
-in `sigma_T` sharpens the total and GC-changing upper tails but causes
-GC-conserving undercoverage; holding it constant repairs part of that
-coverage at the cost of over-covering and degrading the other components.
+The gain is not free in the **pooled extrapolating region**: there,
+`hold_T` raises legacy q95 `pi_total` loss by `28.15%` and `pi_ch` loss by
+`30.11%` and pushes q95 weighted coverage to `0.9763`; current-PAF rises
+`18.85%`/`24.08%` to `0.9695`. `hold_both` is almost identical to `hold_T`;
+`hold_p` alone has negligible effect, and interactions remain small. The
+tail trade-off is therefore structural and component-dependent: continuing
+the fitted decline in `sigma_T` sharpens the total and GC-changing upper
+tails but causes GC-conserving undercoverage; holding it constant repairs
+part of that coverage at the cost of over-covering and degrading the other
+components in the pooled extrapolating set. The threshold-only holdout
+behaves differently and is reported separately below.
 
 ### 4.5 The 109-taxon high-census threshold holdout
 
@@ -230,9 +245,18 @@ below nominal q90/q95 coverage. `hold_p` leaves coverage unchanged
 gives `0.6514`/`0.7890` (`0.000260`/`0.000186`), joint cap
 `0.6514`/`0.7890` (`0.000265`/`0.000191`), Stage 1 growth
 `0.7523`/`0.8440` (`0.000190`/`0.000120`) and Stage 1 cap
-`0.7523`/`0.8440` (`0.000191`/`0.000121`). Thus `hold_T` is a partial
-improvement, not a repair of calibration, and it also raises `pi_total` q95
-coverage to `0.9633` and `pi_ch` q95 coverage to `0.9817` (over-coverage).
+`0.7523`/`0.8440` (`0.000191`/`0.000121`). The component-specific loss
+effects in this 109-taxon holdout differ from the pooled extrapolating set
+(`stage3_threshold_holdout_effects.tsv`): under `hold_T`, `pi_total` loss
+**improves** by `11.62%` at q90 and `3.17%` at q95, `pi_ch` loss improves
+by `4.68%` at q90 but worsens by `7.90%` at q95, and `pi_co` loss improves
+by `23.63%`/`39.49%`. Coverage rises for `pi_total` (`0.7982/0.8991` to
+`0.8440/0.9633`), `pi_ch` (`0.8349/0.9266` to `0.8899/0.9817`) and `pi_co`
+(`0.6514/0.7890` to `0.7339/0.8257`). Thus `hold_T` is a partial
+improvement, not a repair of calibration: `pi_co` remains well below nominal
+coverage, and `pi_ch` q95 is over-covered and loses accuracy despite its
+q90 gain. The pooled extrapolating degradation of `pi_total`/`pi_ch` cannot
+be generalized to this threshold-only holdout.
 
 ### 4.6 Deterministic held-out fitted-cap comparison
 
@@ -253,30 +277,35 @@ establishes a calibrated predictive gain for saturation.
 
 ## 5. Verdict
 
-1. **Numerical error is resolved and is not the source of cap instability.**
-   The deterministic engine converges to `1.78e-6` across the four
-   validation fits/masks and all `k` branches, including the previously
-   failing current-PAF Greenspoon *Coregonus* `k=100` case, and direct SciPy
-   quadrature agrees within `3.64e-7` CDF for the checked quantiles. The
-   simulation draw roughness is smooth in seed reconciliation, but the
-   finite-cap optimum remains weak, component-incoherent and split-dependent.
+1. **Numerical error is resolved and is not the sole source of cap
+   instability.** The deterministic engine converges to `1.78e-6` across the
+   four validation fits/masks and `2.50e-6` across all 30 training sets, and
+   direct SciPy quadrature agrees within `3.64e-7` CDF for the checked
+   quantiles (including the current-PAF Greenspoon *Coregonus* `k=100`
+   blocker at `1.09e-9`). Seed reconciliation over all 150 audited seed
+   results shows 125/135 simulation improvements retained deterministically
+   but 10 sign reversals, including all three finite current-PAF
+   `Nc >= 1e7` seeds. Draw roughness is not the whole story: cap preference
+   remains weak, component-incoherent and split-dependent.
 2. **Cap identification does not survive the corrected six-quantile
-   objective.** `k=0` is in the 1% near-optimal set for 30/30 fixed profiles,
-   every census endpoint and cutoff, and 100% of high-census bootstrap
-   replicates; full-sample bootstrap finite modes coexist with `k=0` near
-   equality. At the total-loss optimum, `pi_co` worsens in 29/30 fits; the
-   training gain comes from `pi_ch` and is not coherent across GC classes.
-3. **High-census `pi_co` undercoverage is structural, and only partially
-   sensitive to the tail rule.** Holding `sigma_T` constant beyond the
-   training boundary leaves in-support predictions exactly unchanged and
-   improves extrapolating `pi_co` coverage and loss, with negligible effect
-   of `sigma_p` and small interaction. But in the actual 109-taxon legacy
-   threshold holdout, `hold_T` moves coverage only from `0.6514/0.7890` to
-   `0.7339/0.8257`, still below nominal `0.90/0.95`, while worsening
-   `pi_total`/`pi_ch` loss and over-covering them. The appropriate revision
-   is to flag high-census component tails as extrapolation-sensitive and
-   report continued- and held-spread sensitivities side by side, not to
-   claim calibrated high-census prediction or a biological mechanism.
+   objective and full bootstrap grid.** `k=0` is in the 1% near-optimal set
+   for 30/30 fixed profiles, every census endpoint and cutoff, and `100%` of
+   high-census bootstrap replicates (`92.5%`/`97.5%` of full-sample bootstrap
+   replicates). Full-sample bootstrap finite modes vary across `2--10` when
+   the full grid is used; at the total-loss optimum, `pi_co` worsens in 29/30
+   fits and the training gain comes from `pi_ch`.
+3. **High-census `pi_co` undercoverage is structural and only partially
+   sensitive to the tail rule, with component-specific consequences.** In
+   the 109-taxon legacy threshold holdout, `hold_T` raises `pi_co` coverage
+   only from `0.6514/0.7890` to `0.7339/0.8257`, still below nominal
+   `0.90/0.95`. In that threshold holdout it improves `pi_total` q90/q95
+   loss by `11.62%`/`3.17%` and `pi_ch` q90 loss by `4.68%`, while worsening
+   `pi_ch` q95 loss by `7.90%` and over-covering `pi_ch` q95 (`0.9817`). In
+   the pooled extrapolating region it instead worsens `pi_total`/`pi_ch`
+   q95 loss substantially. The appropriate revision is to flag high-census
+   component tails as extrapolation-sensitive and report component-specific
+   continued- and held-spread sensitivities side by side, not to claim
+   calibrated high-census prediction or a biological mechanism.
 4. **Do not favour saturation.** Neither deterministic fitted-cap held-out
    scores nor the split/component/mask comparisons establish stable
    calibrated predictive gains. The non-saturating growth model remains a

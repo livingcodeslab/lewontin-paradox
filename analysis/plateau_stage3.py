@@ -42,7 +42,7 @@ QTAIL = np.array([0.90, 0.95])
 LOSS_QS = np.asarray(s1.QUANTILES, dtype=float)
 K_GRID = np.array([0.0, 1e-4, 1e-3, 0.01, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0,
                    5.0, 10.0, 20.0, 100.0, 1000.0, 10000.0])
-BOOT_K_GRID = np.array([0.0, 0.05, 0.5, 5.0, 50.0, 1000.0])
+BOOT_K_GRID = K_GRID.copy()
 EXTRAP_PERTURBATIONS = ["continue_continue", "hold_T", "hold_p", "hold_both", "unchanged"]
 EXTRAP_REGIONS = ["all", "in_support", "extrapolating", "nc_ge_1e7"]
 BISECT_ITERS = 26
@@ -211,6 +211,32 @@ def _conv_task(task):
     return rows
 
 
+def _seed_fit_task(task):
+    mask, split, group, fit_dict, train, seed_rows = task
+    model = params_from_fit(pd.Series(fit_dict))
+    base = deterministic_loss(train, model, 0.0, LOSS_QS)["loss"]
+    rows = []
+    for sr in seed_rows:
+        A = float(sr["A_hat"])
+        k = 0.0 if not np.isfinite(A) else 1.0 / A
+        loss = deterministic_loss(train, model, k, LOSS_QS)["loss"]
+        det_rel = float((loss - base) / base)
+        sim_rel = float((float(sr["cap_train_loss"]) - float(sr["base_train_loss"])) /
+                        float(sr["base_train_loss"]))
+        rows.append(dict(
+            mask=mask, split=split, heldout_group=group, seed=int(sr["seed"]),
+            A_hat=A, k=k, deterministic_loss=float(loss),
+            deterministic_base_loss=float(base),
+            deterministic_relative_change=det_rel,
+            simulation_relative_change=sim_rel,
+            simulation_improves=bool(sim_rel < -1e-15),
+            deterministic_improves=bool(det_rel < -1e-15),
+            direction_reversal=bool((sim_rel < -1e-15 and det_rel >= -1e-15) or
+                                    (sim_rel > 1e-15 and det_rel <= 1e-15)),
+        ))
+    return rows
+
+
 def get_mask_df(mask: str, g_legacy: pd.DataFrame, g_current: pd.DataFrame):
     return g_legacy if mask == "legacy_primary" else g_current
 
@@ -251,7 +277,7 @@ def write_design():
             "fixed_estimate_profile": "Stage 2 fitted marginal parameters and rho held fixed; k varied",
             "bootstrap": {
                 "seed": BOOT_SEED, "B": BOOT_B,
-                "resampling": "taxa with replacement within each training set; refit both marginal location-scale models and rho",
+                "resampling": "taxa with replacement within each training set; refit both marginal location-scale models and rho; full fixed-profile k grid used for every replicate to avoid grid-resolution confounding",
                 "fits": BOOT_FITS, "k_grid": BOOT_K_GRID.tolist(),
             },
         },
@@ -412,6 +438,25 @@ def run_extrapolation(g, g_current):
                 (scores["heldout_group"] == "nc_ge_1e7") &
                 (scores["region"] == "all")].copy()
     th.to_csv(OUT / "stage3_threshold_holdout.tsv", sep="\t", index=False)
+    th_rows = []
+    for keys, d in th.groupby(["mask", "component", "quantile"]):
+        vals = dict(zip(d["model"], d["pinball_loss"]))
+        covs = dict(zip(d["model"], d["coverage"]))
+        for pert in ("hold_T", "hold_p", "hold_both"):
+            m = f"extrap_{pert}"
+            if "extrap_continue_continue" in vals and m in vals:
+                th_rows.append(dict(
+                    mask=keys[0], component=keys[1], quantile=float(keys[2]),
+                    perturbation=pert, n=int(d["n"].iloc[0]),
+                    continue_loss=float(vals["extrap_continue_continue"]),
+                    hold_loss=float(vals[m]),
+                    relative_loss_change=float((vals[m] - vals["extrap_continue_continue"]) /
+                                               vals["extrap_continue_continue"]),
+                    continue_coverage=float(covs["extrap_continue_continue"]),
+                    hold_coverage=float(covs[m]),
+                    delta_coverage=float(covs[m] - covs["extrap_continue_continue"]),
+                ))
+    pd.DataFrame(th_rows).to_csv(OUT / "stage3_threshold_holdout_effects.tsv", sep="\t", index=False)
     neg = pd.DataFrame(neg_rows)
     neg.to_csv(OUT / "stage3_negative_control.tsv", sep="\t", index=False)
 
@@ -584,28 +629,21 @@ def main():
         ))
     pd.DataFrame(near_rows).to_csv(OUT / "stage3_near_optimal.tsv", sep="\t", index=False)
 
-    # Deterministic seed reconciliation.
-    seed_rows = []
+    # Deterministic reconciliation of all 150 audited Stage 2 seed results.
     seed = pd.read_csv(STAGE2 / "joint_cap_seed_sensitivity.tsv", sep="\t")
-    for mask, split, group in BOOT_FITS:
-        fit = fits[(fits["mask"] == mask) & (fits["split"] == split) &
-                   (fits["heldout_group"] == group)].iloc[0]
-        train = get_train_df(mask, split, group, g, g_current)
-        model = params_from_fit(fit)
-        base = deterministic_loss(train, model, 0.0)["loss"]
+    seed_tasks = []
+    for _, fit in fits.iterrows():
+        mask, split, group = fit["mask"], fit["split"], fit["heldout_group"]
         sd = seed[(seed["mask"] == mask) & (seed["split"] == split) &
                   (seed["heldout_group"] == group)]
-        for _, sr in sd.iterrows():
-            A = float(sr.A_hat)
-            k = 0.0 if not np.isfinite(A) else 1.0 / A
-            loss = deterministic_loss(train, model, k)["loss"]
-            seed_rows.append(dict(mask=mask, split=split, heldout_group=group,
-                                  seed=int(sr.seed), A_hat=A, k=k,
-                                  deterministic_loss=loss,
-                                  deterministic_relative_change=float((loss - base) / base),
-                                  simulation_relative_change=float(
-                                      (float(sr.cap_train_loss) - float(sr.base_train_loss)) /
-                                      float(sr.base_train_loss))))
+        if len(sd) == 0:
+            continue
+        train = get_train_df(mask, split, group, g, g_current)
+        seed_tasks.append((mask, split, group, fit.to_dict(), train,
+                           sd[["seed", "A_hat", "base_train_loss", "cap_train_loss"]].to_dict("records")))
+    with ProcessPoolExecutor(max_workers=N_WORKERS) as ex:
+        seed_parts = list(ex.map(_seed_fit_task, seed_tasks))
+    seed_rows = [r for part in seed_parts for r in part]
     pd.DataFrame(seed_rows).to_csv(OUT / "stage3_seed_reconciliation.tsv", sep="\t", index=False)
 
     # Training-only bootstrap with nuisance-parameter re-estimation.

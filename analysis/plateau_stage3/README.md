@@ -21,7 +21,7 @@ six-quantile `k` profiles (`stage3_k_profiles.tsv`,
 two-by-two extrapolation diagnostic (`stage3_extrap_fold_scores.tsv`,
 `stage3_negative_control.tsv`, `stage3_region_summary.tsv`,
 `stage3_extrap_effects.tsv`, `stage3_region_model_comparison.tsv`,
-`stage3_threshold_holdout.tsv`).
+`stage3_threshold_holdout.tsv`, `stage3_threshold_holdout_effects.tsv`).
 
 The deterministic component CDF conditions on `Z_p`. It uses Gauss-Hermite
 orders 48 and 80 with a per-element 1e-7 convergence guard; flagged elements
