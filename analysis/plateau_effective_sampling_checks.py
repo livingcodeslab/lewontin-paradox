@@ -758,8 +758,10 @@ def main():
     # Two identical mutation measurements per species must give zero between-species SD.
     mu_rows = []
     for sp in high_sp_list:
-        mu_rows += [dict(species=sp, mutation_rate=1e-8, independent_source="synthetic", independent_of_diversity=True),
-                    dict(species=sp, mutation_rate=1e-8, independent_source="synthetic", independent_of_diversity=True)]
+        mu_rows += [dict(species=sp, mutation_rate=1e-8, independent_source="synthetic", independent_of_diversity=True,
+                         source_type="published_estimate", source_reference="doi:10.1000/synthetic"),
+                    dict(species=sp, mutation_rate=1e-8, independent_source="synthetic", independent_of_diversity=True,
+                         source_type="published_estimate", source_reference="doi:10.1000/synthetic")]
     mu_st, mu_ok = ses._eval_mutation_calibration(pd.DataFrame(mu_rows), high_set_checks, cb_sum, hc)
     assert mu_ok is False and mu_st["measured_log10_mutation_rate_sd"] == 0.0
     assert mu_st["test_status"] == "computed_criterion_not_met"
@@ -794,13 +796,18 @@ def main():
     assert paired_ok is True and paired_st["n_high_species_with_both_low_high_classes"] == 1
     # Genealogy calibration: small positive map/Ne fails because predicted variance > observed.
     df_gen_small = pd.DataFrame(dict(species=high_sp_list, genetic_map_length_M=[1e-6] * len(high_sp_list),
-                                     Ne=[10.0] * len(high_sp_list), Ne_source=["synthetic independent"] * len(high_sp_list),
-                                     independent_of_diversity=[True] * len(high_sp_list)))
+                                     Ne=[10.0] * len(high_sp_list),
+                                     Ne_source=["independent pedigree"] * len(high_sp_list),
+                                     independent_of_diversity=[True] * len(high_sp_list),
+                                     source_type=["pedigree"] * len(high_sp_list),
+                                     source_reference=["doi:10.1000/synthetic"] * len(high_sp_list)))
     gen_st, gen_ok = ses._eval_genealogy_calibration(df_gen_small, high_set_checks, gs)
     assert gen_ok is False and gen_st["derived_C_median_4NeM"] > 0
     assert gen_st["test_status"] == "computed_criterion_not_met"
     assert gen_st["group_checks"] and not all(v["passes"] for v in gen_st["group_checks"].values())
-    df_circ = df_gen_small.copy(); df_circ["Ne_source"] = "circular estimate from observed diversity"; df_circ["independent_of_diversity"] = False
+    df_circ = df_gen_small.copy(); df_circ["Ne_source"] = "pi_total/(4*mu)"
+    df_circ["independent_of_diversity"] = True; df_circ["source_type"] = "published_estimate"
+    df_circ["source_reference"] = "pi_total/(4*mu)"
     circ_st, circ_ok = ses._eval_genealogy_calibration(df_circ, high_set_checks, gs)
     assert circ_ok is False and circ_st["independence_violations"] == len(high_sp_list)
     assert circ_st["test_status"] == "computed_criterion_not_met"
@@ -808,15 +815,18 @@ def main():
     dem_rows = []
     prop_rows = []
     for sp in high_sp_list:
-        dem_rows += [dict(species=sp, census_scale=1.0, ancestry_scale=1.0),
-                     dict(species=sp, census_scale=10.0, ancestry_scale=10.0 ** 1.3)]
-        prop_rows += [dict(species=sp, census_scale=1.0, ancestry_scale=1.0),
-                      dict(species=sp, census_scale=10.0, ancestry_scale=10.0)]
+        dem_rows += [dict(species=sp, census_scale=1.0, ancestry_scale=1.0, source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", independent_of_diversity=True),
+                     dict(species=sp, census_scale=10.0, ancestry_scale=10.0 ** 1.3, source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", independent_of_diversity=True)]
+        prop_rows += [dict(species=sp, census_scale=1.0, ancestry_scale=1.0, source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", independent_of_diversity=True),
+                      dict(species=sp, census_scale=10.0, ancestry_scale=10.0, source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", independent_of_diversity=True)]
     dem_st, dem_ok = ses._eval_demography(pd.DataFrame(dem_rows), high_set_checks)
     assert dem_ok is False and abs(dem_st["median_log_ancestry_slope"] - 1.3) < 1e-9
     assert dem_st["test_status"] == "computed_criterion_not_met"
     prop_st, prop_ok = ses._eval_demography(pd.DataFrame(prop_rows), high_set_checks)
     assert prop_ok is False and prop_st["test_status"] == "computed_criterion_not_met"
+    false_rows = [{k: (False if k == "independent_of_diversity" else v) for k, v in dd.items()} for dd in dem_rows]
+    false_st, false_ok = ses._eval_demography(pd.DataFrame(false_rows), high_set_checks)
+    assert false_ok is False and false_st["test_status"] == "computed_criterion_not_met"
     # gBGC: corr +1 fails, and missing GC-conserving passenger metric is schema-invalid.
     gb_rows = []
     for i, sp in enumerate(high_sp_list):
@@ -832,6 +842,14 @@ def main():
     assert gb_dup_ok == gb_ok
     assert abs(gb_dup_st["exposure_gc_share_correlation"] - gb_st["exposure_gc_share_correlation"]) < 1e-12
     assert gb_dup_st["median_gc_conserving_passenger_metric"] == gb_st["median_gc_conserving_passenger_metric"]
+    # Heterogeneous within-species rows: duplicating only the positive passenger row must not change result.
+    het = list(gb_rows)
+    het[0] = dict(het[0], conversion_exposure=0.0, gc_changing_share=0.0, gc_conserving_passenger_metric=0.0)
+    het = pd.DataFrame(het + [dict(het[0], conversion_exposure=0.5, gc_changing_share=0.005, gc_conserving_passenger_metric=1.0)])
+    het_dup = pd.concat([het, pd.DataFrame([het.iloc[-1]] * 20)], ignore_index=True)
+    h1, _ = ses._eval_gbgc(het, high_set_checks); h2, _ = ses._eval_gbgc(het_dup, high_set_checks)
+    assert abs(h1["exposure_gc_share_correlation"] - h2["exposure_gc_share_correlation"]) < 1e-12
+    assert h1["median_gc_conserving_passenger_metric"] == h2["median_gc_conserving_passenger_metric"]
     gb_missing_cols, _ = ses._load_validated_tracked_table(
         {"results/vgp500/v1/direct_conversion_exposure.tsv"},
         ["results/vgp500/v1/direct_conversion_exposure.tsv"],
@@ -895,9 +913,10 @@ def main():
     assert "prospectively" in prov["v12_status"].lower()
     assert "prospectively" in prov["v13_status"].lower()
     assert "prospectively" in prov["v14_status"].lower()
+    assert "prospectively" in prov["v15_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 14
+    assert design["revision"] == 15
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -947,7 +966,9 @@ def main():
     assert "circular" in report.lower()
     assert "species-level" in report.lower()
     assert "normalized" in report.lower()
-    print("stage1 v14 effective-sampling checks PASS")
+    assert "source_reference" in report.lower() or "source_type" in report.lower()
+    assert "deduplic" in report.lower()
+    print("stage1 v15 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

@@ -73,5 +73,7 @@
   "v13_freeze_time_utc": "2026-12-26T19:23:13Z",
   "v13_status": "Revision 13 was prospectively frozen at 2026-12-26T19:23:13Z, executed, and independently audited; auditor identified circular Ne calibration acceptance, gBGC row-level pseudoreplication, mutation feasibility without slope restoration, and stale/mismatched machine-readable criteria/status logic.",
   "v14_freeze_time_utc": "2026-12-26T19:27:16Z",
-  "v14_status": "Revision 14 prospectively freezes and implements independence flags for Ne/mutation calibrations (reject circular/marked diversity-derived), species-level aggregation for gBGC correlation/passenger checks, positive mutation-normalized census slope requirement in both masks, current implementation-aligned executable criteria/thresholds, and missing-vs-failed status logic for incomplete mutation/linked-selection coverage."
+  "v14_status": "Revision 14 was prospectively frozen at 2026-12-26T19:27:16Z, executed, and independently audited; auditor identified circular Ne provenance bypass, mutation normalization not required to improve slope, heterogeneous-species gBGC duplication, and stale machine-readable criteria/report revision.",
+  "v15_freeze_time_utc": "2026-12-26T19:32:24Z",
+  "v15_status": "Revision 15 prospectively freezes structured independence provenance (source_type allowlist + nonempty source_reference + independence flag; reject formula/circular sources and ignore false-flag demographic rows), mutation normalization requiring normalized slope > raw slope and >0 in both masks, duplicate-invariant species aggregation for gBGC, and synchronized criterion text/threshold/report revision."
 }

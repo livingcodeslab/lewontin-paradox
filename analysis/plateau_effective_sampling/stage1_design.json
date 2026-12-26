@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "prospective revision 14 freeze for independence-validated genealogy/mutation calibrations, species-level gBGC evaluation, mutation-normalized slope criterion, aligned criterion text/thresholds and missing-vs-failed status logic",
+  "frozen_before": "prospective revision 15 freeze for structured independence provenance, improvement-based mutation normalization, duplicate-invariant gBGC aggregation and synchronized criterion text/threshold/report revision",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -226,7 +226,11 @@
     "discrimination_helpers": "assert in-memory helper tests: invented pair IDs fail QC linkage; identical mutation rates fail; disjoint low/high groups fail; valid slope1.3 demography yields computed_criterion_not_met not missing; valid correlation+1 gBGC yields computed_criterion_not_met; positive map/Ne enter C/G calculation and insufficient values fail",
     "threshold_alignment": "assert linked-selection design min 1 paired high species matches implementation",
     "status_logic": "assert schema_valid/coverage+failed prediction is computed_criterion_not_met; required_data_absent only when table/schema/coverage absent",
-    "discrimination_edge_cases": "assert species-rotated mapping fails; repeated identical within-species mutation rows yield zero SD and fail; identical recomb metrics and 8/9 opposite contrasts fail; proportional ancestry slope 1 fails at 1e-6 margin; gBGC requires GC-conserving passenger metric; genealogy predicted variance > observed in any group fails"
+    "discrimination_edge_cases": "assert species-rotated mapping fails; repeated identical within-species mutation rows yield zero SD and fail; identical recomb metrics and 8/9 opposite contrasts fail; proportional ancestry slope 1 fails at 1e-6 margin; gBGC requires GC-conserving passenger metric; genealogy predicted variance > observed in any group fails",
+    "independence_provenance": "assert formula/circular/blank sources and independent_of_diversity=false fail for genealogy and demography",
+    "mutation_improvement": "assert normalization reducing slopes fails; require normalized>raw and >0 both masks",
+    "gbgc_duplicate": "assert duplicating a heterogeneous observation does not alter species-aggregated correlation/passenger result",
+    "criteria_sync": "assert executable_test and threshold fields match implementation and report says revision15"
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -246,6 +250,7 @@
       "stage1_design_v11_superseded.json",
       "stage1_design_v12_superseded.json",
       "stage1_design_v13_superseded.json",
+      "stage1_design_v14_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -282,8 +287,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 14,
-  "revision_reason": "Auditor at 0069f68 identified circular Ne passing, gBGC row pseudoreplication, mutation feasibility ignoring normalized slope, stale machine-readable criteria and incomplete-coverage misclassification. Revision 14 fixes these in code, criteria text and tests.",
+  "revision": 15,
+  "revision_reason": "Auditor at 681a9e6 identified circular provenance/bypass, mutation normalization reduction passing, heterogeneous gBGC duplication, and contradictory executable_test/demographic margin/report revision. Revision 15 fixes all.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",
@@ -347,12 +352,15 @@
     "mutation_rate_life_history_compensation": {
       "measured_dispersion_rule": "aggregate log10 mutation_rate per unique species first, then take between-species SD across all 9 unique high species; repeated within-species rows cannot inflate dispersion; identical species means fail",
       "independence_required": true,
-      "slope_restoration_rule": "mutation-normalized log10(pi/mu) vs log10(Nc) slope must be positive in both legacy and current masks among the 9 unique high species",
-      "missing_coverage_rule": "incomplete species coverage is computed_required_data_absent, not failed prediction"
+      "slope_restoration_rule": "mutation-normalized slope must be STRICTLY GREATER than unnormalized slope and positive in both legacy and current masks",
+      "missing_coverage_rule": "incomplete species coverage is computed_required_data_absent, not failed prediction",
+      "provenance_rule": "source_type in allowlist and nonempty structured source_reference; formula/circular/blank sources fail"
     },
     "reproductive_skew_demography": {
       "sublinear_margin": 1e-06,
-      "rule": "median log-log ancestry slope must be < 1 - 1e-6; proportional slope 1.0 fails"
+      "rule": "median log-log ancestry slope must be < 1 - 1e-6; proportional slope 1.0 fails",
+      "provenance_rule": "demographic table must have source_type/source_reference/independent_of_diversity=true; false/blank rejected",
+      "threshold_text": "median log-log ancestry slope < 1 - 1e-6 and 9-species coverage"
     },
     "repair_linked_gBGC": {
       "required_measurements": [
@@ -362,7 +370,8 @@
       ],
       "rule": "require negative exposure-GC-changing correlation AND positive GC-conserving passenger/genealogical evidence; prior model outcomes are context only",
       "species_level_rule": "aggregate conversion_exposure, gc_changing_share and gc_conserving_passenger_metric per unique species before correlation/passenger checks; duplicated rows cannot alter result",
-      "passenger_threshold": ">0 median species-level GC-conserving passenger metric"
+      "passenger_threshold": ">0 median species-level GC-conserving passenger metric",
+      "duplicate_invariance_rule": "deduplicate exact (species,conversion_exposure,gc_changing_share,gc_conserving_passenger_metric) rows before one-observation-per-species aggregation; duplication of identical observation cannot alter result"
     },
     "individual_representativeness": {
       "min_distinct_biological_individuals_per_unique_high_species": 2,
@@ -372,7 +381,9 @@
       "calculation_rule": "derive C_s=4*Ne*M, map indicatively G_s=min(B_eff,max(1,C_s)), compute predicted group measurement variance t_s+(B_s/G_s)g_s across all four mask-threshold groups; pass only with 9-species coverage and predicted mean variance <= observed variance in every group; relationship is explicitly assumption-qualified, not established",
       "independence_required": true,
       "independence_rule": "require Ne_source and independent_of_diversity=true; reject circular/diversity-derived Ne such as explicit circularity or values derived from observed diversity",
-      "threshold_text": "assumption-qualified G=min(B_eff,max(1,4NeM)); predicted group variance <= observed in all four mask-threshold groups"
+      "threshold_text": "assumption-qualified G=min(B_eff,max(1,4NeM)); predicted group variance <= observed in all four mask-threshold groups",
+      "provenance_rule": "require Ne_source_type in allowlist, source_reference nonempty structured reference, independent_of_diversity=true, and reject formula-derived/blank sources; circular test fails",
+      "executable_text": "assumption-qualified G=min(B_eff,max(1,4NeM)) and predicted<=observed variance in all four groups"
     },
     "mechanism_data_rule": "A criterion may pass only after parsing a tracked table with required numeric columns and sufficient high-census species coverage; existence of a matching filename or unvalidated metadata column name never passes."
   }

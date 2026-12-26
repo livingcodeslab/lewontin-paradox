@@ -1,4 +1,4 @@
-# Stage 1 (revision 14): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 15): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -379,6 +379,14 @@ implementation-aligned criterion text and thresholds; and missing-coverage
 classification (`computed_required_data_absent`) for incomplete mutation and
 no-matching-species linked-selection tables.
 
+Revision 15 adds structured independent provenance validation requiring
+`source_type` in an allowlist, a structured DOI/URL/accession
+`source_reference`, and true independence for genealogy, mutation and
+demographic calibrations; formula/circular/blank sources and false flags fail.
+Mutation normalization must increase the positive census slope over the raw
+slope in both masks. gBGC deduplicates exact observations before species
+aggregation so heterogeneous within-species duplication cannot change results.
+
 ## 5. Measurement variance: what is and is not established
 
 Measurement precision targets the same core direction-averaged estimator and
@@ -531,7 +539,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 14; superseded v1-v13 retained; provenance in
+(revision 15; superseded v1-v14 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
