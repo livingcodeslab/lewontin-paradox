@@ -10,6 +10,7 @@ the empirical phenomenon from prior model/correction rejections.  Protocol:
 stage1_design.json (revision 5; v1-v4 retained as superseded provenance).
 """
 from __future__ import annotations
+import hashlib
 import json
 import os
 import subprocess
@@ -1538,12 +1539,18 @@ def _load_independence_registry():
         return pd.DataFrame(columns=["lineage_id", "source_type", "source_reference", "inputs_excluded"])
 
 
-def _lineage_valid(df, registry):
+def _lineage_valid(df, value_cols, registry=None):
+    """Bind calibration values to an audited tracked registry row + source-artifact hash."""
     if df is None or len(df) == 0 or "lineage_id" not in df.columns:
         return False
+    registry = _load_independence_registry()
     if registry is None or len(registry) == 0:
         return False
     required_excl = {"pi_total", "pi_ch", "pi_co"}
+    tracked = _tracked_repo_files()
+    cols = ["species", "lineage_id", "source_type", "source_reference"] + list(value_cols)
+    use = df[[c for c in cols if c in df.columns]].sort_values("species").fillna("")
+    estimate_sha = hashlib.sha256(use.to_csv(index=False).encode()).hexdigest()
     for _, r in df.iterrows():
         lid = str(r.get("lineage_id", "")).strip()
         st = str(r.get("source_type", "")).strip().lower()
@@ -1554,9 +1561,16 @@ def _lineage_valid(df, registry):
         ok = False
         for _, rr in m.iterrows():
             excl = {x.strip() for x in str(rr.get("inputs_excluded", "")).split(",")}
+            art = str(rr.get("artifact_path", "")).strip()
+            asha = str(rr.get("artifact_sha256", "")).strip().lower()
+            esha = str(rr.get("estimate_sha256", "")).strip().lower()
+            art_ok = False
+            if art in tracked and (ROOT / art).exists():
+                art_ok = hashlib.sha256((ROOT / art).read_bytes()).hexdigest() == asha
             if (str(rr.get("source_type", "")).strip().lower() == st and
                 str(rr.get("source_reference", "")).strip() == ref and
-                (required_excl.issubset(excl) or "all_diversity_responses" in excl)):
+                (required_excl.issubset(excl) or "all_diversity_responses" in excl) and
+                art_ok and esha == estimate_sha):
                 ok = True; break
         if not ok:
             return False
@@ -1671,7 +1685,7 @@ def _eval_mutation_calibration(df_mu, high_set, cb_sum, hc, registry=None):
     df = df_mu[df_mu["species"].isin(high_set)].copy()
     prov_ok, prov_bad = _provenance_valid(df)
     out["provenance_violations"] = int(prov_bad)
-    lineage_ok = _lineage_valid(df, registry)
+    lineage_ok = _lineage_valid(df, ["mutation_rate"], registry)
     out["lineage_valid"] = bool(lineage_ok)
     if not prov_ok or not lineage_ok:
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
@@ -1784,7 +1798,7 @@ def _eval_demography(df_dem, high_set, registry=None):
     df = df_dem[df_dem["species"].isin(high_set)].copy()
     prov_ok, prov_bad = _provenance_valid(df)
     out["provenance_violations"] = int(prov_bad)
-    lineage_ok = _lineage_valid(df, registry)
+    lineage_ok = _lineage_valid(df, ["mutation_rate"], registry)
     out["lineage_valid"] = bool(lineage_ok)
     if not prov_ok or not lineage_ok:
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
@@ -1871,7 +1885,7 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens, hc, registry=None
     df["Ne"] = pd.to_numeric(df["Ne"], errors="coerce")
     df = df[np.isfinite(df["genetic_map_length_M"]) & np.isfinite(df["Ne"])]
     prov_ok, prov_bad = _provenance_valid(df)
-    lineage_ok = _lineage_valid(df, registry)
+    lineage_ok = _lineage_valid(df, ["mutation_rate"], registry)
     out["lineage_valid"] = bool(lineage_ok)
     src = df["Ne_source"].astype(str).str.lower()
     formula_bad = src.str.contains("pi_total|4\\s*\\*?\\s*mu|circular|diversity|heterozygosity|observed_pi|psmc_from_pi|[πμ]", regex=True)
@@ -2453,7 +2467,8 @@ def main():
         "prospectively" in str(prov.get("v17_status", "")).lower() and
         "prospectively" in str(prov.get("v18_status", "")).lower() and
         "prospectively" in str(prov.get("v19_status", "")).lower() and
-        "prospectively" in str(prov.get("v20_status", "")).lower())
+        "not prospectively" in str(prov.get("v20_status", "")).lower() and
+        "prospectively" in str(prov.get("v21_status", "")).lower())
     readme_text = (OUT / "README.md").read_text()
     reproduction_ok = bool(
         "VGP_LEGACY_WINDOWS" in readme_text and

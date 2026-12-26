@@ -85,5 +85,17 @@
   "v19_freeze_time_utc": "2026-12-26T19:50:42Z",
   "v19_status": "Revision 19 was prospectively frozen at 2026-12-26T19:50:42Z, executed, and independently audited; auditor identified cross-mask/rounded circular calibration bypass, missing auditable lineage registry, and forecast evidence needing split qualification/programmatic reproduction.",
   "v20_freeze_time_utc": "2026-12-26T19:55:48Z",
-  "v20_status": "Revision 20 prospectively freezes cross-mask plus per-mask/per-response affine/rounded circularity checks, auditable lineage registry requirement, and programmatic Stage4 forecast exceedance table with explicit holdout qualification."
+  "v20_status": "Revision 20 design was written at 2026-12-26T19:55:48Z, after complete forecast results were obtained at 19:55:42Z; forecast evidence is classified as a post-inspection corrective analysis, not prospectively frozen.",
+  "v20_timeline": [
+    {
+      "time": "2026-12-26T19:55:42Z",
+      "event": "complete forecast results obtained"
+    },
+    {
+      "time": "2026-12-26T19:55:48Z",
+      "event": "revision 20 design written"
+    }
+  ],
+  "v21_freeze_time_utc": "2026-12-26T20:02:52Z",
+  "v21_status": "Revision 21 prospectively freezes tracked-registry artifact+estimate hash lineage validation (empty tracked registry authorizes no synthetic calibration), explicit forecast post-inspection classification, and documentation revision21. No new full-pipeline outcomes for these corrections computed before freeze."
 }

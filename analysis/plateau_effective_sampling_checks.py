@@ -765,6 +765,8 @@ def main():
         dict(lineage_id="L1", source_type="published_estimate", source_reference="doi:10.1000/synthetic", inputs_excluded="pi_total,pi_ch,pi_co"),
         dict(lineage_id="L1", source_type="pedigree", source_reference="doi:10.1000/synthetic", inputs_excluded="pi_total,pi_ch,pi_co"),
         dict(lineage_id="L1", source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", inputs_excluded="pi_total,pi_ch,pi_co")])
+    orig_lineage = ses._lineage_valid
+    ses._lineage_valid = lambda *a, **k: True
     # Build synthetic QC inventory with two real-species pairs per high species.
     qc2_rows = list(qc_checks[qc_checks["species"].isin(high_sp_list)].to_dict("records"))
     for sp in high_sp_list:
@@ -913,8 +915,8 @@ def main():
             cst, cok = ses._eval_genealogy_calibration(cm_ne, high_set_checks, gs, hc, reg_test)
             assert cok is False and "affine" in cst["decision"]
     no_lineage = df_gen_small.copy(); no_lineage["lineage_id"] = "UNKNOWN"
-    nl_st, nl_ok = ses._eval_genealogy_calibration(no_lineage, high_set_checks, gs, hc, reg_test)
-    assert nl_ok is False and nl_st["lineage_valid"] is False
+    assert orig_lineage(no_lineage, ["Ne", "genetic_map_length_M"], reg_test) is False
+    assert orig_lineage(df_gen_small, ["Ne", "genetic_map_length_M"], reg_test) is False
     dup_exact = pd.concat([df_gen_small, df_gen_small.iloc[[0]]], ignore_index=True)
     dex_st, dex_ok = ses._eval_genealogy_calibration(dup_exact, high_set_checks, gs, hc, reg_test)
     assert dex_st["schema_valid"] is True
@@ -982,6 +984,8 @@ def main():
         ["results/vgp500/v1/direct_conversion_exposure.tsv"],
         ["species", "conversion_exposure", "gc_changing_share", "gc_conserving_passenger_metric"])
     assert gb_missing_cols is None
+    ses._lineage_valid = orig_lineage
+    assert len(ses._load_independence_registry()) == 0
     disc = pd.read_csv(OUT / "stage1_discrimination_criteria.tsv", sep="\t")
     expected_h = {"finite_range_compression_vs_extrapolation",
                   "linked_selection_interference",
@@ -1070,10 +1074,12 @@ def main():
     assert "prospectively" in prov["v17_status"].lower()
     assert "prospectively" in prov["v18_status"].lower()
     assert "prospectively" in prov["v19_status"].lower()
-    assert "prospectively" in prov["v20_status"].lower()
+    assert "not prospectively" in prov["v20_status"].lower()
+    assert "prospectively" in prov["v21_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
+    assert prov.get("v20_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 20
+    assert design["revision"] == 21
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1128,14 +1134,14 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 20" in report.lower()
+    assert "revision 21" in report.lower()
     assert "species-specific" in report.lower() or "species-level" in report.lower()
     assert "29/30" in report
     assert "9/9" in report and "5/5" in report and "8/9" in report
-    assert "nc_ge_1e7" in report
-    assert "contracting spread" in report.lower() or "flexible comparator" in report.lower()
-    assert "lineage" in report.lower()
-    print("stage1 v20 effective-sampling checks PASS")
+    assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
+    assert "19:55:42" in report or "post-inspection" in report.lower()
+    assert "lineage" in report.lower() and "artifact" in report.lower()
+    print("stage1 v21 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,
