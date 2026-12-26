@@ -1,0 +1,15 @@
+species	key	source_line	reason
+Acipenser ruthenus	acipenser_ruthenus	nc_master.tsv:26	only survey-year range 1986-1993, no abundance interval
+Cyclopterus lumpus	cyclopterus_lumpus	nc_master.tsv:1074	annual mean 53M and maximum 132M across 1980-2012, not a two-sided interval
+Gymnoscopelus braueri	gymnoscopelus_braueri	nc_master.tsv:1697	latitude/depth/survey-year ranges only; no abundance interval in committed note
+Lampetra fluviatilis	lampetra_fluviatilis	nc_master.tsv:2017	percent-decline range 20-35%; abundance statement is one-sided lower bound
+Lycodopsis pacificus	lycodopsis_pacificus	nc_master.tsv:2227	two annual estimates (11.8M in 2002, 22.8M in 2005), not an uncertainty interval
+Pipistrellus nathusii	pipistrellus_nathusii	nc_master.tsv:3653	alleged 10,000-500,000 range explicitly unverified; Greenspoon interval already included
+Sternotherus odoratus	sternotherus_odoratus	nc_master.tsv:4542	local density range 24-700, not total census interval
+Tadarida brasiliensis	tadarida_brasiliensis	nc_master.tsv:4659	sum of 4M censused plus 5M projected, not an interval
+Coregonus lavaretus	coregonus_lavaretus	nc_master.tsv:772	one-sided Red List threshold <10,000; no upper bound
+Callithrix jacchus	callithrix_jacchus	nc_master.tsv:473	one-sided lower bound >10,000; no upper bound
+Gasterosteus aculeatus	gasterosteus_aculeatus	nc_master.tsv:1522	one-sided lower bound >1,000,000; no upper bound
+Osmerus mordax	osmerus_mordax	nc_master.tsv:3288	one-sided lower bound >1,000,000; no upper bound
+Orcinus orca	orcinus_orca	nc_master.tsv:3265	one-sided lower bound at least 50,000; no upper bound
+Tursiops truncatus	tursiops_truncatus	nc_master.tsv:4896	one-sided lower bound at least 750,000; no upper bound

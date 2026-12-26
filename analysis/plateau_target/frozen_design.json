@@ -19,16 +19,35 @@
   },
   "census_source_note": "Marine stock assessments contains RAM, NOAA and NAMMCO only; FAO (domestic horse livestock census) is in Other/misc; exact mapping in census_source_mapping.tsv.",
   "census_uncertainty": {
-    "n_intervals": 73,
+    "n_intervals": 89,
     "n_greenspoon_intervals": 68,
+    "n_explicit_intervals": 21,
+    "inclusion_rule": "Include a primary taxon when the committed source supplies a finite lower and upper abundance bound for the same point estimate (including 95% CIs, NatureServe categorical bands and matched Greenspoon bounds). Include qualified regional/derived or non-total ranges with their source qualification preserved; do not silently turn one-sided bounds into intervals.",
+    "exclusion_rule": "Exclude one-sided lower bounds or Red List thresholds (exceeds/at least/threshold), time-series means/maxima, ranges for other quantities (e.g. local density, percent decline, latitude, survey year), unverified secondhand ranges, and rows whose visible note lacks an abundance interval. Evaluated exclusions are listed in census_interval_exclusions.tsv.",
     "greenspoon_cutoff_crossings": {
       "10000": 1,
       "100000": 3,
       "1000000": 2,
       "10000000": 2
     },
-    "additional_ci_species": [
+    "additional_species": [
+      "Anniella stebbinsi",
+      "Antrozous pallidus",
+      "Ascaphus truei",
+      "Astur gentilis",
+      "Calonectris borealis",
+      "Caretta caretta",
+      "Coloeus monedula",
+      "Corynorhinus townsendii",
+      "Emys orbicularis",
+      "Eretmochelys imbricata",
+      "Falco cherrug",
+      "Falco rusticolus",
+      "Leucopleurus acutus",
+      "Pan paniscus",
       "Protomyctophum bolini",
+      "Rhineura floridana",
+      "Sciurus carolinensis",
       "Sciurus vulgaris",
       "Sorex araneus"
     ],
@@ -37,45 +56,194 @@
         "point": 550000.0,
         "low": 100000.0,
         "high": 1000000.0,
-        "interval_type": "NatureServe category 100,000-1,000,000; midpoint 550,000; may exceed 1,000,000",
-        "source": "manuscript-content.typ:169-177"
+        "interval_type": "NatureServe categorical band",
+        "source": "nc_master.tsv:4495; manuscript-content.typ:169-177",
+        "qualification": "NatureServe global population-size class 100,000-1,000,000; point is midpoint; source notes total may exceed 1,000,000"
       },
       "Electrona antarctica": {
         "point": 8830000000000.0,
         "low": 6460000000000.0,
         "high": 12320000000000.0,
         "interval_type": "reported 95% CI",
-        "source": "manuscript-content.typ:169-177"
+        "source": "nc_master.tsv:1292; manuscript-content.typ:169-177",
+        "qualification": "Yang et al. 2026 model-based Southern Ocean estimate; 95% CI"
       }
     },
     "greenspoon_source": "results/vgp500/v1/greenspoon_full.csv: estimated_population_2pt5 / estimated_population_97pt5",
     "additional_sources": {
+      "Anniella stebbinsi": {
+        "point": 55000.0,
+        "low": 10000.0,
+        "high": 100000.0,
+        "interval_type": "NatureServe categorical band",
+        "source": "nc_master.tsv:184",
+        "qualification": "NatureServe band 10,000-100,000; not a point estimate"
+      },
+      "Antrozous pallidus": {
+        "point": 550000.0,
+        "low": 100000.0,
+        "high": 1000000.0,
+        "interval_type": "NatureServe categorical band",
+        "source": "nc_master.tsv:218",
+        "qualification": "NatureServe band 100,000-1,000,000; not a point estimate"
+      },
+      "Ascaphus truei": {
+        "point": 505000.0,
+        "low": 10000.0,
+        "high": 1000000.0,
+        "interval_type": "NatureServe categorical band",
+        "source": "nc_master.tsv:305",
+        "qualification": "NatureServe band 10,000-1,000,000; not a point estimate"
+      },
+      "Corynorhinus townsendii": {
+        "point": 100000.0,
+        "low": 10000.0,
+        "high": 1000000.0,
+        "interval_type": "NatureServe categorical band",
+        "source": "nc_master.tsv:777",
+        "qualification": "NatureServe wide band 10,000-1,000,000; source says likely exceeds 100,000"
+      },
+      "Rhineura floridana": {
+        "point": 505000.0,
+        "low": 10000.0,
+        "high": 1000000.0,
+        "interval_type": "NatureServe categorical band",
+        "source": "nc_master.tsv:4077",
+        "qualification": "NatureServe order-of-magnitude class 10,000-1,000,000; no point estimate"
+      },
       "Protomyctophum bolini": {
         "point": 1030000000000.0,
         "low": 750000000000.0,
         "high": 1430000000000.0,
         "interval_type": "reported 95% CI",
-        "source": "nc_master.tsv:3829 (Yang et al. 2026)"
+        "source": "nc_master.tsv:3829 (Yang et al. 2026)",
+        "qualification": "Model-based Southern Ocean estimate; 95% CI"
+      },
+      "Sciurus carolinensis": {
+        "point": 2700000.0,
+        "low": 1340000.0,
+        "high": 3790000.0,
+        "interval_type": "reported 95% CI",
+        "source": "nc_master.tsv:4294 (Mathews et al. 2018)",
+        "qualification": "Britain-only estimate; 95% CI"
       },
       "Sciurus vulgaris": {
         "point": 287000.0,
         "low": 218000.0,
         "high": 553000.0,
         "interval_type": "reported 95% CI",
-        "source": "nc_master.tsv:4314 (Mathews et al. 2018)"
+        "source": "nc_master.tsv:4314 (Mathews et al. 2018)",
+        "qualification": "Britain-only estimate; 95% CI"
       },
       "Sorex araneus": {
         "point": 21100000.0,
         "low": 6520000.0,
         "high": 58500000.0,
         "interval_type": "reported 95% CI",
-        "source": "nc_master.tsv:4417 (Mathews et al. 2018)"
+        "source": "nc_master.tsv:4417 (Mathews et al. 2018)",
+        "qualification": "Britain-only estimate; 95% CI"
+      },
+      "Astur gentilis": {
+        "point": 1000000.0,
+        "low": 1000000.0,
+        "high": 2499999.0,
+        "interval_type": "BirdLife population range",
+        "source": "nc_master.tsv:311",
+        "qualification": "BirdLife factsheet 1,000,000-2,499,999 mature individuals; source also notes contradictory preliminary estimate"
+      },
+      "Calonectris borealis": {
+        "point": 505500.0,
+        "low": 504000.0,
+        "high": 507000.0,
+        "interval_type": "BirdLife population range",
+        "source": "nc_master.tsv:512",
+        "qualification": "BirdLife/IUCN factsheet 504,000-507,000 mature individuals"
+      },
+      "Coloeus monedula": {
+        "point": 61999999.5,
+        "low": 39000000.0,
+        "high": 84999999.0,
+        "interval_type": "BirdLife population range",
+        "source": "nc_master.tsv:758",
+        "qualification": "BirdLife factsheet 39,000,000-84,999,999 mature individuals"
+      },
+      "Falco cherrug": {
+        "point": 21000.0,
+        "low": 12200.0,
+        "high": 29800.0,
+        "interval_type": "IUCN population range",
+        "source": "nc_master.tsv:1469",
+        "qualification": "IUCN 2021 mature individuals 12,200-29,800"
+      },
+      "Falco rusticolus": {
+        "point": 33950.0,
+        "low": 12600.0,
+        "high": 55300.0,
+        "interval_type": "IUCN population range",
+        "source": "nc_master.tsv:1473",
+        "qualification": "IUCN 2021 mature individuals 12,600-55,300"
+      },
+      "Leucopleurus acutus": {
+        "point": 225000.0,
+        "low": 150000.0,
+        "high": 300000.0,
+        "interval_type": "IUCN population range",
+        "source": "nc_master.tsv:2161",
+        "qualification": "IUCN rough North Atlantic estimate 150,000-300,000; recorded as bounds only"
+      },
+      "Pan paniscus": {
+        "point": 15000.0,
+        "low": 15000.0,
+        "high": 20000.0,
+        "interval_type": "IUCN population range",
+        "source": "nc_master.tsv:3344",
+        "qualification": "IUCN population section gives minimum 15,000-20,000; point is lower endpoint"
+      },
+      "Caretta caretta": {
+        "point": 51500.0,
+        "low": 36000.0,
+        "high": 67000.0,
+        "interval_type": "derived IUCN range",
+        "source": "nc_master.tsv:549 (VKM 2021 quoting Casale & Tucker 2017)",
+        "qualification": "Derived from ~200,000 clutches/year divided by 3-5.5 clutches/female; point is midpoint; source note is truncated at ~36000-6700"
+      },
+      "Eretmochelys imbricata": {
+        "point": 20000.0,
+        "low": 15000.0,
+        "high": 25000.0,
+        "interval_type": "IUCN range",
+        "source": "nc_master.tsv:1403",
+        "qualification": "Annual global nesting-female figure, not total population; range 15,000-25,000"
+      },
+      "Emys orbicularis": {
+        "point": 41600.0,
+        "low": 41600.0,
+        "high": 138000.0,
+        "interval_type": "regional range",
+        "source": "nc_master.tsv:1336",
+        "qualification": "EU-27 regional, not global; source gives >41,600-138,000; point is regional lower bound"
       }
     },
+    "exclusion_table": "analysis/plateau_target/census_interval_exclusions.tsv",
     "primary_treatment": "Primary sample membership and all primary fits use point estimates; no observations are excluded because an interval crosses a cutoff.",
     "endpoint_treatment": "Endpoint sensitivity uses all 73 documented intervals simultaneously at their low and high values (census_interval_sensitivity.tsv); flagship 3x3 grid is reported separately in census_uncertainty_sensitivity.tsv.",
     "cutoff_membership_treatment": "At each cutoff, sample membership under low/point/high endpoints and crossing/excluded/entered interval taxa are reported in census_interval_membership.tsv. Cutoffs themselves are not treated as census uncertainty intervals.",
     "interval_table": "analysis/plateau_target/census_intervals.tsv"
+  },
+  "mask_specification": {
+    "legacy_mask": {
+      "table": "results/vgp500/v1/swdef_audit/two_compartment_1mb.tsv",
+      "source": "analysis/two_compartment.R from 1 Mb windows of pairs_swdef (legacy 1 Mb census; 511 species; 275 census-bearing taxa after joins)",
+      "population": "275 census-bearing survey rows; primary analysis uses 256 with Nc >= 1e4 (181 screened, 109 with Nc >= 1e7); figure_data_species.tsv joins this table",
+      "response_definition": "pi_total = legacy pi_core; pi_co = pi_core / (1 + ratio_core); pi_ch = pi_total - pi_co; all per aligned core site including matches"
+    },
+    "current_paf_mask": {
+      "table": "results/vgp500/v1/swdef_audit/current_core_mask_species_summary.tsv",
+      "source": "analysis/run_tract_windows.sh + analysis/core_mask.py on exact one-to-one PAFs; validated against legacy by analysis/validate_core_masks.py",
+      "population": "514 current-summary species; 274 of 275 census-bearing rows matched (Sternotherus odoratus absent); 255 of 256 primary rows matched; current-PAF alternate components reconstructed as pi_total_new = pi_core_new, pi_co_new = pi_core_new / (1 + ratio_core_new), pi_ch_new = pi_total_new - pi_co_new",
+      "role": "sensitivity/matched_alternate only; not the response used in primary growth/cap fits"
+    },
+    "note": "The 1 Mb legacy census is not the mask set for tract/phase analyses (see docs/alignment-provenance.md; analysis/TRACT_PIPELINE.md); primary growth/cap responses come from the legacy mask, matched_alternate is a sensitivity using the current-PAF mask."
   },
   "quantile_grid": [
     0.1,

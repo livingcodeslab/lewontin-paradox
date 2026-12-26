@@ -16,7 +16,7 @@ above the observed response range (finite estimates are 5.8–614 times the test
 maximum, median 13.7; 8 of 42 fitted models select `A = infinity`), so the fit
 does not identify a plateau near the observed upper edge. Census uncertainty is
 materially consequential for the extreme q99 slopes and is frozen and
-sensitivity-tested for 73 documented intervals. The corrected result is
+sensitivity-tested for 89 documented intervals. The corrected result is
 therefore mixed: the cap shape has modest predictive value in supported ranges,
 but it fails the out-of-range test and cannot be read as a measured finite
 plateau. The target remains unresolved; the next stage must test a joint
@@ -49,6 +49,21 @@ afterward.
 - **Primary sample:** 256 taxa with `has_census`, `Nc >= 1e4` and all three
   components (`pi_total`, `pi_ch`, `pi_co`) positive. This includes 181
   screened and 109 with `Nc >= 1e7`.
+- **Mask specification:** primary growth/cap responses use the **legacy**
+  1 Mb compartment mask (`results/vgp500/v1/swdef_audit/two_compartment_1mb.tsv`,
+  produced by `analysis/two_compartment.R` from `pairs_swdef` windows;
+  511 species; 275 census-bearing taxa after figure-data join):
+  `pi_total = pi_core`, `pi_co = pi_core / (1 + ratio_core)`, and
+  `pi_ch = pi_total - pi_co`. The **current-PAF** mask
+  (`current_core_mask_species_summary.tsv`, produced by
+  `analysis/run_tract_windows.sh` and `analysis/core_mask.py` from exact
+  one-to-one PAFs and validated against legacy by `analysis/validate_core_masks.py`;
+  514 species) supplies only the matched alternate sensitivity: 274 of 275
+  census rows and 255 of 256 primary rows match (*Sternotherus odoratus* is
+  absent); alternate components are reconstructed as
+  `pi_total_new = pi_core_new`, `pi_co_new = pi_core_new / (1 + ratio_core_new)`,
+  and `pi_ch_new = pi_total_new - pi_co_new`. The legacy mask is not the
+  tract/phase mask set; all primary growth/cap fits use the legacy responses.
 - **Census-source groups** (recovered from the malformed
   `results/vgp500/v1/nc_master.tsv` and matched by genus/species and numeric
   census value: 203/256 exact, 256/256 within `rtol=1e-6, atol=1e-6`):
@@ -57,28 +72,39 @@ afterward.
   FAO is **not** in the marine group: its only record here is the domestic
   horse livestock census, assigned to Other/misc. Exact mapping:
   `census_source_mapping.tsv`.
-- **Census uncertainty intervals (frozen, 73 in the primary sample):**
+- **Census uncertainty intervals (frozen, 89 in the primary sample):**
   68 Greenspoon bounds from `results/vgp500/v1/greenspoon_full.csv`
   (`estimated_population_2pt5`, `estimated_population_97pt5`, matched to the
-  primary census value); _Spea bombifrons_ 550,000 (NatureServe category
-  100,000–1,000,000; may exceed 1,000,000) and _Electrona antarctica_ 8.83e12
-  (95% CI 6.46–12.32e12; `manuscript-content.typ:169–177`); plus three
-  confidence intervals recorded in `nc_master.tsv`: _Protomyctophum bolini_
-  1.03e12 (0.75–1.43e12; line 3829), _Sciurus vulgaris_ 287,000
-  (218,000–553,000; line 4314), and _Sorex araneus_ 21.1 million
-  (6.52–58.5 million; line 4417). Full table: `census_intervals.tsv`.
-  Primary fits use point estimates and exclude no observation because an
-  interval crosses a cutoff.
+  primary census value); 21 explicit intervals from the manuscript and
+  `nc_master.tsv`: _Spea bombifrons_ 100,000–1,000,000 (midpoint 550,000;
+  may exceed 1,000,000), _Electrona antarctica_ 95% CI 6.46–12.32e12,
+  _Protomyctophum bolini_ 0.75–1.43e12, _Sciurus carolinensis_
+  1,340,000–3,790,000 (line 4294), _Sciurus vulgaris_ 218,000–553,000,
+  _Sorex araneus_ 6.52–58.5 million, five additional NatureServe bands
+  (_Anniella stebbinsi_, _Antrozous pallidus_, _Ascaphus truei_,
+  _Corynorhinus townsendii_, _Rhineura floridana_; lines 184, 218, 305, 777,
+  4077), three BirdLife ranges (_Astur gentilis_, _Calonectris borealis_,
+  _Coloeus monedula_), and seven IUCN ranges (_Falco cherrug_, _Falco
+  rusticolus_, _Leucopleurus acutus_, _Pan paniscus_, _Caretta caretta_,
+  _Eretmochelys imbricata_, _Emys orbicularis_). Full table:
+  `census_intervals.tsv`.
+  Inclusion rule: include finite lower/upper abundance bounds for the same
+  point estimate (including CIs and categorical bands), retaining source
+  qualifications for regional, derived or non-total ranges. Exclusion rule:
+  exclude one-sided lower bounds/Red List thresholds, time-series means/maxima,
+  other quantities (local density, percent decline, latitude, survey year),
+  unverified secondhand ranges and rows lacking a finite abundance interval;
+  evaluated exclusions are `census_interval_exclusions.tsv`. Primary fits use
+  point estimates and exclude no observation because an interval crosses a
+  cutoff.
 - **Census interval treatment:** the flagship Spea/Electrona 3×3 grid is in
-  `census_uncertainty_sensitivity.tsv`; all 73 intervals at their low/high
+  `census_uncertainty_sensitivity.tsv`; all 89 intervals at their low/high
   endpoints are refit in `census_interval_sensitivity.tsv`. Cutoff membership
   is recomputed at endpoints in `census_interval_membership.tsv`: Greenspoon
-  intervals cross `Nc >= 1e4/1e5/1e6/1e7` in 1/3/2/2 observations; including
-  Spea and Sorex, all 73 intervals cross in 1/3/3/3. Point-based sample sizes
-  are 256/226/169/109; low endpoints give 255/223/167/107 (excluding 1/3/2/2
-  interval taxa), and high endpoints give 256/226/170/110 (Spea enters at 1e6;
-  Erethizon dorsatum enters at 1e7). Threshold cutoffs are not uncertainty
-  intervals.
+  intervals cross `Nc >= 1e4/1e5/1e6/1e7` in 1/3/2/2 observations; all 89
+  intervals cross in 1/8/7/3. Point-based sample sizes are 256/226/169/109;
+  low endpoints give 255/220/167/107, and high endpoints give 256/228/174/110.
+  Threshold cutoffs are not uncertainty intervals.
 - **Cutoffs recorded:** `Nc >= 1e4`, `1e5`, `1e6`, `1e7`.
 - **Growth model:** `log10(Y)` has linear location
   `mu = a + b*(log10(Nc)-7)` and positive log-linear spread
@@ -99,7 +125,7 @@ afterward.
   test census exceeds the training maximum. This occurs for all census-
   threshold holdouts (169/169 and 109/109 test rows above the maximum), the Fish
   clade holdout (7/32), the screened quality holdout (7/181) and the Other/misc
-  source holdout (3/21). See `holdout_extrapolation.tsv`; these comparisons are
+  source holdout (3/22; Other/misc has 22 taxa). See `holdout_extrapolation.tsv`; these comparisons are
   not in-support validation.
 
 ## 3. Full-sample fit, cap behaviour and census uncertainty
@@ -128,11 +154,11 @@ stable: location slopes range 0.126–0.130 for `pi_total`, 0.125–0.130 for
 `pi_ch` and 0.149–0.151 for `pi_co`; `d` ranges -0.143 to -0.136, -0.133 to
 -0.117 and -0.150 to -0.136, respectively. The q99 slope is much more
 sensitive: 0.00318–0.0429 for total, 0.00273–0.0544 for GC-changing and
-0.01742–0.01810 for GC-conserving. Refitting all 73 documented intervals at
+0.01742–0.01810 for GC-conserving. Refitting all 89 documented intervals at
 low/high endpoints (`census_interval_sensitivity.tsv`) likewise leaves central
-slopes stable (location slopes 0.1255–0.1279 total, 0.1238–0.1284
-GC-changing, 0.1459–0.1502 GC-conserving; `d` -0.1434 to -0.1390, -0.1302 to
--0.1233, -0.1478 to -0.1415). Extreme-q99 diagnostics depend strongly on
+slopes stable (location slopes 0.1258–0.1297 total, 0.1258–0.1284
+GC-changing, 0.1450–0.1487 GC-conserving; `d` -0.1555 to -0.1371, -0.1430 to
+-0.1233, -0.1478 to -0.1376). Extreme-q99 diagnostics depend strongly on
 uncertain censuses, while the central location/spread comparison is robust.
 
 ## 4. Held-out q90/q95 performance
@@ -211,7 +237,7 @@ cap's modest loss improvement cannot establish a physical saturation scale.
 - Census uncertainty in the extreme taxa affects the q99 slope
   (0.00318–0.0429 total, 0.00273–0.0544 GC-changing, 0.01742–0.01810
   GC-conserving) far more than the central location/spread comparison; carry
-  the frozen 73-interval table and cutoff membership into any target
+  the frozen 89-interval table and cutoff membership into any target
   definition.
 - Next stage should (i) fit total and spectrum shares jointly with ordered
   quantiles, (ii) test shared pair-time/clock constraints with independent
@@ -230,8 +256,9 @@ Machine-readable artifacts are under `analysis/plateau_target/`:
 
 - `reproduction_component_slopes.tsv` — archived versus reproduced slopes and errors.
 - `frozen_design.json` — frozen samples, model, cutoffs, census intervals and holdouts (written before fitting).
-- `census_intervals.tsv` — all 73 documented census intervals in the primary sample.
-- `census_interval_membership.tsv` — cutoff membership and crossing/excluded/entered taxa at interval endpoints.
+- `census_intervals.tsv` — all 89 documented census intervals in the primary sample, with source qualifications.
+- `census_interval_exclusions.tsv` — evaluated excluded candidate ranges and reasons.
+- `census_interval_membership.tsv` — cutoff membership, crossing species, endpoint sample counts and exclusions.
 - `census_interval_sensitivity.tsv` — full-sample refits with all intervals at low/high endpoints.
 - `census_source_mapping.tsv` — exact species census-source token and group assignment.
 - `holdout_model_scores.tsv` — per-group/component/quantile growth and cap scores, coverage, `A`, and extrapolation fields.
@@ -245,7 +272,7 @@ Machine-readable artifacts are under `analysis/plateau_target/`:
 
 Limitations: separate component fits are not constrained to sum to total and
 share quantile predictions; no phylogenetic covariance; no mutation-rate
-calibration; only the 73 documented census intervals are represented, and the
+calibration; only the 89 documented census intervals are represented, and the
 remaining primary taxa have no committed interval; census source parsing
 reconstructs `nc_master.tsv` records as described in the script; learn-one-out
 samples are small for some groups; several holdouts include census
