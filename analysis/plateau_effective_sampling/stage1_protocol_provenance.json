@@ -97,5 +97,7 @@
     }
   ],
   "v21_freeze_time_utc": "2026-12-26T20:02:52Z",
-  "v21_status": "Revision 21 prospectively freezes tracked-registry artifact+estimate hash lineage validation (empty tracked registry authorizes no synthetic calibration), explicit forecast post-inspection classification, and documentation revision21. No new full-pipeline outcomes for these corrections computed before freeze."
+  "v21_status": "Revision 21 was prospectively frozen at 2026-12-26T20:02:52Z, executed, and independently audited; auditor identified wrong value_cols passed for demography/genealogy, silent omission of missing hashed columns, and checks bypassing lineage at line769.",
+  "v22_freeze_time_utc": "2026-12-26T20:06:17Z",
+  "v22_status": "Revision 22 prospectively freezes calibration-specific lineage value columns, mandatory column presence, full numeric evaluation before lineage rejection, and actual-validator changed-value regression tests."
 }

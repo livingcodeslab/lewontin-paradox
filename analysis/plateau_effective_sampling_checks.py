@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Independent checks for Stage 1 v5 effective-sampling outputs."""
 from __future__ import annotations
+import hashlib
 import json
 import os
 import subprocess
@@ -765,8 +766,6 @@ def main():
         dict(lineage_id="L1", source_type="published_estimate", source_reference="doi:10.1000/synthetic", inputs_excluded="pi_total,pi_ch,pi_co"),
         dict(lineage_id="L1", source_type="pedigree", source_reference="doi:10.1000/synthetic", inputs_excluded="pi_total,pi_ch,pi_co"),
         dict(lineage_id="L1", source_type="external_demographic_model", source_reference="doi:10.1000/synthetic", inputs_excluded="pi_total,pi_ch,pi_co")])
-    orig_lineage = ses._lineage_valid
-    ses._lineage_valid = lambda *a, **k: True
     # Build synthetic QC inventory with two real-species pairs per high species.
     qc2_rows = list(qc_checks[qc_checks["species"].isin(high_sp_list)].to_dict("records"))
     for sp in high_sp_list:
@@ -915,8 +914,8 @@ def main():
             cst, cok = ses._eval_genealogy_calibration(cm_ne, high_set_checks, gs, hc, reg_test)
             assert cok is False and "affine" in cst["decision"]
     no_lineage = df_gen_small.copy(); no_lineage["lineage_id"] = "UNKNOWN"
-    assert orig_lineage(no_lineage, ["Ne", "genetic_map_length_M"], reg_test) is False
-    assert orig_lineage(df_gen_small, ["Ne", "genetic_map_length_M"], reg_test) is False
+    assert ses._lineage_valid(no_lineage, ["Ne", "genetic_map_length_M"], reg_test) is False
+    assert ses._lineage_valid(df_gen_small, ["Ne", "genetic_map_length_M"], reg_test) is False
     dup_exact = pd.concat([df_gen_small, df_gen_small.iloc[[0]]], ignore_index=True)
     dex_st, dex_ok = ses._eval_genealogy_calibration(dup_exact, high_set_checks, gs, hc, reg_test)
     assert dex_st["schema_valid"] is True
@@ -984,8 +983,47 @@ def main():
         ["results/vgp500/v1/direct_conversion_exposure.tsv"],
         ["species", "conversion_exposure", "gc_changing_share", "gc_conserving_passenger_metric"])
     assert gb_missing_cols is None
-    ses._lineage_valid = orig_lineage
     assert len(ses._load_independence_registry()) == 0
+    # Actual validator changed-value tests via a temporary registry loader.
+    artifact = "analysis/plateau_effective_sampling/stage1_protocol_provenance.json"
+    def _make_reg(df, value_cols):
+        cols = ["species", "lineage_id", "source_type", "source_reference"] + list(value_cols)
+        use = df[cols].sort_values("species").fillna("")
+        est = hashlib.sha256(use.to_csv(index=False).encode()).hexdigest()
+        art_sha = hashlib.sha256((ROOT / artifact).read_bytes()).hexdigest()
+        st0 = str(df.iloc[0].get("source_type", "pedigree"))
+        ref0 = str(df.iloc[0].get("source_reference", "doi:10.1000/synthetic"))
+        return pd.DataFrame([dict(lineage_id="L1", source_type=st0,
+                                  source_reference=ref0,
+                                  inputs_excluded="pi_total,pi_ch,pi_co",
+                                  artifact_path=artifact, artifact_sha256=art_sha,
+                                  estimate_sha256=est)])
+    orig_loader = ses._load_independence_registry
+    try:
+        # Genealogy: unchanged values pass; changed Ne fails.
+        rg = _make_reg(df_gen_small, ["Ne", "genetic_map_length_M"])
+        ses._load_independence_registry = lambda: rg
+        assert ses._lineage_valid(df_gen_small, ["Ne", "genetic_map_length_M"]) is True
+        changed = df_gen_small.copy(); changed.loc[0, "Ne"] = changed.loc[0, "Ne"] * 2.0
+        assert ses._lineage_valid(changed, ["Ne", "genetic_map_length_M"]) is False
+        # Wrong value columns / missing column must fail rather than hash silently.
+        assert ses._lineage_valid(df_gen_small, ["mutation_rate"]) is False
+        # Demography: changing ancestry slope values must invalidate lineage.
+        dem_df = pd.DataFrame(dem_rows)
+        rd = _make_reg(dem_df, ["census_scale", "ancestry_scale"])
+        ses._load_independence_registry = lambda: rd
+        assert ses._lineage_valid(dem_df, ["census_scale", "ancestry_scale"]) is True
+        dem_changed = dem_df.copy(); dem_changed.loc[1, "ancestry_scale"] = 10.0 ** 0.5
+        assert ses._lineage_valid(dem_changed, ["census_scale", "ancestry_scale"]) is False
+        # Mutation: changing rates invalidates lineage.
+        mut_df = pd.DataFrame(mu_rows)
+        rm = _make_reg(mut_df, ["mutation_rate"])
+        ses._load_independence_registry = lambda: rm
+        assert ses._lineage_valid(mut_df, ["mutation_rate"]) is True
+        mut_changed = mut_df.copy(); mut_changed.loc[0, "mutation_rate"] *= 2.0
+        assert ses._lineage_valid(mut_changed, ["mutation_rate"]) is False
+    finally:
+        ses._load_independence_registry = orig_loader
     disc = pd.read_csv(OUT / "stage1_discrimination_criteria.tsv", sep="\t")
     expected_h = {"finite_range_compression_vs_extrapolation",
                   "linked_selection_interference",
@@ -1076,10 +1114,11 @@ def main():
     assert "prospectively" in prov["v19_status"].lower()
     assert "not prospectively" in prov["v20_status"].lower()
     assert "prospectively" in prov["v21_status"].lower()
+    assert "prospectively" in prov["v22_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 21
+    assert design["revision"] == 22
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1134,14 +1173,15 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 21" in report.lower()
+    assert "revision 22" in report.lower()
+    assert "census_scale" in report or "demography" in report.lower()
     assert "species-specific" in report.lower() or "species-level" in report.lower()
     assert "29/30" in report
     assert "9/9" in report and "5/5" in report and "8/9" in report
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v21 effective-sampling checks PASS")
+    print("stage1 v22 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

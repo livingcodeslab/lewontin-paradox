@@ -1549,7 +1549,9 @@ def _lineage_valid(df, value_cols, registry=None):
     required_excl = {"pi_total", "pi_ch", "pi_co"}
     tracked = _tracked_repo_files()
     cols = ["species", "lineage_id", "source_type", "source_reference"] + list(value_cols)
-    use = df[[c for c in cols if c in df.columns]].sort_values("species").fillna("")
+    if any(c not in df.columns for c in cols):
+        return False
+    use = df[cols].sort_values("species").fillna("")
     estimate_sha = hashlib.sha256(use.to_csv(index=False).encode()).hexdigest()
     for _, r in df.iterrows():
         lid = str(r.get("lineage_id", "")).strip()
@@ -1687,7 +1689,7 @@ def _eval_mutation_calibration(df_mu, high_set, cb_sum, hc, registry=None):
     out["provenance_violations"] = int(prov_bad)
     lineage_ok = _lineage_valid(df, ["mutation_rate"], registry)
     out["lineage_valid"] = bool(lineage_ok)
-    if not prov_ok or not lineage_ok:
+    if not prov_ok:
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
                    decision="criterion not met: mutation calibration lacks valid independent provenance (allowlisted source_type, DOI/URL/accession reference, true independence)")
         return out, False
@@ -1742,10 +1744,14 @@ def _eval_mutation_calibration(df_mu, high_set, cb_sum, hc, registry=None):
                                      meets_min_sd=bool(sigma_mu >= float(r["min_mu_sd_perfect_negative_covariance"])))
             ok_all = ok_all and abs(rho_req) <= 1.0 and sigma_mu >= float(r["min_mu_sd_perfect_negative_covariance"])
     out["required_covariance_at_measured_sd"] = required_rho
-    status = "computed_criterion_met" if ok_all else "computed_criterion_not_met"
-    decision = "criterion_met" if ok_all else "criterion not met: measured dispersion/feasibility or positive normalized census slope requirement failed"
-    out.update(passes_criterion=bool(ok_all), test_status=status, decision=decision)
-    return out, ok_all
+    passes = bool(ok_all and lineage_ok)
+    status = "computed_criterion_met" if passes else "computed_criterion_not_met"
+    if ok_all and not lineage_ok:
+        decision = "criterion not met: independent calibration lineage not validated"
+    else:
+        decision = "criterion_met" if passes else "criterion not met: measured dispersion/feasibility or positive normalized census slope requirement failed"
+    out.update(passes_criterion=passes, test_status=status, decision=decision)
+    return out, passes
 
 
 def _eval_linked_selection(df_link, high_set):
@@ -1798,9 +1804,9 @@ def _eval_demography(df_dem, high_set, registry=None):
     df = df_dem[df_dem["species"].isin(high_set)].copy()
     prov_ok, prov_bad = _provenance_valid(df)
     out["provenance_violations"] = int(prov_bad)
-    lineage_ok = _lineage_valid(df, ["mutation_rate"], registry)
+    lineage_ok = _lineage_valid(df, ["census_scale", "ancestry_scale"], registry)
     out["lineage_valid"] = bool(lineage_ok)
-    if not prov_ok or not lineage_ok:
+    if not prov_ok:
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
                    decision="criterion not met: demographic trajectories lack valid independent provenance")
         return out, False
@@ -1815,8 +1821,8 @@ def _eval_demography(df_dem, high_set, registry=None):
                 slopes[str(sp)] = sl
     med = float(np.median(list(slopes.values()))) if slopes else np.nan
     coverage_ok = bool(df["species"].nunique() == len(high_set) and len(slopes) == len(high_set))
-    passes = bool(coverage_ok and np.isfinite(med) and med < 1.0 - 1e-6)
-    out.update(n_high_species=int(df["species"].nunique()),
+    passes = bool(coverage_ok and np.isfinite(med) and med < 1.0 - 1e-6 and lineage_ok)
+    out.update(lineage_valid=bool(lineage_ok), n_high_species=int(df["species"].nunique()),
                coverage=float(df["species"].nunique() / max(len(high_set), 1)),
                n_species_with_slope=len(slopes),
                median_log_ancestry_slope=med,
@@ -1824,7 +1830,7 @@ def _eval_demography(df_dem, high_set, registry=None):
                test_status=("computed_criterion_met" if passes else
                             ("computed_criterion_not_met" if coverage_ok else "computed_required_data_absent")),
                decision=("criterion_met" if passes else
-                         ("criterion not met: median ancestry log slope >= 1" if coverage_ok else
+                         ("criterion not met: median ancestry log slope >= 1 or independent lineage not validated" if coverage_ok else
                           "required data absent: coverage incomplete")))
     return out, passes
 
@@ -1885,7 +1891,7 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens, hc, registry=None
     df["Ne"] = pd.to_numeric(df["Ne"], errors="coerce")
     df = df[np.isfinite(df["genetic_map_length_M"]) & np.isfinite(df["Ne"])]
     prov_ok, prov_bad = _provenance_valid(df)
-    lineage_ok = _lineage_valid(df, ["mutation_rate"], registry)
+    lineage_ok = _lineage_valid(df, ["genetic_map_length_M", "Ne"], registry)
     out["lineage_valid"] = bool(lineage_ok)
     src = df["Ne_source"].astype(str).str.lower()
     formula_bad = src.str.contains("pi_total|4\\s*\\*?\\s*mu|circular|diversity|heterozygosity|observed_pi|psmc_from_pi|[πμ]", regex=True)
@@ -1893,9 +1899,9 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens, hc, registry=None
     violations = int(prov_bad + formula_bad.sum() + label_bad.sum()) if prov_ok else int(prov_bad)
     out["independence_required"] = True
     out["independence_violations"] = int(violations)
-    if (not prov_ok) or (not lineage_ok) or formula_bad.any() or label_bad.any():
+    if (not prov_ok) or formula_bad.any() or label_bad.any():
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
-                   decision="criterion not met: Ne calibration lacks validated auditable independent lineage/provenance")
+                   decision="criterion not met: Ne calibration lacks validated auditable independent provenance")
         return out, False
     # Duplicate-safe calibration rows: exact duplicates collapse; conflicting species rows fail.
     df = df.drop_duplicates(subset=["species", "genetic_map_length_M", "Ne", "Ne_source",
@@ -1949,15 +1955,15 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens, hc, registry=None
                                      n_species=int(len(sp_rows)), passes=ok)
             all_ok = all_ok and ok
     med_c = float(df["C_4NeM"].median()) if len(df) else np.nan
-    passes = bool(all_ok)
-    out.update(n_high_species=int(df["species"].nunique()),
+    passes = bool(all_ok and lineage_ok)
+    out.update(lineage_valid=bool(lineage_ok), n_high_species=int(df["species"].nunique()),
                coverage=float(df["species"].nunique() / max(len(high_set), 1)),
                derived_C_median_4NeM=med_c, group_checks=group_checks,
                passes_criterion=passes,
                test_status=("computed_criterion_met" if passes else
                             ("computed_criterion_not_met" if cov_ok else "computed_required_data_absent")),
                decision=("criterion_met" if passes else
-                         ("criterion not met: predicted measurement variance exceeds observed in at least one group"
+                         ("criterion not met: predicted measurement variance exceeds observed or independent lineage not validated"
                           if cov_ok else "required data absent: coverage incomplete")))
     return out, passes
 
