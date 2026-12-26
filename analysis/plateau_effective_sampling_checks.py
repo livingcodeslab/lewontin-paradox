@@ -1024,6 +1024,26 @@ def main():
         assert ses._lineage_valid(mut_changed, ["mutation_rate"]) is False
     finally:
         ses._load_independence_registry = orig_loader
+    orig_loader2 = ses._load_independence_registry
+    try:
+        dem_base = pd.DataFrame(dem_rows)
+        rd2 = _make_reg(dem_base, ["census_scale", "ancestry_scale"])
+        ses._load_independence_registry = lambda: rd2
+        d1, _ = ses._eval_demography(dem_base, high_set_checks)
+        dem_note = dem_base.copy()
+        dem_note["source_note"] = [np.nan if i % 2 else "ignored" for i in range(len(dem_note))]
+        d2, _ = ses._eval_demography(dem_note, high_set_checks)
+        assert abs(d1["median_log_ancestry_slope"] - d2["median_log_ancestry_slope"]) <= 1e-12
+        mut_base = pd.DataFrame(mu_rows)
+        rm2 = _make_reg(mut_base, ["mutation_rate"])
+        ses._load_independence_registry = lambda: rm2
+        m1, _ = ses._eval_mutation_calibration(mut_base, high_set_checks, cb_sum, hc)
+        mut_case = mut_base.copy(); mut_case["independent_source"] = mut_case["independent_source"].str.upper()
+        m2, _ = ses._eval_mutation_calibration(mut_case, high_set_checks, cb_sum, hc)
+        assert abs(m1["measured_log10_mutation_rate_sd"] - m2["measured_log10_mutation_rate_sd"]) <= 1e-12
+    finally:
+        ses._load_independence_registry = orig_loader2
+
     disc = pd.read_csv(OUT / "stage1_discrimination_criteria.tsv", sep="\t")
     expected_h = {"finite_range_compression_vs_extrapolation",
                   "linked_selection_interference",
@@ -1115,10 +1135,11 @@ def main():
     assert "not prospectively" in prov["v20_status"].lower()
     assert "prospectively" in prov["v21_status"].lower()
     assert "prospectively" in prov["v22_status"].lower()
+    assert "prospectively" in prov["v23_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 22
+    assert design["revision"] == 23
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1173,15 +1194,15 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 22" in report.lower()
-    assert "census_scale" in report or "demography" in report.lower()
+    assert "revision 23" in report.lower()
+    assert "canonical" in report.lower()
     assert "species-specific" in report.lower() or "species-level" in report.lower()
     assert "29/30" in report
     assert "9/9" in report and "5/5" in report and "8/9" in report
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v22 effective-sampling checks PASS")
+    print("stage1 v23 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

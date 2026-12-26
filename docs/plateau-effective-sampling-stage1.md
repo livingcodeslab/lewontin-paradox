@@ -1,4 +1,4 @@
-# Stage 1 (revision 22): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 23): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 22 is the current frozen protocol
+audit rejections. Revision 23 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 22 prospectively
+is classified as an inspected corrective analysis; revision 23 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -557,6 +557,14 @@ silently omitted. Checks exercise the actual lineage validator with matching
 and changed calibration values, so changing Ne or demographic ancestry values
 invalidates a previously matching registry row.
 
+**Revision 23 canonical calibration observations.** Lineage hashing and metric
+scoring now operate on the same canonical observation frame: demography ignores
+unrelated note columns and filters only positive finite census/ancestry values,
+mutation case-normalizes source labels before deduplication/scoring, and
+genealogy canonicalizes source labels and values. Complete-evaluator tests with
+valid matching registries verify that adding unrelated missing note values or
+changing source-label case does not alter estimated slopes/SDs and decisions.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -616,7 +624,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 22; superseded v1-v21 retained; provenance in
+(revision 23; superseded v1-v22 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

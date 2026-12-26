@@ -99,5 +99,7 @@
   "v21_freeze_time_utc": "2026-12-26T20:02:52Z",
   "v21_status": "Revision 21 was prospectively frozen at 2026-12-26T20:02:52Z, executed, and independently audited; auditor identified wrong value_cols passed for demography/genealogy, silent omission of missing hashed columns, and checks bypassing lineage at line769.",
   "v22_freeze_time_utc": "2026-12-26T20:06:17Z",
-  "v22_status": "Revision 22 prospectively freezes calibration-specific lineage value columns, mandatory column presence, full numeric evaluation before lineage rejection, and actual-validator changed-value regression tests."
+  "v22_status": "Revision 22 was prospectively frozen at 2026-12-26T20:06:17Z, executed, and independently audited; auditor identified unrestricted dropna and unhashed source-label dedup changing scored observations without changing hash.",
+  "v23_freeze_time_utc": "2026-12-26T20:11:53Z",
+  "v23_status": "Revision 23 prospectively freezes canonical scored-observation construction shared by lineage hashing and evaluator metrics: demography ignores unrelated note columns and filters only value columns; mutation normalizes source labels before dedup/scoring; complete evaluators tested with valid matching registries for unchanged vs altered unrelated/case metadata."
 }

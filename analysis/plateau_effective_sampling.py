@@ -1539,6 +1539,30 @@ def _load_independence_registry():
         return pd.DataFrame(columns=["lineage_id", "source_type", "source_reference", "inputs_excluded"])
 
 
+def _canonical_calibration(df, value_cols, include_cols=()):
+    """Canonical observation frame used for BOTH lineage hashing and metric scoring."""
+    base = ["species", "lineage_id", "source_type", "source_reference"] + list(value_cols) + list(include_cols)
+    if df is None or any(c not in df.columns for c in base):
+        return pd.DataFrame()
+    d = df[base].copy()
+    for c in ["species", "lineage_id", "source_reference"] + list(include_cols):
+        if c in d.columns and d[c].dtype == object:
+            d[c] = d[c].astype(str).str.strip()
+    if "source_type" in d.columns:
+        d["source_type"] = d["source_type"].astype(str).str.strip().str.lower()
+    if "independent_of_diversity" in d.columns:
+        d["independent_of_diversity"] = d["independent_of_diversity"].astype(str).str.strip().str.lower()
+    if "independent_source" in d.columns:
+        d["independent_source"] = d["independent_source"].astype(str).str.strip().str.lower()
+    if "Ne_source" in d.columns:
+        d["Ne_source"] = d["Ne_source"].astype(str).str.strip().str.lower()
+    for c in value_cols:
+        d[c] = pd.to_numeric(d[c], errors="coerce")
+    d = d.dropna(subset=list(value_cols))
+    # Drop columns that are not authenticated from canonical hash? Keep include cols hashed too.
+    return d.sort_values(base).reset_index(drop=True)
+
+
 def _lineage_valid(df, value_cols, registry=None):
     """Bind calibration values to an audited tracked registry row + source-artifact hash."""
     if df is None or len(df) == 0 or "lineage_id" not in df.columns:
@@ -1684,25 +1708,30 @@ def _eval_mutation_calibration(df_mu, high_set, cb_sum, hc, registry=None):
         out.update(passes_criterion=False, test_status="computed_required_data_absent",
                    decision="not testable: no validated independent mutation table")
         return out, False
-    df = df_mu[df_mu["species"].isin(high_set)].copy()
-    prov_ok, prov_bad = _provenance_valid(df)
+    raw = df_mu[df_mu["species"].isin(high_set)].copy()
+    prov_ok, prov_bad = _provenance_valid(raw)
     out["provenance_violations"] = int(prov_bad)
+    df = _canonical_calibration(raw, ["mutation_rate"],
+                                include_cols=["independent_of_diversity", "independent_source"])
+    if len(df):
+        label_ok = df["independent_source"].map(_independent_label_valid)
+        if not bool(label_ok.all()):
+            out.update(passes_criterion=False, test_status="computed_criterion_not_met",
+                       decision="criterion not met: mutation calibration independent_source label not in exact allowlist")
+            return out, False
+        df = df[df["independent_of_diversity"].isin(["true", "1", "yes"]) & label_ok]
+        df = df[np.isfinite(df["mutation_rate"]) & (df["mutation_rate"] > 0)].reset_index(drop=True)
     lineage_ok = _lineage_valid(df, ["mutation_rate"], registry)
     out["lineage_valid"] = bool(lineage_ok)
     if not prov_ok:
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
                    decision="criterion not met: mutation calibration lacks valid independent provenance (allowlisted source_type, DOI/URL/accession reference, true independence)")
         return out, False
-    df["mutation_rate"] = pd.to_numeric(df["mutation_rate"], errors="coerce")
-    label_ok = df["independent_source"].map(_independent_label_valid)
-    if len(df) and not bool(label_ok.all()):
-        out.update(passes_criterion=False, test_status="computed_criterion_not_met",
-                   decision="criterion not met: mutation calibration independent_source label not in exact allowlist")
-        return out, False
-    df["mutation_rate"] = pd.to_numeric(df["mutation_rate"], errors="coerce")
-    df = df[np.isfinite(df["mutation_rate"]) & (df["mutation_rate"] > 0)]
-    df = df.drop_duplicates(subset=["species", "mutation_rate", "independent_source",
-                                    "independent_of_diversity", "source_type", "source_reference"])
+    # Deduplicate only canonical authenticated columns; independent_source already case-normalized above.
+    if len(df):
+        df = df.drop_duplicates(subset=["species", "mutation_rate", "independent_source",
+                                        "independent_of_diversity", "source_type", "source_reference",
+                                        "lineage_id"])
     df = df.assign(log_rate=np.log10(df["mutation_rate"].to_numpy(float))).groupby("species", as_index=False).agg(
         log_rate=("log_rate", "mean"))
     df["mutation_rate"] = 10.0 ** df["log_rate"]
@@ -1801,18 +1830,20 @@ def _eval_demography(df_dem, high_set, registry=None):
         out.update(passes_criterion=False, test_status="computed_required_data_absent",
                    decision="not testable: no validated tracked demographic trajectory table")
         return out, False
-    df = df_dem[df_dem["species"].isin(high_set)].copy()
-    prov_ok, prov_bad = _provenance_valid(df)
+    raw = df_dem[df_dem["species"].isin(high_set)].copy()
+    prov_ok, prov_bad = _provenance_valid(raw)
     out["provenance_violations"] = int(prov_bad)
+    df = _canonical_calibration(raw, ["census_scale", "ancestry_scale"],
+                                include_cols=["independent_of_diversity"])
+    if len(df):
+        df = df[df["independent_of_diversity"].isin(["true", "1", "yes"])]
+        df = df[(df["census_scale"] > 0) & (df["ancestry_scale"] > 0)].reset_index(drop=True)
     lineage_ok = _lineage_valid(df, ["census_scale", "ancestry_scale"], registry)
     out["lineage_valid"] = bool(lineage_ok)
     if not prov_ok:
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
                    decision="criterion not met: demographic trajectories lack valid independent provenance")
         return out, False
-    df["census_scale"] = pd.to_numeric(df["census_scale"], errors="coerce")
-    df["ancestry_scale"] = pd.to_numeric(df["ancestry_scale"], errors="coerce")
-    df = df[(df["census_scale"] > 0) & (df["ancestry_scale"] > 0)].dropna()
     slopes = {}
     for sp, sub in df.groupby("species"):
         if sub["census_scale"].nunique() >= 2:
@@ -1886,14 +1917,16 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens, hc, registry=None
         out.update(passes_criterion=False, test_status="computed_required_data_absent",
                    decision="operational only: no validated independent map/Ne calibration table")
         return out, False
-    df = df_gen[df_gen["species"].isin(high_set)].copy()
-    df["genetic_map_length_M"] = pd.to_numeric(df["genetic_map_length_M"], errors="coerce")
-    df["Ne"] = pd.to_numeric(df["Ne"], errors="coerce")
-    df = df[np.isfinite(df["genetic_map_length_M"]) & np.isfinite(df["Ne"])]
-    prov_ok, prov_bad = _provenance_valid(df)
+    raw = df_gen[df_gen["species"].isin(high_set)].copy()
+    prov_ok, prov_bad = _provenance_valid(raw)
+    df = _canonical_calibration(raw, ["genetic_map_length_M", "Ne"],
+                                include_cols=["independent_of_diversity", "Ne_source"])
+    if len(df):
+        df = df[df["independent_of_diversity"].isin(["true", "1", "yes"])]
+        df = df[np.isfinite(df["genetic_map_length_M"]) & np.isfinite(df["Ne"])].reset_index(drop=True)
     lineage_ok = _lineage_valid(df, ["genetic_map_length_M", "Ne"], registry)
     out["lineage_valid"] = bool(lineage_ok)
-    src = df["Ne_source"].astype(str).str.lower()
+    src = df["Ne_source"].astype(str).str.lower() if len(df) else pd.Series(dtype=str)
     formula_bad = src.str.contains("pi_total|4\\s*\\*?\\s*mu|circular|diversity|heterozygosity|observed_pi|psmc_from_pi|[πμ]", regex=True)
     label_bad = ~df["Ne_source"].map(_independent_label_valid)
     violations = int(prov_bad + formula_bad.sum() + label_bad.sum()) if prov_ok else int(prov_bad)
