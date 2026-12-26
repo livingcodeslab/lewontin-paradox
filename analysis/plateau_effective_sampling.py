@@ -2174,6 +2174,28 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens, hc, registry=None
                           if cov_ok else "required data absent: coverage incomplete")))
     return out, passes
 
+def _finite_range_decision(comp_p, src_p, int_cov, neg_frac, upper_edge):
+    masks = ("legacy_primary", "current_paf_matched")
+    missing = [m for m in masks if m not in comp_p or m not in src_p or
+               m not in int_cov or m not in neg_frac]
+    persist_base = _compression_persistence_criterion(
+        [comp_p[m] for m in masks if m in comp_p],
+        [src_p[m] for m in masks if m in src_p],
+        [int_cov[m] for m in masks if m in int_cov],
+        [neg_frac[m] for m in masks if m in neg_frac], 0.05, 0.50)
+    up_masks = set(upper_edge["mask"].astype(str)) if upper_edge is not None and len(upper_edge) else set()
+    upper_ok = bool(upper_edge is not None and len(upper_edge) == 2 and
+                    up_masks == set(masks) and upper_edge["mask"].nunique() == 2 and
+                    upper_edge["passes_criterion"].all())
+    persist_ok = bool(persist_base and upper_ok and len(missing) == 0)
+    return dict(persist_ok=persist_ok, persist_base=bool(persist_base),
+                upper_ok=upper_ok, missing_masks=missing,
+                test_status=("computed_criterion_met" if persist_ok else
+                             "computed_criterion_not_met"),
+                decision=("criterion_met" if persist_ok else
+                          "not discriminated: composition/source/coverage/extrapolation/upper-edge criterion not met"))
+
+
 def _discrimination_criteria(g, gc, hc, clade_matched, source_sens,
                              interval_sens, comp_bounds, geneal_sens, covar,
                              qc, upper_edge) -> pd.DataFrame:
@@ -2188,20 +2210,15 @@ def _discrimination_criteria(g, gc, hc, clade_matched, source_sens,
     srcm = source_sens[source_sens["analysis"] == "lower_matched_high_source_groups"].set_index("mask")
     cov_int = interval_sens.groupby("mask")["high_1e9_interval_coverage"].min()
     cv_model = covar[covar["model"] == "logNc+logMass+clade"]
-    neg_frac = (cv_model["high_resid_n_negative"] / cv_model["high_resid_n"]).to_dict()
+    neg_frac = dict(zip(cv_model["mask"].astype(str),
+                        cv_model["high_resid_n_negative"] / cv_model["high_resid_n"]))
     comp_p = {m: float(rew.loc[m, "p_le_empirical_trend"]) for m in masks if m in rew.index}
     src_p = {m: float(srcm.loc[m, "p_le_empirical_trend"]) for m in masks if m in srcm.index}
     int_cov = {m: float(cov_int.loc[m]) for m in masks if m in cov_int.index}
-    missing_masks = [m for m in masks if m not in comp_p or m not in src_p or
-                     m not in int_cov or m not in neg_frac]
-    comp_vals = [comp_p[m] for m in masks if m in comp_p]
-    src_vals = [src_p[m] for m in masks if m in src_p]
-    cov_vals = [int_cov[m] for m in masks if m in int_cov]
-    neg_vals = [neg_frac[m] for m in masks if m in neg_frac]
-    persist_ok = _compression_persistence_criterion(
-        comp_vals, src_vals, cov_vals, neg_vals, 0.05, 0.50)
-    upper_ok = bool(len(upper_edge) == 2 and upper_edge["passes_criterion"].all())
-    persist_ok = bool(persist_ok and upper_ok and len(missing_masks) == 0)
+    decision = _finite_range_decision(comp_p, src_p, int_cov, neg_frac, upper_edge)
+    missing_masks = decision["missing_masks"]
+    persist_ok = decision["persist_ok"]
+    upper_ok = decision["upper_ok"]
     rows.append(dict(hypothesis="finite_range_compression_vs_extrapolation",
         executable_test="Require lower-tail p<=0.05 under reweighted/source comparators, coverage>=0.50, and no all-negative covariate residuals.",
         computed_statistic=json.dumps(dict(reweighted_clade_p=comp_p, source_matched_p=src_p,
@@ -2212,8 +2229,8 @@ def _discrimination_criteria(g, gc, hc, clade_matched, source_sens,
             alpha=0.05, min_interval_coverage=0.50, orientation="p_le_alpha_supports_compression"), sort_keys=True),
         threshold_or_requirement="all masks present; all p<=0.05; coverage>=0.50; negative fraction<1.0; calibrated upper-edge supported",
         passes_criterion=bool(persist_ok),
-        test_status=("computed_criterion_met" if persist_ok else "computed_criterion_not_met"),
-        decision=("criterion_met" if persist_ok else "not discriminated: composition/source/coverage/extrapolation/upper-edge criterion not met")))
+        test_status=decision["test_status"],
+        decision=decision["decision"]))
     # 2. Linked selection.
     df, src = _load_validated_tracked_table(tracked, ["results/vgp500/v1/high_census_recombination_contrast.tsv"],
                                             ["species", "recombination_class", "recombination_metric", "compression_metric"])

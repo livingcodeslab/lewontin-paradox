@@ -146,5 +146,7 @@
   "v29_freeze_time_utc": "2026-12-26T20:42:24Z",
   "v29_status": "Revision 29 was prospectively frozen at 2026-12-26T20:42:24Z, executed, and independently audited; auditor identified finite-range test_status mismatch/missing-mask acceptance, outcome-dependent design/check requirements, and mismatched calibration rates.",
   "v30_freeze_time_utc": "2026-12-26T20:47:42Z",
-  "v30_status": "Revision 30 prospectively freezes outcome-agnostic finite-range status/mask completeness, removal of negative-support validation/report-text requirements, and exact paired calibration numbers (5.073%/4.9865%/3.801%)."
+  "v30_status": "Revision 30 was prospectively frozen at 2026-12-26T20:47:42Z, executed, and independently audited; auditor identified numeric-index covariate keying, duplicate-mask upper-edge acceptance, checks reusing serialized stats/fixed p values, and report number conflict.",
+  "v31_freeze_time_utc": "2026-12-26T20:50:44Z",
+  "v31_status": "Revision 31 prospectively freezes mask-keyed covariate dict, standalone finite-range decision helper with mask identity/status, independent source-table decision reconstruction/tests in checks, removal of fixed observed p-value assertions, and reconciled calibration reporting (5.073%/4.9865%/3.801%)."
 }
