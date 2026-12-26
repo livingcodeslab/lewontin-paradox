@@ -349,29 +349,60 @@ def main():
     assert len(dd) == int(row["n"])
     assert abs(coefs["logAligned"] - beta[list(X.columns).index("logAligned")]) <= 1e-10
     assert abs(coefs["logNc"] - beta[list(X.columns).index("logNc")]) <= 1e-10
-    # Census-only R2 reported separately for effective count and relative SE.
+    # Independently recompute census-only effective-count R2 from source data.
     for mask in ("legacy_primary", "current_paf_matched"):
-        rbe = ps[(ps["mask"] == mask) & (ps["response"] == "log10_b_eff_min") &
-                 (ps["model"] == "census")]["r2"].iloc[0]
-        assert 0.05 < rbe < 0.15
-    # Empirical trend null, Gaussian sensitivity, bootstrap intervals.
+        spm = prec[(prec["mask"] == mask) & (prec["precision_status"] == "ok")][["species", "b_eff_min"]]
+        dd = frames[mask].merge(spm, on="species", how="inner")
+        dd = dd[dd["b_eff_min"].notna()]
+        x = np.log10(dd["nc"].to_numpy(float)); y = np.log10(dd["b_eff_min"].to_numpy(float))
+        X = np.column_stack([np.ones(len(x)), x])
+        beta = np.linalg.lstsq(X, y, rcond=None)[0]
+        pred = X @ beta
+        r2 = 1.0 - float(np.sum((y - pred) ** 2)) / float(np.sum((y - y.mean()) ** 2))
+        row = ps[(ps["mask"] == mask) & (ps["response"] == "log10_b_eff_min") &
+                 (ps["model"] == "census")].iloc[0]
+        assert int(row["n"]) == len(dd)
+        assert abs(float(row["r2"]) - r2) <= 1e-10
+    # Empirical trend null, Gaussian sensitivity, bootstrap intervals reconstructed independently.
     nl = pd.read_csv(OUT / "stage1_null_concentration.tsv", sep="\t")
     assert len(nl) == 4 and nl["p_le_empirical_trend"].between(0, 1).all()
     assert nl[[c for c in nl.columns if c.startswith("p_gaussian_sigma_")]].apply(
         lambda s: s.between(0, 1).all()).all()
-    assert nl["var_ratio_raw"].gt(0).all() and nl["var_ratio_residual"].gt(0).all()
-    assert (nl["var_ratio_raw_ci_low"] <= nl["var_ratio_raw"]).all()
-    assert (nl["var_ratio_raw_ci_high"] >= nl["var_ratio_raw"]).all()
-    assert (nl["var_ratio_residual_ci_low"] <= nl["var_ratio_residual"]).all()
-    assert (nl["var_ratio_residual_ci_high"] >= nl["var_ratio_residual"]).all()
     assert (nl["residual_bootstrap_trend"] ==
             "lower_census_trend_refit_each_resample").all()
-    assert nl["var_ratio_residual_ci_high_trend_fixed"].notna().all()
-    # Refitting the lower trend in each resample must not shrink the upper bound.
-    assert (nl["var_ratio_residual_ci_high"] >=
-            nl["var_ratio_residual_ci_high_trend_fixed"]).all()
-    for _, rr in nl.iterrows():
-        assert rr["var_ratio_residual_ci_low_trend_fixed"] <= rr["var_ratio_residual_ci_high_trend_fixed"]
+    rng_b = np.random.default_rng(20261233); B_boot = 2000
+    for mask, df in (("legacy_primary", frames["legacy_primary"]),
+                     ("current_paf_matched", frames["current_paf_matched"])):
+        nc = df["nc"].to_numpy(float); x = np.log10(nc); y = np.log10(df["pi_total"].to_numpy(float))
+        low_sel = (nc >= 1e7) & (nc < 1e9); low_x = x[low_sel]; low_y = y[low_sel]
+        Xl = np.column_stack([np.ones(len(low_x)), low_x])
+        beta_l = np.linalg.lstsq(Xl, low_y, rcond=None)[0]
+        low_res = low_y - Xl @ beta_l
+        for glabel, sel in (("Nc>=1e9", nc >= 1e9), ("Nc>=1e10", nc >= 1e10)):
+            hx = x[sel]; hy = y[sel]; n_hi = len(hy)
+            res_high = hy - (beta_l[0] + beta_l[1] * hx)
+            idx_h = rng_b.integers(0, n_hi, (B_boot, n_hi))
+            idx_l = rng_b.integers(0, len(low_y), (B_boot, len(low_y)))
+            rres_fixed = (np.var(res_high[idx_h], axis=1, ddof=1) /
+                          np.var(low_res[idx_l], axis=1, ddof=1))
+            rres_refit = np.empty(B_boot)
+            Xh = np.column_stack([np.ones(n_hi), hx])
+            for b in range(B_boot):
+                xb = low_x[idx_l[b]]; yb = low_y[idx_l[b]]
+                Xb = np.column_stack([np.ones(len(xb)), xb])
+                bb = np.linalg.lstsq(Xb, yb, rcond=None)[0]
+                lrb = yb - Xb @ bb
+                hrb = hy[idx_h[b]] - (bb[0] + bb[1] * hx[idx_h[b]])
+                rres_refit[b] = np.var(hrb, ddof=1) / np.var(lrb, ddof=1)
+            row = nl[(nl["mask"] == mask) & (nl["group"] == glabel)].iloc[0]
+            assert abs(float(row["var_ratio_residual_ci_low"]) -
+                       float(np.nanquantile(rres_refit, 0.025))) <= 1e-10
+            assert abs(float(row["var_ratio_residual_ci_high"]) -
+                       float(np.nanquantile(rres_refit, 0.975))) <= 1e-10
+            assert abs(float(row["var_ratio_residual_ci_low_trend_fixed"]) -
+                       float(np.nanquantile(rres_fixed, 0.025))) <= 1e-10
+            assert abs(float(row["var_ratio_residual_ci_high_trend_fixed"]) -
+                       float(np.nanquantile(rres_fixed, 0.975))) <= 1e-10
     # Phylogenetic sensitivity and high-census PIC.
     psel = pd.read_csv(OUT / "stage1_phylogeny_sensitivity.tsv", sep="\t")
     ppic = pd.read_csv(OUT / "stage1_phylogeny_high_pic.tsv", sep="\t")
@@ -1354,11 +1385,12 @@ def main():
     assert "prospectively" in prov["v31_status"].lower()
     assert "prospectively" in prov["v32_status"].lower()
     assert "prospectively" in prov["v33_status"].lower()
+    assert "prospectively" in prov["v34_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline") and prov.get("v25_timeline") and prov.get("v26_timeline")
     assert prov.get("v28_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 33
+    assert design["revision"] == 34
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1409,7 +1441,7 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 33" in report.lower()
+    assert "revision 34" in report.lower()
     assert "individual" in report.lower() and "upper-edge" in report.lower()
     assert "additive" in report.lower() and "lower-tail" in report.lower()
     assert "infeasible" in report.lower()
@@ -1420,13 +1452,14 @@ def main():
     assert "3.801" in report or "0.03801" in report
     assert "outcome-agnostic" in report.lower() or "outcome agnostic" in report.lower()
     assert "contrast" in report.lower() and "nonmissing" in report.lower()
+    assert "3.808" in report and "3.801" in report
     assert "species-specific" in report.lower() or "species-level" in report.lower()
     assert "29/30" in report
     assert "9/9" in report and "5/5" in report and "8/9" in report
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v33 effective-sampling checks PASS")
+    print("stage1 v34 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

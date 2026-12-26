@@ -152,5 +152,7 @@
   "v32_freeze_time_utc": "2026-12-26T20:55:50Z",
   "v32_status": "Revision 32 was prospectively frozen at 2026-12-26T20:55:50Z, executed, and independently audited; auditor identified main-validation upper-edge bool/mask bypass and PIC positive-slope validation dependency.",
   "v33_freeze_time_utc": "2026-12-26T21:00:42Z",
-  "v33_status": "Revision 33 prospectively freezes shared production upper-edge mask/boolean helpers used by validation and decision code, production-helper synthetic tests in checks, and direction-agnostic PIC numerical verification via exported contrasts."
+  "v33_status": "Revision 33 was prospectively frozen at 2026-12-26T21:00:42Z, executed, and independently audited; auditor identified outcome-dependent R2/bootstrap assertions in checks and contradictory chronology wording (3.801 vs original 3.808).",
+  "v34_freeze_time_utc": "2026-12-26T21:08:00Z",
+  "v34_status": "Revision 34 prospectively freezes independent recomputation of census-only R2 and trend-refit/fixed bootstrap intervals from source data in checks, removal of expected-result assertions, and corrected chronology distinguishing original paired 3.808% from restored paired 3.801%."
 }
