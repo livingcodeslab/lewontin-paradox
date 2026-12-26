@@ -150,7 +150,7 @@
   "upper_edge_support_consistency": true,
   "upper_edge_power_rows": 10,
   "block_deletion_cohort_rows": 4,
-  "neutral_growth_rows": 360,
+  "census_neutral_null_rows": 511,
   "manifest_required_files": 1056,
   "manifest_precheck_missing": 0,
   "forecast_10e7_total_median_legacy": 9,
@@ -188,7 +188,7 @@
     "precision_scaling_complete": true,
     "forecast_evidence": true,
     "individual_variance_sensitivity": true,
-    "neutral_growth_sensitivity": true,
+    "census_neutral_null": true,
     "block_deletion_cohorts": true,
     "upper_edge_sensitivity": true
   }

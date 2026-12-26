@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 43)
+# Stage 1 effective-sampling reproducibility (revision 44)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -205,3 +205,11 @@ is an explicitly post-inspection corrective analysis (v42 chronology in
 provenance); clade recombination and Ne/Nc proxies, population history and
 phylogenetic covariance remain model limitations, and independent neutral
 compatibility remains deferred.
+
+## Revision 44 census-proxy neutral null
+
+Main output is now `stage1_census_neutral_null.tsv` (per-species/population rows)
+and `stage1_census_neutral_null_summary.tsv` (group summaries). The null assumes
+Ne=Nc with published clade mutation rates, uses finite-allele equilibrium
+theta/(1+theta) first, and reports required mutation, required Ne/Nc, and
+census-interval sensitivity. The former free-Ne/clade-proxy grid is superseded.

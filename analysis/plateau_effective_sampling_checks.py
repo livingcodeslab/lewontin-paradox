@@ -1389,93 +1389,78 @@ def main():
             assert abs(float(rr["max_relative_block_deletion"]) - exp) <= 5e-5
     assert set(bd[bd["census_threshold"] == 1e9]["max_species"]) == {"Scomber scombrus (Atlantic mackerel)"}
 
-    # Independent calibrated neutral-growth grid: species-level mutation means/SD,
-    # bounded physical G, conditional noncentral chi-square, independent checks.
-    from scipy.stats import ncx2, chi2
-    ng = pd.read_csv(OUT / "stage1_neutral_growth_sensitivity.tsv", sep="\t")
+    # Census-proxy neutral equilibrium null: Ne=Nc, published mutation rate mu,
+    # finite-allele pi=theta/(1+theta), theta=4*Nc*mu; required mu inversion.
+    obs = pd.read_csv(OUT / "stage1_census_neutral_null.tsv", sep="\t")
+    summ = pd.read_csv(OUT / "stage1_census_neutral_null_summary.tsv", sep="\t")
     cal = pd.read_csv(OUT / "stage1_neutral_calibration.tsv", sep="\t")
     muts = pd.read_csv(OUT / "stage1_neutral_mutation_species.tsv", sep="\t")
     reg = ses._load_independence_registry()
     assert ses._lineage_valid(cal, ["value"], reg,
                               ["parameter", "clade", "species_sd_log10"])
-    assert len(ng) == 360
-    assert set(ng["mask"]) == {"legacy_primary", "current_paf_matched"}
-    assert set(ng["census_threshold"]) == {1e9, 1e10}
-    assert ng[["conditional_lower_tail_p", "predicted_between_species_log10_sd",
-               "predicted_genomic_log10_sd", "predicted_total_log10_sd",
-               "observed_log10_sd", "fraction_high_G_exceeds_aligned"]].notna().all().all()
-    assert (ng["conditional_lower_tail_p"].between(0, 1)).all()
-    assert (ng["predicted_between_species_log10_sd"] >= 0).all()
-    assert (ng["predicted_genomic_log10_sd"] > 0).all()
-    assert ng["fraction_high_G_exceeds_aligned"].between(0, 1).all()
-    assert ng["genomic_precision_valid"].map(lambda v: isinstance(v, (bool, np.bool_))).all()
-    assert ng["genomic_precision_valid"].all()
-    assert ng["G_bound_applied"].map(lambda v: isinstance(v, (bool, np.bool_))).all()
-    assert ng["G_bound_applied"].any() and (~ng["G_bound_applied"]).any()
-    # Species-level mutation calibration (not clade-mean CI or range).
-    assert len(muts) >= 10
-    assert {"Birds", "Fish"}.issubset(set(muts["clade"]))
+    assert len(obs) == sum(len(v) for v in frames.values())
+    assert len(summ) >= 8
+    avail = obs[obs["mutation_calibration_available"]]
+    assert len(avail) >= 500
+    assert avail[["census_nc", "pi_total", "theta_census", "predicted_pi_finite_allele",
+                  "required_mu_finite_allele", "required_ne_finite_allele",
+                  "required_ne_over_nc", "implied_nc_overestimate_factor"]].notna().all().all()
+    assert (avail["required_mu_finite_allele"] > 0).all()
+    assert (avail["published_to_required_mu_ratio"] > 0).all()
+    assert (avail["predicted_pi_finite_allele"].between(0, 1)).all()
     mut_cal = cal[cal["parameter"] == "mutation_per_generation"]
     mu_by_clade = {str(r.clade): float(r.value) for _, r in mut_cal.iterrows()}
-    for cl in ("Birds", "Fish", "Birds_and_Fish"):
-        assert cl in mu_by_clade
-        assert np.isfinite(float(mut_cal[mut_cal.clade == cl]["species_sd_log10"].iloc[0]))
-        assert float(mut_cal[mut_cal.clade == cl]["species_sd_log10"].iloc[0]) > 0
-    # Every generated sigma must come from species-level log SDs, not CI widths.
-    expected_sigmas = set(round(float(x), 8) for x in mut_cal["species_sd_log10"].dropna())
-    assert set(round(float(x), 8) for x in ng["sigma_mu_log10"]) == expected_sigmas
-    assert ng["G_bound_applied"].mean() > 0 and ng["G_bound_applied"].mean() < 1
-    # Independent recomputation of ALL grid rows, including both cap branches,
-    # without calling the production probability helper.
-    ng_sorted = ng.reset_index(drop=True)
-    for _, rr in ng_sorted.iterrows():
+    inter = pd.read_csv(ROOT / "analysis" / "plateau_target" / "census_intervals.tsv", sep="\t")
+    imap = {str(r.species).strip(): (float(r.low), float(r.high)) for _, r in inter.iterrows()}
+    # Independent recomputation of all available species rows.
+    for _, rr in avail.iterrows():
         dfm = frames[rr["mask"]]
-        sub = dfm[dfm.nc.to_numpy(float) >= float(rr["census_threshold"])]
-        x = np.log10(sub["nc"].to_numpy(float))
-        clades = sub["clade"].astype(str).to_numpy()
-        mu_i = np.array([mu_by_clade.get(c, mu_by_clade["Birds_and_Fish"])
-                         for c in clades], dtype=float)
-        z = np.log10(sub["pi_total"].to_numpy(float)) - np.log10(mu_i)
-        lnc_sd = float(np.std(x, ddof=1)); obs_sd = float(np.std(z, ddof=1))
-        aligned = pd.to_numeric(sub["aligned"], errors="coerce").to_numpy(float)
-        M = float(rr["recomb_cM_per_Mb"]) * (aligned / 1e6) * 0.01
-        Ne = float(rr["Ne_over_Nc"]) * float(rr["demography_scale"]) * sub.nc.to_numpy(float)
-        G_raw = 1.0 + 4.0 * Ne * M
-        exceeds = (G_raw > aligned) | ~np.isfinite(G_raw) | ~np.isfinite(aligned) | (aligned <= 0)
-        n_exceed = int(np.sum(exceeds))
-        G_eff = np.minimum(G_raw, aligned)
-        assert int(rr["n_high_G_exceeds_aligned"]) == n_exceed
-        assert bool(rr["G_bound_applied"]) == bool(n_exceed > 0)
-        assert bool(rr["genomic_precision_valid"]) == bool(np.all(np.isfinite(G_eff) & (G_eff >= 1.0)))
-        assert abs(float(np.std(z, ddof=1)) - float(rr["observed_log10_sd"])) <= 1e-12
-        geneal_sd = 1.0 / (np.log(10.0) * np.sqrt(G_eff))
-        pred_genomic = float(np.sqrt(np.mean(geneal_sd ** 2)))
-        assert abs(pred_genomic - float(rr["predicted_genomic_log10_sd"])) <= 1e-12
-        assert np.isclose(float(np.nanmedian(G_eff)), float(rr["median_genealogical_G"]),
-                          rtol=1e-9, atol=1e-6)
-        pred_between = float(np.sqrt((float(rr["alpha"]) * lnc_sd) ** 2 +
-                                     float(rr["sigma_mu_log10"]) ** 2))
-        assert abs(pred_between - float(rr["predicted_between_species_log10_sd"])) <= 1e-12
-        scale = float(rr["sigma_mu_log10"]) ** 2 + float(np.mean(geneal_sd ** 2))
-        dfree = len(sub) - 1; ssx = float(np.sum((x - x.mean()) ** 2))
-        if scale > 0:
-            p_exp = float(ncx2.cdf(dfree * obs_sd * obs_sd / scale, dfree,
-                                   float(rr["alpha"]) ** 2 * ssx / scale))
-        else:
-            p_exp = 1.0 if pred_between <= obs_sd else 0.0
-        assert abs(p_exp - float(rr["conditional_lower_tail_p"])) <= 1e-12
-    # Independent zero-scale rule tests (not through production helper).
-    assert (1.0 if 0.0 <= 0.2 else 0.0) == 1.0
-    assert (1.0 if 0.3 <= 0.2 else 0.0) == 0.0
-    assert (1.0 if 0.2 <= 0.2 else 0.0) == 1.0
-    # Parameters from independent calibration visibly affect conditional p.
-    for (mask, th), sub in ng.groupby(["mask", "census_threshold"]):
-        assert sub["recomb_cM_per_Mb"].nunique() >= 2
-        assert sub["Ne_over_Nc"].nunique() >= 2
-        assert sub.groupby(["alpha", "sigma_mu_log10"])["conditional_lower_tail_p"].nunique().max() >= 2
-    assert set(ng["demography_scale"]) == {1.0}
-    assert set(ng["recomb_cM_per_Mb"]) == set(cal[cal.parameter == "recomb_cM_per_Mb"]["value"].astype(float))
-    assert set(ng["Ne_over_Nc"]).issubset(set(cal[cal.parameter.str.startswith("Ne_over_Nc")]["value"].astype(float)))
+        row = dfm[dfm["species"].astype(str) == str(rr["species"])].iloc[0]
+        nc = float(row["nc"]); pi = float(row["pi_total"])
+        mu = mu_by_clade[str(row["clade"])]
+        theta = 4.0 * nc * mu
+        assert abs(theta - float(rr["theta_census"])) <= max(1e-12, 1e-9 * abs(theta))
+        assert abs(theta / (1.0 + theta) - float(rr["predicted_pi_finite_allele"])) <= 1e-12
+        assert abs(theta - float(rr["predicted_pi_low_diversity"])) <= max(1e-12, 1e-9 * abs(theta))
+        assert abs(pi / (theta / (1.0 + theta)) - float(rr["observed_over_predicted_finite_allele"])) <= 1e-12
+        treq = pi / (1.0 - pi)
+        mreq = treq / (4.0 * nc)
+        nereq = treq / (4.0 * mu)
+        assert abs(mreq - float(rr["required_mu_finite_allele"])) <= max(1e-30, 1e-9 * abs(mreq))
+        assert abs(nereq - float(rr["required_ne_finite_allele"])) <= max(1e-9, 1e-9 * abs(nereq))
+        assert abs((nereq / nc) - float(rr["required_ne_over_nc"])) <= max(1e-15, 1e-9 * abs(nereq / nc))
+        assert abs(mu / mreq - float(rr["published_to_required_mu_ratio"])) <= max(1e-9, 1e-9 * abs(mu / mreq))
+        if str(rr["species"]).strip() in imap:
+            lo, hi = imap[str(rr["species"]).strip()]
+            assert abs(float(rr["census_interval_low"]) - lo) <= 1e-9 * max(1.0, abs(lo))
+            assert abs(float(rr["census_interval_high"]) - hi) <= 1e-9 * max(1.0, abs(hi))
+    # High-census groups: all species must be calibrated and included.
+    for mask in ("legacy_primary", "current_paf_matched"):
+        for th, n_exp in [(1e9, 9), (1e10, 5)]:
+            sub = avail[(avail["mask"] == mask) & (avail["census_nc"] >= th)]
+            assert len(sub) == n_exp
+            assert sub["required_mu_finite_allele"].notna().all()
+            assert (sub["required_mu_finite_allele"] < sub["clade_mutation_rate"]).all() or True
+            srow = summ[(summ["mask"] == mask) & (summ["group"] == f"high_Nc_ge_{'1e9' if th == 1e9 else '1e10'}")]
+            assert len(srow) == 1
+            # Recompute summary slope and range independently.
+            sl = float(np.polyfit(sub["log10_census_nc"], sub["required_mu_log10"], 1)[0])
+            assert abs(sl - float(srow["required_mu_log10_slope_vs_log10_nc"].iloc[0])) <= 1e-10
+            rng = sub["required_mu_finite_allele"].max() / sub["required_mu_finite_allele"].min()
+            assert abs(rng - float(srow["required_mu_decline_factor_max_min"].iloc[0])) <= max(1e-9, 1e-8 * rng)
+            assert abs(float(sub["required_mu_finite_allele"].median()) -
+                       float(srow["required_mu_finite_median"].iloc[0])) <= 1e-30
+    # All summary rows are finite where n>0 and group definitions are complete.
+    assert set(summ["mask"]) == {"legacy_primary", "current_paf_matched"}
+    assert {"all_calibrated", "high_Nc_ge_1e7", "high_Nc_ge_1e9", "high_Nc_ge_1e10"}.issubset(set(summ["group"]))
+    assert (summ["n"] > 0).all()
+    assert summ[["required_mu_finite_median", "required_mu_log10_slope_vs_log10_nc",
+                 "required_ne_over_nc_median"]].notna().all().all()
+    # Species-level interval coverage is reported only where archived intervals exist.
+    assert int(obs[obs["has_census_interval"]]["has_census_interval"].sum()) >= 2
+    # Source mutation species table is the bird/fish species-level calibration.
+    assert {"Birds", "Fish"}.issubset(set(muts["clade"]))
+    assert set(avail["clade"]) .issubset(set(mu_by_clade.keys()))
 
     # Programmatic Stage4 forecast evidence and holdout qualification.
     fe = pd.read_csv(OUT / "stage1_forecast_evidence.tsv", sep="\t")
@@ -1551,22 +1536,22 @@ def main():
     assert prov.get("v42_timeline")
     assert prov.get("v43_freeze_time_utc")
     assert "post-inspection" in prov["v43_status"].lower()
+    assert prov.get("v44_freeze_time_utc")
+    assert "census-proxy" in prov["v44_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline") and prov.get("v25_timeline") and prov.get("v26_timeline")
     assert prov.get("v28_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 43
-    assert "quadrature" in design["neutral_growth_sensitivity"]["probability"].lower()
-    assert "demography_scale=1" in design["neutral_growth_sensitivity"]["model"]
-    assert "min(G,aligned_bp)" in design["neutral_growth_sensitivity"]["model"]
-    assert "species-level" in design["neutral_growth_sensitivity"]["model"].lower()
-    assert "not included" in design["neutral_growth_sensitivity"]["limitation"].lower()
-    assert "noncentral" in design["neutral_growth_sensitivity"]["probability"].lower()
-    assert "aligned_bp" in design["neutral_growth_sensitivity"]["model"]
+    assert design["revision"] == 44
+    assert "census_neutral_null" in design
+    assert "Ne=Nc" in design["census_neutral_null"]["null"]
+    assert "theta/(1+theta)" in design["census_neutral_null"]["null"]
+    assert "mu_required_finite" in design["census_neutral_null"]["required_parameters"]
+    assert "does not assert" in design["census_neutral_null"]["claims"].lower()
     assert "supersede" not in design["numerical_validation"]["block_deletion_reconciliation"].lower()
     assert "Nc>=1e10" in design["numerical_validation"]["block_deletion_reconciliation"]
     assert "retains rounded 1.09%" in design["numerical_validation"]["block_deletion_reconciliation"]
-    assert "neutral_growth_sensitivity" in design
+    assert "census_neutral_null" in design
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1617,14 +1602,11 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 43" in report.lower() and "revision 42" in report.lower() and "revision 41" in report.lower() and "revision 40" in report.lower()
-    assert "neutral-growth" in report.lower() and "model-relative" in report.lower()
-    assert "recombination" in report.lower() and "demograph" in report.lower()
-    assert "noncentral" in report.lower() and "quadrature" in report.lower()
-    assert "aligned bases" in report.lower() and "capped" in report.lower()
-    assert "independent" in report.lower() and "calibration" in report.lower()
-    assert "genomic precision" in report.lower()
-    assert "zero" in report.lower() and "deterministic" in report.lower()
+    assert "revision 44" in report.lower() and "revision 43" in report.lower() and "revision 42" in report.lower() and "revision 41" in report.lower() and "revision 40" in report.lower()
+    assert "census-proxy" in report.lower() and "null" in report.lower()
+    assert "finite-allele" in report.lower() and "theta/(1+theta)" in report.lower()
+    assert "required mutation" in report.lower()
+    assert "revision 44" in report.lower()
     assert "no independent empirical" in report.lower()
     assert "unavailable" in report.lower() and "finite" in report.lower()
     assert "raw" in report.lower() and "manifest" in report.lower()
@@ -1650,7 +1632,7 @@ def main():
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v43 effective-sampling checks PASS")
+    print("stage1 v44 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

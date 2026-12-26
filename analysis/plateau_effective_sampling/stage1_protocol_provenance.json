@@ -189,5 +189,7 @@
     "classification": "post-inspection corrective, not prospective"
   },
   "v43_freeze_time_utc": "2026-12-26T22:11:57Z",
-  "v43_status": "Corrective revision 43 (post-inspection; not claimed prospective) freezes species-level mutation calibration from tracked PLOS supplementary rates, uses mutation means in response adjustment and between-species log SD rather than CI; includes the 1e-6 Ne/Nc scenario; caps G at aligned bases; fixes zero rule; records phylo covariance and demographic history as unresolved."
+  "v43_status": "Corrective revision 43 (post-inspection; not claimed prospective) freezes species-level mutation calibration from tracked PLOS supplementary rates, uses mutation means in response adjustment and between-species log SD rather than CI; includes the 1e-6 Ne/Nc scenario; caps G at aligned bases; fixes zero rule; records phylo covariance and demographic history as unresolved.",
+  "v44_freeze_time_utc": "2026-12-26T23:10:55Z",
+  "v44_status": "User-directed census-proxy neutral null (Ne=Nc with published mutation rates; finite-allele expectation then low-diversity approximation; required mutation rate and Ne/Nc inversions; census interval sensitivity). Not claimed as pre-inspection prospective; prior exploratory grids were inspected."
 }

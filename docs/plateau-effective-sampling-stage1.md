@@ -1,4 +1,4 @@
-# Stage 1 (revision 43): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 44): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,14 +23,15 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 43 is the current protocol
-(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v42 are retained as
+audit rejections. Revision 44 is the current protocol
+(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v43 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 43 records the remaining corrections as a post-inspection corrective
-analysis (not claimed prospective), including the prior audit corrections. It addresses all prior audit findings and
+is classified as an inspected corrective analysis; revision 43 recorded prior corrections as post-inspection; revision 44 replaces
+the free-Ne neutral grid with the user-directed census-proxy neutral null
+(Ne=Nc using the best available census proxy). It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
 1. Current-PAF precision scaling uses the current core-mask summary for
@@ -813,6 +814,46 @@ calculation. This revision does not establish a universal ceiling or independent
 neutral compatibility; the independent neutral-growth comparison remains
 deferred and unresolved.
 
+
+**Revision 44 census-proxy neutral null (user-directed).** The previous
+free-Ne/clade-proxy neutral grid is superseded and removed from the reported
+null. The new null is explicit: **Ne = Nc** (census size is used as the best
+available, assumed-unbiased proxy for effective size) with published clade
+mutation rates `mu`. The primary prediction is the finite-allele neutral
+equilibrium `pi = theta/(1+theta)` with `theta = 4*Nc*mu`; the low-diversity
+approximation `pi = 4*Nc*mu` is reported only as a secondary diagnostic and is
+invalid at the enormous theta values of high-census taxa (finite predicted
+median 0.9974 for Nc>=1e9 and 0.999925 for Nc>=1e10). Required mutation rate is
+`mu_required = pi/(4*Nc*(1-pi))`; required effective size is
+`Ne_required = pi/(4*mu*(1-pi))`; the implied census overestimate is
+`Nc/Ne_required`.
+
+Across all calibrated species the null is rejected by a large margin:
+254 legacy and 253 current species have mutation calibration (2 amphibians
+lack a clade mean), and required mutation is below published mutation for
+92.1%/91.3%. For the 9 high-census species per mask (`Nc>=1e9`), required
+mutation spans 4.30e-16--1.77e-12 legacy and 4.18e-16--1.84e-12 current
+(medians 9.29e-14/1.00e-13), while published clade mutation rates are
+~5.9e-9/3.3e-9: published/required ratios are 2.4e3--3.5e4-fold at minimum
+and median 3.50e4/3.24e4. Required mutation falls with census with log10 slope
+-0.940/-0.941, a 4,112/4,415-fold drop across the ~8,000-fold census span. For
+`Nc>=1e10` (n=5), required mutation spans 4.30e-16--9.29e-14 legacy and
+4.18e-16--1.00e-13 current (medians 2.07e-15/2.29e-15), published/required
+ratios median 1.57e6/1.42e6 (minimum 3.5e4/3.2e4), slope -0.944/-0.958, and
+the implied census overestimate is median 1.57e6/1.42e6. Required Ne/Nc is
+median 2.86e-5/3.08e-5 for `Nc>=1e9` and 6.36e-7/7.04e-7 for `Nc>=1e10`; only
+2/9 high-census species have archived census intervals and applying their
+endpoint range changes required mutation by median factor 1.907, far short of
+the orders-of-magnitude gap.
+
+Under this null, rejecting requires either mutation rate to fall by thousands
+of times and decrease approximately as 1/Nc, or census size to overestimate
+effective size in a similarly census-dependent way. This rejects the
+census-proxy neutral equilibrium null; it does not prove Ne=Nc is true, prove a
+universal biological ceiling, or identify a mechanism. Demographic effective-size
+decoupling, linked selection/genetic drift, and mutation-rate feedback remain
+open and require independent data.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -872,7 +913,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 43; superseded v1-v42 retained; provenance in
+(revision 44; superseded v1-v43 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

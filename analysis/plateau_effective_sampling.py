@@ -1898,106 +1898,115 @@ def _block_deletion_cohorts(primary, directions):
     return pd.DataFrame(rows)
 
 
-def _conditional_lower_tail_probability(obs_sd, between_pred, scale, dfree, ssx, alpha):
-    """Conditional lower-tail probability for a census-dependent Gaussian null."""
-    from scipy.stats import ncx2
-    if scale > 0:
-        stat = float(dfree * obs_sd * obs_sd / scale)
-        ncparam = float((alpha ** 2) * ssx / scale)
-        return float(ncx2.cdf(stat, dfree, ncparam))
-    # Deterministic predicted dispersion: lower tail is one when prediction <= observed.
-    return 1.0 if between_pred <= obs_sd else 0.0
+def _census_proxy_neutral_null(primary):
+    """Census-proxy neutral equilibrium null (Ne=Nc; published mutation calibration).
 
-
-def _neutral_growth_sensitivity(primary):
-    """Independent-calibrated neutral-growth sensitivity with bounded genomic precision."""
-    from scipy.stats import ncx2
-    cal_path = OUT / "stage1_neutral_calibration.tsv"
-    cal = pd.read_csv(cal_path, sep="\t")
+    Full finite-allele prediction is theta/(1+theta), theta=4*Nc*mu; the
+    low-diversity approximation is theta. Required mutation rate is the
+    inversion mu_req = pi/(4*Nc*(1-pi)). No unmeasured Ne is fitted.
+    """
+    cal = pd.read_csv(OUT / "stage1_neutral_calibration.tsv", sep="\t")
     registry = _load_independence_registry()
     if not _lineage_valid(cal, ["value"], registry,
                           ["parameter", "clade", "species_sd_log10"]):
-        raise ValueError("neutral calibration lineage validation failed")
-    def vals(param):
-        z = cal[cal["parameter"] == param]["value"].astype(float).to_numpy()
-        return sorted(set(float(v) for v in z if np.isfinite(v)))
-    recomb_values = vals("recomb_cM_per_Mb")
-    ne_values = sorted(set(float(v) for v in cal.loc[
-        cal["parameter"].astype(str).str.startswith("Ne_over_Nc"), "value"].astype(float)
-        if np.isfinite(float(v))))
+        raise ValueError("mutation calibration lineage validation failed")
     mut = cal[cal["parameter"] == "mutation_per_generation"].copy()
     mu_by_clade = {str(r["clade"]): float(r["value"]) for _, r in mut.iterrows()}
-    sigmas = sorted(set(round(float(x), 8) for x in mut["species_sd_log10"].astype(float)
-                            if np.isfinite(float(x))))
-    if not sigmas:
-        raise ValueError("no species-level mutation SD calibration")
-    alphas = (0.0, 0.1, 0.2, 0.5, 1.0)
+    if not mu_by_clade:
+        raise ValueError("no mutation calibration")
+    intervals_path = ROOT / "analysis" / "plateau_target" / "census_intervals.tsv"
+    intervals = pd.read_csv(intervals_path, sep="\t") if intervals_path.exists() else pd.DataFrame()
+    ip = {}
+    if len(intervals):
+        for _, ir in intervals.iterrows():
+            ip[str(ir["species"]).strip()] = (float(ir.get("low", np.nan)),
+                                              float(ir.get("high", np.nan)))
     rows = []
     for mask, df in primary.items():
-        for th in (1e9, 1e10):
-            sub = df[df["nc"].to_numpy(float) >= th].copy()
-            if len(sub) < 2:
-                continue
-            nc = sub["nc"].to_numpy(float)
-            x = np.log10(nc)
-            lnc_sd = float(np.std(x, ddof=1))
-            clades = sub["clade"].astype(str).to_numpy()
-            mu_i = np.array([mu_by_clade.get(c, mu_by_clade.get("Birds_and_Fish", np.nan))
-                             for c in clades], dtype=float)
-            if not np.all(np.isfinite(mu_i) & (mu_i > 0)):
-                raise ValueError("missing clade mutation calibration")
-            # Neutral equilibrium uses published mutation means: pi/(4 Ne) scales with mu.
-            y_mut_adj = np.log10(sub["pi_total"].to_numpy(float)) - np.log10(mu_i)
-            obs_sd = float(np.std(y_mut_adj, ddof=1))
-            aligned = pd.to_numeric(sub["aligned"], errors="coerce").to_numpy(float)
-            dfree = len(sub) - 1
-            ssx = float(np.sum((x - x.mean()) ** 2))
-            for alpha in alphas:
-                for r in recomb_values:
-                    M = r * (aligned / 1e6) * 0.01
-                    for nr in ne_values:
-                        # No arbitrary demographic multiplier: Ne/Nc is calibrated.
-                        dscale = 1.0
-                        Ne = nr * dscale * nc
-                        G_raw = 1.0 + 4.0 * Ne * M
-                        exceeds = (G_raw > aligned) | ~np.isfinite(G_raw) | ~np.isfinite(aligned) | (aligned <= 0)
-                        n_exceed = int(np.sum(exceeds))
-                        # Physical bound: independent segments cannot exceed aligned bases.
-                        G_eff = np.minimum(G_raw, aligned)
-                        valid = bool(np.all(np.isfinite(G_eff) & (G_eff >= 1.0)))
-                        if not valid:
-                            raise ValueError("neutral G_eff invalid")
-                        geneal_sd = 1.0 / (np.log(10.0) * np.sqrt(G_eff))
-                        genomic_var = float(np.mean(geneal_sd ** 2))
-                        pred_genomic = float(np.sqrt(genomic_var))
-                        med_G = float(np.nanmedian(G_eff))
-                        for smu in sigmas:
-                            between_pred = float(np.sqrt((alpha * lnc_sd) ** 2 + smu ** 2))
-                            scale = smu * smu + genomic_var
-                            p_low = _conditional_lower_tail_probability(
-                                obs_sd, between_pred, scale, dfree, ssx, alpha)
-                            total_pred = float(np.sqrt(between_pred ** 2 + genomic_var))
-                            rows.append(dict(
-                                mask=mask, census_threshold=th, alpha=alpha,
-                                recomb_cM_per_Mb=r, Ne_over_Nc=nr,
-                                demography_scale=dscale, sigma_mu_log10=smu,
-                                n_high=len(sub), observed_log10_sd=obs_sd,
-                                high_log10_nc_sd=lnc_sd,
-                                median_genealogical_G=med_G,
-                                n_high_G_exceeds_aligned=n_exceed,
-                                fraction_high_G_exceeds_aligned=float(n_exceed / len(sub)),
-                                G_bound_applied=bool(n_exceed > 0),
-                                genomic_precision_valid=valid,
-                                predicted_genomic_log10_sd=pred_genomic,
-                                predicted_between_species_log10_sd=between_pred,
-                                predicted_total_log10_sd=total_pred,
-                                conditional_lower_tail_p=p_low,
-                                compatible_at_alpha05=bool(np.isfinite(p_low) and p_low >= 0.05),
-                                note=("independent clade-calibrated mutation/recombination/Ne:Nc sensitivity "
-                                      "(published lineage hashes); mutation-mean-adjusted response; "
-                                      "conditional noncentral chi-square; G capped at aligned bases; "
-                                      "no arbitrary demographic multiplier")))
-    return pd.DataFrame(rows)
+        for _, r in df.iterrows():
+            nc = float(r["nc"]); sp = str(r["species"]); clade = str(r.get("clade", ""))
+            pi = float(r["pi_total"])
+            mu = float(mu_by_clade.get(clade, np.nan))
+            avail = bool(np.isfinite(mu) and mu > 0)
+            low, high = ip.get(sp, (np.nan, np.nan))
+            if np.isfinite(pi) and 0 < pi < 1 and np.isfinite(nc) and nc > 0 and avail:
+                theta = 4.0 * nc * mu
+                pred_finite = theta / (1.0 + theta)
+                pred_low = theta
+                theta_req = pi / (1.0 - pi)
+                mu_req_finite = theta_req / (4.0 * nc)
+                mu_req_low = pi / (4.0 * nc)
+                ne_req = theta_req / (4.0 * mu)
+                ne_over_nc = ne_req / nc
+                overest = (1.0 / ne_over_nc) if ne_over_nc > 0 else np.nan
+            else:
+                theta = pred_finite = pred_low = theta_req = np.nan
+                mu_req_finite = mu_req_low = ne_req = ne_over_nc = overest = np.nan
+            rows.append(dict(
+                mask=mask, species=sp, clade=clade,
+                census_nc=nc, pi_total=pi, mutation_calibration_available=avail,
+                clade_mutation_rate=mu,
+                theta_census=theta,
+                predicted_pi_finite_allele=pred_finite,
+                predicted_pi_low_diversity=pred_low,
+                observed_over_predicted_finite_allele=(pi / pred_finite) if (np.isfinite(pred_finite) and pred_finite > 0) else np.nan,
+                observed_over_predicted_low_diversity=(pi / pred_low) if (np.isfinite(pred_low) and pred_low > 0) else np.nan,
+                required_theta=theta_req,
+                required_mu_finite_allele=mu_req_finite,
+                required_mu_low_diversity=mu_req_low,
+                required_ne_finite_allele=ne_req,
+                required_ne_over_nc=ne_over_nc,
+                implied_nc_overestimate_factor=overest,
+                published_to_required_mu_ratio=(mu / mu_req_finite) if (np.isfinite(mu_req_finite) and mu_req_finite > 0) else np.nan,
+                required_mu_log10=np.log10(mu_req_finite) if (np.isfinite(mu_req_finite) and mu_req_finite > 0) else np.nan,
+                log10_census_nc=np.log10(nc) if (np.isfinite(nc) and nc > 0) else np.nan,
+                high_1e7=bool(nc >= 1e7), high_1e9=bool(nc >= 1e9), high_1e10=bool(nc >= 1e10),
+                census_interval_low=low, census_interval_high=high,
+                has_census_interval=bool(np.isfinite(low) and np.isfinite(high)),
+                required_mu_at_interval_low_census=(theta_req / (4.0 * low)) if (np.isfinite(theta_req) and np.isfinite(low) and low > 0) else np.nan,
+                required_mu_at_interval_high_census=(theta_req / (4.0 * high)) if (np.isfinite(theta_req) and np.isfinite(high) and high > 0) else np.nan,
+                note="census-proxy neutral equilibrium null (Ne=Nc); finite-allele formula first; published mutation calibration; no fitted Ne"))
+    obs = pd.DataFrame(rows)
+    srows = []
+    for mask in ("legacy_primary", "current_paf_matched"):
+        for grp, cond in [
+            ("all_calibrated", obs["mutation_calibration_available"]),
+            ("high_Nc_ge_1e7", obs["high_1e7"]),
+            ("high_Nc_ge_1e9", obs["high_1e9"]),
+            ("high_Nc_ge_1e10", obs["high_1e10"]),
+        ]:
+            sub = obs[(obs["mask"] == mask) & cond & obs["mutation_calibration_available"] &
+                      np.isfinite(obs["required_mu_finite_allele"])]
+            n = len(sub)
+            if n:
+                slope = (float(np.polyfit(sub["log10_census_nc"], sub["required_mu_log10"], 1)[0])
+                         if n >= 3 and np.std(sub["log10_census_nc"]) > 0 else np.nan)
+                rng = sub["required_mu_finite_allele"].max() / sub["required_mu_finite_allele"].min() if sub["required_mu_finite_allele"].min() > 0 else np.nan
+                iv = sub[sub["has_census_interval"]]
+                ivf = (iv["required_mu_at_interval_low_census"] / iv["required_mu_at_interval_high_census"]).median() if len(iv) else np.nan
+            else:
+                slope = rng = ivf = np.nan
+            srows.append(dict(
+                mask=mask, group=grp, n=n,
+                observed_pi_median=float(sub["pi_total"].median()) if n else np.nan,
+                observed_pi_log10_sd=float(np.std(np.log10(sub["pi_total"]), ddof=1)) if n >= 2 else np.nan,
+                predicted_pi_finite_median=float(sub["predicted_pi_finite_allele"].median()) if n else np.nan,
+                predicted_pi_low_median=float(sub["predicted_pi_low_diversity"].median()) if n else np.nan,
+                required_mu_finite_median=float(sub["required_mu_finite_allele"].median()) if n else np.nan,
+                required_mu_finite_min=float(sub["required_mu_finite_allele"].min()) if n else np.nan,
+                required_mu_finite_max=float(sub["required_mu_finite_allele"].max()) if n else np.nan,
+                published_mu_median=float(sub["clade_mutation_rate"].median()) if n else np.nan,
+                published_to_required_mu_ratio_median=float(sub["published_to_required_mu_ratio"].median()) if n else np.nan,
+                published_to_required_mu_ratio_min=float(sub["published_to_required_mu_ratio"].min()) if n else np.nan,
+                required_mu_below_published_fraction=float((sub["required_mu_finite_allele"] < sub["clade_mutation_rate"]).mean()) if n else np.nan,
+                required_mu_log10_slope_vs_log10_nc=slope,
+                required_mu_decline_factor_max_min=float(rng),
+                required_ne_over_nc_median=float(sub["required_ne_over_nc"].median()) if n else np.nan,
+                implied_nc_overestimate_factor_median=float(sub["implied_nc_overestimate_factor"].median()) if n else np.nan,
+                n_with_census_interval=int(sub["has_census_interval"].sum()),
+                interval_required_mu_factor_median=float(ivf),
+                note="census-proxy neutral equilibrium null; required mutation rate inverted from finite-allele expectation; descriptive, no fitted Ne"))
+    return obs, pd.DataFrame(srows)
 
 
 def _forecast_evidence(primary_frames):
@@ -2776,8 +2785,9 @@ def main():
     upper_power.to_csv(OUT / "stage1_upper_edge_power.tsv", sep="\t", index=False)
     block_cohorts = _block_deletion_cohorts(primary, directions)
     block_cohorts.to_csv(OUT / "stage1_block_deletion_cohorts.tsv", sep="\t", index=False)
-    neutral_sens = _neutral_growth_sensitivity(primary)
-    neutral_sens.to_csv(OUT / "stage1_neutral_growth_sensitivity.tsv", sep="\t", index=False)
+    census_null, census_null_summary = _census_proxy_neutral_null(primary)
+    census_null.to_csv(OUT / "stage1_census_neutral_null.tsv", sep="\t", index=False)
+    census_null_summary.to_csv(OUT / "stage1_census_neutral_null_summary.tsv", sep="\t", index=False)
     # PSD numerical check on the largest core sequence of every supported
     # high-census direction.
     high_keys = set(zip(hc["mask"], hc["species"]))
@@ -3138,7 +3148,7 @@ def main():
         upper_edge_support_consistency=_upper_edge_consistency(upper_edge),
         upper_edge_power_rows=len(upper_power),
         block_deletion_cohort_rows=len(block_cohorts),
-        neutral_growth_rows=len(neutral_sens),
+        census_neutral_null_rows=len(census_null),
         manifest_required_files=int(len(existing_manifest)),
         manifest_precheck_missing=int(sum(len(v) for v in missing_req.values())),
         forecast_10e7_total_median_legacy=int(forecast_ev[(forecast_ev["holdout_group"]=="nc_ge_1e7")&(forecast_ev["mask"]=="legacy_primary")&(forecast_ev["census_threshold"]==1e9)&(forecast_ev["component"]=="pi_total")].n_exceed.iloc[0]) if len(forecast_ev) else None,
@@ -3186,10 +3196,13 @@ def main():
         individual_variance_sensitivity=bool(len(indiv_sens)==32 and
                                               (indiv_sens.loc[indiv_sens["feasible_scenario"], "latent_species_sd"]>=0).all() and
                                               indiv_sens.loc[~indiv_sens["feasible_scenario"], "latent_species_sd"].isna().all()),
-        neutral_growth_sensitivity=bool(len(neutral_sens) > 0 and
-                                        neutral_sens[["conditional_lower_tail_p","predicted_between_species_log10_sd"]].notna().all().all() and
-                                        neutral_sens["n_high_G_exceeds_aligned"].notna().all() and
-                                        neutral_sens["genomic_precision_valid"].map(lambda v: isinstance(v,(bool,np.bool_))).all()),
+        census_neutral_null=bool(len(census_null) > 0 and
+                                  (lambda c: len(c) > 0 and
+                                   c[["census_nc","pi_total","predicted_pi_finite_allele",
+                                      "required_mu_finite_allele"]].notna().all().all() and
+                                   (c["required_mu_finite_allele"] > 0).all() and
+                                   census_null_summary[["n"]].notna().all().all() and
+                                   len(census_null_summary) >= 4)(census_null[census_null["mutation_calibration_available"]])),
         block_deletion_cohorts=bool(len(block_cohorts) == 4 and
                                     (block_cohorts["n_species"] > 0).all() and
                                     block_cohorts["max_relative_block_deletion"].notna().all()),
