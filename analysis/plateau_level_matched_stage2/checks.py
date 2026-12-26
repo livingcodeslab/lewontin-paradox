@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""Independent reproducible checks for Stage 2 level-matched analysis."""
+from __future__ import annotations
+import json
+import math
+import sys
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "analysis"))
+import plateau_target as s1  # noqa: E402
+import plateau_effective_sampling as s1e  # noqa: E402
+
+DESIGN = json.loads((OUT / "stage2_design.json").read_text())
+BETA_GRID = tuple(float(x) for x in DESIGN["model"]["beta_grid"])
+CORE_STATS = tuple(DESIGN["compatibility_decision_rules"]["core_statistics"])
+
+
+def _close(a, b, rtol=1e-9, atol=1e-12):
+    return abs(float(a) - float(b)) <= max(atol, rtol * abs(float(b)))
+
+
+def _ols(y, x, beta, x0):
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    xb, yb = x.mean(), y.mean(); sxx = float(np.sum((x - xb) ** 2))
+    slope = float(np.sum((x - xb) * (y - yb)) / sxx) if sxx > 0 else np.nan
+    intercept = yb - slope * xb
+    resid = y - (intercept + slope * x)
+    sse = float(np.sum(resid ** 2)); n = len(y)
+    se = float(np.sqrt(sse / max(n - 2, 1) / sxx)) if sxx > 0 and n > 2 else np.nan
+    r2 = float(1.0 - sse / np.sum((y - yb) ** 2)) if np.sum((y - yb) ** 2) > 0 else np.nan
+    a_b = float(np.mean(y - beta * (x - x0)))
+    r_b = y - (a_b + beta * (x - x0))
+    return dict(slope=slope, se=se, intercept=intercept, r2=r2, a_beta=a_b,
+                residual_sd=float(np.std(r_b, ddof=1)) if n > 1 else np.nan)
+
+
+def _edge(h, lo):
+    h = np.asarray(h, float); lo = np.asarray(lo, float)
+    shift = float(h.mean() - lo.mean())
+    upper_ref = float(lo.max() + shift); lower_ref = float(lo.min() + shift)
+    short = float(1.0 - h.max() / upper_ref)
+    elev = float(h.min() / lower_ref - 1.0)
+    T = float(min(short, elev))
+    rr = float((h.max() - h.min()) / (upper_ref - lower_ref))
+    return short, elev, T, rr, upper_ref, lower_ref
+
+
+def main():
+    frames = {}
+    g = s1.load_primary()
+    gc, _, _ = s1e._corrected_current_primary(g)
+    for mask, d0 in (("legacy_primary", g), ("current_paf_matched", gc)):
+        d = d0.copy()
+        d["H"] = pd.to_numeric(d["pi_total"], errors="coerce")
+        d["nc"] = pd.to_numeric(d["nc"], errors="coerce")
+        ok = (d["H"] > 0) & (d["H"] < 0.75) & (d["nc"] > 0) & d["clade"].isin(["Birds", "Fish"])
+        d["theta"] = np.where(ok, d["H"] / (1.0 - 4.0 * d["H"] / 3.0), np.nan)
+        d["Y"] = np.where(ok, np.log10(d["theta"] / 4.0), np.nan)
+        d["X"] = np.where(ok, np.log10(d["nc"]), np.nan)
+        frames[mask] = d
+    cal = pd.read_csv(ROOT / "analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv", sep="\t")
+    mutcal = cal[cal["parameter"] == "mutation_per_generation"].set_index("clade")
+    muts = pd.read_csv(ROOT / "analysis/plateau_effective_sampling/stage1_neutral_mutation_species.tsv", sep="\t")
+    assert len(muts) == muts["species"].nunique() == 12
+    for cl in ("Birds", "Fish"):
+        v = muts.loc[muts["clade"] == cl, "mutation_rate_per_bp_generation"].astype(float).to_numpy()
+        geo = float(10.0 ** np.mean(np.log10(v))); sd = float(np.std(np.log10(v), ddof=1))
+        assert _close(geo, mutcal.loc[cl, "value"], rtol=1e-10)
+        assert _close(sd, mutcal.loc[cl, "species_sd_log10"], rtol=1e-9)
+    mu = {cl: float(mutcal.loc[cl, "value"]) for cl in ("Birds", "Fish")}
+    for mask, d in frames.items():
+        d["log10_mu"] = d["clade"].map({k: math.log10(v) for k, v in mu.items()})
+        d["Y_adj"] = d["Y"] - d["log10_mu"]
+        d["high_1e9"] = d["nc"] >= 1e9; d["high_1e10"] = d["nc"] >= 1e10
+        d["lower_reference"] = (d["clade"].isin(["Birds", "Fish"]) & (d["nc"] >= 1e7) &
+                                (d["nc"] < 1e9) & d["transform_valid"] if "transform_valid" in d else
+                                d["clade"].isin(["Birds", "Fish"]) & (d["nc"] >= 1e7) & (d["nc"] < 1e9) & d["H"].notna())
+    # X0 and cohorts
+    hb = frames["legacy_primary"].loc[frames["legacy_primary"]["nc"] >= 1e9, ["species", "X"]].drop_duplicates("species").sort_values("species")
+    hc = frames["current_paf_matched"].loc[frames["current_paf_matched"]["nc"] >= 1e9, ["species", "X"]].drop_duplicates("species").sort_values("species")
+    assert list(hb["species"]) == list(hc["species"]) and np.allclose(hb["X"], hc["X"])
+    X0 = float(np.median(hb["X"]))
+    cohorts = pd.read_csv(OUT / "stage2_cohorts.tsv", sep="\t")
+    assert len(cohorts) == 511
+    assert int(cohorts["transform_valid"].sum()) == 292
+    for mask, d in frames.items():
+        sub = cohorts[cohorts["mask"] == mask]
+        assert int(sub["high_1e9"].sum()) == 9 and int(sub["high_1e10"].sum()) == 5
+        assert int(sub["lower_reference"].sum()) == 63
+        # verify transform on all valid rows
+        m = d.merge(sub[["species", "X", "Y","theta", "H", "transform_valid"]], on="species", suffixes=("", "_out"))
+        ok = m["transform_valid"].astype(bool)
+        assert np.allclose(m.loc[ok, "X"].to_numpy(float), m.loc[ok, "X_out"].to_numpy(float), atol=1e-12)
+        assert np.allclose(m.loc[ok, "Y"].to_numpy(float), m.loc[ok, "Y_out"].to_numpy(float), atol=1e-12)
+    # reference scatter and mutation scenarios
+    lr = {mask: frames[mask][frames[mask]["lower_reference"]][["species", "X", "Y_adj"]].sort_values("species") for mask in frames}
+    mm = lr["legacy_primary"].merge(lr["current_paf_matched"], on="species", suffixes=("_l", "_c"))
+    assert len(mm) == 63
+    x = 0.5 * (mm["X_l"] + mm["X_c"]); y = 0.5 * (mm["Y_adj_l"] + mm["Y_adj_c"])
+    gamma, c = np.polyfit(x, y, 1); resid = y - (c + gamma * x)
+    sigref = float(np.sqrt(np.sum(resid ** 2) / (len(resid) - 2)))
+    rl = mm["Y_adj_l"].to_numpy(float) - (c + gamma * mm["X_l"].to_numpy(float))
+    rc = mm["Y_adj_c"].to_numpy(float) - (c + gamma * mm["X_c"].to_numpy(float))
+    rho = float(np.clip(np.corrcoef(rl, rc)[0, 1], 0, 1))
+    refp = pd.read_csv(OUT / "stage2_reference_and_parameters.tsv", sep="\t").set_index("parameter")
+    assert _close(X0, refp.loc["X0", "value"]); assert _close(sigref, refp.loc["sigma_ref", "value"])
+    assert _close(float(refp.loc["rho_mask", "value"]), rho, rtol=1e-12)
+    sd_b = float(muts.loc[muts["clade"] == "Birds", "mutation_rate_per_bp_generation"].astype(float).apply(np.log10).std(ddof=1))
+    sd_f = float(muts.loc[muts["clade"] == "Fish", "mutation_rate_per_bp_generation"].astype(float).apply(np.log10).std(ddof=1))
+    nb = int((muts["clade"] == "Birds").sum()); nf = int((muts["clade"] == "Fish").sum())
+    mut_scen = {
+        "baseline": (0.0, 0.0),
+        "bird_plus_fish_minus_1se": (sd_b / math.sqrt(nb), -sd_f / math.sqrt(nf)),
+        "bird_minus_fish_plus_1se": (-sd_b / math.sqrt(nb), sd_f / math.sqrt(nf)),
+        "bird_plus_1sd": (sd_b, 0.0), "fish_plus_1sd": (0.0, sd_f),
+        "bird_minus_1sd": (-sd_b, 0.0), "fish_minus_1sd": (0.0, -sd_f),
+    }
+    # observed stats
+    obs = pd.read_csv(OUT / "stage2_observed_stats.tsv", sep="\t")
+    assert len(obs) == 2 * 2 * len(BETA_GRID)
+    lower_h = {mask: frames[mask].loc[frames[mask]["lower_reference"], "H"].to_numpy(float) for mask in frames}
+    for _, rr in obs.iterrows():
+        mask = rr["mask"]; flag = "high_1e9" if rr["threshold"] == "Nc>=1e9" else "high_1e10"
+        sub = frames[mask][frames[mask][flag]].sort_values("species")
+        st = _ols(sub["Y_adj"].to_numpy(float), sub["X"].to_numpy(float), float(rr["beta"]), X0)
+        sh, el, T, rrg, ur, lr_ref = _edge(sub["H"].to_numpy(float), lower_h[mask])
+        assert _close(rr["slope_ols"], st["slope"]); assert _close(rr["slope_se"], st["se"])
+        assert _close(rr["residual_sd_beta"], st["residual_sd"])
+        assert _close(rr["a_beta"], st["a_beta"])
+        assert _close(rr["log10_H_sd"], np.std(np.log10(sub["H"]), ddof=1))
+        assert _close(rr["absolute_H_sd"], np.std(sub["H"], ddof=1))
+        assert _close(rr["upper_edge_T"], T); assert _close(rr["range_ratio"], rrg)
+    # observation uncertainty table
+    ot = pd.read_csv(OUT / "stage2_observation_uncertainty.tsv", sep="\t")
+    win = pd.read_csv(ROOT / "analysis/plateau_effective_sampling/stage1_window_precision.tsv", sep="\t")
+    wm = {(str(r["mask"]), str(r["species"])): float(r["log10_var_total"]) for _, r in win.iterrows()}
+    for _, rr in ot[ot["species"] != "__group_summary__"].iterrows():
+        key = (str(rr["mask"]), str(rr["species"]))
+        assert _close(rr["log10_var_total"], wm.get(key, 0.0), atol=1e-15)
+    for (mask, th), g in ot[ot["species"] == "__group_summary__"].groupby(["mask", "threshold"]):
+        flag = "high_1e9" if th == "Nc>=1e9" else "high_1e10"
+        sub = frames[mask][frames[mask][flag]].sort_values("species")
+        mean_obs = float(np.mean([wm.get((mask, str(sp)), 0.0) for sp in sub["species"]]))
+        for b in (0.0, 1.0):
+            row = g[g["beta"] == b].iloc[0]
+            st = _ols(sub["Y_adj"].to_numpy(float), sub["X"].to_numpy(float), b, X0)
+            assert _close(row["raw_residual_sd"], st["residual_sd"], atol=1e-12)
+            assert _close(row["mean_obs_var"], mean_obs, atol=1e-15)
+            assert _close(row["observation_adjusted_residual_sd"],
+                          math.sqrt(max(st["residual_sd"] ** 2 - mean_obs, 0.0)), atol=1e-12)
+    # mutation sensitivity observed
+    ms = pd.read_csv(OUT / "stage2_mutation_sensitivity.tsv", sep="\t")
+    assert len(ms) == 2 * 2 * 7 * 2
+    for _, rr in ms.iterrows():
+        mask = rr["mask"]; flag = "high_1e9" if rr["threshold"] == "Nc>=1e9" else "high_1e10"
+        sub = frames[mask][frames[mask][flag]].sort_values("species")
+        sb, sf = mut_scen[rr["mutation_scenario"]]
+        lm = sub["log10_mu"].to_numpy(float) + np.where(sub["clade"].astype(str).to_numpy() == "Birds", sb, sf)
+        yadj = sub["Y"].to_numpy(float) - lm
+        st = _ols(yadj, sub["X"].to_numpy(float), float(rr["beta"]), X0)
+        assert _close(rr["slope_ols"], st["slope"]); assert _close(rr["residual_sd_beta"], st["residual_sd"])
+    # compatibility table structure and internal consistency
+    comp = pd.read_csv(OUT / "stage2_model_compatibility.tsv", sep="\t")
+    sigmas = sorted(comp["sigma"].unique())
+    expected_rows = 2 * 2 * len(BETA_GRID) * len(sigmas) * 7 * 2
+    assert len(comp) == expected_rows
+    assert set(comp["mask"]) == {"legacy_primary", "current_paf_matched"}
+    assert set(comp["threshold"]) == {"Nc>=1e9", "Nc>=1e10"}
+    assert set(comp["mutation_scenario"]) == set(mut_scen)
+    assert set(comp["obs_mode"]) == {"zero", "stage1_proxy"}
+    assert (comp["B"] == DESIGN["simulation"]["B_main"]).all()
+    assert (comp["is_primary_sigma"] == comp["sigma"].map(lambda z: abs(float(z) - sigref) < 1e-10)).all()
+    for _, rr in comp.iterrows():
+        # observed core statistics finite
+        for s in CORE_STATS:
+            assert np.isfinite(float(rr[f"obs_{s}"]))
+            assert _close(rr[f"sim_{s}_p_two"],
+                          min(1.0, 2.0 * min(float(rr[f"sim_{s}_p_low"]), float(rr[f"sim_{s}_p_high"]))), atol=1e-12)
+            assert float(rr[f"sim_{s}_q025"]) <= float(rr[f"sim_{s}_q50"]) <= float(rr[f"sim_{s}_q975"]) + 1e-12
+            assert bool(rr[f"sim_{s}_inside95"]) == bool(float(rr[f"sim_{s}_q025"]) <= float(rr[f"obs_{s}"]) <= float(rr[f"sim_{s}_q975"]))
+        assert bool(rr["joint_compatible"]) == all(bool(rr[f"sim_{s}_inside95"]) for s in CORE_STATS)
+        assert _close(rr["joint_mcse_approx"], max(float(rr[f"sim_{s}_mcse_p_two"]) for s in CORE_STATS), atol=1e-12)
+        assert 0 <= float(rr["sim_slope_ols_p_low"]) <= 1 and 0 <= float(rr["sim_slope_ols_p_high"]) <= 1
+    # observed values in compatibility table match baseline observed recomputation
+    for keys, g0 in comp[comp["mutation_scenario"] == "baseline"].groupby(["mask", "threshold", "beta"]):
+        mask, th, beta = keys
+        flag = "high_1e9" if th == "Nc>=1e9" else "high_1e10"
+        sub = frames[mask][frames[mask][flag]].sort_values("species")
+        st = _ols(sub["Y_adj"].to_numpy(float), sub["X"].to_numpy(float), float(beta), X0)
+        sh, el, T, rrg, _, _ = _edge(sub["H"].to_numpy(float), lower_h[mask])
+        row = g0.iloc[0]
+        assert _close(row["observed_slope_ols"], st["slope"]); assert _close(row["observed_residual_sd_beta"], st["residual_sd"])
+        assert _close(row["observed_upper_edge_T"], T)
+        assert _close(row["observed_a_beta"], st["a_beta"])
+    # region and compensation output recomputation
+    reg = pd.read_csv(OUT / "stage2_beta_scatter_region.tsv", sep="\t")
+    regs = pd.read_csv(OUT / "stage2_beta_scatter_region_summary.tsv", sep="\t")
+    assert len(reg) == len(comp.groupby(["mask", "threshold", "mutation_scenario", "obs_mode", "sigma"]))
+    assert len(regs) == 2 * 2 * 7 * 2
+    for _, rr in regs.iterrows():
+        g0 = comp[(comp["mask"] == rr["mask"]) & (comp["threshold"] == rr["threshold"]) &
+                  (comp["mutation_scenario"] == rr["mutation_scenario"]) & (comp["obs_mode"] == rr["obs_mode"])]
+        assert int(rr["n_compatible_beta_sigma_pairs"]) == int(g0["joint_compatible"].sum())
+        b1 = g0[(g0["beta"] == 1.0) & g0["joint_compatible"]]
+        exp_min = float(b1["sigma"].min()) if len(b1) else np.nan
+        if np.isfinite(exp_min):
+            assert _close(rr["min_sigma_grid_compatible_beta1"], exp_min)
+        else:
+            assert pd.isna(rr["min_sigma_grid_compatible_beta1"])
+        ok = g0[g0["joint_compatible"]]
+        if len(ok):
+            exp_bu = float(ok["beta"].max())
+            assert _close(rr["max_beta_supported_any_sigma"], exp_bu)
+            exp_comp = max(0.0, 1.0 - exp_bu)
+            assert _close(rr["minimum_compensation_fraction_any_sigma"], exp_comp)
+            X = frames[rr["mask"]].loc[frames[rr["mask"]][("high_1e9" if rr["threshold"] == "Nc>=1e9" else "high_1e10")], "X"].to_numpy(float)
+            exp_log = exp_comp * float(X.max() - X.min())
+            assert _close(rr["minimum_compensation_log10_ne_any_sigma"], exp_log)
+            assert _close(rr["minimum_compensation_factor_any_sigma"], 10.0 ** exp_log, rtol=1e-8)
+    # census interval table recomputation
+    ci = pd.read_csv(OUT / "stage2_census_interval_sensitivity.tsv", sep="\t")
+    inter = pd.read_csv(ROOT / "analysis/plateau_target/census_intervals.tsv", sep="\t")
+    imap = {str(r.species).strip(): (float(r.low), float(r.high)) for _, r in inter.iterrows()}
+    assert len(ci[ci["scenario"] != "loguniform_census_draws"]) == 2 * 2 * 4 * 2
+    for _, rr in ci[ci["scenario"] != "loguniform_census_draws"].iterrows():
+        assert int(rr["n_interval_species"]) == 2
+        assert _close(rr["interval_coverage"], 2.0 / int(rr["n_high"]))
+        assert np.isfinite(float(rr["slope_ols"]))
+    # technical sensitivity recomputation
+    tech = pd.read_csv(OUT / "stage2_technical_sensitivity.tsv", sep="\t")
+    assert (tech["analysis"] == "leave_one_high_species_out").sum() == 2 * (9 + 5) * 2
+    for _, rr in tech[tech["analysis"] == "leave_one_high_species_out"].iterrows():
+        flag = "high_1e9" if rr["threshold"] == "Nc>=1e9" else "high_1e10"
+        sub = frames[rr["mask"]][frames[rr["mask"]][flag]].sort_values("species")
+        s = sub[sub["species"] != rr["omitted_species"]]
+        st = _ols(s["Y_adj"].to_numpy(float), s["X"].to_numpy(float), float(rr["beta"]), X0)
+        assert _close(rr["slope_ols"], st["slope"]); assert _close(rr["residual_sd_beta"], st["residual_sd"])
+    # phylogeny sensitivity
+    ph = pd.read_csv(OUT / "stage2_phylogeny_sensitivity.tsv", sep="\t")
+    assert len(ph) == 2 and set(ph["n_high_taxa"]) == {9} and set(ph["n_contrasts"]) == {8}
+    for _, rr in ph.iterrows():
+        assert abs(float(rr["raw_slope_ols"]) - 0.102116 if rr["mask"] == "legacy_primary" else float(rr["raw_slope_ols"]) - 0.101517) < 1e-4
+        assert np.isfinite(float(rr["pic_slope_logNc"])) and np.isfinite(float(rr["pic_resid_sd"]))
+        sub = frames[rr["mask"]][frames[rr["mask"]]["high_1e9"]].sort_values("species")
+        assert set(str(rr["high_taxa"]).split("|")) == set(sub["key"].astype(str))
+    # upper edge
+    up = pd.read_csv(OUT / "stage2_upper_edge.tsv", sep="\t")
+    assert len(up) > 0
+    for _, rr in up.iterrows():
+        assert _close(rr["upper_edge_p_upper_tail"], rr["sim_upper_edge_T_p_high"])
+        exp_sup = bool(float(rr["upper_edge_p_upper_tail"]) <= 0.05 and float(rr["observed_range_ratio"]) <= 0.95)
+        assert bool(rr["upper_edge_supported"]) == exp_sup
+        assert float(rr["observed_range_ratio"]) > 0
+    # validation table
+    val = pd.read_csv(OUT / "stage2_simulation_validation.tsv", sep="\t")
+    assert len(val) == 56
+    assert set(val["comparison"]) == {"calibration_at_true_beta", "reject_beta1"}
+    assert (val["B_validation"] == DESIGN["simulation"]["B_validation"]).all()
+    for _, rr in val.iterrows():
+        assert 0 <= float(rr["joint_rejection_rate"]) <= 1
+        assert _close(rr["mcse_joint_rejection"],
+                      math.sqrt(float(rr["joint_rejection_rate"]) * (1 - float(rr["joint_rejection_rate"])) /
+                                float(rr["B_validation"])), atol=1e-12)
+        for s in CORE_STATS:
+            assert 0 <= float(rr[f"rejection_rate_{s}"]) <= 1
+            assert _close(rr[f"mcse_{s}"],
+                          math.sqrt(float(rr[f"rejection_rate_{s}"]) * (1 - float(rr[f"rejection_rate_{s}"])) /
+                                    float(rr["B_validation"])), atol=1e-12)
+        if rr["comparison"] == "calibration_at_true_beta":
+            assert float(rr["true_beta"]) in {0.0, 0.5, 1.0}
+        else:
+            assert float(rr["true_beta"]) in {0.0, 0.25, 0.5, 0.75}
+    # diagnostics and validation json
+    diag = pd.read_csv(OUT / "stage2_simulation_diagnostics.tsv", sep="\t")
+    assert len(diag) == 2 * 2 * 7 * 2
+    vj = json.loads((OUT / "stage2_validation.json").read_text())
+    assert all(vj["passes"].values())
+    # optional untracked discovery note check only when present
+    disc = ROOT / ".pi/dialectic/runs/d-20261226T173537-aa575a53/discoveries/stage-2.md"
+    if disc.exists():
+        t = disc.read_text()
+        assert "## Findings" in t and "## Surprises" in t and "## Open questions" in t
+    print("Stage 2 level-matched checks PASS")
+
+
+if __name__ == "__main__":
+    main()

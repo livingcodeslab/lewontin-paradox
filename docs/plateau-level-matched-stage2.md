@@ -1,0 +1,168 @@
+# Stage 2: level-matched generative analysis of high-census heterozygosity
+
+Base: audited Stage 1 at `45a7049`; frozen Stage 2 protocol committed before new
+fitting at `f46af5e` (`analysis/plateau_level_matched_stage2/stage2_design.json`).
+Masks: `legacy_primary` and `current_paf_matched`. High-census subsets
+`Nc>=1e9` (9 taxa per mask: 2 birds, 7 fish) and nested `Nc>=1e10` (5 fish) are
+**exploratory previously inspected subsets**, not newly independent
+confirmation. Lower-census reference: 63 paired Birds/Fish species with
+`1e7<=Nc<1e9`, used only to estimate residual scatter, never high-census
+scatter. `X0=10.470522` (median log10 Nc of high-primary species).
+
+## Model and frozen statistics
+
+Transform: `H=pi_total`, `theta=H/(1-4H/3)`, `Y=log10(theta/4)`,
+`X=log10(Nc)`, `Y_adj=Y-log10(mu_clade)` using the Stage 1 bird/fish geometric
+mean mutation calibration. Model:
+`Y_adj = a + beta*(X-X0) + epsilon`, with shared location
+`a_beta = mean_high(Y_adj - beta*(X-X0))` and no species-specific fitted Ne.
+Primary beta grid: `[-0.5, 0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]`; beta=1 is
+proportional effective size, beta=0 complete compensation. Primary lower-census
+scatter reference: pooled paired-mask OLS residual SD of lower Birds/Fish
+`sigma_ref=0.285397` (`0.290107` legacy / `0.283708` current), pooled slope
+0.189512; paired-mask lower-reference residual correlation
+`rho_mask=0.983785`. Sigma grid: fixed `{0.10,0.15,0.20,0.25,0.30,0.35,0.40,0.50}`
+plus `sigma_ref` and `{0.5,0.75,1.25,1.5,2}x sigma_ref` (14 unique values).
+Simulation: `B=5000` (seed 20261227), paired-mask Gaussian innovations with
+correlation `rho_mask`, observation-uncertainty mode `zero` or `stage1_proxy`
+(Stage 1 per-species `log10_var_total` as scenario proxy), mutation scenarios
+(baseline plus differential bird/fish SE and 1-SD shifts), seven mutation
+scenarios, all beta/sigma combinations. Independent validation `B=2000` (seed
+20261228).
+
+## Observed statistics
+
+For `Nc>=1e9`:
+
+| mask | OLS slope (SE) | residual SD beta=1 | residual SD beta=0 | log10 H SD | absolute H SD | T_edge | range ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| legacy | 0.102116 (0.036589) | 1.377882 | 0.214685 | 0.132917 | 0.002943 | 0.032041 | 0.843928 |
+| current | 0.101517 (0.037075) | 1.379002 | 0.215382 | 0.125218 | 0.002842 | 0.128812 | 0.688838 |
+
+For nested `Nc>=1e10`:
+
+| mask | OLS slope (SE) | residual SD beta=1 | residual SD beta=0 | log10 H SD | absolute H SD | T_edge | range ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| legacy | 0.055962 (0.049654) | 0.926703 | 0.100308 | 0.098789 | 0.002592 | 0.163697 | 0.598528 |
+| current | 0.042152 (0.041618) | 0.939029 | 0.081632 | 0.080359 | 0.002167 | 0.231713 | 0.448961 |
+
+The high-census slope is near 0.10 for `Nc>=1e9` and near 0.04--0.06 for
+`Nc>=1e10`, far below proportional beta=1; beta=1 residual scatter is
+order-of-magnitude larger than beta=0 residual scatter.
+
+## Joint compatibility, supported region and compensation
+
+Across all 7,056 mask/threshold/beta/sigma/mutation/observation-uncertainty
+scenarios, **no beta=1 scenario is jointly compatible** with the five core
+statistics (`slope_ols`, `residual_sd_beta`, `log10_H_sd`, `absolute_H_sd`,
+`upper_edge_T`, all inside 95% simulation intervals). All 162 jointly
+compatible pairs across all scenarios have **beta=0**.
+
+Under baseline mutation calibration:
+- `Nc>=1e9`: **zero** jointly compatible beta/sigma pairs in either mask or
+  observation mode; supported beta and scatter regions are undefined (NaN).
+- `Nc>=1e10`: only beta=0 is jointly compatible at low scatter values (fixed
+  sigma 0.10--0.25 and low sigma_ref multipliers); 6 pairs legacy zero, 6
+  legacy proxy, 5 current zero, 4 current proxy. Highest supported beta = 0 in
+  both masks. Minimum compensation relative to beta=1 is therefore
+  fraction 1.0, log10 Ne contraction 2.475 across the high X span
+  (`Nc>=1e10` span log10 2.475), multiplicative contraction factor 298.84.
+- For `Nc>=1e9`, no baseline compensation factor is estimable because no
+  baseline scenario is jointly compatible; mutation sensitivity scenarios
+  produce only isolated beta=0 pairs (not beta=1) in some bird/fish shift
+  scenarios.
+
+Thus the level-matched simulation does **not** support proportional Ne
+(beta=1) in any scenario, does not support a positive-growth beta region for
+the full `Nc>=1e9` cohort under baseline scatter, and supports only complete
+compensation (beta=0) in the nested `Nc>=1e10` cohort at low scatter. The
+joint grid is non-identifiable for a unique beta or scatter; beta=1 rejection
+is much stronger than discrimination among low-beta values.
+
+## Sensitivity analyses
+
+**Mutation calibration.** All high-census values use bird/fish clade calibration
+only (no mammal/reptile rates). Across the seven mutation scenarios, beta=1
+OLS slope ranges 0.0733--0.1309 (legacy `Nc>=1e9`) and 0.0727--0.1303 (current
+`Nc>=1e9`); beta=1 residual SD ranges 1.3411--1.4185 legacy and 1.3429--1.4185
+current. The all-fish `Nc>=1e10` subset is unchanged by common fish/bird shifts
+(common shifts absorbed by the shared location); beta=1 residual remains
+0.926703 legacy / 0.939029 current. No mutation scenario makes beta=1 jointly
+compatible.
+
+**Observation uncertainty.** Mean Stage 1 `log10_var_total` proxy is 0.002533
+legacy / 0.001825 current (`Nc>=1e9`) and 0.001719/0.000752 (`Nc>=1e10`).
+Subtracting mean observation variance changes beta=0 residual SD from 0.214685
+to 0.208702 legacy and 0.215382 to 0.211103 current (`Nc>=1e9`); beta=1 changes
+from 1.377882 to 1.376962 legacy and 1.379002 to 1.378340 current. This proxy is
+a scenario assumption, not an established measurement-variance bound.
+
+**Census intervals.** Only 2 of 9 high species have archived intervals.
+Endpoint substitution changes `Nc>=1e9` OLS slope from 0.102116 to 0.105637
+(low endpoint) / 0.098491 (high endpoint) legacy and from 0.101517 to 0.105131
+/ 0.097800 current; beta=1 residual changes 1.377882 to 1.336268 / 1.423142
+legacy and 1.379002 to 1.337214 / 1.424443 current. Log-uniform interval draws
+give slope q025--q975 0.0993--0.1049 legacy / 0.0986--0.1042 current for
+`Nc>=1e9`; coverage is insufficient to extrapolate to all high taxa.
+
+**Phylogeny.** Named-tip phylogenetic independent contrasts on the minimum
+subtree (9 taxa, 8 contrasts) give PIC slope 0.187605 (SE 0.115041, residual
+SD 0.948241, R2 0.275318) legacy and 0.148984 (SE 0.098673, residual SD
+0.825776, R2 0.245666) current, versus OLS slopes 0.102116/0.101517. These are
+exploratory sensitivity results; phylogenetic covariance is not used to define
+primary compatibility.
+
+**Technical/mask sensitivity.** Mask differences in OLS slope are -0.0006
+(`Nc>=1e9`) and -0.0138 (`Nc>=1e10`); residual SD differences are +0.0007/
++0.0011 and -0.0187/+0.0123 at beta=0/1. Leave-one-high-species-out slope
+ranges are 0.0832--0.1272 legacy and 0.0796--0.1254 current (`Nc>=1e9`), and
+0.0048--0.1247 legacy / 0.0077--0.0995 current (`Nc>=1e10`), showing
+substantial small-sample sensitivity in the nested subset. `rho_mask=0.983785`.
+
+## Upper-edge statistic and simulation calibration
+
+Observed `T_edge` is supported under the frozen rule (`p_upper_tail<=0.05` and
+`range_ratio<=0.95`) in all baseline primary scenarios across beta values and
+both observation modes: for example at sigma_ref/beta=0, legacy `Nc>=1e9`
+T=0.032041 with p_upper_tail=0.0078 and current T=0.128812 with p=0.0022;
+`Nc>=1e10` legacy T=0.163697 p=0.0232 and current T=0.231713 p=0.0084. These
+are model-relative upper-edge results against the level-matched simulation
+reference; they do not establish an asymptotic universal ceiling independent of
+the chosen lower reference and scatter assumptions.
+
+Independent validation at true beta=1 shows marginal per-statistic false
+rejection near nominal 5% (3.8--5.8% across stats/masks/thresholds/obs modes),
+while the five-statistic joint rejection rate is 12.8--17.5% (expected to be
+bounded by the five-statistic multiplicity). Power to reject beta=1 at true
+beta=0 or 0.25 is 1.000, at true beta=0.5 is 0.952--1.000, and at true beta=0.75
+is 0.5065--0.9805 depending on mask/threshold/observation mode. Monte Carlo
+tail-probability uncertainty is recorded per cell (`mcse_*`) and is <=0.0071
+in validation diagnostics.
+
+## Interpretation and claim boundaries
+
+The level-matched analysis separates three questions:
+1. **Diversity level:** Stage 1 already rejects the census-proxy published-rate
+   equilibrium model by orders of magnitude; this is not re-tested here.
+2. **Census growth:** Within the specified shared-location model, beta=1
+   (proportional Ne) is unsupported in every scenario; high-census diversity
+   requires effective-size compensation or a different model. Only beta=0
+   (complete compensation) is jointly compatible in the nested `Nc>=1e10`
+   cohort at low scatter; full `Nc>=1e9` baseline scenarios have no jointly
+   compatible beta/sigma pair.
+3. **Residual concentration:** The simulation uses lower-census Birds/Fish
+   scatter without using high-census scatter; observed near-zero slopes and
+   low residual scatter are much tighter than lower-census expectations.
+   This is model-relative evidence for compression, not proof of a universal
+   asymptotic ceiling.
+
+Constraints are on `Ne*mu` scaling and residual dispersion, not causal
+mechanism identification. Missing species-specific recombination maps,
+historical demography/Ne trajectories, and census intervals for 7/9 high
+species remain explicit scenario assumptions. The analysis does not establish
+linked selection, mutation-rate feedback, reproductive skew or gBGC as the
+cause. All outputs are under `analysis/plateau_level_matched_stage2/`; the
+independent checks script recomputes cohorts, transform, reference scatter,
+observed statistics, compatibility summaries, sensitivity tables and
+validation arithmetic from source inputs, and has no `.pi` dependency on a
+fresh checkout.

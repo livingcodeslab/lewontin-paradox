@@ -1,0 +1,20 @@
+parameter	value	note
+X0	10.470522211136528	median log10 Nc of high-primary species
+n_paired_species	63	reference scatter/diagnostics
+lower_ref_legacy	63	reference scatter/diagnostics
+lower_ref_current	63	reference scatter/diagnostics
+pooled_slope	0.18951156917428408	reference scatter/diagnostics
+pooled_intercept	3.8590149042870454	reference scatter/diagnostics
+sigma_ref	0.2853971243341575	reference scatter/diagnostics
+sigma_ref_legacy	0.29010680485534673	reference scatter/diagnostics
+sigma_ref_current	0.2837077227280278	reference scatter/diagnostics
+rho_mask	0.9837847376902923	reference scatter/diagnostics
+reference_fit_species	Birds and Fish, 1e7<=Nc<1e9, paired masks averaged per species	
+reference_assumptions	lower-census residual scatter reference; no high-census scatter used; OLS free slope nuisance; no measurement-error subtraction	
+mutation_shift_baseline	bird=0.0;fish=0.0	mutation calibration sensitivity
+mutation_shift_bird_plus_fish_minus_1se	bird=0.026315825602323848;fish=-0.07933591395856786	mutation calibration sensitivity
+mutation_shift_bird_minus_fish_plus_1se	bird=-0.026315825602323848;fish=0.07933591395856786	mutation calibration sensitivity
+mutation_shift_bird_plus_1sd	bird=0.06962513008909545;fish=0.0	mutation calibration sensitivity
+mutation_shift_fish_plus_1sd	bird=0.0;fish=0.17740049666843216	mutation calibration sensitivity
+mutation_shift_bird_minus_1sd	bird=-0.06962513008909545;fish=0.0	mutation calibration sensitivity
+mutation_shift_fish_minus_1sd	bird=0.0;fish=-0.17740049666843216	mutation calibration sensitivity

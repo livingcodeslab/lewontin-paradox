@@ -1,0 +1,19 @@
+mask	key	species	X	Y_adj	clade
+legacy_primary	electrona_antarctica	Electrona antarctica (ray-finned fishes)	12.945960703577569	6.069489150297558	Fish
+legacy_primary	gymnoscopelus_braueri	Gymnoscopelus braueri (bony fishes)	12.315970345456918	5.980030113602522	Fish
+legacy_primary	hirundo_rustica	Hirundo rustica (Barn swallow)	9.031861511720951	5.509072663495161	Birds
+legacy_primary	passer_domesticus	Passer domesticus (house sparrow)	9.209178354656618	5.465872456479579	Birds
+legacy_primary	protomyctophum_bolini	Protomyctophum bolini (ray-finned fishes)	12.012837224705173	5.817506254304297	Fish
+legacy_primary	sardina_pilchardus	Sardina pilchardus (European sardine)	10.470522211136528	5.927858135384565	Fish
+legacy_primary	scomber_japonicus	Scomber japonicus (chub mackerel)	9.338324990046614	5.960210326980018	Fish
+legacy_primary	scomber_scombrus	Scomber scombrus (Atlantic mackerel)	9.224263649147133	5.650999748430512	Fish
+legacy_primary	sprattus_sprattus	Sprattus sprattus (European sprat)	11.141973119882946	5.854987024501518	Fish
+current_paf_matched	electrona_antarctica	Electrona antarctica (ray-finned fishes)	12.945960703577569	6.056462478115707	Fish
+current_paf_matched	gymnoscopelus_braueri	Gymnoscopelus braueri (bony fishes)	12.315970345456918	6.0152344142260255	Fish
+current_paf_matched	hirundo_rustica	Hirundo rustica (Barn swallow)	9.031861511720951	5.526973244830544	Birds
+current_paf_matched	passer_domesticus	Passer domesticus (house sparrow)	9.209178354656618	5.460172765365198	Birds
+current_paf_matched	protomyctophum_bolini	Protomyctophum bolini (ray-finned fishes)	12.012837224705173	5.861865584096973	Fish
+current_paf_matched	sardina_pilchardus	Sardina pilchardus (European sardine)	10.470522211136528	5.961386907922467	Fish
+current_paf_matched	scomber_japonicus	Scomber japonicus (chub mackerel)	9.338324990046614	5.97124901065299	Fish
+current_paf_matched	scomber_scombrus	Scomber scombrus (Atlantic mackerel)	9.224263649147133	5.707704738136204	Fish
+current_paf_matched	sprattus_sprattus	Sprattus sprattus (European sprat)	11.141973119882946	5.891411360547761	Fish

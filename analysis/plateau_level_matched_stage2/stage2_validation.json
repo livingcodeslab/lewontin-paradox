@@ -1,0 +1,23 @@
+{
+  "stage": 2,
+  "base_stage1": "45a7049",
+  "design_revision": "stage2_design.json",
+  "n_cohort_rows": 511,
+  "n_observed_stats": 36,
+  "n_compat_scenarios": 7056,
+  "n_region_rows": 784,
+  "n_validation_rows": 56,
+  "sigma_ref": 0.2853971243341575,
+  "rho_mask": 0.9837847376902923,
+  "X0": 10.470522211136528,
+  "passes": {
+    "cohorts": true,
+    "observed_stats": true,
+    "simulations": true,
+    "regions": true,
+    "validation": true,
+    "phylogeny": true,
+    "census_interval": true,
+    "technical": true
+  }
+}
