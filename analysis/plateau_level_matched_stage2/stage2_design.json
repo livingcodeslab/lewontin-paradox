@@ -1,0 +1,142 @@
+{
+  "stage": "2",
+  "run": "d-20261226T173537-aa575a53",
+  "base_stage1_commit": "45a7049",
+  "base_branch": "research/plateau-dialectic-2026-12",
+  "status": "frozen_before_new_fitting_or_outcome_analysis",
+  "scope": "Level-matched generative analysis of high-census heterozygosity extending audited Stage 1; distinguishes diversity level, census growth (beta), residual evolutionary dispersion, finite-range compression and asymptotic ceiling; does not claim causal mechanism.",
+  "carry_forward_operator_critique": "High-census concentration is worth testing directly because precise genomic sampling and scarcity of extremely abundant species make species-count-only dismissal unhelpful; genomic windows are not independent evolutionary replicates; previously inspected Nc>=1e9 and nested Nc>=1e10 subsets are exploratory, not newly independent confirmation.",
+  "masks": ["legacy_primary", "current_paf_matched"],
+  "cohorts": {
+    "high_primary": {"rule": "all species with census_nc >= 1e9 per mask", "n_per_mask": 9, "clades": "2 birds, 7 fish", "exploratory": true},
+    "high_nested": {"rule": "nested species with census_nc >= 1e10 per mask", "n_per_mask": 5, "clades": "5 fish", "exploratory": true},
+    "lower_reference": {"rule": "Birds or Fish with 1e7 <= census_nc < 1e9 and valid Stage 1 primary pi_total per mask", "n_per_mask": 63, "use": "residual-scatter reference only; high-census observations excluded", "paired_species": true},
+    "mutation_clades": ["Birds", "Fish"]
+  },
+  "source_inputs": {
+    "primary_frames": "Stage 1 load_primary and _corrected_current_primary (exact audited primary pi_total, Nc, clade)",
+    "mutation_calibration": "analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv rows parameter=mutation_per_generation for Birds and Fish",
+    "mutation_species": "analysis/plateau_effective_sampling/stage1_neutral_mutation_species.tsv (deduplicated 12 bird/fish species)",
+    "window_precision": "analysis/plateau_effective_sampling/stage1_window_precision.tsv (Stage 1 log10_var_total per species/mask, descriptive proxy)",
+    "census_intervals": "analysis/plateau_target/census_intervals.tsv (available low/high endpoints; only 2/9 high species)",
+    "phylogeny": "results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk (official pruned tree; named key matching as in Stage 1)"
+  },
+  "transform": {
+    "H": "Stage 1 primary pi_total",
+    "theta": "H/(1-4*H/3)",
+    "Y": "log10(theta/4) = log10(H/(4*(1-4*H/3)))",
+    "X": "log10(census_nc)",
+    "X0": "median X over the high_primary (Nc>=1e9) species; same species/composition in both masks",
+    "mutation_adjustment": "Y_adj = Y - log10(mu_clade), with mu_clade equal to the bird or fish clade geometric mean mutation rate from the tracked Stage 1 calibration",
+    "range_guard": "require 0 < H < 0.75 and finite positive Nc; report exclusions if any"
+  },
+  "model": {
+    "equation": "Y_adj = a + beta*(X-X0) + epsilon",
+    "shared_location": "at fixed beta and analysis subset, a_beta = mean_high(Y_adj - beta*(X-X0)); no species-specific fitted Ne anywhere",
+    "beta_grid": [-0.5, 0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
+    "beta_primary_candidates": [0.0, 0.25, 0.5, 0.75, 1.0],
+    "beta_interpretation": "beta=1 constant proportional Ne (Ne proportional Nc); beta=0 complete compensation of census term; intermediate values fractional Ne scaling; negative or >1 are prespecified sensitivity beyond endpoints",
+    "scatter_reference": {
+      "name": "sigma_ref_pooled_lower_birds_fish",
+      "estimation": "average paired-mask Y_adj per lower-reference species (one row per species), OLS fit Y_adj = c + gamma*X with free slope, sigma_ref = residual SD with ddof=2",
+      "noncontracting": "estimated solely from eligible lower-census birds/fish; no high-census diversity or scatter used; not called an evolutionary neutral calibration",
+      "assumptions": ["lower-census residual dispersion approximates evolutionary log10 dispersion after linear census trend and clade mutation adjustment", "paired masks averaged per species to avoid mask pseudoreplication", "OLS linear trend is nuisance; no measurement-error subtraction", "reference may be influenced by demography, selection or observation error"]
+    },
+    "sigma_grid": {
+      "fixed_values": [0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50],
+      "multipliers_of_sigma_ref": [0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
+      "primary": "sigma_ref_pooled_lower_birds_fish",
+      "rule": "deduplicated sorted union of fixed values, sigma_ref, and sigma_ref*multipliers; each row records source and is_primary"
+    }
+  },
+  "observed_statistics": {
+    "by_mask_threshold": true,
+    "slope": "OLS slope of Y_adj on X in the high subset; intercept, classical SE, R^2",
+    "levels": ["mean_H", "median_H", "mean_log10_H", "mean_Y_adj", "mean_log10_mu_clade", "a_beta for each beta"],
+    "dispersions": ["log10_H_sd (ddof=1)", "absolute_H_sd (ddof=1)", "log10_H_range", "H_min", "H_max"],
+    "residual_sd": "for each beta: sample SD (ddof=1) of Y_adj - a_beta - beta*(X-X0), where a_beta matches the high-subset mean",
+    "upper_edge_statistic": {
+      "definition": "Stage 1 scalar additive-shift edge statistic: shift = mean(H_high)-mean(H_lower_reference); upper_ref = max(H_lower_reference)+shift; lower_ref = min(H_lower_reference)+shift; shortfall=1-max(H_high)/upper_ref; elevation=min(H_high)/lower_ref-1; T_edge=min(shortfall,elevation); range_ratio=(max(H_high)-min(H_high))/(upper_ref-lower_ref)",
+      "decision": "upper_edge_supported if simulation lower-tail p=(1+#{T_sim>=T_obs})/(B+1) <= 0.05 and range_ratio <= 0.95; report components"
+    },
+    "leave_one_species_out": "recompute slope and residual_sd(beta=1,beta=0) deleting each high species in turn; report min/max"
+  },
+  "mutation_calibration": {
+    "primary": "bird/fish clade geometric means from Stage 1 deduplicated species table; no mammal/reptile rates enter Stage 2 high-census analysis",
+    "sensitivity_scenarios": {
+      "baseline": "zero log10 shift for both clades",
+      "bird_plus_fish_minus_1se": "shift bird log10 mu by +sd_bird/sqrt(7), fish by -sd_fish/sqrt(5)",
+      "bird_minus_fish_plus_1se": "shift bird log10 mu by -sd_bird/sqrt(7), fish by +sd_fish/sqrt(5)",
+      "bird_plus_1sd": "shift bird log10 mu by +sd_bird, fish unchanged",
+      "fish_plus_1sd": "shift fish log10 mu by +sd_fish, bird unchanged",
+      "bird_minus_1sd": "shift bird log10 mu by -sd_bird, fish unchanged",
+      "fish_minus_1sd": "shift fish log10 mu by -sd_fish, bird unchanged"
+    },
+    "note": "common clade shifts are absorbed by shared location; differential bird/fish shifts probe calibration sensitivity; all labeled scenarios"
+  },
+  "observation_uncertainty": {
+    "source": "Stage 1 stage1_window_precision.tsv per-species log10_var_total for high species/mask",
+    "modes": ["zero", "stage1_proxy"],
+    "treatment": "obs_var_i = 0 for zero; obs_var_i = Stage 1 log10_var_total for stage1_proxy (0 if missing with flag); total simulated residual variance per species = sigma_evolution^2 + obs_var_i; observed raw residual SD and observation-adjusted SD = sqrt(max(residual_var - mean(obs_var_i), 0)) reported separately",
+    "status": "Stage 1 partial-support measurement proxy is a scenario assumption, not an established lower bound or exact measurement variance"
+  },
+  "census_uncertainty": {
+    "intervals": "archived low/high endpoints where available; only 2/9 high species have intervals",
+    "endpoint_sensitivity": "recompute observed slope and residual SD with high-census Nc set to low endpoints, high endpoints, and log-midpoint for interval species; report all other species unchanged",
+    "simulation_propagation": "scenario draws log-uniform Nc within [low,high] for interval species only, others fixed; label 7/9 high species without interval propagation",
+    "assumption": "interval endpoint substitution is exploratory and not a causal census correction"
+  },
+  "phylogeny_sensitivity": {
+    "method": "R ape named-tip phylogenetic independent contrasts / PGLS of Y_adj on X on the minimum subtree of high-census taxa; species keys matched to official tree as in Stage 1",
+    "report": "slope, residual SD, n contrasts, and sensitivity of beta_hat when phylogenetic covariance is allowed (if estimable with n=9); exploratory given small clade sample",
+    "status": "sensitivity only; not used to define primary compatibility because high-census taxa are few and phylogeny is not a substitute for demographic history"
+  },
+  "technical_sensitivity": {
+    "mask_pairing": "report both masks separately; paired-mask simulation correlation rho_mask estimated from lower-reference paired residual correlation, clipped to [0,1], fallback 0 if nonfinite; shared and mask-specific normal components preserve pairing",
+    "paired_mask_statistics": "report mask differences in observed slope, residual SD, log/absolute spread and T_edge",
+    "leave_one_out": "high-species jackknife per mask/threshold",
+    "mask_reestimation_and_source": "Stage 1 sensitivity tables retained as context only; not new independent replicates"
+  },
+  "simulation": {
+    "seed_main": 20261227,
+    "B_main": 5000,
+    "seed_validation": 20261228,
+    "B_validation": 2000,
+    "simulation_design": "for each mask, threshold, beta, sigma, mutation scenario and obs_uncertainty mode, preserve fixed observed Nc/clade composition and nested subsets; draw paired-mask centered innovations from bivariate normal with correlation rho_mask and marginal variance sigma^2; draw independent observation noise with variance obs_var_i when obs_mode=stage1_proxy; construct Y_sim with shared location matching observed high-subset mean Y_adj, and apply the same beta fit/location adjustment and statistics to every replicate",
+    "statistics_each_replicate": ["slope_ols", "residual_sd_beta", "log10_H_sd", "absolute_H_sd", "upper_edge_T", "shortfall", "elevation", "range_ratio", "mean_H", "median_H", "max_H", "min_H", "a_beta"],
+    "simulation_uncertainty": "report Monte Carlo SE for tail probabilities and quantile interval endpoints; independent validation controls"
+  },
+  "compatibility_decision_rules": {
+    "core_statistics": ["slope_ols", "residual_sd_beta", "log10_H_sd", "absolute_H_sd", "upper_edge_T"],
+    "per_statistic_rule": "empirical two-sided p = min(1, 2*min((1+#{sim<=obs})/(B+1), (1+#{sim>=obs})/(B+1))); inside_95 = [q025,q975] contains observed; report p_low/p_high/p_two",
+    "joint_compatibility": "all five core statistics lie inside 95% central simulation intervals (equivalently per-statistic two-sided p>=0.05 with finite simulation intervals)",
+    "supported_region": "report every (mask, threshold, beta, sigma, mutation scenario, obs_mode) compatible flag; beta_supported_set and sigma_supported_set per reference scenario; no interpolation beyond grid",
+    "minimum_compensation": "if beta=1 is not jointly compatible, beta_upper_supported = largest jointly compatible beta (NaN if none); minimum compensation fraction = 1-beta_upper_supported; log10 Ne contraction over high X span = (1-beta_upper_supported)*(maxX-minX); multiplicative contraction = 10^that; if beta=1 compatible compensation zero; also report observed residual_sd(beta=1) relative to sigma_ref and minimum additional sigma grid value compatible with beta=1",
+    "power_and_calibration": "independent validation simulations at true beta in {0,0.5,1} and sigma_ref, obs_mode zero/stage1_proxy: report marginal and joint false-rejection/false-support rates, power to reject beta=1 at true beta 0/0.25/0.5/0.75, and Monte Carlo uncertainty; no outcome-dependent thresholds",
+    "upper_edge": "report observed T_edge, simulation quantiles, lower-tail p and range_ratio; supported flag as above; distinguish finite-range compression from asymptotic ceiling",
+    "non_identifiability_rule": "if multiple beta/sigma scenarios are jointly compatible or beta=1 cannot be separated from alternatives within validation power, report non-identifiability rather than selecting a single mechanism"
+  },
+  "outputs_required": [
+    "stage2_cohorts.tsv",
+    "stage2_observed_stats.tsv",
+    "stage2_model_compatibility.tsv",
+    "stage2_beta_scatter_region.tsv",
+    "stage2_mutation_sensitivity.tsv",
+    "stage2_observation_uncertainty.tsv",
+    "stage2_census_interval_sensitivity.tsv",
+    "stage2_phylogeny_sensitivity.tsv",
+    "stage2_technical_sensitivity.tsv",
+    "stage2_simulation_validation.tsv",
+    "stage2_simulation_diagnostics.tsv",
+    "stage2_upper_edge.tsv",
+    "stage2_validation.json"
+  ],
+  "claim_boundaries": [
+    "Both masks and both high-census thresholds are exploratory previously inspected subsets; not newly independent confirmation",
+    "No species-specific fitted Ne; shared location adjustment matches high-census transformed level",
+    "Failure of beta=1 or low-scatter scenarios rejects specified model scenarios, not all neutral demography or biological feasibility",
+    "Results constrain Ne*mu scaling and residual scatter; they do not identify linked selection, mutation feedback, reproductive skew or gBGC causally",
+    "Finite-range compression over observed Nc is distinct from an asymptotic ceiling",
+    "Missing species-specific recombination maps, historical demography/Ne trajectories, and census intervals for 7/9 high species are explicit limitations and scenario assumptions; no independent evolutionary calibration claim"
+  ]
+}
