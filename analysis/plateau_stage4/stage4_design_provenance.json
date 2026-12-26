@@ -1,0 +1,16 @@
+{
+  "stage": 4,
+  "current_frozen_design": "analysis/plateau_stage4/stage4_design.json",
+  "current_frozen_design_sha256": "a56230f9fe25a5ee170439721450e0c88e21f631f11f273ca387264e3d1278a2",
+  "prepilot_reconstructed_design": "analysis/plateau_stage4/stage4_design_prepilot_reconstructed.json",
+  "prepilot_reconstructed_design_sha256": "8cb32e3778f76156506e50bb77fec4af0021acf41b42f45de6e2776214b9e322",
+  "provenance_statement": "The Stage 4 protocol was written in the working tree before the full Stage 4 run. A single-fold implementation check then showed the initially drafted Gauss-Hermite marginal-integration rule failed (max error 0.0148); before the full Stage 4 pipeline/outcome analysis, integration_check.method was replaced by transition-centred composite Gauss-Legendre and fallback_note was added. No aggregate Stage 4 outcome was examined before this numerical fallback. The prepilot file here is a faithful reconstruction of the design-creation text, not an independently timestamped or separately committed pre-pilot artifact; that provenance limitation is acknowledged.",
+  "frozen_items_unchanged_by_fallback": [
+    "diagnostic estimands",
+    "inner census split (75th percentile; min support 40/15; OLS through origin; fallback gamma=0)",
+    "uncertainty procedure (B=500 paired bootstrap, seed 20261232)",
+    "relative numerical tolerance 5e-4",
+    "comparison margins and decision rules"
+  ],
+  "limitation": "Only current_frozen_design is directly preserved in commit history; prepilot_reconstructed_design is reconstructed and cannot independently prove the original timestamp."
+}

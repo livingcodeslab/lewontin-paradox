@@ -115,7 +115,12 @@ check); the final frozen fallback uses transition-centred composite
 Gauss-Legendre panels (order 12, convergence checked against order 8) over
 `Z_T`, independent of the Stage 3 conditional-on-`Z_p` forecast engine. All
 frozen estimands, splits, margins, tolerances and decision rules were unchanged
-by this numerical fallback.
+by this numerical fallback. Freeze provenance is recorded in
+`analysis/plateau_stage4/stage4_design_provenance.json`: the current design
+SHA-256 is recorded, the pre-pilot design text is reconstructed in
+`stage4_design_prepilot_reconstructed.json`, and the limitation that the
+original pre-pilot file was not separately committed before the numerical
+fallback is explicitly acknowledged.
 
 The favourability rule is deliberately strict: in both masks and in both
 primary regions (`extrapolating` and each mask's `Nc>=1e7` threshold
@@ -141,7 +146,12 @@ correction. Failure yields a negative or inconclusive verdict.
   all predicted quantiles are nonnegative, nondecreasing, and components never
   exceed total (maximum excess `0.0`);
 * baseline reconciliation to the Stage 3 fold-score table across 1,032 rows has
-  maximum absolute error `1.11e-16`.
+  maximum absolute error `1.11e-16`;
+* paired-bootstrap regression checks recompute every equal-fold and
+  observation-pooled point estimate from fold-level contrasts and match all
+  360 equal-fold rows to `1e-12`; the remaining 186 zero-width equal-fold
+  intervals are restricted to constant-difference rows (chiefly unchanged
+  total predictions), not the previously broken split/group-degenerate lookup.
 
 All 30 outer training sets yielded an admissible inner split (no fallback).
 Inner-training `n` ranges `56–192`, inner-forward `n` `19–64`. Estimated slopes
@@ -216,10 +226,11 @@ current-PAF and improves pooled coverage by `+4.41` and `+2.03` points
 (paired bootstrap q95 loss differences `-2.7e-5` CI `[-4.9e-5,-0.8e-5]` and
 `-1.1e-5` `[-2.0e-5,-0.2e-5]`; coverage differences `+0.0441` `[0.0186,0.0678]`
 and `+0.0203` `[0.0068,0.0373]`). These gains do not reproduce in the
-threshold holdout: there the correction worsens loss by `+4.56%/+6.32%`
-(q95) and gives coverage difference `-0.0092` legacy `[ -0.0275,0.0000]` and
-`0.0000` current (`paired_uncertainty.tsv`); the bootstrap intervals for loss
-exclude zero harm. Against `held_T`, correction worsens loss in every primary
+threshold holdout: there the correction worsens q90/q95 loss by
+`+4.56%/+6.48%` (legacy) and `+4.68%/+6.32%` (current-PAF), and gives coverage
+difference `-0.0092` legacy `[-0.0275,0.0000]` and `0.0000` current
+(`paired_uncertainty.tsv`); the bootstrap intervals for pooled loss exclude
+zero harm. Against `held_T`, correction worsens loss in every primary
 region/mask/aggregation, e.g. legacy threshold q95 `+0.000087` (CI
 `[0.000039,0.000144]` pooled) and coverage `-0.0459` `[-0.0826,-0.0092]`.
 Six-quantile `pi_co` mean loss is also worse under the correction in
@@ -255,6 +266,16 @@ in the extrapolating sets. The observation-pooled extrapolating comparison
 alone shows some `pi_co` losses improving, but this is aggregation-dependent
 and does not reproduce in the threshold holdouts; it is not sufficient under
 the prespecified rule.
+
+**Rule qualification.** The frozen rule required at least one q90/q95 `pi_co`
+calibration-gap reduction of `>=0.02` and bounded loss harm (`<=0.02`), but as
+written allowed both tail losses to worsen up to 2% without requiring actual
+loss improvement. The audit-qualified strict criterion additionally requires
+at least one q90/q95 `pi_co` relative loss to be negative in every mask ×
+region × aggregation. `stage4_decision.json` records both
+`overall=negative` and `strict_overall=negative`; the strict criterion leaves
+the negative verdict unchanged, and `stage4_decision_evaluation.tsv` includes
+the strict-pass columns.
 
 Scientific conclusions:
 
@@ -297,7 +318,8 @@ outputs under `analysis/plateau_stage4/` are `stage4_inner_splits.tsv`,
 `stage4_threshold_holdout.tsv`, `stage4_paired_uncertainty.tsv`,
 `stage4_integration_checks.tsv`, `stage4_validation.json`,
 `stage4_decision_evaluation.tsv`, `stage4_decision.json`,
-`stage4_census_sensitivity_*`; reproducibility notes are in
+`stage4_census_sensitivity_*`, `stage4_design_provenance.json` and
+`stage4_design_prepilot_reconstructed.json`; reproducibility notes are in
 `analysis/plateau_stage4/README.md`, and the dialectic discovery note is
 `.pi/dialectic/runs/d-20261226T115637-574a0569/discoveries/stage-4.md`.
 `analysis/plateau_stage4_checks.py` passes all identity, integration,

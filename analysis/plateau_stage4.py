@@ -483,10 +483,11 @@ def _paired_bootstrap(results, fold_scores, six_fold_scores):
     rng = np.random.default_rng(BOOT_SEED)
     out = []
     # Quick lookup tables for fold summaries.
-    fs = {(r["mask"], r["region"], r["component"], float(r["quantile"]), r["model"]):
+    fs = {(r["mask"], r["split"], r["heldout_group"], r["region"], r["component"],
+           float(r["quantile"]), r["model"]):
           (float(r["pinball_loss"]), float(r["coverage"]), int(r["n"]))
           for _, r in fold_scores.iterrows()}
-    fs6 = {(r["mask"], r["region"], r["component"], r["model"]):
+    fs6 = {(r["mask"], r["split"], r["heldout_group"], r["region"], r["component"], r["model"]):
            (float(r["pinball_loss"]), float(r["coverage"]), int(r["n"]))
            for _, r in six_fold_scores.iterrows()}
     for mask in ["legacy_primary", "current_paf_matched"]:
@@ -568,15 +569,15 @@ def _paired_bootstrap(results, fold_scores, six_fold_scores):
                             vals_a, vals_b = [], []
                             for (mk, sp, grp), (res, idx) in zip(fold_keys, fold_blocks):
                                 if qkey == "six_quantile":
-                                    ka = (mk, region, comp, a)
-                                    kb = (mk, region, comp, b)
+                                    ka = (mk, sp, grp, region, comp, a)
+                                    kb = (mk, sp, grp, region, comp, b)
                                     va = fs6.get(ka, (np.nan, np.nan, 0))
                                     vb = fs6.get(kb, (np.nan, np.nan, 0))
                                     xa = va[ia] if ia == 0 else va[1]
                                     xb = vb[ia] if ia == 0 else vb[1]
                                 else:
-                                    ka = (mk, region, comp, float(qkey), a)
-                                    kb = (mk, region, comp, float(qkey), b)
+                                    ka = (mk, sp, grp, region, comp, float(qkey), a)
+                                    kb = (mk, sp, grp, region, comp, float(qkey), b)
                                     va = fs.get(ka, (np.nan, np.nan, 0))
                                     vb = fs.get(kb, (np.nan, np.nan, 0))
                                     xa = va[ia] if ia == 0 else va[1]
@@ -773,6 +774,8 @@ def _decision_evaluation(region_summary: pd.DataFrame):
                         ))
                     calib_ok = bool(any(np.isfinite(g) and g >= 0.02 for g in gap_red) and
                                     all(np.isfinite(x) and x <= 0.02 for x in rel_loss))
+                    any_loss_improve = bool(any(np.isfinite(x) and x < 0.0 for x in rel_loss))
+                    strict_calib_ok = bool(calib_ok and any_loss_improve)
                     # Component harm guard for pi_ch and pi_total q90/q95.
                     guard_ok = True
                     guard_details = {}
@@ -807,6 +810,8 @@ def _decision_evaluation(region_summary: pd.DataFrame):
                         pi_co_loss_rel_q90=float(rel_loss[0]) if np.isfinite(rel_loss[0]) else np.nan,
                         pi_co_loss_rel_q95=float(rel_loss[1]) if np.isfinite(rel_loss[1]) else np.nan,
                         calibration_pass=calib_ok, component_guard_pass=guard_ok,
+                        pi_co_any_loss_improvement=any_loss_improve,
+                        strict_calibration_loss_pass=strict_calib_ok,
                         guard_details=json.dumps(guard_details),
                     ))
     ev = pd.DataFrame(eval_rows)
@@ -829,25 +834,42 @@ def _decision_evaluation(region_summary: pd.DataFrame):
                 dec = "negative_calibration_and_component_harm"
             else:
                 dec = "negative_calibration_not_met"
+            strict_calib_all = bool(sub["strict_calibration_loss_pass"].all())
+            if strict_calib_all and guard_all:
+                strict_dec = "favor_correction"
+            elif strict_calib_all and not guard_all:
+                strict_dec = "inconclusive_component_harm"
+            elif (not strict_calib_all) and (not guard_all):
+                strict_dec = "negative_calibration_and_component_harm"
+            else:
+                strict_dec = "negative_calibration_not_met"
             decisions[comparator][agg] = dict(
                 decision=dec, calibration_pass_all=calib_all,
                 component_guard_pass_all=guard_all,
+                strict_decision=strict_dec,
+                strict_calibration_loss_pass_all=strict_calib_all,
                 n_mask_region=int(len(sub)))
     # Overall pre-specified primary comparator continuing_growth requires both
     # aggregations to favor before favoring.
     prim = decisions.get("continuing_growth", {})
     vals = [prim.get(a, {}).get("decision", "undefined")
             for a in ("equal_fold_mean", "observation_pooled")]
-    if all(v == "favor_correction" for v in vals):
-        overall = "favor_correction"
-    elif all(v.startswith("negative") for v in vals):
-        overall = "negative"
-    elif any(v == "favor_correction" for v in vals) or any("inconclusive" in v for v in vals):
-        overall = "inconclusive"
-    else:
-        overall = "negative"
+    strict_vals = [prim.get(a, {}).get("strict_decision", "undefined")
+                   for a in ("equal_fold_mean", "observation_pooled")]
+    def _overall(vals):
+        if all(v == "favor_correction" for v in vals):
+            return "favor_correction"
+        if all(str(v).startswith("negative") for v in vals):
+            return "negative"
+        if any(v == "favor_correction" for v in vals) or any("inconclusive" in str(v) for v in vals):
+            return "inconclusive"
+        return "negative"
+    overall = _overall(vals)
+    strict_overall = _overall(strict_vals)
     out = dict(comparator="continuing_growth", per_aggregation=decisions,
                overall=overall,
+               strict_overall=strict_overall,
+               rule_qualification="The frozen rule required at least one q90/q95 pi_co calibration-gap reduction >=0.02 and bounded loss harm <=0.02, but as written allowed both tail losses to worsen up to 2% without requiring an actual loss improvement. The strict_decision and strict_overall fields add the objective-consistent requirement that at least one q90/q95 pi_co relative loss be <0 in every mask x region x aggregation; the negative verdict is unchanged.",
                rule_note="Primary favor decision requires calibration and component-guard criteria to pass in both masks and both primary regions under both equal-fold and observation-pooled aggregations; held_T comparator reported separately.")
     (OUT / "stage4_decision.json").write_text(json.dumps(out, indent=2))
     return ev, out

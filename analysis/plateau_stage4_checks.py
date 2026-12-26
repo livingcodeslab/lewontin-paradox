@@ -112,6 +112,47 @@ def main():
     assert br["loss_abs_diff"].max() <= 1e-10
     assert br["coverage_abs_diff"].max() <= 1e-10
 
+    # Paired-bootstrap regression checks against fold-level contrasts.
+    pu = pd.read_csv(OUT / "stage4_paired_uncertainty.tsv", sep="\t")
+    fs = pd.read_csv(OUT / "stage4_fold_scores.tsv", sep="\t")
+    s6 = pd.read_csv(OUT / "stage4_six_quantile_fold_scores.tsv", sep="\t")
+    n_zero_width = 0
+    for _, row in pu.iterrows():
+        mask, region, comp = row["mask"], row["region"], row["component"]
+        qkey = str(row["quantile_key"])
+        a, b, metric = row["model_a"], row["model_b"], row["metric"]
+        col = "pinball_loss" if metric == "loss" else "coverage"
+        if qkey == "six_quantile":
+            dd = s6[(s6["mask"] == mask) & (s6["region"] == region) & (s6["component"] == comp)]
+        else:
+            dd = fs[(fs["mask"] == mask) & (fs["region"] == region) &
+                    (fs["component"] == comp) & np.isclose(fs["quantile"], float(qkey))]
+        da = dd[dd["model"] == a].set_index(["split", "heldout_group"])[col]
+        db = dd[dd["model"] == b].set_index(["split", "heldout_group"])[col]
+        common = da.index.intersection(db.index)
+        assert len(common) == int(row["n_folds"]), (mask, region, comp, qkey, len(common), row["n_folds"])
+        diff = (da.loc[common] - db.loc[common]).to_numpy(float)
+        if row["aggregation"] == "equal_fold_mean":
+            point = float(np.mean(diff))
+            assert abs(point - float(row["point_diff"])) <= 1e-12, (mask, region, comp, qkey, a, b, metric, point, row["point_diff"])
+            if row["ci_high"] - row["ci_low"] <= 1e-15 and np.nanstd(diff) > 1e-15:
+                raise AssertionError(("zero_width_nonconstant_equal_fold", mask, region, comp, qkey, a, b, metric))
+            if row["ci_high"] - row["ci_low"] <= 1e-15:
+                n_zero_width += 1
+        else:
+            w = dd[dd["model"] == a].set_index(["split", "heldout_group"])["n"]
+            w = w.loc[common].to_numpy(float)
+            point = float(np.average(diff, weights=w))
+            assert abs(point - float(row["point_diff"])) <= 1e-12, (mask, region, comp, qkey, a, b, metric, point, row["point_diff"])
+
+    # Decision-rule qualification and strict-loss fields.
+    dec = json.loads((OUT / "stage4_decision.json").read_text())
+    assert "strict_overall" in dec and dec["overall"] == "negative"
+    ev = pd.read_csv(OUT / "stage4_decision_evaluation.tsv", sep="\t")
+    assert "pi_co_any_loss_improvement" in ev.columns
+    assert "strict_calibration_loss_pass" in ev.columns
+    assert dec["strict_overall"] == "negative"
+
     # Inner split support and recomputation of one slope.
     inspl = pd.read_csv(OUT / "stage4_inner_splits.tsv", sep="\t")
     assert np.all(inspl.inner_train_n + inspl.inner_forward_n == inspl.outer_n)
@@ -162,7 +203,7 @@ def main():
     chk.to_csv(OUT / "stage4_direct_integration_checks.tsv", sep="\t", index=False)
     assert chk.abs_error.max() <= 1e-5, chk.abs_error.max()
 
-    print("stage4 checks PASS", chk.abs_error.max())
+    print("stage4 checks PASS", chk.abs_error.max(), "equal_fold_zero_width_rows", n_zero_width)
     print(chk.to_string(index=False))
 
 

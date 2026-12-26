@@ -24,12 +24,16 @@
           "decision": "negative_calibration_and_component_harm",
           "calibration_pass_all": false,
           "component_guard_pass_all": false,
+          "strict_decision": "negative_calibration_and_component_harm",
+          "strict_calibration_loss_pass_all": false,
           "n_mask_region": 4
         },
         "observation_pooled": {
           "decision": "negative_calibration_not_met",
           "calibration_pass_all": false,
           "component_guard_pass_all": true,
+          "strict_decision": "negative_calibration_not_met",
+          "strict_calibration_loss_pass_all": false,
           "n_mask_region": 4
         }
       },
@@ -38,17 +42,23 @@
           "decision": "negative_calibration_and_component_harm",
           "calibration_pass_all": false,
           "component_guard_pass_all": false,
+          "strict_decision": "negative_calibration_and_component_harm",
+          "strict_calibration_loss_pass_all": false,
           "n_mask_region": 4
         },
         "observation_pooled": {
           "decision": "negative_calibration_and_component_harm",
           "calibration_pass_all": false,
           "component_guard_pass_all": false,
+          "strict_decision": "negative_calibration_and_component_harm",
+          "strict_calibration_loss_pass_all": false,
           "n_mask_region": 4
         }
       }
     },
     "overall": "negative",
+    "strict_overall": "negative",
+    "rule_qualification": "The frozen rule required at least one q90/q95 pi_co calibration-gap reduction >=0.02 and bounded loss harm <=0.02, but as written allowed both tail losses to worsen up to 2% without requiring an actual loss improvement. The strict_decision and strict_overall fields add the objective-consistent requirement that at least one q90/q95 pi_co relative loss be <0 in every mask x region x aggregation; the negative verdict is unchanged.",
     "rule_note": "Primary favor decision requires calibration and component-guard criteria to pass in both masks and both primary regions under both equal-fold and observation-pooled aggregations; held_T comparator reported separately."
   },
   "thresholds": {

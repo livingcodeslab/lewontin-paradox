@@ -26,7 +26,7 @@ margins and decision rules). `plateau_stage4.py` writes:
 * `stage4_integration_checks.tsv`, `stage4_validation.json`,
   `stage4_prediction_validation.tsv`, `stage4_baseline_reconciliation.tsv`;
 * `stage4_decision_evaluation.tsv`, `stage4_decision_components.tsv`,
-  `stage4_decision.json` — explicit application of the frozen decision rule.
+  `stage4_decision.json` — explicit application of the frozen decision rule plus audit-qualified strict-overall decision and fields; `stage4_design_provenance.json` and `stage4_design_prepilot_reconstructed.json` record freeze provenance and the reconstructed pre-pilot protocol.
 
 `plateau_stage4_sensitivity.py` reuses the three audited 89-interval endpoint
 fits and four cutoff fits for slope/decomposition sensitivity
