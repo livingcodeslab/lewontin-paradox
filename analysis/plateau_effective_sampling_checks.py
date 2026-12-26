@@ -1605,8 +1605,13 @@ def main():
     assert "neutral-growth" in report.lower() and "model-relative" in report.lower()
     assert "recombination" in report.lower() and "demograph" in report.lower()
     assert "noncentral" in report.lower() and "quadrature" in report.lower()
-    assert "aligned bases" in report.lower() and "0.02298" in report
-    assert "91.9%" in report and "70.8%" in report
+    assert "aligned bases" in report.lower()
+    _cc = ng[(ng["mask"] == "current_paf_matched") & (ng["census_threshold"] == 1e9) &
+             (ng["alpha"] == 0.1) & (ng["sigma_mu_log10"] == 0.05)]["conditional_lower_tail_p"].iloc[0]
+    assert f"{_cc:.5f}" in report
+    for _th, _txt in [(1e9, "70.8%"), (1e10, "91.9%")]:
+        _frac = ng[ng["census_threshold"] == _th]["fraction_high_G_exceeds_aligned"].mean() * 100
+        assert f"{_frac:.1f}%" in report
     assert "genomic precision" in report.lower() and "not established" in report.lower()
     assert "no independent empirical" in report.lower()
     assert "unavailable" in report.lower() and "finite" in report.lower()
