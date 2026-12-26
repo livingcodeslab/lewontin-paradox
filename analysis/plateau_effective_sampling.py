@@ -1627,6 +1627,56 @@ def _is_affine_circular(y, x):
     return bool(b1 > 0 and (r2 > 1.0 - 1e-12 or (r2 > 0.999999 and max_res <= 1.0)))
 
 
+def _individual_variance_sensitivity(measure):
+    rows = []
+    sigmas = [0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40]
+    for mask in ("legacy_primary", "current_paf_matched"):
+        for th in (1e9, 1e10):
+            m = measure[(measure["mask"] == mask) & (measure["group_type"] == "cumulative") &
+                        (measure["label"] == f"Nc>={th:g}")]
+            if len(m) == 0: continue
+            m = m.iloc[0]
+            obs = float(m["observed_log_var"])
+            proxy = float(m["mean_measurement_var_partial"])
+            max_ind_sd = float(np.sqrt(max(0.0, obs - proxy)))
+            for sig in sigmas:
+                latent = max(0.0, obs - proxy - sig * sig)
+                rows.append(dict(mask=mask, census_threshold=th, observed_log_var=obs,
+                                 measurement_proxy_var=proxy, sigma_individual_log10=sig,
+                                 individual_var_fraction=(sig * sig / obs if obs > 0 else np.nan),
+                                 latent_species_var=latent, latent_species_sd=float(np.sqrt(latent)),
+                                 max_sigma_individual_allowed=max_ind_sd,
+                                 note="individual deviation is unidentified; sensitivity model only, not an estimate of individual variance"))
+    return pd.DataFrame(rows)
+
+
+def _upper_edge_sensitivity(primary):
+    rows = []
+    for mask, df in primary.items():
+        h = df[df["nc"].to_numpy(float) >= 1e9]
+        low = df[(df["nc"].to_numpy(float) >= 1e7) & (df["nc"].to_numpy(float) < 1e9)]
+        if len(h) == 0 or len(low) == 0: continue
+        hp = h["pi_total"].to_numpy(float); lp = low["pi_total"].to_numpy(float)
+        shift = float(hp.mean() - lp.mean())
+        null_max = float(lp.max() + shift); null_min = float(lp.min() + shift)
+        obs_max = float(hp.max()); obs_min = float(hp.min())
+        null_range = null_max - null_min; obs_range = obs_max - obs_min
+        shortfall = 1.0 - obs_max / null_max if null_max > 0 else np.nan
+        elevation = obs_min / null_min - 1.0 if null_min > 0 else np.nan
+        range_ratio = obs_range / null_range if null_range > 0 else np.nan
+        passes = bool(shortfall >= 0.05 and elevation >= 0.05 and range_ratio <= 0.95)
+        rows.append(dict(mask=mask, high_n=len(h), lower_n=len(low),
+                         high_mean=float(hp.mean()), lower_mean=float(lp.mean()),
+                         additive_shift=shift, high_max=obs_max, high_min=obs_min,
+                         null_max=null_max, null_min=null_min,
+                         upper_edge_shortfall=float(shortfall),
+                         lower_tail_elevation=float(elevation),
+                         range_ratio=float(range_ratio),
+                         passes_criterion=passes,
+                         threshold_text="shortfall>=0.05; elevation>=0.05; range_ratio<=0.95"))
+    return pd.DataFrame(rows)
+
+
 def _forecast_evidence(primary_frames):
     pred_path = ROOT / "analysis" / "plateau_stage4" / "stage4_predictions.tsv"
     pr = pd.read_csv(pred_path, sep="\t")
@@ -1806,7 +1856,12 @@ def _eval_linked_selection(df_link, high_set):
     df = df_link[df_link["species"].isin(high_set)].copy()
     df["recombination_metric"] = pd.to_numeric(df["recombination_metric"], errors="coerce")
     df["compression_metric"] = pd.to_numeric(df["compression_metric"], errors="coerce")
-    df = df.dropna(subset=["recombination_metric", "compression_metric"])
+    if len(df) and not bool((np.isfinite(df["recombination_metric"]) &
+                             np.isfinite(df["compression_metric"])).all()):
+        out.update(passes_criterion=False, test_status="computed_criterion_not_met",
+                   decision="criterion not met: nonfinite recombination/compression measurements")
+        return out, False
+    df = df.drop_duplicates(subset=["species", "recombination_class", "recombination_metric", "compression_metric"])
     details = {}
     for sp, sub in df.groupby("species"):
         cls = sub["recombination_class"].astype(str)
@@ -1890,6 +1945,8 @@ def _eval_gbgc(df_gb, high_set):
     df = df_gb[df_gb["species"].isin(high_set)].copy()
     for c in ["conversion_exposure", "gc_changing_share", "gc_conserving_passenger_metric"]:
         df[c] = pd.to_numeric(df[c], errors="coerce")
+    df[c] if False else None
+    df = df.replace([np.inf, -np.inf], np.nan)
     df = df.dropna(subset=["conversion_exposure", "gc_changing_share", "gc_conserving_passenger_metric"])
     # Deduplicate identical observations so row duplication cannot alter aggregation.
     df = df.drop_duplicates(subset=["species", "conversion_exposure", "gc_changing_share",
@@ -2016,7 +2073,7 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens, hc, registry=None
 
 def _discrimination_criteria(g, gc, hc, clade_matched, source_sens,
                              interval_sens, comp_bounds, geneal_sens, covar,
-                             qc) -> pd.DataFrame:
+                             qc, upper_edge) -> pd.DataFrame:
     """Data-evaluated discrimination tests using parsed tracked tables and QC inventory."""
     rows = []
     masks = ["legacy_primary", "current_paf_matched"]
@@ -2034,10 +2091,14 @@ def _discrimination_criteria(g, gc, hc, clade_matched, source_sens,
     int_cov = {m: float(cov_int.loc[m]) for m in masks if m in cov_int.index}
     persist_ok = _compression_persistence_criterion(
         list(comp_p.values()), list(src_p.values()), list(int_cov.values()), list(neg_frac.values()), 0.05, 0.50)
+    upper_ok = bool(len(upper_edge) == 2 and upper_edge["passes_criterion"].all())
+    persist_ok = bool(persist_ok and upper_ok)
     rows.append(dict(hypothesis="finite_range_compression_vs_extrapolation",
         executable_test="Require lower-tail p<=0.05 under reweighted/source comparators, coverage>=0.50, and no all-negative covariate residuals.",
         computed_statistic=json.dumps(dict(reweighted_clade_p=comp_p, source_matched_p=src_p,
             high_interval_coverage=int_cov, high_resid_negative_fraction=neg_frac,
+            upper_edge_metrics=upper_edge.to_dict("records"),
+            upper_edge_criterion_met=upper_ok,
             alpha=0.05, min_interval_coverage=0.50, orientation="p_le_alpha_supports_compression"), sort_keys=True),
         threshold_or_requirement="all p<=0.05; coverage>=0.50; negative fraction<1.0",
         passes_criterion=bool(persist_ok), test_status="computed",
@@ -2317,6 +2378,8 @@ def main():
     hc.to_csv(OUT / "stage1_high_census_taxa.tsv", sep="\t", index=False)
     forecast_ev = _forecast_evidence(primary)
     forecast_ev.to_csv(OUT / "stage1_forecast_evidence.tsv", sep="\t", index=False)
+    upper_edge = _upper_edge_sensitivity(primary)
+    upper_edge.to_csv(OUT / "stage1_upper_edge_sensitivity.tsv", sep="\t", index=False)
     # PSD numerical check on the largest core sequence of every supported
     # high-census direction.
     high_keys = set(zip(hc["mask"], hc["species"]))
@@ -2354,6 +2417,8 @@ def main():
     combo = pd.concat([g.assign(mask="legacy_primary"), gc.assign(mask="current_paf_matched")], ignore_index=True)
     measure = _measurement_variance(combo, species, conc)
     measure.to_csv(OUT / "stage1_measurement_variance.tsv", sep="\t", index=False)
+    indiv_sens = _individual_variance_sensitivity(measure)
+    indiv_sens.to_csv(OUT / "stage1_individual_variance_sensitivity.tsv", sep="\t", index=False)
     null = _null_concentration(g, gc)
     null.to_csv(OUT / "stage1_null_concentration.tsv", sep="\t", index=False)
     clade_matched = _clade_matched_null(g, gc)
@@ -2374,7 +2439,7 @@ def main():
     covar.to_csv(OUT / "stage1_covariate_sensitivity.tsv", sep="\t", index=False)
     discrim = _discrimination_criteria(g, gc, hc, clade_matched, source_sens,
                                        interval_sens, comp_bounds, geneal_sens,
-                                       covar, qc)
+                                       covar, qc, upper_edge)
     discrim.to_csv(OUT / "stage1_discrimination_criteria.tsv", sep="\t", index=False)
     pscale = _precision_scaling(g, gc, species)
     pscale.to_csv(OUT / "stage1_precision_scaling.tsv", sep="\t", index=False)
@@ -2651,6 +2716,9 @@ def main():
         clade_reweighted_p=[float(v) for v in clade_rew["p_le_empirical_trend"]],
         high_census_interval_coverage=[float(v) for v in interval_sens["high_1e9_interval_coverage"].unique()],
         forecast_evidence_rows=len(forecast_ev),
+        individual_variance_rows=len(indiv_sens),
+        upper_edge_rows=len(upper_edge),
+        upper_edge_pass=bool(len(upper_edge)==2 and upper_edge["passes_criterion"].all()),
         forecast_10e7_total_median_legacy=int(forecast_ev[(forecast_ev["holdout_group"]=="nc_ge_1e7")&(forecast_ev["mask"]=="legacy_primary")&(forecast_ev["census_threshold"]==1e9)&(forecast_ev["component"]=="pi_total")].n_exceed.iloc[0]) if len(forecast_ev) else None,
         rejection_scope_rows=len(rejection),
     )
@@ -2693,6 +2761,8 @@ def main():
         reproduction_instructions=bool(reproduction_ok),
         precision_scaling_complete=bool(len(pscale) > 0 and "n" in pscale.columns),
         forecast_evidence=bool(len(forecast_ev) == 16 and (forecast_ev["n_high"] > 0).all()),
+        individual_variance_sensitivity=bool(len(indiv_sens)==32 and (indiv_sens["latent_species_sd"]>=0).all()),
+        upper_edge_sensitivity=bool(len(upper_edge)==2 and upper_edge["passes_criterion"].all()),
     )
     (OUT / "stage1_validation.json").write_text(json.dumps(val, indent=2))
     print(json.dumps(val, indent=2))

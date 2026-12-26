@@ -103,5 +103,7 @@
   "v23_freeze_time_utc": "2026-12-26T20:11:53Z",
   "v23_status": "Revision 23 was prospectively frozen at 2026-12-26T20:11:53Z, executed, and independently audited; auditor identified unauthenticated dedup metadata flags true vs yes and nonfinite demographic input LinAlgError, and weak regression tests.",
   "v24_freeze_time_utc": "2026-12-26T20:16:23Z",
-  "v24_status": "Revision 24 prospectively freezes boolean/flag canonicalization, hashing of all authenticated dedup/scoring metadata columns, finite demographic filtering, and complete-evaluator heterogeneous-duplicate/flag tests with lineage validity and decision invariance."
+  "v24_status": "Revision 24 was prospectively frozen at 2026-12-26T20:16:23Z, executed, and independently audited; auditor identified missing individual variance sensitivity, linked/gBGC invalid duplicate/infinite evidence, and incomplete upper-edge/lower-tail criterion.",
+  "v25_freeze_time_utc": "2026-12-26T20:23:12Z",
+  "v25_status": "Revision 25 prospectively freezes individual-variance hierarchical sensitivity, finite/deduplicated linked-selection and gBGC evidence requirements, and additive-shift upper-edge/lower-tail depletion sensitivity with explicit thresholds."
 }

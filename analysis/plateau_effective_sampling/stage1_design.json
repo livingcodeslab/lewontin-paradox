@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "prospective revision 24 freeze for canonical boolean flags, authenticated dedup columns in hashes, finite demographic filtering and complete-evaluator invariance tests",
+  "frozen_before": "prospective revision 25 freeze for individual-variance sensitivity, finite/dedup mechanism evidence and upper-edge/lower-tail depletion criteria",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -241,7 +241,10 @@
     "species_phi": "assert species rows contain formula phi_break_s=(obs_group-t_s)/g_s and separate group_phi_break_even",
     "rejection_evidence": "report includes flexible comparator contracting spread, 29/30 GC-conserving loss deterioration and 9/9 total-median/5/5 GC-conserving q95 exceedances",
     "forecast": "programmatically compute Stage4 exceedances for nc_ge_1e7 and nc_ge_1e6 holdouts and report qualification",
-    "lineage": "require tracked registry row matching lineage_id, source_type, source_reference with excluded diversity inputs plus matching artifact_path sha256 and canonical estimate_sha256; passed-in registry DataFrames cannot authorize"
+    "lineage": "require tracked registry row matching lineage_id, source_type, source_reference with excluded diversity inputs plus matching artifact_path sha256 and canonical estimate_sha256; passed-in registry DataFrames cannot authorize",
+    "individual_variance": "assert table has sigma grid/max allowed and latent SD across both masks/thresholds; report no individual effect estimate",
+    "upper_edge": "assert additive-shift metrics and criterion computed for both masks; report thresholds and values",
+    "mechanism_finite_dedup": "assert linked selection deduplicates exact rows and rejects nonfinite metrics; gBGC requires finite passenger/exposure/share values"
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -271,6 +274,7 @@
       "stage1_design_v21_superseded.json",
       "stage1_design_v22_superseded.json",
       "stage1_design_v23_superseded.json",
+      "stage1_design_v24_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -281,6 +285,7 @@
       "stage1_forecast_evidence.tsv",
       "stage1_genealogical_sensitivity.tsv",
       "stage1_high_census_taxa.tsv",
+      "stage1_individual_variance_sensitivity.tsv",
       "stage1_interval_sensitivity.tsv",
       "stage1_mask_reestimation_sensitivity.tsv",
       "stage1_measurement_variance.tsv",
@@ -295,6 +300,7 @@
       "stage1_required_windows.tsv",
       "stage1_source_sensitivity.tsv",
       "stage1_spatial_psd_checks.tsv",
+      "stage1_upper_edge_sensitivity.tsv",
       "stage1_validation.json",
       "stage1_window_direction_precision.tsv",
       "stage1_window_lag_sensitivity.tsv",
@@ -308,8 +314,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 24,
-  "revision_reason": "Auditor at 0befb88 identified flag true-to-yes dedup reversal, infinite demographic census LinAlgError, and insufficient regression assertions. Revision 24 fixes all.",
+  "revision": 25,
+  "revision_reason": "Auditor at d809b2e identified absent individual variance model, duplicate/infinite mechanism evidence acceptance, and incomplete upper-edge distinction. Revision 25 adds explicit sensitivity/model outputs and hardened criteria.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",
@@ -407,5 +413,7 @@
       "executable_text": "assumption-qualified G=min(B_eff,max(1,4NeM)) and predicted<=observed variance in all four groups"
     },
     "mechanism_data_rule": "A criterion may pass only after parsing a tracked table with required numeric columns and sufficient high-census species coverage; existence of a matching filename or unvalidated metadata column name never passes."
-  }
+  },
+  "individual_variance_model": "Hierarchical sensitivity: Var_obs = Var_species_latent + Var_individual + Var_proxy(genomic+technical). Without repeated individuals, sigma_ind is unidentified; report sigma_ind grid 0,0.05,0.10,0.15,0.20,0.25,0.30,0.40 log10 units and max sigma_ind allowed before latent species variance reaches zero, for Nc>=1e9 and >=1e10 both masks; report latent species SD and individual fraction. This is an explicit sensitivity model, not an individual-effect estimate.",
+  "upper_edge_model": "Construct additive-shift null preserving observed high mean and lower-census absolute SD (rising mean + constant absolute dispersion alternative). Require high max shortfall >=0.05 vs null max, high min elevation >=0.05 vs null min, and high absolute range <=0.95 of null range for upper-edge/lower-tail depletion; report both masks and thresholds."
 }

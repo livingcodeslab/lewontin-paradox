@@ -859,6 +859,20 @@ def main():
                    dict(species=high_sp_list[0], recombination_class="high", recombination_metric=2.0, compression_metric=1.0)]
     paired_st, paired_ok = ses._eval_linked_selection(pd.DataFrame(paired_rows), high_set_checks)
     assert paired_ok is True and paired_st["n_high_species_with_both_low_high_classes"] == 1
+    # Duplicating one of heterogeneous observations must not reverse a failed contrast.
+    failed = pd.DataFrame([
+        dict(species=high_sp_list[0], recombination_class="low", recombination_metric=1.0, compression_metric=1.0),
+        dict(species=high_sp_list[0], recombination_class="low", recombination_metric=1.1, compression_metric=1.2),
+        dict(species=high_sp_list[0], recombination_class="high", recombination_metric=2.0, compression_metric=1.15)])
+    f1, f1_ok = ses._eval_linked_selection(failed, high_set_checks)
+    failed_dup = pd.concat([failed, pd.DataFrame([failed.iloc[0]] * 20)], ignore_index=True)
+    f2, f2_ok = ses._eval_linked_selection(failed_dup, high_set_checks)
+    assert f1_ok is False and f2_ok is False
+    assert abs(f1["paired_details"][high_sp_list[0]]["low_minus_high_compression"] -
+               f2["paired_details"][high_sp_list[0]]["low_minus_high_compression"]) <= 1e-12
+    inf_link = failed.copy(); inf_link.loc[0, "compression_metric"] = np.inf
+    _, inf_ok = ses._eval_linked_selection(inf_link, high_set_checks)
+    assert inf_ok is False
     # Genealogy calibration: small positive map/Ne fails because predicted variance > observed.
     df_gen_small = pd.DataFrame(dict(species=high_sp_list, genetic_map_length_M=[1e-6] * len(high_sp_list),
                                      Ne=[10.0] * len(high_sp_list),
@@ -983,6 +997,12 @@ def main():
         ["results/vgp500/v1/direct_conversion_exposure.tsv"],
         ["species", "conversion_exposure", "gc_changing_share", "gc_conserving_passenger_metric"])
     assert gb_missing_cols is None
+    # Four infinite passenger metrics cannot count toward nine-species coverage.
+    gb_inf = pd.DataFrame(gb_rows)
+    for i in range(4):
+        gb_inf.loc[i, "gc_conserving_passenger_metric"] = np.inf
+    inf_st, inf_ok = ses._eval_gbgc(gb_inf, high_set_checks)
+    assert inf_ok is False and inf_st["test_status"] == "computed_required_data_absent"
     assert len(ses._load_independence_registry()) == 0
     # Actual validator changed-value tests via a temporary registry loader.
     artifact = "analysis/plateau_effective_sampling/stage1_protocol_provenance.json"
@@ -1110,6 +1130,28 @@ def main():
     assert abs(gd_stat["g_break_even"]["legacy_primary|1e+09"] - 3.456348272) < 1e-6
     assert abs(gd_stat["g_break_even"]["current_paf_matched|1e+09"] - 3.062160702) < 1e-6
 
+    # Individual-level variance sensitivity and upper-edge/lower-tail depletion.
+    iv = pd.read_csv(OUT / "stage1_individual_variance_sensitivity.tsv", sep="\t")
+    assert len(iv) == 32
+    assert iv["max_sigma_individual_allowed"].notna().all()
+    for _, rr in iv.iterrows():
+        exp_lat = max(0.0, float(rr["observed_log_var"]) - float(rr["measurement_proxy_var"]) -
+                      float(rr["sigma_individual_log10"]) ** 2)
+        assert abs(float(rr["latent_species_var"]) - exp_lat) <= 1e-12
+    ue = pd.read_csv(OUT / "stage1_upper_edge_sensitivity.tsv", sep="\t")
+    assert len(ue) == 2 and ue["passes_criterion"].all()
+    for _, rr in ue.iterrows():
+        df = frames[rr["mask"]]
+        h = df[df.nc.to_numpy(float) >= 1e9]["pi_total"].to_numpy(float)
+        lo = df[(df.nc.to_numpy(float) >= 1e7) & (df.nc.to_numpy(float) < 1e9)]["pi_total"].to_numpy(float)
+        shift = float(h.mean() - lo.mean())
+        assert abs(float(rr["upper_edge_shortfall"]) -
+                   (1.0 - h.max() / (lo.max() + shift))) <= 1e-10
+        assert abs(float(rr["lower_tail_elevation"]) -
+                   (h.min() / (lo.min() + shift) - 1.0)) <= 1e-10
+        assert float(rr["range_ratio"]) <= 0.95
+        assert float(rr["upper_edge_shortfall"]) >= 0.05 and float(rr["lower_tail_elevation"]) >= 0.05
+
     # Programmatic Stage4 forecast evidence and holdout qualification.
     fe = pd.read_csv(OUT / "stage1_forecast_evidence.tsv", sep="\t")
     assert len(fe) == 16
@@ -1161,10 +1203,11 @@ def main():
     assert "prospectively" in prov["v22_status"].lower()
     assert "prospectively" in prov["v23_status"].lower()
     assert "prospectively" in prov["v24_status"].lower()
+    assert "prospectively" in prov["v25_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 24
+    assert design["revision"] == 25
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1219,15 +1262,16 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 24" in report.lower()
-    assert "canonical" in report.lower() and "boolean" in report.lower()
+    assert "revision 25" in report.lower()
+    assert "individual" in report.lower() and "upper-edge" in report.lower()
+    assert "additive" in report.lower() and "lower-tail" in report.lower()
     assert "species-specific" in report.lower() or "species-level" in report.lower()
     assert "29/30" in report
     assert "9/9" in report and "5/5" in report and "8/9" in report
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v24 effective-sampling checks PASS")
+    print("stage1 v25 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 24)
+# Stage 1 effective-sampling reproducibility (revision 25)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -79,7 +79,7 @@ high-census phylogenetic independent contrasts.
 
 ## Frozen protocol and provenance
 
-`stage1_design.json` is the frozen revision-24 protocol; v1-v23 are retained as
+`stage1_design.json` is the frozen revision-25 protocol; v1-v24 are retained as
 superseded design files. The revision-10 species-level break-even calculation
 observed at 19:03:47 UTC is documented as an inspected corrective analysis;
 revision-13 corrections were prospectively frozen before execution. Revision 13

@@ -1,4 +1,4 @@
-# Stage 1 (revision 24): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 25): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 24 is the current frozen protocol
+audit rejections. Revision 25 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 24 prospectively
+is classified as an inspected corrective analysis; revision 25 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -575,6 +575,21 @@ changes and source-label case changes preserve lineage validity, SD and
 decision; genealogy true->yes invariance and infinite demographic rejection are
 also tested.
 
+**Revision 25 individual-variance sensitivity and upper-edge depletion.**
+A hierarchical sensitivity model treats individual deviation as unidentifiable
+within the residual after genomic/technical measurement variance:
+`Var_obs = Var_species_latent + Var_individual + Var_proxy`; it reports
+latent species SD over an individual-SD grid and the maximum individual SD
+before latent variance reaches zero (`stage1_individual_variance_sensitivity.tsv`),
+without claiming an individual-effect estimate. To distinguish an upper-edge
+restriction from relative compression caused by a rising mean with constant
+absolute dispersion, `stage1_upper_edge_sensitivity.tsv` constructs an
+additive-shift null preserving the observed high mean and lower-census absolute
+SD; both masks satisfy upper-edge shortfall >=0.05, lower-tail elevation >=0.05
+and range ratio <=0.95. Linked selection now rejects nonfinite metrics and
+deduplicates exact observations; gBGC excludes infinite values before species
+aggregation.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -634,7 +649,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 24; superseded v1-v23 retained; provenance in
+(revision 25; superseded v1-v24 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
