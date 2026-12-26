@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "prospective revision 9 freeze for decomposed genomic/technical genealogical sensitivity with coalescent recombination-map parameterization, executable discrimination evaluation, distinct comparator labels/source fractions, and required-file reproduction manifest; prior audit-known values are recorded in stage1_protocol_provenance.json",
+  "frozen_before": "prospective revision 10 freeze for corrected compression criterion orientation/thresholds, species-level G genealogical sensitivity, fully data-evaluated/tracked-input discrimination criteria, per-species individual criterion and local-PSMC-free reproduction; prior auditor-known values recorded in stage1_protocol_provenance.json",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -126,7 +126,7 @@
       "lag_range_sensitivity": "compute and report DEFF/B_eff/SE_dir for L=5,10,20 Mb; primary precision fields use L=10; all directions retain the same spatial support classification based on 1..10 Mb support rule; L=20 draws pair products through 20 Mb",
       "sampling_interpretation": "B_eff is an effective number of 1 Mb core-window units under the spatial HAC variance model. It is a precision weight for spatial autocorrelation, not an estimated number of independent genealogies or ancestral histories and not an individual-representativeness correction. Spatial covariance across chromosomes and long-range genealogical correlation remain unmodeled; single-individual deviation from species mean is unidentified and is not assigned a formula or subtracted.",
       "mask_reestimation_sensitivity": "For every spatially supported direction, define blocks as the 10 Mb (seq, bin//10) blocks containing original core windows. For each block delete all raw windows in that sequence/block, re-run the exact two-compartment core classification on the remaining raw windows, recompute pi_core_dir, and form delete-block jackknife SE=(B-1)/B*sum(p_-b - mean p_-b)^2. Report compared with fixed-mask block jackknife SE and relative values. This is a descriptive sensitivity; the primary spatial HAC precision remains conditional on the original core mask.",
-      "genealogical_replication_sensitivity": "Decompose the high-census measurement proxy into genomic (within-direction spatial HAC) variance and technical (reciprocal-direction, assembly-pair) variance; hold technical variance fixed and inflate only genomic variance: Var_total(phi)=Var_technical + phi*Var_genomic, with Var_technical=Var_total_proxy-Var_genomic. Report phi grid and break-even phi=(observed_var-Var_technical)/Var_genomic, N_gene(phi)=B_eff_min/phi, and the operational coalescent parameterization C=4*Ne*M_genome (dimensionless expected recombinations per coalescent interval across the genome), N_gene(C)=min(B_eff_min, max(1,1+C)), phi(C)=B_eff_min/N_gene(C), over C grid 0.1,1,2,5,10,50,100,1000. Report C break-even where C+1=(observed_var-Var_technical)/(B_eff_min*Var_genomic)? or equivalently N_gene_break=B_eff_min*Var_genomic/(observed_var-Var_technical), C_break=N_gene_break-1. Explicitly state this is a model-relative sensitivity envelope, not an estimate of true genealogical replication; genetic map length, Ne, individual representativeness and demographic history remain unmeasured."
+      "genealogical_replication_sensitivity": "Decompose high-census measurement variance into genomic within-direction spatial HAC variance and technical reciprocal-direction/assembly variance; hold technical variance fixed and inflate only genomic variance: Var_total(phi)=Var_technical+phi*Var_genomic. For species-level sensitivity, use each high-census species's own genomic variance g_s, technical variance t_s, and B_eff_min b_s: Var_pred_s(G)=t_s + (b_s/G)*g_s for general effective genealogical units G>=1, where G is an unknown effective replication scale (recombination/population-history dependence not demonstrated or estimated). Compute group break-even from the average over high-census species: mean_s(t_s+(b_s/G)*g_s)=observed_group_var, solved as G_break=mean_s(b_s*g_s)/(observed_group_var-mean_s(t_s)) when positive. Report G grid 1,2,3,4,5,10,20,50,100,1000 and species-level G_break. Do not assume the unsupported 1+C coalescent mapping or claim true genealogical replication; independent map/Ne calibration is required to interpret G."
     },
     "mapping_coverage": "report mapped/present status and spatial support failure counts per mask",
     "measurement_variance_correction": {
@@ -156,25 +156,12 @@
       "pic_alignment_rule": "Before pic(), subset rows to the subtree tip order, assign names equal to taxon keys, and assert contrast lengths/names match; input row reversal must leave PIC slopes unchanged.",
       "compensation_bounds": "Operational neutral decomposition log10(pi)=a+b*log10(Nc)+delta_T+delta_mu fitted on the lower comparator [1e7,1e9). Report observed high residual mean/SD, mean log10 genealogical shortening relative to the unbounded trend and its multiplicative factor, pure genealogical-shortening required T SD, and mutation-ancestry covariance sensitivity: for sigma_mu grid and combined (sigma_T,sigma_mu) scenarios compute required covariance c_req=(obs_var - sigma_T^2 - sigma_mu^2)/2 and required correlation rho_req=c_req/(sigma_T*sigma_mu), feasibility |rho|<=1, and minimum sigma_mu for perfect negative covariance (sigma_T=lower SD). Label all as model-relative operational bounds, not independent calibration or biological evidence.",
       "discrimination_criteria": {
-        "implementation_rule": "Discrimination criteria must be evaluated from archived outputs/computed statistics; no hard-coded pass/fail prose. Each row must report computed statistic, threshold/data requirement, passes_criterion boolean, test_status (computed/not_testable) and decision derived from values.",
-        "evaluation_inputs": [
-          "primary frames",
-          "clade/source/interval sensitivity outputs",
-          "compensation bounds",
-          "genealogical sensitivity",
-          "phylogeny/PIC",
-          "stage3/stage4 audit artifacts",
-          "pair/assembly metadata"
+        "implementation_rule": "All discrimination rows evaluated by standalone helper functions/data checks with computed_statistic, threshold_or_requirement, passes_criterion, test_status and decision; no direct hard-coded pass/fail or unavailable constants; availability of external calibrations determined from tracked repository files only.",
+        "standalone_helpers": [
+          "_compression_persistence_criterion",
+          "_individual_replication_criterion"
         ],
-        "required_hypotheses": [
-          "finite_range_compression_vs_extrapolation",
-          "linked_selection_interference",
-          "mutation_rate_life_history_compensation",
-          "reproductive_skew_demography",
-          "repair_linked_gBGC",
-          "individual_representativeness",
-          "genealogical_replication"
-        ]
+        "tracked_inputs_only": "Demographic, mutation, recombination and conversion data availability must be evaluated from tracked repository files, never local untracked PSMC directories."
       },
       "comparator_ids": "Use distinct machine-readable comparator identifiers: all_lower_all_clades, clade_matched_Birds_Fish (unweighted), clade_proportion_reweighted, source_matched_high_groups. Report both required T SD and T SD fraction (including source-matched fraction 0.619/0.649); compensation bounds must evaluate both unweighted and reweighted clade comparators with their own identifiers."
     }
@@ -226,7 +213,12 @@
     "compensation_bounds": "assert mutation-ancestry covariance/shortening bound rows have finite required covariance/correlation where defined, feasible flags consistent with |rho|<=1, and no biological-calibration claim",
     "discrimination_criteria": "assert all hypotheses present with computed statistic/threshold/passes_criterion/test_status/decision; criteria values match source outputs; no hard-coded decision-only rows",
     "clade_interval_qualification": "assert clade counts (54/9 low vs 2/7 high), reweighted sensitivity, and high-census interval coverage counts (2/9) are reported",
-    "comparator_ids": "assert unweighted and reweighted clade comparators have distinct identifiers in required_compensation and compensation_bounds; source-matched T fraction .619/.649 reproduced"
+    "comparator_ids": "assert unweighted and reweighted clade comparators have distinct identifiers in required_compensation and compensation_bounds; source-matched T fraction .619/.649 reproduced",
+    "compression_criterion": "assert helper orientation: p=0.0001 passes and p=0.9999 fails when other conditions satisfied; thresholds frozen in design",
+    "individual_criterion": "assert criterion uses minimum across high-census species (one species with two pairs and another with one fails; all >=2 passes only with individual metadata)",
+    "discrimination_evaluated": "assert mechanism rows computed from outputs/tracked files and no local PSMC directory counting; synthetic helper tests in checks",
+    "genealogical_species_level": "assert G scenarios aggregate species-specific t_s+(b_s/G)g_s before break-even; break-even G=3.46/3.06 (C=2.46/2.06); no 1+C mapping or true genealogical claim",
+    "reproduction_tracked": "assert demographic diagnostic uses tracked files; fresh checkout with required windows reproduces counts"
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -247,6 +239,7 @@
       "stage1_design_v6_superseded.json",
       "stage1_design_v7_superseded.json",
       "stage1_design_v8_superseded.json",
+      "stage1_design_v9_superseded.json",
       "stage1_discrimination_criteria.tsv",
       "stage1_genealogical_sensitivity.tsv",
       "stage1_high_census_taxa.tsv",
@@ -277,8 +270,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 9,
-  "revision_reason": "Auditor at 5f64198 identified: genealogy sensitivity multiplied technical (reciprocal-direction) variance by phi (89.3%/88.0% of proxy), giving wrong break-even 6.97/8.59 instead of 56.71/64.15 with technical fixed, and arbitrary phi did not model recombination/population history; discrimination criteria were hard-coded prose; machine-readable compensation rows duplicated unweighted/reweighted comparator IDs and report source fraction was wrong; reproduction checks still required 1,045/1,050 directory totals despite required-only staging. Revision 9 corrects these with a decomposed genomic/technical variance model, coalescent C=4Ne*M_genome sensitivity grid, data-evaluated discrimination criteria, distinct comparator IDs and corrected source fractions, and required-file manifest/validation.",
+  "revision": 10,
+  "revision_reason": "Auditor at 4e9afdf identified: reversed compression criterion requiring p>=0.05; partly hard-coded mechanism discrimination and max-vs-min individual-replication error; species scenarios copying group-average variance/count and unsupported 1+C coalescent mapping; and local PSMC directory counting unavailable in fresh checkouts. Revision 10 corrects orientation and freezes explicit thresholds; implements standalone criterion helpers and tracked-input/data-evaluated mechanism rows; uses per-species genomic/technical variances and effective counts averaged before break-even calculation under a general effective genealogical-units G parameter; and removes local PSMC directory counting.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",
@@ -325,7 +318,39 @@
     "r": "Rscript R 4.3.3 with ape 5.8.1 and nlme 3.1.164",
     "legacy_windows": "Upstream external directory /moosefs/erikg/vgp/pri_alt/results/windowed_swdef/rows_win1/ contains 1,045 .win files; working results/vgp500/v1/windowed_1mb/ contains 1,053 entries (1,045 symlinks plus 8 local extra files). All 529 required legacy mapped direction files are present in the upstream 1,045 directory; setting VGP_LEGACY_WINDOWS to the upstream directory must pass.",
     "current_windows": "results/vgp500/v1/tract_work/windows/ contains 1,050 .win files; all 527 required mapped current direction files are present; VGP_CURRENT_WINDOWS override supported.",
-    "staging_rule": "README documents exact upstream/working archive counts as reference, but users may restore only the required mapped files; stage1_required_windows.tsv lists all 529 legacy + 527 current required direction file names. Checks validate the manifest files exist and must not require a directory total (1,045/1,050/1,053).",
+    "staging_rule": "README and stage1_required_windows.tsv list the 529 legacy + 527 current required files; checks impose no directory total. Demographic discrimination uses tracked-file inventory only (not local PSMC directories), so results reproduce from fresh checkout plus required window files.",
     "manifest": "stage1_required_windows.tsv (mask,file_name,required_for_primary)"
+  },
+  "discrimination_decision_thresholds": {
+    "finite_range_compression_vs_extrapolation": {
+      "alpha": 0.05,
+      "rule": "all reweighted and source-matched lower-tail p <= alpha; high-census interval coverage >= 0.50 in both masks; high covariate residual negative fraction < 1.0",
+      "orientation": "lower p supports compression; p=0.0001 passes and p=0.9999 fails when other conditions hold"
+    },
+    "linked_selection_interference": {
+      "min_high_species_with_tracked_recomb_map": 1,
+      "rule": "at least one high-census species has a tracked recombination map and direct low/high-recombination contrast"
+    },
+    "mutation_rate_life_history_compensation": {
+      "independent_mutation_calibration_required": true,
+      "max_abs_rho": 1.0,
+      "rule": "independent mutation calibration exists and required covariance has |rho|<=1"
+    },
+    "reproductive_skew_demography": {
+      "independent_demography_calibration_required": true,
+      "rule": "tracked independent demographic trajectories cover high-census taxa and support sublinear ancestry test"
+    },
+    "repair_linked_gBGC": {
+      "direct_conversion_exposure_required": true,
+      "rule": "tracked direct conversion-exposure/linked-passenger data exist and prior parametric corrections pass"
+    },
+    "individual_representativeness": {
+      "min_independent_individuals_per_high_species": 2,
+      "rule": "every high-census species has >=2 independent biological individuals/assemblies AND individual metadata are available (min across species, not max)"
+    },
+    "genealogical_replication": {
+      "independent_map_ne_calibration_required": true,
+      "rule": "independent map/Ne calibration identifies effective genealogical units; operational G sensitivity alone cannot pass"
+    }
   }
 }

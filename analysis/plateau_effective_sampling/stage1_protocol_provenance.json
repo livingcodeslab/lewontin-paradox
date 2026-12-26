@@ -42,5 +42,17 @@
     }
   ],
   "v9_freeze_time_utc": "2026-12-26T18:55:08Z",
-  "v9_status": "Revision 9 prospectively freezes and implements: decomposed genomic/technical phylogenetic-window sensitivity with technical variance held fixed and a coalescent recombination-map parameterization C=4Ne*M_genome; data-evaluated discrimination criteria replacing hard-coded prose; distinct comparator identifiers for unweighted vs reweighted clade comparators and explicit source fractions; and nonrestrictive required-file reproduction validation with a required-window manifest. No new coalescent/compensation values were computed before this freeze."
+  "v9_status": "Revision 9 was prospectively frozen at 2026-12-26T18:55:08Z, executed, and independently audited; auditor identified reversed compression criterion orientation, hard-coded mechanism criteria (including individual-representativeness max-vs-min error), group-copied species-level genealogy scenario, unsupported 1+C mapping, and local-PSMC reproduction dependence.",
+  "v10_pre_freeze_audit_values": [
+    {
+      "item": "species-level genomic/technical genealogy averaging",
+      "auditor_values": "break-even C 2.46 legacy / 2.06 current (G=1+C 3.46/3.06), not median-count 3.12/2.59"
+    },
+    {
+      "item": "compression criterion orientation",
+      "auditor_values": "p=0.0001 must pass and p=0.9999 fail with other criteria satisfied"
+    }
+  ],
+  "v10_freeze_time_utc": "2026-12-26T19:04:26Z",
+  "v10_status": "Revision 10 prospectively freezes and implements: corrected compression criterion requiring lower-tail p<=0.05 (explicit decision thresholds in design), fully data-evaluated mechanism discrimination using tracked inputs (no local-PSMC directory dependence), per-species individual-representativeness criterion requiring >=2 independent individuals for every high-census species, and species-level genomic/technical averaging for the genealogical sensitivity using general effective genealogical units G (removing the unsupported 1+C coalescent mapping). No new full-pipeline outputs were computed before this freeze."
 }

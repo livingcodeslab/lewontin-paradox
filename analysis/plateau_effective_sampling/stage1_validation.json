@@ -115,13 +115,21 @@
     1.6291174867383962,
     1.573885160081792
   ],
-  "genealogical_sensitivity_rows": 512,
+  "genealogical_sensitivity_rows": 576,
   "genealogical_phi_break_even": {
-    "legacy_primary|1e+09": 56.705478678550435,
-    "legacy_primary|1e+10": 42.57204942861356,
+    "legacy_primary|1e+09": 56.70547867855044,
+    "legacy_primary|1e+10": 42.57204942861355,
     "current_paf_matched|1e+09": 64.14593701497988,
-    "current_paf_matched|1e+10": 35.80594967310927
+    "current_paf_matched|1e+10": 35.80594967310926
   },
+  "genealogical_g_break_even": {
+    "legacy_primary|1e+09": 3.4563482719400724,
+    "legacy_primary|1e+10": 4.6466573858291635,
+    "current_paf_matched|1e+09": 3.0621607019418353,
+    "current_paf_matched|1e+10": 5.423870313755421
+  },
+  "compression_orientation_test": true,
+  "individual_criterion_test": true,
   "compensation_bounds_rows": 184,
   "discrimination_criteria_rows": 7,
   "clade_reweighted_p": [
@@ -158,6 +166,8 @@
     "genealogical_sensitivity": true,
     "compensation_bounds": true,
     "discrimination_criteria": true,
+    "compression_orientation_test": true,
+    "individual_criterion_test": true,
     "protocol_provenance": true,
     "reproduction_instructions": true,
     "precision_scaling_complete": true

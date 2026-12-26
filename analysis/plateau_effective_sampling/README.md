@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 9)
+# Stage 1 effective-sampling reproducibility (revision 10)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -79,18 +79,19 @@ high-census phylogenetic independent contrasts.
 
 ## Frozen protocol and provenance
 
-`stage1_design.json` is the frozen revision-9 protocol; v1-v8 are retained as
-superseded design files. Revision 6 corrective analyses and revision-7/8
+`stage1_design.json` is the frozen revision-10 protocol; v1-v9 are retained as
+superseded design files. Revision 6 corrective analyses and revision-7/8/9
 sensitivity results are documented in `stage1_protocol_provenance.json`;
-revision-9’s new analyses were prospectively frozen before execution. Revision
-9 corrects the genomic/technical variance decomposition (holding technical
-reciprocal-direction variance fixed while inflating only genomic variance),
-adds a coalescent `C=4*Ne*M_genome` sensitivity grid instead of arbitrary phi
-alone, replaces prose discrimination criteria with data-evaluated tests,
-distinguishes unweighted and reweighted clade comparator IDs, corrects the
-source-matched T-SD fraction, and makes required-file staging nonrestrictive.
+revision-10’s new analyses were prospectively frozen before execution. Revision
+10 uses species-level genomic/technical variances and a general effective
+genealogical-units G sensitivity (no unsupported coalescent scaling law),
+corrects the lower-tail persistence-criterion orientation with explicit frozen
+thresholds, replaces prose discrimination criteria with data-evaluated tests
+using tracked repository inputs only (no local PSMC directory dependence),
+requires two independent individuals for every high-census species, and keeps
+required-file staging nonrestrictive.
 
-Revision 9 includes:
+Revision 10 includes:
 
 - current-PAF precision scaling with current core-mask summary covariates
   (`stage1_current_covariate_audit.tsv`);
@@ -112,13 +113,14 @@ Revision 9 includes:
   comparator and high-census interval-coverage qualification
   (`stage1_clade_matched_null.tsv`, `stage1_interval_sensitivity.tsv`),
   all explicitly exploratory and not biological calibration;
-- decomposed genealogical-replication sensitivity holding technical variance
-  fixed while inflating genomic variance, plus coalescent
-  `C=4Ne*M_genome` scenarios (`stage1_genealogical_sensitivity.tsv`), explicitly
-  a sensitivity bound, not an estimate of true genealogical replication;
+- decomposed species-level genealogical-replication sensitivity holding
+  technical variance fixed while inflating genomic variance, with general
+  effective-units `G` scenarios (`stage1_genealogical_sensitivity.tsv`),
+  explicitly a sensitivity bound, not an estimate of true genealogical
+  replication;
 - mutation-ancestry covariance and genealogical-shortening bounds
   (`stage1_compensation_bounds.tsv`, distinct comparator IDs) and
-  data-evaluated mechanism/upper-edge discrimination tests
+  data-evaluated tracked-input mechanism/upper-edge discrimination tests
   (`stage1_discrimination_criteria.tsv`), explicitly model-relative and not
   independent biological calibration;
 - covariate residual diagnostics showing systematic negative high-census
