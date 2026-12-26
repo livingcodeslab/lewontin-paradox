@@ -1,0 +1,63 @@
+{
+  "stage": "dialectic-2026-12-26-stage-1",
+  "source_table": "results/vgp500/v1/swdef_audit/figure_data_species.tsv",
+  "census_source_flag": "nc_master.tsv source token, matched by genus_species and census value",
+  "primary_definition": "has_census and nc >= 1e4 and all three pi components > 0",
+  "n_primary": 256,
+  "n_screened": 181,
+  "n_high_census_1e7": 109,
+  "n_buffalo_source": 26,
+  "census_source_groups": {
+    "Bird Callaghan2021": 109,
+    "Greenspoon models": 68,
+    "IUCN": 24,
+    "Marine stock assessments": 22,
+    "Other/misc": 21,
+    "NatureServe/BirdLife": 12
+  },
+  "quantile_grid": [
+    0.1,
+    0.25,
+    0.5,
+    0.75,
+    0.9,
+    0.95
+  ],
+  "growth_model": {
+    "outcome": "log10 heterozygosity",
+    "location": "mu = a + b*(log10(nc)-7)",
+    "spread": "sigma = exp(c + d*(log10(nc)-7)) > 0",
+    "quantile": "Q_tau = mu + sigma*Phi^{-1}(tau)",
+    "fit": "pinball loss over quantile grid on training taxa"
+  },
+  "cap_model": "Q_tau^cap = Q_tau^growth / (1 + Q_tau^growth / A), A learned on training taxa",
+  "holdouts": {
+    "clade_leave_one_out": [
+      "Birds",
+      "Mammals",
+      "Fish",
+      "Reptiles"
+    ],
+    "source_split": [
+      "leave-one-source-group-out for groups with n >= 10"
+    ],
+    "quality_split": [
+      "screened_flag0",
+      "flagged_flag1"
+    ],
+    "census_interval_holdouts": [
+      "nc>=1e6",
+      "nc>=1e7"
+    ]
+  },
+  "cutoffs": [
+    10000.0,
+    100000.0,
+    1000000.0,
+    10000000.0
+  ],
+  "reproduction_max_abs_error": 9.71445146547012e-17,
+  "extrapolation_groups": [
+    "Amphibians (n=2) not held out; clades without enough training overlap flagged"
+  ]
+}

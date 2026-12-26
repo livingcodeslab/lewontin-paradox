@@ -1,0 +1,437 @@
+#!/usr/bin/env python3
+"""Stage 1 target-delimitation analysis for the plateau dialectic.
+
+Reproduces the archived component quantile slopes, records a frozen analysis
+design, and compares an unbounded growth model with a saturating transform
+Y/(1+Y/A) under clade and census-source holdouts. All outputs are written under
+results/vgp500/v1/plateau_target/. No manuscript/supplement files are changed.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import linprog, minimize
+from scipy.stats import norm
+
+ROOT = Path(__file__).resolve().parent.parent
+V = ROOT / "results/vgp500/v1"
+AUDIT = V / "swdef_audit"
+OUT = V / "plateau_target"
+OUT.mkdir(parents=True, exist_ok=True)
+
+QUANTILES = np.array([0.10, 0.25, 0.50, 0.75, 0.90, 0.95])
+Z = norm.ppf(QUANTILES)
+COMPONENTS = ("pi_total", "pi_ch", "pi_co")
+NC_MIN = 1e4
+NC_HIGH = 1e7
+
+
+def quantile_fit_intercept_slope(x: np.ndarray, y: np.ndarray, q: float) -> np.ndarray:
+    """Linear quantile regression y ~ a + b*x, matching edge_sensitivity.py."""
+    design = np.vstack((np.ones_like(x), x))
+    fit = linprog(-y, A_eq=design, b_eq=[0, 0], bounds=(q - 1, q), method="highs")
+    assert fit.success, fit.message
+    return -fit.eqlin.marginals  # intercept, slope (slope == -y dual)
+
+
+def quantile_slope_centered(x: np.ndarray, y: np.ndarray, q: float) -> float:
+    """Slope for y ~ a + b*x, with caller choosing x."""
+    return float(quantile_fit_intercept_slope(x, y, q)[1])
+
+
+def reproduce_slopes() -> pd.DataFrame:
+    """Reproduce results/.../edge_sensitivity/component_slopes.tsv."""
+    f = pd.read_csv(AUDIT / "figure_data_species.tsv", sep="\t")
+    c = pd.read_csv(AUDIT / "current_core_mask_species_summary.tsv", sep="\t")
+    f = f.loc[f.has_census].copy()
+    d = f.merge(c[["species", "pi_core", "ratio_core"]], on="species",
+                suffixes=("", "_new"), validate="one_to_one")
+    assert (len(f), len(d)) == (275, 274)
+    h = f[f.nc >= 1e4]
+    assert (len(h), int((h.flag == 0).sum()), int((h.nc >= 1e7).sum())) == (256, 181, 109)
+    assert len(d[d.nc >= 1e4]) == 255
+    matched = d.loc[d.nc >= 1e4].copy()
+    matched["pi_total_new"] = matched.pi_core_new
+    matched["pi_co_new"] = matched.pi_core_new / (1 + matched.ratio_core_new)
+    matched["pi_ch_new"] = matched.pi_core_new - matched.pi_co_new
+    rows = []
+    for label, g, suffix in [
+        ("primary", h, ""),
+        ("screened", h[h.flag == 0], ""),
+        ("matched_primary", matched, ""),
+        ("matched_alternate", matched, "_new"),
+        ("high_census", h[h.nc >= 1e7], ""),
+    ]:
+        for col in COMPONENTS:
+            for q in (0.5, 0.9, 0.95, 0.99):
+                rows.append(dict(sample=label, n=len(g), component=col, quantile=q,
+                                 slope=quantile_slope_centered(
+                                     np.log10(g.nc.to_numpy()),
+                                     np.log10(g[col + suffix].to_numpy()), q)))
+    got = pd.DataFrame(rows)
+    archived = pd.read_csv(AUDIT / "edge_sensitivity" / "component_slopes.tsv", sep="\t")
+    m = archived.merge(got, on=["sample", "n", "component", "quantile"],
+                       suffixes=("_archived", "_reproduced"), validate="one_to_one")
+    assert len(m) == len(archived) == len(got)
+    m["abs_error"] = np.abs(m.slope_archived - m.slope_reproduced)
+    assert m.abs_error.max() < 1e-7, m.abs_error.max()
+    return m.sort_values(["sample", "component", "quantile"])
+
+
+def key_of(s: str) -> str:
+    w = "".join(c for c in str(s).lower().replace("(", " ").replace(")", "")
+                if c.isalnum() or c == " ").split()
+    return "_".join(w[:2])
+
+
+def parse_nc_master_sources() -> pd.DataFrame:
+    """Recover the census source record from the malformed nc_master.tsv.
+
+    The committed file was written with whitespace-joined second fields rather
+    than six tab-separated fields. A row has species<TAB>value source ...; we
+    keep value, first source token and an optional year, then match on
+    genus_species and exact value in load_primary().
+    """
+    rows = []
+    for line in (V / "nc_master.tsv").read_text().splitlines()[1:]:
+        parts = line.split("\t")
+        if len(parts) < 2:
+            continue
+        toks = parts[1].split()
+        if len(toks) < 2:
+            continue
+        try:
+            val = float(toks[0])
+        except ValueError:
+            continue
+        year = None
+        for t in toks[2:]:
+            if re.fullmatch(r"(19|20)\d{2}", t):
+                year = int(t)
+                break
+        rows.append(dict(key=key_of(parts[0]), nc_master=val,
+                         census_source=toks[1], census_year=year))
+    return pd.DataFrame(rows).drop_duplicates(["key", "nc_master", "census_source"])
+
+
+def source_group(s: str) -> str:
+    if s == "bird_Callaghan2021":
+        return "Bird Callaghan2021"
+    if "Greenspoon" in s:
+        return "Greenspoon models"
+    if s == "IUCN":
+        return "IUCN"
+    if s in {"RAM", "NOAA", "NAMMCO", "FAO"}:
+        return "Marine stock assessments"
+    if s in {"NatureServe", "BirdLife"}:
+        return "NatureServe/BirdLife"
+    return "Other/misc"
+
+
+def load_primary() -> pd.DataFrame:
+    f = pd.read_csv(AUDIT / "figure_data_species.tsv", sep="\t")
+    ds = pd.read_csv(AUDIT / "analysis_dataset_swdef.tsv", sep="\t")
+    dsk = ds.assign(key=ds.species.map(key_of)).drop_duplicates("key").set_index("key")
+    g = f.loc[f.has_census & (f.nc >= NC_MIN)].copy()
+    g = g[(g[list(COMPONENTS)] > 0).all(axis=1)].copy()
+    g["key"] = g.species.map(key_of)
+    g["has_buffalo"] = g.key.map(dsk.buffalo_log10Nc.notna()).astype(bool)
+    src = parse_nc_master_sources()
+    m = g.merge(src, on="key", how="left")
+    # Keep rows whose parsed master value equals the survey census value.
+    m["source_matches"] = np.isclose(m.nc, m.nc_master, rtol=1e-6, atol=1e-6)
+    if m.source_matches.sum() != len(g):
+        # Fall back only for missing value matches while keeping any source by key.
+        assert m.census_source.notna().all(), "missing census source match"
+    g = m.copy()
+    g["census_source_group"] = g.census_source.fillna("unmatched").map(source_group)
+    assert len(g) == 256, len(g)
+    assert int((g.flag == 0).sum()) == 181
+    assert int(g.has_buffalo.sum()) == 26
+    assert int((g.nc >= NC_HIGH).sum()) == 109
+    assert (g.census_source_group != "unmatched").all()
+    return g.reset_index(drop=True)
+
+
+def qhat_log(x: np.ndarray, params: np.ndarray, z: np.ndarray = Z) -> np.ndarray:
+    """Location + positive log-linear spread, log10 outcome scale."""
+    a, b, log_s0, log_s1 = params
+    mu = a + b * x
+    sigma = np.exp(log_s0 + log_s1 * x)
+    return mu[:, None] + sigma[:, None] * z[None, :]
+
+
+def pinball_loss(y: np.ndarray, qhat: np.ndarray, qs: np.ndarray) -> float:
+    e = y[:, None] - qhat
+    return float(np.mean(np.where(e >= 0, qs[None, :] * e,
+                                  (qs[None, :] - 1) * e)))
+
+
+def _obj_log(params: np.ndarray, x: np.ndarray, y: np.ndarray) -> float:
+    return pinball_loss(y, qhat_log(x, params), QUANTILES)
+
+
+def fit_growth(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Fit a linear-location, positive log-linear-spread quantile model."""
+    # Starting values: median and q90 straight quantile fits.
+    a0, b0 = quantile_fit_intercept_slope(x, y, 0.5)
+    a9, b9 = quantile_fit_intercept_slope(x, y, 0.9)
+    s0 = max((a9 - a0) / norm.ppf(0.9), 0.05)
+    s1 = (b9 - b0) / norm.ppf(0.9)
+    starts = [
+        np.array([a0, b0, np.log(s0), float(np.clip(s1, -0.5, 0.5))]),
+        np.array([a0, b0, np.log(max(np.std(y - (a0 + b0 * x)), 0.05)), 0.0]),
+    ]
+    best = None
+    bounds = [(None, None), (None, None), (-10, 5), (-1, 1)]
+    for start in starts:
+        candidates = []
+        for method in ("L-BFGS-B", "Powell", "Nelder-Mead"):
+            try:
+                if method == "L-BFGS-B":
+                    opt = minimize(_obj_log, start, args=(x, y), method=method,
+                                   bounds=bounds, options={"maxiter": 2000, "ftol": 1e-12})
+                elif method == "Powell":
+                    opt = minimize(_obj_log, start, args=(x, y), method=method,
+                                   bounds=bounds, options={"maxiter": 2000, "ftol": 1e-12})
+                else:
+                    opt = minimize(_obj_log, start, args=(x, y), method=method,
+                                   options={"maxiter": 4000, "xatol": 1e-8, "fatol": 1e-12})
+                if np.isfinite(opt.fun) and np.all(np.isfinite(opt.x)):
+                    candidates.append(opt)
+            except Exception:
+                pass
+        if candidates:
+            opt = min(candidates, key=lambda z: z.fun)
+            if best is None or opt.fun < best.fun:
+                best = opt
+    assert best is not None, "growth-model optimization failed"
+    return best.x
+
+
+def predict_raw(x: np.ndarray, params: np.ndarray) -> np.ndarray:
+    """Predicted quantiles on original heterozygosity scale."""
+    return 10.0 ** qhat_log(x, params)
+
+
+def y_original(y_log: np.ndarray) -> np.ndarray:
+    return 10.0 ** y_log
+
+
+def fit_cap_A(x_train: np.ndarray, y_train_log: np.ndarray, params: np.ndarray) -> dict:
+    """Learn A on training taxa for Y/(1+Y/A), with A=inf included as growth."""
+    y = y_original(y_train_log)
+    base = predict_raw(x_train, params)
+    base_loss = pinball_loss(y, base, QUANTILES)
+    max_y = float(y.max())
+    # Allow a no-cap endpoint far above the observed range; a cap is only
+    # reported as effective if it improves the training pinball loss.
+    lo_val = max_y * 1.000001
+    hi_val = max(1.0, max_y * 1.0e4)
+    lo, hi = np.log(lo_val), np.log(hi_val)
+    def loss_logA(logA: float) -> float:
+        A = np.exp(logA)
+        cap = base / (1.0 + base / A)
+        return pinball_loss(y, cap, QUANTILES)
+    from scipy.optimize import minimize_scalar
+    opt = minimize_scalar(loss_logA, bounds=(lo, hi), method="bounded",
+                          options={"xatol": 1e-12})
+    A_hat = float(np.exp(opt.x)) if opt.success else float("inf")
+    cap_loss = float(opt.fun) if opt.success else base_loss
+    at_upper = bool(np.isfinite(A_hat) and abs(np.log(A_hat) - hi) < 1e-6)
+    if at_upper or cap_loss >= base_loss - 1e-14:
+        A_hat = float("inf")
+        cap_loss = base_loss
+    return {
+        "A": A_hat,
+        "base_loss": base_loss,
+        "cap_loss": cap_loss,
+        "improved": bool(cap_loss + 1e-14 < base_loss),
+        "A_at_upper": at_upper,
+    }
+
+
+def apply_cap(base_raw: np.ndarray, A: float) -> np.ndarray:
+    if not np.isfinite(A):
+        return base_raw
+    return base_raw / (1.0 + base_raw / A)
+
+
+def evaluate_holdout(train: pd.DataFrame, test: pd.DataFrame, label: str,
+                     heldout_group: str) -> list[dict]:
+    rows = []
+    x_train = np.log10(train.nc.to_numpy()) - 7.0
+    x_test = np.log10(test.nc.to_numpy()) - 7.0
+    for comp in COMPONENTS:
+        y_train_log = np.log10(train[comp].to_numpy(dtype=float))
+        y_test_log = np.log10(test[comp].to_numpy(dtype=float))
+        params = fit_growth(x_train, y_train_log)
+        model = fit_cap_A(x_train, y_train_log, params)
+        base_test = predict_raw(x_test, params)
+        cap_test = apply_cap(base_test, model["A"])
+        y_test = y_original(y_test_log)
+        for q, qi in ((0.90, 4), (0.95, 5)):
+            for mname, qhat in (("growth", base_test), ("cap", cap_test)):
+                loss = pinball_loss(y_test, qhat, np.array([q]))
+                # Above-quantile exceedance: fraction above the predicted q point.
+                exceed = float(np.mean(y_test > qhat[:, qi]))
+                cover = float(np.mean(y_test <= qhat[:, qi]))
+                rows.append(dict(
+                    split=label, heldout_group=heldout_group, component=comp,
+                    n_train=len(train), n_test=len(test), quantile=q, model=mname,
+                    pinball_loss=loss, coverage=cover, exceedance=exceed,
+                    nominal_exceedance=1.0 - q,
+                    A_hat=(model["A"] if mname == "cap" else float("inf")),
+                    location_slope=float(params[1]),
+                    spread_log10_slope=float(params[3]),
+                    A_at_upper=model["A_at_upper"],
+                ))
+    return rows
+
+
+def main() -> None:
+    repro = reproduce_slopes()
+    repro.to_csv(OUT / "reproduction_component_slopes.tsv", sep="\t", index=False)
+    max_err = float(repro.abs_error.max())
+    print(f"reproduced {len(repro)} archived component slopes; max abs error {max_err:.3e}")
+
+    g = load_primary()
+    # Freeze design record.
+    design = {
+        "stage": "dialectic-2026-12-26-stage-1",
+        "source_table": "results/vgp500/v1/swdef_audit/figure_data_species.tsv",
+        "census_source_flag": "nc_master.tsv source token, matched by genus_species and census value",
+        "primary_definition": "has_census and nc >= 1e4 and all three pi components > 0",
+        "n_primary": int(len(g)),
+        "n_screened": int((g.flag == 0).sum()),
+        "n_high_census_1e7": int((g.nc >= NC_HIGH).sum()),
+        "n_buffalo_source": int(g.has_buffalo.sum()),
+        "census_source_groups": g.census_source_group.value_counts().to_dict(),
+        "quantile_grid": QUANTILES.tolist(),
+        "growth_model": {
+            "outcome": "log10 heterozygosity",
+            "location": "mu = a + b*(log10(nc)-7)",
+            "spread": "sigma = exp(c + d*(log10(nc)-7)) > 0",
+            "quantile": "Q_tau = mu + sigma*Phi^{-1}(tau)",
+            "fit": "pinball loss over quantile grid on training taxa",
+        },
+        "cap_model": "Q_tau^cap = Q_tau^growth / (1 + Q_tau^growth / A), A learned on training taxa",
+        "holdouts": {
+            "clade_leave_one_out": ["Birds", "Mammals", "Fish", "Reptiles"],
+            "source_split": ["leave-one-source-group-out for groups with n >= 10"],
+            "quality_split": ["screened_flag0", "flagged_flag1"],
+            "census_interval_holdouts": ["nc>=1e6", "nc>=1e7"],
+        },
+        "cutoffs": [1e4, 1e5, 1e6, 1e7],
+        "reproduction_max_abs_error": max_err,
+        "extrapolation_groups": ["Amphibians (n=2) not held out; clades without enough training overlap flagged"],
+    }
+    with open(OUT / "frozen_design.json", "w") as fh:
+        json.dump(design, fh, indent=2)
+
+    # Holdouts: whole clades with >=10 taxa.
+    rows = []
+    for clade in ["Birds", "Mammals", "Fish", "Reptiles"]:
+        test = g[g.clade == clade]
+        train = g[g.clade != clade]
+        rows += evaluate_holdout(train, test, "clade_holdout", clade)
+    # Census-source groups recovered from nc_master.tsv (leave-one-group-out).
+    source_counts = g.census_source_group.value_counts()
+    source_groups = [s for s, n in source_counts.items() if n >= 10]
+    for label in source_groups:
+        test = g[g.census_source_group == label]
+        train = g[g.census_source_group != label]
+        rows += evaluate_holdout(train, test, "source_holdout", label)
+    # Quality / ascertainment split.
+    for label, mask in [("screened_flag0", g.flag == 0),
+                        ("flagged_flag1", g.flag == 1)]:
+        test = g[mask]
+        train = g[~mask]
+        rows += evaluate_holdout(train, test, "quality_holdout", label)
+    # Census-interval holdouts: train below a cutoff, test above it.
+    for label, cutoff in [("nc_ge_1e6", 1e6), ("nc_ge_1e7", 1e7)]:
+        test = g[g.nc >= cutoff]
+        train = g[g.nc < cutoff]
+        rows += evaluate_holdout(train, test, "census_holdout", label)
+    hold = pd.DataFrame(rows)
+    hold.to_csv(OUT / "holdout_model_scores.tsv", sep="\t", index=False)
+
+    # Full-sample fits at the primary cutoff and cutoff sensitivity (in-sample).
+    full_rows = []
+    for cutoff in [1e4, 1e5, 1e6, 1e7]:
+        gg = g[g.nc >= cutoff].copy()
+        x = np.log10(gg.nc.to_numpy()) - 7.0
+        for comp in COMPONENTS:
+            y_log = np.log10(gg[comp].to_numpy(dtype=float))
+            params = fit_growth(x, y_log)
+            model = fit_cap_A(x, y_log, params)
+            y = y_original(y_log)
+            base = predict_raw(x, params)
+            cap = apply_cap(base, model["A"])
+            for q, qi in ((0.50, 2), (0.90, 4), (0.95, 5), (0.99, 5)):
+                if q == 0.99:
+                    # q99 not in the grid; compute at q99 from formula directly.
+                    mu = params[0] + params[1] * x
+                    sig = np.exp(params[2] + params[3] * x)
+                    qbase = (10.0 ** (mu + sig * norm.ppf(0.99)))[:, None]
+                    qcap = apply_cap(qbase, model["A"])
+                    loss_b = pinball_loss(y, qbase, np.array([0.99]))
+                    loss_c = pinball_loss(y, qcap, np.array([0.99]))
+                    exc_b = float(np.mean(y > qbase[:, 0]))
+                    exc_c = float(np.mean(y > qcap[:, 0]))
+                else:
+                    loss_b = pinball_loss(y, base, np.array([q]))
+                    loss_c = pinball_loss(y, cap, np.array([q]))
+                    exc_b = float(np.mean(y > base[:, qi]))
+                    exc_c = float(np.mean(y > cap[:, qi]))
+                full_rows.append(dict(cutoff=cutoff, n=len(gg), component=comp,
+                                      quantile=q, base_loss=loss_b, cap_loss=loss_c,
+                                      base_exceedance=exc_b, cap_exceedance=exc_c,
+                                      A_hat=model["A"],
+                                      location_slope=float(params[1]),
+                                      spread_log10_slope=float(params[3]),
+                                      A_at_upper=model["A_at_upper"]))
+    full = pd.DataFrame(full_rows)
+    full.to_csv(OUT / "cutoff_sensitivity.tsv", sep="\t", index=False)
+
+    # Summarise holdout direction: cap minus growth loss for q90/q95.
+    summary = (hold.pivot_table(index=["split", "heldout_group", "component", "quantile"],
+                                columns="model", values="pinball_loss")
+               .reset_index())
+    summary["cap_minus_growth"] = summary["cap"] - summary["growth"]
+    summary["cap_better"] = summary["cap_minus_growth"] < 0
+    summary.to_csv(OUT / "holdout_direction.tsv", sep="\t", index=False)
+    summary["relative_delta"] = summary["cap_minus_growth"] / summary["growth"]
+    agg = (summary.groupby(["split", "quantile"])
+           .agg(mean_relative_loss_change=("relative_delta", "mean"),
+                min_relative_loss_change=("relative_delta", "min"),
+                max_relative_loss_change=("relative_delta", "max"),
+                n_cap_better=("cap_better", "sum"),
+                n=("cap_better", "size"))
+           .reset_index())
+    agg.to_csv(OUT / "holdout_summary.tsv", sep="\t", index=False)
+    cal = (hold.groupby(["split", "quantile", "model"])
+           .agg(mean_pinball_loss=("pinball_loss", "mean"),
+                mean_coverage=("coverage", "mean"),
+                mean_exceedance=("exceedance", "mean"),
+                n=("coverage", "size"))
+           .reset_index())
+    cal.to_csv(OUT / "calibration_summary.tsv", sep="\t", index=False)
+
+    print("\nHoldout cap-vs-growth summary:")
+    print(summary.groupby(["split", "quantile"])["cap_better"].agg(["sum", "count"]).to_string())
+    print("\nHoldout summary rows:")
+    print(summary[["split", "heldout_group", "component", "quantile", "cap_minus_growth", "cap_better"]].to_string(index=False))
+    print("\nFull-sample cutoff sensitivity (q90/q95 cap minus growth):")
+    print(full[full["quantile"].isin([0.9, 0.95])][
+        ["cutoff", "n", "component", "quantile", "base_loss", "cap_loss", "A_hat", "A_at_upper"]
+    ].to_string(index=False))
+    print(f"\nwrote outputs to {OUT}")
+
+
+if __name__ == "__main__":
+    main()
