@@ -202,5 +202,7 @@
   "v45_freeze_time_utc": "2026-12-26T23:15:45Z",
   "v45_status": "Prospective freeze before execution: correct theta/(1+4*theta/3) symmetric four-nucleotide prediction, separate level vs concentration, deduplicate mutation species, reconstruct calibration in checks, verify interval-derived mutation values, remove disabled assertion, clean active design/README inventory.",
   "v46_freeze_time_utc": "2026-12-26T23:22:49Z",
-  "v46_status": "Post-audit documentation and validation corrections after bdd9739; preserves v45 methodology history; fixes design counts, stale requirements, scale-appropriate tolerances, all-summary checks, combined mutation SD reconstruction, README/report contradictions, concise discovery note. No new analysis outcome; transparent corrective."
+  "v46_status": "Post-audit documentation and validation corrections after bdd9739; preserves v45 methodology history; fixes design counts, stale requirements, scale-appropriate tolerances, all-summary checks, combined mutation SD reconstruction, README/report contradictions, concise discovery note. No new analysis outcome; transparent corrective.",
+  "v47_freeze_time_utc": "2026-12-26T23:28:18Z",
+  "v47_status": "Post-audit documentation correction after 4939ace: aligns README/script protocol revision, distinguishes bird/fish deduplicated calibration from separately published mammal/reptile clade rates in report, clarifies high-census results use bird/fish only."
 }

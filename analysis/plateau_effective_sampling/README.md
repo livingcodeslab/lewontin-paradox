@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 46)
+# Stage 1 effective-sampling reproducibility (revision 47)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -79,7 +79,7 @@ high-census phylogenetic independent contrasts.
 
 ## Frozen protocol and provenance
 
-`stage1_design.json` is the frozen revision-40 protocol; v1-v39 are retained as
+`stage1_design.json` is the current revision-47 protocol; v1-v46 are retained as
 superseded design files. The revision-10 species-level break-even calculation
 observed at 19:03:47 UTC is documented as an inspected corrective analysis;
 revision-13 corrections were prospectively frozen before execution. Revision 13
@@ -187,7 +187,7 @@ corrected that to the symmetric four-nucleotide expression and deduplicated the
 mutation species table. The current revision 46 report separates these
 superseded analyses from current findings.
 
-## Current revision 46: census-proxy neutral null
+## Current revision 47: census-proxy neutral null
 
 `stage1_census_neutral_null.tsv` (per species and mask) and
 `stage1_census_neutral_null_summary.tsv` (eight group summaries) implement the

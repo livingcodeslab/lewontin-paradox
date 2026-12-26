@@ -1526,6 +1526,13 @@ def main():
     assert summ[["required_mu_four_median", "required_mu_log10_slope_vs_log10_nc",
                  "predicted_pi_four_log10_sd", "observed_pi_log10_sd"]].notna().all().all()
     assert int(obs["has_census_interval"].sum()) >= 2
+    # Calibration provenance: mammal/reptile clade rates separate from bird/fish.
+    clade_counts = avail["clade"].value_counts().to_dict()
+    assert clade_counts.get("Mammals", 0) + clade_counts.get("Reptiles", 0) == 215
+    assert clade_counts.get("Birds", 0) + clade_counts.get("Fish", 0) == 292
+    for mask in ("legacy_primary", "current_paf_matched"):
+        hc_cal = avail[(avail["mask"] == mask) & (avail["census_nc"] >= 1e9)]
+        assert set(hc_cal["clade"]) == {"Birds", "Fish"}
 
     # Programmatic Stage4 forecast evidence and holdout qualification.
     fe = pd.read_csv(OUT / "stage1_forecast_evidence.tsv", sep="\t")
@@ -1609,17 +1616,20 @@ def main():
     assert "23:10:44" in str(prov["v44_timeline"]) and "23:10:55" in str(prov["v44_timeline"])
     assert prov.get("v46_freeze_time_utc")
     assert "post-audit" in prov["v46_status"].lower()
+    assert prov.get("v47_freeze_time_utc")
+    assert "documentation" in prov["v47_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline") and prov.get("v25_timeline") and prov.get("v26_timeline")
     assert prov.get("v28_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 46
+    assert design["revision"] == 47
     assert "census_neutral_null" in design
     assert "Ne=Nc" in design["census_neutral_null"]["null"]
     assert "theta/(1+4*theta/3)" in design["census_neutral_null"]["null"]
     assert "mu_required_four" in design["census_neutral_null"]["required_parameters"]
     assert "does not assert" in design["census_neutral_null"]["claims"].lower()
     assert "7 birds, 5 fish" in design["census_neutral_null"]["calibration"]
+    assert "215 of 507" in design["census_neutral_null"]["calibration"]
     assert "8 birds" not in design["census_neutral_null"]["calibration"]
     assert "stage1_neutral_growth_sensitivity.tsv" not in design["deliverables"]["outputs"]
     assert "neutral_growth" not in design["numerical_validation"]
@@ -1678,13 +1688,15 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 46" in report.lower() and "revision 45" in report.lower() and "revision 44" in report.lower() and "revision 43" in report.lower() and "revision 42" in report.lower() and "revision 41" in report.lower() and "revision 40" in report.lower()
+    assert "revision 47" in report.lower() and "revision 46" in report.lower() and "revision 45" in report.lower() and "revision 44" in report.lower() and "revision 43" in report.lower() and "revision 42" in report.lower() and "revision 41" in report.lower() and "revision 40" in report.lower()
     assert "census-proxy" in report.lower() and "null" in report.lower()
     assert "symmetric four-nucleotide" in report.lower()
     assert "theta/(1+4*theta/3)" in report.lower()
     assert "required mutation" in report.lower()
     assert "level" in report.lower() and "concentration" in report.lower()
     assert "deduplicated" in report.lower()
+    assert "mammals and reptiles" in report.lower()
+    assert "215" in report and "use only bird/fish" in report.lower()
     assert "no independent empirical" in report.lower()
     assert "unavailable" in report.lower() and "finite" in report.lower()
     assert "raw" in report.lower() and "manifest" in report.lower()
@@ -1710,7 +1722,10 @@ def main():
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v46 effective-sampling checks PASS")
+    active_readme = (OUT / "README.md").read_text()
+    assert "revision-47 protocol" in active_readme and "revision-40 protocol" not in active_readme
+    assert "revision 47" in Path(__file__).parent.joinpath("plateau_effective_sampling.py").read_text().splitlines()[1].lower()
+    print("stage1 v47 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

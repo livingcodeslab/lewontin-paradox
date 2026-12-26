@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "post-audit corrective revision 46; provenance preserves the prospective revision 45 freeze and records revision 46 corrections transparently; no new outcomes",
+  "frozen_before": "post-audit documentation/calibration-provenance corrective revision 47; revision 45 prospective freeze history preserved; no new analysis outcomes",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -325,6 +325,7 @@
       "stage1_design_v43_superseded.json",
       "stage1_design_v44_superseded.json",
       "stage1_design_v45_superseded.json",
+      "stage1_design_v46_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -368,8 +369,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 46,
-  "revision_reason": "Auditor at bdd9739: fix active design count typo/stale grid requirements, scale-appropriate validation and all-eight-summary checks, README/report contradictions, concise discovery note.",
+  "revision": 47,
+  "revision_reason": "Auditor at 4939ace: fix README/script revision mismatch and distinguish mammal/reptile mutation-calibration sources from bird/fish species-level calibration.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",
@@ -476,7 +477,7 @@
     "null": "Ne=Nc (census size assumed unbiased proxy) with published clade mutation rate mu and symmetric four-nucleotide equilibrium theta=4*Nc*mu; H4=theta/(1+4*theta/3). Infinite-alleles theta/(1+theta) is retained only as a labelled historical diagnostic, not finite-allele prediction. Low-diversity approximation theta is reported but invalid at high theta.",
     "required_parameters": "mu_required_four=pi/(4*Nc*(1-4*pi/3)); required_ne_four=pi/(4*mu*(1-4*pi/3)); required_ne_over_nc=required_ne_four/Nc; implied census overestimate=Nc/required_ne_four; theta_required=pi/(1-4*pi/3).",
     "concentration": "Report predicted log10 diversity SD under census-proxy null alongside observed; failure of predicted levels is distinct from observed tight concentration and does not itself establish unusually tight concentration.",
-    "calibration": "Mutation species table deduplicated to one row per species (12 species: 7 birds, 5 fish; duplicate Taeniopygia guttata observations geometrically combined), clade and combined geometric means and between-species SDs used in calibration; registry lineage hashes refreshed.",
+    "calibration": "Bird and fish clade means and between-species SDs are reconstructed from deduplicated stage1_neutral_mutation_species.tsv (12 species: 7 birds, 5 fish; duplicate Taeniopygia guttata observations geometrically combined; PLOS Biology DOI:10.1371/journal.pbio.3003799). Mammals and reptiles use separately published Bergeron et al. 2023 clade means (7.97e-9 and 1.17e-8; DOI:10.1038/s41586-023-05752-y) stored in stage1_neutral_calibration.tsv; 215 of 507 calibrated predictions use mammal/reptile rates, while all high-census Nc>=1e9/Nc>=1e10 results use only bird/fish calibration; 2 amphibian species lack calibration.",
     "sensitivity": "required mutation and required Ne/Nc by species; high-census Nc>=1e9 and >=1e10; log10 slope of required mutation vs log10 Nc; archived census interval endpoints recomputed explicitly.",
     "claims": "Rejects census-proxy neutral equilibrium under published mutation calibration unless mutation rate varies by orders of magnitude approximately as 1/Nc or census overestimates Ne in matching census-dependent way. Does not assert Ne=Nc is true, prove a universal ceiling, or identify mechanism; level mismatch and concentration external to this null are separated."
   }

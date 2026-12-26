@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 1 v5 of the effective-sampling dialectic.
+"""Stage 1 revision 47 of the effective-sampling dialectic.
 
 Corrected core-masked, direction-averaged genomic precision with a positive-
 semidefinite weighted Newey-West/Bartlett spatial covariance estimator and
@@ -7,7 +7,7 @@ lag-range sensitivity, assembly-pair/reciprocal-direction measurement
 components, current-mask core-summary covariates, phylogenetic sensitivity,
 clade/covariate and empirical-trend diagnostics, and an explicit separation of
 the empirical phenomenon from prior model/correction rejections.  Protocol:
-stage1_design.json (revision 5; v1-v4 retained as superseded provenance).
+stage1_design.json (revision 47; v1-v46 retained as superseded provenance).
 """
 from __future__ import annotations
 import hashlib

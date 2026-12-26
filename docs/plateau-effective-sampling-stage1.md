@@ -1,4 +1,4 @@
-# Stage 1 (revision 46): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 47): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,8 +23,8 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 46 is the current protocol
-(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v45 are retained as
+audit rejections. Revision 47 is the current protocol
+(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v46 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
@@ -736,8 +736,8 @@ and no adjusted-CV survival claim is made.
 ## Superseded neutral-model history (revisions 40--45)
 
 Superseded revision history: revision 40, revision 41, revision 42, revision 43,
-revision 44, and revision 45 are retained only as historical protocol records;
-revision 46 is the current protocol.
+revision 44, revision 45, and revision 46 are retained only as historical protocol
+records; revision 47 is the current protocol.
 
 Revisions 40--43 explored free-Ne recombination/demography and clade-proxy
 calibration grids, including a 2,160-combination grid in the now-removed
@@ -749,11 +749,17 @@ corrected it to the symmetric four-nucleotide formula and deduplicated the
 mutation table. The file `stage1_census_neutral_null.tsv` is the current
 per-species census-null output, not the removed 2,160-row grid. No independent empirical species-specific recombination or demographic calibration was available; those finite-grid estimates are unavailable as independent calibration and all prior neutral-grid, calibration-registry-empty and arbitrary-Ne statements are superseded.
 
-**Current revision 46: census-proxy neutral null.** The current null assumes
+**Current revision 47: census-proxy neutral null.** The current null assumes
 **Ne=Nc** (census size as the best available, assumed-unbiased proxy) with
-published clade mutation rates reconstructed from the deduplicated 12-species
-table (7 birds, 5 fish; duplicate zebra-finch observations combined
-geometrically). The primary prediction is the symmetric four-nucleotide
+published clade mutation rates. Bird and fish clade means/SDs are reconstructed
+from the deduplicated 12-species table (7 birds, 5 fish; duplicate zebra-finch
+observations combined geometrically; PLOS Biology
+DOI:10.1371/journal.pbio.3003799). Mammals and reptiles use separately
+published Bergeron et al. 2023 clade means (7.97e-9 and 1.17e-8;
+DOI:10.1038/s41586-023-05752-y) in stage1_neutral_calibration.tsv. Of 507
+calibrated predictions, 215 use those mammal/reptile rates; all high-census
+Nc>=1e9 and Nc>=1e10 results (9 and 5 species per mask) use only bird/fish
+calibration, while 2 amphibian species lack calibration. The primary prediction is the symmetric four-nucleotide
 equilibrium **H = theta/(1+4*theta/3)** with `theta = 4*Nc*mu`; the
 infinite-alleles expression `theta/(1+theta)` is retained only as a labelled
 diagnostic, and the low-diversity approximation is invalid at high theta.
@@ -846,7 +852,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 46; superseded v1-v45 retained; provenance in
+(revision 47; superseded v1-v46 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
