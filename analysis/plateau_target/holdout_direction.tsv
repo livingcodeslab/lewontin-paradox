@@ -65,21 +65,21 @@ source_holdout	IUCN	pi_co	0.9	0.00015713766474231023	0.00015678495165083093	3.52
 source_holdout	IUCN	pi_co	0.95	0.00010736120964961141	0.0001050397863731296	2.3214232764818106e-06	False	True	False
 source_holdout	IUCN	pi_total	0.9	0.0006236104857336857	0.0006218695863547127	1.7408993789730636e-06	False	True	False
 source_holdout	IUCN	pi_total	0.95	0.0003487311699812651	0.0003520517702684598	-3.3206002871946964e-06	True	False	False
-source_holdout	Marine stock assessments	pi_ch	0.9	0.00038720466231094447	0.00040739561105697185	-2.0190948746027387e-05	True	False	False
-source_holdout	Marine stock assessments	pi_ch	0.95	0.00021468533717858548	0.00027262590454891046	-5.794056737032499e-05	True	False	False
-source_holdout	Marine stock assessments	pi_co	0.9	0.00023715880939123972	0.00023715880939123972	0.0	False	False	True
-source_holdout	Marine stock assessments	pi_co	0.95	0.00011906511318812187	0.00011906511318812187	0.0	False	False	True
-source_holdout	Marine stock assessments	pi_total	0.9	0.0005549091964861418	0.0005324061996005003	2.250299688564151e-05	False	True	False
-source_holdout	Marine stock assessments	pi_total	0.95	0.00030183366231308377	0.000306967371437972	-5.133709124888251e-06	True	False	False
+source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	pi_ch	0.9	0.0003797599864008712	0.00039644339513973415	-1.6683408738862936e-05	True	False	False
+source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	pi_ch	0.95	0.00020795284675368032	0.0002644922699939518	-5.653942324027148e-05	True	False	False
+source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	pi_co	0.9	0.0002424098416063677	0.0002424098416063677	0.0	False	False	True
+source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	pi_co	0.95	0.0001204192489473479	0.0001204192489473479	0.0	False	False	True
+source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	pi_total	0.9	0.0005466073243765805	0.0005224817687752085	2.4125555601371934e-05	False	True	False
+source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	pi_total	0.95	0.00029454341049518117	0.0002983800992549918	-3.8366887598106415e-06	True	False	False
 source_holdout	NatureServe/BirdLife	pi_ch	0.9	0.0011149039611311488	0.0010994873315726648	1.5416629558483988e-05	False	True	False
 source_holdout	NatureServe/BirdLife	pi_ch	0.95	0.0008329526922122354	0.0007786994952101361	5.4253197002099296e-05	False	True	False
 source_holdout	NatureServe/BirdLife	pi_co	0.9	0.0004019722877681468	0.00040162312920213585	3.491585660109274e-07	False	True	False
 source_holdout	NatureServe/BirdLife	pi_co	0.95	0.00034287595267117255	0.00034151179818814114	1.3641544830314111e-06	False	True	False
 source_holdout	NatureServe/BirdLife	pi_total	0.9	0.001515606323095789	0.00149824120355729	1.736511953849898e-05	False	True	False
 source_holdout	NatureServe/BirdLife	pi_total	0.95	0.0011753728803593727	0.001113229016775366	6.214386358400679e-05	False	True	False
-source_holdout	Other/misc	pi_ch	0.9	0.0005463080194862615	0.0005507199857434956	-4.411966257234119e-06	True	False	False
-source_holdout	Other/misc	pi_ch	0.95	0.00023958269852912328	0.00030156241679652775	-6.197971826740447e-05	True	False	False
-source_holdout	Other/misc	pi_co	0.9	0.0001101377636467208	0.0001101377636467208	0.0	False	False	True
-source_holdout	Other/misc	pi_co	0.95	6.426618103939903e-05	6.426618103939903e-05	0.0	False	False	True
-source_holdout	Other/misc	pi_total	0.9	0.0006275256315638369	0.0006279595769447115	-4.3394538087459123e-07	True	False	False
-source_holdout	Other/misc	pi_total	0.95	0.00030660399254685847	0.0003562323898421278	-4.962839729526935e-05	True	False	False
+source_holdout	Other/misc (incl. FAO and other)	pi_ch	0.9	0.0005524435127650403	0.0005597902691961026	-7.346756431062299e-06	True	False	False
+source_holdout	Other/misc (incl. FAO and other)	pi_ch	0.95	0.00024708657990282935	0.000302975583565831	-5.5889003663001644e-05	True	False	False
+source_holdout	Other/misc (incl. FAO and other)	pi_co	0.9	0.0001131216463373334	0.0001131216463373334	0.0	False	False	True
+source_holdout	Other/misc (incl. FAO and other)	pi_co	0.95	6.685554072437971e-05	6.685554072437971e-05	0.0	False	False	True
+source_holdout	Other/misc (incl. FAO and other)	pi_total	0.9	0.0006344017807993507	0.0006354585350502018	-1.0567542508511593e-06	True	False	False
+source_holdout	Other/misc (incl. FAO and other)	pi_total	0.95	0.0003198259030412905	0.0003587340834097818	-3.890818036849129e-05	True	False	False

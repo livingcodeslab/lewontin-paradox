@@ -10,6 +10,6 @@ quality_holdout	screened_flag0	75	181	1618744682.0	8830000000000.0	7	True
 source_holdout	Bird Callaghan2021	147	109	8830000000000.0	1618744682.0	0	False
 source_holdout	Greenspoon models	188	68	8830000000000.0	590261331.5	0	False
 source_holdout	IUCN	232	24	8830000000000.0	1000000.0	0	False
-source_holdout	Marine stock assessments	234	22	8830000000000.0	138667000000.0	0	False
+source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	235	21	8830000000000.0	138667000000.0	0	False
 source_holdout	NatureServe/BirdLife	244	12	8830000000000.0	61999999.5	0	False
-source_holdout	Other/misc	235	21	138667000000.0	8830000000000.0	3	True
+source_holdout	Other/misc (incl. FAO and other)	234	22	138667000000.0	8830000000000.0	3	True

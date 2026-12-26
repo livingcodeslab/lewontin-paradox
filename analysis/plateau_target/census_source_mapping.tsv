@@ -1,0 +1,257 @@
+species	census_source	census_source_group
+Coregonus lavaretus (common whitefish)	IUCN	IUCN
+Lampetra fluviatilis (European river lamprey)	IUCN	IUCN
+Saimiri boliviensis (Bolivian squirrel monkey)	ICMBio	Other/misc (incl. FAO and other)
+Archocentrus centrarchus (flier cichlid)	IUCN	IUCN
+Sternotherus odoratus (turtles)	ECCC	Other/misc (incl. FAO and other)
+Leuciscus leuciscus (common dace)	IUCN	IUCN
+Callithrix jacchus (white-tufted-ear marmoset)	ICMBio	Other/misc (incl. FAO and other)
+Pongo abelii (Sumatran orangutan)	mammal_Greenspoon2023	Greenspoon models
+Mergus octosetaceus (Brazilian merganser)	bird_Callaghan2021	Bird Callaghan2021
+Pan paniscus (pygmy chimpanzee)	IUCN	IUCN
+Heliangelus exortis (birds)	bird_Callaghan2021	Bird Callaghan2021
+Cetorhinus maximus (sharks & rays)	New	Other/misc (incl. FAO and other)
+Eschrichtius robustus (grey whale)	NOAA	Marine stock assessments (RAM/NOAA/NAMMCO)
+Hyperoodon ampullatus (northern bottlenose whale)	IUCN	IUCN
+Eretmochelys imbricata (hawksbill sea turtle)	IUCN	IUCN
+Falco cherrug (Saker falcon)	IUCN	IUCN
+Lepidochelys kempii (Atlantic ridley)	IUCN	IUCN
+Natator depressus (flatback sea turtle)	SWOT15	Other/misc (incl. FAO and other)
+Manis pentadactyla (Chinese pangolin)	Greenspoon2023_full	Greenspoon models
+Falco rusticolus (gyrfalcon)	IUCN	IUCN
+Aegotheles albertisi (birds)	bird_Callaghan2021	Bird Callaghan2021
+Emys orbicularis (European pond turtle)	EU	Other/misc (incl. FAO and other)
+Rhynochetos jubatus (kagu)	bird_Callaghan2021	Bird Callaghan2021
+Elephas maximus indicus (Asiatic elephant)	mammal_Greenspoon2023	Greenspoon models
+Orcinus orca (killer whale)	IUCN	IUCN
+Balaenoptera borealis (sei whale)	IUCN	IUCN
+Caretta caretta (loggerhead turtle)	VKM	Other/misc (incl. FAO and other)
+Anniella stebbinsi (lizards & snakes)	NatureServe	NatureServe/BirdLife
+Pseudorca crassidens (false killer whale)	IUCN	IUCN
+Symphalangus syndactylus (siamang)	State	Other/misc (incl. FAO and other)
+Thamnophis elegans (Western terrestrial garter snake)	IUCN	IUCN
+Elgaria multicarinata webbii (lizards & snakes)	IUCN	IUCN
+Corynorhinus townsendii (Townsend's big-eared bat)	NatureServe	NatureServe/BirdLife
+Balaenoptera physalus (Fin whale)	IUCN	IUCN
+Ornithorhynchus anatinus (platypus)	mammal_Greenspoon2023	Greenspoon models
+Hippoglossus hippoglossus (Atlantic halibut)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Pongo pygmaeus (Bornean orangutan)	mammal_Greenspoon2023	Greenspoon models
+Ammospiza caudacuta (birds)	bird_Callaghan2021	Bird Callaghan2021
+Hippopotamus amphibius kiboko (hippopotamus)	mammal_Greenspoon2023	Greenspoon models
+Nesoenas mayeri (pink pigeon)	bird_Callaghan2021	Bird Callaghan2021
+Ammospiza maritima maritima (birds)	bird_Callaghan2021	Bird Callaghan2021
+Balaenoptera acutorostrata (minke whale)	IUCN	IUCN
+Corvus moneduloides (New Caledonian crow)	bird_Callaghan2021	Bird Callaghan2021
+Canis lupus baileyi (Mexican gray wolf)	mammal_Greenspoon2023	Greenspoon models
+Canis lupus (wolf)	mammal_Greenspoon2023	Greenspoon models
+Leucopleurus acutus (Atlantic white-sided dolphin)	IUCN	IUCN
+Oryctolagus cuniculus (rabbit)	Greenspoon2023_full	Greenspoon models
+Podarcis filfolensis (Filfola wall lizard)	Capula	Other/misc (incl. FAO and other)
+Rhynchocyon petersi (black and rufous elephant shrew)	Greenspoon2023_full	Greenspoon models
+Pagrus pagrus (common seabream)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Pterocles gutturalis (yellow-throated sandgrouse)	bird_Callaghan2021	Bird Callaghan2021
+Sciurus vulgaris (Eurasian red squirrel)	Mathews	Other/misc (incl. FAO and other)
+Lagenorhynchus albirostris (white-beaked dolphin)	NAMMCO	Marine stock assessments (RAM/NOAA/NAMMCO)
+Harpia harpyja (harpy eagle)	bird_Callaghan2021	Bird Callaghan2021
+Gorilla gorilla gorilla (western lowland gorilla)	mammal_Greenspoon2023	Greenspoon models
+Grampus griseus (Risso's dolphin)	IUCN	IUCN
+Bucorvus abyssinicus (Abyssinian ground-hornbill)	bird_Callaghan2021	Bird Callaghan2021
+Macaca nemestrina (pig-tailed macaque)	Greenspoon2023_full	Greenspoon models
+Pan troglodytes (chimpanzee)	mammal_Greenspoon2023	Greenspoon models
+Guaruba guarouba (birds)	bird_Callaghan2021	Bird Callaghan2021
+Lathamus discolor (Swift parrot)	bird_Callaghan2021	Bird Callaghan2021
+Loxodonta africana (African savanna elephant)	mammal_Greenspoon2023	Greenspoon models
+Grus americana (Whooping crane)	bird_Callaghan2021	Bird Callaghan2021
+Ctenodactylus gundi (northern gundi)	Greenspoon2023_full	Greenspoon models
+Ascaphus truei (coastal tailed frog)	NatureServe	NatureServe/BirdLife
+Rhineura floridana (Florida worm lizard)	NatureServe	NatureServe/BirdLife
+Calonectris borealis (Cory's shearwater)	BirdLife	NatureServe/BirdLife
+Cynocephalus volans (Philippine flying lemur)	Greenspoon2023_full	Greenspoon models
+Takifugu rubripes (torafugu)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Meles meles (Eurasian badger)	Greenspoon2023_full	Greenspoon models
+Scophthalmus maximus (turbot)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Antrozous pallidus (pallid bat)	NatureServe	NatureServe/BirdLife
+Spea bombifrons (plains spadefoot toad)	NatureServe	NatureServe/BirdLife
+Leptosomus discolor (cuckoo roller)	bird_Callaghan2021	Bird Callaghan2021
+Strix aluco (Tawny owl)	bird_Callaghan2021	Bird Callaghan2021
+Chelonia mydas (Green sea turtle)	NOAA	Marine stock assessments (RAM/NOAA/NAMMCO)
+Tetrao urogallus (western capercaillie)	bird_Callaghan2021	Bird Callaghan2021
+Halichoerus grypus (gray seal)	NAMMCO	Marine stock assessments (RAM/NOAA/NAMMCO)
+Spheniscus humboldti (Humboldt's penguin)	bird_Callaghan2021	Bird Callaghan2021
+Podargus strigoides (tawny frogmouth)	bird_Callaghan2021	Bird Callaghan2021
+Tursiops truncatus (common bottlenose dolphin)	IUCN	IUCN
+Nyctibius grandis (birds)	bird_Callaghan2021	Bird Callaghan2021
+Acipenser ruthenus (sterlet)	Volgograd	Other/misc (incl. FAO and other)
+Theristicus caerulescens (plumbeous ibis)	bird_Callaghan2021	Bird Callaghan2021
+Lepidochelys olivacea (Pacific ridley)	IUCN	IUCN
+Chiroxiphia lanceolata (lance-tailed manakin)	bird_Callaghan2021	Bird Callaghan2021
+Rhea pennata (lesser rhea)	bird_Callaghan2021	Bird Callaghan2021
+Fundulus diaphanus (banded killifish)	NatureServe	NatureServe/BirdLife
+Aspidoscelis tigris stejnegeri (lizards & snakes)	NatureServe	NatureServe/BirdLife
+Osmerus mordax (rainbow smelt)	NatureServe	NatureServe/BirdLife
+Gasterosteus aculeatus (three-spined stickleback)	IUCN	IUCN
+Globicephala melas (long-finned pilot whale)	IUCN	IUCN
+Alosa sapidissima (American shad)	IUCN	IUCN
+Astur gentilis (Northern goshawk)	BirdLife	NatureServe/BirdLife
+Pogoniulus pusillus (Red-fronted tinkerbird)	bird_Callaghan2021	Bird Callaghan2021
+Acanthisitta chloris (rifleman)	bird_Callaghan2021	Bird Callaghan2021
+Trogon surrucura (Suruca trogon)	bird_Callaghan2021	Bird Callaghan2021
+Balearica regulorum gibbericeps (East African grey crowned-crane)	bird_Callaghan2021	Bird Callaghan2021
+Caloenas nicobarica (Nicobar pigeon)	bird_Callaghan2021	Bird Callaghan2021
+Sarcoramphus papa (king vulture)	bird_Callaghan2021	Bird Callaghan2021
+Marmota flaviventris (yellow-bellied marmot)	Greenspoon2023_full	Greenspoon models
+Hemiprocne comata (birds)	bird_Callaghan2021	Bird Callaghan2021
+Muntiacus reevesi (Reeves' muntjac)	Greenspoon2023_full	Greenspoon models
+Eudromia elegans (elegant crested-tinamou)	bird_Callaghan2021	Bird Callaghan2021
+Chionomys nivalis (European snow vole)	Greenspoon2023_full	Greenspoon models
+Struthio camelus (African ostrich)	bird_Callaghan2021	Bird Callaghan2021
+Phaethornis superciliosus (long-tailed hermit)	bird_Callaghan2021	Bird Callaghan2021
+Cariama cristata (Red-legged seriema)	bird_Callaghan2021	Bird Callaghan2021
+Dromiciops gliroides (monito del monte)	Greenspoon2023_full	Greenspoon models
+Gypaetus barbatus (lammergeier)	bird_Callaghan2021	Bird Callaghan2021
+Stenella coeruleoalba (striped dolphin)	Davison	Other/misc (incl. FAO and other)
+Falco biarmicus (lanner falcon)	bird_Callaghan2021	Bird Callaghan2021
+Dromaius novaehollandiae (emu)	bird_Callaghan2021	Bird Callaghan2021
+Dama dama (fallow deer)	Greenspoon2023_full	Greenspoon models
+Tachyglossus aculeatus (Australian echidna)	Greenspoon2023_full	Greenspoon models
+Cervus elaphus (red deer)	mammal_Greenspoon2023	Greenspoon models
+Ochotona princeps (American pika)	Greenspoon	Greenspoon models
+Sciurus carolinensis (gray squirrel)	Mathews	Other/misc (incl. FAO and other)
+Centroberyx gerrardi (bight redfish)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Trichosurus vulpecula (common brushtail)	Greenspoon2023_full	Greenspoon models
+Chlamydotis macqueenii (Macqueen's bustard)	bird_Callaghan2021	Bird Callaghan2021
+Ciconia maguari (birds)	bird_Callaghan2021	Bird Callaghan2021
+Cinclus cinclus (white-throated dipper)	bird_Callaghan2021	Bird Callaghan2021
+Heterohyrax brucei (yellow-spotted hyrax)	Greenspoon2023_full	Greenspoon models
+Caprimulgus europaeus (Eurasian nightjar)	bird_Callaghan2021	Bird Callaghan2021
+Tamandua tetradactyla (southern tamandua)	Greenspoon2023_full	Greenspoon models
+Opisthocomus hoazin (hoatzin)	bird_Callaghan2021	Bird Callaghan2021
+Athene noctua (little owl)	bird_Callaghan2021	Bird Callaghan2021
+Vulpes vulpes (red fox)	Greenspoon2023_full	Greenspoon models
+Thunnus maccoyii (southern bluefin tuna)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Pelecanus crispus (Dalmatian pelican)	bird_Callaghan2021	Bird Callaghan2021
+Nycticebus coucang (slow loris)	Greenspoon2023_full	Greenspoon models
+Dasypus novemcinctus (nine-banded armadillo)	Greenspoon2023_full	Greenspoon models
+Choloepus didactylus (southern two-toed sloth)	Greenspoon2023_full	Greenspoon models
+Ammospiza nelsoni (birds)	bird_Callaghan2021	Bird Callaghan2021
+Amazona ochrocephala (yellow-crowned parrot)	bird_Callaghan2021	Bird Callaghan2021
+Delphinus delphis (saddleback dolphin)	NAMMCO	Marine stock assessments (RAM/NOAA/NAMMCO)
+Erethizon dorsatum (North American porcupine)	Greenspoon2023_full	Greenspoon models
+Haliaeetus albicilla (white-tailed eagle)	bird_Callaghan2021	Bird Callaghan2021
+Aythya ferina (common pochard)	bird_Callaghan2021	Bird Callaghan2021
+Gallus gallus (chicken)	bird_Callaghan2021	Bird Callaghan2021
+Lagopus muta (rock ptarmigan)	bird_Callaghan2021	Bird Callaghan2021
+Cygnus olor (mute swan)	bird_Callaghan2021	Bird Callaghan2021
+Phalacrocorax aristotelis (European shag)	bird_Callaghan2021	Bird Callaghan2021
+Ara ararauna (blue-and-yellow macaw)	bird_Callaghan2021	Bird Callaghan2021
+Falco peregrinus (peregrine falcon)	bird_Callaghan2021	Bird Callaghan2021
+Tadarida brasiliensis (Brazilian free-tailed bat)	Betke	Other/misc (incl. FAO and other)
+Colius striatus (speckled mousebird)	bird_Callaghan2021	Bird Callaghan2021
+Lonchura striata (white-rumped munia)	bird_Callaghan2021	Bird Callaghan2021
+Alca torda (razorbill)	bird_Callaghan2021	Bird Callaghan2021
+Spermophilus citellus (European ground squirrel)	Greenspoon2023_full	Greenspoon models
+Anser brachyrhynchus (Pink-footed goose)	bird_Callaghan2021	Bird Callaghan2021
+Platalea leucorodia (Eurasian spoonbill)	bird_Callaghan2021	Bird Callaghan2021
+Falco naumanni (lesser kestrel)	bird_Callaghan2021	Bird Callaghan2021
+Sylvia borin (garden warbler)	bird_Callaghan2021	Bird Callaghan2021
+Netta rufina (red-crested pochard)	bird_Callaghan2021	Bird Callaghan2021
+Thunnus albacares (yellowfin tuna)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Merops nubicus (carmine bee-eater)	bird_Callaghan2021	Bird Callaghan2021
+Streptopelia turtur (birds)	bird_Callaghan2021	Bird Callaghan2021
+Pipistrellus pygmaeus (soprano pipistrelle)	Greenspoon2023_full	Greenspoon models
+Pluvialis apricaria (birds)	bird_Callaghan2021	Bird Callaghan2021
+Aselliscus stoliczkanus (Stoliczka's trident bat)	Greenspoon2023_full	Greenspoon models
+Zosterops lateralis (silver-eye)	bird_Callaghan2021	Bird Callaghan2021
+Calypte anna (Anna's hummingbird)	bird_Callaghan2021	Bird Callaghan2021
+Sorex araneus (European shrew)	Mathews	Other/misc (incl. FAO and other)
+Erithacus rubecula (European robin)	bird_Callaghan2021	Bird Callaghan2021
+Cygnus columbianus (tundra swan)	bird_Callaghan2021	Bird Callaghan2021
+Lycodopsis pacificus (blackbelly eelpout)	2002-2007	Other/misc (incl. FAO and other)
+Talpa europaea (European mole)	Greenspoon2023_full	Greenspoon models
+Gavia stellata (red-throated loon)	bird_Callaghan2021	Bird Callaghan2021
+Aythya marila (greater scaup)	bird_Callaghan2021	Bird Callaghan2021
+Sylvia atricapilla (blackcap)	bird_Callaghan2021	Bird Callaghan2021
+Bucephala clangula (common goldeneye)	bird_Callaghan2021	Bird Callaghan2021
+Numenius arquata (Eurasian curlew)	bird_Callaghan2021	Bird Callaghan2021
+Sterna hirundo (Common tern)	bird_Callaghan2021	Bird Callaghan2021
+Melospiza georgiana (birds)	bird_Callaghan2021	Bird Callaghan2021
+Cuculus canorus (common cuckoo)	bird_Callaghan2021	Bird Callaghan2021
+Dryobates pubescens (Downy woodpecker)	bird_Callaghan2021	Bird Callaghan2021
+Monodelphis domestica (gray short-tailed opossum)	Greenspoon2023_full	Greenspoon models
+Phaethon aethereus (birds)	bird_Callaghan2021	Bird Callaghan2021
+Myotis emarginatus (Geoffroy's bat)	Greenspoon2023_full	Greenspoon models
+Phoenicopterus ruber ruber (American Flamingo)	bird_Callaghan2021	Bird Callaghan2021
+Grus grus (Eurasian crane)	bird_Callaghan2021	Bird Callaghan2021
+Rhinolophus trifoliatus (Trefoil horseshoe bat)	Greenspoon2023_full	Greenspoon models
+Morus bassanus (northern gannet)	bird_Callaghan2021	Bird Callaghan2021
+Buteo buteo (common buzzard)	bird_Callaghan2021	Bird Callaghan2021
+Aythya fuligula (tufted duck)	bird_Callaghan2021	Bird Callaghan2021
+Miniopterus schreibersii (Schreibers' long-fingered bat)	Greenspoon2023_full	Greenspoon models
+Solea solea (common sole)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Gallinula chloropus (common moorhen)	bird_Callaghan2021	Bird Callaghan2021
+Clangula hyemalis (long-tailed duck)	bird_Callaghan2021	Bird Callaghan2021
+Vanellus vanellus (northern lapwing)	bird_Callaghan2021	Bird Callaghan2021
+Cyanocitta cristata (blue jay)	bird_Callaghan2021	Bird Callaghan2021
+Taeniopygia guttata (zebra finch)	bird_Callaghan2021	Bird Callaghan2021
+Fringilla coelebs (chaffinch)	bird_Callaghan2021	Bird Callaghan2021
+Cyclopterus lumpus (lumpfish)	Eriksen,	Other/misc (incl. FAO and other)
+Gadus morhua (Atlantic cod)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Mustela erminea (ermine)	Greenspoon2023_full	Greenspoon models
+Equus caballus (horse)	FAO	Other/misc (incl. FAO and other)
+Desmodus rotundus (common vampire bat)	Greenspoon2023_full	Greenspoon models
+Acridotheres tristis (common myna)	bird_Callaghan2021	Bird Callaghan2021
+Melopsittacus undulatus (budgerigar)	bird_Callaghan2021	Bird Callaghan2021
+Coloeus monedula (jackdaw)	BirdLife	NatureServe/BirdLife
+Amblyraja radiata (thorny skate)	COSEWIC	Other/misc (incl. FAO and other)
+Anser anser (Domestic goose)	bird_Callaghan2021	Bird Callaghan2021
+Myotis mystacinus (whiskered bat)	Greenspoon2023_full	Greenspoon models
+Pipistrellus nathusii (Nathusius's pipistrelle)	Greenspoon	Greenspoon models
+Geothlypis trichas (common yellowthroat)	bird_Callaghan2021	Bird Callaghan2021
+Chroicocephalus ridibundus (black-headed gull)	bird_Callaghan2021	Bird Callaghan2021
+Nyctalus leisleri (lesser noctule)	Greenspoon2023_full	Greenspoon models
+Haemorhous mexicanus (house finch)	bird_Callaghan2021	Bird Callaghan2021
+Rhinolophus hipposideros (lesser horseshoe bat)	Greenspoon2023_full	Greenspoon models
+Larus argentatus (herring gull)	bird_Callaghan2021	Bird Callaghan2021
+Myotis daubentonii (Daubenton's bat)	Greenspoon2023_full	Greenspoon models
+Sebastes fasciatus (Acadian redfish)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Mustela nivalis (least weasel)	Greenspoon2023_full	Greenspoon models
+Apodemus sylvaticus (European woodmouse)	Greenspoon2023_full	Greenspoon models
+Rhinolophus affinis (intermediate horseshoe bat)	Greenspoon2023_full	Greenspoon models
+Poecile atricapillus (Black-capped chickadee)	bird_Callaghan2021	Bird Callaghan2021
+Plecotus auritus (brown big-eared bat)	Greenspoon2023_full	Greenspoon models
+Arvicola amphibius (Eurasian water vole)	Greenspoon2023_full	Greenspoon models
+Rattus norvegicus (Norway rat)	Greenspoon2023_full	Greenspoon models
+Hipposideros larvatus (bats)	Greenspoon2023_full	Greenspoon models
+Apus apus (common swift)	bird_Callaghan2021	Bird Callaghan2021
+Rhinolophus ferrumequinum (greater horseshoe bat)	Greenspoon2023_full	Greenspoon models
+Pleuronectes platessa (European plaice)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Rhinopoma microphyllum (Greater mouse-tailed bat)	Greenspoon2023_full	Greenspoon models
+Anas platyrhynchos (mallard)	bird_Callaghan2021	Bird Callaghan2021
+Myotis nattereri (Natterer's bat)	Greenspoon2023_full	Greenspoon models
+Pipistrellus pipistrellus (common pipistrelle)	Greenspoon2023_full	Greenspoon models
+Streptopelia decaocto (Eurasian collared-dove)	bird_Callaghan2021	Bird Callaghan2021
+Rhynchonycteris naso (proboscis bat)	Greenspoon2023_full	Greenspoon models
+Melospiza melodia melodia (song sparrow)	bird_Callaghan2021	Bird Callaghan2021
+Zonotrichia albicollis (white-throated sparrow)	bird_Callaghan2021	Bird Callaghan2021
+Artibeus lituratus (great fruit-eating bat)	Greenspoon2023_full	Greenspoon models
+Microtus pennsylvanicus (meadow vole)	Greenspoon2023_full	Greenspoon models
+Arvicanthis niloticus (Nile rat)	Greenspoon2023_full	Greenspoon models
+Saccopteryx bilineata (greater sac-winged bat)	Greenspoon2023_full	Greenspoon models
+Columba livia (rock pigeon)	bird_Callaghan2021	Bird Callaghan2021
+Catharus ustulatus (Swainson's thrush)	bird_Callaghan2021	Bird Callaghan2021
+Phyllostomus discolor (pale spear-nosed bat)	Greenspoon	Greenspoon models
+Peromyscus maniculatus sonoriensis (North American deer mouse)	Greenspoon	Greenspoon models
+Jaculus jaculus (lesser Egyptian jerboa)	Greenspoon2023_full	Greenspoon models
+Vespertilio murinus (particolored bat)	Greenspoon2023_full	Greenspoon models
+Passerculus sandwichensis (Savannah sparrow)	bird_Callaghan2021	Bird Callaghan2021
+Trachurus trachurus (Atlantic horse mackerel)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Rissa tridactyla (black-legged kittiwake)	bird_Callaghan2021	Bird Callaghan2021
+Hirundo rustica (Barn swallow)	bird_Callaghan2021	Bird Callaghan2021
+Passer domesticus (house sparrow)	bird_Callaghan2021	Bird Callaghan2021
+Scomber scombrus (Atlantic mackerel)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Scomber japonicus (chub mackerel)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Sardina pilchardus (European sardine)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Sprattus sprattus (European sprat)	RAM	Marine stock assessments (RAM/NOAA/NAMMCO)
+Protomyctophum bolini (ray-finned fishes)	Yang	Other/misc (incl. FAO and other)
+Gymnoscopelus braueri (bony fishes)	Yang	Other/misc (incl. FAO and other)
+Electrona antarctica (ray-finned fishes)	Yang	Other/misc (incl. FAO and other)

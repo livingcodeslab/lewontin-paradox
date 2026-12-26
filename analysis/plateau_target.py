@@ -44,6 +44,29 @@ CENSUS_UNCERTAINTY = {
         "source": "manuscript-content.typ:169-177",
     },
 }
+ADDITIONAL_CENSUS_INTERVALS = {
+    "Protomyctophum bolini": {
+        "point": 1.03e12,
+        "low": 0.75e12,
+        "high": 1.43e12,
+        "interval_type": "reported 95% CI",
+        "source": "nc_master.tsv:3829 (Yang et al. 2026)",
+    },
+    "Sciurus vulgaris": {
+        "point": 287000.0,
+        "low": 218000.0,
+        "high": 553000.0,
+        "interval_type": "reported 95% CI",
+        "source": "nc_master.tsv:4314 (Mathews et al. 2018)",
+    },
+    "Sorex araneus": {
+        "point": 21100000.0,
+        "low": 6520000.0,
+        "high": 58500000.0,
+        "interval_type": "reported 95% CI",
+        "source": "nc_master.tsv:4417 (Mathews et al. 2018)",
+    },
+}
 
 
 def quantile_fit_intercept_slope(x: np.ndarray, y: np.ndarray, q: float) -> np.ndarray:
@@ -141,11 +164,11 @@ def source_group(s: str) -> str:
         return "Greenspoon models"
     if s == "IUCN":
         return "IUCN"
-    if s in {"RAM", "NOAA", "NAMMCO", "FAO"}:
-        return "Marine stock assessments"
+    if s in {"RAM", "NOAA", "NAMMCO"}:
+        return "Marine stock assessments (RAM/NOAA/NAMMCO)"
     if s in {"NatureServe", "BirdLife"}:
         return "NatureServe/BirdLife"
-    return "Other/misc"
+    return "Other/misc (incl. FAO and other)"
 
 
 def load_primary() -> pd.DataFrame:
@@ -279,6 +302,103 @@ def apply_cap(base_raw: np.ndarray, A: float) -> np.ndarray:
     return base_raw / (1.0 + base_raw / A)
 
 
+def build_census_intervals(g: pd.DataFrame) -> pd.DataFrame:
+    """Build all documented census intervals for primary taxa."""
+    rows = []
+    gr = pd.read_csv(V / "greenspoon_full.csv")
+    gr["key"] = gr.binomial.map(key_of)
+    for _, sp in g.iterrows():
+        sub = gr[gr.key == sp.key]
+        sub = sub[np.isclose(sp.nc, sub.estimated_population, rtol=1e-6, atol=1e-6)]
+        if len(sub):
+            r = sub.iloc[0]
+            rows.append(dict(
+                species=sp.species, key=sp.key, point=float(sp.nc),
+                low=float(r.estimated_population_2pt5),
+                high=float(r.estimated_population_97pt5),
+                interval_type="Greenspoon 2.5-97.5% population bounds",
+                source="results/vgp500/v1/greenspoon_full.csv",
+            ))
+    assert len(rows) == 68, len(rows)
+    existing = {r["key"] for r in rows}
+    for name, rec in {**CENSUS_UNCERTAINTY, **ADDITIONAL_CENSUS_INTERVALS}.items():
+        sub = g[g.species_short == name] if name in {"Spea bombifrons", "Electrona antarctica"} else g[g.key == key_of(name)]
+        assert len(sub) == 1, name
+        sp = sub.iloc[0]
+        assert np.isclose(sp.nc, rec["point"]), (name, sp.nc, rec["point"])
+        assert sp.key not in existing, name
+        rows.append(dict(
+            species=sp.species, key=sp.key, point=float(sp.nc),
+            low=float(rec["low"]), high=float(rec["high"]),
+            interval_type=rec["interval_type"], source=rec["source"],
+        ))
+        existing.add(sp.key)
+    out = pd.DataFrame(rows)
+    assert len(out) == 73 and out.species.is_unique, (len(out), out.species.nunique())
+    return out
+
+
+def interval_membership(g: pd.DataFrame, intervals: pd.DataFrame,
+                         cutoffs=(1e4, 1e5, 1e6, 1e7)) -> pd.DataFrame:
+    """Report sample membership at interval endpoints and cutoff crossings."""
+    rows = []
+    imap = intervals.set_index("species")
+    base = g.set_index("species").copy()
+    for cutoff in cutoffs:
+        for endpoint in ("point", "low", "high"):
+            values = base.nc.copy()
+            if endpoint != "point":
+                for species, rec in imap.iterrows():
+                    if species in values.index:
+                        values.loc[species] = rec[endpoint]
+            n_sample = int((values >= cutoff).sum())
+            n_change = int(((values >= cutoff) != (base.nc >= cutoff)).sum())
+            crossing = intervals[(intervals.low < cutoff) & (intervals.high >= cutoff)]
+            gcross = crossing[crossing.source.str.contains("greenspoon_full.csv", na=False)]
+            excluded = crossing[crossing.point >= cutoff].species.tolist() if endpoint == "low" else []
+            entered = crossing[crossing.point < cutoff].species.tolist() if endpoint == "high" else []
+            rows.append(dict(
+                cutoff=cutoff, endpoint=endpoint, n_sample=n_sample,
+                n_change_from_point=n_change,
+                n_crossing_intervals=len(crossing),
+                n_crossing_greenspoon=len(gcross),
+                crossing_species=";".join(crossing.species.tolist()),
+                greenspoon_crossing_species=";".join(gcross.species.tolist()),
+                excluded_species_if_low=";".join(excluded),
+                entered_species_if_high=";".join(entered),
+            ))
+    return pd.DataFrame(rows)
+
+
+def census_interval_sensitivity(g: pd.DataFrame, intervals: pd.DataFrame) -> pd.DataFrame:
+    """Refit full primary sample with all documented intervals at low/high endpoints."""
+    rows = []
+    for endpoint in ("point", "low", "high"):
+        gg = g.copy()
+        if endpoint != "point":
+            for _, rec in intervals.iterrows():
+                gg.loc[gg.species == rec.species, "nc"] = rec[endpoint]
+        x = np.log10(gg.nc.to_numpy()) - 7.0
+        for comp in COMPONENTS:
+            y_log = np.log10(gg[comp].to_numpy(dtype=float))
+            params = fit_growth(x, y_log)
+            model = fit_cap_A(x, y_log, params)
+            y = y_original(y_log)
+            base = predict_raw(x, params)
+            cap = apply_cap(base, model["A"])
+            rows.append(dict(
+                endpoint=endpoint, component=comp,
+                location_slope=float(params[1]),
+                spread_ln_slope=float(params[3]),
+                A_hat=model["A"],
+                q90_loss_growth=pinball_loss(y, base[:, 4:5], np.array([0.90])),
+                q90_loss_cap=pinball_loss(y, cap[:, 4:5], np.array([0.90])),
+                q95_loss_growth=pinball_loss(y, base[:, 5:6], np.array([0.95])),
+                q95_loss_cap=pinball_loss(y, cap[:, 5:6], np.array([0.95])),
+            ))
+    return pd.DataFrame(rows)
+
+
 def census_uncertainty_sensitivity(g: pd.DataFrame) -> pd.DataFrame:
     """Refit the growth model over the known flagship census intervals."""
     rows = []
@@ -358,15 +478,14 @@ def evaluate_holdout(train: pd.DataFrame, test: pd.DataFrame, label: str,
 
 
 def main() -> None:
-    repro = reproduce_slopes()
-    repro.to_csv(OUT / "reproduction_component_slopes.tsv", sep="\t", index=False)
-    max_err = float(repro.abs_error.max())
-    print(f"reproduced {len(repro)} archived component slopes; max abs error {max_err:.3e}")
-
     g = load_primary()
-    unc = census_uncertainty_sensitivity(g)
-    unc.to_csv(OUT / "census_uncertainty_sensitivity.tsv", sep="\t", index=False)
-    # Freeze design record.
+    intervals = build_census_intervals(g)
+    intervals.to_csv(OUT / "census_intervals.tsv", sep="\t", index=False)
+    membership = interval_membership(g, intervals)
+    membership.to_csv(OUT / "census_interval_membership.tsv", sep="\t", index=False)
+    source_map = g[["species", "census_source", "census_source_group"]].copy()
+    source_map.to_csv(OUT / "census_source_mapping.tsv", sep="\t", index=False)
+    # Freeze the complete design before any model fitting.
     design = {
         "stage": "dialectic-2026-12-26-stage-1",
         "source_table": "results/vgp500/v1/swdef_audit/figure_data_species.tsv",
@@ -379,9 +498,20 @@ def main() -> None:
         "n_census_source_exact_matches": int(g.source_exact_match.sum()),
         "n_census_source_tolerance_matches": int(g.source_matches.sum()),
         "census_source_groups": g.census_source_group.value_counts().to_dict(),
+        "census_source_note": "Marine stock assessments contains RAM, NOAA and NAMMCO only; FAO (domestic horse livestock census) is in Other/misc; exact mapping in census_source_mapping.tsv.",
         "census_uncertainty": {
-            "intervals": CENSUS_UNCERTAINTY,
-            "treatment": "Primary fits use reported point estimates for Spea (550,000) and Electrona (8.83e12). Sensitivity refits the full primary sample over the 3x3 grid of low/point/high values for these two taxa; no other census uncertainty intervals are available in the committed tables; threshold cutoffs are not treated as uncertainty intervals.",
+            "n_intervals": int(len(intervals)),
+            "n_greenspoon_intervals": 68,
+            "greenspoon_cutoff_crossings": {str(int(r.cutoff)): int(r.n_crossing_greenspoon)
+                for _, r in membership[membership.endpoint == "point"].iterrows()},
+            "additional_ci_species": ["Protomyctophum bolini", "Sciurus vulgaris", "Sorex araneus"],
+            "flagship_3x3": CENSUS_UNCERTAINTY,
+            "greenspoon_source": "results/vgp500/v1/greenspoon_full.csv: estimated_population_2pt5 / estimated_population_97pt5",
+            "additional_sources": ADDITIONAL_CENSUS_INTERVALS,
+            "primary_treatment": "Primary sample membership and all primary fits use point estimates; no observations are excluded because an interval crosses a cutoff.",
+            "endpoint_treatment": "Endpoint sensitivity uses all 73 documented intervals simultaneously at their low and high values (census_interval_sensitivity.tsv); flagship 3x3 grid is reported separately in census_uncertainty_sensitivity.tsv.",
+            "cutoff_membership_treatment": "At each cutoff, sample membership under low/point/high endpoints and crossing/excluded/entered interval taxa are reported in census_interval_membership.tsv. Cutoffs themselves are not treated as census uncertainty intervals.",
+            "interval_table": "analysis/plateau_target/census_intervals.tsv",
         },
         "quantile_grid": QUANTILES.tolist(),
         "growth_model": {
@@ -399,11 +529,20 @@ def main() -> None:
             "census_threshold_holdouts": ["nc>=1e6", "nc>=1e7"],
         },
         "cutoffs": [1e4, 1e5, 1e6, 1e7],
-        "reproduction_max_abs_error": max_err,
         "extrapolation_groups": ["per-holdout flag test_extrapolates when any test census exceeds the training maximum; Amphibians (n=2) are not held out"],
     }
     with open(OUT / "frozen_design.json", "w") as fh:
         json.dump(design, fh, indent=2)
+
+    # Verification and all model fitting occur after the design is frozen.
+    repro = reproduce_slopes()
+    repro.to_csv(OUT / "reproduction_component_slopes.tsv", sep="\t", index=False)
+    max_err = float(repro.abs_error.max())
+    print(f"reproduced {len(repro)} archived component slopes; max abs error {max_err:.3e}")
+    unc = census_uncertainty_sensitivity(g)
+    unc.to_csv(OUT / "census_uncertainty_sensitivity.tsv", sep="\t", index=False)
+    endsens = census_interval_sensitivity(g, intervals)
+    endsens.to_csv(OUT / "census_interval_sensitivity.tsv", sep="\t", index=False)
 
     # Holdouts: whole clades with >=10 taxa.
     rows = []

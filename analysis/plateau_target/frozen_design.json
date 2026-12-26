@@ -13,12 +13,26 @@
     "Bird Callaghan2021": 109,
     "Greenspoon models": 68,
     "IUCN": 24,
-    "Marine stock assessments": 22,
-    "Other/misc": 21,
+    "Other/misc (incl. FAO and other)": 22,
+    "Marine stock assessments (RAM/NOAA/NAMMCO)": 21,
     "NatureServe/BirdLife": 12
   },
+  "census_source_note": "Marine stock assessments contains RAM, NOAA and NAMMCO only; FAO (domestic horse livestock census) is in Other/misc; exact mapping in census_source_mapping.tsv.",
   "census_uncertainty": {
-    "intervals": {
+    "n_intervals": 73,
+    "n_greenspoon_intervals": 68,
+    "greenspoon_cutoff_crossings": {
+      "10000": 1,
+      "100000": 3,
+      "1000000": 2,
+      "10000000": 2
+    },
+    "additional_ci_species": [
+      "Protomyctophum bolini",
+      "Sciurus vulgaris",
+      "Sorex araneus"
+    ],
+    "flagship_3x3": {
       "Spea bombifrons": {
         "point": 550000.0,
         "low": 100000.0,
@@ -34,7 +48,34 @@
         "source": "manuscript-content.typ:169-177"
       }
     },
-    "treatment": "Primary fits use reported point estimates for Spea (550,000) and Electrona (8.83e12). Sensitivity refits the full primary sample over the 3x3 grid of low/point/high values for these two taxa; no other census uncertainty intervals are available in the committed tables; threshold cutoffs are not treated as uncertainty intervals."
+    "greenspoon_source": "results/vgp500/v1/greenspoon_full.csv: estimated_population_2pt5 / estimated_population_97pt5",
+    "additional_sources": {
+      "Protomyctophum bolini": {
+        "point": 1030000000000.0,
+        "low": 750000000000.0,
+        "high": 1430000000000.0,
+        "interval_type": "reported 95% CI",
+        "source": "nc_master.tsv:3829 (Yang et al. 2026)"
+      },
+      "Sciurus vulgaris": {
+        "point": 287000.0,
+        "low": 218000.0,
+        "high": 553000.0,
+        "interval_type": "reported 95% CI",
+        "source": "nc_master.tsv:4314 (Mathews et al. 2018)"
+      },
+      "Sorex araneus": {
+        "point": 21100000.0,
+        "low": 6520000.0,
+        "high": 58500000.0,
+        "interval_type": "reported 95% CI",
+        "source": "nc_master.tsv:4417 (Mathews et al. 2018)"
+      }
+    },
+    "primary_treatment": "Primary sample membership and all primary fits use point estimates; no observations are excluded because an interval crosses a cutoff.",
+    "endpoint_treatment": "Endpoint sensitivity uses all 73 documented intervals simultaneously at their low and high values (census_interval_sensitivity.tsv); flagship 3x3 grid is reported separately in census_uncertainty_sensitivity.tsv.",
+    "cutoff_membership_treatment": "At each cutoff, sample membership under low/point/high endpoints and crossing/excluded/entered interval taxa are reported in census_interval_membership.tsv. Cutoffs themselves are not treated as census uncertainty intervals.",
+    "interval_table": "analysis/plateau_target/census_intervals.tsv"
   },
   "quantile_grid": [
     0.1,
@@ -77,7 +118,6 @@
     1000000.0,
     10000000.0
   ],
-  "reproduction_max_abs_error": 9.71445146547012e-17,
   "extrapolation_groups": [
     "per-holdout flag test_extrapolates when any test census exceeds the training maximum; Amphibians (n=2) are not held out"
   ]
