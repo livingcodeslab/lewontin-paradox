@@ -1727,11 +1727,15 @@ def main():
     assert "revision 47" in Path(__file__).parent.joinpath("plateau_effective_sampling.py").read_text().splitlines()[1].lower()
     assert "215 of 507" in active_readme and "mammals and reptiles" in active_readme.lower()
     assert "current revision 46" not in active_readme.lower()
-    disc = Path(ROOT / ".pi" / "dialectic" / "runs" / "d-20261226T173537-aa575a53" / "discoveries" / "stage-1.md").read_text()
-    assert "revision 47" in disc.lower() and "215" in disc
-    assert "not a claim of biological impossibility" in disc.lower()
-    assert "preferential loss of divergent sequence" in disc.lower()
-    assert "revision 46 is on" not in disc.lower()
+    # The dialectic discovery note is outside Git; validate only when present
+    # so the reproducible scientific checks pass on a fresh checkout.
+    disc_path = Path(ROOT / ".pi" / "dialectic" / "runs" / "d-20261226T173537-aa575a53" / "discoveries" / "stage-1.md")
+    if disc_path.exists():
+        disc = disc_path.read_text()
+        assert "revision 47" in disc.lower() and "215" in disc
+        assert "not a claim of biological impossibility" in disc.lower()
+        assert "preferential loss of divergent sequence" in disc.lower()
+        assert "revision 46 is on" not in disc.lower()
     print("stage1 v47 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
