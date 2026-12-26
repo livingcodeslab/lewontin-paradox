@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "prospective revision 36 freeze for unavailable undefined upper-edge calibration handling, finite bootstrap validation and regression tests",
+  "frozen_before": "prospective revision 37 freeze for raw/refit bootstrap finite CI validation and pre-run immutable required-window manifest checks",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -262,7 +262,9 @@
     "outcome_agnostic_checks": "checks independently recompute census-only R2 and bootstrap intervals from primary data; no fixed R2 range or expected interval ordering constraints; chronology distinguishes original 3.808% and restored 3.801%",
     "bootstrap_outcome_agnostic": "production validation checks structural/finite/lower<=upper bounds and refit metadata, not any ordering between refit and fixed intervals",
     "upper_edge_invalid": "nonfinite or nonpositive null max/min/range sets calibration_valid=false, unavailable status, NaN p/threshold and support false; consistency helper and finite-range reject",
-    "bootstrap_finite": "production null_bootstrap_valid requires all interval columns finite as well as ordered and refit metadata; checks test +inf rejection"
+    "bootstrap_finite": "production null_bootstrap_valid requires all interval columns finite as well as ordered and refit metadata; checks test +inf rejection",
+    "bootstrap_valid": "require both raw and refit/fixed CI columns present, finite, ordered low<=high; missing/inf/reversed fail",
+    "manifest_pretest": "validate tracked required-window manifest before analysis and compare discovered inventory before writing; missing files fail pre-run without overwriting manifest"
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -304,6 +306,7 @@
       "stage1_design_v33_superseded.json",
       "stage1_design_v34_superseded.json",
       "stage1_design_v35_superseded.json",
+      "stage1_design_v36_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -345,8 +348,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 36,
-  "revision_reason": "Auditor at 0c31d4e identified undefined nonpositive upper-edge nulls returning supportive tiny p-values and .notna() accepting infinite bootstrap upper bounds. Revision 36 fixes both.",
+  "revision": 37,
+  "revision_reason": "Auditor at d9f9dc7 identified missing raw bootstrap bounds validation and silent manifest overwrite on missing inputs. Revision 37 fixes both.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",

@@ -1818,22 +1818,41 @@ def _upper_edge_sensitivity(primary):
 def _null_bootstrap_valid(null):
     cols = {"residual_bootstrap_trend", "var_ratio_residual_ci_low_trend_fixed",
             "var_ratio_residual_ci_high_trend_fixed", "var_ratio_residual_ci_low",
-            "var_ratio_residual_ci_high"}
+            "var_ratio_residual_ci_high", "var_ratio_raw_ci_low", "var_ratio_raw_ci_high",
+            "var_ratio_raw", "var_ratio_residual"}
     if null is None or not cols.issubset(set(null.columns)) or len(null) == 0:
         return False
     if set(null["residual_bootstrap_trend"]) != {"lower_census_trend_refit_each_resample"}:
         return False
-    vals = null[["var_ratio_residual_ci_low", "var_ratio_residual_ci_high",
-                 "var_ratio_residual_ci_low_trend_fixed",
-                 "var_ratio_residual_ci_high_trend_fixed"]].to_numpy(float)
+    ci_cols = ["var_ratio_residual_ci_low", "var_ratio_residual_ci_high",
+               "var_ratio_residual_ci_low_trend_fixed",
+               "var_ratio_residual_ci_high_trend_fixed",
+               "var_ratio_raw_ci_low", "var_ratio_raw_ci_high",
+               "var_ratio_raw", "var_ratio_residual"]
+    vals = null[ci_cols].to_numpy(float)
     if not np.isfinite(vals).all():
         return False
-    if not (null["var_ratio_residual_ci_low"] <= null["var_ratio_residual_ci_high"]).all():
-        return False
-    if not (null["var_ratio_residual_ci_low_trend_fixed"] <=
-            null["var_ratio_residual_ci_high_trend_fixed"]).all():
+    for lo, hi in [("var_ratio_residual_ci_low", "var_ratio_residual_ci_high"),
+                   ("var_ratio_residual_ci_low_trend_fixed", "var_ratio_residual_ci_high_trend_fixed"),
+                   ("var_ratio_raw_ci_low", "var_ratio_raw_ci_high")]:
+        if not (null[lo] <= null[hi]).all():
+            return False
+    if not (null[["var_ratio_raw", "var_ratio_residual"]] > 0).all().all():
         return False
     return True
+
+
+def _missing_required_windows(manifest, window_dirs):
+    missing = {}
+    for mask, names in manifest.groupby("mask")["file_name"]:
+        base = window_dirs.get(str(mask))
+        if base is None:
+            missing[str(mask)] = list(names)
+            continue
+        miss = sorted(str(n) for n in names if not (Path(base) / str(n)).exists())
+        if miss:
+            missing[str(mask)] = miss
+    return missing
 
 
 def _forecast_evidence(primary_frames):
@@ -2471,6 +2490,15 @@ def _psd_check_largest_sequence(path: str, L: int = PRIMARY_LAG_MAX) -> dict:
 
 def main():
     design = json.loads((OUT / "stage1_design.json").read_text())
+    manifest_path = OUT / "stage1_required_windows.tsv"
+    if not manifest_path.exists():
+        raise RuntimeError("Required-window manifest is missing; cannot run without checking required inputs")
+    existing_manifest = pd.read_csv(manifest_path, sep="\t").sort_values(["mask", "file_name"]).reset_index(drop=True)
+    window_dirs = {"legacy_primary": LEGACY_WINDOW_DIR, "current_paf_matched": CURRENT_WINDOW_DIR}
+    missing_req = _missing_required_windows(existing_manifest, window_dirs)
+    if missing_req:
+        detail = "; ".join(f"{m}: {len(v)} missing (e.g. {v[:3]})" for m, v in missing_req.items())
+        raise RuntimeError("Required window files missing before analysis: " + detail)
     g = s1.load_primary()
     gc, gc0, cur = _corrected_current_primary(g)
     primary = {"legacy_primary": g, "current_paf_matched": gc}
@@ -2514,7 +2542,9 @@ def main():
     req_manifest = (directions[["mask", "window_file"]]
                     .assign(file_name=lambda d: d["window_file"].map(lambda x: Path(str(x)).name))
                     [["mask", "file_name"]]
-                    .drop_duplicates().sort_values(["mask", "file_name"]))
+                    .drop_duplicates().sort_values(["mask", "file_name"]).reset_index(drop=True))
+    if not req_manifest.equals(existing_manifest):
+        raise RuntimeError("Discovered mapped window inventory differs from tracked required-window manifest; refusing to overwrite")
     req_manifest.to_csv(OUT / "stage1_required_windows.tsv", sep="\t", index=False)
     mask_rows = []
     for _, r in directions.iterrows():
@@ -2958,6 +2988,8 @@ def main():
                                      if _upper_edge_mask_support_valid(upper_edge) else {}),
         upper_edge_support_consistency=_upper_edge_consistency(upper_edge),
         upper_edge_power_rows=len(upper_power),
+        manifest_required_files=int(len(existing_manifest)),
+        manifest_precheck_missing=int(sum(len(v) for v in missing_req.values())),
         forecast_10e7_total_median_legacy=int(forecast_ev[(forecast_ev["holdout_group"]=="nc_ge_1e7")&(forecast_ev["mask"]=="legacy_primary")&(forecast_ev["census_threshold"]==1e9)&(forecast_ev["component"]=="pi_total")].n_exceed.iloc[0]) if len(forecast_ev) else None,
         rejection_scope_rows=len(rejection),
     )

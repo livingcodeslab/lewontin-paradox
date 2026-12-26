@@ -149,6 +149,8 @@
   },
   "upper_edge_support_consistency": true,
   "upper_edge_power_rows": 10,
+  "manifest_required_files": 1056,
+  "manifest_precheck_missing": 0,
   "forecast_10e7_total_median_legacy": 9,
   "rejection_scope_rows": 6,
   "passes": {

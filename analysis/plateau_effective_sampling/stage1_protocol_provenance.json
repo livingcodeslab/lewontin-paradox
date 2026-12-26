@@ -158,5 +158,7 @@
   "v35_freeze_time_utc": "2026-12-26T21:12:26Z",
   "v35_status": "Revision 35 was prospectively frozen at 2026-12-26T21:12:26Z, executed, and independently audited; auditor identified undefined nonpositive-null upper-edge calibration returning tiny p/support and nonfinite bootstrap upper bounds passing validation.",
   "v36_freeze_time_utc": "2026-12-26T21:17:29Z",
-  "v36_status": "Revision 36 prospectively freezes explicit unavailable handling for undefined/nonpositive upper-edge nulls, finite-value bootstrap validation helper, production-helper regression tests for invalid calibrations/infinite bounds, and synchronized documentation."
+  "v36_status": "Revision 36 was prospectively frozen at 2026-12-26T21:17:29Z, executed, and independently audited; auditor identified omitted raw bootstrap CI checks and main manifest overwrite after missing inputs.",
+  "v37_freeze_time_utc": "2026-12-26T21:23:57Z",
+  "v37_status": "Revision 37 prospectively freezes finite/ordered validation of both refit and raw bootstrap CI columns, and pre-run required-window manifest validation that fails before analysis or manifest overwrite when any required file is missing."
 }
