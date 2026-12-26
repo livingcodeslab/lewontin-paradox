@@ -758,15 +758,15 @@ def main():
     # Two identical mutation measurements per species must give zero between-species SD.
     mu_rows = []
     for sp in high_sp_list:
-        mu_rows += [dict(species=sp, mutation_rate=1e-8, independent_source="published estimate", independent_of_diversity=True,
+        mu_rows += [dict(species=sp, mutation_rate=1e-8, independent_source="published_estimate", independent_of_diversity=True,
                          source_type="published_estimate", source_reference="doi:10.1000/synthetic"),
-                    dict(species=sp, mutation_rate=1e-8, independent_source="published estimate", independent_of_diversity=True,
+                    dict(species=sp, mutation_rate=1e-8, independent_source="published_estimate", independent_of_diversity=True,
                          source_type="published_estimate", source_reference="doi:10.1000/synthetic")]
     mu_st, mu_ok = ses._eval_mutation_calibration(pd.DataFrame(mu_rows), high_set_checks, cb_sum, hc)
     assert mu_ok is False and mu_st["measured_log10_mutation_rate_sd"] == 0.0
     assert mu_st["test_status"] == "computed_criterion_not_met"
     # Duplicating one of two same-species mutation measurements must not change SD.
-    base_mu = [dict(species=sp, mutation_rate=1e-8, independent_source="published estimate",
+    base_mu = [dict(species=sp, mutation_rate=1e-8, independent_source="published_estimate",
                     independent_of_diversity=True, source_type="published_estimate",
                     source_reference="doi:10.1000/synthetic") for sp in high_sp_list]
     base_mu[0] = dict(base_mu[0], mutation_rate=2e-8)
@@ -781,10 +781,21 @@ def main():
     slope_rows = []
     for sp in high_sp_list:
         rate = 1e-8 * float(pi_sp.loc[sp]) / float(pi_sp.min())
-        slope_rows.append(dict(species=sp, mutation_rate=rate, independent_source="published estimate",
+        slope_rows.append(dict(species=sp, mutation_rate=rate, independent_source="published_estimate",
                                independent_of_diversity=True, source_type="published_estimate",
                                source_reference="doi:10.1000/synthetic"))
-    sl_st, sl_ok = ses._eval_mutation_calibration(pd.DataFrame(slope_rows), high_set_checks, cb_sum, hc)
+    # Isolate slope safeguard: permissive covariance bounds pass, slope reduction fails.
+    cb_test = pd.DataFrame([dict(mask=m, comparator="all_lower_all_clades", lower_resid_sd=1.0,
+                                 high_resid_sd=0.9, min_mu_sd_perfect_negative_covariance=0.0)
+                            for m in ("legacy_primary", "current_paf_matched")])
+    pvec = np.log10(np.array([float(pi_sp.loc[sp]) for sp in high_sp_list]))
+    noise = np.array([0.6 if i % 2 == 0 else -0.6 for i in range(len(high_sp_list))])
+    rates = 10.0 ** (-8.0 + pvec + noise)
+    slope_rows = [dict(species=sp, mutation_rate=float(rates[i]), independent_source="published_estimate",
+                       independent_of_diversity=True, source_type="published_estimate",
+                       source_reference="doi:10.1000/synthetic") for i, sp in enumerate(high_sp_list)]
+    sl_st, sl_ok = ses._eval_mutation_calibration(pd.DataFrame(slope_rows), high_set_checks, cb_test, hc)
+    assert all(v["feasible"] and v["meets_min_sd"] for v in sl_st["required_covariance_at_measured_sd"].values())
     assert sl_ok is False
     assert all(sl_st["mutation_normalized_census_slopes"][m] < sl_st["raw_census_slopes"][m] for m in sl_st["raw_census_slopes"])
     # Identical recombination metrics labelled low/high must fail.
@@ -819,7 +830,7 @@ def main():
     # Genealogy calibration: small positive map/Ne fails because predicted variance > observed.
     df_gen_small = pd.DataFrame(dict(species=high_sp_list, genetic_map_length_M=[1e-6] * len(high_sp_list),
                                      Ne=[10.0] * len(high_sp_list),
-                                     Ne_source=["independent pedigree"] * len(high_sp_list),
+                                     Ne_source=["pedigree"] * len(high_sp_list),
                                      independent_of_diversity=[True] * len(high_sp_list),
                                      source_type=["pedigree"] * len(high_sp_list),
                                      source_reference=["doi:10.1000/synthetic"] * len(high_sp_list)))
@@ -833,12 +844,29 @@ def main():
     circ_st, circ_ok = ses._eval_genealogy_calibration(df_circ, high_set_checks, gs)
     assert circ_ok is False and circ_st["independence_violations"] == len(high_sp_list)
     assert circ_st["test_status"] == "computed_criterion_not_met"
-    for bad_ref, bad_flag, bad_label in [("doi:", True, "independent pedigree"), ("   ", True, "independent pedigree"),
-                                         ("doi:10.1000/x", True, "π / (4μ)"), ("doi:10.1000/x", True, "   ")]:
+    for bad_ref, bad_flag, bad_label in [("doi:", True, "pedigree"), ("   ", True, "independent pedigree"),
+                                         ("doi:unknown", True, "pedigree"), ("doi:10.1000/x", True, "not independent: inferred from observed pi"), ("doi:10.1000/x", True, "π / (4μ)"), ("doi:10.1000/x", True, "   ")]:
         df_bad = df_gen_small.copy()
         df_bad["source_reference"] = bad_ref; df_bad["independent_of_diversity"] = bad_flag; df_bad["Ne_source"] = bad_label
         bst, bok = ses._eval_genealogy_calibration(df_bad, high_set_checks, gs)
         assert bok is False and bst["test_status"] == "computed_criterion_not_met"
+    assert ses._independent_label_valid("pedigree") is True
+    assert ses._independent_label_valid("not independent: inferred from observed pi") is False
+    # Mutation evaluator must enforce independent_source label too.
+    bad_mu = pd.DataFrame([dict(r, independent_source="not independent: inferred from observed pi") for r in mu_rows])
+    bm_st, bm_ok = ses._eval_mutation_calibration(bad_mu, high_set_checks, cb_sum, hc)
+    assert bm_ok is False and bm_st["test_status"] == "computed_criterion_not_met"
+    # Individual IDs with trailing spaces / whitespace-only must not create distinct individuals.
+    space_rows = [dict(r) for r in proper_rows]
+    space_rows[0]["individual_id"] = "IND_" + high_sp_list[0] + "_1   "
+    sp_st, sp_ok = ses._eval_individual_linkage(pd.DataFrame(space_rows), qc2, high_sp_list, 2)
+    assert sp_ok is True  # trimming keeps two distinct IDs for species 0
+    over_rows = [dict(r) for r in proper_rows]
+    over_rows[0]["individual_id"] = "IND_" + high_sp_list[0] + "_1"
+    over_rows[1]["individual_id"] = "IND_" + high_sp_list[0] + "_1    "
+    over_rows[2]["individual_id"] = "   "
+    ov_st, ov_ok = ses._eval_individual_linkage(pd.DataFrame(over_rows), qc2, high_sp_list, 2)
+    assert ov_ok is False and ov_st["test_status"] == "computed_criterion_not_met"
     # Demography: slope 1.3 and exactly proportional slope 1 both fail (strict margin).
     dem_rows = []
     prop_rows = []
@@ -943,9 +971,10 @@ def main():
     assert "prospectively" in prov["v14_status"].lower()
     assert "prospectively" in prov["v15_status"].lower()
     assert "prospectively" in prov["v16_status"].lower()
+    assert "prospectively" in prov["v17_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 16
+    assert design["revision"] == 17
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -997,9 +1026,10 @@ def main():
     assert "normalized" in report.lower()
     assert "source_reference" in report.lower() or "source_type" in report.lower()
     assert "deduplic" in report.lower()
-    assert "revision 16" in report.lower()
+    assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
-    print("stage1 v16 effective-sampling checks PASS")
+    assert "allowlist" in report.lower()
+    print("stage1 v17 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

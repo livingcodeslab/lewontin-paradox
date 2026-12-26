@@ -1488,16 +1488,10 @@ ALLOWED_SOURCE_TYPES = {"pedigree", "mutation_accumulation", "life_table", "mark
                         "independent_survey", "published_estimate"}
 
 def _independent_label_valid(text):
-    import re
     t = str(text).strip().lower()
-    if len(t) < 3:
-        return False
-    if re.search(r"[πμ=/*+()]|circular|diversity|heterozygosity|observed_pi|psmc_from_pi|pi_total|4\s*mu", t, re.I):
-        return False
-    tokens = ("pedigree", "mutation_accumulation", "mutation accumulation", "life_table", "life table",
-              "mark_recapture", "mark recapture", "external_demographic", "independent_experiment",
-              "independent_experiment", "independent_survey", "published_estimate", "published estimate", "independent")
-    return any(tok in t for tok in tokens)
+    return t in {"pedigree", "mutation_accumulation", "life_table", "mark_recapture",
+                 "external_demographic_model", "independent_experiment",
+                 "independent_survey", "published_estimate"}
 
 
 def _provenance_valid(df):
@@ -1510,7 +1504,10 @@ def _provenance_valid(df):
         st = str(r.get("source_type", "")).strip().lower()
         ref = str(r.get("source_reference", "")).strip()
         flag = str(r.get("independent_of_diversity", "")).strip().lower() in ("true", "1", "yes")
-        ref_ok = bool(re.search(r"^(10\.[0-9]{4,9}/\S+|https?://\S+\.\S+\S*|doi:\S+|PMID:[0-9]+|accession[: ]\S+)$", ref, re.I))
+        ref_ok = bool(re.search(
+            r"^(10\.[0-9]{4,9}/[A-Za-z0-9._;()/:-]{4,}|https?://[A-Za-z0-9.-]+\.[A-Za-z]{2,}/\S+|"
+            r"doi:10\.[0-9]{4,9}/\S{4,}|PMID:[0-9]{5,}|accession[: ][A-Za-z0-9_.-]{4,})$",
+            ref, re.I))
         formula_bad = bool(re.search(r"(pi_total|4\s*\*\s*mu|4\s*mu|circular|diversity|heterozygosity|observed_pi|psmc_from_pi|[πμ])", ref, re.I))
         if not (st in ALLOWED_SOURCE_TYPES and ref_ok and flag and not formula_bad):
             bad += 1
@@ -1536,12 +1533,13 @@ def _eval_individual_linkage(df_ind, qc, high_sp, min_required=2):
                       for sp, sub in qc_hi.groupby("species")}
     qc_tuples = {(sp, pid) for sp, pids in qc_pairs_by_sp.items() for pid in pids}
     df = df_ind[df_ind["species"].isin(hi)].copy()
-    df["pair_id"] = df["pair_id"].astype(str)
-    df["individual_id"] = df["individual_id"].astype(str)
+    df["paired"] = True
+    df["pair_id"] = df["pair_id"].astype(str).str.strip()
+    df["individual_id"] = df["individual_id"].astype(str).str.strip()
     valid_rows = []
     for _, row in df.iterrows():
-        sp, pid = str(row["species"]), str(row["pair_id"])
-        iid = str(row["individual_id"])
+        sp, pid = str(row["species"]).strip(), str(row["pair_id"])
+        iid = str(row["individual_id"]).strip()
         if (sp, pid) in qc_tuples and iid.lower() != "nan" and len(iid) > 0:
             valid_rows.append((sp, pid, iid))
     vr = pd.DataFrame(valid_rows, columns=["species", "pair_id", "individual_id"])
@@ -1591,12 +1589,17 @@ def _eval_mutation_calibration(df_mu, high_set, cb_sum, hc):
                    decision="criterion not met: mutation calibration lacks valid independent provenance (allowlisted source_type, DOI/URL/accession reference, true independence)")
         return out, False
     df["mutation_rate"] = pd.to_numeric(df["mutation_rate"], errors="coerce")
+    label_ok = df["independent_source"].map(_independent_label_valid)
+    if len(df) and not bool(label_ok.all()):
+        out.update(passes_criterion=False, test_status="computed_criterion_not_met",
+                   decision="criterion not met: mutation calibration independent_source label not in exact allowlist")
+        return out, False
     df = df[np.isfinite(df["mutation_rate"]) & (df["mutation_rate"] > 0)]
-    df = df[df["independent_source"].map(_independent_label_valid)]
     df = df.drop_duplicates(subset=["species", "mutation_rate", "independent_source",
                                     "independent_of_diversity", "source_type", "source_reference"])
     df = df.assign(log_rate=np.log10(df["mutation_rate"].to_numpy(float))).groupby("species", as_index=False).agg(
-        log_rate=("log_rate", "mean"), mutation_rate=("mutation_rate", "mean"))
+        log_rate=("log_rate", "mean"))
+    df["mutation_rate"] = 10.0 ** df["log_rate"]
     cov = float(df["species"].nunique() / max(len(high_set), 1))
     sigma_mu = float(np.std(df["log_rate"].to_numpy(float), ddof=1)) if len(df) > 1 else 0.0
     # Slope restoration: log10(pi/mu) vs log10(Nc) among unique high species.
@@ -2322,7 +2325,8 @@ def main():
         "prospectively" in str(prov.get("v13_status", "")).lower() and
         "prospectively" in str(prov.get("v14_status", "")).lower() and
         "prospectively" in str(prov.get("v15_status", "")).lower() and
-        "prospectively" in str(prov.get("v16_status", "")).lower())
+        "prospectively" in str(prov.get("v16_status", "")).lower() and
+        "prospectively" in str(prov.get("v17_status", "")).lower())
     readme_text = (OUT / "README.md").read_text()
     reproduction_ok = bool(
         "VGP_LEGACY_WINDOWS" in readme_text and

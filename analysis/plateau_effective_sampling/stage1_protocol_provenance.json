@@ -77,5 +77,7 @@
   "v15_freeze_time_utc": "2026-12-26T19:32:24Z",
   "v15_status": "Revision 15 was prospectively frozen at 2026-12-26T19:32:24Z, executed, and independently audited; auditor identified circular Ne/blank/bare DOI provenance bypass, mutation duplicate-weighting pseudoreplication, and stale executable_test/report revision and missing slope regression test.",
   "v16_freeze_time_utc": "2026-12-26T19:36:34Z",
-  "v16_status": "Revision 16 prospectively freezes strict structured provenance (concise DOI/URL/PMID/accession reference with nonempty payload; allowlisted source label in Ne_source/independent_source; reject unicode/formula/blank), exact-row deduplication before species mutation aggregation, aligned mutation executable_test/threshold with slope>raw, revision-16 report heading, and slope-reduction regression test."
+  "v16_status": "Revision 16 was prospectively frozen at 2026-12-26T19:36:34Z, executed, and independently audited; auditor identified exact source-label allowlist bypass, inconsistent log vs arithmetic mutation normalization, whitespace individual-ID pseudoreplication and stale report/design revision text.",
+  "v17_freeze_time_utc": "2026-12-26T19:40:48Z",
+  "v17_status": "Revision 17 prospectively freezes exact allowlist source labels, strict DOI/URL/PMID/accession references, consistent geometric-mean mutation normalization from species mean log rates, trimmed/nonempty individual IDs, isolated slope-regression test with permissive covariance bounds, and synchronized revision-17 documentation/criteria_sync text."
 }
