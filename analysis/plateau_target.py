@@ -4,7 +4,7 @@
 Reproduces the archived component quantile slopes, records a frozen analysis
 design, and compares an unbounded growth model with a saturating transform
 Y/(1+Y/A) under clade and census-source holdouts. All outputs are written under
-results/vgp500/v1/plateau_target/. No manuscript/supplement files are changed.
+analysis/plateau_target/. No manuscript/supplement files are changed.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from scipy.stats import norm
 ROOT = Path(__file__).resolve().parent.parent
 V = ROOT / "results/vgp500/v1"
 AUDIT = V / "swdef_audit"
-OUT = V / "plateau_target"
+OUT = ROOT / "analysis" / "plateau_target"
 OUT.mkdir(parents=True, exist_ok=True)
 
 QUANTILES = np.array([0.10, 0.25, 0.50, 0.75, 0.90, 0.95])
@@ -266,6 +266,10 @@ def evaluate_holdout(train: pd.DataFrame, test: pd.DataFrame, label: str,
     rows = []
     x_train = np.log10(train.nc.to_numpy()) - 7.0
     x_test = np.log10(test.nc.to_numpy()) - 7.0
+    train_nc_max = float(train.nc.max())
+    test_nc_max = float(test.nc.max())
+    n_test_above_train_max = int((test.nc.to_numpy() > train_nc_max).sum())
+    extrapolates = bool(n_test_above_train_max > 0)
     for comp in COMPONENTS:
         y_train_log = np.log10(train[comp].to_numpy(dtype=float))
         y_test_log = np.log10(test[comp].to_numpy(dtype=float))
@@ -274,10 +278,12 @@ def evaluate_holdout(train: pd.DataFrame, test: pd.DataFrame, label: str,
         base_test = predict_raw(x_test, params)
         cap_test = apply_cap(base_test, model["A"])
         y_test = y_original(y_test_log)
+        test_response_max = float(y_test.max())
         for q, qi in ((0.90, 4), (0.95, 5)):
             for mname, qhat in (("growth", base_test), ("cap", cap_test)):
-                loss = pinball_loss(y_test, qhat, np.array([q]))
-                # Above-quantile exceedance: fraction above the predicted q point.
+                # Score the corresponding quantile column only.
+                col = qhat[:, qi:qi + 1]
+                loss = pinball_loss(y_test, col, np.array([q]))
                 exceed = float(np.mean(y_test > qhat[:, qi]))
                 cover = float(np.mean(y_test <= qhat[:, qi]))
                 rows.append(dict(
@@ -286,9 +292,13 @@ def evaluate_holdout(train: pd.DataFrame, test: pd.DataFrame, label: str,
                     pinball_loss=loss, coverage=cover, exceedance=exceed,
                     nominal_exceedance=1.0 - q,
                     A_hat=(model["A"] if mname == "cap" else float("inf")),
+                    A_at_upper=model["A_at_upper"],
                     location_slope=float(params[1]),
                     spread_log10_slope=float(params[3]),
-                    A_at_upper=model["A_at_upper"],
+                    train_nc_max=train_nc_max, test_nc_max=test_nc_max,
+                    n_test_above_train_max=n_test_above_train_max,
+                    test_extrapolates=extrapolates,
+                    test_response_max=test_response_max,
                 ))
     return rows
 
@@ -328,7 +338,7 @@ def main() -> None:
         },
         "cutoffs": [1e4, 1e5, 1e6, 1e7],
         "reproduction_max_abs_error": max_err,
-        "extrapolation_groups": ["Amphibians (n=2) not held out; clades without enough training overlap flagged"],
+        "extrapolation_groups": ["per-holdout flag test_extrapolates when any test census exceeds the training maximum; Amphibians (n=2) are not held out"],
     }
     with open(OUT / "frozen_design.json", "w") as fh:
         json.dump(design, fh, indent=2)
@@ -384,8 +394,8 @@ def main() -> None:
                     exc_b = float(np.mean(y > qbase[:, 0]))
                     exc_c = float(np.mean(y > qcap[:, 0]))
                 else:
-                    loss_b = pinball_loss(y, base, np.array([q]))
-                    loss_c = pinball_loss(y, cap, np.array([q]))
+                    loss_b = pinball_loss(y, base[:, qi:qi + 1], np.array([q]))
+                    loss_c = pinball_loss(y, cap[:, qi:qi + 1], np.array([q]))
                     exc_b = float(np.mean(y > base[:, qi]))
                     exc_c = float(np.mean(y > cap[:, qi]))
                 full_rows.append(dict(cutoff=cutoff, n=len(gg), component=comp,
@@ -403,7 +413,9 @@ def main() -> None:
                                 columns="model", values="pinball_loss")
                .reset_index())
     summary["cap_minus_growth"] = summary["cap"] - summary["growth"]
-    summary["cap_better"] = summary["cap_minus_growth"] < 0
+    summary["cap_better"] = summary["cap_minus_growth"] < -1e-15
+    summary["cap_worse"] = summary["cap_minus_growth"] > 1e-15
+    summary["tie"] = ~(summary["cap_better"] | summary["cap_worse"])
     summary.to_csv(OUT / "holdout_direction.tsv", sep="\t", index=False)
     summary["relative_delta"] = summary["cap_minus_growth"] / summary["growth"]
     agg = (summary.groupby(["split", "quantile"])
@@ -411,9 +423,29 @@ def main() -> None:
                 min_relative_loss_change=("relative_delta", "min"),
                 max_relative_loss_change=("relative_delta", "max"),
                 n_cap_better=("cap_better", "sum"),
+                n_cap_worse=("cap_worse", "sum"),
+                n_ties=("tie", "sum"),
                 n=("cap_better", "size"))
            .reset_index())
     agg.to_csv(OUT / "holdout_summary.tsv", sep="\t", index=False)
+    # One row per fitted model (not one per quantile) for cap scale reporting.
+    fits = (hold[hold.model == "cap"][[
+        "split", "heldout_group", "component", "n_train", "n_test",
+        "A_hat", "A_at_upper", "location_slope", "spread_log10_slope",
+        "train_nc_max", "test_nc_max", "n_test_above_train_max",
+        "test_extrapolates", "test_response_max"
+    ]].drop_duplicates()
+        .reset_index(drop=True))
+    fits["A_over_test_max"] = fits["A_hat"] / fits["test_response_max"]
+    fits.to_csv(OUT / "cap_fit_summary.tsv", sep="\t", index=False)
+    extrap = (hold.groupby(["split", "heldout_group"])
+              .agg(n_train=("n_train", "first"), n_test=("n_test", "first"),
+                   train_nc_max=("train_nc_max", "first"),
+                   test_nc_max=("test_nc_max", "first"),
+                   n_test_above_train_max=("n_test_above_train_max", "first"),
+                   test_extrapolates=("test_extrapolates", "first"))
+              .reset_index())
+    extrap.to_csv(OUT / "holdout_extrapolation.tsv", sep="\t", index=False)
     cal = (hold.groupby(["split", "quantile", "model"])
            .agg(mean_pinball_loss=("pinball_loss", "mean"),
                 mean_coverage=("coverage", "mean"),

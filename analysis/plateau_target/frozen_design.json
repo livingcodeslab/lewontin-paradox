@@ -58,6 +58,6 @@
   ],
   "reproduction_max_abs_error": 9.71445146547012e-17,
   "extrapolation_groups": [
-    "Amphibians (n=2) not held out; clades without enough training overlap flagged"
+    "per-holdout flag test_extrapolates when any test census exceeds the training maximum; Amphibians (n=2) are not held out"
   ]
 }

@@ -1,0 +1,15 @@
+split	heldout_group	n_train	n_test	train_nc_max	test_nc_max	n_test_above_train_max	test_extrapolates
+census_holdout	nc_ge_1e6	87	169	909831.0	8830000000000.0	169	True
+census_holdout	nc_ge_1e7	147	109	9000000.0	8830000000000.0	109	True
+clade_holdout	Birds	142	114	8830000000000.0	1618744682.0	0	False
+clade_holdout	Fish	224	32	1618744682.0	8830000000000.0	7	True
+clade_holdout	Mammals	162	94	8830000000000.0	590261331.5	0	False
+clade_holdout	Reptiles	242	14	8830000000000.0	1000000.0	0	False
+quality_holdout	flagged_flag1	181	75	8830000000000.0	1618744682.0	0	False
+quality_holdout	screened_flag0	75	181	1618744682.0	8830000000000.0	7	True
+source_holdout	Bird Callaghan2021	147	109	8830000000000.0	1618744682.0	0	False
+source_holdout	Greenspoon models	188	68	8830000000000.0	590261331.5	0	False
+source_holdout	IUCN	232	24	8830000000000.0	1000000.0	0	False
+source_holdout	Marine stock assessments	234	22	8830000000000.0	138667000000.0	0	False
+source_holdout	NatureServe/BirdLife	244	12	8830000000000.0	61999999.5	0	False
+source_holdout	Other/misc	235	21	138667000000.0	8830000000000.0	3	True
