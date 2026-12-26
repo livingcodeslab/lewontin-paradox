@@ -1,0 +1,6 @@
+{
+  "max_abs_component_identity": 6.938893903907228e-18,
+  "quantiles_nondecreasing": true,
+  "draws": 2048,
+  "seed": 20261226
+}
