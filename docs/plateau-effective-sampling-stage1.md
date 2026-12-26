@@ -1,4 +1,4 @@
-# Stage 1 (revision 13): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 14): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -370,7 +370,14 @@ model rejection remains context only. Genealogical calibration derives
 qualified mapping `G=min(B_eff,max(1,4NeM))`, checks predicted group variance
 against observed variance in all four mask–threshold groups; passing requires
 predicted <= observed everywhere, and the `4NeM`–`G` relation is not claimed as
-established. No mechanism is claimed.
+established. No mechanism is claimed. Revision 14 adds: independence validation for
+genealogy/mutation calibrations (circular Ne derived from observed diversity
+fails); species-level aggregation for gBGC and mutation dispersion so row
+duplication cannot create pseudoreplication; a positive mutation-normalized
+log10(pi/mu)-on-log10(Nc) census-slope requirement in both masks; current
+implementation-aligned criterion text and thresholds; and missing-coverage
+classification (`computed_required_data_absent`) for incomplete mutation and
+no-matching-species linked-selection tables.
 
 ## 5. Measurement variance: what is and is not established
 
@@ -524,7 +531,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 13; superseded v1-v12 retained; provenance in
+(revision 14; superseded v1-v13 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
