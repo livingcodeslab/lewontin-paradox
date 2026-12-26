@@ -1725,6 +1725,13 @@ def main():
     active_readme = (OUT / "README.md").read_text()
     assert "revision-47 protocol" in active_readme and "revision-40 protocol" not in active_readme
     assert "revision 47" in Path(__file__).parent.joinpath("plateau_effective_sampling.py").read_text().splitlines()[1].lower()
+    assert "215 of 507" in active_readme and "mammals and reptiles" in active_readme.lower()
+    assert "current revision 46" not in active_readme.lower()
+    disc = Path(ROOT / ".pi" / "dialectic" / "runs" / "d-20261226T173537-aa575a53" / "discoveries" / "stage-1.md").read_text()
+    assert "revision 47" in disc.lower() and "215" in disc
+    assert "not a claim of biological impossibility" in disc.lower()
+    assert "preferential loss of divergent sequence" in disc.lower()
+    assert "revision 46 is on" not in disc.lower()
     print("stage1 v47 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))

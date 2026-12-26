@@ -184,24 +184,30 @@ retained only in superseded design/provenance history and are not current
 outputs or claims. Revision 44 introduced the user-directed census-proxy null
 (Ne=Nc) but mislabelled `theta/(1+theta)` as finite-allele; revision 45
 corrected that to the symmetric four-nucleotide expression and deduplicated the
-mutation species table. The current revision 46 report separates these
+mutation species table. The current revision 47 report separates these
 superseded analyses from current findings.
 
 ## Current revision 47: census-proxy neutral null
 
 `stage1_census_neutral_null.tsv` (per species and mask) and
 `stage1_census_neutral_null_summary.tsv` (eight group summaries) implement the
-current null. It assumes Ne=Nc as the best available unbiased census proxy,
-with published clade mutation rates reconstructed from the deduplicated
-12-species table `stage1_neutral_mutation_species.tsv` (7 birds, 5 fish).
-The primary prediction is the symmetric four-nucleotide equilibrium
-`theta/(1+4*theta/3)` with `theta=4*Nc*mu`; `theta/(1+theta)` is retained only
-as a labelled infinite-alleles diagnostic and the low-diversity approximation
-is flagged invalid at high theta. Required mutation is
-`pi/(4*Nc*(1-4*pi/3))`; required Ne/Nc and implied census overestimate are
-reported alongside census-interval endpoint sensitivity. The old free-Ne
-grid is removed. This null rejects the census-proxy neutral equilibrium under
-published mutation rates unless mutation declines by orders of magnitude
-approximately as 1/Nc or census overestimates effective size in a matching
-census-dependent way; it does not assert Ne=Nc is true, prove a universal
-ceiling, or identify a mechanism.
+current null. It assumes Ne=Nc as the best available unbiased census proxy.
+Mutation calibration has two documented sources in
+`stage1_neutral_calibration.tsv`: bird and fish clade means/SDs are reconstructed
+from the deduplicated 12-species table `stage1_neutral_mutation_species.tsv`
+(7 birds, 5 fish; duplicate zebra-finch observations geometrically combined;
+PLOS Biology DOI:10.1371/journal.pbio.3003799); mammals and reptiles use
+separately published Bergeron et al. 2023 clade means (7.97e-9 and 1.17e-8;
+DOI:10.1038/s41586-023-05752-y). Of the 507 calibrated predictions, 215 of 507
+use those mammal/reptile rates; all high-census Nc>=1e9 and Nc>=1e10 results use only
+bird/fish calibration (2 amphibian species are uncalibrated). The primary
+prediction is the symmetric four-nucleotide equilibrium `theta/(1+4*theta/3)`
+with `theta=4*Nc*mu`; `theta/(1+theta)` is retained only as a labelled
+infinite-alleles diagnostic and the low-diversity approximation is flagged
+invalid at high theta. Required mutation is `pi/(4*Nc*(1-4*pi/3))`; required
+Ne/Nc and implied census overestimate are reported alongside census-interval
+endpoint sensitivity. The old free-Ne grid is removed. This null rejects the
+specified census-proxy published-rate equilibrium model unless mutation
+declines by orders of magnitude approximately as 1/Nc or census overestimates
+effective size in a matching census-dependent way; it does not assert Ne=Nc is
+true, prove a universal ceiling, or identify a mechanism.
