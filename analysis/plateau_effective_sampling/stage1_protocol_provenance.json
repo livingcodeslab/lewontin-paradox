@@ -27,6 +27,8 @@
     }
   ],
   "v7_freeze_time_utc": "2026-12-26T18:36:47Z",
-  "v7_status": "Revision 7 freezes the full sensitivity suite prospectively for the next full pipeline run: reclassified-mask block jackknife, clade-matched lower comparator, census-source sensitivity, archived census-interval endpoint sensitivity, and model-relative required-compensation summaries. Two scoping diagnostics above were inspected before this freeze and are labelled post-inspection exploratory sensitivities; the remaining tests are prospective.",
-  "protected_files_unchanged": true
+  "v7_status": "Revision 7 sensitivity suite was prospectively frozen at 2026-12-26T18:36:47Z and subsequently executed/independently verified; its results are post-inspection for revision 8 planning.",
+  "protected_files_unchanged": true,
+  "v8_freeze_time_utc": "2026-12-26T18:46:18Z",
+  "v8_status": "Revision 8 prospectively freezes the operational genealogical-replication sensitivity (phi mapping), mutation-ancestry covariance / genealogical-shortening bounds, clade-composition/reweighted and interval-coverage qualifications, executable mechanism/upper-edge discrimination criteria, and the reproduction override fix. No new numerical outcomes for these analyses were computed before this freeze."
 }

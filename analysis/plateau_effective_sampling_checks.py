@@ -417,19 +417,42 @@ def main():
     rs = pd.read_csv(OUT / "stage1_rejection_scope.tsv", sep="\t")
     assert len(rs) >= 5 and rs["classification"].notna().all()
     assert not (OUT / "stage1_window_block_sensitivity.tsv").exists()
-    # Input staging and dependency instructions/counts.
+    # Input staging and dependency instructions: validate required mapped files
+    # rather than requiring exact directory totals (the 1,045-file upstream
+    # legacy directory must work as a documented override).
     legacy_dir = Path(os.environ.get("VGP_LEGACY_WINDOWS", str(ROOT / "results/vgp500/v1/windowed_1mb")))
     current_dir = Path(os.environ.get("VGP_CURRENT_WINDOWS", str(ROOT / "results/vgp500/v1/tract_work/windows")))
-    legacy_files = list(legacy_dir.glob("*.win"))
-    current_files = list(current_dir.glob("*.win"))
-    assert len(legacy_files) == 1053, len(legacy_files)
-    assert len(current_files) == 1050, len(current_files)
-    assert all(p.exists() for p in legacy_files)
-    assert all(p.exists() for p in current_files)
+    legacy_files = {p.name: p for p in legacy_dir.glob("*.win")}
+    current_files = {p.name: p for p in current_dir.glob("*.win")}
+    qc = pd.read_csv(ROOT / "results/vgp500/v1/pi_per_pair_qc.tsv", sep="\t")
+    def expected_window_names(df):
+        sp_set = set(df["species"])
+        out = set()
+        for row in qc.itertuples(index=False):
+            if row.species not in sp_set:
+                continue
+            parts = str(row.pair_id).split("__")
+            keys = ([f"{parts[0]}_vs_{parts[1]}", f"{parts[1]}_vs_{parts[0]}"]
+                    if len(parts) == 2 else [str(row.pair_id).replace("__", "_vs_")])
+            for k in keys:
+                out.add(k + ".win")
+        return out
+    legacy_required = expected_window_names(frames["legacy_primary"])
+    current_required = expected_window_names(frames["current_paf_matched"])
+    # One reciprocal Pan paniscus direction is absent from both window archives;
+    # the analysis maps the 529 legacy / 527 current direction files that exist
+    # and reproduce the primary species estimator.
+    legacy_present_required = legacy_required & set(legacy_files)
+    current_present_required = current_required & set(current_files)
+    assert len(legacy_present_required) == 529, len(legacy_present_required)
+    assert len(current_present_required) == 527, len(current_present_required)
+    assert all(legacy_files[n].exists() for n in legacy_present_required)
+    assert all(current_files[n].exists() for n in current_present_required)
+    assert len(legacy_files) >= 1045 and len(current_files) >= 1050
     readme = (OUT / "README.md").read_text()
     for req in ["## Requirements", "## Input staging", "VGP_LEGACY_WINDOWS",
                 "VGP_CURRENT_WINDOWS", "numpy", "pandas", "scipy", "Rscript",
-                "ape", "nlme", "1,053", "1,050"]:
+                "ape", "nlme", "1,045", "1,053", "1,050", "529", "527"]:
         assert req in readme, req
 
     # Reclassified-mask block jackknife sensitivity.
@@ -455,10 +478,13 @@ def main():
     assert abs(float(scom_rows.loc[scom_rows["mask"] == "current_paf_matched", "fixed_block_jackknife_relative_se"].iloc[0]) - 0.0700315293) < 1e-8
     assert abs(float(scom_rows.loc[scom_rows["mask"] == "current_paf_matched", "mask_reest_relative_se"].iloc[0]) - 0.1397632309) < 1e-8
 
-    # Clade-matched lower-census comparator.
+    # Clade-matched lower-census comparator, composition counts and reweighting.
     clm = pd.read_csv(OUT / "stage1_clade_matched_null.tsv", sep="\t")
-    assert len(clm) == 2
-    for _, cr in clm.iterrows():
+    assert len(clm) == 4
+    clm_u = clm[clm["comparator"] == "clade_matched_Birds_Fish"]
+    clm_r = clm[clm["comparator"] == "clade_proportion_reweighted"]
+    assert len(clm_u) == 2 and len(clm_r) == 2
+    for _, cr in clm_u.iterrows():
         df = frames[cr["mask"]]
         high = df["nc"].to_numpy(float) >= 1e9
         clades = sorted(df.loc[high, "clade"].dropna().unique())
@@ -468,10 +494,40 @@ def main():
         for col in ["n_low", "n_high", "slope_logNc", "low_resid_sd", "high_resid_sd",
                     "p_le_empirical_trend", "required_sigma_alpha05", "raw_high_sd"]:
             assert abs(float(st[col]) - float(cr[col])) <= 1e-11, (cr["mask"], col)
-    p_leg = float(clm.loc[clm["mask"] == "legacy_primary", "p_le_empirical_trend"].iloc[0])
-    p_cur = float(clm.loc[clm["mask"] == "current_paf_matched", "p_le_empirical_trend"].iloc[0])
+        lc = json.loads(cr["low_clade_counts"]); hc_counts = json.loads(cr["high_clade_counts"])
+        assert lc.get("Birds") == 54 and lc.get("Fish") == 9
+        assert hc_counts.get("Birds") == 2 and hc_counts.get("Fish") == 7
+    p_leg = float(clm_u.loc[clm_u["mask"] == "legacy_primary", "p_le_empirical_trend"].iloc[0])
+    p_cur = float(clm_u.loc[clm_u["mask"] == "current_paf_matched", "p_le_empirical_trend"].iloc[0])
     assert abs(p_leg - 0.1170596463) < 1e-8
     assert abs(p_cur - 0.1458179358) < 1e-8
+    # Independently recompute the clade-proportion-reweighted lower comparator.
+    for _, cr in clm_r.iterrows():
+        df = frames[cr["mask"]]
+        x = np.log10(df["nc"].to_numpy(float)); y = np.log10(df["pi_total"].to_numpy(float))
+        high = df["nc"].to_numpy(float) >= 1e9
+        clades = sorted(df.loc[high, "clade"].dropna().unique())
+        low = ((df["nc"].to_numpy(float) >= 1e7) & (df["nc"].to_numpy(float) < 1e9) &
+               df["clade"].isin(clades).to_numpy())
+        hp = df.loc[high, "clade"].value_counts(normalize=True)
+        lc = df.loc[low, "clade"].value_counts()
+        w = np.array([hp.get(cl, 0.0) / lc.get(cl, 1.0) for cl in df.loc[low, "clade"]], float)
+        w = w / w.sum()
+        X = np.column_stack([np.ones(int(low.sum())), x[low]])
+        sw = np.sqrt(w)
+        b = np.linalg.lstsq(X * sw[:, None], y[low] * sw, rcond=None)[0]
+        lo_res = y[low] - X @ b
+        s_lo = float(np.sqrt(np.sum(w * lo_res ** 2) / max(1e-300, 1.0 - np.sum(w ** 2))))
+        hi_res = y[high] - (b[0] + b[1] * x[high])
+        s_hi = float(np.std(hi_res, ddof=1))
+        dfree = int(high.sum()) - 1
+        from scipy.stats import chi2
+        p = float(chi2.cdf(dfree * s_hi * s_hi / (s_lo * s_lo), dfree))
+        assert abs(p - float(cr["p_le_empirical_trend"])) <= 1e-10
+        assert abs(b[1] - float(cr["slope_logNc"])) <= 1e-10
+        assert abs(s_lo - float(cr["low_resid_sd"])) <= 1e-10
+    assert abs(float(clm_r.loc[clm_r["mask"] == "legacy_primary", "p_le_empirical_trend"].iloc[0]) - 0.0483402585) < 1e-8
+    assert abs(float(clm_r.loc[clm_r["mask"] == "current_paf_matched", "p_le_empirical_trend"].iloc[0]) - 0.0860613318) < 1e-8
 
     # Census-source sensitivity.
     src = pd.read_csv(OUT / "stage1_source_sensitivity.tsv", sep="\t")
@@ -518,6 +574,11 @@ def main():
         assert abs(st_cl["p_le_empirical_trend"] - float(ir["clade_matched_p_le_empirical_trend"])) <= 1e-11
         assert abs(float(np.std(np.log10(df.loc[high, "pi_total"].to_numpy(float)), ddof=1)) -
                    float(ir["high1e9_log10_sd"])) <= 1e-12
+        assert int(ir["n_high_1e9_with_interval"]) == 2
+        assert int(ir["n_high_1e10_with_interval"]) == 2
+        assert abs(float(ir["high_1e9_interval_coverage"]) - 2.0 / 9.0) <= 1e-12
+        assert "Protomyctophum bolini" in ir["high_interval_species"]
+        assert "Electrona antarctica" in ir["high_interval_species"]
 
     # Model-relative required-compensation table.
     rc = pd.read_csv(OUT / "stage1_required_compensation.tsv", sep="\t")
@@ -532,14 +593,75 @@ def main():
                                      "source_matched_high_groups"}
     assert rc["interpretation"].str.contains("not biological calibration").all()
 
+    # Operational genealogical-replication sensitivity.
+    gs = pd.read_csv(OUT / "stage1_genealogical_sensitivity.tsv", sep="\t")
+    assert {"group_phi_scenario", "high_species_phi_scenario"}.issubset(set(gs["row_type"]))
+    grp = gs[gs["row_type"] == "group_phi_scenario"]
+    assert set(grp["phi"].unique()) == {1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0}
+    assert len(grp) == 28
+    for _, rr in grp.iterrows():
+        assert abs(float(rr["effective_genealogical_units"]) -
+                   float(rr["median_b_eff_min"]) / float(rr["phi"])) <= 1e-10
+        assert abs(float(rr["inflated_proxy_var"]) -
+                   float(rr["phi"]) * float(rr["mean_proxy_measurement_var"])) <= 1e-12
+        expected_latent = max(0.0, float(rr["observed_log_var"]) - float(rr["inflated_proxy_var"]))
+        assert abs(float(rr["latent_var_after_proxy"]) - expected_latent) <= 1e-12
+        assert abs(float(rr["phi_break_even"]) -
+                   float(rr["observed_log_var"]) / float(rr["mean_proxy_measurement_var"])) <= 1e-10
+        assert abs(float(rr["n_gene_at_break_even"]) -
+                   float(rr["median_b_eff_min"]) / float(rr["phi_break_even"])) <= 1e-8
+        assert "not estimated true genealogical replication" in rr["note"]
+    assert abs(float(grp[(grp["mask"] == "legacy_primary") & (grp["threshold"] == 1e9)]["phi_break_even"].iloc[0]) - 6.974327052) < 1e-6
+    assert abs(float(grp[(grp["mask"] == "current_paf_matched") & (grp["threshold"] == 1e9)]["phi_break_even"].iloc[0]) - 8.590043814) < 1e-6
+    assert len(gs[gs["row_type"] == "high_species_phi_scenario"]) > 0
+
+    # Mutation-ancestry covariance and genealogical-shortening bounds.
+    cb = pd.read_csv(OUT / "stage1_compensation_bounds.tsv", sep="\t")
+    assert {"summary", "mutation_ancestry_covariance", "combined"}.issubset(set(cb["scenario_type"]))
+    cb_sum = cb[cb["scenario_type"] == "summary"]
+    assert len(cb_sum) == 6
+    for _, rr in cb_sum.iterrows():
+        obs_var = float(rr["high_resid_sd"]) ** 2
+        low_var = float(rr["lower_resid_sd"]) ** 2
+        assert abs(float(rr["variance_ratio_high_low"]) - obs_var / low_var) <= 1e-10
+        assert abs(float(rr["pure_genealogy_required_T_sd"]) - float(rr["high_resid_sd"])) <= 1e-12
+        assert abs(float(rr["pure_genealogy_T_sd_fraction"]) -
+                   float(rr["high_resid_sd"]) / float(rr["lower_resid_sd"])) <= 1e-10
+        assert abs(float(rr["mean_multiplicative_shift_vs_lower_trend"]) -
+                   10.0 ** float(rr["observed_high_resid_mean"])) <= 1e-10
+        assert abs(float(rr["min_mu_sd_perfect_negative_covariance"]) -
+                   max(0.0, float(rr["lower_resid_sd"]) - float(rr["high_resid_sd"]))) <= 1e-10
+    cb_sc = cb[cb["scenario_type"] != "summary"]
+    for _, rr in cb_sc.iterrows():
+        st, sm = float(rr["sigma_T"]), float(rr["sigma_mu"])
+        obs_var = float(rr["high_resid_sd"]) ** 2
+        cov_req = (obs_var - st * st - sm * sm) / 2.0
+        rho_req = cov_req / (st * sm)
+        assert abs(float(rr["cov_required"]) - cov_req) <= 1e-10
+        assert abs(float(rr["rho_required"]) - rho_req) <= 1e-10
+        assert bool(rr["feasible"]) == (abs(rho_req) <= 1.0)
+        assert "model-relative" in rr["note"]
+    assert cb["note"].str.contains("not independent|model-relative").all()
+
+    # Executable mechanism and upper-edge discrimination criteria.
+    disc = pd.read_csv(OUT / "stage1_discrimination_criteria.tsv", sep="\t")
+    expected_h = {"finite_range_compression_vs_extrapolation",
+                  "linked_selection_interference",
+                  "mutation_rate_life_history_compensation",
+                  "reproductive_skew_demography", "repair_linked_gBGC",
+                  "individual_representativeness", "genealogical_replication"}
+    assert expected_h.issubset(set(disc["hypothesis"]))
+    assert disc["executable_criterion"].notna().all() and disc["stage1_decision"].notna().all()
+    assert disc.loc[disc["hypothesis"] == "finite_range_compression_vs_extrapolation", "stage1_decision"].iloc[0].startswith("not discriminated")
+
     # Protocol provenance and report claim-boundary checks.
     prov = json.loads((OUT / "stage1_protocol_provenance.json").read_text())
-    assert "v6_timeline_from_auditor" in prov and "v7_freeze_time_utc" in prov
+    assert "v6_timeline_from_auditor" in prov and "v7_freeze_time_utc" in prov and "v8_freeze_time_utc" in prov
     assert "post-inspection" in prov["v6_status"].lower()
     assert "prospectively" in prov["v7_status"].lower()
+    assert "prospectively" in prov["v8_status"].lower()
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 7
-    assert "post-inspection" in design["frozen_before"].lower()
+    assert design["revision"] == 8
     assert "prospective" in design["frozen_before"].lower()
     report_raw = (ROOT / "docs" / "plateau-effective-sampling-stage1.md").read_text()
     report = " ".join(report_raw.split())
@@ -556,7 +678,17 @@ def main():
     assert "census-interval" in report.lower() or "89 documented" in report
     assert "post-inspection" in report.lower()
     assert "required compensation" in report.lower() or "required-compensation" in report.lower()
-    print("stage1 v7 effective-sampling checks PASS")
+    assert "54 birds" in report.lower() and "9 fish" in report.lower()
+    assert "2 birds" in report.lower() and "7 fish" in report.lower()
+    assert "0.048" in report and "0.086" in report
+    assert "2/9" in report.lower() or "two of nine" in report.lower()
+    assert "6.97" in report or "6.974" in report
+    assert "8.59" in report or "8.590" in report
+    assert "N_gene(phi)" in report or "genealogical-replication sensitivity" in report.lower()
+    assert "mutation-ancestry covariance" in report.lower()
+    assert "discrimination criteria" in report.lower()
+    assert "1,045" in report or "1,045" in readme
+    print("stage1 v8 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

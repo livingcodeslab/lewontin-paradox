@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 7)
+# Stage 1 effective-sampling reproducibility (revision 8)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -19,23 +19,27 @@ the independent checks before mixing outputs.
 Both required window directories are git-ignored because they are large. They
 must be present (or pointed to by environment variables) before the analysis:
 
-1. **Legacy windows** (`results/vgp500/v1/windowed_1mb/`, 1,053 `.win`
-   entries). In the working archive these are symlinks to the external
-   directory
-   `/moosefs/erikg/vgp/pri_alt/results/windowed_swdef/rows_win1/`. Restore
-   the symlinks or copy the `.win` files into
-   `results/vgp500/v1/windowed_1mb/`, or set:
+1. **Legacy windows.** The upstream frozen directory
+   `/moosefs/erikg/vgp/pri_alt/results/windowed_swdef/rows_win1/` contains
+   **1,045** `.win` direction files. The git-ignored working directory
+   `results/vgp500/v1/windowed_1mb/` contains **1,053** entries: 1,045 symlinks
+   to that upstream directory plus 8 additional locally produced `.win` files
+   (see `docs/alignment-provenance.md`). All **529 required legacy mapped
+   direction files** for the primary analysis are present in the upstream 1,045
+   files. Restore/copy the required files, or point directly at the upstream
+   directory (this override is supported and independently checked):
 
    ```sh
    export VGP_LEGACY_WINDOWS=/moosefs/erikg/vgp/pri_alt/results/windowed_swdef/rows_win1
    ```
 
-   (`VGP_LEGACY_WINDOWS` must contain the flat `*_vs_*.win` files; a symlink
-   directory such as `results/vgp500/v1/windowed_1mb` also works.)
+   The checks require every mapped legacy direction file, not a hard-coded
+   total of 1,053 entries, so the 1,045-file upstream override passes.
 
-2. **Current-PAF windows** (`results/vgp500/v1/tract_work/windows/`, 1,050
-   `.win` files, about 308 MB in the working archive). Restore/copy the `.win`
-   files into that directory from the project archive, or set:
+2. **Current-PAF windows.** `results/vgp500/v1/tract_work/windows/` contains
+   **1,050** `.win` files (about 308 MB), including all **527 required current
+   mapped direction files**. Restore/copy the `.win` files into that directory
+   from the project archive, or set:
 
    ```sh
    export VGP_CURRENT_WINDOWS=/path/to/tract_work/windows
@@ -52,8 +56,10 @@ must be present (or pointed to by environment variables) before the analysis:
 
 The main script resolves the two window directories from
 `VGP_LEGACY_WINDOWS` / `VGP_CURRENT_WINDOWS` and fails if required mapped files
-are missing. On the working archive the default paths contain 1,053 and 1,050
-`.win` files respectively; the independent checks verify these counts.
+are missing. The independent checks verify that all 529 required legacy and 527
+required current mapped direction files exist in the selected directories; they
+do not require the legacy upstream directory to contain the 8 extra local
+working-archive entries.
 
 ## Run
 
@@ -69,18 +75,18 @@ high-census phylogenetic independent contrasts.
 
 ## Frozen protocol and provenance
 
-`stage1_design.json` is the frozen revision-7 protocol for the prospective
-sensitivity suite; v1-v6 are retained as superseded design files. Revision 6
-corrective analyses (current-mask covariates and trend-refit residual
-bootstrap) were inspected before the v6 design document was written and are
-explicitly documented as post-inspection corrective analyses in
-`stage1_protocol_provenance.json` (not prospective confirmatory tests). Two
-revision-7 scoping diagnostics (Scomber scombrus reclassified-mask jackknife
-and the Birds+Fish clade-matched comparator) were also inspected before the
-revision-7 freeze; the provenance file records them. Revision 7 freezes the
-full sensitivity suite prospectively for the committed rerun.
+`stage1_design.json` is the frozen revision-8 protocol; v1-v7 are retained as
+superseded design files. Revision 6 corrective analyses (current-mask
+covariates and trend-refit residual bootstrap) and the two revision-7 scoping
+diagnostics were inspected before their protocol freeze and are documented as
+post-inspection analyses in `stage1_protocol_provenance.json`. Revision 7's
+sensitivity suite was prospectively frozen and independently verified; where
+necessary its results are labelled post-inspection in revision-8 provenance.
+Revision 8 prospectively freezes the operational genealogical-replication
+sensitivity, mutation-ancestry compensation bounds, composition/interval
+qualifications, discrimination criteria and the reproduction override fix.
 
-Revision 7 includes:
+Revision 8 includes:
 
 - current-PAF precision scaling with current core-mask summary covariates
   (`stage1_current_covariate_audit.tsv`);
@@ -98,7 +104,18 @@ Revision 7 includes:
   (`stage1_source_sensitivity.tsv`) and archived 89-interval endpoint
   sensitivities (`stage1_interval_sensitivity.tsv`);
 - model-relative required-compensation summaries
-  (`stage1_required_compensation.tsv`), explicitly not biological calibration;
+  (`stage1_required_compensation.tsv`), clade-proportion-reweighted lower
+  comparator and high-census interval-coverage qualification
+  (`stage1_clade_matched_null.tsv`, `stage1_interval_sensitivity.tsv`),
+  all explicitly exploratory and not biological calibration;
+- operational genealogical-replication sensitivity mapping
+  `N_gene(phi)=B_eff/phi` over a phi grid
+  (`stage1_genealogical_sensitivity.tsv`), explicitly a sensitivity bound, not
+  an estimate of true genealogical replication;
+- mutation-ancestry covariance and genealogical-shortening bounds
+  (`stage1_compensation_bounds.tsv`) and executable mechanism/upper-edge
+  discrimination criteria (`stage1_discrimination_criteria.tsv`), explicitly
+  model-relative and not independent biological calibration;
 - covariate residual diagnostics showing systematic negative high-census
   extrapolation, order-invariant PGLS response residuals and tree-tip-aligned
   named-vector PICs (`stage1_phylogeny_*`);
@@ -125,23 +142,27 @@ Under `analysis/plateau_effective_sampling/`:
 - `stage1_measurement_variance.tsv`;
 - `stage1_null_concentration.tsv`, `stage1_clade_matched_null.tsv`,
   `stage1_source_sensitivity.tsv`, `stage1_interval_sensitivity.tsv`,
-  `stage1_required_compensation.tsv`;
+  `stage1_required_compensation.tsv`, `stage1_genealogical_sensitivity.tsv`,
+  `stage1_compensation_bounds.tsv`, `stage1_discrimination_criteria.tsv`;
 - `stage1_clade_sensitivity.tsv`, `stage1_covariate_sensitivity.tsv`,
   `stage1_precision_scaling.tsv`;
 - `stage1_phylogeny_input.tsv`, `stage1_phylogeny_sensitivity.tsv`,
   `stage1_phylogeny_high_pic.tsv`;
 - `stage1_protocol_provenance.json`, `stage1_validation.json`.
 
-`plateau_effective_sampling_checks.py` independently checks input counts,
-concentration recomputation, core-masked primary reconstruction, direction core
-sums, weighted-HAC recomputation at 5/10/20 Mb for all 22 supported high-census
-directions, largest-sequence Bartlett-kernel PSD eigenvalues, B_eff bounds,
-high-census support/status, fixed and reclassified mask jackknife sensitivity,
-pair-level component recomputation, current-covariate OLS, open-ended
-measurement rows, empirical null probabilities and trend-refit/bootstrap
-intervals, clade-matched/source/interval/required-compensation sensitivities,
-covariate residual diagnostics, PGLS/PIC reversal-invariance and named-vector
-alignment, phylogenetic outputs, protocol provenance and reporting claim
-boundaries.
+`plateau_effective_sampling_checks.py` independently checks required mapped
+legacy/current window files (529/527; upstream legacy override passes with its
+1,045 files), concentration recomputation, core-masked primary reconstruction,
+direction core sums, weighted-HAC recomputation at 5/10/20 Mb for all 22
+supported high-census directions, largest-sequence Bartlett-kernel PSD
+eigenvalues, B_eff bounds, high-census support/status, fixed and reclassified
+mask jackknife sensitivity, pair-level component recomputation,
+current-covariate OLS, open-ended measurement rows, empirical null
+probabilities and trend-refit/bootstrap intervals, clade-matched/rew eighted,
+source, interval-coverage and required-compensation sensitivities, operational
+genealogical phi sensitivity, mutation-ancestry compensation bounds,
+discrimination criteria, covariate residual diagnostics, PGLS/PIC
+reversal-invariance and named-vector alignment, phylogenetic outputs, protocol
+provenance and reporting claim boundaries.
 
 No manuscript, supplement, release or deposit file is modified.

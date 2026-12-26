@@ -88,10 +88,12 @@
     "current_fixed_relative_jackknife_se": 0.07003152932927427,
     "current_mask_reestimated_relative_jackknife_se": 0.139763230933639
   },
-  "clade_matched_null_rows": 2,
+  "clade_matched_null_rows": 4,
   "clade_matched_null_p": [
     0.11705964629005233,
-    0.14581793584480113
+    0.04834025850681663,
+    0.14581793584480113,
+    0.08606133183280813
   ],
   "source_sensitivity_rows": 18,
   "source_matched_p": [
@@ -100,16 +102,34 @@
   ],
   "interval_sensitivity_rows": 6,
   "census_interval_count": 89,
-  "required_compensation_rows": 8,
+  "required_compensation_rows": 10,
   "required_compensation_factors": [
     2.4902488247922934,
     2.5587114668211814,
     3.0246099343478914,
     3.096062170306035,
     1.5605025507509602,
+    1.8364230445957892,
     1.507460766752132,
+    1.7089648121156333,
     1.6291174867383962,
     1.573885160081792
+  ],
+  "genealogical_sensitivity_rows": 224,
+  "genealogical_phi_break_even": {
+    "legacy_primary|1e+09": 6.974327052068696,
+    "legacy_primary|1e+10": 5.677662725926794,
+    "current_paf_matched|1e+09": 8.59004381370918,
+    "current_paf_matched|1e+10": 8.590570806071607
+  },
+  "compensation_bounds_rows": 138,
+  "discrimination_criteria_rows": 7,
+  "clade_reweighted_p": [
+    0.04834025850681663,
+    0.08606133183280813
+  ],
+  "high_census_interval_coverage": [
+    0.2222222222222222
   ],
   "rejection_scope_rows": 6,
   "passes": {
@@ -135,6 +155,9 @@
     "census_source_sensitivity": true,
     "census_interval_sensitivity": true,
     "required_compensation": true,
+    "genealogical_sensitivity": true,
+    "compensation_bounds": true,
+    "discrimination_criteria": true,
     "protocol_provenance": true,
     "reproduction_instructions": true,
     "precision_scaling_complete": true
