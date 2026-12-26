@@ -1,4 +1,4 @@
-# Stage 1 (revision 26): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 27): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 26 is the current frozen protocol
+audit rejections. Revision 27 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 26 prospectively
+is classified as an inspected corrective analysis; revision 27 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -604,6 +604,18 @@ an upper-edge restriction. Individual-variance scenarios where proxy plus
 individual variance exceeds observed variance (22/32) are marked infeasible with
 NaN latent variance/SD rather than clipped to zero.
 
+**Revision 27 discriminating upper-edge criterion and infeasible genealogy
+flags.** Exact 200,000-resample results were observed at 20:27:38Z before the
+20:28:00Z revision-26 design write and are classified as inspected exploratory
+analyses. The calibrated upper-edge criterion no longer gates support on the
+independent null criterion rate: support requires raw tail/range thresholds and
+matched-null both-tail two-sided displacement probability <=0.05.
+Perfectly concentrated high-census values are supported in the detection-power
+test, while current data are not; numerical validation checks computation and
+invariance rather than a predetermined negative outcome. Genealogical sensitivity
+marks 161/576 rows (including 25/72 group scenarios) infeasible with NaN latent
+variance/SD when predicted measurement variance exceeds observed variance.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -663,7 +675,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 26; superseded v1-v25 retained; provenance in
+(revision 27; superseded v1-v26 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

@@ -632,8 +632,14 @@ def main():
                    float(rr["phi"]) * float(rr["genomic_proxy_var"])) <= 1e-12
         assert abs(float(rr["inflated_total_var"]) -
                    (float(rr["technical_proxy_var"]) + float(rr["inflated_genomic_var"]))) <= 1e-12
-        expected_latent = max(0.0, float(rr["observed_log_var"]) - float(rr["inflated_total_var"]))
-        assert abs(float(rr["latent_var_after_proxy"]) - expected_latent) <= 1e-12
+        raw_lat = float(rr["observed_log_var"]) - float(rr["inflated_total_var"])
+        feas = bool(raw_lat >= -1e-12)
+        assert bool(rr["feasible_scenario"]) == feas
+        if feas:
+            assert abs(float(rr["latent_var_after_proxy"]) - max(0.0, raw_lat)) <= 1e-12
+            assert np.isfinite(float(rr["latent_sd_after_proxy"]))
+        else:
+            assert pd.isna(rr["latent_var_after_proxy"]) and pd.isna(rr["latent_sd_after_proxy"])
         expected_phi = ((float(rr["observed_log_var"]) - float(rr["technical_proxy_var"])) /
                         float(rr["genomic_proxy_var"]))
         assert abs(float(rr["phi_break_even"]) - expected_phi) <= 1e-8
@@ -656,8 +662,14 @@ def main():
         t_s = (hcm["log10_var_total"] - g_s).clip(lower=0)
         pred = t_s + (hcm["b_eff_min"] / float(rr["G"])) * g_s
         assert abs(float(rr["inflated_total_var"]) - float(pred.mean())) <= 1e-10
-        expected_latent = max(0.0, float(rr["observed_log_var"]) - float(pred.mean()))
-        assert abs(float(rr["latent_var_after_proxy"]) - expected_latent) <= 1e-12
+        raw_lat = float(rr["observed_log_var"]) - float(pred.mean())
+        feas = bool(raw_lat >= -1e-12)
+        assert bool(rr["feasible_scenario"]) == feas
+        if feas:
+            assert abs(float(rr["latent_var_after_proxy"]) - max(0.0, raw_lat)) <= 1e-12
+            assert np.isfinite(float(rr["latent_sd_after_proxy"]))
+        else:
+            assert pd.isna(rr["latent_var_after_proxy"]) and pd.isna(rr["latent_sd_after_proxy"])
         denom = float(rr["observed_log_var"]) - float(t_s.mean())
         exp_gbreak = float((hcm["b_eff_min"] * g_s).mean()) / denom
         assert abs(float(rr["g_break_even"]) - exp_gbreak) <= 1e-8
@@ -678,7 +690,8 @@ def main():
         phi_s = float(hrow["b_eff_min"]) / float(rr["G"])
         assert abs(float(rr["inflated_genomic_var"]) - phi_s * float(rr["genomic_proxy_var"])) <= 1e-10
     assert len(gs[gs["row_type"] == "high_species_phi_scenario"]) > 0
-    # Species rows must carry species-specific G_break, not copy group value.
+    assert int((~gs["feasible_scenario"]).sum()) == 161
+    assert int((~grp_g["feasible_scenario"]).sum() + (~grp["feasible_scenario"]).sum()) == 25    # Species rows must carry species-specific G_break, not copy group value.
     sp_g = gs[gs["row_type"] == "high_species_effective_units_scenario"].drop_duplicates(["mask", "threshold", "species"])
     for _, rr in sp_g.iterrows():
         hrow = hc_out[(hc_out["mask"] == rr["mask"]) & (hc_out["species"] == rr["species"])].iloc[0]
@@ -1147,15 +1160,24 @@ def main():
             assert pd.isna(rr["latent_species_var"]) and pd.isna(rr["latent_species_sd"])
     ue = pd.read_csv(OUT / "stage1_upper_edge_sensitivity.tsv", sep="\t")
     assert len(ue) == 2 and ue["raw_threshold_met"].all()
-    assert (ue["passes_criterion"] == False).all()
-    assert (ue["matched_null_criterion_rate"] > 0.05).all()
-    assert (ue["matched_null_both_tail_rate"] > 0.05).all()
+    assert ((ue["passes_criterion"]) ==
+            (ue["raw_threshold_met"] & (ue["matched_null_both_tail_rate"] <= 0.05))).all()
     rates = dict(zip(ue["mask"], ue["matched_null_criterion_rate"]))
     both_rates = dict(zip(ue["mask"], ue["matched_null_both_tail_rate"]))
     assert abs(rates["legacy_primary"] - 0.7688) < 0.01
     assert abs(rates["current_paf_matched"] - 0.7839) < 0.01
     assert abs(both_rates["legacy_primary"] - 0.3818) < 0.01
     assert abs(both_rates["current_paf_matched"] - 0.2213) < 0.01
+    # Detection power: perfectly concentrated high values must be supported.
+    perfect = {}
+    for mask, df in frames.items():
+        z = df.copy(); hi = z.nc.to_numpy(float) >= 1e9
+        z.loc[hi, "pi_total"] = z.loc[hi, "pi_total"].mean()
+        perfect[mask] = z
+    up_perf = ses._upper_edge_sensitivity(perfect)
+    assert up_perf["raw_threshold_met"].all()
+    assert (up_perf["matched_null_both_tail_rate"] <= 0.05).all()
+    assert up_perf["passes_criterion"].all()
     for _, rr in ue.iterrows():
         df = frames[rr["mask"]]
         h = df[df.nc.to_numpy(float) >= 1e9]["pi_total"].to_numpy(float)
@@ -1220,11 +1242,12 @@ def main():
     assert "prospectively" in prov["v23_status"].lower()
     assert "prospectively" in prov["v24_status"].lower()
     assert "not prospectively" in prov["v25_status"].lower()
-    assert "prospectively" in prov["v26_status"].lower()
+    assert "not prospectively" in prov["v26_status"].lower()
+    assert "prospectively" in prov["v27_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
-    assert prov.get("v20_timeline") and prov.get("v25_timeline")
+    assert prov.get("v20_timeline") and prov.get("v25_timeline") and prov.get("v26_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 26
+    assert design["revision"] == 27
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1279,20 +1302,22 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 26" in report.lower()
+    assert "revision 27" in report.lower()
     assert "individual" in report.lower() and "upper-edge" in report.lower()
     assert "additive" in report.lower() and "lower-tail" in report.lower()
     assert "76.9" in report or "76.8" in report
     assert "78.4" in report or "78.3" in report
     assert "infeasible" in report.lower()
     assert "sample-size" in report.lower()
+    assert "perfect" in report.lower() and "20:27:38" in report
+    assert "161/576" in report and "25/72" in report
     assert "species-specific" in report.lower() or "species-level" in report.lower()
     assert "29/30" in report
     assert "9/9" in report and "5/5" in report and "8/9" in report
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v26 effective-sampling checks PASS")
+    print("stage1 v27 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

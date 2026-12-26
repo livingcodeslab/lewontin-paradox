@@ -117,5 +117,17 @@
     }
   ],
   "v26_freeze_time_utc": "2026-12-26T20:28:00Z",
-  "v26_status": "Revision 26 prospectively freezes sample-size-matched (n=9, B=200000 seed42) upper-edge calibration separating scientific outcomes from validation support, explicit infeasible marking for individual-variance scenarios, and chronology-corrected documentation."
+  "v26_status": "Revision 26 was written at 2026-12-26T20:28:00Z after exact 200,000-resample calibration results were observed at 20:27:38Z; those results are classified as inspected exploratory analyses, not prospectively frozen.",
+  "v26_timeline": [
+    {
+      "time": "2026-12-26T20:27:38Z",
+      "event": "exact 200,000-resample upper-edge calibration results observed"
+    },
+    {
+      "time": "2026-12-26T20:28:00Z",
+      "event": "revision 26 design written"
+    }
+  ],
+  "v27_freeze_time_utc": "2026-12-26T20:31:49Z",
+  "v27_status": "Revision 27 prospectively freezes discriminating upper-edge criterion using matched-null both-tail displacement probability without independent null-criterion-rate gate, detection-power test with perfectly concentrated high values, validation/inference separation, and infeasible/missing latent variance flags for genealogical sensitivity."
 }

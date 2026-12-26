@@ -142,7 +142,7 @@
   "forecast_evidence_rows": 16,
   "individual_variance_rows": 32,
   "upper_edge_rows": 2,
-  "upper_edge_pass": true,
+  "upper_edge_supported": true,
   "forecast_10e7_total_median_legacy": 9,
   "rejection_scope_rows": 6,
   "passes": {
