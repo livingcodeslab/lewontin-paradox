@@ -112,7 +112,7 @@ def _spatial_stats(core: pd.DataFrame) -> dict:
     out["n_supported_lags"] = int(len(supported))
     out["lag1_pair_fraction"] = lag1_frac
     # v3 support: at least 3 supported lags and >=10% lag-1 window participation.
-    if len(supported) < 3 or lag1_frac < 0.10:
+    if len(supported) < 5 or lag1_frac < 0.20:
         return out
     rho = {lag: (float(np.clip(covs[lag] / var_w, -0.99, 0.99))
                  if lag in supported else 0.0) for lag in SPATIAL_LAGS}
@@ -234,9 +234,12 @@ def _species_window_task(task):
         status = "partial_spatial_support"
     species["precision_status"] = status
     if n_ok > 0:
-        se2_ok = np.array([float(r["se_dir"]) for r in ok_rows])
-        within_var = float(np.sum(se2_ok ** 2) / (D ** 2))
-        direction_var = float(np.var(pi_dirs, ddof=1) / D) if D > 1 else 0.0
+        se_vals = np.array([float(r["se_dir"]) for r in ok_rows])
+        # Reciprocal directions share the same genome; use the largest
+        # supported direction variance (no D^-2 pseudoreplication reduction).
+        within_var = float(np.max(se_vals ** 2))
+        direction_se = float((np.max(pi_dirs) - np.min(pi_dirs)) / 2.0) if D > 1 else 0.0
+        direction_var = direction_se ** 2
         se_total = float(np.sqrt(max(0.0, within_var + direction_var)))
         species.update(
             b_eff_min=float(min(b_effs)), b_eff_mean=float(np.mean(b_effs)),
@@ -557,6 +560,64 @@ def _covariate_sensitivity(g, gc):
     return pd.DataFrame(rows)
 
 
+def _precision_scaling(g, gc, species):
+    rows = []
+    for mask, df in (("legacy_primary", g), ("current_paf_matched", gc)):
+        sp = species[(species["mask"] == mask) &
+                     (species["precision_status"] == "ok")][["species", "b_eff_min", "relative_se_total"]]
+        d = df.merge(sp, on="species", how="inner")
+        d = d[d["relative_se_total"].notna() & d["b_eff_min"].notna()].copy()
+        d["logNc"] = np.log10(d.nc.to_numpy(float))
+        d["logAligned"] = np.log10(np.maximum(1.0, pd.to_numeric(d.aligned, errors="coerce")))
+        mass = pd.to_numeric(d.mass_g, errors="coerce")
+        d["logMass"] = np.where(mass > 0, np.log10(mass), np.nan)
+        d["ratio_core"] = pd.to_numeric(d.ratio_core, errors="coerce")
+        d["ts_core"] = pd.to_numeric(d.ts_core, errors="coerce")
+        models = [
+            ("census", ["logNc"]),
+            ("census+maplength+mass+clade", ["logNc", "logAligned", "logMass", "clade"]),
+            ("census+maplength+mass+clade+mut_spectrum", ["logNc", "logAligned", "logMass", "clade", "ratio_core", "ts_core"]),
+        ]
+        for response in ("log10_relative_se_total", "log10_b_eff_min"):
+            d["resp"] = np.log10(d.relative_se_total if response.startswith("log10_relative") else d.b_eff_min)
+            for model_name, cols in models:
+                dd = d.dropna(subset=["resp", "logNc"]).copy()
+                if "logMass" in cols:
+                    dd = dd.dropna(subset=["logMass"])
+                if "ratio_core" in cols:
+                    dd = dd.dropna(subset=["ratio_core", "ts_core"])
+                if len(dd) < 10:
+                    rows.append(dict(mask=mask, response=response, model=model_name,
+                                     n=int(len(dd)), r2=np.nan, coefficients_json="{}",
+                                     note="insufficient complete cases"))
+                    continue
+                parts = [pd.DataFrame({"const": 1.0, "logNc": dd.logNc.to_numpy(float)})]
+                if "logAligned" in cols:
+                    parts.append(pd.DataFrame({"logAligned": dd.logAligned.to_numpy(float)}))
+                if "logMass" in cols:
+                    parts.append(pd.DataFrame({"logMass": dd.logMass.to_numpy(float)}))
+                if "clade" in cols:
+                    dums = pd.get_dummies(dd["clade"], prefix="clade", drop_first=True, dtype=float)
+                    parts.append(dums.reset_index(drop=True))
+                if "ratio_core" in cols:
+                    parts.append(pd.DataFrame({"ratio_core": dd.ratio_core.to_numpy(float),
+                                               "ts_core": dd.ts_core.to_numpy(float)}))
+                Xdf = pd.concat(parts, axis=1)
+                X = Xdf.to_numpy(float)
+                y = dd.resp.to_numpy(float)
+                b = np.linalg.lstsq(X, y, rcond=None)[0]
+                pred = X @ b
+                ss_res = float(np.sum((y - pred) ** 2))
+                ss_tot = float(np.sum((y - y.mean()) ** 2))
+                r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else np.nan
+                coefs = {str(k): float(v) for k, v in zip(list(Xdf.columns), b)}
+                rows.append(dict(mask=mask, response=response, model=model_name,
+                                 n=int(len(dd)), r2=float(r2),
+                                 coefficients_json=json.dumps(coefs),
+                                 note="OLS diagnostic using species with precision_status=ok; mass/clade/genome length are proxies; no recombination maps or independent demographic histories available"))
+    return pd.DataFrame(rows)
+
+
 def _rejection_scope(null, hc):
     near = pd.read_csv(ROOT / "analysis/plateau_stage3/stage3_near_optimal.tsv", sep="\t")
     boot = pd.read_csv(ROOT / "analysis/plateau_stage3/stage3_bootstrap_summary.tsv", sep="\t")
@@ -565,7 +626,7 @@ def _rejection_scope(null, hc):
     b_cur = boot[(boot["mask"] == "current_paf_matched") & (boot["split"] == "full_sample")].iloc[0]
     rows = [
         dict(claim="empirical high-census concentration and common upper edge",
-             source="Stage 1 v3 / Stage 3 / Stage 4 descriptive data",
+             source="Stage 1 v4 / Stage 3 / Stage 4 descriptive data",
              evidence=(f"Primary census rows n=256 legacy / n=255 current; Nc>=1e9: 9 legacy, 9 current; "
                        f"Nc>=1e10: 5 legacy, 5 current; concentration and null diagnostics in stage1 outputs; "
                        "sample maximum treated only descriptively"),
@@ -669,6 +730,8 @@ def main():
     clade.to_csv(OUT / "stage1_clade_sensitivity.tsv", sep="\t", index=False)
     covar = _covariate_sensitivity(g, gc)
     covar.to_csv(OUT / "stage1_covariate_sensitivity.tsv", sep="\t", index=False)
+    pscale = _precision_scaling(g, gc, species)
+    pscale.to_csv(OUT / "stage1_precision_scaling.tsv", sep="\t", index=False)
     rejection = _rejection_scope(null, hc)
     rejection.to_csv(OUT / "stage1_rejection_scope.tsv", sep="\t", index=False)
     # 5. Validation summary.
@@ -687,6 +750,11 @@ def main():
         max_core_sum_consistency_error=float(directions["core_sum_consistency_error"].max(skipna=True)),
         max_block_jackknife_error=float(directions["block_jackknife_error"].max(skipna=True)),
         min_core_pair_count=int(directions["min_pair_count"].min()),
+        no_core_window_directions=int((directions["spatial_status"] == "no_core_windows").sum()),
+        insufficient_spatial_support_directions=int((directions["spatial_status"] == "insufficient_spatial_support").sum()),
+        max_b_eff_bound_error=float(np.max(directions.loc[directions["b_eff"].notna(), "b_eff"] -
+                                           directions.loc[directions["b_eff"].notna(), "n_core_windows_used"])) if directions["b_eff"].notna().any() else np.nan,
+        precision_scaling_rows=len(pscale),
         high_census_rows=len(hc),
         high_census_precision_ok=int((hc["precision_status"] == "ok").sum()),
         high_census_precision_partial=int((hc["precision_status"] == "partial_spatial_support").sum()),
@@ -716,7 +784,11 @@ def main():
         spatial_full_support_high_census=bool(val["high_census_precision_ok"] > 0),
         measurement_complete=bool(val["measurement_includes_open_ended"] and val["measurement_rows"] > 0),
         null_valid=bool(len(null) > 0 and null["p_le_empirical_trend"].dropna().between(0, 1).all()),
+        effective_count_bound=bool(np.isfinite(val["max_b_eff_bound_error"]) and
+                                   val["max_b_eff_bound_error"] <= 1e-12 and
+                                   not np.any(directions.loc[directions["spatial_status"] != "ok", "b_eff"].notna())),
         clade_covariate_complete=bool(len(clade) > 0 and len(covar) > 0),
+        precision_scaling_complete=bool(len(pscale) > 0 and "n" in pscale.columns),
     )
     (OUT / "stage1_validation.json").write_text(json.dumps(val, indent=2))
     print(json.dumps(val, indent=2))

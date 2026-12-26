@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent checks for Stage 1 v3 effective-sampling outputs."""
+"""Independent checks for Stage 1 v4 effective-sampling outputs."""
 from __future__ import annotations
 import json
 import sys
@@ -51,7 +51,7 @@ def independent_direction_stats(path):
         covs[l] = float(np.mean((m["h_i"] - p) * (m["h_j"] - p))) if len(m) else np.nan
         wps[l] = float(np.sum(m["w_i"] * m["w_j"])) if len(m) else 0.0
     sup = [l for l in LAGS if pcs[l] >= 20]
-    ok = (len(sup) >= 3 and pcs[1] / len(core) >= 0.10)
+    ok = (len(sup) >= 5 and pcs[1] / len(core) >= 0.20)
     if ok:
         rho = {l: (float(np.clip(covs[l] / var_w, -0.99, 0.99)) if l in sup else 0.0) for l in LAGS}
         sw2 = float(np.sum(w * w))
@@ -69,8 +69,9 @@ def main():
     assert all(val["passes"].values()), val["passes"]
     g = s1.load_primary(); gc = s2.current_paf_primary(g)
     frames = {"legacy_primary": g, "current_paf_matched": gc}
+    # Concentration summaries, including both absolute and log metrics.
     conc = pd.read_csv(OUT / "stage1_concentration_summary.tsv", sep="\t")
-    assert len(conc) == 20 and conc["log10_sd"].notna().all()
+    assert len(conc) == 20
     for _, r in conc.iterrows():
         df = frames[r["mask"]]
         lo = float(r["low"]); hi = float(r["high"])
@@ -81,19 +82,28 @@ def main():
         assert len(sub) == int(r["n"])
         assert abs(np.std(np.log10(sub.pi_total.to_numpy(float)), ddof=1) - float(r["log10_sd"])) < 1e-12
         assert abs(np.std(sub.pi_total.to_numpy(float), ddof=1) - float(r["pi_sd"])) < 1e-15
-    # Precision reconstruction and direction-core validation.
+        assert abs(np.std(sub.pi_total.to_numpy(float), ddof=1) / np.mean(sub.pi_total.to_numpy(float)) - float(r["pi_cv"])) < 1e-12
+    # Direction/core/primary reconstruction and effective-count bounds.
     prec = pd.read_csv(OUT / "stage1_window_precision.tsv", sep="\t")
+    drow = pd.read_csv(OUT / "stage1_window_direction_precision.tsv", sep="\t")
     assert len(prec) == len(g) + len(gc)
     assert prec["reconstructed_abs_error"].max() <= 1e-10
     assert prec["precision_status"].isin(["ok", "partial_spatial_support"]).all()
-    assert np.all(prec["b_eff_min"] > 0) and np.all(prec["b_eff_min"] <= prec["n_core_windows_used"] if False else True)
+    assert int((drow["spatial_status"] == "no_core_windows").sum()) == 10
+    finite = drow.loc[drow["b_eff"].notna()]
+    assert np.all(finite["spatial_status"] == "ok")
+    assert np.all(finite["b_eff"] <= finite["n_core_windows_used"] + 1e-12)
+    assert np.all(finite["b_eff"] > 0) and np.all(finite["deff"] > 0)
+    # High-census counts/status; partial rows are explicitly not full verification.
     hc = pd.read_csv(OUT / "stage1_high_census_taxa.tsv", sep="\t")
     assert len(hc) == 18
     assert hc["precision_status"].isin(["ok", "partial_spatial_support"]).all()
-    assert hc["deff_min"].min() > 1.0, hc["deff_min"].min()
+    assert int((hc["precision_status"] == "ok").sum()) == 4
+    assert int((hc["precision_status"] == "partial_spatial_support").sum()) == 14
+    assert hc["deff_min"].min() > 1.0
     assert hc["b_eff_min"].min() > 0
-    # Recompute one fully supported high-census direction from raw .win.
-    drow = pd.read_csv(OUT / "stage1_window_direction_precision.tsv", sep="\t")
+    assert np.all(hc["n_directions_spatial_ok"] >= 1)
+    # Independent recomputation of one fully supported high-census direction.
     pick = hc[(hc["mask"] == "legacy_primary") & (hc["precision_status"] == "ok")].iloc[0]
     dd = drow[(drow["mask"] == "legacy_primary") &
               (drow["species"] == pick["species"]) &
@@ -105,14 +115,19 @@ def main():
     assert st["n_supported"] == int(dd["n_supported_lags"])
     assert abs(st["deff"] - float(dd["deff"])) <= 1e-10
     assert abs(st["b_eff"] - float(dd["b_eff"])) <= 1e-8
-    # Measurement table includes every concentration group including open-ended.
+    # Measurement table complete including open-ended bins, and partial sensitivity
+    # is not mislabeled as full-support precision.
     mv = pd.read_csv(OUT / "stage1_measurement_variance.tsv", sep="\t")
     assert len(mv) == len(conc)
     assert mv["label"].str.contains("inf").any()
     assert (mv["latent_between_species_sd_full"].dropna() >= 0).all()
     assert (mv["latent_between_species_sd_partial"].dropna() >= 0).all()
-    assert (mv["full_precision_coverage"] <= 1).all() and (mv["any_precision_coverage"] <= 1).all()
-    # Empirical trend null and Gaussian sensitivity.
+    hc_group = mv[(mv["group_type"] == "cumulative") &
+                  (mv["label"].isin(["Nc>=1e+09", "Nc>=1e+10"]))]
+    assert (hc_group["full_precision_coverage"] < 0.70).all()
+    assert hc_group["latent_between_species_sd_full"].isna().all()
+    assert (hc_group["any_precision_coverage"] == 1.0).all()
+    # Empirical trend null, Gaussian sensitivity, bootstrap intervals.
     nl = pd.read_csv(OUT / "stage1_null_concentration.tsv", sep="\t")
     assert len(nl) == 4
     assert nl["p_le_empirical_trend"].between(0, 1).all()
@@ -121,18 +136,22 @@ def main():
     assert nl["var_ratio_raw"].gt(0).all() and nl["var_ratio_residual"].gt(0).all()
     assert (nl["var_ratio_raw_ci_low"] <= nl["var_ratio_raw"]).all()
     assert (nl["var_ratio_raw_ci_high"] >= nl["var_ratio_raw"]).all()
-    # Clade and covariate sensitivity exist with expected structure.
+    assert (nl["var_ratio_residual_ci_low"] <= nl["var_ratio_residual"]).all()
+    assert (nl["var_ratio_residual_ci_high"] >= nl["var_ratio_residual"]).all()
+    # Clade, covariate and precision-scaling diagnostics.
     cl = pd.read_csv(OUT / "stage1_clade_sensitivity.tsv", sep="\t")
     assert len(cl) >= 8 and cl["log10_sd"].notna().sum() >= 6
     cv = pd.read_csv(OUT / "stage1_covariate_sensitivity.tsv", sep="\t")
     assert len(cv) == 4 and set(cv["model"]) == {"logNc_only", "logNc+logMass+clade"}
+    ps = pd.read_csv(OUT / "stage1_precision_scaling.tsv", sep="\t")
+    assert len(ps) == 12
     rs = pd.read_csv(OUT / "stage1_rejection_scope.tsv", sep="\t")
     assert len(rs) >= 5 and rs["classification"].notna().all()
-    # No stale v1 block output should be required.
-    print("stage1 v3 effective-sampling checks PASS")
-    print("high-census precision ok/partial:", int((hc.precision_status == "ok").sum()),
+    assert not (OUT / "stage1_window_block_sensitivity.tsv").exists()
+    print("stage1 v4 effective-sampling checks PASS")
+    print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
-    print("recomputed species:", pick["species"], "deff", st["deff"], "B_eff", st["b_eff"])
+    print("recomputed:", pick["species"], "DEFF", st["deff"], "B_eff", st["b_eff"])
 
 
 if __name__ == "__main__":
