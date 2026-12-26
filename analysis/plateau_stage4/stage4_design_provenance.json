@@ -4,7 +4,7 @@
   "current_frozen_design_sha256": "a56230f9fe25a5ee170439721450e0c88e21f631f11f273ca387264e3d1278a2",
   "prepilot_reconstructed_design": "analysis/plateau_stage4/stage4_design_prepilot_reconstructed.json",
   "prepilot_reconstructed_design_sha256": "8cb32e3778f76156506e50bb77fec4af0021acf41b42f45de6e2776214b9e322",
-  "provenance_statement": "The Stage 4 protocol was written in the working tree before the full Stage 4 run. A single-fold implementation check then showed the initially drafted Gauss-Hermite marginal-integration rule failed (max error 0.0148); before the full Stage 4 pipeline/outcome analysis, integration_check.method was replaced by transition-centred composite Gauss-Legendre and fallback_note was added. No aggregate Stage 4 outcome was examined before this numerical fallback. The prepilot file here is a faithful reconstruction of the design-creation text, not an independently timestamped or separately committed pre-pilot artifact; that provenance limitation is acknowledged.",
+  "provenance_statement": "Contemporaneous session-log events showing the Stage 4 protocol was written at 15:23:12Z, before the first Stage 4 inner/fold implementation check at 15:27:27Z; the numerical integration fallback update occurred at 15:29:02Z before the full Stage 4 run started at 15:29:21Z. Only the design integration_check.method/fallback_note changed in that update; all estimands, split, estimator, uncertainty, tolerances, margins and decision rules were unchanged.",
   "frozen_items_unchanged_by_fallback": [
     "diagnostic estimands",
     "inner census split (75th percentile; min support 40/15; OLS through origin; fallback gamma=0)",
@@ -12,5 +12,14 @@
     "relative numerical tolerance 5e-4",
     "comparison margins and decision rules"
   ],
-  "limitation": "Only current_frozen_design is directly preserved in commit history; prepilot_reconstructed_design is reconstructed and cannot independently prove the original timestamp."
+  "limitation": "The pre-pilot design file itself was not separately git-committed before the numerical fallback; the contemporaneous session transcript records the exact original design-creation command and timestamps, which are preserved in stage4_design_creation_command_evidence.txt and stage4_design_freeze_evidence.json. The reconstructed JSON is supplemental to that contemporaneous evidence.",
+  "contemporaneous_evidence_file": "analysis/plateau_stage4/stage4_design_freeze_evidence.json",
+  "contemporaneous_session_log": "/home/erikg/.pi/agent/sessions/--moosefs-erikg-lewontin-paradox--/2026-12-10T21-03-22-692Z_01a261c4-9443-74a4-ae14-9e31b7a6ca75.jsonl",
+  "contemporaneous_session_log_sha256_at_extraction": "756797ea41b2ea8d8ac4cc8923716588d40502aa50b337c7b78db35e351d34b2",
+  "key_events": {
+    "design_creation": "2026-12-26T15:23:12.815Z session line 12733/12734",
+    "first_single_fold_implementation_check": "2026-12-26T15:27:20.888Z/15:27:27.334Z lines 12741/12742",
+    "fallback_design_update": "2026-12-26T15:29:02.601Z line 12749",
+    "full_stage4_run_start": "2026-12-26T15:29:21.297Z line 12751"
+  }
 }

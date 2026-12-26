@@ -1,0 +1,16 @@
+cd /moosefs/erikg/lewontin-paradox && python3 - <<'PY'
+import json
+p='analysis/plateau_stage4/stage4_design.json';d=json.load(open(p))
+d['integration_check']['method']='initial adaptive Gauss-Hermite over Z_T (orders 32/64/128/256) as in the original frozen draft proved insufficient for sharp pi_ch transitions; final frozen numerical procedure uses transition-centred composite Gauss-Legendre panels (production order 12, convergence checked against order 8) over Z_T, independent of the Stage 3 conditional-on-Z_p forecast engine'
+d['integration_check']['fallback_note']='the GH failure was detected in a pre-full-run single-fold implementation check; no Stage 4 aggregate outcome was examined before adopting this numerical fallback; all frozen estimands, splits, margins, tolerances and decision rules are unchanged'
+open(p,'w').write(json.dumps(d,indent=2))
+PY
+python3 - <<'PY'
+import sys,numpy as np,pandas as pd,time
+sys.path.insert(0,'analysis'); import plateau_stage4 as s4, plateau_stage3 as s3, plateau_target as s1, plateau_joint as s2
+g=s1.load_primary(); gc=s2.current_paf_primary(g); fits=pd.read_csv('analysis/plateau_joint/joint_model_fits.tsv',sep='\t')
+fit=fits[(fits['mask']=='legacy_primary')&(fits['split']=='census_holdout')&(fits['heldout_group']=='nc_ge_1e7')].iloc[0];train,test=s2.select_test_train(g,'census_holdout','nc_ge_1e7')
+inn=s4.estimate_inner_slope(train.reset_index(drop=True))
+t=time.time();res=s4._fold_task((0,'legacy_primary','census_holdout','nc_ge_1e7',fit.to_dict(),train.reset_index(drop=True),test.reset_index(drop=True),float(inn['gamma'])));print('fold time',time.time()-t)
+d=pd.DataFrame(res['integ_rows']);print(d.sort_values('max_abs_error',ascending=False).head(8).to_string(index=False));print('max integration',d.max_abs_error.max(),'max step',d.max_order_step.max())
+PY

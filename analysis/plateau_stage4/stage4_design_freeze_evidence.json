@@ -1,0 +1,53 @@
+{
+  "source_session_log": "/home/erikg/.pi/agent/sessions/--moosefs-erikg-lewontin-paradox--/2026-12-10T21-03-22-692Z_01a261c4-9443-74a4-ae14-9e31b7a6ca75.jsonl",
+  "source_session_log_sha256_at_extraction": "756797ea41b2ea8d8ac4cc8923716588d40502aa50b337c7b78db35e351d34b2",
+  "source_session_log_line_count_at_extraction": 12841,
+  "evidence_statement": "Contemporaneous session-log events showing the Stage 4 protocol was written at 15:23:12Z, before the first Stage 4 inner/fold implementation check at 15:27:27Z; the numerical integration fallback update occurred at 15:29:02Z before the full Stage 4 run started at 15:29:21Z. Only the design integration_check.method/fallback_note changed in that update; all estimands, split, estimator, uncertainty, tolerances, margins and decision rules were unchanged.",
+  "events": {
+    "12733": {
+      "line": 12733,
+      "timestamp": "2026-12-26T15:23:12.815Z",
+      "event": "design_creation",
+      "message_role": "assistant",
+      "tool": "bash",
+      "command_sha256": "b88a580aee9153ff8f523c134af624bd05747cc436a8a3fcc1e35b135eae2e4f",
+      "command_excerpt": "cd /moosefs/erikg/lewontin-paradox && mkdir -p analysis/plateau_stage4 && python3 - <<'PY'\nimport json\nfrom pathlib import Path\ndesign={\n  \"stage\":\"dialectic-2026-12-26-stage-4\",\n  \"frozen_before\":\"any Stage 4 inner fitt",
+      "command_evidence_file": "analysis/plateau_stage4/stage4_design_creation_command_evidence.txt"
+    },
+    "12741": {
+      "line": 12741,
+      "timestamp": "2026-12-26T15:27:20.888Z",
+      "event": "single_fold_implementation_check",
+      "message_role": "assistant",
+      "tool": "bash",
+      "command_sha256": "e38c26eb955259848f752fe7c81dfacdb2c9cd955d48038186c662176c0f7bf4",
+      "command_excerpt": "cd /moosefs/erikg/lewontin-paradox && python3 - <<'PY'\np='analysis/plateau_stage4.py';s=open(p).read()\ns=s.replace('''            mask=keys[0], region=keys[1], component=keys[2], quantile=float(keys[3]),\n            mode",
+      "command_evidence_file": "analysis/plateau_stage4/stage4_single_fold_implementation_check_command_evidence.txt"
+    },
+    "12742": {
+      "line": 12742,
+      "timestamp": "2026-12-26T15:27:27.334Z",
+      "event": "single_fold_check_result",
+      "message_role": "toolResult"
+    },
+    "12749": {
+      "line": 12749,
+      "timestamp": "2026-12-26T15:29:02.601Z",
+      "event": "fallback_design_update",
+      "message_role": "assistant",
+      "tool": "bash",
+      "command_sha256": "2df6d25007e240a75eca5260f61a8818e87adec8c6b1c1ac562c11255c3a0a4f",
+      "command_excerpt": "cd /moosefs/erikg/lewontin-paradox && python3 - <<'PY'\nimport json\np='analysis/plateau_stage4/stage4_design.json';d=json.load(open(p))\nd['integration_check']['method']='initial adaptive Gauss-Hermite over Z_T (orders 32/",
+      "command_evidence_file": "analysis/plateau_stage4/stage4_fallback_design_update_command_evidence.txt"
+    },
+    "12751": {
+      "line": 12751,
+      "timestamp": "2026-12-26T15:29:21.297Z",
+      "event": "full_stage4_run_start",
+      "message_role": "assistant",
+      "tool": "process",
+      "command_sha256": "e4c7bf7e4334adc7ff8170328636419772b9b5981916057faaee4767279bdeb4",
+      "command_excerpt": "python3 analysis/plateau_stage4.py"
+    }
+  }
+}

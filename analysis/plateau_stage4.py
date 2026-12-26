@@ -309,8 +309,8 @@ def _fold_task(task):
     val = dict(fold_id=fold_id, mask=mask, split=split, heldout_group=group,
                n_test=len(test), x_max_train=x_max,
                max_abs_unchanged_total=0.0, max_abs_unchanged_in_support=0.0,
-               max_component_above_total=0.0, min_prediction=0.0,
-               min_quantile_step=0.0)
+               max_component_above_total=-np.inf, min_prediction=np.inf,
+               min_quantile_step=np.inf)
     # Quantile predictions for all six evaluation quantiles.
     for mname, (mt, st, mp, sp) in model_arrays.items():
         q = s3.deterministic_quantiles(mt, st, mp, sp, rho, 0.0, LOSS_QS)

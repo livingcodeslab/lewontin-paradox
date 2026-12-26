@@ -145,6 +145,8 @@ correction. Failure yields a negative or inconclusive verdict.
   corrected minus continuing in-support maximum absolute difference `0.0`;
   all predicted quantiles are nonnegative, nondecreasing, and components never
   exceed total (maximum excess `0.0`);
+* minimum predicted quantile is `3.70335e-5` and minimum adjacent-quantile
+  step is `2.99870e-5` (both strictly positive);
 * baseline reconciliation to the Stage 3 fold-score table across 1,032 rows has
   maximum absolute error `1.11e-16`;
 * paired-bootstrap regression checks recompute every equal-fold and
@@ -153,8 +155,9 @@ correction. Failure yields a negative or inconclusive verdict.
   intervals are restricted to constant-difference rows (chiefly unchanged
   total predictions), not the previously broken split/group-degenerate lookup.
 
-All 30 outer training sets yielded an admissible inner split (no fallback).
-Inner-training `n` ranges `56–192`, inner-forward `n` `19–64`. Estimated slopes
+All 30 Stage 2 fit training sets (28 outer holdout-training sets plus the
+two full-sample fits) yielded an admissible inner split (no fallback); only the
+28 holdout-training sets enter held-out fold evaluation. Inner-training `n` ranges `56–192`, inner-forward `n` `19–64`. Estimated slopes
 range `-0.2450` to `+0.0258` (median `-0.1709`; 28 negative, 2 positive; the
 two positive values are the `census_holdout/nc_ge_1e7` folds at `0.0258`
 legacy and `0.0247` current-PAF), with nominal OLS standard errors
@@ -261,11 +264,15 @@ not independent holdout comparisons, and were not used in the decision rule.
 The frozen decision rule returns **`negative`** overall (both equal-fold and
 observation-pooled, and against both `continuing_growth` and `held_T`):
 calibration/loss criteria fail in the threshold holdout for both masks
-(`calibration_pass_all=false`), and the equal-fold component guard also fails
-in the extrapolating sets. The observation-pooled extrapolating comparison
-alone shows some `pi_co` losses improving, but this is aggregation-dependent
-and does not reproduce in the threshold holdouts; it is not sufficient under
-the prespecified rule.
+(`calibration_pass_all=false`). Against `continuing_growth`, the component
+guard fails specifically in the legacy equal-fold extrapolating comparison;
+current-PAF equal-fold and both observation-pooled extrapolating comparisons
+pass the guard, and both threshold comparisons pass it. Against `held_T`, the
+guard fails in both threshold holdouts (and in current-PAF observation-pooled
+extrapolating). The observation-pooled extrapolating comparison alone shows
+some `pi_co` losses improving, but this is aggregation-dependent and does not
+reproduce in the threshold holdouts; it is not sufficient under the
+prespecified rule.
 
 **Rule qualification.** The frozen rule required at least one q90/q95 `pi_co`
 calibration-gap reduction of `>=0.02` and bounded loss harm (`<=0.02`), but as
@@ -318,8 +325,9 @@ outputs under `analysis/plateau_stage4/` are `stage4_inner_splits.tsv`,
 `stage4_threshold_holdout.tsv`, `stage4_paired_uncertainty.tsv`,
 `stage4_integration_checks.tsv`, `stage4_validation.json`,
 `stage4_decision_evaluation.tsv`, `stage4_decision.json`,
-`stage4_census_sensitivity_*`, `stage4_design_provenance.json` and
-`stage4_design_prepilot_reconstructed.json`; reproducibility notes are in
+`stage4_census_sensitivity_*`, `stage4_design_provenance.json`,
+`stage4_design_freeze_evidence.json`, `stage4_design_prepilot_reconstructed.json`
+and the extracted command evidence files; reproducibility notes are in
 `analysis/plateau_stage4/README.md`, and the dialectic discovery note is
 `.pi/dialectic/runs/d-20261226T115637-574a0569/discoveries/stage-4.md`.
 `analysis/plateau_stage4_checks.py` passes all identity, integration,

@@ -1,0 +1,108 @@
+cd /moosefs/erikg/lewontin-paradox && mkdir -p analysis/plateau_stage4 && python3 - <<'PY'
+import json
+from pathlib import Path
+design={
+  "stage":"dialectic-2026-12-26-stage-4",
+  "frozen_before":"any Stage 4 inner fitting, slope estimation, decomposition, intervention prediction or outcome analysis",
+  "inputs":{
+    "stage3_commit":"49d44ac",
+    "stage3_report":"docs/plateau-stage3.md",
+    "stage2_report":"docs/plateau-joint-stage2.md",
+    "stage3_code":"analysis/plateau_stage3.py",
+    "stage3_quadrature":"analysis/deterministic_quad.py",
+    "stage3_design":"analysis/plateau_stage3/stage3_design.json",
+    "stage2_fits":"analysis/plateau_joint/joint_model_fits.tsv",
+    "stage2_holdout_predictions":"analysis/plateau_joint/joint_holdout_predictions.tsv",
+    "stage2_holdout_scores":"analysis/plateau_joint/joint_holdout_scores.tsv",
+    "stage1_scores":"analysis/plateau_target/holdout_model_scores.tsv",
+    "stage3_fold_scores":"analysis/plateau_stage3/stage3_extrap_fold_scores.tsv",
+    "interval_fits":"analysis/plateau_joint/joint_interval_sensitivity.tsv",
+    "cutoff_fits":"analysis/plateau_joint/joint_cutoff_sensitivity.tsv"
+  },
+  "models":{
+    "continuing_growth":"k=0, T=Y, pi_ch=pT, pi_co=(1-p)T with Stage 2/3 continuing sigma_T(x), sigma_p(x), location trends and rho",
+    "held_T":"same, but sigma_T(x) held at sigma_T(x_max_outer_train) for x>x_max_outer_train; sigma_p and locations continue",
+    "corrected":"continuing model with logit-p conditional mean increased by gamma*max(0,x-x_max_outer_train); sigma_T, sigma_p, rho and mu_T unchanged; gamma estimated training-only",
+    "x_definition":"x = log10(Nc)-7; log10(Nc)-log10(Nc_max_outer_train)=x-x_max_outer_train"
+  },
+  "forecast_quantiles":{
+    "evaluation_quantiles_for_loss_coverage":[0.90,0.95],
+    "six_quantile_grid":[0.10,0.25,0.50,0.75,0.90,0.95],
+    "engine":"Stage 3 deterministic_quantiles with k=0; total analytic; component CDFs conditional on Z_p with hybrid GH 48/80 guard and robust fallback; bisection 26 iterations",
+    "relative_numerical_tolerance":0.0005
+  },
+  "diagnostic_estimands":{
+    "g_definition":"g_M(T_obs; Q,x) = Pr_M(component > Q | T=T_obs, Nc=x), with conditional logit p | T,x ~ Normal(muP_M(x)+sigP(x)*rho*zT_M(x), sigP(x)^2*(1-rho^2)); for pi_ch threshold p>Q/T; for pi_co threshold p<1-Q/T; for pi_total indicator I(T>Q)",
+    "decomposition":"I(component>Q)-(1-tau) = [g(T_obs)-(1-tau)] + [I(component>Q)-g(T_obs)]",
+    "term_A":"g(T_obs)-(1-tau); conditional model calibration relative to observed total",
+    "term_B":"I(component>Q)-g(T_obs); observation-level Bernoulli residual",
+    "models_required":["continuing_growth","held_T"],
+    "models_additional":["corrected"],
+    "interpretation":"model-relative attribution, not causal identification"
+  },
+  "inner_census_split_and_slope":{
+    "split_rule":"within each outer training set, x_cut = 75th percentile of training x; inner_train = x <= x_cut; inner_forward = x > x_cut",
+    "minimum_support":{"inner_train_n":40,"inner_forward_n":15,"min_sum_d2":1e-8},
+    "fallback":"if minimum support fails, gamma=0 with fallback flag",
+    "inner_fit":"Stage 2 fit_joint refit only on inner_train",
+    "residual_definition":"r = logit(p_obs) - [muP_inner(x)+sigP_inner(x)*rho_inner*zT_inner(x)], zT_inner=(log10 T_obs-muT_inner(x))/sigT_inner(x); p_obs clipped to [1e-6,1-1e-6]; inner-forward taxa only",
+    "covariate":"d = max(0, x_forward - max(x_inner_train))",
+    "estimator":"OLS through origin gamma = sum(d*r)/sum(d^2); analytic SE(HC0 or OLS) recorded; gamma applied only beyond outer training x_max",
+    "training_only":"outer held-out test taxa never enter inner split or slope estimation",
+    "uncertainty":"slope SE and outer-fold/observation paired bootstrap for predictive contrasts"
+  },
+  "uncertainty_procedure":{
+    "paired_bootstrap_B":500,
+    "seed":20261232,
+    "equal_fold":"outer-fold cluster bootstrap (resample held-out folds with replacement); compute equal-fold mean paired difference",
+    "observation_pooled":"stratified paired bootstrap resampling held-out taxa with replacement within each outer fold; compute observation-pooled paired difference",
+    "interval":"95% percentile interval; paired differences computed for loss and coverage; six-quantile mean included"
+  },
+  "integration_check":{
+    "definition":"E_{T~fitted T|Nc}[g_M(T;Q,x)] must equal 1-tau for each taxon/model/component/quantile",
+    "method":"adaptive Gauss-Hermite over Z_T, orders 32/64/128/256 until successive difference <=1e-7; independent of the Stage 3 conditional-on-Z_p forecast engine",
+    "tolerance":0.0001
+  },
+  "residual_diagnostics":{
+    "standardized_conditional_logit_p_residual":"r_std=(logit(p_obs)-[muP_M(x)+sigP(x)*rho*zT_M(x)])/(sigP(x)*sqrt(1-rho^2))",
+    "standardized_total":"zT_M=(log10 T_obs-muT(x))/sigT_M(x)",
+    "summaries":["n","mean","median","sd","IQR","mean_abs","Pearson correlation with zT","OLS slope/intercept of r_std on zT"],
+    "models":["continuing_growth","held_T","corrected"],
+    "regions":["all","in_support","extrapolating","nc_ge_1e7","threshold_holdout"]
+  },
+  "regions_and_aggregation":{
+    "regions":["all","in_support","extrapolating","nc_ge_1e7"],
+    "threshold_holdout":"each mask's audited census_holdout/nc_ge_1e7 fold; legacy n=109 highlighted",
+    "aggregations":["equal_fold_mean","observation_pooled_weighted_by_n"],
+    "required_reports":["component-specific q90/q95 loss","unweighted/weighted coverage","six-quantile mean performance","paired uncertainty","equal-fold and observation-pooled"]
+  },
+  "census_interval_cutoff_sensitivity":{
+    "interval_models":"three audited Stage 2 endpoint fits with point/low/high substituted censuses for 89 interval taxa",
+    "cutoff_models":"four audited cutoff fits evaluated on Nc>=cutoff subsets",
+    "stage4_use":"same inner 75% forward split/slope estimator applied to each endpoint/cutoff dataset; report slope and in-sample corrected/continuing/held_T six-quantile and q90/q95 diagnostics; sensitivity only, not used for favor decision"
+  },
+  "validation_requirements":{
+    "decomposition_identity_max_abs_error":1e-12,
+    "integration_max_abs_error":0.0001,
+    "unchanged_total_max_abs_diff":1e-12,
+    "unchanged_in_support_max_abs_diff":1e-12,
+    "quantile_ordering_tolerance":1e-12,
+    "component_coherence":"component quantiles <= total at k=0 and nonnegative; deterministic observations",
+    "baseline_reconciliation":"held_T and continuing fold scores must reproduce Stage 3 extrapolation scores within 1e-10 absolute"
+  },
+  "comparison_margins_and_decision_rules":{
+    "primary_issue":"legacy and current-PAF high-census pi_co tail calibration/loss",
+    "min_pi_co_calibration_gap_reduction":0.02,
+    "max_pi_co_relative_loss_harm":0.02,
+    "max_other_component_relative_loss_harm":0.05,
+    "max_other_component_coverage_gap_harm":0.05,
+    "require_both_masks":True,
+    "regions_for_favor":["extrapolating","threshold_holdout"],
+    "rule":"Favor correction only if, in both masks and both primary regions (extrapolating and the mask's Nc>=1e7 threshold holdout), at least one of q90/q95 pi_co absolute calibration gap decreases by >=0.02 while neither q90/q95 pi_co relative loss worsens by >0.02; and no pi_ch/pi_total component in those regions has relative loss harm >0.05 or coverage-gap harm >0.05, and six-quantile mean loss harm for any component is <=0.05. If calibration fails or component harm guard fails, report negative or inconclusive; do not favor otherwise.",
+    "prior_inspection_acknowledgement":"audited holdouts and Stage 3 outcomes were previously inspected; Stage 4 is therefore diagnostic/descriptive, not a preregistered confirmatory test",
+    "reporting_recommendation":"if negative/inconclusive, report high-census component-tail uncertainty as extrapolation-sensitive and continue to report equal-fold and observation-pooled results and both continued and held-total-variability sensitivities; do not claim causal or biological identification"
+  }
+}
+Path('analysis/plateau_stage4/stage4_design.json').write_text(json.dumps(design,indent=2))
+print('wrote design')
+PY

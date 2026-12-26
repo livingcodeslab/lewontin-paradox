@@ -59,6 +59,7 @@ def direct_integral(muT, sigT, muP, sigP, rho, Q, component, tau):
 def main():
     val = json.loads((OUT / "stage4_validation.json").read_text())
     assert all(val["passes"].values()), val["passes"]
+    assert val["min_prediction"] > 0.0 and val["min_quantile_step"] > 0.0
 
     decomp = pd.read_csv(OUT / "stage4_decomposition_terms.tsv", sep="\t")
     lhs = decomp["indicator"] - (1.0 - decomp["quantile"])
@@ -74,7 +75,7 @@ def main():
     for keys, d in pred.groupby(["mask", "split", "heldout_group", "species", "model", "component"]):
         d = d.sort_values("quantile")
         arr = d.prediction.to_numpy(float)
-        assert np.all(arr >= -1e-12), (keys, arr.min())
+        assert arr.min() > 0.0, (keys, arr.min())
         assert np.all(np.diff(arr) >= -1e-12), (keys, np.diff(arr).min())
     tq = pred[pred["component"] == "pi_total"][["mask", "split", "heldout_group", "species", "model", "quantile", "prediction"]]
     for comp in ("pi_ch", "pi_co"):

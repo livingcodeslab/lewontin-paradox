@@ -1,0 +1,18 @@
+cd /moosefs/erikg/lewontin-paradox && python3 - <<'PY'
+p='analysis/plateau_stage4.py';s=open(p).read()
+s=s.replace('''            mask=keys[0], region=keys[1], component=keys[2], quantile=float(keys[3]),
+            model=keys[4], n_folds=len(d), n_total=int(d.n.sum()),''','''            mask=keys[0], region=keys[1], component=keys[2],
+            quantile=(keys[3] if isinstance(keys[3], str) else float(keys[3])),
+            model=keys[4], n_folds=len(d), n_total=int(d.n.sum()),''')
+open(p,'w').write(s)
+PY
+python3 - <<'PY'
+import sys,numpy as np,pandas as pd,time
+sys.path.insert(0,'analysis'); import plateau_stage4 as s4, plateau_stage3 as s3, plateau_target as s1, plateau_joint as s2
+g=s1.load_primary(); gc=s2.current_paf_primary(g); fits=pd.read_csv('analysis/plateau_joint/joint_model_fits.tsv',sep='\t')
+fit=fits[(fits['mask']=='legacy_primary')&(fits['split']=='census_holdout')&(fits['heldout_group']=='nc_ge_1e7')].iloc[0];train,test=s2.select_test_train(g,'census_holdout','nc_ge_1e7')
+t=time.time(); inn=s4.estimate_inner_slope(train.reset_index(drop=True));print('inner',time.time()-t,inn)
+t=time.time(); res=s4._fold_task((0,'legacy_primary','census_holdout','nc_ge_1e7',fit.to_dict(),train.reset_index(drop=True),test.reset_index(drop=True),float(inn['gamma'])));print('fold time',time.time()-t,'keys',res.keys())
+print('val',res['validation'])
+print('integ max',pd.DataFrame(res['integ_rows']).max_abs_error.max())
+PY
