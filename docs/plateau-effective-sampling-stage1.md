@@ -1,4 +1,4 @@
-# Stage 1 (revision 12): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 13): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,17 +23,15 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 12 is the current frozen protocol
-(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v11 are retained as
+audit rejections. Revision 13 is the current frozen protocol
+(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
-protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11
+protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
-The revision-10 species-level break-even calculation observed at 19:03:47 UTC,
-before the revision-10 design write at 19:04:26 UTC, is explicitly classified
-as an inspected corrective analysis rather than prospectively frozen; revision
-12 prospectively freezes the remaining corrections. It addresses the audit
-findings at `3513e22`, `8c27c33`, `1025124`, `5f64198`, `4e9afdf`, `e82f0df`
-and `54b19e0`, and keeps the earlier `4a85def` corrections:
+The revision-10 species-level break-even calculation observed at 19:03:47 UTC
+is classified as an inspected corrective analysis; revision 13 prospectively
+freezes the remaining corrections. It addresses all prior audit findings and
+keeps the earlier `4a85def` corrections:
 
 1. Current-PAF precision scaling uses the current core-mask summary for
    `aligned`, `n_win`, `ratio_core`, `ts_core`, `f_core`, `f_fringe` and
@@ -353,16 +351,26 @@ the computed prediction fails (for example median ancestry slope `>=1`,
 exposure-share correlation `>=0`, disjoint low/high groups, identical mutation
 rates, invented pairs absent from the QC inventory, or insufficient derived
 `4*Ne*M`) from `computed_required_data_absent` when no valid parsed table or
-coverage exists. Individual linkage requires `pair_id`->`individual_id` rows to
-match the actual **qc** species-pair inventory and cover each of the 9 unique
-high species with at least two analyzed pairs and two distinct individuals;
-invented pair IDs cannot pass. Linked selection requires **within-species**
-low-versus-high recombination contrast for at least one high species (matching
-the frozen minimum of one species), not disjoint species groups. Mutation
-compensation uses the measured log-rate dispersion and computes required
-covariance/correlation against the compensation bounds; identical mutation
-rates fail. Genealogical calibration derives `4*Ne*M` from parsed map/Ne values
-and compares it with the species-level G break-even. No mechanism is claimed.
+coverage exists. Individual linkage requires `pair_id`->`individual_id` rows to match the exact
+**`(species,pair_id)`** associations in the **qc** inventory, cover each of the 9
+unique high species with at least two analyzed QC pairs and two distinct
+individuals, and reject rotated species labels or invented pair IDs. Linked
+selection requires **within-species** low-versus-high recombination contrast for
+at least one high species, with numeric low recombination strictly below high
+recombination and every paired species showing low-minus-high compression >0;
+identical recombination values or a majority of opposite contrasts fail.
+Mutation compensation aggregates mutation rates at the species level before
+computing log-rate dispersion, so repeated within-species measurements cannot
+inflate SD; identical species means fail. Demography requires median ancestry
+log slope below `1 - 1e-6`, so an exactly proportional trajectory fails through
+rounding. gBGC requires both negative exposure–GC-changing-share correlation
+and positive GC-conserving passenger/genealogical evidence; prior cap/share
+model rejection remains context only. Genealogical calibration derives
+`4*Ne*M` from parsed map/Ne values and, under the explicitly assumption-
+qualified mapping `G=min(B_eff,max(1,4NeM))`, checks predicted group variance
+against observed variance in all four mask–threshold groups; passing requires
+predicted <= observed everywhere, and the `4NeM`–`G` relation is not claimed as
+established. No mechanism is claimed.
 
 ## 5. Measurement variance: what is and is not established
 
@@ -487,12 +495,13 @@ variance; clade-matched, census-source and 89-interval endpoint sensitivities
 and model-relative required-compensation rows recompute independently; the
 protocol provenance file records post-inspection v6 corrective analyses, the
 documented 19:03:47 UTC revision-10 inspected calculation, and the prospective
-v7/v8/v9/v11/v12 freezes; parsed-table discrimination checks with in-memory
-negative tests (invented QC-mismatched pairs, identical mutation rates, disjoint
-recombination groups, positive but insufficient map/Ne, ancestry slope `1.3`,
-and exposure-share correlation `+1`), unique-species individual linkage,
-direct-exposure-only gBGC logic, and override-aware raw window recomputation
-are verified; decomposed species-level genomic/technical
+v7/v8/v9/v11/v12/v13 freezes; parsed-table discrimination checks with in-memory
+negative tests (rotated species–pair labels, duplicated within-species mutation
+rows, identical recombination metrics, eight-of-nine opposite recombination
+contrasts, proportional ancestry slope, exposure-share correlation `+1`
+without passenger evidence, and positive map/Ne whose predicted variance
+exceeds observed), unique-species individual linkage, direct-exposure-only
+gBGC logic, and override-aware raw window recomputation are verified; decomposed species-level genomic/technical
 genealogical bounds (technical fractions `0.893`/`0.880`, phi break-evens
 `56.71`/`64.15`, effective-units G break-evens `3.46`/`3.06`), mutation-ancestry
 compensation bounds with distinct comparator IDs (including source T-SD fraction
@@ -515,7 +524,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 12; superseded v1-v11 retained; provenance in
+(revision 13; superseded v1-v12 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

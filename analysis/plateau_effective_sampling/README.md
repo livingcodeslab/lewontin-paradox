@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 12)
+# Stage 1 effective-sampling reproducibility (revision 13)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -79,17 +79,17 @@ high-census phylogenetic independent contrasts.
 
 ## Frozen protocol and provenance
 
-`stage1_design.json` is the frozen revision-12 protocol; v1-v11 are retained as
+`stage1_design.json` is the frozen revision-13 protocol; v1-v12 are retained as
 superseded design files. The revision-10 species-level break-even calculation
-observed at 19:03:47 UTC before the revision-10 design write is documented as
-an inspected corrective analysis; revision-12 corrections were prospectively
-frozen before execution. Revision 12 validates individual linkage against the
-actual qc pair inventory, evaluates measured mutation dispersion and required
-covariance, requires within-species low/high recombination contrasts, derives
-`4*Ne*M` for genealogical calibration, distinguishes computed criterion failure
-from missing data, and performs override-aware raw-window recomputation.
+observed at 19:03:47 UTC is documented as an inspected corrective analysis;
+revision-13 corrections were prospectively frozen before execution. Revision 13
+requires exact (species,pair_id) QC associations, species-level mutation
+dispersion, strict ordered within-species recombination contrasts with
+consistent signs, proportional-slope margin, GC-conserving passenger evidence
+for gBGC, and variance-consistency checks for the assumption-qualified
+`G=min(B_eff,max(1,4NeM))` genealogy calibration.
 
-Revision 12 includes:
+Revision 13 includes:
 
 - current-PAF precision scaling with current core-mask summary covariates
   (`stage1_current_covariate_audit.tsv`);

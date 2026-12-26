@@ -734,19 +734,43 @@ def main():
     qc_checks = pd.read_csv(ROOT / "results/vgp500/v1/pi_per_pair_qc.tsv", sep="\t")
     high_sp_list = sorted(set(hc["species"]))
     high_set_checks = set(high_sp_list)
-    inv_rows = []
+    # Build synthetic QC inventory with two real-species pairs per high species.
+    qc2_rows = list(qc_checks[qc_checks["species"].isin(high_sp_list)].to_dict("records"))
     for sp in high_sp_list:
-        inv_rows += [dict(species=sp, pair_id=f"INVENTED_{sp}_1", individual_id=f"IND_{sp}_1"),
-                     dict(species=sp, pair_id=f"INVENTED_{sp}_2", individual_id=f"IND_{sp}_2")]
-    inv_df = pd.DataFrame(inv_rows)
-    inv_st, inv_ok = ses._eval_individual_linkage(inv_df, qc_checks, high_sp_list, 2)
-    assert inv_ok is False and inv_st["n_qc_pairs_validated"] == 0
-    assert inv_st["test_status"] == "computed_criterion_not_met"
-    df_mu_test = pd.DataFrame(dict(species=high_sp_list, mutation_rate=[1e-8] * len(high_sp_list),
-                                   independent_source=["synthetic"] * len(high_sp_list)))
-    mu_st, mu_ok = ses._eval_mutation_calibration(df_mu_test, high_set_checks, cb_sum)
+        for j in (1, 2):
+            qc2_rows.append(dict(pair_id=f"SYN_{sp}_{j}", species=sp))
+    qc2 = pd.DataFrame(qc2_rows)
+    # Rotated species labels must fail even though all pair IDs exist in qc2.
+    rot_rows = []
+    for i, sp in enumerate(high_sp_list):
+        wrong_sp = high_sp_list[(i + 1) % len(high_sp_list)]
+        for j in (1, 2):
+            rot_rows.append(dict(species=wrong_sp, pair_id=f"SYN_{sp}_{j}", individual_id=f"IND_{sp}_{j}"))
+    rot_st, rot_ok = ses._eval_individual_linkage(pd.DataFrame(rot_rows), qc2, high_sp_list, 2)
+    assert rot_ok is False and rot_st["n_qc_pairs_validated"] == 0
+    assert rot_st["test_status"] == "computed_criterion_not_met"
+    proper_rows = []
+    for sp in high_sp_list:
+        for j in (1, 2):
+            proper_rows.append(dict(species=sp, pair_id=f"SYN_{sp}_{j}", individual_id=f"IND_{sp}_{j}"))
+    proper_st, proper_ok = ses._eval_individual_linkage(pd.DataFrame(proper_rows), qc2, high_sp_list, 2)
+    assert proper_ok is True
+    # Two identical mutation measurements per species must give zero between-species SD.
+    mu_rows = []
+    for sp in high_sp_list:
+        mu_rows += [dict(species=sp, mutation_rate=1e-8, independent_source="synthetic"),
+                    dict(species=sp, mutation_rate=1e-8, independent_source="synthetic")]
+    mu_st, mu_ok = ses._eval_mutation_calibration(pd.DataFrame(mu_rows), high_set_checks, cb_sum)
     assert mu_ok is False and mu_st["measured_log10_mutation_rate_sd"] == 0.0
     assert mu_st["test_status"] == "computed_criterion_not_met"
+    # Identical recombination metrics labelled low/high must fail.
+    ident_rows = []
+    for sp in high_sp_list:
+        ident_rows += [dict(species=sp, recombination_class="low", recombination_metric=1.0, compression_metric=2.0),
+                       dict(species=sp, recombination_class="high", recombination_metric=1.0, compression_metric=1.0)]
+    id_st, id_ok = ses._eval_linked_selection(pd.DataFrame(ident_rows), high_set_checks)
+    assert id_ok is False and id_st["test_status"] == "computed_criterion_not_met"
+    # Disjoint low/high species groups must fail.
     link_rows = []
     for i, sp in enumerate(high_sp_list):
         cls = "low" if i < len(high_sp_list) // 2 else "high"
@@ -756,33 +780,52 @@ def main():
     link_st, link_ok = ses._eval_linked_selection(pd.DataFrame(link_rows), high_set_checks)
     assert link_ok is False and link_st["n_high_species_with_both_low_high_classes"] == 0
     assert link_st["test_status"] == "computed_criterion_not_met"
-    # One within-species paired comparison is enough per frozen threshold.
+    # Eight of nine species opposite must fail; one paired expected passes per frozen threshold.
+    opp_rows = []
+    for i, sp in enumerate(high_sp_list):
+        lo, hi = (2.0, 1.0) if i == 0 else (1.0, 2.0)
+        opp_rows += [dict(species=sp, recombination_class="low", recombination_metric=1.0, compression_metric=lo),
+                     dict(species=sp, recombination_class="high", recombination_metric=2.0, compression_metric=hi)]
+    opp_st, opp_ok = ses._eval_linked_selection(pd.DataFrame(opp_rows), high_set_checks)
+    assert opp_ok is False and opp_st["n_high_species_with_both_low_high_classes"] == 9
     paired_rows = [dict(species=high_sp_list[0], recombination_class="low", recombination_metric=1.0, compression_metric=2.0),
                    dict(species=high_sp_list[0], recombination_class="high", recombination_metric=2.0, compression_metric=1.0)]
     paired_st, paired_ok = ses._eval_linked_selection(pd.DataFrame(paired_rows), high_set_checks)
     assert paired_ok is True and paired_st["n_high_species_with_both_low_high_classes"] == 1
-    g_break_vals_checks = {}
-    for _, rr in grp_g[grp_g["threshold"] == 1e9].iterrows():
-        g_break_vals_checks[rr["mask"]] = float(rr["g_break_even"])
+    # Genealogy calibration: small positive map/Ne fails because predicted variance > observed.
     df_gen_small = pd.DataFrame(dict(species=high_sp_list, genetic_map_length_M=[1e-6] * len(high_sp_list),
                                      Ne=[10.0] * len(high_sp_list)))
-    gen_st, gen_ok = ses._eval_genealogy_calibration(df_gen_small, high_set_checks, g_break_vals_checks)
+    gen_st, gen_ok = ses._eval_genealogy_calibration(df_gen_small, high_set_checks, gs)
     assert gen_ok is False and gen_st["derived_C_median_4NeM"] > 0
     assert gen_st["test_status"] == "computed_criterion_not_met"
+    assert gen_st["group_checks"] and not all(v["passes"] for v in gen_st["group_checks"].values())
+    # Demography: slope 1.3 and exactly proportional slope 1 both fail (strict margin).
     dem_rows = []
+    prop_rows = []
     for sp in high_sp_list:
         dem_rows += [dict(species=sp, census_scale=1.0, ancestry_scale=1.0),
                      dict(species=sp, census_scale=10.0, ancestry_scale=10.0 ** 1.3)]
+        prop_rows += [dict(species=sp, census_scale=1.0, ancestry_scale=1.0),
+                      dict(species=sp, census_scale=10.0, ancestry_scale=10.0)]
     dem_st, dem_ok = ses._eval_demography(pd.DataFrame(dem_rows), high_set_checks)
     assert dem_ok is False and abs(dem_st["median_log_ancestry_slope"] - 1.3) < 1e-9
     assert dem_st["test_status"] == "computed_criterion_not_met"
+    prop_st, prop_ok = ses._eval_demography(pd.DataFrame(prop_rows), high_set_checks)
+    assert prop_ok is False and prop_st["test_status"] == "computed_criterion_not_met"
+    # gBGC: corr +1 fails, and missing GC-conserving passenger metric is schema-invalid.
     gb_rows = []
     for i, sp in enumerate(high_sp_list):
         gb_rows.append(dict(species=sp, conversion_exposure=float(i + 1),
-                            gc_changing_share=float(i + 1) * 0.01))
+                            gc_changing_share=float(i + 1) * 0.01,
+                            gc_conserving_passenger_metric=1.0))
     gb_st, gb_ok = ses._eval_gbgc(pd.DataFrame(gb_rows), high_set_checks)
     assert gb_ok is False and gb_st["exposure_gc_share_correlation"] > 0.99
     assert gb_st["test_status"] == "computed_criterion_not_met"
+    gb_missing_cols, _ = ses._load_validated_tracked_table(
+        {"results/vgp500/v1/direct_conversion_exposure.tsv"},
+        ["results/vgp500/v1/direct_conversion_exposure.tsv"],
+        ["species", "conversion_exposure", "gc_changing_share", "gc_conserving_passenger_metric"])
+    assert gb_missing_cols is None
     disc = pd.read_csv(OUT / "stage1_discrimination_criteria.tsv", sep="\t")
     expected_h = {"finite_range_compression_vs_extrapolation",
                   "linked_selection_interference",
@@ -830,7 +873,7 @@ def main():
     assert ("v6_timeline_from_auditor" in prov and "v7_freeze_time_utc" in prov and
             "v8_freeze_time_utc" in prov and "v9_freeze_time_utc" in prov and
             "v10_freeze_time_utc" in prov and "v11_freeze_time_utc" in prov and
-            "v12_freeze_time_utc" in prov)
+            "v12_freeze_time_utc" in prov and "v13_freeze_time_utc" in prov)
     assert "post-inspection" in prov["v6_status"].lower()
     assert "prospectively" in prov["v7_status"].lower()
     assert "prospectively" in prov["v8_status"].lower()
@@ -838,9 +881,10 @@ def main():
     assert "not prospectively" in prov["v10_status"].lower()
     assert "prospectively" in prov["v11_status"].lower()
     assert "prospectively" in prov["v12_status"].lower()
+    assert "prospectively" in prov["v13_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 12
+    assert design["revision"] == 13
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -884,7 +928,10 @@ def main():
     assert "qc" in report.lower()
     assert "within-species" in report.lower()
     assert "4Ne" in report or "4*Ne" in report
-    print("stage1 v12 effective-sampling checks PASS")
+    assert "species,pair" in report.lower() or "species–pair" in report.lower() or "species-pair" in report.lower()
+    assert "passenger" in report.lower()
+    assert "1e-6" in report or "margin" in report.lower()
+    print("stage1 v13 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

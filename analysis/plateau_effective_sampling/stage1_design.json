@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "prospective revision 12 freeze for QC-validated individual linkage, measured mutation dispersion evaluation, paired within-species recombination contrast, map/Ne genealogical calculation, and present-but-contradictory versus missing status distinction",
+  "frozen_before": "prospective revision 13 freeze for exact species-pair QC linkage, species-level mutation dispersion, strict paired recombination contrast, sublinear margin, gBGC passenger evidence, and variance-consistency genealogical calibration check",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -225,7 +225,8 @@
     "override_recompute": "assert checks resolve raw-window recomputations through VGP_LEGACY_WINDOWS/VGP_CURRENT_WINDOWS, so minimal staging/override tests read overridden files",
     "discrimination_helpers": "assert in-memory helper tests: invented pair IDs fail QC linkage; identical mutation rates fail; disjoint low/high groups fail; valid slope1.3 demography yields computed_criterion_not_met not missing; valid correlation+1 gBGC yields computed_criterion_not_met; positive map/Ne enter C/G calculation and insufficient values fail",
     "threshold_alignment": "assert linked-selection design min 1 paired high species matches implementation",
-    "status_logic": "assert schema_valid/coverage+failed prediction is computed_criterion_not_met; required_data_absent only when table/schema/coverage absent"
+    "status_logic": "assert schema_valid/coverage+failed prediction is computed_criterion_not_met; required_data_absent only when table/schema/coverage absent",
+    "discrimination_edge_cases": "assert species-rotated mapping fails; repeated identical within-species mutation rows yield zero SD and fail; identical recomb metrics and 8/9 opposite contrasts fail; proportional ancestry slope 1 fails at 1e-6 margin; gBGC requires GC-conserving passenger metric; genealogy predicted variance > observed in any group fails"
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -243,6 +244,7 @@
       "stage1_design.json",
       "stage1_design_v10_superseded.json",
       "stage1_design_v11_superseded.json",
+      "stage1_design_v12_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -279,8 +281,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 12,
-  "revision_reason": "Auditor at 54b19e0 identified: individual mapping ignored qc and accepted invented pairs; mutation criterion accepted identical rates and used hypothetical grid feasibility; linked selection accepted disjoint species groups and map/Ne values did not enter genealogy calculation; valid contradictory demography/+1 gBGC evidence was mislabeled required-data-absent; linked-selection frozen threshold (one species) mismatched implementation (nine aggregate). Revision 12 fixes all with QC-validated linkage, measured mutation dispersion/required covariance computations, paired within-species recombination contrast at min one species, 4Ne*M versus G-break calculation, valid-but-not-met statuses and aligned thresholds.",
+  "revision": 13,
+  "revision_reason": "Auditor at 95030e6 identified species-pair association bypass, mutation pseudoreplication, linked identical/opposite evidence acceptance, proportional ancestry rounding pass, missing gBGC GC-conserving evidence, and unjustified direct 4NeM-vs-G comparison ignoring predicted-vs-observed variance consistency. Revision 13 fixes all with strict data checks and aligned thresholds.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",
@@ -338,27 +340,29 @@
     },
     "linked_selection_interference": {
       "min_high_species_with_paired_within_species_low_high_contrast": 1,
-      "rule": "parsed tracked table contains both low and high recombination classes for the SAME high-census species; silent disjoint-species groups do not count; min one paired species and low-minus-high compression >0"
+      "rule": "within each high species low/high classes must have numeric recombination_metric with low mean < high mean; all paired species must have low-minus-high compression >0; identical metrics or majority opposite signs fail"
     },
     "mutation_rate_life_history_compensation": {
-      "independent_mutation_calibration_required": true,
-      "measured_dispersion_rule": "compute sigma_mu=sd(log10 mutation_rate) across all 9 unique high species; require non-zero dispersion and sigma_mu >= each min_mu for perfect negative covariance with computed |rho|<=1; identical rates fail"
+      "measured_dispersion_rule": "aggregate log10 mutation_rate per unique species first, then take between-species SD across all 9 unique high species; repeated within-species rows cannot inflate dispersion; identical species means fail"
     },
     "reproductive_skew_demography": {
-      "independent_demography_calibration_required": true,
-      "status_rule": "valid table covering 9 unique high species with median log-log ancestry slope <1 passes; valid coverage with slope >=1 is computed_criterion_not_met, not missing"
+      "sublinear_margin": 1e-06,
+      "rule": "median log-log ancestry slope must be < 1 - 1e-6; proportional slope 1.0 fails"
     },
     "repair_linked_gBGC": {
-      "direct_conversion_exposure_required": true,
-      "status_rule": "valid table covering 9 unique high species with exposure-share correlation <0 passes; valid coverage with correlation >=0 is computed_criterion_not_met; prior model rejection is context only"
+      "required_measurements": [
+        "conversion_exposure",
+        "gc_changing_share",
+        "gc_conserving_passenger_metric"
+      ],
+      "rule": "require negative exposure-GC-changing correlation AND positive GC-conserving passenger/genealogical evidence; prior model outcomes are context only"
     },
     "individual_representativeness": {
       "min_distinct_biological_individuals_per_unique_high_species": 2,
-      "qc_inventory_rule": "pair_ids must match qc species-pair inventory; invented pairs rejected; each included pair maps to one individual; min distinct individuals >=2 for every 9 unique high species"
+      "qc_inventory_rule": "mapping rows match exact (species,pair_id) in qc inventory; >=2 QC species-pairs and >=2 distinct individuals per unique high species; rotated species labels fail"
     },
     "genealogical_replication": {
-      "independent_map_ne_calibration_required": true,
-      "calculation_rule": "parse species,genetic_map_length_M,Ne for 9 unique high species; derive C_s=4*Ne*M and compare median C to median species G break-even; pass only if calibration covers all 9 and median C >= median G_break; positive values merely stored are insufficient"
+      "calculation_rule": "derive C_s=4*Ne*M, map indicatively G_s=min(B_eff,max(1,C_s)), compute predicted group measurement variance t_s+(B_s/G_s)g_s across all four mask-threshold groups; pass only with 9-species coverage and predicted mean variance <= observed variance in every group; relationship is explicitly assumption-qualified, not established"
     },
     "mechanism_data_rule": "A criterion may pass only after parsing a tracked table with required numeric columns and sufficient high-census species coverage; existence of a matching filename or unvalidated metadata column name never passes."
   }
