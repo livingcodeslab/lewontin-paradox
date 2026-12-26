@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "prospective revision 29 freeze for paired-mask calibration validation, outcome-agnostic check recomputation and v28 chronology documentation",
+  "frozen_before": "prospective revision 30 freeze for outcome-agnostic finite-range test status/mask completeness, removed negative scientific validation requirements and exact calibration reporting",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -248,12 +248,13 @@
     "upper_edge_calibration": "assert empirical p-value formula, independent false-support rates near <=0.05, nondegenerate/perfect power recorded; perfect concentration supported",
     "individual_infeasible": "assert infeasible scenarios have NaN latent variance and are not counted as valid decompositions; expect 22/32 infeasible",
     "chronology": "assert v25 upper-edge inspected at 20:22:44 before 20:23:12 write and labeled exploratory/post-inspection",
-    "upper_edge_power": "assert perfectly concentrated high values yield calibrated support true and current observed data false; rate diagnostics match",
+    "upper_edge_power": "assert perfectly concentrated high values yield calibrated support true; record current observed outcome without requiring it false; calibration validation rates exact",
     "genealogy_infeasible": "assert predicted variance>observed rows have feasible_scenario=false and NaN latent variance/SD; report 161/576 and 25/72 counts",
     "validation_inference": "validation gates must not require a negative scientific criterion outcome",
-    "validation_outcome_agnostic": "assert validation passes structure/invariance and does not require all-negative covariate residuals, observed low interval coverage, or negative scientific support",
+    "validation_outcome_agnostic": "validation passes structure/invariance only; no requirement for all-negative covariate residuals, observed low interval coverage, negative finite-range/upper-edge scientific support, or report text stating those outcomes",
     "json_fields": "assert upper_edge_supported reports actual scientific support by mask/overall while upper_edge_support_consistency reports computation match",
-    "discrimination_checks": "checks recompute expected decisions from inputs and test both positive and negative synthetic cases; no assertion that every real criterion fails or that interval coverage equals an observed value"
+    "discrimination_checks": "checks recompute expected decisions from inputs and test both positive and negative synthetic cases; no assertion that every real criterion fails or that interval coverage equals an observed value",
+    "finite_range_status": "finite-range row requires evidence from all masks; test_status is computed_criterion_met iff passes_criterion true else computed_criterion_not_met"
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -288,6 +289,7 @@
       "stage1_design_v26_superseded.json",
       "stage1_design_v27_superseded.json",
       "stage1_design_v28_superseded.json",
+      "stage1_design_v29_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -328,8 +330,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 29,
-  "revision_reason": "Auditor at 18bdaa8 identified independent mask resampling after seeing 3.808%, silent seed/threshold change, and checks still forcing negative scientific outcomes. Revision 29 restores paired calibration and outcome-agnostic checks.",
+  "revision": 30,
+  "revision_reason": "Auditor at 39dd8f6 identified positive finite-range cases returning test_status=computed and missing-mask acceptance, design/check outcome-dependent requirements, and calibration numbers inconsistent with outputs. Revision 30 fixes all.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",

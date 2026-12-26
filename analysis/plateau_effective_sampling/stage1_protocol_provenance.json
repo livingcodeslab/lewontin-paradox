@@ -144,5 +144,7 @@
     }
   ],
   "v29_freeze_time_utc": "2026-12-26T20:42:24Z",
-  "v29_status": "Revision 29 prospectively freezes restoration of species-paired mask validation (common lower species, shared resample indices, seed 20261226), outcome-agnostic checks recomputing expected decisions and testing positive/negative cases, and documents v28 chronology."
+  "v29_status": "Revision 29 was prospectively frozen at 2026-12-26T20:42:24Z, executed, and independently audited; auditor identified finite-range test_status mismatch/missing-mask acceptance, outcome-dependent design/check requirements, and mismatched calibration rates.",
+  "v30_freeze_time_utc": "2026-12-26T20:47:42Z",
+  "v30_status": "Revision 30 prospectively freezes outcome-agnostic finite-range status/mask completeness, removal of negative-support validation/report-text requirements, and exact paired calibration numbers (5.073%/4.9865%/3.801%)."
 }

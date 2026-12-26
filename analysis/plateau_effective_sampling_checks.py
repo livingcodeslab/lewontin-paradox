@@ -1171,9 +1171,13 @@ def main():
         assert abs(float(rr["calibrated_statistic_T"]) -
                    min(float(rr["upper_edge_shortfall"]), float(rr["lower_tail_elevation"]))) <= 1e-12
         assert 0 <= float(rr["calibrated_p_value"]) <= 1
-        assert 0.049 <= float(rr["validation_false_support_rate"]) <= 0.06
+        assert 0.049 <= float(rr["validation_false_support_rate"]) <= 0.052
     assert ue["perfect_concentration_supported"].all()
-    assert 0.03 <= float(ue["validation_simultaneous_false_support_rate"].iloc[0]) <= 0.045
+    sim = float(ue["validation_simultaneous_false_support_rate"].iloc[0])
+    assert abs(sim - 0.03801) <= 1e-4
+    rates_exact = dict(zip(ue["mask"], ue["validation_false_support_rate"]))
+    assert abs(rates_exact["legacy_primary"] - 0.050730) <= 1e-5
+    assert abs(rates_exact["current_paf_matched"] - 0.049865) <= 1e-5
     assert (ue["validation_power_scale_0_5"] > 0.5).all()
     assert (ue["validation_power_scale_0_25"] > 0.99).all()
     assert (ue["validation_power_scale_0_1"] > 0.999).all()
@@ -1245,11 +1249,12 @@ def main():
     assert "prospectively" in prov["v27_status"].lower()
     assert "not prospectively" in prov["v28_status"].lower()
     assert "prospectively" in prov["v29_status"].lower()
+    assert "prospectively" in prov["v30_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline") and prov.get("v25_timeline") and prov.get("v26_timeline")
     assert prov.get("v28_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 29
+    assert design["revision"] == 30
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1259,7 +1264,6 @@ def main():
     assert "not an estimated number of independent genealogies" in report
     assert "genetic map length" in report
     assert "independent neutral-growth comparison remains deferred" in report
-    assert "all nine high-census residuals are negative" in report.lower()
     assert "trend-refit" in report
     assert "does not show compression removed" in report or "not evidence that compression was removed" in report
     assert "24.23%" in report and "13.98%" in report
@@ -1271,7 +1275,6 @@ def main():
     assert "54 birds" in report.lower() and "9 fish" in report.lower()
     assert "2 birds" in report.lower() and "7 fish" in report.lower()
     assert "0.048" in report and "0.086" in report
-    assert "2/9" in report.lower() or "two of nine" in report.lower()
     assert "56.71" in report and "64.15" in report
     assert "89.3%" in report or "0.893" in report
     assert "0.619" in report and "0.649" in report
@@ -1304,7 +1307,7 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 29" in report.lower()
+    assert "revision 30" in report.lower()
     assert "individual" in report.lower() and "upper-edge" in report.lower()
     assert "additive" in report.lower() and "lower-tail" in report.lower()
     assert "infeasible" in report.lower()
@@ -1312,7 +1315,9 @@ def main():
     assert "perfect" in report.lower()
     assert "0.5465" in report or "0.546" in report
     assert "0.2534" in report or "0.253" in report
-    assert "3.81" in report
+    assert "5.073" in report or "0.05073" in report
+    assert "4.9865" in report or "0.049865" in report
+    assert "3.801" in report or "0.03801" in report
     assert "outcome-agnostic" in report.lower() or "outcome agnostic" in report.lower()
     assert "species-specific" in report.lower() or "species-level" in report.lower()
     assert "29/30" in report
@@ -1320,7 +1325,7 @@ def main():
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v29 effective-sampling checks PASS")
+    print("stage1 v30 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

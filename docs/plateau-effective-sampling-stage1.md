@@ -1,4 +1,4 @@
-# Stage 1 (revision 29): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 30): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 29 is the current frozen protocol
+audit rejections. Revision 30 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 29 prospectively
+is classified as an inspected corrective analysis; revision 30 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -621,7 +621,7 @@ Upper-edge support uses the scalar `T=min(shortfall,elevation)` against a
 sample-size-matched null (B=200,000, seed 42): calibrated p=0.5465 legacy/
 0.2534 current (threshold q95 0.3580/0.3543), so current calibrated support is
 false for both masks. Independent validation (B=200,000, seed 20261226) gives
-false-support rates 5.03%/5.01% and paired-mask simultaneous 3.81%; perfect concentration
+false-support rates 5.073%/4.9865% (seed 20261226) and paired-mask simultaneous 3.801%; perfect concentration
 has power 1.0, and nondegenerate scale 0.5/0.25/0.1 tests give 61.8%/99.99%/100%
 legacy and 55.5%/99.93%/100% current. Validation gates no longer require
 negative covariate residuals, low interval coverage, or a negative scientific
@@ -638,6 +638,15 @@ expected discrimination decisions from inputs and test positive and negative
 cases rather than requiring every real criterion to fail, requiring a negative
 finite-range/upper-edge outcome, or fixing interval coverage to 2/9; covariate
 residual sign/magnitude assertions are likewise outcome-agnostic.
+
+**Revision 30 outcome-agnostic finite-range validation.** The finite-range row
+now requires evidence from every mask and reports `computed_criterion_met` when
+its criteria pass (otherwise `computed_criterion_not_met`), independent of any
+preferred scientific outcome. Validation no longer imposes negative scientific
+requirements, and checks no longer require report text to assert all-negative
+residuals or fixed 2/9 interval coverage. Paired calibration outputs are
+reconciled exactly: marginal false-support 5.073% legacy/4.9865% current and
+simultaneous 3.801% (seed 20261226).
 
 ## 8. Validation, reproducibility and claim boundaries
 
@@ -698,7 +707,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 29; superseded v1-v28 retained; provenance in
+(revision 30; superseded v1-v29 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
