@@ -151,15 +151,15 @@ ADDITIONAL_CENSUS_INTERVALS = {
     },
     "Eretmochelys imbricata": {
         "point": 20000.0, "low": 15000.0, "high": 25000.0,
-        "interval_type": "IUCN range",
+        "interval_type": "IUCN annual nesting-female minimum range",
         "source": "nc_master.tsv:1403",
-        "qualification": "Annual global nesting-female figure, not total population; range 15,000-25,000",
+        "qualification": "IUCN says annual global nesting population had a minimum of 15,000-25,000 hawksbills; annual nesting-female figure, not total population; point is midpoint",
     },
     "Emys orbicularis": {
         "point": 41600.0, "low": 41600.0, "high": 138000.0,
-        "interval_type": "regional range",
-        "source": "nc_master.tsv:1336",
-        "qualification": "EU-27 regional, not global; source gives >41,600-138,000; point is regional lower bound",
+        "interval_type": "EU Habitats Directive regional range",
+        "source": "nc_master.tsv:1336 (EU Habitats Directive Article 17; IUCN provides trend only)",
+        "qualification": "EU-27 regional, not global; source gives >41,600-138,000; point is regional lower bound; IUCN 2024 Europe assessment gives trend only",
     },
 }
 EXCLUDED_INTERVAL_CANDIDATES = [
@@ -629,7 +629,7 @@ def main() -> None:
             "additional_sources": ADDITIONAL_CENSUS_INTERVALS,
             "exclusion_table": "analysis/plateau_target/census_interval_exclusions.tsv",
             "primary_treatment": "Primary sample membership and all primary fits use point estimates; no observations are excluded because an interval crosses a cutoff.",
-            "endpoint_treatment": "Endpoint sensitivity uses all 73 documented intervals simultaneously at their low and high values (census_interval_sensitivity.tsv); flagship 3x3 grid is reported separately in census_uncertainty_sensitivity.tsv.",
+            "endpoint_treatment": "Endpoint sensitivity uses all 89 documented intervals simultaneously at their low and high values (census_interval_sensitivity.tsv); flagship 3x3 grid is reported separately in census_uncertainty_sensitivity.tsv.",
             "cutoff_membership_treatment": "At each cutoff, sample membership under low/point/high endpoints and crossing/excluded/entered interval taxa are reported in census_interval_membership.tsv. Cutoffs themselves are not treated as census uncertainty intervals.",
             "interval_table": "analysis/plateau_target/census_intervals.tsv",
         },
@@ -642,7 +642,7 @@ def main() -> None:
             },
             "current_paf_mask": {
                 "table": "results/vgp500/v1/swdef_audit/current_core_mask_species_summary.tsv",
-                "source": "analysis/run_tract_windows.sh + analysis/core_mask.py on exact one-to-one PAFs; validated against legacy by analysis/validate_core_masks.py",
+                "source": "analysis/run_tract_windows.sh + analysis/core_mask.py on exact one-to-one PAFs; analysis/validate_core_masks.py validates the classifier on legacy windows, while analysis/compare_core_masks.py performs the current-PAF versus legacy comparison (all 510 shared species differ in pi_core estimates; core heterozygosity rank correlation 0.96)",
                 "population": "514 current-summary species; 274 of 275 census-bearing rows matched (Sternotherus odoratus absent); 255 of 256 primary rows matched; current-PAF alternate components reconstructed as pi_total_new = pi_core_new, pi_co_new = pi_core_new / (1 + ratio_core_new), pi_ch_new = pi_total_new - pi_co_new",
                 "role": "sensitivity/matched_alternate only; not the response used in primary growth/cap fits",
             },

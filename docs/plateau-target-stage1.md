@@ -57,7 +57,10 @@ afterward.
   `pi_ch = pi_total - pi_co`. The **current-PAF** mask
   (`current_core_mask_species_summary.tsv`, produced by
   `analysis/run_tract_windows.sh` and `analysis/core_mask.py` from exact
-  one-to-one PAFs and validated against legacy by `analysis/validate_core_masks.py`;
+  one-to-one PAFs; `analysis/validate_core_masks.py` validates the classifier
+  on legacy windows, while `analysis/compare_core_masks.py` performs the
+  current-PAF versus legacy comparison; all 510 shared species differ in
+  `pi_core` estimates and core-heterozygosity rank correlation is 0.96;
   514 species) supplies only the matched alternate sensitivity: 274 of 275
   census rows and 255 of 256 primary rows match (*Sternotherus odoratus* is
   absent); alternate components are reconstructed as
@@ -84,10 +87,12 @@ afterward.
   (_Anniella stebbinsi_, _Antrozous pallidus_, _Ascaphus truei_,
   _Corynorhinus townsendii_, _Rhineura floridana_; lines 184, 218, 305, 777,
   4077), three BirdLife ranges (_Astur gentilis_, _Calonectris borealis_,
-  _Coloeus monedula_), and seven IUCN ranges (_Falco cherrug_, _Falco
-  rusticolus_, _Leucopleurus acutus_, _Pan paniscus_, _Caretta caretta_,
-  _Eretmochelys imbricata_, _Emys orbicularis_). Full table:
-  `census_intervals.tsv`.
+  _Coloeus monedula_), six IUCN ranges (_Falco cherrug_, _Falco rusticolus_,
+  _Leucopleurus acutus_, _Pan paniscus_, _Caretta caretta_, _Eretmochelys
+  imbricata_; the hawksbill range is an annual nesting-female *minimum* of
+  15,000–25,000, not total population), and one EU Habitats Directive regional
+  range (_Emys orbicularis_, >41,600–138,000 EU-27; IUCN provides trend only).
+  Full table: `census_intervals.tsv`.
   Inclusion rule: include finite lower/upper abundance bounds for the same
   point estimate (including CIs and categorical bands), retaining source
   qualifications for regional, derived or non-total ranges. Exclusion rule:
