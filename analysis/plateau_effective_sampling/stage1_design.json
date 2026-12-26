@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "user-directed revision 44 census-proxy neutral null; prior exploratory grids inspected; not claimed pre-inspection prospective",
+  "frozen_before": "prospective revision 45 freeze at 2026-12-26T23:15:45Z before corrected census-null execution",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -272,7 +272,7 @@
     "cv_claim": "measurement variance corrects log variance only; no adjusted-CV survival claim; CV contraction descriptive raw only",
     "neutral_growth": "assert lineage-valid species-level mutation calibration and mean use; stratified recomputation covering capped and uncapped G, recomb/Ne variation, zero-rule branch; independent ncx2 computation in checker; outcome-agnostic.",
     "neutral_calibration_limit": "registry remains empty; report unresolved, not compatibility claim",
-    "census_neutral_null": "independently recompute finite-allele prediction, required mutation inversion, required Ne/Nc, ratios and group slopes from source frames and mutation/interval tables; no expected scientific sign assertions"
+    "census_neutral_null": "independently reconstruct mutation calibration from deduplicated species table; recompute symmetric four-allele predictions, required mutation/Ne/Nc, group log SD, slope, interval endpoint mutation values; no disabled assertions; no outcome-dependent fixed thresholds."
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -325,6 +325,7 @@
       "stage1_design_v41_superseded.json",
       "stage1_design_v42_superseded.json",
       "stage1_design_v43_superseded.json",
+      "stage1_design_v44_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -340,7 +341,6 @@
       "stage1_mask_reestimation_sensitivity.tsv",
       "stage1_measurement_variance.tsv",
       "stage1_neutral_calibration.tsv",
-      "stage1_neutral_growth_sensitivity.tsv",
       "stage1_neutral_mutation_species.tsv",
       "stage1_null_concentration.tsv",
       "stage1_phylogeny_high_contrasts.tsv",
@@ -369,8 +369,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 44,
-  "revision_reason": "User direction: replace free-Ne calibration grid with census-proxy null assuming Ne=Nc as best available estimator; if inaccurate a clean rejection requires mutation rate varying orders of magnitude and decreasing with Nc.",
+  "revision": 45,
+  "revision_reason": "Auditor at db5fdd3: correct mutation model identification, distinguish level vs concentration, deduplicate mutation species, add calibration/interval checks, clean design/README, record v44 chronology.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",
@@ -473,16 +473,12 @@
   },
   "individual_variance_model": "Mark proxy+sigma_ind^2 > observed variance as infeasible with NaN latent variance/SD (no zero clipping); report infeasible count and max allowed sigma.",
   "upper_edge_model": "Validation uses common lower-comparator species paired across masks and shared resample indices with seed 20261226; report paired simultaneous false-support rate (~0.038) without outcome-dependent seed or threshold changes. No mask-independent draw substitution.",
-  "neutral_growth_sensitivity": {
-    "model": "Published species-level bird/fish mutation rates from tracked stage1_neutral_mutation_species.tsv (PLOS Biology supplementary, DOI:10.1371/journal.pbio.3003799); clade and combined log10 means and between-species SDs. Response transformed as z=log10(pi)-log10(mu_clade), using published mutation means (initial slope coefficient 1 under pi=4Ne mu); sigma grid uses between-species mutation log10 SD, not CI of clade means or 40-fold range. Recombination and Ne/Nc published clade proxies (1.99/1.60 cM/Mb; Ne/Nc 0.1, 0.001, 1e-6) with demography_scale=1; grid varies alpha, recomb, Ne/Nc and species-level sigma. G=1+4*Ne*M; G_eff=min(G,aligned_bp); raw exceedance and G_bound_applied recorded.",
-    "probability": "Quadrature between-species SD sqrt((alpha*SD(logNc))^2+sigma_mu^2); conditional noncentral chi-square p=ncx2.cdf(df*Var(z)/scale,df,alpha^2*sum((x-xbar)^2)/scale) with scale=sigma_mu^2+mean(genomic_var); deterministic zero-scale rule p=1 iff predicted between-species SD <= observed SD else 0.",
-    "output": "stage1_neutral_growth_sensitivity.tsv; stage1_neutral_mutation_species.tsv; stage1_neutral_calibration.tsv; stage1_independence_registry.tsv",
-    "limitation": "Revision 43 is a post-inspection corrective analysis (not prospective/confirmatory); clade recombination/Ne proxies are not species-specific high-census calibration; population histories and phylogenetic covariance are not included in the compatibility calculation; genomic variance is physically bounded but small; comparison remains model-relative and does not establish a biological ceiling or independent neutral compatibility."
-  },
   "census_neutral_null": {
-    "null": "Ne=Nc (census size used as unbiased proxy for effective size); published clade mutation rate mu; finite-allele neutral equilibrium pi=theta/(1+theta), theta=4*Nc*mu; low-diversity approximation pi=4*Nc*mu",
-    "required_parameters": "mu_required_finite=pi/(4*Nc*(1-pi)); required_ne_finite=pi/(4*mu*(1-pi)); required_ne_over_nc=required_ne_finite/Nc; implied census overestimate=Nc/required_ne_finite",
-    "sensitivity": "required mutation and required Ne/Nc by species; high-census groups Nc>=1e9 and Nc>=1e10; log10 slope of required mutation versus log10 Nc; census interval endpoints where archived intervals exist",
-    "claims": "Rejects census-proxy neutral equilibrium under independently published mutation calibration unless mutation rate varies by orders of magnitude and systematically decreases approximately as 1/Nc or census overestimates Ne by large census-dependent factors. Does not assert Ne=Nc is true, prove a universal ceiling, or identify mechanism; demographic Ne decoupling, linked selection and mutation-rate feedback remain open."
+    "null": "Ne=Nc (census size assumed unbiased proxy) with published clade mutation rate mu and symmetric four-nucleotide equilibrium theta=4*Nc*mu; H4=theta/(1+4*theta/3). Infinite-alleles theta/(1+theta) is retained only as a labelled historical diagnostic, not finite-allele prediction. Low-diversity approximation theta is reported but invalid at high theta.",
+    "required_parameters": "mu_required_four=pi/(4*Nc*(1-4*pi/3)); required_ne_four=pi/(4*mu*(1-4*pi/3)); required_ne_over_nc=required_ne_four/Nc; implied census overestimate=Nc/required_ne_four; theta_required=pi/(1-4*pi/3).",
+    "concentration": "Report predicted log10 diversity SD under census-proxy null alongside observed; failure of predicted levels is distinct from observed tight concentration and does not itself establish unusually tight concentration.",
+    "calibration": "Mutation species table deduplicated to one row per species (12 species: 8 birds, 4? fish; geometric mean across duplicate observations), clade and combined geometric means used in calibration; registry lineage hashes refreshed.",
+    "sensitivity": "required mutation and required Ne/Nc by species; high-census Nc>=1e9 and >=1e10; log10 slope of required mutation vs log10 Nc; archived census interval endpoints recomputed explicitly.",
+    "claims": "Rejects census-proxy neutral equilibrium under published mutation calibration unless mutation rate varies by orders of magnitude approximately as 1/Nc or census overestimates Ne in matching census-dependent way. Does not assert Ne=Nc is true, prove a universal ceiling, or identify mechanism; level mismatch and concentration external to this null are separated."
   }
 }

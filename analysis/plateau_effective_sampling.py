@@ -1899,11 +1899,12 @@ def _block_deletion_cohorts(primary, directions):
 
 
 def _census_proxy_neutral_null(primary):
-    """Census-proxy neutral equilibrium null (Ne=Nc; published mutation calibration).
+    """Census-proxy neutral null: Ne=Nc, published deduplicated mutation calibration.
 
-    Full finite-allele prediction is theta/(1+theta), theta=4*Nc*mu; the
-    low-diversity approximation is theta. Required mutation rate is the
-    inversion mu_req = pi/(4*Nc*(1-pi)). No unmeasured Ne is fitted.
+    Primary prediction is the symmetric four-nucleotide equilibrium
+    pi = theta/(1+4*theta/3), theta=4*Nc*mu. The infinite-alleles
+    theta/(1+theta) result is retained only as a labelled diagnostic.
+    Required mutation is the inversion mu_req=pi/(4*Nc*(1-4*pi/3)).
     """
     cal = pd.read_csv(OUT / "stage1_neutral_calibration.tsv", sep="\t")
     registry = _load_independence_registry()
@@ -1929,43 +1930,49 @@ def _census_proxy_neutral_null(primary):
             mu = float(mu_by_clade.get(clade, np.nan))
             avail = bool(np.isfinite(mu) and mu > 0)
             low, high = ip.get(sp, (np.nan, np.nan))
-            if np.isfinite(pi) and 0 < pi < 1 and np.isfinite(nc) and nc > 0 and avail:
+            ok = bool(np.isfinite(pi) and 0 < pi < 0.75 and np.isfinite(nc) and nc > 0 and avail)
+            if ok:
                 theta = 4.0 * nc * mu
-                pred_finite = theta / (1.0 + theta)
+                pred_four = theta / (1.0 + (4.0 / 3.0) * theta)
+                pred_inf = theta / (1.0 + theta)
                 pred_low = theta
-                theta_req = pi / (1.0 - pi)
-                mu_req_finite = theta_req / (4.0 * nc)
+                theta_req = pi / (1.0 - (4.0 / 3.0) * pi)
+                mu_req_four = theta_req / (4.0 * nc)
                 mu_req_low = pi / (4.0 * nc)
                 ne_req = theta_req / (4.0 * mu)
                 ne_over_nc = ne_req / nc
                 overest = (1.0 / ne_over_nc) if ne_over_nc > 0 else np.nan
+                mu_iv_low = theta_req / (4.0 * low) if (np.isfinite(low) and low > 0) else np.nan
+                mu_iv_high = theta_req / (4.0 * high) if (np.isfinite(high) and high > 0) else np.nan
             else:
-                theta = pred_finite = pred_low = theta_req = np.nan
-                mu_req_finite = mu_req_low = ne_req = ne_over_nc = overest = np.nan
+                theta = pred_four = pred_inf = pred_low = theta_req = np.nan
+                mu_req_four = mu_req_low = ne_req = ne_over_nc = overest = np.nan
+                mu_iv_low = mu_iv_high = np.nan
             rows.append(dict(
                 mask=mask, species=sp, clade=clade,
                 census_nc=nc, pi_total=pi, mutation_calibration_available=avail,
                 clade_mutation_rate=mu,
                 theta_census=theta,
-                predicted_pi_finite_allele=pred_finite,
+                predicted_pi_four_allele=pred_four,
+                predicted_pi_infinite_alleles=pred_inf,
                 predicted_pi_low_diversity=pred_low,
-                observed_over_predicted_finite_allele=(pi / pred_finite) if (np.isfinite(pred_finite) and pred_finite > 0) else np.nan,
+                observed_over_predicted_four_allele=(pi / pred_four) if (np.isfinite(pred_four) and pred_four > 0) else np.nan,
                 observed_over_predicted_low_diversity=(pi / pred_low) if (np.isfinite(pred_low) and pred_low > 0) else np.nan,
-                required_theta=theta_req,
-                required_mu_finite_allele=mu_req_finite,
+                required_theta_four_allele=theta_req,
+                required_mu_four_allele=mu_req_four,
                 required_mu_low_diversity=mu_req_low,
-                required_ne_finite_allele=ne_req,
+                required_ne_four_allele=ne_req,
                 required_ne_over_nc=ne_over_nc,
                 implied_nc_overestimate_factor=overest,
-                published_to_required_mu_ratio=(mu / mu_req_finite) if (np.isfinite(mu_req_finite) and mu_req_finite > 0) else np.nan,
-                required_mu_log10=np.log10(mu_req_finite) if (np.isfinite(mu_req_finite) and mu_req_finite > 0) else np.nan,
+                published_to_required_mu_ratio=(mu / mu_req_four) if (np.isfinite(mu_req_four) and mu_req_four > 0) else np.nan,
+                required_mu_log10=np.log10(mu_req_four) if (np.isfinite(mu_req_four) and mu_req_four > 0) else np.nan,
                 log10_census_nc=np.log10(nc) if (np.isfinite(nc) and nc > 0) else np.nan,
                 high_1e7=bool(nc >= 1e7), high_1e9=bool(nc >= 1e9), high_1e10=bool(nc >= 1e10),
                 census_interval_low=low, census_interval_high=high,
                 has_census_interval=bool(np.isfinite(low) and np.isfinite(high)),
-                required_mu_at_interval_low_census=(theta_req / (4.0 * low)) if (np.isfinite(theta_req) and np.isfinite(low) and low > 0) else np.nan,
-                required_mu_at_interval_high_census=(theta_req / (4.0 * high)) if (np.isfinite(theta_req) and np.isfinite(high) and high > 0) else np.nan,
-                note="census-proxy neutral equilibrium null (Ne=Nc); finite-allele formula first; published mutation calibration; no fitted Ne"))
+                required_mu_at_interval_low_census=mu_iv_low,
+                required_mu_at_interval_high_census=mu_iv_high,
+                note="census-proxy null (Ne=Nc); symmetric four-nucleotide theta/(1+4*theta/3) primary; published deduplicated mutation calibration; no fitted Ne"))
     obs = pd.DataFrame(rows)
     srows = []
     for mask in ("legacy_primary", "current_paf_matched"):
@@ -1976,36 +1983,39 @@ def _census_proxy_neutral_null(primary):
             ("high_Nc_ge_1e10", obs["high_1e10"]),
         ]:
             sub = obs[(obs["mask"] == mask) & cond & obs["mutation_calibration_available"] &
-                      np.isfinite(obs["required_mu_finite_allele"])]
+                      np.isfinite(obs["required_mu_four_allele"])]
             n = len(sub)
             if n:
                 slope = (float(np.polyfit(sub["log10_census_nc"], sub["required_mu_log10"], 1)[0])
                          if n >= 3 and np.std(sub["log10_census_nc"]) > 0 else np.nan)
-                rng = sub["required_mu_finite_allele"].max() / sub["required_mu_finite_allele"].min() if sub["required_mu_finite_allele"].min() > 0 else np.nan
+                rng = sub["required_mu_four_allele"].max() / sub["required_mu_four_allele"].min() if sub["required_mu_four_allele"].min() > 0 else np.nan
                 iv = sub[sub["has_census_interval"]]
                 ivf = (iv["required_mu_at_interval_low_census"] / iv["required_mu_at_interval_high_census"]).median() if len(iv) else np.nan
+                pred_sd = float(np.std(np.log10(sub["predicted_pi_four_allele"]), ddof=1)) if n >= 2 else np.nan
             else:
-                slope = rng = ivf = np.nan
+                slope = rng = ivf = pred_sd = np.nan
             srows.append(dict(
                 mask=mask, group=grp, n=n,
                 observed_pi_median=float(sub["pi_total"].median()) if n else np.nan,
                 observed_pi_log10_sd=float(np.std(np.log10(sub["pi_total"]), ddof=1)) if n >= 2 else np.nan,
-                predicted_pi_finite_median=float(sub["predicted_pi_finite_allele"].median()) if n else np.nan,
+                predicted_pi_four_median=float(sub["predicted_pi_four_allele"].median()) if n else np.nan,
+                predicted_pi_four_log10_sd=pred_sd,
+                predicted_pi_infinite_median=float(sub["predicted_pi_infinite_alleles"].median()) if n else np.nan,
                 predicted_pi_low_median=float(sub["predicted_pi_low_diversity"].median()) if n else np.nan,
-                required_mu_finite_median=float(sub["required_mu_finite_allele"].median()) if n else np.nan,
-                required_mu_finite_min=float(sub["required_mu_finite_allele"].min()) if n else np.nan,
-                required_mu_finite_max=float(sub["required_mu_finite_allele"].max()) if n else np.nan,
+                required_mu_four_median=float(sub["required_mu_four_allele"].median()) if n else np.nan,
+                required_mu_four_min=float(sub["required_mu_four_allele"].min()) if n else np.nan,
+                required_mu_four_max=float(sub["required_mu_four_allele"].max()) if n else np.nan,
                 published_mu_median=float(sub["clade_mutation_rate"].median()) if n else np.nan,
                 published_to_required_mu_ratio_median=float(sub["published_to_required_mu_ratio"].median()) if n else np.nan,
                 published_to_required_mu_ratio_min=float(sub["published_to_required_mu_ratio"].min()) if n else np.nan,
-                required_mu_below_published_fraction=float((sub["required_mu_finite_allele"] < sub["clade_mutation_rate"]).mean()) if n else np.nan,
+                required_mu_below_published_fraction=float((sub["required_mu_four_allele"] < sub["clade_mutation_rate"]).mean()) if n else np.nan,
                 required_mu_log10_slope_vs_log10_nc=slope,
                 required_mu_decline_factor_max_min=float(rng),
                 required_ne_over_nc_median=float(sub["required_ne_over_nc"].median()) if n else np.nan,
                 implied_nc_overestimate_factor_median=float(sub["implied_nc_overestimate_factor"].median()) if n else np.nan,
                 n_with_census_interval=int(sub["has_census_interval"].sum()),
                 interval_required_mu_factor_median=float(ivf),
-                note="census-proxy neutral equilibrium null; required mutation rate inverted from finite-allele expectation; descriptive, no fitted Ne"))
+                note="census-proxy null; symmetric four-nucleotide prediction; level and concentration kept separate; no fitted Ne"))
     return obs, pd.DataFrame(srows)
 
 
@@ -3198,9 +3208,9 @@ def main():
                                               indiv_sens.loc[~indiv_sens["feasible_scenario"], "latent_species_sd"].isna().all()),
         census_neutral_null=bool(len(census_null) > 0 and
                                   (lambda c: len(c) > 0 and
-                                   c[["census_nc","pi_total","predicted_pi_finite_allele",
-                                      "required_mu_finite_allele"]].notna().all().all() and
-                                   (c["required_mu_finite_allele"] > 0).all() and
+                                   c[["census_nc","pi_total","predicted_pi_four_allele",
+                                      "required_mu_four_allele"]].notna().all().all() and
+                                   (c["required_mu_four_allele"] > 0).all() and
                                    census_null_summary[["n"]].notna().all().all() and
                                    len(census_null_summary) >= 4)(census_null[census_null["mutation_calibration_available"]])),
         block_deletion_cohorts=bool(len(block_cohorts) == 4 and

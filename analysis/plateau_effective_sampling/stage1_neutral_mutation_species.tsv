@@ -1,14 +1,13 @@
-species	clade	mutation_rate_per_bp_generation	source_reference	source_type	independent_of_diversity	independent_source
-Clupea harengus	Fish	2e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
-Gasterosteus aculeatus	Fish	5.05e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
-Pungitius pungitius	Fish	4.56e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
-Poecilia reticulata	Fish	3.44e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
-Syngnathus scovelli	Fish	2.3e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
-Taeniopygia guttata	Birds	6.2e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
-Taeniopygia guttata	Birds	5e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
-Ficedula albicollis	Birds	4.6e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
-Acrocephalus arundinaceus	Birds	7.16e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
-Coturnix japonica	Birds	5.4e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
-Larus argentatus	Birds	7.1e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
-Saxicola maurus	Birds	6.4e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
-Tyto alba	Birds	5.6e-09	10.1371/journal.pbio.3003799	published_estimate	True	True
+species	clade	mutation_rate_per_bp_generation	n_observations	source_reference	source_type	independent_of_diversity	independent_source
+Acrocephalus arundinaceus	Birds	7.159999999999989e-09	1	10.1371/journal.pbio.3003799	published_estimate	True	True
+Clupea harengus	Fish	2e-09	1	10.1371/journal.pbio.3003799	published_estimate	True	True
+Coturnix japonica	Birds	5.400000000000007e-09	1	10.1371/journal.pbio.3003799	published_estimate	True	True
+Ficedula albicollis	Birds	4.600000000000002e-09	1	10.1371/journal.pbio.3003799	published_estimate	True	True
+Gasterosteus aculeatus	Fish	5.0500000000000055e-09	1	10.1371/journal.pbio.3003799	published_estimate	True	True
+Larus argentatus	Birds	7.099999999999988e-09	1	10.1371/journal.pbio.3003799	published_estimate	True	True
+Poecilia reticulata	Fish	3.440000000000006e-09	1	10.1371/journal.pbio.3003799	published_estimate	True	True
+Pungitius pungitius	Fish	4.5600000000000025e-09	1	10.1371/journal.pbio.3003799	published_estimate	True	True
+Saxicola maurus	Birds	6.400000000000005e-09	1	10.1371/journal.pbio.3003799	published_estimate	True	True
+Syngnathus scovelli	Fish	2.300000000000001e-09	1	10.1371/journal.pbio.3003799	published_estimate	True	True
+Taeniopygia guttata	Birds	5.567764362830013e-09	2	10.1371/journal.pbio.3003799	published_estimate	True	True
+Tyto alba	Birds	5.600000000000004e-09	1	10.1371/journal.pbio.3003799	published_estimate	True	True

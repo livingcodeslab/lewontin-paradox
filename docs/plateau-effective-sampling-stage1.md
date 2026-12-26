@@ -1,4 +1,4 @@
-# Stage 1 (revision 44): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 45): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,15 +23,15 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 44 is the current protocol
-(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v43 are retained as
+audit rejections. Revision 45 is the current protocol
+(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v44 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 43 recorded prior corrections as post-inspection; revision 44 replaces
-the free-Ne neutral grid with the user-directed census-proxy neutral null
-(Ne=Nc using the best available census proxy). It addresses all prior audit findings and
+is classified as an inspected corrective analysis; revision 43 recorded prior corrections as post-inspection; revision 44 introduced the user-directed census-proxy neutral null (Ne=Nc);
+revision 45 corrects the mutation-model formula, deduplicates mutation species,
+separates level from concentration, and records the v44 chronology. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
 1. Current-PAF precision scaling uses the current core-mask summary for
@@ -739,7 +739,7 @@ chronology correction.** Cohort-specific deletion results were obtained at
 as an inspected corrective calculation; the active design field now records
 both cohorts (Nc>=1e10: 1.0885%/0.9015%; Nc>=1e9: 1.3962%/1.3437%) without
 superseding the narrower 1.09% finding. Revision 40 introduced the executable
-model-relative neutral-growth sensitivity grid (`stage1_neutral_growth_sensitivity.tsv`,
+model-relative neutral-growth sensitivity grid (`stage1_census_neutral_null.tsv`,
 2,160 combinations); revision 41 corrects its probability calibration and
 physical validity bound as follows.
 
@@ -854,6 +854,49 @@ universal biological ceiling, or identify a mechanism. Demographic effective-siz
 decoupling, linked selection/genetic drift, and mutation-rate feedback remain
 open and require independent data.
 
+
+**Revision 45 corrected symmetric four-nucleotide prediction and level/concentration separation.**
+Revision 44's `theta/(1+theta)` expression is the infinite-alleles result, not a
+finite-allele prediction. Revision 45 uses the symmetric four-nucleotide
+equilibrium **H = theta/(1+4*theta/3)** with `theta = 4*Nc*mu` as the primary
+prediction; the infinite-alleles expression is retained only as a labelled
+historical diagnostic, and the low-diversity approximation is flagged invalid
+at high theta. Required mutation is `mu_required = pi/(4*Nc*(1 - 4*pi/3))` and
+required effective size is `pi/(4*mu*(1 - 4*pi/3))`. The mutation species table
+is deduplicated to 12 species (7 birds, 5 fish; duplicate zebra-finch
+observations combined geometrically), and checks reconstruct the clade and
+combined means/SDs from those observations. Provenance records the v44
+chronology explicitly: results inspected 23:10:44Z before the 23:10:55Z design
+write, initial validation failed, and validation conditions were changed
+afterward; revision 44 is classified as post-inspection. Revision 45 was
+frozen at 23:15:45Z before corrected execution.
+
+Under the corrected census-proxy null, high-census `Nc>=1e9` (n=9 per mask)
+required mutation spans 4.32e-16--1.77e-12 legacy and 4.20e-16--1.85e-12
+current (medians 9.33e-14/1.01e-13), with published/required ratios median
+3.49e4/3.23e4 (minimum 2.39e3/2.33e3), slopes versus log10 Nc of
+-0.940/-0.941, and 4,102/4,405-fold required-mutation decline across the census
+range. Required Ne/Nc median is 2.87e-5/3.10e-5; implied census-overestimate
+factor median 3.49e4/3.23e4. For `Nc>=1e10` (n=5), required mutation medians
+are 2.07e-15/2.30e-15, published/required median 1.57e6/1.42e6 (minimum
+3.49e4/3.23e4), slopes -0.944/-0.958, and implied census-overestimate median
+1.57e6/1.42e6. Only 2/9 high species have archived census intervals; endpoint
+substitution changes required mutation by median factor 1.907.
+
+**Levels versus concentration.** The census-proxy null predicts high-census
+median diversity 0.74854 (`Nc>=1e9`) and 0.74996 (`Nc>=1e10`), far above
+observed 0.00920/0.01086 (legacy) and 0.009999/0.01172 (current). Its predicted
+high-census log10 diversity SD is only 0.00630 (`Nc>=1e9`) and 0.00036
+(`Nc>=1e10`), whereas observed SD is 0.1329/0.1252 (`Nc>=1e9`) and
+0.0988/0.0804 (`Nc>=1e10`). The null therefore fails the diversity **levels**
+massively, but it does not itself establish unusually tight **concentration**
+relative to its own prediction; the empirical concentration remains a separate
+finding from the lower-census comparison and forecasts. The census-proxy null
+is rejected unless mutation rate declines by orders of magnitude approximately
+as 1/Nc or census overestimates effective size in a matching census-dependent
+way. This does not assert Ne=Nc is true, prove a universal ceiling, or identify
+a mechanism.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -913,7 +956,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 44; superseded v1-v43 retained; provenance in
+(revision 45; superseded v1-v44 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

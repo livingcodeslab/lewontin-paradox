@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 44)
+# Stage 1 effective-sampling reproducibility (revision 45)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -153,7 +153,7 @@ Under `analysis/plateau_effective_sampling/`:
   `stage1_precision_scaling.tsv`;
 - `stage1_phylogeny_input.tsv`, `stage1_phylogeny_sensitivity.tsv`,
   `stage1_phylogeny_high_pic.tsv`;
-- `stage1_neutral_growth_sensitivity.tsv`;
+- `stage1_census_neutral_null.tsv`, `stage1_census_neutral_null_summary.tsv`;
 - `stage1_protocol_provenance.json`, `stage1_validation.json`,
   `stage1_required_windows.tsv`.
 
@@ -190,7 +190,7 @@ compatibility remains unresolved and model-relative only.
 
 `stage1_neutral_calibration.tsv` and `stage1_independence_registry.tsv` now hold
 published clade mutation, recombination and Ne/Nc calibration values with
-lineage hashes; `stage1_neutral_growth_sensitivity.tsv` uses only those values
+lineage hashes; `stage1_census_neutral_null.tsv` uses only those mutation values
 (no arbitrary demographic multiplier), caps G at aligned bases, includes the
 correct zero-rule lower tail, and varies conditional probabilities with
 recombination and Ne/Nc. These are clade-level published proxies, not
@@ -212,4 +212,4 @@ Main output is now `stage1_census_neutral_null.tsv` (per-species/population rows
 and `stage1_census_neutral_null_summary.tsv` (group summaries). The null assumes
 Ne=Nc with published clade mutation rates, uses finite-allele equilibrium
 theta/(1+theta) first, and reports required mutation, required Ne/Nc, and
-census-interval sensitivity. The former free-Ne/clade-proxy grid is superseded.
+census-interval sensitivity. The former free-Ne/clade-proxy grid is removed; revision 45 uses symmetric four-nucleotide theta/(1+4*theta/3) and deduplicated mutation species.

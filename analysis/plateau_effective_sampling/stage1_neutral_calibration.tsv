@@ -1,7 +1,7 @@
 species	clade	parameter	value	ci_low	ci_high	species_sd_log10	source_type	source_reference	lineage_id	independent_of_diversity	independent_source
-Aves	Birds	mutation_per_generation	5.866533867126997e-09			0.0697328566496765	published_estimate	10.1371/journal.pbio.3003799	Birds_mutation_per_generation	True	True
-Teleostei	Fish	mutation_per_generation	3.253227980985605e-09			0.1774004966684321	published_estimate	10.1371/journal.pbio.3003799	Fish_mutation_per_generation	True	True
-Birds_and_Fish	Birds_and_Fish	mutation_per_generation	4.676212543217736e-09			0.1736081244129256	published_estimate	10.1371/journal.pbio.3003799	Birds_and_Fish_mutation_per_generation	True	True
+Aves	Birds	mutation_per_generation	5.9105043914831656e-09			0.06962513008909545	published_estimate	10.1371/journal.pbio.3003799	Birds_mutation_per_generation	True	True
+Teleostei	Fish	mutation_per_generation	3.2532279809856056e-09			0.17740049666843216	published_estimate	10.1371/journal.pbio.3003799	Fish_mutation_per_generation	True	True
+Birds_and_Fish	Birds_and_Fish	mutation_per_generation	4.608702686559481e-09			0.17865439495114174	published_estimate	10.1371/journal.pbio.3003799	Birds_and_Fish_mutation_per_generation	True	True
 Aves	Birds	recomb_cM_per_Mb	1.99				published_estimate	10.1038/s41437-024-00711-3	Birds_recomb_cM_per_Mb	True	True
 Teleostei	Fish	recomb_cM_per_Mb	1.6				published_estimate	https://academic.oup.com/g3journal/article/1/1/3/5986458	Fish_recomb_cM_per_Mb	True	True
 Aves	Birds	Ne_over_Nc_high	0.1				published_estimate	https://pmc.ncbi.nlm.nih.gov/articles/PMC3488685/	Birds_Ne_over_Nc_high	True	True
