@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "prospective revision 15 freeze for structured independence provenance, improvement-based mutation normalization, duplicate-invariant gBGC aggregation and synchronized criterion text/threshold/report revision",
+  "frozen_before": "prospective revision 16 freeze for strict independence provenance, duplicate-invariant mutation species aggregation, aligned mutation criterion text and revision-16 report, and slope-reduction regression test",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -230,7 +230,10 @@
     "independence_provenance": "assert formula/circular/blank sources and independent_of_diversity=false fail for genealogy and demography",
     "mutation_improvement": "assert normalization reducing slopes fails; require normalized>raw and >0 both masks",
     "gbgc_duplicate": "assert duplicating a heterogeneous observation does not alter species-aggregated correlation/passenger result",
-    "criteria_sync": "assert executable_test and threshold fields match implementation and report says revision15"
+    "criteria_sync": "assert executable_test and threshold fields match implementation and report says revision15",
+    "provenance_strict": "assert unicode/formula/blank/whitespace sources and bare doi: fail; allowlisted source labels required",
+    "mutation_dedup": "assert duplicating one of two same-species mutation measurements leaves species mean/SD unchanged",
+    "slope_test": "checks include in-memory mutation rates that reduce normalized slope and verify failure; report/executable_test include slope>raw"
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -251,6 +254,7 @@
       "stage1_design_v12_superseded.json",
       "stage1_design_v13_superseded.json",
       "stage1_design_v14_superseded.json",
+      "stage1_design_v15_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -287,8 +291,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 15,
-  "revision_reason": "Auditor at 681a9e6 identified circular provenance/bypass, mutation normalization reduction passing, heterogeneous gBGC duplication, and contradictory executable_test/demographic margin/report revision. Revision 15 fixes all.",
+  "revision": 16,
+  "revision_reason": "Auditor at de3c58d identified circular Ne/mutation provenance bypass, mutation duplicate-weighting pseudoreplication, stale mutation executable_test and report revision, and missing committed slope-reduction test. Revision 16 fixes all.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",

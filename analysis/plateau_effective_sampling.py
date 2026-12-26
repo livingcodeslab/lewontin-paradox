@@ -1487,8 +1487,21 @@ ALLOWED_SOURCE_TYPES = {"pedigree", "mutation_accumulation", "life_table", "mark
                         "external_demographic_model", "independent_experiment",
                         "independent_survey", "published_estimate"}
 
+def _independent_label_valid(text):
+    import re
+    t = str(text).strip().lower()
+    if len(t) < 3:
+        return False
+    if re.search(r"[πμ=/*+()]|circular|diversity|heterozygosity|observed_pi|psmc_from_pi|pi_total|4\s*mu", t, re.I):
+        return False
+    tokens = ("pedigree", "mutation_accumulation", "mutation accumulation", "life_table", "life table",
+              "mark_recapture", "mark recapture", "external_demographic", "independent_experiment",
+              "independent_experiment", "independent_survey", "published_estimate", "published estimate", "independent")
+    return any(tok in t for tok in tokens)
+
+
 def _provenance_valid(df):
-    """Structured provenance validation: allowlisted type, DOI/URL/accession reference, true independence."""
+    """Structured provenance: allowlisted type, concise DOI/URL/PMID/accession reference, true independence."""
     import re
     if df is None or len(df) == 0:
         return False, 0
@@ -1497,8 +1510,8 @@ def _provenance_valid(df):
         st = str(r.get("source_type", "")).strip().lower()
         ref = str(r.get("source_reference", "")).strip()
         flag = str(r.get("independent_of_diversity", "")).strip().lower() in ("true", "1", "yes")
-        ref_ok = bool(re.search(r"(10\.[0-9]{4,}/|https?://|doi:|PMID:[0-9]+|accession[: ]\S+)", ref, re.I))
-        formula_bad = bool(re.search(r"(pi_total|4\s*\*\s*mu|4\s*mu|circular|diversity|heterozygosity|observed_pi|psmc_from_pi)", ref, re.I))
+        ref_ok = bool(re.search(r"^(10\.[0-9]{4,9}/\S+|https?://\S+\.\S+\S*|doi:\S+|PMID:[0-9]+|accession[: ]\S+)$", ref, re.I))
+        formula_bad = bool(re.search(r"(pi_total|4\s*\*\s*mu|4\s*mu|circular|diversity|heterozygosity|observed_pi|psmc_from_pi|[πμ])", ref, re.I))
         if not (st in ALLOWED_SOURCE_TYPES and ref_ok and flag and not formula_bad):
             bad += 1
     return bad == 0, bad
@@ -1579,6 +1592,9 @@ def _eval_mutation_calibration(df_mu, high_set, cb_sum, hc):
         return out, False
     df["mutation_rate"] = pd.to_numeric(df["mutation_rate"], errors="coerce")
     df = df[np.isfinite(df["mutation_rate"]) & (df["mutation_rate"] > 0)]
+    df = df[df["independent_source"].map(_independent_label_valid)]
+    df = df.drop_duplicates(subset=["species", "mutation_rate", "independent_source",
+                                    "independent_of_diversity", "source_type", "source_reference"])
     df = df.assign(log_rate=np.log10(df["mutation_rate"].to_numpy(float))).groupby("species", as_index=False).agg(
         log_rate=("log_rate", "mean"), mutation_rate=("mutation_rate", "mean"))
     cov = float(df["species"].nunique() / max(len(high_set), 1))
@@ -1760,11 +1776,12 @@ def _eval_genealogy_calibration(df_gen, high_set, geneal_sens):
     df["Ne"] = pd.to_numeric(df["Ne"], errors="coerce")
     prov_ok, prov_bad = _provenance_valid(df)
     src = df["Ne_source"].astype(str).str.lower()
-    formula_bad = src.str.contains("pi_total|4\\s*\\*?\\s*mu|circular|diversity|heterozygosity|observed_pi|psmc_from_pi", regex=True)
-    violations = int(prov_bad + formula_bad.sum()) if prov_ok else int(prov_bad)
+    formula_bad = src.str.contains("pi_total|4\\s*\\*?\\s*mu|circular|diversity|heterozygosity|observed_pi|psmc_from_pi|[πμ]", regex=True)
+    label_bad = ~df["Ne_source"].map(_independent_label_valid)
+    violations = int(prov_bad + formula_bad.sum() + label_bad.sum()) if prov_ok else int(prov_bad)
     out["independence_required"] = True
     out["independence_violations"] = int(violations)
-    if (not prov_ok) or formula_bad.any():
+    if (not prov_ok) or formula_bad.any() or label_bad.any():
         out.update(passes_criterion=False, test_status="computed_criterion_not_met",
                    decision="criterion not met: Ne calibration lacks valid structured independent provenance")
         return out, False
@@ -1849,9 +1866,9 @@ def _discrimination_criteria(g, gc, hc, clade_matched, source_sens,
     cb_sum = comp_bounds[comp_bounds["scenario_type"] == "summary"]
     st, ok = _eval_mutation_calibration(df, high_set, cb_sum, hc); st["data_source"] = src
     rows.append(dict(hypothesis="mutation_rate_life_history_compensation",
-        executable_test="Parse independent mutation rates for all 9 unique high species; compute measured log-rate SD and required covariance/rho against compensation bounds.",
+        executable_test="Parse independent mutation rates for all 9 unique high species with allowlisted source provenance; compute species-aggregated log-rate SD, required covariance/rho, and require mutation-normalized census slope strictly greater than raw slope and >0 in both masks.",
         computed_statistic=json.dumps(st, sort_keys=True),
-        threshold_or_requirement="9 unique species covered; independent_of_diversity=true; measured SD>0; sigma_mu>=min_mu and |rho|<=1; mutation-normalized census slope>0 in both masks; incomplete coverage=required_data_absent",
+        threshold_or_requirement="9 unique species covered; valid source_type/source_reference/independent_of_diversity and independent_source label; measured SD>0; sigma_mu>=min_mu and |rho|<=1; normalized slope > raw slope and >0 in both masks; incomplete coverage=required_data_absent",
         passes_criterion=bool(ok), test_status=st["test_status"], decision=st["decision"]))
     # 4. Demography.
     df, src = _load_validated_tracked_table(tracked, ["results/vgp500/v1/independent_demographic_trajectories.tsv"],
@@ -2304,7 +2321,8 @@ def main():
         "prospectively" in str(prov.get("v12_status", "")).lower() and
         "prospectively" in str(prov.get("v13_status", "")).lower() and
         "prospectively" in str(prov.get("v14_status", "")).lower() and
-        "prospectively" in str(prov.get("v15_status", "")).lower())
+        "prospectively" in str(prov.get("v15_status", "")).lower() and
+        "prospectively" in str(prov.get("v16_status", "")).lower())
     readme_text = (OUT / "README.md").read_text()
     reproduction_ok = bool(
         "VGP_LEGACY_WINDOWS" in readme_text and

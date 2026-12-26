@@ -75,5 +75,7 @@
   "v14_freeze_time_utc": "2026-12-26T19:27:16Z",
   "v14_status": "Revision 14 was prospectively frozen at 2026-12-26T19:27:16Z, executed, and independently audited; auditor identified circular Ne provenance bypass, mutation normalization not required to improve slope, heterogeneous-species gBGC duplication, and stale machine-readable criteria/report revision.",
   "v15_freeze_time_utc": "2026-12-26T19:32:24Z",
-  "v15_status": "Revision 15 prospectively freezes structured independence provenance (source_type allowlist + nonempty source_reference + independence flag; reject formula/circular sources and ignore false-flag demographic rows), mutation normalization requiring normalized slope > raw slope and >0 in both masks, duplicate-invariant species aggregation for gBGC, and synchronized criterion text/threshold/report revision."
+  "v15_status": "Revision 15 was prospectively frozen at 2026-12-26T19:32:24Z, executed, and independently audited; auditor identified circular Ne/blank/bare DOI provenance bypass, mutation duplicate-weighting pseudoreplication, and stale executable_test/report revision and missing slope regression test.",
+  "v16_freeze_time_utc": "2026-12-26T19:36:34Z",
+  "v16_status": "Revision 16 prospectively freezes strict structured provenance (concise DOI/URL/PMID/accession reference with nonempty payload; allowlisted source label in Ne_source/independent_source; reject unicode/formula/blank), exact-row deduplication before species mutation aggregation, aligned mutation executable_test/threshold with slope>raw, revision-16 report heading, and slope-reduction regression test."
 }
