@@ -147,7 +147,7 @@ one legacy fit (`screened_flag0`, `A=infinity`), 0.0001 (`A=10000`) for the
 current-PAF `screened_flag0` fit, and otherwise 1, 2, 5 or 10; the median
 best grid value is 5 in both masks. The best finite-cap gain over
 `k=0` is small: median `-0.35%` for legacy (range `-0.79%` to `0%`) and
-`-0.17%` for current-PAF (`-0.51%` to `-6e-9%`). At the total-loss-optimal
+`-0.17%` for current-PAF (`-0.51%` to `-6.03e-7%`). At the total-loss-optimal
 `k`, `pi_ch` loss never worsens (median `-0.42%`), whereas `pi_co` loss
 worsens in 29/30 fits (median `+0.40%`); the full legacy loss moves from
 `0.00044115` at `k=0` to `0.00043951` at `k=10` while `pi_co` loss rises
@@ -218,28 +218,41 @@ perturbation and component, the maximum absolute in-support prediction change
 relative to unperturbed growth is `0.0` (`stage3_negative_control.tsv`), and
 all in-support loss/coverage contrasts are exactly zero.
 
-In extrapolating legacy taxa, `pi_co` q95 mean pinball loss/weighted coverage
-is `0.000144`/`0.8339` under continued spreads, `0.000130`/`0.8983` under
-`hold_T` (`-10.08%` loss, `+6.44` points), and unchanged under `hold_p`
-(`0.000144`/`0.8339`); the 2×2 interaction is `+5.1e-7` loss and `+0.34`
-points. Current-PAF `pi_co` q95 similarly moves from `0.000154`/`0.8034` to
-`0.000130`/`0.8881` under `hold_T` (`-15.84%`, `+8.47` points), while
-`hold_p` changes loss by `-1.06%` and coverage by zero. At q90, legacy
-`pi_co` weighted coverage rises from `0.7153` to `0.8034` under `hold_T`,
-and current-PAF from `0.6915` to `0.7932`; loss at q90 is essentially
-unchanged for legacy (`+0.31%`) and improves for current-PAF (`-5.0%`).
+In extrapolating legacy taxa, `pi_co` q95 equal-fold mean pinball loss
+/weighted coverage is `0.000144`/`0.8339` under continued spreads,
+`0.000130`/`0.8983` under `hold_T` (`-10.08%` equal-fold loss, `+6.44`
+points), and `-0.607%` equal-fold loss (coverage unchanged; `-1.10%`
+observation-pooled loss) under `hold_p`; the 2×2 interaction is `+5.1e-7`
+loss and `+0.34` points. Current-PAF `pi_co` q95 moves from
+`0.000154`/`0.8034` to `0.000130`/`0.8881` under `hold_T` (`-15.84%`
+equal-fold loss, `+8.47` points), while `hold_p` changes loss by `-1.06%`
+equal-fold (`-1.25%` pooled) and coverage by zero. At q90, legacy `pi_co`
+weighted coverage rises from `0.7153` to `0.8034` under `hold_T`, and
+current-PAF from `0.6915` to `0.7932`; equal-fold loss at q90 is
+essentially unchanged for legacy (`+0.31%`, pooled `-23.05%`) and improves
+for current-PAF (`-5.0%`, pooled `-26.94%`).
 
-The gain is not free in the **pooled extrapolating region**: there,
-`hold_T` raises legacy q95 `pi_total` loss by `28.15%` and `pi_ch` loss by
-`30.11%` and pushes q95 weighted coverage to `0.9763`; current-PAF rises
-`18.85%`/`24.08%` to `0.9695`. `hold_both` is almost identical to `hold_T`;
-`hold_p` alone has negligible effect, and interactions remain small. The
-tail trade-off is therefore structural and component-dependent: continuing
-the fitted decline in `sigma_T` sharpens the total and GC-changing upper
-tails but causes GC-conserving undercoverage; holding it constant repairs
-part of that coverage at the cost of over-covering and degrading the other
-components in the pooled extrapolating set. The threshold-only holdout
-behaves differently and is reported separately below.
+Unless labelled otherwise, `mean_pinball_loss` and its relative changes are
+**unweighted equal-fold means** across the five extrapolating folds.
+Observation-pooled loss (weighted by `n` in each fold; added as
+`pooled_pinball_loss` and `relative_pooled_loss_vs_continue`) can differ in
+sign because fold sizes differ. For q95 `hold_T`, legacy equal-fold versus
+pooled changes are `+28.15%` versus `+20.47%` for `pi_total`, `+30.11%`
+versus `+27.53%` for `pi_ch`, and `-10.08%` versus `-39.10%` for `pi_co`;
+current-PAF are `+18.85%` versus `-7.89%` for `pi_total`, `+24.08%` versus
+`+4.34%` for `pi_ch`, and `-15.84%` versus `-45.75%` for `pi_co`. Thus the
+equal-fold statement that `hold_T` degrades total/GC-changing loss is not
+universal under observation-pooled aggregation: current-PAF total q95
+pooled loss decreases by `7.89%` while equal-fold loss rises `18.85%`.
+`hold_both` is almost identical to `hold_T`; `hold_p` effects are small but
+nonzero (legacy `pi_co` q95 `-0.607%` equal-fold / `-1.10%` pooled;
+current-PAF `-1.06%` / `-1.25%`), and interactions remain small. The tail
+trade-off is therefore structural and component-, region-, aggregation-, and
+quantile-dependent: continuing the fitted decline in `sigma_T` sharpens the
+total and GC-changing upper tails but causes GC-conserving undercoverage;
+holding it constant repairs part of that coverage at a cost that depends on
+aggregation and component. The threshold-only holdout behaves differently
+and is reported separately below.
 
 ### 4.5 The 109-taxon high-census threshold holdout
 
@@ -316,11 +329,14 @@ establishes a calibrated predictive gain for saturation.
    `0.90/0.95`. In that threshold holdout it improves `pi_total` q90/q95
    loss by `11.62%`/`3.17%` and `pi_ch` q90 loss by `4.68%`, while worsening
    `pi_ch` q95 loss by `7.90%` and over-covering `pi_ch` q95 (`0.9817`). In
-   the pooled extrapolating region it instead worsens `pi_total`/`pi_ch`
-   q95 loss substantially. The appropriate revision is to flag high-census
-   component tails as extrapolation-sensitive and report component-specific
-   continued- and held-spread sensitivities side by side, not to claim
-   calibrated high-census prediction or a biological mechanism.
+   the equal-fold extrapolating region it worsens `pi_total`/`pi_ch` q95
+   loss substantially, but observation-pooled current-PAF `pi_total` q95
+   loss improves (`-7.89%`) while equal-fold rises (`+18.85%`); the
+   conclusion is aggregation-dependent. The appropriate revision is to flag
+   high-census component tails as extrapolation-sensitive and report
+   component-specific continued- and held-spread sensitivities side by side
+   with the aggregation identified, not to claim calibrated high-census
+   prediction or a biological mechanism.
 4. **Do not favour saturation.** Neither deterministic fitted-cap held-out
    scores nor the split/component/mask comparisons establish stable
    calibrated predictive gains. The non-saturating growth model remains a

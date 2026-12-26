@@ -468,6 +468,7 @@ def run_extrapolation(g, g_current):
             mask=keys[0], region=keys[1], component=keys[2], quantile=float(keys[3]),
             model=keys[4], n_folds=len(d), n_total=int(d.n.sum()),
             mean_pinball_loss=float(d.pinball_loss.mean()),
+            pooled_pinball_loss=float(np.average(d.pinball_loss, weights=d.n)),
             mean_coverage=float(d.coverage.mean()),
             weighted_coverage=float(np.average(d.coverage, weights=d.n)),
         ))
@@ -478,8 +479,13 @@ def run_extrapolation(g, g_current):
     # on both pinball loss and observation-weighted coverage.
     wide = sm.pivot_table(index=["mask", "region", "component", "quantile"],
                           columns="model", values="mean_pinball_loss").reset_index()
+    wide_pooled = sm.pivot_table(index=["mask", "region", "component", "quantile"],
+                                 columns="model", values="pooled_pinball_loss").reset_index()
     wide_cov = sm.pivot_table(index=["mask", "region", "component", "quantile"],
                               columns="model", values="weighted_coverage").reset_index()
+    pooled_map = {}
+    for _, r in wide_pooled.iterrows():
+        pooled_map[(r["mask"], r["region"], r["component"], float(r["quantile"]))] = r
     cov_map = {}
     for _, r in wide_cov.iterrows():
         cov_map[(r["mask"], r["region"], r["component"], float(r["quantile"]))] = r
@@ -487,11 +493,17 @@ def run_extrapolation(g, g_current):
     for _, r in wide.iterrows():
         key = (r["mask"], r["region"], r["component"], float(r["quantile"]))
         cr = cov_map.get(key)
+        pr = pooled_map.get(key)
         for pert in ("hold_T", "hold_p", "hold_both"):
             c = f"extrap_{pert}"
             if "extrap_continue_continue" in r and c in r:
                 dcov = (float(cr[c] - cr["extrap_continue_continue"])
                         if cr is not None else np.nan)
+                dpl = (float(pr[c] - pr["extrap_continue_continue"])
+                       if pr is not None else np.nan)
+                rpl = (float((pr[c] - pr["extrap_continue_continue"]) /
+                             pr["extrap_continue_continue"])
+                       if pr is not None and pr["extrap_continue_continue"] != 0 else np.nan)
                 eff_rows.append(dict(
                     mask=r["mask"], region=r["region"], component=r["component"],
                     quantile=float(r["quantile"]), perturbation=pert,
@@ -499,6 +511,8 @@ def run_extrapolation(g, g_current):
                     relative_loss_vs_continue=float(
                         (r[c] - r["extrap_continue_continue"]) / r["extrap_continue_continue"]
                         if r["extrap_continue_continue"] != 0 else np.nan),
+                    delta_pooled_loss_vs_continue=dpl,
+                    relative_pooled_loss_vs_continue=rpl,
                     delta_weighted_coverage_vs_continue=dcov,
                 ))
         try:
@@ -525,8 +539,10 @@ def run_extrapolation(g, g_current):
         covs = dict(zip(d["model"], d["weighted_coverage"]))
         mean_cov = dict(zip(d["model"], d["mean_coverage"]))
         for model, loss in vals.items():
+            pooled_vals = dict(zip(d["model"], d["pooled_pinball_loss"]))
             row = dict(mask=keys[0], region=keys[1], component=keys[2],
                        quantile=float(keys[3]), model=model, mean_pinball_loss=float(loss),
+                       pooled_pinball_loss=float(pooled_vals[model]),
                        mean_coverage=float(mean_cov[model]),
                        weighted_coverage=float(covs[model]))
             for base in ("joint_growth", "joint_cap", "stage1_growth", "stage1_cap"):

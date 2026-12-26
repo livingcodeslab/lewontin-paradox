@@ -26,33 +26,38 @@ def direct_component_cdf(c, x, model, component, k):
     sigP = np.exp(model["params_p"][2] + model["params_p"][3] * x)
     rho = model["rho"]
     sd = sigT * np.sqrt(max(0.0, 1.0 - rho * rho))
-    def cond(z):
+    def cond_from_z(z):
         p = float(expit(muP + sigP * z))
         r = p if component == "pi_ch" else 1.0 - p
-        if c <= 0.0 or r <= 0.0:
+        if c < 0.0:
             return 0.0
-        if k > 0.0 and r <= k * c:
-            return 1.0
-        yt = c / r if k == 0.0 else c / (r - k * c)
+        if r <= 0.0:
+            return 1.0  # C = r Q(Y) = 0 <= c for c >= 0
+        if c == 0.0:
+            return 0.0  # r > 0 and Q(Y) > 0
+        if k > 0.0:
+            if r <= k * c:
+                return 1.0
+            denom = r - k * c
+        else:
+            denom = r
+        yt = c / denom
         return float(ndtr((np.log10(yt) - (muT + sigT * rho * z)) / sd))
-    # split at zero and at the approximate conditional-probability transition
+
+    # split at zero and at an approximate conditional-probability transition
+    # (bounded away from endpoints/singularities; the integrand itself is
+    # evaluated by cond_from_z with the exact r<=0 / saturation branches).
     pts = [0.0]
     lo, hi = -10.0, 10.0
     for _ in range(40):
         mid = 0.5 * (lo + hi)
-        p = float(expit(muP + sigP * mid))
-        r = p if component == "pi_ch" else 1.0 - p
-        if k > 0.0 and r <= k * c:
-            val = 1.0
-        else:
-            yt = c / r if k == 0.0 else c / (r - k * c)
-            val = float(ndtr((np.log10(yt) - (muT + sigT * rho * mid)) / sd))
+        val = cond_from_z(mid)
         if val < 0.5:
             lo = mid
         else:
             hi = mid
     pts.append(0.5 * (lo + hi))
-    val = quad(lambda z: norm.pdf(z) * cond(z), -10.0, 10.0,
+    val = quad(lambda z: norm.pdf(z) * cond_from_z(z), -10.0, 10.0,
                epsabs=1e-11, epsrel=1e-11, limit=500, points=pts)
     return float(val[0])
 
