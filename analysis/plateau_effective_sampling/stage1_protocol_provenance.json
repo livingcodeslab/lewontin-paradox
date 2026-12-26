@@ -154,5 +154,7 @@
   "v33_freeze_time_utc": "2026-12-26T21:00:42Z",
   "v33_status": "Revision 33 was prospectively frozen at 2026-12-26T21:00:42Z, executed, and independently audited; auditor identified outcome-dependent R2/bootstrap assertions in checks and contradictory chronology wording (3.801 vs original 3.808).",
   "v34_freeze_time_utc": "2026-12-26T21:08:00Z",
-  "v34_status": "Revision 34 prospectively freezes independent recomputation of census-only R2 and trend-refit/fixed bootstrap intervals from source data in checks, removal of expected-result assertions, and corrected chronology distinguishing original paired 3.808% from restored paired 3.801%."
+  "v34_status": "Revision 34 was prospectively frozen at 2026-12-26T21:08:00Z, executed, and independently audited; auditor identified production bootstrap ordering gate and contradictory chronology paragraph.",
+  "v35_freeze_time_utc": "2026-12-26T21:12:26Z",
+  "v35_status": "Revision 35 prospectively freezes outcome-agnostic production bootstrap validation (no required refit-vs-fixed ordering) and fully reconciled chronology (original paired 3.808%, temporary independent 0.245%, restored paired 3.801%)."
 }

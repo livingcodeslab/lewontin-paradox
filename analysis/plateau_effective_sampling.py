@@ -2663,12 +2663,17 @@ def main():
                     len(phylo_pic_slopes) > 0 and pic_numeric_ok)
     null_boot_cols = {"residual_bootstrap_trend", "var_ratio_residual_ci_low_trend_fixed",
                       "var_ratio_residual_ci_high_trend_fixed"}
+    null_boot_cols = {"residual_bootstrap_trend", "var_ratio_residual_ci_low_trend_fixed",
+                      "var_ratio_residual_ci_high_trend_fixed",
+                      "var_ratio_residual_ci_low", "var_ratio_residual_ci_high"}
     null_boot_ok = bool(null_boot_cols.issubset(set(null.columns)) and
                         set(null["residual_bootstrap_trend"]) ==
                         {"lower_census_trend_refit_each_resample"} and
+                        null[["var_ratio_residual_ci_low", "var_ratio_residual_ci_high",
+                              "var_ratio_residual_ci_low_trend_fixed",
+                              "var_ratio_residual_ci_high_trend_fixed"]].notna().all().all() and
                         null["var_ratio_residual_ci_low"].le(null["var_ratio_residual_ci_high"]).all() and
-                        null["var_ratio_residual_ci_low_trend_fixed"].le(null["var_ratio_residual_ci_high_trend_fixed"]).all() and
-                        (null["var_ratio_residual_ci_high"] >= null["var_ratio_residual_ci_high_trend_fixed"]).all())
+                        null["var_ratio_residual_ci_low_trend_fixed"].le(null["var_ratio_residual_ci_high_trend_fixed"]).all())
     cov_model = covar[covar["model"] == "logNc+logMass+clade"]
     cov_diag_ok = bool(
         len(cov_model) == 2 and

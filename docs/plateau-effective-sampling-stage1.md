@@ -1,4 +1,4 @@
-# Stage 1 (revision 34): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 35): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 34 is the current frozen protocol
+audit rejections. Revision 35 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 34 prospectively
+is classified as an inspected corrective analysis; revision 35 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -631,9 +631,10 @@ upper-edge outcome; `upper_edge_supported` reports actual scientific support
 **Revision 29 paired-mask validation and outcome-agnostic checks.** The two
 masks share the same lower-comparator species, so validation restores paired
 resampling with shared species indices (seed 20261226), giving per-mask
-false-support 5.073%/4.9865% and simultaneous 3.801%. Revision-28 timeline records
-that 3.801% was observed before a temporary independent-seed change; revision 29
-restores species pairing and freezes it prospectively. Checks now recompute
+false-support 5.073%/4.9865% and simultaneous 3.801%. The chronology is: the
+original paired validation result was 3.808%; a temporary post-inspection
+independent-seed change gave 0.245%; revision 29 restored species pairing to
+yield 3.801% simultaneous (5.073%/4.9865% marginal). Checks now recompute
 expected discrimination decisions from inputs and test positive and negative
 cases rather than requiring every real criterion to fail, requiring a negative
 finite-range/upper-edge outcome, or fixing interval coverage to 2/9; covariate
@@ -685,6 +686,12 @@ fixed R² range or required interval ordering). The chronology now distinguishes
 the original paired validation result (3.808%) from the temporary post-
 inspection independent-seed result (0.245%) and the restored paired calibration
 (3.801% simultaneous; 5.073%/4.9865% marginal).
+
+**Revision 35 outcome-agnostic bootstrap validation.** Production validation
+no longer requires refitted bootstrap upper bounds to exceed fixed-trend upper
+bounds; it checks structural presence, finiteness and ordered interval bounds
+only. The report chronology consistently records original paired 3.808%,
+temporary independent-seed 0.245%, and restored paired 3.801%.
 
 ## 8. Validation, reproducibility and claim boundaries
 
@@ -745,7 +752,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 34; superseded v1-v33 retained; provenance in
+(revision 35; superseded v1-v34 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
