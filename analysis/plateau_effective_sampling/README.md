@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 42)
+# Stage 1 effective-sampling reproducibility (revision 43)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -196,3 +196,12 @@ correct zero-rule lower tail, and varies conditional probabilities with
 recombination and Ne/Nc. These are clade-level published proxies, not
 species-specific high-census calibration; neutral comparison remains
 model-relative.
+
+## Revision 43 species-level mutation calibration
+
+`stage1_neutral_mutation_species.tsv` holds the PLOS Biology species-level bird
+and fish mutation rates used for clade means and between-species SDs. Revision 43
+is an explicitly post-inspection corrective analysis (v42 chronology in
+provenance); clade recombination and Ne/Nc proxies, population history and
+phylogenetic covariance remain model limitations, and independent neutral
+compatibility remains deferred.

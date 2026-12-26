@@ -1916,7 +1916,7 @@ def _neutral_growth_sensitivity(primary):
     cal = pd.read_csv(cal_path, sep="\t")
     registry = _load_independence_registry()
     if not _lineage_valid(cal, ["value"], registry,
-                          ["parameter", "clade", "ci_low", "ci_high"]):
+                          ["parameter", "clade", "species_sd_log10"]):
         raise ValueError("neutral calibration lineage validation failed")
     def vals(param):
         z = cal[cal["parameter"] == param]["value"].astype(float).to_numpy()
@@ -1926,14 +1926,11 @@ def _neutral_growth_sensitivity(primary):
         cal["parameter"].astype(str).str.startswith("Ne_over_Nc"), "value"].astype(float)
         if np.isfinite(float(v))))
     mut = cal[cal["parameter"] == "mutation_per_generation"].copy()
-    sigmas = []
-    for _, mr in mut.iterrows():
-        lo = float(mr["ci_low"]); hi = float(mr["ci_high"])
-        if np.isfinite(lo) and np.isfinite(hi) and lo > 0 and hi > lo:
-            sigmas.append((np.log10(hi) - np.log10(lo)) / (2.0 * 1.96))
-    # Global 40-fold across-vertebrate variation reported in the same source.
-    sigmas.append(np.log10(40.0) / (2.0 * 1.96))
-    sigmas = sorted(set(round(float(x), 8) for x in sigmas))
+    mu_by_clade = {str(r["clade"]): float(r["value"]) for _, r in mut.iterrows()}
+    sigmas = sorted(set(round(float(x), 8) for x in mut["species_sd_log10"].astype(float)
+                            if np.isfinite(float(x))))
+    if not sigmas:
+        raise ValueError("no species-level mutation SD calibration")
     alphas = (0.0, 0.1, 0.2, 0.5, 1.0)
     rows = []
     for mask, df in primary.items():
@@ -1944,7 +1941,14 @@ def _neutral_growth_sensitivity(primary):
             nc = sub["nc"].to_numpy(float)
             x = np.log10(nc)
             lnc_sd = float(np.std(x, ddof=1))
-            obs_sd = float(np.std(np.log10(sub["pi_total"].to_numpy(float)), ddof=1))
+            clades = sub["clade"].astype(str).to_numpy()
+            mu_i = np.array([mu_by_clade.get(c, mu_by_clade.get("Birds_and_Fish", np.nan))
+                             for c in clades], dtype=float)
+            if not np.all(np.isfinite(mu_i) & (mu_i > 0)):
+                raise ValueError("missing clade mutation calibration")
+            # Neutral equilibrium uses published mutation means: pi/(4 Ne) scales with mu.
+            y_mut_adj = np.log10(sub["pi_total"].to_numpy(float)) - np.log10(mu_i)
+            obs_sd = float(np.std(y_mut_adj, ddof=1))
             aligned = pd.to_numeric(sub["aligned"], errors="coerce").to_numpy(float)
             dfree = len(sub) - 1
             ssx = float(np.sum((x - x.mean()) ** 2))
@@ -1990,8 +1994,9 @@ def _neutral_growth_sensitivity(primary):
                                 conditional_lower_tail_p=p_low,
                                 compatible_at_alpha05=bool(np.isfinite(p_low) and p_low >= 0.05),
                                 note=("independent clade-calibrated mutation/recombination/Ne:Nc sensitivity "
-                                      "(published lineage hashes); conditional noncentral chi-square; "
-                                      "G capped at aligned bases (physical bound); no arbitrary demographic multiplier")))
+                                      "(published lineage hashes); mutation-mean-adjusted response; "
+                                      "conditional noncentral chi-square; G capped at aligned bases; "
+                                      "no arbitrary demographic multiplier")))
     return pd.DataFrame(rows)
 
 

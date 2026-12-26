@@ -180,5 +180,14 @@
   "v41_freeze_time_utc": "2026-12-26T21:52:46Z",
   "v41_status": "Revision 41 was prospectively frozen, executed, and audited; auditor identified empty calibration registry, zero physical genomic variance fallback, wrong deterministic zero rule, and validation gaps.",
   "v42_freeze_time_utc": "2026-12-26T22:04:47Z",
-  "v42_status": "Revision 42 prospectively freezes independent published clade calibration (mutation CI, recombination map means, Ne/Nc range), physical G cap at aligned bases, deterministic zero-rule lower tail, and stratified outcome-agnostic checks."
+  "v42_status": "NOT prospective: calibration results and compatibility fractions inspected at 22:04:17Z before recorded 22:04:47Z design write; validation failed 22:05:47Z and 1e-6 Ne/Nc scenario added 22:05:56Z outside frozen design. Classified as inspected corrective analysis.",
+  "v42_timeline": {
+    "calibration_results_inspected_utc": "2026-12-26T22:04:17Z",
+    "design_write_utc": "2026-12-26T22:04:47Z",
+    "validation_failed_utc": "2026-12-26T22:05:47Z",
+    "scenario_1e-6_added_utc": "2026-12-26T22:05:56Z",
+    "classification": "post-inspection corrective, not prospective"
+  },
+  "v43_freeze_time_utc": "2026-12-26T22:11:57Z",
+  "v43_status": "Corrective revision 43 (post-inspection; not claimed prospective) freezes species-level mutation calibration from tracked PLOS supplementary rates, uses mutation means in response adjustment and between-species log SD rather than CI; includes the 1e-6 Ne/Nc scenario; caps G at aligned bases; fixes zero rule; records phylo covariance and demographic history as unresolved."
 }
