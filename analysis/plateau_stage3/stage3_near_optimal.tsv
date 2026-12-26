@@ -1,0 +1,31 @@
+mask	split	heldout_group	n	best_k	best_A	min_loss	near_k_min	near_k_max	near_A_min	near_A_max	k0_within_near
+current_paf_matched	census_holdout	nc_ge_1e6	86	2.0	0.5	0.00038954894188070774	0.0	5.0	0.2	inf	True
+current_paf_matched	census_holdout	nc_ge_1e7	146	2.0	0.5	0.0003666954233094378	0.0	10.0	0.1	inf	True
+current_paf_matched	clade_holdout	Birds	141	10.0	0.1	0.00039317456177727535	5.0	10.0	0.1	0.2	False
+current_paf_matched	clade_holdout	Fish	223	10.0	0.1	0.0003433420384441137	0.0	10.0	0.1	inf	True
+current_paf_matched	clade_holdout	Mammals	161	5.0	0.2	0.0003508985130843817	0.0	10.0	0.1	inf	True
+current_paf_matched	clade_holdout	Reptiles	242	10.0	0.1	0.0003521587263457206	0.5	10.0	0.1	2.0	False
+current_paf_matched	full_sample	full	255	10.0	0.1	0.00034924108510720186	0.5	10.0	0.1	2.0	False
+current_paf_matched	quality_holdout	flagged_flag1	180	5.0	0.2	0.0003679786510201333	0.5	10.0	0.1	2.0	False
+current_paf_matched	quality_holdout	screened_flag0	75	5.0	0.2	0.0001854000631821399	0.0	10.0	0.1	inf	True
+current_paf_matched	source_holdout	Bird Callaghan2021	146	10.0	0.1	0.00039029697652989264	5.0	10.0	0.1	0.2	False
+current_paf_matched	source_holdout	Greenspoon models	187	5.0	0.2	0.00034542793640187855	1.0	10.0	0.1	1.0	False
+current_paf_matched	source_holdout	IUCN	231	10.0	0.1	0.0003484363450133995	2.0	10.0	0.1	0.5	False
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	234	10.0	0.1	0.00035350219604184693	0.0	10.0	0.1	inf	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	243	10.0	0.1	0.00031595496458362745	2.0	10.0	0.1	0.5	False
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	234	5.0	0.2	0.00035004968037012185	0.0	10.0	0.1	inf	True
+legacy_primary	census_holdout	nc_ge_1e6	87	2.0	0.5	0.0003631444825057674	0.0	10.0	0.1	inf	True
+legacy_primary	census_holdout	nc_ge_1e7	147	5.0	0.2	0.00035089584821211816	0.0	10.0	0.1	inf	True
+legacy_primary	clade_holdout	Birds	142	10.0	0.1	0.0003788015952437864	5.0	20.0	0.05	0.2	False
+legacy_primary	clade_holdout	Fish	224	10.0	0.1	0.0003364757847006936	2.0	20.0	0.05	0.5	False
+legacy_primary	clade_holdout	Mammals	162	5.0	0.2	0.0003366189839655038	0.5	10.0	0.1	2.0	False
+legacy_primary	clade_holdout	Reptiles	242	10.0	0.1	0.0003399280599222312	5.0	10.0	0.1	0.2	False
+legacy_primary	full_sample	full	256	10.0	0.1	0.0003385133625329734	5.0	10.0	0.1	0.2	False
+legacy_primary	quality_holdout	flagged_flag1	181	10.0	0.1	0.0003598932945288386	5.0	10.0	0.1	0.2	False
+legacy_primary	quality_holdout	screened_flag0	75	5.0	0.2	0.0001722302471618597	0.0	10.0	0.1	inf	True
+legacy_primary	source_holdout	Bird Callaghan2021	147	10.0	0.1	0.0003752213450352038	5.0	20.0	0.05	0.2	False
+legacy_primary	source_holdout	Greenspoon models	188	10.0	0.1	0.00033177157533943345	5.0	10.0	0.1	0.2	False
+legacy_primary	source_holdout	IUCN	232	10.0	0.1	0.00033929826005607723	5.0	10.0	0.1	0.2	False
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	235	10.0	0.1	0.00034195176756562034	5.0	10.0	0.1	0.2	False
+legacy_primary	source_holdout	NatureServe/BirdLife	244	10.0	0.1	0.0003119002640872356	5.0	10.0	0.1	0.2	False
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	234	10.0	0.1	0.0003412859337648842	1.0	10.0	0.1	1.0	False

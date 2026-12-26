@@ -1,0 +1,28 @@
+{
+  "production_max_rel_diff": 0.00011063764470256219,
+  "numerical_tolerance": 0.0005,
+  "production_convergence_below_tolerance": true,
+  "total_equals_analytic_k0": true,
+  "component_le_total_k0": true,
+  "component_nonnegative": true,
+  "quantiles_nondecreasing": true,
+  "nesting_max_rel_diff_k1e-10": {
+    "pi_total": 2.9443688098362204e-12,
+    "pi_ch": 2.9444282722077198e-12,
+    "pi_co": 2.9442672700162416e-12
+  },
+  "k0_component_quantiles": {
+    "pi_total": [
+      0.005432523412355858,
+      0.008306503461056054
+    ],
+    "pi_ch": [
+      0.004542350102134491,
+      0.006948950297676796
+    ],
+    "pi_co": [
+      0.0008906624358449656,
+      0.0013606025224002101
+    ]
+  }
+}

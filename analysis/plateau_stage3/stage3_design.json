@@ -1,0 +1,116 @@
+{
+  "stage": "dialectic-2026-12-26-stage-3",
+  "inputs": {
+    "stage1_frozen_design": "analysis/plateau_target/frozen_design.json",
+    "stage2_design": "analysis/plateau_joint/stage2_design.json",
+    "stage2_fits": "analysis/plateau_joint/joint_model_fits.tsv",
+    "stage2_scores": "analysis/plateau_joint/joint_holdout_scores.tsv",
+    "stage2_predictions": "analysis/plateau_joint/joint_holdout_predictions.tsv",
+    "stage2_seed_sensitivity": "analysis/plateau_joint/joint_cap_seed_sensitivity.tsv",
+    "stage1_scores": "analysis/plateau_target/holdout_model_scores.tsv"
+  },
+  "numerical": {
+    "quadrature": "Conditional on Z_p: Gauss-Hermite for k<100 (production 40 nodes); transition-centred composite Gauss-Legendre with analytic normal tails for k>=100 (production 48 nodes per panel); convergence audited at orders 16,24,32,40,48,64,96",
+    "quantile_inversion": "bisection, 28 iterations, nested upper bound total quantile",
+    "relative_tolerance": 0.0005,
+    "cdf_clip": 1e-15,
+    "adaptive_branch": {
+      "k_threshold": 100.0,
+      "panels": 4,
+      "half_width_in_transition_scale": 10.0,
+      "tail_limit": 10.0
+    },
+    "k_grid": [
+      0.0,
+      0.0001,
+      0.001,
+      0.01,
+      0.05,
+      0.1,
+      0.2,
+      0.5,
+      1.0,
+      2.0,
+      5.0,
+      10.0,
+      20.0,
+      100.0,
+      1000.0,
+      10000.0
+    ],
+    "k_zero": "k=0 represents A=infinity (no cap); T=Y/(1+kY)",
+    "near_optimal_relative_tolerance": 0.01
+  },
+  "training_loss": {
+    "definition": "mean pinball loss over q90/q95 and the three components pi_total,pi_ch,pi_co",
+    "fixed_estimate_profile": "Stage 2 fitted marginal parameters and rho held fixed; k varied",
+    "bootstrap": {
+      "seed": 20261231,
+      "B": 40,
+      "resampling": "taxa with replacement within each training set; refit both marginal location-scale models and rho",
+      "fits": [
+        [
+          "legacy_primary",
+          "full_sample",
+          "full"
+        ],
+        [
+          "legacy_primary",
+          "census_holdout",
+          "nc_ge_1e7"
+        ],
+        [
+          "current_paf_matched",
+          "full_sample",
+          "full"
+        ],
+        [
+          "current_paf_matched",
+          "census_holdout",
+          "nc_ge_1e7"
+        ]
+      ],
+      "k_grid": [
+        0.0,
+        0.05,
+        0.5,
+        5.0,
+        50.0,
+        1000.0
+      ]
+    }
+  },
+  "extrapolation_diagnostic": {
+    "boundary": "each training set's maximum log10 census x_max=log10(max train Nc)-7",
+    "perturbations": {
+      "continue_continue": "continue fitted log10 Y and logit p sigma beyond x_max",
+      "hold_T": "hold log10 Y sigma constant beyond x_max; continue logit p sigma",
+      "hold_p": "continue log10 Y sigma; hold logit p sigma constant beyond x_max",
+      "hold_both": "hold both sigmas constant beyond x_max",
+      "unchanged": "unperturbed growth model; negative control for in-support predictions"
+    },
+    "regions": [
+      "all",
+      "in_support",
+      "extrapolating",
+      "nc_ge_1e7"
+    ],
+    "selection_rule": "perturbations fixed a priori; not selected by held-out outcomes"
+  },
+  "comparison_rules": {
+    "q": [
+      0.9,
+      0.95
+    ],
+    "coverage": "unweighted fold mean and observation-weighted by n in the region",
+    "reference": "Stage 1 per-component growth/cap and Stage 2 joint growth/cap; separate in-support, extrapolating and Nc>=1e7",
+    "directions": "negative loss change is better; report ties separately"
+  },
+  "decision_criteria": [
+    "deterministic component CDF convergence below numerical tolerance",
+    "exact total nesting at k=0 and component coherence/ordering",
+    "cap identification requires stable finite k with calibrated held-out gains across splits and masks",
+    "bootstrap and seed uncertainty quantify statistical vs numerical resolution separately",
+    "two-by-two perturbations are diagnostic, not biological identification"
+  ]
+}

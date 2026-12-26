@@ -1,0 +1,193 @@
+mask	region	component	quantile	perturbation	delta_loss_vs_continue	relative_loss_vs_continue	delta_weighted_coverage_vs_continue
+current_paf_matched	all	pi_ch	0.9	hold_T	7.918578412190527e-07	0.0013670063820889569	0.019212295869356466
+current_paf_matched	all	pi_ch	0.9	hold_p	4.6183949580901745e-08	7.97286464070039e-05	0.0
+current_paf_matched	all	pi_ch	0.9	hold_both	7.922291569389776e-07	0.0013676473948219063	0.019212295869356466
+current_paf_matched	all	pi_ch	0.9	interaction	-4.581263386097684e-08		0.0
+current_paf_matched	all	pi_ch	0.95	hold_T	5.803986460733545e-06	0.015567418903275742	0.0240153698366955
+current_paf_matched	all	pi_ch	0.95	hold_p	6.027634871319607e-08	0.00016167287376126212	0.0
+current_paf_matched	all	pi_ch	0.95	hold_both	5.771388990939946e-06	0.015479986158403403	0.0240153698366955
+current_paf_matched	all	pi_ch	0.95	interaction	-9.287381850679515e-08		0.0
+current_paf_matched	all	pi_co	0.9	hold_T	-8.631536212926917e-06	-0.04515953569443476	0.028818443804034644
+current_paf_matched	all	pi_co	0.9	hold_p	-3.218940323089178e-07	-0.001684124897733681	0.0009606147934678733
+current_paf_matched	all	pi_co	0.9	hold_both	-8.889482790931896e-06	-0.04650909241404019	0.028818443804034644
+current_paf_matched	all	pi_co	0.9	interaction	6.394745430393905e-08		-0.0009606147934678733
+current_paf_matched	all	pi_co	0.95	hold_T	-1.1329960983040782e-05	-0.08551970454743624	0.0240153698366955
+current_paf_matched	all	pi_co	0.95	hold_p	-4.043068129212248e-07	-0.0030517491842464418	0.0
+current_paf_matched	all	pi_co	0.95	hold_both	-1.1576428704213797e-05	-0.08738006812033348	0.025936599423631135
+current_paf_matched	all	pi_co	0.95	interaction	1.578390917482105e-07		0.0019212295869356355
+current_paf_matched	all	pi_total	0.9	hold_T	-7.4553627837697835e-06	-0.010026306578315275	0.02785782901056677
+current_paf_matched	all	pi_total	0.9	hold_p	0.0	0.0	0.0
+current_paf_matched	all	pi_total	0.9	hold_both	-7.4553627837697835e-06	-0.010026306578315275	0.02785782901056677
+current_paf_matched	all	pi_total	0.9	interaction	0.0		0.0
+current_paf_matched	all	pi_total	0.95	hold_T	-8.00145887861598e-07	-0.0016672617895235806	0.0240153698366955
+current_paf_matched	all	pi_total	0.95	hold_p	0.0	0.0	0.0
+current_paf_matched	all	pi_total	0.95	hold_both	-8.00145887861598e-07	-0.0016672617895235806	0.0240153698366955
+current_paf_matched	all	pi_total	0.95	interaction	0.0		0.0
+current_paf_matched	extrapolating	pi_ch	0.9	hold_T	0.00012367587192255375	0.163692942316343	0.06779661016949157
+current_paf_matched	extrapolating	pi_ch	0.9	hold_p	2.3639455107500075e-07	0.0003128833378045601	0.0
+current_paf_matched	extrapolating	pi_ch	0.9	hold_both	0.00012388137844395863	0.16396494336740514	0.06779661016949157
+current_paf_matched	extrapolating	pi_ch	0.9	interaction	-3.088802967012808e-08		0.0
+current_paf_matched	extrapolating	pi_ch	0.95	hold_T	0.00010836284323503554	0.24079465408755835	0.0847457627118644
+current_paf_matched	extrapolating	pi_ch	0.95	hold_p	2.028813825249976e-07	0.00045082567850266114	0.0
+current_paf_matched	extrapolating	pi_ch	0.95	hold_both	0.00010837203411845575	0.24081507728362683	0.0847457627118644
+current_paf_matched	extrapolating	pi_ch	0.95	interaction	-1.9369049910478294e-07		0.0
+current_paf_matched	extrapolating	pi_co	0.9	hold_T	-1.0967617572900308e-05	-0.04998753973699293	0.10169491525423735
+current_paf_matched	extrapolating	pi_co	0.9	hold_p	-1.3983093349433779e-06	-0.006373129166884893	0.003389830508474634
+current_paf_matched	extrapolating	pi_co	0.9	hold_both	-1.2456358077951585e-05	-0.056772830586137864	0.10169491525423735
+current_paf_matched	extrapolating	pi_co	0.9	interaction	-9.043117010789866e-08		-0.003389830508474634
+current_paf_matched	extrapolating	pi_co	0.95	hold_T	-2.4389236797743645e-05	-0.1583923645180049	0.0847457627118644
+current_paf_matched	extrapolating	pi_co	0.95	hold_p	-1.6328683555874688e-06	-0.010604426941807911	0.0
+current_paf_matched	extrapolating	pi_co	0.95	hold_both	-2.5524832866477575e-05	-0.16576732864483476	0.09152542372881356
+current_paf_matched	extrapolating	pi_co	0.95	interaction	4.972722868535381e-07		0.006779661016949157
+current_paf_matched	extrapolating	pi_total	0.9	hold_T	0.00012614080854478186	0.14020581003659918	0.09830508474576272
+current_paf_matched	extrapolating	pi_total	0.9	hold_p	0.0	0.0	0.0
+current_paf_matched	extrapolating	pi_total	0.9	hold_both	0.00012614080854478186	0.14020581003659918	0.09830508474576272
+current_paf_matched	extrapolating	pi_total	0.9	interaction	0.0		0.0
+current_paf_matched	extrapolating	pi_total	0.95	hold_T	0.0001046305284022604	0.18852859026879804	0.0847457627118644
+current_paf_matched	extrapolating	pi_total	0.95	hold_p	0.0	0.0	0.0
+current_paf_matched	extrapolating	pi_total	0.95	hold_both	0.0001046305284022604	0.18852859026879804	0.0847457627118644
+current_paf_matched	extrapolating	pi_total	0.95	interaction	0.0		0.0
+current_paf_matched	in_support	pi_ch	0.9	hold_T	0.0	0.0	0.0
+current_paf_matched	in_support	pi_ch	0.9	hold_p	0.0	0.0	0.0
+current_paf_matched	in_support	pi_ch	0.9	hold_both	0.0	0.0	0.0
+current_paf_matched	in_support	pi_ch	0.9	interaction	0.0		0.0
+current_paf_matched	in_support	pi_ch	0.95	hold_T	0.0	0.0	0.0
+current_paf_matched	in_support	pi_ch	0.95	hold_p	0.0	0.0	0.0
+current_paf_matched	in_support	pi_ch	0.95	hold_both	0.0	0.0	0.0
+current_paf_matched	in_support	pi_ch	0.95	interaction	0.0		0.0
+current_paf_matched	in_support	pi_co	0.9	hold_T	0.0	0.0	0.0
+current_paf_matched	in_support	pi_co	0.9	hold_p	0.0	0.0	0.0
+current_paf_matched	in_support	pi_co	0.9	hold_both	0.0	0.0	0.0
+current_paf_matched	in_support	pi_co	0.9	interaction	0.0		0.0
+current_paf_matched	in_support	pi_co	0.95	hold_T	0.0	0.0	0.0
+current_paf_matched	in_support	pi_co	0.95	hold_p	0.0	0.0	0.0
+current_paf_matched	in_support	pi_co	0.95	hold_both	0.0	0.0	0.0
+current_paf_matched	in_support	pi_co	0.95	interaction	0.0		0.0
+current_paf_matched	in_support	pi_total	0.9	hold_T	0.0	0.0	0.0
+current_paf_matched	in_support	pi_total	0.9	hold_p	0.0	0.0	0.0
+current_paf_matched	in_support	pi_total	0.9	hold_both	0.0	0.0	0.0
+current_paf_matched	in_support	pi_total	0.9	interaction	0.0		0.0
+current_paf_matched	in_support	pi_total	0.95	hold_T	0.0	0.0	0.0
+current_paf_matched	in_support	pi_total	0.95	hold_p	0.0	0.0	0.0
+current_paf_matched	in_support	pi_total	0.95	hold_both	0.0	0.0	0.0
+current_paf_matched	in_support	pi_total	0.95	interaction	0.0		0.0
+current_paf_matched	nc_ge_1e7	pi_ch	0.9	hold_T	9.219788549451194e-06	0.016458921312468684	0.034862385321100975
+current_paf_matched	nc_ge_1e7	pi_ch	0.9	hold_p	6.245728475769499e-08	0.00011149708365909779	0.0
+current_paf_matched	nc_ge_1e7	pi_ch	0.9	hold_both	9.22458955563343e-06	0.016467491941019465	0.034862385321100975
+current_paf_matched	nc_ge_1e7	pi_ch	0.9	interaction	-5.7656278575459255e-08		0.0
+current_paf_matched	nc_ge_1e7	pi_ch	0.95	hold_T	1.4251705397016362e-05	0.04055786577507377	0.044036697247706424
+current_paf_matched	nc_ge_1e7	pi_ch	0.95	hold_p	7.540927728609537e-08	0.00021460163967500117	0.0
+current_paf_matched	nc_ge_1e7	pi_ch	0.95	hold_both	1.4206404488695528e-05	0.04042894729774193	0.044036697247706424
+current_paf_matched	nc_ge_1e7	pi_ch	0.95	interaction	-1.2071018560692913e-07		0.0
+current_paf_matched	nc_ge_1e7	pi_co	0.9	hold_T	-1.1793045428534809e-05	-0.05844573168112751	0.053211009174311985
+current_paf_matched	nc_ge_1e7	pi_co	0.9	hold_p	-4.829225578829247e-07	-0.0023933395671058557	0.0018348623853211565
+current_paf_matched	nc_ge_1e7	pi_co	0.9	hold_both	-1.219343395560555e-05	-0.06043003680088535	0.053211009174311985
+current_paf_matched	nc_ge_1e7	pi_co	0.9	interaction	8.253403081218309e-08		-0.0018348623853211565
+current_paf_matched	nc_ge_1e7	pi_co	0.95	hold_T	-1.601287572166773e-05	-0.12359047424391259	0.04220183486238527
+current_paf_matched	nc_ge_1e7	pi_co	0.95	hold_p	-5.780860836451156e-07	-0.00446178028689933	0.0
+current_paf_matched	nc_ge_1e7	pi_co	0.95	hold_both	-1.6366679744471822e-05	-0.1263212021735994	0.04587155963302747
+current_paf_matched	nc_ge_1e7	pi_co	0.95	interaction	2.2428206084102267e-07		0.003669724770642202
+current_paf_matched	nc_ge_1e7	pi_total	0.9	hold_T	-1.4275015420169273e-06	-0.0020015294840792764	0.04954128440366967
+current_paf_matched	nc_ge_1e7	pi_total	0.9	hold_p	0.0	0.0	0.0
+current_paf_matched	nc_ge_1e7	pi_total	0.9	hold_both	-1.4275015420169273e-06	-0.0020015294840792764	0.04954128440366967
+current_paf_matched	nc_ge_1e7	pi_total	0.9	interaction	0.0		0.0
+current_paf_matched	nc_ge_1e7	pi_total	0.95	hold_T	5.30638783062629e-06	0.0120474569072052	0.044036697247706424
+current_paf_matched	nc_ge_1e7	pi_total	0.95	hold_p	0.0	0.0	0.0
+current_paf_matched	nc_ge_1e7	pi_total	0.95	hold_both	5.30638783062629e-06	0.0120474569072052	0.044036697247706424
+current_paf_matched	nc_ge_1e7	pi_total	0.95	interaction	0.0		0.0
+legacy_primary	all	pi_ch	0.9	hold_T	1.1624540367688539e-05	0.02083273202512967	0.016283524904214586
+legacy_primary	all	pi_ch	0.9	hold_p	7.0061757556551946e-09	1.2556004574961767e-05	0.0
+legacy_primary	all	pi_ch	0.9	hold_both	1.1610881319660486e-05	0.02080825318310356	0.016283524904214586
+legacy_primary	all	pi_ch	0.9	interaction	-2.066522378370815e-08		0.0
+legacy_primary	all	pi_ch	0.95	hold_T	1.622672600155964e-05	0.044846888874332705	0.007662835249042099
+legacy_primary	all	pi_ch	0.95	hold_p	-3.272055602702474e-09	-9.043199101958795e-06	0.0
+legacy_primary	all	pi_ch	0.95	hold_both	1.6213882701809435e-05	0.0448113929870772	0.007662835249042099
+legacy_primary	all	pi_ch	0.95	interaction	-9.571244147504182e-09		0.0
+legacy_primary	all	pi_co	0.9	hold_T	-6.653080284392787e-06	-0.03743075343004822	0.02490421455938696
+legacy_primary	all	pi_co	0.9	hold_p	-2.149697535000852e-07	-0.00120943675624295	0.0
+legacy_primary	all	pi_co	0.9	hold_both	-6.776084321852077e-06	-0.03812278382803391	0.02490421455938696
+legacy_primary	all	pi_co	0.9	interaction	9.196571604079551e-08		0.0
+legacy_primary	all	pi_co	0.95	hold_T	-8.543192256256152e-06	-0.06993067268475792	0.018199233716475027
+legacy_primary	all	pi_co	0.95	hold_p	-2.5627670123670385e-07	-0.0020977641112769644	0.0
+legacy_primary	all	pi_co	0.95	hold_both	-8.618195050136867e-06	-0.07054461132408489	0.019157088122605304
+legacy_primary	all	pi_co	0.95	interaction	1.8127390735598822e-07		0.0009578544061302763
+legacy_primary	all	pi_total	0.9	hold_T	7.0227580018520155e-06	0.00993160259615308	0.01532567049808431
+legacy_primary	all	pi_total	0.9	hold_p	0.0	0.0	0.0
+legacy_primary	all	pi_total	0.9	hold_both	7.0227580018520155e-06	0.00993160259615308	0.01532567049808431
+legacy_primary	all	pi_total	0.9	interaction	0.0		0.0
+legacy_primary	all	pi_total	0.95	hold_T	1.5299529974526264e-05	0.03372598550250459	0.009578544061302652
+legacy_primary	all	pi_total	0.95	hold_p	0.0	0.0	0.0
+legacy_primary	all	pi_total	0.95	hold_both	1.5299529974526264e-05	0.03372598550250459	0.009578544061302652
+legacy_primary	all	pi_total	0.95	interaction	0.0		0.0
+legacy_primary	extrapolating	pi_ch	0.9	hold_T	0.0001681254424260874	0.2051360801657838	0.057627118644067776
+legacy_primary	extrapolating	pi_ch	0.9	hold_p	9.199408470400832e-08	0.00011224539047928874	0.0
+legacy_primary	extrapolating	pi_ch	0.9	hold_both	0.0001682048488882053	0.20523296693166318	0.057627118644067776
+legacy_primary	extrapolating	pi_ch	0.9	interaction	-1.2587622586087387e-08		0.0
+legacy_primary	extrapolating	pi_ch	0.95	hold_T	0.00014944162918013556	0.30114333355831874	0.027118644067796627
+legacy_primary	extrapolating	pi_ch	0.95	hold_p	3.149909433253998e-08	6.347456410512635e-05	0.0
+legacy_primary	extrapolating	pi_ch	0.95	hold_both	0.0001494813702721978	0.3012234167654447	0.027118644067796627
+legacy_primary	extrapolating	pi_ch	0.95	interaction	8.24199772970699e-09		0.0
+legacy_primary	extrapolating	pi_co	0.9	hold_T	6.572470024866512e-07	0.0031365610499701144	0.08813559322033893
+legacy_primary	extrapolating	pi_co	0.9	hold_p	-9.270870676809321e-07	-0.00442431106633777	0.0
+legacy_primary	extrapolating	pi_co	0.9	hold_both	1.5194910000295445e-08	7.2514233894427e-05	0.08813559322033893
+legacy_primary	extrapolating	pi_co	0.9	interaction	2.8503497519457633e-07		0.0
+legacy_primary	extrapolating	pi_co	0.95	hold_T	-1.4560595988157314e-05	-0.10083378275247809	0.06440677966101704
+legacy_primary	extrapolating	pi_co	0.95	hold_p	-8.762954752501934e-07	-0.006068445800585652	0.0
+legacy_primary	extrapolating	pi_co	0.95	hold_both	-1.4923248837522439e-05	-0.10334519496782917	0.06779661016949157
+legacy_primary	extrapolating	pi_co	0.95	interaction	5.136426258850685e-07		0.003389830508474523
+legacy_primary	extrapolating	pi_total	0.9	hold_T	0.00018194202102043392	0.19029524591102337	0.05423728813559314
+legacy_primary	extrapolating	pi_total	0.9	hold_p	0.0	0.0	0.0
+legacy_primary	extrapolating	pi_total	0.9	hold_both	0.00018194202102043392	0.19029524591102337	0.05423728813559314
+legacy_primary	extrapolating	pi_total	0.9	interaction	0.0		0.0
+legacy_primary	extrapolating	pi_total	0.95	hold_T	0.00016294315737872716	0.28153798074897923	0.03389830508474578
+legacy_primary	extrapolating	pi_total	0.95	hold_p	0.0	0.0	0.0
+legacy_primary	extrapolating	pi_total	0.95	hold_both	0.00016294315737872716	0.28153798074897923	0.03389830508474578
+legacy_primary	extrapolating	pi_total	0.95	interaction	0.0		0.0
+legacy_primary	in_support	pi_ch	0.9	hold_T	0.0	0.0	0.0
+legacy_primary	in_support	pi_ch	0.9	hold_p	0.0	0.0	0.0
+legacy_primary	in_support	pi_ch	0.9	hold_both	0.0	0.0	0.0
+legacy_primary	in_support	pi_ch	0.9	interaction	0.0		0.0
+legacy_primary	in_support	pi_ch	0.95	hold_T	0.0	0.0	0.0
+legacy_primary	in_support	pi_ch	0.95	hold_p	0.0	0.0	0.0
+legacy_primary	in_support	pi_ch	0.95	hold_both	0.0	0.0	0.0
+legacy_primary	in_support	pi_ch	0.95	interaction	0.0		0.0
+legacy_primary	in_support	pi_co	0.9	hold_T	0.0	0.0	0.0
+legacy_primary	in_support	pi_co	0.9	hold_p	0.0	0.0	0.0
+legacy_primary	in_support	pi_co	0.9	hold_both	0.0	0.0	0.0
+legacy_primary	in_support	pi_co	0.9	interaction	0.0		0.0
+legacy_primary	in_support	pi_co	0.95	hold_T	0.0	0.0	0.0
+legacy_primary	in_support	pi_co	0.95	hold_p	0.0	0.0	0.0
+legacy_primary	in_support	pi_co	0.95	hold_both	0.0	0.0	0.0
+legacy_primary	in_support	pi_co	0.95	interaction	0.0		0.0
+legacy_primary	in_support	pi_total	0.9	hold_T	0.0	0.0	0.0
+legacy_primary	in_support	pi_total	0.9	hold_p	0.0	0.0	0.0
+legacy_primary	in_support	pi_total	0.9	hold_both	0.0	0.0	0.0
+legacy_primary	in_support	pi_total	0.9	interaction	0.0		0.0
+legacy_primary	in_support	pi_total	0.95	hold_T	0.0	0.0	0.0
+legacy_primary	in_support	pi_total	0.95	hold_p	0.0	0.0	0.0
+legacy_primary	in_support	pi_total	0.95	hold_both	0.0	0.0	0.0
+legacy_primary	in_support	pi_total	0.95	interaction	0.0		0.0
+legacy_primary	nc_ge_1e7	pi_ch	0.9	hold_T	2.7728279706055385e-05	0.0500539089983035	0.029357798165137616
+legacy_primary	nc_ge_1e7	pi_ch	0.9	hold_p	1.4563374435973102e-08	2.6289182973267036e-05	0.0
+legacy_primary	nc_ge_1e7	pi_ch	0.9	hold_both	2.7710157528845997e-05	0.050021195616207464	0.029357798165137616
+legacy_primary	nc_ge_1e7	pi_ch	0.9	interaction	-3.2685551645361514e-08		0.0
+legacy_primary	nc_ge_1e7	pi_ch	0.95	hold_T	3.257325206884143e-05	0.09272432196761625	0.014678899082568808
+legacy_primary	nc_ge_1e7	pi_ch	0.95	hold_p	-4.327085723748996e-09	-1.2317655264583737e-05	0.0
+legacy_primary	nc_ge_1e7	pi_ch	0.95	hold_both	3.255325989420923e-05	0.09266741144380639	0.014678899082568808
+legacy_primary	nc_ge_1e7	pi_ch	0.95	interaction	-1.5665088908445486e-08		0.0
+legacy_primary	nc_ge_1e7	pi_co	0.9	hold_T	-8.167541924074224e-06	-0.04317570245101658	0.04587155963302758
+legacy_primary	nc_ge_1e7	pi_co	0.9	hold_p	-3.550091581094709e-07	-0.0018766686379339023	0.0
+legacy_primary	nc_ge_1e7	pi_co	0.9	hold_both	-8.381538282191078e-06	-0.04430694158875774	0.04587155963302758
+legacy_primary	nc_ge_1e7	pi_co	0.9	interaction	1.410127999926171e-07		0.0
+legacy_primary	nc_ge_1e7	pi_co	0.95	hold_T	-1.1391231151118211e-05	-0.09630441585626293	0.034862385321100864
+legacy_primary	nc_ge_1e7	pi_co	0.95	hold_p	-4.09032089452178e-07	-0.0034580631293125714	0.0
+legacy_primary	nc_ge_1e7	pi_co	0.95	hold_both	-1.1499342096797443e-05	-0.09721841376686494	0.03669724770642202
+legacy_primary	nc_ge_1e7	pi_co	0.95	interaction	3.0092114377294646e-07		0.0018348623853211565
+legacy_primary	nc_ge_1e7	pi_total	0.9	hold_T	2.3091137603820523e-05	0.03340712334569526	0.02752293577981646
+legacy_primary	nc_ge_1e7	pi_total	0.9	hold_p	0.0	0.0	0.0
+legacy_primary	nc_ge_1e7	pi_total	0.9	hold_both	2.3091137603820523e-05	0.03340712334569526	0.02752293577981646
+legacy_primary	nc_ge_1e7	pi_total	0.9	interaction	0.0		0.0
+legacy_primary	nc_ge_1e7	pi_total	0.95	hold_T	3.319072660912318e-05	0.0790519311100344	0.01834862385321101
+legacy_primary	nc_ge_1e7	pi_total	0.95	hold_p	0.0	0.0	0.0
+legacy_primary	nc_ge_1e7	pi_total	0.95	hold_both	3.319072660912318e-05	0.0790519311100344	0.01834862385321101
+legacy_primary	nc_ge_1e7	pi_total	0.95	interaction	0.0		0.0

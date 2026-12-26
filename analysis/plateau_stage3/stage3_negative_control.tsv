@@ -1,0 +1,121 @@
+mask	split	heldout_group	perturbation	max_in_support_diff
+legacy_primary	clade_holdout	Birds	continue_continue	0.0
+legacy_primary	clade_holdout	Birds	hold_T	0.0
+legacy_primary	clade_holdout	Birds	hold_p	0.0
+legacy_primary	clade_holdout	Birds	hold_both	0.0
+legacy_primary	clade_holdout	Birds	unchanged	0.0
+legacy_primary	clade_holdout	Fish	continue_continue	0.0
+legacy_primary	clade_holdout	Fish	hold_T	0.0
+legacy_primary	clade_holdout	Fish	hold_p	0.0
+legacy_primary	clade_holdout	Fish	hold_both	0.0
+legacy_primary	clade_holdout	Fish	unchanged	0.0
+legacy_primary	clade_holdout	Mammals	continue_continue	0.0
+legacy_primary	clade_holdout	Mammals	hold_T	0.0
+legacy_primary	clade_holdout	Mammals	hold_p	0.0
+legacy_primary	clade_holdout	Mammals	hold_both	0.0
+legacy_primary	clade_holdout	Mammals	unchanged	0.0
+legacy_primary	clade_holdout	Reptiles	continue_continue	0.0
+legacy_primary	clade_holdout	Reptiles	hold_T	0.0
+legacy_primary	clade_holdout	Reptiles	hold_p	0.0
+legacy_primary	clade_holdout	Reptiles	hold_both	0.0
+legacy_primary	clade_holdout	Reptiles	unchanged	0.0
+legacy_primary	quality_holdout	flagged_flag1	continue_continue	0.0
+legacy_primary	quality_holdout	flagged_flag1	hold_T	0.0
+legacy_primary	quality_holdout	flagged_flag1	hold_p	0.0
+legacy_primary	quality_holdout	flagged_flag1	hold_both	0.0
+legacy_primary	quality_holdout	flagged_flag1	unchanged	0.0
+legacy_primary	quality_holdout	screened_flag0	continue_continue	0.0
+legacy_primary	quality_holdout	screened_flag0	hold_T	0.0
+legacy_primary	quality_holdout	screened_flag0	hold_p	0.0
+legacy_primary	quality_holdout	screened_flag0	hold_both	0.0
+legacy_primary	quality_holdout	screened_flag0	unchanged	0.0
+legacy_primary	source_holdout	Bird Callaghan2021	continue_continue	0.0
+legacy_primary	source_holdout	Bird Callaghan2021	hold_T	0.0
+legacy_primary	source_holdout	Bird Callaghan2021	hold_p	0.0
+legacy_primary	source_holdout	Bird Callaghan2021	hold_both	0.0
+legacy_primary	source_holdout	Bird Callaghan2021	unchanged	0.0
+legacy_primary	source_holdout	Greenspoon models	continue_continue	0.0
+legacy_primary	source_holdout	Greenspoon models	hold_T	0.0
+legacy_primary	source_holdout	Greenspoon models	hold_p	0.0
+legacy_primary	source_holdout	Greenspoon models	hold_both	0.0
+legacy_primary	source_holdout	Greenspoon models	unchanged	0.0
+legacy_primary	source_holdout	IUCN	continue_continue	0.0
+legacy_primary	source_holdout	IUCN	hold_T	0.0
+legacy_primary	source_holdout	IUCN	hold_p	0.0
+legacy_primary	source_holdout	IUCN	hold_both	0.0
+legacy_primary	source_holdout	IUCN	unchanged	0.0
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continue_continue	0.0
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	hold_T	0.0
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	hold_p	0.0
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	hold_both	0.0
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	unchanged	0.0
+legacy_primary	source_holdout	NatureServe/BirdLife	continue_continue	0.0
+legacy_primary	source_holdout	NatureServe/BirdLife	hold_T	0.0
+legacy_primary	source_holdout	NatureServe/BirdLife	hold_p	0.0
+legacy_primary	source_holdout	NatureServe/BirdLife	hold_both	0.0
+legacy_primary	source_holdout	NatureServe/BirdLife	unchanged	0.0
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	continue_continue	0.0
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	hold_T	0.0
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	hold_p	0.0
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	hold_both	0.0
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	unchanged	0.0
+current_paf_matched	clade_holdout	Birds	continue_continue	0.0
+current_paf_matched	clade_holdout	Birds	hold_T	0.0
+current_paf_matched	clade_holdout	Birds	hold_p	0.0
+current_paf_matched	clade_holdout	Birds	hold_both	0.0
+current_paf_matched	clade_holdout	Birds	unchanged	0.0
+current_paf_matched	clade_holdout	Fish	continue_continue	0.0
+current_paf_matched	clade_holdout	Fish	hold_T	0.0
+current_paf_matched	clade_holdout	Fish	hold_p	0.0
+current_paf_matched	clade_holdout	Fish	hold_both	0.0
+current_paf_matched	clade_holdout	Fish	unchanged	0.0
+current_paf_matched	clade_holdout	Mammals	continue_continue	0.0
+current_paf_matched	clade_holdout	Mammals	hold_T	0.0
+current_paf_matched	clade_holdout	Mammals	hold_p	0.0
+current_paf_matched	clade_holdout	Mammals	hold_both	0.0
+current_paf_matched	clade_holdout	Mammals	unchanged	0.0
+current_paf_matched	clade_holdout	Reptiles	continue_continue	0.0
+current_paf_matched	clade_holdout	Reptiles	hold_T	0.0
+current_paf_matched	clade_holdout	Reptiles	hold_p	0.0
+current_paf_matched	clade_holdout	Reptiles	hold_both	0.0
+current_paf_matched	clade_holdout	Reptiles	unchanged	0.0
+current_paf_matched	quality_holdout	flagged_flag1	continue_continue	0.0
+current_paf_matched	quality_holdout	flagged_flag1	hold_T	0.0
+current_paf_matched	quality_holdout	flagged_flag1	hold_p	0.0
+current_paf_matched	quality_holdout	flagged_flag1	hold_both	0.0
+current_paf_matched	quality_holdout	flagged_flag1	unchanged	0.0
+current_paf_matched	quality_holdout	screened_flag0	continue_continue	0.0
+current_paf_matched	quality_holdout	screened_flag0	hold_T	0.0
+current_paf_matched	quality_holdout	screened_flag0	hold_p	0.0
+current_paf_matched	quality_holdout	screened_flag0	hold_both	0.0
+current_paf_matched	quality_holdout	screened_flag0	unchanged	0.0
+current_paf_matched	source_holdout	Bird Callaghan2021	continue_continue	0.0
+current_paf_matched	source_holdout	Bird Callaghan2021	hold_T	0.0
+current_paf_matched	source_holdout	Bird Callaghan2021	hold_p	0.0
+current_paf_matched	source_holdout	Bird Callaghan2021	hold_both	0.0
+current_paf_matched	source_holdout	Bird Callaghan2021	unchanged	0.0
+current_paf_matched	source_holdout	Greenspoon models	continue_continue	0.0
+current_paf_matched	source_holdout	Greenspoon models	hold_T	0.0
+current_paf_matched	source_holdout	Greenspoon models	hold_p	0.0
+current_paf_matched	source_holdout	Greenspoon models	hold_both	0.0
+current_paf_matched	source_holdout	Greenspoon models	unchanged	0.0
+current_paf_matched	source_holdout	IUCN	continue_continue	0.0
+current_paf_matched	source_holdout	IUCN	hold_T	0.0
+current_paf_matched	source_holdout	IUCN	hold_p	0.0
+current_paf_matched	source_holdout	IUCN	hold_both	0.0
+current_paf_matched	source_holdout	IUCN	unchanged	0.0
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	continue_continue	0.0
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	hold_T	0.0
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	hold_p	0.0
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	hold_both	0.0
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	unchanged	0.0
+current_paf_matched	source_holdout	NatureServe/BirdLife	continue_continue	0.0
+current_paf_matched	source_holdout	NatureServe/BirdLife	hold_T	0.0
+current_paf_matched	source_holdout	NatureServe/BirdLife	hold_p	0.0
+current_paf_matched	source_holdout	NatureServe/BirdLife	hold_both	0.0
+current_paf_matched	source_holdout	NatureServe/BirdLife	unchanged	0.0
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	continue_continue	0.0
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	hold_T	0.0
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	hold_p	0.0
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	hold_both	0.0
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	unchanged	0.0
