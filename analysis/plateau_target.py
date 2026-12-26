@@ -28,6 +28,22 @@ Z = norm.ppf(QUANTILES)
 COMPONENTS = ("pi_total", "pi_ch", "pi_co")
 NC_MIN = 1e4
 NC_HIGH = 1e7
+CENSUS_UNCERTAINTY = {
+    "Spea bombifrons": {
+        "point": 550000.0,
+        "low": 100000.0,
+        "high": 1000000.0,
+        "interval_type": "NatureServe category 100,000-1,000,000; midpoint 550,000; may exceed 1,000,000",
+        "source": "manuscript-content.typ:169-177",
+    },
+    "Electrona antarctica": {
+        "point": 8.83e12,
+        "low": 6.46e12,
+        "high": 12.32e12,
+        "interval_type": "reported 95% CI",
+        "source": "manuscript-content.typ:169-177",
+    },
+}
 
 
 def quantile_fit_intercept_slope(x: np.ndarray, y: np.ndarray, q: float) -> np.ndarray:
@@ -142,11 +158,13 @@ def load_primary() -> pd.DataFrame:
     g["has_buffalo"] = g.key.map(dsk.buffalo_log10Nc.notna()).astype(bool)
     src = parse_nc_master_sources()
     m = g.merge(src, on="key", how="left")
-    # Keep rows whose parsed master value equals the survey census value.
+    # Match parsed master records to survey census values by genus/species and
+    # numeric value. Some values differ only at the 10th significant digit;
+    # record exact versus tolerance matches explicitly.
     m["source_matches"] = np.isclose(m.nc, m.nc_master, rtol=1e-6, atol=1e-6)
-    if m.source_matches.sum() != len(g):
-        # Fall back only for missing value matches while keeping any source by key.
-        assert m.census_source.notna().all(), "missing census source match"
+    m["source_exact_match"] = np.isclose(m.nc, m.nc_master, rtol=0.0, atol=0.0)
+    assert m.source_matches.all(), "missing census source match"
+    assert m.census_source.notna().all(), "missing census source label"
     g = m.copy()
     g["census_source_group"] = g.census_source.fillna("unmatched").map(source_group)
     assert len(g) == 256, len(g)
@@ -261,6 +279,42 @@ def apply_cap(base_raw: np.ndarray, A: float) -> np.ndarray:
     return base_raw / (1.0 + base_raw / A)
 
 
+def census_uncertainty_sensitivity(g: pd.DataFrame) -> pd.DataFrame:
+    """Refit the growth model over the known flagship census intervals."""
+    rows = []
+    spea = CENSUS_UNCERTAINTY["Spea bombifrons"]
+    elec = CENSUS_UNCERTAINTY["Electrona antarctica"]
+    for spea_nc in (spea["low"], spea["point"], spea["high"]):
+        for elec_nc in (elec["low"], elec["point"], elec["high"]):
+            gg = g.copy()
+            gg.loc[gg.species_short == "Spea bombifrons", "nc"] = spea_nc
+            gg.loc[gg.species_short == "Electrona antarctica", "nc"] = elec_nc
+            x = np.log10(gg.nc.to_numpy()) - 7.0
+            x_raw = np.log10(gg.nc.to_numpy())
+            for comp in COMPONENTS:
+                y_log = np.log10(gg[comp].to_numpy(dtype=float))
+                params = fit_growth(x, y_log)
+                model = fit_cap_A(x, y_log, params)
+                y = y_original(y_log)
+                base = predict_raw(x, params)
+                cap = apply_cap(base, model["A"])
+                qslopes = {q: quantile_slope_centered(x_raw, y_log, q)
+                           for q in (0.50, 0.90, 0.95, 0.99)}
+                rows.append(dict(
+                    spea_nc=spea_nc, electrona_nc=elec_nc, component=comp,
+                    location_slope=float(params[1]),
+                    spread_ln_slope=float(params[3]),
+                    A_hat=model["A"],
+                    q50_slope=qslopes[0.50], q90_slope=qslopes[0.90],
+                    q95_slope=qslopes[0.95], q99_slope=qslopes[0.99],
+                    q90_loss_growth=pinball_loss(y, base[:, 4:5], np.array([0.90])),
+                    q90_loss_cap=pinball_loss(y, cap[:, 4:5], np.array([0.90])),
+                    q95_loss_growth=pinball_loss(y, base[:, 5:6], np.array([0.95])),
+                    q95_loss_cap=pinball_loss(y, cap[:, 5:6], np.array([0.95])),
+                ))
+    return pd.DataFrame(rows)
+
+
 def evaluate_holdout(train: pd.DataFrame, test: pd.DataFrame, label: str,
                      heldout_group: str) -> list[dict]:
     rows = []
@@ -294,7 +348,7 @@ def evaluate_holdout(train: pd.DataFrame, test: pd.DataFrame, label: str,
                     A_hat=(model["A"] if mname == "cap" else float("inf")),
                     A_at_upper=model["A_at_upper"],
                     location_slope=float(params[1]),
-                    spread_log10_slope=float(params[3]),
+                    spread_ln_slope=float(params[3]),
                     train_nc_max=train_nc_max, test_nc_max=test_nc_max,
                     n_test_above_train_max=n_test_above_train_max,
                     test_extrapolates=extrapolates,
@@ -310,17 +364,25 @@ def main() -> None:
     print(f"reproduced {len(repro)} archived component slopes; max abs error {max_err:.3e}")
 
     g = load_primary()
+    unc = census_uncertainty_sensitivity(g)
+    unc.to_csv(OUT / "census_uncertainty_sensitivity.tsv", sep="\t", index=False)
     # Freeze design record.
     design = {
         "stage": "dialectic-2026-12-26-stage-1",
         "source_table": "results/vgp500/v1/swdef_audit/figure_data_species.tsv",
-        "census_source_flag": "nc_master.tsv source token, matched by genus_species and census value",
+        "census_source_flag": "nc_master.tsv source token; matched by genus_species and numeric census value (203/256 exact, 256/256 within rtol=1e-6, atol=1e-6)",
         "primary_definition": "has_census and nc >= 1e4 and all three pi components > 0",
         "n_primary": int(len(g)),
         "n_screened": int((g.flag == 0).sum()),
         "n_high_census_1e7": int((g.nc >= NC_HIGH).sum()),
         "n_buffalo_source": int(g.has_buffalo.sum()),
+        "n_census_source_exact_matches": int(g.source_exact_match.sum()),
+        "n_census_source_tolerance_matches": int(g.source_matches.sum()),
         "census_source_groups": g.census_source_group.value_counts().to_dict(),
+        "census_uncertainty": {
+            "intervals": CENSUS_UNCERTAINTY,
+            "treatment": "Primary fits use reported point estimates for Spea (550,000) and Electrona (8.83e12). Sensitivity refits the full primary sample over the 3x3 grid of low/point/high values for these two taxa; no other census uncertainty intervals are available in the committed tables; threshold cutoffs are not treated as uncertainty intervals.",
+        },
         "quantile_grid": QUANTILES.tolist(),
         "growth_model": {
             "outcome": "log10 heterozygosity",
@@ -403,7 +465,7 @@ def main() -> None:
                                       base_exceedance=exc_b, cap_exceedance=exc_c,
                                       A_hat=model["A"],
                                       location_slope=float(params[1]),
-                                      spread_log10_slope=float(params[3]),
+                                      spread_ln_slope=float(params[3]),
                                       A_at_upper=model["A_at_upper"]))
     full = pd.DataFrame(full_rows)
     full.to_csv(OUT / "cutoff_sensitivity.tsv", sep="\t", index=False)
@@ -431,7 +493,7 @@ def main() -> None:
     # One row per fitted model (not one per quantile) for cap scale reporting.
     fits = (hold[hold.model == "cap"][[
         "split", "heldout_group", "component", "n_train", "n_test",
-        "A_hat", "A_at_upper", "location_slope", "spread_log10_slope",
+        "A_hat", "A_at_upper", "location_slope", "spread_ln_slope",
         "train_nc_max", "test_nc_max", "n_test_above_train_max",
         "test_extrapolates", "test_response_max"
     ]].drop_duplicates()
@@ -452,6 +514,15 @@ def main() -> None:
                 mean_exceedance=("exceedance", "mean"),
                 n=("coverage", "size"))
            .reset_index())
+    wrows = []
+    for keys, d in hold.groupby(["split", "quantile", "model"]):
+        weights = d.n_test.to_numpy()
+        wrows.append(dict(
+            split=keys[0], quantile=keys[1], model=keys[2],
+            weighted_coverage=float(np.average(d.coverage, weights=weights)),
+            weighted_exceedance=float(np.average(d.exceedance, weights=weights)),
+        ))
+    cal = cal.merge(pd.DataFrame(wrows), on=["split", "quantile", "model"], validate="one_to_one")
     cal.to_csv(OUT / "calibration_summary.tsv", sep="\t", index=False)
 
     print("\nHoldout cap-vs-growth summary:")

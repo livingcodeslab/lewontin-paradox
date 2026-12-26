@@ -1,4 +1,4 @@
-split	heldout_group	component	n_train	n_test	A_hat	A_at_upper	location_slope	spread_log10_slope	train_nc_max	test_nc_max	n_test_above_train_max	test_extrapolates	test_response_max	A_over_test_max
+split	heldout_group	component	n_train	n_test	A_hat	A_at_upper	location_slope	spread_ln_slope	train_nc_max	test_nc_max	n_test_above_train_max	test_extrapolates	test_response_max	A_over_test_max
 clade_holdout	Birds	pi_total	142	114	0.16742480679826324	False	0.12377898211435483	-0.11565009086912854	8830000000000.0	1618744682.0	0	False	0.011844781509999998	14.13490039110593
 clade_holdout	Birds	pi_ch	142	114	0.05779991429108545	False	0.12550823200308986	-0.09311136083595578	8830000000000.0	1618744682.0	0	False	0.009520893077000001	6.070850058248737
 clade_holdout	Birds	pi_co	142	114	0.05399969044340221	False	0.14292762220937466	-0.13198936895369062	8830000000000.0	1618744682.0	0	False	0.0023238884369999996	23.236782619871615

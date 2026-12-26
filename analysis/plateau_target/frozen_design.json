@@ -1,12 +1,14 @@
 {
   "stage": "dialectic-2026-12-26-stage-1",
   "source_table": "results/vgp500/v1/swdef_audit/figure_data_species.tsv",
-  "census_source_flag": "nc_master.tsv source token, matched by genus_species and census value",
+  "census_source_flag": "nc_master.tsv source token; matched by genus_species and numeric census value (203/256 exact, 256/256 within rtol=1e-6, atol=1e-6)",
   "primary_definition": "has_census and nc >= 1e4 and all three pi components > 0",
   "n_primary": 256,
   "n_screened": 181,
   "n_high_census_1e7": 109,
   "n_buffalo_source": 26,
+  "n_census_source_exact_matches": 203,
+  "n_census_source_tolerance_matches": 256,
   "census_source_groups": {
     "Bird Callaghan2021": 109,
     "Greenspoon models": 68,
@@ -14,6 +16,25 @@
     "Marine stock assessments": 22,
     "Other/misc": 21,
     "NatureServe/BirdLife": 12
+  },
+  "census_uncertainty": {
+    "intervals": {
+      "Spea bombifrons": {
+        "point": 550000.0,
+        "low": 100000.0,
+        "high": 1000000.0,
+        "interval_type": "NatureServe category 100,000-1,000,000; midpoint 550,000; may exceed 1,000,000",
+        "source": "manuscript-content.typ:169-177"
+      },
+      "Electrona antarctica": {
+        "point": 8830000000000.0,
+        "low": 6460000000000.0,
+        "high": 12320000000000.0,
+        "interval_type": "reported 95% CI",
+        "source": "manuscript-content.typ:169-177"
+      }
+    },
+    "treatment": "Primary fits use reported point estimates for Spea (550,000) and Electrona (8.83e12). Sensitivity refits the full primary sample over the 3x3 grid of low/point/high values for these two taxa; no other census uncertainty intervals are available in the committed tables; threshold cutoffs are not treated as uncertainty intervals."
   },
   "quantile_grid": [
     0.1,
