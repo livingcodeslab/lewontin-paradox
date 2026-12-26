@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "prospective revision 38 freeze for strict positive bootstrap CI bounds, manifest comparison before writes and block-deletion claim reconciliation",
+  "frozen_before": "prospective revision 39 freeze for cohort-specific block-deletion reconciliation and log-variance-only proxy claim",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -267,7 +267,9 @@
     "manifest_pretest": "validate tracked required-window manifest before analysis and compare discovered inventory before writing; missing files fail pre-run without overwriting manifest",
     "bootstrap_positive": "all raw/refit/fixed CI bounds finite, ordered and strictly positive; zero/negative fail",
     "manifest_prewrite": "manifest inventory comparison occurs before writing species/pairs/directions/manifest outputs",
-    "block_deletion_reconciliation": "report fixed-mask 10Mb Atlantic mackerel 1.396%/1.344% and supersede preliminary 1.09% claim"
+    "block_deletion_reconciliation": "report fixed-mask 10Mb Atlantic mackerel 1.396%/1.344% and supersede preliminary 1.09% claim",
+    "block_deletion_cohorts": "programmatically compute fixed-mask 10Mb single-block deletion max relative change by Nc>=1e9 and Nc>=1e10 cohorts, both masks; report exact maxima and species",
+    "cv_claim": "measurement variance corrects log variance only; no adjusted-CV survival claim; CV contraction descriptive raw only"
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -276,6 +278,7 @@
     "report": "docs/plateau-effective-sampling-stage1.md",
     "discovery_note": ".pi/dialectic/runs/d-20261226T173537-aa575a53/discoveries/stage-1.md",
     "outputs": [
+      "stage1_block_deletion_cohorts.tsv",
       "stage1_clade_matched_null.tsv",
       "stage1_clade_sensitivity.tsv",
       "stage1_compensation_bounds.tsv",
@@ -311,6 +314,7 @@
       "stage1_design_v35_superseded.json",
       "stage1_design_v36_superseded.json",
       "stage1_design_v37_superseded.json",
+      "stage1_design_v38_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -352,8 +356,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 38,
-  "revision_reason": "Auditor at 4eff28e identified zero/negative bootstrap bounds accepted, manifest comparison after writes, and preliminary 1.09% block-deletion claim needing reconciliation. Revision 38 fixes all.",
+  "revision": 39,
+  "revision_reason": "Auditor at 46f6226 identified threshold-cohort conflation for block-deletion maxima and unsupported adjusted-CV survivor claim. Revision 39 fixes both.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",

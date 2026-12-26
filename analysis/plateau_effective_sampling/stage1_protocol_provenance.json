@@ -162,5 +162,7 @@
   "v37_freeze_time_utc": "2026-12-26T21:23:57Z",
   "v37_status": "Revision 37 was prospectively frozen at 2026-12-26T21:23:57Z, executed, and independently audited; auditor identified positivity only on point estimates and inventory comparison after four writes, plus stale 1.09% preliminary block-deletion claim.",
   "v38_freeze_time_utc": "2026-12-26T21:28:43Z",
-  "v38_status": "Revision 38 prospectively freezes strict positivity for every raw/refit/fixed bootstrap CI bound, manifest comparison before any output write, and reconciliation of the preliminary 1.09% block-deletion claim with 1.396%/1.344% fixed-mask 10Mb deletion results for Atlantic mackerel."
+  "v38_status": "Revision 38 was prospectively frozen at 2026-12-26T21:28:43Z, executed, and independently audited; auditor identified cohort conflation in block-deletion reconciliation and an adjusted-CV claim without executable calculation.",
+  "v39_freeze_time_utc": "2026-12-26T21:35:26Z",
+  "v39_status": "Revision 39 prospectively freezes cohort-specific factual reconciliation (Nc>=1e10 five taxa 1.0885%/0.9015%; Nc>=1e9 nine taxa 1.3962%/1.3437%, Atlantic mackerel), programmatic block-deletion cohort output/check, and narrowing the measurement-proxy claim to log variance only (no adjusted-CV survival claim)."
 }

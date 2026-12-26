@@ -1,0 +1,5 @@
+mask	census_threshold	n_species	n_directions	max_relative_block_deletion	max_species	note
+legacy_primary	1000000000.0	9	11	0.013961744041020975	Scomber scombrus (Atlantic mackerel)	fixed-mask single 10Mb core-block deletion maximum relative change; direction files with spatial support only
+legacy_primary	10000000000.0	5	5	0.01088503171787583	Sprattus sprattus (European sprat)	fixed-mask single 10Mb core-block deletion maximum relative change; direction files with spatial support only
+current_paf_matched	1000000000.0	9	11	0.013437453671082279	Scomber scombrus (Atlantic mackerel)	fixed-mask single 10Mb core-block deletion maximum relative change; direction files with spatial support only
+current_paf_matched	10000000000.0	5	6	0.00901479495662245	Sprattus sprattus (European sprat)	fixed-mask single 10Mb core-block deletion maximum relative change; direction files with spatial support only

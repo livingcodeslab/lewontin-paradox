@@ -1863,6 +1863,41 @@ def _missing_required_windows(manifest, window_dirs):
     return missing
 
 
+def _block_deletion_cohorts(primary, directions):
+    rows = []
+    dirs = directions[directions["spatial_status"] == "ok"].copy()
+    for mask in ("legacy_primary", "current_paf_matched"):
+        for th in (1e9, 1e10):
+            df = primary[mask]
+            species_set = set(df.loc[df["nc"].to_numpy(float) >= th, "species"])
+            sub = dirs[(dirs["mask"] == mask) & (dirs["species"].isin(species_set))]
+            recs = []
+            for _, dr in sub.iterrows():
+                raw = _read_win(Path(dr["window_file"])).copy()
+                core = _classify_core(raw).copy()
+                raw["blk"] = np.floor(raw["start"].to_numpy(float) / 1e7).astype(np.int64)
+                core["blk"] = np.floor(core["start"].to_numpy(float) / 1e7).astype(np.int64)
+                p0 = float(core["mm"].sum() / core["aligned"].sum())
+                blocks = sorted(set(zip(core["seq"].astype(str), core["blk"].astype(int))))
+                mx = 0.0
+                for seq, blk in blocks:
+                    c = core[~((core["seq"].astype(str) == seq) & (core["blk"] == blk))]
+                    if len(c) == 0 or c["aligned"].sum() <= 0:
+                        continue
+                    p = float(c["mm"].sum() / c["aligned"].sum())
+                    if p0 > 0:
+                        mx = max(mx, abs(p - p0) / p0)
+                recs.append((str(dr["species"]), float(mx)))
+            if recs:
+                mx_sp, mx = max(recs, key=lambda x: x[1])
+                rows.append(dict(mask=mask, census_threshold=th, n_species=len(species_set),
+                                 n_directions=len(recs),
+                                 max_relative_block_deletion=float(mx),
+                                 max_species=mx_sp,
+                                 note="fixed-mask single 10Mb core-block deletion maximum relative change; direction files with spatial support only"))
+    return pd.DataFrame(rows)
+
+
 def _forecast_evidence(primary_frames):
     pred_path = ROOT / "analysis" / "plateau_stage4" / "stage4_predictions.tsv"
     pr = pd.read_csv(pred_path, sep="\t")
@@ -2637,6 +2672,8 @@ def main():
     upper_edge, upper_power = _upper_edge_sensitivity(primary)
     upper_edge.to_csv(OUT / "stage1_upper_edge_sensitivity.tsv", sep="\t", index=False)
     upper_power.to_csv(OUT / "stage1_upper_edge_power.tsv", sep="\t", index=False)
+    block_cohorts = _block_deletion_cohorts(primary, directions)
+    block_cohorts.to_csv(OUT / "stage1_block_deletion_cohorts.tsv", sep="\t", index=False)
     # PSD numerical check on the largest core sequence of every supported
     # high-census direction.
     high_keys = set(zip(hc["mask"], hc["species"]))
@@ -2996,6 +3033,7 @@ def main():
                                      if _upper_edge_mask_support_valid(upper_edge) else {}),
         upper_edge_support_consistency=_upper_edge_consistency(upper_edge),
         upper_edge_power_rows=len(upper_power),
+        block_deletion_cohort_rows=len(block_cohorts),
         manifest_required_files=int(len(existing_manifest)),
         manifest_precheck_missing=int(sum(len(v) for v in missing_req.values())),
         forecast_10e7_total_median_legacy=int(forecast_ev[(forecast_ev["holdout_group"]=="nc_ge_1e7")&(forecast_ev["mask"]=="legacy_primary")&(forecast_ev["census_threshold"]==1e9)&(forecast_ev["component"]=="pi_total")].n_exceed.iloc[0]) if len(forecast_ev) else None,
@@ -3043,6 +3081,9 @@ def main():
         individual_variance_sensitivity=bool(len(indiv_sens)==32 and
                                               (indiv_sens.loc[indiv_sens["feasible_scenario"], "latent_species_sd"]>=0).all() and
                                               indiv_sens.loc[~indiv_sens["feasible_scenario"], "latent_species_sd"].isna().all()),
+        block_deletion_cohorts=bool(len(block_cohorts) == 4 and
+                                    (block_cohorts["n_species"] > 0).all() and
+                                    block_cohorts["max_relative_block_deletion"].notna().all()),
         upper_edge_sensitivity=bool(_upper_edge_mask_support_valid(upper_edge) and
                                     _upper_edge_consistency(upper_edge) and
                                     upper_edge[["upper_edge_shortfall","lower_tail_elevation","range_ratio",

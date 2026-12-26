@@ -1,4 +1,4 @@
-# Stage 1 (revision 38): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 39): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 38 is the current frozen protocol
+audit rejections. Revision 39 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 38 prospectively
+is classified as an inspected corrective analysis; revision 39 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -494,8 +494,10 @@ The defensible Stage 1 statement is therefore narrower than an establishment of
 a constraint: the empirical relative/log compression and CV contraction are
 measured patterns; within-direction genomic spatial precision is positive and
 bounded for supported chromosome-level directions under a PSD-guaranteed HAC
-estimator; the descriptive log/CV compression survives approximate
-partial-support proxy subtraction. However full species-level precision is not
+estimator; the descriptive log-variance compression survives approximate
+partial-support proxy subtraction. CV contraction is reported descriptively
+only: `_measurement_variance` corrects log variance, not absolute-scale or CV
+variance, so no adjusted-CV survival claim is made. However full species-level precision is not
 established for 14/18 high-census mask-species rows, multi-pair species have
 unresolved between-assembly components, and a single sampled individual cannot
 separate individual representativeness from species mean. The empirical
@@ -715,10 +717,20 @@ reconciliation.** All raw, refitted and fixed-trend bootstrap CI bounds must be
 strictly positive and ordered; zero/negative bounds fail. Required-window
 manifest comparison now occurs before writing species, pair, direction and
 manifest output files, so any mismatch aborts with no output overwrite. An
-earlier preliminary 1.09% statement about 10 Mb fixed-mask directional block
-deletions is superseded: for Atlantic mackerel the fixed-mask 10 Mb deletion
-results reach 1.396% legacy and 1.344% current, which are reported as the
-reconciled values.
+preliminary 1.09% statement about 10 Mb fixed-mask directional block deletions
+is validated for the five-taxon `Nc>=1e10` cohort, whose maxima are 1.0885%
+legacy and 0.9015% current (`stage1_block_deletion_cohorts.tsv`). The broader
+nine-taxon `Nc>=1e9` cohort reaches 1.3962% legacy and 1.3437% current, with
+the maximum at Atlantic mackerel; these cohort-specific values are reconciled
+rather than one superseding the other.
+
+**Revision 39 cohort-specific block-deletion reconciliation and narrowed CV
+claim.** Fixed-mask 10 Mb block-deletion maxima are reported separately for
+`Nc>=1e10` (five taxa: 1.0885% legacy/0.9015% current, matching the rounded
+1.09% preliminary claim) and `Nc>=1e9` (nine taxa: 1.3962%/1.3437%, Atlantic
+mackerel) in `stage1_block_deletion_cohorts.tsv` and checks. The measurement
+proxy corrects log10 variance only; CV contraction is descriptive raw evidence
+and no adjusted-CV survival claim is made.
 
 ## 8. Validation, reproducibility and claim boundaries
 
@@ -779,7 +791,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 38; superseded v1-v37 retained; provenance in
+(revision 39; superseded v1-v38 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
