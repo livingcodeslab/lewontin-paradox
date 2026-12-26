@@ -1,0 +1,25 @@
+{
+  "stage": 2,
+  "executor_environment": {
+    "PI_PROVIDER": "lunaroute",
+    "PI_MODEL": "deepseek-4.1-flash",
+    "PI_REASONING_LEVEL": "max",
+    "PI_SESSION_ID": "01a261c4-9443-74a4-ae14-9e31b7a6ca75"
+  },
+  "worker_subagents": [],
+  "worker_override_policy": "No worker subagents were spawned in stage 2; all analysis and writing were performed in the executor session. Stage 2 design records the required policy: analysis/proof/code workers use lunaroute/deepseek-4.1-flash:max; writing workers use zai/glm-5.4 if available with lunaroute/glm-5.3 fallback; dialectician/auditor are openai-codex/gpt-6.3-astra:xhigh.",
+  "dialectic_run_settings_path": ".pi/dialectic/runs/d-20261226T115637-574a0569/run.json",
+  "dialectic_settings": {
+    "maxStages": 4,
+    "requireAudit": true,
+    "discoveryProtocol": true,
+    "allowDeterministicFallback": true,
+    "maxDerivationAttempts": 2,
+    "transitionDelayMs": 75,
+    "dialectician": {
+      "provider": "openai-codex",
+      "model": "gpt-6.3-astra",
+      "thinkingLevel": "xhigh"
+    }
+  }
+}

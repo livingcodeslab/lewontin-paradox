@@ -1,0 +1,53 @@
+COMMAND: python3 -B analysis/passenger/plateau_survey.py
+EXIT: 0
+
+STDOUT:
+Screened census: changing/conserving transversion ratios <1, >1: 40 152
+Total >=1%: ranges of transversion ratio and implied conserving mutation share
+        tv_ratio  co_share
+min     0.844129  0.140601
+median  1.060035  0.199615
+max     1.163191  0.270796
+Screened census, implied conserving mutation share by clade
+            size    median
+clade                     
+Amphibians     4  0.224831
+Birds         65  0.155510
+Fish          33  0.236409
+Mammals       74  0.163275
+Reptiles      16  0.180841
+Free fits and normal location/scale prediction from q50 and q90: (0.1, 0.5, 0.9, 0.95, 0.99)
+pi_total actual [0.17245 0.11677 0.05369 0.039   0.00328] predicted [0.17985 0.11677 0.05369 0.0358  0.00226]
+  log10 spread at 10^7 and change per decade: [ 0.31779 -0.04922]
+  q99 at 10^7 actual fit, predicted: 0.014308567449417348 0.017440938571888834
+pi_ch actual [0.17895 0.11394 0.06602 0.04559 0.00273] predicted [0.16186 0.11394 0.06602 0.05243 0.02695]
+  log10 spread at 10^7 and change per decade: [ 0.29571 -0.03739]
+  q99 at 10^7 actual fit, predicted: 0.01202378323833839 0.012661442836656638
+pi_co actual [0.16271 0.1501  0.09028 0.05708 0.01776] predicted [0.20992 0.1501  0.09028 0.07332 0.04151]
+  log10 spread at 10^7 and change per decade: [ 0.34121 -0.04668]
+  q99 at 10^7 actual fit, predicted: 0.002969980193022423 0.0032015657156831906
+Log slopes of Y/(1-Y/A): sample n A (0.1, 0.5, 0.9, 0.95, 0.99)
+primary max Y: 0.016810757282527337
+primary 256 inf [0.17267 0.11732 0.05433 0.03953 0.00315]
+primary 256 0.02 [0.18001 0.16989 0.11243 0.0905  0.01271]
+primary 256 0.018 [0.18087 0.18296 0.14007 0.11513 0.01919]
+screened max Y: 0.016810757282527337
+screened 181 inf [0.15098 0.12223 0.04465 0.02982 0.00272]
+screened 181 0.02 [0.15916 0.16617 0.09738 0.08159 0.01083]
+screened 181 0.018 [0.16013 0.17452 0.11769 0.10277 0.01621]
+high max Y: 0.015277074017279674
+high 109 inf [0.19625 0.10542 0.04279 0.03534 0.09746]
+high 109 0.02 [0.24132 0.18995 0.10678 0.09337 0.29885]
+high 109 0.018 [0.24849 0.19748 0.13333 0.12046 0.39176]
+matched max Y: 0.016810757282527337
+matched 255 inf [0.1554  0.1156  0.05433 0.03953 0.00315]
+matched 255 0.02 [0.16311 0.1693  0.11243 0.08932 0.01271]
+matched 255 0.018 [0.16401 0.1826  0.14007 0.11271 0.01919]
+alternate max Y: 0.01730279477703096
+alternate 255 inf [0.15582 0.11145 0.05833 0.04233 0.00952]
+alternate 255 0.02 [0.16296 0.16997 0.09555 0.08394 0.03569]
+alternate 255 0.018 [0.1638  0.17502 0.11652 0.09511 0.05151]
+Passed four-state inversion, sample, rate-share and archived free-slope checks.
+
+STDERR:
+

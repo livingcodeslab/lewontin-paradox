@@ -290,5 +290,13 @@
     10000000.0
   ],
   "seed": 20261226,
-  "n_draws": 2048
+  "n_draws": 2048,
+  "seed_sensitivity": [
+    20261226,
+    20261227,
+    20261228,
+    20261229,
+    20261230
+  ],
+  "cap_uncertainty_method": "fold/mask/cutoff/interval variation plus fixed-parameter draw-seed sensitivity"
 }
