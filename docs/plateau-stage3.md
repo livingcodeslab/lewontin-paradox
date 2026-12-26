@@ -51,8 +51,8 @@ deterministic, and `Z_T | Z_p=z ~ N(rho z, 1 - rho^2)`, so
 `log10 Y | Z_p=z ~ N(a_T + b_T x + sigma_T(x) rho z, sigma_T(x)^2 (1 - rho^2))`.
 
 Define `r(z) = p(z)` for `pi_ch` and `r(z) = 1 - p(z)` for `pi_co`. For
-`c > 0`, `P(r(z) Q(Y) <= c | Z_p=z)` is zero if `r(z) <= 0`; it is one if
-`k > 0` and `r(z) <= k c`; otherwise it equals
+`c > 0`, `P(r(z) Q(Y) <= c | Z_p=z)` is one if `r(z) <= 0` (then the product
+is zero and `0 <= c`) or if `k > 0` and `r(z) <= k c`; otherwise it equals
 
 `Phi((log10 Y_t - a_T - b_T x - sigma_T(x) rho z) /
 (sigma_T(x) sqrt(1-rho^2)))`,
@@ -143,8 +143,9 @@ evaluated on their corresponding `Nc >= cutoff` subsets
 
 On the six-quantile objective, the 1% near-optimal set includes `k=0` in
 **30/30 fits** (15/15 legacy and 15/15 current-PAF). Best grid `k` is 0 for
-only one legacy fit (`screened_flag0`, where `A=infinity`); other best values
-are 1, 2, 5 or 10, with median 5 in both masks. The best finite-cap gain over
+one legacy fit (`screened_flag0`, `A=infinity`), 0.0001 (`A=10000`) for the
+current-PAF `screened_flag0` fit, and otherwise 1, 2, 5 or 10; the median
+best grid value is 5 in both masks. The best finite-cap gain over
 `k=0` is small: median `-0.35%` for legacy (range `-0.79%` to `0%`) and
 `-0.17%` for current-PAF (`-0.51%` to `-6e-9%`). At the total-loss-optimal
 `k`, `pi_ch` loss never worsens (median `-0.42%`), whereas `pi_co` loss
@@ -165,30 +166,38 @@ two current-PAF `Nc >= 1e6` seeds, two current-PAF screened seeds, one
 current-PAF Other/misc seed, one legacy `Nc >= 1e6` seed and one legacy
 screened seed. The largest reversal is a small simulation gain (`-0.304%`)
 becoming `+0.010%` in legacy `Nc >= 1e6`; current-PAF reversals reach
-`+0.21%`. Medians otherwise agree in sign and scale: full legacy
-deterministic median `-0.411%` versus simulation `-0.377%`, full current-PAF
-`-0.186%` versus `-0.164%`, and legacy `Nc >= 1e7` `-0.009%` versus
-`-0.027%`. Thus finite-draw roughness explains part but not all of the seed
-variation; cap stability is not restored by removing the draw error, and the
-reversals reinforce the weak, split-dependent identification result.
+`+0.21%`. With training data and nuisance estimates fixed, variation between
+simulation seeds is numerical; deterministic integration removes that source
+of seed-induced variation, and the reversals show that those simulation
+seed-specific cap gains are draw artifacts. The remaining deterministic
+medians are: full legacy `-0.411%` versus simulation `-0.377%`, full
+current-PAF `-0.186%` versus `-0.164%`, legacy `Nc >= 1e7` `-0.0308%`
+versus `-0.0266%`, and current-PAF `Nc >= 1e7` `+0.00047%` versus
+`-0.0184%`. What persists after deterministic integration is weak
+identification and variation across training samples and splits, not
+unexplained seed variation.
 
 ### 4.2 Bootstrap uncertainty
 
 The bootstrap now uses the **same full 16-point `k` grid as the fixed
-profiles**, removing the grid-resolution confound of the earlier coarse
-bootstrap. In the 40 training-only replicates, both full-sample fits select
-nonzero grid `k` in every replicate (legacy median `10`, 5th--95th
-`2--10`, range `2--10`; current median `5`, 5th--95th `2--10`, range
-`2--10`), but `k=0` remains within the 1% near-optimal band in `92.5%`
-(legacy) and `97.5%` (current) of replicates. In the high-census
-`Nc >= 1e7` holdout fits, `k=0` is itself the best grid point in `25%`
-(legacy) and `45%` (current) of replicates (legacy median `3.5`, range
-`0--20`; current median `0.35`, range `0--10`), and is within the
-near-optimal band in `100%` of replicates in both masks. Resolving the full
-grid changes the finite-mode values (for example `k=10` and `k=2` displace
-`k=5` in many replicates) but not the conclusion: sampling uncertainty does
-not yield stable finite-cap identification across the splits used for
-high-census prediction.
+profiles**, removing the earlier coarse-grid confound, but discrete grid
+resolution remains consequential. In the 40 training-only replicates, both
+full-sample fits select nonzero grid `k` in every replicate (legacy median
+`10`, 5th--95th `2--10`, range `2--10`; current median `5`, 5th--95th
+`2--10`, range `2--10`), and `k=0` is within the 1% near-optimal band on the
+frozen grid in `92.5%` (legacy) and `97.5%` (current) of replicates. That
+percentage is grid-dependent: in legacy replicate 11, `k=0` is `0.974%`
+above the frozen-grid minimum (`k=10`) but `1.009%` above the loss at the
+off-grid point `k=12.5`, which is a new minimum
+(`stage3_bootstrap_grid_resolution.tsv`), flipping the near-optimal
+classification. In the high-census `Nc >= 1e7` holdout fits, `k=0` is the
+best grid point in `25%` (legacy) and `45%` (current) of replicates (legacy
+median `3.5`, range `0--20`; current median `0.35`, range `0--10`), and is
+within the near-optimal band in `100%` of replicates in both masks. The full
+grid changes finite-mode values (`k=10` and `k=2` displace `k=5` in many
+replicates); the split ambiguity remains, but the 92.5% figure should be
+qualified as a frozen-grid result rather than evidence that resolution
+effects are eliminated.
 
 ### 4.3 Census intervals and cutoffs
 
@@ -277,23 +286,29 @@ establishes a calibrated predictive gain for saturation.
 
 ## 5. Verdict
 
-1. **Numerical error is resolved and is not the sole source of cap
-   instability.** The deterministic engine converges to `1.78e-6` across the
-   four validation fits/masks and `2.50e-6` across all 30 training sets, and
-   direct SciPy quadrature agrees within `3.64e-7` CDF for the checked
-   quantiles (including the current-PAF Greenspoon *Coregonus* `k=100`
-   blocker at `1.09e-9`). Seed reconciliation over all 150 audited seed
-   results shows 125/135 simulation improvements retained deterministically
-   but 10 sign reversals, including all three finite current-PAF
-   `Nc >= 1e7` seeds. Draw roughness is not the whole story: cap preference
-   remains weak, component-incoherent and split-dependent.
+1. **Numerical error is resolved; seed variation at fixed training data is
+   numerical, while weak identification persists across training samples.**
+   The deterministic engine converges to `1.78e-6` across the four validation
+   fits/masks and `2.50e-6` across all 30 training sets, and direct SciPy
+   quadrature agrees within `3.64e-7` CDF for the checked quantiles
+   (including the current-PAF Greenspoon *Coregonus* `k=100` blocker at
+   `1.09e-9`). Seed reconciliation over all 150 audited seed results shows
+   125/135 simulation improvements retained deterministically and 10 sign
+   reversals, including all three finite current-PAF `Nc >= 1e7` seeds.
+   Because training data and nuisance estimates are fixed in that comparison,
+   between-seed variation is numerical; deterministic integration removes
+   that seed-induced variation. What persists is weak cap identification and
+   variation across training samples/splits, not unexplained seed variation.
 2. **Cap identification does not survive the corrected six-quantile
    objective and full bootstrap grid.** `k=0` is in the 1% near-optimal set
    for 30/30 fixed profiles, every census endpoint and cutoff, and `100%` of
-   high-census bootstrap replicates (`92.5%`/`97.5%` of full-sample bootstrap
-   replicates). Full-sample bootstrap finite modes vary across `2--10` when
-   the full grid is used; at the total-loss optimum, `pi_co` worsens in 29/30
-   fits and the training gain comes from `pi_ch`.
+   high-census bootstrap replicates (`92.5%`/`97.5%` of full-sample
+   replicates on the frozen grid). Full-sample bootstrap finite modes vary
+   across `2--10`; grid resolution remains consequential (`k=0` in legacy
+   replicate 11 is `0.974%` above the frozen-grid minimum but `1.009%` above
+   off-grid `k=12.5`), so the 92.5% figure is grid-dependent. At the
+   total-loss optimum, `pi_co` worsens in 29/30 fits and the training gain
+   comes from `pi_ch`.
 3. **High-census `pi_co` undercoverage is structural and only partially
    sensitive to the tail rule, with component-specific consequences.** In
    the 109-taxon legacy threshold holdout, `hold_T` raises `pi_co` coverage

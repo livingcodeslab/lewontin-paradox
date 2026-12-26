@@ -7,6 +7,7 @@ python3 analysis/plateau_stage3.py
 python3 analysis/plateau_stage3_intervals.py
 python3 analysis/plateau_stage3_heldout.py
 python3 analysis/plateau_stage3_convergence_all.py
+python3 analysis/plateau_stage3_bootstrap_grid_check.py
 python3 analysis/plateau_stage3_checks.py
 ```
 
@@ -41,6 +42,9 @@ convergence comparison over all 30 training sets at `k=50,100,1000,10000`
 independent convergence/ordering/negative-control and direct SciPy-quadrature
 checks, including the current-PAF Greenspoon *Coregonus lavaretus* blocker,
 and writes `stage3_direct_quadrature_checks.tsv`.
+`plateau_stage3_bootstrap_grid_check.py` documents the off-grid `k=12.5`
+near-optimal classification sensitivity for legacy bootstrap replicate 11
+(`stage3_bootstrap_grid_resolution.tsv`).
 
 All profiles and bootstrap loss values use the Stage 2 audited six-quantile
 grid `[0.10, 0.25, 0.50, 0.75, 0.90, 0.95]`. Protocol, numerical tolerances

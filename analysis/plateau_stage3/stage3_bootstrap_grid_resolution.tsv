@@ -1,0 +1,2 @@
+mask	split	heldout_group	bootstrap	best_k_frozen	frozen_min_loss	loss_k0	loss_k12_5	k0_excess_pct_vs_frozen_min	k0_excess_pct_vs_k12_5	k12_5_is_new_min	k0_within_1pct_frozen	k0_within_1pct_with_k12_5
+legacy_primary	full_sample	full	11	10.0	0.0004675482001962053	0.00047210194286918415	0.00046738768836465487	0.9739621863730606	1.0086389996758378	True	True	False
