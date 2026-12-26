@@ -1676,6 +1676,13 @@ def _upper_edge_sensitivity(primary):
     rows = []
     power_rows = []
     val_flags = {}
+    low_maps = {}
+    for mask, df in primary.items():
+        lw = df[(df["nc"].to_numpy(float) >= 1e7) & (df["nc"].to_numpy(float) < 1e9)].sort_values("species")
+        low_maps[mask] = dict(zip(lw["species"].astype(str), lw["pi_total"].to_numpy(float)))
+    common_lower = sorted(set.intersection(*(set(v.keys()) for v in low_maps.values()))) if low_maps else []
+    n_high_ref = max((int((df["nc"].to_numpy(float) >= 1e9).sum()) for df in primary.values()), default=0)
+    val_idx_shared = np.random.default_rng(val_seed).integers(0, len(common_lower), (valB, n_high_ref)) if common_lower and n_high_ref else None
     for mask, df in primary.items():
         h = df[df["nc"].to_numpy(float) >= 1e9]
         low = df[(df["nc"].to_numpy(float) >= 1e7) & (df["nc"].to_numpy(float) < 1e9)]
@@ -1707,9 +1714,10 @@ def _upper_edge_sensitivity(primary):
                                            ((smax - smin) / null_range <= 0.95)))
         null_both_rate = float(np.mean((s_short >= shortfall) & (s_elev >= elevation)))
         # Independent validation: false support under null (seed 20261226).
-        val_seed_mask = val_seed + (0 if mask == "legacy_primary" else 1)
-        rngv = np.random.default_rng(val_seed_mask)
-        sv = lp[rngv.integers(0, len(lp), (valB, len(hp)))]
+        # Species-paired validation across masks: shared lower species/order and shared resample indices.
+        lp_paired = np.array([low_maps[mask][sp] for sp in common_lower], float)
+        idx = val_idx_shared[:, :len(hp)]
+        sv = lp_paired[idx]
         smeanv = sv.mean(axis=1)
         smaxv = sv.max(axis=1) + hp.mean() - smeanv
         sminv = sv.min(axis=1) + hp.mean() - smeanv
@@ -1724,9 +1732,9 @@ def _upper_edge_sensitivity(primary):
         perfect_supported = bool(T_perfect >= q95 and 0.0 <= 0.95)
         power_rows.append(dict(mask=mask, scenario="perfect_concentration", n_sim=valB,
                                support_rate=float(perfect_supported), threshold_T=q95,
-                               seed=val_seed_mask))
+                               seed=val_seed))
         power_rows.append(dict(mask=mask, scenario="independent_null_validation", n_sim=valB,
-                               support_rate=false_rate, threshold_T=q95, seed=val_seed_mask))
+                               support_rate=false_rate, threshold_T=q95, seed=val_seed))
         power_vals = {}
         for sc in scales:
             rngp = np.random.default_rng(val_seed + int(sc * 1000))

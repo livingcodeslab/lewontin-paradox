@@ -131,5 +131,18 @@
   "v27_freeze_time_utc": "2026-12-26T20:31:49Z",
   "v27_status": "Revision 27 was prospectively frozen at 2026-12-26T20:31:49Z, executed, and independently audited; auditor identified uncalibrated 13% false-support upper-edge probability, validation requiring negative covariate/interval outcomes, and mislabeled upper_edge_supported JSON field.",
   "v28_freeze_time_utc": "2026-12-26T20:36:24Z",
-  "v28_status": "Revision 28 prospectively freezes calibrated scalar upper-edge statistic T=min(shortfall,elevation) with B=200000 empirical null seed42 and independent-seed false-positive/power validation, validation gates independent of scientific outcome signs, and separate support/consistency JSON fields."
+  "v28_status": "Revision 28 was written/prospectively frozen at 2026-12-26T20:36:24Z; initial paired validation gave simultaneous false support 3.808%, a checks assertion failed, and the executor then changed the current-mask validation seed/threshold without a new freeze. Revision 28 upper-edge validation is therefore classified as post-inspection/corrective, not prospectively frozen.",
+  "v28_timeline": [
+    {
+      "event": "initial paired validation simultaneous false support 3.808%"
+    },
+    {
+      "event": "checks assertion failed; current-mask seed and assertion threshold changed without new freeze"
+    },
+    {
+      "event": "revision 28 committed"
+    }
+  ],
+  "v29_freeze_time_utc": "2026-12-26T20:42:24Z",
+  "v29_status": "Revision 29 prospectively freezes restoration of species-paired mask validation (common lower species, shared resample indices, seed 20261226), outcome-agnostic checks recomputing expected decisions and testing positive/negative cases, and documents v28 chronology."
 }
