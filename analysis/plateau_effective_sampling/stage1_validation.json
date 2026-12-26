@@ -80,6 +80,37 @@
     -0.48933601488310097,
     -0.5671296320985655
   ],
+  "mask_reest_supported_rows": 852,
+  "mask_reest_high_census_supported": 22,
+  "scomber_mask_reest": {
+    "legacy_fixed_relative_jackknife_se": 0.07570211932482566,
+    "legacy_mask_reestimated_relative_jackknife_se": 0.24231699683774455,
+    "current_fixed_relative_jackknife_se": 0.07003152932927427,
+    "current_mask_reestimated_relative_jackknife_se": 0.139763230933639
+  },
+  "clade_matched_null_rows": 2,
+  "clade_matched_null_p": [
+    0.11705964629005233,
+    0.14581793584480113
+  ],
+  "source_sensitivity_rows": 18,
+  "source_matched_p": [
+    0.06999474349834496,
+    0.09064197440904938
+  ],
+  "interval_sensitivity_rows": 6,
+  "census_interval_count": 89,
+  "required_compensation_rows": 8,
+  "required_compensation_factors": [
+    2.4902488247922934,
+    2.5587114668211814,
+    3.0246099343478914,
+    3.096062170306035,
+    1.5605025507509602,
+    1.507460766752132,
+    1.6291174867383962,
+    1.573885160081792
+  ],
   "rejection_scope_rows": 6,
   "passes": {
     "mapped_all": true,
@@ -99,6 +130,13 @@
     "current_covariates": true,
     "multi_pair_components": true,
     "phylogeny_complete": true,
+    "mask_reestimation": true,
+    "clade_matched_null": true,
+    "census_source_sensitivity": true,
+    "census_interval_sensitivity": true,
+    "required_compensation": true,
+    "protocol_provenance": true,
+    "reproduction_instructions": true,
     "precision_scaling_complete": true
   }
 }

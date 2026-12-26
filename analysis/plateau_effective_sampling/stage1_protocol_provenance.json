@@ -1,0 +1,32 @@
+{
+  "stage": "dialectic-20261226T173537-aa575a53-stage-1",
+  "purpose": "explicit provenance for retrospective/post-inspection status of v6 corrective analyses and prospective freeze of v7 sensitivity tests",
+  "v6_timeline_from_auditor": [
+    {
+      "time_utc": "2026-12-26T18:24:56Z",
+      "event": "corrected covariate results observed in executor session"
+    },
+    {
+      "time_utc": "2026-12-26T18:25:57Z",
+      "event": "fixed-trend and trend-refit bootstrap variants observed"
+    },
+    {
+      "time_utc": "2026-12-26T18:26:24Z",
+      "event": "revision 6 design document written"
+    }
+  ],
+  "v6_status": "Revision 6 corrective analyses (current covariates and trend-refit bootstrap) were inspected before the v6 design was written; they are documented as post-inspection corrective analyses, not prospectively frozen confirmatory tests.",
+  "v7_pre_freeze_scoping_diagnostics": [
+    {
+      "analysis": "Scomber scombrus reclassified-mask block jackknife scoping diagnostic",
+      "observed_values": "legacy relative jackknife SE 24.23%, current 13.98% vs fixed-mask 7.57%/7.00%"
+    },
+    {
+      "analysis": "birds+fishes lower-census clade-matched comparator scoping diagnostic",
+      "observed_values": "exploratory lower-tail p about 0.117 legacy / 0.146 current"
+    }
+  ],
+  "v7_freeze_time_utc": "2026-12-26T18:36:47Z",
+  "v7_status": "Revision 7 freezes the full sensitivity suite prospectively for the next full pipeline run: reclassified-mask block jackknife, clade-matched lower comparator, census-source sensitivity, archived census-interval endpoint sensitivity, and model-relative required-compensation summaries. Two scoping diagnostics above were inspected before this freeze and are labelled post-inspection exploratory sensitivities; the remaining tests are prospective.",
+  "protected_files_unchanged": true
+}

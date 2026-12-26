@@ -2,6 +2,7 @@
 """Independent checks for Stage 1 v5 effective-sampling outputs."""
 from __future__ import annotations
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -38,6 +39,85 @@ def _core(path):
     a = core.groupby(["seq", "bin"], as_index=False)[["aligned", "mm"]].sum()
     a = a[a["aligned"] > 0].copy()
     return a
+
+
+def _raw_and_core(path):
+    d = pd.read_csv(path, sep="\t", header=None, names=COLS)
+    if len(d) and str(d.iloc[0, 0]) == "seq":
+        d = d.iloc[1:].copy()
+    for c in ["start", "aligned"] + MIS:
+        d[c] = pd.to_numeric(d[c], errors="coerce")
+    d["mm"] = d[MIS].fillna(0).sum(axis=1)
+    d["seq"] = d["seq"].astype(str)
+    d["dens"] = d["mm"] / np.maximum(1.0, d["aligned"])
+    good = d["aligned"] > 10000
+    d0 = float(np.median(d.loc[good, "dens"]))
+    core = d.loc[d["dens"] <= 2.0 * d0].copy()
+    core = core[core["aligned"] > 0].copy()
+    return d, core
+
+
+def independent_mask_reest(path, block_mb=10):
+    raw, core = _raw_and_core(path)
+    raw["block"] = np.floor(raw["start"].to_numpy(float) / (block_mb * 1e6)).astype(np.int64)
+    core["block"] = np.floor(core["start"].to_numpy(float) / (block_mb * 1e6)).astype(np.int64)
+    p0 = float(core["mm"].sum() / core["aligned"].sum())
+    # fixed-mask block jackknife
+    b = core.groupby(["seq", "block"], as_index=False)[["aligned", "mm"]].sum()
+    B = len(b)
+    if B < 2:
+        fixed_se = np.nan
+    else:
+        tot_al = float(core["aligned"].sum()); tot_mm = float(core["mm"].sum())
+        p_minus = (tot_mm - b["mm"].to_numpy(float)) / np.maximum(tot_al - b["aligned"].to_numpy(float), 1e-300)
+        var_j = (B - 1) / B * float(np.sum((p_minus - p_minus.mean()) ** 2))
+        fixed_se = float(np.sqrt(max(0.0, var_j)))
+    blocks = sorted(set(zip(core["seq"].astype(str), core["block"].astype(int))))
+    seq_arr = raw["seq"].astype(str).to_numpy()
+    blk_arr = raw["block"].to_numpy()
+    aligned = raw["aligned"].to_numpy(float)
+    mm = raw["mm"].to_numpy(float)
+    dens = mm / np.maximum(1.0, aligned)
+    good = aligned > 10000
+    vals = []
+    for seq, blk in blocks:
+        keep = ~((seq_arr == seq) & (blk_arr == blk))
+        good_rem = keep & good
+        if not np.any(good_rem):
+            vals.append(np.nan); continue
+        d0 = float(np.median(dens[good_rem]))
+        sel = keep & np.isfinite(dens) & (dens <= 2.0 * d0) & (aligned > 0)
+        den = float(aligned[sel].sum())
+        vals.append(float(mm[sel].sum() / den) if den > 0 else np.nan)
+    vals = np.asarray(vals, float); vals = vals[np.isfinite(vals)]
+    var_r = ((len(vals) - 1) / len(vals) *
+             float(np.sum((vals - vals.mean()) ** 2))) if len(vals) >= 2 else np.nan
+    reest_se = float(np.sqrt(max(0.0, var_r))) if np.isfinite(var_r) else np.nan
+    return dict(p0=p0, B=B, fixed_se=fixed_se,
+                fixed_relative=fixed_se / p0 if np.isfinite(fixed_se) else np.nan,
+                mask_reest_se=reest_se,
+                mask_reest_relative=reest_se / p0 if np.isfinite(reest_se) else np.nan,
+                mask_reest_factor=(reest_se / fixed_se) if fixed_se > 0 else np.nan)
+
+
+def _cal_stats(df, low_mask, high_mask):
+    x = np.log10(df["nc"].to_numpy(float))
+    y = np.log10(df["pi_total"].to_numpy(float))
+    low_mask = np.asarray(low_mask, bool); high_mask = np.asarray(high_mask, bool)
+    X = np.column_stack([np.ones(low_mask.sum()), x[low_mask]])
+    b = np.linalg.lstsq(X, y[low_mask], rcond=None)[0]
+    lo_res = y[low_mask] - X @ b
+    hi_res = y[high_mask] - (b[0] + b[1] * x[high_mask])
+    s_lo = float(np.std(lo_res, ddof=1)); s_hi = float(np.std(hi_res, ddof=1))
+    dfree = int(high_mask.sum()) - 1
+    from scipy.stats import chi2
+    p = float(chi2.cdf(dfree * s_hi * s_hi / (s_lo * s_lo), dfree))
+    req = float(s_hi * np.sqrt(dfree / chi2.ppf(0.05, dfree)))
+    return dict(n_low=int(low_mask.sum()), n_high=int(high_mask.sum()),
+                slope_logNc=float(b[1]), intercept=float(b[0]),
+                low_resid_sd=s_lo, high_resid_sd=s_hi,
+                p_le_empirical_trend=p, required_sigma_alpha05=req,
+                raw_high_sd=float(np.std(y[high_mask], ddof=1)))
 
 
 def independent_direction_stats(path):
@@ -337,7 +417,130 @@ def main():
     rs = pd.read_csv(OUT / "stage1_rejection_scope.tsv", sep="\t")
     assert len(rs) >= 5 and rs["classification"].notna().all()
     assert not (OUT / "stage1_window_block_sensitivity.tsv").exists()
-    # Report claim-boundary checks required by the audit.
+    # Input staging and dependency instructions/counts.
+    legacy_dir = Path(os.environ.get("VGP_LEGACY_WINDOWS", str(ROOT / "results/vgp500/v1/windowed_1mb")))
+    current_dir = Path(os.environ.get("VGP_CURRENT_WINDOWS", str(ROOT / "results/vgp500/v1/tract_work/windows")))
+    legacy_files = list(legacy_dir.glob("*.win"))
+    current_files = list(current_dir.glob("*.win"))
+    assert len(legacy_files) == 1053, len(legacy_files)
+    assert len(current_files) == 1050, len(current_files)
+    assert all(p.exists() for p in legacy_files)
+    assert all(p.exists() for p in current_files)
+    readme = (OUT / "README.md").read_text()
+    for req in ["## Requirements", "## Input staging", "VGP_LEGACY_WINDOWS",
+                "VGP_CURRENT_WINDOWS", "numpy", "pandas", "scipy", "Rscript",
+                "ape", "nlme", "1,053", "1,050"]:
+        assert req in readme, req
+
+    # Reclassified-mask block jackknife sensitivity.
+    mrt = pd.read_csv(OUT / "stage1_mask_reestimation_sensitivity.tsv", sep="\t")
+    assert len(mrt) == len(drow)
+    sup_mr = mrt[mrt["spatial_status"] == "ok"]
+    assert len(sup_mr) == 852
+    assert sup_mr["mask_reest_relative_se"].notna().all()
+    assert (sup_mr["mask_reest_relative_se"] >= 0).all()
+    assert (sup_mr["fixed_block_jackknife_relative_se"] > 0).all()
+    unsup_mr = mrt[mrt["spatial_status"] != "ok"]
+    assert unsup_mr["mask_reest_relative_se"].isna().all()
+    scom_rows = sup_mr[sup_mr["species"].str.startswith("Scomber scombrus")]
+    assert len(scom_rows) == 2
+    for _, sr in scom_rows.iterrows():
+        ind = independent_mask_reest(sr["window_file"])
+        assert abs(ind["fixed_relative"] - float(sr["fixed_block_jackknife_relative_se"])) <= 1e-10
+        assert abs(ind["mask_reest_relative"] - float(sr["mask_reest_relative_se"])) <= 1e-10
+        assert abs(ind["mask_reest_factor"] - float(sr["mask_reest_factor"])) <= 1e-8
+        assert ind["mask_reest_relative"] > ind["fixed_relative"]
+    assert abs(float(scom_rows.loc[scom_rows["mask"] == "legacy_primary", "fixed_block_jackknife_relative_se"].iloc[0]) - 0.0757021193) < 1e-8
+    assert abs(float(scom_rows.loc[scom_rows["mask"] == "legacy_primary", "mask_reest_relative_se"].iloc[0]) - 0.2423169968) < 1e-8
+    assert abs(float(scom_rows.loc[scom_rows["mask"] == "current_paf_matched", "fixed_block_jackknife_relative_se"].iloc[0]) - 0.0700315293) < 1e-8
+    assert abs(float(scom_rows.loc[scom_rows["mask"] == "current_paf_matched", "mask_reest_relative_se"].iloc[0]) - 0.1397632309) < 1e-8
+
+    # Clade-matched lower-census comparator.
+    clm = pd.read_csv(OUT / "stage1_clade_matched_null.tsv", sep="\t")
+    assert len(clm) == 2
+    for _, cr in clm.iterrows():
+        df = frames[cr["mask"]]
+        high = df["nc"].to_numpy(float) >= 1e9
+        clades = sorted(df.loc[high, "clade"].dropna().unique())
+        low = ((df["nc"].to_numpy(float) >= 1e7) & (df["nc"].to_numpy(float) < 1e9) &
+               df["clade"].isin(clades).to_numpy())
+        st = _cal_stats(df, low, high)
+        for col in ["n_low", "n_high", "slope_logNc", "low_resid_sd", "high_resid_sd",
+                    "p_le_empirical_trend", "required_sigma_alpha05", "raw_high_sd"]:
+            assert abs(float(st[col]) - float(cr[col])) <= 1e-11, (cr["mask"], col)
+    p_leg = float(clm.loc[clm["mask"] == "legacy_primary", "p_le_empirical_trend"].iloc[0])
+    p_cur = float(clm.loc[clm["mask"] == "current_paf_matched", "p_le_empirical_trend"].iloc[0])
+    assert abs(p_leg - 0.1170596463) < 1e-8
+    assert abs(p_cur - 0.1458179358) < 1e-8
+
+    # Census-source sensitivity.
+    src = pd.read_csv(OUT / "stage1_source_sensitivity.tsv", sep="\t")
+    assert {"lower_matched_high_source_groups",
+            "leave_one_high_source_group_out_lower",
+            "leave_one_lower_source_group_out"}.issubset(set(src["analysis"]))
+    assert src["p_le_empirical_trend"].dropna().between(0, 1).all()
+    src_match = src[src["analysis"] == "lower_matched_high_source_groups"]
+    assert len(src_match) == 2
+    for _, rr in src_match.iterrows():
+        df = frames[rr["mask"]]
+        high = df["nc"].to_numpy(float) >= 1e9
+        groups = sorted(df.loc[high, "census_source_group"].dropna().unique())
+        low = ((df["nc"].to_numpy(float) >= 1e7) & (df["nc"].to_numpy(float) < 1e9) &
+               df["census_source_group"].isin(groups).to_numpy())
+        st = _cal_stats(df, low, high)
+        assert abs(st["p_le_empirical_trend"] - float(rr["p_le_empirical_trend"])) <= 1e-11
+        assert abs(st["high_resid_sd"] - float(rr["high_resid_sd"])) <= 1e-12
+    assert len(src[src["analysis"] == "leave_one_high_source_group_out_lower"]) >= 6
+    assert len(src[src["analysis"] == "leave_one_lower_source_group_out"]) >= 8
+
+    # Archived census-interval endpoint sensitivity.
+    ints = pd.read_csv(OUT / "stage1_interval_sensitivity.tsv", sep="\t")
+    assert len(ints) == 6
+    assert (ints["n_intervals"] == 89).all()
+    ci = s1.build_census_intervals(g)
+    assert len(ci) == 89
+    rec = ci.set_index("species")
+    for _, ir in ints.iterrows():
+        df = frames[ir["mask"]].copy()
+        matched = df["species"].isin(rec.index).to_numpy()
+        if ir["endpoint"] != "point":
+            df.loc[matched, "nc"] = rec.loc[df.loc[matched, "species"], ir["endpoint"]].to_numpy(float)
+        ncv = df["nc"].to_numpy(float)
+        high = ncv >= 1e9
+        low = (ncv >= 1e7) & (ncv < 1e9)
+        clades = sorted(df.loc[high, "clade"].dropna().unique())
+        low_cl = low & df["clade"].isin(clades).to_numpy()
+        st_all = _cal_stats(df, low, high)
+        st_cl = _cal_stats(df, low_cl, high)
+        assert int(matched.sum()) == int(ir["n_intervals_matched"])
+        assert int(high.sum()) == int(ir["n_high_1e9"])
+        assert abs(st_all["p_le_empirical_trend"] - float(ir["all_lower_p_le_empirical_trend"])) <= 1e-11
+        assert abs(st_cl["p_le_empirical_trend"] - float(ir["clade_matched_p_le_empirical_trend"])) <= 1e-11
+        assert abs(float(np.std(np.log10(df.loc[high, "pi_total"].to_numpy(float)), ddof=1)) -
+                   float(ir["high1e9_log10_sd"])) <= 1e-12
+
+    # Model-relative required-compensation table.
+    rc = pd.read_csv(OUT / "stage1_required_compensation.tsv", sep="\t")
+    assert len(rc) >= 6
+    for _, rr in rc.iterrows():
+        miss = max(0.0, float(rr["lower_resid_sd"]) ** 2 - float(rr["high_resid_sd"]) ** 2)
+        extra = float(np.sqrt(miss))
+        assert abs(miss - float(rr["missing_log10_variance"])) <= 1e-12
+        assert abs(extra - float(rr["required_additional_log10_sd"])) <= 1e-12
+        assert abs(10.0 ** extra - float(rr["multiplicative_factor"])) <= 1e-10
+    assert set(rc["comparator"]) >= {"all_lower_all_clades", "clade_matched_Birds_Fish",
+                                     "source_matched_high_groups"}
+    assert rc["interpretation"].str.contains("not biological calibration").all()
+
+    # Protocol provenance and report claim-boundary checks.
+    prov = json.loads((OUT / "stage1_protocol_provenance.json").read_text())
+    assert "v6_timeline_from_auditor" in prov and "v7_freeze_time_utc" in prov
+    assert "post-inspection" in prov["v6_status"].lower()
+    assert "prospectively" in prov["v7_status"].lower()
+    design = json.loads((OUT / "stage1_design.json").read_text())
+    assert design["revision"] == 7
+    assert "post-inspection" in design["frozen_before"].lower()
+    assert "prospective" in design["frozen_before"].lower()
     report_raw = (ROOT / "docs" / "plateau-effective-sampling-stage1.md").read_text()
     report = " ".join(report_raw.split())
     assert "O(1/(2Ne))" not in report
@@ -347,13 +550,20 @@ def main():
     assert "all nine high-census residuals are negative" in report.lower()
     assert "trend-refit" in report
     assert "does not show compression removed" in report or "not evidence that compression was removed" in report
-    print("stage1 v6 effective-sampling checks PASS")
+    assert "24.23%" in report and "13.98%" in report
+    assert "0.117" in report and "0.146" in report
+    assert "census-source" in report.lower()
+    assert "census-interval" in report.lower() or "89 documented" in report
+    assert "post-inspection" in report.lower()
+    assert "required compensation" in report.lower() or "required-compensation" in report.lower()
+    print("stage1 v7 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,
           "max PSD min eigenvalue:", float(psd.psd_min_eigen.min()))
-    print("current complete cases differing from legacy:", int(audit.loc[audit.complete_case_precision_ok, "diff_any"].sum()),
-          "of", int(audit.complete_case_precision_ok.sum()))
+    print("Scomber mask-reest relative jackknife:",
+          scom_rows[["mask", "fixed_block_jackknife_relative_se", "mask_reest_relative_se"]].to_dict("records"))
+    print("clade-matched p:", clm["p_le_empirical_trend"].tolist())
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# Stage 1 (revision 6): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 7): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,10 +23,21 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 6 is the current frozen protocol
-(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v5 are retained as
-superseded design files). It addresses the audit findings at `3513e22` and keeps
-the earlier `4a85def` corrections:
+audit rejections. Revision 7 is the current frozen protocol
+(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v6 are retained as
+superseded design files), and `stage1_protocol_provenance.json` records the
+protocol history. Revision 6 corrective analyses (current covariates and
+trend-refit bootstrap) were inspected before the revision-6 document was
+written and are therefore documented as **post-inspection** corrective
+analyses, not prospectively frozen confirmatory tests. Two revision-7 scoping
+diagnostics (the Scomber scombrus reclassified-mask jackknife and the
+birds+fish clade-matched comparator) were likewise inspected before the
+revision-7 freeze and are recorded in the provenance file. Revision 7 freezes
+the full sensitivity suite prospectively for the committed rerun: mask
+re-estimation jackknife, clade-matched comparator, census-source sensitivity,
+archived 89-interval endpoint sensitivity and model-relative
+required-compensation summaries. It addresses the audit findings at `3513e22`
+and `8c27c33` and keeps the earlier `4a85def` corrections:
 
 1. Current-PAF precision scaling uses the current core-mask summary for
    `aligned`, `n_win`, `ratio_core`, `ts_core`, `f_core`, `f_fringe` and
@@ -42,12 +53,20 @@ the earlier `4a85def` corrections:
    `stage1_window_pair_precision.tsv`; distinct assembly pairs are not pooled
    into reciprocal-direction technical error. The combined species variance is
    a descriptive conservative proxy, not an established lower bound.
-4. Phylogenetic contrasts now align and name trait vectors explicitly to tree
+4. Phylogenetic contrasts align and name trait vectors explicitly to tree
    tip order; PGLS dispersion uses order-invariant response residuals with an
    input-row reversal check; covariate residuals are diagnosed for systematic
    extrapolation; and the residual bootstrap refits the lower-census trend in
    every replicate. Claims about window counts, individual representativeness
    and the independent neutral-growth comparison are explicitly restricted.
+5. Genomic precision is additionally tested by re-estimating the two-compartment
+   core threshold after every 10 Mb delete-block; the primary spatial HAC
+   precision remains explicitly conditional on the original core mask.
+6. Concentration calibration now includes a birds+fishes clade-matched lower
+   comparator, census-source restriction/leave-one-out sensitivities, archived
+   census-interval endpoint substitutions and model-relative
+   required-compensation diagnostics; none is an independent neutral-growth
+   calibration or a mechanism test.
 
 ## 2. Primary estimator, core masks and multi-pair components
 
@@ -142,6 +161,24 @@ occurs. The fully supported high-census subset is only two species per mask
 *Sardina pilchardus* current), with log10 SD `0.1642`/`0.1690`; because `n=2`,
 this is not a precise group SD.
 
+**Mask-re-estimation sensitivity.** The primary spatial HAC precision and the
+block-jackknife check both condition on the original two-compartment core
+threshold. As a sensitivity (`stage1_mask_reestimation_sensitivity.tsv`), for
+every spatially supported direction we delete each 10 Mb block containing
+original core windows, re-estimate the core threshold on the remaining raw
+windows and recompute `pi_core`; the delete-block jackknife SE is then compared
+with the fixed-mask jackknife. For *Scomber scombrus* the fixed-mask relative
+jackknife SE is `7.57%` legacy and `7.00%` current, rising to `24.23%` legacy
+and `13.98%` current after threshold re-estimation (factors `3.20` and `2.00`).
+Across all 852 spatially supported directions the re-estimated relative SE
+ranges from `0.0063` to `2.5948` (median factor `1.25`, maximum `14.88`), and
+the 22 supported high-census directions include *Sprattus sprattus*
+(re-estimated relative SE `0.1069` legacy/`0.0942` current) and *Sardina
+pilchardus* (`0.0448`/`0.0451`). The reported spatial HAC precision is
+therefore explicitly conditional on the fixed original core mask, and the
+re-estimated jackknife is a descriptive sensitivity, not a replacement primary
+estimator.
+
 ## 4. Concentration, absolute versus log dispersion, and calibration
 
 Log10 `pi_total` SD by bin is legacy `0.446`, `0.350`, `0.442`, `0.384`,
@@ -196,6 +233,37 @@ sensitivity: high-census is dominated by fish (7 fish, 2 birds); legacy
 within-Fish SD `0.1338` (n=7), within-Birds `0.0303` (n=2), leave-one-taxon-out
 range `0.1150-0.1421`; current within-Fish `0.1148`, within-Birds `0.0468`,
 range `0.1138-0.1338`.
+
+**Composition, source and interval sensitivity of the calibration.** The
+exploratory lower-tail probability is materially composition-sensitive.
+Restricting the lower `[1e7,1e9)` comparator to the clades represented at high
+census (Birds and Fish; n=63 lower) changes the `Nc>=1e9` lower-tail
+probabilities from `0.00168` legacy/`0.000691` current to `0.117` legacy/`0.146`
+current, with high residual SD `0.179`/`0.180` and required sigma
+`0.307`/`0.307` (`stage1_clade_matched_null.tsv`). Restricting the lower
+comparator to census source groups represented at high census (n=64) gives
+`p=0.070` legacy/`0.091` current; leaving out one high-census source group at a
+time ranges from `p=0.00119` to `0.109` legacy and `0.000416` to `0.097` current
+(`stage1_source_sensitivity.tsv`). Substituting the archived 89 documented
+census intervals (`stage1_interval_sensitivity.tsv`) leaves high-census
+membership unchanged at 9 species (`Nc>=1e9`) and 5 (`Nc>=1e10`), with
+high-census log10 SD unchanged (`0.1329` legacy/`0.1252` current); all-clade
+`p` ranges from `0.000197` (high endpoints) to `0.0228` (low endpoints) legacy
+and `0.000029` to `0.0198` current, while the clade-matched `p` ranges from
+`0.113` to `0.125` legacy and `0.139` to `0.158` current. Thus the apparent
+strength of the exploratory Gaussian lower-tail calibration depends strongly on
+comparator composition and census endpoints, and cannot be presented as an
+independent neutral-growth test.
+
+`stage1_required_compensation.tsv` reports, under each empirical comparator,
+the model-relative additional log10 dispersion that would be required to match
+the lower comparator: legacy all-clade required additional log10 SD `0.396`
+(multiplicative factor `2.49`) for `Nc>=1e9` and `0.408` (`2.56`) for
+`Nc>=1e10`; current all-clade `0.481` (`3.02`) and `0.491` (`3.10`); clade-
+matched missing SD `0.193` (`1.56`) legacy and `0.178` (`1.51`) current;
+source-matched `0.212` (`1.63`) and `0.197` (`1.57`). These are descriptive
+variance-compensation summaries under the empirical comparator, not biological
+calibration, genealogical replication or mechanism evidence.
 
 ## 5. Measurement variance: what is and is not established
 
@@ -292,30 +360,39 @@ calibration.
 
 ## 8. Validation, reproducibility and claim boundaries
 
-`analysis/plateau_effective_sampling_checks.py` passes: all 20 concentration
-groups recompute; 511 primary rows reconstruct within `4.95e-12`; core-sum
-consistency `3.47e-18`; two independent block-jackknife algebra paths agree to
-`1.06e-21`; every finite `B_eff` is positive and `<= n_core_windows_used`; no
-insufficient-support direction has a finite `B_eff`; all 22 supported
-high-census directions were independently recomputed at 5/10/20 Mb with
-positive HAC variance/DEFF/`B_eff` and no negative design effect; the weighted
-Bartlett kernel PSD check passes for all 22 (minimum largest-sequence
-eigenvalue `2.96e-12`); all 20 measurement rows including `[1e10,inf)` are
-present with pair/direction/within components; all 156 current-mask complete
-cases differ from legacy covariates and match the current summary; all 12
-precision-scaling rows use the corrected current covariates (verified by
-independent OLS); pair-level between-pair variance and within-pair direction
-components recompute for every multi-pair species; PGLS response-residual
-summaries and PIC slopes are verified invariant to reversed input row order;
-PIC outputs use named vectors matched to tree tip order and cover all nine
-high-census taxa; residual bootstrap intervals are trend-refit (fixed-trend
-reference columns retained); covariate high-residual diagnostic columns verify
-9/9 negative residuals and census-explained residual variance; and
-rejection-scope classifications are populated. Earlier raw Toeplitz spatial
-covariance, disabled assertions, zero-core count error, legacy-covariate
-current frame, unnamed PIC vectors, order-dependent normalized PGLS residuals,
-fixed-trend bootstrap intervals, compressed covariate interpretation and
-lower-bound wording are retired.
+`analysis/plateau_effective_sampling_checks.py` passes: input directories are
+verified (1,053 legacy and 1,050 current `.win` files, with staging/dependency
+instructions in the README); all 20 concentration groups recompute; 511 primary
+rows reconstruct within `4.95e-12`; core-sum consistency `3.47e-18`; two
+independent block-jackknife algebra paths agree to `1.06e-21`; every finite
+`B_eff` is positive and `<= n_core_windows_used`; no insufficient-support
+direction has a finite `B_eff`; all 22 supported high-census directions were
+independently recomputed at 5/10/20 Mb with positive HAC variance/DEFF/`B_eff`
+and no negative design effect; the weighted Bartlett kernel PSD check passes
+for all 22 (minimum largest-sequence eigenvalue `2.96e-12`); fixed-mask and
+reclassified-mask block jackknife sensitivity reproduces the Scomber scombrus
+values (`7.57% -> 24.23%` legacy, `7.00% -> 13.98%` current); all 20
+measurement rows including `[1e10,inf)` are present with pair/direction/within
+components; all 156 current-mask complete cases differ from legacy covariates
+and match the current summary; all 12 precision-scaling rows use the corrected
+current covariates (verified by independent OLS); pair-level between-pair
+variance and within-pair direction components recompute for every multi-pair
+species; PGLS response-residual summaries and PIC slopes are verified invariant
+to reversed input row order; PIC outputs use named vectors matched to tree tip
+order and cover all nine high-census taxa; residual bootstrap intervals are
+trend-refit (fixed-trend reference columns retained); covariate high-residual
+diagnostic columns verify 9/9 negative residuals and census-explained residual
+variance; clade-matched, census-source and 89-interval endpoint sensitivities
+and model-relative required-compensation rows recompute independently; the
+protocol provenance file records post-inspection v6 corrective analyses and the
+prospective v7 freeze; and rejection-scope classifications are populated. The
+independent neutral-growth comparison remains deferred and no claim of
+genealogical replication, required biological compensation or mechanism
+discrimination is made. Earlier raw Toeplitz spatial covariance, disabled
+assertions, zero-core count error, legacy-covariate current frame, unnamed PIC
+vectors, order-dependent normalized PGLS residuals, fixed-trend bootstrap
+intervals, compressed covariate interpretation and lower-bound wording are
+retired.
 
 Run:
 
@@ -325,7 +402,9 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 6; superseded v1-v5 retained). Outputs and README are under
+(revision 7; superseded v1-v6 retained; provenance in
+`stage1_protocol_provenance.json`). Outputs and README (including input-staging
+and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
 `analysis/plateau_effective_phylogeny.R`; discovery note:
 `.pi/dialectic/runs/d-20261226T173537-aa575a53/discoveries/stage-1.md`. No

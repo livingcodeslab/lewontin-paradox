@@ -27,6 +27,10 @@ import plateau_joint as s2
 
 OUT = ROOT / "analysis" / "plateau_effective_sampling"
 OUT.mkdir(parents=True, exist_ok=True)
+LEGACY_WINDOW_DIR = Path(os.environ.get(
+    "VGP_LEGACY_WINDOWS", str(ROOT / "results" / "vgp500" / "v1" / "windowed_1mb")))
+CURRENT_WINDOW_DIR = Path(os.environ.get(
+    "VGP_CURRENT_WINDOWS", str(ROOT / "results" / "vgp500" / "v1" / "tract_work" / "windows")))
 COLS = ["seq", "start", "end", "aligned", "AT", "CG", "AG", "CT", "AC", "GT",
         "cpg", "cpgAT", "cpgCG"]
 MISMATCH_COLS = ["AT", "CG", "AG", "CT", "AC", "GT"]
@@ -187,6 +191,67 @@ def _spatial_stats(core: pd.DataFrame) -> dict:
                log10_var_dir=out["log10_var_dir_L10"])
     return out
 
+def _mask_reestimated_jackknife(raw: pd.DataFrame, core: pd.DataFrame,
+                                fixed_se: float, block_mb: int = 10) -> dict:
+    """10 Mb delete-block jackknife with the core threshold re-estimated per deletion.
+
+    Blocks are the original core-containing (sequence, 10 Mb block) units.
+    Deleting a block removes all raw windows in that sequence/block, re-runs
+    the exact two-compartment core rule on the remaining raw windows, and
+    recomputes pi_core.  This is a descriptive mask-selection sensitivity; the
+    primary spatial HAC precision remains conditional on the original mask.
+    """
+    nan = np.nan
+    out = dict(mask_reest_n_blocks=0, mask_reest_n_finite_blocks=0,
+               mask_reest_jackknife_se=nan, mask_reest_relative_se=nan,
+               fixed_block_jackknife_relative_se=(float(fixed_se) / float(core["mm"].sum() / core["aligned"].sum())
+                                                  if len(core) and core["aligned"].sum() > 0 and np.isfinite(fixed_se) else nan),
+               mask_reest_factor=nan)
+    if len(core) == 0 or len(raw) == 0:
+        return out
+    raw2 = raw.copy()
+    raw2["block"] = np.floor(raw2["start"].to_numpy(float) / (block_mb * 1_000_000.0)).astype(np.int64)
+    core2 = core.copy()
+    core2["block"] = np.floor(core2["start"].to_numpy(float) / (block_mb * 1_000_000.0)).astype(np.int64)
+    blocks = sorted(set(zip(core2["seq"].astype(str), core2["block"].astype(int))))
+    B = len(blocks)
+    out["mask_reest_n_blocks"] = int(B)
+    p0 = float(core["mm"].sum() / core["aligned"].sum())
+    if B < 2 or not np.isfinite(p0) or p0 <= 0:
+        return out
+    seq_arr = raw2["seq"].astype(str).to_numpy()
+    blk_arr = raw2["block"].to_numpy()
+    aligned = raw2["aligned"].to_numpy(float)
+    mm = raw2["mm"].to_numpy(float)
+    dens = mm / np.maximum(1.0, aligned)
+    good = aligned > 10000
+    vals = []
+    for seq, blk in blocks:
+        keep = ~((seq_arr == seq) & (blk_arr == blk))
+        good_rem = keep & good
+        if not np.any(good_rem):
+            vals.append(np.nan)
+            continue
+        d0 = float(np.median(dens[good_rem]))
+        sel = keep & np.isfinite(dens) & (dens <= 2.0 * d0) & (aligned > 0)
+        denom = float(aligned[sel].sum())
+        vals.append(float(mm[sel].sum() / denom) if denom > 0 else np.nan)
+    arr = np.asarray(vals, float)
+    fin = arr[np.isfinite(arr)]
+    out["mask_reest_n_finite_blocks"] = int(len(fin))
+    if len(fin) < 2:
+        return out
+    var_j = float((len(fin) - 1) / len(fin) * np.sum((fin - np.mean(fin)) ** 2))
+    se = float(np.sqrt(max(0.0, var_j)))
+    rel = se / p0
+    fixed_rel = out["fixed_block_jackknife_relative_se"]
+    out["mask_reest_jackknife_se"] = se
+    out["mask_reest_relative_se"] = float(rel)
+    out["mask_reest_factor"] = (float(rel / fixed_rel)
+                                if np.isfinite(fixed_rel) and fixed_rel > 0 else nan)
+    return out
+
+
 def _block_jackknife_check(core: pd.DataFrame, block_mb: int = 10) -> dict:
     d = core[core["aligned"] > 0].copy()
     if len(d) == 0:
@@ -239,6 +304,15 @@ def _species_window_task(task):
             st = _spatial_stats(core)
             jk = _block_jackknife_check(core)
             st.update(jk)
+            if st["spatial_status"] == "ok":
+                mr = _mask_reestimated_jackknife(raw, core, jk["block_jackknife_se"])
+            else:
+                mr = dict(mask_reest_n_blocks=0, mask_reest_n_finite_blocks=0,
+                          mask_reest_jackknife_se=np.nan,
+                          mask_reest_relative_se=np.nan,
+                          fixed_block_jackknife_relative_se=np.nan,
+                          mask_reest_factor=np.nan)
+            st.update(mr)
             st.update(mask=mask, species=sp, pair_id=pair_id, window_file=path)
             direction_rows.append(st)
             if np.isfinite(st["pi_core_dir"]):
@@ -255,6 +329,10 @@ def _species_window_task(task):
                         n_supported_lags=0, lag1_pair_fraction=np.nan,
                         block_jackknife_se=np.nan, block_jackknife_error=0.0,
                         n_core_blocks=0,
+                        mask_reest_n_blocks=0, mask_reest_n_finite_blocks=0,
+                        mask_reest_jackknife_se=np.nan, mask_reest_relative_se=np.nan,
+                        fixed_block_jackknife_relative_se=np.nan,
+                        mask_reest_factor=np.nan,
                         **{f"pair_count_lag{l}": 0 for l in SPATIAL_LAGS})
             for L in LAG_RANGES:
                 base.update({f"wRw_L{L}": np.nan, f"deff_L{L}": np.nan,
@@ -285,6 +363,9 @@ def _species_window_task(task):
                        within_pair_direction_range_max=np.nan,
                        max_block_jackknife_error=0.0,
                        max_core_sum_error=np.nan, min_core_pair_count=0,
+                       mask_reest_relative_se_max=np.nan,
+                       fixed_block_jackknife_relative_se_max=np.nan,
+                       mask_reest_factor_max=np.nan,
                        pair_summary_json="[]")
         return species, [], direction_rows
     p_mean = float(np.mean(pi_dirs))
@@ -381,9 +462,18 @@ def _species_window_task(task):
                             if len(pair_means_all) >= 2 else 0.0)
         proxy_var = within_var + direction_var + between_pair_var
         se_total = float(np.sqrt(max(0.0, proxy_var)))
+        mr_rels = [float(r["mask_reest_relative_se"]) for r in ok_rows
+                   if np.isfinite(r.get("mask_reest_relative_se", np.nan))]
+        fixed_rels = [float(r["fixed_block_jackknife_relative_se"]) for r in ok_rows
+                      if np.isfinite(r.get("fixed_block_jackknife_relative_se", np.nan))]
+        mr_factors = [float(r["mask_reest_factor"]) for r in ok_rows
+                      if np.isfinite(r.get("mask_reest_factor", np.nan))]
         species.update(
             b_eff_min=float(min(b_effs)), b_eff_mean=float(np.mean(b_effs)),
             deff_min=float(min(deffs)), deff_mean=float(np.mean(deffs)),
+            mask_reest_relative_se_max=float(max(mr_rels)) if mr_rels else np.nan,
+            fixed_block_jackknife_relative_se_max=float(max(fixed_rels)) if fixed_rels else np.nan,
+            mask_reest_factor_max=float(max(mr_factors)) if mr_factors else np.nan,
             se_within_component=float(np.sqrt(max(0.0, within_var))),
             direction_se_component=float(np.sqrt(max(0.0, direction_var))),
             between_pair_se_component=float(np.sqrt(max(0.0, between_pair_var))),
@@ -403,7 +493,10 @@ def _species_window_task(task):
                        relative_se_total=np.nan, log10_var_total=np.nan,
                        log10_var_within=np.nan, log10_var_direction=np.nan,
                        log10_var_between_pair=np.nan,
-                       within_pair_direction_range_max=np.nan)
+                       within_pair_direction_range_max=np.nan,
+                       mask_reest_relative_se_max=np.nan,
+                       fixed_block_jackknife_relative_se_max=np.nan,
+                       mask_reest_factor_max=np.nan)
     return species, pair_rows, direction_rows
 
 def _candidate_map(species_set, windows_dir: Path, qc: pd.DataFrame):
@@ -634,6 +727,162 @@ def _null_concentration(g, gc):
                            var_ratio_residual_ci_high_trend_fixed=float(np.nanquantile(rres_fixed, 0.975)),
                            residual_bootstrap_trend="lower_census_trend_refit_each_resample")
             rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def _trend_fit_stats(df: pd.DataFrame, low_mask: np.ndarray, high_mask: np.ndarray) -> dict:
+    """Fit empirical lower-census linear trend and high-group residual diagnostics."""
+    x = np.log10(df["nc"].to_numpy(float))
+    y = np.log10(df["pi_total"].to_numpy(float))
+    low_mask = np.asarray(low_mask, bool)
+    high_mask = np.asarray(high_mask, bool)
+    if low_mask.sum() < 3 or high_mask.sum() < 2:
+        return dict(n_low=int(low_mask.sum()), n_high=int(high_mask.sum()),
+                    slope_logNc=np.nan, intercept=np.nan,
+                    low_resid_sd=np.nan, high_resid_sd=np.nan,
+                    p_le_empirical_trend=np.nan,
+                    required_sigma_alpha05=np.nan,
+                    raw_high_sd=(float(np.std(y[high_mask], ddof=1))
+                                 if high_mask.sum() > 1 else np.nan))
+    a, b, low_res = _linear_fit(x[low_mask], y[low_mask])
+    high_res = y[high_mask] - (a + b * x[high_mask])
+    s_lo = float(np.std(low_res, ddof=1))
+    s_hi = float(np.std(high_res, ddof=1))
+    dfree = int(high_mask.sum()) - 1
+    p = (float(chi2.cdf(dfree * s_hi * s_hi / (s_lo * s_lo), dfree))
+         if dfree > 0 and s_lo > 0 and np.isfinite(s_hi) else np.nan)
+    req = (float(s_hi * np.sqrt(dfree / chi2.ppf(0.05, dfree)))
+           if dfree > 0 and np.isfinite(s_hi) else np.nan)
+    return dict(n_low=int(low_mask.sum()), n_high=int(high_mask.sum()),
+                slope_logNc=float(b), intercept=float(a),
+                low_resid_sd=s_lo, high_resid_sd=s_hi,
+                p_le_empirical_trend=p, required_sigma_alpha05=req,
+                raw_high_sd=float(np.std(y[high_mask], ddof=1)))
+
+
+def _clade_matched_null(g, gc):
+    rows = []
+    for mask, df in (("legacy_primary", g), ("current_paf_matched", gc)):
+        high = df["nc"].to_numpy(float) >= 1e9
+        clades = sorted(df.loc[high, "clade"].dropna().unique())
+        low = ((df["nc"].to_numpy(float) >= 1e7) &
+               (df["nc"].to_numpy(float) < 1e9) &
+               df["clade"].isin(clades).to_numpy())
+        st = _trend_fit_stats(df, low, high)
+        rows.append(dict(mask=mask, comparator="clade_matched_Birds_Fish",
+                         clades="|".join(clades), **st,
+                         note="lower [1e7,1e9) restricted to clades represented at high census; exploratory model-relative calibration"))
+    return pd.DataFrame(rows)
+
+
+def _source_sensitivity(g, gc):
+    rows = []
+    for mask, df in (("legacy_primary", g), ("current_paf_matched", gc)):
+        high = df["nc"].to_numpy(float) >= 1e9
+        low_all = ((df["nc"].to_numpy(float) >= 1e7) &
+                   (df["nc"].to_numpy(float) < 1e9))
+        high_groups = sorted(df.loc[high, "census_source_group"].dropna().unique())
+        counts = df.loc[high, "census_source_group"].value_counts().to_dict()
+        low_match = low_all & df["census_source_group"].isin(high_groups).to_numpy()
+        st = _trend_fit_stats(df, low_match, high)
+        rows.append(dict(mask=mask, analysis="lower_matched_high_source_groups",
+                         excluded_source_group="", source_groups="|".join(high_groups),
+                         high_source_counts=json.dumps(counts, sort_keys=True), **st,
+                         note="lower [1e7,1e9) restricted to census source groups represented at high census; exploratory"))
+        for grp in high_groups:
+            low_ex = low_all & (df["census_source_group"].to_numpy() != grp)
+            st2 = _trend_fit_stats(df, low_ex, high)
+            rows.append(dict(mask=mask, analysis="leave_one_high_source_group_out_lower",
+                             excluded_source_group=grp,
+                             source_groups="|".join(high_groups),
+                             high_source_counts=json.dumps(counts, sort_keys=True), **st2,
+                             note="lower comparator leaves out one high-census source group; exploratory"))
+        for grp in sorted(df.loc[low_all, "census_source_group"].dropna().unique()):
+            low_ex = low_all & (df["census_source_group"].to_numpy() != grp)
+            st2 = _trend_fit_stats(df, low_ex, high)
+            rows.append(dict(mask=mask, analysis="leave_one_lower_source_group_out",
+                             excluded_source_group=grp,
+                             source_groups="|".join(high_groups),
+                             high_source_counts=json.dumps(counts, sort_keys=True), **st2,
+                             note="lower comparator leaves out one lower source group; exploratory"))
+    return pd.DataFrame(rows)
+
+
+def _interval_sensitivity(g, gc):
+    intervals = s1.build_census_intervals(g)
+    rec = intervals.set_index("species")
+    rows = []
+    for mask, df0 in (("legacy_primary", g), ("current_paf_matched", gc)):
+        point_high = df0["nc"].to_numpy(float) >= 1e9
+        point_high10 = df0["nc"].to_numpy(float) >= 1e10
+        for endpoint in ("point", "low", "high"):
+            df = df0.copy()
+            matched = df["species"].isin(rec.index).to_numpy()
+            if endpoint != "point" and matched.any():
+                vals = rec.loc[df.loc[matched, "species"], endpoint].to_numpy(float)
+                df.loc[matched, "nc"] = vals
+            ncv = df["nc"].to_numpy(float)
+            high = ncv >= 1e9
+            high10 = ncv >= 1e10
+            low = (ncv >= 1e7) & (ncv < 1e9)
+            st_all = _trend_fit_stats(df, low, high)
+            clades = sorted(df.loc[high, "clade"].dropna().unique())
+            low_clade = low & df["clade"].isin(clades).to_numpy()
+            st_clade = _trend_fit_stats(df, low_clade, high)
+            lp = np.log10(df["pi_total"].to_numpy(float))
+            rows.append(dict(
+                mask=mask, endpoint=endpoint, n=int(len(df)),
+                n_intervals=int(len(intervals)),
+                n_intervals_matched=int(matched.sum()),
+                n_high_1e9=int(high.sum()), n_high_1e10=int(high10.sum()),
+                n_high_membership_changed_1e9=int(np.sum(high != point_high)),
+                n_high_membership_changed_1e10=int(np.sum(high10 != point_high10)),
+                high1e9_log10_sd=(float(np.std(lp[high], ddof=1)) if high.sum() > 1 else np.nan),
+                high1e10_log10_sd=(float(np.std(lp[high10], ddof=1)) if high10.sum() > 1 else np.nan),
+                n_lower_all=int(low.sum()), n_lower_clade_matched=int(low_clade.sum()),
+                all_lower_slope_logNc=st_all["slope_logNc"],
+                all_lower_low_resid_sd=st_all["low_resid_sd"],
+                all_lower_high_resid_sd=st_all["high_resid_sd"],
+                all_lower_p_le_empirical_trend=st_all["p_le_empirical_trend"],
+                all_lower_required_sigma_alpha05=st_all["required_sigma_alpha05"],
+                clade_matched_low_resid_sd=st_clade["low_resid_sd"],
+                clade_matched_high_resid_sd=st_clade["high_resid_sd"],
+                clade_matched_p_le_empirical_trend=st_clade["p_le_empirical_trend"],
+                clade_matched_required_sigma_alpha05=st_clade["required_sigma_alpha05"],
+                note="documented 89-interval endpoint substitution; exploratory sensitivity, not a causal census correction"))
+    return pd.DataFrame(rows), intervals
+
+
+def _required_compensation(null, clade_matched, source):
+    rows = []
+    def add(mask, comparator, n_low, n_high, low_sd, high_sd, p, req):
+        if not np.isfinite(low_sd) or not np.isfinite(high_sd):
+            return
+        missing_var = max(0.0, float(low_sd) ** 2 - float(high_sd) ** 2)
+        extra_sd = float(np.sqrt(missing_var))
+        rows.append(dict(
+            mask=mask, comparator=comparator, n_low=int(n_low), n_high=int(n_high),
+            lower_resid_sd=float(low_sd), high_resid_sd=float(high_sd),
+            variance_ratio_high_low=(float(high_sd) ** 2 / float(low_sd) ** 2
+                                     if float(low_sd) > 0 else np.nan),
+            p_le_empirical_trend=float(p) if np.isfinite(p) else np.nan,
+            required_sigma_alpha05=float(req) if np.isfinite(req) else np.nan,
+            missing_log10_variance=missing_var,
+            required_additional_log10_sd=extra_sd,
+            multiplicative_factor=float(10.0 ** extra_sd),
+            interpretation="model-relative additional log10 dispersion needed to match the empirical lower comparator; not biological calibration or mechanism evidence"))
+    for _, r in null.iterrows():
+        add(r["mask"], "all_lower_all_clades", r["n_low"], r["n"],
+            r["low_residual_sd"], r["high_residual_sd"],
+            r["p_le_empirical_trend"], r["required_sigma_empirical_alpha05"])
+    for _, r in clade_matched.iterrows():
+        add(r["mask"], "clade_matched_Birds_Fish", r["n_low"], r["n_high"],
+            r["low_resid_sd"], r["high_resid_sd"],
+            r["p_le_empirical_trend"], r["required_sigma_alpha05"])
+    for _, r in source[source["analysis"] == "lower_matched_high_source_groups"].iterrows():
+        add(r["mask"], "source_matched_high_groups", r["n_low"], r["n_high"],
+            r["low_resid_sd"], r["high_resid_sd"],
+            r["p_le_empirical_trend"], r["required_sigma_alpha05"])
     return pd.DataFrame(rows)
 
 
@@ -901,7 +1150,7 @@ def _rejection_scope(null, hc):
     b_cur = boot[(boot["mask"] == "current_paf_matched") & (boot["split"] == "full_sample")].iloc[0]
     rows = [
         dict(claim="empirical high-census concentration and common upper edge",
-             source="Stage 1 v6 / Stage 3 / Stage 4 descriptive data",
+             source="Stage 1 v7 / Stage 3 / Stage 4 descriptive data",
              evidence=(f"Primary census rows n=256 legacy / n=255 current; Nc>=1e9: 9 legacy, 9 current; "
                        f"Nc>=1e10: 5 legacy, 5 current; concentration and null diagnostics in stage1 outputs; "
                        "sample maximum treated only descriptively"),
@@ -923,7 +1172,7 @@ def _rejection_scope(null, hc):
                        "coverage leave exact asymptote and variance law unidentified; prior rejections constrain specific models"),
              classification="not_identified"),
         dict(claim="biological or causal mechanism",
-             source="Stage 3/4 model-relative diagnostics and Stage 1 v6 phylogenetic/covariate sensitivities",
+             source="Stage 3/4 model-relative diagnostics and Stage 1 v7 phylogenetic/covariate/composition/interval sensitivities",
              evidence=("observational covariance, clade/covariate proxies and empirical lower-census trend are not an independent "
                        "mutation/demography/phylogenetic mechanism test; all nine high-census covariate-model residuals are negative "
                        "with census explaining most residual variance, indicating systematic extrapolation rather than removal of compression; "
@@ -994,8 +1243,8 @@ def main():
     # 1. Core direction-averaged precision tasks.
     tasks = []
     for mask, df, ddir in (
-        ("legacy_primary", g, ROOT / "results/vgp500/v1/windowed_1mb"),
-        ("current_paf_matched", gc, ROOT / "results/vgp500/v1/tract_work/windows"),
+        ("legacy_primary", g, LEGACY_WINDOW_DIR),
+        ("current_paf_matched", gc, CURRENT_WINDOW_DIR),
     ):
         cmap = _candidate_map(set(df.species), ddir, qc)
         repp = dict(zip(df.species, df.pi_total))
@@ -1013,6 +1262,22 @@ def main():
     species.to_csv(OUT / "stage1_window_precision.tsv", sep="\t", index=False)
     pairs.to_csv(OUT / "stage1_window_pair_precision.tsv", sep="\t", index=False)
     directions.to_csv(OUT / "stage1_window_direction_precision.tsv", sep="\t", index=False)
+    mask_rows = []
+    for _, r in directions.iterrows():
+        mask_rows.append(dict(
+            mask=r["mask"], species=r["species"], pair_id=r["pair_id"],
+            window_file=r["window_file"], spatial_status=r["spatial_status"],
+            n_core_blocks=r.get("n_core_blocks", np.nan),
+            pi_core_dir=r.get("pi_core_dir", np.nan),
+            fixed_block_jackknife_se=r.get("block_jackknife_se", np.nan),
+            fixed_block_jackknife_relative_se=r.get("fixed_block_jackknife_relative_se", np.nan),
+            mask_reest_n_blocks=r.get("mask_reest_n_blocks", np.nan),
+            mask_reest_n_finite_blocks=r.get("mask_reest_n_finite_blocks", np.nan),
+            mask_reest_jackknife_se=r.get("mask_reest_jackknife_se", np.nan),
+            mask_reest_relative_se=r.get("mask_reest_relative_se", np.nan),
+            mask_reest_factor=r.get("mask_reest_factor", np.nan)))
+    pd.DataFrame(mask_rows).to_csv(OUT / "stage1_mask_reestimation_sensitivity.tsv",
+                                   sep="\t", index=False)
     # Long-format lag-range sensitivity (L=5,10,20 Mb).
     lag_rows = []
     for L in LAG_RANGES:
@@ -1069,6 +1334,9 @@ def main():
                 direction_range=float(p["direction_range"]) if np.isfinite(p["direction_range"]) else np.nan,
                 within_pair_direction_range_max=float(p["within_pair_direction_range_max"]) if np.isfinite(p["within_pair_direction_range_max"]) else np.nan,
                 between_pair_se_component=float(p["between_pair_se_component"]) if np.isfinite(p["between_pair_se_component"]) else np.nan,
+                mask_reest_relative_se_max=float(p["mask_reest_relative_se_max"]) if np.isfinite(p["mask_reest_relative_se_max"]) else np.nan,
+                fixed_block_jackknife_relative_se_max=float(p["fixed_block_jackknife_relative_se_max"]) if np.isfinite(p["fixed_block_jackknife_relative_se_max"]) else np.nan,
+                mask_reest_factor_max=float(p["mask_reest_factor_max"]) if np.isfinite(p["mask_reest_factor_max"]) else np.nan,
                 window_files=p["window_files"]))
     hc = pd.DataFrame(hc_rows)
     hc.to_csv(OUT / "stage1_high_census_taxa.tsv", sep="\t", index=False)
@@ -1111,6 +1379,14 @@ def main():
     measure.to_csv(OUT / "stage1_measurement_variance.tsv", sep="\t", index=False)
     null = _null_concentration(g, gc)
     null.to_csv(OUT / "stage1_null_concentration.tsv", sep="\t", index=False)
+    clade_matched = _clade_matched_null(g, gc)
+    clade_matched.to_csv(OUT / "stage1_clade_matched_null.tsv", sep="\t", index=False)
+    source_sens = _source_sensitivity(g, gc)
+    source_sens.to_csv(OUT / "stage1_source_sensitivity.tsv", sep="\t", index=False)
+    interval_sens, census_intervals = _interval_sensitivity(g, gc)
+    interval_sens.to_csv(OUT / "stage1_interval_sensitivity.tsv", sep="\t", index=False)
+    required_comp = _required_compensation(null, clade_matched, source_sens)
+    required_comp.to_csv(OUT / "stage1_required_compensation.tsv", sep="\t", index=False)
     clade = _clade_sensitivity(g, gc)
     clade.to_csv(OUT / "stage1_clade_sensitivity.tsv", sep="\t", index=False)
     covar = _covariate_sensitivity(g, gc)
@@ -1177,6 +1453,57 @@ def main():
         (cov_model["high_resid_n_negative"] == cov_model["high_resid_n"]).all() and
         cov_model["high_resid_census_r2"].notna().all() and
         (cov_model["high_resid_census_r2"] > 0.8).all())
+    sup_dir = directions[directions["spatial_status"] == "ok"]
+    mask_reest_ok = bool(
+        len(sup_dir) > 0 and
+        sup_dir["mask_reest_relative_se"].notna().all() and
+        (sup_dir["mask_reest_relative_se"] >= 0).all() and
+        (sup_dir["fixed_block_jackknife_relative_se"] > 0).all())
+    def scomber_val(mask, col):
+        q = sup_dir[(sup_dir["mask"] == mask) &
+                    sup_dir["species"].str.startswith("Scomber scombrus")][col]
+        return float(q.iloc[0]) if len(q) else np.nan
+    scomber_mask = {
+        "legacy_fixed_relative_jackknife_se": scomber_val("legacy_primary", "fixed_block_jackknife_relative_se"),
+        "legacy_mask_reestimated_relative_jackknife_se": scomber_val("legacy_primary", "mask_reest_relative_se"),
+        "current_fixed_relative_jackknife_se": scomber_val("current_paf_matched", "fixed_block_jackknife_relative_se"),
+        "current_mask_reestimated_relative_jackknife_se": scomber_val("current_paf_matched", "mask_reest_relative_se")}
+    clade_matched_ok = bool(
+        len(clade_matched) == 2 and
+        clade_matched["n_low"].gt(0).all() and
+        clade_matched["p_le_empirical_trend"].between(0, 1).all() and
+        clade_matched[["low_resid_sd", "high_resid_sd", "required_sigma_alpha05"]].notna().all().all())
+    src_match = source_sens[source_sens["analysis"] == "lower_matched_high_source_groups"]
+    source_ok = bool(
+        len(src_match) == 2 and
+        src_match["p_le_empirical_trend"].between(0, 1).all() and
+        source_sens["p_le_empirical_trend"].dropna().between(0, 1).all() and
+        {"lower_matched_high_source_groups", "leave_one_high_source_group_out_lower",
+         "leave_one_lower_source_group_out"}.issubset(set(source_sens["analysis"])))
+    interval_ok = bool(
+        len(interval_sens) == 6 and
+        (interval_sens["n_intervals"] == 89).all() and
+        interval_sens["n_intervals_matched"].gt(0).all() and
+        interval_sens[["high1e9_log10_sd", "all_lower_p_le_empirical_trend",
+                        "clade_matched_p_le_empirical_trend"]].notna().all().all())
+    comp_ok = bool(
+        len(required_comp) >= 6 and
+        required_comp[["missing_log10_variance", "required_additional_log10_sd",
+                       "multiplicative_factor"]].notna().all().all() and
+        (required_comp["missing_log10_variance"] >= 0).all())
+    prov_path = OUT / "stage1_protocol_provenance.json"
+    prov = json.loads(prov_path.read_text()) if prov_path.exists() else {}
+    provenance_ok = bool(
+        "v6_timeline_from_auditor" in prov and
+        "v7_freeze_time_utc" in prov and
+        "post-inspection" in str(prov.get("v6_status", "")).lower() and
+        "prospectively" in str(prov.get("v7_status", "")).lower())
+    readme_text = (OUT / "README.md").read_text()
+    reproduction_ok = bool(
+        "VGP_LEGACY_WINDOWS" in readme_text and
+        "VGP_CURRENT_WINDOWS" in readme_text and
+        "Input staging" in readme_text and
+        "Requirements" in readme_text)
     val = dict(
         n_primary_legacy=len(g), n_primary_current=len(gc),
         n_species_rows=len(species),
@@ -1234,6 +1561,17 @@ def main():
             (cov_model["high_resid_n_negative"] == cov_model["high_resid_n"]).all()),
         covariate_high_resid_census_r2_min=float(cov_model["high_resid_census_r2"].min()) if len(cov_model) else np.nan,
         covariate_high_resid_means=[float(v) for v in cov_model["high_resid_mean"]] if len(cov_model) else [],
+        mask_reest_supported_rows=int(len(sup_dir)),
+        mask_reest_high_census_supported=int(len(high_dirs)),
+        scomber_mask_reest=scomber_mask,
+        clade_matched_null_rows=len(clade_matched),
+        clade_matched_null_p=[float(v) for v in clade_matched["p_le_empirical_trend"]],
+        source_sensitivity_rows=len(source_sens),
+        source_matched_p=[float(v) for v in src_match["p_le_empirical_trend"]],
+        interval_sensitivity_rows=len(interval_sens),
+        census_interval_count=int(len(census_intervals)),
+        required_compensation_rows=len(required_comp),
+        required_compensation_factors=[float(v) for v in required_comp["multiplicative_factor"]],
         rejection_scope_rows=len(rejection),
     )
     val["passes"] = dict(
@@ -1261,6 +1599,13 @@ def main():
                                 val["current_covariate_complete_cases_differing_from_legacy"] > 0),
         multi_pair_components=bool(len(pairs) > 0 and multi_pair_n > 0),
         phylogeny_complete=bool(phylo_ok),
+        mask_reestimation=bool(mask_reest_ok),
+        clade_matched_null=bool(clade_matched_ok),
+        census_source_sensitivity=bool(source_ok),
+        census_interval_sensitivity=bool(interval_ok),
+        required_compensation=bool(comp_ok),
+        protocol_provenance=bool(provenance_ok),
+        reproduction_instructions=bool(reproduction_ok),
         precision_scaling_complete=bool(len(pscale) > 0 and "n" in pscale.columns),
     )
     (OUT / "stage1_validation.json").write_text(json.dumps(val, indent=2))

@@ -1,0 +1,267 @@
+{
+  "stage": "dialectic-20261226T173537-aa575a53-stage-1",
+  "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
+  "frozen_before": "corrected v6 Stage 1 analysis and outcome computation (audit corrections at 3513e22)",
+  "inputs": {
+    "stage3_commit": "49d44ac",
+    "stage4_commit": "a19a318",
+    "primary_legacy": "analysis/plateau_target.py::load_primary (n=256 primary census >=1e4, all components >0)",
+    "primary_current": "plateau_joint.current_paf_primary(primary_legacy) (matched current-PAF sensitivity; n=255)",
+    "legacy_windows": "results/vgp500/v1/windowed_1mb",
+    "current_windows": "results/vgp500/v1/tract_work/windows",
+    "window_species_map": "results/vgp500/v1/pi_per_pair_qc.tsv",
+    "stage3_report": "docs/plateau-stage3.md",
+    "stage4_report": "docs/plateau-stage4.md",
+    "closure_review": "docs/plateau-closure-review-2026-12-26.md"
+  },
+  "rejection_scope": {
+    "purpose": "separate the empirical concentration phenomenon from specific model/cap/correction rejections and audit procedural rejections",
+    "evidence_sources": [
+      "analysis/plateau_stage3/stage3_near_optimal.tsv",
+      "analysis/plateau_stage3/stage3_k_profiles.tsv",
+      "analysis/plateau_stage3/stage3_bootstrap_summary.tsv",
+      "analysis/plateau_stage4/stage4_decision.json",
+      "analysis/plateau_stage4/stage4_decomposition_summary.tsv",
+      "docs/plateau-stage3.md",
+      "docs/plateau-stage4.md"
+    ],
+    "claims_to_classify": [
+      "empirical high-census concentration and common upper edge",
+      "Stage 3 parametric cap/cap-fraction identification",
+      "Stage 4 conditional share-slope predictive correction",
+      "finite-range compression versus universal asymptotic ceiling",
+      "biological/causal mechanism"
+    ],
+    "rule": "classify as rejected/weakly identified/not tested/descriptive-supported using the frozen audited summaries; no new model fitting in this table"
+  },
+  "empirical_concentration": {
+    "response": "pi_total on original scale; primary concentration summaries use log10(pi_total) per species",
+    "masks": [
+      "legacy_primary",
+      "current_paf_matched"
+    ],
+    "nonoverlapping_census_bins": [
+      {
+        "low": 10000.0,
+        "high": 1000000.0
+      },
+      {
+        "low": 1000000.0,
+        "high": 10000000.0
+      },
+      {
+        "low": 10000000.0,
+        "high": 100000000.0
+      },
+      {
+        "low": 100000000.0,
+        "high": 1000000000.0
+      },
+      {
+        "low": 1000000000.0,
+        "high": 10000000000.0
+      },
+      {
+        "low": 10000000000.0,
+        "high": null
+      }
+    ],
+    "cumulative_census_thresholds": [
+      10000000.0,
+      100000000.0,
+      1000000000.0,
+      10000000000.0
+    ],
+    "summaries": [
+      "n",
+      "mean",
+      "sd",
+      "iqr",
+      "mad",
+      "min",
+      "max",
+      "range",
+      "max_over_min"
+    ],
+    "small_group_rule": "report n and all summaries without dropping groups; mark n<10 exploratory",
+    "high_census_table": "all species with Nc>=1e9 for each mask, with pi_total, pi_ch, pi_co, clade, Nc and window-precision metrics",
+    "upper_edge_check": "maximum pi_total and high-census range compared with lower-census groups; descriptive only, no fitted envelope",
+    "absolute_relative_interpretation": {
+      "metrics": [
+        "pi_total mean",
+        "pi_total sd",
+        "pi_total cv=sd/mean",
+        "log10 sd",
+        "log10 range",
+        "pi max/mean"
+      ],
+      "requirement": "report both log-scale compression and absolute-scale dispersion/CV; interpret the distinction explicitly because absolute SD may change little while relative dispersion contracts",
+      "upper_edge_rule": "the sample maximum is descriptive only and must not be used as a tautological test of a common upper edge; no observation_exceeds_maximum argument"
+    },
+    "upper_edge_rule": "sample maximum is descriptive only; no tautological exceeds-maximum inference"
+  },
+  "genomic_sampling": {
+    "window_format": "tab-delimited .win columns seq,start,end,aligned,AT,CG,AG,CT,AC,GT,cpg,cpgAT,cpgCG; mm=AT+CG+AG+CT+AC+GT",
+    "direction_files": "include all mapped direction files for each primary species, mapped from pi_per_pair_qc pair_id in both alignment directions; do not select a single direction for the primary measurement",
+    "core_classification": "reproduce two_compartment.R/core_mask.py exactly per direction: good windows aligned>10000; d0=median(dens[mm/aligned]) over good; ts0=median(ts=(AG+CT)/mm over dens<=2*d0 and mm>0, fallback 0.5); core=dens<=2*d0; fringe/junk otherwise; pi_core_dir=sum(mm_core)/sum(aligned_core) using all core windows with aligned>0",
+    "primary_estimator": "Stage 3 primary pi_total is the species arithmetic mean of per-direction pi_core; reconstruct and verify abs(mean_d(pi_core_dir)-tabulated pi_total)<=1e-10 for every primary species",
+    "spatial_covariance": {
+      "unit": "core 1 Mb windows after grouping duplicate seq/start-bin rows; h_i=mm_i/aligned_i, w_i=aligned_i/sum(aligned), p_dir=sum(w_i h_i)",
+      "lag_definition": "for pairs of core windows on the same seq with start-bin difference exactly l Mb (l=1..20), record pair count and weighted residual product sum_l=sum_{pairs} w_i w_j (h_i-p_dir)(h_j-p_dir)",
+      "weighted_hac_estimator": "Var_dir(L)=sum_i w_i^2 (h_i-p_dir)^2 + 2*sum_{l=1..L} k_l * sum_{pairs at lag l} w_i w_j (h_i-p_dir)(h_j-p_dir), with Bartlett kernel k_l=1-l/(L+1); zero beyond L. This is x^T K x with K=(k_{bin_i-bin_j}) o (w w^T), a Schur product of the positive-semidefinite Fejer (Bartlett) kernel and a rank-one positive-semidefinite weight matrix, hence Var_dir(L)>=0 by construction for every sequence set and every L.",
+      "primary_lag_max_mb": 10,
+      "lag_range_sensitivity_mb": [
+        5,
+        10,
+        20
+      ],
+      "min_pairs_per_lag": 20,
+      "support_rule": "A lag among 1..10 is supported if same-sequence pair count >=20. Direction spatial_status=ok only if >=5 lags among 1..10 are supported and lag1 pair count/n_core_bins_used >=0.20; otherwise insufficient_spatial_support. Unsupported directions receive no B_eff or HAC inference. Lag-range sensitivity applies the same supported-direction classification using L=5,10,20 (pair products available through 20 Mb).",
+      "design_effect": "DEFF=Var_dir(L)/Var_ind with Var_ind=sum_i w_i^2 (h_i-p_dir)^2; var_w=sum_i w_i (h_i-p_dir)^2; B_eff=min(n_core_bins_used, 1/(Var_dir(L)/var_w)); both are positive when Var_dir(L)>0 because the Bartlett kernel HAC quadratic form is PSD",
+      "direction_se": "SE_dir=sqrt(Var_dir(L))",
+      "psd_validation": "construct the weighted Bartlett kernel matrix K on the largest core sequence of each supported high-census direction and verify minimum eigenvalue >= -1e-10; record minimum eigenvalue in validation/check output",
+      "lag_range_rule": "report DEFF/B_eff/SE for L=5,10,20 Mb; all supported high-census directions must have finite positive variance and positive DEFF/B_eff at 20 Mb; no negative design effect permitted",
+      "direction_exclusion_rule": "directions with zero core windows or no estimable core are excluded from reconstructed direction mean; record core_estimable flag",
+      "support_consequence": "fragmented assemblies failing support are never assigned effective counts; full-support and partial-support species remain separated",
+      "lag_range_sensitivity": "compute and report DEFF/B_eff/SE_dir for L=5,10,20 Mb; primary precision fields use L=10; all directions retain the same spatial support classification based on 1..10 Mb support rule; L=20 draws pair products through 20 Mb",
+      "sampling_interpretation": "B_eff is an effective number of 1 Mb core-window units under the spatial HAC variance model. It is a precision weight for spatial autocorrelation, not an estimated number of independent genealogies or ancestral histories and not an individual-representativeness correction. Spatial covariance across chromosomes and long-range genealogical correlation remain unmodeled; single-individual deviation from species mean is unidentified and is not assigned a formula or subtracted."
+    },
+    "mapping_coverage": "report mapped/present status and spatial support failure counts per mask",
+    "measurement_variance_correction": {
+      "observed_log_variance": "sample variance of log10(pi_total) within each census group (ddof=1), all bins and cumulative thresholds including [1e10,inf)",
+      "full_support": "mean measurement variance among species with precision_status=ok; report latent SD only when full-support coverage>=0.70",
+      "partial_sensitivity": "partial-support sensitivity is descriptive only, not a lower bound and never used to claim actual measurement variance is small; full-support latent SD only when coverage>=0.70",
+      "open_ended_bins": "all 20 groups must appear",
+      "multi_pair_components": {
+        "assembly_pair_grouping": "group estimable directions by accession pair_id from pi_per_pair_qc; reciprocal directions within one pair share a genome; distinct pair_ids are distinct assembly pairs, not reciprocal technical repeats",
+        "pair_level": "for each pair record pair mean pi, n estimable/ok directions, within-pair genomic variance=max supported direction SE_dir^2, and within-pair direction half-range squared",
+        "species_level_proxy": "describe components separately: max supported direction variance, max within-pair direction half-range squared, and between-pair sample variance of pair means (ddof=1, 0 for one pair). The combined se_total is a descriptive conservative proxy, not an established lower bound on measurement variance.",
+        "outputs": [
+          "stage1_window_pair_precision.tsv"
+        ]
+      }
+    },
+    "current_mask_covariates": {
+      "requirement": "current_paf_matched analyses must use current core-mask species summaries for aligned, n_win, ratio_core, ts_core, f_core, f_fringe, f_junk and related genome-structure covariates, not legacy values",
+      "source": "results/vgp500/v1/swdef_audit/current_core_mask_species_summary.tsv merged on species after constructing current diversity",
+      "validation": "all current-mask complete cases must equal current summary covariate values; report count differing from legacy inputs; precision-scaling coefficients use current covariates"
+    },
+    "biological_comparison": {
+      "available_phylogeny": "results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk with pgls_vgptree_data.tsv / vgp_tree_name_map.tsv; all nine high-census taxa matched by first-two-token key",
+      "phylogenetic_sensitivity": "fit PGLS log10(pi_total)~log10(Nc) and log10(pi_total)~log10(Nc)+log10(mass) with ape Pagel lambda (Brownian fallback if needed) on matched primary taxa; use response residuals (invariant to input row order, verified by reversal) for high-census versus [1e7,1e9) dispersion; compute phylogenetic independent contrasts on the minimum subtree joining the nine high-census taxa with trait vectors explicitly ordered and named by tree tip labels",
+      "map_length_limitation": "aligned sequence length is a genome-length proxy, not genetic map length; no primary-panel genetic map/recombination map or independent historical demography/mutation-rate calibration is available in Stage 1; the independent neutral-growth comparison remains deferred and cannot be established here",
+      "claim_boundary": "phylogenetic and covariate models are exploratory sensitivity analyses and cannot establish compatibility with independently constrained neutral genealogical growth; biological/causal mechanism remains unresolved",
+      "pic_alignment_rule": "Before pic(), subset rows to the subtree tip order, assign names equal to taxon keys, and assert contrast lengths/names match; input row reversal must leave PIC slopes unchanged."
+    }
+  },
+  "concentration_null": {
+    "primary_null_type": "empirical unbounded linear-growth-trend null fit on [1e7,1e9) using log10(pi_total)~log10(Nc): slope, intercept, residual SD; high-group residual SD and lower-tail chi2 probability under lower residual SD; species-bootstrap variance ratio and CIs",
+    "gaussian_sensitivity_grid": {
+      "null_sigma_grid": [
+        0.15,
+        0.25,
+        0.4
+      ],
+      "note": "sensitivity calibration only; not an independently constrained neutral-growth null"
+    },
+    "independent_neutral_null_limitation": "no independent mutation/life-history/demography calibration is available in Stage 1; probabilities are model-relative and exploratory; Stage 2 must construct an independently constrained null",
+    "variance_ratio": "high-group residual variance vs lower [1e7,1e9) residual variance; species bootstrap B=2000 seed 20261233. Raw variance ratio resamples both groups directly. Residual variance ratio resamples both groups and refits the lower-census linear trend in each replicate; fixed-trend residual intervals are retained only as reference columns and are not primary uncertainty intervals.",
+    "bootstrap_trend_rule": "Refit log10(pi)~log10(Nc) on each lower-group bootstrap sample, compute lower residuals on that sample and high residuals using the refitted line and resampled high group, then take variance ratio; report percentile 2.5/97.5 intervals."
+  },
+  "numerical_validation": {
+    "window_consistency": "per-direction reconstructed pi_core equals direct sum; species mean matches primary pi_total <=1e-10",
+    "spatial_covariance": "verify pair counts/lag bounds, supported lags, positive PSD HAC variance, B_eff positive <=n_core_bins_used, DEFF>0; report high-census DEFF and full/partial support counts",
+    "jackknife_identity": "two distinct algebra paths: direct delete-block ratio vs per-direction temporal/core precision independent formula; tolerance 1e-12; plus bootstrap SE consistency",
+    "open_ended_bins": "measurement variance table must contain all bins, including [1e10,inf)",
+    "bootstrap_reproducibility": "fixed seed 20261233",
+    "direction_estimability": "zero-core directions excluded; maximum reconstructed primary error <=1e-10",
+    "effective_count_bound": "assert every finite B_eff <= n_core_windows_used; assert no insufficient direction has finite B_eff",
+    "partial_support": "report full vs partial high-census counts; assert high-census partial status never assigned high B_eff as fully verified",
+    "sensitivity_tables": "clade, covariate, precision-scaling, empirical-trend null and Gaussian sensitivity tables must be present",
+    "current_covariates": "assert all current complete cases use current-summary covariate values; zero legacy aligned/ratio_core/ts_core values in current covariate frame",
+    "spatial_psd": "assert all supported high-census directions pass largest-core-sequence Bartlett-kernel minimum eigenvalue >= -1e-10; assert positive finite variance/DEFF/B_eff for L=5,10,20",
+    "multi_pair_components": "assert pair table includes all multi-pair species; species between-pair variance equals sample variance of pair means; reciprocal direction component is within-pair only",
+    "phylogeny": "assert all nine high-census taxa match phylogeny tips; assert PGA response residual dispersion and PIC slopes are unchanged under reversed input row order; assert PIC trait vectors are explicitly aligned to tree tip order and outputs finite",
+    "report_claims": "assert report does not claim an established lower bound, genetic map length, independent demographic/mutation calibration, or compatibility with independently constrained neutral growth",
+    "bootstrap_trend_refit": "assert primary residual variance-ratio intervals refit the lower-census trend in each resample; fixed-trend reference columns present and labelled conditional",
+    "covariate_interpretation": "assert covariate table reports high-residual mean/median/n-negative/census R2/slope and report does not infer removal of biological compression from residual SD alone",
+    "sampling_interpretation": "assert report states B_eff is effective window count not genealogical replication and does not assert O(1/(2Ne)) individual deviation; independent neutral-growth comparison labelled deferred"
+  },
+  "deliverables": {
+    "analysis_dir": "analysis/plateau_effective_sampling",
+    "script": "analysis/plateau_effective_sampling.py",
+    "checks": "analysis/plateau_effective_sampling_checks.py",
+    "report": "docs/plateau-effective-sampling-stage1.md",
+    "discovery_note": ".pi/dialectic/runs/d-20261226T173537-aa575a53/discoveries/stage-1.md",
+    "outputs": [
+      "stage1_clade_sensitivity.tsv",
+      "stage1_concentration_summary.tsv",
+      "stage1_covariate_sensitivity.tsv",
+      "stage1_current_covariate_audit.tsv",
+      "stage1_design.json",
+      "stage1_design_v4_superseded.json",
+      "stage1_design_v5_superseded.json",
+      "stage1_high_census_taxa.tsv",
+      "stage1_measurement_variance.tsv",
+      "stage1_null_concentration.tsv",
+      "stage1_phylogeny_high_pic.tsv",
+      "stage1_phylogeny_input.tsv",
+      "stage1_phylogeny_sensitivity.tsv",
+      "stage1_precision_scaling.tsv",
+      "stage1_rejection_scope.tsv",
+      "stage1_spatial_psd_checks.tsv",
+      "stage1_validation.json",
+      "stage1_window_direction_precision.tsv",
+      "stage1_window_lag_sensitivity.tsv",
+      "stage1_window_mapping_coverage.tsv",
+      "stage1_window_pair_precision.tsv",
+      "stage1_window_precision.tsv"
+    ]
+  },
+  "decision_rules": {
+    "stage1_nature": "descriptive baseline and frozen sampling/method design; no mechanism favored",
+    "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
+    "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
+  },
+  "revision": 6,
+  "revision_reason": "Auditor at 3513e22 identified: (1) ape::pic received unnamed trait vectors in non-tree order, producing wrong high-census phylogenetic contrasts; (2) nlme Cholesky-normalized PGLS residuals were order-dependent; (3) the covariate-sensitivity interpretation wrongly said mass+clade removed compression when all nine high-census residuals are negative and census explains most of their residual variance; (4) the residual bootstrap held the lower-census trend fixed and understated uncertainty; (5) effective 1 Mb window counts were not distinguished from genealogical replication and the O(1/(2Ne)) single-individual assertion lacked justification. Revision 6 aligns PIC trait vectors to tree tip order by name, uses order-invariant response residuals for PGLS dispersion with reversal checks, adds covariate residual diagnostics and corrects the interpretation to systematic extrapolation/misspecification, refits the lower-census trend in every residual bootstrap replicate (fixed-trend intervals retained only as reference), and restricts claims: B_eff is an effective window count under spatial HAC, not genealogical replication; individual representativeness is unidentified with no O(1/(2Ne)) claim; independent neutral-growth comparison remains deferred.",
+  "covariate_and_clade_sensitivity": {
+    "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
+    "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",
+    "phylogenetic_limitation": "clade/leave-one-out sensitivity plus v6 PGLS (order-invariant response residual dispersion, input-row reversal check) and corrected high-census phylogenetic independent contrasts (named trait vectors aligned explicitly to tree tip order) using the available VGP phylogeny; no independent demographic/mutation calibration available",
+    "covariate_interpretation_rule": "An increased high-census residual SD relative to lower group is not evidence that biological compression was removed if high residuals are systematically negative or explained by census extrapolation; report systematic bias diagnostics and label biological attribution unresolved."
+  },
+  "precision_scaling": {
+    "purpose": "examine dependence of genomic sampling precision on census, genome-aligned-length proxy, mass/clade and mutation-spectrum proxies using species with attained precision_status=ok only; aligned length is NOT genetic map length",
+    "responses": [
+      "log10(relative_se_total)",
+      "log10(b_eff_min)"
+    ],
+    "predictors": [
+      "log10(Nc)",
+      "log10(mean aligned sites)",
+      "log10(mass_g) when available",
+      "clade indicators",
+      "ratio_core and ts_core mutation-spectrum proxies in extended model"
+    ],
+    "models": [
+      "census",
+      "census+genome_length_proxy+mass+clade",
+      "census+genome_length_proxy+mass+clade+mut_spectrum"
+    ],
+    "limitations": "recombination maps and independent historical demography are unavailable for the primary panel; these are calibration diagnostics, not causal models",
+    "current_covariates": "use current core-mask aligned, ratio_core, ts_core, n_win and related covariates for current_paf_matched; report census-only R2 separately for relative SE and effective count B_eff",
+    "reporting_rule": "R2 for census-only effective counts (~0.085) must not be conflated with census-only relative-SE R2; state both explicitly"
+  },
+  "numeric_validation_extra": {
+    "window_consistency": "per-direction reconstructed pi_core equals direct sum; species mean matches primary pi_total <=1e-10",
+    "spatial_covariance": "verify pair counts/lag bounds, supported lags, rho_l in [-0.99,0.99], B_eff positive <=n_core, DEFF>0; report high-census DEFF and full/partial support counts",
+    "jackknife_identity": "two distinct algebra paths: direct delete-block ratio vs per-direction temporal/core precision independent formula; tolerance 1e-12; plus bootstrap SE consistency",
+    "open_ended_bins": "measurement variance table must contain all bins, including [1e10,inf)",
+    "bootstrap_reproducibility": "fixed seed 20261233",
+    "direction_estimability": "zero-core directions excluded; maximum reconstructed primary error <=1e-10",
+    "effective_count_bound": "assert every finite B_eff <= n_core_windows_used; assert no insufficient direction has finite B_eff",
+    "partial_support": "report full vs partial high-census counts; assert high-census partial status never assigned high B_eff as fully verified",
+    "sensitivity_tables": "clade, covariate, precision-scaling, empirical-trend null and Gaussian sensitivity tables must be present"
+  }
+}
