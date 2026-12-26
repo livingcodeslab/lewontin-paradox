@@ -1389,6 +1389,36 @@ def main():
             assert abs(float(rr["max_relative_block_deletion"]) - exp) <= 5e-5
     assert set(bd[bd["census_threshold"] == 1e9]["max_species"]) == {"Scomber scombrus (Atlantic mackerel)"}
 
+    # Neutral-growth recombination/demography grid summary and formula checks.
+    ng = pd.read_csv(OUT / "stage1_neutral_growth_sensitivity.tsv", sep="\t")
+    assert len(ng) == 2160
+    assert set(ng["mask"]) == {"legacy_primary", "current_paf_matched"}
+    assert set(ng["census_threshold"]) == {1e9, 1e10}
+    assert ng[["predicted_genomic_log10_sd", "predicted_total_log10_sd",
+               "lower_tail_p", "observed_log10_sd"]].notna().all().all()
+    assert (ng["predicted_genomic_log10_sd"] > 0).all()
+    assert (ng["lower_tail_p"].between(0, 1)).all()
+    for mask, th in [("legacy_primary", 1e9), ("current_paf_matched", 1e9)]:
+        sub = ng[(ng["mask"] == mask) & (ng["census_threshold"] == th)]
+        assert int(sub["n_high"].iloc[0]) == 9
+        assert abs(float(sub["observed_log10_sd"].iloc[0]) -
+                   float(np.std(np.log10(frames[mask].loc[frames[mask].nc >= 1e9, "pi_total"]), ddof=1))) <= 1e-12
+        assert (sub.loc[sub["alpha"] == 1.0, "lower_tail_p"] < 0.01).all()
+    # Independent formula check for one grid cell.
+    rr = ng.iloc[0]
+    dfm = frames[rr["mask"]]
+    sub = dfm[dfm.nc.to_numpy(float) >= float(rr["census_threshold"])]
+    lnc_sd = float(np.std(np.log10(sub.nc.to_numpy(float)), ddof=1))
+    aligned = pd.to_numeric(sub["aligned"], errors="coerce").to_numpy(float)
+    M = float(rr["recomb_cM_per_Mb"]) * (aligned / 1e6) * 0.01
+    Ne = float(rr["Ne_over_Nc"]) * float(rr["demography_scale"]) * sub.nc.to_numpy(float)
+    G = 1.0 + 4.0 * Ne * M
+    geneal = float(np.nanmedian(1.0 / (np.log(10.0) * np.sqrt(G))))
+    assert abs(geneal - float(rr["predicted_genomic_log10_sd"])) <= 1e-12
+    pred_between = float(np.sqrt((float(rr["alpha"]) * lnc_sd) ** 2 +
+                                 float(rr["sigma_mu_log10"]) ** 2))
+    assert abs(pred_between - float(rr["predicted_between_species_log10_sd"])) <= 1e-12
+
     # Programmatic Stage4 forecast evidence and holdout qualification.
     fe = pd.read_csv(OUT / "stage1_forecast_evidence.tsv", sep="\t")
     assert len(fe) == 16
@@ -1454,12 +1484,18 @@ def main():
     assert "prospectively" in prov["v36_status"].lower()
     assert "prospectively" in prov["v37_status"].lower()
     assert "prospectively" in prov["v38_status"].lower()
-    assert "prospectively" in prov["v39_status"].lower()
+    assert "not prospectively" in prov["v39_status"].lower()
+    assert prov.get("v39_timeline")
+    assert "prospectively" in prov["v40_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline") and prov.get("v25_timeline") and prov.get("v26_timeline")
     assert prov.get("v28_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 39
+    assert design["revision"] == 40
+    assert "supersede" not in design["numerical_validation"]["block_deletion_reconciliation"].lower()
+    assert "Nc>=1e10" in design["numerical_validation"]["block_deletion_reconciliation"]
+    assert "retains rounded 1.09%" in design["numerical_validation"]["block_deletion_reconciliation"]
+    assert "neutral_growth_sensitivity" in design
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1510,7 +1546,10 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 39" in report.lower()
+    assert "revision 40" in report.lower()
+    assert "neutral-growth" in report.lower() and "model-relative" in report.lower()
+    assert "recombination" in report.lower() and "demograph" in report.lower()
+    assert "no independent empirical" in report.lower()
     assert "unavailable" in report.lower() and "finite" in report.lower()
     assert "raw" in report.lower() and "manifest" in report.lower()
     assert "1.0885" in report and "0.9015" in report
@@ -1535,7 +1574,7 @@ def main():
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v39 effective-sampling checks PASS")
+    print("stage1 v40 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

@@ -164,5 +164,17 @@
   "v38_freeze_time_utc": "2026-12-26T21:28:43Z",
   "v38_status": "Revision 38 was prospectively frozen at 2026-12-26T21:28:43Z, executed, and independently audited; auditor identified cohort conflation in block-deletion reconciliation and an adjusted-CV claim without executable calculation.",
   "v39_freeze_time_utc": "2026-12-26T21:35:26Z",
-  "v39_status": "Revision 39 prospectively freezes cohort-specific factual reconciliation (Nc>=1e10 five taxa 1.0885%/0.9015%; Nc>=1e9 nine taxa 1.3962%/1.3437%, Atlantic mackerel), programmatic block-deletion cohort output/check, and narrowing the measurement-proxy claim to log variance only (no adjusted-CV survival claim)."
+  "v39_status": "Revision 39 design was written at 2026-12-26T21:35:26Z after cohort-specific deletion results were obtained at 21:34:57Z; deletion analysis is classified as inspected corrective calculation, not prospectively frozen.",
+  "v39_timeline": [
+    {
+      "time": "2026-12-26T21:34:57Z",
+      "event": "cohort-specific fixed-mask deletion results obtained"
+    },
+    {
+      "time": "2026-12-26T21:35:26Z",
+      "event": "revision 39 design written"
+    }
+  ],
+  "v40_freeze_time_utc": "2026-12-26T21:45:27Z",
+  "v40_status": "Revision 40 prospectively freezes an executable neutral-growth recombination/demographic sensitivity model (census elasticity alpha, recombination rate, Ne/Nc, demographic scale, mutation SD; coalescent G=1+4NeM and genomic precision) with explicit model-relative claims, cohort-specific block-deletion text and corrected chronology/design fields."
 }

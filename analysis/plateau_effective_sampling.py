@@ -1898,6 +1898,56 @@ def _block_deletion_cohorts(primary, directions):
     return pd.DataFrame(rows)
 
 
+def _neutral_growth_sensitivity(primary):
+    """Model-relative neutral-growth recombination/demography sensitivity grid."""
+    alphas = (0.0, 0.1, 0.2, 0.5, 1.0)
+    recomb = (0.1, 1.0, 4.0)
+    ne_ratios = (0.001, 0.01, 1.0)
+    demog = (0.1, 1.0, 10.0)
+    sig_mu = (0.0, 0.05, 0.1, 0.2)
+    rows = []
+    for mask, df in primary.items():
+        for th in (1e9, 1e10):
+            sub = df[df["nc"].to_numpy(float) >= th].copy()
+            if len(sub) < 2:
+                continue
+            nc = sub["nc"].to_numpy(float)
+            lnc = np.log10(nc)
+            lnc_sd = float(np.std(lnc, ddof=1))
+            obs_sd = float(np.std(np.log10(sub["pi_total"].to_numpy(float)), ddof=1))
+            aligned = pd.to_numeric(sub["aligned"], errors="coerce").to_numpy(float)
+            for alpha in alphas:
+                for r in recomb:
+                    M = r * (aligned / 1e6) * 0.01
+                    for nr in ne_ratios:
+                        for dscale in demog:
+                            Ne = nr * dscale * nc
+                            G = 1.0 + 4.0 * Ne * M
+                            geneal_sd = 1.0 / (np.log(10.0) * np.sqrt(G))
+                            med_geneal = float(np.nanmedian(geneal_sd))
+                            med_G = float(np.nanmedian(G))
+                            between_pred = float(np.sqrt((alpha * lnc_sd) ** 2))
+                            for smu in sig_mu:
+                                pred_between = float(np.sqrt(between_pred ** 2 + smu ** 2))
+                                pred_total = float(np.sqrt(pred_between ** 2 + med_geneal ** 2))
+                                dfree = len(sub) - 1
+                                p_low = (float(chi2.cdf(dfree * obs_sd * obs_sd / (pred_total * pred_total), dfree))
+                                         if pred_total > 0 else np.nan)
+                                rows.append(dict(mask=mask, census_threshold=th, alpha=alpha,
+                                                 recomb_cM_per_Mb=r, Ne_over_Nc=nr,
+                                                 demography_scale=dscale, sigma_mu_log10=smu,
+                                                 n_high=len(sub), observed_log10_sd=obs_sd,
+                                                 high_log10_nc_sd=lnc_sd,
+                                                 median_genealogical_G=med_G,
+                                                 predicted_genomic_log10_sd=med_geneal,
+                                                 predicted_between_species_log10_sd=pred_between,
+                                                 predicted_total_log10_sd=pred_total,
+                                                 lower_tail_p=p_low,
+                                                 compatible_at_alpha05=bool(np.isfinite(p_low) and p_low >= 0.05),
+                                                 note="model-relative neutral recombination/demography sensitivity; no independent empirical mutation/demography calibration"))
+    return pd.DataFrame(rows)
+
+
 def _forecast_evidence(primary_frames):
     pred_path = ROOT / "analysis" / "plateau_stage4" / "stage4_predictions.tsv"
     pr = pd.read_csv(pred_path, sep="\t")
@@ -2674,6 +2724,8 @@ def main():
     upper_power.to_csv(OUT / "stage1_upper_edge_power.tsv", sep="\t", index=False)
     block_cohorts = _block_deletion_cohorts(primary, directions)
     block_cohorts.to_csv(OUT / "stage1_block_deletion_cohorts.tsv", sep="\t", index=False)
+    neutral_sens = _neutral_growth_sensitivity(primary)
+    neutral_sens.to_csv(OUT / "stage1_neutral_growth_sensitivity.tsv", sep="\t", index=False)
     # PSD numerical check on the largest core sequence of every supported
     # high-census direction.
     high_keys = set(zip(hc["mask"], hc["species"]))
@@ -3034,6 +3086,7 @@ def main():
         upper_edge_support_consistency=_upper_edge_consistency(upper_edge),
         upper_edge_power_rows=len(upper_power),
         block_deletion_cohort_rows=len(block_cohorts),
+        neutral_growth_rows=len(neutral_sens),
         manifest_required_files=int(len(existing_manifest)),
         manifest_precheck_missing=int(sum(len(v) for v in missing_req.values())),
         forecast_10e7_total_median_legacy=int(forecast_ev[(forecast_ev["holdout_group"]=="nc_ge_1e7")&(forecast_ev["mask"]=="legacy_primary")&(forecast_ev["census_threshold"]==1e9)&(forecast_ev["component"]=="pi_total")].n_exceed.iloc[0]) if len(forecast_ev) else None,
@@ -3081,6 +3134,8 @@ def main():
         individual_variance_sensitivity=bool(len(indiv_sens)==32 and
                                               (indiv_sens.loc[indiv_sens["feasible_scenario"], "latent_species_sd"]>=0).all() and
                                               indiv_sens.loc[~indiv_sens["feasible_scenario"], "latent_species_sd"].isna().all()),
+        neutral_growth_sensitivity=bool(len(neutral_sens) > 0 and
+                                        neutral_sens[["predicted_genomic_log10_sd","predicted_total_log10_sd","lower_tail_p"]].notna().all().all()),
         block_deletion_cohorts=bool(len(block_cohorts) == 4 and
                                     (block_cohorts["n_species"] > 0).all() and
                                     block_cohorts["max_relative_block_deletion"].notna().all()),

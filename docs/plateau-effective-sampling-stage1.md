@@ -1,4 +1,4 @@
-# Stage 1 (revision 39): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 40): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 39 is the current frozen protocol
+audit rejections. Revision 40 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 39 prospectively
+is classified as an inspected corrective analysis; revision 40 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -732,6 +732,26 @@ mackerel) in `stage1_block_deletion_cohorts.tsv` and checks. The measurement
 proxy corrects log10 variance only; CV contraction is descriptive raw evidence
 and no adjusted-CV survival claim is made.
 
+**Revision 40 neutral-growth recombination/demography sensitivity and
+chronology correction.** Cohort-specific deletion results were obtained at
+21:34:57Z before the revision-39 design write at 21:35:26Z and are classified
+as an inspected corrective calculation; the active design field now records
+both cohorts (Nc>=1e10: 1.0885%/0.9015%; Nc>=1e9: 1.3962%/1.3437%) without
+superseding the narrower 1.09% finding. An executable model-relative
+neutral-growth sensitivity grid (`stage1_neutral_growth_sensitivity.tsv`,
+2,160 combinations of census elasticity alpha, recombination r cM/Mb,
+Ne/Nc ratio, demographic scale and mutation log-SD) uses
+G=1+4*Ne*M with Ne=k*d*Nc and M=r*aligned_length_proxy; genomic precision
+median SD is 4.7e-6/5.3e-6 (Nc>=1e9) and 6.9e-7/7.8e-7 (Nc>=1e10), far below
+observed high-census dispersion (0.1329/0.1252 and 0.0988/0.0804). At full
+census elasticity alpha=1 the lower-tail compatibility p is <0.01, and only
+35%/35% (Nc>=1e9) or 55%/30% (Nc>=1e10) of grid combinations are compatible at
+alpha=0.05, requiring strong flattening and/or mutation variation. This is
+model-relative and no independent empirical mutation/demography calibration or
+genetic map length is available; it does not establish compatibility with
+independently constrained neutral growth, and the independent calibration
+registry remains empty.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -791,7 +811,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 39; superseded v1-v38 retained; provenance in
+(revision 40; superseded v1-v39 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
