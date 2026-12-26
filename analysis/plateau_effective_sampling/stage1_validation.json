@@ -1,37 +1,46 @@
 {
   "n_primary_legacy": 256,
   "n_primary_current": 255,
-  "window_mapping": {
-    "legacy_primary": 256,
-    "current_paf_matched": 255
+  "n_species_rows": 511,
+  "n_species_mapped": 511,
+  "n_species_precision_ok": 372,
+  "n_species_precision_partial": 139,
+  "n_species_precision_any": 511,
+  "precision_status_counts": {
+    "ok": 372,
+    "partial_spatial_support": 139
   },
-  "window_precision_ok": {
-    "legacy_primary": 256,
-    "current_paf_matched": 255
-  },
-  "window_precision_status": {
-    "legacy_primary": {
-      "ok": 256
-    },
-    "current_paf_matched": {
-      "ok": 255
-    }
-  },
-  "max_block_weighted_mean_error": 3.469446951953614e-18,
-  "max_jackknife_identity_error": 0.0,
+  "direction_rows": 1056,
+  "direction_spatial_ok": 907,
+  "max_reconstructed_pi_abs_error": 4.954099630527509e-12,
+  "max_core_sum_consistency_error": 1.734723475976807e-18,
+  "max_block_jackknife_error": 1.0587911840678754e-21,
+  "min_core_pair_count": 0,
   "high_census_rows": 18,
-  "concentration_rows": 20,
-  "measurement_rows": 18,
-  "null_rows": 12,
-  "rejection_scope_rows": 6,
+  "high_census_precision_ok": 8,
+  "high_census_precision_partial": 10,
+  "high_census_precision_any": 18,
+  "high_census_precision_fail": 0,
+  "high_census_deff_min": 1.195446238408948,
+  "high_census_deff_median": 5.001869242593535,
+  "high_census_b_eff_min_median": 167.13727019713545,
   "finite_b_eff": true,
-  "missing_species_high_census": 0,
+  "concentration_rows": 20,
+  "measurement_rows": 20,
+  "measurement_includes_open_ended": true,
+  "null_rows": 4,
+  "clade_rows": 12,
+  "covariate_rows": 4,
+  "rejection_scope_rows": 6,
   "passes": {
-    "all_primary_mapped": true,
-    "block_consistency": true,
+    "mapped_all": true,
+    "core_primary_match": true,
+    "core_sum": true,
     "jackknife": true,
-    "high_census_complete": true,
-    "finite_b_eff": true,
-    "outputs_complete": true
+    "spatial_support_high_census": true,
+    "spatial_full_support_high_census": true,
+    "measurement_complete": true,
+    "null_valid": true,
+    "clade_covariate_complete": true
   }
 }

@@ -1,0 +1,169 @@
+{
+  "stage": "dialectic-20261226T173537-aa575a53-stage-1",
+  "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
+  "frozen_before": "any new fitting or outcome analysis for the effective-sampling dialectic",
+  "inputs": {
+    "stage3_commit": "49d44ac",
+    "stage4_commit": "a19a318",
+    "primary_legacy": "analysis/plateau_target.py::load_primary (n=256 primary census >=1e4, all components >0)",
+    "primary_current": "plateau_joint.current_paf_primary(primary_legacy) (matched current-PAF sensitivity; n=255)",
+    "legacy_windows": "results/vgp500/v1/windowed_1mb",
+    "current_windows": "results/vgp500/v1/tract_work/windows",
+    "window_species_map": "results/vgp500/v1/pi_per_pair_qc.tsv",
+    "stage3_report": "docs/plateau-stage3.md",
+    "stage4_report": "docs/plateau-stage4.md",
+    "closure_review": "docs/plateau-closure-review-2026-12-26.md"
+  },
+  "rejection_scope": {
+    "purpose": "separate the empirical concentration phenomenon from specific model/cap/correction rejections and audit procedural rejections",
+    "evidence_sources": [
+      "analysis/plateau_stage3/stage3_near_optimal.tsv",
+      "analysis/plateau_stage3/stage3_k_profiles.tsv",
+      "analysis/plateau_stage3/stage3_bootstrap_summary.tsv",
+      "analysis/plateau_stage4/stage4_decision.json",
+      "analysis/plateau_stage4/stage4_decomposition_summary.tsv",
+      "docs/plateau-stage3.md",
+      "docs/plateau-stage4.md"
+    ],
+    "claims_to_classify": [
+      "empirical high-census concentration and common upper edge",
+      "Stage 3 parametric cap/cap-fraction identification",
+      "Stage 4 conditional share-slope predictive correction",
+      "finite-range compression versus universal asymptotic ceiling",
+      "biological/causal mechanism"
+    ],
+    "rule": "classify as rejected/weakly identified/not tested/descriptive-supported using the frozen audited summaries; no new model fitting in this table"
+  },
+  "empirical_concentration": {
+    "response": "pi_total on original scale; primary concentration summaries use log10(pi_total) per species",
+    "masks": [
+      "legacy_primary",
+      "current_paf_matched"
+    ],
+    "nonoverlapping_census_bins": [
+      {
+        "low": 10000.0,
+        "high": 1000000.0
+      },
+      {
+        "low": 1000000.0,
+        "high": 10000000.0
+      },
+      {
+        "low": 10000000.0,
+        "high": 100000000.0
+      },
+      {
+        "low": 100000000.0,
+        "high": 1000000000.0
+      },
+      {
+        "low": 1000000000.0,
+        "high": 10000000000.0
+      },
+      {
+        "low": 10000000000.0,
+        "high": null
+      }
+    ],
+    "cumulative_census_thresholds": [
+      10000000.0,
+      100000000.0,
+      1000000000.0,
+      10000000000.0
+    ],
+    "summaries": [
+      "n",
+      "mean",
+      "sd",
+      "iqr",
+      "mad",
+      "min",
+      "max",
+      "range",
+      "max_over_min"
+    ],
+    "small_group_rule": "report n and all summaries without dropping groups; mark n<10 exploratory",
+    "high_census_table": "all species with Nc>=1e9 for each mask, with pi_total, pi_ch, pi_co, clade, Nc and window-precision metrics",
+    "upper_edge_check": "maximum pi_total and high-census range compared with lower-census groups; descriptive only, no fitted envelope"
+  },
+  "genomic_sampling": {
+    "window_format": "tab-delimited .win columns seq,start,end,aligned,AT,CG,AG,CT,AC,GT,cpg,cpgAT,cpgCG; mismatch mm=AT+CG+AG+CT+AC+GT",
+    "canonical_direction_rule": "for each species and mask, map files by pair_id.replace('__','_vs_')+.win using pi_per_pair_qc.tsv; among mapped files choose the file with largest total aligned sites, tie-break lexicographically",
+    "window_filter": "use all windows with aligned>0; aggregate into nonoverlapping 10 Mb genomic blocks by (seq, floor(start/10000000))",
+    "block_support": {
+      "min_block_aligned": 50000,
+      "min_blocks_per_species": 10,
+      "min_total_aligned": 1000000
+    },
+    "primary_block_size_mb": 10,
+    "sensitivity_block_sizes_mb": [
+      5,
+      20
+    ],
+    "within_species_estimators": {
+      "pooled_pi": "sum(mm_b)/sum(aligned_b) over qualifying blocks",
+      "block_weights": "w_b=aligned_b/sum(aligned_b)",
+      "jackknife_variance": "Var_J=(B-1)/B * sum_b (p_minus_b - mean_b(p_minus_b))^2 where p_minus_b is pooled pi excluding block b",
+      "jackknife_se": "sqrt(Var_J)",
+      "relative_se": "SE_J / pooled_pi",
+      "approximate_log10_variance": "(SE_J/(pooled_pi*ln(10)))^2 for pooled_pi>0",
+      "block_variance": "sigma2_block = sum_b(w_b*(p_b-pooled_pi)^2)/(1-sum_b(w_b^2)) if denominator>0",
+      "independent_block_variance": "Var_ind = sigma2_block * sum_b(w_b^2)",
+      "design_effect": "DEFF = Var_J / Var_ind when finite and >0; otherwise NaN",
+      "effective_block_count": "B_eff_weight=1/sum_b(w_b^2); B_eff=min(B, B_eff_weight/max(DEFF,1.0)) when finite; otherwise NaN"
+    },
+    "mapping_coverage": "report species mapped/present/unmapped per mask and block-support exclusion reasons",
+    "measurement_variance_correction": {
+      "observed_log_variance": "sample variance of log10(pi_total) within each census group (ddof=1)",
+      "mean_measurement_variance": "mean of approximate_log10_variance among group species with qualifying windows",
+      "latent_between_species_sd": "sqrt(max(0, observed_log_variance - mean_measurement_variance))",
+      "note": "approximate delta-method variance; descriptive separation of genomic observation error from between-species dispersion; require at least 70% window coverage in a group to report latent SD"
+    }
+  },
+  "concentration_null": {
+    "assumption": "log10(pi_total) Gaussian across species conditional on group",
+    "groups": [
+      "Nc>=1e9",
+      "Nc>=1e10"
+    ],
+    "null_sigma_grid": [
+      0.15,
+      0.25,
+      0.4
+    ],
+    "primary_test": "P(S_obs <= s_obs | sigma0,n) = chi2.cdf((n-1)*s_obs^2/sigma0^2, n-1), lower tail; report for each grid sigma and required sigma0 for lower-tail alpha=0.05 separately as diagnostic",
+    "required_sigma_for_lower_tail_alpha": "sigma_req=s_obs*sqrt((n-1)/chi2.ppf(alpha,n-1)) at alpha=0.05; report as calibration scale, not confidence bound",
+    "variance_ratio": "s_high^2/s_low^2 comparing Nc>=1e9 and >=1e10 to 1e7<=Nc<1e9; species-level bootstrap 2000 resamples (seed 20261233) for ratio and difference; n<10 marked exploratory",
+    "interpretation": "exploratory model-relative calibration; not a confirmatory p-value or mechanism test"
+  },
+  "numerical_validation": {
+    "window_consistency": "per species check weighted mean across blocks equals pooled pi within machine tolerance; mm nonnegative; aligned sums match",
+    "jackknife_identity": "recompute Var_J directly and via weighted formula; tolerance 1e-12 relative",
+    "cross_mask": "report changes in species mapping and precision between legacy and current windows; no silent substitution",
+    "bootstrap_reproducibility": "fixed seed 20261233 and saved indices/analysis; tolerance 1e-12"
+  },
+  "deliverables": {
+    "analysis_dir": "analysis/plateau_effective_sampling",
+    "script": "analysis/plateau_effective_sampling.py",
+    "checks": "analysis/plateau_effective_sampling_checks.py",
+    "report": "docs/plateau-effective-sampling-stage1.md",
+    "discovery_note": ".pi/dialectic/runs/d-20261226T173537-aa575a53/discoveries/stage-1.md",
+    "outputs": [
+      "stage1_design.json",
+      "stage1_rejection_scope.tsv",
+      "stage1_concentration_summary.tsv",
+      "stage1_high_census_taxa.tsv",
+      "stage1_window_precision.tsv",
+      "stage1_window_block_sensitivity.tsv",
+      "stage1_measurement_variance.tsv",
+      "stage1_null_concentration.tsv",
+      "stage1_validation.json"
+    ]
+  },
+  "decision_rules": {
+    "stage1_nature": "descriptive baseline and frozen sampling/method design; no mechanism favored",
+    "claim_rule": "report empirical high-census compression as a real measured pattern if window precision is small relative to between-species spread and compression persists after approximate measurement-variance subtraction; qualify any null probability as model-relative and exploratory",
+    "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
+  }
+}

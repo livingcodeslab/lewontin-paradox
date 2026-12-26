@@ -1,215 +1,231 @@
-# Stage 1 — Sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 3) — Sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
-following approved Stage 3/4 (49d44ac / a19a318). This is a descriptive baseline
-and frozen sampling design. It does not fit or favor a biological mechanism.
-`manuscript-content.typ`, `supplement-content.typ`, release tags and public
-deposits are unchanged.
+following approved Stage 3/4 (49d44ac / a19a318). This is a corrected
+descriptive baseline and frozen sampling design; it does not favor a biological
+mechanism. `manuscript-content.typ`, `supplement-content.typ`, release tags and
+public deposits remain unchanged.
 
-## 1. Seed critique and what was examined
+## 1. Seed critique and scope
 
-The operator critique is that the high-census compression of diversity cannot be
-dismissed as a null result because the high-census regime contains few species.
-Globally few species dominate enormous biomass, but one sampled individual from
-a huge panmictic population carries two haplotypes at every locus across a
-recombined genome and therefore observes a very large number of local
-genealogical trajectories. Its within-species heterozygosity precision can be
-extremely high, in sharp contrast to the between-species species count. The
-sharp drop in among-species variance at high census is therefore a strong
-empirical signal that must be measured and explained, not treated as an
-identifiability failure merely because species-level replication is small.
+The operator critique is that high-census compression cannot be dismissed as a
+null result because few species occupy the high-census regime. Few species can
+dominate enormous biomass, but one sampled diploid individual samples two
+haplotypes at every locus across a recombined genome and thus a very large
+number of local genealogical trajectories. Its within-species heterozygosity
+precision can be very high while species-level replication is necessarily
+small. The sharp fall in among-species variance at high census is therefore a
+strong empirical signal that must be measured and explained.
 
-Stage 1 has three tasks: (i) reconstruct the empirical concentration and
-within-species genomic precision under both masks; (ii) quantify how much of
-the between-species variance can be attributed to genomic observation error;
-and (iii) separate the empirical phenomenon from the specific prior
-model/cap/correction and audit rejections. The frozen design is
-`analysis/plateau_effective_sampling/stage1_design.json`. Mechanisms, formal
-hierarchical inference and phylogenetic null simulations are deferred to later
-stages.
+Stage 1 reconstructs the concentration with an explicit genomic sampling model
+targeting the exact Stage 3 primary estimator, estimates genomic spatial
+covariance and effective replication, separates genomic measurement variance
+from between-species dispersion, adds empirical growth-trend, clade and
+covariate sensitivities, and distinguishes the empirical phenomenon from prior
+model/cap/correction and audit rejections. Mechanisms and an independently
+constrained neutral-growth null are not yet identified here; Stage 2 is required.
 
-## 2. Data and frozen methods
+The frozen protocol is `analysis/plateau_effective_sampling/stage1_design.json`
+(revision 3; revisions 1 and 2 are retained as superseded design files).
+Revision 1 used a single-direction all-window precision estimator and a block
+B_eff without spatial covariance; revision 2 began correcting these but included
+non-estimable zero-core directions and an over-strict all-ten-lag support rule.
+Revision 3 fixes core-direction reconstruction, defines spatial support with
+empirical lag covariance, and reports full versus partial spatial support.
 
-Primary samples are the Stage 3 audited primary frames: legacy `s1.load_primary`
-(`n=256`) and matched current-PAF sensitivity (`n=255`; one species absent).
-Concentration summaries use `pi_total` and `log10(pi_total)` per species over
-the frozen nonoverlapping census bins and cumulative thresholds (1e7, 1e8, 1e9,
-1e10).
+## 2. Primary estimator and genomic precision
 
-Genomic precision uses the 1 Mb `.win` files from the legacy and current-PAF
-window directories. For each species and mask, candidate files are mapped from
-`pi_per_pair_qc.tsv` pair IDs in both alignment directions; the canonical
-direction is the file with largest total aligned sites (lexicographic
-tie-break). Mismatch counts are `mm=AT+CG+AG+CT+AC+GT`; windows are aggregated
-into nonoverlapping 10 Mb blocks (`seq`, `floor(start/10Mb)`), requiring at least
-50,000 aligned sites per block, at least 10 blocks and at least 1,000,000
-aligned sites per species. Sensitivities use 5 Mb and 20 Mb blocks.
+The primary response is the Stage 3 audited `pi_total`, which for each species
+is the mean over alignment directions of the per-direction **core-masked**
+`pi_core` (from the exact two-compartment rule: `d0=median(mm/aligned)` over
+aligned>10,000 windows; core is `density<=2 d0`). For every primary species we
+reconstructed every mapped direction, excluded directions with no estimable
+core windows, and verified `|mean_d(pi_core_d) - tabulated pi_total| <=
+4.95e-12` across all 511 mask-species rows. This targets the same estimator as
+the response, removing the single-direction/all-window mismatch of v1 (for
+example current-PAF Passer domesticus has core-direction values `0.006687` and
+`0.006832`, mean `0.006760`; legacy Scomber japonicus has `0.008659` and
+`0.014719`, mean `0.011689`, matching the table).
 
-For each species, block heterozygosities `p_b=mm_b/aligned_b` are combined with
-weights `w_b=aligned_b/sum(aligned_b)`. The reported precision is the
-delete-one-block jackknife SE of pooled `pi=sum(mm)/sum(aligned)`, relative SE,
-design effect `DEFF=Var_J/(sigma2_block*sum(w_b^2))`, and
-`B_eff=min(B, (1/sum(w_b^2))/max(DEFF,1))`. Approximate log10 variance is
-`(SE_J/(pi ln10))^2`. Observed between-species log variance is reduced by the
-group mean measurement variance to give a descriptive latent between-species SD
-(requiring at least 70% species-level window coverage).
+Within each direction, core-window heterozygosities `h_i=mm_i/aligned_i` are
+combined with `w_i=aligned_i/sum(aligned_i)` and `p=sum(w_i h_i)`. Spatial
+covariance is estimated explicitly on the core-window 1 Mb grid: for lags
+`l=1..10` Mb within the same sequence, `cov_l=mean((h_i-p)(h_j-p))` over all
+window pairs at that lag. A lag is supported if it has at least 20 pairs; a
+direction has `spatial_status=ok` if at least three lags are supported and
+lag-1 pair count/n_core_windows is at least 0.10. For supported lag
+autocorrelations `rho_l=clip(cov_l/var_w,-0.99,0.99)` (unsupported lags
+contribute zero), the weighted correlation form gives
 
-Concentration calibration uses a Gaussian model for `log10(pi_total)` in
-`Nc>=1e9` and `Nc>=1e10` groups, reporting the lower-tail probability
-`chi2.cdf((n-1)s_obs^2/sigma0^2, n-1)` for frozen null dispersions
-`sigma0=0.15,0.25,0.40`, the sigma required for a 0.05 lower-tail boundary,
-and species-bootstrap variance ratios against `1e7<=Nc<1e9` (2,000
-replicates, seed 20261233). These are exploratory calibration diagnostics,
-not confirmatory p-values or mechanism tests.
+`wRw = sum(w_i^2) + 2 sum_l rho_l sum_{pairs at lag l} w_i w_j`,
+`DEFF = wRw/sum(w_i^2)`, `B_eff = min(n_core, 1/wRw)`,
+`SE_dir = sqrt(var_w * wRw)`.
 
-## 3. Results
+Directions failing spatial support are explicitly flagged; fragmented
+assemblies are never assigned high effective counts from block weights alone.
+For species with all estimable directions spatially supported,
+`precision_status=ok` and `se_total` combines `sum_d(SE_d^2)/D^2` with the
+direction discrepancy `var_d(pi_d)/D`. For species with at least one supported
+and one unsupported direction, `precision_status=partial_spatial_support` uses
+a lower-bound `se_total` from supported directions plus the direction
+discrepancy and is never treated as fully verified. Species with no supported
+direction would be `insufficient_spatial_support`.
 
-### 3.1 Empirical concentration and upper edge
+## 3. Concentration, null calibration and covariates
 
-Under both masks, the log10 diversity dispersion contracts sharply in the
-high-census regime:
+Concentration summaries cover both masks and frozen nonoverlapping bins and
+cumulative thresholds from 1e4 to 1e10. The **log-scale contraction is strong**:
+legacy `log10(pi_total)` SD by bins is `0.446`, `0.350`, `0.442`, `0.384`,
+`0.130`, `0.099`; current-PAF is `0.400`, `0.345`, `0.572`, `0.316`, `0.120`,
+`0.080`. For the cumulative nine-species `Nc>=1e9` group SD is `0.1329` legacy
+/ `0.1252` current-PAF; the five-species `Nc>=1e10` group SD is `0.0988` /
+`0.0804`. These are the correct nine- and five-species values; the earlier
+discovery note/table confusion with the four-species bin (`0.1304` legacy /
+`0.1203` current) is corrected here.
 
-| mask | census group | n | log10 SD | log10 IQR | pi max | exploratory |
-|---|---:|---:|---:|---:|---:|---:|
-| legacy | `[1e4,1e6)` | 87 | 0.446 | 0.587 | 0.01643 | no |
-| legacy | `[1e7,1e8)` | 68 | 0.442 | 0.478 | 0.01185 | no |
-| legacy | `[1e8,1e9)` | 32 | 0.384 | 0.285 | 0.01448 | no |
-| legacy | `Nc>=1e9` | 9 | 0.133 | 0.189 | 0.01497 | yes |
-| legacy | `Nc>=1e10` | 5 | 0.0988 | 0.123 | 0.01497 | yes |
-| current-PAF | `[1e7,1e8)` | 68 | 0.572 | 0.478 | 0.01251 | no |
-| current-PAF | `[1e8,1e9)` | 32 | 0.316 | 0.270 | 0.01479 | no |
-| current-PAF | `Nc>=1e9` | 9 | 0.125 | 0.183 | 0.01453 | yes |
-| current-PAF | `Nc>=1e10` | 5 | 0.0804 | 0.122 | 0.01453 | yes |
+**Absolute-scale interpretation:** the absolute `pi_total` SD does not drop
+dramatically. Legacy absolute SD is `0.00270`, `0.00258`, `0.00294`, `0.00321`,
+`0.00259`, `0.00259` across the six bins, and `0.002943` for `Nc>=1e9`; current
+is `0.00292`, `0.00264`, `0.00301`, `0.00327`, `0.00252`, `0.00217`, and
+`0.002842` for `Nc>=1e9`. What contracts sharply is **relative dispersion**:
+the coefficient of variation falls from `1.056` (`[1e4,1e6)` legacy) to `0.302`
+(`Nc>=1e9`) and `0.233` (`Nc>=1e10`); current falls from `1.000` to `0.278` and
+`0.184`. The ceiling is therefore a compression of log/relative dispersion and
+an upper-edge cluster, not a collapse of absolute SD. The sample maximum is
+descriptive only and is not used as a tautological test of an upper edge.
 
-The nine `Nc>=1e9` taxa are listed individually in
-`stage1_high_census_taxa.tsv` (four birds/fish plus the five extreme fish:
-Sardina, Sprattus, Protomyctophum, Gymnoscopelus, Electrona). All nine are
-tightly clustered at high `pi_total`; the five `>=1e10` taxa have log10 SD
-`0.099` legacy / `0.080` current-PAF. The highest values in the overall primary
-sample remain at or below the common upper edge (`pi_max` ~0.0164 legacy /
-0.0169 current-PAF), with no high-census value exceeding the global maximum.
-The extreme tails are flagged exploratory because `n<10`, and thresholds were
-chosen from prior inspection.
+Because an independently constrained mutation/life-history neutral-growth null
+is not available in Stage 1, we report an **empirical lower-census linear-growth
+trend calibration**: fit `log10(pi) ~ log10(Nc)` on `[1e7,1e9)` (n=100),
+residualize the high groups, and compare residual SD. Legacy `Nc>=1e9` has low
+residual SD `0.4233`, high residual SD `0.1488`, lower-tail `p=0.00168`,
+required sigma at 0.05 `0.2546`; legacy `Nc>=1e10` gives `p=0.00910`,
+required sigma `0.2669`. Current-PAF gives `p=0.000691`, required sigma
+`0.2694` (`Nc>=1e9`) and `p=0.00631`, required sigma `0.2900` (`Nc>=1e10`).
+The raw and residual variance-ratio bootstrap intervals exclude one:
+raw ratios `0.0965` `[0.0288,0.210]` legacy and `0.0602` `[0.0159,0.185]`
+current (`Nc>=1e9`), `0.0533` `[0.0063,0.117]` and `0.0248` `[0.0030,0.0756]`
+(`Nc>=1e10`); residual ratios `0.1236` `[0.0280,0.290]` and `0.0969`
+`[0.0250,0.318]`, `0.0707` `[0.0011,0.179]` and `0.0584` `[0.0039,0.203]`.
+The Gaussian sigma grid (0.15/0.25/0.40) is retained only as a sensitivity
+diagnostic; it is **not** an independently constrained neutral-growth null, and
+all p-values are model-relative and exploratory. The lower-census trend is a
+calibration, not an independent mutation/demography model.
 
-### 3.2 Within-species genomic precision is high, not the limit
+Covariate sensitivity is deliberately exploratory. Adding `log10(mass_g)` and
+clade to the lower-census model (`n=99` with mass available) raises high-group
+residual SD to `0.365` legacy / `0.391` current-PAF (low `0.391`/`0.475`), with
+`p=0.461`/`0.288`. Thus this mass/clade proxy model does **not** retain the
+compression signal; mass is not an independent mutation-rate or life-history
+measurement, one species lacks mass, and high-census clade imbalance makes the
+proxy adjustment unstable. Formal demography, mutation and phylogenetic models
+are Stage 2 requirements, not established here.
 
-Every primary species mapped to a canonical window direction and passed block
-support: 256/256 legacy and 255/255 current-PAF; all block statuses are `ok`.
-For all primary species, median relative jackknife SE is 6.0% legacy / 5.2%
-current-PAF, and effective independent block count `B_eff` has median 197
-legacy / 270 current-PAF (range 34–5080 legacy, 48–8096 current-PAF; 10 Mb
-blocks). In the high-census species, median relative SE is 3.7% legacy / 2.6%
-current-PAF (range 0.85–7.95% legacy, 0.75–9.22% current-PAF), with `B_eff`
-78–2987 legacy and 91–2792 current-PAF across the nine species (individual
-values in `stage1_high_census_taxa.tsv`). The very small relative SE values
-for the five extreme fish (0.75–5.05%) directly support the operator's point:
-their genome-wide heterozygosity estimates are not noisy at the scale of the
-between-species spread. The within-species precision is large in effective
-block units (`B_eff` hundreds to thousands), while species-level replication
-in the extreme tail is necessarily only five to nine taxa.
+Clade sensitivity: high-census groups are dominated by fish (7 fish, 2 birds).
+Legacy within-Fish log10 SD is `0.1338` (n=7), within-Birds `0.0303` (n=2),
+leave-one-taxon-out range `0.1150–0.1421`; current within-Fish `0.1148`,
+within-Birds `0.0468`, range `0.1138–0.1338`. Compression is present within
+the Fish subset, but the fish dominance and lack of a formal phylogenetic
+covariance model remain limitations.
 
-Block-size sensitivity (5/10/20 Mb) is in
-`stage1_window_block_sensitivity.tsv`; all 10 Mb block consistency errors are
-`<=3.47e-18` and jackknife identity errors are `0.0`. Window-mapping and
-direction-choice diagnostics are in `stage1_window_mapping_coverage.tsv`.
+## 4. Genomic precision results and measurement variance
 
-### 3.3 Measurement variance does not explain the compression
+All 511 mask-species rows map and have estimable core directions; every species
+has at least one spatially supported direction: 372 species have full
+`precision_status=ok` and 139 have `partial_spatial_support`; no species has
+`insufficient_spatial_support`. Of 1,056 direction rows, 907 are spatially
+supported. Core-sum consistency error is at most `1.73e-18`; the two independent
+block-jackknife algebra paths agree to `1.06e-21`; reconstructed primary
+`pi_total` matches tabulated values to `4.95e-12` (v1's large reconstruction
+errors from non-estimable directions are fixed). For high-census rows, 8/18
+(mask-species rows; four species per mask: Hirundo, Passer, Scomber japonicus,
+Sardina) are fully supported and 10/18 are partial; no high-census row fails
+all spatial support. High-census `DEFF_min` is `1.195–9.80` (median `5.00`),
+`B_eff_min` median `167` (not thousands of unverified blocks); relative total
+SE ranges `0.013–0.260`, median `0.038` legacy / `0.034` current, with the
+large upper values reflecting direction discrepancy in Scomber japonicus and
+Sardina, not hidden within-direction noise. The four fully supported
+high-census species per mask have log10 SD `0.1146` legacy / `0.1247` current,
+similar to the full nine-species values.
 
-Approximate within-species log10 measurement variance is tiny compared with
-observed between-species log variance. For `Nc>=1e9`, legacy observed log
-variance is `0.01767` (SD `0.133`), mean measurement variance `0.00043`, and
-latent between-species SD `0.1313`; current-PAF observed `0.01568` (SD `0.125`),
-measurement variance `0.00029`, latent SD `0.1241`. For `Nc>=1e10`, legacy
-observed `0.009759` (SD `0.0988`), measurement variance `0.000169`, latent SD
-`0.0979`; current-PAF observed `0.006458` (SD `0.0804`), measurement variance
-`0.000133`, latent SD `0.0795` (`stage1_measurement_variance.tsv`). Thus the
-tightness survives approximate removal of genomic sampling error: it is a
-between-species/process signal, not an artifact of finite window sampling.
+Measurement variance uses the **same core direction-averaged estimator** and
+reports both full-support and partial-support sensitivities
+(`stage1_measurement_variance.tsv`; all 20 bins including `[1e10,inf)`
+included). Full-support coverage in high-census groups is only `0.44`
+(`Nc>=1e9`) and `0.20` (`Nc>=1e10`), below the 0.70 reporting threshold, so
+`latent_between_species_sd_full` is deliberately `NaN` for those groups.
+Partial-support sensitivity (all high-census species have at least one
+supported direction; partial values are lower-bound measurement variances) gives
+legacy `Nc>=1e9` observed log variance `0.01767`, mean partial measurement
+variance `0.00236`, latent SD `0.1237`; current `0.01568`, `0.00169`, `0.1183`;
+legacy `Nc>=1e10` `0.009759`, `0.00161`, `0.0903`; current `0.006458`,
+`0.000656`, `0.0762`. For all lower/mid groups full-support latent SDs are
+reported where coverage≥0.70. Thus approximate genomic/direction measurement
+variance is small relative to high-census between-species variance, but the
+full-spatial-support coverage limitation is explicit: 10/18 high-census
+mask-species rows rely on the partial lower-bound sensitivity because one
+direction is fragmented.
 
-### 3.4 Exploratory null calibration and variance ratios
+## 5. What the prior rejection did and did not establish
 
-Under a Gaussian log-diversity null with `sigma0=0.40` (the approximate
-lower-census spread), the lower-tail probability of a sample SD at least as
-small as observed is `0.00112` legacy / `0.00072` current-PAF for `Nc>=1e9`,
-and `0.00686` / `0.00309` for `Nc>=1e10`. At `sigma0=0.25` the probabilities
-are `0.0281`/`0.0192` and `0.0397`/`0.0186`; at `sigma0=0.15` they are
-`0.384`/`0.305` and `0.216`/`0.113`. The sigma required for a 0.05 lower-tail
-boundary is `0.214–0.234` (legacy) and `0.191–0.214` (current-PAF), far below
-the lower-census dispersion ~0.35–0.44.
+`stage1_rejection_scope.tsv` records six claims:
 
-The variance ratio of the high group to `1e7<=Nc<1e9` is `0.0965` legacy
-(`[0.0288,0.210]` bootstrap CI) and `0.0602` current-PAF (`[0.0159,0.185]`)
-for `Nc>=1e9`, and `0.0533` (`[0.0063,0.117]`) / `0.0248`
-(`[0.0030,0.0756]`) for `Nc>=1e10` (`stage1_null_concentration.tsv`). These
-ratios and lower-tail probabilities are exploratory and model-relative—they
-depend on the chosen Gaussian null and small group counts—but they quantify
-the strength of the compression anomaly without dismissing it as sampling
-noise.
+* empirical high-census concentration/common upper edge — descriptively
+  supported, not falsified by prior model rejections;
+* Stage 3 fitted cap/cap-fraction predictive requirement — weakly identified
+  (`k=0` within 1% near-optimal in 30/30 fits; full-grid bootstrap k=0
+  near-optimal `0.925`/`0.975`);
+* Stage 4 restricted conditional logit-p share-slope correction — rejected as
+  a predictive correction (`overall=negative`, `strict_overall=negative`);
+* universal asymptotic ceiling/exact functional form — not identified;
+* biological/causal mechanism — not identified (model-relative diagnostics
+  and Stage 1 proxies only);
+* audit rejections during prior stages — procedural/reproducibility gates, not
+  biological falsification.
 
-### 3.5 What the prior rejection did and did not establish
+The prior rejection therefore does not answer the operator's scientific
+question; it constrains particular model parameterizations and leaves the
+within-species-observability critique open.
 
-`stage1_rejection_scope.tsv` records the separation:
+## 6. Validation, limitations and recommendation
 
-* **Empirical high-census concentration/upper edge:** descriptively supported
-  here; not falsified by prior model rejections.
-* **Stage 3 fitted cap/cap-fraction requirement:** weakly identified; `k=0`
-  was within the 1% near-optimal band in 30/30 fixed-parameter fits, and
-  bootstrap full-grid near-optimal `k=0` fractions were 0.925/0.975.
-* **Stage 4 restricted conditional share-slope correction:** rejected as a
-  predictive correction (`overall=negative`, `strict_overall=negative`; high-
-  census `pi_co` coverage remained below nominal under held_T/correction).
-* **Universal asymptotic ceiling / exact functional form:** not identified.
-* **Biological/causal mechanism:** not identified by the model-relative prior
-  analyses.
-* **Audit rejections:** procedural/reproducibility gates, not biological
-  falsification.
+`analysis/plateau_effective_sampling_checks.py` passes: every concentration
+summary is recomputed from the audited primary rows; all 511 species map and
+reconstruct within `4.95e-12`; direction core sums and the independent
+raw-window spatial recomputation agree; high-census DEFF/B_eff bounds pass;
+the measurement table contains all 20 groups including the open-ended bin and
+nonnegative latent SDs; null probabilities and bootstrap intervals are valid;
+clade and covariate tables are complete; and the rejection-scope classifications
+are populated.
 
-Thus the prior rejection does not answer the operator's question; it constrains
-particular model parameterizations. The data contain a strong high-census
-compression signal whose within-species precision is high and whose origin
-requires a mechanism-level stage.
+Key limitations are stated rather than hidden: (i) high-census groups have
+n=9 and n=5, are phylogenetically concentrated, and 10/18 high-census
+mask-species rows have only partial spatial support; (ii) no independent
+mutation, historical-demography or phylogenetic covariance model is fitted in
+Stage 1; (iii) the lower-census linear trend and Gaussian grid are exploratory
+model-relative calibrations, not an independently constrained neutral-growth
+null; (iv) adding mass and clade to the proxy regression removes the residual
+compression signal, so the anomaly's robustness to life-history/demographic
+covariates is unresolved; (v) the identifiable signal is relative/log-scale
+compression and CV contraction, not a large absolute-SD collapse, and the
+sample maximum is not evidence of a ceiling; (vi) formal treatment of
+fragmented assemblies and genealogical covariance is deferred to Stage 2.
 
-## 4. Validation and limits
+Recommendation for Stage 1 reporting: treat the high-census log-scale/relative
+compression and CV contraction as a real, high-within-species-precision
+empirical anomaly that prior cap/correction rejections did not test away; do
+not claim a universal asymptotic ceiling, causal mechanism, or fully verified
+precision for fragmented-direction species. Stage 2 should fit a hierarchical
+phylogenetic/demographic/mutation model with explicit genomic sampling variance,
+including partial-support sensitivity and an independently constrained
+neutral-growth null.
 
-`analysis/plateau_effective_sampling_checks.py` passes: all 256/255 primary
-species map to a valid canonical window direction with `status=ok`; block
-weighted-mean consistency is `<=3.47e-18`; jackknife identity error is `0.0`;
-all `B_eff` are positive and no greater than block count; the high-census table
-has 18 rows total (9 per mask) with no missing values; null probabilities are
-in `[0,1]`, variance-ratio CIs contain their point estimates and exclude one in
-all four mask/group comparisons; and the rejection-scope table has six
-classified claims.
+## 7. Reproducibility and claim boundaries
 
-Limitations:
-
-* Extreme groups have `n=5` (`>=1e10`) and `n=9` (`>=1e9`); group SDs, null
-  probabilities and variance ratios are exploratory, and thresholds were
-  inspected in earlier stages. The high-census species are phylogenetically
-  concentrated (several fish), so species independence is not established.
-* Window precision covers the chosen canonical alignment direction and all
-  windows; the primary `pi_total` uses the Stage 3 audited core-mask response,
-  so window-pooled `pi` can differ slightly from the tabulated `pi_total`.
-  Window block size and correlation estimation are simplified; formal spatial
-  covariance and phylogenetic models belong to Stage 2.
-* The Gaussian lower-tail calculation is a calibration diagnostic, not a
-  confirmatory significance test or evidence for a specific mechanism.
-* The operator's critique is nevertheless supported at the descriptive level:
-  genomic precision is orders of magnitude finer than between-species spread,
-  compression survives measurement-error subtraction, and species count alone
-  cannot justify calling the pattern a null result.
-
-## 5. Reproducibility and claim boundaries
-
-Run:
-
-```sh
-python3 analysis/plateau_effective_sampling.py
-python3 analysis/plateau_effective_sampling_checks.py
-```
-
-Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`.
-Outputs and reproducibility notes are in
-`analysis/plateau_effective_sampling/`. The dialectic discovery note is
+Run `python3 analysis/plateau_effective_sampling.py` followed by
+`python3 analysis/plateau_effective_sampling_checks.py`. Frozen protocol:
+`analysis/plateau_effective_sampling/stage1_design.json` (revision 3). Outputs
+and README are under `analysis/plateau_effective_sampling/`; discovery note is
 `.pi/dialectic/runs/d-20261226T173537-aa575a53/discoveries/stage-1.md`.
-No manuscript, supplement, release tag or public deposit was modified; no
-mechanism is favored in Stage 1.
+`analysis/plateau_effective_sampling_checks.py` passes. No manuscript,
+supplement, release tag or public deposit was modified.

@@ -1,0 +1,5 @@
+mask	model	n_low	n_high	n_low_total	n_high_total	slope_logNc	slope_logMass	low_resid_sd	high_resid_sd	p_le_high_resid	required_sigma_alpha05	note
+legacy_primary	logNc+logMass+clade	99	9	100	9	0.19442991906423837	-0.11186882515536353	0.390900625015849	0.36505149841373796	0.4608782264911654	0.6246089071250753	proxy analysis; mass/clade are not independent demography or mutation-rate calibration
+current_paf_matched	logNc+logMass+clade	99	9	100	9	0.23069108499454063	-0.08683897029992568	0.4748949356889469	0.3909687052668996	0.28836114838953564	0.6689536593549119	proxy analysis; mass/clade are not independent demography or mutation-rate calibration
+legacy_primary	logNc_only	100	9	100	9	0.13290844796983378		0.4232512288178374	0.14877261397315425	0.0016794855017389207	0.2545523035179947	empirical linear growth trend; no missing mass/clade restriction
+current_paf_matched	logNc_only	100	9	100	9	0.14437434955228898		0.5058035558799552	0.15746170894165626	0.0006914768865146706	0.2694194829043697	empirical linear growth trend; no missing mass/clade restriction
