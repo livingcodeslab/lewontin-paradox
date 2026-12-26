@@ -1,4 +1,4 @@
-# Stage 1 (revision 10): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 11): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,14 +23,17 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 10 is the current frozen protocol
-(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v9 are retained as
+audit rejections. Revision 11 is the current frozen protocol
+(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v10 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
-protocol history. Revision 6 corrective analyses and revision-7/8/9 sensitivity
-results were audited and are documented in the provenance file; revision-10
-analyses were prospectively frozen before execution. It addresses the audit
-findings at `3513e22`, `8c27c33`, `1025124`, `5f64198` and `4e9afdf`, and keeps
-the earlier `4a85def` corrections:
+protocol history. Revision 6 corrective analyses and revision-7/8/9/10
+sensitivity results were audited and are documented in the provenance file.
+The revision-10 species-level break-even calculation observed at 19:03:47 UTC,
+before the revision-10 design write at 19:04:26 UTC, is explicitly classified
+as an inspected corrective analysis rather than prospectively frozen; revision
+11 prospectively freezes the remaining corrections. It addresses the audit
+findings at `3513e22`, `8c27c33`, `1025124`, `5f64198`, `4e9afdf` and
+`e82f0df`, and keeps the earlier `4a85def` corrections:
 
 1. Current-PAF precision scaling uses the current core-mask summary for
    `aligned`, `n_win`, `ratio_core`, `ts_core`, `f_core`, `f_fringe` and
@@ -321,22 +324,30 @@ T-SD fractions `0.581`/`0.643`. These are model-relative sensitivity bounds,
 not an independent mutation/demography calibration or biological evidence.
 `stage1_discrimination_criteria.tsv` stores `computed_statistic`,
 `threshold_or_requirement`, `passes_criterion`, `test_status` and `decision`
-for every hypothesis, evaluated from tracked repository inputs rather than
-hard-coded prose. The finite-range-versus-extrapolation criterion is correctly
-oriented so smaller lower-tail p supports compression: it requires all
-reweighted and source-matched `p<=0.05` (plus interval coverage `>=0.50` and
-non-universal negative residual fraction) and therefore fails here (legacy
-reweighted p `0.048`, current `0.086`, source p `0.070`/`0.091`, interval
-coverage `2/9`, all-negative covariate residuals); with other conditions met,
-`p=0.0001` passes and `p=0.9999` fails in the helper test. Linked selection
-lacks high-census tracked recombination maps; mutation compensation lacks a
-tracked independent calibration; demography uses tracked files only and finds
-no tracked high-census demographic trajectories (local untracked PSMC
-directories are not counted); repair/gBGC has prior parametric corrections
-rejected and no tracked direct exposure data; individual representativeness
-requires at least two independent individuals for **every** high-census species
-and fails with minimum one assembly pair; and genealogical replication is
-operational only with no tracked map/Ne calibration. No mechanism is claimed.
+for every hypothesis, evaluated from **parsed numeric tracked tables** rather
+than filenames or prose. A candidate table must exist in the tracked
+repository, parse, contain the required numeric columns and cover all **9
+unique** high-census species (18 mask-species rows are not counted as 18
+species); dummy filenames such as notes or failure logs never pass. The
+finite-range-versus-extrapolation criterion is correctly oriented so smaller
+lower-tail p supports compression: it requires all reweighted and
+source-matched `p<=0.05` (plus interval coverage `>=0.50` and non-universal
+negative residual fraction) and therefore fails here (legacy reweighted p
+`0.048`, current `0.086`, source p `0.070`/`0.091`, interval coverage `2/9`,
+all-negative covariate residuals); with other conditions met, `p=0.0001`
+passes and `p=0.9999` fails in the helper test. Linked selection, mutation
+compensation, demography, repair/gBGC and genealogical calibration each require
+a parsed tracked table with the specified schema and high-census coverage; none
+is present, so every such row is `computed_required_data_absent` and fails.
+Demography uses tracked tables only (local untracked PSMC directories are not
+counted). Individual representativeness requires a parsed tracked
+`pair_id`->`individual_id` mapping linking each assembly pair to a distinct
+biological individual and at least two distinct individuals for every one of
+the 9 unique high-census species; assembly-pair counts or a null column named
+for individuals cannot pass, and the current criterion fails with min zero.
+For repair/gBGC, prior cap/share-slope model rejection is **context only, not a
+gate**: the criterion depends solely on direct conversion-exposure numeric
+evidence, which is absent. No mechanism is claimed.
 
 ## 5. Measurement variance: what is and is not established
 
@@ -459,8 +470,11 @@ trend-refit (fixed-trend reference columns retained); covariate high-residual
 diagnostic columns verify 9/9 negative residuals and census-explained residual
 variance; clade-matched, census-source and 89-interval endpoint sensitivities
 and model-relative required-compensation rows recompute independently; the
-protocol provenance file records post-inspection v6 corrective analyses and the
-prospective v7/v8/v9/v10 freezes; decomposed species-level genomic/technical
+protocol provenance file records post-inspection v6 corrective analyses, the
+documented 19:03:47 UTC revision-10 inspected calculation, and the prospective
+v7/v8/v9/v11 freezes; parsed-table discrimination checks, unique-species
+individual linkage, direct-exposure-only gBGC logic, and override-aware raw
+window recomputation are verified; decomposed species-level genomic/technical
 genealogical bounds (technical fractions `0.893`/`0.880`, phi break-evens
 `56.71`/`64.15`, effective-units G break-evens `3.46`/`3.06`), mutation-ancestry
 compensation bounds with distinct comparator IDs (including source T-SD fraction
@@ -483,7 +497,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 10; superseded v1-v9 retained; provenance in
+(revision 11; superseded v1-v10 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 10)
+# Stage 1 effective-sampling reproducibility (revision 11)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -79,19 +79,18 @@ high-census phylogenetic independent contrasts.
 
 ## Frozen protocol and provenance
 
-`stage1_design.json` is the frozen revision-10 protocol; v1-v9 are retained as
-superseded design files. Revision 6 corrective analyses and revision-7/8/9
-sensitivity results are documented in `stage1_protocol_provenance.json`;
-revision-10’s new analyses were prospectively frozen before execution. Revision
-10 uses species-level genomic/technical variances and a general effective
-genealogical-units G sensitivity (no unsupported coalescent scaling law),
-corrects the lower-tail persistence-criterion orientation with explicit frozen
-thresholds, replaces prose discrimination criteria with data-evaluated tests
-using tracked repository inputs only (no local PSMC directory dependence),
-requires two independent individuals for every high-census species, and keeps
-required-file staging nonrestrictive.
+`stage1_design.json` is the frozen revision-11 protocol; v1-v10 are retained as
+superseded design files. The revision-10 species-level break-even calculation
+observed at 19:03:47 UTC before the revision-10 design write is documented as
+an inspected corrective analysis; revision-11 corrections were prospectively
+frozen before execution. Revision 11 requires parsed numeric tracked tables
+with schema/high-census coverage for mechanism criteria (filenames never pass),
+links assembly pairs to distinct biological individuals across 9 unique
+high-census species, evaluates gBGC direct exposure independently of prior
+parametric model rejection, and makes raw-window checks use overridden window
+directories.
 
-Revision 10 includes:
+Revision 11 includes:
 
 - current-PAF precision scaling with current core-mask summary covariates
   (`stage1_current_covariate_audit.tsv`);
@@ -160,7 +159,8 @@ Under `analysis/plateau_effective_sampling/`:
 
 `plateau_effective_sampling_checks.py` independently checks required mapped
 manifest window files (529/527; required-only staging or upstream legacy
-override passes), concentration recomputation, core-masked primary reconstruction,
+override passes) and performs raw-window recomputations through the selected
+VGP_LEGACY_WINDOWS/VGP_CURRENT_WINDOWS override directories, concentration recomputation, core-masked primary reconstruction,
 direction core sums, weighted-HAC recomputation at 5/10/20 Mb for all 22
 supported high-census directions, largest-sequence Bartlett-kernel PSD
 eigenvalues, B_eff bounds, high-census support/status, fixed and reclassified

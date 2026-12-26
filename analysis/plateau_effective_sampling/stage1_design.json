@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "prospective revision 10 freeze for corrected compression criterion orientation/thresholds, species-level G genealogical sensitivity, fully data-evaluated/tracked-input discrimination criteria, per-species individual criterion and local-PSMC-free reproduction; prior auditor-known values recorded in stage1_protocol_provenance.json",
+  "frozen_before": "prospective revision 11 freeze for parsed-table discrimination validation, pair-to-individual replication linkage, independent direct-exposure gBGC criterion, and override-aware raw-window recomputation; revision-10 species-level break-even calculation at 19:03:47Z is documented as a post-inspection corrective analysis",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -207,7 +207,7 @@
     "source_sensitivity": "assert source table includes source-restricted and leave-one-high-source-out rows with finite p; source counts reported",
     "interval_sensitivity": "assert point/low/high endpoint rows for both masks and finite summaries; interval count 89 referenced",
     "required_compensation": "assert required-compensation table generated with nonnegative missing variance and explicit non-biological label",
-    "provenance": "assert stage1_protocol_provenance.json exists and records v6 post-inspection timeline and v7 freeze time; v6 corrective analyses not labelled prospective",
+    "provenance": "assert v10 19:03:47Z calculation classified post-inspection corrective; v11 prospective freeze recorded",
     "reproduction": "assert checks validate only files listed in stage1_required_windows.tsv and pass when only those required files are staged (no total directory-count lower bound)",
     "genealogical_sensitivity": "assert technical variance held fixed, genomic-only inflation and break-even formulas; coalescent C scenario rows and break-even computed; report no true genealogical replication claim",
     "compensation_bounds": "assert mutation-ancestry covariance/shortening bound rows have finite required covariance/correlation where defined, feasible flags consistent with |rho|<=1, and no biological-calibration claim",
@@ -218,7 +218,11 @@
     "individual_criterion": "assert criterion uses minimum across high-census species (one species with two pairs and another with one fails; all >=2 passes only with individual metadata)",
     "discrimination_evaluated": "assert mechanism rows computed from outputs/tracked files and no local PSMC directory counting; synthetic helper tests in checks",
     "genealogical_species_level": "assert G scenarios aggregate species-specific t_s+(b_s/G)g_s before break-even; break-even G=3.46/3.06 (C=2.46/2.06); no 1+C mapping or true genealogical claim",
-    "reproduction_tracked": "assert demographic diagnostic uses tracked files; fresh checkout with required windows reproduces counts"
+    "reproduction_tracked": "assert demographic diagnostic uses tracked files; fresh checkout with required windows reproduces counts",
+    "mechanism_tables": "assert each mechanism criterion requires parsed numeric table with schema and coverage; dummy filename/null-column in-memory tests fail",
+    "individual_linkage": "assert unique high species n=9, pair_id->individual_id validation, min distinct biological individuals >=2 per species; null metadata column does not pass; synthetic linkage tests",
+    "gbgc_direct": "assert gBGC pass/fail depends only on parsed direct-exposure measurements, not stage3/stage4 cap outcomes",
+    "override_recompute": "assert checks resolve raw-window recomputations through VGP_LEGACY_WINDOWS/VGP_CURRENT_WINDOWS, so minimal staging/override tests read overridden files"
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -234,6 +238,7 @@
       "stage1_covariate_sensitivity.tsv",
       "stage1_current_covariate_audit.tsv",
       "stage1_design.json",
+      "stage1_design_v10_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -270,8 +275,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 10,
-  "revision_reason": "Auditor at 4e9afdf identified: reversed compression criterion requiring p>=0.05; partly hard-coded mechanism discrimination and max-vs-min individual-replication error; species scenarios copying group-average variance/count and unsupported 1+C coalescent mapping; and local PSMC directory counting unavailable in fresh checkouts. Revision 10 corrects orientation and freezes explicit thresholds; implements standalone criterion helpers and tracked-input/data-evaluated mechanism rows; uses per-species genomic/technical variances and effective counts averaged before break-even calculation under a general effective genealogical-units G parameter; and removes local PSMC directory counting.",
+  "revision": 11,
+  "revision_reason": "Auditor at e82f0df identified: filename-only mechanism evidence; duplicate high-species count (18 mask rows instead of 9 unique species) and null metadata column passing individual replication; gBGC criterion conflating prior cap/share-slope rejection with direct mechanism evidence; inaccurate prospective-freeze classification for the 19:03:47Z species-level break-even calculation; and override checks recomputing from stored absolute paths. Revision 11 requires parsed numeric tracked tables with schema/high-census coverage, moves gBGC to direct-exposure-only evaluation, requires explicit pair_id->individual_id mappings for every unique high-census species, documents the inspected calculation honestly, and resolves raw-window recomputation through the overridden window directories.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",
@@ -342,15 +347,16 @@
     },
     "repair_linked_gBGC": {
       "direct_conversion_exposure_required": true,
-      "rule": "tracked direct conversion-exposure/linked-passenger data exist and prior parametric corrections pass"
+      "rule": "evaluate direct conversion-exposure/linked-passenger numeric measurements and response contrast; prior cap/share-slope model rejection is context only, never a gate for mechanism evaluation"
     },
     "individual_representativeness": {
-      "min_independent_individuals_per_high_species": 2,
-      "rule": "every high-census species has >=2 independent biological individuals/assemblies AND individual metadata are available (min across species, not max)"
+      "min_distinct_biological_individuals_per_unique_high_species": 2,
+      "linkage_requirement": "tracked pair_id->individual_id mapping; each pair maps to one individual; distinct IDs per unique high-census species >=2; count unique species (9), not mask-species rows (18)"
     },
     "genealogical_replication": {
       "independent_map_ne_calibration_required": true,
       "rule": "independent map/Ne calibration identifies effective genealogical units; operational G sensitivity alone cannot pass"
-    }
+    },
+    "mechanism_data_rule": "A criterion may pass only after parsing a tracked table with required numeric columns and sufficient high-census species coverage; existence of a matching filename or unvalidated metadata column name never passes."
   }
 }

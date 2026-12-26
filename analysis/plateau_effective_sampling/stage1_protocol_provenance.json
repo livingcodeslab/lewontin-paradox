@@ -54,5 +54,18 @@
     }
   ],
   "v10_freeze_time_utc": "2026-12-26T19:04:26Z",
-  "v10_status": "Revision 10 prospectively freezes and implements: corrected compression criterion requiring lower-tail p<=0.05 (explicit decision thresholds in design), fully data-evaluated mechanism discrimination using tracked inputs (no local-PSMC directory dependence), per-species individual-representativeness criterion requiring >=2 independent individuals for every high-census species, and species-level genomic/technical averaging for the genealogical sensitivity using general effective genealogical units G (removing the unsupported 1+C coalescent mapping). No new full-pipeline outputs were computed before this freeze."
+  "v10_status": "Revision 10 was written at 2026-12-26T19:04:26Z, but the executor session records the corrected species-level break-even calculation at 2026-12-26T19:03:47Z before that write; this calculation is classified as an inspected corrective analysis, not prospectively frozen. Revision 10 corrections were later independently audited.",
+  "v10_inspected_corrective_analyses": [
+    {
+      "time_utc": "2026-12-26T19:03:47Z",
+      "analysis": "species-level genomic/technical break-even calculation inspected before revision-10 design write at 19:04:26Z",
+      "classification": "post-inspection corrective analysis; not prospective"
+    },
+    {
+      "time_utc": "2026-12-26T19:04:26Z",
+      "event": "revision 10 design written"
+    }
+  ],
+  "v11_freeze_time_utc": "2026-12-26T19:11:31Z",
+  "v11_status": "Revision 11 prospectively freezes corrections for audit findings at e82f0df: require parsed numeric measurement tables with schema/coverage checks for linked-selection, mutation, demography, gBGC and genealogy discrimination (filenames alone never pass); explicit pair_id->individual_id mapping and unique high-species count (minimum distinct biological individuals per species across nine unique species); gBGC direct-exposure criterion independent of prior parametric model rejection; and override-aware raw-window recomputation in checks. No new full-pipeline outputs for these corrections were computed before this freeze."
 }

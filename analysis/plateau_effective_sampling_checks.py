@@ -192,6 +192,16 @@ def main():
     gc_corr["pi_co"] = gc_corr["pi_core"] / (1.0 + gc_corr["ratio_core"])
     gc_corr["pi_ch"] = gc_corr["pi_total"] - gc_corr["pi_co"]
     frames = {"legacy_primary": g, "current_paf_matched": gc_corr}
+    legacy_dir = Path(os.environ.get("VGP_LEGACY_WINDOWS", str(ROOT / "results/vgp500/v1/windowed_1mb")))
+    current_dir = Path(os.environ.get("VGP_CURRENT_WINDOWS", str(ROOT / "results/vgp500/v1/tract_work/windows")))
+    override_reads = []
+    def resolve_window(mask, stored):
+        base = legacy_dir if mask == "legacy_primary" else current_dir
+        p = base / Path(str(stored)).name
+        if p.exists():
+            override_reads.append((mask, str(p), str(base)))
+            return p
+        return Path(str(stored))
     # Concentration summaries, including both absolute and log metrics.
     conc = pd.read_csv(OUT / "stage1_concentration_summary.tsv", sep="\t")
     assert len(conc) == 20
@@ -234,7 +244,8 @@ def main():
     rechecked = 0
     ind_psd = {}
     for _, dr in hd.iterrows():
-        st = independent_direction_stats(dr["window_file"])
+        wfile = resolve_window(dr["mask"], dr["window_file"])
+        st = independent_direction_stats(wfile)
         assert st["support_ok"]
         assert abs(st["pi_core"] - float(dr["pi_core_dir"])) <= 1e-13
         assert st["n_bins"] == int(dr["n_core_bins_used"])
@@ -254,9 +265,9 @@ def main():
             q = lr[lr["lag_max_mb"] == L].iloc[0]
             assert abs(float(q["deff"]) - float(dr[f"deff_L{L}"])) <= 1e-12
             assert float(q["deff"]) > 0
-        eig, n_eig = independent_psd_min(dr["window_file"], 10)
+        eig, n_eig = independent_psd_min(wfile, 10)
         assert eig >= -1e-10 and n_eig > 0
-        ind_psd[(dr["mask"], dr["species"], dr["window_file"])] = (eig, n_eig)
+        ind_psd[(dr["mask"], dr["species"], Path(str(dr["window_file"])).name)] = (eig, n_eig)
         rechecked += 1
     assert rechecked == 22
     # PSD check on largest core sequence of every supported high direction.
@@ -264,13 +275,13 @@ def main():
     assert len(psd) == 22 and psd["psd_pass"].all()
     assert psd["psd_min_eigen"].min() >= -1e-10
     for _, pr in psd.iterrows():
-        key = (pr["mask"], pr["species"], pr["window_file"])
+        key = (pr["mask"], pr["species"], Path(str(pr["window_file"])).name)
         assert key in ind_psd
         assert abs(float(pr["psd_min_eigen"]) - ind_psd[key][0]) <= 1e-10
         assert int(pr["n_bins_largest"]) == ind_psd[key][1]
     # Independently recompute PSD for both Scomber scombrus directions.
     for _, dr in hd[hd["species"].str.startswith("Scomber scombrus")].iterrows():
-        eig, n = independent_psd_min(dr["window_file"], 10)
+        eig, n = independent_psd_min(resolve_window(dr["mask"], dr["window_file"]), 10)
         assert eig >= -1e-10 and n > 0
     # Multiple assembly pairs: separate pair and reciprocal-direction components.
     assert (prec["n_pairs"] > 1).sum() == 9
@@ -421,8 +432,6 @@ def main():
     # Input staging and dependency instructions: validate required mapped files
     # rather than requiring exact directory totals (the 1,045-file upstream
     # legacy directory must work as a documented override).
-    legacy_dir = Path(os.environ.get("VGP_LEGACY_WINDOWS", str(ROOT / "results/vgp500/v1/windowed_1mb")))
-    current_dir = Path(os.environ.get("VGP_CURRENT_WINDOWS", str(ROOT / "results/vgp500/v1/tract_work/windows")))
     legacy_files = {p.name: p for p in legacy_dir.glob("*.win")}
     current_files = {p.name: p for p in current_dir.glob("*.win")}
     qc = pd.read_csv(ROOT / "results/vgp500/v1/pi_per_pair_qc.tsv", sep="\t")
@@ -449,6 +458,9 @@ def main():
     assert len(current_present_required) == 527, len(current_present_required)
     assert all(legacy_files[n].exists() for n in legacy_present_required)
     assert all(current_files[n].exists() for n in current_present_required)
+    assert len(override_reads) >= 22
+    for mask, read_path, base in override_reads:
+        assert Path(read_path).parent.resolve() == Path(base).resolve(), (mask, read_path, base)
     # Required-file manifest drives validation; no directory-total lower bound.
     manifest = pd.read_csv(OUT / "stage1_required_windows.tsv", sep="\t")
     assert len(manifest) == 1056
@@ -477,7 +489,7 @@ def main():
     scom_rows = sup_mr[sup_mr["species"].str.startswith("Scomber scombrus")]
     assert len(scom_rows) == 2
     for _, sr in scom_rows.iterrows():
-        ind = independent_mask_reest(sr["window_file"])
+        ind = independent_mask_reest(resolve_window(sr["mask"], sr["window_file"]))
         assert abs(ind["fixed_relative"] - float(sr["fixed_block_jackknife_relative_se"])) <= 1e-10
         assert abs(ind["mask_reest_relative"] - float(sr["mask_reest_relative_se"])) <= 1e-10
         assert abs(ind["mask_reest_factor"] - float(sr["mask_reest_factor"])) <= 1e-8
@@ -709,9 +721,15 @@ def main():
         [0.0001, 0.0001], [0.0001, 0.0001], [0.6, 0.6], [0.0, 0.0]) is True
     assert ses._compression_persistence_criterion(
         [0.9999, 0.0001], [0.0001, 0.0001], [0.6, 0.6], [0.0, 0.0]) is False
-    assert ses._individual_replication_criterion([2, 1], True, 2) is False
-    assert ses._individual_replication_criterion([2, 2], True, 2) is True
-    assert ses._individual_replication_criterion([2, 2], False, 2) is False
+    assert ses._individual_replication_criterion({"sp1": {"i1"}}, 2) is False
+    assert ses._individual_replication_criterion({"sp1": {"i1", "i2"}}, 2) is True
+    assert ses._individual_replication_criterion({"sp1": {"i1", "i2"}, "sp2": {"i1"}}, 2) is False
+    assert ses._individual_replication_criterion({"sp1": []}, 2) is False
+    # Dummy filenames or unrelated tables must never count as scientific data.
+    dummy_df, dummy_src = ses._load_validated_tracked_table(
+        {"Scomber_notes.md", "results/vgp500/v1/psmc/failure.txt"},
+        ["Scomber_notes.md", "results/vgp500/v1/psmc/failure.txt"], ["species"])
+    assert dummy_df is None and dummy_src is None
     disc = pd.read_csv(OUT / "stage1_discrimination_criteria.tsv", sep="\t")
     expected_h = {"finite_range_compression_vs_extrapolation",
                   "linked_selection_interference",
@@ -723,6 +741,13 @@ def main():
             "passes_criterion", "test_status", "decision"}.issubset(set(disc.columns))
     assert disc["computed_statistic"].notna().all() and disc["threshold_or_requirement"].notna().all()
     assert disc["test_status"].notna().all() and disc["decision"].notna().all()
+    assert bool(disc["passes_criterion"].astype(bool).any()) is False
+    for hyp in ["linked_selection_interference", "mutation_rate_life_history_compensation",
+                "reproductive_skew_demography", "repair_linked_gBGC",
+                "individual_representativeness", "genealogical_replication"]:
+        st = json.loads(disc[disc["hypothesis"] == hyp].iloc[0]["computed_statistic"])
+        assert st.get("schema_valid") is False
+        assert st.get("data_source") is None
     up = disc[disc["hypothesis"] == "finite_range_compression_vs_extrapolation"].iloc[0]
     assert bool(up["passes_criterion"]) is False
     up_stat = json.loads(up["computed_statistic"])
@@ -733,27 +758,34 @@ def main():
     assert up_stat["alpha"] == 0.05 and up_stat["min_interval_coverage"] == 0.5
     demo_stat = json.loads(disc[disc["hypothesis"] == "reproductive_skew_demography"].iloc[0]["computed_statistic"])
     assert demo_stat["local_untracked_psmc_directories_used"] is False
-    assert demo_stat["n_tracked_psmc_trajectory_files"] == 0
+    assert demo_stat["schema_valid"] is False
+    gb_stat = json.loads(disc[disc["hypothesis"] == "repair_linked_gBGC"].iloc[0]["computed_statistic"])
+    assert gb_stat["prior_model_outcomes_used_as_gate"] is False
     ind_stat = json.loads(disc[disc["hypothesis"] == "individual_representativeness"].iloc[0]["computed_statistic"])
-    assert ind_stat["min_assembly_pairs_per_high_species"] == 1
+    assert ind_stat["n_unique_high_species"] == 9
+    assert ind_stat["n_high_mask_rows"] == 18
+    assert ind_stat["min_distinct_individuals_per_high_species"] == 0
+    assert ind_stat["assembly_pair_count_is_not_individual_count"] is True
+    assert ind_stat["null_or_irrelevant_columns_ignored"] is True
     geneal_disc = disc[disc["hypothesis"] == "genealogical_replication"].iloc[0]
     gd_stat = json.loads(geneal_disc["computed_statistic"])
     assert abs(gd_stat["g_break_even"]["legacy_primary|1e+09"] - 3.456348272) < 1e-6
     assert abs(gd_stat["g_break_even"]["current_paf_matched|1e+09"] - 3.062160702) < 1e-6
-    assert bool(disc["passes_criterion"].astype(bool).any()) is False
 
     # Protocol provenance and report claim-boundary checks.
     prov = json.loads((OUT / "stage1_protocol_provenance.json").read_text())
     assert ("v6_timeline_from_auditor" in prov and "v7_freeze_time_utc" in prov and
             "v8_freeze_time_utc" in prov and "v9_freeze_time_utc" in prov and
-            "v10_freeze_time_utc" in prov)
+            "v10_freeze_time_utc" in prov and "v11_freeze_time_utc" in prov)
     assert "post-inspection" in prov["v6_status"].lower()
     assert "prospectively" in prov["v7_status"].lower()
     assert "prospectively" in prov["v8_status"].lower()
     assert "prospectively" in prov["v9_status"].lower()
-    assert "prospectively" in prov["v10_status"].lower()
+    assert "not prospectively" in prov["v10_status"].lower()
+    assert "prospectively" in prov["v11_status"].lower()
+    assert prov.get("v10_inspected_corrective_analyses")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 10
+    assert design["revision"] == 11
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     report_raw = (ROOT / "docs" / "plateau-effective-sampling-stage1.md").read_text()
@@ -787,7 +819,12 @@ def main():
     assert "tracked" in report.lower()
     assert "1+C" not in report
     assert "1,045" in report or "1,045" in readme
-    print("stage1 v10 effective-sampling checks PASS")
+    assert "9 unique" in report.lower() or "nine unique" in report.lower()
+    assert "pair_id" in report or "pair-to-individual" in report.lower()
+    assert "prior" in report.lower() and "not a gate" in report.lower() or "context only" in report.lower()
+    assert "parsed" in report.lower()
+    assert "override" in report.lower()
+    print("stage1 v11 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,
