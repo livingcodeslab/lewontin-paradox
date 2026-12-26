@@ -594,6 +594,9 @@ def _null_concentration(g, gc):
                        gaussian_required_sigma_alpha05=req_raw,
                        bootstrap_B=BOOT_B, bootstrap_seed=BOOT_SEED)
             # Bootstrap raw and residual variance ratios against [1e7,1e9).
+            # The residual bootstrap refits the lower-census trend in every
+            # replicate (both high and low groups resampled); the old
+            # fixed-trend interval is retained only as a reference column.
             if n > 1 and len(low_y) > 1:
                 point_raw = float(np.var(hy, ddof=1) / np.var(low_y, ddof=1)) if np.var(low_y, ddof=1) > 0 else np.nan
                 point_res = float(np.var(res_high, ddof=1) / np.var(low_resid, ddof=1)) if np.var(low_resid, ddof=1) > 0 else np.nan
@@ -601,17 +604,35 @@ def _null_concentration(g, gc):
                 idx_l = rng.integers(0, len(low_y), (BOOT_B, len(low_y)))
                 vh_raw = np.var(hy[idx_h], axis=1, ddof=1)
                 vl_raw = np.var(low_y[idx_l], axis=1, ddof=1)
-                vh_res = np.var(res_high[idx_h], axis=1, ddof=1)
-                vl_res = np.var(low_resid[idx_l], axis=1, ddof=1)
+                # Fixed-trend reference distribution.
+                vh_res_fixed = np.var(res_high[idx_h], axis=1, ddof=1)
+                vl_res_fixed = np.var(low_resid[idx_l], axis=1, ddof=1)
                 with np.errstate(divide="ignore", invalid="ignore"):
                     rr = vh_raw / vl_raw
-                    rres = vh_res / vl_res
+                    rres_fixed = vh_res_fixed / vl_res_fixed
+                # Refit lower trend in each resample; resample high group too.
+                rres_refit = np.empty(BOOT_B, dtype=float)
+                for b in range(BOOT_B):
+                    xb = low_x[idx_l[b]]
+                    yb = low_y[idx_l[b]]
+                    Xb = np.column_stack([np.ones(len(xb)), xb])
+                    bb = np.linalg.lstsq(Xb, yb, rcond=None)[0]
+                    lr_b = yb - Xb @ bb
+                    hxb = hx[idx_h[b]]
+                    hyb = hy[idx_h[b]]
+                    hr_b = hyb - (bb[0] + bb[1] * hxb)
+                    vl_b = float(np.var(lr_b, ddof=1))
+                    vh_b = float(np.var(hr_b, ddof=1))
+                    rres_refit[b] = (vh_b / vl_b) if vl_b > 0 else np.nan
                 row.update(var_ratio_raw=point_raw,
                            var_ratio_raw_ci_low=float(np.nanquantile(rr, 0.025)),
                            var_ratio_raw_ci_high=float(np.nanquantile(rr, 0.975)),
                            var_ratio_residual=point_res,
-                           var_ratio_residual_ci_low=float(np.nanquantile(rres, 0.025)),
-                           var_ratio_residual_ci_high=float(np.nanquantile(rres, 0.975)))
+                           var_ratio_residual_ci_low=float(np.nanquantile(rres_refit, 0.025)),
+                           var_ratio_residual_ci_high=float(np.nanquantile(rres_refit, 0.975)),
+                           var_ratio_residual_ci_low_trend_fixed=float(np.nanquantile(rres_fixed, 0.025)),
+                           var_ratio_residual_ci_high_trend_fixed=float(np.nanquantile(rres_fixed, 0.975)),
+                           residual_bootstrap_trend="lower_census_trend_refit_each_resample")
             rows.append(row)
     return pd.DataFrame(rows)
 
@@ -677,6 +698,17 @@ def _covariate_sensitivity(g, gc):
             dfree = len(high_res) - 1
             p = (float(chi2.cdf(dfree * s_hi * s_hi / (s_lo * s_lo), dfree))
                  if dfree > 0 and s_lo > 0 and np.isfinite(s_hi) else np.nan)
+            hx = np.log10(high.nc.to_numpy(float))
+            if len(high_res) > 1:
+                Xhr = np.column_stack([np.ones(len(high_res)), hx])
+                bhr = np.linalg.lstsq(Xhr, high_res, rcond=None)[0]
+                pred_hr = Xhr @ bhr
+                ss_tot_hr = float(np.sum((high_res - high_res.mean()) ** 2))
+                ss_res_hr = float(np.sum((high_res - pred_hr) ** 2))
+                hr_r2 = 1.0 - ss_res_hr / ss_tot_hr if ss_tot_hr > 0 else np.nan
+                hr_slope = float(bhr[1])
+            else:
+                hr_r2 = hr_slope = np.nan
             rows.append(dict(mask=mask, model="logNc+logMass+clade",
                              n_low=int(len(low)), n_high=int(len(high)),
                              n_low_total=int(((d.nc >= 1e7) & (d.nc < 1e9)).sum()),
@@ -686,7 +718,13 @@ def _covariate_sensitivity(g, gc):
                              p_le_high_resid=p,
                              required_sigma_alpha05=(float(s_hi * np.sqrt(dfree / chi2.ppf(0.05, dfree)))
                                                      if dfree > 0 and np.isfinite(s_hi) else np.nan),
-                             note="proxy analysis; mass/clade are not independent demography or mutation-rate calibration"))
+                             high_resid_mean=float(np.mean(high_res)) if len(high_res) else np.nan,
+                             high_resid_median=float(np.median(high_res)) if len(high_res) else np.nan,
+                             high_resid_n_negative=int(np.sum(high_res < 0)),
+                             high_resid_n=int(len(high_res)),
+                             high_resid_slope_logNc=hr_slope,
+                             high_resid_census_r2=hr_r2,
+                             note="proxy analysis; mass/clade are not independent demography or mutation-rate calibration; high residual SD also reflects systematic extrapolation (all high residuals negative; census explains high residual variance)"))
     # Unadjusted linear trend comparison.
     for mask, df in (("legacy_primary", g), ("current_paf_matched", gc)):
         low = df[(df.nc >= 1e7) & (df.nc < 1e9)]
@@ -699,6 +737,16 @@ def _covariate_sensitivity(g, gc):
         dfree = len(high_res) - 1
         p = (float(chi2.cdf(dfree * s_hi * s_hi / (s_lo * s_lo), dfree))
              if dfree > 0 and s_lo > 0 else np.nan)
+        if len(high_res) > 1:
+            Xhr = np.column_stack([np.ones(len(high_res)), xh])
+            bhr = np.linalg.lstsq(Xhr, high_res, rcond=None)[0]
+            pred_hr = Xhr @ bhr
+            ss_tot_hr = float(np.sum((high_res - high_res.mean()) ** 2))
+            ss_res_hr = float(np.sum((high_res - pred_hr) ** 2))
+            hr_r2 = 1.0 - ss_res_hr / ss_tot_hr if ss_tot_hr > 0 else np.nan
+            hr_slope = float(bhr[1])
+        else:
+            hr_r2 = hr_slope = np.nan
         rows.append(dict(mask=mask, model="logNc_only", n_low=int(len(low)),
                          n_high=int(len(high)), n_low_total=int(len(low)),
                          n_high_total=int(len(high)), slope_logNc=float(b),
@@ -706,7 +754,13 @@ def _covariate_sensitivity(g, gc):
                          high_resid_sd=s_hi, p_le_high_resid=p,
                          required_sigma_alpha05=(float(s_hi * np.sqrt(dfree / chi2.ppf(0.05, dfree)))
                                                  if dfree > 0 else np.nan),
-                         note="empirical linear growth trend; no missing mass/clade restriction"))
+                         high_resid_mean=float(np.mean(high_res)) if len(high_res) else np.nan,
+                         high_resid_median=float(np.median(high_res)) if len(high_res) else np.nan,
+                         high_resid_n_negative=int(np.sum(high_res < 0)),
+                         high_resid_n=int(len(high_res)),
+                         high_resid_slope_logNc=hr_slope,
+                         high_resid_census_r2=hr_r2,
+                         note="empirical linear growth trend; high residuals show systematic extrapolation"))
     return pd.DataFrame(rows)
 
 
@@ -773,7 +827,7 @@ def _corrected_current_primary(g):
 
     plateau_joint.current_paf_primary replaces diversity but intentionally left
     legacy aligned/ratio_core/ts_core columns for backward compatibility with
-    approved Stage 2-4 artifacts. Stage 1 v5 must not use those legacy values.
+    approved Stage 2-4 artifacts. Stage 1 v6 must not use those legacy values.
     """
     gc0 = s2.current_paf_primary(g)
     cur = pd.read_csv(ROOT / "results/vgp500/v1/swdef_audit/current_core_mask_species_summary.tsv",
@@ -794,9 +848,29 @@ def _corrected_current_primary(g):
 
 def _phylogeny_input_and_run(g, gc):
     """Write corrected primary input and invoke the R PGLS/PIC helper."""
+    import re
+    tree = ROOT / "results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk"
+    tree_text = tree.read_text()
+    # Tip labels (internal node labels in this Newick are numeric after ')').
+    cleaned = re.sub(r"\)[0-9.]+:", "):", tree_text)
+    tree_tips = set(re.findall(r"[,(]([A-Za-z0-9_.-]+):", cleaned))
+    if not tree_tips:
+        raise RuntimeError("could not parse phylogeny tip labels")
+
     def key_of(s):
-        parts = str(s).split()
-        return "_".join(x.lower() for x in parts[:2])
+        base = str(s).split("(")[0].strip().lower().replace(" ", "_")
+        if base in tree_tips:
+            return base
+        pref = sorted(t for t in tree_tips if t.startswith(base + "_"))
+        if len(pref) == 1:
+            return pref[0]
+        k2 = "_".join(base.split("_")[:2])
+        if k2 in tree_tips:
+            return k2
+        pref2 = sorted(t for t in tree_tips if t.startswith(k2 + "_"))
+        if len(pref2) == 1:
+            return pref2[0]
+        return base
     rows = []
     for mask, df in (("legacy_primary", g), ("current_paf_matched", gc)):
         for _, r in df.iterrows():
@@ -810,7 +884,6 @@ def _phylogeny_input_and_run(g, gc):
                 high=int(float(r["nc"]) >= 1e9), nc=float(r["nc"])))
     inp = OUT / "stage1_phylogeny_input.tsv"
     pd.DataFrame(rows).to_csv(inp, sep="\t", index=False)
-    tree = ROOT / "results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk"
     sens = OUT / "stage1_phylogeny_sensitivity.tsv"
     pic = OUT / "stage1_phylogeny_high_pic.tsv"
     subprocess.run(
@@ -828,7 +901,7 @@ def _rejection_scope(null, hc):
     b_cur = boot[(boot["mask"] == "current_paf_matched") & (boot["split"] == "full_sample")].iloc[0]
     rows = [
         dict(claim="empirical high-census concentration and common upper edge",
-             source="Stage 1 v5 / Stage 3 / Stage 4 descriptive data",
+             source="Stage 1 v6 / Stage 3 / Stage 4 descriptive data",
              evidence=(f"Primary census rows n=256 legacy / n=255 current; Nc>=1e9: 9 legacy, 9 current; "
                        f"Nc>=1e10: 5 legacy, 5 current; concentration and null diagnostics in stage1 outputs; "
                        "sample maximum treated only descriptively"),
@@ -850,9 +923,11 @@ def _rejection_scope(null, hc):
                        "coverage leave exact asymptote and variance law unidentified; prior rejections constrain specific models"),
              classification="not_identified"),
         dict(claim="biological or causal mechanism",
-             source="Stage 3/4 model-relative diagnostics and Stage 1 v5 phylogenetic/covariate sensitivities",
+             source="Stage 3/4 model-relative diagnostics and Stage 1 v6 phylogenetic/covariate sensitivities",
              evidence=("observational covariance, clade/covariate proxies and empirical lower-census trend are not an independent "
-                       "mutation/demography/phylogenetic mechanism test; model-relative attribution only"),
+                       "mutation/demography/phylogenetic mechanism test; all nine high-census covariate-model residuals are negative "
+                       "with census explaining most residual variance, indicating systematic extrapolation rather than removal of compression; "
+                       "model-relative attribution only"),
              classification="not_identified"),
         dict(claim="audit rejections during prior stages",
              source="goal audit history and Stage 3/4 validation records",
@@ -1078,10 +1153,30 @@ def main():
     multi_pair_n = int((species["n_pairs"] > 1).sum())
     phylo_high_n = int(phylo_sens.loc[phylo_sens["model"] == "logPi ~ logNc", "n_high"].min()) if len(phylo_sens) else 0
     phylo_pic_n = int(phylo_pic["n_high_taxa"].min()) if len(phylo_pic) else 0
+    phylo_sens_resid_types = set(phylo_sens.get("resid_type", pd.Series(dtype=str)))
+    phylo_pic_methods = set(phylo_pic.get("pic_method", pd.Series(dtype=str)))
+    phylo_pic_slopes = [float(v) for v in phylo_pic.get("pic_slope_logNc", pd.Series(dtype=float))]
     phylo_ok = bool(len(phylo_sens) >= 4 and len(phylo_pic) >= 2 and
                     phylo_high_n == 9 and phylo_pic_n == 9 and
+                    phylo_sens_resid_types == {"response"} and
+                    any("named" in str(x).lower() for x in phylo_pic_methods) and
                     phylo_sens[["low_resid_sd", "high_resid_sd"]].notna().all().all() and
-                    phylo_pic[["pic_slope_logNc", "pic_resid_sd"]].notna().all().all())
+                    phylo_pic[["pic_slope_logNc", "pic_resid_sd"]].notna().all().all() and
+                    len(phylo_pic_slopes) > 0 and all(v > 0 for v in phylo_pic_slopes))
+    null_boot_cols = {"residual_bootstrap_trend", "var_ratio_residual_ci_low_trend_fixed",
+                      "var_ratio_residual_ci_high_trend_fixed"}
+    null_boot_ok = bool(null_boot_cols.issubset(set(null.columns)) and
+                        set(null["residual_bootstrap_trend"]) ==
+                        {"lower_census_trend_refit_each_resample"} and
+                        null["var_ratio_residual_ci_low"].le(null["var_ratio_residual_ci_high"]).all() and
+                        null["var_ratio_residual_ci_low_trend_fixed"].le(null["var_ratio_residual_ci_high_trend_fixed"]).all() and
+                        (null["var_ratio_residual_ci_high"] >= null["var_ratio_residual_ci_high_trend_fixed"]).all())
+    cov_model = covar[covar["model"] == "logNc+logMass+clade"]
+    cov_diag_ok = bool(
+        len(cov_model) == 2 and
+        (cov_model["high_resid_n_negative"] == cov_model["high_resid_n"]).all() and
+        cov_model["high_resid_census_r2"].notna().all() and
+        (cov_model["high_resid_census_r2"] > 0.8).all())
     val = dict(
         n_primary_legacy=len(g), n_primary_current=len(gc),
         n_species_rows=len(species),
@@ -1131,6 +1226,14 @@ def main():
         phylogeny_pic_rows=len(phylo_pic),
         phylogeny_high_taxa_matched=phylo_high_n,
         phylogeny_pic_high_taxa=phylo_pic_n,
+        phylogeny_resid_types=sorted(str(x) for x in phylo_sens_resid_types),
+        phylogeny_pic_methods=sorted(str(x) for x in phylo_pic_methods),
+        phylogeny_pic_slopes=phylo_pic_slopes,
+        null_residual_bootstrap_trend_refit=null_boot_ok,
+        covariate_high_resid_all_negative=bool(len(cov_model) > 0 and
+            (cov_model["high_resid_n_negative"] == cov_model["high_resid_n"]).all()),
+        covariate_high_resid_census_r2_min=float(cov_model["high_resid_census_r2"].min()) if len(cov_model) else np.nan,
+        covariate_high_resid_means=[float(v) for v in cov_model["high_resid_mean"]] if len(cov_model) else [],
         rejection_scope_rows=len(rejection),
     )
     val["passes"] = dict(
@@ -1147,10 +1250,12 @@ def main():
         lag_range_sensitivity=bool(lag_ok),
         measurement_complete=bool(val["measurement_includes_open_ended"] and val["measurement_rows"] > 0),
         null_valid=bool(len(null) > 0 and null["p_le_empirical_trend"].dropna().between(0, 1).all()),
+        null_residual_bootstrap_trend_refit=bool(null_boot_ok),
         effective_count_bound=bool(np.isfinite(val["max_b_eff_bound_error"]) and
                                    val["max_b_eff_bound_error"] <= 1e-12 and
                                    not np.any(directions.loc[directions["spatial_status"] != "ok", "b_eff"].notna())),
         clade_covariate_complete=bool(len(clade) > 0 and len(covar) > 0),
+        covariate_interpretation_diagnostics=bool(cov_diag_ok),
         current_covariates=bool(cov_current_ok and val["current_covariate_audit_rows"] > 0 and
                                 val["current_covariate_complete_cases"] > 0 and
                                 val["current_covariate_complete_cases_differing_from_legacy"] > 0),

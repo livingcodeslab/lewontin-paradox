@@ -30,6 +30,8 @@ fit_pgls <- function(dm, formula_txt, tree_sub) {
   }
   dm <- dm[!duplicated(dm$key), , drop = FALSE]
   if (nrow(dm) < 10) return(NULL)
+  # Canonical taxon order makes all outputs independent of input row order.
+  dm <- dm[order(dm$key), , drop = FALSE]
   rownames(dm) <- dm$key
   tr <- keep.tip(tree_sub, dm$key)
   # Try Pagel lambda with a stable starting value; fall back to Brownian.
@@ -61,11 +63,15 @@ fit_pgls <- function(dm, formula_txt, tree_sub) {
                        error = function(e) NA_real_)
   }
   tt <- summary(f)$tTable
-  res <- residuals(f, type = "normalized")
+  # Response residuals are invariant to input row order and are aligned to the
+  # canonical taxon order. nlme's Cholesky-normalized residuals changed with
+  # row order for corPagel in this setup, so they are not used.
+  res <- residuals(f, type = "response")
+  if (!is.null(names(res))) res <- res[dm$key]
   low <- dm$nc >= 1e7 & dm$nc < 1e9
   high <- dm$high == 1L
   out <- list(
-    type = method_used, formula = formula_txt,
+    type = method_used, formula = formula_txt, resid_type = "response",
     n_tips = nrow(dm), n_high = sum(high), n_low_mid = sum(low),
     lambda = lambda,
     slope_logNc = if ("logNc" %in% rownames(tt)) tt["logNc", "Value"] else NA_real_,
@@ -86,6 +92,7 @@ for (mask in unique(d$mask)) {
   dm <- d[d$mask == mask & d$key %in% tree$tip.label, , drop = FALSE]
   if (nrow(dm) < 10) next
   dm <- dm[!duplicated(dm$key), , drop = FALSE]
+  if (anyDuplicated(dm$key)) stop("duplicate taxon keys in phylogeny input")
   tr <- keep.tip(tree, dm$key)
   for (model in c("logPi ~ logNc", "logPi ~ logNc + logMass")) {
     r <- fit_pgls(dm, model, tree)
@@ -96,11 +103,12 @@ for (mask in unique(d$mask)) {
         lambda = r$lambda,
         slope_logNc = r$slope_logNc, se_logNc = r$se_logNc,
         slope_logMass = r$slope_logMass, se_logMass = r$se_logMass,
+        resid_type = r$resid_type,
         low_resid_sd = r$low_resid_sd,
         high_resid_sd = r$high_resid_sd,
         high_to_low_sd_ratio = r$high_to_low_sd_ratio,
         note = paste0("PGLS ", r$type,
-                      "; normalized residual dispersion; exploratory phylogenetic sensitivity"),
+                      "; order-invariant response residual dispersion; exploratory phylogenetic sensitivity"),
         stringsAsFactors = FALSE)
     }
   }
@@ -109,8 +117,15 @@ for (mask in unique(d$mask)) {
   h <- h[is.finite(h$logPi) & is.finite(h$logNc), , drop = FALSE]
   if (nrow(h) >= 3) {
     htr <- keep.tip(tree, h$key)
-    px <- pic(h$logNc, htr)
-    py <- pic(h$logPi, htr)
+    # pic() requires trait vectors ordered as tree tips; reorder and name
+    # explicitly so taxon/trait alignment does not depend on input order.
+    h <- h[match(htr$tip.label, h$key), , drop = FALSE]
+    stopifnot(all(h$key == htr$tip.label))
+    x <- h$logNc; names(x) <- h$key
+    y <- h$logPi; names(y) <- h$key
+    px <- pic(x, htr)
+    py <- pic(y, htr)
+    stopifnot(length(px) == length(py) && all(names(px) == names(py)))
     if (length(px) >= 2 && length(px) == length(py) && sd(px) > 0) {
       fit <- lm(py ~ px - 1)
       sm <- summary(fit)
@@ -124,8 +139,9 @@ for (mask in unique(d$mask)) {
         pic_resid_sd = sd(residuals(fit)),
         pic_r_squared = sm$r.squared,
         high_taxa = paste(h$key, collapse = "|"),
+        pic_method = "named trait vectors matched to tree tip order",
         note = paste0("phylogenetic independent contrasts on minimum subtree; ",
-                      "n=8 contrasts from 9 high-census taxa; exploratory, not calibrated neutral null"),
+                      "named vectors aligned to tree tips; n=8 contrasts from 9 high-census taxa; exploratory, not calibrated neutral null"),
         stringsAsFactors = FALSE)
     }
   }

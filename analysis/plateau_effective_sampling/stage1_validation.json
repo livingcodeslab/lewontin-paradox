@@ -63,6 +63,23 @@
   "phylogeny_pic_rows": 2,
   "phylogeny_high_taxa_matched": 9,
   "phylogeny_pic_high_taxa": 9,
+  "phylogeny_resid_types": [
+    "response"
+  ],
+  "phylogeny_pic_methods": [
+    "named trait vectors matched to tree tip order"
+  ],
+  "phylogeny_pic_slopes": [
+    0.178029424124088,
+    0.139906090710158
+  ],
+  "null_residual_bootstrap_trend_refit": true,
+  "covariate_high_resid_all_negative": true,
+  "covariate_high_resid_census_r2_min": 0.8825981305324331,
+  "covariate_high_resid_means": [
+    -0.48933601488310097,
+    -0.5671296320985655
+  ],
   "rejection_scope_rows": 6,
   "passes": {
     "mapped_all": true,
@@ -75,8 +92,10 @@
     "lag_range_sensitivity": true,
     "measurement_complete": true,
     "null_valid": true,
+    "null_residual_bootstrap_trend_refit": true,
     "effective_count_bound": true,
     "clade_covariate_complete": true,
+    "covariate_interpretation_diagnostics": true,
     "current_covariates": true,
     "multi_pair_components": true,
     "phylogeny_complete": true,

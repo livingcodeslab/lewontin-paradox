@@ -2,7 +2,9 @@
 """Independent checks for Stage 1 v5 effective-sampling outputs."""
 from __future__ import annotations
 import json
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -269,25 +271,83 @@ def main():
     assert (nl["var_ratio_raw_ci_high"] >= nl["var_ratio_raw"]).all()
     assert (nl["var_ratio_residual_ci_low"] <= nl["var_ratio_residual"]).all()
     assert (nl["var_ratio_residual_ci_high"] >= nl["var_ratio_residual"]).all()
+    assert (nl["residual_bootstrap_trend"] ==
+            "lower_census_trend_refit_each_resample").all()
+    assert nl["var_ratio_residual_ci_high_trend_fixed"].notna().all()
+    # Refitting the lower trend in each resample must not shrink the upper bound.
+    assert (nl["var_ratio_residual_ci_high"] >=
+            nl["var_ratio_residual_ci_high_trend_fixed"]).all()
+    for _, rr in nl.iterrows():
+        assert rr["var_ratio_residual_ci_low_trend_fixed"] <= rr["var_ratio_residual_ci_high_trend_fixed"]
     # Phylogenetic sensitivity and high-census PIC.
     psel = pd.read_csv(OUT / "stage1_phylogeny_sensitivity.tsv", sep="\t")
     ppic = pd.read_csv(OUT / "stage1_phylogeny_high_pic.tsv", sep="\t")
     assert len(psel) == 4 and len(ppic) == 2
     assert (psel["n_high"] == 9).all() and (ppic["n_high_taxa"] == 9).all()
+    assert (psel["resid_type"] == "response").all()
+    assert psel["note"].str.contains("order-invariant response residual").all()
     assert psel["lambda"].between(0, 1).all()
     assert psel[["low_resid_sd", "high_resid_sd", "high_to_low_sd_ratio"]].notna().all().all()
     assert (ppic["n_contrasts"] == 8).all()
-    assert ppic[["pic_slope_logNc", "pic_resid_sd"]].notna().all().all()
+    assert (ppic["pic_method"] == "named trait vectors matched to tree tip order").all()
+    assert ppic["note"].str.contains("named vectors aligned to tree tips").all()
     assert ppic["note"].str.contains("not calibrated neutral null").all()
+    assert ppic[["pic_slope_logNc", "pic_resid_sd"]].notna().all().all()
+    # Corrected PIC slopes must be positive (named/tree-aligned taxa), not the
+    # erroneous near-zero/negative values from unnamed vectors.
+    assert (ppic["pic_slope_logNc"] > 0.10).all()
+    # Explicit input-row reversal test: PGLS response-residual summaries and
+    # PIC slopes must be invariant to row order.
+    tree_path = ROOT / "results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk"
+    inp = pd.read_csv(OUT / "stage1_phylogeny_input.tsv", sep="\t")
+    with tempfile.TemporaryDirectory() as td:
+        rev_in = Path(td) / "rev_input.tsv"
+        rev_sens = Path(td) / "rev_sens.tsv"
+        rev_pic = Path(td) / "rev_pic.tsv"
+        inp.iloc[::-1].to_csv(rev_in, sep="\t", index=False)
+        subprocess.run(
+            ["Rscript", "--vanilla", str(ROOT / "analysis" / "plateau_effective_phylogeny.R"),
+             str(rev_in), str(tree_path), str(rev_sens), str(rev_pic)],
+            check=True, cwd=str(ROOT))
+        psr = pd.read_csv(rev_sens, sep="\t").sort_values(["mask", "model"]).reset_index(drop=True)
+        ppr = pd.read_csv(rev_pic, sep="\t").sort_values("mask").reset_index(drop=True)
+    ps0 = psel.sort_values(["mask", "model"]).reset_index(drop=True)
+    pp0 = ppic.sort_values("mask").reset_index(drop=True)
+    for c in ["lambda", "slope_logNc", "se_logNc", "slope_logMass", "se_logMass",
+              "low_resid_sd", "high_resid_sd", "high_to_low_sd_ratio"]:
+        assert np.allclose(ps0[c].to_numpy(float), psr[c].to_numpy(float),
+                           equal_nan=True, rtol=0, atol=1e-10), c
+    for c in ["raw_log10_sd", "raw_slope_logNc", "pic_slope_logNc",
+              "pic_slope_se", "pic_resid_sd", "pic_r_squared"]:
+        assert np.allclose(pp0[c].to_numpy(float), ppr[c].to_numpy(float),
+                           equal_nan=True, rtol=0, atol=1e-10), c
+    assert (pp0["high_taxa"].to_numpy() == ppr["high_taxa"].to_numpy()).all()
     # Clade/covariate diagnostics and rejection scope.
     cl = pd.read_csv(OUT / "stage1_clade_sensitivity.tsv", sep="\t")
     assert len(cl) >= 8 and cl["log10_sd"].notna().sum() >= 6
     cv = pd.read_csv(OUT / "stage1_covariate_sensitivity.tsv", sep="\t")
     assert len(cv) == 4 and set(cv["model"]) == {"logNc_only", "logNc+logMass+clade"}
+    cm = cv[cv["model"] == "logNc+logMass+clade"]
+    assert len(cm) == 2
+    assert (cm["high_resid_n_negative"] == cm["high_resid_n"]).all()
+    assert (cm["high_resid_mean"] < 0).all() and (cm["high_resid_median"] < 0).all()
+    assert (cm["high_resid_census_r2"] > 0.8).all()
+    assert (cm["high_resid_slope_logNc"] < 0).all()
+    assert cv["note"].str.contains("systematic extrapolation").all()
     rs = pd.read_csv(OUT / "stage1_rejection_scope.tsv", sep="\t")
     assert len(rs) >= 5 and rs["classification"].notna().all()
     assert not (OUT / "stage1_window_block_sensitivity.tsv").exists()
-    print("stage1 v5 effective-sampling checks PASS")
+    # Report claim-boundary checks required by the audit.
+    report_raw = (ROOT / "docs" / "plateau-effective-sampling-stage1.md").read_text()
+    report = " ".join(report_raw.split())
+    assert "O(1/(2Ne))" not in report
+    assert "not an estimated number of independent genealogies" in report
+    assert "genetic map length" in report
+    assert "independent neutral-growth comparison remains deferred" in report
+    assert "all nine high-census residuals are negative" in report.lower()
+    assert "trend-refit" in report
+    assert "does not show compression removed" in report or "not evidence that compression was removed" in report
+    print("stage1 v6 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

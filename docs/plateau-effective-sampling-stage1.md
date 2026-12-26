@@ -1,4 +1,4 @@
-# Stage 1 (revision 5): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 6): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -19,36 +19,35 @@ argument.
 
 Stage 1 reconstructs the empirical concentration with a genomic sampling model
 targeting the exact Stage 3 primary estimator, estimates within-chromosome
-spatial covariance and effective replication, separates assembly-pair,
+spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 5 is the current frozen protocol
-(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v4 are retained
-as superseded design files). It corrects four audit findings at `4a85def`:
+audit rejections. Revision 6 is the current frozen protocol
+(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v5 are retained as
+superseded design files). It addresses the audit findings at `3513e22` and keeps
+the earlier `4a85def` corrections:
 
-1. Current-PAF precision scaling now uses the current core-mask summary for
+1. Current-PAF precision scaling uses the current core-mask summary for
    `aligned`, `n_win`, `ratio_core`, `ts_core`, `f_core`, `f_fringe` and
    `f_junk`, not legacy values. All 156 current-mask complete cases differ from
    their legacy covariate values and all current covariate fields match the
    current summary (`stage1_current_covariate_audit.tsv`).
-2. Spatial covariance now uses a weighted Newey-West/Bartlett-kernel HAC
-   variance, which is positive semidefinite by construction, with explicit
-   5/10/20 Mb lag-range sensitivity and a numerical PSD check on the largest
-   core sequence of every supported high-census direction. The earlier raw
-   Toeplitz autocorrelation estimator is retired.
+2. Spatial covariance uses a weighted Newey-West/Bartlett-kernel HAC variance,
+   which is positive semidefinite by construction, with 5/10/20 Mb lag-range
+   sensitivity and a numerical PSD check on the largest core sequence of every
+   supported high-census direction.
 3. Seven species have multiple assembly accession pairs. Pair-level and
    reciprocal-direction components are separated in
    `stage1_window_pair_precision.tsv`; distinct assembly pairs are not pooled
    into reciprocal-direction technical error. The combined species variance is
-   labelled a descriptive conservative proxy, not an established lower bound on
-   measurement variance.
-4. The available VGP phylogeny is now used for PGLS and high-census
-   phylogenetic independent-contrast sensitivity. Genome-aligned length is
-   explicitly treated only as a genome-length proxy, not genetic map length;
-   no primary-panel genetic map, recombination map or independent demographic
-   and mutation-rate calibration is available. Accordingly, the biological
-   comparison remains exploratory and unresolved.
+   a descriptive conservative proxy, not an established lower bound.
+4. Phylogenetic contrasts now align and name trait vectors explicitly to tree
+   tip order; PGLS dispersion uses order-invariant response residuals with an
+   input-row reversal check; covariate residuals are diagnosed for systematic
+   extrapolation; and the residual bootstrap refits the lower-census trend in
+   every replicate. Claims about window counts, individual representativeness
+   and the independent neutral-growth comparison are explicitly restricted.
 
 ## 2. Primary estimator, core masks and multi-pair components
 
@@ -91,7 +90,7 @@ between-pair SE `0.000271` even though one of its two pairs lacks spatial
 support. Measurement precision for multi-pair species is therefore not
 identified from reciprocal directions alone.
 
-## 3. Spatial covariance, PSD validation and effective replication
+## 3. Spatial covariance, PSD validation and effective window counts
 
 For each direction, core windows are grouped on unique `(seq, bin)` rows with
 `h_i=mm_i/aligned_i`, `w_i=aligned_i/sum(aligned)` and residuals
@@ -105,12 +104,11 @@ with physical lag `L=10 Mb` primary and `L=5/10/20 Mb` sensitivity. The quadrati
 form is `x^T K x` with `K=(k_{bin_i-bin_j}) o (w w^T)`, a Schur product of the
 positive-semidefinite Fejer (Bartlett) kernel and a rank-one
 positive-semidefinite weight matrix; hence `Var_dir(L)>=0` for every sequence
-arrangement and every `L`. This removes the non-PSD raw Toeplitz problem:
-the weighted Bartlett kernel matrix passes a numerical largest-sequence
-eigenvalue check for all 22 supported high-census directions (minimum eigenvalue
-`2.96e-12`), and every high-census supported direction has finite positive
-variance, DEFF and `B_eff` at 20 Mb (the *Scomber scombrus* 20 Mb design effect
-is positive under both masks).
+arrangement and every `L`. The weighted Bartlett kernel matrix passes a
+numerical largest-sequence eigenvalue check for all 22 supported high-census
+directions (minimum eigenvalue `2.96e-12`), and every high-census supported
+direction has finite positive variance, DEFF and `B_eff` at 20 Mb (the *Scomber
+scombrus* 20 Mb design effect is positive under both masks).
 
 A lag among 1-10 Mb is supported with at least 20 same-sequence pairs. A
 direction is spatially supported only if at least five lags among 1-10 Mb are
@@ -119,6 +117,14 @@ supported and lag-1 pair count/n_core_bins is at least 0.20; otherwise it is
 supported directions, `DEFF=Var_dir(L)/sum_i w_i^2 x_i^2`,
 `B_eff=min(n_core_bins, var_w/Var_dir(L))` with
 `var_w=sum_i w_i x_i^2`, and `SE_dir=sqrt(Var_dir(L))`.
+
+`B_eff` is an effective count of 1 Mb core-window units under the spatial HAC
+estimator. It is a precision weight for spatial autocorrelation, **not an
+estimated number of independent genealogies** or ancestral histories, and it is
+not an individual-representativeness correction. Chromosome-wide and long-range
+genealogical correlation remain unmodeled. The single sampled individual cannot
+be assumed to represent the species mean; no panmictic single-individual
+variance formula is asserted or subtracted.
 
 Of 1,056 direction rows, 852 are spatially supported, 194 are insufficient and
 10 have no core windows. All 511 mask-species rows have at least one supported
@@ -156,21 +162,40 @@ in `[1e7,1e9)` (n=100); high-group residual SDs are much lower than the lower
 residual SD (`0.423` legacy/`0.506` current): legacy `Nc>=1e9` high residual SD
 `0.1488`, `p=0.00168`, required sigma `0.2546`; `Nc>=1e10` `p=0.00910`,
 required sigma `0.2669`; current-PAF `p=0.000691`, required sigma `0.2694` and
-`p=0.00631`, required sigma `0.2900`. Raw and residual variance-ratio
-bootstrap intervals (2,000 replicates, seed 20261233) exclude one. The Gaussian
-sigma grid (0.15/0.25/0.40) is retained only as a sensitivity diagnostic, not an
-independently constrained neutral null; all probabilities are model-relative
-and exploratory. The lower trend is a calibration, not independent demography
-or mutation evidence.
+`p=0.00631`, required sigma `0.2900`. Raw variance-ratio bootstrap intervals
+and trend-refit residual variance-ratio bootstrap intervals are reported with
+2,000 species-bootstrap replicates (seed 20261233):
+legacy `Nc>=1e9` residual ratio point `0.1236`, trend-refit 95% interval
+`[0.0175, 0.8156]` (fixed-trend reference `[0.0280, 0.2901]`);
+legacy `Nc>=1e10` point `0.0707`, trend-refit `[0.0021, 0.3969]`
+(fixed `[0.0011, 0.1787]`);
+current-PAF `Nc>=1e9` point `0.0969`, trend-refit `[0.0102, 0.7408]`
+(fixed `[0.0250, 0.3184]`);
+current-PAF `Nc>=1e10` point `0.0584`, trend-refit `[0.0018, 0.3701]`
+(fixed `[0.0039, 0.2035]`).
+The raw variance-ratio intervals are `[0.0288, 0.2101]` legacy and
+`[0.0159, 0.1851]` current for `Nc>=1e9`, and `[0.0063, 0.1172]` /
+`[0.0030, 0.0756]` for `Nc>=1e10`. Refitting the lower-census trend in each
+residual replicate materially widens the residual uncertainty; the fixed-trend
+intervals are retained only as conditional references and understate
+uncertainty. The Gaussian sigma grid (0.15/0.25/0.40) is retained only as a
+sensitivity diagnostic, not an independently constrained neutral null; all
+probabilities are model-relative and exploratory. The lower trend is a
+calibration, not independent demography or mutation evidence.
 
-The covariate proxy fit (n=99 with mass and clade) raises high-census residual
-SD to `0.365` legacy/`0.391` current (low `0.391`/`0.475`; `p=0.461`/`0.288`):
-adding body mass and clade removes the compression signal. Mass is not an
-independent mutation-rate or life-history measurement and one species lacks
-mass. Clade sensitivity: high-census is dominated by fish (7 fish, 2 birds);
-legacy within-Fish SD `0.1338` (n=7), within-Birds `0.0303` (n=2),
-leave-one-taxon-out range `0.1150-0.1421`; current within-Fish `0.1148`,
-within-Birds `0.0468`, range `0.1138-0.1338`.
+The covariate proxy fit (n=99 with mass and clade) gives high-census residual
+SD `0.365` legacy/`0.391` current (low `0.391`/`0.475`; `p=0.461`/`0.288`), but
+this **does not show compression removed**. All nine high-census residuals are
+negative (mean `-0.489` legacy/`-0.567` current; median `-0.421`/`-0.485`),
+their residual slope on `log10(Nc)` is `-0.225`/`-0.247`, and census explains
+`88.3%`/`93.2%` of their residual variance. The increased residual SD largely
+reflects systematic extrapolation error and model misspecification, not
+demonstrated removal of biological compression. Mass is not an independent
+mutation-rate or life-history measurement and one species lacks mass. Clade
+sensitivity: high-census is dominated by fish (7 fish, 2 birds); legacy
+within-Fish SD `0.1338` (n=7), within-Birds `0.0303` (n=2), leave-one-taxon-out
+range `0.1150-0.1421`; current within-Fish `0.1148`, within-Birds `0.0468`,
+range `0.1138-0.1338`.
 
 ## 5. Measurement variance: what is and is not established
 
@@ -194,25 +219,30 @@ actual measurement variance could be larger in unsupported directions or
 unresolved assembly pairs, these values cannot establish that total
 species-level measurement error is negligible. Individual representativeness
 (one individual per species, relatedness/inbreeding and population structure)
-is not identifiable from these data and is not subtracted; under panmixia the
-expected single-individual deviation is `O(1/(2Ne))`, but that is an assumption,
-not a measured variance.
+is not identifiable from these data and is not subtracted; no panmictic
+single-individual variance formula is asserted. The independent neutral-growth
+comparison remains deferred.
 
 ## 6. Phylogeny, genome-length proxy and biological comparison
 
 The available VGP phylogeny covers all nine high-census taxa. PGLS fits on the
-matched primary taxa (245 legacy/244 current tips; 9 high-census) give, for
-`log10(pi)~log10(Nc)`, Pagel lambda `0.498`/`0.320`, slope `0.1168`/`0.0995`
-(SE `0.0191`/`0.0196`), low/mid residual SD `1.084`/`1.213`, high-census
-residual SD `0.327`/`0.287` (ratio `0.302`/`0.237`). Adding log mass (240/239
-tips) gives lambda `0.390`/`0.285`, high residual SD `0.386`/`0.328` (ratio
-`0.348`/`0.264`). High-census phylogenetic independent contrasts on the
-minimum subtree (8 contrasts from 9 taxa) give slope `-0.0063`/`-0.0092` (SE
-`0.108`/`0.093`) and residual SD `0.944`/`0.813`, versus raw high-census log10
-SD `0.133`/`0.125` and raw slope `0.059`/`0.059`. These are exploratory
-phylogenetic sensitivity checks with very few high-census contrasts; they do not
-provide an independently constrained neutral-growth calibration and cannot
-establish that observed compression is caused by a universal constraint.
+matched primary taxa (all 256 legacy/255 current tips matched with unique taxon
+keys; 9 high-census) use order-invariant response residuals (verified unchanged
+under input-row reversal). For `log10(pi)~log10(Nc)`, Pagel lambda is
+`0.436`/`0.307`, slope `0.1184`/`0.1013` (SE `0.0185`/`0.0190`), low/mid
+response residual SD `0.423`/`0.506`, high-census response residual SD
+`0.133`/`0.109` (ratio `0.314`/`0.216`). Adding log mass (251/250 tips) gives
+lambda `0.391`/`0.295`, high residual SD `0.147`/`0.129` (ratio
+`0.343`/`0.251`). High-census
+phylogenetic independent contrasts on the minimum subtree (8 contrasts from 9
+taxa), with named trait vectors explicitly matched to tree tip order, give
+slopes `+0.1780`/`+0.1399` (SE `0.114`/`0.097`) and residual SD `0.934`/`0.809`,
+versus raw high-census log10 SD `0.133`/`0.125` and raw slope `0.059`/`0.059`.
+These are exploratory phylogenetic sensitivity checks with very few high-census
+contrasts; they do not provide an independently constrained neutral-growth
+calibration and cannot establish that observed compression is caused by a
+universal constraint. The independent neutral-growth comparison remains
+deferred.
 
 Precision scaling uses only species with `precision_status=ok` and **current
 core-mask covariates** for the current-PAF frame. Census-only association is
@@ -249,14 +279,16 @@ partial-support proxy subtraction. However full species-level precision is not
 established for 14/18 high-census mask-species rows, multi-pair species have
 unresolved between-assembly components, and a single sampled individual cannot
 separate individual representativeness from species mean. The empirical
-lower-census trend, clade/mass proxies and PGLS/PIC sensitivities are
-exploratory; adding mass/clade removes the residual compression signal, and no
-independent demographic/mutation neutral-growth calibration or genetic map
-length is available. The biological comparison therefore remains unresolved,
-not a claim of compatibility with independently constrained neutral growth.
-Stage 2 must fit a hierarchical phylogenetic/demographic/mutation model with
-explicit reciprocal-direction/assembly-pair covariance, individual sampling and
-an independent neutral-growth calibration.
+lower-census trend, clade/mass proxies, covariate diagnostics and PGLS/PIC
+sensitivities are exploratory; the covariate model shows systematic negative
+extrapolation residuals rather than compression removal, and no independent
+demographic/mutation neutral-growth calibration or genetic map length is
+available. The biological comparison therefore remains unresolved, not a claim
+of compatibility with independently constrained neutral growth. The independent
+neutral-growth comparison remains deferred. Stage 2 must fit a hierarchical
+phylogenetic/demographic/mutation model with explicit reciprocal-direction and
+assembly-pair covariance, individual sampling and an independent neutral-growth
+calibration.
 
 ## 8. Validation, reproducibility and claim boundaries
 
@@ -273,11 +305,17 @@ present with pair/direction/within components; all 156 current-mask complete
 cases differ from legacy covariates and match the current summary; all 12
 precision-scaling rows use the corrected current covariates (verified by
 independent OLS); pair-level between-pair variance and within-pair direction
-components recompute for every multi-pair species; PGLS and high-census PIC
-outputs cover all nine high-census taxa with finite statistics; and
-rejection-scope classifications are populated. The earlier raw Toeplitz spatial
-estimator, disabled assertion, zero-core count error, legacy-covariate current
-frame and lower-bound wording are retired.
+components recompute for every multi-pair species; PGLS response-residual
+summaries and PIC slopes are verified invariant to reversed input row order;
+PIC outputs use named vectors matched to tree tip order and cover all nine
+high-census taxa; residual bootstrap intervals are trend-refit (fixed-trend
+reference columns retained); covariate high-residual diagnostic columns verify
+9/9 negative residuals and census-explained residual variance; and
+rejection-scope classifications are populated. Earlier raw Toeplitz spatial
+covariance, disabled assertions, zero-core count error, legacy-covariate
+current frame, unnamed PIC vectors, order-dependent normalized PGLS residuals,
+fixed-trend bootstrap intervals, compressed covariate interpretation and
+lower-bound wording are retired.
 
 Run:
 
@@ -287,7 +325,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 5; superseded v1-v4 retained). Outputs and README are under
+(revision 6; superseded v1-v5 retained). Outputs and README are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
 `analysis/plateau_effective_phylogeny.R`; discovery note:
 `.pi/dialectic/runs/d-20261226T173537-aa575a53/discoveries/stage-1.md`. No
