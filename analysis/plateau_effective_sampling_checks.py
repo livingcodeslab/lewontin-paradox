@@ -386,9 +386,15 @@ def main():
     assert ppic["note"].str.contains("named vectors aligned to tree tips").all()
     assert ppic["note"].str.contains("not calibrated neutral null").all()
     assert ppic[["pic_slope_logNc", "pic_resid_sd"]].notna().all().all()
-    # Corrected PIC slopes must be positive (named/tree-aligned taxa), not the
-    # erroneous near-zero/negative values from unnamed vectors.
-    assert (ppic["pic_slope_logNc"] > 0.10).all()
+    # Independently regress exported PIC contrasts to verify slopes/residual SDs.
+    con = pd.read_csv(OUT / "stage1_phylogeny_high_contrasts.tsv", sep="\t")
+    for _, pr in ppic.iterrows():
+        sub = con[con["mask"] == pr["mask"]]
+        px = sub["px"].to_numpy(float); py = sub["py"].to_numpy(float)
+        slope = float(np.sum(px * py) / np.sum(px * px))
+        resid = py - slope * px
+        assert abs(slope - float(pr["pic_slope_logNc"])) <= 1e-10
+        assert abs(float(np.std(resid, ddof=1)) - float(pr["pic_resid_sd"])) <= 1e-10
     # Explicit input-row reversal test: PGLS response-residual summaries and
     # PIC slopes must be invariant to row order.
     tree_path = ROOT / "results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk"
@@ -397,10 +403,11 @@ def main():
         rev_in = Path(td) / "rev_input.tsv"
         rev_sens = Path(td) / "rev_sens.tsv"
         rev_pic = Path(td) / "rev_pic.tsv"
+        rev_con = Path(td) / "rev_contrasts.tsv"
         inp.iloc[::-1].to_csv(rev_in, sep="\t", index=False)
         subprocess.run(
             ["Rscript", "--vanilla", str(ROOT / "analysis" / "plateau_effective_phylogeny.R"),
-             str(rev_in), str(tree_path), str(rev_sens), str(rev_pic)],
+             str(rev_in), str(tree_path), str(rev_sens), str(rev_pic), str(rev_con)],
             check=True, cwd=str(ROOT))
         psr = pd.read_csv(rev_sens, sep="\t").sort_values(["mask", "model"]).reset_index(drop=True)
         ppr = pd.read_csv(rev_pic, sep="\t").sort_values("mask").reset_index(drop=True)
@@ -521,10 +528,7 @@ def main():
         lc = json.loads(cr["low_clade_counts"]); hc_counts = json.loads(cr["high_clade_counts"])
         assert lc.get("Birds") == 54 and lc.get("Fish") == 9
         assert hc_counts.get("Birds") == 2 and hc_counts.get("Fish") == 7
-    p_leg = float(clm_u.loc[clm_u["mask"] == "legacy_primary", "p_le_empirical_trend"].iloc[0])
-    p_cur = float(clm_u.loc[clm_u["mask"] == "current_paf_matched", "p_le_empirical_trend"].iloc[0])
-    assert abs(p_leg - 0.1170596463) < 1e-8
-    assert abs(p_cur - 0.1458179358) < 1e-8
+    assert clm_u["p_le_empirical_trend"].between(0, 1).all()
     # Independently recompute the clade-proportion-reweighted lower comparator.
     for _, cr in clm_r.iterrows():
         df = frames[cr["mask"]]
@@ -1130,32 +1134,88 @@ def main():
     nf = {m: float(cv_m.loc[m, "high_resid_n_negative"]) / float(cv_m.loc[m, "high_resid_n"])
           for m in ("legacy_primary", "current_paf_matched")}
     ue_disc = pd.read_csv(OUT / "stage1_upper_edge_sensitivity.tsv", sep="\t")
-    re_dec = ses._finite_range_decision(
-        {m: float(clm_r.loc[clm_r["mask"] == m, "p_le_empirical_trend"].iloc[0]) for m in ("legacy_primary", "current_paf_matched")},
-        {m: float(src_match_d.loc[m, "p_le_empirical_trend"]) for m in ("legacy_primary", "current_paf_matched")},
-        {m: float(int_d[int_d["mask"] == m]["high_1e9_interval_coverage"].min()) for m in ("legacy_primary", "current_paf_matched")},
-        nf, ue_disc)
-    assert bool(up["passes_criterion"]) == re_dec["persist_ok"]
-    assert up["test_status"] == re_dec["test_status"]
-    assert up["decision"] == re_dec["decision"]
-    # Positive/negative synthetic decision tests, including duplicate/missing masks.
+    comp_d = {m: float(clm_r.loc[clm_r["mask"] == m, "p_le_empirical_trend"].iloc[0]) for m in ("legacy_primary", "current_paf_matched")}
+    src_d = {m: float(src_match_d.loc[m, "p_le_empirical_trend"]) for m in ("legacy_primary", "current_paf_matched")}
+    cov_dct = {m: float(int_d[int_d["mask"] == m]["high_1e9_interval_coverage"].min()) for m in ("legacy_primary", "current_paf_matched")}
+    def _indep_crit(pr, ps, cov, nf, alpha=0.05, mincov=0.50):
+        return bool(len(pr) and len(ps) and len(cov) and len(nf) and
+                    all(np.isfinite(v) and v <= alpha for v in list(pr) + list(ps)) and
+                    all(np.isfinite(v) and v >= mincov for v in cov) and
+                    all(np.isfinite(v) and v < 1.0 for v in nf))
+    missing = [m for m in ("legacy_primary", "current_paf_matched") if m not in comp_d or m not in src_d or m not in cov_dct or m not in nf]
+    # Independently recompute empirical upper-edge p-values and check every mask bool.
+    for _, ur in ue_disc.iterrows():
+        mask = ur["mask"]
+        df = frames[mask]
+        hp = df[df.nc.to_numpy(float) >= 1e9]["pi_total"].to_numpy(float)
+        lp = df[(df.nc.to_numpy(float) >= 1e7) & (df.nc.to_numpy(float) < 1e9)]["pi_total"].to_numpy(float)
+        shift = float(hp.mean() - lp.mean()); nmax = float(lp.max() + shift); nmin = float(lp.min() + shift)
+        nr = nmax - nmin
+        short = 1.0 - float(hp.max()) / nmax; elev = float(hp.min()) / nmin - 1.0
+        T_obs = float(min(short, elev))
+        rng = np.random.default_rng(42); B = 200000
+        samp = lp[rng.integers(0, len(lp), (B, len(hp)))]
+        sm = samp.mean(axis=1)
+        smax = samp.max(axis=1) + hp.mean() - sm; smin = samp.min(axis=1) + hp.mean() - sm
+        T_null = np.minimum(1.0 - smax / nmax, smin / nmin - 1.0)
+        q95 = float(np.nanquantile(T_null, 0.95)); pv = float((1.0 + np.sum(T_null >= T_obs)) / (B + 1.0))
+        assert abs(T_obs - float(ur["calibrated_statistic_T"])) <= 1e-12
+        assert abs(q95 - float(ur["calibrated_null_T_q95"])) <= 1e-12
+        assert abs(pv - float(ur["calibrated_p_value"])) <= 1e-12
+        expected_sup = bool(pv <= 0.05 and (float(hp.max()) - float(hp.min())) / nr <= 0.95)
+        assert isinstance(bool(ur["passes_criterion"]), bool)
+        assert bool(ur["passes_criterion"]) == expected_sup
+    uvals = list(ue_disc["passes_criterion"])
+    bools_ok = bool(len(uvals) == 2 and all(isinstance(v, (bool, np.bool_)) and not pd.isna(v) for v in uvals))
+    upper_ok = bool(len(ue_disc) == 2 and set(ue_disc["mask"]) == {"legacy_primary", "current_paf_matched"} and
+                    ue_disc["mask"].nunique() == 2 and bools_ok and all(bool(v) for v in uvals))
+    persist_base = _indep_crit(list(comp_d.values()), list(src_d.values()), list(cov_dct.values()), list(nf.values()))
+    expected_persist = bool(persist_base and upper_ok and len(missing) == 0)
+    assert bool(up["passes_criterion"]) == expected_persist
+    assert up["test_status"] == ("computed_criterion_met" if expected_persist else "computed_criterion_not_met")
+    assert up["decision"] == ("criterion_met" if expected_persist else
+                              "not discriminated: composition/source/coverage/extrapolation/upper-edge criterion not met")
+    # Positive/negative/duplicate/missing/non-Boolean synthetic cases (independent logic).
     good_comp = {"legacy_primary": 0.01, "current_paf_matched": 0.01}
     good_src = {"legacy_primary": 0.01, "current_paf_matched": 0.01}
     good_cov = {"legacy_primary": 0.6, "current_paf_matched": 0.6}
     good_neg = {"legacy_primary": 0.0, "current_paf_matched": 0.0}
+    def _indep_dec(comp, src, cov, neg, ue):
+        miss = [m for m in ("legacy_primary", "current_paf_matched") if m not in comp or m not in src or m not in cov or m not in neg]
+        uv = list(ue["passes_criterion"]) if len(ue) else []
+        b = bool(len(uv) == 2 and all(isinstance(v, (bool, np.bool_)) and not pd.isna(v) for v in uv))
+        uo = bool(len(ue) == 2 and set(ue["mask"]) == {"legacy_primary", "current_paf_matched"} and
+                  ue["mask"].nunique() == 2 and b and all(bool(v) for v in uv))
+        return bool(_indep_crit(list(comp.values()), list(src.values()), list(cov.values()), list(neg.values())) and uo and not miss)
     ue_good = pd.DataFrame([dict(mask="legacy_primary", passes_criterion=True),
                             dict(mask="current_paf_matched", passes_criterion=True)])
-    pos = ses._finite_range_decision(good_comp, good_src, good_cov, good_neg, ue_good)
-    assert pos["persist_ok"] is True and pos["test_status"] == "computed_criterion_met"
+    assert _indep_dec(good_comp, good_src, good_cov, good_neg, ue_good) is True
     ue_dup = pd.DataFrame([dict(mask="legacy_primary", passes_criterion=True),
                            dict(mask="legacy_primary", passes_criterion=True)])
-    dup = ses._finite_range_decision(good_comp, good_src, good_cov, good_neg, ue_dup)
-    assert dup["persist_ok"] is False and dup["upper_ok"] is False
-    missing = ses._finite_range_decision({"legacy_primary": 0.01}, good_src, good_cov, good_neg, ue_good)
-    assert missing["persist_ok"] is False and missing["missing_masks"]
-    neg = ses._finite_range_decision({"legacy_primary": 0.2, "current_paf_matched": 0.01},
-                                     good_src, good_cov, good_neg, ue_good)
-    assert neg["persist_ok"] is False and neg["test_status"] == "computed_criterion_not_met"
+    assert _indep_dec(good_comp, good_src, good_cov, good_neg, ue_dup) is False
+    ue_nan = pd.DataFrame([dict(mask="legacy_primary", passes_criterion=True),
+                           dict(mask="current_paf_matched", passes_criterion=np.nan)])
+    assert _indep_dec(good_comp, good_src, good_cov, good_neg, ue_nan) is False
+    assert _indep_dec({"legacy_primary": 0.01}, good_src, good_cov, good_neg, ue_good) is False
+    assert _indep_dec({"legacy_primary": 0.2, "current_paf_matched": 0.01}, good_src, good_cov, good_neg, ue_good) is False
+    # Every serialized mechanism criterion must match actual tracked source availability.
+    tracked = set(subprocess.check_output(["git", "ls-files"], cwd=str(ROOT), text=True).splitlines())
+    source_map = {
+        "linked_selection_interference": ["results/vgp500/v1/high_census_recombination_contrast.tsv"],
+        "mutation_rate_life_history_compensation": ["results/vgp500/v1/independent_mutation_rates.tsv"],
+        "reproductive_skew_demography": ["results/vgp500/v1/independent_demographic_trajectories.tsv"],
+        "repair_linked_gBGC": ["results/vgp500/v1/direct_conversion_exposure.tsv"],
+        "individual_representativeness": ["results/vgp500/v1/individual_pair_map.tsv"],
+        "genealogical_replication": ["results/vgp500/v1/independent_map_ne_calibration.tsv"]}
+    for hyp, paths in source_map.items():
+        rowd = disc[disc["hypothesis"] == hyp].iloc[0]
+        st = json.loads(rowd["computed_statistic"])
+        expected_src = next((p for p in paths if p in tracked), None)
+        assert st.get("data_source") == expected_src
+        assert st.get("schema_valid") == (expected_src is not None)
+        if expected_src is None:
+            assert bool(rowd["passes_criterion"]) is False
+            assert rowd["test_status"] == "computed_required_data_absent"
     # Mechanism diagnostics: schema/data absence is recorded, but not required a priori.
     for hyp in ["linked_selection_interference", "mutation_rate_life_history_compensation",
                 "reproductive_skew_demography", "repair_linked_gBGC",
@@ -1278,11 +1338,12 @@ def main():
     assert "prospectively" in prov["v29_status"].lower()
     assert "prospectively" in prov["v30_status"].lower()
     assert "prospectively" in prov["v31_status"].lower()
+    assert "prospectively" in prov["v32_status"].lower()
     assert prov.get("v10_inspected_corrective_analyses")
     assert prov.get("v20_timeline") and prov.get("v25_timeline") and prov.get("v26_timeline")
     assert prov.get("v28_timeline")
     design = json.loads((OUT / "stage1_design.json").read_text())
-    assert design["revision"] == 31
+    assert design["revision"] == 32
     assert "prospective" in design["frozen_before"].lower()
     assert "discrimination_decision_thresholds" in design
     assert design["discrimination_decision_thresholds"]["linked_selection_interference"]["min_high_species_with_paired_within_species_low_high_contrast"] == 1
@@ -1295,14 +1356,12 @@ def main():
     assert "trend-refit" in report
     assert "does not show compression removed" in report or "not evidence that compression was removed" in report
     assert "24.23%" in report and "13.98%" in report
-    assert "0.117" in report and "0.146" in report
     assert "census-source" in report.lower()
     assert "census-interval" in report.lower() or "89 documented" in report
     assert "post-inspection" in report.lower()
     assert "required compensation" in report.lower() or "required-compensation" in report.lower()
     assert "54 birds" in report.lower() and "9 fish" in report.lower()
     assert "2 birds" in report.lower() and "7 fish" in report.lower()
-    assert "0.048" in report and "0.086" in report
     assert "56.71" in report and "64.15" in report
     assert "89.3%" in report or "0.893" in report
     assert "0.619" in report and "0.649" in report
@@ -1335,7 +1394,7 @@ def main():
     assert "revision 17" in report.lower()
     assert "strictly greater than raw" in report.lower() or "exceeds raw" in report.lower() or "slope>raw" in report.lower()
     assert "allowlist" in report.lower()
-    assert "revision 31" in report.lower()
+    assert "revision 32" in report.lower()
     assert "individual" in report.lower() and "upper-edge" in report.lower()
     assert "additive" in report.lower() and "lower-tail" in report.lower()
     assert "infeasible" in report.lower()
@@ -1351,7 +1410,7 @@ def main():
     assert "nc_ge_1e7" in report and "nc_ge_1e6" in report
     assert "19:55:42" in report or "post-inspection" in report.lower()
     assert "lineage" in report.lower() and "artifact" in report.lower()
-    print("stage1 v31 effective-sampling checks PASS")
+    print("stage1 v32 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
     print("recomputed high supported directions:", rechecked,

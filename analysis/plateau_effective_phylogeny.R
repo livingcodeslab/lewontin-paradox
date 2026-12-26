@@ -9,12 +9,13 @@ suppressPackageStartupMessages({
 
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args) < 4) {
-  stop("usage: plateau_effective_phylogeny.R input.tsv tree.nwk sensitivity.tsv pic.tsv")
+  stop("usage: plateau_effective_phylogeny.R input.tsv tree.nwk sensitivity.tsv pic.tsv [contrasts.tsv]")
 }
 infile <- args[1]
 treefile <- args[2]
 out_sens <- args[3]
 out_pic <- args[4]
+out_contrasts <- if (length(args) >= 5) args[5] else NA_character_
 
 d <- read.delim(infile, sep = "\t", stringsAsFactors = FALSE)
 tree <- read.tree(treefile)
@@ -88,6 +89,7 @@ fit_pgls <- function(dm, formula_txt, tree_sub) {
 
 sens_rows <- list()
 pic_rows <- list()
+contrast_rows <- list()
 for (mask in unique(d$mask)) {
   dm <- d[d$mask == mask & d$key %in% tree$tip.label, , drop = FALSE]
   if (nrow(dm) < 10) next
@@ -129,6 +131,11 @@ for (mask in unique(d$mask)) {
     if (length(px) >= 2 && length(px) == length(py) && sd(px) > 0) {
       fit <- lm(py ~ px - 1)
       sm <- summary(fit)
+      if (!is.na(out_contrasts)) {
+        contrast_rows[[length(contrast_rows) + 1]] <- data.frame(
+          mask = mask, contrast_index = seq_along(px), px = as.numeric(px), py = as.numeric(py),
+          stringsAsFactors = FALSE)
+      }
       pic_rows[[length(pic_rows) + 1]] <- data.frame(
         mask = mask,
         n_high_taxa = nrow(h), n_contrasts = length(px),
@@ -150,3 +157,7 @@ write.table(do.call(rbind, sens_rows), out_sens, sep = "\t",
             row.names = FALSE, quote = FALSE)
 write.table(do.call(rbind, pic_rows), out_pic, sep = "\t",
             row.names = FALSE, quote = FALSE)
+if (!is.na(out_contrasts)) {
+  write.table(do.call(rbind, contrast_rows), out_contrasts, sep = "\t",
+              row.names = FALSE, quote = FALSE)
+}

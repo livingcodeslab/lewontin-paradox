@@ -1,4 +1,4 @@
-# Stage 1 (revision 31): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 32): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,13 +23,13 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 31 is the current frozen protocol
+audit rejections. Revision 32 is the current frozen protocol
 (`analysis/plateau_effective_sampling/stage1_design.json`; v1-v12 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
 The revision-10 species-level break-even calculation observed at 19:03:47 UTC
-is classified as an inspected corrective analysis; revision 31 prospectively
+is classified as an inspected corrective analysis; revision 32 prospectively
 freezes the remaining corrections. It addresses all prior audit findings and
 keeps the earlier `4a85def` corrections:
 
@@ -657,6 +657,18 @@ positive, negative, duplicate-mask and missing-mask cases; fixed observed
 scientific p-value assertions were removed. Paired calibration numbers are
 reconciled throughout at 5.073%/4.9865% marginal and 3.801% simultaneous.
 
+**Revision 32 independent discrimination and PIC verification.** Upper-edge
+support requires explicit nonmissing Boolean support from each mask (NaN or
+duplicate masks fail). Checks independently reconstruct the finite-range
+decision from source tables, recompute the empirical scalar upper-edge
+p-values and null thresholds directly from primary data (seed 42, B=200,000),
+and verify every serialized mechanism criterion against tracked source
+availability rather than calling the production decision helper. PIC slopes and
+residual SDs are independently recomputed from exported phylogenetic contrasts;
+fixed observed p-value and PIC-slope thresholds were removed from validation
+checks, and calibration numbers are reconciled everywhere as 5.073%/4.9865%
+marginal and 3.801% simultaneous.
+
 ## 8. Validation, reproducibility and claim boundaries
 
 `analysis/plateau_effective_sampling_checks.py` passes: every required mapped
@@ -716,7 +728,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 31; superseded v1-v30 retained; provenance in
+(revision 32; superseded v1-v31 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is

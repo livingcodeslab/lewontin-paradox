@@ -1188,9 +1188,10 @@ def _phylogeny_input_and_run(g, gc):
     pd.DataFrame(rows).to_csv(inp, sep="\t", index=False)
     sens = OUT / "stage1_phylogeny_sensitivity.tsv"
     pic = OUT / "stage1_phylogeny_high_pic.tsv"
+    contrasts = OUT / "stage1_phylogeny_high_contrasts.tsv"
     subprocess.run(
         ["Rscript", "--vanilla", str(ROOT / "analysis" / "plateau_effective_phylogeny.R"),
-         str(inp), str(tree), str(sens), str(pic)],
+         str(inp), str(tree), str(sens), str(pic), str(contrasts)],
         check=True, cwd=str(ROOT))
     return inp, sens, pic
 
@@ -2184,9 +2185,12 @@ def _finite_range_decision(comp_p, src_p, int_cov, neg_frac, upper_edge):
         [int_cov[m] for m in masks if m in int_cov],
         [neg_frac[m] for m in masks if m in neg_frac], 0.05, 0.50)
     up_masks = set(upper_edge["mask"].astype(str)) if upper_edge is not None and len(upper_edge) else set()
+    uvals = list(upper_edge["passes_criterion"]) if upper_edge is not None and len(upper_edge) else []
+    bools_ok = bool(len(uvals) == len(masks) and
+                    all(isinstance(v, (bool, np.bool_)) and not pd.isna(v) for v in uvals))
     upper_ok = bool(upper_edge is not None and len(upper_edge) == 2 and
                     up_masks == set(masks) and upper_edge["mask"].nunique() == 2 and
-                    upper_edge["passes_criterion"].all())
+                    bools_ok and all(bool(v) for v in uvals))
     persist_ok = bool(persist_base and upper_ok and len(missing) == 0)
     return dict(persist_ok=persist_ok, persist_base=bool(persist_base),
                 upper_ok=upper_ok, missing_masks=missing,
