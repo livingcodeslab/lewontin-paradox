@@ -1483,17 +1483,217 @@ def _load_validated_tracked_table(tracked, candidates, required_columns):
     return None, None
 
 
+def _eval_individual_linkage(df_ind, qc, high_sp, min_required=2):
+    """QC-inventory-validated pair_id->individual_id linkage across unique high species."""
+    out = dict(schema_valid=df_ind is not None, n_unique_high_species=len(high_sp),
+               n_high_mask_rows=None, linkage_required="pair_id->individual_id",
+               assembly_pair_count_is_not_individual_count=True,
+               null_or_irrelevant_columns_ignored=True,
+               qc_inventory_used=True)
+    if df_ind is None:
+        out.update(min_distinct_individuals_per_high_species=0,
+                   n_species_with_2plus_individuals=0, n_qc_pairs_validated=0,
+                   passes_criterion=False, test_status="computed_required_data_absent",
+                   decision="not testable: no validated pair-to-individual table")
+        return out, False
+    hi = sorted(set(high_sp))
+    qc_hi = qc[qc["species"].isin(hi)].copy()
+    qc_pairs = set(qc_hi["pair_id"].astype(str))
+    df = df_ind[df_ind["species"].isin(hi)].copy()
+    df["pair_id"] = df["pair_id"].astype(str)
+    df["individual_id"] = df["individual_id"].astype(str)
+    valid_rows = df[df["pair_id"].isin(qc_pairs) & df["individual_id"].notna() &
+                    (df["individual_id"].str.len() > 0) & (df["individual_id"].str.lower() != "nan")]
+    pair_counts = valid_rows.groupby("pair_id")["individual_id"].nunique()
+    consistent = bool((pair_counts == 1).all()) if len(pair_counts) else False
+    ids = {sp: set(sub["individual_id"]) for sp, sub in valid_rows.groupby("species")}
+    qc_pair_counts = qc_hi.groupby("species")["pair_id"].nunique().to_dict()
+    min_individuals = min((len(ids.get(sp, set())) for sp in hi), default=0)
+    min_qc_pairs = min((int(qc_pair_counts.get(sp, 0)) for sp in hi), default=0)
+    out.update(n_qc_pairs_validated=int(valid_rows["pair_id"].nunique()),
+               n_species_with_individual_map=len(ids),
+               n_species_with_2plus_individuals=sum(1 for sp in hi if len(ids.get(sp, set())) >= 2),
+               min_distinct_individuals_per_high_species=int(min_individuals),
+               min_analyzed_qc_pairs_per_high_species=int(min_qc_pairs),
+               pair_individual_consistency=consistent,
+               coverage=float(len(ids) / max(len(hi), 1)),
+               invented_pairs_rejected=int(len(df) - len(valid_rows)))
+    all_species = all(sp in ids for sp in hi)
+    passes = bool(consistent and all_species and min_qc_pairs >= min_required and
+                  _individual_replication_criterion(ids, min_required=min_required))
+    if passes:
+        status, decision = "computed_criterion_met", "criterion_met"
+    elif len(valid_rows) > 0:
+        status, decision = "computed_criterion_not_met", "criterion not met: QC-validated pair/individual mapping lacks >=2 distinct individuals for every unique high species"
+    else:
+        status, decision = "computed_criterion_not_met", "criterion not met: no mapping rows overlap the actual QC pair inventory"
+    out.update(passes_criterion=passes, test_status=status, decision=decision)
+    return out, passes
+
+
+def _eval_mutation_calibration(df_mu, high_set, cb_sum):
+    out = dict(schema_valid=df_mu is not None, min_mu_for_perfect_negative_covariance={
+        f"{r['mask']}|{r['comparator']}": float(r["min_mu_sd_perfect_negative_covariance"])
+        for _, r in cb_sum.iterrows()})
+    if df_mu is None:
+        out.update(passes_criterion=False, test_status="computed_required_data_absent",
+                   decision="not testable: no validated independent mutation table")
+        return out, False
+    df = df_mu[df_mu["species"].isin(high_set)].copy()
+    df["mutation_rate"] = pd.to_numeric(df["mutation_rate"], errors="coerce")
+    df = df[np.isfinite(df["mutation_rate"]) & (df["mutation_rate"] > 0) &
+            df["independent_source"].notna() & (df["independent_source"].astype(str).str.len() > 0)]
+    cov = float(df["species"].nunique() / max(len(high_set), 1))
+    sigma_mu = float(np.std(np.log10(df["mutation_rate"].to_numpy(float)), ddof=1)) if df["species"].nunique() > 1 else 0.0
+    out.update(n_high_species=int(df["species"].nunique()), coverage=cov,
+               measured_log10_mutation_rate_sd=sigma_mu)
+    required_rho = {}
+    ok_all = bool(df["species"].nunique() == len(high_set) and sigma_mu > 0)
+    if sigma_mu > 0:
+        for _, r in cb_sum.iterrows():
+            obs_var = float(r["high_resid_sd"]) ** 2
+            low_var = float(r["lower_resid_sd"]) ** 2
+            cov_req = (obs_var - low_var - sigma_mu ** 2) / 2.0
+            rho_req = cov_req / (float(r["lower_resid_sd"]) * sigma_mu)
+            key = f"{r['mask']}|{r['comparator']}"
+            required_rho[key] = dict(cov_required=cov_req, rho_required=rho_req,
+                                     feasible=bool(abs(rho_req) <= 1.0),
+                                     meets_min_sd=bool(sigma_mu >= float(r["min_mu_sd_perfect_negative_covariance"])))
+            ok_all = ok_all and abs(rho_req) <= 1.0 and sigma_mu >= float(r["min_mu_sd_perfect_negative_covariance"])
+    out["required_covariance_at_measured_sd"] = required_rho
+    passes = bool(ok_all)
+    if passes:
+        status, decision = "computed_criterion_met", "criterion_met"
+    else:
+        status, decision = "computed_criterion_not_met", "criterion not met: measured mutation dispersion or required negative covariance infeasible"
+    out.update(passes_criterion=passes, test_status=status, decision=decision)
+    return out, passes
+
+
+def _eval_linked_selection(df_link, high_set):
+    out = dict(schema_valid=df_link is not None,
+               min_high_species_with_paired_within_species_contrast=1)
+    if df_link is None:
+        out.update(passes_criterion=False, test_status="computed_required_data_absent",
+                   decision="not testable: no validated high-census recombination contrast table")
+        return out, False
+    df = df_link[df_link["species"].isin(high_set)].copy()
+    df["recombination_metric"] = pd.to_numeric(df["recombination_metric"], errors="coerce")
+    df["compression_metric"] = pd.to_numeric(df["compression_metric"], errors="coerce")
+    df = df.dropna(subset=["recombination_metric", "compression_metric"])
+    diffs = []
+    for sp, sub in df.groupby("species"):
+        cls = sub["recombination_class"].astype(str)
+        low = sub[cls == "low"]["compression_metric"]
+        high = sub[cls == "high"]["compression_metric"]
+        if len(low) > 0 and len(high) > 0:
+            diffs.append((sp, float(low.mean() - high.mean())))
+    passes = bool(len(diffs) >= 1 and any(d > 0 for _, d in diffs))
+    out.update(n_high_species_with_rows=int(df["species"].nunique()),
+               n_high_species_with_both_low_high_classes=len(diffs),
+               paired_low_minus_high_compression={sp: d for sp, d in diffs},
+               passes_criterion=passes,
+               test_status="computed_criterion_met" if passes else "computed_criterion_not_met",
+               decision=("criterion_met" if passes else
+                         "criterion not met: no high-census species has paired low/high recombination contrast with low compression > high"))
+    return out, passes
+
+
+def _eval_demography(df_dem, high_set):
+    out = dict(schema_valid=df_dem is not None, local_untracked_psmc_directories_used=False)
+    if df_dem is None:
+        out.update(passes_criterion=False, test_status="computed_required_data_absent",
+                   decision="not testable: no validated tracked demographic trajectory table")
+        return out, False
+    df = df_dem[df_dem["species"].isin(high_set)].copy()
+    df["census_scale"] = pd.to_numeric(df["census_scale"], errors="coerce")
+    df["ancestry_scale"] = pd.to_numeric(df["ancestry_scale"], errors="coerce")
+    df = df[(df["census_scale"] > 0) & (df["ancestry_scale"] > 0)].dropna()
+    slopes = {}
+    for sp, sub in df.groupby("species"):
+        if sub["census_scale"].nunique() >= 2:
+            sl = float(np.polyfit(np.log10(sub["census_scale"]), np.log10(sub["ancestry_scale"]), 1)[0])
+            if np.isfinite(sl):
+                slopes[str(sp)] = sl
+    med = float(np.median(list(slopes.values()))) if slopes else np.nan
+    coverage_ok = bool(df["species"].nunique() == len(high_set) and len(slopes) == len(high_set))
+    passes = bool(coverage_ok and np.isfinite(med) and med < 1.0)
+    out.update(n_high_species=int(df["species"].nunique()),
+               coverage=float(df["species"].nunique() / max(len(high_set), 1)),
+               n_species_with_slope=len(slopes),
+               median_log_ancestry_slope=med,
+               passes_criterion=passes,
+               test_status=("computed_criterion_met" if passes else
+                            ("computed_criterion_not_met" if coverage_ok else "computed_required_data_absent")),
+               decision=("criterion_met" if passes else
+                         ("criterion not met: median ancestry log slope >= 1" if coverage_ok else
+                          "required data absent: coverage incomplete")))
+    return out, passes
+
+
+def _eval_gbgc(df_gb, high_set):
+    out = dict(schema_valid=df_gb is not None, prior_model_outcomes_used_as_gate=False)
+    if df_gb is None:
+        out.update(passes_criterion=False, test_status="computed_required_data_absent",
+                   decision="not tested: no validated direct conversion-exposure table; prior model rejection is context only")
+        return out, False
+    df = df_gb[df_gb["species"].isin(high_set)].copy()
+    df["conversion_exposure"] = pd.to_numeric(df["conversion_exposure"], errors="coerce")
+    df["gc_changing_share"] = pd.to_numeric(df["gc_changing_share"], errors="coerce")
+    df = df.dropna(subset=["conversion_exposure", "gc_changing_share"])
+    corr = np.nan
+    if len(df) >= 3 and df["species"].nunique() == len(high_set):
+        corr = float(np.corrcoef(df["conversion_exposure"], df["gc_changing_share"])[0, 1])
+    coverage_ok = bool(df["species"].nunique() == len(high_set) and len(df) >= 3)
+    passes = bool(coverage_ok and np.isfinite(corr) and corr < 0)
+    out.update(n_high_species=int(df["species"].nunique()), n_rows=int(len(df)),
+               exposure_gc_share_correlation=corr, coverage=float(df["species"].nunique() / max(len(high_set), 1)),
+               passes_criterion=passes,
+               test_status=("computed_criterion_met" if passes else
+                            ("computed_criterion_not_met" if coverage_ok else "computed_required_data_absent")),
+               decision=("criterion_met" if passes else
+                         ("criterion not met: exposure-share correlation >= 0" if coverage_ok else
+                          "required data absent: coverage incomplete")))
+    return out, passes
+
+
+def _eval_genealogy_calibration(df_gen, high_set, g_break_vals):
+    out = dict(schema_valid=df_gen is not None, g_break_even=g_break_vals,
+               relation_tested="derived C_s=4*Ne*M_gas_comparison_to_G_break_even")
+    if df_gen is None:
+        out.update(passes_criterion=False, test_status="computed_required_data_absent",
+                   decision="operational only: no validated independent map/Ne calibration table")
+        return out, False
+    df = df_gen[df_gen["species"].isin(high_set)].copy()
+    df["genetic_map_length_M"] = pd.to_numeric(df["genetic_map_length_M"], errors="coerce")
+    df["Ne"] = pd.to_numeric(df["Ne"], errors="coerce")
+    df = df[(df["genetic_map_length_M"] > 0) & (df["Ne"] > 0)].dropna()
+    c_vals = 4.0 * df["Ne"].to_numpy(float) * df["genetic_map_length_M"].to_numpy(float)
+    cov_ok = bool(df["species"].nunique() == len(high_set) and len(c_vals) == len(high_set))
+    median_c = float(np.median(c_vals)) if len(c_vals) else np.nan
+    gvals = np.asarray(list(g_break_vals.values()), float)
+    median_g = float(np.median(gvals)) if len(gvals) else np.nan
+    passes = bool(cov_ok and np.isfinite(median_c) and np.isfinite(median_g) and median_c >= median_g)
+    out.update(n_high_species=int(df["species"].nunique()), coverage=float(df["species"].nunique() / max(len(high_set), 1)),
+               derived_C_median_4NeM=median_c, g_break_median_high_census=median_g,
+               passes_criterion=passes,
+               test_status=("computed_criterion_met" if passes else
+                            ("computed_criterion_not_met" if cov_ok else "computed_required_data_absent")),
+               decision=("criterion_met" if passes else
+                         ("criterion not met: median 4NeM below median G break-even" if cov_ok else
+                          "required data absent: coverage incomplete")))
+    return out, passes
+
+
 def _discrimination_criteria(g, gc, hc, clade_matched, source_sens,
                              interval_sens, comp_bounds, geneal_sens, covar,
                              qc) -> pd.DataFrame:
-    """Data-evaluated discrimination tests from parsed tracked measurements."""
+    """Data-evaluated discrimination tests using parsed tracked tables and QC inventory."""
     rows = []
     masks = ["legacy_primary", "current_paf_matched"]
     tracked = _tracked_repo_files()
-    high_sp = sorted(set(hc["species"]))
-    high_set = set(high_sp)
-
-    # 1. Compression vs extrapolation: lower p <= alpha supports compression.
+    high_sp = sorted(set(hc["species"])); high_set = set(high_sp)
+    # 1. Compression/orientation criterion.
     rew = clade_matched[clade_matched["comparator"] == "clade_proportion_reweighted"].set_index("mask")
     srcm = source_sens[source_sens["analysis"] == "lower_matched_high_source_groups"].set_index("mask")
     cov_int = interval_sens.groupby("mask")["high_1e9_interval_coverage"].min()
@@ -1503,230 +1703,79 @@ def _discrimination_criteria(g, gc, hc, clade_matched, source_sens,
     src_p = {m: float(srcm.loc[m, "p_le_empirical_trend"]) for m in masks if m in srcm.index}
     int_cov = {m: float(cov_int.loc[m]) for m in masks if m in cov_int.index}
     persist_ok = _compression_persistence_criterion(
-        list(comp_p.values()), list(src_p.values()), list(int_cov.values()), list(neg_frac.values()),
-        alpha=0.05, min_coverage=0.50)
-    rows.append(dict(
-        hypothesis="finite_range_compression_vs_extrapolation",
-        executable_test="Require lower-tail p<=0.05 under both reweighted clade and source-matched comparators, >=50% high-census interval coverage, and no all-negative systematic covariate residuals.",
+        list(comp_p.values()), list(src_p.values()), list(int_cov.values()), list(neg_frac.values()), 0.05, 0.50)
+    rows.append(dict(hypothesis="finite_range_compression_vs_extrapolation",
+        executable_test="Require lower-tail p<=0.05 under reweighted/source comparators, coverage>=0.50, and no all-negative covariate residuals.",
         computed_statistic=json.dumps(dict(reweighted_clade_p=comp_p, source_matched_p=src_p,
-                                           high_interval_coverage=int_cov,
-                                           high_resid_negative_fraction=neg_frac,
-                                           alpha=0.05, min_interval_coverage=0.50,
-                                           orientation="p_le_alpha_supports_compression"), sort_keys=True),
-        threshold_or_requirement="all reweighted/source-matched p<=0.05; coverage>=0.50; negative fraction<1.0",
-        passes_criterion=bool(persist_ok),
-        test_status="computed",
-        decision=("criterion_met" if persist_ok else
-                  "not discriminated: composition/source/coverage/extrapolation criterion not met")))
-
-    # 2. Linked selection: parsed high-census recombination contrast needed.
-    df_link, src_link = _load_validated_tracked_table(
-        tracked, ["results/vgp500/v1/high_census_recombination_contrast.tsv"],
-        ["species", "recombination_class", "recombination_metric", "compression_metric"])
-    link_ok = False
-    link_stat = dict(data_source=src_link, schema_valid=bool(df_link is not None))
-    if df_link is not None:
-        df_link = df_link[df_link["species"].isin(high_set)].copy()
-        df_link["recombination_metric"] = pd.to_numeric(df_link["recombination_metric"], errors="coerce")
-        df_link["compression_metric"] = pd.to_numeric(df_link["compression_metric"], errors="coerce")
-        df_link = df_link.dropna(subset=["recombination_metric", "compression_metric"])
-        classes = set(df_link["recombination_class"].astype(str))
-        link_stat.update(n_high_species=int(df_link["species"].nunique()),
-                         n_rows=int(len(df_link)), classes=sorted(classes),
-                         coverage=float(df_link["species"].nunique() / max(len(high_set), 1)))
-        if len(classes) >= 2 and df_link["species"].nunique() == len(high_set):
-            low = df_link[df_link["recombination_class"].astype(str) == "low"]["compression_metric"]
-            high = df_link[df_link["recombination_class"].astype(str) == "high"]["compression_metric"]
-            if len(low) > 0 and len(high) > 0:
-                diff = float(low.mean() - high.mean())
-                link_stat["low_minus_high_compression"] = diff
-                link_ok = bool(diff > 0)
-    rows.append(dict(
-        hypothesis="linked_selection_interference",
-        executable_test="Parse a tracked high-census table with species, recombination_class, recombination_metric and compression_metric; require both low/high classes covering all unique high species and low-class compression > high-class compression.",
-        computed_statistic=json.dumps(link_stat, sort_keys=True),
-        threshold_or_requirement="parsed numeric table covering 9 unique high species; both classes; low-minus-high compression > 0",
-        passes_criterion=bool(link_ok),
-        test_status="computed" if link_ok else "computed_required_data_absent",
-        decision=("criterion_met" if link_ok else
-                  "not testable: no validated high-census recombination contrast table; filenames alone do not count")))
-
-    # 3. Mutation calibration: parsed independent mutation table + feasible bounds.
-    df_mu, src_mu = _load_validated_tracked_table(
-        tracked, ["results/vgp500/v1/independent_mutation_rates.tsv"],
-        ["species", "mutation_rate", "independent_source"])
+            high_interval_coverage=int_cov, high_resid_negative_fraction=neg_frac,
+            alpha=0.05, min_interval_coverage=0.50, orientation="p_le_alpha_supports_compression"), sort_keys=True),
+        threshold_or_requirement="all p<=0.05; coverage>=0.50; negative fraction<1.0",
+        passes_criterion=bool(persist_ok), test_status="computed",
+        decision=("criterion_met" if persist_ok else "not discriminated: composition/source/coverage/extrapolation criterion not met")))
+    # 2. Linked selection.
+    df, src = _load_validated_tracked_table(tracked, ["results/vgp500/v1/high_census_recombination_contrast.tsv"],
+                                            ["species", "recombination_class", "recombination_metric", "compression_metric"])
+    st, ok = _eval_linked_selection(df, high_set); st["data_source"] = src
+    rows.append(dict(hypothesis="linked_selection_interference",
+        executable_test="Require parsed paired within-species low/high recombination contrast covering >=1 high species; low-class compression > high-class compression.",
+        computed_statistic=json.dumps(st, sort_keys=True),
+        threshold_or_requirement=">=1 high species with both low/high classes and paired low-minus-high compression >0",
+        passes_criterion=bool(ok), test_status=st["test_status"], decision=st["decision"]))
+    # 3. Mutation compensation.
+    df, src = _load_validated_tracked_table(tracked, ["results/vgp500/v1/independent_mutation_rates.tsv"],
+                                            ["species", "mutation_rate", "independent_source"])
     cb_sum = comp_bounds[comp_bounds["scenario_type"] == "summary"]
-    min_mu = {f"{r['mask']}|{r['comparator']}": float(r["min_mu_sd_perfect_negative_covariance"])
-              for _, r in cb_sum.iterrows()}
-    cb_sc = comp_bounds[comp_bounds["scenario_type"] != "summary"]
-    feasible_count = int(cb_sc["feasible"].astype(bool).sum()) if len(cb_sc) else 0
-    mu_ok = False
-    mu_stat = dict(data_source=src_mu, schema_valid=bool(df_mu is not None),
-                   min_mu_for_perfect_negative_covariance=min_mu,
-                   n_feasible_compensation_scenarios=feasible_count)
-    if df_mu is not None:
-        df_mu = df_mu[df_mu["species"].isin(high_set)].copy()
-        df_mu["mutation_rate"] = pd.to_numeric(df_mu["mutation_rate"], errors="coerce")
-        df_mu = df_mu[np.isfinite(df_mu["mutation_rate"]) & (df_mu["mutation_rate"] > 0) &
-                      df_mu["independent_source"].notna() &
-                      (df_mu["independent_source"].astype(str).str.len() > 0)]
-        mu_stat.update(n_high_species=int(df_mu["species"].nunique()),
-                       n_rows=int(len(df_mu)),
-                       coverage=float(df_mu["species"].nunique() / max(len(high_set), 1)))
-        mu_ok = bool(df_mu["species"].nunique() == len(high_set) and feasible_count > 0)
-    rows.append(dict(
-        hypothesis="mutation_rate_life_history_compensation",
-        executable_test="Parse a tracked independent mutation-rate table (species, mutation_rate, independent_source) covering all 9 unique high species and require at least one feasible |rho|<=1 compensation scenario.",
-        computed_statistic=json.dumps(mu_stat, sort_keys=True),
-        threshold_or_requirement="parsed independent mutation rates covering 9 high species; feasible |rho|<=1 scenario",
-        passes_criterion=bool(mu_ok),
-        test_status="computed" if mu_ok else "computed_required_data_absent",
-        decision=("criterion_met" if mu_ok else
-                  "not testable: no validated independent high-census mutation calibration; filenames alone do not count")))
-
-    # 4. Demography: parsed sublinear ancestry trajectory table.
-    df_dem, src_dem = _load_validated_tracked_table(
-        tracked, ["results/vgp500/v1/independent_demographic_trajectories.tsv"],
-        ["species", "census_scale", "ancestry_scale"])
-    dem_ok = False
-    dem_stat = dict(data_source=src_dem, schema_valid=bool(df_dem is not None),
-                    local_untracked_psmc_directories_used=False)
-    if df_dem is not None:
-        df_dem = df_dem[df_dem["species"].isin(high_set)].copy()
-        df_dem["census_scale"] = pd.to_numeric(df_dem["census_scale"], errors="coerce")
-        df_dem["ancestry_scale"] = pd.to_numeric(df_dem["ancestry_scale"], errors="coerce")
-        df_dem = df_dem[(df_dem["census_scale"] > 0) & (df_dem["ancestry_scale"] > 0)].dropna()
-        slopes = []
-        for _, sub in df_dem.groupby("species"):
-            if sub["census_scale"].nunique() >= 2:
-                sl = np.polyfit(np.log10(sub["census_scale"]), np.log10(sub["ancestry_scale"]), 1)[0]
-                if np.isfinite(sl):
-                    slopes.append(float(sl))
-        dem_stat.update(n_high_species=int(df_dem["species"].nunique()),
-                        n_trajectory_rows=int(len(df_dem)),
-                        coverage=float(df_dem["species"].nunique() / max(len(high_set), 1)),
-                        median_log_slope=(float(np.median(slopes)) if slopes else np.nan))
-        dem_ok = bool(df_dem["species"].nunique() == len(high_set) and len(slopes) == len(high_set) and
-                      np.isfinite(np.median(slopes)) and np.median(slopes) < 1.0)
-    rows.append(dict(
-        hypothesis="reproductive_skew_demography",
-        executable_test="Parse tracked high-census demographic trajectories (species, census_scale, ancestry_scale), estimate per-species log-log ancestry slopes, and require coverage of all 9 unique high species with median slope < 1.",
-        computed_statistic=json.dumps(dem_stat, sort_keys=True),
-        threshold_or_requirement="parsed trajectories covering 9 high species; median ancestry-vs-census log slope < 1",
-        passes_criterion=bool(dem_ok),
-        test_status="computed" if dem_ok else "computed_required_data_absent",
-        decision=("criterion_met" if dem_ok else
-                  "not testable: no validated tracked high-census demographic trajectories; filenames/local PSMC dirs do not count")))
-
-    # 5. gBGC/repair: direct exposure evidence only; prior model rejection is context not gate.
-    df_gb, src_gb = _load_validated_tracked_table(
-        tracked, ["results/vgp500/v1/direct_conversion_exposure.tsv"],
-        ["species", "conversion_exposure", "gc_changing_share"])
+    st, ok = _eval_mutation_calibration(df, high_set, cb_sum); st["data_source"] = src
+    rows.append(dict(hypothesis="mutation_rate_life_history_compensation",
+        executable_test="Parse independent mutation rates for all 9 unique high species; compute measured log-rate SD and required covariance/rho against compensation bounds.",
+        computed_statistic=json.dumps(st, sort_keys=True),
+        threshold_or_requirement="9 species covered; measured SD >0; sigma_mu>=min_mu and |rho|<=1 for compensation bounds",
+        passes_criterion=bool(ok), test_status=st["test_status"], decision=st["decision"]))
+    # 4. Demography.
+    df, src = _load_validated_tracked_table(tracked, ["results/vgp500/v1/independent_demographic_trajectories.tsv"],
+                                            ["species", "census_scale", "ancestry_scale"])
+    st, ok = _eval_demography(df, high_set); st["data_source"] = src
+    rows.append(dict(hypothesis="reproductive_skew_demography",
+        executable_test="Parse tracked trajectories for 9 unique high species, estimate per-species log-log ancestry slopes, require median slope <1; valid slope>=1 is criterion_not_met.",
+        computed_statistic=json.dumps(st, sort_keys=True),
+        threshold_or_requirement="9 species covered with slopes; median log ancestry slope <1",
+        passes_criterion=bool(ok), test_status=st["test_status"], decision=st["decision"]))
+    # 5. gBGC direct exposure only.
+    df, src = _load_validated_tracked_table(tracked, ["results/vgp500/v1/direct_conversion_exposure.tsv"],
+                                            ["species", "conversion_exposure", "gc_changing_share"])
     dec = json.loads((ROOT / "analysis" / "plateau_stage4" / "stage4_decision.json").read_text())
     near = pd.read_csv(ROOT / "analysis" / "plateau_stage3" / "stage3_near_optimal.tsv", sep="\t")
-    gb_ok = False
-    gb_stat = dict(data_source=src_gb, schema_valid=bool(df_gb is not None),
-                   context_stage4_overall=dec.get("overall"),
-                   context_stage4_strict_overall=dec.get("strict_overall"),
-                   context_stage3_k0_within_near=int(near["k0_within_near"].sum()),
-                   context_stage3_fits=len(near),
-                   prior_model_outcomes_used_as_gate=False)
-    if df_gb is not None:
-        df_gb = df_gb[df_gb["species"].isin(high_set)].copy()
-        df_gb["conversion_exposure"] = pd.to_numeric(df_gb["conversion_exposure"], errors="coerce")
-        df_gb["gc_changing_share"] = pd.to_numeric(df_gb["gc_changing_share"], errors="coerce")
-        df_gb = df_gb.dropna(subset=["conversion_exposure", "gc_changing_share"])
-        if df_gb["species"].nunique() == len(high_set) and len(df_gb) >= 3:
-            corr = float(np.corrcoef(df_gb["conversion_exposure"], df_gb["gc_changing_share"])[0, 1])
-            gb_stat.update(n_high_species=int(df_gb["species"].nunique()),
-                           n_rows=int(len(df_gb)), exposure_gc_share_correlation=corr)
-            gb_ok = bool(np.isfinite(corr) and corr < 0)
-    rows.append(dict(
-        hypothesis="repair_linked_gBGC",
-        executable_test="Parse tracked direct conversion-exposure/linked-passenger table (species, conversion_exposure, gc_changing_share) covering 9 unique high species and require negative exposure-share correlation; prior cap/share-slope outcomes are context only.",
-        computed_statistic=json.dumps(gb_stat, sort_keys=True),
-        threshold_or_requirement="parsed direct exposure table covering 9 high species; exposure vs GC-changing-share correlation < 0",
-        passes_criterion=bool(gb_ok),
-        test_status="computed" if gb_ok else "computed_required_data_absent",
-        decision=("criterion_met" if gb_ok else
-                  "not tested: no validated direct conversion-exposure data; prior parametric model rejection is context only")))
-
-    # 6. Individual replication: pair_id->individual_id linkage, unique species=9.
-    df_ind, src_ind = _load_validated_tracked_table(
-        tracked, ["results/vgp500/v1/individual_pair_map.tsv"],
-        ["species", "pair_id", "individual_id"])
-    n_unique_high = len(high_sp)
-    ind_ok = False
-    ind_stat = dict(data_source=src_ind, schema_valid=bool(df_ind is not None),
-                    n_unique_high_species=n_unique_high,
-                    n_high_mask_rows=int(len(hc)),
-                    linkage_required="pair_id -> individual_id",
-                    assembly_pair_count_is_not_individual_count=True,
-                    null_or_irrelevant_columns_ignored=True)
-    if df_ind is not None:
-        hi = hc[["mask", "species"]].drop_duplicates()
-        df_ind = df_ind[df_ind["species"].isin(high_set)].copy()
-        df_ind = df_ind[df_ind["pair_id"].notna() & df_ind["individual_id"].notna()].copy()
-        # Each pair_id must map to exactly one individual_id.
-        pair_counts = df_ind.groupby("pair_id")["individual_id"].nunique()
-        consistent_pairs = bool((pair_counts == 1).all()) if len(pair_counts) else False
-        ids_by_species = {}
-        for sp, sub in df_ind.groupby("species"):
-            ids_by_species[str(sp)] = set(sub["individual_id"].astype(str))
-        min_ids = min((len(v) for v in ids_by_species.values()), default=0)
-        ind_stat.update(n_species_with_individual_map=len(ids_by_species),
-                        n_pairs_with_consistent_individual=len(pair_counts),
-                        pair_individual_consistency=consistent_pairs,
-                        min_distinct_individuals_per_high_species=min_ids,
-                        n_species_with_2plus_individuals=sum(1 for v in ids_by_species.values() if len(v) >= 2),
-                        coverage=float(len(ids_by_species) / max(len(high_set), 1)))
-        all_species = all(sp in ids_by_species for sp in high_sp)
-        ind_ok = bool(consistent_pairs and all_species and
-                      _individual_replication_criterion(ids_by_species, min_required=2))
-    else:
-        ind_stat.update(min_distinct_individuals_per_high_species=0,
-                        n_species_with_2plus_individuals=0)
-    rows.append(dict(
-        hypothesis="individual_representativeness",
-        executable_test="Parse tracked pair_id->individual_id table, require consistent unique individual per pair and >=2 distinct biological individuals for every one of the 9 unique high-census species (not mask rows).",
-        computed_statistic=json.dumps(ind_stat, sort_keys=True),
-        threshold_or_requirement="9 unique high species covered; consistent pair->individual map; min distinct individuals per species >=2",
-        passes_criterion=bool(ind_ok),
-        test_status="computed" if ind_ok else "computed_required_data_absent",
-        decision=("criterion_met" if ind_ok else
-                  "not identifiable: no validated pair-to-individual linkage with >=2 distinct individuals for all 9 high species")))
-
-    # 7. Genealogical replication: parsed independent map/Ne table + finite G break-even.
-    df_gen, src_gen = _load_validated_tracked_table(
-        tracked, ["results/vgp500/v1/independent_map_ne_calibration.tsv"],
-        ["species", "genetic_map_length_M", "Ne"])
+    st, ok = _eval_gbgc(df, high_set); st["data_source"] = src
+    st.update(context_stage4_overall=dec.get("overall"), context_stage4_strict_overall=dec.get("strict_overall"),
+              context_stage3_k0_within_near=int(near["k0_within_near"].sum()), context_stage3_fits=len(near),
+              prior_model_outcomes_used_as_gate=False)
+    rows.append(dict(hypothesis="repair_linked_gBGC",
+        executable_test="Parse direct conversion-exposure/linked-passenger table for 9 unique high species and require negative exposure-share correlation; prior model rejections are context only.",
+        computed_statistic=json.dumps(st, sort_keys=True),
+        threshold_or_requirement="9 species covered; exposure-share correlation <0; prior model outcome not a gate",
+        passes_criterion=bool(ok), test_status=st["test_status"], decision=st["decision"]))
+    # 6. Individual linkage with QC inventory.
+    df, src = _load_validated_tracked_table(tracked, ["results/vgp500/v1/individual_pair_map.tsv"],
+                                            ["species", "pair_id", "individual_id"])
+    st, ok = _eval_individual_linkage(df, qc, high_sp, min_required=2)
+    st["data_source"] = src; st["n_high_mask_rows"] = int(len(hc))
+    rows.append(dict(hypothesis="individual_representativeness",
+        executable_test="Validate tracked pair_id->individual_id table against actual qc inventory; require >=2 distinct individuals and >=2 analyzed QC pairs for every one of 9 unique high species (not 18 mask rows).",
+        computed_statistic=json.dumps(st, sort_keys=True),
+        threshold_or_requirement="9 unique high species; QC-matched pair IDs; consistent mapping; min distinct individuals and min QC pairs >=2",
+        passes_criterion=bool(ok), test_status=st["test_status"], decision=st["decision"]))
+    # 7. Genealogy calibration using C=4NeM.
+    df, src = _load_validated_tracked_table(tracked, ["results/vgp500/v1/independent_map_ne_calibration.tsv"],
+                                            ["species", "genetic_map_length_M", "Ne"])
     gg = geneal_sens[geneal_sens["row_type"] == "group_effective_units_scenario"].drop_duplicates(["mask", "threshold"])
-    g_break = {f"{r['mask']}|{r['threshold']:g}": float(r["g_break_even"])
-               for _, r in gg.iterrows()}
-    tech_frac = {f"{r['mask']}|{r['threshold']:g}": float(r["technical_fraction"])
-                 for _, r in gg.iterrows()}
-    gen_ok = False
-    gen_stat = dict(data_source=src_gen, schema_valid=bool(df_gen is not None),
-                    technical_fraction=tech_frac, g_break_even=g_break)
-    if df_gen is not None:
-        df_gen = df_gen[df_gen["species"].isin(high_set)].copy()
-        df_gen["genetic_map_length_M"] = pd.to_numeric(df_gen["genetic_map_length_M"], errors="coerce")
-        df_gen["Ne"] = pd.to_numeric(df_gen["Ne"], errors="coerce")
-        df_gen = df_gen[(df_gen["genetic_map_length_M"] > 0) & (df_gen["Ne"] > 0)].dropna()
-        gen_stat.update(n_high_species=int(df_gen["species"].nunique()),
-                        n_rows=int(len(df_gen)),
-                        coverage=float(df_gen["species"].nunique() / max(len(high_set), 1)))
-        gen_ok = bool(df_gen["species"].nunique() == len(high_set) and
-                      all(np.isfinite(v) for v in g_break.values()))
-    rows.append(dict(
-        hypothesis="genealogical_replication",
-        executable_test="Parse tracked independent map/Ne table (species, genetic_map_length_M, Ne) covering all 9 unique high species and require finite species-level G break-even.",
-        computed_statistic=json.dumps(gen_stat, sort_keys=True),
-        threshold_or_requirement="parsed independent map/Ne calibration covering 9 high species; finite G break-even",
-        passes_criterion=bool(gen_ok),
-        test_status="computed" if gen_ok else "computed_required_data_absent",
-        decision=("criterion_met" if gen_ok else
-                  "operational sensitivity only: no validated tracked independent map/Ne calibration")))
+    g_break = {f"{r['mask']}|{r['threshold']:g}": float(r["g_break_even"]) for _, r in gg.iterrows()}
+    tech_frac = {f"{r['mask']}|{r['threshold']:g}": float(r["technical_fraction"]) for _, r in gg.iterrows()}
+    st, ok = _eval_genealogy_calibration(df, high_set, g_break); st["data_source"] = src; st["technical_fraction"] = tech_frac
+    rows.append(dict(hypothesis="genealogical_replication",
+        executable_test="Parse map/Ne table for 9 unique high species, derive C_s=4*Ne*M and compare median C to median G break-even; positive values alone cannot pass.",
+        computed_statistic=json.dumps(st, sort_keys=True),
+        threshold_or_requirement="9 species covered; median derived 4NeM >= median G break-even",
+        passes_criterion=bool(ok), test_status=st["test_status"], decision=st["decision"]))
     return pd.DataFrame(rows)
 
 def _rejection_scope(null, hc):
@@ -2120,13 +2169,14 @@ def main():
         "v6_timeline_from_auditor" in prov and
         "v7_freeze_time_utc" in prov and "v8_freeze_time_utc" in prov and
         "v9_freeze_time_utc" in prov and "v10_freeze_time_utc" in prov and
-        "v11_freeze_time_utc" in prov and
+        "v11_freeze_time_utc" in prov and "v12_freeze_time_utc" in prov and
         "post-inspection" in str(prov.get("v6_status", "")).lower() and
         "prospectively" in str(prov.get("v7_status", "")).lower() and
         "prospectively" in str(prov.get("v8_status", "")).lower() and
         "prospectively" in str(prov.get("v9_status", "")).lower() and
         "not prospectively" in str(prov.get("v10_status", "")).lower() and
-        "prospectively" in str(prov.get("v11_status", "")).lower())
+        "prospectively" in str(prov.get("v11_status", "")).lower() and
+        "prospectively" in str(prov.get("v12_status", "")).lower())
     readme_text = (OUT / "README.md").read_text()
     reproduction_ok = bool(
         "VGP_LEGACY_WINDOWS" in readme_text and
