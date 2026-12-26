@@ -1,0 +1,512 @@
+mask	species	key	logPi	logNc	logMass	clade	high	nc
+legacy_primary	Coregonus lavaretus (common whitefish)	coregonus_lavaretus	-2.7151521740318305	4.0	4.0	Fish	0	10000.0
+legacy_primary	Lampetra fluviatilis (European river lamprey)	lampetra_fluviatilis	-2.059457047019847	4.0	2.1760912590556813	Fish	0	10000.0
+legacy_primary	Saimiri boliviensis (Bolivian squirrel monkey)	saimiri_boliviensis	-3.3074532005759307	4.0	2.9029406725989073	Mammals	0	10000.0
+legacy_primary	Archocentrus centrarchus (flier cichlid)	archocentrus_centrarchus	-2.671146172534888	4.0		Fish	0	10000.0
+legacy_primary	Sternotherus odoratus (turtles)	sternotherus_odoratus	-4.33288102812479	4.0	2.13956426617585	Reptiles	0	10000.0
+legacy_primary	Leuciscus leuciscus (common dace)	leuciscus_leuciscus	-2.25151088571025	4.0	3.0	Fish	0	10000.0
+legacy_primary	Callithrix jacchus (white-tufted-ear marmoset)	callithrix_jacchus	-2.821468119028225	4.0	2.4068806700491248	Mammals	0	10000.0
+legacy_primary	Pongo abelii (Sumatran orangutan)	pongo_abelii	-2.50446495964628	4.141324327275417	4.727608673167551	Mammals	0	13846.0
+legacy_primary	Mergus octosetaceus (Brazilian merganser)	mergus_octosetaceus	-3.3528893155504127	4.146686055647526	2.9925535178321354	Birds	0	14018.0
+legacy_primary	Pan paniscus (pygmy chimpanzee)	pan_paniscus	-3.341938068531943	4.176091259055681	4.545553888932825	Mammals	0	15000.0
+legacy_primary	Heliangelus exortis (birds)	heliangelus_exortis	-2.159332972580735	4.228836487527934	0.6627578316815741	Birds	0	16937.0
+legacy_primary	Cetorhinus maximus (sharks & rays)	cetorhinus_maximus	-2.4725973961627963	4.260071387985075	6.6020599913279625	Fish	0	18200.0
+legacy_primary	Eschrichtius robustus (grey whale)	eschrichtius_robustus	-3.232283239400368	4.284656282788515	7.4361626470407565	Mammals	0	19260.0
+legacy_primary	Hyperoodon ampullatus (northern bottlenose whale)	hyperoodon_ampullatus	-3.50086656776533	4.301029995663981	6.7283537820212285	Mammals	0	20000.0
+legacy_primary	Eretmochelys imbricata (hawksbill sea turtle)	eretmochelys_imbricata	-2.7787381302579255	4.301029995663981	4.826074802700826	Reptiles	0	20000.0
+legacy_primary	Falco cherrug (Saker falcon)	falco_cherrug	-2.8504192438590636	4.3222192947339195	2.9978230807457256	Birds	0	21000.0
+legacy_primary	Lepidochelys kempii (Atlantic ridley)	lepidochelys_kempii	-3.1237669820632035	4.349102608563032	4.698970004336019	Reptiles	0	22341.0
+legacy_primary	Natator depressus (flatback sea turtle)	natator_depressus	-3.3652192840834667	4.361727836017593	4.871572935545879	Reptiles	0	23000.0
+legacy_primary	Manis pentadactyla (Chinese pangolin)	manis_pentadactyla	-3.1537239121405687	4.391375110972529	3.5608030019939636	Mammals	0	24624.93603
+legacy_primary	Falco rusticolus (gyrfalcon)	falco_rusticolus	-2.9245324440213047	4.530839778616521	3.1509865702985667	Birds	0	33950.0
+legacy_primary	Aegotheles albertisi (birds)	aegotheles_albertisi	-2.2079242898303675	4.575095432014895	1.5693739096150459	Birds	0	37592.0
+legacy_primary	Emys orbicularis (European pond turtle)	emys_orbicularis	-3.1022807320669745	4.619093330626742		Reptiles	0	41600.0
+legacy_primary	Rhynochetos jubatus (kagu)	rhynochetos_jubatus	-2.457570776397554	4.659088637042495	2.934498451243568	Birds	0	45613.0
+legacy_primary	Elephas maximus indicus (Asiatic elephant)	elephas_maximus	-3.033146914501764	4.6679902116267264	6.507855871695831	Mammals	0	46557.56
+legacy_primary	Orcinus orca (killer whale)	orcinus_orca	-3.3464126363976243	4.698970004336019	6.633468455579586	Mammals	0	50000.0
+legacy_primary	Balaenoptera borealis (sei whale)	balaenoptera_borealis	-2.9745042867102294	4.698970004336019	7.301029995663981	Mammals	0	50000.0
+legacy_primary	Caretta caretta (loggerhead turtle)	caretta_caretta	-2.9682270558962607	4.711807229041191	5.038023740045158	Reptiles	0	51500.0
+legacy_primary	Anniella stebbinsi (lizards & snakes)	anniella_stebbinsi	-3.6508023665528877	4.740362689494244		Reptiles	0	55000.0
+legacy_primary	Pseudorca crassidens (false killer whale)	pseudorca_crassidens	-2.8753303688366976	4.772006141719693	6.133538908370218	Mammals	0	59157.0
+legacy_primary	Symphalangus syndactylus (siamang)	symphalangus_syndactylus	-2.6836407405299925	4.778151250383644	4.0362095668797355	Mammals	0	60000.0
+legacy_primary	Thamnophis elegans (Western terrestrial garter snake)	thamnophis_elegans	-2.659213814103596	5.0	2.6020599913279625	Reptiles	0	100000.0
+legacy_primary	Elgaria multicarinata webbii (lizards & snakes)	elgaria_multicarinata	-2.1009619763724996	5.0	1.4983105537896004	Reptiles	0	100000.0
+legacy_primary	Corynorhinus townsendii (Townsend's big-eared bat)	corynorhinus_townsendii	-2.698334160210881	5.0	1.0128372247051722	Mammals	0	100000.0
+legacy_primary	Balaenoptera physalus (Fin whale)	balaenoptera_physalus	-2.692877479639569	5.0	7.588831725594207	Mammals	0	100000.0
+legacy_primary	Ornithorhynchus anatinus (platypus)	ornithorhynchus_anatinus	-2.662077099472116	5.01413691759109	3.0881360887005513	Mammals	0	103308.705
+legacy_primary	Hippoglossus hippoglossus (Atlantic halibut)	hippoglossus_hippoglossus	-2.6236506743568415	5.014680114759413	5.505149978319906	Fish	0	103438.0
+legacy_primary	Pongo pygmaeus (Bornean orangutan)	pongo_pygmaeus	-2.642179006220125	5.019946681678842	4.770422252390278	Mammals	0	104700.0
+legacy_primary	Ammospiza caudacuta (birds)	ammospiza_caudacuta	-2.9502105016586624	5.083556365821537	1.2683439139510646	Birds	0	121215.0
+legacy_primary	Hippopotamus amphibius kiboko (hippopotamus)	hippopotamus_amphibius	-2.6460878984534855	5.087319912206401	6.421603926869831	Mammals	0	122270.0
+legacy_primary	Nesoenas mayeri (pink pigeon)	nesoenas_mayeri	-2.4622561248246613	5.149428509150845	2.4983105537896004	Birds	0	141068.0
+legacy_primary	Ammospiza maritima maritima (birds)	ammospiza_maritima	-2.6756520294264012	5.293808775702499	1.3710678622717363	Birds	0	196702.0
+legacy_primary	Balaenoptera acutorostrata (minke whale)	balaenoptera_acutorostrata	-3.2915941081860547	5.301029995663981	6.8750612633917	Mammals	0	200000.0
+legacy_primary	Corvus moneduloides (New Caledonian crow)	corvus_moneduloides	-2.8207858673007364	5.345746103386169	2.4899584794248346	Birds	0	221690.0
+legacy_primary	Canis lupus baileyi (Mexican gray wolf)	canis_lupus	-2.867689072507702	5.34948539498267	4.465245327879191	Mammals	0	223607.0
+legacy_primary	Canis lupus (wolf)	canis_lupus	-2.6904358279960388	5.34948539498267	4.465245327879191	Mammals	0	223607.0
+legacy_primary	Leucopleurus acutus (Atlantic white-sided dolphin)	leucopleurus_acutus	-3.139971941788788	5.352182518111363	5.311753861055754	Mammals	0	225000.0
+legacy_primary	Oryctolagus cuniculus (rabbit)	oryctolagus_cuniculus	-2.4989640783813103	5.394473119209144	3.278753600952829	Mammals	0	248012.2425
+legacy_primary	Podarcis filfolensis (Filfola wall lizard)	podarcis_filfolensis	-2.114895697420239	5.3979400086720375	0.8202014594856403	Reptiles	0	250000.0
+legacy_primary	Rhynchocyon petersi (black and rufous elephant shrew)	rhynchocyon_petersi	-2.907363681179337	5.414445561382542	2.6273556136775587	Mammals	0	259684.2208
+legacy_primary	Pagrus pagrus (common seabream)	pagrus_pagrus	-2.1132870614628545	5.41886120326668	3.886490725172482	Fish	0	262338.0
+legacy_primary	Pterocles gutturalis (yellow-throated sandgrouse)	pterocles_gutturalis	-2.69945506914748	5.445624438745766	2.530199698203082	Birds	0	279013.0
+legacy_primary	Sciurus vulgaris (Eurasian red squirrel)	sciurus_vulgaris	-2.692345122792858	5.457881896733992	2.5170308610937595	Mammals	0	287000.0
+legacy_primary	Lagenorhynchus albirostris (white-beaked dolphin)	lagenorhynchus_albirostris	-3.6134905401665645	5.477121254719663	5.263203760068263	Mammals	0	300000.0
+legacy_primary	Harpia harpyja (harpy eagle)	harpia_harpyja	-3.254995866691602	5.496637715149471	3.681241237375587	Birds	0	313789.0
+legacy_primary	Gorilla gorilla gorilla (western lowland gorilla)	gorilla_gorilla	-3.1271118772114868	5.505149978319906	5.101112674875699	Mammals	0	320000.0
+legacy_primary	Grampus griseus (Risso's dolphin)	grampus_griseus	-2.7220847409260043	5.544068044350276	5.628388930050312	Mammals	0	350000.0
+legacy_primary	Bucorvus abyssinicus (Abyssinian ground-hornbill)	bucorvus_abyssinicus	-2.4358806331631753	5.558905278174667	3.6020599913279625	Birds	0	362164.0
+legacy_primary	Macaca nemestrina (pig-tailed macaque)	macaca_nemestrina	-2.421524508769115	5.604267864447491	3.881007267285912	Mammals	0	402038.7041
+legacy_primary	Pan troglodytes (chimpanzee)	pan_troglodytes	-2.9415776807285057	5.604958981427824	4.653053243263934	Mammals	0	402679.0
+legacy_primary	Guaruba guarouba (birds)	guaruba_guarouba	-2.6055308094036826	5.629844695033006	2.3972793788535927	Birds	0	426427.0
+legacy_primary	Lathamus discolor (Swift parrot)	lathamus_discolor	-2.39778079043504	5.635273585911432	1.810736437388581	Birds	0	431791.0
+legacy_primary	Loxodonta africana (African savanna elephant)	loxodonta_africana	-3.0308991652242163	5.645111175593466	6.653212513775344	Mammals	0	441683.5
+legacy_primary	Grus americana (Whooping crane)	grus_americana	-3.0109769146621357	5.6495334592022814	3.8356905714924254	Birds	0	446204.0
+legacy_primary	Ctenodactylus gundi (northern gundi)	ctenodactylus_gundi	-2.7292535006903433	5.651792137389225	2.4605971888976015	Mammals	0	448530.6622
+legacy_primary	Ascaphus truei (coastal tailed frog)	ascaphus_truei	-1.963585007022093	5.703291378118662	0.8750612633917001	Amphibians	0	505000.0
+legacy_primary	Rhineura floridana (Florida worm lizard)	rhineura_floridana	-3.702423268477007	5.703291378118662		Reptiles	0	505000.0
+legacy_primary	Calonectris borealis (Cory's shearwater)	calonectris_borealis	-2.5377427563872588	5.70372115992702	2.889427769701865	Birds	0	505500.0
+legacy_primary	Cynocephalus volans (Philippine flying lemur)	cynocephalus_volans	-2.2873683360240182	5.726476768914117	3.0969100130080562	Mammals	0	532692.729
+legacy_primary	Takifugu rubripes (torafugu)	takifugu_rubripes	-2.50036382888703	5.727450972949097	3.255272505103306	Fish	0	533889.0
+legacy_primary	Meles meles (Eurasian badger)	meles_meles	-3.615986380237607	5.7306795323652535	4.074963739464343	Mammals	0	537872.7376
+legacy_primary	Scophthalmus maximus (turbot)	scophthalmus_maximus	-2.541775531642542	5.736570185335108	4.3979400086720375	Fish	0	545218.0
+legacy_primary	Antrozous pallidus (pallid bat)	antrozous_pallidus	-2.314286229609283	5.740362689494244	1.3424226808222062	Mammals	0	550000.0
+legacy_primary	Spea bombifrons (plains spadefoot toad)	spea_bombifrons	-1.7844497149998275	5.740362689494244	1.4771212547196624	Amphibians	0	550000.0
+legacy_primary	Leptosomus discolor (cuckoo roller)	leptosomus_discolor	-2.5320455244719673	5.742447030987152	2.4162243170985684	Birds	0	552646.0
+legacy_primary	Strix aluco (Tawny owl)	strix_aluco	-2.914932375903708	5.742541322234276	2.6959192528314	Birds	0	552766.0
+legacy_primary	Chelonia mydas (Green sea turtle)	chelonia_mydas	-2.4378313604593433	5.756579821250534	5.204119982655925	Reptiles	0	570926.0
+legacy_primary	Tetrao urogallus (western capercaillie)	tetrao_urogallus	-3.071069707183551	5.804318022226381	3.468716471515472	Birds	0	637262.0
+legacy_primary	Halichoerus grypus (gray seal)	halichoerus_grypus	-3.0394601593421804	5.812913356642856	5.295721021830637	Mammals	0	650000.0
+legacy_primary	Spheniscus humboldti (Humboldt's penguin)	spheniscus_humboldti	-3.1070596320542654	5.8291963118653385	3.6413749451921253	Birds	0	674833.0
+legacy_primary	Podargus strigoides (tawny frogmouth)	podargus_strigoides	-2.0415042155738448	5.858523964018155	2.5428254269591797	Birds	0	721978.0
+legacy_primary	Tursiops truncatus (common bottlenose dolphin)	tursiops_truncatus	-3.304637711973435	5.8750612633917	5.361727836017593	Mammals	0	750000.0
+legacy_primary	Nyctibius grandis (birds)	nyctibius_grandis	-2.7541314996432584	5.877729462327111	2.7371926427047373	Birds	0	754622.0
+legacy_primary	Acipenser ruthenus (sterlet)	acipenser_ruthenus	-2.400509407898004	5.903089986991944	4.204119982655925	Fish	0	800000.0
+legacy_primary	Theristicus caerulescens (plumbeous ibis)	theristicus_caerulescens	-2.9089978390118785	5.912103499752554	3.1760912590556813	Birds	0	816777.0
+legacy_primary	Lepidochelys olivacea (Pacific ridley)	lepidochelys_olivacea	-3.12012648212937	5.92495553485574	5.008600171761918	Reptiles	0	841309.0
+legacy_primary	Chiroxiphia lanceolata (lance-tailed manakin)	chiroxiphia_lanceolata	-2.5772508230025197	5.955238795468395	1.2671717284030137	Birds	0	902067.0
+legacy_primary	Rhea pennata (lesser rhea)	rhea_pennata	-2.4505876817370833	5.958960730141306	4.332438459915605	Birds	0	909831.0
+legacy_primary	Fundulus diaphanus (banded killifish)	fundulus_diaphanus	-3.6506311879853643	6.0	0.9138138523837167	Fish	0	1000000.0
+legacy_primary	Aspidoscelis tigris stejnegeri (lizards & snakes)	aspidoscelis_tigris	-2.333459238489104	6.0	1.2397998184470986	Reptiles	0	1000000.0
+legacy_primary	Osmerus mordax (rainbow smelt)	osmerus_mordax	-3.1670038882340035	6.0	1.9294189257142929	Fish	0	1000000.0
+legacy_primary	Gasterosteus aculeatus (three-spined stickleback)	gasterosteus_aculeatus	-2.591420131104226	6.0	0.8581159321900662	Fish	0	1000000.0
+legacy_primary	Globicephala melas (long-finned pilot whale)	globicephala_melas	-3.205194222360668	6.0	6.02530586526477	Mammals	0	1000000.0
+legacy_primary	Alosa sapidissima (American shad)	alosa_sapidissima	-2.363328105678831	6.0	3.7403626894942437	Fish	0	1000000.0
+legacy_primary	Astur gentilis (Northern goshawk)	astur_gentilis	-2.977165147065902	6.0	3.1067007323623543	Birds	0	1000000.0
+legacy_primary	Pogoniulus pusillus (Red-fronted tinkerbird)	pogoniulus_pusillus	-2.146284123867906	6.004317503814571	0.9742813588778305	Birds	0	1009991.0
+legacy_primary	Acanthisitta chloris (rifleman)	acanthisitta_chloris	-2.694753866190431	6.005072783812607	0.8145805160103186	Birds	0	1011749.0
+legacy_primary	Trogon surrucura (Suruca trogon)	trogon_surrucura	-2.443424277645439	6.025463985222048	1.8671727511786498	Birds	0	1060386.0
+legacy_primary	Balearica regulorum gibbericeps (East African grey crowned-crane)	balearica_regulorum	-2.5978172436593323	6.061603626469095	3.558048229082988	Birds	0	1152401.0
+legacy_primary	Caloenas nicobarica (Nicobar pigeon)	caloenas_nicobarica	-2.363361187865015	6.092144945873403	2.703935891442842	Birds	0	1236360.0
+legacy_primary	Sarcoramphus papa (king vulture)	sarcoramphus_papa	-2.8300397951890996	6.105567065106502	3.5317981338753723	Birds	0	1275167.0
+legacy_primary	Marmota flaviventris (yellow-bellied marmot)	marmota_flaviventris	-2.580919733905316	6.108750427895635	3.5693423021279362	Mammals	0	1284548.268
+legacy_primary	Hemiprocne comata (birds)	hemiprocne_comata	-2.372581023529659	6.111703978795107	1.3172796454594509	Birds	0	1293314.0
+legacy_primary	Muntiacus reevesi (Reeves' muntjac)	muntiacus_reevesi	-2.6567855563730056	6.128651710756146	4.13033183829302	Mammals	0	1344781.453
+legacy_primary	Eudromia elegans (elegant crested-tinamou)	eudromia_elegans	-2.3923836255061866	6.135171465705825	2.8312296938670634	Birds	0	1365122.0
+legacy_primary	Chionomys nivalis (European snow vole)	chionomys_nivalis	-2.429000329523817	6.1467681490013835	1.623352681537992	Mammals	0	1402065.003
+legacy_primary	Struthio camelus (African ostrich)	struthio_camelus	-2.589497468255525	6.16836016111708	5.038421445642459	Birds	0	1473534.0
+legacy_primary	Phaethornis superciliosus (long-tailed hermit)	phaethornis_superciliosus	-2.679759082704534	6.2001903503390405	0.7596678446896306	Birds	0	1585588.0
+legacy_primary	Cariama cristata (Red-legged seriema)	cariama_cristata	-2.487860188227481	6.238856448080165	3.197280558125619	Birds	0	1733231.0
+legacy_primary	Dromiciops gliroides (monito del monte)	dromiciops_gliroides	-2.873215517598638	6.2796634169881385	1.4393326938302626	Mammals	0	1903984.537
+legacy_primary	Gypaetus barbatus (lammergeier)	gypaetus_barbatus	-2.932655717186633	6.298118301094279	3.7486563213373834	Birds	0	1986636.0
+legacy_primary	Stenella coeruleoalba (striped dolphin)	stenella_coeruleoalba	-2.355949396056304	6.301029995663981	5.0897285330747355	Mammals	0	2000000.0
+legacy_primary	Falco biarmicus (lanner falcon)	falco_biarmicus	-2.6783591706284664	6.319351777548892	2.791690649020118	Birds	0	2086180.0
+legacy_primary	Dromaius novaehollandiae (emu)	dromaius_novaehollandiae	-3.001013115055884	6.328038354537182	4.558708570533166	Birds	0	2128327.0
+legacy_primary	Dama dama (fallow deer)	dama_dama	-3.2900046726127914	6.328204968493318	4.8035411325776955	Mammals	0	2129143.674
+legacy_primary	Tachyglossus aculeatus (Australian echidna)	tachyglossus_aculeatus	-1.8432023037770988	6.361727114521683	3.5009907561079947	Mammals	0	2299996.179
+legacy_primary	Cervus elaphus (red deer)	cervus_elaphus	-2.9038737479285186	6.386588133907789	5.204572132765708	Mammals	0	2435500.0
+legacy_primary	Ochotona princeps (American pika)	ochotona_princeps	-2.5402646151707167	6.4063236604745954	2.14674801363064	Mammals	0	2548729.0
+legacy_primary	Sciurus carolinensis (gray squirrel)	sciurus_carolinensis	-2.4637265657821388	6.431363764158987	2.732659080944266	Mammals	0	2700000.0
+legacy_primary	Centroberyx gerrardi (bight redfish)	centroberyx_gerrardi	-2.5743009839523854	6.43427182166124	3.641275757231913	Fish	0	2718140.0
+legacy_primary	Trichosurus vulpecula (common brushtail)	trichosurus_vulpecula	-2.2646409521613955	6.480220641775475	3.302114376956201	Mammals	0	3021486.386
+legacy_primary	Chlamydotis macqueenii (Macqueen's bustard)	chlamydotis_macqueenii	-2.4765189747209284	6.4863146987924525	3.176814480674777	Birds	0	3064183.0
+legacy_primary	Ciconia maguari (birds)	ciconia_maguari	-3.1673155489472697	6.5129206862933025	3.6020599913279625	Birds	0	3257772.0
+legacy_primary	Cinclus cinclus (white-throated dipper)	cinclus_cinclus	-2.9314175505460214	6.525030805675614	1.7902851640332418	Birds	0	3349892.0
+legacy_primary	Heterohyrax brucei (yellow-spotted hyrax)	heterohyrax_brucei	-2.2987393084099272	6.533614806040745	3.3010299956639813	Mammals	0	3416762.611
+legacy_primary	Caprimulgus europaeus (Eurasian nightjar)	caprimulgus_europaeus	-1.9512950253786936	6.554265110450497	1.8481891169913987	Birds	0	3583151.0
+legacy_primary	Tamandua tetradactyla (southern tamandua)	tamandua_tetradactyla	-2.2026860610574337	6.556741785748009	3.6532125137753435	Mammals	0	3603643.21
+legacy_primary	Opisthocomus hoazin (hoatzin)	opisthocomus_hoazin	-2.7535424863480142	6.558166564063578	2.8992731873176036	Birds	0	3615485.0
+legacy_primary	Athene noctua (little owl)	athene_noctua	-2.815355427543166	6.584899732637743	2.2278867046136734	Birds	0	3845030.0
+legacy_primary	Vulpes vulpes (red fox)	vulpes_vulpes	-2.583447364316321	6.600920185247203	3.660893924309038	Mammals	0	3989515.762
+legacy_primary	Thunnus maccoyii (southern bluefin tuna)	thunnus_maccoyii	-2.1859934536990955	6.614409942654887	5.414973347970818	Fish	0	4115380.0
+legacy_primary	Pelecanus crispus (Dalmatian pelican)	pelecanus_crispus	-3.0853409194999464	6.66828236332185	3.9395192526186187	Birds	0	4658889.0
+legacy_primary	Nycticebus coucang (slow loris)	nycticebus_coucang	-2.668147307951262	6.674408143204193	2.9792295930221555	Mammals	0	4725068.873
+legacy_primary	Dasypus novemcinctus (nine-banded armadillo)	dasypus_novemcinctus	-2.7916924884274787	6.705300364119163	3.5964882334932726	Mammals	0	5073414.714
+legacy_primary	Choloepus didactylus (southern two-toed sloth)	choloepus_didactylus	-2.1927645012205597	6.7384650203988485	3.7958800173440754	Mammals	0	5476019.934
+legacy_primary	Ammospiza nelsoni (birds)	ammospiza_nelsoni	-2.811663303530159	6.7693804281685015	1.2787536009528289	Birds	0	5880042.0
+legacy_primary	Amazona ochrocephala (yellow-crowned parrot)	amazona_ochrocephala	-2.4217326959065004	6.770282639192911	2.635644566843376	Birds	0	5892270.0
+legacy_primary	Delphinus delphis (saddleback dolphin)	delphinus_delphis	-2.6882568070425545	6.778151250383644	4.891081990217266	Mammals	0	6000000.0
+legacy_primary	Erethizon dorsatum (North American porcupine)	erethizon_dorsatum	-2.621289221563347	6.7919265989870246	4.031408464251625	Mammals	0	6193363.909
+legacy_primary	Haliaeetus albicilla (white-tailed eagle)	haliaeetus_albicilla	-3.1401166292544653	6.796682477108611	3.680607428991788	Birds	0	6261559.0
+legacy_primary	Aythya ferina (common pochard)	aythya_ferina	-2.693593525905884	6.797379597899528	2.9312035254507522	Birds	0	6271618.0
+legacy_primary	Gallus gallus (chicken)	gallus_gallus	-2.3280210398920693	6.808580337598662	2.960232873128512	Birds	0	6435471.0
+legacy_primary	Lagopus muta (rock ptarmigan)	lagopus_muta	-2.4934343502689758	6.808871165838146	2.7168377232995247	Birds	0	6439782.0
+legacy_primary	Cygnus olor (mute swan)	cygnus_olor	-2.9470357494691037	6.859381806347871	4.00987563371216	Birds	0	7234055.0
+legacy_primary	Phalacrocorax aristotelis (European shag)	phalacrocorax_aristotelis	-3.168712852261063	6.884471759142326	3.252063790773205	Birds	0	7664287.0
+legacy_primary	Ara ararauna (blue-and-yellow macaw)	ara_ararauna	-2.620432498927503	6.920315323435699	3.0511525224473814	Birds	0	8323679.0
+legacy_primary	Falco peregrinus (peregrine falcon)	falco_peregrinus	-2.9124070763810246	6.950510698300541	2.9176367758318906	Birds	0	8922996.0
+legacy_primary	Tadarida brasiliensis (Brazilian free-tailed bat)	tadarida_brasiliensis	-2.080651810859237	6.954242509439325	1.0969100130080565	Mammals	0	9000000.0
+legacy_primary	Colius striatus (speckled mousebird)	colius_striatus	-2.570279817644726	7.007058588860895	1.7201593034059568	Birds	0	10163858.0
+legacy_primary	Lonchura striata (white-rumped munia)	lonchura_striata	-2.4406590975334206	7.049396938403599	1.089905111439398	Birds	0	11204615.0
+legacy_primary	Alca torda (razorbill)	alca_torda	-2.4693033950940686	7.050730066996137	2.8573324964312685	Birds	0	11239062.0
+legacy_primary	Spermophilus citellus (European ground squirrel)	spermophilus_citellus	-3.0336497270594758	7.095312820372678	2.358886204405869	Mammals	0	12454113.53
+legacy_primary	Anser brachyrhynchus (Pink-footed goose)	anser_brachyrhynchus	-2.256339855488635	7.100457636555611	3.432568465297358	Birds	0	12602527.0
+legacy_primary	Platalea leucorodia (Eurasian spoonbill)	platalea_leucorodia	-2.7987848025902875	7.113576051156034	3.2713768718940743	Birds	0	12989010.0
+legacy_primary	Falco naumanni (lesser kestrel)	falco_naumanni	-2.2910373415964873	7.126535596979005	2.1832698436828046	Birds	0	13382449.0
+legacy_primary	Sylvia borin (garden warbler)	sylvia_borin	-2.0646267726934937	7.132026850408076	1.2911467617318857	Birds	0	13552732.0
+legacy_primary	Netta rufina (red-crested pochard)	netta_rufina	-2.468732298506687	7.140109578948693	3.0484418035504044	Birds	0	13807326.0
+legacy_primary	Thunnus albacares (yellowfin tuna)	thunnus_albacares	-2.246843461987683	7.153052275067108	5.301029995663981	Fish	0	14225000.0
+legacy_primary	Merops nubicus (carmine bee-eater)	merops_nubicus	-2.612239124522728	7.15457009303671	1.6334684555795866	Birds	0	14274802.0
+legacy_primary	Streptopelia turtur (birds)	streptopelia_turtur	-2.4090306328370983	7.192672808537337	2.1279142943715934	Birds	0	15583780.0
+legacy_primary	Pipistrellus pygmaeus (soprano pipistrelle)	pipistrellus_pygmaeus	-2.667498915497554	7.220525222408893	0.6989700043360189	Mammals	0	16615951.75
+legacy_primary	Pluvialis apricaria (birds)	pluvialis_apricaria	-2.5085620357622025	7.276334185569624	2.3288890398395607	Birds	0	18894447.0
+legacy_primary	Aselliscus stoliczkanus (Stoliczka's trident bat)	aselliscus_stoliczkanus	-2.743786387747609	7.28273083532412	0.7846172926328754	Mammals	0	19174799.67
+legacy_primary	Zosterops lateralis (silver-eye)	zosterops_lateralis	-2.1551864234462577	7.283641428484065	1.0932757285865324	Birds	0	19215046.0
+legacy_primary	Calypte anna (Anna's hummingbird)	calypte_anna	-2.4957963918399493	7.314221447517161	0.6434526764861874	Birds	0	20616809.0
+legacy_primary	Sorex araneus (European shrew)	sorex_araneus	-2.070954300520988	7.324282455297693	0.9135489579065179	Mammals	0	21100000.0
+legacy_primary	Erithacus rubecula (European robin)	erithacus_rubecula	-2.3036205556477483	7.32759953839919	1.2442771208018428	Birds	0	21261776.0
+legacy_primary	Cygnus columbianus (tundra swan)	cygnus_columbianus	-2.9294093767259217	7.331408102102698	3.8027737252919755	Birds	0	21449052.0
+legacy_primary	Lycodopsis pacificus (blackbelly eelpout)	lycodopsis_pacificus	-2.4720819994679295	7.357934847000454		Fish	0	22800000.0
+legacy_primary	Talpa europaea (European mole)	talpa_europaea	-3.2603983123942974	7.372256270060781	2.0430280767873206	Mammals	0	23564393.7
+legacy_primary	Gavia stellata (red-throated loon)	gavia_stellata	-2.5599626015120434	7.373106030367389	3.204933522354145	Birds	0	23610546.0
+legacy_primary	Aythya marila (greater scaup)	aythya_marila	-2.68898833187198	7.377180170779874	2.9818186071706636	Birds	0	23833080.0
+legacy_primary	Sylvia atricapilla (blackcap)	sylvia_atricapilla	-2.1592264181716314	7.412749807127387	1.2630439833131655	Birds	0	25867223.0
+legacy_primary	Bucephala clangula (common goldeneye)	bucephala_clangula	-2.525471037139678	7.4178314190242105	2.9522740790802957	Birds	0	26171669.0
+legacy_primary	Numenius arquata (Eurasian curlew)	numenius_arquata	-2.54841438523799	7.425540350136883	2.8662873390841948	Birds	0	26640376.0
+legacy_primary	Sterna hirundo (Common tern)	sterna_hirundo	-2.1949745035506276	7.432546232700526	2.093421685162235	Birds	0	27073614.0
+legacy_primary	Melospiza georgiana (birds)	melospiza_georgiana	-2.0402712454419762	7.436968191865468	1.2194535370768107	Birds	0	27350684.0
+legacy_primary	Cuculus canorus (common cuckoo)	cuculus_canorus	-2.1241376250083492	7.442833175434504	2.0472748673841794	Birds	0	27722550.0
+legacy_primary	Dryobates pubescens (Downy woodpecker)	dryobates_pubescens	-2.235092555684632	7.4542337360003845	1.423245873936808	Birds	0	28459924.0
+legacy_primary	Monodelphis domestica (gray short-tailed opossum)	monodelphis_domestica	-2.3510416792605104	7.4583387745777365	2.0	Mammals	0	28730208.29
+legacy_primary	Phaethon aethereus (birds)	phaethon_aethereus	-2.9158789278009594	7.479677933768534	2.8750612633917	Birds	0	30177130.0
+legacy_primary	Myotis emarginatus (Geoffroy's bat)	myotis_emarginatus	-3.6359330276694837	7.498565429423771	0.967547976218862	Mammals	0	31518491.92
+legacy_primary	Phoenicopterus ruber ruber (American Flamingo)	phoenicopterus_ruber	-2.357725496467464	7.511852705387986	3.4833733060890273	Birds	0	32497706.0
+legacy_primary	Grus grus (Eurasian crane)	grus_grus	-2.473235600700372	7.516171934862762	3.7403626894942437	Birds	0	32822521.0
+legacy_primary	Rhinolophus trifoliatus (Trefoil horseshoe bat)	rhinolophus_trifoliatus	-2.2021359263627542	7.528941569863092	1.1806992012960347	Mammals	0	33801935.59
+legacy_primary	Morus bassanus (northern gannet)	morus_bassanus	-3.0172068351744934	7.538377352116038	3.4770488662734738	Birds	0	34544376.0
+legacy_primary	Buteo buteo (common buzzard)	buteo_buteo	-2.6838192497701643	7.542203953843677	2.943618158464063	Birds	0	34850094.0
+legacy_primary	Aythya fuligula (tufted duck)	aythya_fuligula	-2.609075249354614	7.555072104217782	2.8460276753643785	Birds	0	35898153.0
+legacy_primary	Miniopterus schreibersii (Schreibers' long-fingered bat)	miniopterus_schreibersii	-3.112793140720961	7.576635566249564	1.0486359884326486	Mammals	0	37725548.8
+legacy_primary	Solea solea (common sole)	solea_solea	-1.9495822707356054	7.594190274548803	3.4771212547196626	Fish	0	39281700.0
+legacy_primary	Gallinula chloropus (common moorhen)	gallinula_chloropus	-2.1382566416157918	7.5980515450021056	2.576341350205793	Birds	0	39632507.0
+legacy_primary	Clangula hyemalis (long-tailed duck)	clangula_hyemalis	-2.257636194509915	7.601915303736984	2.910624404889201	Birds	0	39986676.0
+legacy_primary	Vanellus vanellus (northern lapwing)	vanellus_vanellus	-2.3708263541714096	7.638362424447474	2.3384564936046046	Birds	0	43487298.0
+legacy_primary	Cyanocitta cristata (blue jay)	cyanocitta_cristata	-2.1542175622296966	7.676302348965559	1.9306943876645353	Birds	0	47457226.0
+legacy_primary	Taeniopygia guttata (zebra finch)	taeniopygia_guttata	-1.9902107544809629	7.6794801995991735	1.0767617718029006	Birds	0	47805757.0
+legacy_primary	Fringilla coelebs (chaffinch)	fringilla_coelebs	-1.9264729459058858	7.686461595929068	1.354588587877241	Birds	0	48580457.0
+legacy_primary	Cyclopterus lumpus (lumpfish)	cyclopterus_lumpus	-2.919035519688762	7.724275869600789	3.9777236052888476	Fish	0	53000000.0
+legacy_primary	Gadus morhua (Atlantic cod)	gadus_morhua	-2.1813525230854864	7.728339169998456	4.982271233039568	Fish	0	53498200.0
+legacy_primary	Mustela erminea (ermine)	mustela_erminea	-2.5730260235619347	7.737343359686823	2.0426936181786433	Mammals	0	54618951.6
+legacy_primary	Equus caballus (horse)	equus_caballus	-2.8292750816903847	7.749828326794595	5.3979400086720375	Mammals	0	56211908.0
+legacy_primary	Desmodus rotundus (common vampire bat)	desmodus_rotundus	-2.257995110715519	7.768762542819698	1.520876381688342	Mammals	0	58716822.15
+legacy_primary	Acridotheres tristis (common myna)	acridotheres_tristis	-2.347894643614048	7.771902013674933	2.0549958615291413	Birds	0	59142818.0
+legacy_primary	Melopsittacus undulatus (budgerigar)	melopsittacus_undulatus	-2.8447705581628893	7.773545798187691	1.4631461367263496	Birds	0	59367095.0
+legacy_primary	Coloeus monedula (jackdaw)	coloeus_monedula	-2.6064010445425536	7.792391685995879	2.3909351071033793	Birds	0	61999999.5
+legacy_primary	Amblyraja radiata (thorny skate)	amblyraja_radiata	-1.975985880638216	7.800029359244134	4.056904851336473	Fish	0	63100000.0
+legacy_primary	Anser anser (Domestic goose)	anser_anser	-2.5688966642829527	7.806895623836698	3.5196311389796144	Birds	0	64105549.0
+legacy_primary	Myotis mystacinus (whiskered bat)	myotis_mystacinus	-2.146652141411226	7.813682665150262	0.724275869600789	Mammals	0	65115242.93
+legacy_primary	Pipistrellus nathusii (Nathusius's pipistrelle)	pipistrellus_nathusii	-4.739979260863518	7.854167981028166	0.9405164849325672	Mammals	0	71477274.0
+legacy_primary	Geothlypis trichas (common yellowthroat)	geothlypis_trichas	-1.9891055624072669	7.867788299407622	0.9852767431942693	Birds	0	73754462.0
+legacy_primary	Chroicocephalus ridibundus (black-headed gull)	chroicocephalus_ridibundus	-2.319854002996221	7.896956561989617	2.434036354073602	Birds	0	78878122.0
+legacy_primary	Nyctalus leisleri (lesser noctule)	nyctalus_leisleri	-2.1904997965391835	7.910411659574638	1.2041199826559248	Mammals	0	81360134.82
+legacy_primary	Haemorhous mexicanus (house finch)	haemorhous_mexicanus	-2.0849238267318166	7.91444777193078	1.3304137733491908	Birds	0	82119779.0
+legacy_primary	Rhinolophus hipposideros (lesser horseshoe bat)	rhinolophus_hipposideros	-3.018933181177146	7.931043959347782	0.6613393400060399	Mammals	0	85318646.93
+legacy_primary	Larus argentatus (herring gull)	larus_argentatus	-2.563424562506862	7.952027382229363	3.0354297381845483	Birds	0	89542122.0
+legacy_primary	Myotis daubentonii (Daubenton's bat)	myotis_daubentonii	-2.640505244171142	7.992558901062225	0.9294189257142927	Mammals	0	98301218.47
+legacy_primary	Sebastes fasciatus (Acadian redfish)	sebastes_fasciatus	-2.7769817540679282	7.998509988295373	3.243534101832062	Fish	0	99657500.0
+legacy_primary	Mustela nivalis (least weasel)	mustela_nivalis	-2.4038433553595984	8.013018426418505	1.6967930850817443	Mammals	0	103042983.9
+legacy_primary	Apodemus sylvaticus (European woodmouse)	apodemus_sylvaticus	-2.153094574885004	8.037510764808307	1.3692158574101427	Mammals	0	109021151.5
+legacy_primary	Rhinolophus affinis (intermediate horseshoe bat)	rhinolophus_affinis	-2.229661585017702	8.040180881502144	1.1367205671564067	Mammals	0	109693496.9
+legacy_primary	Poecile atricapillus (Black-capped chickadee)	poecile_atricapillus	-2.1730529337289335	8.049267568191159	1.0334237554869496	Birds	0	112012778.0
+legacy_primary	Plecotus auritus (brown big-eared bat)	plecotus_auritus	-2.2654539505034283	8.055658138277819	0.9635517335740963	Mammals	0	113673213.7
+legacy_primary	Arvicola amphibius (Eurasian water vole)	arvicola_amphibius	-2.390210280824201	8.060182586189514	2.036429265626675	Mammals	0	114863643.0
+legacy_primary	Rattus norvegicus (Norway rat)	rattus_norvegicus	-3.4001801954914566	8.083700953232059	2.4471580313422194	Mammals	0	121255362.2
+legacy_primary	Hipposideros larvatus (bats)	hipposideros_larvatus	-2.5236228280460873	8.107650161468323	1.299942900022767	Mammals	0	128129803.9
+legacy_primary	Apus apus (common swift)	apus_apus	-2.4338107875440462	8.112788844107603	1.591064607026499	Birds	0	129654873.0
+legacy_primary	Rhinolophus ferrumequinum (greater horseshoe bat)	rhinolophus_ferrumequinum	-2.5691075095509595	8.112894790365123	1.359361102738486	Mammals	0	129686506.2
+legacy_primary	Pleuronectes platessa (European plaice)	pleuronectes_platessa	-2.095764274896995	8.213461972471105	3.845098040014257	Fish	0	163479000.0
+legacy_primary	Rhinopoma microphyllum (Greater mouse-tailed bat)	rhinopoma_microphyllum	-2.833350230744427	8.21360961344713	1.4474681309497557	Mammals	0	163534585.1
+legacy_primary	Anas platyrhynchos (mallard)	anas_platyrhynchos	-2.2337906012386934	8.224577240823304	3.049605612594973	Birds	0	167717060.0
+legacy_primary	Myotis nattereri (Natterer's bat)	myotis_nattereri	-2.265016769710521	8.236655726356394	0.8750612633917001	Mammals	0	172447032.9
+legacy_primary	Pipistrellus pipistrellus (common pipistrelle)	pipistrellus_pipistrellus	-2.213650098912331	8.274606437984458	0.6989700043360189	Mammals	0	188194288.1
+legacy_primary	Streptopelia decaocto (Eurasian collared-dove)	streptopelia_decaocto	-2.361332867098471	8.309583284509234	2.1894903136993675	Birds	0	203977979.0
+legacy_primary	Rhynchonycteris naso (proboscis bat)	rhynchonycteris_naso	-2.6059591253551413	8.317566837039085	0.617000341120899	Mammals	0	207762344.3
+legacy_primary	Melospiza melodia melodia (song sparrow)	melospiza_melodia	-2.2244814723391575	8.330953489123118	1.368286884902131	Birds	0	214266112.0
+legacy_primary	Zonotrichia albicollis (white-throated sparrow)	zonotrichia_albicollis	-2.3049916781475805	8.336652165720963	1.4039779636693548	Birds	0	217096172.0
+legacy_primary	Artibeus lituratus (great fruit-eating bat)	artibeus_lituratus	-1.9852114502764908	8.346058150232675	1.6637009253896482	Mammals	0	221849344.7
+legacy_primary	Microtus pennsylvanicus (meadow vole)	microtus_pennsylvanicus	-1.9735451937963258	8.424900385176308	1.5860243823869757	Mammals	0	266011483.5
+legacy_primary	Arvicanthis niloticus (Nile rat)	arvicanthis_niloticus	-3.7159998233795983	8.430930336791482	1.9813655090785445	Mammals	0	269730673.5
+legacy_primary	Saccopteryx bilineata (greater sac-winged bat)	saccopteryx_bilineata	-2.5723861845840847	8.437864968971388	0.8976270912904414	Mammals	0	274072189.3
+legacy_primary	Columba livia (rock pigeon)	columba_livia	-2.3658885015381896	8.456009549758466	2.505149978319906	Birds	0	285765338.0
+legacy_primary	Catharus ustulatus (Swainson's thrush)	catharus_ustulatus	-2.0239618870886718	8.4794460188678	1.4780852828704272	Birds	0	301610196.0
+legacy_primary	Phyllostomus discolor (pale spear-nosed bat)	phyllostomus_discolor	-2.2366884077144933	8.498597092222115	1.6026025204202565	Mammals	0	315207899.0
+legacy_primary	Peromyscus maniculatus sonoriensis (North American deer mouse)	peromyscus_maniculatus	-1.839144083850828	8.60269666048876	1.3117538610557542	Mammals	0	400586824.0
+legacy_primary	Jaculus jaculus (lesser Egyptian jerboa)	jaculus_jaculus	-2.357578640881219	8.611053404602226	1.7589118923979736	Mammals	0	408369599.9
+legacy_primary	Vespertilio murinus (particolored bat)	vespertilio_murinus	-2.1637891501480744	8.771044333168273	1.1961761850399735	Mammals	0	590261331.5
+legacy_primary	Passerculus sandwichensis (Savannah sparrow)	passerculus_sandwichensis	-1.9950009454821949	8.77790617691219	1.3053513694466237	Birds	0	599661514.0
+legacy_primary	Trachurus trachurus (Atlantic horse mackerel)	trachurus_trachurus	-2.0022401033528916	8.786396461372304	3.3010299956639813	Fish	0	611500000.0
+legacy_primary	Rissa tridactyla (black-legged kittiwake)	rissa_tridactyla	-2.484865968640064	8.911505986831374	2.6103939697123133	Birds	0	815654031.0
+legacy_primary	Hirundo rustica (Barn swallow)	hirundo_rustica	-2.121641044327037	9.031861511720951	1.2787536009528289	Birds	1	1076122004.0
+legacy_primary	Passer domesticus (house sparrow)	passer_domesticus	-2.1644267082263986	9.209178354656618	1.4424797690644486	Birds	1	1618744682.0
+legacy_primary	Scomber scombrus (Atlantic mackerel)	scomber_scombrus	-2.2379863541435125	9.224263649147133	3.531478917042255	Fish	1	1675960000.0
+legacy_primary	Scomber japonicus (chub mackerel)	scomber_japonicus	-1.9322368816588404	9.338324990046614	3.462397997898956	Fish	1	2179340000.0
+legacy_primary	Sardina pilchardus (European sardine)	sardina_pilchardus	-1.9641029202966247	10.470522211136528	2.0492180226701815	Fish	1	29547600000.0
+legacy_primary	Sprattus sprattus (European sprat)	sprattus_sprattus	-2.036001393195787	11.141973119882946	1.0791812460476249	Fish	1	138667000000.0
+legacy_primary	Protomyctophum bolini (ray-finned fishes)	protomyctophum_bolini	-2.0730412425011617	12.012837224705173	0.6532125137753437	Fish	1	1030000000000.0
+legacy_primary	Gymnoscopelus braueri (bony fishes)	gymnoscopelus_braueri	-1.9127330247222583	12.315970345456918	1.252853030979893	Fish	1	2070000000000.0
+legacy_primary	Electrona antarctica (ray-finned fishes)	electrona_antarctica	-1.8248902754384526	12.945960703577569	1.1760912590556813	Fish	1	8830000000000.0
+current_paf_matched	Coregonus lavaretus (common whitefish)	coregonus_lavaretus	-2.483972136121985	4.0	4.0	Fish	0	10000.0
+current_paf_matched	Lampetra fluviatilis (European river lamprey)	lampetra_fluviatilis	-2.0237644697745543	4.0	2.1760912590556813	Fish	0	10000.0
+current_paf_matched	Saimiri boliviensis (Bolivian squirrel monkey)	saimiri_boliviensis	-3.1561950794632883	4.0	2.9029406725989073	Mammals	0	10000.0
+current_paf_matched	Archocentrus centrarchus (flier cichlid)	archocentrus_centrarchus	-2.534907044876879	4.0		Fish	0	10000.0
+current_paf_matched	Leuciscus leuciscus (common dace)	leuciscus_leuciscus	-2.15009836280874	4.0	3.0	Fish	0	10000.0
+current_paf_matched	Callithrix jacchus (white-tufted-ear marmoset)	callithrix_jacchus	-2.779823373122437	4.0	2.4068806700491248	Mammals	0	10000.0
+current_paf_matched	Pongo abelii (Sumatran orangutan)	pongo_abelii	-2.4673657590421274	4.141324327275417	4.727608673167551	Mammals	0	13846.0
+current_paf_matched	Mergus octosetaceus (Brazilian merganser)	mergus_octosetaceus	-3.394186286012426	4.146686055647526	2.9925535178321354	Birds	0	14018.0
+current_paf_matched	Pan paniscus (pygmy chimpanzee)	pan_paniscus	-3.5704144588620936	4.176091259055681	4.545553888932825	Mammals	0	15000.0
+current_paf_matched	Heliangelus exortis (birds)	heliangelus_exortis	-2.1588052483182145	4.228836487527934	0.6627578316815741	Birds	0	16937.0
+current_paf_matched	Cetorhinus maximus (sharks & rays)	cetorhinus_maximus	-2.2878108635933136	4.260071387985075	6.6020599913279625	Fish	0	18200.0
+current_paf_matched	Eschrichtius robustus (grey whale)	eschrichtius_robustus	-3.09034655659499	4.284656282788515	7.4361626470407565	Mammals	0	19260.0
+current_paf_matched	Hyperoodon ampullatus (northern bottlenose whale)	hyperoodon_ampullatus	-3.263749716887535	4.301029995663981	6.7283537820212285	Mammals	0	20000.0
+current_paf_matched	Eretmochelys imbricata (hawksbill sea turtle)	eretmochelys_imbricata	-2.64275390601852	4.301029995663981	4.826074802700826	Reptiles	0	20000.0
+current_paf_matched	Falco cherrug (Saker falcon)	falco_cherrug	-2.8106078906430954	4.3222192947339195	2.9978230807457256	Birds	0	21000.0
+current_paf_matched	Lepidochelys kempii (Atlantic ridley)	lepidochelys_kempii	-2.8831669020079778	4.349102608563032	4.698970004336019	Reptiles	0	22341.0
+current_paf_matched	Natator depressus (flatback sea turtle)	natator_depressus	-3.3900801313766684	4.361727836017593	4.871572935545879	Reptiles	0	23000.0
+current_paf_matched	Manis pentadactyla (Chinese pangolin)	manis_pentadactyla	-3.2553836043106372	4.391375110972529	3.5608030019939636	Mammals	0	24624.93603
+current_paf_matched	Falco rusticolus (gyrfalcon)	falco_rusticolus	-2.937149411713387	4.530839778616521	3.1509865702985667	Birds	0	33950.0
+current_paf_matched	Aegotheles albertisi (birds)	aegotheles_albertisi	-2.2033148937561813	4.575095432014895	1.5693739096150459	Birds	0	37592.0
+current_paf_matched	Emys orbicularis (European pond turtle)	emys_orbicularis	-2.9051665223125562	4.619093330626742		Reptiles	0	41600.0
+current_paf_matched	Rhynochetos jubatus (kagu)	rhynochetos_jubatus	-2.4371151357565575	4.659088637042495	2.934498451243568	Birds	0	45613.0
+current_paf_matched	Elephas maximus indicus (Asiatic elephant)	elephas_maximus	-3.117608767742226	4.6679902116267264	6.507855871695831	Mammals	0	46557.56
+current_paf_matched	Orcinus orca (killer whale)	orcinus_orca	-3.138835174017223	4.698970004336019	6.633468455579586	Mammals	0	50000.0
+current_paf_matched	Balaenoptera borealis (sei whale)	balaenoptera_borealis	-2.9530805567681515	4.698970004336019	7.301029995663981	Mammals	0	50000.0
+current_paf_matched	Caretta caretta (loggerhead turtle)	caretta_caretta	-2.7881870234909805	4.711807229041191	5.038023740045158	Reptiles	0	51500.0
+current_paf_matched	Anniella stebbinsi (lizards & snakes)	anniella_stebbinsi	-3.366108581635724	4.740362689494244		Reptiles	0	55000.0
+current_paf_matched	Pseudorca crassidens (false killer whale)	pseudorca_crassidens	-2.853462364167067	4.772006141719693	6.133538908370218	Mammals	0	59157.0
+current_paf_matched	Symphalangus syndactylus (siamang)	symphalangus_syndactylus	-2.594589192424597	4.778151250383644	4.0362095668797355	Mammals	0	60000.0
+current_paf_matched	Thamnophis elegans (Western terrestrial garter snake)	thamnophis_elegans	-2.3856025611503062	5.0	2.6020599913279625	Reptiles	0	100000.0
+current_paf_matched	Elgaria multicarinata webbii (lizards & snakes)	elgaria_multicarinata	-2.071850793606531	5.0	1.4983105537896004	Reptiles	0	100000.0
+current_paf_matched	Corynorhinus townsendii (Townsend's big-eared bat)	corynorhinus_townsendii	-2.636575226397351	5.0	1.0128372247051722	Mammals	0	100000.0
+current_paf_matched	Balaenoptera physalus (Fin whale)	balaenoptera_physalus	-2.63552353218148	5.0	7.588831725594207	Mammals	0	100000.0
+current_paf_matched	Ornithorhynchus anatinus (platypus)	ornithorhynchus_anatinus	-2.6746144871718576	5.01413691759109	3.0881360887005513	Mammals	0	103308.705
+current_paf_matched	Hippoglossus hippoglossus (Atlantic halibut)	hippoglossus_hippoglossus	-2.577021885175564	5.014680114759413	5.505149978319906	Fish	0	103438.0
+current_paf_matched	Pongo pygmaeus (Bornean orangutan)	pongo_pygmaeus	-2.5872170671427366	5.019946681678842	4.770422252390278	Mammals	0	104700.0
+current_paf_matched	Ammospiza caudacuta (birds)	ammospiza_caudacuta	-2.8968915869250575	5.083556365821537	1.2683439139510646	Birds	0	121215.0
+current_paf_matched	Hippopotamus amphibius kiboko (hippopotamus)	hippopotamus_amphibius	-2.661415017294982	5.087319912206401	6.421603926869831	Mammals	0	122270.0
+current_paf_matched	Nesoenas mayeri (pink pigeon)	nesoenas_mayeri	-2.43598106797439	5.149428509150845	2.4983105537896004	Birds	0	141068.0
+current_paf_matched	Ammospiza maritima maritima (birds)	ammospiza_maritima	-2.62776900125158	5.293808775702499	1.3710678622717363	Birds	0	196702.0
+current_paf_matched	Balaenoptera acutorostrata (minke whale)	balaenoptera_acutorostrata	-3.0994105554024536	5.301029995663981	6.8750612633917	Mammals	0	200000.0
+current_paf_matched	Corvus moneduloides (New Caledonian crow)	corvus_moneduloides	-2.7503304954854846	5.345746103386169	2.4899584794248346	Birds	0	221690.0
+current_paf_matched	Canis lupus baileyi (Mexican gray wolf)	canis_lupus	-2.9530031350176507	5.34948539498267	4.465245327879191	Mammals	0	223607.0
+current_paf_matched	Canis lupus (wolf)	canis_lupus	-2.665390159277053	5.34948539498267	4.465245327879191	Mammals	0	223607.0
+current_paf_matched	Leucopleurus acutus (Atlantic white-sided dolphin)	leucopleurus_acutus	-3.0630981414906095	5.352182518111363	5.311753861055754	Mammals	0	225000.0
+current_paf_matched	Oryctolagus cuniculus (rabbit)	oryctolagus_cuniculus	-2.479143409900722	5.394473119209144	3.278753600952829	Mammals	0	248012.2425
+current_paf_matched	Podarcis filfolensis (Filfola wall lizard)	podarcis_filfolensis	-2.124145998711077	5.3979400086720375	0.8202014594856403	Reptiles	0	250000.0
+current_paf_matched	Rhynchocyon petersi (black and rufous elephant shrew)	rhynchocyon_petersi	-2.7988896403076406	5.414445561382542	2.6273556136775587	Mammals	0	259684.2208
+current_paf_matched	Pagrus pagrus (common seabream)	pagrus_pagrus	-2.0850414850644845	5.41886120326668	3.886490725172482	Fish	0	262338.0
+current_paf_matched	Pterocles gutturalis (yellow-throated sandgrouse)	pterocles_gutturalis	-2.6779412565678293	5.445624438745766	2.530199698203082	Birds	0	279013.0
+current_paf_matched	Sciurus vulgaris (Eurasian red squirrel)	sciurus_vulgaris	-2.6724064074081593	5.457881896733992	2.5170308610937595	Mammals	0	287000.0
+current_paf_matched	Lagenorhynchus albirostris (white-beaked dolphin)	lagenorhynchus_albirostris	-3.435462609300837	5.477121254719663	5.263203760068263	Mammals	0	300000.0
+current_paf_matched	Harpia harpyja (harpy eagle)	harpia_harpyja	-3.1057700192004516	5.496637715149471	3.681241237375587	Birds	0	313789.0
+current_paf_matched	Gorilla gorilla gorilla (western lowland gorilla)	gorilla_gorilla	-2.9349281570240326	5.505149978319906	5.101112674875699	Mammals	0	320000.0
+current_paf_matched	Grampus griseus (Risso's dolphin)	grampus_griseus	-2.7224915532313365	5.544068044350276	5.628388930050312	Mammals	0	350000.0
+current_paf_matched	Bucorvus abyssinicus (Abyssinian ground-hornbill)	bucorvus_abyssinicus	-2.415743990690374	5.558905278174667	3.6020599913279625	Birds	0	362164.0
+current_paf_matched	Macaca nemestrina (pig-tailed macaque)	macaca_nemestrina	-2.387312652195048	5.604267864447491	3.881007267285912	Mammals	0	402038.7041
+current_paf_matched	Pan troglodytes (chimpanzee)	pan_troglodytes	-2.83414075448246	5.604958981427824	4.653053243263934	Mammals	0	402679.0
+current_paf_matched	Guaruba guarouba (birds)	guaruba_guarouba	-2.579204505211542	5.629844695033006	2.3972793788535927	Birds	0	426427.0
+current_paf_matched	Lathamus discolor (Swift parrot)	lathamus_discolor	-2.3966808408282687	5.635273585911432	1.810736437388581	Birds	0	431791.0
+current_paf_matched	Loxodonta africana (African savanna elephant)	loxodonta_africana	-2.975366195891209	5.645111175593466	6.653212513775344	Mammals	0	441683.5
+current_paf_matched	Grus americana (Whooping crane)	grus_americana	-3.05503155240123	5.6495334592022814	3.8356905714924254	Birds	0	446204.0
+current_paf_matched	Ctenodactylus gundi (northern gundi)	ctenodactylus_gundi	-2.71448908384694	5.651792137389225	2.4605971888976015	Mammals	0	448530.6622
+current_paf_matched	Ascaphus truei (coastal tailed frog)	ascaphus_truei	-1.8564173660608747	5.703291378118662	0.8750612633917001	Amphibians	0	505000.0
+current_paf_matched	Rhineura floridana (Florida worm lizard)	rhineura_floridana	-3.318264722980885	5.703291378118662		Reptiles	0	505000.0
+current_paf_matched	Calonectris borealis (Cory's shearwater)	calonectris_borealis	-2.5053662008816864	5.70372115992702	2.889427769701865	Birds	0	505500.0
+current_paf_matched	Cynocephalus volans (Philippine flying lemur)	cynocephalus_volans	-2.214195831175671	5.726476768914117	3.0969100130080562	Mammals	0	532692.729
+current_paf_matched	Takifugu rubripes (torafugu)	takifugu_rubripes	-2.462438890282936	5.727450972949097	3.255272505103306	Fish	0	533889.0
+current_paf_matched	Meles meles (Eurasian badger)	meles_meles	-3.7923754985286497	5.7306795323652535	4.074963739464343	Mammals	0	537872.7376
+current_paf_matched	Scophthalmus maximus (turbot)	scophthalmus_maximus	-2.532309812040487	5.736570185335108	4.3979400086720375	Fish	0	545218.0
+current_paf_matched	Antrozous pallidus (pallid bat)	antrozous_pallidus	-2.3252584616667993	5.740362689494244	1.3424226808222062	Mammals	0	550000.0
+current_paf_matched	Spea bombifrons (plains spadefoot toad)	spea_bombifrons	-1.7722366990962262	5.740362689494244	1.4771212547196624	Amphibians	0	550000.0
+current_paf_matched	Leptosomus discolor (cuckoo roller)	leptosomus_discolor	-2.507408868988843	5.742447030987152	2.4162243170985684	Birds	0	552646.0
+current_paf_matched	Strix aluco (Tawny owl)	strix_aluco	-2.882475840422138	5.742541322234276	2.6959192528314	Birds	0	552766.0
+current_paf_matched	Chelonia mydas (Green sea turtle)	chelonia_mydas	-2.33274032159113	5.756579821250534	5.204119982655925	Reptiles	0	570926.0
+current_paf_matched	Tetrao urogallus (western capercaillie)	tetrao_urogallus	-3.011345305906784	5.804318022226381	3.468716471515472	Birds	0	637262.0
+current_paf_matched	Halichoerus grypus (gray seal)	halichoerus_grypus	-3.107929198705053	5.812913356642856	5.295721021830637	Mammals	0	650000.0
+current_paf_matched	Spheniscus humboldti (Humboldt's penguin)	spheniscus_humboldti	-3.0565470596459723	5.8291963118653385	3.6413749451921253	Birds	0	674833.0
+current_paf_matched	Podargus strigoides (tawny frogmouth)	podargus_strigoides	-2.033198154414557	5.858523964018155	2.5428254269591797	Birds	0	721978.0
+current_paf_matched	Tursiops truncatus (common bottlenose dolphin)	tursiops_truncatus	-2.953598647939523	5.8750612633917	5.361727836017593	Mammals	0	750000.0
+current_paf_matched	Nyctibius grandis (birds)	nyctibius_grandis	-2.669532751723011	5.877729462327111	2.7371926427047373	Birds	0	754622.0
+current_paf_matched	Acipenser ruthenus (sterlet)	acipenser_ruthenus	-2.203916806690064	5.903089986991944	4.204119982655925	Fish	0	800000.0
+current_paf_matched	Theristicus caerulescens (plumbeous ibis)	theristicus_caerulescens	-2.7987915768626523	5.912103499752554	3.1760912590556813	Birds	0	816777.0
+current_paf_matched	Lepidochelys olivacea (Pacific ridley)	lepidochelys_olivacea	-2.8537433669330547	5.92495553485574	5.008600171761918	Reptiles	0	841309.0
+current_paf_matched	Chiroxiphia lanceolata (lance-tailed manakin)	chiroxiphia_lanceolata	-2.5495223581794413	5.955238795468395	1.2671717284030137	Birds	0	902067.0
+current_paf_matched	Rhea pennata (lesser rhea)	rhea_pennata	-2.4387944715514247	5.958960730141306	4.332438459915605	Birds	0	909831.0
+current_paf_matched	Fundulus diaphanus (banded killifish)	fundulus_diaphanus	-3.141759193733155	6.0	0.9138138523837167	Fish	0	1000000.0
+current_paf_matched	Aspidoscelis tigris stejnegeri (lizards & snakes)	aspidoscelis_tigris	-2.303087265676036	6.0	1.2397998184470986	Reptiles	0	1000000.0
+current_paf_matched	Osmerus mordax (rainbow smelt)	osmerus_mordax	-2.9356363382757618	6.0	1.9294189257142929	Fish	0	1000000.0
+current_paf_matched	Gasterosteus aculeatus (three-spined stickleback)	gasterosteus_aculeatus	-2.5491444663235923	6.0	0.8581159321900662	Fish	0	1000000.0
+current_paf_matched	Globicephala melas (long-finned pilot whale)	globicephala_melas	-3.071857414951021	6.0	6.02530586526477	Mammals	0	1000000.0
+current_paf_matched	Alosa sapidissima (American shad)	alosa_sapidissima	-2.297035451476095	6.0	3.7403626894942437	Fish	0	1000000.0
+current_paf_matched	Astur gentilis (Northern goshawk)	astur_gentilis	-2.8956807267147937	6.0	3.1067007323623543	Birds	0	1000000.0
+current_paf_matched	Pogoniulus pusillus (Red-fronted tinkerbird)	pogoniulus_pusillus	-2.119987308863044	6.004317503814571	0.9742813588778305	Birds	0	1009991.0
+current_paf_matched	Acanthisitta chloris (rifleman)	acanthisitta_chloris	-2.654241431781374	6.005072783812607	0.8145805160103186	Birds	0	1011749.0
+current_paf_matched	Trogon surrucura (Suruca trogon)	trogon_surrucura	-2.4031190567977383	6.025463985222048	1.8671727511786498	Birds	0	1060386.0
+current_paf_matched	Balearica regulorum gibbericeps (East African grey crowned-crane)	balearica_regulorum	-2.562171895979346	6.061603626469095	3.558048229082988	Birds	0	1152401.0
+current_paf_matched	Caloenas nicobarica (Nicobar pigeon)	caloenas_nicobarica	-2.363790845952917	6.092144945873403	2.703935891442842	Birds	0	1236360.0
+current_paf_matched	Sarcoramphus papa (king vulture)	sarcoramphus_papa	-2.8112603778780962	6.105567065106502	3.5317981338753723	Birds	0	1275167.0
+current_paf_matched	Marmota flaviventris (yellow-bellied marmot)	marmota_flaviventris	-2.5429002390280084	6.108750427895635	3.5693423021279362	Mammals	0	1284548.268
+current_paf_matched	Hemiprocne comata (birds)	hemiprocne_comata	-2.3428602331843793	6.111703978795107	1.3172796454594509	Birds	0	1293314.0
+current_paf_matched	Muntiacus reevesi (Reeves' muntjac)	muntiacus_reevesi	-2.533747326913067	6.128651710756146	4.13033183829302	Mammals	0	1344781.453
+current_paf_matched	Eudromia elegans (elegant crested-tinamou)	eudromia_elegans	-2.41249574833801	6.135171465705825	2.8312296938670634	Birds	0	1365122.0
+current_paf_matched	Chionomys nivalis (European snow vole)	chionomys_nivalis	-2.3982772231584826	6.1467681490013835	1.623352681537992	Mammals	0	1402065.003
+current_paf_matched	Struthio camelus (African ostrich)	struthio_camelus	-2.6139303452120886	6.16836016111708	5.038421445642459	Birds	0	1473534.0
+current_paf_matched	Phaethornis superciliosus (long-tailed hermit)	phaethornis_superciliosus	-2.69307503484477	6.2001903503390405	0.7596678446896306	Birds	0	1585588.0
+current_paf_matched	Cariama cristata (Red-legged seriema)	cariama_cristata	-2.4683468026963222	6.238856448080165	3.197280558125619	Birds	0	1733231.0
+current_paf_matched	Dromiciops gliroides (monito del monte)	dromiciops_gliroides	-2.807412037511317	6.2796634169881385	1.4393326938302626	Mammals	0	1903984.537
+current_paf_matched	Gypaetus barbatus (lammergeier)	gypaetus_barbatus	-2.87929565279165	6.298118301094279	3.7486563213373834	Birds	0	1986636.0
+current_paf_matched	Stenella coeruleoalba (striped dolphin)	stenella_coeruleoalba	-2.3145427018529325	6.301029995663981	5.0897285330747355	Mammals	0	2000000.0
+current_paf_matched	Falco biarmicus (lanner falcon)	falco_biarmicus	-2.646559715004742	6.319351777548892	2.791690649020118	Birds	0	2086180.0
+current_paf_matched	Dromaius novaehollandiae (emu)	dromaius_novaehollandiae	-2.9809103889326316	6.328038354537182	4.558708570533166	Birds	0	2128327.0
+current_paf_matched	Dama dama (fallow deer)	dama_dama	-3.6828813535839036	6.328204968493318	4.8035411325776955	Mammals	0	2129143.674
+current_paf_matched	Tachyglossus aculeatus (Australian echidna)	tachyglossus_aculeatus	-1.858316849879574	6.361727114521683	3.5009907561079947	Mammals	0	2299996.179
+current_paf_matched	Cervus elaphus (red deer)	cervus_elaphus	-3.0796018354439876	6.386588133907789	5.204572132765708	Mammals	0	2435500.0
+current_paf_matched	Ochotona princeps (American pika)	ochotona_princeps	-2.2888176174098995	6.4063236604745954	2.14674801363064	Mammals	0	2548729.0
+current_paf_matched	Sciurus carolinensis (gray squirrel)	sciurus_carolinensis	-2.39705361202114	6.431363764158987	2.732659080944266	Mammals	0	2700000.0
+current_paf_matched	Centroberyx gerrardi (bight redfish)	centroberyx_gerrardi	-2.5154198523627134	6.43427182166124	3.641275757231913	Fish	0	2718140.0
+current_paf_matched	Trichosurus vulpecula (common brushtail)	trichosurus_vulpecula	-2.2221703862088775	6.480220641775475	3.302114376956201	Mammals	0	3021486.386
+current_paf_matched	Chlamydotis macqueenii (Macqueen's bustard)	chlamydotis_macqueenii	-2.4636007731393437	6.4863146987924525	3.176814480674777	Birds	0	3064183.0
+current_paf_matched	Ciconia maguari (birds)	ciconia_maguari	-3.1572011714995254	6.5129206862933025	3.6020599913279625	Birds	0	3257772.0
+current_paf_matched	Cinclus cinclus (white-throated dipper)	cinclus_cinclus	-2.9026929488197672	6.525030805675614	1.7902851640332418	Birds	0	3349892.0
+current_paf_matched	Heterohyrax brucei (yellow-spotted hyrax)	heterohyrax_brucei	-2.2419908430426294	6.533614806040745	3.3010299956639813	Mammals	0	3416762.611
+current_paf_matched	Caprimulgus europaeus (Eurasian nightjar)	caprimulgus_europaeus	-1.947483214230274	6.554265110450497	1.8481891169913987	Birds	0	3583151.0
+current_paf_matched	Tamandua tetradactyla (southern tamandua)	tamandua_tetradactyla	-2.1561505253809967	6.556741785748009	3.6532125137753435	Mammals	0	3603643.21
+current_paf_matched	Opisthocomus hoazin (hoatzin)	opisthocomus_hoazin	-2.720861339870609	6.558166564063578	2.8992731873176036	Birds	0	3615485.0
+current_paf_matched	Athene noctua (little owl)	athene_noctua	-2.823637814127492	6.584899732637743	2.2278867046136734	Birds	0	3845030.0
+current_paf_matched	Vulpes vulpes (red fox)	vulpes_vulpes	-2.6437208515644417	6.600920185247203	3.660893924309038	Mammals	0	3989515.762
+current_paf_matched	Thunnus maccoyii (southern bluefin tuna)	thunnus_maccoyii	-2.1532730147133834	6.614409942654887	5.414973347970818	Fish	0	4115380.0
+current_paf_matched	Pelecanus crispus (Dalmatian pelican)	pelecanus_crispus	-3.0365316447035644	6.66828236332185	3.9395192526186187	Birds	0	4658889.0
+current_paf_matched	Nycticebus coucang (slow loris)	nycticebus_coucang	-2.5022684733880363	6.674408143204193	2.9792295930221555	Mammals	0	4725068.873
+current_paf_matched	Dasypus novemcinctus (nine-banded armadillo)	dasypus_novemcinctus	-2.7626586038355727	6.705300364119163	3.5964882334932726	Mammals	0	5073414.714
+current_paf_matched	Choloepus didactylus (southern two-toed sloth)	choloepus_didactylus	-2.115971570809662	6.7384650203988485	3.7958800173440754	Mammals	0	5476019.934
+current_paf_matched	Ammospiza nelsoni (birds)	ammospiza_nelsoni	-2.7560872642199787	6.7693804281685015	1.2787536009528289	Birds	0	5880042.0
+current_paf_matched	Amazona ochrocephala (yellow-crowned parrot)	amazona_ochrocephala	-2.426807043685338	6.770282639192911	2.635644566843376	Birds	0	5892270.0
+current_paf_matched	Delphinus delphis (saddleback dolphin)	delphinus_delphis	-2.6195408346013758	6.778151250383644	4.891081990217266	Mammals	0	6000000.0
+current_paf_matched	Erethizon dorsatum (North American porcupine)	erethizon_dorsatum	-2.546509941656783	6.7919265989870246	4.031408464251625	Mammals	0	6193363.909
+current_paf_matched	Haliaeetus albicilla (white-tailed eagle)	haliaeetus_albicilla	-3.0758079948703565	6.796682477108611	3.680607428991788	Birds	0	6261559.0
+current_paf_matched	Aythya ferina (common pochard)	aythya_ferina	-2.6284963614354653	6.797379597899528	2.9312035254507522	Birds	0	6271618.0
+current_paf_matched	Gallus gallus (chicken)	gallus_gallus	-2.357193996542848	6.808580337598662	2.960232873128512	Birds	0	6435471.0
+current_paf_matched	Lagopus muta (rock ptarmigan)	lagopus_muta	-2.4626734534240526	6.808871165838146	2.7168377232995247	Birds	0	6439782.0
+current_paf_matched	Cygnus olor (mute swan)	cygnus_olor	-2.933783544751973	6.859381806347871	4.00987563371216	Birds	0	7234055.0
+current_paf_matched	Phalacrocorax aristotelis (European shag)	phalacrocorax_aristotelis	-3.087341708078167	6.884471759142326	3.252063790773205	Birds	0	7664287.0
+current_paf_matched	Ara ararauna (blue-and-yellow macaw)	ara_ararauna	-2.6633988566396947	6.920315323435699	3.0511525224473814	Birds	0	8323679.0
+current_paf_matched	Falco peregrinus (peregrine falcon)	falco_peregrinus	-2.8797191888798803	6.950510698300541	2.9176367758318906	Birds	0	8922996.0
+current_paf_matched	Tadarida brasiliensis (Brazilian free-tailed bat)	tadarida_brasiliensis	-2.055593420135919	6.954242509439325	1.0969100130080565	Mammals	0	9000000.0
+current_paf_matched	Colius striatus (speckled mousebird)	colius_striatus	-2.593431290069525	7.007058588860895	1.7201593034059568	Birds	0	10163858.0
+current_paf_matched	Lonchura striata (white-rumped munia)	lonchura_striata	-2.469001199542805	7.049396938403599	1.089905111439398	Birds	0	11204615.0
+current_paf_matched	Alca torda (razorbill)	alca_torda	-2.4553671612087213	7.050730066996137	2.8573324964312685	Birds	0	11239062.0
+current_paf_matched	Spermophilus citellus (European ground squirrel)	spermophilus_citellus	-2.9112481871517493	7.095312820372678	2.358886204405869	Mammals	0	12454113.53
+current_paf_matched	Anser brachyrhynchus (Pink-footed goose)	anser_brachyrhynchus	-2.240802063742753	7.100457636555611	3.432568465297358	Birds	0	12602527.0
+current_paf_matched	Platalea leucorodia (Eurasian spoonbill)	platalea_leucorodia	-2.77656914248868	7.113576051156034	3.2713768718940743	Birds	0	12989010.0
+current_paf_matched	Falco naumanni (lesser kestrel)	falco_naumanni	-2.287678198981699	7.126535596979005	2.1832698436828046	Birds	0	13382449.0
+current_paf_matched	Sylvia borin (garden warbler)	sylvia_borin	-2.053843497088516	7.132026850408076	1.2911467617318857	Birds	0	13552732.0
+current_paf_matched	Netta rufina (red-crested pochard)	netta_rufina	-2.3804739813231723	7.140109578948693	3.0484418035504044	Birds	0	13807326.0
+current_paf_matched	Thunnus albacares (yellowfin tuna)	thunnus_albacares	-2.210472138522208	7.153052275067108	5.301029995663981	Fish	0	14225000.0
+current_paf_matched	Merops nubicus (carmine bee-eater)	merops_nubicus	-2.4523680596401545	7.15457009303671	1.6334684555795866	Birds	0	14274802.0
+current_paf_matched	Streptopelia turtur (birds)	streptopelia_turtur	-2.394791715023401	7.192672808537337	2.1279142943715934	Birds	0	15583780.0
+current_paf_matched	Pipistrellus pygmaeus (soprano pipistrelle)	pipistrellus_pygmaeus	-2.7300833281322316	7.220525222408893	0.6989700043360189	Mammals	0	16615951.75
+current_paf_matched	Pluvialis apricaria (birds)	pluvialis_apricaria	-2.4808641627218178	7.276334185569624	2.3288890398395607	Birds	0	18894447.0
+current_paf_matched	Aselliscus stoliczkanus (Stoliczka's trident bat)	aselliscus_stoliczkanus	-2.656958014854422	7.28273083532412	0.7846172926328754	Mammals	0	19174799.67
+current_paf_matched	Zosterops lateralis (silver-eye)	zosterops_lateralis	-2.133813322941056	7.283641428484065	1.0932757285865324	Birds	0	19215046.0
+current_paf_matched	Calypte anna (Anna's hummingbird)	calypte_anna	-2.4740014425804753	7.314221447517161	0.6434526764861874	Birds	0	20616809.0
+current_paf_matched	Sorex araneus (European shrew)	sorex_araneus	-2.070304893881762	7.324282455297693	0.9135489579065179	Mammals	0	21100000.0
+current_paf_matched	Erithacus rubecula (European robin)	erithacus_rubecula	-2.3034830960950994	7.32759953839919	1.2442771208018428	Birds	0	21261776.0
+current_paf_matched	Cygnus columbianus (tundra swan)	cygnus_columbianus	-3.015605918968792	7.331408102102698	3.8027737252919755	Birds	0	21449052.0
+current_paf_matched	Lycodopsis pacificus (blackbelly eelpout)	lycodopsis_pacificus	-2.416116740155611	7.357934847000454		Fish	0	22800000.0
+current_paf_matched	Talpa europaea (European mole)	talpa_europaea	-3.337835105058009	7.372256270060781	2.0430280767873206	Mammals	0	23564393.7
+current_paf_matched	Gavia stellata (red-throated loon)	gavia_stellata	-2.5475553157433732	7.373106030367389	3.204933522354145	Birds	0	23610546.0
+current_paf_matched	Aythya marila (greater scaup)	aythya_marila	-2.6623452514294006	7.377180170779874	2.9818186071706636	Birds	0	23833080.0
+current_paf_matched	Sylvia atricapilla (blackcap)	sylvia_atricapilla	-2.14256446733582	7.412749807127387	1.2630439833131655	Birds	0	25867223.0
+current_paf_matched	Bucephala clangula (common goldeneye)	bucephala_clangula	-2.4209044039747654	7.4178314190242105	2.9522740790802957	Birds	0	26171669.0
+current_paf_matched	Numenius arquata (Eurasian curlew)	numenius_arquata	-2.527871087900432	7.425540350136883	2.8662873390841948	Birds	0	26640376.0
+current_paf_matched	Sterna hirundo (Common tern)	sterna_hirundo	-2.181262362258954	7.432546232700526	2.093421685162235	Birds	0	27073614.0
+current_paf_matched	Melospiza georgiana (birds)	melospiza_georgiana	-2.038048275765115	7.436968191865468	1.2194535370768107	Birds	0	27350684.0
+current_paf_matched	Cuculus canorus (common cuckoo)	cuculus_canorus	-2.120808305185371	7.442833175434504	2.0472748673841794	Birds	0	27722550.0
+current_paf_matched	Dryobates pubescens (Downy woodpecker)	dryobates_pubescens	-2.215773820997954	7.4542337360003845	1.423245873936808	Birds	0	28459924.0
+current_paf_matched	Monodelphis domestica (gray short-tailed opossum)	monodelphis_domestica	-2.242608305508542	7.4583387745777365	2.0	Mammals	0	28730208.29
+current_paf_matched	Phaethon aethereus (birds)	phaethon_aethereus	-2.915423867706723	7.479677933768534	2.8750612633917	Birds	0	30177130.0
+current_paf_matched	Myotis emarginatus (Geoffroy's bat)	myotis_emarginatus	-4.135733705222994	7.498565429423771	0.967547976218862	Mammals	0	31518491.92
+current_paf_matched	Phoenicopterus ruber ruber (American Flamingo)	phoenicopterus_ruber	-2.342411494561852	7.511852705387986	3.4833733060890273	Birds	0	32497706.0
+current_paf_matched	Grus grus (Eurasian crane)	grus_grus	-2.4702247496614853	7.516171934862762	3.7403626894942437	Birds	0	32822521.0
+current_paf_matched	Rhinolophus trifoliatus (Trefoil horseshoe bat)	rhinolophus_trifoliatus	-2.175782165490237	7.528941569863092	1.1806992012960347	Mammals	0	33801935.59
+current_paf_matched	Morus bassanus (northern gannet)	morus_bassanus	-2.959266797529489	7.538377352116038	3.4770488662734738	Birds	0	34544376.0
+current_paf_matched	Buteo buteo (common buzzard)	buteo_buteo	-2.665804775576138	7.542203953843677	2.943618158464063	Birds	0	34850094.0
+current_paf_matched	Aythya fuligula (tufted duck)	aythya_fuligula	-2.5387329652684563	7.555072104217782	2.8460276753643785	Birds	0	35898153.0
+current_paf_matched	Miniopterus schreibersii (Schreibers' long-fingered bat)	miniopterus_schreibersii	-3.0426706708194193	7.576635566249564	1.0486359884326486	Mammals	0	37725548.8
+current_paf_matched	Solea solea (common sole)	solea_solea	-1.9600585915725743	7.594190274548803	3.4771212547196626	Fish	0	39281700.0
+current_paf_matched	Gallinula chloropus (common moorhen)	gallinula_chloropus	-2.176952480159956	7.5980515450021056	2.576341350205793	Birds	0	39632507.0
+current_paf_matched	Clangula hyemalis (long-tailed duck)	clangula_hyemalis	-2.203876052225241	7.601915303736984	2.910624404889201	Birds	0	39986676.0
+current_paf_matched	Vanellus vanellus (northern lapwing)	vanellus_vanellus	-2.3723297987924012	7.638362424447474	2.3384564936046046	Birds	0	43487298.0
+current_paf_matched	Cyanocitta cristata (blue jay)	cyanocitta_cristata	-2.132100853469445	7.676302348965559	1.9306943876645353	Birds	0	47457226.0
+current_paf_matched	Taeniopygia guttata (zebra finch)	taeniopygia_guttata	-2.0068275899995824	7.6794801995991735	1.0767617718029006	Birds	0	47805757.0
+current_paf_matched	Fringilla coelebs (chaffinch)	fringilla_coelebs	-1.9262606667856101	7.686461595929068	1.354588587877241	Birds	0	48580457.0
+current_paf_matched	Cyclopterus lumpus (lumpfish)	cyclopterus_lumpus	-2.7984349529575687	7.724275869600789	3.9777236052888476	Fish	0	53000000.0
+current_paf_matched	Gadus morhua (Atlantic cod)	gadus_morhua	-2.1319005875124613	7.728339169998456	4.982271233039568	Fish	0	53498200.0
+current_paf_matched	Mustela erminea (ermine)	mustela_erminea	-2.5351262115972384	7.737343359686823	2.0426936181786433	Mammals	0	54618951.6
+current_paf_matched	Equus caballus (horse)	equus_caballus	-2.7773387056693593	7.749828326794595	5.3979400086720375	Mammals	0	56211908.0
+current_paf_matched	Desmodus rotundus (common vampire bat)	desmodus_rotundus	-2.243317100982532	7.768762542819698	1.520876381688342	Mammals	0	58716822.15
+current_paf_matched	Acridotheres tristis (common myna)	acridotheres_tristis	-2.327480655607253	7.771902013674933	2.0549958615291413	Birds	0	59142818.0
+current_paf_matched	Melopsittacus undulatus (budgerigar)	melopsittacus_undulatus	-2.537055978233783	7.773545798187691	1.4631461367263496	Birds	0	59367095.0
+current_paf_matched	Coloeus monedula (jackdaw)	coloeus_monedula	-2.564976142503912	7.792391685995879	2.3909351071033793	Birds	0	61999999.5
+current_paf_matched	Amblyraja radiata (thorny skate)	amblyraja_radiata	-1.9027816851298616	7.800029359244134	4.056904851336473	Fish	0	63100000.0
+current_paf_matched	Anser anser (Domestic goose)	anser_anser	-2.5677367310960215	7.806895623836698	3.5196311389796144	Birds	0	64105549.0
+current_paf_matched	Myotis mystacinus (whiskered bat)	myotis_mystacinus	-2.1364547224455848	7.813682665150262	0.724275869600789	Mammals	0	65115242.93
+current_paf_matched	Pipistrellus nathusii (Nathusius's pipistrelle)	pipistrellus_nathusii	-5.99029871260117	7.854167981028166	0.9405164849325672	Mammals	0	71477274.0
+current_paf_matched	Geothlypis trichas (common yellowthroat)	geothlypis_trichas	-1.9706272392846202	7.867788299407622	0.9852767431942693	Birds	0	73754462.0
+current_paf_matched	Chroicocephalus ridibundus (black-headed gull)	chroicocephalus_ridibundus	-2.3071850727336596	7.896956561989617	2.434036354073602	Birds	0	78878122.0
+current_paf_matched	Nyctalus leisleri (lesser noctule)	nyctalus_leisleri	-2.186178895843144	7.910411659574638	1.2041199826559248	Mammals	0	81360134.82
+current_paf_matched	Haemorhous mexicanus (house finch)	haemorhous_mexicanus	-2.074254811767351	7.91444777193078	1.3304137733491908	Birds	0	82119779.0
+current_paf_matched	Rhinolophus hipposideros (lesser horseshoe bat)	rhinolophus_hipposideros	-3.2258894289286464	7.931043959347782	0.6613393400060399	Mammals	0	85318646.93
+current_paf_matched	Larus argentatus (herring gull)	larus_argentatus	-2.5466645874925486	7.952027382229363	3.0354297381845483	Birds	0	89542122.0
+current_paf_matched	Myotis daubentonii (Daubenton's bat)	myotis_daubentonii	-2.795677821646936	7.992558901062225	0.9294189257142927	Mammals	0	98301218.47
+current_paf_matched	Sebastes fasciatus (Acadian redfish)	sebastes_fasciatus	-2.708285553821935	7.998509988295373	3.243534101832062	Fish	0	99657500.0
+current_paf_matched	Mustela nivalis (least weasel)	mustela_nivalis	-2.406337522419031	8.013018426418505	1.6967930850817443	Mammals	0	103042983.9
+current_paf_matched	Apodemus sylvaticus (European woodmouse)	apodemus_sylvaticus	-2.146469124344486	8.037510764808307	1.3692158574101427	Mammals	0	109021151.5
+current_paf_matched	Rhinolophus affinis (intermediate horseshoe bat)	rhinolophus_affinis	-2.1957239688385006	8.040180881502144	1.1367205671564067	Mammals	0	109693496.9
+current_paf_matched	Poecile atricapillus (Black-capped chickadee)	poecile_atricapillus	-2.1586055456984306	8.049267568191159	1.0334237554869496	Birds	0	112012778.0
+current_paf_matched	Plecotus auritus (brown big-eared bat)	plecotus_auritus	-2.215665114774858	8.055658138277819	0.9635517335740963	Mammals	0	113673213.7
+current_paf_matched	Arvicola amphibius (Eurasian water vole)	arvicola_amphibius	-2.394893141381886	8.060182586189514	2.036429265626675	Mammals	0	114863643.0
+current_paf_matched	Rattus norvegicus (Norway rat)	rattus_norvegicus	-3.39145444109029	8.083700953232059	2.4471580313422194	Mammals	0	121255362.2
+current_paf_matched	Hipposideros larvatus (bats)	hipposideros_larvatus	-2.481295908538526	8.107650161468323	1.299942900022767	Mammals	0	128129803.9
+current_paf_matched	Apus apus (common swift)	apus_apus	-2.401658216769592	8.112788844107603	1.591064607026499	Birds	0	129654873.0
+current_paf_matched	Rhinolophus ferrumequinum (greater horseshoe bat)	rhinolophus_ferrumequinum	-2.545473082283924	8.112894790365123	1.359361102738486	Mammals	0	129686506.2
+current_paf_matched	Pleuronectes platessa (European plaice)	pleuronectes_platessa	-2.064749604657994	8.213461972471105	3.845098040014257	Fish	0	163479000.0
+current_paf_matched	Rhinopoma microphyllum (Greater mouse-tailed bat)	rhinopoma_microphyllum	-2.7634258278801056	8.21360961344713	1.4474681309497557	Mammals	0	163534585.1
+current_paf_matched	Anas platyrhynchos (mallard)	anas_platyrhynchos	-2.2344233886018703	8.224577240823304	3.049605612594973	Birds	0	167717060.0
+current_paf_matched	Myotis nattereri (Natterer's bat)	myotis_nattereri	-2.2625128481492753	8.236655726356394	0.8750612633917001	Mammals	0	172447032.9
+current_paf_matched	Pipistrellus pipistrellus (common pipistrelle)	pipistrellus_pipistrellus	-2.2186098513028574	8.274606437984458	0.6989700043360189	Mammals	0	188194288.1
+current_paf_matched	Streptopelia decaocto (Eurasian collared-dove)	streptopelia_decaocto	-2.3646103852294855	8.309583284509234	2.1894903136993675	Birds	0	203977979.0
+current_paf_matched	Rhynchonycteris naso (proboscis bat)	rhynchonycteris_naso	-2.5232147627546757	8.317566837039085	0.617000341120899	Mammals	0	207762344.3
+current_paf_matched	Melospiza melodia melodia (song sparrow)	melospiza_melodia	-2.193427621912352	8.330953489123118	1.368286884902131	Birds	0	214266112.0
+current_paf_matched	Zonotrichia albicollis (white-throated sparrow)	zonotrichia_albicollis	-2.248926836226943	8.336652165720963	1.4039779636693548	Birds	0	217096172.0
+current_paf_matched	Artibeus lituratus (great fruit-eating bat)	artibeus_lituratus	-1.9715638897293546	8.346058150232675	1.6637009253896482	Mammals	0	221849344.7
+current_paf_matched	Microtus pennsylvanicus (meadow vole)	microtus_pennsylvanicus	-1.9813382914801236	8.424900385176308	1.5860243823869757	Mammals	0	266011483.5
+current_paf_matched	Arvicanthis niloticus (Nile rat)	arvicanthis_niloticus	-3.0116400464601583	8.430930336791482	1.9813655090785445	Mammals	0	269730673.5
+current_paf_matched	Saccopteryx bilineata (greater sac-winged bat)	saccopteryx_bilineata	-2.5752723782085014	8.437864968971388	0.8976270912904414	Mammals	0	274072189.3
+current_paf_matched	Columba livia (rock pigeon)	columba_livia	-2.374611644222706	8.456009549758466	2.505149978319906	Birds	0	285765338.0
+current_paf_matched	Catharus ustulatus (Swainson's thrush)	catharus_ustulatus	-1.9924285538609168	8.4794460188678	1.4780852828704272	Birds	0	301610196.0
+current_paf_matched	Phyllostomus discolor (pale spear-nosed bat)	phyllostomus_discolor	-2.194162847239702	8.498597092222115	1.6026025204202565	Mammals	0	315207899.0
+current_paf_matched	Peromyscus maniculatus sonoriensis (North American deer mouse)	peromyscus_maniculatus	-1.8300343933120722	8.60269666048876	1.3117538610557542	Mammals	0	400586824.0
+current_paf_matched	Jaculus jaculus (lesser Egyptian jerboa)	jaculus_jaculus	-2.3130507287473443	8.611053404602226	1.7589118923979736	Mammals	0	408369599.9
+current_paf_matched	Vespertilio murinus (particolored bat)	vespertilio_murinus	-2.2784473280127036	8.771044333168273	1.1961761850399735	Mammals	0	590261331.5
+current_paf_matched	Passerculus sandwichensis (Savannah sparrow)	passerculus_sandwichensis	-1.9794270153535782	8.77790617691219	1.3053513694466237	Birds	0	599661514.0
+current_paf_matched	Trachurus trachurus (Atlantic horse mackerel)	trachurus_trachurus	-1.9523351127422524	8.786396461372304	3.3010299956639813	Fish	0	611500000.0
+current_paf_matched	Rissa tridactyla (black-legged kittiwake)	rissa_tridactyla	-2.485301618946828	8.911505986831374	2.6103939697123133	Birds	0	815654031.0
+current_paf_matched	Hirundo rustica (Barn swallow)	hirundo_rustica	-2.103924562999489	9.031861511720951	1.2787536009528289	Birds	1	1076122004.0
+current_paf_matched	Passer domesticus (house sparrow)	passer_domesticus	-2.170074693158501	9.209178354656618	1.4424797690644486	Birds	1	1618744682.0
+current_paf_matched	Scomber scombrus (Atlantic mackerel)	scomber_scombrus	-2.1817480251638464	9.224263649147133	3.531478917042255	Fish	1	1675960000.0
+current_paf_matched	Scomber japonicus (chub mackerel)	scomber_japonicus	-1.9213724039701727	9.338324990046614	3.462397997898956	Fish	1	2179340000.0
+current_paf_matched	Sardina pilchardus (European sardine)	sardina_pilchardus	-1.9310786619944398	10.470522211136528	2.0492180226701815	Fish	1	29547600000.0
+current_paf_matched	Sprattus sprattus (European sprat)	sprattus_sprattus	-2.0000431102363025	11.141973119882946	1.0791812460476249	Fish	1	138667000000.0
+current_paf_matched	Protomyctophum bolini (ray-finned fishes)	protomyctophum_bolini	-2.0292079152937763	12.012837224705173	0.6532125137753437	Fish	1	1030000000000.0
+current_paf_matched	Gymnoscopelus braueri (bony fishes)	gymnoscopelus_braueri	-1.8781260670932476	12.315970345456918	1.252853030979893	Fish	1	2070000000000.0
+current_paf_matched	Electrona antarctica (ray-finned fishes)	electrona_antarctica	-1.837660786647431	12.945960703577569	1.1760912590556813	Fish	1	8830000000000.0

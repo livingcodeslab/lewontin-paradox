@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent checks for Stage 1 v4 effective-sampling outputs."""
+"""Independent checks for Stage 1 v5 effective-sampling outputs."""
 from __future__ import annotations
 import json
 import sys
@@ -16,10 +16,11 @@ OUT = ROOT / "analysis" / "plateau_effective_sampling"
 COLS = ["seq", "start", "end", "aligned", "AT", "CG", "AG", "CT", "AC", "GT",
         "cpg", "cpgAT", "cpgCG"]
 MIS = ["AT", "CG", "AG", "CT", "AC", "GT"]
-LAGS = list(range(1, 11))
+LAGS = list(range(1, 21))
+LAG_RANGES = (5, 10, 20)
 
 
-def independent_direction_stats(path):
+def _core(path):
     d = pd.read_csv(path, sep="\t", header=None, names=COLS)
     if len(d) and str(d.iloc[0, 0]) == "seq":
         d = d.iloc[1:].copy()
@@ -31,44 +32,83 @@ def independent_direction_stats(path):
     d0 = float(np.median(d.loc[good, "dens"]))
     core = d.loc[d["dens"] <= 2.0 * d0].copy()
     core = core[core["aligned"] > 0].copy()
-    tot = float(core["aligned"].sum())
-    p = float(core["mm"].sum() / tot)
-    h = core["mm"].to_numpy(float) / core["aligned"].to_numpy(float)
-    w = core["aligned"].to_numpy(float) / tot
+    core["bin"] = np.floor(core["start"].to_numpy(float) / 1e6).astype(np.int64)
+    a = core.groupby(["seq", "bin"], as_index=False)[["aligned", "mm"]].sum()
+    a = a[a["aligned"] > 0].copy()
+    return a
+
+
+def independent_direction_stats(path):
+    a = _core(path)
+    n_bins = len(a)
+    total = float(a["aligned"].sum())
+    p = float(a["mm"].sum() / total) if total > 0 else np.nan
+    h = a["mm"].to_numpy(float) / a["aligned"].to_numpy(float)
+    w = a["aligned"].to_numpy(float) / total
     var_w = float(np.sum(w * (h - p) ** 2))
-    df = pd.DataFrame({"seq": core["seq"].astype(str).to_numpy(),
-                       "bin": np.floor(core["start"].to_numpy(float) / 1e6).astype(np.int64),
-                       "h": h, "w": w})
-    df["hm"] = df["h"] * df["w"]
-    g = df.groupby(["seq", "bin"], as_index=False)[["hm", "w"]].sum()
-    g["h"] = g["hm"] / np.maximum(g["w"], 1e-300)
-    df = g[["seq", "bin", "h", "w"]]
-    pcs, covs, wps = {}, {}, {}
+    ind_var = float(np.sum((w * (h - p)) ** 2))
+    a = a.copy()
+    a["h"] = h
+    a["w"] = w
+    pcs, pwx = {}, {}
     for l in LAGS:
-        right = df[["seq", "bin", "h", "w"]].copy(); right["bin"] -= l
-        m = df.merge(right, on=["seq", "bin"], suffixes=("_i", "_j"))
+        right = a[["seq", "bin", "h", "w"]].copy()
+        right["bin"] -= l
+        m = a.merge(right, on=["seq", "bin"], suffixes=("_i", "_j"))
         pcs[l] = len(m)
-        covs[l] = float(np.mean((m["h_i"] - p) * (m["h_j"] - p))) if len(m) else np.nan
-        wps[l] = float(np.sum(m["w_i"] * m["w_j"])) if len(m) else 0.0
-    sup = [l for l in LAGS if pcs[l] >= 20]
-    ok = (len(sup) >= 5 and pcs[1] / len(core) >= 0.20)
-    if ok:
-        rho = {l: (float(np.clip(covs[l] / var_w, -0.99, 0.99)) if l in sup else 0.0) for l in LAGS}
-        sw2 = float(np.sum(w * w))
-        wrw = sw2 + 2 * sum(rho[l] * wps[l] for l in LAGS)
-        deff = wrw / sw2
-        beff = min(len(core), 1.0 / wrw)
-    else:
-        deff = beff = np.nan
-    return dict(pi_core=p, n_core=len(core), var_w=var_w, n_supported=len(sup),
-                support_ok=ok, deff=deff, b_eff=beff)
+        pwx[l] = (float(np.sum(m["w_i"] * m["w_j"] *
+                               (m["h_i"] - p) * (m["h_j"] - p)))
+                  if len(m) else 0.0)
+    sup = [l for l in range(1, 11) if pcs[l] >= 20]
+    ok = (len(sup) >= 5 and pcs[1] / max(n_bins, 1) >= 0.20)
+    out = dict(pi_core=p, n_bins=n_bins, var_w=var_w, ind_var=ind_var,
+               n_supported=len(sup), support_ok=ok,
+               lag1_pair_fraction=pcs[1] / max(n_bins, 1),
+               pair_counts=pcs)
+    for L in LAG_RANGES:
+        if not ok or var_w <= 0 or ind_var <= 0:
+            out[f"deff_L{L}"] = out[f"b_eff_L{L}"] = out[f"var_hac_L{L}"] = np.nan
+            continue
+        hac = ind_var + 2.0 * sum(
+            (1.0 - l / (L + 1.0)) * pwx[l] for l in range(1, L + 1))
+        out[f"var_hac_L{L}"] = hac
+        out[f"deff_L{L}"] = hac / ind_var
+        out[f"b_eff_L{L}"] = min(float(n_bins), var_w / hac) if hac > 0 else np.nan
+    out["deff"] = out["deff_L10"]
+    out["b_eff"] = out["b_eff_L10"]
+    return out
+
+
+def independent_psd_min(path, L=10):
+    a = _core(path)
+    if len(a) == 0:
+        return np.nan, 0
+    counts = a.groupby("seq").size()
+    seq = counts.idxmax()
+    q = a[a["seq"] == seq].sort_values("bin")
+    bins = q["bin"].to_numpy(float)
+    w = q["aligned"].to_numpy(float) / float(a["aligned"].sum())
+    diff = np.abs(bins[:, None] - bins[None, :])
+    kern = np.where(diff <= L, 1.0 - diff / (L + 1.0), 0.0)
+    K = kern * np.outer(w, w)
+    eig = np.linalg.eigvalsh(K)
+    return float(eig.min()), int(len(q))
 
 
 def main():
     val = json.loads((OUT / "stage1_validation.json").read_text())
     assert all(val["passes"].values()), val["passes"]
-    g = s1.load_primary(); gc = s2.current_paf_primary(g)
-    frames = {"legacy_primary": g, "current_paf_matched": gc}
+    g = s1.load_primary()
+    gc = s2.current_paf_primary(g)
+    cur = pd.read_csv(ROOT / "results/vgp500/v1/swdef_audit/current_core_mask_species_summary.tsv", sep="\t")
+    # Rebuild corrected current covariates independently from the summary.
+    cur_cols = [c for c in cur.columns if c != "species"]
+    gc_corr = gc.drop(columns=[c for c in cur_cols if c in gc.columns]).merge(
+        cur, on="species", how="left", validate="one_to_one")
+    gc_corr["pi_total"] = gc_corr["pi_core"]
+    gc_corr["pi_co"] = gc_corr["pi_core"] / (1.0 + gc_corr["ratio_core"])
+    gc_corr["pi_ch"] = gc_corr["pi_total"] - gc_corr["pi_co"]
+    frames = {"legacy_primary": g, "current_paf_matched": gc_corr}
     # Concentration summaries, including both absolute and log metrics.
     conc = pd.read_csv(OUT / "stage1_concentration_summary.tsv", sep="\t")
     assert len(conc) == 20
@@ -83,9 +123,10 @@ def main():
         assert abs(np.std(np.log10(sub.pi_total.to_numpy(float)), ddof=1) - float(r["log10_sd"])) < 1e-12
         assert abs(np.std(sub.pi_total.to_numpy(float), ddof=1) - float(r["pi_sd"])) < 1e-15
         assert abs(np.std(sub.pi_total.to_numpy(float), ddof=1) / np.mean(sub.pi_total.to_numpy(float)) - float(r["pi_cv"])) < 1e-12
-    # Direction/core/primary reconstruction and effective-count bounds.
+    # Direction/core/primary reconstruction, pair grouping and PSD bounds.
     prec = pd.read_csv(OUT / "stage1_window_precision.tsv", sep="\t")
     drow = pd.read_csv(OUT / "stage1_window_direction_precision.tsv", sep="\t")
+    pairs = pd.read_csv(OUT / "stage1_window_pair_precision.tsv", sep="\t")
     assert len(prec) == len(g) + len(gc)
     assert prec["reconstructed_abs_error"].max() <= 1e-10
     assert prec["precision_status"].isin(["ok", "partial_spatial_support"]).all()
@@ -94,43 +135,133 @@ def main():
     assert np.all(finite["spatial_status"] == "ok")
     assert np.all(finite["b_eff"] <= finite["n_core_windows_used"] + 1e-12)
     assert np.all(finite["b_eff"] > 0) and np.all(finite["deff"] > 0)
-    # High-census counts/status; partial rows are explicitly not full verification.
+    # High-census status counts and fast independent recomputation at all L.
     hc = pd.read_csv(OUT / "stage1_high_census_taxa.tsv", sep="\t")
     assert len(hc) == 18
     assert hc["precision_status"].isin(["ok", "partial_spatial_support"]).all()
     assert int((hc["precision_status"] == "ok").sum()) == 4
     assert int((hc["precision_status"] == "partial_spatial_support").sum()) == 14
-    assert hc["deff_min"].min() > 1.0
-    assert hc["b_eff_min"].min() > 0
-    assert np.all(hc["n_directions_spatial_ok"] >= 1)
-    # Independent recomputation of one fully supported high-census direction.
-    pick = hc[(hc["mask"] == "legacy_primary") & (hc["precision_status"] == "ok")].iloc[0]
-    dd = drow[(drow["mask"] == "legacy_primary") &
-              (drow["species"] == pick["species"]) &
-              (drow["spatial_status"] == "ok")].iloc[0]
-    st = independent_direction_stats(dd["window_file"])
-    assert abs(st["pi_core"] - float(dd["pi_core_dir"])) <= 1e-15
-    assert st["n_core"] == int(dd["n_core_windows_used"])
-    assert abs(st["var_w"] - float(dd["var_w"])) <= 1e-15
-    assert st["n_supported"] == int(dd["n_supported_lags"])
-    assert abs(st["deff"] - float(dd["deff"])) <= 1e-10
-    assert abs(st["b_eff"] - float(dd["b_eff"])) <= 1e-8
-    # Measurement table complete including open-ended bins, and partial sensitivity
-    # is not mislabeled as full-support precision.
+    assert hc["deff_min"].min() > 1.0 and hc["b_eff_min"].min() > 0
+    high_keys = set(zip(hc["mask"], hc["species"]))
+    hd = drow[drow.apply(lambda r: (r["mask"], r["species"]) in high_keys, axis=1) &
+              (drow["spatial_status"] == "ok")].copy()
+    assert len(hd) == 22
+    lag_rows = pd.read_csv(OUT / "stage1_window_lag_sensitivity.tsv", sep="\t")
+    assert len(lag_rows) == 3 * len(drow)
+    rechecked = 0
+    ind_psd = {}
+    for _, dr in hd.iterrows():
+        st = independent_direction_stats(dr["window_file"])
+        assert st["support_ok"]
+        assert abs(st["pi_core"] - float(dr["pi_core_dir"])) <= 1e-13
+        assert st["n_bins"] == int(dr["n_core_bins_used"])
+        assert abs(st["var_w"] - float(dr["var_w"])) <= 1e-13
+        assert st["n_supported"] == int(dr["n_supported_lags"])
+        for L in LAG_RANGES:
+            assert abs(st[f"var_hac_L{L}"] - float(dr[f"var_hac_L{L}"])) <= 1e-14
+            assert abs(st[f"deff_L{L}"] - float(dr[f"deff_L{L}"])) <= 1e-9
+            assert abs(st[f"b_eff_L{L}"] - float(dr[f"b_eff_L{L}"])) <= 1e-7
+            assert st[f"var_hac_L{L}"] >= 0
+            assert st[f"deff_L{L}"] > 0 and st[f"b_eff_L{L}"] > 0
+        lr = lag_rows[(lag_rows["mask"] == dr["mask"]) &
+                      (lag_rows["species"] == dr["species"]) &
+                      (lag_rows["window_file"] == dr["window_file"])]
+        assert set(lr["lag_max_mb"]) == set(LAG_RANGES)
+        for L in LAG_RANGES:
+            q = lr[lr["lag_max_mb"] == L].iloc[0]
+            assert abs(float(q["deff"]) - float(dr[f"deff_L{L}"])) <= 1e-12
+            assert float(q["deff"]) > 0
+        eig, n_eig = independent_psd_min(dr["window_file"], 10)
+        assert eig >= -1e-10 and n_eig > 0
+        ind_psd[(dr["mask"], dr["species"], dr["window_file"])] = (eig, n_eig)
+        rechecked += 1
+    assert rechecked == 22
+    # PSD check on largest core sequence of every supported high direction.
+    psd = pd.read_csv(OUT / "stage1_spatial_psd_checks.tsv", sep="\t")
+    assert len(psd) == 22 and psd["psd_pass"].all()
+    assert psd["psd_min_eigen"].min() >= -1e-10
+    for _, pr in psd.iterrows():
+        key = (pr["mask"], pr["species"], pr["window_file"])
+        assert key in ind_psd
+        assert abs(float(pr["psd_min_eigen"]) - ind_psd[key][0]) <= 1e-10
+        assert int(pr["n_bins_largest"]) == ind_psd[key][1]
+    # Independently recompute PSD for both Scomber scombrus directions.
+    for _, dr in hd[hd["species"].str.startswith("Scomber scombrus")].iterrows():
+        eig, n = independent_psd_min(dr["window_file"], 10)
+        assert eig >= -1e-10 and n > 0
+    # Multiple assembly pairs: separate pair and reciprocal-direction components.
+    assert (prec["n_pairs"] > 1).sum() == 9
+    assert prec.loc[prec["n_pairs"] > 1, "species"].nunique() == 7
+    for _, pr in prec[prec["n_pairs"] > 1].iterrows():
+        subp = pairs[(pairs["mask"] == pr["mask"]) & (pairs["species"] == pr["species"])]
+        assert len(subp) == int(pr["n_pairs"])
+        # pair means reproduce species overall mean (weighted by direction counts)
+        all_dirs = drow[(drow["mask"] == pr["mask"]) & (drow["species"] == pr["species"]) &
+                        np.isfinite(drow["pi_core_dir"])]
+        assert len(all_dirs) == int(pr["n_directions_estimable"])
+        bvar = float(np.var(subp["pair_pi_total"].to_numpy(float), ddof=1))
+        assert abs(bvar - float(pr["between_pair_se_component"]) ** 2) <= 1e-14
+        # within-pair reciprocal half-range max reproduces direction component
+        dvar = float(subp["within_pair_direction_var"].max())
+        assert abs(np.sqrt(dvar) - float(pr["direction_se_component"])) <= 1e-14
+    # Full-support high-census precision; measurement table includes open bins.
+    assert hc["b_eff_min"].notna().all()
     mv = pd.read_csv(OUT / "stage1_measurement_variance.tsv", sep="\t")
     assert len(mv) == len(conc)
     assert mv["label"].str.contains("inf").any()
-    assert (mv["latent_between_species_sd_full"].dropna() >= 0).all()
-    assert (mv["latent_between_species_sd_partial"].dropna() >= 0).all()
+    assert "mean_measurement_var_partial_between_pair" in mv.columns
     hc_group = mv[(mv["group_type"] == "cumulative") &
                   (mv["label"].isin(["Nc>=1e+09", "Nc>=1e+10"]))]
     assert (hc_group["full_precision_coverage"] < 0.70).all()
     assert hc_group["latent_between_species_sd_full"].isna().all()
     assert (hc_group["any_precision_coverage"] == 1.0).all()
+    # Current-mask covariate audit and corrected precision-scaling models.
+    audit = pd.read_csv(OUT / "stage1_current_covariate_audit.tsv", sep="\t")
+    assert len(audit) == len(gc_corr)
+    assert int(audit["complete_case_precision_ok"].sum()) == 156
+    assert bool(audit.loc[audit["complete_case_precision_ok"], "diff_any"].all())
+    for c in ["aligned", "ratio_core", "ts_core", "n_win", "f_core", "f_fringe", "f_junk"]:
+        assert audit[f"current_{c}_matches_summary"].all()
+        assert np.allclose(audit[f"current_{c}"].to_numpy(float),
+                           cur.set_index("species").loc[audit["species"], c].to_numpy(float),
+                           equal_nan=True, rtol=0, atol=1e-15)
+    ps = pd.read_csv(OUT / "stage1_precision_scaling.tsv", sep="\t")
+    assert len(ps) == 12
+    assert set(ps["model"]) == {
+        "census", "census+genome_length_proxy+mass+clade",
+        "census+genome_length_proxy+mass+clade+mut_spectrum"}
+    # Recompute current extended relative-SE model from corrected summary.
+    spc = prec[(prec["mask"] == "current_paf_matched") &
+               (prec["precision_status"] == "ok")][["species", "relative_se_total"]]
+    dd = gc_corr.merge(spc, on="species").dropna(
+        subset=["relative_se_total", "aligned", "ratio_core", "ts_core", "mass_g"]).copy()
+    assert len(dd) == 156
+    dd["resp"] = np.log10(dd["relative_se_total"])
+    parts = [pd.DataFrame({"const": np.ones(len(dd)),
+                           "logNc": np.log10(dd["nc"].to_numpy(float))})]
+    parts.append(pd.DataFrame({"logAligned": np.log10(dd["aligned"].to_numpy(float)),
+                               "logMass": np.log10(dd["mass_g"].to_numpy(float)),
+                               "ratio_core": dd["ratio_core"].to_numpy(float),
+                               "ts_core": dd["ts_core"].to_numpy(float)}))
+    parts.append(pd.get_dummies(dd["clade"], prefix="clade", drop_first=True,
+                                dtype=float).reset_index(drop=True))
+    X = pd.concat(parts, axis=1)
+    beta = np.linalg.lstsq(X.to_numpy(float), dd["resp"].to_numpy(float), rcond=None)[0]
+    row = ps[(ps["mask"] == "current_paf_matched") &
+             (ps["response"] == "log10_relative_se_total") &
+             (ps["model"] == "census+genome_length_proxy+mass+clade+mut_spectrum")].iloc[0]
+    coefs = json.loads(row["coefficients_json"])
+    assert len(dd) == int(row["n"])
+    assert abs(coefs["logAligned"] - beta[list(X.columns).index("logAligned")]) <= 1e-10
+    assert abs(coefs["logNc"] - beta[list(X.columns).index("logNc")]) <= 1e-10
+    # Census-only R2 reported separately for effective count and relative SE.
+    for mask in ("legacy_primary", "current_paf_matched"):
+        rbe = ps[(ps["mask"] == mask) & (ps["response"] == "log10_b_eff_min") &
+                 (ps["model"] == "census")]["r2"].iloc[0]
+        assert 0.05 < rbe < 0.15
     # Empirical trend null, Gaussian sensitivity, bootstrap intervals.
     nl = pd.read_csv(OUT / "stage1_null_concentration.tsv", sep="\t")
-    assert len(nl) == 4
-    assert nl["p_le_empirical_trend"].between(0, 1).all()
+    assert len(nl) == 4 and nl["p_le_empirical_trend"].between(0, 1).all()
     assert nl[[c for c in nl.columns if c.startswith("p_gaussian_sigma_")]].apply(
         lambda s: s.between(0, 1).all()).all()
     assert nl["var_ratio_raw"].gt(0).all() and nl["var_ratio_residual"].gt(0).all()
@@ -138,20 +269,31 @@ def main():
     assert (nl["var_ratio_raw_ci_high"] >= nl["var_ratio_raw"]).all()
     assert (nl["var_ratio_residual_ci_low"] <= nl["var_ratio_residual"]).all()
     assert (nl["var_ratio_residual_ci_high"] >= nl["var_ratio_residual"]).all()
-    # Clade, covariate and precision-scaling diagnostics.
+    # Phylogenetic sensitivity and high-census PIC.
+    psel = pd.read_csv(OUT / "stage1_phylogeny_sensitivity.tsv", sep="\t")
+    ppic = pd.read_csv(OUT / "stage1_phylogeny_high_pic.tsv", sep="\t")
+    assert len(psel) == 4 and len(ppic) == 2
+    assert (psel["n_high"] == 9).all() and (ppic["n_high_taxa"] == 9).all()
+    assert psel["lambda"].between(0, 1).all()
+    assert psel[["low_resid_sd", "high_resid_sd", "high_to_low_sd_ratio"]].notna().all().all()
+    assert (ppic["n_contrasts"] == 8).all()
+    assert ppic[["pic_slope_logNc", "pic_resid_sd"]].notna().all().all()
+    assert ppic["note"].str.contains("not calibrated neutral null").all()
+    # Clade/covariate diagnostics and rejection scope.
     cl = pd.read_csv(OUT / "stage1_clade_sensitivity.tsv", sep="\t")
     assert len(cl) >= 8 and cl["log10_sd"].notna().sum() >= 6
     cv = pd.read_csv(OUT / "stage1_covariate_sensitivity.tsv", sep="\t")
     assert len(cv) == 4 and set(cv["model"]) == {"logNc_only", "logNc+logMass+clade"}
-    ps = pd.read_csv(OUT / "stage1_precision_scaling.tsv", sep="\t")
-    assert len(ps) == 12
     rs = pd.read_csv(OUT / "stage1_rejection_scope.tsv", sep="\t")
     assert len(rs) >= 5 and rs["classification"].notna().all()
     assert not (OUT / "stage1_window_block_sensitivity.tsv").exists()
-    print("stage1 v4 effective-sampling checks PASS")
+    print("stage1 v5 effective-sampling checks PASS")
     print("high-census ok/partial:", int((hc.precision_status == "ok").sum()),
           int((hc.precision_status == "partial_spatial_support").sum()))
-    print("recomputed:", pick["species"], "DEFF", st["deff"], "B_eff", st["b_eff"])
+    print("recomputed high supported directions:", rechecked,
+          "max PSD min eigenvalue:", float(psd.psd_min_eigen.min()))
+    print("current complete cases differing from legacy:", int(audit.loc[audit.complete_case_precision_ok, "diff_any"].sum()),
+          "of", int(audit.complete_case_precision_ok.sum()))
 
 
 if __name__ == "__main__":

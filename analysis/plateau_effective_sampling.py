@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Stage 1 v3 of the effective-sampling dialectic.
+"""Stage 1 v5 of the effective-sampling dialectic.
 
-Corrected core-masked, direction-averaged genomic precision with explicit
-within-chromosome spatial covariance, clade/covariate and empirical-trend
-sensitivity, and a clear separation of the empirical phenomenon from prior
-model/correction rejections.  Protocol: stage1_design.json (revision 2).
+Corrected core-masked, direction-averaged genomic precision with a positive-
+semidefinite weighted Newey-West/Bartlett spatial covariance estimator and
+lag-range sensitivity, assembly-pair/reciprocal-direction measurement
+components, current-mask core-summary covariates, phylogenetic sensitivity,
+clade/covariate and empirical-trend diagnostics, and an explicit separation of
+the empirical phenomenon from prior model/correction rejections.  Protocol:
+stage1_design.json (revision 5; v1-v4 retained as superseded provenance).
 """
 from __future__ import annotations
 import json
 import os
+import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -26,7 +30,9 @@ OUT.mkdir(parents=True, exist_ok=True)
 COLS = ["seq", "start", "end", "aligned", "AT", "CG", "AG", "CT", "AC", "GT",
         "cpg", "cpgAT", "cpgCG"]
 MISMATCH_COLS = ["AT", "CG", "AG", "CT", "AC", "GT"]
-SPATIAL_LAGS = list(range(1, 11))
+SPATIAL_LAGS = list(range(1, 21))
+PRIMARY_LAG_MAX = 10
+LAG_RANGES = (5, 10, 20)
 MIN_SPATIAL_PAIRS = 20
 NULL_SIGMAS = (0.15, 0.25, 0.40)
 BOOT_B = 2000
@@ -58,20 +64,37 @@ def _classify_core(d: pd.DataFrame) -> pd.DataFrame:
 
 
 def _spatial_stats(core: pd.DataFrame) -> dict:
+    """Weighted Newey-West/Bartlett HAC precision for one alignment direction.
+
+    For weights w_i proportional to aligned bases and residuals x_i=h_i-p_dir,
+    Var_dir(L) = sum_i w_i^2 x_i^2
+                 + 2 sum_{l=1..L} (1-l/(L+1)) sum_{pairs at bin lag l} w_i w_j x_i x_j.
+    The quadratic form is x^T K x with K the Schur product of the PSD Fejer
+    (Bartlett) kernel and the rank-one weight matrix w w^T, hence PSD for every
+    sequence arrangement and every L.  Primary L=10 Mb; L=5/10/20 sensitivity.
+    """
     d = core[core["aligned"] > 0].copy()
-    out = {f"rho_lag{l}": np.nan for l in SPATIAL_LAGS}
-    out.update({f"pair_count_lag{l}": 0 for l in SPATIAL_LAGS})
+    out = {f"pair_count_lag{l}": 0 for l in SPATIAL_LAGS}
     out.update(dict(
         core_estimable=bool(len(core) > 0),
         spatial_status="no_core_windows" if len(core) == 0 else "insufficient_spatial_support",
-        n_core_windows_total=int(len(core)), n_core_windows_used=int(len(d)),
+        n_core_windows_total=int(len(core)),
+        n_core_windows_raw=int(len(d)),
+        n_core_windows_used=int(len(d)),
+        n_core_bins_used=0,
         core_aligned_total=float(core["aligned"].sum()),
         pi_core_dir=(float(core["mm"].sum() / core["aligned"].sum())
                      if len(core) > 0 and core["aligned"].sum() > 0 else np.nan),
-        core_sum_consistency_error=np.nan, var_w=np.nan, wRw=np.nan,
-        deff=np.nan, b_eff=np.nan, se_dir=np.nan, relative_se_dir=np.nan,
-        log10_var_dir=np.nan, min_pair_count=0, n_supported_lags=0,
-        lag1_pair_fraction=np.nan))
+        core_sum_consistency_error=np.nan, var_w=np.nan, ind_var=np.nan,
+        wRw=np.nan, deff=np.nan, b_eff=np.nan, se_dir=np.nan,
+        relative_se_dir=np.nan, log10_var_dir=np.nan,
+        min_pair_count=0, n_supported_lags=0, lag1_pair_fraction=np.nan))
+    for L in LAG_RANGES:
+        out.update({f"wRw_L{L}": np.nan, f"deff_L{L}": np.nan,
+                    f"b_eff_L{L}": np.nan, f"se_dir_L{L}": np.nan,
+                    f"relative_se_dir_L{L}": np.nan,
+                    f"log10_var_dir_L{L}": np.nan,
+                    f"var_hac_L{L}": np.nan})
     if len(d) < 2:
         return out
     total = float(d["aligned"].sum())
@@ -86,14 +109,37 @@ def _spatial_stats(core: pd.DataFrame) -> dict:
     if var_w <= 0:
         return out
     dfw = pd.DataFrame({
-        "seq": d["seq"].to_numpy(),
+        "seq": d["seq"].astype(str).to_numpy(),
         "bin": np.floor(d["start"].to_numpy(float) / 1_000_000.0).astype(np.int64),
         "h": h, "w": w})
     dfw["hm"] = dfw["h"] * dfw["w"]
-    gg = dfw.groupby(["seq", "bin"], as_index=False)[["hm", "w"]].sum()
+    gg = dfw.groupby(["seq", "bin"], as_index=False)[["hm", "w", "h"]].sum()
+    # Weighted mean within duplicate seq/bin rows; h from aligned-weighted sum.
+    # (The raw h column sum is overwritten below.)
     gg["h"] = gg["hm"] / np.maximum(gg["w"], 1e-300)
-    dfw = gg[["seq", "bin", "h", "w"]]
-    pair_counts, covs, wprods = {}, {}, {}
+    dfw = gg[["seq", "bin", "h", "w"]].sort_values(["seq", "bin"]).reset_index(drop=True)
+    n_bins = int(len(dfw))
+    out["n_core_windows_used"] = n_bins
+    out["n_core_bins_used"] = n_bins
+    if n_bins < 2:
+        return out
+    # Recompute weighted summary on the unique bin grid (exact for equal
+    # duplicate-bin weights; aligns the denominator with pair/grid units).
+    w = dfw["w"].to_numpy(float)
+    h = dfw["h"].to_numpy(float)
+    wsum = float(w.sum())
+    if wsum > 0:
+        w = w / wsum
+    p = float(np.sum(w * h))
+    out["pi_core_dir"] = p
+    out["core_sum_consistency_error"] = abs(p - total_mm / total)
+    var_w = float(np.sum(w * (h - p) ** 2))
+    ind_var = float(np.sum((w * (h - p)) ** 2))
+    out["var_w"] = var_w
+    out["ind_var"] = ind_var
+    if var_w <= 0 or ind_var <= 0:
+        return out
+    pair_counts, pair_wx = {}, {}
     for lag in SPATIAL_LAGS:
         right = dfw[["seq", "bin", "h", "w"]].copy()
         right["bin"] = right["bin"] - lag
@@ -102,34 +148,44 @@ def _spatial_stats(core: pd.DataFrame) -> dict:
         pair_counts[lag] = pc
         out[f"pair_count_lag{lag}"] = pc
         if pc > 0:
-            covs[lag] = float(np.mean((m["h_i"] - p) * (m["h_j"] - p)))
-            wprods[lag] = float(np.sum(m["w_i"] * m["w_j"]))
+            pair_wx[lag] = float(np.sum(
+                m["w_i"] * m["w_j"] * (m["h_i"] - p) * (m["h_j"] - p)))
         else:
-            covs[lag] = np.nan; wprods[lag] = 0.0
-    supported = [l for l in SPATIAL_LAGS if pair_counts[l] >= MIN_SPATIAL_PAIRS]
-    lag1_frac = float(pair_counts[1] / max(len(d), 1))
-    out["min_pair_count"] = int(min(pair_counts.values()))
-    out["n_supported_lags"] = int(len(supported))
+            pair_wx[lag] = 0.0
+    supported_primary = [l for l in range(1, PRIMARY_LAG_MAX + 1)
+                         if pair_counts[l] >= MIN_SPATIAL_PAIRS]
+    lag1_frac = float(pair_counts[1] / max(n_bins, 1))
+    out["min_pair_count"] = int(min(pair_counts[l] for l in range(1, PRIMARY_LAG_MAX + 1)))
+    out["n_supported_lags"] = int(len(supported_primary))
     out["lag1_pair_fraction"] = lag1_frac
-    # v3 support: at least 3 supported lags and >=10% lag-1 window participation.
-    if len(supported) < 5 or lag1_frac < 0.20:
+    if len(supported_primary) < 5 or lag1_frac < 0.20:
         return out
-    rho = {lag: (float(np.clip(covs[lag] / var_w, -0.99, 0.99))
-                 if lag in supported else 0.0) for lag in SPATIAL_LAGS}
-    for lag in SPATIAL_LAGS:
-        out[f"rho_lag{lag}"] = rho[lag]
-    sum_w2 = float(np.sum(w * w))
-    wRw = sum_w2 + 2.0 * sum(rho[lag] * wprods[lag] for lag in SPATIAL_LAGS)
-    if not np.isfinite(wRw) or wRw <= 0:
-        return out
-    deff = float(wRw / sum_w2)
-    b_eff = float(min(len(d), 1.0 / wRw))
-    se = float(np.sqrt(max(0.0, var_w * wRw)))
-    out.update(spatial_status="ok", wRw=wRw, deff=deff, b_eff=b_eff,
-               se_dir=se, relative_se_dir=float(se / p) if p > 0 else np.nan,
-               log10_var_dir=float((se / (p * np.log(10.0))) ** 2) if p > 0 else np.nan)
+    out["spatial_status"] = "ok"
+    for L in LAG_RANGES:
+        hac = ind_var + 2.0 * sum(
+            (1.0 - l / (L + 1.0)) * pair_wx[l] for l in range(1, L + 1))
+        # PSD guarantee implies hac >= 0; guard only floating-point round-off.
+        if hac < 0 and hac > -1e-12 * max(ind_var, 1e-300):
+            hac = 0.0
+        out[f"var_hac_L{L}"] = hac
+        if not np.isfinite(hac) or hac <= 0:
+            continue
+        wrw = hac / var_w
+        deff = hac / ind_var
+        beff = min(float(n_bins), 1.0 / wrw) if wrw > 0 else np.nan
+        se = float(np.sqrt(hac))
+        out[f"wRw_L{L}"] = wrw
+        out[f"deff_L{L}"] = deff
+        out[f"b_eff_L{L}"] = beff
+        out[f"se_dir_L{L}"] = se
+        out[f"relative_se_dir_L{L}"] = se / p if p > 0 else np.nan
+        out[f"log10_var_dir_L{L}"] = ((se / (p * np.log(10.0))) ** 2
+                                      if p > 0 else np.nan)
+    # Primary aliases at L=10 Mb.
+    out.update(wRw=out["wRw_L10"], deff=out["deff_L10"], b_eff=out["b_eff_L10"],
+               se_dir=out["se_dir_L10"], relative_se_dir=out["relative_se_dir_L10"],
+               log10_var_dir=out["log10_var_dir_L10"])
     return out
-
 
 def _block_jackknife_check(core: pd.DataFrame, block_mb: int = 10) -> dict:
     d = core[core["aligned"] > 0].copy()
@@ -160,52 +216,77 @@ def _block_jackknife_check(core: pd.DataFrame, block_mb: int = 10) -> dict:
 
 
 def _species_window_task(task):
-    mask, sp, paths, reported_pi = task
-    paths = sorted(set(str(p) for p in paths))
+    mask, sp, items, reported_pi = task
+    # items are (window_file, pair_id) pairs; retain distinct assembly pairs.
+    norm, seen = [], set()
+    for it in (items or []):
+        if isinstance(it, (tuple, list)):
+            path, pair_id = it[0], it[1]
+        else:
+            path, pair_id = it, "unspecified_pair"
+        path = str(path)
+        if path in seen:
+            continue
+        seen.add(path)
+        norm.append((path, str(pair_id)))
+    norm.sort()
     direction_rows = []
     pi_dirs = []
-    for path in paths:
+    for path, pair_id in norm:
         try:
             raw = _read_win(Path(path))
             core = _classify_core(raw)
             st = _spatial_stats(core)
             jk = _block_jackknife_check(core)
             st.update(jk)
-            st.update(mask=mask, species=sp, window_file=path)
+            st.update(mask=mask, species=sp, pair_id=pair_id, window_file=path)
             direction_rows.append(st)
             if np.isfinite(st["pi_core_dir"]):
                 pi_dirs.append(float(st["pi_core_dir"]))
         except Exception as exc:
-            direction_rows.append(dict(
-                mask=mask, species=sp, window_file=path,
-                spatial_status=f"read_error:{exc}", pi_core_dir=np.nan,
-                n_core_windows_total=0, n_core_windows_used=0,
-                core_aligned_total=0.0, core_sum_consistency_error=np.nan,
-                var_w=np.nan, wRw=np.nan, deff=np.nan, b_eff=np.nan,
-                se_dir=np.nan, relative_se_dir=np.nan, log10_var_dir=np.nan,
-                min_pair_count=0, block_jackknife_se=np.nan,
-                block_jackknife_error=0.0, n_core_blocks=0,
-                **{f"rho_lag{l}": np.nan for l in SPATIAL_LAGS},
-                **{f"pair_count_lag{l}": 0 for l in SPATIAL_LAGS}))
-    base = dict(mask=mask, species=sp, n_candidate_files=len(paths),
+            base = dict(mask=mask, species=sp, pair_id=pair_id, window_file=path,
+                        spatial_status=f"read_error:{exc}", pi_core_dir=np.nan,
+                        n_core_windows_total=0, n_core_windows_raw=0,
+                        n_core_windows_used=0, n_core_bins_used=0,
+                        core_aligned_total=0.0, core_sum_consistency_error=np.nan,
+                        var_w=np.nan, ind_var=np.nan, wRw=np.nan, deff=np.nan,
+                        b_eff=np.nan, se_dir=np.nan, relative_se_dir=np.nan,
+                        log10_var_dir=np.nan, min_pair_count=0,
+                        n_supported_lags=0, lag1_pair_fraction=np.nan,
+                        block_jackknife_se=np.nan, block_jackknife_error=0.0,
+                        n_core_blocks=0,
+                        **{f"pair_count_lag{l}": 0 for l in SPATIAL_LAGS})
+            for L in LAG_RANGES:
+                base.update({f"wRw_L{L}": np.nan, f"deff_L{L}": np.nan,
+                             f"b_eff_L{L}": np.nan, f"se_dir_L{L}": np.nan,
+                             f"relative_se_dir_L{L}": np.nan,
+                             f"log10_var_dir_L{L}": np.nan,
+                             f"var_hac_L{L}": np.nan})
+            direction_rows.append(base)
+    base = dict(mask=mask, species=sp, n_candidate_files=len(norm),
                 n_directions=len(direction_rows),
                 n_directions_estimable=len(pi_dirs),
                 reported_pi_total=float(reported_pi),
                 reconstructed_pi_total=float(np.mean(pi_dirs)) if pi_dirs else np.nan,
-                window_files="|".join(paths),
-                mapping_status="mapped" if paths else "unmapped")
+                window_files="|".join(p for p, _ in norm),
+                mapping_status="mapped" if norm else "unmapped")
     species = dict(base)
     if not pi_dirs:
         species.update(precision_status="no_estimable_directions",
                        reconstructed_abs_error=np.nan, n_directions_spatial_ok=0,
+                       n_pairs=0, n_pairs_spatial_any=0,
                        b_eff_min=np.nan, b_eff_mean=np.nan, deff_min=np.nan,
                        deff_mean=np.nan, se_within_component=np.nan,
-                       direction_se_component=np.nan, se_total=np.nan,
-                       relative_se_total=np.nan, log10_var_total=np.nan,
-                       log10_var_within=np.nan, log10_var_direction=np.nan,
-                       direction_range=np.nan, max_block_jackknife_error=0.0,
-                       max_core_sum_error=np.nan, min_core_pair_count=0)
-        return species, direction_rows
+                       direction_se_component=np.nan, between_pair_se_component=np.nan,
+                       se_total=np.nan, relative_se_total=np.nan,
+                       log10_var_total=np.nan, log10_var_within=np.nan,
+                       log10_var_direction=np.nan, log10_var_between_pair=np.nan,
+                       direction_range=np.nan,
+                       within_pair_direction_range_max=np.nan,
+                       max_block_jackknife_error=0.0,
+                       max_core_sum_error=np.nan, min_core_pair_count=0,
+                       pair_summary_json="[]")
+        return species, [], direction_rows
     p_mean = float(np.mean(pi_dirs))
     abs_err = abs(p_mean - float(reported_pi))
     estimable_rows = [r for r in direction_rows
@@ -233,33 +314,97 @@ def _species_window_task(task):
     else:
         status = "partial_spatial_support"
     species["precision_status"] = status
+    # Group by assembly accession pair. Reciprocal directions within a pair are
+    # technical repeats of one genome; distinct pair_ids are distinct assemblies.
+    pair_groups = {}
+    for r in estimable_rows:
+        pair_groups.setdefault(str(r.get("pair_id", "unspecified_pair")), []).append(r)
+    pair_rows = []
+    pair_means_all, pair_means_supported, pair_within_vars, pair_dir_vars = [], [], [], []
+    for pair_id, rows in sorted(pair_groups.items()):
+        pv = [float(r["pi_core_dir"]) for r in rows]
+        p_pair = float(np.mean(pv))
+        pair_means_all.append(p_pair)
+        ok_pair = [r for r in rows if r.get("spatial_status") == "ok"]
+        if ok_pair:
+            within_pair_var = float(max(float(r["se_dir"]) ** 2 for r in ok_pair))
+            pair_deff_min = float(min(float(r["deff"]) for r in ok_pair))
+            pair_b_eff_min = float(min(float(r["b_eff"]) for r in ok_pair))
+            pair_status = ("ok" if len(ok_pair) == len(rows)
+                           else "partial_spatial_support")
+            pair_means_supported.append(p_pair)
+            pair_within_vars.append(within_pair_var)
+        else:
+            within_pair_var = np.nan
+            pair_deff_min = np.nan
+            pair_b_eff_min = np.nan
+            pair_status = "insufficient_spatial_support"
+        direction_half = float((max(pv) - min(pv)) / 2.0) if len(pv) > 1 else 0.0
+        pair_dir_var = direction_half ** 2
+        pair_dir_vars.append(pair_dir_var)
+        pair_total = (within_pair_var + pair_dir_var
+                      if np.isfinite(within_pair_var) else np.nan)
+        pair_rows.append(dict(
+            mask=mask, species=sp, pair_id=pair_id,
+            n_directions=len(rows), n_directions_estimable=len(pv),
+            n_directions_spatial_ok=len(ok_pair),
+            pair_pi_total=p_pair,
+            within_pair_genomic_var=within_pair_var,
+            within_pair_genomic_se=(float(np.sqrt(within_pair_var))
+                                    if np.isfinite(within_pair_var) else np.nan),
+            within_pair_direction_half_range=direction_half,
+            within_pair_direction_var=pair_dir_var,
+            pair_total_proxy_var=pair_total,
+            pair_deff_min=pair_deff_min, pair_b_eff_min=pair_b_eff_min,
+            pair_precision_status=pair_status,
+            window_files="|".join(r["window_file"] for r in rows)))
+    species["n_pairs"] = int(len(pair_groups))
+    species["n_pairs_spatial_any"] = int(len(pair_within_vars))
+    species["pair_summary_json"] = json.dumps([
+        {"pair_id": pr["pair_id"], "pair_pi_total": pr["pair_pi_total"],
+         "within_pair_genomic_var": pr["within_pair_genomic_var"],
+         "within_pair_direction_half_range": pr["within_pair_direction_half_range"],
+         "pair_precision_status": pr["pair_precision_status"]}
+        for pr in pair_rows], sort_keys=True)
     if n_ok > 0:
         se_vals = np.array([float(r["se_dir"]) for r in ok_rows])
         # Reciprocal directions share the same genome; use the largest
         # supported direction variance (no D^-2 pseudoreplication reduction).
-        within_var = float(np.max(se_vals ** 2))
-        direction_se = float((np.max(pi_dirs) - np.min(pi_dirs)) / 2.0) if D > 1 else 0.0
-        direction_var = direction_se ** 2
-        se_total = float(np.sqrt(max(0.0, within_var + direction_var)))
+        within_var = float(max(pair_within_vars)) if pair_within_vars else float(np.max(se_vals ** 2))
+        # Reciprocal-direction component is within-pair only; do not conflate
+        # differences between distinct assembly pairs with direction error.
+        direction_var = float(max(pair_dir_vars)) if pair_dir_vars else 0.0
+        # Distinct assembly pairs are reported as a separate between-pair
+        # component. Use all estimable pair means (not only supported pairs),
+        # so unsupported pairs cannot hide known between-pair differences.
+        between_pair_var = (float(np.var(pair_means_all, ddof=1))
+                            if len(pair_means_all) >= 2 else 0.0)
+        proxy_var = within_var + direction_var + between_pair_var
+        se_total = float(np.sqrt(max(0.0, proxy_var)))
         species.update(
             b_eff_min=float(min(b_effs)), b_eff_mean=float(np.mean(b_effs)),
             deff_min=float(min(deffs)), deff_mean=float(np.mean(deffs)),
             se_within_component=float(np.sqrt(max(0.0, within_var))),
             direction_se_component=float(np.sqrt(max(0.0, direction_var))),
+            between_pair_se_component=float(np.sqrt(max(0.0, between_pair_var))),
             se_total=se_total,
             relative_se_total=float(se_total / p_mean) if p_mean > 0 else np.nan,
             log10_var_total=float((se_total / (p_mean * np.log(10.0))) ** 2) if p_mean > 0 else np.nan,
             log10_var_within=float((np.sqrt(max(0.0, within_var)) / (p_mean * np.log(10.0))) ** 2) if p_mean > 0 else np.nan,
             log10_var_direction=float((np.sqrt(max(0.0, direction_var)) / (p_mean * np.log(10.0))) ** 2) if p_mean > 0 else np.nan,
+            log10_var_between_pair=float((np.sqrt(max(0.0, between_pair_var)) / (p_mean * np.log(10.0))) ** 2) if p_mean > 0 else np.nan,
+            within_pair_direction_range_max=float(2.0 * np.sqrt(max(0.0, direction_var))),
         )
     else:
         species.update(b_eff_min=np.nan, b_eff_mean=np.nan, deff_min=np.nan,
                        deff_mean=np.nan, se_within_component=np.nan,
-                       direction_se_component=np.nan, se_total=np.nan,
+                       direction_se_component=np.nan,
+                       between_pair_se_component=np.nan, se_total=np.nan,
                        relative_se_total=np.nan, log10_var_total=np.nan,
-                       log10_var_within=np.nan, log10_var_direction=np.nan)
-    return species, direction_rows
-
+                       log10_var_within=np.nan, log10_var_direction=np.nan,
+                       log10_var_between_pair=np.nan,
+                       within_pair_direction_range_max=np.nan)
+    return species, pair_rows, direction_rows
 
 def _candidate_map(species_set, windows_dir: Path, qc: pd.DataFrame):
     files = {p.stem: str(p) for p in windows_dir.glob("*.win")}
@@ -268,14 +413,14 @@ def _candidate_map(species_set, windows_dir: Path, qc: pd.DataFrame):
         sp = row.species
         if sp not in out:
             continue
-        parts = str(row.pair_id).split("__")
+        pair_id = str(row.pair_id)
+        parts = pair_id.split("__")
         keys = ([f"{parts[0]}_vs_{parts[1]}", f"{parts[1]}_vs_{parts[0]}"]
-                if len(parts) == 2 else [str(row.pair_id).replace("__", "_vs_")])
+                if len(parts) == 2 else [pair_id.replace("__", "_vs_")])
         for key in keys:
-            if key in files and files[key] not in out[sp]:
-                out[sp].append(files[key])
+            if key in files and files[key] not in [x[0] for x in out[sp]]:
+                out[sp].append((files[key], pair_id))
     return out
-
 
 def _summarize_vector(x):
     x = np.asarray(x, float)
@@ -350,7 +495,7 @@ def _measurement_variance(primary_mask, precision, conc):
             continue
         obs_var = float(np.var(np.log10(sub.pi_total.to_numpy(float)), ddof=1))
         def collect(table):
-            vals_t, vals_w, vals_d = [], [], []
+            vals_t, vals_w, vals_d, vals_b, vals_proxy = [], [], [], [], []
             for sp in sub.species:
                 key = (r["mask"], sp)
                 if key in table.index:
@@ -359,15 +504,19 @@ def _measurement_variance(primary_mask, precision, conc):
                         vals_t.append(float(rowp["log10_var_total"]))
                         vals_w.append(float(rowp["log10_var_within"]))
                         vals_d.append(float(rowp["log10_var_direction"]))
-            return vals_t, vals_w, vals_d
-        ft, fw, fd = collect(full)
-        at, aw, ad = collect(anyp)
+                        vb = rowp.get("log10_var_between_pair", np.nan)
+                        vals_b.append(float(vb) if np.isfinite(vb) else 0.0)
+                        vals_proxy.append(float(rowp.get("log10_var_total", np.nan)))
+            return vals_t, vals_w, vals_d, vals_b
+        ft, fw, fd, fb = collect(full)
+        at, aw, ad, ab = collect(anyp)
         cov_full = len(ft) / len(sub)
         cov_any = len(at) / len(sub)
         mean_ft = float(np.mean(ft)) if ft else np.nan
         mean_at = float(np.mean(at)) if at else np.nan
         mean_aw = float(np.mean(aw)) if aw else np.nan
         mean_ad = float(np.mean(ad)) if ad else np.nan
+        mean_ab = float(np.mean(ab)) if ab else np.nan
         lat_full = (float(np.sqrt(max(0.0, obs_var - mean_ft)))
                     if ft and cov_full >= 0.70 else np.nan)
         lat_any = (float(np.sqrt(max(0.0, obs_var - mean_at)))
@@ -383,6 +532,7 @@ def _measurement_variance(primary_mask, precision, conc):
             mean_measurement_var_partial=mean_at,
             mean_measurement_var_partial_within=mean_aw,
             mean_measurement_var_partial_direction=mean_ad,
+            mean_measurement_var_partial_between_pair=mean_ab,
             latent_between_species_sd_partial=lat_any,
             exploratory=bool(len(sub) < 10)))
     return pd.DataFrame(rows)
@@ -575,8 +725,8 @@ def _precision_scaling(g, gc, species):
         d["ts_core"] = pd.to_numeric(d.ts_core, errors="coerce")
         models = [
             ("census", ["logNc"]),
-            ("census+maplength+mass+clade", ["logNc", "logAligned", "logMass", "clade"]),
-            ("census+maplength+mass+clade+mut_spectrum", ["logNc", "logAligned", "logMass", "clade", "ratio_core", "ts_core"]),
+            ("census+genome_length_proxy+mass+clade", ["logNc", "logAligned", "logMass", "clade"]),
+            ("census+genome_length_proxy+mass+clade+mut_spectrum", ["logNc", "logAligned", "logMass", "clade", "ratio_core", "ts_core"]),
         ]
         for response in ("log10_relative_se_total", "log10_b_eff_min"):
             d["resp"] = np.log10(d.relative_se_total if response.startswith("log10_relative") else d.b_eff_min)
@@ -614,8 +764,60 @@ def _precision_scaling(g, gc, species):
                 rows.append(dict(mask=mask, response=response, model=model_name,
                                  n=int(len(dd)), r2=float(r2),
                                  coefficients_json=json.dumps(coefs),
-                                 note="OLS diagnostic using species with precision_status=ok; mass/clade/genome length are proxies; no recombination maps or independent demographic histories available"))
+                                 note="OLS diagnostic using species with precision_status=ok and current-mask core-summary covariates; aligned length is a genome-length proxy, NOT genetic map length; mass/clade are proxies; no primary-panel recombination map or independent demographic/mutation calibration available"))
     return pd.DataFrame(rows)
+
+
+def _corrected_current_primary(g):
+    """Current-PAF frame with ALL current core-mask covariates populated.
+
+    plateau_joint.current_paf_primary replaces diversity but intentionally left
+    legacy aligned/ratio_core/ts_core columns for backward compatibility with
+    approved Stage 2-4 artifacts. Stage 1 v5 must not use those legacy values.
+    """
+    gc0 = s2.current_paf_primary(g)
+    cur = pd.read_csv(ROOT / "results/vgp500/v1/swdef_audit/current_core_mask_species_summary.tsv",
+                      sep="\t")
+    cur_cols = [c for c in cur.columns if c != "species"]
+    gc = gc0.drop(columns=[c for c in cur_cols if c in gc0.columns]).merge(
+        cur, on="species", how="left", validate="one_to_one")
+    # Preserve current diversity definition while replacing every overlapping
+    # genome-structure covariate with the current core-mask summary.
+    pi_current = pd.to_numeric(gc["pi_core"], errors="coerce")
+    assert np.allclose(pi_current.to_numpy(float), gc0["pi_total"].to_numpy(float),
+                       equal_nan=True, atol=1e-12, rtol=0), "current summary pi_core mismatch"
+    gc["pi_total"] = pi_current
+    gc["pi_co"] = pi_current / (1.0 + pd.to_numeric(gc["ratio_core"], errors="coerce"))
+    gc["pi_ch"] = gc["pi_total"] - gc["pi_co"]
+    return gc, gc0, cur
+
+
+def _phylogeny_input_and_run(g, gc):
+    """Write corrected primary input and invoke the R PGLS/PIC helper."""
+    def key_of(s):
+        parts = str(s).split()
+        return "_".join(x.lower() for x in parts[:2])
+    rows = []
+    for mask, df in (("legacy_primary", g), ("current_paf_matched", gc)):
+        for _, r in df.iterrows():
+            mass = pd.to_numeric(pd.Series([r.get("mass_g", np.nan)]), errors="coerce").iloc[0]
+            rows.append(dict(
+                mask=mask, species=r["species"], key=key_of(r["species"]),
+                logPi=float(np.log10(r["pi_total"])) if r["pi_total"] > 0 else np.nan,
+                logNc=float(np.log10(r["nc"])) if r["nc"] > 0 else np.nan,
+                logMass=float(np.log10(mass)) if pd.notna(mass) and mass > 0 else np.nan,
+                clade=str(r.get("clade", "")),
+                high=int(float(r["nc"]) >= 1e9), nc=float(r["nc"])))
+    inp = OUT / "stage1_phylogeny_input.tsv"
+    pd.DataFrame(rows).to_csv(inp, sep="\t", index=False)
+    tree = ROOT / "results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk"
+    sens = OUT / "stage1_phylogeny_sensitivity.tsv"
+    pic = OUT / "stage1_phylogeny_high_pic.tsv"
+    subprocess.run(
+        ["Rscript", "--vanilla", str(ROOT / "analysis" / "plateau_effective_phylogeny.R"),
+         str(inp), str(tree), str(sens), str(pic)],
+        check=True, cwd=str(ROOT))
+    return inp, sens, pic
 
 
 def _rejection_scope(null, hc):
@@ -626,7 +828,7 @@ def _rejection_scope(null, hc):
     b_cur = boot[(boot["mask"] == "current_paf_matched") & (boot["split"] == "full_sample")].iloc[0]
     rows = [
         dict(claim="empirical high-census concentration and common upper edge",
-             source="Stage 1 v4 / Stage 3 / Stage 4 descriptive data",
+             source="Stage 1 v5 / Stage 3 / Stage 4 descriptive data",
              evidence=(f"Primary census rows n=256 legacy / n=255 current; Nc>=1e9: 9 legacy, 9 current; "
                        f"Nc>=1e10: 5 legacy, 5 current; concentration and null diagnostics in stage1 outputs; "
                        "sample maximum treated only descriptively"),
@@ -648,7 +850,7 @@ def _rejection_scope(null, hc):
                        "coverage leave exact asymptote and variance law unidentified; prior rejections constrain specific models"),
              classification="not_identified"),
         dict(claim="biological or causal mechanism",
-             source="Stage 3/4 model-relative diagnostics and Stage 1 v3",
+             source="Stage 3/4 model-relative diagnostics and Stage 1 v5 phylogenetic/covariate sensitivities",
              evidence=("observational covariance, clade/covariate proxies and empirical lower-census trend are not an independent "
                        "mutation/demography/phylogenetic mechanism test; model-relative attribution only"),
              classification="not_identified"),
@@ -660,10 +862,59 @@ def _rejection_scope(null, hc):
     return pd.DataFrame(rows)
 
 
+def _psd_check_largest_sequence(path: str, L: int = PRIMARY_LAG_MAX) -> dict:
+    """Numerically check PSD of the weighted Bartlett kernel on the largest sequence."""
+    try:
+        d = _read_win(Path(path))
+        core = _classify_core(d)
+        d = core[core["aligned"] > 0].copy()
+        if len(d) == 0:
+            return dict(n_bins_largest=0, n_sequences=0,
+                        psd_min_eigen=np.nan, psd_pass=False)
+        d["bin"] = np.floor(d["start"].to_numpy(float) / 1_000_000.0).astype(np.int64)
+        a = d.groupby(["seq", "bin"], as_index=False)[["aligned", "mm"]].sum()
+        a = a[a["aligned"] > 0].copy()
+        if len(a) == 0:
+            return dict(n_bins_largest=0, n_sequences=0,
+                        psd_min_eigen=np.nan, psd_pass=False)
+        counts = a.groupby("seq").size()
+        seq = counts.idxmax()
+        q = a[a["seq"] == seq].sort_values("bin")
+        bins = q["bin"].to_numpy(float)
+        w = q["aligned"].to_numpy(float) / float(a["aligned"].sum())
+        diff = np.abs(bins[:, None] - bins[None, :])
+        kern = np.where(diff <= L, 1.0 - diff / (L + 1.0), 0.0)
+        K = kern * np.outer(w, w)
+        eig = np.linalg.eigvalsh(K)
+        min_eig = float(np.min(eig))
+        return dict(n_bins_largest=int(len(q)),
+                    n_sequences=int(a["seq"].nunique()),
+                    psd_min_eigen=min_eig,
+                    psd_pass=bool(min_eig >= -1e-10))
+    except Exception as exc:
+        return dict(n_bins_largest=0, n_sequences=0,
+                    psd_min_eigen=np.nan, psd_pass=False,
+                    error=str(exc))
+
+
 def main():
     design = json.loads((OUT / "stage1_design.json").read_text())
-    g = s1.load_primary(); gc = s2.current_paf_primary(g)
+    g = s1.load_primary()
+    gc, gc0, cur = _corrected_current_primary(g)
     primary = {"legacy_primary": g, "current_paf_matched": gc}
+    # Covariate audit: compare corrected current values against legacy values.
+    legacy_map = gc0.set_index("species")
+    cur_map = cur.set_index("species")
+    audit = pd.DataFrame({"species": gc["species"].to_numpy()})
+    for c in ["aligned", "n_win", "ratio_core", "ts_core", "f_core", "f_fringe", "f_junk"]:
+        audit[f"legacy_{c}"] = pd.to_numeric(
+            legacy_map.loc[gc["species"], c].to_numpy(), errors="coerce")
+        audit[f"current_{c}"] = pd.to_numeric(
+            cur_map.loc[gc["species"], c].to_numpy(), errors="coerce")
+    for c in ["aligned", "ratio_core", "ts_core"]:
+        audit[f"diff_{c}"] = ~np.isclose(audit[f"legacy_{c}"], audit[f"current_{c}"],
+                                         equal_nan=True, rtol=0, atol=1e-15)
+    audit["diff_any"] = audit[["diff_aligned", "diff_ratio_core", "diff_ts_core"]].any(axis=1)
     qc = pd.read_csv(ROOT / "results/vgp500/v1/pi_per_pair_qc.tsv", sep="\t")
     # 1. Core direction-averaged precision tasks.
     tasks = []
@@ -678,12 +929,34 @@ def main():
     with ProcessPoolExecutor(max_workers=N_WORKERS) as ex:
         parts = list(ex.map(_species_window_task, tasks))
     species_rows = [p[0] for p in parts]
-    direction_rows = [r for p in parts for r in p[1]]
+    pair_rows = [r for p in parts for r in p[1]]
+    direction_rows = [r for p in parts for r in p[2]]
     species = pd.DataFrame(species_rows)
+    pairs = pd.DataFrame(pair_rows)
     directions = pd.DataFrame(direction_rows)
     species.to_csv(OUT / "stage1_window_mapping_coverage.tsv", sep="\t", index=False)
     species.to_csv(OUT / "stage1_window_precision.tsv", sep="\t", index=False)
+    pairs.to_csv(OUT / "stage1_window_pair_precision.tsv", sep="\t", index=False)
     directions.to_csv(OUT / "stage1_window_direction_precision.tsv", sep="\t", index=False)
+    # Long-format lag-range sensitivity (L=5,10,20 Mb).
+    lag_rows = []
+    for L in LAG_RANGES:
+        for _, r in directions.iterrows():
+            lag_rows.append(dict(
+                mask=r["mask"], species=r["species"], pair_id=r["pair_id"],
+                window_file=r["window_file"], lag_max_mb=int(L),
+                spatial_status=r["spatial_status"],
+                n_core_bins_used=r.get("n_core_bins_used", np.nan),
+                n_supported_lags=r.get("n_supported_lags", np.nan),
+                lag1_pair_fraction=r.get("lag1_pair_fraction", np.nan),
+                var_hac=r.get(f"var_hac_L{L}", np.nan),
+                deff=r.get(f"deff_L{L}", np.nan),
+                b_eff=r.get(f"b_eff_L{L}", np.nan),
+                se_dir=r.get(f"se_dir_L{L}", np.nan),
+                relative_se_dir=r.get(f"relative_se_dir_L{L}", np.nan),
+                log10_var_dir=r.get(f"log10_var_dir_L{L}", np.nan)))
+    lag_sens = pd.DataFrame(lag_rows)
+    lag_sens.to_csv(OUT / "stage1_window_lag_sensitivity.tsv", sep="\t", index=False)
     # 2. Concentration summaries.
     conc_rows = []
     for mask, df in primary.items():
@@ -703,6 +976,7 @@ def main():
                 log10_pi_total=float(np.log10(r.pi_total)),
                 n_directions=int(p["n_directions"]),
                 n_directions_estimable=int(p["n_directions_estimable"]),
+                n_pairs=int(p.get("n_pairs", 0)),
                 reconstructed_pi_total=float(p["reconstructed_pi_total"]),
                 reconstructed_abs_error=float(p["reconstructed_abs_error"]),
                 precision_status=p["precision_status"],
@@ -716,11 +990,47 @@ def main():
                 log10_var_total=float(p["log10_var_total"]) if np.isfinite(p["log10_var_total"]) else np.nan,
                 log10_var_within=float(p["log10_var_within"]) if np.isfinite(p["log10_var_within"]) else np.nan,
                 log10_var_direction=float(p["log10_var_direction"]) if np.isfinite(p["log10_var_direction"]) else np.nan,
+                log10_var_between_pair=float(p["log10_var_between_pair"]) if np.isfinite(p["log10_var_between_pair"]) else np.nan,
                 direction_range=float(p["direction_range"]) if np.isfinite(p["direction_range"]) else np.nan,
+                within_pair_direction_range_max=float(p["within_pair_direction_range_max"]) if np.isfinite(p["within_pair_direction_range_max"]) else np.nan,
+                between_pair_se_component=float(p["between_pair_se_component"]) if np.isfinite(p["between_pair_se_component"]) else np.nan,
                 window_files=p["window_files"]))
     hc = pd.DataFrame(hc_rows)
     hc.to_csv(OUT / "stage1_high_census_taxa.tsv", sep="\t", index=False)
-    # 4. Measurement variance, null calibration, clade and covariate sensitivity.
+    # PSD numerical check on the largest core sequence of every supported
+    # high-census direction.
+    high_keys = set(zip(hc["mask"], hc["species"]))
+    high_dirs = directions[directions.apply(
+        lambda r: (r["mask"], r["species"]) in high_keys, axis=1)
+        & (directions["spatial_status"] == "ok")].copy()
+    psd_rows = []
+    for _, r in high_dirs.iterrows():
+        pc = _psd_check_largest_sequence(r["window_file"], PRIMARY_LAG_MAX)
+        psd_rows.append(dict(mask=r["mask"], species=r["species"],
+                             pair_id=r["pair_id"], window_file=r["window_file"],
+                             n_bins_largest=pc["n_bins_largest"],
+                             n_sequences=pc["n_sequences"],
+                             psd_min_eigen=pc["psd_min_eigen"],
+                             psd_pass=pc["psd_pass"]))
+    psd_df = pd.DataFrame(psd_rows)
+    psd_df.to_csv(OUT / "stage1_spatial_psd_checks.tsv", sep="\t", index=False)
+    # Complete-case covariate audit after species precision is known.
+    cur_prec = species[species["mask"] == "current_paf_matched"][["species", "precision_status"]]
+    audit = audit.merge(cur_prec, on="species", how="left")
+    for c in ["aligned", "ratio_core", "ts_core", "n_win", "f_core", "f_fringe", "f_junk"]:
+        audit[f"current_{c}_matches_summary"] = np.isclose(
+            audit[f"current_{c}"], pd.to_numeric(cur_map.loc[audit["species"], c].to_numpy(),
+                                                errors="coerce"),
+            equal_nan=True, rtol=0, atol=1e-15)
+    mass_map = gc.set_index("species")["mass_g"]
+    audit["complete_case_precision_ok"] = (
+        (audit["precision_status"] == "ok")
+        & np.isfinite(pd.to_numeric(audit["current_aligned"], errors="coerce"))
+        & np.isfinite(pd.to_numeric(audit["current_ratio_core"], errors="coerce"))
+        & np.isfinite(pd.to_numeric(audit["current_ts_core"], errors="coerce"))
+        & np.isfinite(pd.to_numeric(mass_map.loc[audit["species"]].to_numpy(), errors="coerce")))
+    audit.to_csv(OUT / "stage1_current_covariate_audit.tsv", sep="\t", index=False)
+    # 4. Measurement variance, null calibration, clade, covariate, precision scaling.
     combo = pd.concat([g.assign(mask="legacy_primary"), gc.assign(mask="current_paf_matched")], ignore_index=True)
     measure = _measurement_variance(combo, species, conc)
     measure.to_csv(OUT / "stage1_measurement_variance.tsv", sep="\t", index=False)
@@ -732,10 +1042,46 @@ def main():
     covar.to_csv(OUT / "stage1_covariate_sensitivity.tsv", sep="\t", index=False)
     pscale = _precision_scaling(g, gc, species)
     pscale.to_csv(OUT / "stage1_precision_scaling.tsv", sep="\t", index=False)
+    # 5. Phylogenetic PGLS and high-census PIC sensitivity.
+    phylo_in, phylo_sens_path, phylo_pic_path = _phylogeny_input_and_run(g, gc)
+    phylo_sens = pd.read_csv(phylo_sens_path, sep="\t")
+    phylo_pic = pd.read_csv(phylo_pic_path, sep="\t")
     rejection = _rejection_scope(null, hc)
     rejection.to_csv(OUT / "stage1_rejection_scope.tsv", sep="\t", index=False)
-    # 5. Validation summary.
+    # 6. Validation summary.
     ok_dir = directions[directions["spatial_status"] == "ok"]
+    cov_complete = audit[audit["complete_case_precision_ok"]]
+    cov_diff_complete = int(cov_complete["diff_any"].sum())
+    cov_current_ok = bool(all(
+        audit[f"current_{c}_matches_summary"].all()
+        for c in ["aligned", "ratio_core", "ts_core", "n_win", "f_core", "f_fringe", "f_junk"]))
+    psd_checked = int(len(psd_df))
+    psd_min_eig = float(psd_df["psd_min_eigen"].min()) if psd_checked else np.nan
+    psd_pass = bool(psd_checked > 0 and psd_df["psd_pass"].all())
+    lag_checks = {}
+    for L in LAG_RANGES:
+        vals = high_dirs[f"deff_L{L}"].dropna()
+        bvals = high_dirs[f"b_eff_L{L}"].dropna()
+        vvals = high_dirs[f"var_hac_L{L}"].dropna()
+        lag_checks[f"min_deff_L{L}"] = float(vals.min()) if len(vals) else np.nan
+        lag_checks[f"max_deff_L{L}"] = float(vals.max()) if len(vals) else np.nan
+        lag_checks[f"min_b_eff_L{L}"] = float(bvals.min()) if len(bvals) else np.nan
+        lag_checks[f"min_var_hac_L{L}"] = float(vvals.min()) if len(vvals) else np.nan
+    lag_ok = bool(
+        all(np.isfinite(lag_checks[f"min_deff_L{L}"]) and
+            lag_checks[f"min_deff_L{L}"] > 0 and
+            lag_checks[f"min_b_eff_L{L}"] > 0 and
+            lag_checks[f"min_var_hac_L{L}"] >= 0
+            for L in LAG_RANGES) and
+        len(high_dirs) > 0 and
+        np.all(high_dirs[[f"deff_L{L}" for L in LAG_RANGES]].notna().all(axis=1)))
+    multi_pair_n = int((species["n_pairs"] > 1).sum())
+    phylo_high_n = int(phylo_sens.loc[phylo_sens["model"] == "logPi ~ logNc", "n_high"].min()) if len(phylo_sens) else 0
+    phylo_pic_n = int(phylo_pic["n_high_taxa"].min()) if len(phylo_pic) else 0
+    phylo_ok = bool(len(phylo_sens) >= 4 and len(phylo_pic) >= 2 and
+                    phylo_high_n == 9 and phylo_pic_n == 9 and
+                    phylo_sens[["low_resid_sd", "high_resid_sd"]].notna().all().all() and
+                    phylo_pic[["pic_slope_logNc", "pic_resid_sd"]].notna().all().all())
     val = dict(
         n_primary_legacy=len(g), n_primary_current=len(gc),
         n_species_rows=len(species),
@@ -746,6 +1092,9 @@ def main():
         precision_status_counts=species["precision_status"].value_counts().to_dict(),
         direction_rows=len(directions),
         direction_spatial_ok=int(len(ok_dir)),
+        pair_rows=len(pairs),
+        multi_pair_species_rows=multi_pair_n,
+        multi_pair_unique_species=int(species.loc[species["n_pairs"] > 1, "species"].nunique()),
         max_reconstructed_pi_abs_error=float(species["reconstructed_abs_error"].max(skipna=True)),
         max_core_sum_consistency_error=float(directions["core_sum_consistency_error"].max(skipna=True)),
         max_block_jackknife_error=float(directions["block_jackknife_error"].max(skipna=True)),
@@ -770,6 +1119,18 @@ def main():
         null_rows=len(null),
         clade_rows=len(clade),
         covariate_rows=len(covar),
+        current_covariate_audit_rows=len(audit),
+        current_covariate_complete_cases=int(len(cov_complete)),
+        current_covariate_complete_cases_differing_from_legacy=cov_diff_complete,
+        current_covariate_all_match_current_summary=cov_current_ok,
+        psd_high_census_checked=psd_checked,
+        psd_high_census_min_eigen=psd_min_eig,
+        psd_high_census_pass=psd_pass,
+        high_census_lag_sensitivity=lag_checks,
+        phylogeny_sensitivity_rows=len(phylo_sens),
+        phylogeny_pic_rows=len(phylo_pic),
+        phylogeny_high_taxa_matched=phylo_high_n,
+        phylogeny_pic_high_taxa=phylo_pic_n,
         rejection_scope_rows=len(rejection),
     )
     val["passes"] = dict(
@@ -782,12 +1143,19 @@ def main():
                        val["max_block_jackknife_error"] <= 1e-12),
         spatial_support_high_census=bool(val["high_census_precision_any"] == len(hc) and val["high_census_rows"] > 0),
         spatial_full_support_high_census=bool(val["high_census_precision_ok"] > 0),
+        spatial_psd=bool(val["psd_high_census_pass"]),
+        lag_range_sensitivity=bool(lag_ok),
         measurement_complete=bool(val["measurement_includes_open_ended"] and val["measurement_rows"] > 0),
         null_valid=bool(len(null) > 0 and null["p_le_empirical_trend"].dropna().between(0, 1).all()),
         effective_count_bound=bool(np.isfinite(val["max_b_eff_bound_error"]) and
                                    val["max_b_eff_bound_error"] <= 1e-12 and
                                    not np.any(directions.loc[directions["spatial_status"] != "ok", "b_eff"].notna())),
         clade_covariate_complete=bool(len(clade) > 0 and len(covar) > 0),
+        current_covariates=bool(cov_current_ok and val["current_covariate_audit_rows"] > 0 and
+                                val["current_covariate_complete_cases"] > 0 and
+                                val["current_covariate_complete_cases_differing_from_legacy"] > 0),
+        multi_pair_components=bool(len(pairs) > 0 and multi_pair_n > 0),
+        phylogeny_complete=bool(phylo_ok),
         precision_scaling_complete=bool(len(pscale) > 0 and "n" in pscale.columns),
     )
     (OUT / "stage1_validation.json").write_text(json.dumps(val, indent=2))
