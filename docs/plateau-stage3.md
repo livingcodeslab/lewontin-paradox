@@ -6,26 +6,22 @@ tags and public deposits remain unchanged.
 
 ## 1. Question and relation to the audited stages
 
-Stage 2 reported three linked difficulties. First, the fitted cap scale `A`
-varied strongly across simulation seeds and was often selected at the upper
-bound, or as `infinity`, even when the training loss changed little. Second,
-the joint non-saturating model under-covered and lost badly on the
-GC-conserving component `pi_co` for `Nc >= 1e7` (q90/q95 coverage
-`0.651/0.789`; pinball loss `36.5%`/`54.2%` above Stage 1 growth). Third, the
-matched cap improved held-out loss mainly in support and did not improve
-census-threshold extrapolations. Stage 1 had already found that a predictive
-requirement for a cap was not established and that calibration was poor in
-the high-census tail.
+Stage 2 reported three linked difficulties: the fitted cap scale `A` varied
+across simulation seeds and was often selected at the upper bound or as
+infinity; the joint non-saturating model under-covered and lost badly on the
+GC-conserving component `pi_co` for `Nc >= 1e7`; and the matched cap improved
+held-out loss mainly in support, not in census-threshold extrapolations.
+Stage 1 had already found that a predictive requirement for a cap was not
+established and that calibration was poor in the high-census tail.
 
-Stage 3 asks whether these failures are numerical, arising from the finite
-deterministic draw sample used in Stage 2, or structural, arising from the
-assumptions used to extrapolate beyond the training census range. To separate
-them, it (i) replaces the Stage 2 draw approximation with deterministic
-quantiles of the same bivariate-normal model, (ii) profiles training loss in
-the cap strength `k = 1/A` with fitted and bootstrapped nuisance parameters,
-and (iii) applies a fixed two-by-two perturbation of the two spread functions
-beyond each training set's upper census boundary. The perturbation diagnostic
-is a sensitivity analysis, not a biological identification test.
+Stage 3 asks whether these failures are numerical, from the finite
+2048-draw sample used in Stage 2, or structural, from assumptions used to
+extrapolate beyond the training census range. It replaces the draw
+approximation with deterministic quantiles of the same bivariate-normal
+model, profiles the **audited Stage 2 six-quantile training objective** in
+`k = 1/A`, quantifies sampling uncertainty by training-only bootstrap with
+nuisance-parameter re-estimation, and applies a fixed two-by-two perturbation
+of the two spread functions beyond each training set's upper census boundary.
 
 ## 2. Deterministic quantile derivation
 
@@ -42,7 +38,7 @@ observables are exact transformations of the same draw:
 
 ### Total quantiles
 
-Because `Y/(1+kY)` is strictly increasing in `Y`, the total quantile is
+Because `Y/(1+kY)` is strictly increasing in `Y`,
 
 `Q_T(tau) = Y_tau / (1 + k Y_tau)`, with
 `Y_tau = 10^{a_T + b_T x + sigma_T(x) Phi^{-1}(tau)}`.
@@ -50,253 +46,263 @@ Because `Y/(1+kY)` is strictly increasing in `Y`, the total quantile is
 ### Component CDFs by conditioning on `Z_p`
 
 Condition on `Z_p = z`. Then `p(z) = sigmoid(a_p + b_p x + sigma_p(x) z)` is
-deterministic, and, because `(Z_T, Z_p)` is bivariate normal,
+deterministic, and `Z_T | Z_p=z ~ N(rho z, 1 - rho^2)`, so
 
-`Z_T | Z_p=z ~ N(rho z, 1 - rho^2)`,
 `log10 Y | Z_p=z ~ N(a_T + b_T x + sigma_T(x) rho z, sigma_T(x)^2 (1 - rho^2))`.
 
 Define `r(z) = p(z)` for `pi_ch` and `r(z) = 1 - p(z)` for `pi_co`. For
-`c > 0`, `P(r(z) Q(Y) <= c | Z_p=z)` is the probability that `Q(Y) <= c/r(z)`.
-Since `Q(Y) = Y/(1+kY)` increases from `0` to `1/k`, the conditional
-probability is zero if `r(z) <= 0`; it is one if `k > 0` and
-`r(z) <= k c`; otherwise it is
+`c > 0`, `P(r(z) Q(Y) <= c | Z_p=z)` is zero if `r(z) <= 0`; it is one if
+`k > 0` and `r(z) <= k c`; otherwise it equals
 
 `Phi((log10 Y_t - a_T - b_T x - sigma_T(x) rho z) /
 (sigma_T(x) sqrt(1-rho^2)))`,
 
-where
-
-`Y_t = c / r(z)` if `k = 0`, and `Y_t = c / (r(z) - k c)` if `k > 0`.
-
-The component CDF is therefore
+where `Y_t = c / r(z)` if `k = 0` and `Y_t = c / (r(z) - k c)` if `k > 0`.
+The component CDF is
 
 `F_C(c) = integral_{-inf}^{inf} phi(z) P(C <= c | Z_p=z) dz`.
 
 Component quantiles solve `F_C(c) = tau` by bisection with the analytic total
-quantile as an exact upper bound. This construction makes the total,
-GC-changing and GC-conserving predictions coherent by definition; at `k = 0`
-the component quantiles must nest inside the total quantile and at
-`k = 1e-10` they must approach the uncapped result.
+quantile as an upper bound.
 
-### Deterministic numerical evaluation
+### Deterministic numerical evaluation and validation
 
-The Stage 2 simulation seed sensitivity could be a finite-draw artifact: 2048
-draws make high-tail quantiles and near-tied caps noisy. The deterministic
-integration uses two fixed rules, chosen and frozen before the final profiles:
+The component CDF uses a fixed hybrid rule, frozen in
+`analysis/plateau_stage3/stage3_design.json` before the final profiles:
 
-* for `k < 100`, Gauss-Hermite quadrature in `Z_p` (production 40 nodes);
-* for `k >= 100`, a transition-centred composite Gauss-Legendre rule in
-  `Z_p` (four panels, 48 nodes per panel, analytic normal tails at `|z| > 10`),
-  because the conditional probability can become a narrow step when `Y` is
-  strongly capped.
+* Gauss-Hermite orders 48 (production) and 80 (convergence guard), with the
+  order-80 value accepted when `|F_80 - F_48| <= 1e-7`;
+* any element failing the guard is recomputed by a multi-panel Gauss-Legendre
+  rule (order 8 production) that splits at the saturation boundary and at all
+  detected 50% conditional-probability transitions, so non-monotone cases
+  such as negative `rho` and high caps are handled without a single-transition
+  assumption;
+* for `k >= 1000` the robust rule is always used (the low-order Gauss-Hermite
+  rules can agree accidentally while both being wrong at extreme caps);
+* the reference audit uses GH orders 80/128, a `1e-10` guard and robust order
+  16; bisection uses 26 iterations; the frozen relative tolerance is `5e-4`.
 
-The convergence audit compares orders `16, 24, 32, 40, 48, 64, 96` against an
-order-96 reference at `k = 0, 1, 50, 100, 1000, 10000`; the frozen relative
-tolerance is `5e-4`. Bisection uses 28 iterations and the total quantile is
-the nested upper bound. The frozen protocol is in
-`analysis/plateau_stage3/stage3_design.json`.
+Multi-fit validation (`stage3_numerical_convergence.tsv`) covers full legacy,
+full current-PAF, current-PAF Greenspoon holdout and legacy `Nc >= 1e7`
+training sets at `k = 0, 50, 100, 1000, 10000` and all six loss quantiles.
+The production maximum relative error is `1.78e-6`; the current-PAF
+Greenspoon *Coregonus lavaretus* `k=100`, `pi_ch` q95 case that exposed the
+earlier single-transition failure now has direct SciPy-quadrature CDF error
+`1.09e-9`. Across the full-sample quantile table, direct quadrature checks
+have maximum absolute CDF error `3.64e-7` at `k=0/1000` for Electrona,
+Coregonus and Natator (`stage3_direct_quadrature_checks.tsv`). At `k=0` the
+analytic total quantile equals the reported total exactly, component
+quantiles are nonnegative and no component quantile exceeds the total
+quantile at `k=0`; at `k=1e-10` the maximum relative change is `2.95e-12`.
+The convergence audit is also run over all 30 fitted training sets at
+`k = 50, 100, 1000, 10000` in
+`stage3_numerical_convergence_all_fits.tsv` (360 rows; maximum relative
+difference `2.50e-6`).
 
-## 3. Frozen training-loss and extrapolation rules
+## 3. Frozen objectives and sensitivity rules
 
-The training-loss profile uses the exact Stage 2 fitted parameters and `rho`
-and varies `k` over `{0, 1e-4, ..., 1e4}` for every fitted holdout and full
-sample model. The bootstrap resamples training taxa with replacement (40
-replicates, seed `20261231`) within the four primary full/high-census fits,
-refits both marginal location-scale models and `rho`, and repeats the profile.
-A cap is numerically resolved only if the production integration is converged
-and the loss minimum is stable; it is statistically identified only if finite
-`k` is selected consistently across resamples and held-out splits/masks with
-calibrated predictive gains. Numerical resolution and statistical
-identifiability are reported separately.
+All profiles, bootstrap replicates, seed reconciliation and census
+sensitivities use the **audited Stage 2 six-quantile grid**
+`[0.10, 0.25, 0.50, 0.75, 0.90, 0.95]` and the same mean component pinball
+loss as `joint_loss_for_draws`. (An earlier prototype using only q90/q95 was
+rejected because it changed the near-optimal cap sets relative to the audited
+Stage 2 objective.)
 
-For the uncapped growth model (`k = 0`), each training fold defines
+The fixed-parameter profile varies `k` over `{0, 1e-4, ..., 1e4}` for every
+fitted holdout and full-sample model. The bootstrap resamples training taxa
+with replacement (40 replicates, seed `20261231`) within the four primary
+fits, refits both marginal location-scale models and `rho`, and repeats the
+profile. Near-optimal sets use the frozen 1% relative loss tolerance.
+Numerical resolution (convergence of the quantile CDF) and statistical
+identifiability (stable finite `k` across resamples, splits and masks) are
+reported separately.
+
+For the uncapped growth model (`k=0`), each training fold defines
 `x_max = max(log10(Nc_train)) - 7`. For held-out taxa with `x > x_max`, the
-spread functions are independently either continued (`sigma(x)`) or held at
-`sigma(x_max)`: `continue_continue`, `hold_T` (hold `sigma_T`, continue
-`sigma_p`), `hold_p`, and `hold_both`. All location trends and `rho` are held
-fixed. `unchanged` is the unperturbed growth model and serves as the
-in-support negative control: by construction every perturbation must leave
-predictions for `x <= x_max` exactly unchanged. Perturbations are fixed a
-priori and are never selected using held-out outcomes. Results are separated
-into `all`, `in_support`, `extrapolating`, and `Nc >= 1e7` regions, with
-component-specific q90/q95 pinball loss and both unweighted and
-observation-weighted coverage, and compared against the audited Stage 1
-per-component growth/cap and Stage 2 joint growth/cap baselines.
+spread functions are independently continued or held at `sigma(x_max)`:
+`continue_continue`, `hold_T` (hold `sigma_T`, continue `sigma_p`),
+`hold_p`, and `hold_both`; location trends and `rho` remain fixed.
+`unchanged` is the unperturbed growth model and the in-support negative
+control. Perturbations are fixed a priori and are never selected by held-out
+outcomes. Results are separated into `all`, `in_support`, `extrapolating` and
+`Nc >= 1e7` regions, with component-specific q90/q95 pinball loss and both
+unweighted and observation-weighted coverage, compared against Stage 1
+per-component growth/cap and Stage 2 joint growth/cap. Deterministic held-out
+scores for uncapped growth and fitted caps are also computed in
+`stage3_deterministic_heldout_*.tsv`.
+
+The 89-interval sensitivity substitutes the documented point/low/high census
+values into the 89 interval taxa before evaluating the endpoint-fitted models
+(`stage3_interval_sensitivity.tsv`), and the four audited cutoff fits are
+evaluated on their corresponding `Nc >= cutoff` subsets
+(`stage3_cutoff_sensitivity.tsv`).
 
 ## 4. Results
 
-### 4.1 Numerical validation and deterministic quantiles
+### 4.1 Deterministic profiles and seed reconciliation
 
-The frozen convergence audit compares orders 16--96 against order 96 on the
-full legacy fit for both quadrature branches. Production relative errors are
-at most `1.11e-4` (at `k=1000`, `pi_co`, adaptive branch), below the frozen
-`5e-4` tolerance; the maximum error in the low-cap Gauss--Hermite branch is
-`1.9e-6` (`k=50`, `pi_co`). At `k=0` the analytic total quantile equals the
-reported total exactly; all component quantiles are nonnegative, no component
-quantile exceeds the total quantile at `k=0`, and all quantiles are
-nondecreasing. Changing `k` from 0 to `1e-10` changes every reported quantile
-by at most `2.95e-12` relative. Representative full-legacy component
-quantiles at `k=0` are `pi_ch` `0.004542/0.006949` and `pi_co`
-`0.000891/0.001361` at q90/q95 (`pi_total` `0.005433/0.008307`).
+On the six-quantile objective, the 1% near-optimal set includes `k=0` in
+**30/30 fits** (15/15 legacy and 15/15 current-PAF). Best grid `k` is 0 for
+only one legacy fit (`screened_flag0`, where `A=infinity`); other best values
+are 1, 2, 5 or 10, with median 5 in both masks. The best finite-cap gain over
+`k=0` is small: median `-0.35%` for legacy (range `-0.79%` to `0%`) and
+`-0.17%` for current-PAF (`-0.51%` to `-6e-9%`). At the total-loss-optimal
+`k`, `pi_ch` loss never worsens (median `-0.42%`), whereas `pi_co` loss
+worsens in 29/30 fits (median `+0.40%`); the full legacy loss moves from
+`0.00044115` at `k=0` to `0.00043951` at `k=10` while `pi_co` loss rises
+from `0.00012984` to `0.00013209`. The current-PAF full fit moves from
+`0.00046064` to `0.00045976` (`k=5`); its `pi_co` loss also rises. Thus the
+cap gain is modest and component-incoherent even under the corrected
+six-quantile objective.
 
-### 4.2 Fixed-parameter profiles and seed reconciliation
+Seed reconciliation now compares like objectives: deterministic relative
+changes are smooth across the five simulation-derived `A_hat` values and are
+of the same sign and scale as the Stage 2 draw-based changes: full legacy
+`-0.40%` to `-0.42%` (simulation `-0.29%` to `-0.54%`), full current-PAF
+`-0.18%` to `-0.19%` (simulation `-0.08%` to `-0.32%`), and legacy
+`Nc >= 1e7` `-0.001%` to `-0.043%` (simulation `-0.0001%` to `-0.125%`).
+Simulation-seed roughness is therefore numerical, but the finite-cap
+preference remains weak and split-dependent.
 
-With Stage 2 marginal estimates and `rho` held fixed, training loss over the
-frozen `k` grid selects a finite cap for all 30 fitted models: best `k` is 2
-(1 legacy, 2 current-PAF fits), 5 (3 legacy, 5 current), or 10 (11 legacy, 8
-current). Best finite-cap improvement relative to `k=0` is modest: median
-`-1.71%` for legacy fits (range `-2.73%` to `-0.03%`) and `-1.12%` for
-current-PAF fits (`-2.64%` to `-0.04%`). The 1% near-optimal band includes
-`k=0` in only 10/30 fits (3/15 legacy, 7/15 current-PAF); the median
-near-optimal lower bound is `k=5` for legacy and `k=0.5` for current-PAF.
-For the full legacy fit the best grid point is `k=10` (`A=0.1`), with loss
-`0.000339` versus `0.000345` at `k=0`; for the full current-PAF fit the
-corresponding values are `0.000349` versus `0.000353`. The improvement is
-component-specific: for full legacy, `pi_ch` loss falls from `0.000415` to
-`0.000402` and `pi_total` from `0.000512` to `0.000503`, while `pi_co` loss
-rises slightly from `0.000108` to `0.000111`; the same direction occurs in
-the current-PAF fit (`pi_co` `0.000114` to `0.000116`). Across all 30 fits,
-at the total-loss-optimal `k`, `pi_ch` loss improves in every fit (median
-`-1.99%`) while `pi_co` loss worsens in 27/30 fits (median `+1.28%`); viewed
-alone, `pi_co` selects `k=0` in 17/30 fits. The cap's training gain is thus
-not coherent across the two GC classes.
+### 4.2 Bootstrap uncertainty
 
-Seed reconciliation confirms that the deterministic profile removes the
-finite-draw roughness of the Stage 2 seed scan without removing the cap
-scale variation across seeds. At the five Stage 2 seed-specific `A_hat`
-values, deterministic relative training-loss changes are smooth and small:
-full legacy `-1.50%` to `-1.82%` (simulation draw-based changes `-0.29%` to
-`-0.54%`), and legacy `Nc >= 1e7` `-0.005%` to `-0.265%` (simulation
-`-0.0001%` to `-0.125%`). For the current-PAF `Nc >= 1e7` split, two of the
-five simulation seeds report `A=infinity`; deterministic evaluation at those
-same seeds gives zero change by construction, while finite seed
-`A_hat=0.175` implies a deterministic `k=5.71` loss change of `+0.070%`.
+In the 40 training-only bootstrap replicates, both full-sample fits select
+nonzero grid `k` in every replicate (median `k=5`; 5th--95th percentiles
+`5--5` legacy and `4.78--5` current; ranges `5--5` legacy and `0.5--5`
+current), but `k=0` remains within
+the 1% near-optimal band in `95%` (legacy) and `100%` (current) of replicates.
+In the high-census `Nc >= 1e7` holdout fits, `k=0` is itself the best grid
+point in `30%` (legacy) and `47.5%` (current) of replicates, and is within
+the near-optimal band in `100%` of replicates in both masks. Sampling
+uncertainty therefore does not yield stable finite-cap identification across
+the splits used for high-census prediction.
 
-The 89-interval census sensitivity (Stage 2 endpoint parameter fits)
-preserves the finite-cap direction but shifts the optimum: all three
-endpoint models select `k=10` (`A=0.1`) on the grid; the 1% near-optimal
-`k` ranges are `2--10` at low/high endpoints and `5--10` at the point
-endpoint, while the corresponding Stage 2 simulation `A_hat` values are
-`0.149` (point), `0.183` (low), and `0.172` (high).
+### 4.3 Census intervals and cutoffs
 
-### 4.3 Training-only bootstrap uncertainty
-
-Forty training-only bootstrap replicates per primary fit separate numerical
-resolution from sampling identifiability. On the coarse bootstrap grid
-`{0, 0.05, 0.5, 5, 50, 1000}`, both full-sample fits select finite `k` in
-every replicate (`frac_best_k0 = 0`; median `k = 5`, 5th--95th percentiles
-`5--5`), with `k=0` inside the 1% near-optimal band in only `20%` (legacy)
-and `35%` (current-PAF) of replicates. In contrast, the high-census holdout
-fits do not identify a cap: `k=0` is the loss-minimising grid point in `32.5%`
-(legacy) and `37.5%` (current-PAF) of replicates, median best `k` is `5`
-(legacy) and `0.5` (current-PAF), and `k=0` lies inside the near-optimal band
-in `95.0%` and `97.5%` of replicates respectively. Thus the appearance of a
-stable finite cap in the full sample is not reproduced by resampling within
-the training folds used for high-census prediction. Numerical precision does
-not resolve this split dependence.
+With the 89 census intervals actually substituted at each endpoint, all
+three endpoint profiles include `k=0` in the 1% near-optimal band
+(`0--10`); best grid `k` is 10 at the point endpoint and 5 at the low and
+high endpoints (Stage 2 simulation `A_hat` `0.149`, `0.183`, `0.172`). The
+four cutoff fits (`n=256, 226, 169, 109`) likewise include `k=0` in the
+near-optimal band (`0--10`); best grid `k` is 10, 5, 10 and 5 respectively
+(Stage 2 `A_hat` `0.149`, `0.250`, `0.131`, `0.273`). Cap scale is not
+stable across census endpoints or cutoffs, and no cutoff or endpoint removes
+`k=0` from the near-optimal set.
 
 ### 4.4 Two-by-two extrapolation diagnostic
 
-The in-support negative control is exact: for every held-out fold, every
-perturbation and every component, the maximum absolute prediction change
-relative to unperturbed growth for `x <= x_max` is `0.0`
-(`stage3_negative_control.tsv`), and all perturbation loss/coverage effects
-in the `in_support` region are exactly zero. This confirms that the
-perturbations act only beyond each training set's upper census boundary.
+The in-support negative control is exact: for every held-out fold,
+perturbation and component, the maximum absolute in-support prediction change
+relative to unperturbed growth is `0.0` (`stage3_negative_control.tsv`), and
+all in-support loss/coverage contrasts are exactly zero.
 
-In the extrapolating region, the effect is overwhelmingly from continuing the
-fitted decline in `sigma_T` rather than `sigma_p`. For legacy `pi_co` q95,
-continuing both spreads gives mean pinball loss `0.000144` and weighted
-coverage `0.8339`; holding `sigma_T` constant beyond `x_max` changes loss to
-`0.000130` (`-10.08%`) and weighted coverage to `0.8983` (`+6.44` percentage
-points), while holding `sigma_p` alone gives `0.000144` and `0.8339`.
-The 2×2 interaction is small (`+5.1e-7` loss; `+0.34` points weighted
-coverage). For current-PAF `pi_co` q95, holding `sigma_T` lowers loss by
-`15.84%` and raises weighted coverage from `0.8034` to `0.8881`; holding
-`sigma_p` alone changes loss by `-1.06%` and coverage by `0.00` points; the
-interaction is `+0.68` coverage points. Similar directions occur at q90 and
-for `Nc >= 1e7`: legacy `pi_co` q95 weighted coverage rises from `0.8624` to
-`0.8972` under `hold_T`, and the extrapolating q90 coverage rises from
-`0.7153` to `0.8034` (legacy) and from `0.6915` to `0.7932` (current-PAF).
+In extrapolating legacy taxa, `pi_co` q95 mean pinball loss/weighted coverage
+is `0.000144`/`0.8339` under continued spreads, `0.000130`/`0.8983` under
+`hold_T` (`-10.08%` loss, `+6.44` points), and unchanged under `hold_p`
+(`0.000144`/`0.8339`); the 2×2 interaction is `+5.1e-7` loss and `+0.34`
+points. Current-PAF `pi_co` q95 similarly moves from `0.000154`/`0.8034` to
+`0.000130`/`0.8881` under `hold_T` (`-15.84%`, `+8.47` points), while
+`hold_p` changes loss by `-1.06%` and coverage by zero. At q90, legacy
+`pi_co` weighted coverage rises from `0.7153` to `0.8034` under `hold_T`,
+and current-PAF from `0.6915` to `0.7932`; loss at q90 is essentially
+unchanged for legacy (`+0.31%`) and improves for current-PAF (`-5.0%`).
 
-The cost of holding `sigma_T` is a large deterioration in the other
-components' extrapolating tails: for legacy q95, `pi_total` loss rises
-`28.15%` and `pi_ch` loss rises `30.11%` under `hold_T` (current-PAF
-`+18.85%` and `+24.00%`), with q95 weighted coverage pushed to `0.9763`
-(legacy) and `0.9695` (current-PAF). The two-component trade-off is therefore
-structural: continuing the declining `sigma_T` gives sharper upper-tail
-predictions and lower loss for `pi_total`/`pi_ch`, but produces
-undercoverage and worse loss for `pi_co`; holding it constant repairs
-`pi_co` coverage and loss at the cost of over-covering and degrading
-`pi_total`/`pi_ch`. Holding both spreads is almost identical to holding
-`sigma_T` alone; holding `sigma_p` alone has negligible effect.
+The gain is not free: for extrapolating legacy taxa, `hold_T` raises q95
+`pi_total` loss by `28.15%` and `pi_ch` loss by `30.11%` and pushes q95
+weighted coverage to `0.9763`; current-PAF rises `18.85%`/`24.08%` to
+`0.9695`. `hold_both` is almost identical to `hold_T`; `hold_p` alone has
+negligible effect, and interactions remain small. The tail trade-off is
+therefore structural and component-dependent: continuing the fitted decline
+in `sigma_T` sharpens the total and GC-changing upper tails but causes
+GC-conserving undercoverage; holding it constant repairs part of that
+coverage at the cost of over-covering and degrading the other components.
 
-Against the audited stages in the extrapolating region, legacy `pi_co` q95
-loss/weighted coverage is `0.000130`/`0.8712` for Stage 1 growth,
-`0.000127`/`0.8678` for Stage 1 cap, `0.000141`/`0.8339` for Stage 2 joint
-growth and `0.000138`/`0.8339` for Stage 2 joint cap. Deterministic
-continuation (`0.000144`/`0.8339`) confirms that the Stage 2 joint-growth
-undercoverage persists without Monte Carlo error and is not a draw artifact;
-`hold_T` moves `pi_co` toward the Stage 1-coverage range but moves the other
-components away from it. In the `Nc >= 1e7` region the same contrast appears:
-legacy `pi_co` q95 weighted coverage is `0.8624` under continued spreads and
-`0.8972` under `hold_T`, versus `0.8716` (joint growth), `0.8642` (joint cap),
-`0.8954` (Stage 1 growth), and `0.8899` (Stage 1 cap).
+### 4.5 The 109-taxon high-census threshold holdout
+
+Pooling across all holdouts had obscured the actual threshold holdout;
+`stage3_threshold_holdout.tsv` isolates the audited legacy
+`census_holdout/nc_ge_1e7` split (`n=109`). Under continued spreads,
+`pi_co` q90/q95 coverage is `0.6514`/`0.7890` (loss
+`0.000259`/`0.000188`). Holding `sigma_T` constant improves coverage only
+partially, to `0.7339`/`0.8257` (loss `0.000198`/`0.000114`), still well
+below nominal q90/q95 coverage. `hold_p` leaves coverage unchanged
+(`0.6514`/`0.7890`), and `hold_both` equals `hold_T`. Stage 2 joint growth
+gives `0.6514`/`0.7890` (`0.000260`/`0.000186`), joint cap
+`0.6514`/`0.7890` (`0.000265`/`0.000191`), Stage 1 growth
+`0.7523`/`0.8440` (`0.000190`/`0.000120`) and Stage 1 cap
+`0.7523`/`0.8440` (`0.000191`/`0.000121`). Thus `hold_T` is a partial
+improvement, not a repair of calibration, and it also raises `pi_total` q95
+coverage to `0.9633` and `pi_ch` q95 coverage to `0.9817` (over-coverage).
+
+### 4.6 Deterministic held-out fitted-cap comparison
+
+Deterministic held-out scores (`stage3_deterministic_heldout_summary.tsv`,
+`stage3_heldout_cap_comparison.tsv`, `stage3_deterministic_threshold_holdout.tsv`)
+confirm the component conflict without simulation noise. For legacy `pi_co`
+q95, the Stage 2 fitted cap (`deterministic_cap_stage2_A`) changes mean loss
+relative to deterministic growth by `+1.90%` overall (`+2.25%` in support,
+`+2.88%` at `Nc >= 1e7`), `-1.77%` in the extrapolating region, while
+weighted coverage falls `0.77`, `0.80`, and `1.10` points respectively
+(and `0.68` points in the extrapolating region). The deterministic
+training-grid-best cap is worse still on `pi_co`. In the 109-taxon threshold
+holdout, deterministic cap q95 coverage falls to `0.7706` (versus `0.7890`
+for deterministic growth) and q95 loss rises to `0.000193` (versus
+`0.000188`). Deterministic caps improve `pi_ch` (e.g. legacy all-region q95
+`-2.70%`), but not `pi_co`; no held-out component-specific comparison
+establishes a calibrated predictive gain for saturation.
 
 ## 5. Verdict
 
-1. **Numerical error is resolved and is not the source of the cap's
-   split-dependent instability.** The deterministic engine is converged
-   (`1.11e-4` maximum production relative error against a `5e-4` tolerance),
-   coherent and exactly nested at `k=0`; direct SciPy quadrature agrees to
-   `2.94e-5` or better in CDF for selected taxa across both quadrature
-   branches. Deterministic seed reconciliation smooths the Stage 2 simulation
-   roughness but leaves the finite-cap optimum modest and split dependent:
-   full samples prefer finite `k` in every bootstrap replicate, whereas
-   high-census holdout fits select `k=0` in roughly one third of replicates
-   and include `k=0` in the near-optimal band in `95--97.5%`.
-2. **Cap identification does not survive as a coherent component-level
-   result.** At the total-loss-optimal `k`, the cap improves `pi_ch` in all
-   30 fitted profiles (median `-1.99%`) but worsens `pi_co` in 27/30 (median
-   `+1.28%`); `pi_co` alone selects `k=0` in 17/30 fits. The training gain is
-   therefore driven by the GC-changing/total component and conflicts with the
-   GC-conserving component, and held-out comparisons do not establish
-   calibrated predictive gains for saturation across masks and splits.
-3. **The high-census `pi_co` undercoverage is a structural extrapolation
-   result, not a numerical artifact.** Continuing the fitted decline in
-   `sigma_T` beyond the training census range produces undercoverage and
-   worse `pi_co` tail loss; holding `sigma_T` constant repairs coverage and
-   `pi_co` loss while leaving in-support predictions exactly unchanged.
-   The perturbation is not a biological identification: it shows that the
-   local log-linear spread trend is doing the damage and that tail
-   assumptions for the two GC classes cannot be chosen universally. The
-   appropriate revision is to flag high-census component tails as
-   extrapolation-sensitive and report both continued- and held-spread
-   sensitivities, not to adopt a new cap or a new biological claim.
-4. **Do not favour saturation.** A saturation interpretation requires stable
-   finite cap identification and reproducible calibrated predictive gains;
-   neither is present across splits, masks, components or perturbations. The
-   deterministic analysis supports retaining the non-saturating growth model
-   as a provisional description with explicit tail sensitivity, while leaving
-   the mechanistic explanation of the shallow empirical edge open.
+1. **Numerical error is resolved and is not the source of cap instability.**
+   The deterministic engine converges to `1.78e-6` across the four
+   validation fits/masks and all `k` branches, including the previously
+   failing current-PAF Greenspoon *Coregonus* `k=100` case, and direct SciPy
+   quadrature agrees within `3.64e-7` CDF for the checked quantiles. The
+   simulation draw roughness is smooth in seed reconciliation, but the
+   finite-cap optimum remains weak, component-incoherent and split-dependent.
+2. **Cap identification does not survive the corrected six-quantile
+   objective.** `k=0` is in the 1% near-optimal set for 30/30 fixed profiles,
+   every census endpoint and cutoff, and 100% of high-census bootstrap
+   replicates; full-sample bootstrap finite modes coexist with `k=0` near
+   equality. At the total-loss optimum, `pi_co` worsens in 29/30 fits; the
+   training gain comes from `pi_ch` and is not coherent across GC classes.
+3. **High-census `pi_co` undercoverage is structural, and only partially
+   sensitive to the tail rule.** Holding `sigma_T` constant beyond the
+   training boundary leaves in-support predictions exactly unchanged and
+   improves extrapolating `pi_co` coverage and loss, with negligible effect
+   of `sigma_p` and small interaction. But in the actual 109-taxon legacy
+   threshold holdout, `hold_T` moves coverage only from `0.6514/0.7890` to
+   `0.7339/0.8257`, still below nominal `0.90/0.95`, while worsening
+   `pi_total`/`pi_ch` loss and over-covering them. The appropriate revision
+   is to flag high-census component tails as extrapolation-sensitive and
+   report continued- and held-spread sensitivities side by side, not to
+   claim calibrated high-census prediction or a biological mechanism.
+4. **Do not favour saturation.** Neither deterministic fitted-cap held-out
+   scores nor the split/component/mask comparisons establish stable
+   calibrated predictive gains. The non-saturating growth model remains a
+   provisional description with explicit tail sensitivity; the mechanistic
+   explanation of the shallow empirical edge remains open.
 
 ## 6. Reproducibility, files and claim boundaries
 
-`analysis/plateau_stage3.py` reproduces the protocol, deterministic
-quantiles, profiles, seed reconciliation, bootstrap and extrapolation
-diagnostic; `analysis/plateau_stage3_intervals.py` reproduces the 89-interval
-endpoint sensitivity; and `analysis/plateau_stage3_checks.py` reproduces the
-independent checks. The frozen design is
-`analysis/plateau_stage3/stage3_design.json`; all machine-readable outputs
-are in `analysis/plateau_stage3/` (see `README.md` there). The independent
-checks pass, including exact in-support negative control, convergence below
-tolerance, ordering/nesting, seed reconciliation and direct quadrature
-agreement. `model_routing_evidence.json` records the executor environment and
-confirms no worker subagents were spawned.
+Run from the repository root:
 
-No manuscript, supplement, release tag or deposit was modified. The report
-is a Stage 3 research artifact and does not add claims or citations to the
-paper. The shallow empirical upper edge, the single-site gBGC bound and the
-total-diversity question remain separate claims; the two-by-two perturbation
-diagnostic is a tail-assumption sensitivity analysis, not evidence for a
-particular biological mechanism.
+```sh
+python3 analysis/plateau_stage3.py
+python3 analysis/plateau_stage3_intervals.py
+python3 analysis/plateau_stage3_heldout.py
+python3 analysis/plateau_stage3_convergence_all.py
+python3 analysis/plateau_stage3_checks.py
+```
+
+All outputs are in `analysis/plateau_stage3/`; see `README.md` there for the
+file inventory. `model_routing_evidence.json` records the executor environment
+and confirms no worker subagents were spawned. The independent checks pass:
+convergence below `5e-4`, exact analytic total at `k=0`, component ordering
+and non-negativity, `k=1e-10` nesting below `3e-12`, exact zero in-support
+negative control, finite seed reconciliation, and direct SciPy-quadrature
+agreement including the Greenspoon blocker. No manuscript, supplement,
+release tag or deposit was modified. The report is a Stage 3 research
+artifact and does not add claims or citations to the paper; the shallow
+empirical upper edge, the single-site gBGC bound and the total-diversity
+question remain separate claims.

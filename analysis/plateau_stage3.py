@@ -17,7 +17,9 @@ Total quantiles are analytic because T=Y/(1+kY) is monotone in Y.
 from __future__ import annotations
 
 import json
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))
 import plateau_joint as s2
 import plateau_target as s1
+import deterministic_quad as dq
 
 OUT = ROOT / "analysis" / "plateau_stage3"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -36,18 +39,20 @@ STAGE1 = ROOT / "analysis" / "plateau_target"
 STAGE2 = ROOT / "analysis" / "plateau_joint"
 
 QTAIL = np.array([0.90, 0.95])
+LOSS_QS = np.asarray(s1.QUANTILES, dtype=float)
 K_GRID = np.array([0.0, 1e-4, 1e-3, 0.01, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0,
                    5.0, 10.0, 20.0, 100.0, 1000.0, 10000.0])
 BOOT_K_GRID = np.array([0.0, 0.05, 0.5, 5.0, 50.0, 1000.0])
 EXTRAP_PERTURBATIONS = ["continue_continue", "hold_T", "hold_p", "hold_both", "unchanged"]
 EXTRAP_REGIONS = ["all", "in_support", "extrapolating", "nc_ge_1e7"]
-BISECT_ITERS = 28
-GH_ORDER = 40
-ADAPT_ORDER = 48
-ADAPT_K = 100.0
-ADAPT_L = 10.0
-ADAPT_Z0_ITERS = 18
-CONVERGENCE_ORDERS = (16, 24, 32, 40, 48, 64, 96)
+BISECT_ITERS = 26
+PROD_GH_ORDER = 48
+PROD_CHECK_ORDER = 80
+PROD_ROBUST_ORDER = 8
+REF_GH_ORDER = 80
+REF_CHECK_ORDER = 128
+REF_ROBUST_ORDER = 16
+GH_TOL = 1e-7
 NEAR_TOL = 0.01
 NUM_TOL = 5e-4
 BOOT_B = 40
@@ -58,12 +63,13 @@ BOOT_FITS = [
     ("current_paf_matched", "full_sample", "full"),
     ("current_paf_matched", "census_holdout", "nc_ge_1e7"),
 ]
-
-
-def gh_nodes(n: int):
-    """Gauss-Hermite nodes and weights for a standard normal."""
-    x, w = np.polynomial.hermite.hermgauss(int(n))
-    return np.sqrt(2.0) * x, w / np.sqrt(np.pi)
+VALIDATION_FITS = [
+    ("legacy_primary", "full_sample", "full"),
+    ("current_paf_matched", "full_sample", "full"),
+    ("current_paf_matched", "source_holdout", "Greenspoon models"),
+    ("legacy_primary", "census_holdout", "nc_ge_1e7"),
+]
+CONVERGENCE_K = (0.0, 50.0, 100.0, 1000.0, 10000.0)
 
 
 def params_from_fit(row) -> dict:
@@ -85,181 +91,124 @@ def total_quantiles(muT, sigT, k: float, qs: np.ndarray):
     return Yq / (1.0 + float(k) * Yq)
 
 
-def _component_cdf_gh(c: np.ndarray, muT, sigT, muP, sigP, rho: float,
-                      component: str, k: float, order: int) -> np.ndarray:
-    n, nq = c.shape
-    c3 = c[:, :, None]
-    pos = c3 > 0.0
-    z, w = gh_nodes(order)
-    Lp = muP[:, None, None] + sigP[:, None, None] * z[None, None, :]
-    p = expit(np.clip(Lp, -700.0, 700.0))
-    r = p if component == "pi_ch" else 1.0 - p
-    if k > 0.0:
-        not_capped = pos & (r > k * c3)
-        ratio = np.where(not_capped, c3 / np.maximum(r - k * c3, 1e-300), 1.0)
-    else:
-        not_capped = pos & (r > 0.0)
-        ratio = np.where(not_capped, c3 / np.maximum(r, 1e-300), 1.0)
-    logYt = np.log10(np.clip(ratio, 1e-300, 1e300))
-    cond_mean = muT[:, None, None] + sigT[:, None, None] * rho * z[None, None, :]
-    sd = np.maximum(sigT * np.sqrt(max(0.0, 1.0 - rho * rho)), 1e-12)[:, None, None]
-    P = ndtr((logYt - cond_mean) / sd)
-    P = np.where(pos & ~not_capped, 1.0, P)
-    P = np.where(~pos, 0.0, P)
-    return np.sum(P * w[None, None, :], axis=2)
-
-
-def _component_cdf_adaptive(c: np.ndarray, muT, sigT, muP, sigP, rho: float,
-                            component: str, k: float, order: int) -> np.ndarray:
-    n, nq = c.shape
-    c3 = c[:, :, None]
-    pos = c3 > 0.0
-    sd = sigT * np.sqrt(max(0.0, 1.0 - rho * rho))
-
-    # Locate the conditional-probability transition by solving
-    # r(z) * Q(median Y | z) = c.  This is only a panel-location device.
-    lo = np.full_like(c, -40.0)
-    hi = np.full_like(c, 40.0)
-    for _ in range(ADAPT_Z0_ITERS):
-        z = 0.5 * (lo + hi)
-        p = expit(muP[:, None] + sigP[:, None] * z)
-        r = p if component == "pi_ch" else 1.0 - p
-        Y = 10.0 ** (muT[:, None] + sigT[:, None] * rho * z)
-        Q = Y / (1.0 + k * Y)
-        val = r * Q - c
-        if component == "pi_ch":
-            lo = np.where(val < 0.0, z, lo)
-            hi = np.where(val >= 0.0, z, hi)
-        else:
-            lo = np.where(val > 0.0, z, lo)
-            hi = np.where(val <= 0.0, z, hi)
-    z0 = 0.5 * (lo + hi)
-
-    p = expit(muP[:, None] + sigP[:, None] * z0)
-    r = p if component == "pi_ch" else 1.0 - p
-    dpdz = p * (1.0 - p) * sigP[:, None]
-    drdz = dpdz if component == "pi_ch" else -dpdz
-    denom = np.maximum(r - k * c, 1e-300)
-    dlogY = -(drdz / denom) / np.log(10.0)
-    slope = np.abs(dlogY - sigT[:, None] * rho) / np.maximum(sd[:, None], 1e-12)
-    width = np.clip(1.0 / np.maximum(slope, 1e-6), 1e-3, 20.0)
-
-    b1 = np.clip(z0 - ADAPT_L * width, -10.0, 10.0)
-    b2 = np.clip(z0 - 2.0 * width, -10.0, 10.0)
-    b3 = np.clip(z0, -10.0, 10.0)
-    b4 = np.clip(z0 + 2.0 * width, -10.0, 10.0)
-    b5 = np.clip(z0 + ADAPT_L * width, -10.0, 10.0)
-    edges = np.sort(np.stack([
-        np.full_like(c, -10.0), b1, b2, b3, b4, b5, np.full_like(c, 10.0)
-    ], axis=-1), axis=-1)
-
-    xg, wg = np.polynomial.legendre.leggauss(int(order))
-    ug = (xg + 1.0) / 2.0
-    wg = wg / 2.0
-    zs, ws = [], []
-    for j in range(1, 5):
-        a = edges[:, :, j]
-        b = edges[:, :, j + 1]
-        span = np.maximum(b - a, 0.0)
-        zs.append(a[:, :, None] + span[:, :, None] * ug[None, None, :])
-        ws.append(span[:, :, None] * wg[None, None, :])
-    z = np.concatenate(zs, axis=2)
-    weights = np.concatenate(ws, axis=2)
-
-    def cond_prob(zv):
-        Lp = muP[:, None, None] + sigP[:, None, None] * zv
-        pz = expit(np.clip(Lp, -700.0, 700.0))
-        rz = pz if component == "pi_ch" else 1.0 - pz
-        if k > 0.0:
-            not_capped = pos & (rz > k * c3)
-            ratio = np.where(not_capped, c3 / np.maximum(rz - k * c3, 1e-300), 1.0)
-        else:
-            not_capped = pos & (rz > 0.0)
-            ratio = np.where(not_capped, c3 / np.maximum(rz, 1e-300), 1.0)
-        logYt = np.log10(np.clip(ratio, 1e-300, 1e300))
-        mean = muT[:, None, None] + sigT[:, None, None] * rho * zv
-        P = ndtr((logYt - mean) / np.maximum(sd[:, None, None], 1e-12))
-        P = np.where(pos & ~not_capped, 1.0, P)
-        return np.where(~pos, 0.0, P)
-
-    P = cond_prob(z)
-    phi = np.exp(-0.5 * z * z) / np.sqrt(2.0 * np.pi)
-    central = np.sum(phi * P * weights, axis=2)
-
-    def P_at(zv):
-        Pv = cond_prob(zv[:, :, None])[:, :, 0]
-        return np.where(~pos[:, :, 0], 0.0, Pv)
-
-    Pb1 = P_at(b1)
-    Pb5 = P_at(b5)
-    tail = Pb1 * (ndtr(b1) - ndtr(-10.0)) + Pb5 * (ndtr(10.0) - ndtr(b5))
-    return central + tail
-
-
 def component_cdf(c: np.ndarray, muT, sigT, muP, sigP, rho: float,
-                  component: str, k: float, order: int | None = None,
-                  force_rule: str | None = None) -> np.ndarray:
-    """CDF for pi_ch or pi_co at c (shape n_rows, n_quantiles)."""
+                  component: str, k: float, reference: bool = False) -> np.ndarray:
     c = np.asarray(c, dtype=float)
     if c.ndim == 1:
         c = c[:, None]
-    use_adaptive = (float(k) >= ADAPT_K) if force_rule is None else (force_rule == "adaptive")
-    if not use_adaptive:
-        N = GH_ORDER if order is None else int(order)
-        out = _component_cdf_gh(c, muT, sigT, muP, sigP, rho, component, float(k), N)
-    else:
-        N = ADAPT_ORDER if order is None else int(order)
-        out = _component_cdf_adaptive(c, muT, sigT, muP, sigP, rho, component, float(k), N)
-    if force_rule is not None:
-        # Used only by the convergence audit; normal calls hit the branch above.
-        if force_rule == "gh" and (float(k) >= ADAPT_K):
-            pass
-    return out
+    if reference:
+        return dq.cdf_hybrid(c, muT, sigT, muP, sigP, rho, component, float(k),
+                             gh_order=REF_GH_ORDER, gh_check_order=REF_CHECK_ORDER,
+                             gh_tol=1e-10, robust_order=REF_ROBUST_ORDER)
+    return dq.cdf_hybrid(c, muT, sigT, muP, sigP, rho, component, float(k),
+                         gh_order=PROD_GH_ORDER, gh_check_order=PROD_CHECK_ORDER,
+                         gh_tol=GH_TOL, robust_order=PROD_ROBUST_ORDER)
 
 
 def component_quantiles(muT, sigT, muP, sigP, rho: float, k: float,
                         qs: np.ndarray = QTAIL, component: str = "pi_ch",
-                        order: int | None = None, force_rule: str | None = None):
+                        reference: bool = False):
     qs = np.asarray(qs, dtype=float)
     hi = total_quantiles(muT, sigT, k, qs) * (1.0 + 1e-12)
     lo = np.zeros_like(hi)
     for _ in range(BISECT_ITERS):
         mid = 0.5 * (lo + hi)
         F = component_cdf(mid, muT, sigT, muP, sigP, rho, component, k,
-                          order=order, force_rule=force_rule)
+                          reference=reference)
         lo = np.where(F < qs[None, :], mid, lo)
         hi = np.where(F >= qs[None, :], mid, hi)
     return hi
 
 
 def deterministic_quantiles(muT, sigT, muP, sigP, rho: float, k: float,
-                            qs: np.ndarray = QTAIL, order: int | None = None,
-                            force_rule: str | None = None):
+                            qs: np.ndarray = QTAIL, reference: bool = False):
     qs = np.asarray(qs, dtype=float)
     out = {"pi_total": total_quantiles(muT, sigT, k, qs)}
     out["pi_ch"] = component_quantiles(muT, sigT, muP, sigP, rho, k, qs, "pi_ch",
-                                       order=order, force_rule=force_rule)
+                                       reference=reference)
     out["pi_co"] = component_quantiles(muT, sigT, muP, sigP, rho, k, qs, "pi_co",
-                                       order=order, force_rule=force_rule)
+                                       reference=reference)
     return out
 
 
 def deterministic_loss(df: pd.DataFrame, model: dict, k: float,
-                       qs: np.ndarray = QTAIL, order: int | None = None) -> dict:
+                       qs: np.ndarray = LOSS_QS, reference: bool = False) -> dict:
     x = np.log10(df.nc.to_numpy(dtype=float)) - 7.0
     muT, sigT = mu_sig(x, model["params_T"])
     muP, sigP = mu_sig(x, model["params_p"])
-    q = deterministic_quantiles(muT, sigT, muP, sigP, model["rho"], k, qs, order=order)
+    q = deterministic_quantiles(muT, sigT, muP, sigP, model["rho"], k, qs,
+                                reference=reference)
     comps = {}
-    total = 0.0
     for comp in s1.COMPONENTS:
         y = df[comp].to_numpy(dtype=float)
-        losses = [s1.pinball_loss(y, q[comp][:, j:j + 1], np.array([qs[j]]))
-                  for j in range(len(qs))]
-        comps[comp] = float(np.mean(losses))
-        total += comps[comp]
-    return dict(loss=total / 3.0, pi_total=comps["pi_total"],
-                pi_ch=comps["pi_ch"], pi_co=comps["pi_co"])
+        comps[comp] = float(s1.pinball_loss(y, q[comp], qs))
+    return dict(loss=float(np.mean([comps[c] for c in s1.COMPONENTS])),
+                pi_total=comps["pi_total"], pi_ch=comps["pi_ch"],
+                pi_co=comps["pi_co"])
+
+
+N_WORKERS = min(16, os.cpu_count() or 1)
+
+
+def _profile_task(task):
+    mask, split, group, fit_dict, train = task
+    model = params_from_fit(pd.Series(fit_dict))
+    losses = []
+    for k in K_GRID:
+        loss = deterministic_loss(train, model, float(k), LOSS_QS)
+        losses.append((float(k), loss))
+    min_loss = min(v["loss"] for _, v in losses)
+    near = [k for k, v in losses if (v["loss"] - min_loss) <= NEAR_TOL * min_loss]
+    rows = []
+    for k, v in losses:
+        rows.append(dict(
+            mask=mask, split=split, heldout_group=group, n=len(train),
+            k=float(k), A=(float("inf") if k == 0 else float(1.0 / k)),
+            loss=v["loss"], pi_total_loss=v["pi_total"],
+            pi_ch_loss=v["pi_ch"], pi_co_loss=v["pi_co"],
+            min_loss=min_loss, delta_loss=v["loss"] - min_loss,
+            within_near=(float(k) in near),
+        ))
+    return rows
+
+
+def _boot_task(task):
+    mask, split, group, b, train, idx = task
+    sample = train.iloc[np.asarray(idx)].copy()
+    sample["nc"] = sample["nc"].to_numpy(dtype=float)
+    model = s2.fit_joint(sample)
+    losses = []
+    for k in BOOT_K_GRID:
+        L = deterministic_loss(sample, model, float(k), LOSS_QS)["loss"]
+        losses.append((float(k), L))
+    best_k, best_loss = min(losses, key=lambda kv: kv[1])
+    near = [k for k, L in losses if L - best_loss <= NEAR_TOL * best_loss]
+    return [dict(mask=mask, split=split, heldout_group=group,
+                 bootstrap=int(b), best_k=float(best_k),
+                 best_A=(float("inf") if best_k == 0 else float(1.0 / best_k)),
+                 best_loss=float(best_loss),
+                 near_k_min=float(min(near)), near_k_max=float(max(near)),
+                 k0_within_near=bool(0.0 in near))]
+
+
+def _conv_task(task):
+    mask, split, group, fit_dict, train, k = task
+    model = params_from_fit(pd.Series(fit_dict))
+    x = np.log10(train.nc.to_numpy(dtype=float)) - 7.0
+    muT, sigT = mu_sig(x, model["params_T"])
+    muP, sigP = mu_sig(x, model["params_p"])
+    ref = deterministic_quantiles(muT, sigT, muP, sigP, model["rho"],
+                                  float(k), LOSS_QS, reference=True)
+    pred = deterministic_quantiles(muT, sigT, muP, sigP, model["rho"],
+                                   float(k), LOSS_QS, reference=False)
+    rows = []
+    for comp in s1.COMPONENTS:
+        rel = np.max(np.abs(pred[comp] - ref[comp]) /
+                     np.maximum(ref[comp], 1e-30))
+        rows.append(dict(mask=mask, split=split, heldout_group=group,
+                         k=float(k), component=comp, max_rel_diff=float(rel),
+                         production=True))
+    return rows
 
 
 def get_mask_df(mask: str, g_legacy: pd.DataFrame, g_current: pd.DataFrame):
@@ -287,17 +236,18 @@ def write_design():
             "stage1_scores": "analysis/plateau_target/holdout_model_scores.tsv",
         },
         "numerical": {
-            "quadrature": "Conditional on Z_p: Gauss-Hermite for k<100 (production 40 nodes); transition-centred composite Gauss-Legendre with analytic normal tails for k>=100 (production 48 nodes per panel); convergence audited at orders 16,24,32,40,48,64,96",
+            "quadrature": "Conditional on Z_p: Gauss-Hermite (production order 48) with a per-element order-80 convergence guard (tolerance 1e-7); flagged elements are recomputed by a multi-panel Gauss-Legendre rule (order 8) that splits at the saturation boundary and all detected 50% conditional-probability transitions. Reference rule: GH orders 80/128 and robust order 16.",
             "quantile_inversion": f"bisection, {BISECT_ITERS} iterations, nested upper bound total quantile",
             "relative_tolerance": NUM_TOL,
             "cdf_clip": 1e-15,
-            "adaptive_branch": {"k_threshold": ADAPT_K, "panels": 4, "half_width_in_transition_scale": ADAPT_L, "tail_limit": 10.0},
+            "validation_fits": [list(x) for x in VALIDATION_FITS],
+            "validation_k": list(CONVERGENCE_K),
             "k_grid": K_GRID.tolist(),
             "k_zero": "k=0 represents A=infinity (no cap); T=Y/(1+kY)",
             "near_optimal_relative_tolerance": NEAR_TOL,
         },
         "training_loss": {
-            "definition": "mean pinball loss over q90/q95 and the three components pi_total,pi_ch,pi_co",
+            "definition": "Stage 2 audited mean pinball loss over the six-quantile grid [0.10,0.25,0.50,0.75,0.90,0.95] and the three components pi_total,pi_ch,pi_co",
             "fixed_estimate_profile": "Stage 2 fitted marginal parameters and rho held fixed; k varied",
             "bootstrap": {
                 "seed": BOOT_SEED, "B": BOOT_B,
@@ -457,6 +407,11 @@ def run_extrapolation(g, g_current):
 
     scores = pd.DataFrame(rows)
     scores.to_csv(OUT / "stage3_extrap_fold_scores.tsv", sep="\t", index=False)
+    # Dedicated rows for the audited Nc>=1e7 threshold holdout (109 legacy taxa).
+    th = scores[(scores["split"] == "census_holdout") &
+                (scores["heldout_group"] == "nc_ge_1e7") &
+                (scores["region"] == "all")].copy()
+    th.to_csv(OUT / "stage3_threshold_holdout.tsv", sep="\t", index=False)
     neg = pd.DataFrame(neg_rows)
     neg.to_csv(OUT / "stage3_negative_control.tsv", sep="\t", index=False)
 
@@ -551,27 +506,27 @@ def main():
     muT, sigT = mu_sig(x_full, model_full["params_T"])
     muP, sigP = mu_sig(x_full, model_full["params_p"])
 
-    # Numerical convergence across the frozen orders, including both branches.
-    conv_rows = []
-    for k in (0.0, 1.0, 50.0, 100.0, 1000.0, 10000.0):
-        ref = deterministic_quantiles(muT, sigT, muP, sigP, model_full["rho"], k, QTAIL, order=96)
-        for order in CONVERGENCE_ORDERS:
-            pred = deterministic_quantiles(muT, sigT, muP, sigP, model_full["rho"], k, QTAIL, order=order)
-            for comp in s1.COMPONENTS:
-                rel = np.max(np.abs(pred[comp] - ref[comp]) /
-                             np.maximum(ref[comp], 1e-30))
-                conv_rows.append(dict(k=k, order=order, branch=("adaptive" if k >= ADAPT_K else "gh"),
-                                      component=comp, max_rel_diff=float(rel),
-                                      production=(order == (ADAPT_ORDER if k >= ADAPT_K else GH_ORDER))))
+    # Numerical convergence across multiple validation fits, masks and k
+    # branches, including the current-PAF Greenspoon Coregonus blocker case.
+    conv_tasks = []
+    for vmask, vsplit, vgroup in VALIDATION_FITS:
+        fit = fits[(fits["mask"] == vmask) & (fits["split"] == vsplit) &
+                   (fits["heldout_group"] == vgroup)].iloc[0]
+        vdf = get_train_df(vmask, vsplit, vgroup, g, g_current)
+        for k in CONVERGENCE_K:
+            conv_tasks.append((vmask, vsplit, vgroup, fit.to_dict(), vdf, float(k)))
+    with ProcessPoolExecutor(max_workers=N_WORKERS) as ex:
+        conv_parts = list(ex.map(_conv_task, conv_tasks))
+    conv_rows = [r for part in conv_parts for r in part]
     conv = pd.DataFrame(conv_rows)
     conv.to_csv(OUT / "stage3_numerical_convergence.tsv", sep="\t", index=False)
-    prod_err = float(conv.loc[conv.production, "max_rel_diff"].max())
+    prod_err = float(conv["max_rel_diff"].max())
     conv_ok = bool(prod_err < NUM_TOL)
 
     # Exact nesting at k=0 and component coherence.
-    q0 = deterministic_quantiles(muT, sigT, muP, sigP, model_full["rho"], 0.0, QTAIL)
-    total_check = total_quantiles(muT, sigT, 0.0, QTAIL)
-    q1 = deterministic_quantiles(muT, sigT, muP, sigP, model_full["rho"], 1e-10, QTAIL)
+    q0 = deterministic_quantiles(muT, sigT, muP, sigP, model_full["rho"], 0.0, LOSS_QS)
+    total_check = total_quantiles(muT, sigT, 0.0, LOSS_QS)
+    q1 = deterministic_quantiles(muT, sigT, muP, sigP, model_full["rho"], 1e-10, LOSS_QS)
     nesting = {comp: float(np.max(np.abs(q1[comp] - q0[comp]) /
                                  np.maximum(q0[comp], 1e-30)))
                for comp in s1.COMPONENTS}
@@ -593,9 +548,9 @@ def main():
     # Machine-readable deterministic quantiles for the full legacy sample.
     qrows = []
     for k in K_GRID:
-        q = deterministic_quantiles(muT, sigT, muP, sigP, model_full["rho"], k, QTAIL)
+        q = deterministic_quantiles(muT, sigT, muP, sigP, model_full["rho"], k, LOSS_QS)
         for comp in s1.COMPONENTS:
-            for j, qq in enumerate(QTAIL):
+            for j, qq in enumerate(LOSS_QS):
                 for sp, val in zip(g.species, q[comp][:, j]):
                     qrows.append(dict(mask="legacy_primary", k=float(k),
                                       A=(float("inf") if k == 0 else float(1.0 / k)),
@@ -603,27 +558,15 @@ def main():
                                       prediction=float(val)))
     pd.DataFrame(qrows).to_csv(OUT / "stage3_deterministic_quantiles_full.tsv", sep="\t", index=False)
 
-    # k profiles with fixed Stage 2 fitted parameters.
-    prof_rows = []
+    # k profiles with fixed Stage 2 fitted parameters (six-quantile objective).
+    prof_tasks = []
     for _, fit in fits.iterrows():
         mask, split, group = fit["mask"], fit["split"], fit["heldout_group"]
         train = get_train_df(mask, split, group, g, g_current)
-        model = params_from_fit(fit)
-        losses = []
-        for k in K_GRID:
-            loss = deterministic_loss(train, model, k, QTAIL)
-            losses.append((float(k), loss))
-        min_loss = min(v["loss"] for _, v in losses)
-        near = [k for k, v in losses if (v["loss"] - min_loss) <= NEAR_TOL * min_loss]
-        for k, v in losses:
-            prof_rows.append(dict(
-                mask=mask, split=split, heldout_group=group, n=len(train),
-                k=float(k), A=(float("inf") if k == 0 else float(1.0 / k)),
-                loss=v["loss"], pi_total_loss=v["pi_total"],
-                pi_ch_loss=v["pi_ch"], pi_co_loss=v["pi_co"],
-                min_loss=min_loss, delta_loss=v["loss"] - min_loss,
-                within_near=(float(k) in near),
-            ))
+        prof_tasks.append((mask, split, group, fit.to_dict(), train))
+    with ProcessPoolExecutor(max_workers=N_WORKERS) as ex:
+        prof_parts = list(ex.map(_profile_task, prof_tasks))
+    prof_rows = [r for part in prof_parts for r in part]
     prof = pd.DataFrame(prof_rows)
     prof.to_csv(OUT / "stage3_k_profiles.tsv", sep="\t", index=False)
     near_rows = []
@@ -666,32 +609,20 @@ def main():
     pd.DataFrame(seed_rows).to_csv(OUT / "stage3_seed_reconciliation.tsv", sep="\t", index=False)
 
     # Training-only bootstrap with nuisance-parameter re-estimation.
-    boot_rows = []
     rng = np.random.default_rng(BOOT_SEED)
+    boot_tasks = []
     for mask, split, group in BOOT_FITS:
         train = get_train_df(mask, split, group, g, g_current).reset_index(drop=True)
         for b in range(BOOT_B):
-            idx = rng.integers(0, len(train), len(train))
-            sample = train.iloc[idx].copy()
-            sample["nc"] = sample["nc"].to_numpy(dtype=float)
-            model = s2.fit_joint(sample)
-            losses = []
-            for k in BOOT_K_GRID:
-                L = deterministic_loss(sample, model, float(k), QTAIL)["loss"]
-                losses.append((float(k), L))
-            best_k, best_loss = min(losses, key=lambda kv: kv[1])
-            near = [k for k, L in losses if L - best_loss <= NEAR_TOL * best_loss]
-            boot_rows.append(dict(mask=mask, split=split, heldout_group=group,
-                                  bootstrap=b, best_k=float(best_k),
-                                  best_A=(float("inf") if best_k == 0 else float(1.0 / best_k)),
-                                  best_loss=float(best_loss),
-                                  near_k_min=float(min(near)), near_k_max=float(max(near)),
-                                  k0_within_near=bool(0.0 in near)))
+            idx = rng.integers(0, len(train), len(train)).tolist()
+            boot_tasks.append((mask, split, group, b, train, idx))
+    with ProcessPoolExecutor(max_workers=N_WORKERS) as ex:
+        boot_parts = list(ex.map(_boot_task, boot_tasks))
+    boot_rows = [r for part in boot_parts for r in part]
     pb = pd.DataFrame(boot_rows)
     pb.to_csv(OUT / "stage3_bootstrap.tsv", sep="\t", index=False)
     bs = []
     for keys, d in pb.groupby(["mask", "split", "heldout_group"]):
-        finite = d.loc[np.isfinite(d.best_k)]
         bs.append(dict(
             mask=keys[0], split=keys[1], heldout_group=keys[2], B=len(d),
             frac_best_k0=float((d.best_k == 0).mean()),

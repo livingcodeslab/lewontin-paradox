@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
-"""Independent checks for the Stage 3 deterministic quantile outputs.
-
-Checks frozen convergence, ordering/nesting, negative control, seed
-reconciliation and direct adaptive SciPy integration at selected taxa.  This
-script does not refit any model.
-"""
+"""Independent checks for the corrected Stage 3 deterministic quantile outputs."""
 from __future__ import annotations
 import json
 import sys
 from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from scipy.integrate import quad
@@ -20,8 +14,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "analysis"))
 import plateau_stage3 as s3
 import plateau_target as s1
+import plateau_joint as s2
 
-OUT = ROOT / "analysis" / "plateau_stage3"
+OUT = s3.OUT
 
 
 def direct_component_cdf(c, x, model, component, k):
@@ -31,7 +26,6 @@ def direct_component_cdf(c, x, model, component, k):
     sigP = np.exp(model["params_p"][2] + model["params_p"][3] * x)
     rho = model["rho"]
     sd = sigT * np.sqrt(max(0.0, 1.0 - rho * rho))
-
     def cond(z):
         p = float(expit(muP + sigP * z))
         r = p if component == "pi_ch" else 1.0 - p
@@ -41,12 +35,25 @@ def direct_component_cdf(c, x, model, component, k):
             return 1.0
         yt = c / r if k == 0.0 else c / (r - k * c)
         return float(ndtr((np.log10(yt) - (muT + sigT * rho * z)) / sd))
-
-    # Split at the approximate conditional median and at zero; quad adapts.
+    # split at zero and at the approximate conditional-probability transition
+    pts = [0.0]
     lo, hi = -10.0, 10.0
-    val = quad(lambda z: norm.pdf(z) * cond(z), lo, hi,
-               epsabs=1e-11, epsrel=1e-11, limit=400,
-               points=[0.0])
+    for _ in range(40):
+        mid = 0.5 * (lo + hi)
+        p = float(expit(muP + sigP * mid))
+        r = p if component == "pi_ch" else 1.0 - p
+        if k > 0.0 and r <= k * c:
+            val = 1.0
+        else:
+            yt = c / r if k == 0.0 else c / (r - k * c)
+            val = float(ndtr((np.log10(yt) - (muT + sigT * rho * mid)) / sd))
+        if val < 0.5:
+            lo = mid
+        else:
+            hi = mid
+    pts.append(0.5 * (lo + hi))
+    val = quad(lambda z: norm.pdf(z) * cond(z), -10.0, 10.0,
+               epsabs=1e-11, epsrel=1e-11, limit=500, points=pts)
     return float(val[0])
 
 
@@ -59,48 +66,63 @@ def main():
     assert val["component_nonnegative"]
     assert val["quantiles_nondecreasing"]
     assert val["production_convergence_below_tolerance"]
-    assert conv.loc[conv.production, "max_rel_diff"].max() < design["numerical"]["relative_tolerance"]
-
+    assert conv["max_rel_diff"].max() < design["numerical"]["relative_tolerance"]
+    all_conv = OUT / "stage3_numerical_convergence_all_fits.tsv"
+    if all_conv.exists():
+        ac = pd.read_csv(all_conv, sep="\t")
+        assert ac["max_rel_diff"].max() < design["numerical"]["relative_tolerance"]
     neg = pd.read_csv(OUT / "stage3_negative_control.tsv", sep="\t")
     assert float(neg.max_in_support_diff.max()) == 0.0
     seed = pd.read_csv(OUT / "stage3_seed_reconciliation.tsv", sep="\t")
     assert np.all(np.isfinite(seed.deterministic_loss))
-    assert np.all(np.isfinite(seed.deterministic_relative_change))
 
-    # Direct adaptive quadrature at selected taxa from the machine-readable
-    # full-sample quantiles, across the two quadrature branches.
+    # Direct checks against the full-sample quantile table.
     q = pd.read_csv(OUT / "stage3_deterministic_quantiles_full.tsv", sep="\t")
     fits = pd.read_csv(ROOT / "analysis/plateau_joint/joint_model_fits.tsv", sep="\t")
-    row = fits[(fits["mask"] == "legacy_primary") & (fits["split"] == "full_sample")].iloc[0]
-    model = s3.params_from_fit(row)
+    full = fits[(fits["mask"] == "legacy_primary") & (fits["split"] == "full_sample")].iloc[0]
+    model_full = s3.params_from_fit(full)
+    g = s1.load_primary()
     chosen = ["Electrona antarctica (ray-finned fishes)",
               "Coregonus lavaretus (common whitefish)",
               "Natator depressus (flatback sea turtle)"]
-    check_rows = []
-    g = s1.load_primary()
+    rows = []
     for sp in chosen:
         rec = g[g.species == sp]
         if len(rec) == 0:
-            # species labels in the primary frame may lack parenthetical clade
             continue
         x = float(np.log10(rec.nc.iloc[0]) - 7.0)
         for k in (0.0, 1000.0):
-            for comp in s1.COMPONENTS[1:]:
+            for comp in ("pi_ch", "pi_co"):
                 for qq in s3.QTAIL:
-                    sub = q[(q.k == k) & (q.species == sp) & (q.component == comp) &
+                    sub = q[(q.k == k) & (q.species == sp) & (q["component"] == comp) &
                             (np.isclose(q["quantile"], qq))]
                     if len(sub) == 0:
                         continue
                     c = float(sub.prediction.iloc[0])
-                    F = direct_component_cdf(c, x, model, comp, float(k))
-                    check_rows.append(dict(species=sp, k=k, component=comp, quantile=float(qq),
-                                           prediction=c, direct_cdf=F, abs_error=abs(F - qq)))
-    chk = pd.DataFrame(check_rows)
+                    F = direct_component_cdf(c, x, model_full, comp, float(k))
+                    rows.append(dict(case="full_legacy", species=sp, k=k, component=comp,
+                                     quantile=float(qq), prediction=c, direct_cdf=F,
+                                     abs_error=abs(F - qq)))
+    # Explicit auditor blocker case: current-PAF Greenspoon Coregonus k=100 pi_ch q95.
+    blocker = fits[(fits["mask"] == "current_paf_matched") &
+                   (fits["split"] == "source_holdout") &
+                   (fits["heldout_group"] == "Greenspoon models")].iloc[0]
+    gc = s2.current_paf_primary(g)
+    sp = "Coregonus lavaretus (common whitefish)"
+    rec = gc[gc.species == sp].iloc[0]
+    x = float(np.log10(rec.nc) - 7.0)
+    m = s3.params_from_fit(blocker)
+    muT, sigT = s3.mu_sig(np.array([x]), m["params_T"])
+    muP, sigP = s3.mu_sig(np.array([x]), m["params_p"])
+    cq = s3.component_quantiles(muT, sigT, muP, sigP, m["rho"], 100.0,
+                                np.array([0.95]), "pi_ch")[0, 0]
+    F = direct_component_cdf(float(cq), x, m, "pi_ch", 100.0)
+    rows.append(dict(case="greenspoon_coregonus_blocker", species=sp, k=100.0,
+                     component="pi_ch", quantile=0.95, prediction=float(cq),
+                     direct_cdf=F, abs_error=abs(F - 0.95)))
+    chk = pd.DataFrame(rows)
     chk.to_csv(OUT / "stage3_direct_quadrature_checks.tsv", sep="\t", index=False)
-    assert len(chk) > 0
-    # Direct checks use the independent conditional formula; the frozen quantile
-    # tolerance is 5e-4 relative, and direct CDF agreement is checked at 1e-4.
-    assert chk.abs_error.max() < 1e-4, chk.abs_error.max()
+    assert chk.abs_error.max() < 1e-5, chk.abs_error.max()
     print("stage3 checks PASS")
     print(chk.to_string(index=False))
 

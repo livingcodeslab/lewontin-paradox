@@ -1,5 +1,5 @@
 mask	split	heldout_group	B	frac_best_k0	k_best_median	k_best_q05	k_best_q95	k_best_min	k_best_max	frac_k0_within_near	near_k_min_median	near_k_max_median
-current_paf_matched	census_holdout	nc_ge_1e7	40	0.375	0.5	0.0	5.0	0.0	5.0	0.975	0.0	5.0
-current_paf_matched	full_sample	full	40	0.0	5.0	5.0	5.0	0.5	5.0	0.35	5.0	5.0
-legacy_primary	census_holdout	nc_ge_1e7	40	0.325	5.0	0.0	5.0	0.0	5.0	0.95	0.0	5.0
-legacy_primary	full_sample	full	40	0.0	5.0	5.0	5.0	0.05	5.0	0.2	5.0	5.0
+current_paf_matched	census_holdout	nc_ge_1e7	40	0.475	0.5	0.0	5.0	0.0	5.0	1.0	0.0	5.0
+current_paf_matched	full_sample	full	40	0.0	5.0	4.775	5.0	0.5	5.0	1.0	0.0	5.0
+legacy_primary	census_holdout	nc_ge_1e7	40	0.3	5.0	0.0	5.0	0.0	5.0	1.0	0.0	5.0
+legacy_primary	full_sample	full	40	0.0	5.0	5.0	5.0	5.0	5.0	0.95	0.0	5.0

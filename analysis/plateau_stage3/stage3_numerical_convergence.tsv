@@ -1,127 +1,61 @@
-k	order	branch	component	max_rel_diff	production
-0.0	16	gh	pi_total	0.0	False
-0.0	16	gh	pi_ch	0.0	False
-0.0	16	gh	pi_co	0.0	False
-0.0	24	gh	pi_total	0.0	False
-0.0	24	gh	pi_ch	0.0	False
-0.0	24	gh	pi_co	0.0	False
-0.0	32	gh	pi_total	0.0	False
-0.0	32	gh	pi_ch	0.0	False
-0.0	32	gh	pi_co	0.0	False
-0.0	40	gh	pi_total	0.0	True
-0.0	40	gh	pi_ch	0.0	True
-0.0	40	gh	pi_co	0.0	True
-0.0	48	gh	pi_total	0.0	False
-0.0	48	gh	pi_ch	0.0	False
-0.0	48	gh	pi_co	0.0	False
-0.0	64	gh	pi_total	0.0	False
-0.0	64	gh	pi_ch	0.0	False
-0.0	64	gh	pi_co	0.0	False
-0.0	96	gh	pi_total	0.0	False
-0.0	96	gh	pi_ch	0.0	False
-0.0	96	gh	pi_co	0.0	False
-1.0	16	gh	pi_total	0.0	False
-1.0	16	gh	pi_ch	0.0	False
-1.0	16	gh	pi_co	0.0	False
-1.0	24	gh	pi_total	0.0	False
-1.0	24	gh	pi_ch	0.0	False
-1.0	24	gh	pi_co	0.0	False
-1.0	32	gh	pi_total	0.0	False
-1.0	32	gh	pi_ch	0.0	False
-1.0	32	gh	pi_co	0.0	False
-1.0	40	gh	pi_total	0.0	True
-1.0	40	gh	pi_ch	0.0	True
-1.0	40	gh	pi_co	0.0	True
-1.0	48	gh	pi_total	0.0	False
-1.0	48	gh	pi_ch	0.0	False
-1.0	48	gh	pi_co	0.0	False
-1.0	64	gh	pi_total	0.0	False
-1.0	64	gh	pi_ch	0.0	False
-1.0	64	gh	pi_co	0.0	False
-1.0	96	gh	pi_total	0.0	False
-1.0	96	gh	pi_ch	0.0	False
-1.0	96	gh	pi_co	0.0	False
-50.0	16	gh	pi_total	0.0	False
-50.0	16	gh	pi_ch	8.89593735223995e-09	False
-50.0	16	gh	pi_co	0.00033691202832814157	False
-50.0	24	gh	pi_total	0.0	False
-50.0	24	gh	pi_ch	0.0	False
-50.0	24	gh	pi_co	1.9050094433077872e-05	False
-50.0	32	gh	pi_total	0.0	False
-50.0	32	gh	pi_ch	0.0	False
-50.0	32	gh	pi_co	5.246637649886494e-06	False
-50.0	40	gh	pi_total	0.0	True
-50.0	40	gh	pi_ch	0.0	True
-50.0	40	gh	pi_co	1.9033543524717383e-06	True
-50.0	48	gh	pi_total	0.0	False
-50.0	48	gh	pi_ch	0.0	False
-50.0	48	gh	pi_co	7.282399263111767e-07	False
-50.0	64	gh	pi_total	0.0	False
-50.0	64	gh	pi_ch	0.0	False
-50.0	64	gh	pi_co	9.930544454342092e-08	False
-50.0	96	gh	pi_total	0.0	False
-50.0	96	gh	pi_ch	0.0	False
-50.0	96	gh	pi_co	0.0	False
-100.0	16	adaptive	pi_total	0.0	False
-100.0	16	adaptive	pi_ch	0.04057825208813877	False
-100.0	16	adaptive	pi_co	0.04172646359481288	False
-100.0	24	adaptive	pi_total	0.0	False
-100.0	24	adaptive	pi_ch	9.558390933306841e-05	False
-100.0	24	adaptive	pi_co	0.00010063857268778639	False
-100.0	32	adaptive	pi_total	0.0	False
-100.0	32	adaptive	pi_ch	4.0118850285608745e-08	False
-100.0	32	adaptive	pi_co	4.372554687943857e-08	False
-100.0	40	adaptive	pi_total	0.0	False
-100.0	40	adaptive	pi_ch	4.466666465560636e-09	False
-100.0	40	adaptive	pi_co	2.14456434543212e-08	False
-100.0	48	adaptive	pi_total	0.0	True
-100.0	48	adaptive	pi_ch	0.0	True
-100.0	48	adaptive	pi_co	2.1202875630906308e-08	True
-100.0	64	adaptive	pi_total	0.0	False
-100.0	64	adaptive	pi_ch	0.0	False
-100.0	64	adaptive	pi_co	0.0	False
-100.0	96	adaptive	pi_total	0.0	False
-100.0	96	adaptive	pi_ch	0.0	False
-100.0	96	adaptive	pi_co	0.0	False
-1000.0	16	adaptive	pi_total	0.0	False
-1000.0	16	adaptive	pi_ch	0.009649772384993462	False
-1000.0	16	adaptive	pi_co	0.031121554583999036	False
-1000.0	24	adaptive	pi_total	0.0	False
-1000.0	24	adaptive	pi_ch	2.9283595855588154e-05	False
-1000.0	24	adaptive	pi_co	0.001623529717221413	False
-1000.0	32	adaptive	pi_total	0.0	False
-1000.0	32	adaptive	pi_ch	1.4241513453669549e-07	False
-1000.0	32	adaptive	pi_co	0.0005342199896623803	False
-1000.0	40	adaptive	pi_total	0.0	False
-1000.0	40	adaptive	pi_ch	2.6729743408608673e-08	False
-1000.0	40	adaptive	pi_co	0.00019522364563944738	False
-1000.0	48	adaptive	pi_total	0.0	True
-1000.0	48	adaptive	pi_ch	1.3360682218707539e-08	True
-1000.0	48	adaptive	pi_co	0.00011063764470256219	True
-1000.0	64	adaptive	pi_total	0.0	False
-1000.0	64	adaptive	pi_ch	4.467416833256789e-09	False
-1000.0	64	adaptive	pi_co	3.5843248168190156e-05	False
-1000.0	96	adaptive	pi_total	0.0	False
-1000.0	96	adaptive	pi_ch	0.0	False
-1000.0	96	adaptive	pi_co	0.0	False
-10000.0	16	adaptive	pi_total	0.0	False
-10000.0	16	adaptive	pi_ch	0.0001175991213472007	False
-10000.0	16	adaptive	pi_co	0.00013937547015006223	False
-10000.0	24	adaptive	pi_total	0.0	False
-10000.0	24	adaptive	pi_ch	4.1888671030042624e-05	False
-10000.0	24	adaptive	pi_co	5.141075841204448e-05	False
-10000.0	32	adaptive	pi_total	0.0	False
-10000.0	32	adaptive	pi_ch	1.4429448395270104e-05	False
-10000.0	32	adaptive	pi_co	1.9840956446217446e-05	False
-10000.0	40	adaptive	pi_total	0.0	False
-10000.0	40	adaptive	pi_ch	5.1512591095378565e-06	False
-10000.0	40	adaptive	pi_co	7.64213976400847e-06	False
-10000.0	48	adaptive	pi_total	0.0	True
-10000.0	48	adaptive	pi_ch	2.2066307967193487e-06	True
-10000.0	48	adaptive	pi_co	3.821069882380375e-06	True
-10000.0	64	adaptive	pi_total	0.0	False
-10000.0	64	adaptive	pi_ch	5.916603686887494e-07	False
-10000.0	64	adaptive	pi_co	1.5477376252298168e-06	False
-10000.0	96	adaptive	pi_total	0.0	False
-10000.0	96	adaptive	pi_ch	0.0	False
-10000.0	96	adaptive	pi_co	0.0	False
+mask	split	heldout_group	k	component	max_rel_diff	production
+legacy_primary	full_sample	full	0.0	pi_total	0.0	True
+legacy_primary	full_sample	full	0.0	pi_ch	0.0	True
+legacy_primary	full_sample	full	0.0	pi_co	0.0	True
+legacy_primary	full_sample	full	50.0	pi_total	0.0	True
+legacy_primary	full_sample	full	50.0	pi_ch	0.0	True
+legacy_primary	full_sample	full	50.0	pi_co	8.411700943356791e-08	True
+legacy_primary	full_sample	full	100.0	pi_total	0.0	True
+legacy_primary	full_sample	full	100.0	pi_ch	0.0	True
+legacy_primary	full_sample	full	100.0	pi_co	1.2858399389180948e-06	True
+legacy_primary	full_sample	full	1000.0	pi_total	0.0	True
+legacy_primary	full_sample	full	1000.0	pi_ch	1.7311660182755978e-07	True
+legacy_primary	full_sample	full	1000.0	pi_co	6.253532268655794e-07	True
+legacy_primary	full_sample	full	10000.0	pi_total	0.0	True
+legacy_primary	full_sample	full	10000.0	pi_ch	1.5834574996057665e-07	True
+legacy_primary	full_sample	full	10000.0	pi_co	1.3969172830541612e-06	True
+current_paf_matched	full_sample	full	0.0	pi_total	0.0	True
+current_paf_matched	full_sample	full	0.0	pi_ch	0.0	True
+current_paf_matched	full_sample	full	0.0	pi_co	0.0	True
+current_paf_matched	full_sample	full	50.0	pi_total	0.0	True
+current_paf_matched	full_sample	full	50.0	pi_ch	0.0	True
+current_paf_matched	full_sample	full	50.0	pi_co	0.0	True
+current_paf_matched	full_sample	full	100.0	pi_total	0.0	True
+current_paf_matched	full_sample	full	100.0	pi_ch	0.0	True
+current_paf_matched	full_sample	full	100.0	pi_co	1.134684303570762e-06	True
+current_paf_matched	full_sample	full	1000.0	pi_total	0.0	True
+current_paf_matched	full_sample	full	1000.0	pi_ch	3.638108228524134e-07	True
+current_paf_matched	full_sample	full	1000.0	pi_co	3.951385628061365e-07	True
+current_paf_matched	full_sample	full	10000.0	pi_total	0.0	True
+current_paf_matched	full_sample	full	10000.0	pi_ch	1.5887517205332593e-07	True
+current_paf_matched	full_sample	full	10000.0	pi_co	1.7396042116265192e-07	True
+current_paf_matched	source_holdout	Greenspoon models	0.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	0.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	0.0	pi_co	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	50.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	50.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	50.0	pi_co	1.0266604152868584e-06	True
+current_paf_matched	source_holdout	Greenspoon models	100.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	100.0	pi_ch	1.85691203236563e-08	True
+current_paf_matched	source_holdout	Greenspoon models	100.0	pi_co	1.7795842538754435e-06	True
+current_paf_matched	source_holdout	Greenspoon models	1000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	1000.0	pi_ch	6.566861773414981e-07	True
+current_paf_matched	source_holdout	Greenspoon models	1000.0	pi_co	2.678044786411109e-07	True
+current_paf_matched	source_holdout	Greenspoon models	10000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	10000.0	pi_ch	3.728055334779816e-07	True
+current_paf_matched	source_holdout	Greenspoon models	10000.0	pi_co	1.0848013044240917e-07	True
+legacy_primary	census_holdout	nc_ge_1e7	0.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	0.0	pi_ch	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	0.0	pi_co	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	50.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	50.0	pi_ch	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	50.0	pi_co	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	100.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	100.0	pi_ch	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	100.0	pi_co	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	1000.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	1000.0	pi_ch	1.780183234852599e-08	True
+legacy_primary	census_holdout	nc_ge_1e7	1000.0	pi_co	1.4457843158556374e-07	True
+legacy_primary	census_holdout	nc_ge_1e7	10000.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	10000.0	pi_ch	9.683667922694496e-07	True
+legacy_primary	census_holdout	nc_ge_1e7	10000.0	pi_co	4.425932245679025e-07	True

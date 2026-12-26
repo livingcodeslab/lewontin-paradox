@@ -1,0 +1,361 @@
+mask	split	heldout_group	k	component	max_rel_diff	production
+legacy_primary	census_holdout	nc_ge_1e6	50.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e6	50.0	pi_ch	0.0	True
+legacy_primary	census_holdout	nc_ge_1e6	50.0	pi_co	0.0	True
+legacy_primary	census_holdout	nc_ge_1e6	100.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e6	100.0	pi_ch	0.0	True
+legacy_primary	census_holdout	nc_ge_1e6	100.0	pi_co	0.0	True
+legacy_primary	census_holdout	nc_ge_1e6	1000.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e6	1000.0	pi_ch	1.7809461484663755e-08	True
+legacy_primary	census_holdout	nc_ge_1e6	1000.0	pi_co	9.227336091765346e-08	True
+legacy_primary	census_holdout	nc_ge_1e6	10000.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e6	10000.0	pi_ch	3.5972818506789884e-07	True
+legacy_primary	census_holdout	nc_ge_1e6	10000.0	pi_co	4.582193323040798e-07	True
+legacy_primary	census_holdout	nc_ge_1e7	50.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	50.0	pi_ch	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	50.0	pi_co	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	100.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	100.0	pi_ch	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	100.0	pi_co	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	1000.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	1000.0	pi_ch	1.780183234852599e-08	True
+legacy_primary	census_holdout	nc_ge_1e7	1000.0	pi_co	1.4457843158556374e-07	True
+legacy_primary	census_holdout	nc_ge_1e7	10000.0	pi_total	0.0	True
+legacy_primary	census_holdout	nc_ge_1e7	10000.0	pi_ch	9.683667922694496e-07	True
+legacy_primary	census_holdout	nc_ge_1e7	10000.0	pi_co	4.425932245679025e-07	True
+legacy_primary	clade_holdout	Birds	50.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Birds	50.0	pi_ch	0.0	True
+legacy_primary	clade_holdout	Birds	50.0	pi_co	6.180751253343823e-08	True
+legacy_primary	clade_holdout	Birds	100.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Birds	100.0	pi_ch	0.0	True
+legacy_primary	clade_holdout	Birds	100.0	pi_co	4.661118555180304e-07	True
+legacy_primary	clade_holdout	Birds	1000.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Birds	1000.0	pi_ch	3.1262224835876695e-07	True
+legacy_primary	clade_holdout	Birds	1000.0	pi_co	6.741934626142814e-07	True
+legacy_primary	clade_holdout	Birds	10000.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Birds	10000.0	pi_ch	2.1221268785298004e-07	True
+legacy_primary	clade_holdout	Birds	10000.0	pi_co	1.821036707088079e-06	True
+legacy_primary	clade_holdout	Fish	50.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Fish	50.0	pi_ch	0.0	True
+legacy_primary	clade_holdout	Fish	50.0	pi_co	0.0	True
+legacy_primary	clade_holdout	Fish	100.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Fish	100.0	pi_ch	0.0	True
+legacy_primary	clade_holdout	Fish	100.0	pi_co	0.0	True
+legacy_primary	clade_holdout	Fish	1000.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Fish	1000.0	pi_ch	1.7836473904427278e-08	True
+legacy_primary	clade_holdout	Fish	1000.0	pi_co	2.5978063263254274e-07	True
+legacy_primary	clade_holdout	Fish	10000.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Fish	10000.0	pi_ch	5.2610438604087374e-08	True
+legacy_primary	clade_holdout	Fish	10000.0	pi_co	1.0217407705993728e-06	True
+legacy_primary	clade_holdout	Mammals	50.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Mammals	50.0	pi_ch	0.0	True
+legacy_primary	clade_holdout	Mammals	50.0	pi_co	0.0	True
+legacy_primary	clade_holdout	Mammals	100.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Mammals	100.0	pi_ch	0.0	True
+legacy_primary	clade_holdout	Mammals	100.0	pi_co	3.7713821333142544e-07	True
+legacy_primary	clade_holdout	Mammals	1000.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Mammals	1000.0	pi_ch	4.429637249521071e-07	True
+legacy_primary	clade_holdout	Mammals	1000.0	pi_co	6.329978786688112e-07	True
+legacy_primary	clade_holdout	Mammals	10000.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Mammals	10000.0	pi_ch	5.433120573068618e-07	True
+legacy_primary	clade_holdout	Mammals	10000.0	pi_co	3.417807289265923e-07	True
+legacy_primary	clade_holdout	Reptiles	50.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Reptiles	50.0	pi_ch	0.0	True
+legacy_primary	clade_holdout	Reptiles	50.0	pi_co	0.0	True
+legacy_primary	clade_holdout	Reptiles	100.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Reptiles	100.0	pi_ch	0.0	True
+legacy_primary	clade_holdout	Reptiles	100.0	pi_co	5.881220632544433e-07	True
+legacy_primary	clade_holdout	Reptiles	1000.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Reptiles	1000.0	pi_ch	2.9617607602136143e-07	True
+legacy_primary	clade_holdout	Reptiles	1000.0	pi_co	4.730542393770401e-07	True
+legacy_primary	clade_holdout	Reptiles	10000.0	pi_total	0.0	True
+legacy_primary	clade_holdout	Reptiles	10000.0	pi_ch	1.7561574964591479e-07	True
+legacy_primary	clade_holdout	Reptiles	10000.0	pi_co	5.892089247082972e-07	True
+legacy_primary	quality_holdout	flagged_flag1	50.0	pi_total	0.0	True
+legacy_primary	quality_holdout	flagged_flag1	50.0	pi_ch	0.0	True
+legacy_primary	quality_holdout	flagged_flag1	50.0	pi_co	0.0	True
+legacy_primary	quality_holdout	flagged_flag1	100.0	pi_total	0.0	True
+legacy_primary	quality_holdout	flagged_flag1	100.0	pi_ch	0.0	True
+legacy_primary	quality_holdout	flagged_flag1	100.0	pi_co	2.4097960616707135e-07	True
+legacy_primary	quality_holdout	flagged_flag1	1000.0	pi_total	0.0	True
+legacy_primary	quality_holdout	flagged_flag1	1000.0	pi_ch	2.2562830319781954e-07	True
+legacy_primary	quality_holdout	flagged_flag1	1000.0	pi_co	8.827391393905158e-07	True
+legacy_primary	quality_holdout	flagged_flag1	10000.0	pi_total	0.0	True
+legacy_primary	quality_holdout	flagged_flag1	10000.0	pi_ch	1.7526715760444612e-07	True
+legacy_primary	quality_holdout	flagged_flag1	10000.0	pi_co	5.598937546561822e-07	True
+legacy_primary	quality_holdout	screened_flag0	50.0	pi_total	0.0	True
+legacy_primary	quality_holdout	screened_flag0	50.0	pi_ch	0.0	True
+legacy_primary	quality_holdout	screened_flag0	50.0	pi_co	0.0	True
+legacy_primary	quality_holdout	screened_flag0	100.0	pi_total	0.0	True
+legacy_primary	quality_holdout	screened_flag0	100.0	pi_ch	0.0	True
+legacy_primary	quality_holdout	screened_flag0	100.0	pi_co	0.0	True
+legacy_primary	quality_holdout	screened_flag0	1000.0	pi_total	0.0	True
+legacy_primary	quality_holdout	screened_flag0	1000.0	pi_ch	1.7797681192428597e-08	True
+legacy_primary	quality_holdout	screened_flag0	1000.0	pi_co	3.2558619952725686e-07	True
+legacy_primary	quality_holdout	screened_flag0	10000.0	pi_total	0.0	True
+legacy_primary	quality_holdout	screened_flag0	10000.0	pi_ch	1.2233428774730863e-07	True
+legacy_primary	quality_holdout	screened_flag0	10000.0	pi_co	4.1487692204648604e-07	True
+legacy_primary	source_holdout	Bird Callaghan2021	50.0	pi_total	0.0	True
+legacy_primary	source_holdout	Bird Callaghan2021	50.0	pi_ch	0.0	True
+legacy_primary	source_holdout	Bird Callaghan2021	50.0	pi_co	7.688894414145398e-08	True
+legacy_primary	source_holdout	Bird Callaghan2021	100.0	pi_total	0.0	True
+legacy_primary	source_holdout	Bird Callaghan2021	100.0	pi_ch	0.0	True
+legacy_primary	source_holdout	Bird Callaghan2021	100.0	pi_co	1.5548175010029144e-06	True
+legacy_primary	source_holdout	Bird Callaghan2021	1000.0	pi_total	0.0	True
+legacy_primary	source_holdout	Bird Callaghan2021	1000.0	pi_ch	3.3146317735534913e-07	True
+legacy_primary	source_holdout	Bird Callaghan2021	1000.0	pi_co	6.706788914667406e-07	True
+legacy_primary	source_holdout	Bird Callaghan2021	10000.0	pi_total	0.0	True
+legacy_primary	source_holdout	Bird Callaghan2021	10000.0	pi_ch	2.2932991700248447e-07	True
+legacy_primary	source_holdout	Bird Callaghan2021	10000.0	pi_co	1.5250171048236684e-06	True
+legacy_primary	source_holdout	Greenspoon models	50.0	pi_total	0.0	True
+legacy_primary	source_holdout	Greenspoon models	50.0	pi_ch	0.0	True
+legacy_primary	source_holdout	Greenspoon models	50.0	pi_co	1.1537312902611331e-07	True
+legacy_primary	source_holdout	Greenspoon models	100.0	pi_total	0.0	True
+legacy_primary	source_holdout	Greenspoon models	100.0	pi_ch	0.0	True
+legacy_primary	source_holdout	Greenspoon models	100.0	pi_co	8.847050693129604e-07	True
+legacy_primary	source_holdout	Greenspoon models	1000.0	pi_total	0.0	True
+legacy_primary	source_holdout	Greenspoon models	1000.0	pi_ch	3.803581395887229e-07	True
+legacy_primary	source_holdout	Greenspoon models	1000.0	pi_co	4.52817270564136e-07	True
+legacy_primary	source_holdout	Greenspoon models	10000.0	pi_total	0.0	True
+legacy_primary	source_holdout	Greenspoon models	10000.0	pi_ch	4.070666919165205e-07	True
+legacy_primary	source_holdout	Greenspoon models	10000.0	pi_co	6.294428830486094e-07	True
+legacy_primary	source_holdout	IUCN	50.0	pi_total	0.0	True
+legacy_primary	source_holdout	IUCN	50.0	pi_ch	0.0	True
+legacy_primary	source_holdout	IUCN	50.0	pi_co	0.0	True
+legacy_primary	source_holdout	IUCN	100.0	pi_total	0.0	True
+legacy_primary	source_holdout	IUCN	100.0	pi_ch	0.0	True
+legacy_primary	source_holdout	IUCN	100.0	pi_co	5.906150908847014e-07	True
+legacy_primary	source_holdout	IUCN	1000.0	pi_total	0.0	True
+legacy_primary	source_holdout	IUCN	1000.0	pi_ch	1.5751923840610072e-07	True
+legacy_primary	source_holdout	IUCN	1000.0	pi_co	7.088647555120299e-07	True
+legacy_primary	source_holdout	IUCN	10000.0	pi_total	0.0	True
+legacy_primary	source_holdout	IUCN	10000.0	pi_ch	1.0494109906540381e-07	True
+legacy_primary	source_holdout	IUCN	10000.0	pi_co	1.2136430470394898e-06	True
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	50.0	pi_total	0.0	True
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	50.0	pi_ch	0.0	True
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	50.0	pi_co	0.0	True
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	100.0	pi_total	0.0	True
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	100.0	pi_ch	0.0	True
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	100.0	pi_co	0.0	True
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	1000.0	pi_total	0.0	True
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	1000.0	pi_ch	3.478376037717851e-08	True
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	1000.0	pi_co	5.561973895933162e-07	True
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	10000.0	pi_total	0.0	True
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	10000.0	pi_ch	1.226717816600774e-07	True
+legacy_primary	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	10000.0	pi_co	2.022925408965297e-06	True
+legacy_primary	source_holdout	NatureServe/BirdLife	50.0	pi_total	0.0	True
+legacy_primary	source_holdout	NatureServe/BirdLife	50.0	pi_ch	0.0	True
+legacy_primary	source_holdout	NatureServe/BirdLife	50.0	pi_co	0.0	True
+legacy_primary	source_holdout	NatureServe/BirdLife	100.0	pi_total	0.0	True
+legacy_primary	source_holdout	NatureServe/BirdLife	100.0	pi_ch	0.0	True
+legacy_primary	source_holdout	NatureServe/BirdLife	100.0	pi_co	7.112235581110103e-07	True
+legacy_primary	source_holdout	NatureServe/BirdLife	1000.0	pi_total	0.0	True
+legacy_primary	source_holdout	NatureServe/BirdLife	1000.0	pi_ch	2.756433459775454e-07	True
+legacy_primary	source_holdout	NatureServe/BirdLife	1000.0	pi_co	5.535716164021933e-07	True
+legacy_primary	source_holdout	NatureServe/BirdLife	10000.0	pi_total	0.0	True
+legacy_primary	source_holdout	NatureServe/BirdLife	10000.0	pi_ch	1.0560262190066333e-07	True
+legacy_primary	source_holdout	NatureServe/BirdLife	10000.0	pi_co	2.504647373899839e-07	True
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	50.0	pi_total	0.0	True
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	50.0	pi_ch	0.0	True
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	50.0	pi_co	0.0	True
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	100.0	pi_total	0.0	True
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	100.0	pi_ch	0.0	True
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	100.0	pi_co	0.0	True
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	1000.0	pi_total	0.0	True
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	1000.0	pi_ch	1.7799351861194133e-08	True
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	1000.0	pi_co	4.060785407440365e-07	True
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	10000.0	pi_total	0.0	True
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	10000.0	pi_ch	1.756707806932284e-07	True
+legacy_primary	source_holdout	Other/misc (incl. FAO and other)	10000.0	pi_co	1.108675720059501e-06	True
+legacy_primary	full_sample	full	50.0	pi_total	0.0	True
+legacy_primary	full_sample	full	50.0	pi_ch	0.0	True
+legacy_primary	full_sample	full	50.0	pi_co	8.411700943356791e-08	True
+legacy_primary	full_sample	full	100.0	pi_total	0.0	True
+legacy_primary	full_sample	full	100.0	pi_ch	0.0	True
+legacy_primary	full_sample	full	100.0	pi_co	1.2858399389180948e-06	True
+legacy_primary	full_sample	full	1000.0	pi_total	0.0	True
+legacy_primary	full_sample	full	1000.0	pi_ch	1.7311660182755978e-07	True
+legacy_primary	full_sample	full	1000.0	pi_co	6.253532268655794e-07	True
+legacy_primary	full_sample	full	10000.0	pi_total	0.0	True
+legacy_primary	full_sample	full	10000.0	pi_ch	1.5834574996057665e-07	True
+legacy_primary	full_sample	full	10000.0	pi_co	1.3969172830541612e-06	True
+current_paf_matched	census_holdout	nc_ge_1e6	50.0	pi_total	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e6	50.0	pi_ch	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e6	50.0	pi_co	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e6	100.0	pi_total	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e6	100.0	pi_ch	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e6	100.0	pi_co	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e6	1000.0	pi_total	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e6	1000.0	pi_ch	1.8118108035714478e-08	True
+current_paf_matched	census_holdout	nc_ge_1e6	1000.0	pi_co	1.4988488092345905e-07	True
+current_paf_matched	census_holdout	nc_ge_1e6	10000.0	pi_total	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e6	10000.0	pi_ch	5.434229264523114e-08	True
+current_paf_matched	census_holdout	nc_ge_1e6	10000.0	pi_co	1.0565277206802103e-07	True
+current_paf_matched	census_holdout	nc_ge_1e7	50.0	pi_total	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e7	50.0	pi_ch	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e7	50.0	pi_co	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e7	100.0	pi_total	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e7	100.0	pi_ch	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e7	100.0	pi_co	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e7	1000.0	pi_total	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e7	1000.0	pi_ch	1.781872721483692e-08	True
+current_paf_matched	census_holdout	nc_ge_1e7	1000.0	pi_co	4.524476399520346e-07	True
+current_paf_matched	census_holdout	nc_ge_1e7	10000.0	pi_total	0.0	True
+current_paf_matched	census_holdout	nc_ge_1e7	10000.0	pi_ch	2.8391794701624104e-07	True
+current_paf_matched	census_holdout	nc_ge_1e7	10000.0	pi_co	1.5500475478306082e-07	True
+current_paf_matched	clade_holdout	Birds	50.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Birds	50.0	pi_ch	0.0	True
+current_paf_matched	clade_holdout	Birds	50.0	pi_co	7.46300959107968e-08	True
+current_paf_matched	clade_holdout	Birds	100.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Birds	100.0	pi_ch	0.0	True
+current_paf_matched	clade_holdout	Birds	100.0	pi_co	7.32535452181246e-07	True
+current_paf_matched	clade_holdout	Birds	1000.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Birds	1000.0	pi_ch	3.524061286031543e-07	True
+current_paf_matched	clade_holdout	Birds	1000.0	pi_co	4.2878977446117486e-07	True
+current_paf_matched	clade_holdout	Birds	10000.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Birds	10000.0	pi_ch	3.218513289373703e-07	True
+current_paf_matched	clade_holdout	Birds	10000.0	pi_co	3.923443881123662e-07	True
+current_paf_matched	clade_holdout	Fish	50.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Fish	50.0	pi_ch	0.0	True
+current_paf_matched	clade_holdout	Fish	50.0	pi_co	0.0	True
+current_paf_matched	clade_holdout	Fish	100.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Fish	100.0	pi_ch	0.0	True
+current_paf_matched	clade_holdout	Fish	100.0	pi_co	0.0	True
+current_paf_matched	clade_holdout	Fish	1000.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Fish	1000.0	pi_ch	1.7900548427501463e-08	True
+current_paf_matched	clade_holdout	Fish	1000.0	pi_co	4.135655455793804e-07	True
+current_paf_matched	clade_holdout	Fish	10000.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Fish	10000.0	pi_ch	8.748741375272494e-08	True
+current_paf_matched	clade_holdout	Fish	10000.0	pi_co	4.237502164406454e-07	True
+current_paf_matched	clade_holdout	Mammals	50.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Mammals	50.0	pi_ch	0.0	True
+current_paf_matched	clade_holdout	Mammals	50.0	pi_co	0.0	True
+current_paf_matched	clade_holdout	Mammals	100.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Mammals	100.0	pi_ch	0.0	True
+current_paf_matched	clade_holdout	Mammals	100.0	pi_co	2.500865924817553e-06	True
+current_paf_matched	clade_holdout	Mammals	1000.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Mammals	1000.0	pi_ch	8.720318836391951e-07	True
+current_paf_matched	clade_holdout	Mammals	1000.0	pi_co	3.3305796094192584e-07	True
+current_paf_matched	clade_holdout	Mammals	10000.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Mammals	10000.0	pi_ch	7.620765202765781e-07	True
+current_paf_matched	clade_holdout	Mammals	10000.0	pi_co	1.621253728709405e-07	True
+current_paf_matched	clade_holdout	Reptiles	50.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Reptiles	50.0	pi_ch	0.0	True
+current_paf_matched	clade_holdout	Reptiles	50.0	pi_co	0.0	True
+current_paf_matched	clade_holdout	Reptiles	100.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Reptiles	100.0	pi_ch	0.0	True
+current_paf_matched	clade_holdout	Reptiles	100.0	pi_co	1.1443895785734238e-06	True
+current_paf_matched	clade_holdout	Reptiles	1000.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Reptiles	1000.0	pi_ch	4.194143842646027e-07	True
+current_paf_matched	clade_holdout	Reptiles	1000.0	pi_co	3.2381707808793085e-07	True
+current_paf_matched	clade_holdout	Reptiles	10000.0	pi_total	0.0	True
+current_paf_matched	clade_holdout	Reptiles	10000.0	pi_ch	1.5838928928464428e-07	True
+current_paf_matched	clade_holdout	Reptiles	10000.0	pi_co	1.7609952576435035e-07	True
+current_paf_matched	quality_holdout	flagged_flag1	50.0	pi_total	0.0	True
+current_paf_matched	quality_holdout	flagged_flag1	50.0	pi_ch	0.0	True
+current_paf_matched	quality_holdout	flagged_flag1	50.0	pi_co	1.546088989545005e-07	True
+current_paf_matched	quality_holdout	flagged_flag1	100.0	pi_total	0.0	True
+current_paf_matched	quality_holdout	flagged_flag1	100.0	pi_ch	0.0	True
+current_paf_matched	quality_holdout	flagged_flag1	100.0	pi_co	1.2035648277873506e-06	True
+current_paf_matched	quality_holdout	flagged_flag1	1000.0	pi_total	0.0	True
+current_paf_matched	quality_holdout	flagged_flag1	1000.0	pi_ch	6.289307516844074e-07	True
+current_paf_matched	quality_holdout	flagged_flag1	1000.0	pi_co	4.671268437424806e-07	True
+current_paf_matched	quality_holdout	flagged_flag1	10000.0	pi_total	0.0	True
+current_paf_matched	quality_holdout	flagged_flag1	10000.0	pi_ch	1.593943778281297e-07	True
+current_paf_matched	quality_holdout	flagged_flag1	10000.0	pi_co	1.6437509949718733e-07	True
+current_paf_matched	quality_holdout	screened_flag0	50.0	pi_total	0.0	True
+current_paf_matched	quality_holdout	screened_flag0	50.0	pi_ch	0.0	True
+current_paf_matched	quality_holdout	screened_flag0	50.0	pi_co	0.0	True
+current_paf_matched	quality_holdout	screened_flag0	100.0	pi_total	0.0	True
+current_paf_matched	quality_holdout	screened_flag0	100.0	pi_ch	0.0	True
+current_paf_matched	quality_holdout	screened_flag0	100.0	pi_co	0.0	True
+current_paf_matched	quality_holdout	screened_flag0	1000.0	pi_total	0.0	True
+current_paf_matched	quality_holdout	screened_flag0	1000.0	pi_ch	0.0	True
+current_paf_matched	quality_holdout	screened_flag0	1000.0	pi_co	2.3395054425419574e-07	True
+current_paf_matched	quality_holdout	screened_flag0	10000.0	pi_total	0.0	True
+current_paf_matched	quality_holdout	screened_flag0	10000.0	pi_ch	1.9286085546966775e-07	True
+current_paf_matched	quality_holdout	screened_flag0	10000.0	pi_co	2.551849325095721e-07	True
+current_paf_matched	source_holdout	Bird Callaghan2021	50.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Bird Callaghan2021	50.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	Bird Callaghan2021	50.0	pi_co	5.495192088615085e-08	True
+current_paf_matched	source_holdout	Bird Callaghan2021	100.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Bird Callaghan2021	100.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	Bird Callaghan2021	100.0	pi_co	6.798436401954767e-07	True
+current_paf_matched	source_holdout	Bird Callaghan2021	1000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Bird Callaghan2021	1000.0	pi_ch	3.127232388764281e-07	True
+current_paf_matched	source_holdout	Bird Callaghan2021	1000.0	pi_co	4.991938733560293e-07	True
+current_paf_matched	source_holdout	Bird Callaghan2021	10000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Bird Callaghan2021	10000.0	pi_ch	3.21233863764719e-07	True
+current_paf_matched	source_holdout	Bird Callaghan2021	10000.0	pi_co	3.192530245934322e-07	True
+current_paf_matched	source_holdout	Greenspoon models	50.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	50.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	50.0	pi_co	1.0266604152868584e-06	True
+current_paf_matched	source_holdout	Greenspoon models	100.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	100.0	pi_ch	1.85691203236563e-08	True
+current_paf_matched	source_holdout	Greenspoon models	100.0	pi_co	1.7795842538754435e-06	True
+current_paf_matched	source_holdout	Greenspoon models	1000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	1000.0	pi_ch	6.566861773414981e-07	True
+current_paf_matched	source_holdout	Greenspoon models	1000.0	pi_co	2.678044786411109e-07	True
+current_paf_matched	source_holdout	Greenspoon models	10000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Greenspoon models	10000.0	pi_ch	3.728055334779816e-07	True
+current_paf_matched	source_holdout	Greenspoon models	10000.0	pi_co	1.0848013044240917e-07	True
+current_paf_matched	source_holdout	IUCN	50.0	pi_total	0.0	True
+current_paf_matched	source_holdout	IUCN	50.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	IUCN	50.0	pi_co	0.0	True
+current_paf_matched	source_holdout	IUCN	100.0	pi_total	0.0	True
+current_paf_matched	source_holdout	IUCN	100.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	IUCN	100.0	pi_co	5.561737116892863e-07	True
+current_paf_matched	source_holdout	IUCN	1000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	IUCN	1000.0	pi_ch	2.969604265695263e-07	True
+current_paf_matched	source_holdout	IUCN	1000.0	pi_co	3.25610901224684e-07	True
+current_paf_matched	source_holdout	IUCN	10000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	IUCN	10000.0	pi_ch	1.050479000800141e-07	True
+current_paf_matched	source_holdout	IUCN	10000.0	pi_co	1.8040153781699162e-07	True
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	50.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	50.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	50.0	pi_co	0.0	True
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	100.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	100.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	100.0	pi_co	4.447974299807409e-07	True
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	1000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	1000.0	pi_ch	2.9063641107988777e-07	True
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	1000.0	pi_co	3.079351501253782e-07	True
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	10000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	10000.0	pi_ch	1.2246812686582884e-07	True
+current_paf_matched	source_holdout	Marine stock assessments (RAM/NOAA/NAMMCO)	10000.0	pi_co	3.422779107636356e-07	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	50.0	pi_total	0.0	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	50.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	50.0	pi_co	0.0	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	100.0	pi_total	0.0	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	100.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	100.0	pi_co	9.68662514216727e-07	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	1000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	1000.0	pi_ch	4.172845159597911e-07	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	1000.0	pi_co	3.230475270963037e-07	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	10000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	10000.0	pi_ch	1.4010029171820788e-07	True
+current_paf_matched	source_holdout	NatureServe/BirdLife	10000.0	pi_co	1.773190021640659e-07	True
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	50.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	50.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	50.0	pi_co	0.0	True
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	100.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	100.0	pi_ch	0.0	True
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	100.0	pi_co	0.0	True
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	1000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	1000.0	pi_ch	1.791132785961619e-08	True
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	1000.0	pi_co	3.1333545521797784e-07	True
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	10000.0	pi_total	0.0	True
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	10000.0	pi_ch	1.762432769915274e-07	True
+current_paf_matched	source_holdout	Other/misc (incl. FAO and other)	10000.0	pi_co	4.826949826916422e-07	True
+current_paf_matched	full_sample	full	50.0	pi_total	0.0	True
+current_paf_matched	full_sample	full	50.0	pi_ch	0.0	True
+current_paf_matched	full_sample	full	50.0	pi_co	0.0	True
+current_paf_matched	full_sample	full	100.0	pi_total	0.0	True
+current_paf_matched	full_sample	full	100.0	pi_ch	0.0	True
+current_paf_matched	full_sample	full	100.0	pi_co	1.134684303570762e-06	True
+current_paf_matched	full_sample	full	1000.0	pi_total	0.0	True
+current_paf_matched	full_sample	full	1000.0	pi_ch	3.638108228524134e-07	True
+current_paf_matched	full_sample	full	1000.0	pi_co	3.951385628061365e-07	True
+current_paf_matched	full_sample	full	10000.0	pi_total	0.0	True
+current_paf_matched	full_sample	full	10000.0	pi_ch	1.5887517205332593e-07	True
+current_paf_matched	full_sample	full	10000.0	pi_co	1.7396042116265192e-07	True

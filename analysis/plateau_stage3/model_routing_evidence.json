@@ -12,6 +12,8 @@
   "reproducibility_commands": [
     "python3 analysis/plateau_stage3.py",
     "python3 analysis/plateau_stage3_intervals.py",
+    "python3 analysis/plateau_stage3_heldout.py",
+    "python3 analysis/plateau_stage3_convergence_all.py",
     "python3 analysis/plateau_stage3_checks.py"
   ]
 }

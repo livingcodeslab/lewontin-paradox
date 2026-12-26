@@ -10,16 +10,39 @@
     "stage1_scores": "analysis/plateau_target/holdout_model_scores.tsv"
   },
   "numerical": {
-    "quadrature": "Conditional on Z_p: Gauss-Hermite for k<100 (production 40 nodes); transition-centred composite Gauss-Legendre with analytic normal tails for k>=100 (production 48 nodes per panel); convergence audited at orders 16,24,32,40,48,64,96",
-    "quantile_inversion": "bisection, 28 iterations, nested upper bound total quantile",
+    "quadrature": "Conditional on Z_p: Gauss-Hermite (production order 48) with a per-element order-80 convergence guard (tolerance 1e-7); flagged elements are recomputed by a multi-panel Gauss-Legendre rule (order 8) that splits at the saturation boundary and all detected 50% conditional-probability transitions. Reference rule: GH orders 80/128 and robust order 16.",
+    "quantile_inversion": "bisection, 26 iterations, nested upper bound total quantile",
     "relative_tolerance": 0.0005,
     "cdf_clip": 1e-15,
-    "adaptive_branch": {
-      "k_threshold": 100.0,
-      "panels": 4,
-      "half_width_in_transition_scale": 10.0,
-      "tail_limit": 10.0
-    },
+    "validation_fits": [
+      [
+        "legacy_primary",
+        "full_sample",
+        "full"
+      ],
+      [
+        "current_paf_matched",
+        "full_sample",
+        "full"
+      ],
+      [
+        "current_paf_matched",
+        "source_holdout",
+        "Greenspoon models"
+      ],
+      [
+        "legacy_primary",
+        "census_holdout",
+        "nc_ge_1e7"
+      ]
+    ],
+    "validation_k": [
+      0.0,
+      50.0,
+      100.0,
+      1000.0,
+      10000.0
+    ],
     "k_grid": [
       0.0,
       0.0001,
@@ -42,7 +65,7 @@
     "near_optimal_relative_tolerance": 0.01
   },
   "training_loss": {
-    "definition": "mean pinball loss over q90/q95 and the three components pi_total,pi_ch,pi_co",
+    "definition": "Stage 2 audited mean pinball loss over the six-quantile grid [0.10,0.25,0.50,0.75,0.90,0.95] and the three components pi_total,pi_ch,pi_co",
     "fixed_estimate_profile": "Stage 2 fitted marginal parameters and rho held fixed; k varied",
     "bootstrap": {
       "seed": 20261231,
