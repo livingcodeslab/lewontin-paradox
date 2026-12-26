@@ -1,7 +1,7 @@
 {
   "stage": "dialectic-20261226T173537-aa575a53-stage-1",
   "title": "Sampling observability, effective genomic replication and empirical compression of high-census diversity",
-  "frozen_before": "prospective revision 45 freeze at 2026-12-26T23:15:45Z before corrected census-null execution",
+  "frozen_before": "post-audit corrective revision 46; provenance preserves the prospective revision 45 freeze and records revision 46 corrections transparently; no new outcomes",
   "inputs": {
     "stage3_commit": "49d44ac",
     "stage4_commit": "a19a318",
@@ -270,9 +270,7 @@
     "block_deletion_reconciliation": "report cohort-specific fixed-mask 10Mb deletion maxima: Nc>=1e10 five taxa 1.0885% legacy/0.9015% current (retains rounded 1.09% finding), Nc>=1e9 nine taxa 1.3962%/1.3437% (Atlantic mackerel); both cohort findings are valid",
     "block_deletion_cohorts": "programmatically compute fixed-mask 10Mb single-block deletion max relative change by Nc>=1e9 and Nc>=1e10 cohorts, both masks; report exact maxima and species",
     "cv_claim": "measurement variance corrects log variance only; no adjusted-CV survival claim; CV contraction descriptive raw only",
-    "neutral_growth": "assert lineage-valid species-level mutation calibration and mean use; stratified recomputation covering capped and uncapped G, recomb/Ne variation, zero-rule branch; independent ncx2 computation in checker; outcome-agnostic.",
-    "neutral_calibration_limit": "registry remains empty; report unresolved, not compatibility claim",
-    "census_neutral_null": "independently reconstruct mutation calibration from deduplicated species table; recompute symmetric four-allele predictions, required mutation/Ne/Nc, group log SD, slope, interval endpoint mutation values; no disabled assertions; no outcome-dependent fixed thresholds."
+    "census_neutral_null": "independently reconstruct deduplicated mutation clade and combined means/SDs; recompute symmetric four-allele predictions, required mutation/Ne/Nc, group log SD, all eight summaries and interval endpoint mutation values with scale-appropriate tolerances (atol<=1e-30 for tiny quantities); no disabled assertions; no outcome-dependent fixed thresholds."
   },
   "deliverables": {
     "analysis_dir": "analysis/plateau_effective_sampling",
@@ -326,6 +324,7 @@
       "stage1_design_v42_superseded.json",
       "stage1_design_v43_superseded.json",
       "stage1_design_v44_superseded.json",
+      "stage1_design_v45_superseded.json",
       "stage1_design_v4_superseded.json",
       "stage1_design_v5_superseded.json",
       "stage1_design_v6_superseded.json",
@@ -369,8 +368,8 @@
     "claim_rule": "report empirical high-census relative/log compression and CV contraction as a measured descriptive pattern; estimate genomic precision for supported directions and keep full/partial support distinct; report B_eff only as effective window count under spatial HAC, not genealogical replication; report the multipair/reciprocal measurement proxy, phylogenetic sensitivities and covariate diagnostics as exploratory; do not claim established species-level precision, an established lower bound on measurement error, genetic map length, individual representativeness, an independent neutral-growth null, or compatibility with independently constrained neutral growth; biological/causal mechanism remains not identified.",
     "preserve": "manuscript-content.typ, supplement-content.typ, release tags and public deposits unchanged; existing claims, qualifications and citations preserved"
   },
-  "revision": 45,
-  "revision_reason": "Auditor at db5fdd3: correct mutation model identification, distinguish level vs concentration, deduplicate mutation species, add calibration/interval checks, clean design/README, record v44 chronology.",
+  "revision": 46,
+  "revision_reason": "Auditor at bdd9739: fix active design count typo/stale grid requirements, scale-appropriate validation and all-eight-summary checks, README/report contradictions, concise discovery note.",
   "covariate_and_clade_sensitivity": {
     "clade_sensitivity": "report high-census taxa by clade, within-Fish and within-Bird dispersion where n>=2, leave-one-clade-out and leave-one-taxon-out ranges; no phylogenetic causal claim",
     "covariate_model": "exploratory OLS of log10(pi_total) on log10(Nc)+log10(mass_g)+clade on lower/mid census [1e7,1e9); evaluate high-census residual dispersion, mean/sign and dependence on logNc; report missingness and label as proxy sensitivity, not independent mutation/demography model. Do not interpret an increased high-group residual SD as removal of compression when residuals are systematically negative; report all-high residual signs and census-explained residual variance as extrapolation/misspecification diagnostics.",
@@ -477,7 +476,7 @@
     "null": "Ne=Nc (census size assumed unbiased proxy) with published clade mutation rate mu and symmetric four-nucleotide equilibrium theta=4*Nc*mu; H4=theta/(1+4*theta/3). Infinite-alleles theta/(1+theta) is retained only as a labelled historical diagnostic, not finite-allele prediction. Low-diversity approximation theta is reported but invalid at high theta.",
     "required_parameters": "mu_required_four=pi/(4*Nc*(1-4*pi/3)); required_ne_four=pi/(4*mu*(1-4*pi/3)); required_ne_over_nc=required_ne_four/Nc; implied census overestimate=Nc/required_ne_four; theta_required=pi/(1-4*pi/3).",
     "concentration": "Report predicted log10 diversity SD under census-proxy null alongside observed; failure of predicted levels is distinct from observed tight concentration and does not itself establish unusually tight concentration.",
-    "calibration": "Mutation species table deduplicated to one row per species (12 species: 8 birds, 4? fish; geometric mean across duplicate observations), clade and combined geometric means used in calibration; registry lineage hashes refreshed.",
+    "calibration": "Mutation species table deduplicated to one row per species (12 species: 7 birds, 5 fish; duplicate Taeniopygia guttata observations geometrically combined), clade and combined geometric means and between-species SDs used in calibration; registry lineage hashes refreshed.",
     "sensitivity": "required mutation and required Ne/Nc by species; high-census Nc>=1e9 and >=1e10; log10 slope of required mutation vs log10 Nc; archived census interval endpoints recomputed explicitly.",
     "claims": "Rejects census-proxy neutral equilibrium under published mutation calibration unless mutation rate varies by orders of magnitude approximately as 1/Nc or census overestimates Ne in matching census-dependent way. Does not assert Ne=Nc is true, prove a universal ceiling, or identify mechanism; level mismatch and concentration external to this null are separated."
   }

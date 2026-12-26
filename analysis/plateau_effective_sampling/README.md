@@ -1,4 +1,4 @@
-# Stage 1 effective-sampling reproducibility (revision 45)
+# Stage 1 effective-sampling reproducibility (revision 46)
 
 This directory contains the frozen Stage 1 sampling/observability analysis for
 dialectic run `d-20261226T173537-aa575a53`. The working manuscript, supplement,
@@ -175,41 +175,33 @@ provenance and reporting claim boundaries.
 
 No manuscript, supplement, release or deposit file is modified.
 
-## Revision 41 neutral-growth correction
+## Superseded neutral-model explorations (revisions 40--45; not current)
 
-Revision 41 prospectively fixes the neutral-growth grid to use quadrature SD
-combination and a census-conditional noncentral chi-square probability given
-observed censuses, and adds per-species `G=1+4*Ne*M <= aligned_bp` validity.
-Where G exceeds aligned bases, `genomic_precision_valid` is false and genomic
-precision is undefined (NaN), not claimed. Exceedance fractions are 70.8%
-(`Nc>=1e9`) and 91.9% (`Nc>=1e10`), and no complete grid scenario is valid;
-the independent calibration registry remains empty, so neutral-growth
-compatibility remains unresolved and model-relative only.
+Revisions 40--43 explored free-Ne recombination/demography and clade-proxy
+calibration grids, including the now-removed `stage1_neutral_growth_sensitivity.tsv`
+(2,160 combinations) and bounded-G/noncentral-chi-square diagnostics. They are
+retained only in superseded design/provenance history and are not current
+outputs or claims. Revision 44 introduced the user-directed census-proxy null
+(Ne=Nc) but mislabelled `theta/(1+theta)` as finite-allele; revision 45
+corrected that to the symmetric four-nucleotide expression and deduplicated the
+mutation species table. The current revision 46 report separates these
+superseded analyses from current findings.
 
-## Revision 42 independent calibration
+## Current revision 46: census-proxy neutral null
 
-`stage1_neutral_calibration.tsv` and `stage1_independence_registry.tsv` now hold
-published clade mutation, recombination and Ne/Nc calibration values with
-lineage hashes; `stage1_census_neutral_null.tsv` uses only those mutation values
-(no arbitrary demographic multiplier), caps G at aligned bases, includes the
-correct zero-rule lower tail, and varies conditional probabilities with
-recombination and Ne/Nc. These are clade-level published proxies, not
-species-specific high-census calibration; neutral comparison remains
-model-relative.
-
-## Revision 43 species-level mutation calibration
-
-`stage1_neutral_mutation_species.tsv` holds the PLOS Biology species-level bird
-and fish mutation rates used for clade means and between-species SDs. Revision 43
-is an explicitly post-inspection corrective analysis (v42 chronology in
-provenance); clade recombination and Ne/Nc proxies, population history and
-phylogenetic covariance remain model limitations, and independent neutral
-compatibility remains deferred.
-
-## Revision 44 census-proxy neutral null
-
-Main output is now `stage1_census_neutral_null.tsv` (per-species/population rows)
-and `stage1_census_neutral_null_summary.tsv` (group summaries). The null assumes
-Ne=Nc with published clade mutation rates, uses finite-allele equilibrium
-theta/(1+theta) first, and reports required mutation, required Ne/Nc, and
-census-interval sensitivity. The former free-Ne/clade-proxy grid is removed; revision 45 uses symmetric four-nucleotide theta/(1+4*theta/3) and deduplicated mutation species.
+`stage1_census_neutral_null.tsv` (per species and mask) and
+`stage1_census_neutral_null_summary.tsv` (eight group summaries) implement the
+current null. It assumes Ne=Nc as the best available unbiased census proxy,
+with published clade mutation rates reconstructed from the deduplicated
+12-species table `stage1_neutral_mutation_species.tsv` (7 birds, 5 fish).
+The primary prediction is the symmetric four-nucleotide equilibrium
+`theta/(1+4*theta/3)` with `theta=4*Nc*mu`; `theta/(1+theta)` is retained only
+as a labelled infinite-alleles diagnostic and the low-diversity approximation
+is flagged invalid at high theta. Required mutation is
+`pi/(4*Nc*(1-4*pi/3))`; required Ne/Nc and implied census overestimate are
+reported alongside census-interval endpoint sensitivity. The old free-Ne
+grid is removed. This null rejects the census-proxy neutral equilibrium under
+published mutation rates unless mutation declines by orders of magnitude
+approximately as 1/Nc or census overestimates effective size in a matching
+census-dependent way; it does not assert Ne=Nc is true, prove a universal
+ceiling, or identify a mechanism.

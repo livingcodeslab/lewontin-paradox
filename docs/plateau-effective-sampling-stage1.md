@@ -1,4 +1,4 @@
-# Stage 1 (revision 45): sampling observability, effective genomic replication and empirical compression
+# Stage 1 (revision 46): sampling observability, effective genomic replication and empirical compression
 
 New dialectic run `d-20261226T173537-aa575a53`, stage 1, on the research branch
 following approved Stage 3/4 (`49d44ac` / `a19a318`). This is a descriptive
@@ -23,8 +23,8 @@ spatial covariance and effective window counts, separates assembly-pair,
 reciprocal-direction and genomic-precision components, adds empirical
 growth-trend, clade, covariate, precision-scaling and phylogenetic sensitivity,
 and separates the empirical phenomenon from prior model/cap/correction and
-audit rejections. Revision 45 is the current protocol
-(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v44 are retained as
+audit rejections. Revision 46 is the current protocol
+(`analysis/plateau_effective_sampling/stage1_design.json`; v1-v45 are retained as
 superseded design files), and `stage1_protocol_provenance.json` records the
 protocol history. Revision 6 corrective analyses and revision-7/8/9/10/11/12
 sensitivity results were audited and are documented in the provenance file.
@@ -733,169 +733,59 @@ mackerel) in `stage1_block_deletion_cohorts.tsv` and checks. The measurement
 proxy corrects log10 variance only; CV contraction is descriptive raw evidence
 and no adjusted-CV survival claim is made.
 
-**Revision 40 neutral-growth recombination/demography sensitivity and
-chronology correction.** Cohort-specific deletion results were obtained at
-21:34:57Z before the revision-39 design write at 21:35:26Z and are classified
-as an inspected corrective calculation; the active design field now records
-both cohorts (Nc>=1e10: 1.0885%/0.9015%; Nc>=1e9: 1.3962%/1.3437%) without
-superseding the narrower 1.09% finding. Revision 40 introduced the executable
-model-relative neutral-growth sensitivity grid (`stage1_census_neutral_null.tsv`,
-2,160 combinations); revision 41 corrects its probability calibration and
-physical validity bound as follows.
+## Superseded neutral-model history (revisions 40--45)
 
-**Revision 41 conditional neutral-growth probability and physical G validity.**
-Quadrature SD combination and the census-conditional noncentral chi-square
-probability are frozen in both design and execution. For x=log10(Nc),
-y=log10(pi), df=n-1 and scale=sigma_mu^2+valid_genomic_var, the observed
-statistic is df*Var(y)/scale and the noncentrality is
-alpha^2*sum((x-mean(x))^2)/scale; the lower-tail probability is
-p=ncx2.cdf(statistic, df, noncentrality). For the current `Nc>=1e9` cohort at
-alpha=0.1 and sigma_mu=0.05 this gives p=0.02298 (legacy 0.06089), rather than
-the central-chi-square 0.228/0.295; compatibility at alpha=0.05 is 15%/20%
-current and 25%/30% legacy for `Nc>=1e9`/`Nc>=1e10`. Each grid cell computes
-G=1+4*Ne*M per high-census species and requires G<=aligned bases; species-grid
-exceedances are 70.8% (`Nc>=1e9`) and 91.9% (`Nc>=1e10`), and no complete grid
-scenario passes that bound. Consequently `genomic_precision_valid` is false
-throughout, genomic precision is undefined and not established, and no genomic
-SD is claimed. Demographic, mutation and Ne/Nc multipliers remain arbitrary
-scenario assumptions; the independent calibration registry is empty and no
-independent empirical mutation/demography calibration or genetic map length is
-available. The independent neutral-growth comparison remains deferred and
-unresolved, not claimed compatible.
+Superseded revision history: revision 40, revision 41, revision 42, revision 43,
+revision 44, and revision 45 are retained only as historical protocol records;
+revision 46 is the current protocol.
 
+Revisions 40--43 explored free-Ne recombination/demography and clade-proxy
+calibration grids, including a 2,160-combination grid in the now-removed
+`stage1_neutral_growth_sensitivity.tsv`; those calculations are not current
+outputs or claims and remain only in superseded design/provenance records.
+Revision 44 introduced the user-directed census-proxy null (Ne=Nc), but its
+`theta/(1+theta)` expression was the infinite-alleles result; revision 45
+corrected it to the symmetric four-nucleotide formula and deduplicated the
+mutation table. The file `stage1_census_neutral_null.tsv` is the current
+per-species census-null output, not the removed 2,160-row grid. No independent empirical species-specific recombination or demographic calibration was available; those finite-grid estimates are unavailable as independent calibration and all prior neutral-grid, calibration-registry-empty and arbitrary-Ne statements are superseded.
 
-**Revision 42 independent publication-calibrated neutral-growth comparison.**
-The calibration registry is populated from tracked `stage1_neutral_calibration.tsv`
-with audited lineage hashes: published clade per-generation mutation means and
-95% CIs (Bergeron et al. 2023, DOI:10.1038/s41586-023-05752-y), published
-recombination map means (1.99 cM/Mb birds, 1.60 cM/Mb teleost), and published
-Ne/Nc points (0.1 general empirical range, 0.001 for highly fecund marine
-fish, and 1e-6 for reported tiny marine-fish estimates). The grid no longer uses arbitrary 0.1/1/10 demographic multipliers:
-`demography_scale` is fixed at 1, while `Ne_over_Nc` and recombination are
-calibrated values, and mutation log-SD is derived from the published CI widths
-plus the reported 40-fold across-vertebrate range. Genomic precision uses the
-physical bound `G_eff=min(1+4*Ne*M, aligned_bp)`; raw G exceeds aligned bases
-in 0--100% of species within calibrated scenarios (mean 51.9% for `Nc>=1e9`;
-66.7% for `Nc>=1e10`) and the excess is capped rather than substituted by zero.
-The bounded predicted genomic log10 SD is 1.5e-5--1.16e-3. Conditional
-noncentral chi-square probabilities now vary with calibrated recombination and
-Ne/Nc as well as census elasticity and mutation SD: compatible-cell fractions
-at p>=0.05 are 13.3% (`Nc>=1e9`) and 26.7% (`Nc>=1e10`) current, and 26.7% at
-both thresholds legacy. The deterministic zero-scale rule is p=1 when predicted
-dispersion <= observed dispersion and 0 otherwise, verified by synthetic tests.
-This provides a model-relative post-inspection sensitivity using published
-clade proxies; it does not establish independent neutral compatibility, a
-universal ceiling or a mechanism, and the independent species-specific
-comparison remains deferred.
+**Current revision 46: census-proxy neutral null.** The current null assumes
+**Ne=Nc** (census size as the best available, assumed-unbiased proxy) with
+published clade mutation rates reconstructed from the deduplicated 12-species
+table (7 birds, 5 fish; duplicate zebra-finch observations combined
+geometrically). The primary prediction is the symmetric four-nucleotide
+equilibrium **H = theta/(1+4*theta/3)** with `theta = 4*Nc*mu`; the
+infinite-alleles expression `theta/(1+theta)` is retained only as a labelled
+diagnostic, and the low-diversity approximation is invalid at high theta.
+Required mutation is `mu_required = pi/(4*Nc*(1-4*pi/3))`; required effective
+size is `pi/(4*mu*(1-4*pi/3))`; implied census overestimate is Nc/required Ne.
+Checks independently reconstruct clade and combined mutation means/SDs from
+the deduplicated observations and recompute all eight summaries with
+scale-appropriate tolerances; interval endpoints are explicitly recomputed.
 
-
-**Revision 43 species-level mutation calibration and audit chronology correction.**
-Revision 42 is reclassified in provenance as a post-inspection corrective
-analysis: calibration results were inspected at 22:04:17Z before the recorded
-22:04:47Z design write; validation failed at 22:05:47Z and the 1e-6 Ne/Nc
-scenario was added at 22:05:56Z outside the v42 design. Revision 43 is likewise
-explicitly post-inspection, not claimed as a prospective or confirmatory freeze.
-Mutation calibration now uses tracked species-level bird/fish rates from the
-PLOS Biology supplementary dataset (`stage1_neutral_mutation_species.tsv`,
-DOI:10.1371/journal.pbio.3003799): clade geometric mean rates are used to
-transform the response as z=log10(pi)-log10(mu_clade), and between-species
-log10 mutation SDs (bird 0.0697, fish 0.1774, combined 0.1736) replace the
-invalid conversion of clade-mean confidence intervals or the 40-fold range into
-an SD. The grid includes Ne/Nc 0.1, 0.001 and 1e-6; raw G exceeds aligned bases
-in 66.7% of cells (240/360) and is physically capped at aligned bases, with
-genomic precision bounded at 1.5e-5--1.16e-3 log10 SD. All row probabilities and
-classifications were independently recomputed in checks (noncentral chi-square
-and zero-rule branch), covering capped and uncapped G; model-relative
-compatibility fractions are 40.0%/26.7% current and 40.0%/40.0% legacy for
-Nc>=1e9/Nc>=1e10. Recombination and Ne/Nc remain published clade proxies rather
-than species-specific high-census calibration; population histories and
-phylogenetic covariance are explicitly omitted from the compatibility
-calculation. This revision does not establish a universal ceiling or independent
-neutral compatibility; the independent neutral-growth comparison remains
-deferred and unresolved.
-
-
-**Revision 44 census-proxy neutral null (user-directed).** The previous
-free-Ne/clade-proxy neutral grid is superseded and removed from the reported
-null. The new null is explicit: **Ne = Nc** (census size is used as the best
-available, assumed-unbiased proxy for effective size) with published clade
-mutation rates `mu`. The primary prediction is the finite-allele neutral
-equilibrium `pi = theta/(1+theta)` with `theta = 4*Nc*mu`; the low-diversity
-approximation `pi = 4*Nc*mu` is reported only as a secondary diagnostic and is
-invalid at the enormous theta values of high-census taxa (finite predicted
-median 0.9974 for Nc>=1e9 and 0.999925 for Nc>=1e10). Required mutation rate is
-`mu_required = pi/(4*Nc*(1-pi))`; required effective size is
-`Ne_required = pi/(4*mu*(1-pi))`; the implied census overestimate is
-`Nc/Ne_required`.
-
-Across all calibrated species the null is rejected by a large margin:
-254 legacy and 253 current species have mutation calibration (2 amphibians
-lack a clade mean), and required mutation is below published mutation for
-92.1%/91.3%. For the 9 high-census species per mask (`Nc>=1e9`), required
-mutation spans 4.30e-16--1.77e-12 legacy and 4.18e-16--1.84e-12 current
-(medians 9.29e-14/1.00e-13), while published clade mutation rates are
-~5.9e-9/3.3e-9: published/required ratios are 2.4e3--3.5e4-fold at minimum
-and median 3.50e4/3.24e4. Required mutation falls with census with log10 slope
--0.940/-0.941, a 4,112/4,415-fold drop across the ~8,000-fold census span. For
-`Nc>=1e10` (n=5), required mutation spans 4.30e-16--9.29e-14 legacy and
-4.18e-16--1.00e-13 current (medians 2.07e-15/2.29e-15), published/required
-ratios median 1.57e6/1.42e6 (minimum 3.5e4/3.2e4), slope -0.944/-0.958, and
-the implied census overestimate is median 1.57e6/1.42e6. Required Ne/Nc is
-median 2.86e-5/3.08e-5 for `Nc>=1e9` and 6.36e-7/7.04e-7 for `Nc>=1e10`; only
-2/9 high-census species have archived census intervals and applying their
-endpoint range changes required mutation by median factor 1.907, far short of
-the orders-of-magnitude gap.
-
-Under this null, rejecting requires either mutation rate to fall by thousands
-of times and decrease approximately as 1/Nc, or census size to overestimate
-effective size in a similarly census-dependent way. This rejects the
-census-proxy neutral equilibrium null; it does not prove Ne=Nc is true, prove a
-universal biological ceiling, or identify a mechanism. Demographic effective-size
-decoupling, linked selection/genetic drift, and mutation-rate feedback remain
-open and require independent data.
-
-
-**Revision 45 corrected symmetric four-nucleotide prediction and level/concentration separation.**
-Revision 44's `theta/(1+theta)` expression is the infinite-alleles result, not a
-finite-allele prediction. Revision 45 uses the symmetric four-nucleotide
-equilibrium **H = theta/(1+4*theta/3)** with `theta = 4*Nc*mu` as the primary
-prediction; the infinite-alleles expression is retained only as a labelled
-historical diagnostic, and the low-diversity approximation is flagged invalid
-at high theta. Required mutation is `mu_required = pi/(4*Nc*(1 - 4*pi/3))` and
-required effective size is `pi/(4*mu*(1 - 4*pi/3))`. The mutation species table
-is deduplicated to 12 species (7 birds, 5 fish; duplicate zebra-finch
-observations combined geometrically), and checks reconstruct the clade and
-combined means/SDs from those observations. Provenance records the v44
-chronology explicitly: results inspected 23:10:44Z before the 23:10:55Z design
-write, initial validation failed, and validation conditions were changed
-afterward; revision 44 is classified as post-inspection. Revision 45 was
-frozen at 23:15:45Z before corrected execution.
-
-Under the corrected census-proxy null, high-census `Nc>=1e9` (n=9 per mask)
-required mutation spans 4.32e-16--1.77e-12 legacy and 4.20e-16--1.85e-12
-current (medians 9.33e-14/1.01e-13), with published/required ratios median
-3.49e4/3.23e4 (minimum 2.39e3/2.33e3), slopes versus log10 Nc of
--0.940/-0.941, and 4,102/4,405-fold required-mutation decline across the census
-range. Required Ne/Nc median is 2.87e-5/3.10e-5; implied census-overestimate
-factor median 3.49e4/3.23e4. For `Nc>=1e10` (n=5), required mutation medians
-are 2.07e-15/2.30e-15, published/required median 1.57e6/1.42e6 (minimum
-3.49e4/3.23e4), slopes -0.944/-0.958, and implied census-overestimate median
-1.57e6/1.42e6. Only 2/9 high species have archived census intervals; endpoint
-substitution changes required mutation by median factor 1.907.
+For `Nc>=1e9` (n=9 per mask), required mutation spans 4.32e-16--1.77e-12
+legacy and 4.20e-16--1.85e-12 current (medians 9.33e-14/1.01e-13);
+published/required ratios median 3.49e4/3.23e4 (minimum 2.39e3/2.33e3);
+log10 required-mutation slope versus log10 Nc is -0.940/-0.941, a
+4,102/4,405-fold decline; required Ne/Nc median is 2.87e-5/3.10e-5. For
+`Nc>=1e10` (n=5), required mutation medians are 2.07e-15/2.30e-15,
+published/required median 1.57e6/1.42e6 (minimum 3.49e4/3.23e4), slopes
+-0.944/-0.958, and implied census overestimate median 1.57e6/1.42e6. Only
+2/9 high species have archived census intervals; endpoint substitution changes
+required mutation by median factor 1.907.
 
 **Levels versus concentration.** The census-proxy null predicts high-census
-median diversity 0.74854 (`Nc>=1e9`) and 0.74996 (`Nc>=1e10`), far above
-observed 0.00920/0.01086 (legacy) and 0.009999/0.01172 (current). Its predicted
-high-census log10 diversity SD is only 0.00630 (`Nc>=1e9`) and 0.00036
-(`Nc>=1e10`), whereas observed SD is 0.1329/0.1252 (`Nc>=1e9`) and
-0.0988/0.0804 (`Nc>=1e10`). The null therefore fails the diversity **levels**
-massively, but it does not itself establish unusually tight **concentration**
-relative to its own prediction; the empirical concentration remains a separate
-finding from the lower-census comparison and forecasts. The census-proxy null
-is rejected unless mutation rate declines by orders of magnitude approximately
-as 1/Nc or census overestimates effective size in a matching census-dependent
-way. This does not assert Ne=Nc is true, prove a universal ceiling, or identify
-a mechanism.
+median diversity 0.74854/0.74996 for `Nc>=1e9`/`>=1e10`, far above observed
+~0.009--0.012, but its predicted high-census log10 diversity SD is only
+0.00630/0.00036 versus observed 0.1329/0.1252 (`Nc>=1e9`) and
+0.0988/0.0804 (`Nc>=1e10`). The null therefore fails diversity **levels**
+massively; it does not itself establish unexpectedly tight **concentration**,
+which remains a separate empirical finding from lower-census comparisons and
+forecasts. The census-proxy null is rejected unless mutation rate declines by
+orders of magnitude approximately as 1/Nc or census overestimates effective
+size in a matching census-dependent way. This does not assert Ne=Nc is true,
+prove a universal ceiling, or identify a mechanism; Ne decoupling, linked
+selection/genetic draft and mutation-rate feedback remain open.
 
 ## 8. Validation, reproducibility and claim boundaries
 
@@ -956,7 +846,7 @@ python3 analysis/plateau_effective_sampling_checks.py
 ```
 
 Frozen protocol: `analysis/plateau_effective_sampling/stage1_design.json`
-(revision 45; superseded v1-v44 retained; provenance in
+(revision 46; superseded v1-v45 retained; provenance in
 `stage1_protocol_provenance.json`). Outputs and README (including input-staging
 and dependency instructions) are under
 `analysis/plateau_effective_sampling/`; the phylogenetic helper is
