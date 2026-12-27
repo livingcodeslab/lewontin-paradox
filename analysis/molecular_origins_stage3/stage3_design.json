@@ -1,0 +1,35 @@
+{
+  "stage": 3,
+  "run": "d-20261227T124609-d028f4ff",
+  "base_commit": "b4889f3",
+  "model": {
+    "focal_site": "four-nucleotide focal site; class factor (1-pi_ch) from Stage 2 exact conditional-Dirichlet law, conditional GC-conserving identity factor modeled as neutral two-state marker linked to one neighbor",
+    "neighbor": "one W/S polymorphism with symmetric class mutation a=2*mu/3 and genic copying bias s_eff=2*u*delta*F(pi_ch) from Stage 2 (F applied once; K(d) not multiplied into s_eff)",
+    "focal_identity": "neutral two-state marker mutation nu=mu/3; exact focal balance Q_id*(1/M+4*nu)=2*nu+2*s_eff*C_link with C_link=E[(1-2q)D]",
+    "tract_kernel": "K(d)=sum_i w_i exp(-q_i d), w_i=f_i*m_i/sum f*m, q_i=-log(1-1/m_i), corrected Stage 1 mixture f=(0.99475,0.00525), m=(16.9,724.7) bp",
+    "recombination": "r_phys(d)=min(1/2, 1-(1-r_bp)^d); r_eff(d)=min(1/2, 1-(1-r_phys)*(1-u*(1-K(d)))); r_bp default 1e-8 per bp exploratory typical vertebrate rate",
+    "background_selection_closure": "B=exp[-a/(s_eff+r_eff)] for s_eff>0 else 1; M_eff=B*M; Q_id=B*beta/(2*B*beta+1), beta=2*M*mu/3; pi_co=(1-pi_ch)*Q_id",
+    "stage2_connection": "at B=1 the linked formula reduces exactly to Stage 2 unlinked conditional-Dirichlet pi_co; Stage 2 association bounds are not reused; s_eff=0 gives B=1 and neutral recovery; r_eff->1/2 gives linkage-off recovery",
+    "scope": "controlled two-level linked approximation for one selected neighbor; BGS closure assumes s_eff>>a and weak/diffuse selection; not an exact full 8-haplotype linked generator and not a bound for arbitrary linkage/context mechanisms"
+  },
+  "calibration": {
+    "mu": 4.608702686559481e-09,
+    "u": 7.87e-06,
+    "delta": 0.178,
+    "s0": 2.8017199999999995e-06,
+    "a_class": 3.072468457706321e-09,
+    "nu_identity": 1.5362342288531602e-09,
+    "tract_frequencies": [0.99475, 0.00525],
+    "tract_means_bp": [16.9, 724.7],
+    "r_bp_default": 1e-08,
+    "d_default_bp": 1.0,
+    "r_bp_note": "exploratory typical vertebrate rate; sensitivity swept from 0 to 1e-5; tract,u,delta,mu are Stage 1-2 documented proxies"
+  },
+  "mapping": {"Ne_over_Nc": 0.1, "M_over_Nc": 0.2, "Nc_grid": {"min": 100.0, "max": 1e13, "n": 45}},
+  "scenarios": ["neutral", "unlinked_direct", "unlinked_saturating", "linked_direct", "linked_saturating"],
+  "benchmarks": {"pi_total_max": 0.01643, "beta_total_range": [0.0, 0.1], "note": "diagnostic, not empirical confidence bounds"},
+  "suppression_budget": "required B for level from inversion of Q_id=B*beta/(2B*beta+1); required B for simultaneous level+elasticity by scanning constant B and analytic beta_total",
+  "independent_checks": ["neutral/unlinked exact recovery", "linkage-off recovery", "independent scipy/mpmath Kummer + mpmath Bessel evaluator + 7-point derivative", "exact covariance recursion", "exact finite-M 4-haplotype WF chain with matched genic selection map", "high-M limits", "required-B inversion and constant-B sweep"],
+  "lean": {"module": "lean/src/LewontinParadox/Stage3LinkageElasticity.lean", "theorems": ["log_scale_cancels", "constant_linkage_scale_invariance", "level_ceiling_infeasible"], "local_build": "lake build passed 2123 jobs", "fresh_build_attempt": "timed out after 240s compiling Mathlib from source"},
+  "figures": ["analysis/molecular_origins_stage3/figures/fig_stage3_diversity_suppression.pdf", "analysis/molecular_origins_stage3/figures/fig_stage3_budget_linkage.pdf"]
+}

@@ -1,0 +1,34 @@
+{
+  "n_predictions": 225,
+  "n_budget": 90,
+  "neutral_unlinked_exact_max_error": 0.0,
+  "linked_identity_formula_max_error": 0.0,
+  "covariance_identity_max_error": 1.6163816441797118e-15,
+  "independent_elasticity_max_abs_error": 3.478883847662928e-12,
+  "bgs_vs_rational_max_abs_difference": 5.542737997465963e-07,
+  "bgs_vs_rational_note": "exp(-x) vs 1/(1+x) difference at calibrated x is <=2e-6; conclusion unchanged",
+  "linkage_off_max_abs_B_error": 3.0715766785593956e-07,
+  "small_two_locus_max_rel_neutral_error": 0.23951486934339594,
+  "small_two_locus_max_rel_bgs_raw_error": 0.2892407866438213,
+  "small_two_locus_max_rel_bgs_suppression_error": 0.062134637994136446,
+  "small_two_locus_note": "Exact finite-M 4-haplotype WF uses matched genic selection map p'=p+s p(1-p); at small M the discrete WF vs diffusion finite-M discrepancy reaches 23.9% at M=4 (neutral). The BGS suppression ratio B=exp(-a/(s+r)) predicts the exact r=0/r=0.5 suppression ratio within 6.3% across M=4,8,12 (raw Q BGS error up to 29% due to finite-M factor); r=0.5 recovers neutral within 1.8%; linked r=0 reduces Q for s>0.",
+  "high_M_identity_limit_note": "Q_id -> 1/2 for any fixed B>0; linked total -> H + (1-H)/2; mutation saturation, not a low plateau",
+  "budget_note": "Actual calibrated B in [0.99895,0.99904] suppresses total diversity by at most 0.104% (saturating) / 0.084% (direct); level-benchmark and elasticity-target ranges are disjoint; simultaneous linked qualifying points = 0; required constant-B suppression thresholds are far smaller than calibrated B.",
+  "tolerances": {
+    "covariance_abs": 1e-10,
+    "elasticity_abs": 5e-07,
+    "small_neutral_rel": 0.25,
+    "small_linkage_off_rel": 0.02,
+    "bgs_suppression_ratio_rel": 0.1,
+    "bgs_raw_Q_rel_documented": 0.32
+  },
+  "independent_methods": [
+    "exact conditional-Dirichlet Stage2 recovery for unlinked identity",
+    "independent scipy/mpmath Kummer and mpmath-Bessel saturation evaluator",
+    "7-point central derivative on independent evaluator",
+    "exact focal-identity covariance balance Q_id(1/M+4nu)=2nu+2sC",
+    "independent tract-kernel/recombination arithmetic",
+    "exact finite-M 4-haplotype two-locus Wright-Fisher Markov chains with matched genic selection map",
+    "analytic required-B inversion and constant-B sweep"
+  ]
+}
