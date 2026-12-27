@@ -1,20 +1,32 @@
 {
-  "commit": "7defa52",
+  "commit": "c87147d",
   "base_stage2_commit": "52d2cc3",
   "base_stage1_commit": "45a7049",
-  "timestamp_utc": "2026-12-27T00:58:43.027117Z",
-  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/stage3_clean_test",
-  "run_command": "cd /tmp/stage3_clean_test && python3 analysis/plateau_joint_calibration_stage3/run.py",
-  "checks_command": "cd /tmp/stage3_clean_test && python3 analysis/plateau_joint_calibration_stage3/checks.py",
+  "timestamp_utc": "2026-12-27T07:38:13.656533Z",
+  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/stage3_clean_final",
+  "run_command": "cd /tmp/stage3_clean_final && python3 analysis/plateau_joint_calibration_stage3/run.py",
+  "checks_command": "cd /tmp/stage3_clean_final && python3 analysis/plateau_joint_calibration_stage3/checks.py",
   "run_exit_code": 0,
   "checks_exit_code": 0,
-  "files_compared": 18,
+  "files_compared": 22,
   "hash_mismatches": [],
   "file_hashes": [
+    {
+      "file": "stage3_baseline_repeat.tsv",
+      "repo_sha256": "e7ac182d8fff87a7d5993a74697847fea8f67cf0c6e37c5b2582a5fabdc1306c",
+      "clean_sha256": "e7ac182d8fff87a7d5993a74697847fea8f67cf0c6e37c5b2582a5fabdc1306c",
+      "match": true
+    },
     {
       "file": "stage3_calibration_validation.tsv",
       "repo_sha256": "f7d4581c85e15eeaead7b36ceae0fb42d53114b376ba72aa0141fc53d961680b",
       "clean_sha256": "f7d4581c85e15eeaead7b36ceae0fb42d53114b376ba72aa0141fc53d961680b",
+      "match": true
+    },
+    {
+      "file": "stage3_census_sensitivity.tsv",
+      "repo_sha256": "16bb431d89a448881bcc9bafc1d337c59a1d459f6c5cbcd8a9aa146434bf5827",
+      "clean_sha256": "16bb431d89a448881bcc9bafc1d337c59a1d459f6c5cbcd8a9aa146434bf5827",
       "match": true
     },
     {
@@ -25,14 +37,14 @@
     },
     {
       "file": "stage3_cohort_discrepancy.tsv",
-      "repo_sha256": "5beee459761cab061ba336f8e4f8e3d55d8be06ef5f750fa3c0e4ff66c97d3ce",
-      "clean_sha256": "5beee459761cab061ba336f8e4f8e3d55d8be06ef5f750fa3c0e4ff66c97d3ce",
+      "repo_sha256": "53ec1e7059d34a020c22765f5990c755ba2143db2c90830b63277dbc5ee45a05",
+      "clean_sha256": "53ec1e7059d34a020c22765f5990c755ba2143db2c90830b63277dbc5ee45a05",
       "match": true
     },
     {
       "file": "stage3_composite_adequacy.tsv",
-      "repo_sha256": "55b35aabd5be92b3c8e1a780f8dadff1912aec8f15e247107e701cc53dd8a514",
-      "clean_sha256": "55b35aabd5be92b3c8e1a780f8dadff1912aec8f15e247107e701cc53dd8a514",
+      "repo_sha256": "893ce4777069b444890e47a1895f2d86ece863e922e98a93558687fbd6b9c212",
+      "clean_sha256": "893ce4777069b444890e47a1895f2d86ece863e922e98a93558687fbd6b9c212",
       "match": true
     },
     {
@@ -66,15 +78,21 @@
       "match": true
     },
     {
+      "file": "stage3_grid_rule_decomposition.tsv",
+      "repo_sha256": "c31f1b13a75da6b0f5251fbeb3f1d78fc174240e4cbc0cf4ffe0d158e5ca6519",
+      "clean_sha256": "c31f1b13a75da6b0f5251fbeb3f1d78fc174240e4cbc0cf4ffe0d158e5ca6519",
+      "match": true
+    },
+    {
       "file": "stage3_influence_loo.tsv",
-      "repo_sha256": "ee0c1784ba82a31a3e343e44d1b5f5e00d9ff1f3b9a25b8504f5eb7dcb133ed9",
-      "clean_sha256": "ee0c1784ba82a31a3e343e44d1b5f5e00d9ff1f3b9a25b8504f5eb7dcb133ed9",
+      "repo_sha256": "8d3576df474593784e8f737a31cac176d30bf620bda9f3e33574058f1a3e0cd2",
+      "clean_sha256": "8d3576df474593784e8f737a31cac176d30bf620bda9f3e33574058f1a3e0cd2",
       "match": true
     },
     {
       "file": "stage3_omnibus_grid.tsv",
-      "repo_sha256": "8e6125863ab68d35a3ae06943c175b2a2b74dfb69ba10193dd56e21f696cdc65",
-      "clean_sha256": "8e6125863ab68d35a3ae06943c175b2a2b74dfb69ba10193dd56e21f696cdc65",
+      "repo_sha256": "998b42e662842f4f43a83ad0a727648ab14f9bddf8905a34b2dddedeec32763d",
+      "clean_sha256": "998b42e662842f4f43a83ad0a727648ab14f9bddf8905a34b2dddedeec32763d",
       "match": true
     },
     {
@@ -96,6 +114,12 @@
       "match": true
     },
     {
+      "file": "stage3_protocol_amendment.json",
+      "repo_sha256": "1ae798bceb4c296d09347d331a2ed6f8a044295690c1bf117e22dcae844ab32f",
+      "clean_sha256": "1ae798bceb4c296d09347d331a2ed6f8a044295690c1bf117e22dcae844ab32f",
+      "match": true
+    },
+    {
       "file": "stage3_sensitivity_omnibus.tsv",
       "repo_sha256": "5d9a3f5068f013d8ac7472856a2fca44e1e3bda141956e226f74134d643b2db2",
       "clean_sha256": "5d9a3f5068f013d8ac7472856a2fca44e1e3bda141956e226f74134d643b2db2",
@@ -109,14 +133,14 @@
     },
     {
       "file": "stage3_stat_contributions.tsv",
-      "repo_sha256": "bac624e894f1f38d9a728342affc1f6535c67575700e46239496904e97100cde",
-      "clean_sha256": "bac624e894f1f38d9a728342affc1f6535c67575700e46239496904e97100cde",
+      "repo_sha256": "336ff8e293106b1bf2a82b5845f88fb328bf4a04dd652ed88aae2dd7e0203e54",
+      "clean_sha256": "336ff8e293106b1bf2a82b5845f88fb328bf4a04dd652ed88aae2dd7e0203e54",
       "match": true
     },
     {
       "file": "stage3_validation.json",
-      "repo_sha256": "faddc195766c163909387cc803524ae666537fbee0622e507a5986cb38cfde21",
-      "clean_sha256": "faddc195766c163909387cc803524ae666537fbee0622e507a5986cb38cfde21",
+      "repo_sha256": "745d2f80203b506b1719a8028f15ece740bf228906b765cb58214bf39185601e",
+      "clean_sha256": "745d2f80203b506b1719a8028f15ece740bf228906b765cb58214bf39185601e",
       "match": true
     }
   ],
