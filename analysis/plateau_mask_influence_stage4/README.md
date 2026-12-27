@@ -55,6 +55,7 @@ confirmation cells and held-out validation rows, verifies the 56-row LOO
 reconciliation and every structural invariant, and has no mandatory `.pi`
 dependency on a clean checkout.
 
+Post-audit corrections are recorded transparently in `stage4_protocol_amendment.json`; the frozen `stage4_design.json` is retained unchanged.
 Report: `docs/plateau-mask-influence-stage4.md`.
 Discovery note: `.pi/dialectic/runs/d-20261226T173537-aa575a53/discoveries/stage-4.md`.
 Model-routing evidence is in `model_routing_evidence.json`, writing-worker

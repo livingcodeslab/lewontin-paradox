@@ -1,0 +1,39 @@
+{
+  "goal": "my5pnq2b-54ffol",
+  "stage": 4,
+  "frozen_protocol": "stage4_design.json (commit f97aefd)",
+  "status": "post_inspection_audit_corrections; frozen design retained unchanged; corrected analyses are explicitly post-inspection, not prospective confirmation",
+  "amendments": [
+    {
+      "item": "matched innovations across sigma and observation-variance comparisons",
+      "correction": "Deletion and matched-baseline grids use fixed master seed SEED_DEL=20270207 across all sigma indices; substitution grid uses fixed master seed SEED_SUB=20270208 across all sigma indices (the same standardized paired normals scaled by sigma, rather than a sigma-index-dependent seed). Observation-variance sensitivity uses the substitution grid's canonical base innovation stream at each sigma plus standardized observation-noise draws from fixed seed SEED_OBSVAR=20270210, held fixed across sigma and obs_var source, so zero-observation and obs-var comparisons share base innovations. Stage 3 audited-baseline reproduction retains Stage 3 seeds unchanged.",
+      "reason": "auditor showed reference-scatter attribution was seed-confounded (matched-innovation replay gave 5/5/5 with one seed and 0/0/0 with another across pooled/legacy/current scatter) and obsvar comparison also changed seeds; fixed innovations allow calibration/scatter or observation-variance effects to be separated from seed noise. Boundary sensitivity remains and is reported."
+    },
+    {
+      "item": "baseline confirmation conflicts propagated to comparison classifications",
+      "correction": "Deletion stability now propagates confirmation conflicts from both the deletion design and its matched baseline comparator (same mask/cohort). New columns deletion_confirmation_conflict, baseline_confirmation_conflict, comparison_confirmation_conflict, n_baseline_confirmed_cells and n_baseline_confirmation_conflicts are reported. Stability class is simulation_limited_or_unresolved whenever either side has a confirmation conflict; measurement priority tiers inherit the comparison-level classification.",
+      "reason": "auditor showed legacy-full pooled beta=0 matched baseline changed from 0.05347 compatible to 0.04424 incompatible on confirmation, reversing interpretation of seven prior-flip comparisons; robustness and priority require comparison-level qualification."
+    },
+    {
+      "item": "reconciliation separates candidate and region/projection changes",
+      "correction": "All 56 reconciliation rows now include explicit region and projection fields (fixed pooled compatible beta sets, non-empty status, beta0/small-positive/beta1 support changes, free-scatter compatible counts/ranges, region_key_changed, region_projection_changed, confirmation conflict indicators) and expanded reconciliation classes distinguishing persisted candidate flip with/without region change, old candidate flip not a region flip, new candidate flip, no candidate flip with fixed-key change, no candidate flip with projection change, and no region change.",
+      "reason": "auditor showed candidate-only classification labeled a design no_flip despite gaining a nonempty fixed region; all 56 checks must reconcile against actual region and projection changes."
+    },
+    {
+      "item": "inclusive frozen size tolerance with floating-point guard",
+      "correction": "Validation tolerance uses inclusive |rate-0.05| <= 0.02 + 1e-12 in run.py and checks.py, with explicit pass/fail counts and failed cell records in stage4_validation.json. The corrected matched-innovation rerun gives 359/360 passing and one genuine failure (substitution|LL|Nc>=1e10, true beta=0, pool sigma, rate 0.0730, MCSE 0.00582); the 0.0300 row is exactly on the inclusive tolerance and correctly passes.",
+      "reason": "auditor showed the 0.0300 rejection rate is exactly within the inclusive +/-0.02 tolerance; ordinary floating-point subtraction wrongly marked it failed."
+    },
+    {
+      "item": "tie-aware statistic diagnostics and evidence path checks",
+      "correction": "Every grid row now records n_stats_tied_at_min_p, tied_min_p_stats, driving_stat_unique and driving_stat (all tied statistic names joined by '|' when tied, never silently selecting one). checks.py resolves clean_checkout_evidence paths relative to repository root, asserts every listed file exists and matches both repository and clean hashes, and verifies tie fields.",
+      "reason": "auditor identified silent selection among tied minimum-p statistics and a checks.py path bug that silently skipped all clean-evidence hash checks."
+    },
+    {
+      "item": "discoveries wording correction",
+      "correction": "Discoveries note states beta=1 is rejected in 28/28 fixed and 28/28 free deletion designs (0/28 compatible), not 0/28 rejected.",
+      "reason": "auditor identified reversed rejection wording."
+    }
+  ],
+  "claim_impact": "Reference-scatter, deletion-substitution and obs-var results are recomputed with matched innovations; stale seed-confounded numbers and the earlier 'calibration caused 5->0' claim are withdrawn. Robustness and priority are comparison-level (deletion + matched-baseline confirmation conflicts). Reconciliation is region- and projection-aware. Frozen size tolerance is applied inclusively; the corrected matched-innovation run gives 359/360 passing and one genuine failure (0.0730), without widening. No causal mechanism, asymptotic ceiling or composite-model adequacy claim is made; all cohorts/masks remain exploratory."
+}

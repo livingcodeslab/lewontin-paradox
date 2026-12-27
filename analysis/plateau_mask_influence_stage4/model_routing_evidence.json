@@ -31,17 +31,17 @@
       "availability_evidence": "`pi --list-models glm` shows lunaroute/glm-5.3; no zai/glm-5.4 model listed in configured provider catalogs",
       "invocation": {
         "command": "pi --provider lunaroute --model glm-5.3 --thinking off --print --no-session --tools read --approve \"You are the Stage 4 writing worker...\"",
-        "timestamp_utc": "2026-12-27T11:08:21.133105Z",
+        "timestamp_utc": "2026-12-27T11:26:58.143539Z",
         "exit_code": 0,
         "tools": [
           "read"
         ],
         "review_artifact": "analysis/plateau_mask_influence_stage4/writing_worker_review.md",
-        "review_artifact_sha256": "b7b03d571f94db0465fb4a4d8cc1bd674e1aa1621146d40b3602b45f87a99c59",
-        "report_sha256": "6ea0cea925347be731c19a525c0b50a9f8f978c822d1576d2df4667aa40468b6",
-        "worker_response_summary": "NO ISSUES after verifying baseline reproduction, matched baseline boundary shift, deletion stability, reconciliation, inventory, reference calibrations, substitution counts/attribution, confirmation/validation and priority claims."
+        "review_artifact_sha256": "e1b5d4c888557afad71c71c8dbb3bc3c0a7b306e6509bcdf18171ad69ed1f0e9",
+        "report_sha256": "b4b0e27f7def6a0091da5bc89d7df29f21aeaf3db4b6d21af20dd51d82561a63",
+        "worker_response_summary": "NO ISSUES after verifying matched-innovation reference/obsvar corrections, comparison-level stability, region-aware reconciliation, attribution counts, 80/991 confirmation conflicts, 359/360 inclusive validation with one genuine failure, tie diagnostics and strict evidence-path hash checks."
       }
     }
   },
-  "notes": "Executor/analysis performed in active lunaroute/deepseek-4.1-flash:max session; separate read-only writing worker invoked via pi CLI fallback lunaroute/glm-5.3 and produced committed writing_worker_review.md. Protected files untouched."
+  "notes": "Post-audit corrections reviewed; protected files untouched."
 }

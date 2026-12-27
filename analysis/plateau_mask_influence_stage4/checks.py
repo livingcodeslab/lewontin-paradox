@@ -258,7 +258,7 @@ def check_sigma(args):
                                           original_compatible=bool(rec["original_compatible"]),
                                           **{f"obs_{s}": float(obs[j]) for j, s in enumerate(CORE)}))
     # Stage 4 master baseline/deletion
-    rng = np.random.default_rng(20270207 + 100000 * si)
+    rng = np.random.default_rng(20270207)
     el, ec = s2._paired_noise(B_TOT, 9, sigma, np.zeros(9), np.zeros(9), data["rho"], rng)
     def store(key, b, rec):
         if key in _G["val_need"].get((_sigkey(sigma), round(float(b), 12)), set()):
@@ -273,6 +273,12 @@ def check_sigma(args):
                  min_p_s=float(np.min(ps)))
         for j, s in enumerate(CORE):
             r[f"obs_{s}"] = float(obs[j]); r[f"p_two_{s}"] = float(ps[j])
+        vals = [float(x) for x in ps]; minv = min(vals)
+        tie_n = int(sum(abs(v - minv) <= 1e-12 for v in vals))
+        tied = "|".join(s for s, v in zip(CORE, vals) if abs(v - minv) <= 1e-12)
+        r["n_stats_tied_at_min_p"] = tie_n; r["tied_min_p_stats"] = tied
+        r["driving_stat_unique"] = bool(tie_n == 1)
+        r["driving_stat"] = tied if tie_n > 1 else CORE[int(np.argmin(ps))]
         return r
     for b in BETA:
         for m in MASKS:
@@ -281,7 +287,7 @@ def check_sigma(args):
                 sub = subs[(m, th)]; eps = ef if th == "Nc>=1e9" else ef[:, data["nested_idx"]]
                 rec, obs = c_record(sub, eps, b, B_CAL, B_TEST)
                 key = f"baseline_matched|{m}|{th}"; store(key, b, rec)
-                r = row("baseline_matched", key, sub, b, rec, obs, B_CAL, B_TEST, 20270207 + 100000 * si)
+                r = row("baseline_matched", key, sub, b, rec, obs, B_CAL, B_TEST, 20270207)
                 r["mask"] = m; r["threshold"] = th; out["base"].append(r)
     for d in des_defs():
         sub = dsubs[d["design_id"]]; m = d["mask"]; ef = ec if m == "current_paf_matched" else el
@@ -289,10 +295,10 @@ def check_sigma(args):
         eps = ef[:, keep]
         for b in BETA:
             rec, obs = c_record(sub, eps, b, B_CAL, B_TEST); store(d["design_id"], b, rec)
-            r = row("deletion", d["design_id"], sub, b, rec, obs, B_CAL, B_TEST, 20270207 + 100000 * si, design=d)
+            r = row("deletion", d["design_id"], sub, b, rec, obs, B_CAL, B_TEST, 20270207, design=d)
             r["mask"] = m; r["threshold"] = d["threshold"]; out["dele"].append(r)
     # substitution
-    rng = np.random.default_rng(20270208 + 100000 * si)
+    rng = np.random.default_rng(20270208)
     els, _ = s2._paired_noise(B_TOT, 9, sigma, np.zeros(9), np.zeros(9), data["rho"], rng)
     for st in ("LL", "CL", "LC", "CC"):
         for th in ("Nc>=1e9", "Nc>=1e10"):
@@ -300,21 +306,21 @@ def check_sigma(args):
             key = f"substitution|{st}|{th}"
             for b in BETA:
                 rec, obs = c_record(sub, eps, b, B_CAL, B_TEST); store(key, b, rec)
-                r = row("substitution", key, sub, b, rec, obs, B_CAL, B_TEST, 20270208 + 100000 * si)
+                r = row("substitution", key, sub, b, rec, obs, B_CAL, B_TEST, 20270208)
                 r["state"] = st; r["threshold"] = th; out["sub"].append(r)
     # obsvar sensitivity
     if any(abs(sigma - x) <= 1e-12 for x in (SIGMA_POOL, SIGMA_LEG, SIGMA_CUR)):
+        z_obs = np.random.default_rng(20270210).standard_normal((B_TOT, 9))
         for osrc in ("L", "C"):
             ol = data["obs_full"]["legacy_primary"] if osrc == "L" else data["obs_full"]["current_paf_matched"]
-            rng = np.random.default_rng(20270210 + 100000 * si)
-            elo, _ = s2._paired_noise(B_TOT, 9, sigma, ol, ol, data["rho"], rng)
+            elo = els + z_obs * np.sqrt(np.asarray(ol, float))[None, :]
             for st in ("LL", "CL", "LC", "CC"):
                 for th in ("Nc>=1e9", "Nc>=1e10"):
                     sub = ssubs[(st, th, osrc)]; eps = elo if th == "Nc>=1e9" else elo[:, data["nested_idx"]]
                     for b in (0.0, 0.075, 1.0):
                         rec, obs = c_record(sub, eps, b, B_CAL, B_TEST)
                         r = row("mask_obsvar_sensitivity", f"obsvar|{st}|{th}|{osrc}", sub, b, rec, obs,
-                                B_CAL, B_TEST, 20270210 + 100000 * si)
+                                B_CAL, B_TEST, 20270210)
                         r["state"] = st; r["threshold"] = th; r["obs_var_source"] = osrc; out["obs"].append(r)
     return out
 
@@ -460,6 +466,9 @@ def main():
         assert (m["calibrated_compatible_r"].astype(bool) == m["calibrated_compatible_s"].astype(bool)).all(), fn
         for s in CORE:
             assert float(np.max(np.abs(m[f"obs_{s}_r"].to_numpy(float) - m[f"obs_{s}_s"].to_numpy(float)))) <= 1e-12, (fn, s)
+        for c in ("n_stats_tied_at_min_p", "tied_min_p_stats", "driving_stat", "driving_stat_unique"):
+            if c in rep_m.columns and c in sav_m.columns:
+                assert (rep_m[c].astype(str).to_numpy() == sav_m[c].astype(str).to_numpy()).all(), (fn, c)
         # canonical hash over keys + p_omni + calibrated flag
         h_rep = canon_hash(rep, keys, ["p_omni", "calibrated_compatible"])
         h_sav = canon_hash(saved, keys, ["p_omni", "calibrated_compatible"])
@@ -565,7 +574,7 @@ def main():
                            (val_saved["true_sigma"].round(12) == round(float(ts), 12))]
             assert len(sv) == 1, (key, tb, ts)
             assert abs(rc - float(sv["rejection_rate_calibrated"].iloc[0])) <= 1e-12, (key, tb, ts, rc, sv["rejection_rate_calibrated"].iloc[0])
-            assert bool(abs(rc - .05) <= .02) == bool(sv["size_tolerance_pass"].iloc[0])
+            assert bool(abs(rc - .05) <= .02 + 1e-12) == bool(sv["size_tolerance_pass"].iloc[0])
             assert int(sv["seed_validation"].iloc[0]) == seed
             val_rows.append((key, tb, ts, rc))
     # Derived summary reconciliation checks
@@ -583,12 +592,19 @@ def main():
         assert int(rr["key_changed_count"]) == len(changed)
         assert str(rr["del_fixed_pooled_compatible_betas"]) in ("nan", dfx_d["betas"])
         cf = conf_saved[conf_saved["dataset_key"] == did]
-        conflict = bool(len(cf) and cf["confirmation_conflict"].any())
+        cfb = conf_saved[conf_saved["dataset_key"] == f"baseline_matched|{m}|{th}"]
+        delconf = bool(len(cf) and cf["confirmation_conflict"].any())
+        baseconf = bool(len(cfb) and cfb["confirmation_conflict"].any())
+        conflict = bool(delconf or baseconf)
         scls = "simulation_limited_or_unresolved" if conflict else ("robust_change" if changed else "no_key_change")
         ss = stab[stab["design_id"] == did].iloc[0]
         assert str(ss["stability_class"]) == scls
         assert bool(ss["confirmation_conflict"]) == conflict
+        assert bool(ss["deletion_confirmation_conflict"]) == delconf
+        assert bool(ss["baseline_confirmation_conflict"]) == baseconf
+        assert bool(ss["comparison_confirmation_conflict"]) == conflict
         assert int(ss["n_confirmed_cells"]) == len(cf) and int(ss["n_confirmation_conflicts"]) == int(cf["confirmation_conflict"].sum())
+        assert int(ss["n_baseline_confirmed_cells"]) == len(cfb) and int(ss["n_baseline_confirmation_conflicts"]) == int(cfb["confirmation_conflict"].sum())
     # Priority ordering recomputation
     tier = []
     for _, r in stab.iterrows():
@@ -604,13 +620,39 @@ def main():
     assert len(rec_saved) == 56 and int(rec_saved["old_flip"].sum()) == 13
     for _, r in old.iterrows():
         did = f"{r['mask']}|{r['threshold']}|{r['omitted_species']}"; b = float(r["candidate_beta"])
-        drow = dele[(dele["design_id"] == did) & (dele["beta"].round(12) == round(b, 12)) & (np.isclose(dele["sigma"], SIGMA_POOL, atol=1e-9))].iloc[0]
-        brow = base[(base["mask"] == r["mask"]) & (base["threshold"] == r["threshold"]) & (base["beta"].round(12) == round(b, 12)) & (np.isclose(base["sigma"], SIGMA_POOL, atol=1e-9))].iloc[0]
+        dg = dele[dele["design_id"] == did]; bg = base[(base["mask"] == r["mask"]) & (base["threshold"] == r["threshold"])]
+        drow = dg[(dg["beta"].round(12) == round(b, 12)) & (np.isclose(dg["sigma"], SIGMA_POOL, atol=1e-9))].iloc[0]
+        brow = bg[(bg["beta"].round(12) == round(b, 12)) & (np.isclose(bg["sigma"], SIGMA_POOL, atol=1e-9))].iloc[0]
         sr = rec_saved[(rec_saved["design_id"] == did) & (rec_saved["candidate_beta"].round(12) == round(b, 12))].iloc[0]
         assert abs(float(sr["new_deletion_p_omni"]) - float(drow["p_omni"])) <= 1e-12
         assert abs(float(sr["new_matched_baseline_p_omni"]) - float(brow["p_omni"])) <= 1e-12
         assert bool(sr["old_flip"]) == bool(r["compatibility_flip"])
-        assert bool(sr["new_flip_vs_matched_baseline"]) == bool(bool(drow["calibrated_compatible"]) != bool(brow["calibrated_compatible"]))
+        newflipm = bool(bool(drow["calibrated_compatible"]) != bool(brow["calibrated_compatible"]))
+        assert bool(sr["new_flip_vs_matched_baseline"]) == newflipm
+        dfxd = _fixed(dg, SIGMA_POOL); dfrd = _free(dg); dfxb = _fixed(bg, SIGMA_POOL); dfrb = _free(bg)
+        changed = _key_changed(dfxd, dfrd, dfxb, dfrb)
+        proj_d = (dfxd["betas"], dfrd["n"], dfrd["betas"], dfrd["bmin"], dfrd["bmax"], dfrd["smin"], dfrd["smax"])
+        proj_b = (dfxb["betas"], dfrb["n"], dfrb["betas"], dfrb["bmin"], dfrb["bmax"], dfrb["smin"], dfrb["smax"])
+        def _peq(a, b):
+            if isinstance(a, float) and isinstance(b, float) and np.isnan(a) and np.isnan(b): return True
+            return a == b
+        proj_changed = bool(any(not _peq(a, b) for a, b in zip(proj_d, proj_b)))
+        old_flip = bool(r["compatibility_flip"])
+        if old_flip and newflipm: rclass = "persisted_candidate_flip_with_region_change" if (changed or proj_changed) else "persisted_candidate_flip_no_region_change"
+        elif old_flip and not newflipm: rclass = "old_candidate_flip_not_region_flip"
+        elif (not old_flip) and newflipm: rclass = "new_candidate_flip_not_old"
+        elif changed: rclass = "no_candidate_flip_fixed_key_changed"
+        elif proj_changed: rclass = "no_candidate_flip_projection_changed"
+        else: rclass = "no_candidate_flip_no_region_change"
+        assert str(sr["reconciliation_class"]) == rclass, (did, b, sr["reconciliation_class"], rclass)
+        assert bool(sr["region_key_changed"]) == bool(len(changed) > 0)
+        assert bool(sr["region_projection_changed"]) == proj_changed
+        assert int(sr["del_free_n_compatible"]) == dfrd["n"] and int(sr["base_free_n_compatible"]) == dfrb["n"]
+        assert bool(sr["del_fixed_pooled_nonempty"]) == dfxd["nonempty"] and bool(sr["base_fixed_pooled_nonempty"]) == dfxb["nonempty"]
+        cfb = conf_saved[conf_saved["dataset_key"] == f"baseline_matched|{r['mask']}|{r['threshold']}"]
+        cfd = conf_saved[conf_saved["dataset_key"] == did]
+        assert bool(sr["baseline_confirmation_conflict"]) == bool(len(cfb) and cfb["confirmation_conflict"].any())
+        assert bool(sr["deletion_confirmation_conflict"]) == bool(len(cfd) and cfd["confirmation_conflict"].any())
     # Mask reference summaries
     msum = pd.read_csv(OUT / "stage4_mask_reference_summary.tsv", sep="\t")
     mcal = pd.read_csv(OUT / "stage4_mask_reference_calibrations.tsv", sep="\t")
@@ -687,10 +729,11 @@ def main():
     if ce.exists():
         ev = json.loads(ce.read_text())
         for rec in ev.get("file_hashes", []):
-            fp = OUT / rec["file"]
-            if fp.exists():
-                h = hashlib.sha256(fp.read_bytes()).hexdigest()
-                assert h == rec["repo_sha256"], (rec["file"], h, rec["repo_sha256"])
+            fp = ROOT / rec["file"]
+            assert fp.exists(), ("evidence file missing", rec["file"])
+            h = hashlib.sha256(fp.read_bytes()).hexdigest()
+            assert h == rec["repo_sha256"], (rec["file"], h, rec["repo_sha256"])
+            assert h == rec["clean_sha256"], (rec["file"], h, rec["clean_sha256"])
     print(json.dumps(dict(status="Stage 4 mask-influence checks PASS", replayed=dict(baseline_repro=len(br), baseline_matched=len(base),
                     deletion=len(dele), substitution=len(sub), obsvar=len(obs), confirmation=len(conf_saved), validation=len(val_rows)),
                     canonical_hashes=replay_hashes, validation_failures=int((~val_saved["size_tolerance_pass"].astype(bool)).sum()),

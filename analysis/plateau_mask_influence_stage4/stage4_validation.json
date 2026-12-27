@@ -22,29 +22,21 @@
   "n_attribution_rows": 8,
   "n_attribution_paths": 24,
   "n_obsvar_rows": 144,
-  "n_confirmation_rows": 964,
-  "n_confirmation_conflicts": 65,
+  "n_confirmation_rows": 991,
+  "n_confirmation_conflicts": 80,
   "n_validation_rows": 360,
   "size_tolerance_pass": false,
-  "n_validation_pass": 358,
-  "n_validation_fail": 2,
+  "n_validation_pass": 359,
+  "n_validation_fail": 1,
   "size_tolerance_abs": 0.02,
   "validation_failed_cells": [
     {
-      "dataset_key": "current_paf_matched|Nc>=1e9|Electrona antarctica (ray-finned fishes)",
-      "family": "deletion",
-      "true_beta": 0.5,
-      "true_sigma": 0.2853971243341575,
-      "rejection_rate_calibrated": 0.0715,
-      "mcse_calibrated": 0.005759972773965306
-    },
-    {
-      "dataset_key": "substitution|CC|Nc>=1e10",
+      "dataset_key": "substitution|LL|Nc>=1e10",
       "family": "substitution",
-      "true_beta": 0.75,
+      "true_beta": 0.0,
       "true_sigma": 0.2853971243341575,
-      "rejection_rate_calibrated": 0.03,
-      "mcse_calibrated": 0.003813492970451389
+      "rejection_rate_calibrated": 0.073,
+      "mcse_calibrated": 0.005815375370915249
     }
   ],
   "n_priority_rows": 28,

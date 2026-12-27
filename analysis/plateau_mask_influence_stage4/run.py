@@ -267,8 +267,14 @@ def make_row(family, sub, beta, sigma, rec, obs, b_cal, b_test, seed, design=Non
         calibrated_compatible=bool(rec["p_omni"] > 0.05),
         original_compatible=bool(rec["original_compatible"]),
         M_obs=float(rec["M_obs"]), min_p_s=float(np.min(ps)),
-        driving_stat=CORE[int(np.argmin(ps))],
         note="Stage 4 calibrated omnibus; shared location refit; paired/matched innovations; region compatibility not composite-model adequacy")
+    vals = [float(x) for x in ps]; minv = min(vals)
+    tie_n = int(sum(abs(v - minv) <= 1e-12 for v in vals))
+    tied = "|".join(s for s, v in zip(CORE, vals) if abs(v - minv) <= 1e-12)
+    row["n_stats_tied_at_min_p"] = tie_n
+    row["tied_min_p_stats"] = tied
+    row["driving_stat_unique"] = bool(tie_n == 1)
+    row["driving_stat"] = tied if tie_n > 1 else CORE[int(np.argmin(ps))]
     for j, s in enumerate(CORE):
         row[f"obs_{s}"] = float(obs[j])
         row[f"cal_median_{s}"] = float(rec["med"][j])
@@ -393,7 +399,7 @@ def process_sigma(args):
                     out["baseline_repro"].append(row)
 
     # 2. Stage 4 master deletion/baseline innovations
-    rng = np.random.default_rng(int(SEED_DEL + 100000 * si))
+    rng = np.random.default_rng(int(SEED_DEL))
     el, ec = _paired_full(data, B_TOTAL_DEL, sigma, rng=rng)
     for beta in BETA_GRID:
         for mask in MASKS:
@@ -406,7 +412,7 @@ def process_sigma(args):
                 key = f"baseline_matched|{mask}|{th}"
                 maybe_store(key, beta, rec)
                 row = make_row("baseline_matched", sub, beta, sigma, rec, obs, B_DEL_CAL, B_DEL_TEST,
-                               int(SEED_DEL + 100000 * si), design=None, dataset_key=key, sigma_index=si)
+                               int(SEED_DEL), design=None, dataset_key=key, sigma_index=si)
                 row["mask"] = mask; row["threshold"] = th
                 out["baseline_matched"].append(row)
     # Deletion designs
@@ -420,12 +426,12 @@ def process_sigma(args):
             rec, obs = record_for(sub, eps_source, beta, B_DEL_CAL, B_DEL_TEST)
             maybe_store(d["design_id"], beta, rec)
             row = make_row("deletion", sub, beta, sigma, rec, obs, B_DEL_CAL, B_DEL_TEST,
-                           int(SEED_DEL + 100000 * si), design=d, dataset_key=d["design_id"], sigma_index=si)
+                           int(SEED_DEL), design=d, dataset_key=d["design_id"], sigma_index=si)
             row["mask"] = mask; row["threshold"] = th; row["cohort_role"] = d["cohort_role"]
             out["deletion"].append(row)
 
     # 3. Substitution states: canonical first paired component, matched across all states/cohorts
-    rng = np.random.default_rng(int(SEED_SUB + 100000 * si))
+    rng = np.random.default_rng(int(SEED_SUB))
     el_s, _ = _paired_full(data, B_TOTAL_DEL, sigma, rng=rng)
     for state in ("LL", "CL", "LC", "CC"):
         for th in ("Nc>=1e9", "Nc>=1e10"):
@@ -437,7 +443,7 @@ def process_sigma(args):
                 rec, obs = record_for(sub, eps_source, beta, B_DEL_CAL, B_DEL_TEST)
                 maybe_store(key, beta, rec)
                 row = make_row("substitution", sub, beta, sigma, rec, obs, B_DEL_CAL, B_DEL_TEST,
-                               int(SEED_SUB + 100000 * si), design=None, dataset_key=key, sigma_index=si)
+                               int(SEED_SUB), design=None, dataset_key=key, sigma_index=si)
                 row["state"] = state; row["H_source"] = state[0]; row["lower_h_source"] = state[1]
                 row["threshold"] = th
                 out["substitution"].append(row)
@@ -445,10 +451,14 @@ def process_sigma(args):
     # 4. Observation-variance substitution sensitivity only at three reference calibrations
     ref_sigs = {_sigkey(SIGMA_POOL), _sigkey(SIGMA_LEG), _sigkey(SIGMA_CUR)}
     if _sigkey(sigma) in ref_sigs:
+        # Matched observation-variance comparison: same base canonical innovations as the
+        # zero-observation substitution grid, plus standardized observation-noise draws
+        # held fixed across sigma and obs_var source (fixed seed). This isolates obs_var
+        # and sigma effects instead of changing the base innovation stream.
+        z_obs = np.random.default_rng(int(SEED_OBSVAR)).standard_normal((B_TOTAL_DEL, 9))
         for obs_src in ("L", "C"):
             ol = data["obs_full"]["legacy_primary"] if obs_src == "L" else data["obs_full"]["current_paf_matched"]
-            rng = np.random.default_rng(int(SEED_OBSVAR + 100000 * si))
-            el_o, _ = _paired_full(data, B_TOTAL_DEL, sigma, obs_leg=ol, obs_cur=ol, rng=rng)
+            el_o = el_s + z_obs * np.sqrt(np.asarray(ol, float))[None, :]
             for state in ("LL", "CL", "LC", "CC"):
                 for th in ("Nc>=1e9", "Nc>=1e10"):
                     sub = ssubs[(state, th, obs_src)]
@@ -457,8 +467,10 @@ def process_sigma(args):
                     for beta in (0.0, 0.075, 1.0):
                         rec, obs = record_for(sub, eps_source, beta, B_DEL_CAL, B_DEL_TEST)
                         row = make_row("mask_obsvar_sensitivity", sub, beta, sigma, rec, obs,
-                                       B_DEL_CAL, B_DEL_TEST, int(SEED_OBSVAR + 100000 * si),
+                                       B_DEL_CAL, B_DEL_TEST, int(SEED_OBSVAR),
                                        design=None, dataset_key=f"obsvar|{state}|{th}|{obs_src}", sigma_index=si)
+                        row["seed_base_innovation"] = int(SEED_SUB)
+                        row["seed_observation_noise"] = int(SEED_OBSVAR)
                         row["state"] = state; row["H_source"] = state[0]; row["lower_h_source"] = state[1]
                         row["obs_var_source"] = obs_src; row["threshold"] = th
                         out["obsvar"].append(row)
@@ -619,7 +631,7 @@ def run_validation(data, val_records, reg):
                 true_beta=float(tb), true_sigma=float(ts), candidate_beta=float(tb), candidate_sigma=float(ts),
                 B_val=B_VAL, seed_validation=int(seed), rejection_rate_calibrated=rc, mcse_calibrated=mc,
                 joint_compatible_rate_calibrated=float(1.0 - rc),
-                size_tolerance_pass=bool(abs(rc - 0.05) <= 0.02),
+                size_tolerance_pass=bool(abs(rc - 0.05) <= 0.02 + 1e-12),
                 note="held-out size validation; independent true draws; stored B=2000/2000 calibration record applied; tolerance |rate-0.05|<=0.02"))
     return pd.DataFrame(rows)
 
@@ -732,10 +744,17 @@ def build_deletion_outputs(del_df, base_df, stage3_grid, conf_df):
         for k, v in am.items():
             di[f"audited_fixed_pooled_{k}"] = v
         di["audited_vs_matched_key_equal"] = bool(_key8(am, a_free) == kb)
-        # confirmation
+        # confirmation: propagate both deletion-side and matched-baseline comparison conflicts
         cf = conf_df[conf_df["dataset_key"] == did]
+        base_key = f"baseline_matched|{mask}|{th}"
+        cfb = conf_df[conf_df["dataset_key"] == base_key]
+        di["n_deletion_confirmed_cells"] = int(len(cf)); di["n_deletion_confirmation_conflicts"] = int(cf["confirmation_conflict"].sum())
+        di["n_baseline_confirmed_cells"] = int(len(cfb)); di["n_baseline_confirmation_conflicts"] = int(cfb["confirmation_conflict"].sum())
         di["n_confirmed_cells"] = int(len(cf)); di["n_confirmation_conflicts"] = int(cf["confirmation_conflict"].sum())
-        di["confirmation_conflict"] = bool(len(cf) and cf["confirmation_conflict"].any())
+        di["deletion_confirmation_conflict"] = bool(len(cf) and cf["confirmation_conflict"].any())
+        di["baseline_confirmation_conflict"] = bool(len(cfb) and cfb["confirmation_conflict"].any())
+        di["comparison_confirmation_conflict"] = bool(di["deletion_confirmation_conflict"] or di["baseline_confirmation_conflict"])
+        di["confirmation_conflict"] = bool(di["comparison_confirmation_conflict"])
         if di["confirmation_conflict"]:
             scls = "simulation_limited_or_unresolved"
         elif di["key_changed_primary"]:
@@ -753,8 +772,14 @@ def build_deletion_outputs(del_df, base_df, stage3_grid, conf_df):
                   omitted_species=d["omitted_species"], key_changed_primary=di["key_changed_primary"],
                   key_changed_count=di["key_changed_count"], key_changed_names=di["key_changed_names"],
                   projection_shift=di["projection_shift"], stability_class=scls,
-                  confirmation_conflict=di["confirmation_conflict"], n_confirmed_cells=di["n_confirmed_cells"],
+                  confirmation_conflict=di["confirmation_conflict"],
+                  deletion_confirmation_conflict=di["deletion_confirmation_conflict"],
+                  baseline_confirmation_conflict=di["baseline_confirmation_conflict"],
+                  comparison_confirmation_conflict=di["comparison_confirmation_conflict"],
+                  n_confirmed_cells=di["n_confirmed_cells"],
                   n_confirmation_conflicts=di["n_confirmation_conflicts"],
+                  n_baseline_confirmed_cells=di["n_baseline_confirmed_cells"],
+                  n_baseline_confirmation_conflicts=di["n_baseline_confirmation_conflicts"],
                   del_fixed_pooled_key=di["del_fixed_pooled_key"], base_fixed_pooled_key=di["base_fixed_pooled_key"],
                   del_fixed_pooled_beta_set=dg_fixed["pooled"]["compatible_betas"],
                   base_fixed_pooled_beta_set=bg_fixed["pooled"]["compatible_betas"],
@@ -766,7 +791,7 @@ def build_deletion_outputs(del_df, base_df, stage3_grid, conf_df):
     return pd.DataFrame(rows), pd.DataFrame(stab)
 
 
-def build_reconciliation(del_df, base_df, stage3_grid):
+def build_reconciliation(del_df, base_df, stage3_grid, regs):
     old = pd.read_csv(ROOT / "analysis/plateau_joint_calibration_stage3/stage3_influence_loo.tsv", sep="\t")
     rows = []
     for _, r in old.iterrows():
@@ -787,17 +812,33 @@ def build_reconciliation(del_df, base_df, stage3_grid):
         if len(asub) != 1:
             raise RuntimeError(f"reconciliation missing audited baseline {did} beta={beta}")
         arow = asub.iloc[0]
+        regrow = regs[regs["design_id"] == did]
+        if len(regrow) != 1:
+            raise RuntimeError(f"reconciliation missing region row {did}")
+        rg = regrow.iloc[0]
         old_flip = bool(r["compatibility_flip"])
         new_flip_m = bool(bool(drow["calibrated_compatible"]) != bool(brow["calibrated_compatible"]))
         new_flip_a = bool(bool(drow["calibrated_compatible"]) != bool(arow["calibrated_compatible"]))
+        fixed_key_changed = bool(rg["key_changed_primary"])
+        projection_changed = bool(rg["projection_shift"])
+        region_changed = bool(fixed_key_changed or projection_changed)
+        emptiness_changed = bool(bool(rg["del_fixed_pooled_nonempty"]) != bool(rg["base_fixed_pooled_nonempty"]))
+        beta0_changed = bool(bool(rg["del_fixed_pooled_beta0"]) != bool(rg["base_fixed_pooled_beta0"]))
+        sp_changed = bool(bool(rg["del_fixed_pooled_small_positive"]) != bool(rg["base_fixed_pooled_small_positive"]))
+        beta1_changed = bool(bool(rg["del_fixed_pooled_beta1"]) != bool(rg["base_fixed_pooled_beta1"]))
         if old_flip and new_flip_m:
-            rclass = "persisted_region_flip"
+            rclass = "persisted_candidate_flip_with_region_change" if region_changed else "persisted_candidate_flip_no_region_change"
         elif old_flip and not new_flip_m:
-            rclass = "old_flip_not_region_level"
+            rclass = "old_candidate_flip_not_region_flip"
         elif (not old_flip) and new_flip_m:
-            rclass = "new_region_flip_not_old"
+            rclass = "new_candidate_flip_not_old"
         else:
-            rclass = "no_flip"
+            if fixed_key_changed:
+                rclass = "no_candidate_flip_fixed_key_changed"
+            elif projection_changed:
+                rclass = "no_candidate_flip_projection_changed"
+            else:
+                rclass = "no_candidate_flip_no_region_change"
         rows.append(dict(
             design_id=did, mask=r["mask"], threshold=r["threshold"], omitted_species=r["omitted_species"],
             candidate_beta=beta, candidate_sigma=float(SIGMA_POOL),
@@ -809,8 +850,29 @@ def build_reconciliation(del_df, base_df, stage3_grid):
             new_flip_vs_matched_baseline=new_flip_m, new_flip_vs_audited_baseline=new_flip_a,
             delta_p_vs_matched_baseline=float(float(drow["p_omni"]) - float(brow["p_omni"])),
             delta_p_vs_audited_baseline=float(float(drow["p_omni"]) - float(arow["p_omni"])),
+            region_key_changed=fixed_key_changed, region_key_changed_names=str(rg["key_changed_names"]),
+            region_projection_changed=projection_changed,
+            region_emptiness_changed_fixed_pooled=emptiness_changed,
+            fixed_beta0_support_changed=beta0_changed, fixed_sp_support_changed=sp_changed,
+            fixed_beta1_support_changed=beta1_changed,
+            del_fixed_pooled_compatible_betas=str(rg["del_fixed_pooled_compatible_betas"]),
+            base_fixed_pooled_compatible_betas=str(rg["base_fixed_pooled_compatible_betas"]),
+            del_fixed_pooled_n_compatible=int(rg["del_fixed_pooled_n_compatible"]),
+            base_fixed_pooled_n_compatible=int(rg["base_fixed_pooled_n_compatible"]),
+            del_fixed_pooled_nonempty=bool(rg["del_fixed_pooled_nonempty"]),
+            base_fixed_pooled_nonempty=bool(rg["base_fixed_pooled_nonempty"]),
+            del_free_n_compatible=int(rg["del_free_n_compatible"]),
+            base_free_n_compatible=int(rg["base_free_n_compatible"]),
+            del_free_beta_min=float(rg["del_free_beta_min"]), del_free_beta_max=float(rg["del_free_beta_max"]),
+            base_free_beta_min=float(rg["base_free_beta_min"]), base_free_beta_max=float(rg["base_free_beta_max"]),
+            del_free_sigma_min=float(rg["del_free_sigma_min"]), del_free_sigma_max=float(rg["del_free_sigma_max"]),
+            base_free_sigma_min=float(rg["base_free_sigma_min"]), base_free_sigma_max=float(rg["base_free_sigma_max"]),
+            deletion_confirmation_conflict=bool(rg["deletion_confirmation_conflict"]),
+            baseline_confirmation_conflict=bool(rg["baseline_confirmation_conflict"]),
+            comparison_confirmation_conflict=bool(rg["comparison_confirmation_conflict"]),
+            stability_class=str(rg["stability_class"]),
             reconciliation_class=rclass,
-            note="Reconciles Stage 3 fixed-candidate LOO (B=2000/2000, old seeds) with Stage 4 matched-innovation full region rescan (B=2000/2000, sigma_ref_pooled); differences reconciled, not hidden"))
+            note="Reconciles Stage 3 fixed-candidate LOO with Stage 4 matched-innovation full region rescan and explicit region/projection changes; candidate and region changes reported separately; differences reconciled, not hidden"))
     res = pd.DataFrame(rows)
     assert len(res) == 56 and int(res["old_flip"].sum()) == 13, (len(res), int(res["old_flip"].sum()))
     return res
@@ -1217,7 +1279,7 @@ def main():
     regs, stab = build_deletion_outputs(del_df, bmatch, stage3_grid, conf)
     regs.to_csv(OUT / "stage4_deletion_regions.tsv", sep="\t", index=False)
     stab.to_csv(OUT / "stage4_deletion_stability.tsv", sep="\t", index=False)
-    rec = build_reconciliation(del_df, bmatch, stage3_grid)
+    rec = build_reconciliation(del_df, bmatch, stage3_grid, regs)
     rec.to_csv(OUT / "stage4_deletion_reconciliation.tsv", sep="\t", index=False)
     summ, cal, common = build_mask_reference_outputs(bmatch)
     summ.to_csv(OUT / "stage4_mask_reference_summary.tsv", sep="\t", index=False)
