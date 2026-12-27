@@ -1,11 +1,11 @@
 {
-  "commit": "26a2573",
+  "commit": "878beb1",
   "base_stage2_commit": "52d2cc3",
   "base_stage1_commit": "45a7049",
-  "timestamp_utc": "2026-12-27T10:14:10.686207Z",
-  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/stage3_clean_final3",
-  "run_command": "cd /tmp/stage3_clean_final3 && python3 analysis/plateau_joint_calibration_stage3/run.py",
-  "checks_command": "cd /tmp/stage3_clean_final3 && python3 analysis/plateau_joint_calibration_stage3/checks.py",
+  "timestamp_utc": "2026-12-27T10:28:38.689875Z",
+  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/stage3_clean_final4",
+  "run_command": "cd /tmp/stage3_clean_final4 && python3 analysis/plateau_joint_calibration_stage3/run.py",
+  "checks_command": "cd /tmp/stage3_clean_final4 && python3 analysis/plateau_joint_calibration_stage3/checks.py",
   "run_exit_code": 0,
   "checks_exit_code": 0,
   "files_compared": 22,
@@ -37,8 +37,8 @@
     },
     {
       "file": "stage3_cohort_discrepancy.tsv",
-      "repo_sha256": "5338e6d8f73ec1f8c762f14148a78b185008aee6283c1fdb195ddc4f1d779031",
-      "clean_sha256": "5338e6d8f73ec1f8c762f14148a78b185008aee6283c1fdb195ddc4f1d779031",
+      "repo_sha256": "7cf4b862983f7c53e61868927f2514590ff79797a09ce8af7a2462a18439df84",
+      "clean_sha256": "7cf4b862983f7c53e61868927f2514590ff79797a09ce8af7a2462a18439df84",
       "match": true
     },
     {
@@ -115,8 +115,8 @@
     },
     {
       "file": "stage3_protocol_amendment.json",
-      "repo_sha256": "8f9109adf66d112c28bb56f54e7358cfac18e1c9304fbc328358d36607240f89",
-      "clean_sha256": "8f9109adf66d112c28bb56f54e7358cfac18e1c9304fbc328358d36607240f89",
+      "repo_sha256": "b87ac0a4384b2ae12b97ac59121c5479972ead143439e9b3283fc89c7e1d9bbb",
+      "clean_sha256": "b87ac0a4384b2ae12b97ac59121c5479972ead143439e9b3283fc89c7e1d9bbb",
       "match": true
     },
     {
@@ -133,8 +133,8 @@
     },
     {
       "file": "stage3_stat_contributions.tsv",
-      "repo_sha256": "336ff8e293106b1bf2a82b5845f88fb328bf4a04dd652ed88aae2dd7e0203e54",
-      "clean_sha256": "336ff8e293106b1bf2a82b5845f88fb328bf4a04dd652ed88aae2dd7e0203e54",
+      "repo_sha256": "20304eb1a603c6ce03f619eede60e8d30b5535c54027f75bad685baf5243b724",
+      "clean_sha256": "20304eb1a603c6ce03f619eede60e8d30b5535c54027f75bad685baf5243b724",
       "match": true
     },
     {
