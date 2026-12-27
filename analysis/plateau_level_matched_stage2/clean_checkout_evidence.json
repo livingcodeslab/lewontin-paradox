@@ -1,10 +1,10 @@
 {
-  "commit": "3d0ee44",
+  "commit": "97b59f6",
   "base_stage1_commit": "45a7049",
-  "timestamp_utc": "2026-12-27T00:26:27.448171Z",
-  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/stage2_clean_test2",
-  "run_command": "cd /tmp/stage2_clean_test2 && python3 analysis/plateau_level_matched_stage2/run.py",
-  "checks_command": "cd /tmp/stage2_clean_test2 && python3 analysis/plateau_level_matched_stage2/checks.py",
+  "timestamp_utc": "2026-12-27T00:36:58.446328Z",
+  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/stage2_clean_test3",
+  "run_command": "cd /tmp/stage2_clean_test3 && python3 analysis/plateau_level_matched_stage2/run.py",
+  "checks_command": "cd /tmp/stage2_clean_test3 && python3 analysis/plateau_level_matched_stage2/checks.py",
   "run_exit_code": 0,
   "checks_exit_code": 0,
   "files_compared": 17,
@@ -24,8 +24,8 @@
     },
     {
       "file": "stage2_census_interval_sensitivity.tsv",
-      "repo_sha256": "8482ecaa61fcb0fc038e0a23900d9b7c9b8e43865396f533e0383785272204d2",
-      "clean_sha256": "8482ecaa61fcb0fc038e0a23900d9b7c9b8e43865396f533e0383785272204d2",
+      "repo_sha256": "9f3369946b7872e776d92307fe25704f43dbfe0cb3cc0e5d543f9417f1eca388",
+      "clean_sha256": "9f3369946b7872e776d92307fe25704f43dbfe0cb3cc0e5d543f9417f1eca388",
       "match": true
     },
     {
@@ -42,8 +42,8 @@
     },
     {
       "file": "stage2_model_compatibility.tsv",
-      "repo_sha256": "8f4576de9640c9f30043c1142297cba11d2e55bc403b17e2391c44658e25efa2",
-      "clean_sha256": "8f4576de9640c9f30043c1142297cba11d2e55bc403b17e2391c44658e25efa2",
+      "repo_sha256": "3fea29a196bfb589819be0a2530d936aa4fb3dd246b3336eabbcb74657370593",
+      "clean_sha256": "3fea29a196bfb589819be0a2530d936aa4fb3dd246b3336eabbcb74657370593",
       "match": true
     },
     {
@@ -60,8 +60,8 @@
     },
     {
       "file": "stage2_observed_stats.tsv",
-      "repo_sha256": "618f67cfe97434ec3ad7349420b63fccc6554c723cfabdabb6becb3363858404",
-      "clean_sha256": "618f67cfe97434ec3ad7349420b63fccc6554c723cfabdabb6becb3363858404",
+      "repo_sha256": "524a7b63a32de2f7fe2260ee20335e967f283bf5afaf3c5a19fd79a051c8f102",
+      "clean_sha256": "524a7b63a32de2f7fe2260ee20335e967f283bf5afaf3c5a19fd79a051c8f102",
       "match": true
     },
     {
@@ -84,8 +84,8 @@
     },
     {
       "file": "stage2_simulation_diagnostics.tsv",
-      "repo_sha256": "53f2e92212fc374194fb8f723c4178fac473393fb5fc1ce2bcc991068ac5276a",
-      "clean_sha256": "53f2e92212fc374194fb8f723c4178fac473393fb5fc1ce2bcc991068ac5276a",
+      "repo_sha256": "38b09ba70dd1343b120753a5bdfcebff81fb2146745c8ecab813bf468bf5ed6a",
+      "clean_sha256": "38b09ba70dd1343b120753a5bdfcebff81fb2146745c8ecab813bf468bf5ed6a",
       "match": true
     },
     {
@@ -102,8 +102,8 @@
     },
     {
       "file": "stage2_upper_edge.tsv",
-      "repo_sha256": "9305d4498f88fcfcbdd1bbd520af95c0a88cc00b0c10d8499583b4638765f310",
-      "clean_sha256": "9305d4498f88fcfcbdd1bbd520af95c0a88cc00b0c10d8499583b4638765f310",
+      "repo_sha256": "a421c0e82c2d492f812785487c29a5c2882d645ebef1e10a5bfc08f4fd973f8b",
+      "clean_sha256": "a421c0e82c2d492f812785487c29a5c2882d645ebef1e10a5bfc08f4fd973f8b",
       "match": true
     },
     {
@@ -113,5 +113,5 @@
       "match": true
     }
   ],
-  "notes": "Clean archive contained only Git-tracked files (no untracked .pi discovery note); run.py and checks.py both exited 0; all stage2_* regenerated files matched repository SHA-256 hashes."
+  "notes": "Clean archive contained only Git-tracked files (no untracked .pi discovery note); run.py and checks.py exited 0; all stage2_* regenerated files matched repository SHA-256 hashes."
 }
