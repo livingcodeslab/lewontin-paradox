@@ -236,8 +236,9 @@ physics so that differences are attributable to copying or demography.
 The main finite-population result is a **component-specific plateau** rather
 than a total-diversity plateau under the calibrated parameters. Direct gBGC
 drives \(\pi_{\rm ch}\) toward the mutation-to-drive ratio
-\(2a/s_0=2\mu/(3u\delta)\): 0.2188% at the human midpoint (0.218846% in the
-large-\(M\) direct-high calculation). Random-phase saturation weakens
+\(2a/s_0=2\mu/(3u\delta)\), with deterministic balance
+\(2a/(s_0+2a)\approx0.2188%\) at the human midpoint (the large-\(M\)
+direct-high calculation gives 0.218847%). Random-phase saturation weakens
 \(s_{\rm eff}\) by \(F\approx0.901\) at high diversity, raising the W/S ceiling
 to 0.242881%—not 0.4669%, which resulted from the previously doubled tract
 length weighting. However, the GC-conserving identity component keeps growing
@@ -245,7 +246,7 @@ in the biologically accessible range and dominates the total once \(N_e\)
 exceeds roughly \(10^5\text{--}10^6\). The total log-slope remains positive: over
 the grid \(\beta_{\rm total}(M)\) ranges from 1.000 to
 \(1.095\times10^{-4}\) for direct high-ratio gBGC and from 1.000 to
-\(1.090\times10^{-4}\) for saturated high-ratio gBGC, with the tiny lower values
+\(1.095\times10^{-4}\) for saturated high-ratio gBGC, with the tiny lower values
 occurring only when recurrent four-allele mutation drives the total toward its
 finite-allele ceiling at astronomically large \(M\). At \(N_c=10^9\) the
 high-ratio direct and saturated scenarios both still have
@@ -287,22 +288,32 @@ vertebrate survey.
 
 ## 4. Independent review and competing-team checks
 
-Two independent read-only adversarial review passes were run with a separate
+Three independent read-only adversarial review passes were run with a separate
 reviewer model (`lunaroute/glm-5.3`, medium thinking, ephemeral no-session;
 commands, timestamps, prompt/output hashes and inspected-file hashes recorded in
 `analysis/molecular_origins_stage1/adversarial_review_evidence.json`). The first
 pass (`adversarial_review_initial.md`) independently verified the Gamma repair,
 finite-population mathematics and inventory corrections, and returned **REVISE**
 only for uncommitted repairs, stale report numbers, stale clean-checkout evidence
-and the missing review artifact. After those repairs and commits, the final pass
-(`adversarial_review.md`, raw output `adversarial_review_raw.md`) returned
-**APPROVE**, conditional on the packaging commit that adds the review artifacts
-and corrects one minor digit/wording; it independently recomputed the headline
-Gamma and finite-population values, verified all 14 clean-checkout hashes, the
-Lean build log and the inventory corrections. Residual limitations carried to
-Stage 2 include constant-size/single-tree Gamma baseline, tract-mixture and
-any-side binning sensitivity, scenario/demographic model circularity and the
-need for programmatic report-number assertions and a fresh non-cached Lean build.
+and the missing review artifact. After those repairs and commits, the second
+pass (`adversarial_review.md`, raw output `adversarial_review_raw.md`) returned
+**APPROVE**, conditional on packaging. Following the independent auditor's
+finite-population objections (double length weighting and small-population
+instability), a third pass (`adversarial_review_round3.md`, raw output
+`adversarial_review_round3_raw.md`) reviewed commit `1cc9bfa`, independently
+recomputed the Skellam-series saturation factor (`0.90082674` at
+`M=2×10^8`), the high-M W/S ceiling (`0.242881%`), all 303 rows via
+high-precision Kummer ratios (maximum relative error `5.4×10^{-12}`), the
+`M=2` regression (`π_ch=1.22898735×10^{-8}`, `beta_total=0.99999997`), central-difference
+elasticities, report/table consistency, Lean scope and inventory §C2. It returned
+**APPROVE**, with only minor non-blocking wording/digit fixes (applied in the
+subsequent packaging commit); earlier clean-checkout evidence listed 14 hashes,
+while the final evidence is regenerated after packaging and hashes every compared
+tracked Stage 1 code/data/document/review file. Residual limitations carried to Stage 2 include
+constant-size/single-tree Gamma baseline, tract-mixture and any-side binning
+sensitivity, scenario/demographic model circularity, the unresolved total
+diversity plateau, and the need for programmatic report-number assertions and a
+fresh non-cached Lean build.
 
 ## 5. Highest-value next steps identified
 

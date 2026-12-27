@@ -23,9 +23,11 @@ extension to a shared neutral genealogy conditional on a focal SNP.
 - `genealogy_null_summary.tsv` — model/subset summaries.
 - `genealogy_null_metrics.json` — headline representative-density and primary
   model metrics.
-- `adversarial_review.md`, `adversarial_review_initial.md`, `adversarial_review_raw.md`
-  and `adversarial_review_evidence.json` — independent adversarial review reports
-  and provenance, including final APPROVE verdict and independently recomputed values.
+- `adversarial_review.md`, `adversarial_review_initial.md`, `adversarial_review_raw.md`,
+  `adversarial_review_round3.md`, `adversarial_review_round3_raw.md` and
+  `adversarial_review_evidence.json` — independent adversarial review reports
+  and provenance, including the final round-3 APPROVE verdict and independently
+  recomputed values.
 - `clean_checkout_evidence.json` — clean `git archive` reproduction hashes and exit
   codes; `operational_evidence.json` and `lean_build.log` — fetch and full Lean build
   evidence.

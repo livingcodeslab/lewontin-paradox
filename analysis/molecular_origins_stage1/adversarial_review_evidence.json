@@ -36,6 +36,23 @@
         "add adversarial_review_evidence.json",
         "correct line 122 digit 0.3678 to 0.3680"
       ]
+    },
+    {
+      "label": "round-3 adversarial re-review after finite-population corrections",
+      "timestamp_start_utc": "2026-12-27T17:08:18Z",
+      "timestamp_end_utc": "2026-12-27T17:12:04Z",
+      "command": "timeout 720 pi --provider lunaroute --model glm-5.3 --thinking medium --print --no-session --tools read,bash -- \"$(cat /tmp/stage1_review_prompt4.md)\"",
+      "prompt_file_hash_sha256": "2ecfdb5bd13449ee2a5d7772583dba69f0671772a0b83c8fb4d4e8ff2794cfcc",
+      "output_file": "analysis/molecular_origins_stage1/adversarial_review_round3_raw.md",
+      "output_sha256": "09d901b52fb9bcf6342f244d40cba1edb813337746e7c9767ae0ffdc66bbf6ce",
+      "verdict": "APPROVE",
+      "reviewed_commit": "1cc9bfa",
+      "blockers": [],
+      "minor_issues": [
+        "report clean-checkout hash count phrasing updated to distinguish 14 at earlier review vs final 18",
+        "saturated beta floor corrected to 1.095e-4",
+        "deterministic ceiling wording refined toward 2a/(s0+2a) and large-M 0.218847%"
+      ]
     }
   ],
   "inspected_file_hashes_at_reviewed_commit": [
@@ -103,10 +120,73 @@
     "Lean build log 2,121 jobs exit 0 and no sorry/admit/axiom declarations"
   ],
   "residual_limitations_carried_forward": [
-    "Gamma(2,1) baseline is constant-size/single local tree; no recombination within tracts, demography, mutation heterogeneity or mask effects; residual excess remains unexplained",
-    "tract-mixture calibration first-order uncertainty; any-side bin-midpoint sensitivity not yet checked",
-    "finite-population prototype is a mean-field scenario model, demographic competitor circular by construction, species non-independence unresolved",
-    "report numbers should be generated/asserted programmatically in Stage 2",
-    "Lean provenance currently includes replayed cached jobs; strengthen with fresh non-cached build when needed"
+    "Gamma(2,1) baseline is constant-size/single local tree; no recombination within tracts, local-tree variation, demography, mutation heterogeneity or mask effects; residual excess in 511/514 species unexplained",
+    "tract-mixture calibration first-order uncertainty (both-side explained 7.9-36.8% across mixtures); any-side bin-midpoint sensitivity not yet checked",
+    "finite-population prototype is a mean-field scenario model with illustrative parameters; demographic slope match is circular by construction; species non-independence unresolved; total plateau not explained",
+    "programmatic report-number assertions and fresh non-cached Lean build remain Stage 2 improvements"
+  ],
+  "latest_reviewed_commit": "1cc9bfa",
+  "inspected_file_hashes_at_latest_reviewed_commit": [
+    {
+      "file": "docs/molecular-origins-stage1.md",
+      "sha256": "991b504a4664e25005057517d52e96c549ddcbb6c20746ef2c81f6393061fed9"
+    },
+    {
+      "file": "docs/molecular-origins-inventory.md",
+      "sha256": "5206db8b19da977b1593faa8fa60182e11e53bea08354475d2f86920250cd5c9"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/genealogy_null.py",
+      "sha256": "c35f3340f8a733a0c0cdd8c5b77ab3469a7a632a24ea1e8c85e9292decca3546"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/finite_population.py",
+      "sha256": "2b19014a9f53fa7768e6749662a07ca75a9b80712eb760a47762fdf34a47b836"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/checks.py",
+      "sha256": "4d8edce52bb97f5990e334ab570bfdea9f73309a8da99f9dd10b604be9361b22"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/README.md",
+      "sha256": "b5887b68a55f93a06056c3890f618a22ba7e8fb6f14836eb6f22a46abde37978"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/genealogy_null_metrics.json",
+      "sha256": "7a81583283a9f2156321709beaefaa6dfeb58277d9ef69e6860b207cb8cde2d3"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/genealogy_null_summary.tsv",
+      "sha256": "ec180633ee2dd1b7268ae85e14110c049450405d879ee8527d42e08402c5812f"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/finite_population_metrics.json",
+      "sha256": "b1d8c6ec05c90e4f7c5c4d6ce6ee52ae70a500d391e4ca4c4edd55df89e9c7a9"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/finite_population_summary.tsv",
+      "sha256": "712ee78a43e7abff01e1fd83bb3a5804b1280aba89f16a4c30a5fb610eecbc7f"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/clean_checkout_evidence.json",
+      "sha256": "0405deda5342f6220edb26ab4cf5e0abc4fe5fd8175a3f92d37a059da8986485"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/operational_evidence.json",
+      "sha256": "1bd581402504d766dd5ae73b50aedc2b6431cc670e0cdb29a1d0cd904d73106a"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/lean_build.log",
+      "sha256": "9b2f9a758350227842df0a883a3c0981a194c9d5809711d86046f2a33e67ccc5"
+    }
+  ],
+  "latest_independent_verifications": [
+    "F=0.90082674 at M=2e8 and 0.90082659 at M=2e12 via independent Skellam-series mpmath recomputation",
+    "high-M saturated W/S ceiling 0.242881%",
+    "all 303 rows re-evaluated with 50-digit mpmath Kummer; max relative error 5.4e-12",
+    "M=2 direct-low pi_ch=1.22898735e-8; beta_total=0.99999997",
+    "independent central-difference elasticities match to 6.7e-11",
+    "checks.py end-to-end PASS; report errors match output",
+    "Coalescent.lean scope and inventory C2 verified"
   ]
 }
