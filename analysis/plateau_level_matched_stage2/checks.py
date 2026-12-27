@@ -474,10 +474,11 @@ def main():
     routing = OUT / "model_routing_evidence.json"
     if routing.exists():
         rj = json.loads(routing.read_text())
-        assert rj.get("dialectician", {}).get("model") == "openai-codex/gpt-6.3-astra:xhigh"
-        assert rj.get("auditor", {}).get("model") == "openai-codex/gpt-6.3-astra:xhigh"
-        assert rj.get("executor_analysis", {}).get("model") == "lunaroute/deepseek-4.1-flash:max"
-        assert "writing" in rj and rj["writing"].get("model") in ("zai/glm-5.4", "lunaroute/glm-5.3")
+        a = rj.get("assignments", {})
+        assert a.get("dialectician", {}).get("model") == "openai-codex/gpt-6.3-astra:xhigh"
+        assert a.get("auditor", {}).get("model") == "openai-codex/gpt-6.3-astra:xhigh"
+        assert a.get("executor_analysis", {}).get("model") == "lunaroute/deepseek-4.1-flash:max"
+        assert "writing" in a and a["writing"].get("model") in ("zai/glm-5.4", "lunaroute/glm-5.3")
     disc = ROOT / ".pi/dialectic/runs/d-20261226T173537-aa575a53/discoveries/stage-2.md"
     if disc.exists():
         t = disc.read_text()
