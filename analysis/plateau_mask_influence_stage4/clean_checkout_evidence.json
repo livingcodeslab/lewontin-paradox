@@ -1,0 +1,192 @@
+{
+  "commit": "48cdf3e",
+  "base_stage3_commit": "56a24ed",
+  "base_stage3_protocol": "28c14b6 plus stage3_protocol_amendment.json",
+  "base_stage2_commit": "52d2cc3",
+  "base_stage1_commit": "45a7049",
+  "timestamp_utc": "2026-12-27T12:24:06.414822Z",
+  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/stage4_clean_final6",
+  "run_command": "cd /tmp/stage4_clean_final6 && python3 analysis/plateau_mask_influence_stage4/run.py",
+  "checks_command": "cd /tmp/stage4_clean_final6 && python3 analysis/plateau_mask_influence_stage4/checks.py",
+  "run_exit_code": 0,
+  "checks_exit_code": 0,
+  "files_compared": 29,
+  "hash_mismatches": [],
+  "file_hashes": [
+    {
+      "file": "analysis/plateau_mask_influence_stage4/README.md",
+      "repo_sha256": "d9dede21e1027f85104329ee9f272d9370852098ad6fdac8fc42962b18695504",
+      "clean_sha256": "d9dede21e1027f85104329ee9f272d9370852098ad6fdac8fc42962b18695504",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/checks.py",
+      "repo_sha256": "618b86993b2f208b35084ba41c32def8e51c6ab27266b0c80b1024bd35208224",
+      "clean_sha256": "618b86993b2f208b35084ba41c32def8e51c6ab27266b0c80b1024bd35208224",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/model_routing_evidence.json",
+      "repo_sha256": "c10bd4a50bb4e05b068530a6c06d547629aaeb7e87233e0f869225b3ed667d99",
+      "clean_sha256": "c10bd4a50bb4e05b068530a6c06d547629aaeb7e87233e0f869225b3ed667d99",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/run.py",
+      "repo_sha256": "811b7e6e4beb09e85b18065119efc5a8d89c76669aeec3dce6445a5851988a32",
+      "clean_sha256": "811b7e6e4beb09e85b18065119efc5a8d89c76669aeec3dce6445a5851988a32",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_baseline_matched_grid.tsv",
+      "repo_sha256": "0ce8cb5a859b1448b26caf1d418011e8611fa4f6cb2fd3fe1b3beb5df4f2a1f1",
+      "clean_sha256": "0ce8cb5a859b1448b26caf1d418011e8611fa4f6cb2fd3fe1b3beb5df4f2a1f1",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_baseline_reproduction.tsv",
+      "repo_sha256": "34a8be0a5758f837ad0d6d557981d3c47908756d980143e028dd4ae582efec85",
+      "clean_sha256": "34a8be0a5758f837ad0d6d557981d3c47908756d980143e028dd4ae582efec85",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_boundary_confirmation.tsv",
+      "repo_sha256": "d64b91dbe1de867f6a4654432568f55e0ce4cc5fe7954642f5e6891dac00ce73",
+      "clean_sha256": "d64b91dbe1de867f6a4654432568f55e0ce4cc5fe7954642f5e6891dac00ce73",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_boundary_confirmation_summary.json",
+      "repo_sha256": "7d31ecb34d24571da37777e664278bea1957e477c244903e1916da606dc29429",
+      "clean_sha256": "7d31ecb34d24571da37777e664278bea1957e477c244903e1916da606dc29429",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_calibration_validation.tsv",
+      "repo_sha256": "8d66552fbeffd6cac9ec606f19d8dfee711f0920a2b9da92ec6a2f9640479dac",
+      "clean_sha256": "8d66552fbeffd6cac9ec606f19d8dfee711f0920a2b9da92ec6a2f9640479dac",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_deletion_grid.tsv",
+      "repo_sha256": "9cb0b50f540f82c4060146cf5f61acec77dbe75f695c56953a7d06dbcf6b6f15",
+      "clean_sha256": "9cb0b50f540f82c4060146cf5f61acec77dbe75f695c56953a7d06dbcf6b6f15",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_deletion_reconciliation.tsv",
+      "repo_sha256": "291c55345f5c699ea8bd2cd9b28a99831cebca6fd8878cb641de5f056399ebac",
+      "clean_sha256": "291c55345f5c699ea8bd2cd9b28a99831cebca6fd8878cb641de5f056399ebac",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_deletion_regions.tsv",
+      "repo_sha256": "703f577b81207005eb5091382bd6130c31cd32f5f74838a4101ed818661a310d",
+      "clean_sha256": "703f577b81207005eb5091382bd6130c31cd32f5f74838a4101ed818661a310d",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_deletion_stability.tsv",
+      "repo_sha256": "23cd58b24218db4f03d5f3448506d224932ad2e9463751cfd16600aca07d9ee1",
+      "clean_sha256": "23cd58b24218db4f03d5f3448506d224932ad2e9463751cfd16600aca07d9ee1",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_design.json",
+      "repo_sha256": "966a9bb31ad2e2a3834b80a8e546deada5047f9d23155752ae19bd4c2b8ba825",
+      "clean_sha256": "966a9bb31ad2e2a3834b80a8e546deada5047f9d23155752ae19bd4c2b8ba825",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_mask_attribution.tsv",
+      "repo_sha256": "f56791797731be7bdcb5fc3e95bc927338a155e4dd5181b4de5423de31a5bcec",
+      "clean_sha256": "f56791797731be7bdcb5fc3e95bc927338a155e4dd5181b4de5423de31a5bcec",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_mask_attribution_paths.tsv",
+      "repo_sha256": "225e128154257649e3304e89470b0b4dff24c11cc79c7c108be6c55da616dafc",
+      "clean_sha256": "225e128154257649e3304e89470b0b4dff24c11cc79c7c108be6c55da616dafc",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_mask_common_absolute.tsv",
+      "repo_sha256": "295fd628a742917e80b927f5b10469b8fea0ec1875024de851ae3737d9c1ca53",
+      "clean_sha256": "295fd628a742917e80b927f5b10469b8fea0ec1875024de851ae3737d9c1ca53",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_mask_input_inventory.tsv",
+      "repo_sha256": "14d11251f503b58346de54b3745a8b8d230cb1e01b950ff2ad82dfe9acd9d870",
+      "clean_sha256": "14d11251f503b58346de54b3745a8b8d230cb1e01b950ff2ad82dfe9acd9d870",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_mask_obsvar_sensitivity.tsv",
+      "repo_sha256": "6df3c36294fccaf675da8d155cd4f1ed3f3418b605e8243869eba53855e8648d",
+      "clean_sha256": "6df3c36294fccaf675da8d155cd4f1ed3f3418b605e8243869eba53855e8648d",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_mask_reference_calibrations.tsv",
+      "repo_sha256": "135bfcfaefeaab1bcab6f6e8d44dedd986db787c286cd8f24785b1c1c7df49a2",
+      "clean_sha256": "135bfcfaefeaab1bcab6f6e8d44dedd986db787c286cd8f24785b1c1c7df49a2",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_mask_reference_summary.tsv",
+      "repo_sha256": "8150163273fbfa266eab3235b26dca184e6860775afb5e4cbbac5f905e0ba50f",
+      "clean_sha256": "8150163273fbfa266eab3235b26dca184e6860775afb5e4cbbac5f905e0ba50f",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_mask_substitution_grid.tsv",
+      "repo_sha256": "41700b25a0fab080e21363bf105c8cd444b61e8bb2f34711ea5d5151d2518401",
+      "clean_sha256": "41700b25a0fab080e21363bf105c8cd444b61e8bb2f34711ea5d5151d2518401",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_mask_substitution_summary.tsv",
+      "repo_sha256": "b665e8d91f54114656059a171ed421a22ca0eab5d7bf8ee672b68b725c8cf2fe",
+      "clean_sha256": "b665e8d91f54114656059a171ed421a22ca0eab5d7bf8ee672b68b725c8cf2fe",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_measurement_priority.tsv",
+      "repo_sha256": "bbdfb607827ebff2eaae53102d26657ad9622c62f1cda7a2b350ccb620a3660a",
+      "clean_sha256": "bbdfb607827ebff2eaae53102d26657ad9622c62f1cda7a2b350ccb620a3660a",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_protocol_amendment.json",
+      "repo_sha256": "8eb09661892d8f34ad491d9669811ab5ca048d5fb8cec278d69165c07b70132d",
+      "clean_sha256": "8eb09661892d8f34ad491d9669811ab5ca048d5fb8cec278d69165c07b70132d",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_simulation_diagnostics.tsv",
+      "repo_sha256": "d7db72e5f31334b9419ac910057480f212be9f64530a9e67424d45885d2a3ba8",
+      "clean_sha256": "d7db72e5f31334b9419ac910057480f212be9f64530a9e67424d45885d2a3ba8",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/stage4_validation.json",
+      "repo_sha256": "9321c3371e15312e2e46670fe9f99027e2b1bc24279026bc6c8f9849a19e770e",
+      "clean_sha256": "9321c3371e15312e2e46670fe9f99027e2b1bc24279026bc6c8f9849a19e770e",
+      "match": true
+    },
+    {
+      "file": "analysis/plateau_mask_influence_stage4/writing_worker_review.md",
+      "repo_sha256": "80f024ccd03b12c596e4d4b09ddc8ef356071dc3d47f6a070de5dfc5f1e70873",
+      "clean_sha256": "80f024ccd03b12c596e4d4b09ddc8ef356071dc3d47f6a070de5dfc5f1e70873",
+      "match": true
+    },
+    {
+      "file": "docs/plateau-mask-influence-stage4.md",
+      "repo_sha256": "3160ea9b24e40b95da1a9f3a521726e81b2b157c656f7da9fe586394ad2918e8",
+      "clean_sha256": "3160ea9b24e40b95da1a9f3a521726e81b2b157c656f7da9fe586394ad2918e8",
+      "match": true
+    }
+  ],
+  "notes": "Clean archive contained only Git-tracked files (no .pi directory); run.py and checks.py both exited 0; all Stage 4 corrected outputs, code, frozen design, protocol amendment, README, routing/review evidence and report matched repository SHA-256 hashes. Checks independently replayed all 1,824 baseline-reproduction, 1,976 baseline-matched, 13,832 deletion, 3,952 substitution, 144 obsvar, 2,749 confirmation (all boundary-window cells across full sigma grid plus reference key-beta and prior LOO) and 360 validation cells with canonical hashes and strict repo-relative evidence hash checks. Corrected confirmation sigma_role labels (\"other\" for non-reference), two-sided draw-aware region flags (confirmed/conflict/no-draw), and decision-specific confirmation-adjusted deletion outcomes; inclusive tolerance 359/360 with one genuine failure (size_tolerance_pass=false)."
+}
