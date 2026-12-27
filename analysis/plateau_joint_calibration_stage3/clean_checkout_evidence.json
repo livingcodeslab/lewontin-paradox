@@ -1,11 +1,11 @@
 {
-  "commit": "c87147d",
+  "commit": "0a27eea",
   "base_stage2_commit": "52d2cc3",
   "base_stage1_commit": "45a7049",
-  "timestamp_utc": "2026-12-27T07:38:13.656533Z",
-  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/stage3_clean_final",
-  "run_command": "cd /tmp/stage3_clean_final && python3 analysis/plateau_joint_calibration_stage3/run.py",
-  "checks_command": "cd /tmp/stage3_clean_final && python3 analysis/plateau_joint_calibration_stage3/checks.py",
+  "timestamp_utc": "2026-12-27T09:44:27.487262Z",
+  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/stage3_clean_final2",
+  "run_command": "cd /tmp/stage3_clean_final2 && python3 analysis/plateau_joint_calibration_stage3/run.py",
+  "checks_command": "cd /tmp/stage3_clean_final2 && python3 analysis/plateau_joint_calibration_stage3/checks.py",
   "run_exit_code": 0,
   "checks_exit_code": 0,
   "files_compared": 22,
@@ -25,20 +25,20 @@
     },
     {
       "file": "stage3_census_sensitivity.tsv",
-      "repo_sha256": "16bb431d89a448881bcc9bafc1d337c59a1d459f6c5cbcd8a9aa146434bf5827",
-      "clean_sha256": "16bb431d89a448881bcc9bafc1d337c59a1d459f6c5cbcd8a9aa146434bf5827",
+      "repo_sha256": "c79277a9c5745a149ca343a041394705559d5bc1f089c23ab8e438c388ffd718",
+      "clean_sha256": "c79277a9c5745a149ca343a041394705559d5bc1f089c23ab8e438c388ffd718",
       "match": true
     },
     {
       "file": "stage3_cohort_contrast.tsv",
-      "repo_sha256": "94872a6819290312a0a98f64b7a864b071787468c29218a80a9a573d1f8dc48d",
-      "clean_sha256": "94872a6819290312a0a98f64b7a864b071787468c29218a80a9a573d1f8dc48d",
+      "repo_sha256": "c883e9d027b1d0476f8584aa33033f9cd0576c2147c0b8aa2eac0ce2c06937cb",
+      "clean_sha256": "c883e9d027b1d0476f8584aa33033f9cd0576c2147c0b8aa2eac0ce2c06937cb",
       "match": true
     },
     {
       "file": "stage3_cohort_discrepancy.tsv",
-      "repo_sha256": "53ec1e7059d34a020c22765f5990c755ba2143db2c90830b63277dbc5ee45a05",
-      "clean_sha256": "53ec1e7059d34a020c22765f5990c755ba2143db2c90830b63277dbc5ee45a05",
+      "repo_sha256": "48613a4ff9414175cf28ba3605f078b28f3019fa2e5de153793fc9124b4446ec",
+      "clean_sha256": "48613a4ff9414175cf28ba3605f078b28f3019fa2e5de153793fc9124b4446ec",
       "match": true
     },
     {
@@ -85,8 +85,8 @@
     },
     {
       "file": "stage3_influence_loo.tsv",
-      "repo_sha256": "8d3576df474593784e8f737a31cac176d30bf620bda9f3e33574058f1a3e0cd2",
-      "clean_sha256": "8d3576df474593784e8f737a31cac176d30bf620bda9f3e33574058f1a3e0cd2",
+      "repo_sha256": "c1777082185428054e3e1f799c3b64c03303962ae735c21da2bc8d73a526fee9",
+      "clean_sha256": "c1777082185428054e3e1f799c3b64c03303962ae735c21da2bc8d73a526fee9",
       "match": true
     },
     {
@@ -115,8 +115,8 @@
     },
     {
       "file": "stage3_protocol_amendment.json",
-      "repo_sha256": "1ae798bceb4c296d09347d331a2ed6f8a044295690c1bf117e22dcae844ab32f",
-      "clean_sha256": "1ae798bceb4c296d09347d331a2ed6f8a044295690c1bf117e22dcae844ab32f",
+      "repo_sha256": "ff5162d38fe2258b5d0477dc48287e559533ea8ca6088b41695b9c98762f563e",
+      "clean_sha256": "ff5162d38fe2258b5d0477dc48287e559533ea8ca6088b41695b9c98762f563e",
       "match": true
     },
     {
@@ -139,8 +139,8 @@
     },
     {
       "file": "stage3_validation.json",
-      "repo_sha256": "745d2f80203b506b1719a8028f15ece740bf228906b765cb58214bf39185601e",
-      "clean_sha256": "745d2f80203b506b1719a8028f15ece740bf228906b765cb58214bf39185601e",
+      "repo_sha256": "c762b7229634c9457b53cd2fcaf199a8191a4875286070a811dbfbda8deab48b",
+      "clean_sha256": "c762b7229634c9457b53cd2fcaf199a8191a4875286070a811dbfbda8deab48b",
       "match": true
     }
   ],
