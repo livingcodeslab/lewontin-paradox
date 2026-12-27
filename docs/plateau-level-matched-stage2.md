@@ -27,8 +27,16 @@ Simulation: `B=5000` (seed 20261227), paired-mask Gaussian innovations with
 correlation `rho_mask`, observation-uncertainty mode `zero` or `stage1_proxy`
 (Stage 1 per-species `log10_var_total` as scenario proxy), mutation scenarios
 (baseline plus differential bird/fish SE and 1-SD shifts), seven mutation
-scenarios, all beta/sigma combinations. Independent validation `B=2000` (seed
-20261228).
+scenarios, all beta/sigma combinations. The nested five-species (`Nc>=1e10`)
+simulation is derived from the same nine-species paired draws (same seed and
+species columns), not regenerated independently. Independent validation
+`B=2000` (seed 20261228) evaluates residual dispersion at the tested candidate
+beta; at true beta=0.5, reject-beta1 residual rejection is 0.686--0.713 for
+`Nc>=1e10` and 1.000 for `Nc>=1e9`, rather than the erroneous ~4.7% from
+evaluating residual dispersion at the generating beta. Quantile-endpoint MCSEs
+are reported for every simulated core statistic (`q025_mcse`, `q975_mcse`) and
+two-sided MCSE uses the delta-method formula on `2*min(tail)` capped at one;
+maximum validation MCSE is 0.01118.
 
 ## Observed statistics
 
@@ -55,15 +63,15 @@ order-of-magnitude larger than beta=0 residual scatter.
 Across all 7,056 mask/threshold/beta/sigma/mutation/observation-uncertainty
 scenarios, **no beta=1 scenario is jointly compatible** with the five core
 statistics (`slope_ols`, `residual_sd_beta`, `log10_H_sd`, `absolute_H_sd`,
-`upper_edge_T`, all inside 95% simulation intervals). All 162 jointly
+`upper_edge_T`, all inside 95% simulation intervals). All 155 jointly
 compatible pairs across all scenarios have **beta=0**.
 
 Under baseline mutation calibration:
 - `Nc>=1e9`: **zero** jointly compatible beta/sigma pairs in either mask or
   observation mode; supported beta and scatter regions are undefined (NaN).
 - `Nc>=1e10`: only beta=0 is jointly compatible at low scatter values (fixed
-  sigma 0.10--0.25 and low sigma_ref multipliers); 6 pairs legacy zero, 6
-  legacy proxy, 5 current zero, 4 current proxy. Highest supported beta = 0 in
+  sigma 0.10--0.25 and low sigma_ref multipliers); 6 pairs legacy zero and 6
+  legacy proxy; 4 current zero and 4 current proxy. Highest supported beta = 0 in
   both masks. Minimum compensation relative to beta=1 is therefore
   fraction 1.0, log10 Ne contraction 2.475 across the high X span
   (`Nc>=1e10` span log10 2.475), multiplicative contraction factor 298.84.
@@ -133,11 +141,17 @@ the chosen lower reference and scatter assumptions.
 Independent validation at true beta=1 shows marginal per-statistic false
 rejection near nominal 5% (3.8--5.8% across stats/masks/thresholds/obs modes),
 while the five-statistic joint rejection rate is 12.8--17.5% (expected to be
-bounded by the five-statistic multiplicity). Power to reject beta=1 at true
-beta=0 or 0.25 is 1.000, at true beta=0.5 is 0.952--1.000, and at true beta=0.75
-is 0.5065--0.9805 depending on mask/threshold/observation mode. Monte Carlo
-tail-probability uncertainty is recorded per cell (`mcse_*`) and is <=0.0071
-in validation diagnostics.
+bounded by the five-statistic multiplicity). Power to reject beta=1 is
+1.000 at true beta=0 or 0.25, 0.952--1.000 at true beta=0.5 and
+0.5065--0.9805 at true beta=0.75 depending on mask/threshold/observation
+mode (joint rule); residual-dispersion rejection alone at true beta=0.5 is
+0.686--0.713 for `Nc>=1e10` and 1.000 for `Nc>=1e9`. Monte Carlo
+tail-probability and quantile-endpoint uncertainty is recorded per cell
+(`mcse_*`, `q025_mcse`, `q975_mcse`); maximum validation MCSE is 0.01118.
+Checks independently replay all 7,056 primary simulation cells (`B=5000`) and
+all 56 validation cells (`B=2000`) from source inputs and compare stored
+quantiles, tail probabilities, joint compatibility and validation rejection
+rates; no `.pi` discovery-note dependency is required on a clean checkout.
 
 ## Interpretation and claim boundaries
 
@@ -150,11 +164,16 @@ The level-matched analysis separates three questions:
    (complete compensation) is jointly compatible in the nested `Nc>=1e10`
    cohort at low scatter; full `Nc>=1e9` baseline scenarios have no jointly
    compatible beta/sigma pair.
-3. **Residual concentration:** The simulation uses lower-census Birds/Fish
-   scatter without using high-census scatter; observed near-zero slopes and
-   low residual scatter are much tighter than lower-census expectations.
-   This is model-relative evidence for compression, not proof of a universal
-   asymptotic ceiling.
+3. **Residual concentration:** Residual dispersion is **not** unusually tight
+   at beta=0 under the reference scatter for `Nc>=1e9`: observed residual SD
+   lower-tail probabilities are 0.2008/0.2030 (two-sided 0.4015/0.4059), while
+   log10 H SD lower-tail p is 0.0092/0.0060, absolute H SD p is 0.0106/0.0050
+   and upper-edge upper-tail p is 0.0078/0.0022. Joint incompatibility at
+   beta=0 is therefore driven mainly by absolute/log diversity spread and the
+   edge statistic, not by residual dispersion alone. For nested `Nc>=1e10`,
+   residual lower-tail p is 0.0288/0.0138 (two-sided 0.0576/0.0276), with the
+   same caveat about small n. This is model-relative evidence for finite-range
+   compression, not proof of a universal asymptotic ceiling.
 
 Constraints are on `Ne*mu` scaling and residual dispersion, not causal
 mechanism identification. Missing species-specific recombination maps,

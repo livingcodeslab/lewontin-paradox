@@ -264,19 +264,32 @@ def observed_rows_for_sim(sub, lower_h, x0, beta, mut_scenario):
         upper_edge_T=ed["upper_edge_T"], range_ratio=ed["range_ratio"])
 
 
-def _quantile_stats(sim, obs):
-    sim = np.asarray(sim, float); obs = float(obs)
+def _quantile_stats(sim, obs, B):
+    sim = np.asarray(sim, float); obs = float(obs); n = len(sim)
     q025, q50, q975 = np.nanquantile(sim, [0.025, 0.5, 0.975])
-    lo = (1.0 + np.sum(sim <= obs)) / (len(sim) + 1.0)
-    hi = (1.0 + np.sum(sim >= obs)) / (len(sim) + 1.0)
-    p2 = float(min(1.0, 2.0 * min(lo, hi)))
+    lo = (1.0 + np.sum(sim <= obs)) / (n + 1.0)
+    hi = (1.0 + np.sum(sim >= obs)) / (n + 1.0)
+    tail = min(lo, hi)
+    p2 = float(min(1.0, 2.0 * tail))
+    mcse_tail = float(np.sqrt(max(tail * (1.0 - tail), 0.0) / (n + 1.0)))
+    def _q_mcse(p):
+        # order-statistic density estimate using a +/-0.0125 quantile window
+        p_lo = max(0.001, p - 0.0125); p_hi = min(0.999, p + 0.0125)
+        ql, qh = np.nanquantile(sim, [p_lo, p_hi])
+        if not (np.isfinite(ql) and np.isfinite(qh)) or qh <= ql:
+            return np.nan
+        dens = (p_hi - p_lo) / (qh - ql)
+        if not np.isfinite(dens) or dens <= 0:
+            return np.nan
+        return float(np.sqrt(p * (1.0 - p) / (n + 1.0)) / dens)
     return dict(q025=float(q025), q50=float(q50), q975=float(q975),
+                q025_mcse=_q_mcse(0.025), q975_mcse=_q_mcse(0.975),
                 p_low=float(lo), p_high=float(hi), p_two=p2,
                 inside95=bool(q025 <= obs <= q975),
-                mcse_p_low=float(np.sqrt(max(lo * (1 - lo), 0) / (len(sim) + 1.0))),
-                mcse_p_high=float(np.sqrt(max(hi * (1 - hi), 0) / (len(sim) + 1.0))),
-                mcse_p_two=float(np.sqrt(max(p2 * (1 - p2), 0) / (len(sim) + 1.0))))
-
+                mcse_p_low=float(np.sqrt(max(lo * (1.0 - lo), 0.0) / (n + 1.0))),
+                mcse_p_high=float(np.sqrt(max(hi * (1.0 - hi), 0.0) / (n + 1.0))),
+                mcse_p_two=float(min(1.0, 2.0 * mcse_tail)),
+                mcse_p_two_derivation="delta-method on 2*min(tail); capped at 1; tail SE from binomial (n+1)")
 
 def _paired_noise(b, n, sigma, obs_leg, obs_cur, rho, rng):
     if n == 0:
@@ -299,53 +312,67 @@ def _paired_noise(b, n, sigma, obs_leg, obs_cur, rho, rng):
 
 
 def run_model_simulation(frames, obs_df, X0, sigma_ref, sigma_rows, muts, mut_by_clade, rho_mask):
-    # Build deterministic cohort data and simulate paired masks/thresholds.
+    """Paired-mask simulation preserving nested five-species subset within nine-species draws."""
     compat_rows = []
     sim_store = {}
-    threshold_specs = [(1e9, "Nc>=1e9", "high_1e9"), (1e10, "Nc>=1e10", "high_1e10")]
-    lower_h = {}
-    for mask, d in frames.items():
-        lower_h[mask] = d.loc[d["lower_reference"], "H"].to_numpy(float)
-    for th, th_name, flag in threshold_specs:
-        subs = {}
-        ok = True
-        for mask in ("legacy_primary", "current_paf_matched"):
-            s = frames[mask][frames[mask][flag]].sort_values("species").reset_index(drop=True)
-            subs[mask] = s
-        # Pair by species order; high sets should agree across masks.
-        if list(subs["legacy_primary"]["species"]) != list(subs["current_paf_matched"]["species"]):
-            raise ValueError(f"paired high species mismatch at {th_name}")
-        X_by_mask = {m: subs[m]["X"].to_numpy(float) for m in subs}
-        H_by_mask = {m: subs[m]["H"].to_numpy(float) for m in subs}
-        obs_var_by_mask = {m: subs[m]["obs_var"].to_numpy(float) for m in subs}
-        logmu_base = {m: subs[m]["log10_mu_clade"].to_numpy(float) for m in subs}
-        clade_arr = subs["legacy_primary"]["clade"].astype(str).to_numpy()
-        # loop sigma, obs_mode, beta, mutation scenario; reuse noise within sigma/obs.
-        for si, sr in enumerate(sigma_rows):
-            sigma = float(sr["sigma"])
-            for oi, obs_mode in enumerate(("zero", "stage1_proxy")):
-                ol = obs_var_by_mask["legacy_primary"] if obs_mode == "stage1_proxy" else np.zeros_like(obs_var_by_mask["legacy_primary"])
-                oc = obs_var_by_mask["current_paf_matched"] if obs_mode == "stage1_proxy" else np.zeros_like(obs_var_by_mask["current_paf_matched"])
-                seed_scen = int(SEED_MAIN + 100000 * (0 if th == 1e9 else 1) + 1000 * si + 10 * oi)
-                rng = np.random.default_rng(seed_scen)
-                eps_leg, eps_cur = _paired_noise(B_MAIN, len(clade_arr), sigma, ol, oc, rho_mask, rng)
+    lower_h = {mask: frames[mask].loc[frames[mask]["lower_reference"], "H"].to_numpy(float)
+               for mask in frames}
+    # Fixed full nine-species ordering (same species in both masks).
+    full_species = frames["legacy_primary"].loc[frames["legacy_primary"]["high_1e9"], "species"].sort_values().tolist()
+    nested_species = frames["legacy_primary"].loc[frames["legacy_primary"]["high_1e10"], "species"].sort_values().tolist()
+    nested_idx = np.array([full_species.index(sp) for sp in nested_species], dtype=int)
+    threshold_specs = [(1e9, "Nc>=1e9", None), (1e10, "Nc>=1e10", nested_idx)]
+    for th, th_name, idx in threshold_specs:
+        # no separate RNG here: full nine-species draws are generated once per sigma/obs below
+        pass
+    for si, sr in enumerate(sigma_rows):
+        sigma = float(sr["sigma"])
+        for oi, obs_mode in enumerate(("zero", "stage1_proxy")):
+            # generate full nine-species paired noise once; nested uses slices of these same draws
+            full_frames = {}
+            for mask in ("legacy_primary", "current_paf_matched"):
+                full_frames[mask] = frames[mask][frames[mask]["high_1e9"]].sort_values("species").reset_index(drop=True)
+            assert list(full_frames["legacy_primary"]["species"]) == full_species
+            assert list(full_frames["current_paf_matched"]["species"]) == full_species
+            obs_leg_full = full_frames["legacy_primary"]["obs_var"].to_numpy(float) if obs_mode == "stage1_proxy" else np.zeros(len(full_species))
+            obs_cur_full = full_frames["current_paf_matched"]["obs_var"].to_numpy(float) if obs_mode == "stage1_proxy" else np.zeros(len(full_species))
+            seed_scen = int(SEED_MAIN + 1000 * si + 10 * oi)
+            rng = np.random.default_rng(seed_scen)
+            eps_leg_full, eps_cur_full = _paired_noise(B_MAIN, len(full_species), sigma, obs_leg_full, obs_cur_full, rho_mask, rng)
+            for th, th_name, idx in threshold_specs:
+                use_idx = np.arange(len(full_species)) if idx is None else np.asarray(idx, dtype=int)
+                species_sub = [full_species[i] for i in use_idx]
+                subs = {mask: full_frames[mask].iloc[use_idx].reset_index(drop=True) for mask in full_frames}
+                assert list(subs["legacy_primary"]["species"]) == species_sub
+                assert list(subs["current_paf_matched"]["species"]) == species_sub
+                X_by_mask = {m: subs[m]["X"].to_numpy(float) for m in subs}
+                H_by_mask = {m: subs[m]["H"].to_numpy(float) for m in subs}
+                logmu_by_mask = {m: subs[m]["log10_mu_clade"].to_numpy(float) for m in subs}
+                clade_arr = subs["legacy_primary"]["clade"].astype(str).to_numpy()
+                eps_full_by_mask = {"legacy_primary": eps_leg_full,
+                                    "current_paf_matched": eps_cur_full}
+                # derive nested eps from full draws, centering within subset for the shared location adjustment
+                eps_by_mask = {}
+                for mask in ("legacy_primary", "current_paf_matched"):
+                    es = eps_full_by_mask[mask][:, use_idx]
+                    es = es - es.mean(axis=1, keepdims=True)
+                    eps_by_mask[mask] = es
                 for mut in muts:
-                    # mutation scenario shifts logmu by clade; Y_adj changes accordingly.
                     logmu = {}
                     y_adj_obs = {}
                     for mask in ("legacy_primary", "current_paf_matched"):
                         sh = np.where(clade_arr == "Birds", mut["shift_bird"], mut["shift_fish"])
-                        lm = logmu_base[mask] + sh
+                        lm = logmu_by_mask[mask] + sh
                         logmu[mask] = lm
-                        Y = subs[mask]["Y"].to_numpy(float)
-                        y_adj_obs[mask] = Y - lm
+                        y_adj_obs[mask] = subs[mask]["Y"].to_numpy(float) - lm
                     for beta in BETA_GRID:
-                        for mask, eps in (("legacy_primary", eps_leg), ("current_paf_matched", eps_cur)):
-                            Xc = X_by_mask[mask] - X0
+                        for mask in ("legacy_primary", "current_paf_matched"):
+                            eps = eps_by_mask[mask]
+                            X = X_by_mask[mask]
+                            Xc = X - X0
                             lm = logmu[mask]
                             a_b = float(np.mean(y_adj_obs[mask] - beta * Xc))
-                            # reconstruct observed stats at candidate beta directly
-                            st_obs = ols_stats(y_adj_obs[mask], X_by_mask[mask], beta, X0)
+                            st_obs = ols_stats(y_adj_obs[mask], X, beta, X0)
                             Hobs = H_by_mask[mask]
                             edobs = edge_stats(Hobs, lower_h[mask])
                             obs_vec = dict(
@@ -353,14 +380,12 @@ def run_model_simulation(frames, obs_df, X0, sigma_ref, sigma_rows, muts, mut_by
                                 log10_H_sd=float(np.std(np.log10(Hobs), ddof=1)),
                                 absolute_H_sd=float(np.std(Hobs, ddof=1)),
                                 upper_edge_T=edobs["upper_edge_T"])
-                            # y_adj_sim = a_b + beta*(X-X0) + eps; however eps already centered
                             y_adj_sim = a_b + beta * Xc[None, :] + eps
                             Y_sim = y_adj_sim + lm[None, :]
                             theta_sim = 4.0 * np.power(10.0, Y_sim)
                             H_sim = theta_sim / (1.0 + (4.0 / 3.0) * theta_sim)
-                            xb = X_by_mask[mask].mean()
-                            sxx = float(np.sum((X_by_mask[mask] - xb) ** 2))
-                            slope_sim = beta + (eps @ (X_by_mask[mask] - xb)) / sxx
+                            xb = X.mean(); sxx = float(np.sum((X - xb) ** 2))
+                            slope_sim = beta + (eps @ (X - xb)) / sxx
                             resid_sd_sim = np.std(eps, axis=1, ddof=1)
                             logh = np.log10(H_sim)
                             log_sd_sim = np.std(logh, axis=1, ddof=1)
@@ -388,6 +413,7 @@ def run_model_simulation(frames, obs_df, X0, sigma_ref, sigma_rows, muts, mut_by
                                 is_primary_sigma=bool(sr["is_primary"]),
                                 mutation_scenario=mut["name"], obs_mode=obs_mode,
                                 n_high=len(Hobs), B=B_MAIN, seed=seed_scen,
+                                nested_subset_of="Nc>=1e9" if th == 1e10 else "",
                                 observed_slope_ols=obs_vec["slope_ols"],
                                 observed_residual_sd_beta=obs_vec["residual_sd_beta"],
                                 observed_log10_H_sd=obs_vec["log10_H_sd"],
@@ -415,7 +441,7 @@ def run_model_simulation(frames, obs_df, X0, sigma_ref, sigma_rows, muts, mut_by
                             )
                             inside = []
                             for stat in CORE_STATS:
-                                qs = _quantile_stats(stat_sim[stat], obs_vec[stat])
+                                qs = _quantile_stats(stat_sim[stat], obs_vec[stat], B_MAIN)
                                 row[f"obs_{stat}"] = obs_vec[stat]
                                 for k, v in qs.items():
                                     row[f"sim_{stat}_{k}"] = v
@@ -423,14 +449,12 @@ def run_model_simulation(frames, obs_df, X0, sigma_ref, sigma_rows, muts, mut_by
                             row["joint_compatible"] = bool(all(inside))
                             row["joint_mcse_approx"] = float(max(row[f"sim_{s}_mcse_p_two"] for s in CORE_STATS))
                             compat_rows.append(row)
-                            # store primary envelopes for validation at primary sigma/baseline/obs
                             if sr["is_primary"] and mut["name"] == "baseline":
                                 sim_store[(mask, th_name, float(beta), obs_mode)] = {
                                     stat: (float(row[f"sim_{stat}_q025"]), float(row[f"sim_{stat}_q975"]),
                                            row[f"sim_{stat}_inside95"]) for stat in CORE_STATS
                                 }
     return pd.DataFrame(compat_rows), sim_store
-
 
 def beta_scatter_region(compat, frames, X0):
     rows = []
@@ -699,53 +723,62 @@ def validation_table(frames, compat, sigma_row_ref, mut_baseline, x0, rho_mask):
     rows = []
     lower_h = {m: frames[m].loc[frames[m]["lower_reference"], "H"].to_numpy(float) for m in frames}
     sig = float(sigma_row_ref["sigma"])
-    threshold_specs = [(1e9, "Nc>=1e9", "high_1e9"), (1e10, "Nc>=1e10", "high_1e10")]
+    full_species = frames["legacy_primary"].loc[frames["legacy_primary"]["high_1e9"], "species"].sort_values().tolist()
+    nested_species = frames["legacy_primary"].loc[frames["legacy_primary"]["high_1e10"], "species"].sort_values().tolist()
+    nested_idx = np.array([full_species.index(sp) for sp in nested_species], dtype=int)
+    threshold_specs = [(1e9, "Nc>=1e9", None), (1e10, "Nc>=1e10", nested_idx)]
     true_betas_cal = [0.0, 0.5, 1.0]
     power_true_betas = [0.0, 0.25, 0.5, 0.75]
-    for th, th_name, flag in threshold_specs:
-        subs = {}
-        for mask in ("legacy_primary", "current_paf_matched"):
-            subs[mask] = frames[mask][frames[mask][flag]].sort_values("species").reset_index(drop=True)
-        if list(subs["legacy_primary"]["species"]) != list(subs["current_paf_matched"]["species"]):
-            raise ValueError("validation paired species mismatch")
-        X_by_mask = {m: subs[m]["X"].to_numpy(float) for m in subs}
-        H_by_mask = {m: subs[m]["H"].to_numpy(float) for m in subs}
-        obs_var_by_mask = {m: subs[m]["obs_var"].to_numpy(float) for m in subs}
-        logmu_base = {m: subs[m]["log10_mu_clade"].to_numpy(float) for m in subs}
-        clade_arr = subs["legacy_primary"]["clade"].astype(str).to_numpy()
-        for oi, obs_mode in enumerate(("zero", "stage1_proxy")):
-            ol = obs_var_by_mask["legacy_primary"] if obs_mode == "stage1_proxy" else np.zeros_like(obs_var_by_mask["legacy_primary"])
-            oc = obs_var_by_mask["current_paf_matched"] if obs_mode == "stage1_proxy" else np.zeros_like(obs_var_by_mask["current_paf_matched"])
-            seed_val = int(SEED_VAL + 10000 * (0 if th == 1e9 else 1) + 100 * oi)
-            for true_beta in sorted(set(true_betas_cal + power_true_betas)):
-                rng = np.random.default_rng(seed_val + int(round(true_beta * 1000)))
-                eps_leg, eps_cur = _paired_noise(B_VAL, len(clade_arr), sig, ol, oc, rho_mask, rng)
-                for mask, eps in (("legacy_primary", eps_leg), ("current_paf_matched", eps_cur)):
-                    Xc = X_by_mask[mask] - x0
-                    X = X_by_mask[mask]
-                    # observed baseline Y_adj, shared location at true beta
-                    Y = subs[mask]["Y"].to_numpy(float)
-                    lm = logmu_base[mask]
-                    Y_adj_obs = Y - lm
-                    a_b = float(np.mean(Y_adj_obs - true_beta * Xc))
-                    y_adj_sim = a_b + true_beta * Xc[None, :] + eps
-                    Y_sim = y_adj_sim + lm[None, :]
+    all_true = sorted(set(true_betas_cal + power_true_betas))
+    for oi, obs_mode in enumerate(("zero", "stage1_proxy")):
+        full_frames = {m: frames[m][frames[m]["high_1e9"]].sort_values("species").reset_index(drop=True)
+                       for m in ("legacy_primary", "current_paf_matched")}
+        assert list(full_frames["legacy_primary"]["species"]) == full_species
+        assert list(full_frames["current_paf_matched"]["species"]) == full_species
+        ol_full = full_frames["legacy_primary"]["obs_var"].to_numpy(float) if obs_mode == "stage1_proxy" else np.zeros(len(full_species))
+        oc_full = full_frames["current_paf_matched"]["obs_var"].to_numpy(float) if obs_mode == "stage1_proxy" else np.zeros(len(full_species))
+        for true_beta in all_true:
+            seed_val = int(SEED_VAL + 100 * oi + int(round(true_beta * 1000)))
+            rng = np.random.default_rng(seed_val)
+            eps_leg_full, eps_cur_full = _paired_noise(B_VAL, len(full_species), sig, ol_full, oc_full, rho_mask, rng)
+            for th, th_name, idx in threshold_specs:
+                use_idx = np.arange(len(full_species)) if idx is None else np.asarray(idx, dtype=int)
+                subs = {}
+                for mask in ("legacy_primary", "current_paf_matched"):
+                    subs[mask] = full_frames[mask].iloc[use_idx].reset_index(drop=True)
+                X_by_mask = {m: subs[m]["X"].to_numpy(float) for m in subs}
+                H_obs_by = {m: subs[m]["H"].to_numpy(float) for m in subs}
+                logmu_by = {m: subs[m]["log10_mu_clade"].to_numpy(float) for m in subs}
+                eps_by_mask = {}
+                for mask, ef in (("legacy_primary", eps_leg_full), ("current_paf_matched", eps_cur_full)):
+                    es = ef[:, use_idx].copy()
+                    es = es - es.mean(axis=1, keepdims=True)
+                    eps_by_mask[mask] = es
+                for mask in ("legacy_primary", "current_paf_matched"):
+                    X = X_by_mask[mask]; Xc = X - x0
+                    lm = logmu_by[mask]
+                    Y_obs = subs[mask]["Y"].to_numpy(float)
+                    Y_adj_obs = Y_obs - lm
+                    eps = eps_by_mask[mask]
+                    a_true = float(np.mean(Y_adj_obs - true_beta * Xc))
+                    Y_adj_sim = a_true + true_beta * Xc[None, :] + eps
+                    Y_sim = Y_adj_sim + lm[None, :]
                     theta_sim = 4.0 * np.power(10.0, Y_sim)
                     H_sim = theta_sim / (1.0 + (4.0 / 3.0) * theta_sim)
                     xb = X.mean(); sxx = float(np.sum((X - xb) ** 2))
                     slope_sim = true_beta + (eps @ (X - xb)) / sxx
-                    resid_sd_sim = np.std(eps, axis=1, ddof=1)
-                    log_sd_sim = np.std(np.log10(H_sim), axis=1, ddof=1)
+                    logh = np.log10(H_sim)
+                    log_sd_sim = np.std(logh, axis=1, ddof=1)
                     abs_sd_sim = np.std(H_sim, axis=1, ddof=1)
                     Hbar = np.mean(H_sim, axis=1); lo = lower_h[mask]
                     shift = Hbar - np.mean(lo); upper_ref = np.max(lo) + shift; lower_ref = np.min(lo) + shift
                     maxH = np.max(H_sim, axis=1); minH = np.min(H_sim, axis=1)
                     Tedge = np.minimum(1.0 - maxH / upper_ref, minH / lower_ref - 1.0)
-                    sim_vals = {"slope_ols": slope_sim, "residual_sd_beta": resid_sd_sim,
-                                "log10_H_sd": log_sd_sim, "absolute_H_sd": abs_sd_sim,
-                                "upper_edge_T": Tedge}
-                    # Compare to primary envelopes at candidate beta = true_beta for calibration,
-                    # and candidate beta=1 for testing proportional growth.
+                    # Precompute candidate-beta-specific residual dispersion at tested beta
+                    def _resid_sd_cand(cand_beta):
+                        a_c = np.mean(Y_adj_sim - cand_beta * Xc[None, :], axis=1)
+                        r_c = Y_adj_sim - (a_c[:, None] + cand_beta * Xc[None, :])
+                        return np.std(r_c, axis=1, ddof=1)
                     for cand_label, cand_beta in (("calibration_at_true_beta", true_beta), ("reject_beta1", 1.0)):
                         if cand_label == "calibration_at_true_beta" and true_beta not in true_betas_cal:
                             continue
@@ -757,26 +790,30 @@ def validation_table(frames, compat, sigma_row_ref, mut_baseline, x0, rho_mask):
                         if len(g) == 0:
                             continue
                         g = g.iloc[0]
-                        rej = {}
-                        outside_cols = []
+                        sim_vals = {
+                            "slope_ols": slope_sim,
+                            "residual_sd_beta": _resid_sd_cand(cand_beta),
+                            "log10_H_sd": log_sd_sim,
+                            "absolute_H_sd": abs_sd_sim,
+                            "upper_edge_T": Tedge,
+                        }
+                        rej = {}; outside_cols = []
                         for stat in CORE_STATS:
                             qlo = float(g[f"sim_{stat}_q025"]); qhi = float(g[f"sim_{stat}_q975"])
                             out = (sim_vals[stat] < qlo) | (sim_vals[stat] > qhi)
-                            rej[stat] = float(np.mean(out))
-                            outside_cols.append(out)
+                            rej[stat] = float(np.mean(out)); outside_cols.append(out)
                         joint_rej = float(np.mean(np.any(np.column_stack(outside_cols), axis=1)))
                         row = dict(mask=mask, threshold=th_name, obs_mode=obs_mode,
                                    true_beta=float(true_beta), candidate_beta=float(cand_beta),
                                    comparison=cand_label, sigma=float(sig), B_validation=B_VAL,
-                                   seed=seed_val + int(round(true_beta * 1000)),
+                                   seed=seed_val,
                                    joint_rejection_rate=joint_rej,
                                    mcse_joint_rejection=float(np.sqrt(max(joint_rej * (1 - joint_rej), 0) / B_VAL)))
-                        for s in CORE_STATS:
-                            row[f"rejection_rate_{s}"] = rej[s]
-                            row[f"mcse_{s}"] = float(np.sqrt(max(rej[s] * (1 - rej[s]), 0) / B_VAL))
+                        for st in CORE_STATS:
+                            row[f"rejection_rate_{st}"] = rej[st]
+                            row[f"mcse_{st}"] = float(np.sqrt(max(rej[st] * (1 - rej[st]), 0) / B_VAL))
                         rows.append(row)
     return pd.DataFrame(rows)
-
 
 def main():
     frames, mu_by_clade, muts_df, X0, inter_map = load_inputs()

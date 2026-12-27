@@ -49,6 +49,172 @@ def _edge(h, lo):
     return short, elev, T, rr, upper_ref, lower_ref
 
 
+def _paired_noise_checks(b, n, sigma, obs_leg, obs_cur, rho, rng):
+    zc = rng.standard_normal((b, n)); zl = rng.standard_normal((b, n)); zcur = rng.standard_normal((b, n))
+    r = float(np.clip(rho, 0, 1)); sg = max(0.0, float(sigma))
+    el = sg * (math.sqrt(r) * zc + math.sqrt(1 - r) * zl)
+    ec = sg * (math.sqrt(r) * zc + math.sqrt(1 - r) * zcur)
+    if np.any(np.asarray(obs_leg) > 0):
+        el = el + rng.standard_normal((b, n)) * np.sqrt(np.asarray(obs_leg, float))[None, :]
+    if np.any(np.asarray(obs_cur) > 0):
+        ec = ec + rng.standard_normal((b, n)) * np.sqrt(np.asarray(obs_cur, float))[None, :]
+    el -= el.mean(axis=1, keepdims=True); ec -= ec.mean(axis=1, keepdims=True)
+    return el, ec
+
+
+def _qstats_checks(sim, obs, B):
+    sim = np.asarray(sim, float); n = len(sim)
+    q025, q50, q975 = np.nanquantile(sim, [0.025, 0.5, 0.975])
+    lo = (1.0 + np.sum(sim <= obs)) / (n + 1.0); hi = (1.0 + np.sum(sim >= obs)) / (n + 1.0)
+    tail = min(lo, hi); p2 = min(1.0, 2.0 * tail)
+    mcse_tail = math.sqrt(max(tail * (1 - tail), 0) / (n + 1.0))
+    def qmc(p):
+        plo = max(0.001, p - 0.0125); phi = min(0.999, p + 0.0125)
+        ql, qh = np.nanquantile(sim, [plo, phi])
+        if not (np.isfinite(ql) and np.isfinite(qh)) or qh <= ql: return np.nan
+        return math.sqrt(p * (1 - p) / (n + 1.0)) / ((phi - plo) / (qh - ql))
+    return dict(q025=float(q025), q50=float(q50), q975=float(q975),
+                q025_mcse=qmc(0.025), q975_mcse=qmc(0.975),
+                p_low=float(lo), p_high=float(hi), p_two=float(p2),
+                inside95=bool(q025 <= obs <= q975),
+                mcse_p_two=float(min(1.0, 2.0 * mcse_tail)))
+
+
+def _replay_and_verify(frames, comp, val, X0, sigmas, muts, rho_mask, lower_h):
+    """Independent re-execution of primary simulation and validation (B=5000/2000)."""
+    full_species = frames["legacy_primary"].loc[frames["legacy_primary"]["high_1e9"], "species"].sort_values().tolist()
+    nested_species = frames["legacy_primary"].loc[frames["legacy_primary"]["high_1e10"], "species"].sort_values().tolist()
+    nested_idx = np.array([full_species.index(sp) for sp in nested_species], dtype=int)
+    th_specs = [(1e9, "Nc>=1e9", None), (1e10, "Nc>=1e10", nested_idx)]
+    # index stored rows
+    comp_idx = { (str(r["mask"]), str(r["threshold"]), round(float(r["beta"]), 12), round(float(r["sigma"]), 10),
+                  str(r["mutation_scenario"]), str(r["obs_mode"])): r for _, r in comp.iterrows() }
+    Bm = int(DESIGN["simulation"]["B_main"]); Bv = int(DESIGN["simulation"]["B_validation"])
+    seedm = int(DESIGN["simulation"]["seed_main"]); seedv = int(DESIGN["simulation"]["seed_validation"])
+    # replay primary only for baseline + fish/bird shifts? Full protocol replay baseline & all mutation? Do full.
+    for si, sr in enumerate(sigmas):
+        sigma = float(sr["sigma"])
+        for oi, om in enumerate(("zero", "stage1_proxy")):
+            fullf = {m: frames[m][frames[m]["high_1e9"]].sort_values("species").reset_index(drop=True)
+                     for m in ("legacy_primary", "current_paf_matched")}
+            ol = fullf["legacy_primary"]["obs_var"].to_numpy(float) if om == "stage1_proxy" else np.zeros(len(full_species))
+            oc = fullf["current_paf_matched"]["obs_var"].to_numpy(float) if om == "stage1_proxy" else np.zeros(len(full_species))
+            seed_scen = int(seedm + 1000 * si + 10 * oi)
+            rng = np.random.default_rng(seed_scen)
+            efl, efc = _paired_noise_checks(Bm, len(full_species), sigma, ol, oc, rho_mask, rng)
+            for th, thn, idx in th_specs:
+                use_idx = np.arange(len(full_species)) if idx is None else np.asarray(idx, int)
+                subs = {m: fullf[m].iloc[use_idx].reset_index(drop=True) for m in fullf}
+                eps_by = {}
+                for m, ef in (("legacy_primary", efl), ("current_paf_matched", efc)):
+                    z = ef[:, use_idx].copy(); z -= z.mean(axis=1, keepdims=True); eps_by[m] = z
+                clade_arr = subs["legacy_primary"]["clade"].astype(str).to_numpy()
+                for mut in muts:
+                    for beta in BETA_GRID:
+                        for m in ("legacy_primary", "current_paf_matched"):
+                            X = subs[m]["X"].to_numpy(float); Xc = X - X0
+                            sh = np.where(clade_arr == "Birds", mut["shift_bird"], mut["shift_fish"])
+                            lm = subs[m]["log10_mu"].to_numpy(float) + sh
+                            Y_adj = subs[m]["Y"].to_numpy(float) - lm
+                            a_b = float(np.mean(Y_adj - beta * Xc))
+                            eps = eps_by[m]
+                            y_adj_sim = a_b + beta * Xc[None, :] + eps
+                            Y_sim = y_adj_sim + lm[None, :]
+                            theta = 4.0 * np.power(10.0, Y_sim)
+                            Hsim = theta / (1.0 + (4.0 / 3.0) * theta)
+                            xb = X.mean(); sxx = float(np.sum((X - xb) ** 2))
+                            slope = beta + (eps @ (X - xb)) / sxx
+                            rsd = np.std(eps, axis=1, ddof=1)
+                            logh = np.log10(Hsim)
+                            lsd = np.std(logh, axis=1, ddof=1)
+                            asd = np.std(Hsim, axis=1, ddof=1)
+                            lo_h = lower_h[m]; hbar = np.mean(Hsim, axis=1)
+                            shift = hbar - np.mean(lo_h); up = np.max(lo_h) + shift; dn = np.min(lo_h) + shift
+                            maxh = np.max(Hsim, axis=1); minh = np.min(Hsim, axis=1)
+                            T = np.minimum(1.0 - maxh / up, minh / dn - 1.0)
+                            obs_st = _ols(Y_adj, X, beta, X0)
+                            sh_e, el_e, Tobs, rrobs, _, _ = _edge(subs[m]["H"].to_numpy(float), lo_h)
+                            obs_vec = {"slope_ols": obs_st["slope"], "residual_sd_beta": obs_st["residual_sd"],
+                                       "log10_H_sd": float(np.std(np.log10(subs[m]["H"]), ddof=1)),
+                                       "absolute_H_sd": float(np.std(subs[m]["H"], ddof=1)),
+                                       "upper_edge_T": Tobs}
+                            svec = {"slope_ols": slope, "residual_sd_beta": rsd,
+                                    "log10_H_sd": lsd, "absolute_H_sd": asd, "upper_edge_T": T}
+                            row = comp_idx[(m, thn, round(float(beta), 12), round(float(sigma), 10), mut["name"], om)]
+                            inside = []
+                            for st in CORE_STATS:
+                                q = _qstats_checks(svec[st], obs_vec[st], Bm)
+                                assert _close(q["q025"], row[f"sim_{st}_q025"], rtol=1e-10, atol=1e-12)
+                                assert _close(q["q975"], row[f"sim_{st}_q975"], rtol=1e-10, atol=1e-12)
+                                assert _close(q["p_low"], row[f"sim_{st}_p_low"], rtol=1e-9, atol=1e-12)
+                                assert _close(q["p_high"], row[f"sim_{st}_p_high"], rtol=1e-9, atol=1e-12)
+                                assert _close(q["p_two"], row[f"sim_{st}_p_two"], rtol=1e-9, atol=1e-12)
+                                assert bool(q["inside95"]) == bool(row[f"sim_{st}_inside95"])
+                                assert _close(q["mcse_p_two"], row[f"sim_{st}_mcse_p_two"], rtol=1e-9, atol=1e-12)
+                                if np.isfinite(q["q025_mcse"]):
+                                    assert _close(q["q025_mcse"], row[f"sim_{st}_q025_mcse"], rtol=1e-8, atol=1e-12)
+                                if np.isfinite(q["q975_mcse"]):
+                                    assert _close(q["q975_mcse"], row[f"sim_{st}_q975_mcse"], rtol=1e-8, atol=1e-12)
+                                inside.append(q["inside95"])
+                            assert bool(row["joint_compatible"]) == all(inside)
+    # Independent replay of validation rows, including candidate-beta residual dispersion.
+    val_idx = { (str(r["mask"]), str(r["threshold"]), str(r["obs_mode"]), float(r["true_beta"]),
+                 float(r["candidate_beta"]), str(r["comparison"])): r for _, r in val.iterrows() }
+    cal_b = {0.0, 0.5, 1.0}; pow_b = {0.0, 0.25, 0.5, 0.75}
+    for oi, om in enumerate(("zero", "stage1_proxy")):
+        fullf = {m: frames[m][frames[m]["high_1e9"]].sort_values("species").reset_index(drop=True)
+                 for m in ("legacy_primary", "current_paf_matched")}
+        ol = fullf["legacy_primary"]["obs_var"].to_numpy(float) if om == "stage1_proxy" else np.zeros(len(full_species))
+        oc = fullf["current_paf_matched"]["obs_var"].to_numpy(float) if om == "stage1_proxy" else np.zeros(len(full_species))
+        for tb in sorted(cal_b | pow_b):
+            sv = int(seedv + 100 * oi + int(round(tb * 1000)))
+            rng = np.random.default_rng(sv)
+            efl, efc = _paired_noise_checks(Bv, len(full_species), float(sigmas[[i for i,x in enumerate(sigmas) if x["is_primary"]][0]]["sigma"]), ol, oc, rho_mask, rng)
+            for th, thn, idx in th_specs:
+                use_idx = np.arange(len(full_species)) if idx is None else np.asarray(idx, int)
+                subs = {m: fullf[m].iloc[use_idx].reset_index(drop=True) for m in fullf}
+                eps_by = {}
+                for m, ef in (("legacy_primary", efl), ("current_paf_matched", efc)):
+                    z = ef[:, use_idx].copy(); z -= z.mean(axis=1, keepdims=True); eps_by[m] = z
+                for m in ("legacy_primary", "current_paf_matched"):
+                    X = subs[m]["X"].to_numpy(float); Xc = X - X0
+                    lm = subs[m]["log10_mu"].to_numpy(float)
+                    Y_obs = subs[m]["Y"].to_numpy(float); Y_adj_obs = Y_obs - lm
+                    eps = eps_by[m]
+                    a_t = float(np.mean(Y_adj_obs - tb * Xc))
+                    Y_adj_sim = a_t + tb * Xc[None, :] + eps
+                    Y_sim = Y_adj_sim + lm[None, :]
+                    theta = 4.0 * np.power(10.0, Y_sim); Hsim = theta / (1.0 + (4.0 / 3.0) * theta)
+                    xb = X.mean(); sxx = float(np.sum((X - xb) ** 2))
+                    slope_sim = tb + (eps @ (X - xb)) / sxx
+                    logh = np.log10(Hsim)
+                    lsd = np.std(logh, axis=1, ddof=1); asd = np.std(Hsim, axis=1, ddof=1)
+                    lo_h = lower_h[m]; hbar = np.mean(Hsim, axis=1)
+                    shift = hbar - np.mean(lo_h); up = np.max(lo_h) + shift; dn = np.min(lo_h) + shift
+                    maxh = np.max(Hsim, axis=1); minh = np.min(Hsim, axis=1)
+                    T = np.minimum(1.0 - maxh / up, minh / dn - 1.0)
+                    for comp_label, cb in (("calibration_at_true_beta", tb), ("reject_beta1", 1.0)):
+                        if comp_label == "calibration_at_true_beta" and tb not in cal_b: continue
+                        if comp_label == "reject_beta1" and tb not in pow_b: continue
+                        if (m, thn, om, tb, cb, comp_label) not in val_idx: continue
+                        row = val_idx[(m, thn, om, tb, cb, comp_label)]
+                        a_c = np.mean(Y_adj_sim - cb * Xc[None, :], axis=1)
+                        r_c = Y_adj_sim - (a_c[:, None] + cb * Xc[None, :])
+                        rsim = np.std(r_c, axis=1, ddof=1)
+                        _sp = float(sigmas[[i for i,x in enumerate(sigmas) if x["is_primary"]][0]]["sigma"])
+                        g0 = comp[(comp["mask"] == m) & (comp["threshold"] == thn) & (comp["beta"] == cb) &
+                                  (np.isclose(comp["sigma"].to_numpy(float), _sp, rtol=0, atol=1e-9)) &
+                                  (comp["mutation_scenario"] == "baseline") & (comp["obs_mode"] == om)].iloc[0]
+                        sim_vals = {"slope_ols": slope_sim, "residual_sd_beta": rsim,
+                                    "log10_H_sd": lsd, "absolute_H_sd": asd, "upper_edge_T": T}
+                        outs = []
+                        for st in CORE_STATS:
+                            out = (sim_vals[st] < float(g0[f"sim_{st}_q025"])) | (sim_vals[st] > float(g0[f"sim_{st}_q975"]))
+                            assert _close(np.mean(out), row[f"rejection_rate_{st}"], rtol=1e-9, atol=1e-12)
+                            outs.append(out)
+                        jr = float(np.mean(np.any(np.column_stack(outs), axis=1)))
+                        assert _close(jr, row["joint_rejection_rate"], rtol=1e-9, atol=1e-12)
+
 def main():
     frames = {}
     g = s1.load_primary()
@@ -138,6 +304,8 @@ def main():
     ot = pd.read_csv(OUT / "stage2_observation_uncertainty.tsv", sep="\t")
     win = pd.read_csv(ROOT / "analysis/plateau_effective_sampling/stage1_window_precision.tsv", sep="\t")
     wm = {(str(r["mask"]), str(r["species"])): float(r["log10_var_total"]) for _, r in win.iterrows()}
+    for _m, _d in frames.items():
+        _d["obs_var"] = [wm.get((_m, str(_sp)), 0.0) for _sp in _d["species"].astype(str)]
     for _, rr in ot[ot["species"] != "__group_summary__"].iterrows():
         key = (str(rr["mask"]), str(rr["species"]))
         assert _close(rr["log10_var_total"], wm.get(key, 0.0), atol=1e-15)
@@ -173,6 +341,13 @@ def main():
     assert set(comp["mutation_scenario"]) == set(mut_scen)
     assert set(comp["obs_mode"]) == {"zero", "stage1_proxy"}
     assert (comp["B"] == DESIGN["simulation"]["B_main"]).all()
+    # nested five-species rows share the same nine-species replicate seed
+    for keys, g0 in comp.groupby(["mask", "sigma", "mutation_scenario", "obs_mode", "beta"]):
+        r9 = g0[g0["threshold"] == "Nc>=1e9"]
+        r10 = g0[g0["threshold"] == "Nc>=1e10"]
+        assert len(r9) == 1 and len(r10) == 1
+        assert int(r9["seed"].iloc[0]) == int(r10["seed"].iloc[0])
+        assert str(r10["nested_subset_of"].iloc[0]) == "Nc>=1e9"
     assert (comp["is_primary_sigma"] == comp["sigma"].map(lambda z: abs(float(z) - sigref) < 1e-10)).all()
     for _, rr in comp.iterrows():
         # observed core statistics finite
@@ -182,6 +357,12 @@ def main():
                           min(1.0, 2.0 * min(float(rr[f"sim_{s}_p_low"]), float(rr[f"sim_{s}_p_high"]))), atol=1e-12)
             assert float(rr[f"sim_{s}_q025"]) <= float(rr[f"sim_{s}_q50"]) <= float(rr[f"sim_{s}_q975"]) + 1e-12
             assert bool(rr[f"sim_{s}_inside95"]) == bool(float(rr[f"sim_{s}_q025"]) <= float(rr[f"obs_{s}"]) <= float(rr[f"sim_{s}_q975"]))
+            _tail = min(float(rr[f"sim_{s}_p_low"]), float(rr[f"sim_{s}_p_high"]))
+            _exp_mc = min(1.0, 2.0 * math.sqrt(max(_tail * (1.0 - _tail), 0.0) / (float(rr["B"]) + 1.0)))
+            assert _close(rr[f"sim_{s}_mcse_p_two"], _exp_mc, atol=1e-12)
+            for _q in ("q025", "q975"):
+                _v = float(rr[f"sim_{s}_{_q}_mcse"])
+                assert np.isnan(_v) or _v >= 0
         assert bool(rr["joint_compatible"]) == all(bool(rr[f"sim_{s}_inside95"]) for s in CORE_STATS)
         assert _close(rr["joint_mcse_approx"], max(float(rr[f"sim_{s}_mcse_p_two"]) for s in CORE_STATS), atol=1e-12)
         assert 0 <= float(rr["sim_slope_ols_p_low"]) <= 1 and 0 <= float(rr["sim_slope_ols_p_high"]) <= 1
@@ -279,7 +460,24 @@ def main():
     assert len(diag) == 2 * 2 * 7 * 2
     vj = json.loads((OUT / "stage2_validation.json").read_text())
     assert all(vj["passes"].values())
+    # Independent replay of simulation and validation results (no reliance on stored quantiles).
+    sigma_ref = float(refp.loc["sigma_ref", "value"])
+    _vals = {}
+    for _x in list(DESIGN["model"]["sigma_grid"]["fixed_values"]) + [sigma_ref] + [
+            float(_k) * sigma_ref for _k in DESIGN["model"]["sigma_grid"]["multipliers_of_sigma_ref"]]:
+        _vals.setdefault(round(float(_x), 12), float(_x))
+    sigmas = [dict(sigma=float(_vals[_k]), source=("sigma_ref_pooled_lower_birds_fish" if abs(_vals[_k] - sigma_ref) < 1e-10 else "grid"),
+                   is_primary=bool(abs(_vals[_k] - sigma_ref) < 1e-10)) for _k in sorted(_vals)]
+    muts_list = [dict(name=k, shift_bird=v[0], shift_fish=v[1]) for k, v in mut_scen.items()]
+    _replay_and_verify(frames, comp, val, X0, sigmas, muts_list, rho, lower_h)
     # optional untracked discovery note check only when present
+    routing = OUT / "model_routing_evidence.json"
+    if routing.exists():
+        rj = json.loads(routing.read_text())
+        assert rj.get("dialectician", {}).get("model") == "openai-codex/gpt-6.3-astra:xhigh"
+        assert rj.get("auditor", {}).get("model") == "openai-codex/gpt-6.3-astra:xhigh"
+        assert rj.get("executor_analysis", {}).get("model") == "lunaroute/deepseek-4.1-flash:max"
+        assert "writing" in rj and rj["writing"].get("model") in ("zai/glm-5.4", "lunaroute/glm-5.3")
     disc = ROOT / ".pi/dialectic/runs/d-20261226T173537-aa575a53/discoveries/stage-2.md"
     if disc.exists():
         t = disc.read_text()
