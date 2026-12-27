@@ -235,6 +235,74 @@
           "sha256": "1799edd42dc9067aef42f676d2b6ff78c3b4c1ba1b1ba317ea4d0aecce9cf432"
         }
       ]
+    },
+    {
+      "label": "round-3 adversarial review after scope, discovery-note and small-M interpretation repairs",
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral (--no-session)",
+      "tools": "read",
+      "reviewed_commit": "aa09388",
+      "timestamp_start_utc": "2026-12-27T22:30:28Z",
+      "timestamp_end_utc": "2026-12-27T22:31:14Z",
+      "command": "timeout 600 pi --provider lunaroute --model glm-5.3 --thinking low --print --no-session --tools read -- \"$(cat /tmp/stage2_review_prompt4.md)\"",
+      "prompt_file_hash_sha256": "6701feecbd2527ea674fa43cd204c16c7bd98b8d87a2b16656f3ff611b62ad67",
+      "output_file": "analysis/molecular_origins_stage2/adversarial_review_round3_raw.md",
+      "output_sha256": "cc15f6d7c6aa2422aa2266345f07bd9c84235462be7900ce15bf0f670f50d903",
+      "verdict": "APPROVE",
+      "blockers": [],
+      "minor_issues": [
+        "dead if-False expression in run.py removed in packaging commit",
+        "redundant signed/absolute deterministic assertion harmless",
+        "exact 0.532914 appears in code/TSV; report rounds to 53.3%"
+      ],
+      "independently_verified_repaired": [
+        "\u0394 criterion and association bounds explicitly scoped to specified four-state constant-size genic diffusion; external mechanisms not bounded",
+        "discovery note distinguishes x=0.002193273 (0.219327%) from H_det=0.002188468 (0.218847%); reversible-mutation limit not class fixation; F observed median 0.889137 vs model min 0.900827",
+        "small-M exact chain normalized fitness vs genic drift deterministic difference 49.66%; max 53.3% at M=4,s=1; F observed median asserted"
+      ],
+      "inspected_file_hashes_at_reviewed_commit": [
+        {
+          "file": "docs/molecular-origins-stage2.md",
+          "sha256": "2a8370ed482f14f473c9759657cbe6e26f7761a0e0b34e7e67b3c095545a7868"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/model.py",
+          "sha256": "b88738062cdb9d6fceed38c912b1bec36f8865e657c22208b7a593c647f04985"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/checks.py",
+          "sha256": "76445afa0b3748d3ecc0dc74c41b1260fc1630821a3aa783743baf134f3b02ed"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/run.py",
+          "sha256": "fd1f741114376463ed1e555bc4a2815d6809d2f78c907cfd633a3422b6c75890"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_design.json",
+          "sha256": "9438ec29d8f729776ef8e31dc7d252c6e0ba32cb74fc4afa42d20de95739d2b5"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_metrics.json",
+          "sha256": "5639d9a58aa7e26327ce507e25341580fdb9af848bda7ef0648444333214060d"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_validation.json",
+          "sha256": "84fc2e9d99a296a8c2c1eb6196c1193ad9a331f7eb29f154853fa39831198f6f"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_small_markov_validation.tsv",
+          "sha256": "bf02294991cc94ca2d4e82c114a20645fd0f182254979f05575a0ba85d5d831a"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/README.md",
+          "sha256": "d0a27bd867cca6aa25690daeb9cb68f4bab5d463e6be4dfae465bb349f61376c"
+        },
+        {
+          "file": ".pi/dialectic/runs/d-20261227T124609-d028f4ff/discoveries/stage-2.md",
+          "sha256": "eef88acb63130cf85791f4ebe48e69f96f9f4d513d44cbe8777dbc6a07d86591"
+        }
+      ]
     }
   ],
   "review_2": {
@@ -302,6 +370,74 @@
       {
         "file": "lean/src/LewontinParadox/Stage2ComponentElasticity.lean",
         "sha256": "1799edd42dc9067aef42f676d2b6ff78c3b4c1ba1b1ba317ea4d0aecce9cf432"
+      }
+    ]
+  },
+  "review_3": {
+    "label": "round-3 adversarial review after scope, discovery-note and small-M interpretation repairs",
+    "reviewer_model": "lunaroute/glm-5.3",
+    "thinking_level": "low",
+    "session": "ephemeral (--no-session)",
+    "tools": "read",
+    "reviewed_commit": "aa09388",
+    "timestamp_start_utc": "2026-12-27T22:30:28Z",
+    "timestamp_end_utc": "2026-12-27T22:31:14Z",
+    "command": "timeout 600 pi --provider lunaroute --model glm-5.3 --thinking low --print --no-session --tools read -- \"$(cat /tmp/stage2_review_prompt4.md)\"",
+    "prompt_file_hash_sha256": "6701feecbd2527ea674fa43cd204c16c7bd98b8d87a2b16656f3ff611b62ad67",
+    "output_file": "analysis/molecular_origins_stage2/adversarial_review_round3_raw.md",
+    "output_sha256": "cc15f6d7c6aa2422aa2266345f07bd9c84235462be7900ce15bf0f670f50d903",
+    "verdict": "APPROVE",
+    "blockers": [],
+    "minor_issues": [
+      "dead if-False expression in run.py removed in packaging commit",
+      "redundant signed/absolute deterministic assertion harmless",
+      "exact 0.532914 appears in code/TSV; report rounds to 53.3%"
+    ],
+    "independently_verified_repaired": [
+      "\u0394 criterion and association bounds explicitly scoped to specified four-state constant-size genic diffusion; external mechanisms not bounded",
+      "discovery note distinguishes x=0.002193273 (0.219327%) from H_det=0.002188468 (0.218847%); reversible-mutation limit not class fixation; F observed median 0.889137 vs model min 0.900827",
+      "small-M exact chain normalized fitness vs genic drift deterministic difference 49.66%; max 53.3% at M=4,s=1; F observed median asserted"
+    ],
+    "inspected_file_hashes_at_reviewed_commit": [
+      {
+        "file": "docs/molecular-origins-stage2.md",
+        "sha256": "2a8370ed482f14f473c9759657cbe6e26f7761a0e0b34e7e67b3c095545a7868"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/model.py",
+        "sha256": "b88738062cdb9d6fceed38c912b1bec36f8865e657c22208b7a593c647f04985"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/checks.py",
+        "sha256": "76445afa0b3748d3ecc0dc74c41b1260fc1630821a3aa783743baf134f3b02ed"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/run.py",
+        "sha256": "fd1f741114376463ed1e555bc4a2815d6809d2f78c907cfd633a3422b6c75890"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/stage2_design.json",
+        "sha256": "9438ec29d8f729776ef8e31dc7d252c6e0ba32cb74fc4afa42d20de95739d2b5"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/stage2_metrics.json",
+        "sha256": "5639d9a58aa7e26327ce507e25341580fdb9af848bda7ef0648444333214060d"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/stage2_validation.json",
+        "sha256": "84fc2e9d99a296a8c2c1eb6196c1193ad9a331f7eb29f154853fa39831198f6f"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/stage2_small_markov_validation.tsv",
+        "sha256": "bf02294991cc94ca2d4e82c114a20645fd0f182254979f05575a0ba85d5d831a"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/README.md",
+        "sha256": "d0a27bd867cca6aa25690daeb9cb68f4bab5d463e6be4dfae465bb349f61376c"
+      },
+      {
+        "file": ".pi/dialectic/runs/d-20261227T124609-d028f4ff/discoveries/stage-2.md",
+        "sha256": "eef88acb63130cf85791f4ebe48e69f96f9f4d513d44cbe8777dbc6a07d86591"
       }
     ]
   }

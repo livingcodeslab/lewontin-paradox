@@ -393,10 +393,18 @@ and unreadable log-axis `0.000` ticks), a second independent adversarial review
 display formula. That block and two minor wording values were corrected in the
 packaging commit; PDF text extraction confirms the regenerated log-axis tick
 labels are distinct scientific notation (`1e-06`, `1e-04`, `1e-02`, `1e+00`),
-not `0.000`. Residual limitations (one-site diffusion, no calibrated
-linked-tract hitchhiking model, proxy calibration, discrete-WF vs diffusion
-small-M discrepancy, cached local Lean build) are stated in §8 and in the
-reviewer reports.
+not `0.000`. A third independent review after the final scope-of-bounds,
+discovery-note and small-population interpretation repairs
+(`adversarial_review_round3.md` / `adversarial_review_round3_raw.md`) returned
+**APPROVE** with no blockers, independently confirming that the balance/bounds
+are explicitly restricted to the specified generator, the discovery note
+separates `x=0.219327%` from `H_det=0.218847%` and the F/limit claims, and the
+normalized-fitness vs genic-drift deterministic difference (`49.66%`) together
+with the 53.3% M=4 discrepancy and F observed-median checks are documented and
+asserted. Residual limitations (one-site diffusion, no calibrated linked-tract
+hitchhiking model, proxy calibration, discrete-WF vs diffusion small-M
+discrepancy, cached local Lean build) are stated in §8 and in the reviewer
+reports.
 
 ## 10. Reproduction
 

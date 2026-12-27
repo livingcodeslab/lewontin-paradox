@@ -62,6 +62,9 @@
           "end_M": 2000000000000.0
         }
       ],
+      "component_identity_max_abs": 1.726951914804431e-12,
+      "pi_co_over_neutral_min": 0.9999999999999998,
+      "pi_co_over_neutral_max": 1.0000000000000002,
       "both_condition_ranges": [
         {
           "start_Nc": 5623413251.903491,
@@ -72,10 +75,7 @@
           "start_M": 1124682650.3806982,
           "end_M": 2000000000000.0
         }
-      ],
-      "component_identity_max_abs": 1.726951914804431e-12,
-      "pi_co_over_neutral_min": 0.9999999999999998,
-      "pi_co_over_neutral_max": 1.0000000000000002
+      ]
     },
     "direct": {
       "n_rows": 45,
@@ -117,6 +117,9 @@
           "end_M": 2000000000000.0
         }
       ],
+      "component_identity_max_abs": 8.677503160470224e-13,
+      "pi_co_over_neutral_min": 1.0,
+      "pi_co_over_neutral_max": 1.995541881158308,
       "both_condition_ranges": [
         {
           "start_Nc": 10000000000.0,
@@ -127,10 +130,7 @@
           "start_M": 2000000000.0,
           "end_M": 2000000000000.0
         }
-      ],
-      "component_identity_max_abs": 8.677503160470224e-13,
-      "pi_co_over_neutral_min": 1.0,
-      "pi_co_over_neutral_max": 1.995541881158308
+      ]
     },
     "saturating": {
       "n_rows": 45,
@@ -172,6 +172,9 @@
           "end_M": 2000000000000.0
         }
       ],
+      "component_identity_max_abs": 1.5839551892327108e-12,
+      "pi_co_over_neutral_min": 1.0,
+      "pi_co_over_neutral_max": 1.99506121007537,
       "both_condition_ranges": [
         {
           "start_Nc": 10000000000.0,
@@ -182,10 +185,7 @@
           "start_M": 2000000000.0,
           "end_M": 2000000000000.0
         }
-      ],
-      "component_identity_max_abs": 1.5839551892327108e-12,
-      "pi_co_over_neutral_min": 1.0,
-      "pi_co_over_neutral_max": 1.99506121007537
+      ]
     }
   },
   "continuous_thresholds": {

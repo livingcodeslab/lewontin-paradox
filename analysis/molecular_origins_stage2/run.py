@@ -106,7 +106,6 @@ def main():
             "n_model_beta_co_inside_admissible_interval": int(sub.admissible_beta_co_contains_model.sum()),
             "beta_total_in_range_ranges": contiguous_ranges(sub, "beta_total_in_diagnostic_range"),
             "beta_co_inside_interval_ranges": contiguous_ranges(sub, "admissible_beta_co_contains_model"),
-            "both_condition_ranges": contiguous_ranges(sub, "admissible_beta_co_contains_model") if False else [],
             "component_identity_max_abs": float(sub.component_identity_residual.abs().max()),
             "pi_co_over_neutral_min": float(sub.pi_co_over_neutral_same_M.min()),
             "pi_co_over_neutral_max": float(sub.pi_co_over_neutral_same_M.max()),
