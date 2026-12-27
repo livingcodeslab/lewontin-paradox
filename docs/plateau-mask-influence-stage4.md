@@ -88,12 +88,20 @@ innovations, while current full remains empty under all three; these counts are
 realization-sensitive and the earlier `5->0` claim was seed-confounded and is
 withdrawn. Under common absolute scatter values both masks have compatible
 fixed-reference cells over low-to-moderate ranges (legacy full and current full
-0.10--0.275; legacy nested 0.05--0.35; current nested 0.05--0.275). Supplemental
-confirmation shows many of these fixed cells are boundary-sensitive (for
-example current full at sigma=0.275 has a sole compatible beta `0.075` with
-primary `p=0.050475` that becomes incompatible at `p=0.022494` on independent
-confirmation); the mask-reference tables report fixed-compatible conflict
-counts and confirmation-qualified flags at every sigma. No beta=1 cell is
+0.10--0.275; legacy nested 0.05--0.35; current nested 0.05--0.275).
+
+Mask-reference confirmation is now **two-sided and draw-aware**. Of 104
+mask-reference rows, fixed statuses are `confirmed_no_conflict` (39, qualified),
+`boundary_conflict` (26, not qualified) and `unconfirmed_no_draws` (39, not
+qualified); all 104 rows have free-scatter status `boundary_conflict`. No row
+is marked qualified when it contains a conflict or lacks confirmation draws.
+Both conflict directions are recorded (`compat_to_incompat` and
+`incompat_to_compat`), together with confirmation-adjusted compatible beta sets
+and counts. Examples include current full at sigma=0.275, whose sole compatible
+beta `0.075` changes from primary `p=0.050475` to incompatible `p=0.022494` on
+confirmation; the empty legacy-full region at legacy-only scatter gaining beta
+`0.05` (`p=0.049475`→`0.051987`); and the empty current-nested region at
+sigma=0.30 gaining beta `0.1` (`p=0.037481`→`0.050237`). No beta=1 cell is
 compatible in any baseline mask, deletion or substitution design.
 
 ## Complete deletion rescans and comparison-level stability
@@ -114,10 +122,10 @@ Across the 28 deletion designs versus matched baseline:
 - free-scatter region nonempty, beta=0 compatible and small-positive compatible
   in 28/28 deletions and 28/28 matched baselines; free-scatter beta=1
   compatible in 0/28 in both;
-- all 28 designs show descriptive projection shifts, and all 28 have at least
-  one free-scatter confirmation conflict (5--29 confirmed boundary conflicts
-  per design), so all free-scatter projection endpoints are explicitly
-  boundary-qualified.
+- all 28 designs show descriptive projection shifts; deletion-only
+  non-reference confirmation conflicts range 2--22 per design, baseline-only
+  conflicts range 3--9, and combined free-scatter conflicts range 5--29, so all
+  free-scatter projection endpoints are explicitly boundary-qualified.
 
 Confirmation conflicts are propagated at comparison level: a design is
 `simulation_limited_or_unresolved` if either the deletion design or its matched
@@ -130,15 +138,31 @@ free-scatter boundary cells. With this propagation:
   key change yet still have comparison-level conflicts).
 
 Thus no deletion yields a robust key-indicator change after baseline, deletion
-and supplemental free-scatter boundary conflicts are propagated. Among the
-20 key-indicator changes, examples include legacy full *Electrona antarctica*
-and *Scomber scombrus* (fixed pooled region loses compatibility), current full
-*Hirundo rustica* (fixed pooled region gains `0|0.01|0.025|0.05|0.075`), and
-current nested *Sardina pilchardus* (fixed pooled region changes from two betas
-to 12 betas; free-scatter compatible count 98→205). Every design has a
-baseline-confirmation conflict and a deletion-confirmation conflict under the
-expanded confirmation set. Region emptiness is not composite-model rejection;
-no composite-model adequacy p-value is computed for deletions.
+and supplemental free-scatter boundary conflicts are propagated. Decision-
+specific outcomes are distinguished from this conservative overall class:
+- all 13 prior candidate flips independently persist on confirmation (13/13);
+- among those 13 designs, only current full *Hirundo rustica* changes pooled
+  fixed-region emptiness against the matched baseline;
+- across all 28 deletions, primary pooled fixed-region emptiness changes in 8
+  designs (two legacy-full losses, *Electrona antarctica* and *Scomber
+  scombrus*, plus six current-full gains); applying two-sided confirmation
+  adjustment to both deletion and matched baseline leaves three confirmed
+  emptiness contrasts (the two legacy-full losses plus the *Hirundo* gain);
+- five of the six current-full region gains lose every compatible cell on
+  confirmation (*Gymnoscopelus braueri*, *Protomyctophum bolini*, *Sardina
+  pilchardus*, *Scomber scombrus*, *Sprattus sprattus*); only *Hirundo
+  rustica* retains a confirmed nonempty set (`0|0.01|0.05`);
+- among the 20 primary key-indicator changes, examples include legacy full
+  *Electrona antarctica* and *Scomber scombrus* (fixed pooled region loses
+  compatibility), current full *Hirundo rustica* (fixed pooled region gains
+  `0|0.01|0.025|0.05|0.075`), and current nested *Sardina pilchardus* (fixed
+  pooled region changes from two betas to 12 betas; free-scatter compatible
+  count 98→205).
+
+Every design has a baseline-confirmation conflict and a deletion-confirmation
+conflict under the expanded confirmation set. Region emptiness is not
+composite-model rejection; no composite-model adequacy p-value is computed for
+deletions.
 
 ## Reconciliation of all 56 previous fixed-candidate checks
 
@@ -146,8 +170,9 @@ no composite-model adequacy p-value is computed for deletions.
 fixed-candidate rows (28 deletion designs × beta 0 or 1 at pooled `sigma_ref`)
 and reports candidate compatibility, actual fixed region and free-scatter
 projection changes, region emptiness changes, beta=0/small-positive/beta=1
-support changes, confirmation conflicts and stability class. Candidate and
-region changes are separated:
+support changes, confirmation conflicts, confirmation-adjusted fixed regions
+and candidate confirmation persistence. Candidate and region changes are
+separated:
 - **persisted_candidate_flip_with_region_change: 13** — all 13 prior flips
   persist against the matched baseline and are accompanied by actual region or
   projection changes; all have comparison-level confirmation conflicts;
@@ -159,11 +184,18 @@ region changes are separated:
   primary key change, but descriptive beta/sigma projection or count changes;
 - no rows lack region/projection change; all 56 are explicitly reconciled.
 
+Confirmation-adjusted fixed-pooled sets and emptiness contrasts are recorded
+for every row, along with deletion and matched-baseline confirmation
+compatibility at the old candidate beta and
+`candidate_flip_persists_on_confirmation`. All 13 prior flips have
+`candidate_flip_persists_on_confirmation=true`; only one of the 13 changes
+confirmed pooled fixed-region emptiness (*Hirundo rustica*).
+
 ## Paired order-aware mask substitutions and observation variance
 
 `stage4_mask_substitution_grid.tsv` evaluates the four input states
 `(H_source, lower_h_source)` with `L=legacy_primary`, `C=current_paf_matched`
-(`LL`, `CL`, `LC`, `CC`), both cohorts and the full 19×26 grid using a shared
+(`LL`, `CL`, `LC`, `CC`), both cohorts and the full 19×26 map using a shared
 canonical first paired innovation stream (`B_cal=B_test=2000`, location refit
 per state and simulation). Raw summaries (`stage4_mask_substitution_summary.tsv`):
 - full cohort: fixed pooled compatible count 0 in all four states; free-scatter
@@ -172,7 +204,7 @@ per state and simulation). Raw summaries (`stage4_mask_substitution_summary.tsv`
   for `LC`, 0 for `CC`; free-scatter counts are `LL=136`, `CL=80`, `LC=140`,
   `CC=85`.
 
-Fixed-reference attribution is now classified separately from free-scatter
+Fixed-reference attribution is classified separately from free-scatter
 projections (`stage4_mask_attribution.tsv`; fixed classification uses only the
 four fixed key indicators at that reference sigma, never free-scatter
 projections). Nested legacy-only and current-only fixed-reference rows are
@@ -186,17 +218,12 @@ free-scatter boundary conflicts; free-scatter order-dependence is reported
 separately and is true whenever intermediate states `CL` and `LC` differ.
 `stage4_mask_attribution_paths.tsv` reports 32 paths (three fixed references
 plus free scatter, four order-aware paths, two cohorts); state evaluations are
-paired and path-invariant.
-
-Seven substitution conflicts at fixed references in the earlier run were
-supplemented by expanded confirmation: under the full confirmation set there
-are 63 substitution conflict cells across all eight state×cohort datasets,
-and fixed-reference attribution uses only conflicts at the exact reference
-sigma while free-scatter attribution uses all free-scatter conflicts. Raw
-nested fixed patterns associate with H source and full free-scatter counts show
-H/lower-reference gradients, but H encodes the whole window-mask definition;
-upstream covariates remain inventory only and the result is functional, not a
-causal decomposition.
+paired and path-invariant. Under the full confirmation set there are 63
+substitution conflict cells across all eight state×cohort datasets; fixed-
+reference attribution uses only conflicts at the exact reference sigma while
+free-scatter attribution uses all free-scatter conflicts. H encodes the whole
+window-mask definition; upstream covariates remain inventory only and the
+result is functional, not a causal decomposition.
 
 Observation-variance proxy substitution uses the same canonical base
 innovations as the zero-observation substitution grid plus standardized
@@ -214,14 +241,19 @@ reference-scatter key-beta cells and all prior 56 LOO cells (with overlaps;
 1,804 key-beta-trigger rows and 991 reference-scatter-trigger rows overall).
 Every confirmed cell is replayed with independent fresh innovations at frozen
 `B_cal=B_test=4000`. There are **395/2,749 conflicts** (41 baseline matched,
-291 deletion, 63 substitution); all 40 datasets have conflicts, 28/28 deletion
-comparisons have comparison-level conflicts, and every deletion design has
-5--29 free-scatter confirmed boundary conflicts. These free-scatter conflicts
-are propagated to stability and projection_status, and all fixed/free
-compatible-cell flags and conflict counts are reported in
-`stage4_mask_reference_summary.tsv`, `stage4_mask_common_absolute.tsv` and
-`stage4_deletion_regions.tsv`. Consequential free-scatter endpoints are
-therefore explicitly qualified rather than treated as confirmed compatibility.
+291 deletion, 63 substitution). Non-reference rows are labelled
+`sigma_role=other` (1,758 rows, 315 conflicts) rather than a reference
+calibration (pooled 330 rows/31 conflicts, legacy-only 333/20, current-only
+328/29). All 40 datasets have conflicts and 28/28 deletion comparisons have
+comparison-level conflicts. Deletion-only non-reference conflicts range 2--22
+per design (baseline-only 3--9; combined 5--29). The free-scatter conflicts are
+propagated to stability and projection_status, and all fixed/free
+compatible-cell flags, two-sided conflict directions, confirmation-adjusted
+compatible sets and no-draw statuses are reported in
+`stage4_mask_reference_summary.tsv`, `stage4_mask_common_absolute.tsv`,
+`stage4_deletion_regions.tsv` and `stage4_deletion_reconciliation.tsv`.
+Consequential free-scatter endpoints are therefore explicitly qualified
+rather than treated as confirmed compatibility.
 
 Held-out validation covers 360 rows (40 datasets × 9 frozen null settings;
 `B_val=2000`). Mean calibrated rejection is 0.04642 (SD 0.00671). Applying the
@@ -274,8 +306,9 @@ What Stage 4 establishes:
 5. All 56 old fixed-candidate checks reconcile with actual region and
    projection changes (13 persisted candidate flips with region change, 27 no
    candidate flip but fixed key change, 16 no candidate flip with projection
-   change), and consequential free-scatter boundary endpoints are confirmed
-   and explicitly qualified.
+   change); all 13 prior flips persist on confirmation, though only *Hirundo
+   rustica* among them changes pooled fixed-region emptiness, and consequential
+   free-scatter boundary endpoints are confirmed and explicitly qualified.
 6. Held-out size is assessed under the frozen inclusive tolerance: 359/360
    pass and one genuine failure is retained.
 
@@ -293,8 +326,9 @@ missing. All conclusions are model-relative and exploratory.
 `checks.py` independently replays all 1,824 baseline-reproduction cells, 1,976
 baseline-matched cells, 13,832 deletion cells, 3,952 substitution cells, 144
 obsvar sensitivity cells, 2,749 confirmation cells and 360 validation rows,
-recomputes region/reconciliation/attribution invariants and tie diagnostics,
-compares canonical hashes, and verifies every repository/clean hash listed in
+recomputes region/reconciliation/attribution invariants, two-sided confirmation
+statuses, confirmation-adjusted regions and tie diagnostics, compares canonical
+hashes, and verifies every repository/clean hash listed in
 `clean_checkout_evidence.json`. Model routing, writing-worker review and
 clean-checkout evidence are in `model_routing_evidence.json`,
 `writing_worker_review.md` and `clean_checkout_evidence.json`. Protected

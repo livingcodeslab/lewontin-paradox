@@ -3,6 +3,30 @@
   "n_conflicts": 395,
   "n_key_beta_rows": 1804,
   "n_boundary_rows": 2245,
+  "n_key_beta_reference_rows": 840,
+  "n_sigma_reference_rows": 991,
+  "conflicts_by_family": {
+    "baseline_matched": 41,
+    "deletion": 291,
+    "substitution": 63
+  },
+  "rows_by_family": {
+    "baseline_matched": 274,
+    "deletion": 1968,
+    "substitution": 507
+  },
+  "conflicts_by_sigma_role": {
+    "current_only": 29,
+    "legacy_only": 20,
+    "other": 315,
+    "pooled": 31
+  },
+  "rows_by_sigma_role": {
+    "current_only": 328,
+    "legacy_only": 333,
+    "other": 1758,
+    "pooled": 330
+  },
   "B_cal": 4000,
   "B_test": 4000,
   "conflict_datasets": [
@@ -47,5 +71,5 @@
     "substitution|LL|Nc>=1e10",
     "substitution|LL|Nc>=1e9"
   ],
-  "note": "Independent fresh innovations at frozen B_cal=B_test=4000; conflicts propagated to simulation_limited_or_unresolved"
+  "note": "Independent fresh innovations at frozen B_cal=B_test=4000; all boundary-window cells across full sigma grid plus reference key-beta and prior LOO cells; sigma_role uses other for non-reference sigmas; two-sided conflicts propagated"
 }

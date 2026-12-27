@@ -579,7 +579,8 @@ def run_confirmation(data, primary_rows):
             dataset_key=key, family=str(r["family"]), mask=str(r["mask"]), threshold=str(r["threshold"]),
             design_id=str(r["design_id"]), omitted_species=str(r["omitted_species"]), state=str(r["state"]),
             beta=beta, sigma=sigma, sigma_role=("pooled" if abs(sigma - SIGMA_POOL) <= 1e-12 else
-                                                 ("legacy_only" if abs(sigma - SIGMA_LEG) <= 1e-12 else "current_only")),
+                                                 ("legacy_only" if abs(sigma - SIGMA_LEG) <= 1e-12 else
+                                                  ("current_only" if abs(sigma - SIGMA_CUR) <= 1e-12 else "other"))),
             primary_p_omni=float(r["p_omni"]), primary_mcse=float(r["p_omni_mcse"]),
             primary_compatible=pc, confirm_seed=int(seed), B_cal=B_CONF, B_test=B_CONF_TEST,
             confirm_p_omni=cp, confirm_mcse=float(math.sqrt(cp * (1.0 - cp) / (B_CONF_TEST + 1.0))),
@@ -705,6 +706,77 @@ def _digest_key_sig(k, fixed, free):
                       sort_keys=True)
 
 
+def _confirm_fixed_summary(fixed_grid, sigma, cf_rows):
+    """Two-sided confirmation-adjusted fixed-reference summary at one sigma.
+
+    Confirmed cells override primary compatibility in either direction. Regions with
+    no confirmation draws at this sigma are explicitly unconfirmed (not qualified).
+    """
+    rs = fixed_grid[np.isclose(fixed_grid["sigma"].astype(float), float(sigma), atol=1e-9)].copy()
+    prim = set(round(float(x), 12) for x in rs.loc[rs["calibrated_compatible"].astype(bool), "beta"])
+    if cf_rows is not None and len(cf_rows):
+        cf = cf_rows[np.isclose(cf_rows["sigma"].astype(float), float(sigma), atol=1e-9)].copy()
+    else:
+        cf = pd.DataFrame(columns=["beta", "sigma", "primary_compatible", "confirm_compatible", "confirmation_conflict"])
+    conf = set(prim)
+    n_c2i = 0; n_i2c = 0
+    for _, cr in cf.iterrows():
+        b = round(float(cr["beta"]), 12)
+        is_conf = bool(cr["confirmation_conflict"])
+        pc = bool(cr["primary_compatible"]); cc = bool(cr["confirm_compatible"])
+        if is_conf:
+            if pc and not cc:
+                n_c2i += 1
+            elif (not pc) and cc:
+                n_i2c += 1
+        if cc:
+            conf.add(b)
+        else:
+            conf.discard(b)
+    n_cells = int(len(cf)); n_conf = int(cf["confirmation_conflict"].sum()) if n_cells else 0
+    if n_cells == 0:
+        status = "unconfirmed_no_draws"
+    elif n_conf > 0:
+        status = "boundary_conflict"
+    else:
+        status = "confirmed_no_conflict"
+    def has(x): return bool(any(abs(b - float(x)) <= 1e-12 for b in conf))
+    return dict(primary_set=prim, confirmed_set=conf, n_cells=n_cells, n_conflicts=n_conf,
+                n_c2i=n_c2i, n_i2c=n_i2c, status=status,
+                qualified=bool(n_cells > 0 and n_conf == 0),
+                confirmed_nonempty=bool(len(conf) > 0),
+                confirmed_n_compatible=int(len(conf)),
+                confirmed_compatible_betas=_betastr(sorted(conf)),
+                confirmed_beta0=has(0.0), confirmed_small_positive=bool(any(has(x) for x in SP_BETAS)),
+                confirmed_beta1=has(1.0))
+
+
+def _confirm_free_summary(grid, cf_rows):
+    """Two-sided confirmation-adjusted free-scatter cell count and conflict summary."""
+    prim = set((round(float(r["beta"]), 12), round(float(r["sigma"]), 12))
+               for _, r in grid[grid["calibrated_compatible"].astype(bool)].iterrows())
+    if cf_rows is not None and len(cf_rows):
+        cf = cf_rows.copy()
+    else:
+        cf = pd.DataFrame(columns=["beta", "sigma", "primary_compatible", "confirm_compatible", "confirmation_conflict"])
+    conf = set(prim); n_c2i = 0; n_i2c = 0
+    for _, cr in cf.iterrows():
+        k = (round(float(cr["beta"]), 12), round(float(cr["sigma"]), 12))
+        is_conf = bool(cr["confirmation_conflict"]); pc = bool(cr["primary_compatible"]); cc = bool(cr["confirm_compatible"])
+        if is_conf:
+            if pc and not cc: n_c2i += 1
+            elif (not pc) and cc: n_i2c += 1
+        if cc: conf.add(k)
+        else: conf.discard(k)
+    n_cells = int(len(cf)); n_conf = int(cf["confirmation_conflict"].sum()) if n_cells else 0
+    if n_cells == 0: status = "unconfirmed_no_draws"
+    elif n_conf > 0: status = "boundary_conflict"
+    else: status = "confirmed_no_conflict"
+    return dict(n_cells=n_cells, n_conflicts=n_conf, n_c2i=n_c2i, n_i2c=n_i2c,
+                confirmed_n_cells=int(len(conf)), confirmed_nonempty=bool(len(conf) > 0),
+                status=status, qualified=bool(n_cells > 0 and n_conf == 0))
+
+
 def build_deletion_outputs(del_df, base_df, stage3_grid, conf_df):
     rows = []; stab = []
     for d in design_defs():
@@ -762,16 +834,44 @@ def build_deletion_outputs(del_df, base_df, stage3_grid, conf_df):
         # Explicit qualification of free-scatter projection endpoints using all confirmed
         # non-reference-sigma cells (post-audit supplemental confirmation).
         cf_comp = pd.concat([cf, cfb], ignore_index=True) if len(cf) + len(cfb) else pd.DataFrame(columns=["sigma", "confirmation_conflict"])
+        ref_sigs = (SIGMA_POOL, SIGMA_LEG, SIGMA_CUR)
+        if len(cf):
+            free_del = cf[~cf["sigma"].map(lambda x: any(abs(float(x) - rs) <= 1e-12 for rs in ref_sigs))]
+        else:
+            free_del = cf
+        if len(cfb):
+            free_base = cfb[~cfb["sigma"].map(lambda x: any(abs(float(x) - rs) <= 1e-12 for rs in ref_sigs))]
+        else:
+            free_base = cfb
         if len(cf_comp):
-            is_ref = cf_comp["sigma"].map(lambda x: any(abs(float(x) - rs) <= 1e-12 for rs in (SIGMA_POOL, SIGMA_LEG, SIGMA_CUR)))
+            is_ref = cf_comp["sigma"].map(lambda x: any(abs(float(x) - rs) <= 1e-12 for rs in ref_sigs))
             free_cf = cf_comp[~is_ref]
         else:
             free_cf = cf_comp
+        di["n_deletion_free_scatter_confirmed_cells"] = int(len(free_del))
+        di["n_deletion_free_scatter_confirmation_conflicts"] = int(free_del["confirmation_conflict"].sum()) if len(free_del) else 0
+        di["deletion_free_scatter_boundary_conflict"] = bool(len(free_del) and free_del["confirmation_conflict"].any())
+        di["n_baseline_free_scatter_confirmed_cells"] = int(len(free_base))
+        di["n_baseline_free_scatter_confirmation_conflicts"] = int(free_base["confirmation_conflict"].sum()) if len(free_base) else 0
+        di["baseline_free_scatter_boundary_conflict"] = bool(len(free_base) and free_base["confirmation_conflict"].any())
         di["n_free_scatter_confirmed_cells"] = int(len(free_cf))
         di["n_free_scatter_confirmation_conflicts"] = int(free_cf["confirmation_conflict"].sum()) if len(free_cf) else 0
         di["free_scatter_boundary_conflict"] = bool(len(free_cf) and free_cf["confirmation_conflict"].any())
         di["projection_status"] = ("boundary_conflict" if di["free_scatter_boundary_conflict"]
                                    else "no_boundary_conflict_in_confirmed_window")
+        # Confirmation-adjusted fixed pooled region (two-sided overrides; unconfirmed cells keep primary)
+        del_fcs = _confirm_fixed_summary(dg, SIGMA_POOL, cf)
+        base_fcs = _confirm_fixed_summary(bg, SIGMA_POOL, cfb)
+        di["del_confirmed_fixed_pooled_compatible_betas"] = del_fcs["confirmed_compatible_betas"]
+        di["del_confirmed_fixed_pooled_n_compatible"] = int(del_fcs["confirmed_n_compatible"])
+        di["del_confirmed_fixed_pooled_nonempty"] = bool(del_fcs["confirmed_nonempty"])
+        di["base_confirmed_fixed_pooled_compatible_betas"] = base_fcs["confirmed_compatible_betas"]
+        di["base_confirmed_fixed_pooled_n_compatible"] = int(base_fcs["confirmed_n_compatible"])
+        di["base_confirmed_fixed_pooled_nonempty"] = bool(base_fcs["confirmed_nonempty"])
+        di["confirmed_fixed_pooled_emptiness_changed"] = bool(del_fcs["confirmed_nonempty"] != base_fcs["confirmed_nonempty"])
+        di["confirmed_fixed_pooled_compatible_set_changed"] = bool(del_fcs["confirmed_compatible_betas"] != base_fcs["confirmed_compatible_betas"])
+        di["del_fixed_pooled_confirmation_status"] = del_fcs["status"]
+        di["base_fixed_pooled_confirmation_status"] = base_fcs["status"]
         if di["confirmation_conflict"]:
             scls = "simulation_limited_or_unresolved"
         elif di["key_changed_primary"]:
@@ -799,8 +899,24 @@ def build_deletion_outputs(del_df, base_df, stage3_grid, conf_df):
                   n_baseline_confirmation_conflicts=di["n_baseline_confirmation_conflicts"],
                   n_free_scatter_confirmed_cells=di["n_free_scatter_confirmed_cells"],
                   n_free_scatter_confirmation_conflicts=di["n_free_scatter_confirmation_conflicts"],
+                  n_deletion_free_scatter_confirmed_cells=di["n_deletion_free_scatter_confirmed_cells"],
+                  n_deletion_free_scatter_confirmation_conflicts=di["n_deletion_free_scatter_confirmation_conflicts"],
+                  n_baseline_free_scatter_confirmed_cells=di["n_baseline_free_scatter_confirmed_cells"],
+                  n_baseline_free_scatter_confirmation_conflicts=di["n_baseline_free_scatter_confirmation_conflicts"],
+                  deletion_free_scatter_boundary_conflict=di["deletion_free_scatter_boundary_conflict"],
+                  baseline_free_scatter_boundary_conflict=di["baseline_free_scatter_boundary_conflict"],
                   free_scatter_boundary_conflict=di["free_scatter_boundary_conflict"],
                   projection_status=di["projection_status"],
+                  del_confirmed_fixed_pooled_compatible_betas=di["del_confirmed_fixed_pooled_compatible_betas"],
+                  del_confirmed_fixed_pooled_n_compatible=di["del_confirmed_fixed_pooled_n_compatible"],
+                  del_confirmed_fixed_pooled_nonempty=di["del_confirmed_fixed_pooled_nonempty"],
+                  base_confirmed_fixed_pooled_compatible_betas=di["base_confirmed_fixed_pooled_compatible_betas"],
+                  base_confirmed_fixed_pooled_n_compatible=di["base_confirmed_fixed_pooled_n_compatible"],
+                  base_confirmed_fixed_pooled_nonempty=di["base_confirmed_fixed_pooled_nonempty"],
+                  confirmed_fixed_pooled_emptiness_changed=di["confirmed_fixed_pooled_emptiness_changed"],
+                  confirmed_fixed_pooled_compatible_set_changed=di["confirmed_fixed_pooled_compatible_set_changed"],
+                  del_fixed_pooled_confirmation_status=di["del_fixed_pooled_confirmation_status"],
+                  base_fixed_pooled_confirmation_status=di["base_fixed_pooled_confirmation_status"],
                   del_fixed_pooled_key=di["del_fixed_pooled_key"], base_fixed_pooled_key=di["base_fixed_pooled_key"],
                   del_fixed_pooled_beta_set=dg_fixed["pooled"]["compatible_betas"],
                   base_fixed_pooled_beta_set=bg_fixed["pooled"]["compatible_betas"],
@@ -812,7 +928,7 @@ def build_deletion_outputs(del_df, base_df, stage3_grid, conf_df):
     return pd.DataFrame(rows), pd.DataFrame(stab)
 
 
-def build_reconciliation(del_df, base_df, stage3_grid, regs):
+def build_reconciliation(del_df, base_df, stage3_grid, regs, conf_df):
     old = pd.read_csv(ROOT / "analysis/plateau_joint_calibration_stage3/stage3_influence_loo.tsv", sep="\t")
     rows = []
     for _, r in old.iterrows():
@@ -860,6 +976,14 @@ def build_reconciliation(del_df, base_df, stage3_grid, regs):
                 rclass = "no_candidate_flip_projection_changed"
             else:
                 rclass = "no_candidate_flip_no_region_change"
+        base_key_rec = f"baseline_matched|{r['mask']}|{r['threshold']}"
+        if len(conf_df):
+            cfd_cand = conf_df[(conf_df["dataset_key"].astype(str) == did) & (conf_df["beta"].round(12) == round(beta, 12)) &
+                               (np.isclose(conf_df["sigma"].astype(float), SIGMA_POOL, atol=1e-9))]
+            cfb_cand = conf_df[(conf_df["dataset_key"].astype(str) == base_key_rec) & (conf_df["beta"].round(12) == round(beta, 12)) &
+                               (np.isclose(conf_df["sigma"].astype(float), SIGMA_POOL, atol=1e-9))]
+        else:
+            cfd_cand = pd.DataFrame(); cfb_cand = pd.DataFrame()
         rows.append(dict(
             design_id=did, mask=r["mask"], threshold=r["threshold"], omitted_species=r["omitted_species"],
             candidate_beta=beta, candidate_sigma=float(SIGMA_POOL),
@@ -891,6 +1015,14 @@ def build_reconciliation(del_df, base_df, stage3_grid, regs):
             deletion_confirmation_conflict=bool(rg["deletion_confirmation_conflict"]),
             baseline_confirmation_conflict=bool(rg["baseline_confirmation_conflict"]),
             comparison_confirmation_conflict=bool(rg["comparison_confirmation_conflict"]),
+            confirmed_fixed_pooled_emptiness_changed=bool(rg["confirmed_fixed_pooled_emptiness_changed"]),
+            del_confirmed_fixed_pooled_compatible_betas=str(rg["del_confirmed_fixed_pooled_compatible_betas"]),
+            base_confirmed_fixed_pooled_compatible_betas=str(rg["base_confirmed_fixed_pooled_compatible_betas"]),
+            del_confirmed_fixed_pooled_nonempty=bool(rg["del_confirmed_fixed_pooled_nonempty"]),
+            base_confirmed_fixed_pooled_nonempty=bool(rg["base_confirmed_fixed_pooled_nonempty"]),
+            deletion_confirm_compatible=(bool(cfd_cand["confirm_compatible"].iloc[0]) if len(cfd_cand) == 1 else np.nan),
+            matched_baseline_confirm_compatible=(bool(cfb_cand["confirm_compatible"].iloc[0]) if len(cfb_cand) == 1 else np.nan),
+            candidate_flip_persists_on_confirmation=(bool(bool(cfd_cand["confirm_compatible"].iloc[0]) != bool(cfb_cand["confirm_compatible"].iloc[0])) if (len(cfd_cand) == 1 and len(cfb_cand) == 1) else np.nan),
             stability_class=str(rg["stability_class"]),
             reconciliation_class=rclass,
             note="Reconciles Stage 3 fixed-candidate LOO with Stage 4 matched-innovation full region rescan and explicit region/projection changes; candidate and region changes reported separately; differences reconciled, not hidden"))
@@ -907,36 +1039,13 @@ def build_mask_reference_outputs(base_df, conf_df):
         fm = free_by_group[(mask, th)]
         bkey = f"baseline_matched|{mask}|{th}"
         bconf = conf_df[conf_df["dataset_key"] == bkey] if len(conf_df) else pd.DataFrame()
-        comp_all = g[g["calibrated_compatible"].astype(bool)][["beta", "sigma"]].copy()
-        if len(bconf):
-            comp_m = comp_all.assign(_b=comp_all["beta"].round(12), _s=comp_all["sigma"].round(12)).merge(
-                bconf.assign(_b=bconf["beta"].round(12), _s=bconf["sigma"].round(12))[
-                    ["_b", "_s", "confirmation_conflict"]], on=["_b", "_s"], how="left")
-            comp_m["confirmation_conflict"] = comp_m["confirmation_conflict"].fillna(False).astype(bool)
-        else:
-            comp_m = comp_all.assign(confirmation_conflict=False)
-        free_n_conf = int(comp_m["confirmation_conflict"].sum()) if len(comp_m) else 0
-        free_boundary_conflict = bool(free_n_conf > 0)
+        free_cs = _confirm_free_summary(g, bconf)
         for sigma in sorted(g["sigma"].unique()):
             gm = _fixed_metrics(g, float(sigma))
+            fcs = _confirm_fixed_summary(g, float(sigma), bconf)
             role = ("pooled" if abs(float(sigma) - SIGMA_POOL) <= 1e-12 else
                     ("legacy_only" if abs(float(sigma) - SIGMA_LEG) <= 1e-12 else
                      ("current_only" if abs(float(sigma) - SIGMA_CUR) <= 1e-12 else "other")))
-            # fixed-compatible confirmation status at this sigma
-            comp_sig = g[np.isclose(g["sigma"].astype(float), float(sigma), atol=1e-9) &
-                         g["calibrated_compatible"].astype(bool)][["beta"]].copy()
-            if len(comp_sig) and len(bconf):
-                cf_sig = bconf[np.isclose(bconf["sigma"].astype(float), float(sigma), atol=1e-9)]
-                if len(cf_sig):
-                    mm = comp_sig.assign(_b=comp_sig["beta"].round(12)).merge(
-                        cf_sig.assign(_b=cf_sig["beta"].round(12))[["_b", "confirmation_conflict"]],
-                        on="_b", how="left")
-                    mm["confirmation_conflict"] = mm["confirmation_conflict"].fillna(False).astype(bool)
-                    f_n_conf = int(mm["confirmation_conflict"].sum())
-                else:
-                    f_n_conf = 0
-            else:
-                f_n_conf = 0
             row = dict(mask=mask, threshold=th, sigma=float(sigma), sigma_role=role,
                        is_common_absolute=bool(any(abs(float(sigma) - x) <= 1e-12 for x in COMMON_ABS)))
             for k, v in gm.items():
@@ -944,14 +1053,37 @@ def build_mask_reference_outputs(base_df, conf_df):
             for k, v in fm.items():
                 row[f"free_{k}"] = v
             row["fixed_key"] = "|".join(str(bool(x)) for x in _key8(gm, fm))
-            row["fixed_compatible_confirmation_conflict"] = bool(f_n_conf > 0)
-            row["fixed_region_confirmation_qualified"] = bool(f_n_conf == 0)
-            row["n_fixed_compatible_conflict_cells"] = int(f_n_conf)
-            row["free_scatter_compatible_confirmation_conflict"] = bool(free_boundary_conflict)
-            row["free_scatter_projection_confirmation_qualified"] = bool(not free_boundary_conflict)
-            row["n_free_scatter_compatible_conflict_cells"] = int(free_n_conf)
-            row["free_scatter_projection_status"] = ("boundary_conflict" if free_boundary_conflict
-                                                      else "no_boundary_conflict_in_confirmed_window")
+            # Two-sided, draw-aware fixed region confirmation fields
+            row["fixed_confirmed_compatible_betas"] = fcs["confirmed_compatible_betas"]
+            row["fixed_confirmed_n_compatible"] = int(fcs["confirmed_n_compatible"])
+            row["fixed_confirmed_nonempty"] = bool(fcs["confirmed_nonempty"])
+            row["fixed_confirmed_beta0"] = bool(fcs["confirmed_beta0"])
+            row["fixed_confirmed_small_positive"] = bool(fcs["confirmed_small_positive"])
+            row["fixed_confirmed_beta1"] = bool(fcs["confirmed_beta1"])
+            row["n_fixed_confirmation_cells"] = int(fcs["n_cells"])
+            row["n_fixed_confirmation_conflicts"] = int(fcs["n_conflicts"])
+            row["n_fixed_conflict_cells_compat_to_incompat"] = int(fcs["n_c2i"])
+            row["n_fixed_conflict_cells_incompat_to_compat"] = int(fcs["n_i2c"])
+            row["n_fixed_compatible_conflict_cells"] = int(fcs["n_c2i"])
+            row["fixed_compatible_confirmation_conflict"] = bool(fcs["n_c2i"] > 0)
+            row["fixed_incompatible_confirmation_conflict"] = bool(fcs["n_i2c"] > 0)
+            row["fixed_any_confirmation_conflict"] = bool(fcs["n_conflicts"] > 0)
+            row["fixed_region_confirmation_qualified"] = bool(fcs["qualified"])
+            row["fixed_region_confirmation_status"] = str(fcs["status"])
+            # Two-sided, draw-aware free-scatter confirmation fields
+            row["free_scatter_confirmed_n_compatible"] = int(free_cs["confirmed_n_cells"])
+            row["free_scatter_confirmed_nonempty"] = bool(free_cs["confirmed_nonempty"])
+            row["n_free_scatter_confirmation_cells"] = int(free_cs["n_cells"])
+            row["n_free_scatter_confirmation_conflicts"] = int(free_cs["n_conflicts"])
+            row["n_free_scatter_conflict_cells_compat_to_incompat"] = int(free_cs["n_c2i"])
+            row["n_free_scatter_conflict_cells_incompat_to_compat"] = int(free_cs["n_i2c"])
+            row["n_free_scatter_compatible_conflict_cells"] = int(free_cs["n_c2i"])
+            row["free_scatter_compatible_confirmation_conflict"] = bool(free_cs["n_c2i"] > 0)
+            row["free_scatter_incompatible_confirmation_conflict"] = bool(free_cs["n_i2c"] > 0)
+            row["free_scatter_any_confirmation_conflict"] = bool(free_cs["n_conflicts"] > 0)
+            row["free_scatter_projection_confirmation_qualified"] = bool(free_cs["qualified"])
+            row["free_scatter_region_confirmation_qualified"] = bool(free_cs["qualified"])
+            row["free_scatter_projection_status"] = str(free_cs["status"])
             summary_rows.append(row)
     summ = pd.DataFrame(summary_rows)
     assert len(summ) == 4 * len(SIGMA_GRID)
@@ -1375,15 +1507,21 @@ def main():
     conf.to_csv(OUT / "stage4_boundary_confirmation.tsv", sep="\t", index=False)
     csum = dict(n_confirmation_rows=int(len(conf)), n_conflicts=int(conf["confirmation_conflict"].sum()),
                 n_key_beta_rows=int(conf["trigger_key_beta"].sum()), n_boundary_rows=int(conf["trigger_boundary"].sum()),
+                n_key_beta_reference_rows=int(conf["trigger_key_beta_reference"].sum()),
+                n_sigma_reference_rows=int(conf["trigger_sigma_reference"].sum()),
+                conflicts_by_family=conf.groupby("family")["confirmation_conflict"].sum().astype(int).to_dict(),
+                rows_by_family=conf.groupby("family").size().astype(int).to_dict(),
+                conflicts_by_sigma_role=conf.groupby("sigma_role")["confirmation_conflict"].sum().astype(int).to_dict(),
+                rows_by_sigma_role=conf.groupby("sigma_role").size().astype(int).to_dict(),
                 B_cal=B_CONF, B_test=B_CONF_TEST, conflict_datasets=sorted(conf.loc[conf["confirmation_conflict"], "dataset_key"].astype(str).unique().tolist()),
-                note="Independent fresh innovations at frozen B_cal=B_test=4000; conflicts propagated to simulation_limited_or_unresolved")
+                note="Independent fresh innovations at frozen B_cal=B_test=4000; all boundary-window cells across full sigma grid plus reference key-beta and prior LOO cells; sigma_role uses other for non-reference sigmas; two-sided conflicts propagated")
     (OUT / "stage4_boundary_confirmation_summary.json").write_text(json.dumps(csum, indent=2) + "\n")
     val.to_csv(OUT / "stage4_calibration_validation.tsv", sep="\t", index=False)
     # Region and attribution tables
     regs, stab = build_deletion_outputs(del_df, bmatch, stage3_grid, conf)
     regs.to_csv(OUT / "stage4_deletion_regions.tsv", sep="\t", index=False)
     stab.to_csv(OUT / "stage4_deletion_stability.tsv", sep="\t", index=False)
-    rec = build_reconciliation(del_df, bmatch, stage3_grid, regs)
+    rec = build_reconciliation(del_df, bmatch, stage3_grid, regs, conf)
     rec.to_csv(OUT / "stage4_deletion_reconciliation.tsv", sep="\t", index=False)
     summ, cal, common = build_mask_reference_outputs(bmatch, conf)
     summ.to_csv(OUT / "stage4_mask_reference_summary.tsv", sep="\t", index=False)
@@ -1415,6 +1553,16 @@ def main():
         validation_failed_cells=val[~val["size_tolerance_pass"].astype(bool)][
             ["dataset_key", "family", "true_beta", "true_sigma", "rejection_rate_calibrated", "mcse_calibrated"]].to_dict("records"),
         n_priority_rows=int(len(prio)),
+        n_old_flips_confirmed_persist=int(rec["candidate_flip_persists_on_confirmation"].fillna(False).astype(bool).sum()),
+        n_primary_fixed_pooled_emptiness_changes=int((regs["del_fixed_pooled_nonempty"].astype(bool) != regs["base_fixed_pooled_nonempty"].astype(bool)).sum()),
+        n_confirmed_fixed_pooled_emptiness_changes=int(regs["confirmed_fixed_pooled_emptiness_changed"].astype(bool).sum()),
+        n_current_full_primary_region_gains=int(((regs["mask"] == "current_paf_matched") & (regs["threshold"] == "Nc>=1e9") &
+                                                  regs["del_fixed_pooled_nonempty"].astype(bool) & (~regs["base_fixed_pooled_nonempty"].astype(bool))).sum()),
+        n_current_full_gains_confirmed_empty=int(((regs["mask"] == "current_paf_matched") & (regs["threshold"] == "Nc>=1e9") &
+                                                   regs["del_fixed_pooled_nonempty"].astype(bool) & (~regs["base_fixed_pooled_nonempty"].astype(bool)) &
+                                                   (~regs["del_confirmed_fixed_pooled_nonempty"].astype(bool))).sum()),
+        n_deletion_free_scatter_conflicts_min=int(regs["n_deletion_free_scatter_confirmation_conflicts"].min()),
+        n_deletion_free_scatter_conflicts_max=int(regs["n_deletion_free_scatter_confirmation_conflicts"].max()),
         n_sigma_values=len(SIGMA_GRID), sigma_ref_pooled=float(SIGMA_POOL), rho_mask=float(data["rho"]), X0=float(data["X0"]),
         passes=dict(
             input_alignment=bool(len(FULL_SPECIES) == 9 and len(NESTED_SPECIES) == 5),

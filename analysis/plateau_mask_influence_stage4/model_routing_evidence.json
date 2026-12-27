@@ -31,17 +31,17 @@
       "availability_evidence": "`pi --list-models glm` shows lunaroute/glm-5.3; no zai/glm-5.4 model listed in configured provider catalogs",
       "invocation": {
         "command": "pi --provider lunaroute --model glm-5.3 --thinking off --print --no-session --tools read --approve \"You are the Stage 4 writing worker...\"",
-        "timestamp_utc": "2026-12-27T11:51:48.955294Z",
+        "timestamp_utc": "2026-12-27T12:16:19.086777Z",
         "exit_code": 0,
         "tools": [
           "read"
         ],
         "review_artifact": "analysis/plateau_mask_influence_stage4/writing_worker_review.md",
-        "review_artifact_sha256": "abefb474602a73a12b56d178a0f81a4c95b15a0006350bde2d9c1c89986fe4fc",
-        "report_sha256": "d58527a3433c61f4357eddd3eb37a7c581b546b6661a02835e89bd8042d158df",
-        "worker_response_summary": "NO ISSUES after verifying supplemental confirmation (2749 rows/395 conflicts), 28/28 simulation-limited stability, region-aware 56-row reconciliation, separated fixed/free attribution (nested legacy/current H_localized; free rows simulation-limited; 32 paths), 0/144 obsvar flips, 359/360 inclusive validation with one genuine failure, all-tier-2 priority, tie diagnostics and strict evidence hash-path checks."
+        "review_artifact_sha256": "80f024ccd03b12c596e4d4b09ddc8ef356071dc3d47f6a070de5dfc5f1e70873",
+        "report_sha256": "3160ea9b24e40b95da1a9f3a521726e81b2b157c656f7da9fe586394ad2918e8",
+        "worker_response_summary": "NO ISSUES after verifying corrected confirmation sigma_role labels, two-sided draw-aware region statuses, decision-specific deletion confirmation outcomes and conflict ranges, separated fixed/free attribution, inclusive 359/360 validation, priority ordering, tie diagnostics and strict evidence paths."
       }
     }
   },
-  "notes": "Post-audit supplemental confirmation and attribution separation reviewed; protected files untouched."
+  "notes": "Latest post-audit corrections reviewed; protected files untouched."
 }

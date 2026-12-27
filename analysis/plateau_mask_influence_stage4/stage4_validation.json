@@ -40,6 +40,13 @@
     }
   ],
   "n_priority_rows": 28,
+  "n_old_flips_confirmed_persist": 13,
+  "n_primary_fixed_pooled_emptiness_changes": 8,
+  "n_confirmed_fixed_pooled_emptiness_changes": 3,
+  "n_current_full_primary_region_gains": 6,
+  "n_current_full_gains_confirmed_empty": 5,
+  "n_deletion_free_scatter_conflicts_min": 2,
+  "n_deletion_free_scatter_conflicts_max": 22,
   "n_sigma_values": 26,
   "sigma_ref_pooled": 0.2853971243341575,
   "rho_mask": 0.9837847376902923,
