@@ -308,6 +308,8 @@ def main():
         assert _close(rr["mean_log10_H"], np.mean(np.log10(sub["H"])))
         assert _close(rr["X_mean"], np.mean(sub["X"]))
         assert _close(rr["X_min"], np.min(sub["X"])); assert _close(rr["X_max"], np.max(sub["X"]))
+        assert _close(rr["mean_log10_mu_clade"], np.mean(sub["log10_mu"]))
+        assert _close(rr["median_log10_mu_clade"], np.median(sub["log10_mu"]))
         assert _close(rr["residual_sd_to_sigma_ref"], st["residual_sd"] / sigref, rtol=1e-9)
         assert _close(rr["log10_H_sd_to_sigma_ref"], np.std(np.log10(sub["H"]), ddof=1) / sigref, rtol=1e-9)
         assert _close(rr["absolute_H_sd_to_sigma_ref"], np.std(sub["H"], ddof=1) / sigref, rtol=1e-9)
@@ -375,7 +377,23 @@ def main():
                 _v = float(rr[f"sim_{s}_{_q}_mcse"])
                 assert np.isnan(_v) or _v >= 0
         assert bool(rr["joint_compatible"]) == all(bool(rr[f"sim_{s}_inside95"]) for s in CORE_STATS)
-        assert _close(rr["joint_mcse_approx"], max(float(rr[f"sim_{s}_mcse_p_two"]) for s in CORE_STATS), atol=1e-12)
+        assert _close(rr["max_marginal_mcse_p_two"], max(float(rr[f"sim_{s}_mcse_p_two"]) for s in CORE_STATS), atol=1e-12)
+        _margins = []
+        for _s in CORE_STATS:
+            _lo = float(rr[f"sim_{_s}_q025"]); _hi = float(rr[f"sim_{_s}_q975"]); _o = float(rr[f"obs_{_s}"])
+            _lom = float(rr[f"sim_{_s}_q025_mcse"]); _him = float(rr[f"sim_{_s}_q975_mcse"])
+            if _o < _lo:
+                _m = (_o - _lo) / _lom if np.isfinite(_lom) and _lom > 0 else np.nan
+            elif _o > _hi:
+                _m = (_hi - _o) / _him if np.isfinite(_him) and _him > 0 else np.nan
+            else:
+                _m1 = (_o - _lo) / _lom if np.isfinite(_lom) and _lom > 0 else np.inf
+                _m2 = (_hi - _o) / _him if np.isfinite(_him) and _him > 0 else np.inf
+                _m = min(_m1, _m2)
+            _margins.append(_m)
+        if np.isfinite(_margins).any():
+            assert _close(rr["min_interval_margin_endpoint_mcse"], np.nanmin(_margins), atol=1e-12)
+            assert str(rr["min_interval_margin_stat"]) == CORE_STATS[int(np.nanargmin(_margins))]
         assert 0 <= float(rr["sim_slope_ols_p_low"]) <= 1 and 0 <= float(rr["sim_slope_ols_p_high"]) <= 1
     # observed values in compatibility table match baseline observed recomputation
     for keys, g0 in comp[comp["mutation_scenario"] == "baseline"].groupby(["mask", "threshold", "beta"]):
@@ -446,6 +464,7 @@ def main():
         gth = draws[draws["threshold"] == th]
         assert gth["census_draw_seed"].nunique() == 1
         assert gth["census_draw_digest"].nunique() == 1
+        assert gth["interval_species"].nunique() == 1
         for b in (0.0, 1.0):
             gb = gth[gth["beta"] == b]
             assert set(gb["mask"]) == {"legacy_primary", "current_paf_matched"}
@@ -477,6 +496,10 @@ def main():
                 assert _close(rr["residual_sd_beta"], np.median(resids), atol=1e-12)
                 assert _close(rr["residual_sd_q025"], np.quantile(resids, 0.025), atol=1e-12)
                 assert _close(rr["residual_sd_q975"], np.quantile(resids, 0.975), atol=1e-12)
+    # Both nested thresholds must reuse the same interval-species draws.
+    assert draws["census_draw_seed"].nunique() == 1
+    assert draws["census_draw_digest"].nunique() == 1
+    assert draws["interval_species"].nunique() == 1
     # Technical sensitivity recomputation.
     tech = pd.read_csv(OUT / "stage2_technical_sensitivity.tsv", sep="\t")
     assert (tech["analysis"] == "leave_one_high_species_out").sum() == 2 * (9 + 5) * 2
@@ -577,6 +600,7 @@ write.table(do.call(rbind,out), args[3], sep="\\t", row.names=FALSE, quote=FALSE
     # diagnostics and validation json
     diag = pd.read_csv(OUT / "stage2_simulation_diagnostics.tsv", sep="\t")
     assert len(diag) == 2 * 2 * 7 * 2
+    assert {"max_marginal_mcse_p_two", "min_interval_margin_endpoint_mcse"}.issubset(diag.columns)
     vj = json.loads((OUT / "stage2_validation.json").read_text())
     assert all(vj["passes"].values())
     # Independent replay of simulation and validation results (no reliance on stored quantiles).

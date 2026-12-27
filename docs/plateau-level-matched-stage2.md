@@ -9,6 +9,17 @@ confirmation. Lower-census reference: 63 paired Birds/Fish species with
 `1e7<=Nc<1e9`, used only to estimate residual scatter, never high-census
 scatter. `X0=10.470522` (median log10 Nc of high-primary species).
 
+**Operator rationale carried forward.** High-census tightness is not weak
+evidence to be dismissed by species count alone: one sampled diploid genome
+across many loci samples an enormous number of local genealogical trajectories,
+so within-species heterozygosity precision can be high while species-level
+replication is necessarily small (few species can each dominate biomass).
+Genomic windows are not independent evolutionary replicates, and the previously
+inspected `Nc>=1e9` and nested `Nc>=1e10` subsets are exploratory rather than
+new independent confirmation. The analysis therefore tests concentration
+directly with a level-matched generative model and states where independent
+recombination/demography calibration is missing.
+
 ## Model and frozen statistics
 
 Transform: `H=pi_total`, `theta=H/(1-4H/3)`, `Y=log10(theta/4)`,
@@ -87,18 +98,34 @@ compensation (beta=0) in the nested `Nc>=1e10` cohort at low scatter. The
 joint grid is non-identifiable for a unique beta or scatter; beta=1 rejection
 is much stronger than discrimination among low-beta values.
 
+## Observed versus simulated core statistics (baseline, primary scatter, zero observation mode)
+
+Values are observed [simulation q025, q50, q975] from
+`stage2_model_compatibility.tsv` at `sigma_ref` and baseline mutation:
+
+| mask / threshold / beta | OLS slope | residual SD | log10 H SD | absolute H SD | T_edge |
+|---|---|---|---|---|---|
+| legacy >=1e9 / 0 | 0.1021 [-0.1255, -0.0002, 0.1310] | 0.2147 [0.1482, 0.2740, 0.4204] | 0.1329 [0.1569, 0.2899, 0.4422] | 0.0029 [0.0034, 0.0073, 0.0172] | 0.0320 [-1.6813, -0.6018, -0.0752] |
+| current >=1e9 / 0 | 0.1015 [-0.1255, -0.0004, 0.1309] | 0.2154 [0.1458, 0.2744, 0.4206] | 0.1252 [0.1578, 0.2909, 0.4466] | 0.0028 [0.0036, 0.0078, 0.0181] | 0.1288 [-1.6728, -0.5985, -0.0691] |
+| legacy >=1e10 / 0 | 0.0560 [-0.2828, -0.0021, 0.2879] | 0.1003 [0.0958, 0.2611, 0.4719] | 0.0988 [0.0944, 0.2573, 0.4620] | 0.0026 [0.0024, 0.0069, 0.0179] | 0.1637 [-1.0462, -0.4034, 0.1542] |
+| current >=1e10 / 0 | 0.0422 [-0.2840, -0.0025, 0.2872] | 0.0816 [0.0960, 0.2615, 0.4728] | 0.0804 [0.0946, 0.2568, 0.4629] | 0.0022 [0.0026, 0.0074, 0.0191] | 0.2317 [-1.0524, -0.4075, 0.1571] |
+| legacy >=1e9 / 1 | 0.1021 [0.8745, 0.9998, 1.1310] | 1.3779 [0.1482, 0.2740, 0.4204] | 0.1329 [1.1964, 1.3464, 1.4963] | 0.0029 [0.1266, 0.1862, 0.2316] | 0.0320 [-4.7299, -3.4092, -2.2164] |
+| current >=1e9 / 1 | 0.1015 [0.8745, 0.9996, 1.1309] | 1.3790 [0.1458, 0.2744, 0.4206] | 0.1252 [1.1910, 1.3420, 1.4876] | 0.0028 [0.1304, 0.1896, 0.2348] | 0.1288 [-4.6392, -3.3575, -2.1969] |
+| legacy >=1e10 / 1 | 0.0560 [0.7172, 0.9979, 1.2879] | 0.9267 [0.0958, 0.2611, 0.4719] | 0.0988 [0.7163, 0.9732, 1.2246] | 0.0026 [0.0239, 0.0569, 0.1344] | 0.1637 [-2.9831, -1.8760, -0.9627] |
+| current >=1e10 / 1 | 0.0422 [0.7160, 0.9975, 1.2872] | 0.9390 [0.0960, 0.2615, 0.4728] | 0.0804 [0.7162, 0.9714, 1.2255] | 0.0022 [0.0257, 0.0594, 0.1384] | 0.2317 [-2.9557, -1.8627, -0.9622] |
+
 ## Sensitivity analyses
 
 **Mutation calibration.** All high-census values use bird/fish clade calibration
 only (no mammal/reptile rates). Across the seven mutation scenarios, beta=1
 OLS slope ranges 0.0733--0.1309 (legacy `Nc>=1e9`) and 0.0727--0.1303 (current
-`Nc>=1e9`); beta=1 residual SD ranges 1.3411--1.4185 legacy and 1.3429--1.4185
+`Nc>=1e9`); beta=1 residual SD ranges 1.3411--1.4180 legacy and 1.3429--1.4185
 current. The all-fish `Nc>=1e10` subset is unchanged by common fish/bird shifts
 (common shifts absorbed by the shared location); beta=1 residual remains
 0.926703 legacy / 0.939029 current. No mutation scenario makes beta=1 jointly
 compatible.
 
-**Observed transformed levels and reference ratios.** The observed table reports mean/median Y_adj, mean log10 H, mean/min/max X and residual/log-spread/absolute-spread-to-sigma_ref ratios alongside slope and scatter diagnostics. **Observation uncertainty.** Mean Stage 1 `log10_var_total` proxy is 0.002533
+**Observed transformed levels and reference ratios.** The observed table reports mean/median Y_adj, mean/median log10(mu_clade), mean log10 H, mean/min/max X and residual/log-spread/absolute-spread-to-sigma_ref ratios alongside slope and scatter diagnostics. **Observation uncertainty.** Mean Stage 1 `log10_var_total` proxy is 0.002533
 legacy / 0.001825 current (`Nc>=1e9`) and 0.001719/0.000752 (`Nc>=1e10`).
 Subtracting mean observation variance changes beta=0 residual SD from 0.214685
 to 0.208702 legacy and 0.215382 to 0.211103 current (`Nc>=1e9`); beta=1 changes
@@ -110,7 +137,7 @@ Endpoint substitution changes `Nc>=1e9` OLS slope from 0.102116 to 0.105637
 (low endpoint) / 0.098491 (high endpoint) legacy and from 0.101517 to 0.105131
 / 0.097800 current; beta=1 residual changes 1.377882 to 1.336268 / 1.423142
 legacy and 1.379002 to 1.337214 / 1.424443 current. Log-uniform interval draws
-give slope q025--q975 0.0993--0.1049 legacy / 0.0986--0.1042 current for
+give slope q025--q975 0.0993--0.1049 legacy / 0.0987--0.1044 current for
 `Nc>=1e9`; coverage is insufficient to extrapolate to all high taxa.
 
 **Phylogeny.** Named-tip phylogenetic independent contrasts on the minimum
@@ -148,6 +175,12 @@ mode (joint rule); residual-dispersion rejection alone at true beta=0.5 is
 0.686--0.713 for `Nc>=1e10` and 1.000 for `Nc>=1e9`. Monte Carlo
 tail-probability and quantile-endpoint uncertainty is recorded per cell
 (`mcse_*`, `q025_mcse`, `q975_mcse`); maximum validation MCSE is 0.01118.
+Simulation diagnostics distinguish the largest marginal MCSE
+(`max_marginal_mcse_p_two`) from joint-compatibility uncertainty and report
+`min_interval_margin_endpoint_mcse`; for nested legacy beta=0 at reference
+scatter, observed `upper_edge_T=0.163697` exceeds q975 `0.154163` by 1.004
+endpoint MCSE (q975 MCSE `0.009495`), so that edge incompatibility is marginal
+within simulation uncertainty rather than a precise joint-probability MCSE.
 Checks independently replay all 7,056 primary simulation cells (`B=5000`) and
 all 56 validation cells (`B=2000`) from source inputs and compare stored
 quantiles, tail probabilities, joint compatibility and validation rejection

@@ -241,6 +241,8 @@ def observed_table(frames, lower_ref_h, mut_scenarios, x0, sigma_ref, sigma_rows
                     mean_log10_H=float(np.mean(log10_H)),
                     mean_Y_adj=float(np.mean(Y_adj)), median_Y_adj=float(np.median(Y_adj)),
                     std_Y_adj=float(np.std(Y_adj, ddof=1)),
+                    mean_log10_mu_clade=float(np.mean(sub["log10_mu_clade"])),
+                    median_log10_mu_clade=float(np.median(sub["log10_mu_clade"])),
                     X_mean=float(np.mean(X)), X_min=float(np.min(X)), X_max=float(np.max(X)),
                     log10_H_sd=float(np.std(log10_H, ddof=1)),
                     absolute_H_sd=float(np.std(H, ddof=1)),
@@ -449,14 +451,34 @@ def run_model_simulation(frames, obs_df, X0, sigma_ref, sigma_rows, muts, mut_by
                                 sim_range_ratio_q975=float(np.nanquantile(rrange, 0.975)),
                             )
                             inside = []
+                            margins = []
+                            margin_stats = []
                             for stat in CORE_STATS:
                                 qs = _quantile_stats(stat_sim[stat], obs_vec[stat], B_MAIN)
                                 row[f"obs_{stat}"] = obs_vec[stat]
                                 for k, v in qs.items():
                                     row[f"sim_{stat}_{k}"] = v
                                 inside.append(qs["inside95"])
+                                lo_m = qs["q025_mcse"]; hi_m = qs["q975_mcse"]
+                                obs_s = obs_vec[stat]
+                                if obs_s < qs["q025"]:
+                                    marg = (obs_s - qs["q025"]) / lo_m if (np.isfinite(lo_m) and lo_m > 0) else np.nan
+                                elif obs_s > qs["q975"]:
+                                    marg = (qs["q975"] - obs_s) / hi_m if (np.isfinite(hi_m) and hi_m > 0) else np.nan
+                                else:
+                                    m1 = (obs_s - qs["q025"]) / lo_m if (np.isfinite(lo_m) and lo_m > 0) else np.inf
+                                    m2 = (qs["q975"] - obs_s) / hi_m if (np.isfinite(hi_m) and hi_m > 0) else np.inf
+                                    marg = min(m1, m2)
+                                margins.append(marg); margin_stats.append(stat)
                             row["joint_compatible"] = bool(all(inside))
-                            row["joint_mcse_approx"] = float(max(row[f"sim_{s}_mcse_p_two"] for s in CORE_STATS))
+                            row["max_marginal_mcse_p_two"] = float(max(row[f"sim_{s}_mcse_p_two"] for s in CORE_STATS))
+                            if len(margins) and np.isfinite(margins).any():
+                                j = int(np.nanargmin(margins))
+                                row["min_interval_margin_endpoint_mcse"] = float(margins[j])
+                                row["min_interval_margin_stat"] = margin_stats[j]
+                            else:
+                                row["min_interval_margin_endpoint_mcse"] = np.nan
+                                row["min_interval_margin_stat"] = ""
                             compat_rows.append(row)
                             if sr["is_primary"] and mut["name"] == "baseline":
                                 sim_store[(mask, th_name, float(beta), obs_mode)] = {
@@ -587,7 +609,7 @@ def census_interval_sensitivity(frames, lower_h, x0, sigma_ref):
         for th, name, flag in [(1e9, "Nc>=1e9", "high_1e9"), (1e10, "Nc>=1e10", "high_1e10")]:
             sub = d[d[flag]].sort_values("species").reset_index(drop=True)
             iv = sub[sub["has_census_interval"]].sort_values("species")
-            seed_census = int(SEED_MAIN + 9000 + (0 if th == 1e9 else 500))
+            seed_census = int(SEED_MAIN + 9000)
             iv_species = "|".join(iv["species"].astype(str))
             for scen in ("point", "low_endpoint", "high_endpoint", "log_midpoint"):
                 s = sub.copy()
@@ -902,7 +924,8 @@ def main():
     for keys, g in compat.groupby(["mask", "threshold", "mutation_scenario", "obs_mode"], sort=True):
         diag.append(dict(mask=keys[0], threshold=keys[1], mutation_scenario=keys[2], obs_mode=keys[3],
                          n_scenarios=len(g), B=g["B"].iloc[0],
-                         max_mcse_p_two=float(g["joint_mcse_approx"].max()),
+                         max_marginal_mcse_p_two=float(g["max_marginal_mcse_p_two"].max()),
+                         min_interval_margin_endpoint_mcse=float(g["min_interval_margin_endpoint_mcse"].min()) if g["min_interval_margin_endpoint_mcse"].notna().any() else np.nan,
                          n_joint_compatible=int(g["joint_compatible"].sum()),
                          n_beta1_compatible=int(g[(g["beta"] == 1.0) & g["joint_compatible"]].shape[0]),
                          note="Monte Carlo tail-probability uncertainty summary; B_main frozen"))
