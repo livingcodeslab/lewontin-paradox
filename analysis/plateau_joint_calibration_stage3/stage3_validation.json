@@ -9,7 +9,7 @@
   "X0": 10.470522211136528,
   "n_validation_rows": 180,
   "n_sensitivity_rows": 1344,
-  "n_pattern_rows": 66,
+  "n_pattern_rows": 81,
   "n_loo_rows": 56,
   "size_tolerance_pass": true,
   "passes": {

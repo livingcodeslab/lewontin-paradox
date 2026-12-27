@@ -2,61 +2,43 @@
   "goal": "my54jo54-bych19",
   "stage": 3,
   "frozen_protocol": "stage3_design.json (commit 28c14b6)",
-  "status": "transparent post-audit correction; frozen protocol retained unchanged",
+  "status": "transparent post-audit corrections; frozen protocol retained unchanged",
   "amendments": [
     {
       "item": "composite adequacy tail direction",
-      "frozen_statement": "original protocol described p=(1+#{profile_max_sim>=observed_max})/(B+1) as rejection; this is the wrong tail because poor composite fit corresponds to an unusually small profile maximum",
       "correction": "p_composite=(1+#{profile_max_sim<=observed_max})/(B+1); reject composite adequacy when p_composite<=0.05; outputs and checks use lower tail",
-      "reason": "auditor independent replay found current-full lower-tail p=0.0559 vs upper-tail 0.9451; original protocol text was erroneous"
+      "reason": "frozen protocol upper-tail expression was wrong; poor fit is a small profile maximum"
     },
     {
       "item": "faithful Stage 2 cohort-discrepancy simulation",
-      "cross_frozen_statement": "pattern scan originally used refined 19x24 Stage 3 grid and nested calibration fitted to observed nested level",
-      "correction": "faithful Stage 2 original rule scans the Stage 2 9x14 grid and calibrates nested quantiles conditionally on each simulated subset mean Y_adj level using level-grid interpolation of Stage 2-seeded B=5000 simulations; also reports audit-style observed-level nested calibration on the same 9x14 grid and the Stage 3 calibrated refined-grid rule",
-      "reason": "auditor demonstrated grid restriction changes beta=0 half-reference both-mask frequency from 1/500 to 12/500 and flagged observed-level nested calibration mismatch"
+      "correction": "restored Stage 2 original 9x14 grid; nested quantiles calibrate conditionally on each simulated subset mean Y_adj (level-grid interpolation from Stage 2-seeded B=5000 simulations); observed-level nested calibration retained only as audit-replay sensitivity; grid/rule decomposition added",
+      "reason": "auditor showed refined grid and observed-level nested calibration distorted the original discrepancy"
     },
     {
-      "item": "grid/rule attribution decomposition",
-      "correction": "added stage3_grid_rule_decomposition.tsv isolating Stage 2 9x14 vs refined grid, fixed vs free scatter, original vs calibrated rule",
-      "reason": "report previously attributed change too broadly to calibration and fixed scatter without isolating grid refinement"
+      "item": "prespecified calibrated refined-grid discrepancy comparison",
+      "correction": "restored stage3_calibrated_refined_grid for the five frozen protocol models using full-cohort calibration (full cohort location matches observed full level); full cohort has n_full_empty=0 in 500 draws for each frozen model and mask, so calibrated pattern=0 and nested scan is moot; checks replay and verify this",
+      "reason": "auditor confirmed the frozen protocol requires the calibrated comparison and found zero calibrated full-empty outcomes"
     },
     {
-      "item": "diagnostics and uncertainty",
-      "correction": "fixed n_high to 9/5 by threshold; added paired census interval endpoint calibration sensitivity and shared paired log-uniform draw uncertainty; added leave-one-out per-statistic component p and delta columns; added baseline repeat table and documented current-nested beta=0.1 p_omni 0.0362 vs 0.0530 decision sensitivity; documented all-five beta=1 component p ties at floor",
-      "reason": "auditor identified n_high error, unused census uncertainty, missing LOO deltas, omitted baseline repeat, and unsupported unique slope attribution at beta=1"
+      "item": "supported-model interpretation",
+      "correction": "exploratory supported-model sensitivity added for six models using seed 20270106; frozen five models are not all unsupported/high-scatter (beta=0,sigma=0.75sigma_ref is all-four-compatible with zero discrepancies); frequencies range from 0 to 0.296 across supported models; 19 of 36 all-four-compatible pairs have <=13/500 both-mask full-empty outcomes even before nested compatibility (independent exploratory replay); rarity claim restricted and qualified",
+      "reason": "auditor showed discrepancy is common for some supported models and rare for others"
+    },
+    {
+      "item": "census sensitivity matching and scatter",
+      "correction": "calibration noise generated at each candidate's stated sigma; matched innovations use the same seed 20270110 for all endpoint scenarios and candidates; paired log-uniform broken draws use seed 20279110 and digest; checks replay all 32 endpoints and paired draw quantiles. Under matched innovations current-nested reference p=0.0540/0.0525/0.0570/0.0540 (all compatible) and no endpoint compatibility decision changes; prior apparent decision reversals were seed-confounded",
+      "reason": "auditor showed wrong scatter and scenario-varying seeds confounded census effects with simulation noise"
+    },
+    {
+      "item": "conjunction means, attribution uncertainty and tie handling",
+      "correction": "conjunction rows report per-mask means and their two-mask average rather than legacy-only means; contrast two-sided MCSE uses tail delta method min(1,2*sqrt(tail*(1-tail)/(B+1))); LOO is explicitly fixed-candidate only and does not rescan regions; beta=1 has all five component p-values tied at the 0.0000 simulation floor so no unique slope attribution is made; n_high fixed at 9/5 by threshold",
+      "reason": "auditor identified copied legacy means, understated contrast MCSE, overclaimed region inference and unsupported unique-slope attribution"
     },
     {
       "item": "independent verification",
-      "correction": "checks independently replay the 1,824-cell primary grid, 180 validation rows, lower-tail composite adequacy, 66 cohort-discrepancy rows including Stage 2 grid conditional nested calibration, 36 census sensitivity rows/paired draw digest and all 32 endpoint replays, baseline repeat, 1,344 sensitivity cells, contrasts, 56 LOO rows with component deltas, and R/ape phylogeny contrasts",
-      "reason": "auditor noted previous checks only validated counts/ranges for composite/discrepancy/sensitivity and did not independently reproduce them"
-    },
-    {
-      "item": "census sensitivity candidate scatter",
-      "frozen_correction": "run.py previously generated endpoint calibration noise at sigma_ref even while reporting other candidate sigmas",
-      "correction": "endpoint calibration noise is generated at each candidate model's stated sigma (fresh scenario-level RNG seed SEED_CENSUS+1000*scenario_index for every candidate, shared across masks/groups); outputs record candidate_sigma and census_draw_seed; checks replay all 32 endpoint p_omni/decisions/observed statistics independently",
-      "reason": "auditor independent replay using stated scatter changed current-nested point p from 0.0595 to 0.9900 and current-full from 0.0170 to 0.5242 and changed seven compatibility decisions"
-    },
-    {
-      "item": "calibrated refined-grid discrepancy scan nested location fitting",
-      "correction": "removed the unfaithful stage3_calibrated_refined_grid discrepancy rule (which reused observed-level nested calibration distributions); only faithful Stage 2 original-grid conditional nested calibration and the observed-level audit-replay rule are reported",
-      "reason": "auditor showed nested fitted calibration must condition on each simulated subset's level; calibrated scan reported 0 pattern incorrectly"
-    },
-    {
-      "item": "exploratory supported-model discrepancy sensitivity",
-      "correction": "added exploratory_supported_model_sensitivity rows for six representative supported models using the same 500 shared draws (seed 20270106) and exact conditional Stage 2 calibration; frozen five common-model rows preserved unchanged and labelled",
-      "reason": "auditor found high both-mask pattern frequencies 82/500 at beta=0.075/sigma=0.125 and 148/500 at beta=0.1/sigma=0.1; rarity claim restricted to frozen five models only and explicitly not general"
-    },
-    {
-      "item": "contrast uncertainty and LOO attribution",
-      "correction": "contrast two-sided MCSE now uses tail delta method (min(1,2*sqrt(tail*(1-tail)/(B+1)))) rather than p*(1-p); leave-one-out output and report state fixed-candidate influence only (beta=0 or1 at sigma_ref) and do not infer compatibility-region stability without rescanned regions",
-      "reason": "auditor identified understated doubled one-sided contrast MCSE and overstatement of empty-region sensitivity from fixed-candidate LOO"
-    },
-    {
-      "item": "verification update",
-      "correction": "checks independently replay primary grid, validation, lower-tail composite adequacy, both faithful Stage 2 discrepancy rules including exploratory supported models and conditional nested calibration, all 32 census endpoints and paired draws at stated scatter, sensitivity grid, corrected contrast MCSE, LOO component deltas and R/ape phylogeny",
-      "reason": "auditor required independent verification of corrected outputs beyond digest/count checks"
+      "correction": "checks independently replay the 1,824-cell primary grid, 180 validation rows, lower-tail composite adequacy, all 81 cohort-discrepancy rows (two faithful Stage 2 rules on frozen+exploratory models and frozen calibrated rule), 32 census endpoints with matched seed plus paired draw digest/quantiles, 1,344 sensitivity cells, contrasts with corrected MCSE, 56 LOO rows with component deltas, decomposition/baseline repeat and R/ape phylogeny contrasts",
+      "reason": "auditor required independent verification of corrected outputs and removal of overstated claims"
     }
   ],
-  "claim_impact": "Composite adequacy is not rejected overall but current-full lower-tail p=0.0559 is borderline (MCSE 0.0073); no strong adequacy claim. Stage 2 empty-full pattern is grid/rule dependent and is not rare across supported common models (exploratory both-mask frequencies 0.164 and 0.296 for beta=0.075/sigma=0.125 and beta=0.1/sigma=0.1). Census endpoint sensitivity changes decisions when candidate sigma is used. LOO tests only fixed candidates and does not assess region stability. All conclusions remain model-relative and exploratory; no causal mechanism or asymptotic ceiling is inferred."
+  "claim_impact": "Composite adequacy is not rejected overall but current-full lower-tail p=0.0559 is borderline (MCSE 0.0073). Stage 2 empty-full pattern is grid/rule-dependent and heterogeneous across supported models: exploratory both-mask frequencies 0.164 and 0.296 for beta=0.075/sigma=0.125 and beta=0.1/sigma=0.1, while beta=0/sigma=0.75sigma_ref is supported with zero discrepancies; 19/36 supported pairs have <=13/500 full-empty outcomes. Under matched census innovations endpoint decisions do not change, so census interval sensitivity is modest with only 2/9 coverage. All conclusions remain model-relative and exploratory; no causal mechanism or asymptotic ceiling is inferred."
 }
