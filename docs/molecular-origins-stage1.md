@@ -322,7 +322,17 @@ tracked Stage 1 code/data/document/review file. Residual limitations carried to 
 constant-size/single-tree Gamma baseline, tract-mixture and any-side binning
 sensitivity, scenario/demographic model circularity, the unresolved total
 diversity plateau, and the need for programmatic report-number assertions and a
-fresh non-cached Lean build.
+fresh non-cached Lean build. A fourth independent pass
+(`adversarial_review_round4.md`, raw output `adversarial_review_round4_raw.md`)
+then reviewed commit `e4d172f` after the converged-elasticity, prior-finding,
+deterministic-balance and discovery-note repairs. It independently recomputed
+the elasticities (`0.5875540488` at `M=632455.532`, `0.0006317077` at
+`M=2×10^6`), verified the component identity (`9.7×10^{-12}`), prior-dialectic
+corrections, exact `H_det` and tracked note, and returned **REVISE** solely
+because clean-checkout evidence predated those edits; all four scientific
+objections were verified repaired. The clean-checkout evidence was then
+regenerated against the subsequent packaging commit, and per-fit profile paths
+were added to the inventory, as recommended.
 
 ## 5. Highest-value next steps identified
 

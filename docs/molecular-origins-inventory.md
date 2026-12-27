@@ -178,7 +178,8 @@ dialectics, not merely name their stages:
   corrected six-quantile objective, \(k=0\) was near-optimal in 30/30 fits,
   \(\pi_{\rm ch}\) improved in 29/30 and tied in 1/30 (never worsened) while
   \(\pi_{\rm co}\) worsened in 29/30; cap identification therefore failed
-  under the corrected objective.
+  under the corrected objective (per-fit profiles:
+  `analysis/plateau_stage3/stage3_k_profiles.tsv`).
 - **Persistent conditional GC-conserving tail undercoverage.** Stage 4 showed
   that high-census \(\pi_{\rm co}\) upper-tail undercoverage persists after
   conditioning on observed total diversity (`docs/plateau-stage4.md`: residual
@@ -218,6 +219,9 @@ dialectics, not merely name their stages:
   current-full gains lose all confirmed cells; 359/360 validation rows pass
   with one genuine tolerance failure; obs-var substitution yields 0/144
   flips; measurement-priority ranking assigns all 28 designs to tier 2.
+  Per-design/per-adjustment tables are
+  `analysis/plateau_mask_influence_stage4/stage4_deletion_reconciliation.tsv`
+  and `stage4_deletion_stability.tsv`.
 
 These findings are preserved in `docs/plateau-stage4.md`,
 `docs/plateau-effective-sampling-stage1.md`,
