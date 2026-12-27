@@ -535,10 +535,11 @@ def run_confirmation(data, primary_rows):
     fams = ("baseline_matched", "deletion", "substitution")
     df = primary_rows[primary_rows["family"].isin(fams)].copy()
     df["sigk"] = df["sigma"].map(_sigkey)
-    ref_df = df[df["sigk"].isin(ref_keys)].copy()
-    is_key_beta = ref_df["beta"].map(lambda b: any(abs(float(b) - kb) <= 1e-12 for kb in KEY_BETAS))
-    in_boundary = (ref_df["p_omni"] >= 0.025) & (ref_df["p_omni"] <= 0.075)
-    conf = ref_df[is_key_beta | in_boundary].copy()
+    # Frozen reference key-beta cells plus ALL boundary-window cells across the full
+    # Stage 4 free-scatter grid (post-audit supplemental confirmation).
+    is_key_beta_ref = df["sigk"].isin(ref_keys) & df["beta"].map(lambda b: any(abs(float(b) - kb) <= 1e-12 for kb in KEY_BETAS))
+    in_boundary_all = (df["p_omni"] >= 0.025) & (df["p_omni"] <= 0.075)
+    conf = df[is_key_beta_ref | in_boundary_all].copy()
     # Explicitly include every previous 56 LOO fixed-candidate cell (all at pooled sigma in deletion grid)
     old_loo = pd.read_csv(ROOT / "analysis/plateau_joint_calibration_stage3/stage3_influence_loo.tsv", sep="\t")
     extra_keys = set()
@@ -585,8 +586,11 @@ def run_confirmation(data, primary_rows):
             confirm_compatible=cc, delta_p=float(cp - float(r["p_omni"])),
             confirmation_conflict=bool(cc != pc),
             trigger_key_beta=bool(any(abs(beta - kb) <= 1e-12 for kb in KEY_BETAS)),
+            trigger_key_beta_reference=bool(any(abs(beta - kb) <= 1e-12 for kb in KEY_BETAS) and
+                                            any(abs(float(r["sigma"]) - x) <= 1e-12 for x in ref_keys)),
             trigger_boundary=bool(0.025 <= float(r["p_omni"]) <= 0.075),
-            note="independent fresh innovations at frozen B_cal=B_test=4000; confirm if confirm_compatible != primary_compatible"))
+            trigger_sigma_reference=bool(any(abs(float(r["sigma"]) - x) <= 1e-12 for x in ref_keys)),
+            note="independent fresh innovations at frozen B_cal=B_test=4000; all boundary-window cells across full sigma grid plus reference key-beta cells confirmed; conflict if confirm_compatible != primary_compatible"))
     return pd.DataFrame(rows)
 
 
@@ -755,6 +759,19 @@ def build_deletion_outputs(del_df, base_df, stage3_grid, conf_df):
         di["baseline_confirmation_conflict"] = bool(len(cfb) and cfb["confirmation_conflict"].any())
         di["comparison_confirmation_conflict"] = bool(di["deletion_confirmation_conflict"] or di["baseline_confirmation_conflict"])
         di["confirmation_conflict"] = bool(di["comparison_confirmation_conflict"])
+        # Explicit qualification of free-scatter projection endpoints using all confirmed
+        # non-reference-sigma cells (post-audit supplemental confirmation).
+        cf_comp = pd.concat([cf, cfb], ignore_index=True) if len(cf) + len(cfb) else pd.DataFrame(columns=["sigma", "confirmation_conflict"])
+        if len(cf_comp):
+            is_ref = cf_comp["sigma"].map(lambda x: any(abs(float(x) - rs) <= 1e-12 for rs in (SIGMA_POOL, SIGMA_LEG, SIGMA_CUR)))
+            free_cf = cf_comp[~is_ref]
+        else:
+            free_cf = cf_comp
+        di["n_free_scatter_confirmed_cells"] = int(len(free_cf))
+        di["n_free_scatter_confirmation_conflicts"] = int(free_cf["confirmation_conflict"].sum()) if len(free_cf) else 0
+        di["free_scatter_boundary_conflict"] = bool(len(free_cf) and free_cf["confirmation_conflict"].any())
+        di["projection_status"] = ("boundary_conflict" if di["free_scatter_boundary_conflict"]
+                                   else "no_boundary_conflict_in_confirmed_window")
         if di["confirmation_conflict"]:
             scls = "simulation_limited_or_unresolved"
         elif di["key_changed_primary"]:
@@ -780,6 +797,10 @@ def build_deletion_outputs(del_df, base_df, stage3_grid, conf_df):
                   n_confirmation_conflicts=di["n_confirmation_conflicts"],
                   n_baseline_confirmed_cells=di["n_baseline_confirmed_cells"],
                   n_baseline_confirmation_conflicts=di["n_baseline_confirmation_conflicts"],
+                  n_free_scatter_confirmed_cells=di["n_free_scatter_confirmed_cells"],
+                  n_free_scatter_confirmation_conflicts=di["n_free_scatter_confirmation_conflicts"],
+                  free_scatter_boundary_conflict=di["free_scatter_boundary_conflict"],
+                  projection_status=di["projection_status"],
                   del_fixed_pooled_key=di["del_fixed_pooled_key"], base_fixed_pooled_key=di["base_fixed_pooled_key"],
                   del_fixed_pooled_beta_set=dg_fixed["pooled"]["compatible_betas"],
                   base_fixed_pooled_beta_set=bg_fixed["pooled"]["compatible_betas"],
@@ -877,18 +898,45 @@ def build_reconciliation(del_df, base_df, stage3_grid, regs):
     assert len(res) == 56 and int(res["old_flip"].sum()) == 13, (len(res), int(res["old_flip"].sum()))
     return res
 
-def build_mask_reference_outputs(base_df):
+def build_mask_reference_outputs(base_df, conf_df):
     summary_rows = []
     free_by_group = {}
     for (mask, th), g in base_df.groupby(["mask", "threshold"], sort=True):
         free_by_group[(mask, th)] = _free_metrics(g)
     for (mask, th), g in base_df.groupby(["mask", "threshold"], sort=True):
         fm = free_by_group[(mask, th)]
+        bkey = f"baseline_matched|{mask}|{th}"
+        bconf = conf_df[conf_df["dataset_key"] == bkey] if len(conf_df) else pd.DataFrame()
+        comp_all = g[g["calibrated_compatible"].astype(bool)][["beta", "sigma"]].copy()
+        if len(bconf):
+            comp_m = comp_all.assign(_b=comp_all["beta"].round(12), _s=comp_all["sigma"].round(12)).merge(
+                bconf.assign(_b=bconf["beta"].round(12), _s=bconf["sigma"].round(12))[
+                    ["_b", "_s", "confirmation_conflict"]], on=["_b", "_s"], how="left")
+            comp_m["confirmation_conflict"] = comp_m["confirmation_conflict"].fillna(False).astype(bool)
+        else:
+            comp_m = comp_all.assign(confirmation_conflict=False)
+        free_n_conf = int(comp_m["confirmation_conflict"].sum()) if len(comp_m) else 0
+        free_boundary_conflict = bool(free_n_conf > 0)
         for sigma in sorted(g["sigma"].unique()):
             gm = _fixed_metrics(g, float(sigma))
             role = ("pooled" if abs(float(sigma) - SIGMA_POOL) <= 1e-12 else
                     ("legacy_only" if abs(float(sigma) - SIGMA_LEG) <= 1e-12 else
                      ("current_only" if abs(float(sigma) - SIGMA_CUR) <= 1e-12 else "other")))
+            # fixed-compatible confirmation status at this sigma
+            comp_sig = g[np.isclose(g["sigma"].astype(float), float(sigma), atol=1e-9) &
+                         g["calibrated_compatible"].astype(bool)][["beta"]].copy()
+            if len(comp_sig) and len(bconf):
+                cf_sig = bconf[np.isclose(bconf["sigma"].astype(float), float(sigma), atol=1e-9)]
+                if len(cf_sig):
+                    mm = comp_sig.assign(_b=comp_sig["beta"].round(12)).merge(
+                        cf_sig.assign(_b=cf_sig["beta"].round(12))[["_b", "confirmation_conflict"]],
+                        on="_b", how="left")
+                    mm["confirmation_conflict"] = mm["confirmation_conflict"].fillna(False).astype(bool)
+                    f_n_conf = int(mm["confirmation_conflict"].sum())
+                else:
+                    f_n_conf = 0
+            else:
+                f_n_conf = 0
             row = dict(mask=mask, threshold=th, sigma=float(sigma), sigma_role=role,
                        is_common_absolute=bool(any(abs(float(sigma) - x) <= 1e-12 for x in COMMON_ABS)))
             for k, v in gm.items():
@@ -896,6 +944,14 @@ def build_mask_reference_outputs(base_df):
             for k, v in fm.items():
                 row[f"free_{k}"] = v
             row["fixed_key"] = "|".join(str(bool(x)) for x in _key8(gm, fm))
+            row["fixed_compatible_confirmation_conflict"] = bool(f_n_conf > 0)
+            row["fixed_region_confirmation_qualified"] = bool(f_n_conf == 0)
+            row["n_fixed_compatible_conflict_cells"] = int(f_n_conf)
+            row["free_scatter_compatible_confirmation_conflict"] = bool(free_boundary_conflict)
+            row["free_scatter_projection_confirmation_qualified"] = bool(not free_boundary_conflict)
+            row["n_free_scatter_compatible_conflict_cells"] = int(free_n_conf)
+            row["free_scatter_projection_status"] = ("boundary_conflict" if free_boundary_conflict
+                                                      else "no_boundary_conflict_in_confirmed_window")
             summary_rows.append(row)
     summ = pd.DataFrame(summary_rows)
     assert len(summ) == 4 * len(SIGMA_GRID)
@@ -904,7 +960,6 @@ def build_mask_reference_outputs(base_df):
     common = summ[summ["is_common_absolute"]].copy()
     assert len(common) == 4 * len(COMMON_ABS)
     return summ, cal, common
-
 
 def build_input_inventory(data):
     frames = data["frames"]
@@ -1015,17 +1070,34 @@ def build_input_inventory(data):
     return res
 
 
-def _substate_sig(subgrid, state, th, ref_kind):
+def _fixed_key_sig(subgrid, state, th, rsig):
+    g = subgrid[(subgrid["state"] == state) & (subgrid["threshold"] == th)].copy()
+    fx = _fixed_metrics(g, rsig)
+    sig = json.dumps({"fixed_key_booleans": [bool(fx["nonempty"]), bool(fx["beta0"]),
+                                              bool(fx["small_positive"]), bool(fx["beta1"])]}, sort_keys=True)
+    return sig, fx
+
+
+def _free_sig(subgrid, state, th):
     g = subgrid[(subgrid["state"] == state) & (subgrid["threshold"] == th)].copy()
     fm = _free_metrics(g)
-    if ref_kind == "free_scatter":
-        fixed = None
-    else:
-        sig = {"pooled": SIGMA_POOL, "legacy_only": SIGMA_LEG, "current_only": SIGMA_CUR}[ref_kind]
-        fmx = _fixed_metrics(g, sig)
-        fixed = [fmx["nonempty"], fmx["beta0"], fmx["small_positive"], fmx["beta1"]]
-    free = [fm["nonempty"], fm["beta0"], fm["small_positive"], fm["beta1"]]
-    return _digest_key_sig(None, fixed, fm), fm
+    sig = _digest_key_sig(None, None, fm)
+    return sig, fm
+
+
+def _classify_state_sigs(sLL, sCC, sCL, sLC, conflict):
+    if conflict:
+        return "simulation_limited_or_unresolved", bool(sCL != sLC)
+    order_dep = bool(sCL != sLC)
+    if sLL == sCC:
+        return "no_disagreement", order_dep
+    if sCL == sCC and sLC == sLL:
+        return "H_localized", order_dep
+    if sLC == sCC and sCL == sLL:
+        return "lower_reference_localized", order_dep
+    if sCL != sLL and sLC != sLL and sCL != sCC and sLC != sCC and sCL != sLC:
+        return "interaction_or_order_dependent", order_dep
+    return "mixed_partial_attribution", order_dep
 
 
 def build_substitution_outputs(sub_df, conf_df):
@@ -1046,49 +1118,81 @@ def build_substitution_outputs(sub_df, conf_df):
             summ.append(row)
     sumdf = pd.DataFrame(summ)
     att_rows = []; path_rows = []
+    ref_map = {"pooled": SIGMA_POOL, "legacy_only": SIGMA_LEG, "current_only": SIGMA_CUR}
     for th in ("Nc>=1e9", "Nc>=1e10"):
-        for rk in ("pooled", "legacy_only", "current_only", "free_scatter"):
-            sigs = {st: _substate_sig(sub_df, st, th, rk)[0] for st in ("LL", "CL", "LC", "CC")}
-            fmets = {st: _substate_sig(sub_df, st, th, rk)[1] for st in ("LL", "CL", "LC", "CC")}
-            cf = conf_df[(conf_df["dataset_key"].str.startswith("substitution|")) & (conf_df["threshold"] == th)]
-            if rk != "free_scatter":
-                rsig = {"pooled": SIGMA_POOL, "legacy_only": SIGMA_LEG, "current_only": SIGMA_CUR}[rk]
-                cf = cf[np.isclose(cf["sigma"], rsig, atol=1e-9)]
-            conflict = bool(len(cf) and cf["confirmation_conflict"].any())
-            LL, CC, CL, LC = sigs["LL"], sigs["CC"], sigs["CL"], sigs["LC"]
-            order_dep = bool(CL != LC)
-            if conflict:
-                aclass = "simulation_limited_or_unresolved"
-            elif LL == CC:
-                aclass = "no_disagreement"
-            elif CL == CC and LC == LL:
-                aclass = "H_localized"
-            elif LC == CC and CL == LL:
-                aclass = "lower_reference_localized"
-            elif (CL != LL and LC != LL and CL != CC and LC != CC and CL != LC):
-                aclass = "interaction_or_order_dependent"
+        # Free-scatter signatures and conflicts are evaluated separately from fixed reference.
+        free_sigs = {}; free_mets = {}
+        for st in ("LL", "CL", "LC", "CC"):
+            free_sigs[st], free_mets[st] = _free_sig(sub_df, st, th)
+        cf_sub = conf_df[(conf_df["dataset_key"].str.startswith("substitution|")) & (conf_df["threshold"] == th)] if len(conf_df) else pd.DataFrame()
+        free_conflict = bool(len(cf_sub) and cf_sub["confirmation_conflict"].any())
+        free_class, free_ord = _classify_state_sigs(free_sigs["LL"], free_sigs["CC"], free_sigs["CL"], free_sigs["LC"], free_conflict)
+        # Fixed-reference rows: classification uses fixed key indicators only (four booleans),
+        # never free-scatter projections, and conflicts only at that exact reference sigma.
+        for rk, rsig in ref_map.items():
+            fsigs = {}; fmx = {}
+            for st in ("LL", "CL", "LC", "CC"):
+                fsigs[st], fmx[st] = _fixed_key_sig(sub_df, st, th, rsig)
+            if len(cf_sub):
+                cfr = cf_sub[np.isclose(cf_sub["sigma"].astype(float), float(rsig), atol=1e-9)]
+                fconf = bool(len(cfr) and cfr["confirmation_conflict"].any())
             else:
-                aclass = "mixed_partial_attribution"
-            att_rows.append(dict(cohort=th, reference_calibration=rk, signature_LL=sigs["LL"], signature_CL=sigs["CL"],
-                                 signature_LC=sigs["LC"], signature_CC=sigs["CC"], LL_CC_differ=bool(LL != CC),
-                                 H_localized=bool(CL == CC and LC == LL), lower_reference_localized=bool(LC == CC and CL == LL),
-                                 interaction_or_order_dependent=bool(aclass == "interaction_or_order_dependent"),
-                                 mixed_partial=bool(aclass == "mixed_partial_attribution"),
-                                 order_dependent=order_dep, confirmation_conflict=conflict,
-                                 attribution_class=aclass,
-                                 note="Paired input-state functional attribution; H encodes whole mask/window definition; hybrid states are counterfactuals, not biological samples"))
-            if rk != "free_scatter":
-                for path in ("H_first_forward", "lower_first_forward", "H_first_reverse", "lower_first_reverse"):
-                    seq = {"H_first_forward": ["LL", "CL", "CC"], "lower_first_forward": ["LL", "LC", "CC"],
-                           "H_first_reverse": ["CC", "LC", "LL"], "lower_first_reverse": ["CC", "CL", "LL"]}[path]
-                    path_rows.append(dict(cohort=th, reference_calibration=rk, path=path,
-                                          state_sequence="->".join(seq), signature_LL=sigs["LL"], signature_CL=sigs["CL"],
-                                          signature_LC=sigs["LC"], signature_CC=sigs["CC"],
-                                          endpoint_equal=bool(LL == CC), order_dependent=order_dep,
-                                          confirmation_conflict=conflict,
-                                          note="Order-aware functional path; state evaluations paired and path-invariant; reversal covers both input orders"))
+                fconf = False
+            fclass, ford = _classify_state_sigs(fsigs["LL"], fsigs["CC"], fsigs["CL"], fsigs["LC"], fconf)
+            att_rows.append(dict(
+                cohort=th, reference_calibration=rk, attribution_scope="fixed_reference",
+                signature_kind="fixed_key_indicators",
+                signature_LL=fsigs["LL"], signature_CL=fsigs["CL"], signature_LC=fsigs["LC"], signature_CC=fsigs["CC"],
+                fixed_signature_LL=fsigs["LL"], fixed_signature_CL=fsigs["CL"], fixed_signature_LC=fsigs["LC"], fixed_signature_CC=fsigs["CC"],
+                free_signature_LL=free_sigs["LL"], free_signature_CL=free_sigs["CL"], free_signature_LC=free_sigs["LC"], free_signature_CC=free_sigs["CC"],
+                LL_CC_differ=bool(fsigs["LL"] != fsigs["CC"]),
+                H_localized=bool(fclass == "H_localized"), lower_reference_localized=bool(fclass == "lower_reference_localized"),
+                interaction_or_order_dependent=bool(fclass == "interaction_or_order_dependent"),
+                mixed_partial=bool(fclass == "mixed_partial_attribution"),
+                order_dependent=ford, confirmation_conflict=fconf, attribution_class=fclass,
+                fixed_attribution_class=fclass, fixed_order_dependent=ford, fixed_confirmation_conflict=fconf,
+                fixed_LL_CC_differ=bool(fsigs["LL"] != fsigs["CC"]),
+                free_scatter_attribution_class=free_class, free_scatter_order_dependent=free_ord,
+                free_scatter_confirmation_conflict=free_conflict, free_LL_CC_differ=bool(free_sigs["LL"] != free_sigs["CC"]),
+                free_scatter_projection_status=("boundary_conflict" if free_conflict else "no_boundary_conflict_in_confirmed_window"),
+                note="Fixed-reference attribution uses fixed key indicators only; free-scatter projections and their attribution are reported separately; failure to localize is not evidence against mask differences"))
+            for path in ("H_first_forward", "lower_first_forward", "H_first_reverse", "lower_first_reverse"):
+                seq = {"H_first_forward": ["LL", "CL", "CC"], "lower_first_forward": ["LL", "LC", "CC"],
+                       "H_first_reverse": ["CC", "LC", "LL"], "lower_first_reverse": ["CC", "CL", "LL"]}[path]
+                path_rows.append(dict(cohort=th, attribution_scope="fixed_reference", reference_calibration=rk,
+                                      signature_kind="fixed_key_indicators", path=path, state_sequence="->".join(seq),
+                                      signature_LL=fsigs["LL"], signature_CL=fsigs["CL"], signature_LC=fsigs["LC"], signature_CC=fsigs["CC"],
+                                      endpoint_equal=bool(fsigs["LL"] == fsigs["CC"]), order_dependent=ford,
+                                      confirmation_conflict=fconf,
+                                      note="Fixed-reference order-aware functional path; paired state evaluations; reversal covers both input orders"))
+        att_rows.append(dict(
+            cohort=th, reference_calibration="free_scatter", attribution_scope="free_scatter",
+            signature_kind="free_scatter_key_and_projections",
+            signature_LL=free_sigs["LL"], signature_CL=free_sigs["CL"], signature_LC=free_sigs["LC"], signature_CC=free_sigs["CC"],
+            fixed_signature_LL="", fixed_signature_CL="", fixed_signature_LC="", fixed_signature_CC="",
+            free_signature_LL=free_sigs["LL"], free_signature_CL=free_sigs["CL"], free_signature_LC=free_sigs["LC"], free_signature_CC=free_sigs["CC"],
+            LL_CC_differ=bool(free_sigs["LL"] != free_sigs["CC"]),
+            H_localized=bool(free_class == "H_localized"), lower_reference_localized=bool(free_class == "lower_reference_localized"),
+            interaction_or_order_dependent=bool(free_class == "interaction_or_order_dependent"),
+            mixed_partial=bool(free_class == "mixed_partial_attribution"),
+            order_dependent=free_ord, confirmation_conflict=free_conflict, attribution_class=free_class,
+            fixed_attribution_class="not_applicable", fixed_order_dependent=False, fixed_confirmation_conflict=False,
+            fixed_LL_CC_differ=False,
+            free_scatter_attribution_class=free_class, free_scatter_order_dependent=free_ord,
+            free_scatter_confirmation_conflict=free_conflict, free_LL_CC_differ=bool(free_sigs["LL"] != free_sigs["CC"]),
+            free_scatter_projection_status=("boundary_conflict" if free_conflict else "no_boundary_conflict_in_confirmed_window"),
+            note="Free-scatter projection attribution is separate from fixed-reference key indicators; includes free key booleans and beta/sigma projections"))
+        for path in ("H_first_forward", "lower_first_forward", "H_first_reverse", "lower_first_reverse"):
+            seq = {"H_first_forward": ["LL", "CL", "CC"], "lower_first_forward": ["LL", "LC", "CC"],
+                   "H_first_reverse": ["CC", "LC", "LL"], "lower_first_reverse": ["CC", "CL", "LL"]}[path]
+            path_rows.append(dict(cohort=th, attribution_scope="free_scatter", reference_calibration="free_scatter",
+                                  signature_kind="free_scatter_key_and_projections", path=path, state_sequence="->".join(seq),
+                                  signature_LL=free_sigs["LL"], signature_CL=free_sigs["CL"], signature_LC=free_sigs["LC"], signature_CC=free_sigs["CC"],
+                                  endpoint_equal=bool(free_sigs["LL"] == free_sigs["CC"]), order_dependent=free_ord,
+                                  confirmation_conflict=free_conflict,
+                                  note="Free-scatter order-aware functional path; paired state evaluations; reversal covers both input orders"))
     att = pd.DataFrame(att_rows); paths = pd.DataFrame(path_rows)
-    assert len(sumdf) == 8 and len(att) == 8 and len(paths) == 24
+    assert len(sumdf) == 8 and len(att) == 8 and len(paths) == 32, (len(sumdf), len(att), len(paths))
     return sumdf, att, paths
 
 def build_priority(stab):
@@ -1281,7 +1385,7 @@ def main():
     stab.to_csv(OUT / "stage4_deletion_stability.tsv", sep="\t", index=False)
     rec = build_reconciliation(del_df, bmatch, stage3_grid, regs)
     rec.to_csv(OUT / "stage4_deletion_reconciliation.tsv", sep="\t", index=False)
-    summ, cal, common = build_mask_reference_outputs(bmatch)
+    summ, cal, common = build_mask_reference_outputs(bmatch, conf)
     summ.to_csv(OUT / "stage4_mask_reference_summary.tsv", sep="\t", index=False)
     cal.to_csv(OUT / "stage4_mask_reference_calibrations.tsv", sep="\t", index=False)
     common.to_csv(OUT / "stage4_mask_common_absolute.tsv", sep="\t", index=False)
@@ -1323,7 +1427,7 @@ def main():
             mask_inventory=bool(len(inv) > 0),
             mask_reference=bool(len(summ) == 104 and len(cal) == 12 and len(common) == 68),
             substitution_grid=bool(len(sub_df) == 3952 and sub_df["p_omni"].notna().all()),
-            attribution_complete=bool(len(att) == 8 and len(paths) == 24),
+            attribution_complete=bool(len(att) == 8 and len(paths) == 32),
             obsvar_sensitivity=bool(len(obs_out) == 144),
             boundary_confirmation=bool(len(conf) > 0 and conf["confirm_p_omni"].notna().all()),
             validation_coverage=bool(len(val) == 360 and val["rejection_rate_calibrated"].notna().all()),

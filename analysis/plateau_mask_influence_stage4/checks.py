@@ -407,6 +407,48 @@ def _sigdict(state, th, rk, sub_df):
                                              None if not np.isfinite(fr["smax"]) else float(fr["smax"])]), sort_keys=True)
 
 
+def _fixed_sig_check(g, sigma):
+    fx = _fixed(g, sigma)
+    return json.dumps({"fixed_key_booleans": [bool(fx["nonempty"]), bool(fx["beta0"]),
+                                              bool(fx["sp"]), bool(fx["beta1"])]}, sort_keys=True)
+
+
+def _free_sig_check(g):
+    fr = _free(g)
+    return json.dumps(dict(fixed=None,
+                           free=[bool(fr["nonempty"]), bool(fr["beta0"]), bool(fr["sp"]), bool(fr["beta1"])],
+                           free_betas=fr["betas"], free_sigmas=fr["sigmas"], free_n=int(fr["n"]),
+                           free_beta_range=[None if not np.isfinite(fr["bmin"]) else float(fr["bmin"]),
+                                            None if not np.isfinite(fr["bmax"]) else float(fr["bmax"])],
+                           free_sigma_range=[None if not np.isfinite(fr["smin"]) else float(fr["smin"]),
+                                             None if not np.isfinite(fr["smax"]) else float(fr["smax"])]), sort_keys=True)
+
+
+def _classify_check(sLL, sCC, sCL, sLC, conflict):
+    if conflict:
+        return "simulation_limited_or_unresolved", bool(sCL != sLC)
+    order_dep = bool(sCL != sLC)
+    if sLL == sCC:
+        return "no_disagreement", order_dep
+    if sCL == sCC and sLC == sLL:
+        return "H_localized", order_dep
+    if sLC == sCC and sCL == sLL:
+        return "lower_reference_localized", order_dep
+    if sCL != sLL and sLC != sLL and sCL != sCC and sLC != sCC and sCL != sLC:
+        return "interaction_or_order_dependent", order_dep
+    return "mixed_partial_attribution", order_dep
+
+
+def _cell_conflicts(comp, bconf):
+    if len(comp) == 0 or len(bconf) == 0:
+        return 0, 0
+    c = comp[["beta", "sigma"]].copy(); c["_b"] = c["beta"].round(12); c["_s"] = c["sigma"].round(12)
+    b = bconf[["beta", "sigma", "confirmation_conflict"]].copy(); b["_b"] = b["beta"].round(12); b["_s"] = b["sigma"].round(12)
+    m = c.merge(b[["_b", "_s", "confirmation_conflict"]], on=["_b", "_s"], how="left")
+    m["confirmation_conflict"] = m["confirmation_conflict"].fillna(False).astype(bool)
+    return int(len(m)), int(m["confirmation_conflict"].sum())
+
+
 def _key_changed(fx_d, fr_d, fx_b, fr_b):
     names = ["fixed_nonempty", "fixed_beta0", "fixed_sp", "fixed_beta1", "free_nonempty", "free_beta0", "free_sp", "free_beta1"]
     return [n for n, a, b in zip(names, _key8(fx_d, fr_d), _key8(fx_b, fr_b)) if bool(a) != bool(b)]
@@ -496,10 +538,9 @@ def main():
     ref_keys = {_sigkey(SIGMA_POOL), _sigkey(SIGMA_LEG), _sigkey(SIGMA_CUR)}
     allp = pd.concat([base.assign(family="baseline_matched"), dele.assign(family="deletion"), sub.assign(family="substitution")], ignore_index=True)
     allp["sigk"] = allp["sigma"].map(_sigkey)
-    rf = allp[allp["sigk"].isin(ref_keys)].copy()
-    kb = rf["beta"].map(lambda b: any(abs(float(b) - x) <= 1e-12 for x in KEY_BETAS))
-    bd = (rf["p_omni"] >= 0.025) & (rf["p_omni"] <= 0.075)
-    cset = rf[kb | bd].copy()
+    is_key_ref = allp["sigk"].isin(ref_keys) & allp["beta"].map(lambda b: any(abs(float(b) - x) <= 1e-12 for x in KEY_BETAS))
+    in_bd_all = (allp["p_omni"] >= 0.025) & (allp["p_omni"] <= 0.075)
+    cset = allp[is_key_ref | in_bd_all].copy()
     old = pd.read_csv(ROOT / "analysis/plateau_joint_calibration_stage3/stage3_influence_loo.tsv", sep="\t")
     # ensure old 56 cells included
     old_keys = set()
@@ -605,6 +646,17 @@ def main():
         assert bool(ss["comparison_confirmation_conflict"]) == conflict
         assert int(ss["n_confirmed_cells"]) == len(cf) and int(ss["n_confirmation_conflicts"]) == int(cf["confirmation_conflict"].sum())
         assert int(ss["n_baseline_confirmed_cells"]) == len(cfb) and int(ss["n_baseline_confirmation_conflicts"]) == int(cfb["confirmation_conflict"].sum())
+        cf_comp = pd.concat([cf, cfb], ignore_index=True) if len(cf) + len(cfb) else pd.DataFrame(columns=["sigma", "confirmation_conflict"])
+        if len(cf_comp):
+            is_ref_sig = cf_comp["sigma"].map(lambda x: any(abs(float(x) - rs) <= 1e-12 for rs in (SIGMA_POOL, SIGMA_LEG, SIGMA_CUR)))
+            free_cf = cf_comp[~is_ref_sig]
+        else:
+            free_cf = cf_comp
+        fconf = bool(len(free_cf) and free_cf["confirmation_conflict"].any())
+        assert int(ss["n_free_scatter_confirmed_cells"]) == len(free_cf)
+        assert int(ss["n_free_scatter_confirmation_conflicts"]) == (int(free_cf["confirmation_conflict"].sum()) if len(free_cf) else 0)
+        assert bool(ss["free_scatter_boundary_conflict"]) == fconf
+        assert str(ss["projection_status"]) == ("boundary_conflict" if fconf else "no_boundary_conflict_in_confirmed_window")
     # Priority ordering recomputation
     tier = []
     for _, r in stab.iterrows():
@@ -659,39 +711,96 @@ def main():
     mcom = pd.read_csv(OUT / "stage4_mask_common_absolute.tsv", sep="\t")
     assert len(msum) == 104 and len(mcal) == 12 and len(mcom) == 68
     for (m, th), g in base.groupby(["mask", "threshold"], sort=True):
+        bkey = f"baseline_matched|{m}|{th}"
+        bconf = conf_saved[conf_saved["dataset_key"] == bkey]
+        comp_all = g[g["calibrated_compatible"].astype(bool)][["beta", "sigma"]]
+        n_free_cells, n_free_conf = _cell_conflicts(comp_all, bconf)
+        free_flag = bool(n_free_conf > 0)
         for sg in sorted(g["sigma"].unique()):
             rr = msum[(msum["mask"] == m) & (msum["threshold"] == th) & (np.isclose(msum["sigma"], sg, atol=1e-9))].iloc[0]
             fx = _fixed(g, float(sg))
             assert int(rr["fixed_n_compatible"]) == fx["n"]
             assert str(rr["fixed_compatible_betas"]) in ("nan", fx["betas"])
             assert bool(rr["fixed_beta0"]) == fx["beta0"] and bool(rr["fixed_beta1"]) == fx["beta1"]
-    # Substitution/attribution summaries and paths
+            comp_sg = g[np.isclose(g["sigma"].astype(float), float(sg), atol=1e-9) & g["calibrated_compatible"].astype(bool)][["beta", "sigma"]]
+            bconf_sg = bconf[np.isclose(bconf["sigma"].astype(float), float(sg), atol=1e-9)] if len(bconf) else bconf
+            _, n_sg_conf = _cell_conflicts(comp_sg, bconf_sg)
+            assert bool(rr["fixed_compatible_confirmation_conflict"]) == bool(n_sg_conf > 0)
+            assert bool(rr["fixed_region_confirmation_qualified"]) == bool(n_sg_conf == 0)
+            assert int(rr["n_fixed_compatible_conflict_cells"]) == n_sg_conf
+            assert bool(rr["free_scatter_compatible_confirmation_conflict"]) == free_flag
+            assert bool(rr["free_scatter_projection_confirmation_qualified"]) == bool(not free_flag)
+            assert int(rr["n_free_scatter_compatible_conflict_cells"]) == n_free_conf
+            assert str(rr["free_scatter_projection_status"]) == ("boundary_conflict" if free_flag else "no_boundary_conflict_in_confirmed_window")
+    # Substitution/attribution summaries and paths (fixed reference separated from free scatter)
     ssum = pd.read_csv(OUT / "stage4_mask_substitution_summary.tsv", sep="\t")
     att = pd.read_csv(OUT / "stage4_mask_attribution.tsv", sep="\t")
     paths = pd.read_csv(OUT / "stage4_mask_attribution_paths.tsv", sep="\t")
-    assert len(ssum) == 8 and len(att) == 8 and len(paths) == 24
+    assert len(ssum) == 8 and len(att) == 8 and len(paths) == 32
+    ref_map = {"pooled": SIGMA_POOL, "legacy_only": SIGMA_LEG, "current_only": SIGMA_CUR}
     for th in ("Nc>=1e9", "Nc>=1e10"):
-        for rk in ("pooled", "legacy_only", "current_only", "free_scatter"):
-            row = att[(att["cohort"] == th) & (att["reference_calibration"] == rk)].iloc[0]
-            sigs = {st: _sigdict(st, th, rk, sub) for st in ("LL", "CL", "LC", "CC")}
+        free_sigs = {st: _free_sig_check(sub[(sub["state"] == st) & (sub["threshold"] == th)]) for st in ("LL", "CL", "LC", "CC")}
+        cf_sub = conf_saved[(conf_saved["dataset_key"].str.startswith("substitution|")) & (conf_saved["threshold"] == th)] if len(conf_saved) else conf_saved
+        free_conf = bool(len(cf_sub) and cf_sub["confirmation_conflict"].any())
+        free_class, free_ord = _classify_check(free_sigs["LL"], free_sigs["CC"], free_sigs["CL"], free_sigs["LC"], free_conf)
+        frow = att[(att["cohort"] == th) & (att["reference_calibration"] == "free_scatter")]
+        assert len(frow) == 1
+        frow = frow.iloc[0]
+        assert str(frow["attribution_scope"]) == "free_scatter"
+        assert str(frow["signature_kind"]) == "free_scatter_key_and_projections"
+        assert str(frow["attribution_class"]) == free_class
+        assert bool(frow["order_dependent"]) == free_ord
+        assert bool(frow["confirmation_conflict"]) == free_conf
+        assert str(frow["fixed_attribution_class"]) == "not_applicable"
+        assert bool(frow["fixed_confirmation_conflict"]) is False
+        for st in ("LL", "CL", "LC", "CC"):
+            assert str(frow[f"signature_{st}"]) == free_sigs[st]
+            assert str(frow[f"free_signature_{st}"]) == free_sigs[st]
+        for rk, rsig in ref_map.items():
+            row = att[(att["cohort"] == th) & (att["reference_calibration"] == rk)]
+            assert len(row) == 1
+            row = row.iloc[0]
+            fixed_sigs = {st: _fixed_sig_check(sub[(sub["state"] == st) & (sub["threshold"] == th)], float(rsig))
+                          for st in ("LL", "CL", "LC", "CC")}
+            cfr = cf_sub[np.isclose(cf_sub["sigma"].astype(float), float(rsig), atol=1e-9)] if len(cf_sub) else cf_sub
+            fconf = bool(len(cfr) and cfr["confirmation_conflict"].any())
+            fclass, ford = _classify_check(fixed_sigs["LL"], fixed_sigs["CC"], fixed_sigs["CL"], fixed_sigs["LC"], fconf)
+            assert str(row["attribution_scope"]) == "fixed_reference"
+            assert str(row["signature_kind"]) == "fixed_key_indicators"
+            assert str(row["attribution_class"]) == fclass
+            assert str(row["fixed_attribution_class"]) == fclass
+            assert bool(row["order_dependent"]) == ford
+            assert bool(row["fixed_order_dependent"]) == ford
+            assert bool(row["confirmation_conflict"]) == fconf
+            assert bool(row["fixed_confirmation_conflict"]) == fconf
+            assert str(row["free_scatter_attribution_class"]) == free_class
+            assert bool(row["free_scatter_order_dependent"]) == free_ord
+            assert bool(row["free_scatter_confirmation_conflict"]) == free_conf
+            assert bool(row["LL_CC_differ"]) == bool(fixed_sigs["LL"] != fixed_sigs["CC"])
             for st in ("LL", "CL", "LC", "CC"):
-                assert str(row[f"signature_{st}"]) == sigs[st]
-            LL, CC, CL, LC = [sigs[x] for x in ("LL", "CC", "CL", "LC")]
-            assert bool(row["order_dependent"]) == bool(CL != LC)
-            assert bool(row["LL_CC_differ"]) == bool(LL != CC)
-            cf = conf_saved[(conf_saved["dataset_key"].str.startswith("substitution|")) & (conf_saved["threshold"] == th)]
-            if rk != "free_scatter":
-                rsig = {"pooled": SIGMA_POOL, "legacy_only": SIGMA_LEG, "current_only": SIGMA_CUR}[rk]
-                cf = cf[np.isclose(cf["sigma"], rsig, atol=1e-9)]
-            conflict = bool(len(cf) and cf["confirmation_conflict"].any())
-            if conflict: aclass = "simulation_limited_or_unresolved"
-            elif LL == CC: aclass = "no_disagreement"
-            elif CL == CC and LC == LL: aclass = "H_localized"
-            elif LC == CC and CL == LL: aclass = "lower_reference_localized"
-            elif CL != LL and LC != LL and CL != CC and LC != CC and CL != LC: aclass = "interaction_or_order_dependent"
-            else: aclass = "mixed_partial_attribution"
-            assert str(row["attribution_class"]) == aclass
-            assert bool(row["confirmation_conflict"]) == conflict
+                assert str(row[f"signature_{st}"]) == fixed_sigs[st]
+                assert str(row[f"fixed_signature_{st}"]) == fixed_sigs[st]
+                assert str(row[f"free_signature_{st}"]) == free_sigs[st]
+        for scope, rk_sel in [(("fixed_reference", rk), rk) for rk in ref_map] + [(("free_scatter", "free_scatter"), "free_scatter")]:
+            for path in ("H_first_forward", "lower_first_forward", "H_first_reverse", "lower_first_reverse"):
+                pp = paths[(paths["cohort"] == th) & (paths["attribution_scope"] == scope[0]) &
+                           (paths["reference_calibration"] == rk_sel) & (paths["path"] == path)]
+                assert len(pp) == 1, (th, scope, path)
+                pp = pp.iloc[0]
+                sigs = free_sigs if scope[0] == "free_scatter" else {
+                    st: _fixed_sig_check(sub[(sub["state"] == st) & (sub["threshold"] == th)], float(ref_map[rk_sel]))
+                    for st in ("LL", "CL", "LC", "CC")}
+                if scope[0] == "free_scatter":
+                    cfl = free_conf; cls = free_class; od = free_ord
+                else:
+                    cfr = cf_sub[np.isclose(cf_sub["sigma"].astype(float), float(ref_map[rk_sel]), atol=1e-9)] if len(cf_sub) else cf_sub
+                    cfl = bool(len(cfr) and cfr["confirmation_conflict"].any())
+                    cls, od = _classify_check(sigs["LL"], sigs["CC"], sigs["CL"], sigs["LC"], cfl)
+                for st in ("LL", "CL", "LC", "CC"):
+                    assert str(pp[f"signature_{st}"]) == sigs[st]
+                assert bool(pp["endpoint_equal"]) == bool(sigs["LL"] == sigs["CC"])
+                assert bool(pp["order_dependent"]) == od
+                assert bool(pp["confirmation_conflict"]) == cfl
     # Obsvar sensitivity merge/consistency with replayed zero-obs substitution grid
     obs_saved = pd.read_csv(OUT / "stage4_mask_obsvar_sensitivity.tsv", sep="\t")
     assert len(obs_saved) == 144

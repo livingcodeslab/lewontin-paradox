@@ -4,5 +4,5 @@ deletion	13832.0	3115.0	0.9980009995002499	0.0014992503748125937	0.0111775444544
 substitution	3952.0	599.0	0.9905047476261869	0.0004997501249375312	0.011177510955265797			Stage 4 simulation diagnostics
 mask_obsvar_sensitivity	144.0	24.0	0.111944027986007	0.0024987506246876563	0.007048506265291365			Stage 4 simulation diagnostics
 baseline_reproduction								See stage4_baseline_reproduction.tsv for metrics
-boundary_confirmation	991.0	410.0	0.2934266433391652	0.0004998750312421895	0.007198535083795225	991.0	80.0	Independent confirmation at fresh B_cal=B_test=4000
+boundary_confirmation	2749.0	1006.0	0.2934266433391652	0.0004998750312421895	0.007198535083795225	2749.0	395.0	Independent confirmation at fresh B_cal=B_test=4000
 calibration_validation	360.0	93.0			0.005815375370915249			Held-out size validation rows (B_val=2000; tolerance 0.05+/-0.02)
