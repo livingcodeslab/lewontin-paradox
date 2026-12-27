@@ -9,7 +9,7 @@
   "X0": 10.470522211136528,
   "n_validation_rows": 180,
   "n_sensitivity_rows": 1344,
-  "n_pattern_rows": 15,
+  "n_pattern_rows": 45,
   "n_loo_rows": 56,
   "size_tolerance_pass": true,
   "passes": {
@@ -18,6 +18,9 @@
     "free_scatter": true,
     "contributions": true,
     "dependence_aware": true,
+    "grid_rule_decomposition": true,
+    "census_sensitivity": true,
+    "baseline_repeat": true,
     "validation": true,
     "sensitivity": true,
     "composite": true,

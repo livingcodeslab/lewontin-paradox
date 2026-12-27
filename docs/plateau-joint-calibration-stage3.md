@@ -2,12 +2,14 @@
 
 Base: audited Stage 2 (`52d2cc3`; protocol `f46af5e`; report
 `docs/plateau-level-matched-stage2.md`), extending approved Stage 1
-(`45a7049`). Frozen Stage 3 protocol committed before outcome analysis:
-`28c14b6` (`analysis/plateau_joint_calibration_stage3/stage3_design.json`).
-Both masks (`legacy_primary`, `current_paf_matched`), both previously inspected
-cohorts (`Nc>=1e9`, 9 taxa: 2 birds, 7 fish; nested `Nc>=1e10`, 5 fish), and
-the 63-species lower Birds/Fish scatter reference are retained; both cohorts
-are **exploratory** and not newly independent confirmation.
+(`45a7049`). Frozen Stage 3 protocol: `28c14b6`
+(`analysis/plateau_joint_calibration_stage3/stage3_design.json`). Post-audit
+corrections are recorded transparently in `stage3_protocol_amendment.json`;
+the frozen file is retained unchanged. Both masks (`legacy_primary`,
+`current_paf_matched`), both previously inspected cohorts (`Nc>=1e9`, 9 taxa:
+2 birds, 7 fish; nested `Nc>=1e10`, 5 fish), and the 63-species lower Birds/Fish
+scatter reference are retained. Both cohorts are **exploratory** samples, not
+new independent confirmation.
 
 ## Omnibus test and nuisance treatment
 
@@ -15,26 +17,28 @@ For each candidate `(beta, sigma)` and mask/threshold cohort, the five Stage 2
 core statistics (`slope_ols`, `residual_sd_beta`, `log10_H_sd`, `absolute_H_sd`,
 `upper_edge_T`) are simulated with paired masks/nested subsets and the shared
 location adjustment refitted in every replicate. Calibration uses `B_cal=4000`
-and independent test draws `B_test=4000` (seed 20270103). For each statistic,
-the calibration empirical CDF gives a two-sided marginal tail
-`p_s=2*min(F_s,1-F_s)`; `M=min_s p_s`; `p_omni=(1+#{M_test<=M_obs})/(B_test+1)`.
-Two-sided tails capture both directions; component outputs report above/below
-calibration-median direction and lower/upper p. Reject a candidate model when
-`p_omni<=0.05`. Beta grid has 19 values refined near zero (`-0.5` to `2.0`,
-including `0.01,0.025,0.05,0.075,0.1,0.15,0.2,0.25,0.35`); sigma grid has 24
-values (fixed 0.05--0.60 plus `sigma_ref=0.285397` and `0.25--2x sigma_ref`).
-Primary inference uses baseline mutation and zero observation uncertainty;
-sensitivity uses all seven mutation scenarios and both observation modes at
-six beta and four sigma values (1,344 cells; `B_cal=B_test=2000`, seed 20270104).
+and independent test draws `B_test=4000` (seed 20270103); every grid row now
+records the correct cohort count (`n_high=9` for `Nc>=1e9`, 5 for `Nc>=1e10`;
+912 rows each). For each statistic, the calibration empirical CDF gives a
+two-sided marginal tail `p_s=2*min(F_s,1-F_s)`; `M=min_s p_s`;
+`p_omni=(1+#{M_test<=M_obs})/(B_test+1)`; reject a candidate model when
+`p_omni<=0.05`. Component outputs report lower/upper tail p, above/below
+calibration-median direction and ties at minimum p. Beta grid has 19 values
+refined near zero (`-0.5` to `2.0`, including `0.01,0.025,0.05,0.075,0.1,0.15,
+0.2,0.25,0.35`); sigma grid has 24 values (fixed 0.05--0.60 plus
+`sigma_ref=0.285397` and `0.25--2x sigma_ref`). Primary inference uses baseline
+mutation and zero observation uncertainty; sensitivity uses all seven mutation
+scenarios and both observation modes at six beta and four sigma values
+(1,344 cells; `B_cal=B_test=2000`, seed 20270104).
 
 ## Calibration size, power and original-rule comparison
 
 Independent validation (`B_val=2000`, seed 20270105) across 21 representative
-beta×scatter true models gives calibrated rejection rates **0.037--0.066**;
-all size rows lie within the frozen tolerance `0.05 +/- 0.02` (pass). The
-Stage 2 original rule (all five statistics inside central 95% calibration
-intervals) rejects **0.096--0.182** on the same matched simulations, confirming
-that the previous five-statistic rule was substantially oversized.
+beta×scatter true models gives calibrated rejection rates **0.037--0.066**; all
+size rows lie within the frozen tolerance `0.05 +/- 0.02` (pass). The Stage 2
+original rule (all five statistics inside central 95% calibration intervals)
+rejects **0.096--0.182** on the same matched simulations, confirming that the
+previous five-statistic rule was substantially oversized.
 
 Power for rejecting beta=1 at reference scatter is 1.000 at true beta
 0/0.05/0.1, 0.998--1.000 at 0.25, 0.888--1.000 at 0.5, 0.337--0.922 at 0.75,
@@ -50,15 +54,18 @@ scatter at beta=0, power is 0.826--0.998 for true sigma 0.25 sigma_ref,
 Binomial MCSEs and matched original-rule rates are in
 `stage3_calibration_validation.tsv` and `stage3_original_vs_calibrated.tsv`.
 
-## Compatibility regions: fixed reference scatter versus freely varied scatter
+## Compatibility regions and exact attribution of Stage 2 changes
 
 At fixed `sigma=sigma_ref`, calibrated compatibility is:
 - legacy `Nc>=1e9`: 3 betas (`0.025,0.05,0.075`; best beta=0.05, p=0.0585), beta=0 and beta=1 rejected;
 - current `Nc>=1e9`: 0 compatible betas (best beta=0.05, p=0.0212);
 - legacy `Nc>=1e10`: 8 betas (`-0.1` through `0.15`; best beta=0, p=0.0937), beta=0 compatible, beta=1 rejected;
 - current `Nc>=1e10`: 0 compatible betas (best beta=0.10, p=0.0362).
-The Stage 2 original rule had zero fixed-reference compatible pairs in all four
-groups.
+Because current-nested beta=0.1/sigma_ref is borderline, an independent
+sensitivity-budget baseline repeat (`B_cal=B_test=2000`, seed 20270104) gives
+`p_omni=0.0530` (compatible) versus primary `0.0362` (incompatible); this single
+decision flip among 24 baseline repeats is recorded in
+`stage3_baseline_repeat.tsv`. Compatibility at this boundary is not firm.
 
 With freely varied scatter, all four mask/threshold groups have nonempty
 regions and all include beta=0; beta=1 is incompatible in every group:
@@ -68,98 +75,146 @@ regions and all include beta=0; beta=1 is incompatible in every group:
 - current `Nc>=1e10`: 88 pairs, beta -0.1--0.15, sigma 0.05--0.25, best beta=0.05/sigma=0.0713 (p=0.990).
 
 The four-member dependence-aware rule (both masks × both thresholds, no
-p-value multiplication) gives **36 all-four-compatible pairs** at beta
-`{0,0.01,0.025,0.05,0.075,0.1}` and sigma 0.10--0.225, **326 all-four-reject**
-pairs and **94 mixed** pairs. At fixed sigma_ref there is no all-four-compatible
-pair: beta -0.1 through 0.15 are mixed, while beta <=-0.25 and >=0.2
-(including beta=1) are all-four-reject. Thus the original Stage 2 empty
-regions are not reproduced under the calibrated rule with freely varied
-scatter; they are substantially a consequence of the oversized original rule
-and the fixed-reference scatter restriction, with mask-specific differences
-remaining at fixed scatter.
+p-value multiplication) gives **36 all-four-compatible pairs** spanning beta
+`{0,0.01,0.025,0.05,0.075,0.1}` and sigma 0.10--0.225 (only 4 of the 36 are at
+beta=0: 4 at beta=0, 4 at 0.01, 6 at 0.025, 7 at 0.05, 8 at 0.075, 7 at 0.1),
+**326 all-four-reject** pairs and **94 mixed** pairs. At fixed sigma_ref there
+is no all-four-compatible pair: beta -0.1 through 0.15 are mixed, while
+beta <=-0.25 and >=0.2 (including beta=1) are all-four-reject.
 
-## Composite model adequacy, cohort discrepancy and direct contrast
+Exact grid/rule decomposition (`stage3_grid_rule_decomposition.tsv`) shows the
+earlier attribution was too broad:
+- Stage 2 published 9×14 grid, original rule: 0 compatible full-cohort pairs
+  (0 legacy, 0 current) and 6 legacy/4 current nested pairs.
+- Same Stage 2 9×14 grid subset evaluated with Stage 3 calibration: original
+  rule 0/0 full, 6/5 nested; calibrated rule 3/2 full, 8/6 nested.
+- Refined 19×24 Stage 3 grid, original rule: **28 legacy/12 current full pairs**
+  and 77/57 nested pairs. Grid refinement therefore accounts for the transition
+  from the Stage 2 empty full region to a nonempty original-rule region
+  (0->28/12); the calibrated rule further changes counts to 54/36 full and
+  125/88 nested, while restricting to fixed sigma_ref leaves 3/0 full and 8/0
+  nested calibrated pairs. Stage 2 already varied scatter; fixed-scatter
+  restriction is not the explanation for the original empty full region.
 
-Parametric-bootstrap composite adequacy (`B_comp=1000`, seed 20270109) profiles
+## Composite model adequacy (corrected lower tail)
+
+The frozen protocol contained a wrong upper-tail expression for composite
+adequacy; amendment 1 corrects it to lower-tail
+`p_composite=P(profile_max_sim<=observed_max)` (poor fit is a small maximum).
+Parametric-bootstrap composite adequacy (`B_comp=1000`, seed family 20270109/20271109/20272109/20273109 by group) profiles
 over the full beta×sigma grid from each group's best observed model. Observed
 best models are beta=0.075/sigma=0.1427 (legacy full, p_omni=0.723), beta=0.05/
 sigma=0.10 (legacy nested, 0.992), beta=0.075/sigma=0.125 (current full, 0.482),
-and beta=0.05/sigma=0.0713 (current nested, 0.990). Composite p-values are
-0.879 (legacy full), 0.180 (legacy nested), 0.945 (current full), and 0.124
-(current nested); none rejects composite adequacy at 0.05. There is therefore
-no evidence against the shared Gaussian model form once beta/scatter are
-profiled, though nuisance non-identifiability remains.
+and beta=0.05/sigma=0.0713 (current nested, 0.990). Corrected composite
+p-values are **0.122** legacy full, **0.826** legacy nested, **0.056** current
+full, and **0.881** current nested (MCSE 0.007--0.012). None is <=0.05, so the
+composite adequacy null is not rejected; however current-full p=0.0559 is
+borderline with MCSE 0.0073 and should not be read as strong evidence of
+adequate model form. Borderline current-full is noted separately from the
+strong beta=1 rejection.
 
-Shared nine-species paired cohorts simulated from five common models
-(`beta, sigma multiplier`: `(0,0.5),(0,0.75),(0,1),(0.1,1),(0.25,1)`; `B=500`,
-seed 20270106) almost never produce the Stage 2 original full-empty/
-nested-nonempty pattern: frequencies are 0.006 legacy / 0.004 current / 0.002
-both-mask conjunction at `(0,0.5 sigma_ref)`, 0.002 legacy / 0 / 0 at
-`(0,sigma_ref)`, and 0 for the other three models. The calibrated-rule pattern
-is 0 in every case. Mean original compatible pairs per scan are large (full
-44--88; nested 61--149), versus calibrated full 73--122 and nested 98--185.
-This pattern is thus a rare outcome of a single common model, not a generic
-sampling consequence; it is attributable to the original rule/observed region
-rather than the calibrated omnibus.
+## Faithful Stage 2 cohort-discrepancy simulation
 
-The direct cohort contrast `slope(full Nc>=1e9) - slope(nested Nc>=1e10)` is
+Amendment 2 restores the Stage 2 original 9×14 grid and calibrates nested
+quantiles conditionally on each simulated shared subset's mean Y_adj level
+(level-grid interpolation from Stage 2-seeded B=5000 simulations; observed
+level included as audit check). On shared nine-species paired-mask cohorts
+(`B=500`, seed family 20270106–20274106 by common model) at beta=0 and half-reference scatter, the original
+full-empty/nested-nonempty pattern frequency is **0.034 legacy / 0.030 current
+/ 0.026 both-mask conjunction (13/500)** under faithful conditional nested
+calibration; the auditor-style observed-level nested calibration on the same
+Stage 2 grid gives **0.030/0.026/0.024 (12/500 both)**, confirming the grid
+restriction accounts for the rise from 1/500 to 12/500 while conditional level
+changes it modestly to 13/500. At beta=0/reference scatter conditional
+frequencies are 0.006 legacy/0.008 current/0.004 both; beta=0.10/reference
+0.006/0.010/0.002; beta=0.25/reference 0.002/0.004/0. At beta=0/0.75 sigma_ref
+they are 0.004/0.002/0. The Stage 3 calibrated refined-grid pattern is **0 in
+every case**. Under conditional nested calibration, mean Stage 2 original-rule compatible
+pairs are 4.8--9.5 full and 10.3--23.7 nested across common models; the
+observed-level nested-calibration variant has the same full range and
+5.8--23.1 nested. Calibrated means are 73--122 full and 98--185 nested. The Stage 2 pattern is therefore rare under common models and
+sensitive to grid/calibration details; it is not robust evidence against the
+shared Gaussian model.
+
+## Direct cohort contrast, influence, phylogeny and census uncertainty
+
+The direct cohort contrast `slope(full Nc>=1e9)-slope(nested Nc>=1e10)` is
 0.0462 legacy and 0.0594 current; paired shared-cohort null two-sided p is
-0.360--0.818 across sigma multipliers 0.5--1.5 (sigma_ref p=0.722/0.647). No
-evidence of a cohort-slope difference is detected; nested and full cohorts are
-not independent.
+0.360--0.818 across sigma multipliers 0.5--1.5 (sigma_ref p=0.722/0.647); no
+cohort-slope evidence is detected.
 
-## Influence, phylogenetic sensitivity and statistic contributions
-
-Leave-one-high-species-out (`B_loo_cal=B_loo_test=2000`, seed 20270108) produces
+Leave-one-high-species-out (`B_loo_cal=B_loo_test=2000`, seed 20270108) gives
 13 compatibility flips out of 56 deletion×candidate cells, all at beta=0:
-7/18 legacy full, 1/18 current full, 5/10 current nested and 0/10 legacy nested.
-Influential full-cohort deletions include Gymnoscopelus braueri, Hirundo
-rustica, Passer domesticus, Protomyctophum bolini, Sardina pilchardus, Scomber
-japonicus and Sprattus sprattus; beta=1 never flips. The full/empty 9-species
-result is therefore sensitive to single high-census species.
+7/18 legacy full, 1/18 current full, 5/10 current nested, 0/10 legacy nested;
+beta=1 never flips. Output now includes per-statistic component p values and
+deltas (`p_two_<stat>`, `baseline_p_two_<stat>`, `delta_p_two_<stat>`) for every
+deletion. Influential full-cohort deletions include Gymnoscopelus braueri,
+Hirundo rustica, Passer domesticus, Protomyctophum bolini, Sardina pilchardus,
+Scomber japonicus and Sprattus sprattus; the empty full region is sensitive to
+single species.
 
 Named-tip phylogenetic independent contrasts (9 taxa, 8 contrasts) give PIC
 slopes 0.1876 legacy (SE 0.1150, residual SD 0.9482, R2 0.275) and 0.1490
 current (SE 0.0987, residual SD 0.8258, R2 0.246), versus OLS 0.1021/0.1015;
-this is exploratory and does not replace the primary model.
+exploratory only.
 
-At reference scatter, the driving statistic for beta=0 incompatibility is
+Census-interval sensitivity now uses the paired interval data rather than
+leaving it unused (`stage3_census_sensitivity.tsv`). Only 2/9 high species
+have archived intervals; paired census draws use a shared seed and SHA-256
+digest (`a908a90f...`) across masks/thresholds. Endpoint calibration
+sensitivity changes current-nested best-model p_omni from 0.059 (point) to
+0.025 (low), 0.036 (high), 0.033 (log-midpoint), and current-full from 0.017 to
+0.009/0.026/0.014; legacy-nested moves 0.088 to 0.053/0.077/0.082 and
+legacy-full 0.052 to 0.052/0.072/0.058. Paired log-uniform census draws give
+current-full slope q025--q975 0.0987--0.1042 and legacy-full 0.0993--0.1048;
+coverage limits generalization.
+
+## Statistic contributions and ties
+
+At reference scatter, beta=0 incompatibility has smallest component p for
 `upper_edge_T` in all four groups (p_two 0.0155 legacy full, 0.0490 legacy
-nested, 0.0035 current full, 0.0165 current nested); beta=1 is driven by
-`slope_ols` (p_two rounded 0.0000; p_omni 0.0002--0.0015). Component p-values
-show that beta=0 rejection is shared among absolute/log spread and the edge
-statistic, not residual dispersion alone. Sensitivity over seven mutation
-scenarios and both observation modes (1,344 cells) gives p_omni range
-0.0005--0.8256; compatibility fractions are 0.259 zero and 0.263 stage1_proxy,
-beta=1 is compatible in 0/224 cells and beta=0 in 100/224.
+nested, 0.0035 current full, 0.0165 current nested). At beta=1, **all five
+component p-values tie at the simulation-resolution floor (0.0000; 5 tied
+statistics per group)**; rejection is a gross joint mismatch and cannot be
+uniquely attributed to `slope_ols` even though the slope mismatch is largest in
+magnitude. `stage3_stat_contributions.tsv` records tie counts and tied
+statistic names. Sensitivity over seven mutation scenarios and both
+observation modes (1,344 cells) gives p_omni range 0.0005--0.8256; compatibility
+fractions are 0.259 zero and 0.263 stage1_proxy, beta=1 compatible in 0/224
+cells and beta=0 in 100/224.
 
 ## What Stage 3 establishes, and what it does not
 
-1. **Evidence against beta=1:** strong across both masks/thresholds and
-   sensitivity scenarios: beta=1 is never compatible in the free-scatter grid
-   (0/224 sensitivity cells), power is 1.0 at true beta<=0.1 and high through
-   0.5, and slope_ols drives rejection.
-2. **Beta=0 versus small positive growth:** beta=0 is compatible across all
-   four groups only with freely varied low scatter (sigma 0.10--0.225), and
-   fixed-reference compatibility is mask-dependent. Power to distinguish
-   beta=0 from true beta<=0.05 is near size; evidence cannot resolve beta=0
-   from tiny positive growth, especially in the nested five-species cohort.
-3. **Scatter contraction:** free-scatter compatibility requires sigma well
-   below `sigma_ref` (best 0.071--0.143; supported minima 0.05--0.10); fixed
-   reference compatibility is partial/mask-dependent. Validation power for
-   half-reference scatter is modest (0.17--0.49) while quarter-reference
-   scatter is strongly detectable; scatter is constrained more strongly below
-   than above the reference.
-4. **Shared Gaussian model adequacy:** composite p-values do not reject the
-   shared Gaussian model, and the original full-empty/nested-nonempty pattern
-   is rare under common-model simulations; the apparent Stage 2 pattern is
-   largely an artifact of the oversized original rule and fixed nuisance
-   choice. Small n and nuisance non-identifiability remain.
+1. **Evidence against beta=1:** strong across masks/thresholds and sensitivity
+   scenarios: beta=1 is never compatible in the free-scatter grid (0/224
+   sensitivity cells), power is 1.0 at true beta<=0.1 and high through 0.5, and
+   rejection involves all five statistics tied at the simulation floor.
+2. **Beta=0 versus small positive growth:** beta=0 compatibility is real only
+   with freely varied low scatter (36 four-group pairs at beta 0--0.1, sigma
+   0.10--0.225; only 4 at beta=0); fixed-reference compatibility is partial and
+   mask-dependent. Power to distinguish beta=0 from true beta<=0.05 is at the
+   size level; evidence cannot resolve beta=0 from very small positive growth.
+3. **Scatter contraction:** best models (sigma 0.071--0.143) and the
+   all-four-compatible region (max sigma 0.225) lie below sigma_ref, and
+   current-mask free-scatter regions do not extend past sigma_ref; legacy
+   regions reach sigma_ref (full) or 0.3567 (nested), so lower-than-reference
+   scatter is strongly favored for current masks and all-four compatibility
+   but is not required for every legacy free-scatter pair. Validation power is
+   strong at 0.25x, modest at 0.5x and weak at 0.75x. Current-nested
+   beta=0.1/sigma_ref p_omni=0.0362 primary vs 0.0530 independent baseline
+   repeat makes that boundary non-firm.
+4. **Shared Gaussian model adequacy:** corrected lower-tail composite p-values
+   do not reject the composite model overall, but current-full p=0.0559 is
+   borderline; the original full-empty/nested-nonempty pattern is rare under
+   common models and strongly grid/rule-dependent (0->28/12 full pairs from
+   grid refinement alone). The Stage 2 discrepancy is therefore not robust
+   evidence of model inadequacy.
 
 All conclusions are model-relative and exploratory: no causal mechanism, no
 universal molecular ceiling, and no asymptotic claim is identified. Missing
 species-specific recombination maps, historical demography/Ne trajectories
-and minimal census interval coverage remain explicit scenario assumptions.
-All outputs are under `analysis/plateau_joint_calibration_stage3/`; checks
-independently replay the primary grid, validation, contrast, leave-one-out,
-phylogeny and sensitivity simulations.
+and sparse census intervals remain explicit scenario assumptions. Outputs are
+under `analysis/plateau_joint_calibration_stage3/`; checks independently replay
+the primary grid, validation, composite adequacy, all three discrepancy rules,
+census sensitivity, sensitivity grid, contrasts, LOO component deltas and
+R/ape phylogeny contrasts.

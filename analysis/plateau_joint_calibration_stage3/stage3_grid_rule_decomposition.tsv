@@ -1,0 +1,21 @@
+mask	threshold	grid	scatter	n_pairs	n_original_compatible	n_calibrated_compatible	max_p_omni	note
+legacy_primary	Nc>=1e9	stage3_refined_grid	free_scatter	456	28	54.0	0.7228192951762059	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+legacy_primary	Nc>=1e9	stage3_refined_grid	fixed_sigma_ref	19	0	3.0	0.058485378655336165	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+legacy_primary	Nc>=1e9	stage2_grid_subset	free_scatter	126	0	3.0	0.14396400899775055	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+legacy_primary	Nc>=1e9	stage2_grid_subset	fixed_sigma_ref	9	0	0.0	0.04773806548362909	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+legacy_primary	Nc>=1e10	stage3_refined_grid	free_scatter	456	77	125.0	0.9917520619845038	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+legacy_primary	Nc>=1e10	stage3_refined_grid	fixed_sigma_ref	19	0	8.0	0.09372656835791052	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+legacy_primary	Nc>=1e10	stage2_grid_subset	free_scatter	126	6	8.0	0.7568107973006748	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+legacy_primary	Nc>=1e10	stage2_grid_subset	fixed_sigma_ref	9	0	1.0	0.09372656835791052	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+current_paf_matched	Nc>=1e9	stage3_refined_grid	free_scatter	456	12	36.0	0.4816295926018495	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+current_paf_matched	Nc>=1e9	stage3_refined_grid	fixed_sigma_ref	19	0	0.0	0.02124468882779305	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+current_paf_matched	Nc>=1e9	stage2_grid_subset	free_scatter	126	0	2.0	0.08622844288927768	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+current_paf_matched	Nc>=1e9	stage2_grid_subset	fixed_sigma_ref	9	0	0.0	0.01324668832791802	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+current_paf_matched	Nc>=1e10	stage3_refined_grid	free_scatter	456	57	88.0	0.9897525618595351	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+current_paf_matched	Nc>=1e10	stage3_refined_grid	fixed_sigma_ref	19	0	0.0	0.03624093976505874	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+current_paf_matched	Nc>=1e10	stage2_grid_subset	free_scatter	126	5	6.0	0.7158210447388152	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+current_paf_matched	Nc>=1e10	stage2_grid_subset	fixed_sigma_ref	9	0	0.0	0.029742564358910272	decomposition isolating Stage 2 vs refined grid and original vs calibrated rule; no causal attribution
+legacy_primary	Nc>=1e9	stage2_published_grid	free_scatter	126	0			Stage 2 published baseline/zero original-rule compatible pairs on its 9x14 grid
+legacy_primary	Nc>=1e10	stage2_published_grid	free_scatter	126	6			Stage 2 published baseline/zero original-rule compatible pairs on its 9x14 grid
+current_paf_matched	Nc>=1e9	stage2_published_grid	free_scatter	126	0			Stage 2 published baseline/zero original-rule compatible pairs on its 9x14 grid
+current_paf_matched	Nc>=1e10	stage2_published_grid	free_scatter	126	4			Stage 2 published baseline/zero original-rule compatible pairs on its 9x14 grid

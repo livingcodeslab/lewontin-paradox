@@ -1,0 +1,36 @@
+{
+  "goal": "my54jo54-bych19",
+  "stage": 3,
+  "frozen_protocol": "stage3_design.json (commit 28c14b6)",
+  "status": "transparent post-audit correction; frozen protocol retained unchanged",
+  "amendments": [
+    {
+      "item": "composite adequacy tail direction",
+      "frozen_statement": "original protocol described p=(1+#{profile_max_sim>=observed_max})/(B+1) as rejection; this is the wrong tail because poor composite fit corresponds to an unusually small profile maximum",
+      "correction": "p_composite=(1+#{profile_max_sim<=observed_max})/(B+1); reject composite adequacy when p_composite<=0.05; outputs and checks use lower tail",
+      "reason": "auditor independent replay found current-full lower-tail p=0.0559 vs upper-tail 0.9451; original protocol text was erroneous"
+    },
+    {
+      "item": "faithful Stage 2 cohort-discrepancy simulation",
+      "cross_frozen_statement": "pattern scan originally used refined 19x24 Stage 3 grid and nested calibration fitted to observed nested level",
+      "correction": "faithful Stage 2 original rule scans the Stage 2 9x14 grid and calibrates nested quantiles conditionally on each simulated subset mean Y_adj level using level-grid interpolation of Stage 2-seeded B=5000 simulations; also reports audit-style observed-level nested calibration on the same 9x14 grid and the Stage 3 calibrated refined-grid rule",
+      "reason": "auditor demonstrated grid restriction changes beta=0 half-reference both-mask frequency from 1/500 to 12/500 and flagged observed-level nested calibration mismatch"
+    },
+    {
+      "item": "grid/rule attribution decomposition",
+      "correction": "added stage3_grid_rule_decomposition.tsv isolating Stage 2 9x14 vs refined grid, fixed vs free scatter, original vs calibrated rule",
+      "reason": "report previously attributed change too broadly to calibration and fixed scatter without isolating grid refinement"
+    },
+    {
+      "item": "diagnostics and uncertainty",
+      "correction": "fixed n_high to 9/5 by threshold; added paired census interval endpoint calibration sensitivity and shared paired log-uniform draw uncertainty; added leave-one-out per-statistic component p and delta columns; added baseline repeat table and documented current-nested beta=0.1 p_omni 0.0362 vs 0.0530 decision sensitivity; documented all-five beta=1 component p ties at floor",
+      "reason": "auditor identified n_high error, unused census uncertainty, missing LOO deltas, omitted baseline repeat, and unsupported unique slope attribution at beta=1"
+    },
+    {
+      "item": "independent verification",
+      "correction": "checks independently replay the 1,824-cell primary grid, 180 validation rows, lower-tail composite adequacy, 45 cohort-discrepancy rows including Stage 2 grid conditional nested calibration, 36 census sensitivity rows/paired draw digest, baseline repeat, 1,344 sensitivity cells, contrasts, 56 LOO rows with component deltas, and R/ape phylogeny contrasts",
+      "reason": "auditor noted previous checks only validated counts/ranges for composite/discrepancy/sensitivity and did not independently reproduce them"
+    }
+  ],
+  "claim_impact": "Composite adequacy is not rejected overall but current-full lower-tail p=0.0559 is borderline (MCSE 0.0073); no strong claim of adequacy. Stage 2 empty-full pattern is chiefly grid-resolution/rule-dependent; conditional nested calibration changes frequencies modestly. All cohort/parameter conclusions remain model-relative and exploratory; no causal mechanism or asymptotic ceiling is inferred."
+}
