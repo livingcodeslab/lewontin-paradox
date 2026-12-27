@@ -1,10 +1,10 @@
 {
-  "commit": "25f7b29",
+  "commit": "3d0ee44",
   "base_stage1_commit": "45a7049",
-  "timestamp_utc": "2026-12-27T00:04:23.438325Z",
-  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/stage2_clean_test",
-  "run_command": "cd /tmp/stage2_clean_test && python3 analysis/plateau_level_matched_stage2/run.py",
-  "checks_command": "cd /tmp/stage2_clean_test && python3 analysis/plateau_level_matched_stage2/checks.py",
+  "timestamp_utc": "2026-12-27T00:26:27.448171Z",
+  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/stage2_clean_test2",
+  "run_command": "cd /tmp/stage2_clean_test2 && python3 analysis/plateau_level_matched_stage2/run.py",
+  "checks_command": "cd /tmp/stage2_clean_test2 && python3 analysis/plateau_level_matched_stage2/checks.py",
   "run_exit_code": 0,
   "checks_exit_code": 0,
   "files_compared": 17,
@@ -24,8 +24,8 @@
     },
     {
       "file": "stage2_census_interval_sensitivity.tsv",
-      "repo_sha256": "3c278af6eb2f5ec045439ef2f765ce572fe9c3eb1101fad748176b96261ade41",
-      "clean_sha256": "3c278af6eb2f5ec045439ef2f765ce572fe9c3eb1101fad748176b96261ade41",
+      "repo_sha256": "8482ecaa61fcb0fc038e0a23900d9b7c9b8e43865396f533e0383785272204d2",
+      "clean_sha256": "8482ecaa61fcb0fc038e0a23900d9b7c9b8e43865396f533e0383785272204d2",
       "match": true
     },
     {
@@ -60,8 +60,8 @@
     },
     {
       "file": "stage2_observed_stats.tsv",
-      "repo_sha256": "01e3272665f2b75ac46cf82ed06c32d0b1331a03dedf27281362e46240688d46",
-      "clean_sha256": "01e3272665f2b75ac46cf82ed06c32d0b1331a03dedf27281362e46240688d46",
+      "repo_sha256": "618f67cfe97434ec3ad7349420b63fccc6554c723cfabdabb6becb3363858404",
+      "clean_sha256": "618f67cfe97434ec3ad7349420b63fccc6554c723cfabdabb6becb3363858404",
       "match": true
     },
     {
@@ -96,8 +96,8 @@
     },
     {
       "file": "stage2_technical_sensitivity.tsv",
-      "repo_sha256": "ccc78bf22469d3fc7b4e3df15f3d0588f48688b6926c1561cb6e0b476a1cbe92",
-      "clean_sha256": "ccc78bf22469d3fc7b4e3df15f3d0588f48688b6926c1561cb6e0b476a1cbe92",
+      "repo_sha256": "960fe57ad16d4515d7324ccb99f020972f2e78e9f2327a42a1a11b09d544698c",
+      "clean_sha256": "960fe57ad16d4515d7324ccb99f020972f2e78e9f2327a42a1a11b09d544698c",
       "match": true
     },
     {
@@ -113,5 +113,5 @@
       "match": true
     }
   ],
-  "notes": "Clean archive contains only Git-tracked files; no untracked .pi discovery note was present and checks passed conditionally."
+  "notes": "Clean archive contained only Git-tracked files (no untracked .pi discovery note); run.py and checks.py both exited 0; all stage2_* regenerated files matched repository SHA-256 hashes."
 }
