@@ -44,3 +44,13 @@ The proportional mapping is Ne = 0.1 Nc, M = 0.2 Nc; it cannot impose a shallow
 total-diversity slope by construction. The admissible `pi_co` elasticity interval
 is an algebraic diagnostic for a total-elasticity target of [0, 0.1], not an
 empirical confidence interval.
+
+
+## Scope of the moment balance and bounds
+
+The exact π_co moment balance, Δ criterion and association bounds apply only to
+the specified constant-size four-state Wright-Fisher diffusion with symmetric
+mutation and identity-blind genic class selection. Mechanisms that change the
+generator (for example asymmetric mutation, direct identity preference,
+context-dependent repair or linked hitchhiking/background selection) introduce
+additional terms and are not bounded by those inequalities.

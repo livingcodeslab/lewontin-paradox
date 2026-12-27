@@ -85,6 +85,7 @@ def main():
         "mu": MU, "u": U, "delta": DELTA, "s0": S0,
         "Ne_over_Nc": NE_OVER_NC,
         "tract_mixture": "human_2comp_event_frequency",
+        "saturation_F_at_stage1_median_rho": float(saturation_factor(0.00297573074083975)),
         "tract_frequencies": [0.99475, 0.00525], "tract_means_bp": [16.9, 724.7],
         "census_grid": {"min": 1e2, "max": 1e13, "n": 45, "logspace": True},
         "elasticity_method": "five-point central log-Nc derivative on continuous model; h=1e-3; proportional mapping beta_M=beta_Nc",

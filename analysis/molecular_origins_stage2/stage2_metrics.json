@@ -5,6 +5,7 @@
   "s0": 2.8017199999999995e-06,
   "Ne_over_Nc": 0.1,
   "tract_mixture": "human_2comp_event_frequency",
+  "saturation_F_at_stage1_median_rho": 0.8891367324108086,
   "tract_frequencies": [
     0.99475,
     0.00525

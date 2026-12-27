@@ -27,24 +27,29 @@ at `Nc=8×10^9`); on the output grid, both-condition ranges begin at
 already `0.46–0.70`, driven by ordinary four-allele mutation saturation within
 classes. The low observed plateau is not explained by this mechanism alone.
 
-Indirect suppression of π_co is mathematically possible only if the
-identity–class association term
+**Within the specified four-state diffusion generator**, indirect suppression
+of π_co requires the identity–class association term
 \[
   \Delta=E[(1-p)q_S-p q_W],\qquad q_W=x_Ax_T,\ q_S=x_Gx_C
 \]
-is negative. Under the exact conditional-Dirichlet law of this diffusion (identity-blind
-copying and symmetric within-class mutation), Δ is non-negative for the
-positive S-favouring bias: write `g(p)=H(1-2p)`, which is antisymmetric
+to be negative. Under the exact conditional-Dirichlet law of this diffusion
+(identity-blind copying and symmetric within-class mutation), Δ is non-negative
+for the positive S-favouring bias: write `g(p)=H(1-2p)`, which is antisymmetric
 (`g(1-p)=-g(p)`, positive below 1/2 and negative above). The positive tilt
 `e^{γp}` (`γ>0`) gives more weight to `p>1/2`, so
 `E_γ[g]=C∫_0^{1/2} g(p)f_0(p)(e^{γp}-e^{γ(1-p)})dp<0`; hence
 `Δ=-(k/2)E[H(1-2p)]>0` for positive bias and `=0` at `γ=0` (also verified
 across all 135 rows). Selection **raises** π_co relative to the neutral value
-at the same `M`, while lowering π_ch. Generating a low total plateau would require
-breaking identity–class independence (for example, asymmetric within-class
-mutation, direct within-class sequence preference, identity-dependent repair,
-or linked hitchhiking that relocates identity diversity into the disfavoured
-class).
+at the same `M`, while lowering π_ch. Thus no low total plateau arises inside
+this generator.
+
+Mechanisms such as asymmetric within-class mutation, direct within-class
+sequence preference, identity-dependent repair, context-dependent mutation, or
+linked hitchhiking/background selection **change the generator** (or introduce
+additional linked terms) and are outside the Stage 2 model. The exact balance,
+Δ criterion and association bounds derived below therefore do not
+automatically apply to them; they are hypotheses for separately derived models,
+not established results or passive consequences of the Stage 2 bounds.
 
 ## 2. Four-nucleotide model and assumptions
 
@@ -147,14 +152,20 @@ association bound; it is never below the neutral value at the same `M`.
   of class (the exact conditional-Dirichlet stationary law). Then `Δ≥0`, so
   W/S bias cannot reduce π_co relative to neutral; it increases the same-class
   component while reducing π_ch.
-- **Permits suppression:** any mechanism making `Δ<0`, i.e. concentrating
-  identity diversity in the disfavoured W class or depleting it in favoured S
-  (`E[p q_W]>E[A q_S]`). Examples include asymmetric within-class mutation,
-  direct A/T or G/C transmission preference, sequence/context-dependent repair,
-  or linked hitchhiking/background selection that breaks conditional
-  identity–class independence. The exact bounds quantify the maximum admissible
-  departure, and the interval diagnostic in §5 shows how far the identity-blind
-  model is from the required total-elasticity regime.
+- **Within-generator formal sensitivity:** if one imposed an arbitrary
+  identity–class association `Δ<0` while keeping the same mutation/selection
+  operator, the balance would allow lower π_co. However, the exact conditional-
+  Dirichlet law of the specified symmetric diffusion produces `Δ≥0`; achieving
+  `Δ<0` requires changing the generator or adding linked terms, not merely
+  rearranging identities under the same dynamics.
+- **Outside this generator:** asymmetric within-class mutation, direct A/T or
+  G/C transmission preference, identity-dependent repair, context-dependent
+  mutation, and linked hitchhiking/background selection can introduce new terms
+  into the moment balance. Their effect is not bounded by `Δ_min/Δ_max` and is
+  not an established result of Stage 2; each requires a separately derived
+  recursion/ancestry model and calibration. The exact balance and bounds below
+  apply only to the specified four-state genic diffusion (constant size,
+  symmetric mutation, identity-blind class-only copying).
 
 ## 4. Matched component diversity and elasticities
 
@@ -200,8 +211,11 @@ with total limits `0.501094`/`0.501214`—not `1/2` exactly, and not S fixation.
 The selected models' high plateau is an ordinary finite-allele
 mutation-saturation ceiling at ~50% diversity, not a low observed-scale
 plateau (~1–5%). The tract-saturation
-factor decreases from 0.999991 at `Nc=10^2` to 0.900827 at high diversity
-(`F<0.95` first at `Nc=10^6`, `F<0.999` first at `Nc=1.78×10^4`); the direct
+factor decreases from 0.999991 at `Nc=10^2` to 0.900827 at high diversity in
+the calibrated model (`F<0.95` first at `Nc=10^6`, `F<0.999` first at
+`Nc=1.78×10^4`); at the Stage 1 observed median `ρ=0.0029757307` it is
+`F=0.889137` (below 0.90), so the `F≥0.90` statement is restricted to calibrated
+model predictions/grid. The direct
 and W/S crossover scale `M s_0=1` corresponds to `Nc=1.78×10^6`, while
 `Mμ=1` is `Nc=1.08×10^9`. Near the biologically relevant low-diversity range
 (`Nc≤10^8`), `π_co` in the direct and saturating models rises with elasticity
@@ -280,9 +294,14 @@ It uses genuinely distinct methods and documents tolerances and discrepancies:
   matches exact-chain π_co to `1.80%` relative (tolerance 3%), and confirms the
   sign claim: at matched M the exact-chain π_co is higher for `s=1` than `s=0`
   at every tested M (`exact_Q_selected_minus_neutral>0`, saved as a table
-  column). The diffusion approximation for class H departs by up to `53.3%` at
-  `M=4, s=1` (and ~`51%` at `M=12, s=1`) where the diffusion limit is poor;
-  this discrepancy is documented rather than hidden.
+  column). The exact chain applies normalized fitness weights `1+s` for S before
+  mutation, whereas the diffusion uses genic drift `s p(1-p)`. At `s=1,
+  μ=0.01`, their deterministic large-population equilibria already differ by
+  `49.66%` (`H_WF=0.026137` vs `H_diffusion=0.013157`); the maximum exact-chain
+  class-H discrepancy is `53.3%` at `M=4, s=1` (~`51%` at `M=12, s=1`), so it
+  is predominantly a selection-model difference, not merely tiny-population
+  error. At `s=0`, the finite-M discrepancy is `≤1.80%`, and diffusion
+  conditional-law π_co agrees within `1.80%` across tested scaled cases.
 - **High-population limits and crossover:** neutral `M→∞` limit `(π_ch,π_co,total)
   →(1/2,1/4,3/4)` recovered; direct deterministic limit
   `H_det=x(√(1+x²)-x)` with `x=2a/s_0=2μ/(3uδ)`, giving
@@ -318,17 +337,19 @@ component-elasticity identity and the affine interval-membership criterion
 ## 8. Scope, calibration limitations and open issues
 
 - The model is a one-focal-site diffusion with effective genic class selection;
-  it does not simulate full tract haplotypes jointly with all linked W/S sites.
-  Linked hitchhiking/background selection that breaks conditional
-  identity–class independence is explicitly identified as a route to indirect
-  suppression and bounded algebraically, but not claimed to be calibrated.
+  it does not simulate full tract haplotypes jointly with all linked W/S sites,
+  context-dependent mutation, identity-dependent repair or direct within-class
+  preference. Those mechanisms change the generator and are not constrained by
+  the Stage 2 moment balance or association bounds; they are future-model
+  hypotheses, not established results or bounds here.
 - The conditional-Dirichlet law is exact for the specified four-allele
-  diffusion, but diffusion predictions differ from discrete finite-M WF chains
-  at tiny scaled population sizes: exact small-M Markov chains show up to 1.8%
-  π_co discrepancy and up to 53.3% class-H error at `M=4, s=1`. The production
-  high-γ regime (`γ` up to ~`10^7`) cannot be reached by exact small-M Markov
-  chains; it is covered by the independent quadrature and deterministic
-  high-M limit checks, not by the small-M chain.
+  diffusion. Exact small-M WF chains use normalized fitness `1+s` rather than
+  genic drift, which contributes a deterministic 49.66% class-H difference at
+  `s=1, μ=0.01`; combined with finite-M/diffusion error this gives up to 53.3%
+  at `M=4, s=1`, while π_co differs by ≤1.80% in tested scaled cases. The
+  production high-γ regime (`γ` up to ~`10^7`) cannot be reached by exact
+  small-M Markov chains and is covered by independent quadrature and
+  deterministic high-M limit checks.
 - Calibration is scenario-based: bird/fish geometric mean mutation and human
   conversion/bias proxies; `μ`, `u`, `δ` and tract mixture are not fitted
   species parameters. The Stage 1 event-weighting correction is retained.

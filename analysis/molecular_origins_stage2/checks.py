@@ -236,6 +236,9 @@ def main():
     Fs = [saturation_independent(x) for x in rho_test]
     assert all(Fs[i] >= Fs[i + 1] - 1e-12 for i in range(len(Fs) - 1))
     assert abs(Fs[0] - 1.0) <= 1e-12
+    F_obs_med = saturation_independent(0.00297573074083975, use_series=False)
+    assert abs(F_obs_med - 0.8891367324108086) <= 2e-10, F_obs_med
+    assert abs(met["saturation_F_at_stage1_median_rho"] - F_obs_med) <= 2e-10
     # Elasticities: genuinely independent derivative verification.
     # Independent evaluator uses the exact conditional-Dirichlet law in the form
     # Q=2*k*(1-H), different moment code (SciPy where safe, mpmath otherwise),
@@ -352,6 +355,31 @@ def main():
                                exact_Q=q_ex, closure_Q=Q_cl,
                                rel_Q=(Q_cl - q_ex) / q_ex if q_ex > 0 else np.nan))
     small = pd.DataFrame(small_rows)
+    # Deterministic large-population comparison for the normalized-fitness WF
+    # model versus the genic-drift diffusion.  For the exact WF model the
+    # selected parental frequency is (1+s)p/(1+s p), then class mutation gives
+    # p' = a + (1-2a)*(1+s)p/(1+s p); the diffusion uses drift s*p*(1-p).
+    def det_models(mu_t, s_t):
+        a_t = 2.0 * mu_t / 3.0
+        if s_t == 0.0:
+            return 0.5, 0.5
+        xd = 2.0 * a_t / s_t
+        h_diff = xd * (math.sqrt(1.0 + xd * xd) - xd)
+        p = 0.5
+        for _ in range(10000):
+            pn = a_t + (1.0 - 2.0 * a_t) * (1.0 + s_t) * p / (1.0 + s_t * p)
+            if abs(pn - p) < 1e-15:
+                p = pn; break
+            p = pn
+        return h_diff, 2.0 * p * (1.0 - p)
+    det_h_diff = []; det_h_wf = []; det_rel = []
+    for _, rr in small.iterrows():
+        hd, hw = det_models(rr.mu, rr.s)
+        det_h_diff.append(hd); det_h_wf.append(hw)
+        det_rel.append((hd - hw) / hw if hw > 0 else np.nan)
+    small["det_large_pop_H_diffusion"] = det_h_diff
+    small["det_large_pop_H_wf_normalized"] = det_h_wf
+    small["det_large_pop_rel_diff"] = det_rel
     # Exact-chain sign check: at matched M, positive S bias raises pi_co at small M.
     small["exact_Q_selected_minus_neutral"] = np.nan
     for M in sorted(small.M.unique()):
@@ -362,6 +390,20 @@ def main():
         assert q1 > q0, (M, q0, q1)
     small.to_csv(OUT / "stage2_small_markov_validation.tsv", sep="\t", index=False, float_format="%.12g")
     assert small.rel_Q.abs().max() <= 0.03, small
+    # The strong-s discrepancy combines a selection-model difference with finite-M
+    # error: normalized fitness vs genic drift already differs deterministically
+    # by ~49.66% at s=1, mu=0.01.  Assert both the location/value of the maximum
+    # class-H discrepancy and this deterministic mismatch.
+    idx_h = small.rel_H.abs().idxmax()
+    row_h = small.loc[idx_h]
+    assert int(row_h.M) == 4 and float(row_h.s) == 1.0, row_h
+    assert abs(abs(float(row_h.rel_H)) - 0.5329139071559075) <= 2e-10
+    row_s1 = small[(small.s == 1.0) & (small.M == 4)].iloc[0]
+    assert abs(float(row_s1.det_large_pop_rel_diff) - (-0.4966222302)) <= 2e-6
+    assert abs(abs(float(row_s1.det_large_pop_rel_diff)) - 0.4966222302) <= 2e-6
+    idx_q = small.rel_Q.abs().idxmax()
+    assert int(small.loc[idx_q].M) == 4 and float(small.loc[idx_q].s) == 0.0
+    assert abs(abs(float(small.loc[idx_q].rel_Q)) - 0.01803185898) <= 2e-9
     # High-population limits and crossovers.
     last = {sc: pred[pred.scenario == sc].sort_values("Nc").iloc[-1] for sc in ("neutral", "direct", "saturating")}
     assert abs(last["neutral"].pi_ch - 0.5) <= 1e-4
@@ -437,6 +479,10 @@ def main():
         interval_algebra_max_abs_error=float(diag_err),
         small_markov_max_abs_rel_H=float(small.rel_H.abs().max()),
         small_markov_max_abs_rel_Q=float(small.rel_Q.abs().max()),
+        small_markov_max_rel_H_M=int(row_h.M), small_markov_max_rel_H_s=float(row_h.s),
+        small_markov_max_rel_H_value=float(row_h.rel_H),
+        deterministic_normalized_vs_genic_H_rel_diff_s1_mu0p01=float(row_s1.det_large_pop_rel_diff),
+        saturation_F_at_stage1_median_rho=float(F_obs_med),
         high_M_saturated_ceiling=float(Hh),
         direct_H_det=float(H_det),
         long_component_covered_share=float(long_share),
@@ -455,7 +501,7 @@ def main():
             interval_algebra_abs=1e-11, small_markov_Q_rel=0.03,
             small_markov_H_rel_documented=0.54
         ),
-        small_markov_note="Exact finite-M WF chain is a genuinely distinct method. It confirms closure Q to 1.8% relative across tested scaled parameters (M=4,8,12, mu=0.01, s=0/1) while H at strong s differs by up to 53.3% at M=4, s=1 (and ~51% at M=12, s=1) because the diffusion limit is poor at these tiny scaled copy numbers; this discrepancy is documented rather than hidden.",
+        small_markov_note="Exact finite-M WF chain uses normalized fitness weights (1+s for S) before symmetric mutation, whereas the production diffusion uses genic drift s*p(1-p). At s=1, mu=0.01, their deterministic large-population equilibria already differ by 49.66% (H_WF=0.026137 vs H_diffusion=0.013157); the maximum exact-chain class-H discrepancy is 53.3% at M=4,s=1 (with ~51% at M=12,s=1), so it is predominantly a selection-model difference, not merely tiny-population diffusion error. At s=0 the finite-M discrepancy is <=1.80%. Q agrees within 1.80% across tested scaled cases. Hierarchical F at Stage1 observed median rho=0.0029757307 is 0.889137, below 0.90; the calibrated model predictions have F>=0.900827.",
     )
     (OUT / "stage2_validation.json").write_text(json.dumps(validation, indent=2) + "\n")
     # Exact report-level assertions for quantitative claims quoted in docs/molecular-origins-stage2.md.

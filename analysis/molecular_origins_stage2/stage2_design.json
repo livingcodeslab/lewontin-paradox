@@ -38,7 +38,10 @@
       "neutral": "(pi_ch,pi_co,total)->(1/2,1/4,3/4)",
       "direct": "pi_ch=H_det=x(sqrt(1+x^2)-x), x=2a/s0=2mu/(3u delta); pi_co=(1/2)(1-H_det)=0.498905766; total=0.501094234",
       "saturating": "pi_ch=0.002428813178; pi_co=0.498785593411; total=0.501214406589"
-    }
+    },
+    "association_bounds_scope": "Delta_min/Delta_max and the exact Q balance apply only to the specified four-state Wright-Fisher diffusion with symmetric four-allele mutation, identity-blind genic class selection, no linked selected backgrounds, and constant size. Mechanisms that change the generator (asymmetric mutation, direct identity preference, context/identity-dependent repair, linked hitchhiking/background selection) add terms and are not bounded by these expressions.",
+    "saturation_F_at_observed_median_rho": 0.8891367324108086,
+    "small_markov_validation_note": "Exact finite-M chain uses normalized fitness weights (1+s) before mutation, whereas diffusion uses genic drift s*p*(1-p); at s=1, mu=0.01 deterministic large-population H differs by 49.66%; maximum class-H finite-M discrepancy 53.3% occurs at M=4,s=1."
   },
   "grid": {
     "Nc_min": 100.0,

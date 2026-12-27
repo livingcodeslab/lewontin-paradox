@@ -11,6 +11,11 @@
   "interval_algebra_max_abs_error": 9.111822407703585e-12,
   "small_markov_max_abs_rel_H": 0.5329139071559075,
   "small_markov_max_abs_rel_Q": 0.018031858979541793,
+  "small_markov_max_rel_H_M": 4,
+  "small_markov_max_rel_H_s": 1.0,
+  "small_markov_max_rel_H_value": -0.5329139071559075,
+  "deterministic_normalized_vs_genic_H_rel_diff_s1_mu0p01": -0.4966222302014945,
+  "saturation_F_at_stage1_median_rho": 0.8891367324108086,
   "high_M_saturated_ceiling": 0.002428813178415791,
   "direct_H_det": 0.0021884678593609274,
   "long_component_covered_share": 0.18455006924250403,
@@ -34,5 +39,5 @@
     "small_markov_Q_rel": 0.03,
     "small_markov_H_rel_documented": 0.54
   },
-  "small_markov_note": "Exact finite-M WF chain is a genuinely distinct method. It confirms closure Q to 1.8% relative across tested scaled parameters (M=4,8,12, mu=0.01, s=0/1) while H at strong s differs by up to 53.3% at M=4, s=1 (and ~51% at M=12, s=1) because the diffusion limit is poor at these tiny scaled copy numbers; this discrepancy is documented rather than hidden."
+  "small_markov_note": "Exact finite-M WF chain uses normalized fitness weights (1+s for S) before symmetric mutation, whereas the production diffusion uses genic drift s*p(1-p). At s=1, mu=0.01, their deterministic large-population equilibria already differ by 49.66% (H_WF=0.026137 vs H_diffusion=0.013157); the maximum exact-chain class-H discrepancy is 53.3% at M=4,s=1 (with ~51% at M=12,s=1), so it is predominantly a selection-model difference, not merely tiny-population diffusion error. At s=0 the finite-M discrepancy is <=1.80%. Q agrees within 1.80% across tested scaled cases. Hierarchical F at Stage1 observed median rho=0.0029757307 is 0.889137, below 0.90; the calibrated model predictions have F>=0.900827."
 }
