@@ -1,0 +1,30 @@
+{
+  "mu_bird_fish": 4.608702686559481e-09,
+  "u": 7.87e-06,
+  "delta": 0.178,
+  "s0": 2.8017199999999995e-06,
+  "a_class": 3.072468457706321e-09,
+  "tract_mixture": "human_2comp",
+  "K20": 0.4202949826328322,
+  "kappa_random_phase": 3.4665532868118106e-13,
+  "scenarios": [
+    "neutral_high",
+    "neutral_low",
+    "gbgc_direct_high",
+    "gbgc_saturated_high",
+    "gbgc_direct_low",
+    "gbgc_saturated_low",
+    "demographic_deceleration"
+  ],
+  "n_census_grid": 45,
+  "census_min": 100.0,
+  "census_max": 10000000000000.0,
+  "neutral_small_M_slope": 1.0,
+  "direct_high_beta_total_M_min": 0.00010951717556608613,
+  "direct_high_beta_total_M_max": 1.0032839846262562,
+  "saturated_high_beta_total_M_min": 0.00010897505599110072,
+  "saturated_high_beta_total_M_max": 1.003283984626716,
+  "demographic_beta_total_Nc_min": 0.10432200369036101,
+  "demographic_beta_total_Nc_max": 0.11599910200888829,
+  "basis": "finite-M diffusion approximation for W/S class + neutral within-class two-state identity coalescent, calibrated to the exact symmetric four-allele neutral limit; illustrative scenario parameters; not a fitted mechanistic model"
+}

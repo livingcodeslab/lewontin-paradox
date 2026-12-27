@@ -13,6 +13,10 @@ extension to a shared neutral genealogy conditional on a focal SNP.
 - `checks.py` — independent numerical-quadrature and fixed-seed Monte Carlo
   verification, raw-histogram recomputation, model/output consistency checks
   and verification of the preliminary published rounded values.
+- `finite_population.py` — finite-M diffusion/coalescent prototype comparing
+  neutral, direct gBGC, random-phase-saturated gBGC and demographic-deceleration
+  scenarios on a 45-point census grid; writes `finite_population_predictions.tsv`,
+  `finite_population_summary.tsv` and `finite_population_metrics.json`.
 - `genealogy_null_by_species.tsv` — 2,056 rows (514 species × 4 models) with
   observed and reference opportunities, binning bounds and fraction of excess
   explained.
@@ -24,6 +28,7 @@ extension to a shared neutral genealogy conditional on a focal SNP.
 
 ```sh
 python3 analysis/molecular_origins_stage1/genealogy_null.py
+python3 analysis/molecular_origins_stage1/finite_population.py
 python3 analysis/molecular_origins_stage1/checks.py
 ```
 
@@ -55,11 +60,26 @@ E\!\left[\left(\frac{Z}{Z+a}\right)^2\right]
 =1-2a-a^2+a^2(3+a)e^aE_1(a),
 \]
 and the same mixture \(q_{\rm any}=2K_{1,\Gamma}-K_{2,\Gamma}\),
-\(q_{\rm both}=K_{2,\Gamma}\).  `genealogy_null.py` evaluates these directly
-(using the asymptotic series for very large \(a\)), and `checks.py` verifies
-them against adaptive quadrature and Monte Carlo.
+\(q_{\rm both}=K_{2,\Gamma}\).  `genealogy_null.py` evaluates these in 50-digit `mpmath`
+arithmetic (no large-\(a\) truncation), and `checks.py` verifies every stored
+value against independent adaptive quadrature and Monte Carlo.
 
 The primary tract mixture is `human_2comp` (frequencies 0.99475/0.00525,
 means 16.9/724.7 bp).  All-core has 514 species; the screened census subset is
 191 species with finite census and `flag == 0`.  No claim of copying bias is
 made: this is a neutral-opportunity reference.
+
+
+## Finite-population prototype
+
+`finite_population.py` is a transparent scenario prototype, not a fitted
+mechanistic model. It evaluates the stationary W/S class diffusion with
+symmetric class mutation \(a=2\mu/3\) and effective selection
+\(s_{\rm eff}=2u\delta F\), the exact neutral two-state within-class identity
+heterozygosity, and the neutral four-allele limit check
+\(\pi_0=6M\mu/(3+8M\mu)\). It compares high/low \(N_e/N_c\) mappings,
+direct and random-phase-saturated gBGC, and an illustrative demographic
+mapping \(N_e=10^6(N_c/10^7)^{0.116768}\). `checks.py` independently validates
+its outputs against the confluent-hypergeometric analytic class
+heterozygosity, independent root solves, direct Poisson-binomial saturation
+sums, central-difference elasticities and exact summary projections.

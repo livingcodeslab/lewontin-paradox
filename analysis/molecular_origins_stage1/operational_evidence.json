@@ -1,0 +1,25 @@
+{
+  "fetch": {
+    "timestamp_utc": "2026-12-27T13:26:13Z",
+    "command": "git fetch origin",
+    "head": "679c8dda6183d37871ddbbe01923ebc3f9fb89e1",
+    "origin_research_branch": "679c8dda6183d37871ddbbe01923ebc3f9fb89e1",
+    "fetch_head": "679c8dda6183d37871ddbbe01923ebc3f9fb89e1",
+    "stdout_stderr": ""
+  },
+  "lean": {
+    "timestamp_utc": "2026-12-27T13:26:13Z",
+    "command": "cd lean && lake build",
+    "exit_code": 0,
+    "toolchain": "leanprover/lean4:v4.32.0-rc1",
+    "jobs_completed": 2121,
+    "build_completed_successfully": true,
+    "log_last_lines": "The binding can be removed (if unused) or named `_` (if used implicitly).\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\n\u26a0 [2118/2121] Replayed LewontinParadox.PassengerEquilibrium\nwarning: src/LewontinParadox/PassengerEquilibrium.lean:243:25: Variable name `hM` is not explicitly referenced.\n\nThe binding can be removed (if unused) or named `_` (if used implicitly).\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nwarning: src/LewontinParadox/PassengerEquilibrium.lean:323:26: Variable name `hc` is not explicitly referenced.\n\nThe binding can be removed (if unused) or named `_` (if used implicitly).\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`\nBuild completed successfully (2121 jobs).",
+    "guard_sorry_admit_search": "grep -rnE \"\\b(sorry|admit)\\b\" lean/src",
+    "guard_axiom_search": "grep -rnE \"^\\s*(noncomputable\\s+)?axiom\\s\" lean/src",
+    "guard_no_sorry_or_admit": true,
+    "guard_no_axiom_declarations": true,
+    "log_file": "analysis/molecular_origins_stage1/lean_build.log",
+    "log_sha256": "9b2f9a758350227842df0a883a3c0981a194c9d5809711d86046f2a33e67ccc5"
+  }
+}

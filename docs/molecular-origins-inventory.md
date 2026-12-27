@@ -2,7 +2,9 @@
 
 Stage 1 inventory for dialectic run `d-20261227T124609-d028f4ff`, base
 `origin/research/plateau-dialectic-2026-12` at `5ecbb8a` (charter commit
-`0c19260`). Sources inspected include `manuscript-content.typ`,
+`0c19260`). An operational `git fetch origin` during Stage 1 is recorded in
+`analysis/molecular_origins_stage1/operational_evidence.json`; the new Stage 1
+commits descend from the charter commit and were pushed to the research branch. Sources inspected include `manuscript-content.typ`,
 `supplement-content.typ`, `main.md`, `review.md`, the `docs/plateau-*` and
 `docs/passenger-*` reports, `lean/README.md` and every
 `lean/src/LewontinParadox/*.lean` declaration, and the analysis/results trees
@@ -57,8 +59,13 @@ changes.
 7. **Ancestry and coalescence bounds.** Block/ancestral inequalities,
    parental-S and pair-coalescence bounds, two-locus time bounds, and
    founder-frequency concentration \(E[Q_{t+1}]\le 1/M+B^2E[Q_t]\) are
-   established. They yield \(E[T]=\Theta(M)\) under bounded parental
-   amplification, with non-uniform constants when mutation margins shrink.
+   established. The founder bound implies escape from every fixed genealogical
+   depth as \(M\to\infty\) under fixed \(B\) (\(P(T\le t)\to0\) for
+   each fixed \(t\)). It does **not** by itself imply
+   \(E[T]=\Theta(M)\) without additional uniform control assumptions; the
+   neutral \(B=1\) baseline gives exact \(E[T]=M\), while the bounded
+   parental-amplification case yields a finite-depth escape/concentration
+   statement with constants that can deteriorate when mutation margins shrink.
    (`docs/plateau-synthesis.md`, `docs/plateau-alternatives.md`,
    `L/ParentalBounds.lean`, `L/TwoLocusCoalescence.lean`,
    `L/LineageConcentration.lean`.)
@@ -75,24 +82,22 @@ changes.
    positive and independent of \(N\) in the strong regime; these are bounds on
    the W/S component, not total diversity. (`L/Saturation.lean`,
    `L/Composition.lean`, `L/MutationSelectionDrift.lean`.)
-10. **Genealogy-conditioned tract occupancy (Stage 1 new result).** Under a
-    shared constant-size neutral genealogy, conditional on a focal SNP the
-    local tree multiplier is \(Z\sim\mathrm{Gamma}(2,1)\). Exact integration
-    over the empirical tract mixture gives closed-form corrections to the
-    homogeneous-Poisson occupancy baseline (see
-    `docs/molecular-origins-stage1.md` and
-    `analysis/molecular_origins_stage1/`). This is a neutral-opportunity
-    baseline, not evidence for copying bias.
+The new Stage 1 genealogy-conditioned tract-occupancy derivation is a
+numerical/analytical Stage 1 result rather than one of the established paper
+theorems above; it is listed under §D and §C with its formalization status
+explicit.
 
 ## B. Checked Lean results
 
 All current declarations in `lean/src/LewontinParadox/` were inspected by
 module/declaration inventory. The guard in `lean/ci.sh` passed (no `sorry`/
-`admit`, no axiom declarations); the local Stage 1 attempt to fetch prebuilt
-Mathlib oleans timed out after 5 minutes, so a fresh full build was not
-independently completed in this stage. The repository README/CI reports a
-green build at its pinned toolchain; this should be re-run before relying on
-new formal claims.
+`admit`, no axiom declarations), and `cd lean && lake build` completed
+successfully on the pinned toolchain (`leanprover/lean4:v4.32.0-rc1`,
+2,121 jobs, exit code 0; evidence in
+`analysis/molecular_origins_stage1/operational_evidence.json` and
+`lean_build.log`). Only unused-variable linter warnings were emitted. This
+confirms the existing formal libraries compile and pass the source guards; it
+does not establish the paper-level or open results listed below.
 
 - **Heterozygosity / composition / transmission:** `Heterozygosity.lean`,
   `Transmission.lean`, `DocumentModel.lean`, `Coalescent.lean`,
@@ -116,30 +121,51 @@ new formal claims.
   finite-population feedback models; and the Stage 1 Gamma occupancy formulas
   (Stage 1 uses an independent numerical/closed-form check, not Lean).
 
-## C. Paper proofs awaiting formalization
+## C. Paper proofs and derivations awaiting formalization
 
-- Chain reversal, ancestral conditioning, coupling and equality of forward
-  and backward mismatch averages in the two-locus/coalescent argument.
-- Four-base hidden-identity theorem and its finite-population truncation
-  bound (`docs/plateau-closure-review-2026-12-26.md`, §3 and finite test).
-- General finite-population saturation expansion
-  \(E|D|\sim m\sqrt{2/(\pi m)}\), parity cases, pivotal probabilities and
-  joint transmission moments for general bounded odd response functions.
-- Dense/growing background and overlapping-tract extensions; exact conditions
-  for \(C_M\) orders and failure of exchangeability.
-- Sequence-dependent copying equilibrium/counterexamples: rank-based four-base
-  order and composition bounds, reverse-complement symmetric energies,
-  degeneracy/neutral networks, and potential/Gibbs characterisations.
-- Context-dependent mutation and joint mutation–repair stationary laws.
-- Gamma(2,1) occupancy formulas and their extensions to recombination/local-tree
-  variation (Stage 1 numerical result; possible Lean/computational proof later).
-- Any new Stage 1+ theorems on finite-population plateau width, crossover and
-  feedback hysteresis.
+These are written paper-level arguments or explicit derivations in the
+repository, not Lean-checked theorems. Open conjectures and programme targets
+are deliberately kept in §G rather than presented here as established proofs.
+
+- Chain reversal, ancestral conditioning, coupling and equality of forward and
+  backward mismatch averages in the two-locus/coalescent argument
+  (`docs/passenger-c-m.md`, supplement methods).
+- Four-base hidden-identity inequality and the finite-population truncation
+  bound under independent, symmetric, uniform within-class label mixing
+  (`docs/plateau-alternatives.md` §1; `docs/plateau-closure-review-2026-12-26.md`
+  §3). The inequality is a paper derivation with a numerical truncation check,
+  not a complete Lean theorem or a theorem for arbitrary class-dependent
+  sequence effects.
+- Shared-pulse/family-sharing bounds and the fixed-rate sufficient phase-reset
+  condition for unbounded autonomous backgrounds
+  (`docs/plateau-alternatives.md` §§4,6).
+- The rank-based four-base sufficiency bound for direct within-class
+  discrimination (`docs/plateau-closure-review-2026-12-26.md` §4) is a paper
+  derivation/sketch that still lacks exhaustive four-allele count-chain
+  verification and Lean formalization.
+- New Stage 1 Gamma(2,1) tract-occupancy formulas are derived and numerically
+  verified against quadrature and Monte Carlo, but are not a paper theorem or
+  Lean result; recombinant/local-tree extensions remain open.
+
+**Not yet established (do not cite as existing proofs):** general finite-\(m\)
+saturation asymptotics such as \(E|D|\sim m\sqrt{2/(\pi m)}\), exact parity
+and pivotal-probability formulas for arbitrary bounded odd responses,
+joint transmission moments, growth/decay of arbitrary linked backgrounds,
+overlapping-tract extensions, sequence-energy/Gibbs stationary laws, rank-order
+composition theorems, context-dependent mutation–copying stationary laws,
+finite-population plateau-width/crossover/hysteresis laws, and a quantitative
+molecular-origins solution to Lewontin's plateau. These are targets for
+subsequent stages (see §G and the governing charter).
 
 ## D. Numerical and empirical results available
 
-- **Survey:** 510/511-species within-individual core heterozygosity; median
-  \(\pi\approx0.0067\); ~2.2 orders span; broad quantile slopes (at
+- **Survey:** 510/511-species within-individual core heterozygosity. The
+  511-row legacy core table has median \(\pi_{\rm core}=0.003130\)
+  (`results/vgp500/v1/swdef_audit/two_compartment_1mb.tsv`), whereas the
+  survey-protocol agent-assembled column has median
+  \(\pi_{\rm agent}=0.006680\) (`species_survey_protocol.tsv`); the
+  approximate 0.0067 figure must therefore be qualified by its assay/source.
+  The span is ~2.2 orders; broad quantile slopes (at
   \(N_c\ge10^4\), 256 taxa) total .117/.054/.039/.003 at q50/90/95/99; W/S
   and conserving pairs .114/.003 and .150/.018; 275-taxon weighted curve
   imposes 1.497% asymptote with 39 observations above the curve. Survey
@@ -154,6 +180,17 @@ new formal claims.
   `analysis/molecular_origins_stage1/`). Phase-pilot experiments
   (`analysis/phase/`, `analysis/phase2/`, `results/vgp500/v1/phase_pilot/`)
   exist but have not yet established a positive transmission effect.
+- **Stage 1 finite-M prototype:** `finite_population.py` predicts W/S class
+  pair mismatch from finite-M diffusion with symmetric class mutation and
+  selection, and within-class identity from the exact two-state coalescent
+  (calibrated to reproduce the exact neutral four-allele total). Across
+  \(N_c=10^2\text{--}10^{13}\) it finds a component-specific W/S ceiling
+  (0.2188% direct; 0.4669% random-phase-saturated at high diversity) while
+  total diversity keeps growing in the biologically accessible range; an
+  illustrative demographic-deceleration competitor gives
+  \(\beta_{\rm total}(N_c)=0.1043\text{--}0.1160\). See
+  `docs/molecular-origins-stage1.md` §3; this is a scenario prototype, not a
+  fitted explanation.
 - **Passenger/tract simulations:** exact reference, empirical MC, fixture
   scaling, low-\(\nu\) extrapolation, matched-rate simulations; predicted
   linked effects are far smaller than required under calibrated sparse
@@ -267,11 +304,15 @@ new formal claims.
 - Genealogy-conditioned tract-occupancy reference: shared neutral genealogy
   increases both-side W/S opportunity by ~0.06/~0.027 over homogeneous
   Poisson and explains roughly 23–25% of the median excess in the primary
-  mixture, with substantial residual excess; this changes interpretation of
-  observed tract exposure and should enter Methods/limitations.
-- Finite-population scaling and elasticity programme: the main open target is
-  whether sequence-dependent feedback quantitatively compresses diversity
-  over biologically accessible \(M\), not merely whether molecular
+  mixture (all core; ~27–29% in the screened census subset), with substantial
+  residual excess; this changes interpretation of observed tract exposure and
+  should enter Methods/limitations.
+- Finite-population prototype: a calibrated gBGC model gives a W/S component
+  plateau yet leaves a growing GC-conserving total over the biologically
+  accessible range, whereas a simple demographic-deceleration competitor
+  produces the observed shallow slope scale; the main open target remains
+  whether sequence-dependent feedback quantitatively compresses total
+  diversity over biologically accessible \(M\), not merely whether molecular
   discrimination exists.
 
 ## Stage 1 reproduction
@@ -281,7 +322,11 @@ new formal claims.
   recomputes observed union/both-side occupancy, evaluates homogeneous Poisson
   and exact Gamma(2,1) shared-genealogy references for four tract mixtures,
   writes `genealogy_null_by_species.tsv` (2,056 rows), summary and metrics.
+- `analysis/molecular_origins_stage1/finite_population.py` evaluates the
+  finite-M neutral/gBGC/demographic prototype across the 45-point census grid
+  and writes `finite_population_predictions.tsv`, summary and metrics.
 - `analysis/molecular_origins_stage1/checks.py` independently replays the
-  observed histogram calculation, verifies closed forms against numerical
-  quadrature and fixed-seed Monte Carlo, checks preliminary published numbers
-  and all aggregate counts. It passes.
+  observed histogram calculation, verifies every stored Gamma value against
+  numerical quadrature and fixed-seed Monte Carlo, checks preliminary published
+  numbers and all aggregate counts, and independently verifies all
+  finite-population outputs. It passes.

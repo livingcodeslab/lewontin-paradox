@@ -14,11 +14,10 @@ is integrated exactly over Z, with q_i = -log(1 - 1/m_i).
 """
 from __future__ import annotations
 import json
-import math
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from scipy.special import exp1
+import mpmath as mp
 
 ROOT = Path(__file__).resolve().parents[2]
 HIST = ROOT / "results/vgp500/v1/tract_opportunity.tsv.gz"
@@ -34,22 +33,6 @@ MODELS = {
     "mean_only": ([1.0], [20.6]),
 }
 NONE_BIN = 25
-
-
-def exp_a_e1(a):
-    """Stable evaluation of exp(a) * E1(a) for positive a."""
-    a = np.asarray(a, float)
-    out = np.empty_like(a)
-    small = a < 700.0
-    if np.any(small):
-        out[small] = np.exp(a[small]) * exp1(a[small])
-    large = ~small
-    if np.any(large):
-        # Asymptotic expansion E1(a) e^a ~ (1/a)(1 - 1/a + 2!/a^2 - ...).
-        x = a[large]
-        inv = 1.0 / x
-        out[large] = inv * (1.0 - inv * (1.0 - inv * (2.0 - inv * (6.0 - inv * (24.0 - inv * 120.0)))))
-    return out
 
 
 def model_weights(freq, means):
@@ -72,18 +55,17 @@ def reference_by_rho(rho, model):
     p_any = (w[None, :] * (2.0 * z - z * z)).sum(axis=1)
     p_both = (w[None, :] * (z * z)).sum(axis=1)
     a = q[None, :] / rho[:, None]
+    # High-precision evaluation of the exact Gamma(2,1) moments:
+    # E[Z/(Z+a)] and E[(Z/(Z+a))^2].  mpmath avoids catastrophic cancellation
+    # and any inaccurate large-a asymptotic truncation.
     K1 = np.empty_like(a); K2 = np.empty_like(a)
-    sm = a < 50.0
-    if np.any(sm):
-        I0 = exp_a_e1(a[sm])
-        K1[sm] = 1.0 - a[sm] + a[sm] * a[sm] * I0
-        K2[sm] = 1.0 - 2.0 * a[sm] - a[sm] * a[sm] + a[sm] * a[sm] * (3.0 + a[sm]) * I0
-    lg = ~sm
-    if np.any(lg):
-        inv = 1.0 / a[lg]
-        # Asymptotic expansions of E_Z[(Z/(Z+a))^k] for large a, Z~Gamma(2,1).
-        K1[lg] = inv * (1.0 - inv * (2.0 - inv * (6.0 - inv * (24.0 - inv * (120.0 - inv * 720.0)))))
-        K2[lg] = inv * inv * (2.0 - inv * (12.0 - inv * (72.0 - inv * (480.0 - inv * (3600.0 - inv * 30240.0)))))
+    with mp.workdps(50):
+        for i in range(a.shape[0]):
+            for j in range(a.shape[1]):
+                x = mp.mpf(float(a[i, j]))
+                I0 = mp.exp(x) * mp.expint(1, x)
+                K1[i, j] = float(1 - x + x * x * I0)
+                K2[i, j] = float(1 - 2 * x - x * x + x * x * (3 + x) * I0)
     g_any = (w[None, :] * (2.0 * K1 - K2)).sum(axis=1)
     g_both = (w[None, :] * K2).sum(axis=1)
     return p_any, p_both, g_any, g_both

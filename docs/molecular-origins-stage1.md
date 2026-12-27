@@ -1,11 +1,13 @@
 # Molecular origins of Lewontin's plateau — Stage 1 report
 
 Dialectic run `d-20261227T124609-d028f4ff`, Stage 1; base branch
-`research/plateau-dialectic-2026-12` at `5ecbb8a` plus charter commit
-`0c19260`. This stage delivers (i) the initial research inventory
-(`docs/molecular-origins-inventory.md`), and (ii) an independent verification
-and species-specific extension of the genealogy-conditioned neutral reference
-for tract occupancy (`analysis/molecular_origins_stage1/`).
+`research/plateau-dialectic-2026-12` at `5ecbb8a`, charter commit
+`0c19260`, and the repaired Stage 1 artifact commit on the same branch. This stage delivers (i) the initial research inventory
+(`docs/molecular-origins-inventory.md`), (ii) an independent verification and
+species-specific extension of the genealogy-conditioned neutral reference for
+tract occupancy, and (iii) a transparent finite-population prototype comparing
+neutral, direct/random-phase-saturated gBGC and demographic-deceleration
+scenarios across census sizes (`analysis/molecular_origins_stage1/`).
 
 ## 1. Initial research inventory
 
@@ -23,9 +25,12 @@ manuscript-integration targets. Key conclusions from the audit:
 - The four-base hidden-identity obstruction and finite-population plateaus are
   not yet fully formalized; exact saturation asymptotics and
   sequence-dependent stationary laws are major open frontiers.
-- The current Lean guard passes (`no sorry/admit/axiom`); a local Stage 1
-  `lean/ci.sh` run timed out fetching prebuilt Mathlib oleans, so a full fresh
-  Lean build was not independently completed in this stage (see inventory §B).
+- The Lean guard passes (`no sorry/admit/axiom`) and a full `lake build` in
+  `lean/` completed successfully during Stage 1 (2,121 jobs, Lean
+  `v4.32.0-rc1`, exit code 0; evidence and log hash in
+  `analysis/molecular_origins_stage1/operational_evidence.json` and
+  `lean_build.log`). Only unused-variable linter warnings were emitted; no
+  build errors. See inventory §B.
 - Prior Stage 1–4 dialectic work was audited and preserved; invalidated
   corrections and local WIP branches are listed in the inventory.
 
@@ -74,9 +79,16 @@ K_{2,\Gamma}=\sum_iw_i\left(1-2a_i-a_i^2+a_i^2(3+a_i)e^{a_i}E_1(a_i)\right),
 \]
 and \(q_{\rm any,\Gamma}=2K_{1,\Gamma}-K_{2,\Gamma}\),
 \(q_{\rm both,\Gamma}=K_{2,\Gamma}\). `genealogy_null.py` evaluates these
-using a stable large-\(a\) expansion; `checks.py` verifies them against
-adaptive quadrature (error \(<2e-9\)) and 200,000 fixed-seed Monte Carlo
-draws (q_any 0.29973 vs exact 0.29944; q_both 0.11452 vs 0.11449).
+in 50-digit `mpmath` arithmetic;
+`checks.py` verifies every one of the 2,056 stored Gamma values against
+independent adaptive quadrature (maximum absolute error
+\(1.29\times10^{-12}\) for any-side and \(8.59\times10^{-13}\) for both-side)
+and checks 200,000 fixed-seed Monte Carlo draws (q_any 0.29973 vs exact
+0.29944; q_both 0.11452 vs exact 0.11449). The previous large-\(a\) series
+had incorrectly affected 392 rows (including 103 primary-model species); the
+corrected chimpanzee (`Pan troglodytes`) Gamma any-side value is 0.203433
+(not 0.174703), and the screened median both-side fraction explained is
+0.267509 (26.75%, not 26.30%).
 
 ### 2.3 Species-specific results
 
@@ -86,18 +98,18 @@ species. Results for the primary model:
 
 | subset | n | observed any | observed both | Poisson any | Poisson both | Gamma any | Gamma both | median fraction of excess explained (any / both) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| all core | 514 | 0.490350 | 0.212967 | 0.240111 | 0.087866 | 0.299443 | 0.114493 | **0.2475 / 0.2309** |
-| screened census | 191 | 0.471402 | 0.201582 | 0.241721 | 0.088853 | 0.301613 | 0.115481 | **0.2861 / 0.2630** |
+| all core | 514 | 0.490350 | 0.212967 | 0.240111 | 0.087866 | 0.299443 | 0.114493 | **0.2481 / 0.2309** |
+| screened census | 191 | 0.471402 | 0.201582 | 0.241721 | 0.088853 | 0.301613 | 0.115481 | **0.2861 / 0.2675** |
 
 Species-level median fractions of the Poisson-to-observed excess explained by
-shared neutral genealogy have IQR 0.1379–0.4023 (any) and 0.1632–0.3165
+shared neutral genealogy have IQR 0.1661–0.4029 (any) and 0.1638–0.3165
 (both) for all core species. Observed opportunity exceeds the Gamma reference
 in 511/514 species (any) and 512/514 (both); it exceeds the homogeneous
 Poisson reference in all species. The lower bin bounds still exceed the Gamma
 reference for both-side opportunity in 497/514 species (upper bounds:
 513/514), so the residual excess is not an artifact of the chosen bin
-midpoints for most species. Gamma exceeds Poisson in 508/514 species for any
-and all 514 for both. The shared-genealogy correction adds median 0.0593 /
+midpoints for most species. Gamma exceeds Poisson in all 514 species for both any-side and both-side
+opportunity (minimum any-side excess 0.000208). The shared-genealogy correction adds median 0.0593 /
 0.0269 to any/both opportunity, compared with median observed excesses
 0.2379 / 0.1244 over Poisson.
 
@@ -105,9 +117,9 @@ and all 514 for both. The shared-genealogy correction adds median 0.0593 /
 
 | model | observed any/both | Poisson any/both | Gamma any/both | median fraction explained any/both |
 |---|---:|---:|---:|---:|
-| human_2comp | 0.4904 / 0.2130 | 0.2401 / 0.0879 | 0.2994 / 0.1145 | 0.2475 / 0.2309 |
+| human_2comp | 0.4904 / 0.2130 | 0.2401 / 0.0879 | 0.2994 / 0.1145 | 0.2481 / 0.2309 |
 | short_only | 0.3920 / 0.1097 | 0.0909 / 0.0022 | 0.1609 / 0.0102 | 0.2410 / 0.0789 |
-| long_shift | 0.6422 / 0.3753 | 0.4683 / 0.2189 | 0.5112 / 0.2740 | 0.2753 / 0.3678 |
+| long_shift | 0.6422 / 0.3753 | 0.4683 / 0.2189 | 0.5112 / 0.2740 | 0.2857 / 0.3678 |
 | mean_only | 0.4253 / 0.1299 | 0.1097 / 0.0032 | 0.1899 / 0.0143 | 0.2627 / 0.0922 |
 
 The neutral-genealogy correction increases opportunity under every mixture,
@@ -135,7 +147,125 @@ uses the median core \(\pi_{\rm ch}\); species-specific references use each
 species' own core density. These are descriptive occupancy baselines, not
 estimates of transmission bias.
 
-## 3. Highest-value next steps identified
+## 3. Finite-population prototype across biologically accessible census sizes
+
+The occupancy analysis above conditions on observed \\(\pi_{\rm ch}\\) and therefore
+does not by itself predict diversity as a function of population size. To address
+that requirement we added `analysis/molecular_origins_stage1/finite_population.py`,
+a deliberately transparent mean-field/diffusion prototype on a 45-point
+log-spaced census grid \\(N_c=10^2\text{--}10^{13}\\) (303 retained rows with
+\\(M\ge2\\) gene copies; outputs `finite_population_predictions.tsv`,
+`finite_population_summary.tsv`, `finite_population_metrics.json`).
+
+### 3.1 Model and parameterisation
+
+For gene-copy number \\(M=2N_e\\), the W/S class frequency \\(p\\) evolves under
+symmetric class mutation \\(a=2\mu/3\\) and effective genic selection
+\\(s_{\rm eff}=2u\delta F\\) (favouring S), with stationary diffusion density on
+\\([0,1]\\)
+\[
+  f(p)\propto p^{\alpha-1}(1-p)^{\alpha-1}e^{\gamma p},\qquad
+  \alpha=2Ma,\quad \gamma=2Ms_{\rm eff}.
+\]
+The W/S mismatch prediction is \\(\pi_{\rm ch}=E[2p(1-p)]\\). The GC-conserving
+component uses the exact neutral two-state identity heterozygosity
+\\(H_{\rm id}(M,\nu)=2a_0M/[1+4a_0(M-1)]\\), \\(a_0=\nu(1-\nu)\\),
+\\(\nu=\mu/3\\), multiplied by the same-class pair probability
+\\((1-\pi_{\rm ch})\\):
+\[
+  \pi_{\rm co}=(1-\pi_{\rm ch})H_{\rm id}(M_{\rm eff},\mu/3).
+\]
+Under neutrality this decomposition reproduces the exact symmetric four-allele
+expectation \\(\pi_0(M)=6M\mu/(3+8M\mu)\\) to numerical precision (maximum
+relative error \\(1.54\times10^{-9}\\) across the grid). For the random-phase
+collective-saturation scenario, \\(F=E|D|/E[m]\\) is evaluated from the
+`human_2comp` tract mixture and \\(s_{\rm eff}=s_0F\\) is solved
+self-consistently, with the extra phase-decay hazard
+\\(\kappa=(2u\delta K_{20})^2/4=3.47\times10^{-13}\\) acting as
+\\(M_{\rm eff}=M/(1+\kappa)\\).
+Here \(K_{20}\) is the tract-coverage kernel at an illustrative 20 bp
+linked-mismatch separation; this is a scenario sensitivity parameter, not a
+fitted conversion rate, and the resulting hazard is numerically negligible at
+human-calibrated parameters. Parameters are illustrative scenario inputs,
+not fitted species estimates: bird/fish mutation calibration
+\\(\mu=4.608702686559481\times10^{-9}\\) (Stage 1 neutral calibration table),
+human conversion coverage \\(u=7.87\times10^{-6}\\), and GC bias
+\\(\delta=0.178\\) (`s_0=2uδ=2.80172×10^{-6}`).
+
+Scenarios are: neutral with \\(N_e/N_c=0.1\\) or \\(0.001\\); direct gBGC with
+\\(F=1\\) and either \\(N_e/N_c\\); random-phase-saturated gBGC with the same two
+mappings; and an illustrative demographic-deceleration competitor
+\\(N_e=10^6(N_c/10^7)^{0.116768}\\) with neutral within-class evolution. All
+scenarios use the same mutation calibration and the same four-allele identity
+physics so that differences are attributable to copying or demography.
+
+### 3.2 Representative predictions and elasticities
+
+| scenario | census | \\(N_e\\) | \\(\pi_{\rm ch}\\) | \\(\pi_{\rm co}\\) | \\(\pi_{\rm total}\\) | \\(\beta_{\rm total}\\) vs \\(M\\) | F |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| neutral (high ratio) | \\(10^2\\) | 10 | \\(1.23\times10^{-7}\\) | \\(6.14\times10^{-8}\\) | \\(1.84\times10^{-7}\\) | 1.000 | 1 |
+| neutral (high ratio) | \\(10^6\\) | \\(10^5\\) | 0.001226 | 0.000613 | 0.001839 | 0.997 | 1 |
+| neutral (high ratio) | \\(10^9\\) | \\(10^8\\) | 0.355407 | 0.177703 | 0.533110 | 0.294 | 1 |
+| direct gBGC (high ratio) | \\(10^6\\) | \\(10^5\\) | 0.001112 | 0.000613 | 0.001725 | 0.867 | 1 |
+| direct gBGC (high ratio) | \\(10^9\\) | \\(10^8\\) | 0.002188 | 0.275080 | 0.277268 | 0.446 | 1 |
+| saturated gBGC (high ratio) | \\(10^9\\) | \\(10^8\\) | 0.004669 | 0.274396 | 0.279065 | 0.442 | 0.468 |
+| direct gBGC (low ratio) | \\(10^9\\) | \\(10^6\\) | 0.002188 | 0.006057 | 0.008245 | 0.721 | 1 |
+| saturated gBGC (low ratio) | \\(10^9\\) | \\(10^6\\) | 0.004583 | 0.006043 | 0.010625 | 0.625 | 0.471 |
+| demographic competitor | \(10^9\) | \(1.71\times10^6\) | 0.020192 | 0.010096 | 0.030288 | 0.960 (vs M; 0.112 vs \(N_c\)) | 1 |
+
+The main finite-population result is a **component-specific plateau** rather
+than a total-diversity plateau under the calibrated parameters. Direct gBGC
+drives \\(\pi_{\rm ch}\\) toward its mutation–selection ceiling
+\\(\approx 2u\delta\\) scaling (0.2188% at the human midpoint; 0.4669% when
+random-phase saturation weakens \\(s_{\rm eff}\\) by \\(F\approx0.47\\) at high
+diversity). However, the GC-conserving identity component keeps growing in the
+biologically accessible range and dominates the total once \\(N_e\\) exceeds
+roughly \\(10^5\text{--}10^6\\). The total log-slope remains positive: over the
+grid \\(\beta_{\rm total}(M)\\) ranges from 1.003 to
+\\(1.095\times10^{-4}\\) for direct high-ratio gBGC and from 1.003 to
+\\(1.090\times10^{-4}\\) for saturated high-ratio gBGC, with the tiny lower values
+occurring only when recurrent four-allele mutation drives the total toward its
+finite-allele ceiling at astronomically large \\(M\\). At \\(N_c=10^9\\) the
+high-ratio direct scenario still has \\(\beta_{\rm total}=0.446\\), not a
+shallow observed-scale slope. Random-phase sequence-dependent saturation alone
+therefore does not flatten total diversity at human-calibrated parameters.
+The illustrative demographic competitor produces
+\\(\beta_{\rm total}(N_c)=0.1043\text{--}0.1160\\) across \\(N_c=10^2\text{--}10^{13}\\),
+matching the shallow slope scale without any molecular copying effect. Its
+exponent 0.116768 is chosen to coincide with the survey slope, so this slope
+agreement is by construction and is not independent evidence for or against
+molecular mechanisms; it is an explicit reminder that elasticity alone cannot
+discriminate the explanations.
+
+### 3.3 Checks and interpretation
+
+`checks.py` independently verifies the finite-M output: class heterozygosity
+against the confluent-hypergeometric analytic expression for moderate selection
+(maximum error \\(2.02\times10^{-9}\\)); high-selection rows against an
+independent root solve; exact neutral four-allele limits; the identity
+decomposition; independent tract-kernel and Poisson-binomial saturation sums
+(maximum error \\(5.4\times10^{-13}\\)); local elasticities against direct central
+differences; and all summary/metrics projections. The model is a first-stage
+diffusion/coalescent prototype: it assumes additive W/S selection, independent
+within-class identity mixing, no recombination within tracts, a single
+constant-size genealogy and no demographic age structure. Its predictions are
+scenario-relative and should not be reported as a fitted explanation of the
+vertebrate survey.
+
+## 4. Independent review and competing-team checks
+
+An independent read-only review was run with a separate reviewer model
+(`lunaroute/glm-5.3`, medium thinking, no session; command, timestamp and
+output hash recorded in `analysis/molecular_origins_stage1/adversarial_review_evidence.json`).
+The first review verified the Gamma repair (including independent quadrature),
+the finite-population mathematics and checks, and the inventory corrections,
+and returned **REVISE** solely for uncommitted repairs, stale report numbers,
+stale clean-checkout evidence, and the missing completed review artifact.
+Those blockers were addressed before resubmission; the final review and raw
+output are saved in `analysis/molecular_origins_stage1/adversarial_review.md`
+and `adversarial_review_raw.md`.
+
+## 5. Highest-value next steps identified
 
 1. **Extend the neutral baseline** with recombination within tracts, local
    tree variability and species-specific demography/mutation heterogeneity;
@@ -145,27 +275,31 @@ estimates of transmission bias.
    of two, tract mixture, mutation class rates and identity-dependent repair;
    construct the evidence matrix linking molecular discrimination to
    transmission bias.
-3. **Develop finite-population theory/formulation** for sequence-dependent
-   copying and saturation across biologically accessible \(M\), including
-   exact random-phase/finite-\(m\) identities and formal Lean results.
+3. **Extend the finite-population prototype** into a full finite-m parameter
+   sweep with recombination/local-tree variation, exact random-phase/finite-\(m\)
+   identities, four-allele joint dynamics and Lean-formalized saturation results.
+   Retain explicit competing demographic/linked-selection baselines as in §3.
 4. **Build discriminating data tests** for demographic/linked-selection
    alternatives and sequence-dependent copying; preserve competing
    explanations rather than selecting parameters to reproduce a plateau.
-5. **Re-run a full Lean build** in an environment with prebuilt Mathlib cache;
-   prove the next saturation and four-base obstruction statements with
-   statement audits.
+5. **Extend the verified Lean library** with statement audits and proofs for
+   the next saturation and four-base obstruction results (the existing library
+   already builds cleanly, as recorded in §1 and inventory §B).
 
-## 4. Reproducibility
+## 6. Reproducibility
 
 Run:
 
 ```sh
 python3 analysis/molecular_origins_stage1/genealogy_null.py
+python3 analysis/molecular_origins_stage1/finite_population.py
 python3 analysis/molecular_origins_stage1/checks.py
 ```
 
 `checks.py` independently replays the raw-histogram calculation for all four
-models, verifies the closed-form Gamma reference against quadrature and Monte
+models, verifies every stored Gamma reference against quadrature and Monte
 Carlo, confirms agreement with the legacy `both_flanks_by_entry.tsv` and the
-charter's preliminary rounded numbers, and recomputes every aggregate count.
-All Stage 1 artifacts are deterministic and require no untracked `.pi` files.
+charter's preliminary rounded numbers, recomputes every aggregate count, and
+independently verifies all finite-population outputs. Both scripts are
+deterministic and require no untracked `.pi` files. They also pass in a clean
+`git archive` checkout; see `analysis/molecular_origins_stage1/clean_checkout_evidence.json`.
