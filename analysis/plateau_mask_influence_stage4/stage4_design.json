@@ -1,0 +1,975 @@
+{
+  "stage": 4,
+  "run": "d-20261226T173537-aa575a53",
+  "base_stage3_commit": "56a24ed",
+  "base_stage3_protocol": "28c14b6 plus stage3_protocol_amendment.json",
+  "base_stage2_commit": "52d2cc3",
+  "base_stage1_commit": "45a7049",
+  "branch": "research/plateau-dialectic-2026-12",
+  "status": "frozen_before_new_outcome_analysis",
+  "scope": "Stage 4 mask-influence and deletion-stability extension of audited Stage 3: baseline agreement, complete fixed-reference/free-scatter rescans for all 28 mask-cohort-specific species deletions, reconstruction of fixed-candidate influence checks, mask input inventory and paired order-aware input substitutions, held-out calibration, boundary confirmation, and measurement priority. Does not test composite-model adequacy for deletions or infer causation/asymptotic ceiling.",
+  "exploratory_status": "Both masks (legacy_primary, current_paf_matched), both previously inspected cohorts (Nc>=1e9 full nine taxa: 2 birds, 7 fish; nested Nc>=1e10 five fish), and the 63-species lower Birds/Fish reference were inspected in Stages 1-3. They are exploratory samples, not newly independent confirmation.",
+  "species_and_input_alignment": {
+    "masks": [
+      "legacy_primary",
+      "current_paf_matched"
+    ],
+    "full_threshold": "Nc>=1e9",
+    "nested_threshold": "Nc>=1e10",
+    "full_species_sorted": [
+      "Electrona antarctica (ray-finned fishes)",
+      "Gymnoscopelus braueri (bony fishes)",
+      "Hirundo rustica (Barn swallow)",
+      "Passer domesticus (house sparrow)",
+      "Protomyctophum bolini (ray-finned fishes)",
+      "Sardina pilchardus (European sardine)",
+      "Scomber japonicus (chub mackerel)",
+      "Scomber scombrus (Atlantic mackerel)",
+      "Sprattus sprattus (European sprat)"
+    ],
+    "nested_species_sorted": [
+      "Electrona antarctica (ray-finned fishes)",
+      "Gymnoscopelus braueri (bony fishes)",
+      "Protomyctophum bolini (ray-finned fishes)",
+      "Sardina pilchardus (European sardine)",
+      "Sprattus sprattus (European sprat)"
+    ],
+    "n_full": 9,
+    "n_nested": 5,
+    "n_lower_reference_per_mask": 63,
+    "X0": 10.470522211136528,
+    "frozen_reference_parameters": {
+      "sigma_ref_pooled": 0.2853971243341575,
+      "sigma_ref_legacy_only": 0.29010680485534673,
+      "sigma_ref_current_only": 0.2837077227280278,
+      "rho_mask": 0.9837847376902923,
+      "source": "analysis/plateau_level_matched_stage2/stage2_reference_and_parameters.tsv; recompute from Stage 2 load_inputs/reference_scatter and assert absolute agreement <=1e-12",
+      "noncontracting": "reference scatter is estimated from paired lower-census Birds/Fish only; no high-census diversity/scatter used"
+    },
+    "input_sources": {
+      "primary_frames": "Stage 1 load_primary() for legacy_primary and Stage 1 _corrected_current_primary() for current_paf_matched, via Stage 2 load_inputs()",
+      "mutation_baseline": "Stage 1 tracked stage1_neutral_calibration.tsv and stage1_neutral_mutation_species.tsv; baseline zero clade shift only (high-census taxa use bird/fish clade calibration)",
+      "window_precision": "Stage 1 stage1_window_precision.tsv (obs_var) sensitivity only",
+      "census_intervals": "analysis/plateau_target/census_intervals.tsv (inventory only; no new census drawing in primary Stage 4)",
+      "mask_specific_covariate_sources": "results/vgp500/v1/swdef_audit/figure_data_species.tsv (legacy) and results/vgp500/v1/swdef_audit/current_core_mask_species_summary.tsv (current core mask); inventory only unless listed as substitutable model input"
+    },
+    "alignment_requirements": [
+      "full species sets in both masks equal the exact full_species_sorted list and sorted order",
+      "nested species sets equal exact nested_species_sorted list and are a subset of full species",
+      "clade, census nc, X=log10(nc), X0-derived X_minus_X0 and log10_mu_clade match exactly (numeric tolerance 1e-12) between masks for every full and nested species",
+      "lower-reference species sets are identical between masks and contain 63 paired species; nc/X/clade match; lower-reference H (the edge reference lower_h) may differ by mask and is a permitted mask-specific model input",
+      "all full/nested species satisfy 0<H<0.75 and finite positive nc in both masks; stop before writing outputs on any violation",
+      "substitutions align rows by species key, never by row position; if species sets or non-substituted fields are misaligned, mark state unaligned and do not manufacture a counterfactual"
+    ],
+    "mask_input_inventory": {
+      "purpose": "inventory mask-specific inputs and distinguish explicit Stage 3 model inputs from upstream mask-construction covariates; report alignment and inseparable effects",
+      "primary_model_inputs": [
+        "H (observed high-census pi_total; legacy figure_data_species.pi_total vs current current_core_mask_species_summary.pi_core)",
+        "lower_h (lower-reference H vector used by upper_edge_T; derived from each mask's lower-reference H)",
+        "obs_var (Stage 1 log10_var_total proxy; active only in observation-uncertainty sensitivity, not primary zero mode)"
+      ],
+      "identical_model_inputs": [
+        "nc",
+        "X",
+        "X_minus_X0",
+        "X0",
+        "clade",
+        "log10_mu_clade"
+      ],
+      "derived_reference_inputs": [
+        "sigma_ref_pooled",
+        "sigma_ref_legacy_only",
+        "sigma_ref_current_only",
+        "rho_mask"
+      ],
+      "upstream_mask_covariates_inventory_only": [
+        "n_win",
+        "aligned",
+        "mm",
+        "f_core",
+        "f_fringe",
+        "f_junk",
+        "pi_core",
+        "pi_fringe",
+        "pi_junk",
+        "ts_core",
+        "ts_fringe",
+        "ts_junk",
+        "ratio_core",
+        "ratio_fringe",
+        "pi_ch",
+        "pi_co",
+        "flag",
+        "mass_g",
+        "Ne_gc",
+        "has_census",
+        "has_mass"
+      ],
+      "inventory_schema": [
+        "field",
+        "role",
+        "legacy_source",
+        "current_source",
+        "used_in_primary_model",
+        "substitutable_primary",
+        "substitutable_obsvar_sensitivity",
+        "n_full_compared",
+        "n_full_differing",
+        "n_nested_compared",
+        "n_nested_differing",
+        "n_lower_compared",
+        "n_lower_differing",
+        "max_abs_diff_full",
+        "max_abs_diff_nested",
+        "max_abs_diff_lower",
+        "alignment_status",
+        "inseparable_note"
+      ],
+      "inseparable_rule": "Upstream mask covariates that are not explicit Stage 3 inputs are inventoried, not substituted into H or lower_h. H embodies the whole mask/window definition; substitutions localize functional input components (observed high-census diversity vs lower-reference edge reference) and are not biological counterfactuals or causal decomposition of window construction."
+    }
+  },
+  "model_and_statistics": {
+    "transform": "H->theta=H/(1-4H/3)->Y=log10(theta/4); X=log10(Nc); Y_adj=Y-log10(mu_clade); same as audited Stage 3",
+    "model": "Y_adj = a + beta*(X-X0) + epsilon; at every candidate beta and every subset/input state, shared location a_beta = mean(Y_adj_obs - beta*(X-X0)); refit location in every simulated replicate; no species-specific fitted Ne",
+    "core_statistics": [
+      "slope_ols",
+      "residual_sd_beta",
+      "log10_H_sd",
+      "absolute_H_sd",
+      "upper_edge_T"
+    ],
+    "core_statistic_definitions": "exactly Stage 3 core_stats_matrix definitions (ddof=1 sample SD; upper_edge_T from mask-specific lower_h additive-shift reference; intercept from beta-location fit)",
+    "omnibus_statistic": {
+      "marginal_p": "two-sided empirical p_s=min(1, 2*min(F_s(x),1-F_s(x))) with F_s(x)=(#cal<=x+0.5*#cal==x)/B_cal",
+      "M": "min over five p_s",
+      "p_omni": "(1+#{M_test<=M_obs})/(B_test+1) using the stored independent-test-sample null M distribution",
+      "compatibility_threshold": "calibrated_compatible iff p_omni>0.05; original_compatible iff all five observed statistics lie within [q025,q975] of calibration draws (reported as audit diagnostic only; primary calibrated flag used for region definitions)",
+      "delta_method_mcse": "p_omni_mcse=sqrt(p_omni*(1-p_omni)/(B_test+1))"
+    },
+    "beta_grid": [
+      -0.5,
+      -0.25,
+      -0.1,
+      0.0,
+      0.01,
+      0.025,
+      0.05,
+      0.075,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.35,
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5,
+      2.0
+    ],
+    "sigma_grid": {
+      "stage3_sigma_count": 24,
+      "stage4_sigma_grid_sorted": [
+        0.05,
+        0.07134928108353937,
+        0.075,
+        0.1,
+        0.125,
+        0.14269856216707874,
+        0.15,
+        0.175,
+        0.2,
+        0.2140478432506181,
+        0.225,
+        0.25,
+        0.275,
+        0.2837077227280278,
+        0.2853971243341575,
+        0.29010680485534673,
+        0.3,
+        0.325,
+        0.35,
+        0.35674640541769687,
+        0.4,
+        0.4280956865012362,
+        0.45,
+        0.5,
+        0.570794248668315,
+        0.6
+      ],
+      "rule": "sorted deduplicated union of Stage 3 sigma grid (fixed 17 values + pooled sigma_ref + 7 sigma_ref multipliers) and per-mask reference scatter calibrations sigma_ref_legacy_only, sigma_ref_current_only",
+      "reference_calibrations": {
+        "pooled": 0.2853971243341575,
+        "legacy_only": 0.29010680485534673,
+        "current_only": 0.2837077227280278
+      },
+      "common_absolute_sigma_values": [
+        0.05,
+        0.075,
+        0.1,
+        0.125,
+        0.15,
+        0.175,
+        0.2,
+        0.225,
+        0.25,
+        0.275,
+        0.3,
+        0.325,
+        0.35,
+        0.4,
+        0.45,
+        0.5,
+        0.6
+      ]
+    },
+    "nuisance_and_uncertainty": {
+      "primary_mutation": "baseline bird/fish clade calibration, zero shift",
+      "primary_observation_uncertainty": "zero (obs_var active only in separate mask-observation-variance sensitivity)",
+      "paired_masks": "paired bivariate Gaussian innovations with correlation rho_mask; paired masks share innovations; nested sites are exact species slices of full nine-species draws",
+      "shared_location_refit": "always recompute a_beta from the design's observed subset in every simulated replicate; no reuse of Stage 3 baseline calibration records for changed designs",
+      "seeds_primary_deletion": "master paired innovations per Stage 4 sigma index si generated once with numpy default_rng(20270207 + 100000*si), using Stage 2 _paired_noise(B_total=4000, n=9, sigma, zeros, zeros, rho_mask); every deletion design and matched baseline reuses these exact 9-species innovations, slices retained species indices, re-centers within retained subset, and uses first 2000 draws calibration / next 2000 null test",
+      "seeds_substitution": "master paired innovations per sigma index generated once with numpy default_rng(20270208 + 100000*si), using zero obs noise; every substitution state uses the same canonical first paired component (el), slices/recenters its cohort; B_cal=B_test=2000",
+      "seeds_obsvar_sensitivity": "master per sigma index generated with numpy default_rng(20270210 + 100000*si), using Stage 2 _paired_noise(B_total=4000, n=9, sigma, obs_src_full, obs_src_full, rho_mask) where obs_src_full is selected source mask's nine-species obs_var vector (indexed in full_species_sorted order) and zeros elsewhere; canonical first component used, sliced/recentered; B_cal=B_test=2000",
+      "stable_seed_function": "for independent validation/confirmation cells, seed = int.from_bytes(sha256(f'{salt}|{dataset_key}|{beta:.12g}|{sigma:.12g}'.encode()).digest()[:8],'big') mod 2147483647, with salts stage4_validation and stage4_confirm"
+    }
+  },
+  "baseline_reproduction": {
+    "audited_baseline": "Stage 3 commit 56a24ed outputs under analysis/plateau_joint_calibration_stage3/ (frozen protocol 28c14b6 plus amendment); primary grid 1,824 rows",
+    "exact_reproduction": "Stage 4 re-runs Stage 3 primary grid using identical Stage 3 parameters (Stage 3 24-value sigma grid, beta 19, B_cal=4000, B_test=4000, seed_primary=20270103, baseline mutation, zero obs uncertainty, paired masks/nested slices); compare every cell p_omni absolute error <=1e-12, flags exact, observed stats and fixed/free region sets exact",
+    "acceptance": "baseline_reproduction_pass true only if all 1,824 cells match tolerance and all 4 fixed-reference rows and free-scatter region counts match Stage 3 reported outputs; no output-dependent tolerance",
+    "stage4_matched_baseline": "separate baseline matched grid using deletion master seeds, B_cal=B_test=2000, all 26 Stage 4 sigma values, both masks and both cohorts, all beta values; used as matched comparator for deletions and mask-reference calibration comparisons; never conflated with audited Stage 3 baseline"
+  },
+  "deletion_rescans": {
+    "n_designs": 28,
+    "design_enumeration_order": "for mask in [legacy_primary,current_paf_matched]: each sorted full species in full_species_sorted (9 full-cohort deletions, threshold Nc>=1e9, retained 8), then each sorted nested species in nested_species_sorted (5 nested-cohort deletions, threshold Nc>=1e10, retained 4)",
+    "designs": [
+      {
+        "design_id": "legacy_primary|Nc>=1e9|Electrona antarctica (ray-finned fishes)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Electrona antarctica (ray-finned fishes)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e9|Gymnoscopelus braueri (bony fishes)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Gymnoscopelus braueri (bony fishes)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e9|Hirundo rustica (Barn swallow)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Hirundo rustica (Barn swallow)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e9|Passer domesticus (house sparrow)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Passer domesticus (house sparrow)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e9|Protomyctophum bolini (ray-finned fishes)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Protomyctophum bolini (ray-finned fishes)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e9|Sardina pilchardus (European sardine)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Sardina pilchardus (European sardine)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e9|Scomber japonicus (chub mackerel)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Scomber japonicus (chub mackerel)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e9|Scomber scombrus (Atlantic mackerel)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Scomber scombrus (Atlantic mackerel)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e9|Sprattus sprattus (European sprat)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Sprattus sprattus (European sprat)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e10|Electrona antarctica (ray-finned fishes)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e10",
+        "cohort_role": "nested",
+        "omitted_species": "Electrona antarctica (ray-finned fishes)",
+        "n_remaining": 4,
+        "retained_species": [
+          "Gymnoscopelus braueri (bony fishes)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e10|Gymnoscopelus braueri (bony fishes)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e10",
+        "cohort_role": "nested",
+        "omitted_species": "Gymnoscopelus braueri (bony fishes)",
+        "n_remaining": 4,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e10|Protomyctophum bolini (ray-finned fishes)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e10",
+        "cohort_role": "nested",
+        "omitted_species": "Protomyctophum bolini (ray-finned fishes)",
+        "n_remaining": 4,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e10|Sardina pilchardus (European sardine)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e10",
+        "cohort_role": "nested",
+        "omitted_species": "Sardina pilchardus (European sardine)",
+        "n_remaining": 4,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "legacy_primary|Nc>=1e10|Sprattus sprattus (European sprat)",
+        "mask": "legacy_primary",
+        "threshold": "Nc>=1e10",
+        "cohort_role": "nested",
+        "omitted_species": "Sprattus sprattus (European sprat)",
+        "n_remaining": 4,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e9|Electrona antarctica (ray-finned fishes)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Electrona antarctica (ray-finned fishes)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e9|Gymnoscopelus braueri (bony fishes)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Gymnoscopelus braueri (bony fishes)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e9|Hirundo rustica (Barn swallow)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Hirundo rustica (Barn swallow)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e9|Passer domesticus (house sparrow)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Passer domesticus (house sparrow)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e9|Protomyctophum bolini (ray-finned fishes)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Protomyctophum bolini (ray-finned fishes)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e9|Sardina pilchardus (European sardine)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Sardina pilchardus (European sardine)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e9|Scomber japonicus (chub mackerel)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Scomber japonicus (chub mackerel)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber scombrus (Atlantic mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e9|Scomber scombrus (Atlantic mackerel)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Scomber scombrus (Atlantic mackerel)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e9|Sprattus sprattus (European sprat)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e9",
+        "cohort_role": "full",
+        "omitted_species": "Sprattus sprattus (European sprat)",
+        "n_remaining": 8,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Hirundo rustica (Barn swallow)",
+          "Passer domesticus (house sparrow)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Scomber japonicus (chub mackerel)",
+          "Scomber scombrus (Atlantic mackerel)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e10|Electrona antarctica (ray-finned fishes)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e10",
+        "cohort_role": "nested",
+        "omitted_species": "Electrona antarctica (ray-finned fishes)",
+        "n_remaining": 4,
+        "retained_species": [
+          "Gymnoscopelus braueri (bony fishes)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e10|Gymnoscopelus braueri (bony fishes)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e10",
+        "cohort_role": "nested",
+        "omitted_species": "Gymnoscopelus braueri (bony fishes)",
+        "n_remaining": 4,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e10|Protomyctophum bolini (ray-finned fishes)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e10",
+        "cohort_role": "nested",
+        "omitted_species": "Protomyctophum bolini (ray-finned fishes)",
+        "n_remaining": 4,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Sardina pilchardus (European sardine)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e10|Sardina pilchardus (European sardine)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e10",
+        "cohort_role": "nested",
+        "omitted_species": "Sardina pilchardus (European sardine)",
+        "n_remaining": 4,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sprattus sprattus (European sprat)"
+        ]
+      },
+      {
+        "design_id": "current_paf_matched|Nc>=1e10|Sprattus sprattus (European sprat)",
+        "mask": "current_paf_matched",
+        "threshold": "Nc>=1e10",
+        "cohort_role": "nested",
+        "omitted_species": "Sprattus sprattus (European sprat)",
+        "n_remaining": 4,
+        "retained_species": [
+          "Electrona antarctica (ray-finned fishes)",
+          "Gymnoscopelus braueri (bony fishes)",
+          "Protomyctophum bolini (ray-finned fishes)",
+          "Sardina pilchardus (European sardine)"
+        ]
+      }
+    ],
+    "per_design_definition": "Delete only omitted_species from the named mask and named threshold cohort; retain remaining species in sorted order; full deletions change Nc>=1e9 cohort while nested Nc>=1e10 is unchanged; nested deletions change Nc>=1e10 cohort while full Nc>=1e9 is unchanged; lower_h is mask-specific lower-reference H and is not changed by high-species deletion",
+    "simulation_budget": {
+      "B_cal": 2000,
+      "B_test": 2000,
+      "B_total": 4000
+    },
+    "grid": "all 19 beta values x all 26 Stage 4 sigma values = 494 cells per design; 13,832 deletion grid rows total",
+    "fixed_reference": "subsets of the rescan grid at sigma_ref_pooled, sigma_ref_legacy_only, sigma_ref_current_only; report all three; primary fixed-reference class uses sigma_ref_pooled",
+    "free_scatter": "all 19x26 calibrated compatibility cells per design; no interpolation",
+    "location_refit": "a_beta=mean(Y_adj_obs_deletion - beta*(X-X0)) in observed design and in every simulation draw on retained species",
+    "required_outputs": [
+      "stage4_deletion_grid.tsv",
+      "stage4_deletion_regions.tsv",
+      "stage4_deletion_stability.tsv",
+      "stage4_deletion_reconciliation.tsv"
+    ]
+  },
+  "region_summaries_and_classifications": {
+    "fixed_reference_key_indicators": {
+      "fixed_region_nonempty": "at least one calibrated_compatible beta at the specified reference sigma",
+      "fixed_beta0_compatible": "beta=0 calibrated_compatible at specified reference sigma",
+      "fixed_small_positive_compatible": "any beta in [0.01,0.025,0.05,0.075,0.1] calibrated_compatible at specified reference sigma",
+      "fixed_beta1_compatible": "beta=1 calibrated_compatible at specified reference sigma",
+      "projections": "compatible beta set, compatible count, minimum/maximum compatible beta at each reference sigma"
+    },
+    "free_scatter_key_indicators": {
+      "free_region_nonempty": "at least one (beta,sigma) compatible in 19x26 grid",
+      "free_beta0_compatible": "any sigma compatible at beta=0",
+      "free_small_positive_compatible": "any (beta in [0.01,0.025,0.05,0.075,0.1], sigma) compatible",
+      "free_beta1_compatible": "any sigma compatible at beta=1",
+      "projections": "compatible pair count, distinct compatible beta values, distinct compatible sigma values, min/max compatible beta and sigma"
+    },
+    "primary_key_indicators_for_stability": "eight booleans = fixed_region_nonempty, fixed_beta0_compatible, fixed_small_positive_compatible, fixed_beta1_compatible at sigma_ref_pooled plus free_region_nonempty, free_beta0_compatible, free_small_positive_compatible, free_beta1_compatible",
+    "stability_class_rule": {
+      "confirmation_conflict": "true if any frozen boundary-confirmation row for the design has confirm_compatible != primary_compatible",
+      "robust_change": "not confirmation_conflict and primary_key_indicators differ in at least one entry between deletion design and matched baseline (same mask/cohort, same master innovations)",
+      "simulation_limited_or_unresolved": "confirmation_conflict true, regardless of primary key difference; report key_changed_primary separately",
+      "no_key_change": "not confirmation_conflict and all eight primary key indicators equal matched baseline; report projection_shift separately",
+      "projection_shift": "boolean true if fixed compatible beta set at pooled reference differs OR free-scatter compatible pair count, compatible beta set, or min/max compatible beta/sigma differs from matched baseline; descriptive, not region-key change"
+    },
+    "baseline_comparison": "report both audited Stage 3 baseline and Stage 4 matched baseline; primary stability classification compares deletion to matched baseline to isolate deletion with matched innovations; audited baseline comparison reported as context",
+    "claim_boundary": "region emptiness/non-emptiness is calibrated omnibus compatibility under the specified model and grid; it is not composite-model adequacy/rejection and no composite-model test is performed for deletions"
+  },
+  "leave_one_out_reconciliation": {
+    "old_checks": "all 56 rows of analysis/plateau_joint_calibration_stage3/stage3_influence_loo.tsv (28 deletion designs x candidate beta in {0,1} at sigma_ref_pooled)",
+    "matching_keys": [
+      "mask",
+      "threshold",
+      "omitted_species",
+      "candidate_beta"
+    ],
+    "report_fields": [
+      "old_p_omni",
+      "old_compatible",
+      "old_flip",
+      "new_deletion_p_omni",
+      "new_deletion_compatible",
+      "new_matched_baseline_p_omni",
+      "new_matched_baseline_compatible",
+      "new_audited_baseline_p_omni",
+      "new_flip_vs_matched_baseline",
+      "new_flip_vs_audited_baseline",
+      "delta_p_vs_matched_baseline",
+      "delta_p_vs_audited_baseline",
+      "reconciliation_class"
+    ],
+    "reconciliation_class_rule": {
+      "persisted_region_flip": "old_flip true and new_flip_vs_matched_baseline true",
+      "old_flip_not_region_level": "old_flip true and new_flip_vs_matched_baseline false",
+      "new_region_flip_not_old": "old_flip false and new_flip_vs_matched_baseline true",
+      "no_flip": "old_flip false and new_flip_vs_matched_baseline false"
+    },
+    "explicit_13_flips": "all 13 previous fixed-candidate flips must appear in reconciliation output with old/new values and region-level status; no old check omitted",
+    "claim_boundary": "old checks used Stage 3 seeds/budgets and only beta=0 or beta=1 at sigma_ref; new matched baseline uses matched Stage 4 master innovations; differences are reconciled, not hidden, and no region-stability claim is based on fixed candidates alone"
+  },
+  "mask_attribution": {
+    "inventory": "stage4_mask_input_inventory.tsv per inventory_schema above for full 9, nested 5, lower 63 species in both masks; records aligned/differing status; upstream covariates not substituted",
+    "reference_calibration_comparison": "stage4_mask_reference_summary.tsv for every mask x cohort x Stage 4 sigma value (104 rows) plus fixed-reference summary at the three reference calibrations; stage4_mask_common_absolute.tsv for both masks x both cohorts x 17 common absolute sigma values; reports compatible beta sets/counts/projections and key indicators",
+    "permissible_primary_substitutions": {
+      "definition": "input state key (H_source, lower_h_source), each in {L,C}, where L=legacy_primary mask input and C=current_paf_matched mask input; states LL, CL, LC, CC; first letter H source, second letter lower_h source",
+      "alignment": "substitute H vector by matching species key and recompute theta,Y,Y_adj with common logmu; substitute lower_h vector by matching lower-reference species key; require identical species/nc/X/clade/logmu before substitution; no substitution of nc/X/clade/logmu because identical; no substitution of upstream covariates",
+      "states": [
+        "LL",
+        "CL",
+        "LC",
+        "CC"
+      ],
+      "cohorts": [
+        "Nc>=1e9",
+        "Nc>=1e10"
+      ],
+      "grid": "all 19 beta x 26 sigma values per state/cohort = 3,952 substitution grid cells",
+      "simulation_budget": {
+        "B_cal": 2000,
+        "B_test": 2000
+      },
+      "shared_innovations": "all four states and both cohorts share canonical first paired innovation stream per sigma index (seed rule above); location refit for each state in observed and every simulation draw",
+      "order_aware_paths": [
+        "LL->CL->CC (H first)",
+        "LL->LC->CC (lower_h first)",
+        "CC->LC->LL (H first reverse)",
+        "CC->CL->LL (lower_h first reverse)"
+      ],
+      "order_awareness_rule": "state evaluations are paired and path-invariant by construction; report both forward and reverse path endpoint/intermediate signatures and flag order_dependent true when signature(CL) != signature(LC)"
+    },
+    "obsvar_sensitivity": {
+      "states": [
+        "LL",
+        "CL",
+        "LC",
+        "CC"
+      ],
+      "cohorts": [
+        "Nc>=1e9",
+        "Nc>=1e10"
+      ],
+      "beta_values": [
+        0.0,
+        0.075,
+        1.0
+      ],
+      "sigma_values": [
+        "sigma_ref_pooled",
+        "sigma_ref_legacy_only",
+        "sigma_ref_current_only"
+      ],
+      "obs_var_sources": [
+        "L",
+        "C"
+      ],
+      "cells": 144,
+      "simulation_budget": {
+        "B_cal": 2000,
+        "B_test": 2000
+      },
+      "rule": "paired substitution of observation variance proxy at fixed settings using canonical first innovation component with observation noise from Stage 2 _paired_noise; exploratory sensitivity only"
+    },
+    "attribution_class_rule": {
+      "signature": "per cohort and reference calibration (pooled, legacy-only, current-only): fixed key booleans at that sigma plus free-scatter key booleans and free-scatter compatible beta/sigma projections; per cohort also report combined signature",
+      "evaluation": "evaluate state signatures under all three reference calibrations and full 26-sigma free-scatter grid",
+      "no_disagreement": "signature(LL)==signature(CC) in all primary key indicators",
+      "simulation_limited_or_unresolved": "any frozen confirmation conflict among states LL/CL/LC/CC cells at the relevant reference calibrations/beta key cells",
+      "H_localized": "not simulation_limited, LL!=CC, signature(CL)==signature(CC) and signature(LC)==signature(LL) in the relevant key indicators",
+      "lower_reference_localized": "not simulation_limited, LL!=CC, signature(LC)==signature(CC) and signature(CL)==signature(LL) in the relevant key indicators",
+      "interaction_or_order_dependent": "not simulation_limited, LL!=CC, neither single-input state equals CC and signature(CL)!=signature(LC)",
+      "mixed_partial_attribution": "not simulation_limited, LL!=CC and none of the above exact patterns; report full signature matrix",
+      "document_inseparable": "H substitution combines window definition and diversity estimate; no further decomposition is claimed, upstream covariates are inventory-only, and ambiguous patterns are reported as mixed/inseparable"
+    },
+    "required_outputs": [
+      "stage4_mask_input_inventory.tsv",
+      "stage4_mask_reference_summary.tsv",
+      "stage4_mask_reference_calibrations.tsv",
+      "stage4_mask_common_absolute.tsv",
+      "stage4_mask_substitution_grid.tsv",
+      "stage4_mask_substitution_summary.tsv",
+      "stage4_mask_attribution.tsv",
+      "stage4_mask_attribution_paths.tsv",
+      "stage4_mask_obsvar_sensitivity.tsv"
+    ]
+  },
+  "boundary_confirmation": {
+    "purpose": "independent confirmation of consequential boundary decisions and key reference cells using fresh innovations",
+    "dataset_families": [
+      "28 deletion designs",
+      "8 substitution state x cohort datasets",
+      "4 baseline matched mask x cohort datasets"
+    ],
+    "confirmation_set_rule": "all cells in deletion grid, substitution grid, and baseline matched grid at sigma in {sigma_ref_pooled, sigma_ref_legacy_only, sigma_ref_current_only} where (beta in {0.0,0.01,0.025,0.05,0.075,0.1,1.0} OR 0.025 <= p_omni <= 0.075); include every matched old LOO fixed-candidate cell at sigma_ref_pooled regardless of p_omni; no other cells confirmed",
+    "simulation_budget": {
+      "B_cal": 4000,
+      "B_test": 4000
+    },
+    "seed_rule": "independent stable_seed salt stage4_confirm per cell; same location-refit and retained-subset/state definitions as primary",
+    "decision": "confirm_compatible iff confirm_p_omni>0.05; confirmation_conflict iff confirm_compatible != primary_compatible; report primary and confirmation p_omni with MCSE, p difference, and agreement",
+    "propagation": "any confirmation_conflict in a design's confirmed cells marks its stability class simulation_limited_or_unresolved and is counted in region summary diagnostics; not discarded or averaged",
+    "required_outputs": [
+      "stage4_boundary_confirmation.tsv",
+      "stage4_boundary_confirmation_summary.json"
+    ]
+  },
+  "validation": {
+    "purpose": "held-out size assessment for every deletion design, substitution state/cohort, and matched baseline dataset against frozen tolerance",
+    "datasets": "40 datasets = 28 deletion designs + 8 substitution state x cohort (4 states x 2 cohorts) + 4 baseline matched mask x cohort",
+    "size_settings": {
+      "beta_at_sigma_ref_pooled": [
+        0.0,
+        0.05,
+        0.1,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "extra_beta0_sigma_multipliers": [
+        0.5,
+        1.5
+      ],
+      "total_settings_per_dataset": 9
+    },
+    "B_val": 2000,
+    "seed_rule": "stable_seed salt stage4_validation per dataset/setting; independent of calibration and confirmation draws",
+    "procedure": "simulate B_val independent cohorts at each true setting with the dataset's retained species/state, refit location, compute five core statistics; apply that dataset's stored calibration record at candidate beta=true beta and sigma=true sigma (no recalibration) to get p_omni; rejection iff p_omni<=0.05; report rejection rate, binomial MCSE, and pass if |rate-0.05|<=0.02",
+    "tolerance": {
+      "target_size": 0.05,
+      "abs_tolerance": 0.02,
+      "rule": "frozen Stage 3 tolerance; no outcome-dependent widening"
+    },
+    "required_outputs": [
+      "stage4_calibration_validation.tsv"
+    ]
+  },
+  "measurement_priority": {
+    "purpose": "prioritize species-specific measurements according to reproducible design influence",
+    "priority_tiers": {
+      "tier_1": "stability_class robust_change",
+      "tier_2": "stability_class simulation_limited_or_unresolved",
+      "tier_3": "no_key_change with projection_shift true",
+      "tier_4": "no_key_change with projection_shift false"
+    },
+    "ranking_rule": "sort by tier ascending, then number of changed primary key indicators descending, then absolute free-scatter compatible pair count change descending, then absolute fixed-reference compatible beta set size change descending, then design_id lexicographically; report rank 1..28 and per-species counts of tier 1/tier 2 designs",
+    "required_output": "stage4_measurement_priority.tsv",
+    "claim_boundary": "priority reflects reproducible design influence in this exploratory model; it is not a causal ordering of species biology or a recommendation of proven mechanism"
+  },
+  "backtracking_and_integrity": {
+    "baseline_required": "if baseline reproduction tolerance fails, stop and report failure; do not silently adjust tolerances or seeds",
+    "write_order": "validate all input alignments and baseline before writing new primary outputs",
+    "clean_checkout": "run.py and checks.py must exit 0 from git archive with no untracked .pi; checks independently replay all primary deletion/substitution/baseline/confirmation/validation cells and compare hashes",
+    "protected_files": "do not modify manuscript.typ, manuscript-content.typ, supplement.typ, supplement-content.typ, cover-letter.md, release tags or public deposits"
+  },
+  "outputs_required": [
+    "stage4_design.json",
+    "stage4_baseline_reproduction.tsv",
+    "stage4_baseline_matched_grid.tsv",
+    "stage4_deletion_grid.tsv",
+    "stage4_deletion_regions.tsv",
+    "stage4_deletion_stability.tsv",
+    "stage4_deletion_reconciliation.tsv",
+    "stage4_mask_input_inventory.tsv",
+    "stage4_mask_reference_summary.tsv",
+    "stage4_mask_reference_calibrations.tsv",
+    "stage4_mask_common_absolute.tsv",
+    "stage4_mask_substitution_grid.tsv",
+    "stage4_mask_substitution_summary.tsv",
+    "stage4_mask_attribution.tsv",
+    "stage4_mask_attribution_paths.tsv",
+    "stage4_mask_obsvar_sensitivity.tsv",
+    "stage4_boundary_confirmation.tsv",
+    "stage4_boundary_confirmation_summary.json",
+    "stage4_calibration_validation.tsv",
+    "stage4_measurement_priority.tsv",
+    "stage4_simulation_diagnostics.tsv",
+    "stage4_validation.json"
+  ],
+  "claim_boundaries": [
+    "Both cohorts and both masks are exploratory previously inspected samples, not independent confirmation",
+    "Compatibility regions are model-relative calibrated omnibus results conditional on candidate beta,sigma,lower reference scatter,mutation calibration, shared-location Gaussian model and grid; no interpolation beyond grid and no asymptotic ceiling or causal mechanism inferred",
+    "Deletion region emptiness/non-emptiness is not composite-model adequacy or rejection; no composite-model adequacy test is performed for deletion designs",
+    "Mask input substitutions are functional input-alignment comparisons; H encodes the entire legacy/current window-mask definition and upstream covariates are inseparable inventory only; hybrid states are counterfactuals, not biological samples",
+    "Old 56 fixed-candidate influence checks are reconciled, not treated as region stability tests",
+    "Held-out validation assesses size only under frozen tolerance and does not establish power for small positive growth after deletion",
+    "No species-specific recombination, historical demography/Ne or mutation recalibration is added; measurement priority is reproducible design influence, not causal species biology",
+    "Do not equate empty full-reference region with shared Gaussian composite rejection; separate calibrated compatibility from model adequacy"
+  ]
+}
