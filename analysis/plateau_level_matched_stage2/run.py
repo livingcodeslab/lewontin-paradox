@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stage 2 level-matched generative analysis (frozen protocol stage2_design.json)."""
 from __future__ import annotations
+import hashlib
 import json
 import math
 import subprocess
@@ -226,8 +227,9 @@ def observed_table(frames, lower_ref_h, mut_scenarios, x0, sigma_ref, sigma_rows
             base = json.loads(json.dumps([r for r in mut_scenarios if r["name"] == "baseline"][0]))
             obs = collect_observed_subset(sub, base, BETA_GRID, x0)
             lower_h = lower_ref_h[mask]
-            H = obs["H"]
+            H = obs["H"]; Y_adj = obs["Y_adj"]; X = obs["X"]
             ed = edge_stats(H, lower_h)
+            log10_H = np.log10(H)
             for b in BETA_GRID:
                 st = obs["by_beta"][float(b)]
                 rows.append(dict(
@@ -236,14 +238,21 @@ def observed_table(frames, lower_ref_h, mut_scenarios, x0, sigma_ref, sigma_rows
                     a_beta=st["a_beta"], residual_sd_beta=st["residual_sd"],
                     mean_H=float(np.mean(H)), median_H=float(np.median(H)),
                     max_H=float(np.max(H)), min_H=float(np.min(H)),
-                    log10_H_sd=float(np.std(np.log10(H), ddof=1)),
+                    mean_log10_H=float(np.mean(log10_H)),
+                    mean_Y_adj=float(np.mean(Y_adj)), median_Y_adj=float(np.median(Y_adj)),
+                    std_Y_adj=float(np.std(Y_adj, ddof=1)),
+                    X_mean=float(np.mean(X)), X_min=float(np.min(X)), X_max=float(np.max(X)),
+                    log10_H_sd=float(np.std(log10_H, ddof=1)),
                     absolute_H_sd=float(np.std(H, ddof=1)),
-                    log10_H_range=float(np.max(np.log10(H)) - np.min(np.log10(H))),
+                    log10_H_range=float(np.max(log10_H) - np.min(log10_H)),
+                    residual_sd_to_sigma_ref=float(st["residual_sd"] / sigma_ref),
+                    log10_H_sd_to_sigma_ref=float(np.std(log10_H, ddof=1) / sigma_ref),
+                    absolute_H_sd_to_sigma_ref=float(np.std(H, ddof=1) / sigma_ref),
                     shortfall=ed["shortfall"], elevation=ed["elevation"],
                     upper_edge_T=ed["upper_edge_T"], range_ratio=ed["range_ratio"],
                     upper_reference=ed["upper_reference"], lower_reference=ed["lower_reference"],
                     sigma_ref=sigma_ref, rho_mask=rho_mask,
-                    note="observed shared-location high-census statistics; baseline mutation calibration"))
+                    note="observed shared-location high-census statistics; transformed-level summary and residual/reference ratios; baseline mutation calibration"))
     return pd.DataFrame(rows)
 
 
@@ -577,7 +586,9 @@ def census_interval_sensitivity(frames, lower_h, x0, sigma_ref):
     for mask, d in frames.items():
         for th, name, flag in [(1e9, "Nc>=1e9", "high_1e9"), (1e10, "Nc>=1e10", "high_1e10")]:
             sub = d[d[flag]].sort_values("species").reset_index(drop=True)
-            iv = sub[sub["has_census_interval"]]
+            iv = sub[sub["has_census_interval"]].sort_values("species")
+            seed_census = int(SEED_MAIN + 9000 + (0 if th == 1e9 else 500))
+            iv_species = "|".join(iv["species"].astype(str))
             for scen in ("point", "low_endpoint", "high_endpoint", "log_midpoint"):
                 s = sub.copy()
                 if scen != "point" and len(iv):
@@ -601,14 +612,19 @@ def census_interval_sensitivity(frames, lower_h, x0, sigma_ref):
                                      log10_H_sd=float(np.std(np.log10(s["H"]), ddof=1)),
                                      absolute_H_sd=float(np.std(s["H"], ddof=1)),
                                      upper_edge_T=ed["upper_edge_T"],
+                                     census_draw_seed=seed_census,
+                                     census_draw_digest="",
+                                     interval_species=iv_species,
                                      note="archived census interval endpoint substitution; exploratory, not causal census correction; only 2/9 high species have intervals"))
             # simulation draws log-uniform Nc within interval for interval species only
             if len(iv) > 0:
-                rng = np.random.default_rng(SEED_MAIN + 9000 + (0 if mask == "legacy_primary" else 500))
+                # paired masks draw the same log-uniform census multipliers for shared interval species
+                rng = np.random.default_rng(seed_census)
                 Bc = 2000
                 draws = rng.uniform(0, 1, (Bc, len(iv)))
                 lo = iv["census_interval_low"].to_numpy(float); hi = iv["census_interval_high"].to_numpy(float)
                 nc_draw = 10.0 ** (np.log10(lo)[None, :] + draws * (np.log10(hi) - np.log10(lo))[None, :])
+                census_draw_digest = hashlib.sha256(np.ascontiguousarray(nc_draw).tobytes()).hexdigest()
                 # compute slopes/resid for beta 0 and 1 for each draw
                 base_nc = sub["nc"].to_numpy(float); base_X = sub["X"].to_numpy(float)
                 mask_iv = sub["has_census_interval"].to_numpy(bool)
@@ -633,11 +649,14 @@ def census_interval_sensitivity(frames, lower_h, x0, sigma_ref):
                                      residual_sd_beta=float(np.median(resids)),
                                      residual_sd_q025=float(np.quantile(resids, 0.025)),
                                      residual_sd_q975=float(np.quantile(resids, 0.975)),
-                                     note="census interval log-uniform propagation scenario; only interval species vary; Monte Carlo B=2000"))
+                                     census_draw_seed=seed_census,
+                                     census_draw_digest=census_draw_digest,
+                                     interval_species=iv_species,
+                                     note="census interval log-uniform paired-mask propagation scenario; same draws for both masks; only interval species vary; Monte Carlo B=2000"))
     return pd.DataFrame(rows)
 
 
-def technical_sensitivity(frames, x0, rho_mask):
+def technical_sensitivity(frames, lower_h, x0, rho_mask):
     rows = []
     for mask, d in frames.items():
         for th, name, flag in [(1e9, "Nc>=1e9", "high_1e9"), (1e10, "Nc>=1e10", "high_1e10")]:
@@ -646,28 +665,39 @@ def technical_sensitivity(frames, x0, rho_mask):
                 for i in range(len(sub)):
                     s = sub.drop(index=sub.index[i])
                     st = ols_stats(s["Y_adj"].to_numpy(float), s["X"].to_numpy(float), b, x0)
+                    ed = edge_stats(s["H"].to_numpy(float), lower_h[mask])
                     rows.append(dict(mask=mask, threshold=name, analysis="leave_one_high_species_out",
-                                     beta=b, omitted_species=sub.iloc[i]["species"],
-                                     n_high=len(s), slope_ols=st["slope"], residual_sd_beta=st["residual_sd"],
-                                     a_beta=st["a_beta"]))
-    # mask differences for baseline stats
+                                     beta=b, omitted_species=sub.iloc[i]["species"], n_high=len(s),
+                                     slope_ols=st["slope"], residual_sd_beta=st["residual_sd"],
+                                     a_beta=st["a_beta"],
+                                     log10_H_sd=float(np.std(np.log10(s["H"]), ddof=1)),
+                                     absolute_H_sd=float(np.std(s["H"], ddof=1)),
+                                     upper_edge_T=ed["upper_edge_T"], range_ratio=ed["range_ratio"]))
     for th, name, flag in [(1e9, "Nc>=1e9", "high_1e9"), (1e10, "Nc>=1e10", "high_1e10")]:
         for b in (0.0, 1.0):
             res = {}
             for mask in ("legacy_primary", "current_paf_matched"):
                 sub = frames[mask][frames[mask][flag]].sort_values("species").reset_index(drop=True)
-                res[mask] = ols_stats(sub["Y_adj"].to_numpy(float), sub["X"].to_numpy(float), b, x0)
+                st = ols_stats(sub["Y_adj"].to_numpy(float), sub["X"].to_numpy(float), b, x0)
+                ed = edge_stats(sub["H"].to_numpy(float), lower_h[mask])
+                res[mask] = dict(st, log10_H_sd=float(np.std(np.log10(sub["H"]), ddof=1)),
+                                 absolute_H_sd=float(np.std(sub["H"], ddof=1)),
+                                 upper_edge_T=ed["upper_edge_T"], range_ratio=ed["range_ratio"])
             rows.append(dict(mask="both", threshold=name, analysis="mask_difference",
                              beta=b, omitted_species="",
                              n_high=int((frames["legacy_primary"][flag]).sum()),
                              slope_ols=res["current_paf_matched"]["slope"] - res["legacy_primary"]["slope"],
                              residual_sd_beta=res["current_paf_matched"]["residual_sd"] - res["legacy_primary"]["residual_sd"],
-                             a_beta=res["current_paf_matched"]["a_beta"] - res["legacy_primary"]["a_beta"]))
+                             a_beta=res["current_paf_matched"]["a_beta"] - res["legacy_primary"]["a_beta"],
+                             log10_H_sd=res["current_paf_matched"]["log10_H_sd"] - res["legacy_primary"]["log10_H_sd"],
+                             absolute_H_sd=res["current_paf_matched"]["absolute_H_sd"] - res["legacy_primary"]["absolute_H_sd"],
+                             upper_edge_T=res["current_paf_matched"]["upper_edge_T"] - res["legacy_primary"]["upper_edge_T"],
+                             range_ratio=res["current_paf_matched"]["range_ratio"] - res["legacy_primary"]["range_ratio"]))
     rows.append(dict(mask="both", threshold="all", analysis="paired_mask_lower_reference_residual_correlation",
                      beta=np.nan, omitted_species="", n_high=np.nan, slope_ols=np.nan,
-                     residual_sd_beta=np.nan, a_beta=rho_mask))
+                     residual_sd_beta=np.nan, a_beta=rho_mask, log10_H_sd=np.nan,
+                     absolute_H_sd=np.nan, upper_edge_T=np.nan, range_ratio=np.nan))
     return pd.DataFrame(rows)
-
 
 def run_phylogeny(frames, x0):
     inp = []
@@ -858,7 +888,7 @@ def main():
     agg.to_csv(OUT / "stage2_beta_scatter_region_summary.tsv", sep="\t", index=False)
     ci = census_interval_sensitivity(frames, lower_h, X0, sigma_ref)
     ci.to_csv(OUT / "stage2_census_interval_sensitivity.tsv", sep="\t", index=False)
-    tech = technical_sensitivity(frames, X0, rho_mask)
+    tech = technical_sensitivity(frames, lower_h, X0, rho_mask)
     tech.to_csv(OUT / "stage2_technical_sensitivity.tsv", sep="\t", index=False)
     phylo = run_phylogeny(frames, X0)
     upper = compat[(compat["sigma"] == sigma_ref) & (compat["mutation_scenario"] == "baseline")].copy()

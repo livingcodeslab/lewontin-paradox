@@ -27,9 +27,20 @@
     "writing": {
       "model": "lunaroute/glm-5.3",
       "fallback_model": "zai/glm-5.4",
-      "role": "Stage 2 report writing and documentation verification",
-      "evidence": "zai/glm-5.4 is not configured in PI_PROVIDER/PI_MODEL environment (lunaroute/deepseek-4.1-flash active); objective-prescribed fallback lunaroute/glm-5.3 assigned for writing; report/docs/plateau-level-matched-stage2.md and README reviewed for consistency with machine-readable outputs"
+      "role": "Stage 2 writing worker: independent read-only report consistency and claim-boundary review",
+      "availability_evidence": "`pi --list-models glm` shows lunaroute/glm-5.3; no zai/glm-5.4 model listed in configured provider catalogs",
+      "invocation": {
+        "command": "pi --provider lunaroute --model glm-5.3 --thinking minimal --print --no-session --tools read --approve \"You are the Stage 2 writing worker... Return only concise bullets...\"",
+        "timestamp_utc": "2026-12-27T00:23:22.788814Z",
+        "exit_code": 0,
+        "tools": [
+          "read"
+        ],
+        "review_artifact": "analysis/plateau_level_matched_stage2/writing_worker_review.md",
+        "review_artifact_sha256": "6785c1b15a118c7daf50b933a4d9c10887c3ea827d3d8f67b95dafdcbab597db",
+        "worker_response_summary": "Reviewed report against protocol/outputs; identified three stale numeric ranges; all corrected before finalization."
+      }
     }
   },
-  "notes": "No additional subagent worker was spawned; the active executor implemented analysis and documentation under the operator's explicit goal direction. Protected manuscript/supplement/release files were not modified."
+  "notes": "Executor/analysis performed in active lunaroute/deepseek-4.1-flash:max session (PI_SESSION_ID recorded). Writing worker invoked as a separate read-only pi CLI process using fallback lunaroute/glm-5.3 and produced the committed writing_worker_review.md artifact. Protected files untouched."
 }

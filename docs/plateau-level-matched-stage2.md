@@ -98,14 +98,14 @@ current. The all-fish `Nc>=1e10` subset is unchanged by common fish/bird shifts
 0.926703 legacy / 0.939029 current. No mutation scenario makes beta=1 jointly
 compatible.
 
-**Observation uncertainty.** Mean Stage 1 `log10_var_total` proxy is 0.002533
+**Observed transformed levels and reference ratios.** The observed table reports mean/median Y_adj, mean log10 H, mean/min/max X and residual/log-spread/absolute-spread-to-sigma_ref ratios alongside slope and scatter diagnostics. **Observation uncertainty.** Mean Stage 1 `log10_var_total` proxy is 0.002533
 legacy / 0.001825 current (`Nc>=1e9`) and 0.001719/0.000752 (`Nc>=1e10`).
 Subtracting mean observation variance changes beta=0 residual SD from 0.214685
 to 0.208702 legacy and 0.215382 to 0.211103 current (`Nc>=1e9`); beta=1 changes
 from 1.377882 to 1.376962 legacy and 1.379002 to 1.378340 current. This proxy is
 a scenario assumption, not an established measurement-variance bound.
 
-**Census intervals.** Only 2 of 9 high species have archived intervals.
+**Census intervals.** Only 2 of 9 high species have archived intervals; paired masks share the same log-uniform census draws (same seed, interval-species order and SHA-256 draw digest).
 Endpoint substitution changes `Nc>=1e9` OLS slope from 0.102116 to 0.105637
 (low endpoint) / 0.098491 (high endpoint) legacy and from 0.101517 to 0.105131
 / 0.097800 current; beta=1 residual changes 1.377882 to 1.336268 / 1.423142
@@ -120,7 +120,7 @@ SD 0.948241, R2 0.275318) legacy and 0.148984 (SE 0.098673, residual SD
 exploratory sensitivity results; phylogenetic covariance is not used to define
 primary compatibility.
 
-**Technical/mask sensitivity.** Mask differences in OLS slope are -0.0006
+**Technical/mask sensitivity.** Output includes leave-one-out and mask differences for OLS slope, residual scatter, transformed-level log spread, absolute spread, edge statistic and range ratio. Mask differences in OLS slope are -0.0006
 (`Nc>=1e9`) and -0.0138 (`Nc>=1e10`); residual SD differences are +0.0007/
 +0.0011 and -0.0187/+0.0123 at beta=0/1. Leave-one-high-species-out slope
 ranges are 0.0832--0.1272 legacy and 0.0796--0.1254 current (`Nc>=1e9`), and
@@ -133,17 +133,17 @@ Observed `T_edge` is supported under the frozen rule (`p_upper_tail<=0.05` and
 `range_ratio<=0.95`) in all baseline primary scenarios across beta values and
 both observation modes: for example at sigma_ref/beta=0, legacy `Nc>=1e9`
 T=0.032041 with p_upper_tail=0.0078 and current T=0.128812 with p=0.0022;
-`Nc>=1e10` legacy T=0.163697 p=0.0232 and current T=0.231713 p=0.0084. These
+`Nc>=1e10` legacy T=0.163697 p=0.0234 and current T=0.231713 p=0.0088. These
 are model-relative upper-edge results against the level-matched simulation
 reference; they do not establish an asymptotic universal ceiling independent of
 the chosen lower reference and scatter assumptions.
 
 Independent validation at true beta=1 shows marginal per-statistic false
-rejection near nominal 5% (3.8--5.8% across stats/masks/thresholds/obs modes),
-while the five-statistic joint rejection rate is 12.8--17.5% (expected to be
+rejection near nominal 5% (4.05--5.75% across stats/masks/thresholds/obs modes),
+while the five-statistic joint rejection rate is 13.95--17.45% (expected to be
 bounded by the five-statistic multiplicity). Power to reject beta=1 is
-1.000 at true beta=0 or 0.25, 0.952--1.000 at true beta=0.5 and
-0.5065--0.9805 at true beta=0.75 depending on mask/threshold/observation
+1.000 at true beta=0, 0.999--1.000 at true beta=0.25, 0.9455--1.000 at
+true beta=0.5 and 0.504--0.9785 at true beta=0.75 depending on mask/threshold/observation
 mode (joint rule); residual-dispersion rejection alone at true beta=0.5 is
 0.686--0.713 for `Nc>=1e10` and 1.000 for `Nc>=1e9`. Monte Carlo
 tail-probability and quantile-endpoint uncertainty is recorded per cell
@@ -189,7 +189,7 @@ fresh checkout.
 ## Reproducibility and model-assignment evidence
 
 `analysis/plateau_level_matched_stage2/clean_checkout_evidence.json` records a
-clean Git-archive test of commit `25f7b29`: `run.py` and `checks.py` both
+clean Git-archive test of the tested commit recorded in that file: `run.py` and `checks.py` both
 exited 0 in an archive containing only tracked files, with no untracked `.pi`
 directory, and all 17 regenerated `stage2_*` files matched the repository
 SHA-256 hashes (zero mismatches). `model_routing_evidence.json` records the

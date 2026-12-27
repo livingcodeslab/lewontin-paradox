@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Independent reproducible checks for Stage 2 level-matched analysis."""
 from __future__ import annotations
+import hashlib
 import json
 import math
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -300,6 +303,14 @@ def main():
         assert _close(rr["log10_H_sd"], np.std(np.log10(sub["H"]), ddof=1))
         assert _close(rr["absolute_H_sd"], np.std(sub["H"], ddof=1))
         assert _close(rr["upper_edge_T"], T); assert _close(rr["range_ratio"], rrg)
+        assert _close(rr["mean_Y_adj"], np.mean(sub["Y_adj"]))
+        assert _close(rr["median_Y_adj"], np.median(sub["Y_adj"]))
+        assert _close(rr["mean_log10_H"], np.mean(np.log10(sub["H"])))
+        assert _close(rr["X_mean"], np.mean(sub["X"]))
+        assert _close(rr["X_min"], np.min(sub["X"])); assert _close(rr["X_max"], np.max(sub["X"]))
+        assert _close(rr["residual_sd_to_sigma_ref"], st["residual_sd"] / sigref, rtol=1e-9)
+        assert _close(rr["log10_H_sd_to_sigma_ref"], np.std(np.log10(sub["H"]), ddof=1) / sigref, rtol=1e-9)
+        assert _close(rr["absolute_H_sd_to_sigma_ref"], np.std(sub["H"], ddof=1) / sigref, rtol=1e-9)
     # observation uncertainty table
     ot = pd.read_csv(OUT / "stage2_observation_uncertainty.tsv", sep="\t")
     win = pd.read_csv(ROOT / "analysis/plateau_effective_sampling/stage1_window_precision.tsv", sep="\t")
@@ -402,32 +413,140 @@ def main():
             exp_log = exp_comp * float(X.max() - X.min())
             assert _close(rr["minimum_compensation_log10_ne_any_sigma"], exp_log)
             assert _close(rr["minimum_compensation_factor_any_sigma"], 10.0 ** exp_log, rtol=1e-8)
-    # census interval table recomputation
+    # Census-interval endpoint and paired log-uniform draw recomputation.
     ci = pd.read_csv(OUT / "stage2_census_interval_sensitivity.tsv", sep="\t")
     inter = pd.read_csv(ROOT / "analysis/plateau_target/census_intervals.tsv", sep="\t")
     imap = {str(r.species).strip(): (float(r.low), float(r.high)) for _, r in inter.iterrows()}
     assert len(ci[ci["scenario"] != "loguniform_census_draws"]) == 2 * 2 * 4 * 2
     for _, rr in ci[ci["scenario"] != "loguniform_census_draws"].iterrows():
+        mask = rr["mask"]; flag = "high_1e9" if rr["threshold"] == "Nc>=1e9" else "high_1e10"
+        sub = frames[mask][frames[mask][flag]].sort_values("species").reset_index(drop=True)
+        s2 = sub.copy()
+        if rr["scenario"] != "point":
+            m = s2["species"].astype(str).isin(imap).to_numpy()
+            if rr["scenario"] == "low_endpoint":
+                v = np.array([imap[str(sp)][0] for sp in s2.loc[m, "species"]], float)
+            elif rr["scenario"] == "high_endpoint":
+                v = np.array([imap[str(sp)][1] for sp in s2.loc[m, "species"]], float)
+            else:
+                v = np.array([math.sqrt(imap[str(sp)][0] * imap[str(sp)][1]) for sp in s2.loc[m, "species"]], float)
+            s2.loc[m, "nc"] = v; s2.loc[m, "X"] = np.log10(v)
         assert int(rr["n_interval_species"]) == 2
         assert _close(rr["interval_coverage"], 2.0 / int(rr["n_high"]))
-        assert np.isfinite(float(rr["slope_ols"]))
-    # technical sensitivity recomputation
+        b = float(rr["beta"])
+        st = _ols(s2["Y_adj"].to_numpy(float), s2["X"].to_numpy(float), b, X0)
+        sh, el, T, rrg, _, _ = _edge(s2["H"].to_numpy(float), lower_h[mask])
+        assert _close(rr["slope_ols"], st["slope"]); assert _close(rr["residual_sd_beta"], st["residual_sd"])
+        assert _close(rr["log10_H_sd"], np.std(np.log10(s2["H"]), ddof=1))
+        assert _close(rr["absolute_H_sd"], np.std(s2["H"], ddof=1))
+        assert _close(rr["upper_edge_T"], T)
+    draws = ci[ci["scenario"] == "loguniform_census_draws"]
+    assert len(draws) == 2 * 2 * 2
+    for th in ("Nc>=1e9", "Nc>=1e10"):
+        gth = draws[draws["threshold"] == th]
+        assert gth["census_draw_seed"].nunique() == 1
+        assert gth["census_draw_digest"].nunique() == 1
+        for b in (0.0, 1.0):
+            gb = gth[gth["beta"] == b]
+            assert set(gb["mask"]) == {"legacy_primary", "current_paf_matched"}
+            for _, rr in gb.iterrows():
+                mask = rr["mask"]; flag = "high_1e9" if th == "Nc>=1e9" else "high_1e10"
+                sub = frames[mask][frames[mask][flag]].sort_values("species").reset_index(drop=True)
+                iv = sub[sub["species"].astype(str).isin(imap)].sort_values("species")
+                assert "|".join(iv["species"].astype(str)) == str(rr["interval_species"])
+                seed_c = int(rr["census_draw_seed"])
+                rng = np.random.default_rng(seed_c)
+                Bc = 2000
+                draws01 = rng.uniform(0, 1, (Bc, len(iv)))
+                lo = np.array([imap[str(sp)][0] for sp in iv["species"]], float)
+                hi = np.array([imap[str(sp)][1] for sp in iv["species"]], float)
+                nc_draw = 10.0 ** (np.log10(lo)[None, :] + draws01 * (np.log10(hi) - np.log10(lo))[None, :])
+                assert hashlib.sha256(np.ascontiguousarray(nc_draw).tobytes()).hexdigest() == str(rr["census_draw_digest"])
+                base_X = sub["X"].to_numpy(float); Y = sub["Y_adj"].to_numpy(float)
+                mask_iv = sub["species"].astype(str).isin(imap).to_numpy(bool)
+                slopes = []; resids = []
+                for j in range(Bc):
+                    xj = base_X.copy(); xj[mask_iv] = np.log10(nc_draw[j])
+                    xb = xj.mean(); yb = Y.mean(); sxx = np.sum((xj - xb) ** 2)
+                    slopes.append(float(np.sum((xj - xb) * (Y - yb)) / sxx))
+                    ab = float(np.mean(Y - b * (xj - X0)))
+                    resids.append(float(np.std(Y - (ab + b * (xj - X0)), ddof=1)))
+                assert _close(rr["slope_ols"], np.median(slopes), atol=1e-12)
+                assert _close(rr["slope_q025"], np.quantile(slopes, 0.025), atol=1e-12)
+                assert _close(rr["slope_q975"], np.quantile(slopes, 0.975), atol=1e-12)
+                assert _close(rr["residual_sd_beta"], np.median(resids), atol=1e-12)
+                assert _close(rr["residual_sd_q025"], np.quantile(resids, 0.025), atol=1e-12)
+                assert _close(rr["residual_sd_q975"], np.quantile(resids, 0.975), atol=1e-12)
+    # Technical sensitivity recomputation.
     tech = pd.read_csv(OUT / "stage2_technical_sensitivity.tsv", sep="\t")
     assert (tech["analysis"] == "leave_one_high_species_out").sum() == 2 * (9 + 5) * 2
     for _, rr in tech[tech["analysis"] == "leave_one_high_species_out"].iterrows():
         flag = "high_1e9" if rr["threshold"] == "Nc>=1e9" else "high_1e10"
         sub = frames[rr["mask"]][frames[rr["mask"]][flag]].sort_values("species")
-        s = sub[sub["species"] != rr["omitted_species"]]
-        st = _ols(s["Y_adj"].to_numpy(float), s["X"].to_numpy(float), float(rr["beta"]), X0)
+        s2 = sub[sub["species"] != rr["omitted_species"]]
+        st = _ols(s2["Y_adj"].to_numpy(float), s2["X"].to_numpy(float), float(rr["beta"]), X0)
+        sh, el, T, rrg, _, _ = _edge(s2["H"].to_numpy(float), lower_h[rr["mask"]])
         assert _close(rr["slope_ols"], st["slope"]); assert _close(rr["residual_sd_beta"], st["residual_sd"])
-    # phylogeny sensitivity
+        assert _close(rr["log10_H_sd"], np.std(np.log10(s2["H"]), ddof=1))
+        assert _close(rr["absolute_H_sd"], np.std(s2["H"], ddof=1))
+        assert _close(rr["upper_edge_T"], T); assert _close(rr["range_ratio"], rrg)
+    md = tech[tech["analysis"] == "mask_difference"]
+    assert len(md) == 2 * 2
+    for _, rr in md.iterrows():
+        flag = "high_1e9" if rr["threshold"] == "Nc>=1e9" else "high_1e10"
+        res = {}
+        for mask in ("legacy_primary", "current_paf_matched"):
+            sub = frames[mask][frames[mask][flag]].sort_values("species")
+            st = _ols(sub["Y_adj"].to_numpy(float), sub["X"].to_numpy(float), float(rr["beta"]), X0)
+            sh, el, T, rrg, _, _ = _edge(sub["H"].to_numpy(float), lower_h[mask])
+            res[mask] = dict(st, log10_H_sd=float(np.std(np.log10(sub["H"]), ddof=1)),
+                             absolute_H_sd=float(np.std(sub["H"], ddof=1)),
+                             upper_edge_T=T, range_ratio=rrg)
+        cur, leg = res["current_paf_matched"], res["legacy_primary"]
+        pairs = [("slope_ols", "slope"), ("residual_sd_beta", "residual_sd"), ("a_beta", "a_beta"),
+                 ("log10_H_sd", "log10_H_sd"), ("absolute_H_sd", "absolute_H_sd"),
+                 ("upper_edge_T", "upper_edge_T"), ("range_ratio", "range_ratio")]
+        for outk, ink in pairs:
+            assert _close(rr[outk], cur[ink] - leg[ink], atol=1e-12)
+    # Phylogeny sensitivity independently recomputed via R/ape from source input and tree.
     ph = pd.read_csv(OUT / "stage2_phylogeny_sensitivity.tsv", sep="\t")
     assert len(ph) == 2 and set(ph["n_high_taxa"]) == {9} and set(ph["n_contrasts"]) == {8}
+    r_code = '''suppressPackageStartupMessages({library(ape)})
+args <- commandArgs(trailingOnly=TRUE)
+d <- read.delim(args[1], sep="\\t", stringsAsFactors=FALSE)
+tree <- read.tree(args[2])
+out <- list()
+for (m in unique(d$mask)) {
+ dm <- d[d$mask==m, , drop=FALSE]; dm <- dm[dm$key %in% tree$tip.label, , drop=FALSE]
+ dm <- dm[!duplicated(dm$key), , drop=FALSE]
+ htr <- keep.tip(tree, dm$key); dm <- dm[match(htr$tip.label, dm$key), , drop=FALSE]
+ x <- dm$X; names(x) <- dm$key; y <- dm$Y_adj; names(y) <- dm$key
+ px <- pic(x, htr); py <- pic(y, htr); fit <- lm(py ~ px - 1); sm <- summary(fit)
+ ols <- lm(dm$Y_adj ~ dm$X)
+ out[[length(out)+1]] <- data.frame(mask=m, raw_slope_ols=as.numeric(coef(ols)[2]),
+   pic_slope_logNc=as.numeric(coef(fit)[1]), pic_slope_se=as.numeric(sm$coefficients[1,"Std. Error"]),
+   pic_resid_sd=sd(residuals(fit)), pic_r_squared=as.numeric(sm$r.squared),
+   high_taxa=paste(dm$key, collapse="|"), stringsAsFactors=FALSE)
+}
+write.table(do.call(rbind,out), args[3], sep="\\t", row.names=FALSE, quote=FALSE)
+'''
+    with tempfile.NamedTemporaryFile("w", suffix=".R", delete=False, encoding="utf-8") as tf:
+        tf.write(r_code); rpath = tf.name
+    outtmp = OUT / "_stage2_phylogeny_recompute.tsv"
+    tree = ROOT / "results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk"
+    subprocess.check_call(["Rscript", rpath, str(OUT / "stage2_phylogeny_input.tsv"), str(tree), str(outtmp)],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    rp = pd.read_csv(outtmp, sep="\t")
+    try:
+        outtmp.unlink(); Path(rpath).unlink()
+    except OSError:
+        pass
     for _, rr in ph.iterrows():
-        assert abs(float(rr["raw_slope_ols"]) - 0.102116 if rr["mask"] == "legacy_primary" else float(rr["raw_slope_ols"]) - 0.101517) < 1e-4
-        assert np.isfinite(float(rr["pic_slope_logNc"])) and np.isfinite(float(rr["pic_resid_sd"]))
-        sub = frames[rr["mask"]][frames[rr["mask"]]["high_1e9"]].sort_values("species")
-        assert set(str(rr["high_taxa"]).split("|")) == set(sub["key"].astype(str))
+        rv = rp[rp["mask"] == rr["mask"]].iloc[0]
+        for k in ("raw_slope_ols", "pic_slope_logNc", "pic_slope_se", "pic_resid_sd", "pic_r_squared"):
+            assert _close(rr[k], rv[k], rtol=1e-8, atol=1e-10)
+        assert str(rr["high_taxa"]) == str(rv["high_taxa"])
+        assert set(str(rr["high_taxa"]).split("|")) == set(frames[rr["mask"]].loc[frames[rr["mask"]]["high_1e9"], "key"].astype(str))
     # upper edge
     up = pd.read_csv(OUT / "stage2_upper_edge.tsv", sep="\t")
     assert len(up) > 0
