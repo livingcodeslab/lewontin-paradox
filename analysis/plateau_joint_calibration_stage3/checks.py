@@ -207,12 +207,19 @@ def main():
         row = gidx[(r["mask"], r["threshold"], round(float(r["beta"]), 12), round(float(r["sigma"]), 12))]
         assert _close(r["p_two"], row[f"p_two_{r['statistic']}"])
         assert _close(r["p_omni"], row["p_omni"])
-        assert str(r["statistic"]) == str(row["driving_stat"]) if bool(r["is_min_p"]) else True
         vals = [float(row[f"p_two_{st}"]) for st in CORE]
         mn = min(vals)
+        assert bool(r["is_min_p"]) == (abs(float(r["p_two"]) - mn) <= 1e-12)
         assert int(r["n_stats_tied_at_min_p"]) == int(sum(abs(v - mn) <= 1e-12 for v in vals))
         tied = "|".join(st for st, v in zip(CORE, vals) if abs(v - mn) <= 1e-12)
         assert str(r["tied_min_p_stats"]) == tied
+    # Free-scatter beta=1 tie pattern: 83/96 all five tied, 9/96 four tied, 4/96 three tied.
+    b1 = grid[grid["beta"].eq(1.0)].copy()
+    assert len(b1) == 96
+    pv = b1[[f"p_two_{st}" for st in CORE]].to_numpy(dtype=float)
+    nt = (np.abs(pv - pv.min(axis=1)[:, None]) <= 1e-12).sum(axis=1)
+    vc = pd.Series(nt).value_counts().to_dict()
+    assert vc.get(5) == 83 and vc.get(4) == 9 and vc.get(3) == 4
     # validation table: independently replay all 180 rows
     val = pd.read_csv(OUT / "stage3_calibration_validation.tsv", sep="\t")
     assert len(val) == 180
@@ -501,15 +508,24 @@ write.table(do.call(rbind,out), args[3], sep="\\t", row.names=FALSE, quote=FALSE
                     assert _close(row["mean_nested_compatible_pairs"], mean_n)
                     assert int(row["n_full_empty"]) == n_empty
                 assert int(row["seed_pattern"]) == seed
+                if rule == "stage2_original_grid_observed_level_nested_calibration":
+                    assert "observed-level" in str(row["note"]) and "conditional" not in str(row["note"])
+                elif rule == "stage2_original_grid_conditional_nested_calibration":
+                    assert "conditional" in str(row["note"]) and "observed-level" not in str(row["note"])
             if rule == "stage3_calibrated_refined_grid":
-                fb = 0.0; n_empty = int(np.sum(~any_f["legacy_primary"]) + np.sum(~any_f["current_paf_matched"]))
+                fb = 0.0
+                n_empty = int(np.sum((~any_f["legacy_primary"]) & (~any_f["current_paf_matched"])))
                 assert n_empty == 0
                 mean_n_b = np.nan
             else:
                 fb = float(np.mean((~any_f["legacy_primary"]) & any_n["legacy_primary"] & (~any_f["current_paf_matched"]) & any_n["current_paf_matched"]))
-                n_empty = int(np.sum(~any_f["legacy_primary"]) + np.sum(~any_f["current_paf_matched"]))
+                n_empty = int(np.sum((~any_f["legacy_primary"]) & (~any_f["current_paf_matched"])))
                 mean_n_b = 0.5 * (float(np.mean(nn["legacy_primary"])) + float(np.mean(nn["current_paf_matched"])))
             row = pat_idx[(rule, desig, round(float(tb), 12), round(float(smult), 12), "both_masks_conjunction")]
+            if rule == "stage2_original_grid_observed_level_nested_calibration":
+                assert "observed-level" in str(row["note"]) and "conditional" not in str(row["note"])
+            elif rule == "stage2_original_grid_conditional_nested_calibration":
+                assert "conditional" in str(row["note"]) and "observed-level" not in str(row["note"])
             assert _close(row["freq_pattern"], fb)
             mf_b = 0.5 * (float(np.mean(nf["legacy_primary"])) + float(np.mean(nf["current_paf_matched"])))
             assert _close(row["mean_full_compatible_pairs"], mf_b)
@@ -532,6 +548,15 @@ write.table(do.call(rbind,out), args[3], sep="\\t", row.names=FALSE, quote=FALSE
              (pat["designation"] == "exploratory_supported_model_sensitivity") &
              (pat["mask"] == "both_masks_conjunction") & np.isclose(pat["true_beta"], 0.1) &
              np.isclose(pat["true_sigma"], 0.1)]
+    # Shared both-mask empty counts (not per-mask sums).
+    rb0 = pat[(pat["rule"] == "stage2_original_grid_conditional_nested_calibration") &
+              (pat["mask"] == "both_masks_conjunction") & np.isclose(pat["true_beta"], 0.0) &
+              np.isclose(pat["true_sigma_multiplier"], 0.5)]
+    assert len(rb0) == 1 and int(rb0["n_full_empty"].iloc[0]) == 15
+    re1 = pat[(pat["rule"] == "stage2_original_grid_conditional_nested_calibration") &
+              (pat["mask"] == "both_masks_conjunction") & np.isclose(pat["true_beta"], 0.1) &
+              np.isclose(pat["true_sigma"], 0.1)]
+    assert len(re1) == 1 and int(re1["n_full_empty"].iloc[0]) == 150
     assert len(r1) == 1 and abs(float(r1["freq_pattern"].iloc[0]) - 0.164) <= 1e-12
     assert len(r2) == 1 and abs(float(r2["freq_pattern"].iloc[0]) - 0.296) <= 1e-12
     # decomposition and baseline repeat consistency

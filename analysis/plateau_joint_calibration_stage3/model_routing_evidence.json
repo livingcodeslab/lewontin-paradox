@@ -31,17 +31,17 @@
       "availability_evidence": "`pi --list-models glm` shows lunaroute/glm-5.3; no zai/glm-5.4 model listed in configured provider catalogs",
       "invocation": {
         "command": "pi --provider lunaroute --model glm-5.3 --thinking off --print --no-session --tools read --approve \"You are the Stage 3 writing worker...\"",
-        "timestamp_utc": "2026-12-27T10:07:39.539758Z",
+        "timestamp_utc": "2026-12-27T10:24:10.770802Z",
         "exit_code": 0,
         "tools": [
           "read"
         ],
         "review_artifact": "analysis/plateau_joint_calibration_stage3/writing_worker_review.md",
-        "review_artifact_sha256": "4c19bacfdd92d9d9298b1a452362ef2172c841386aa9252fe3cb72b49d00643b",
-        "worker_response_summary": "NO ISSUES after final verification of restored calibrated-rule rows (81 pattern rows; n_full_empty=0), faithful Stage 2/exploratory discrepancy frequencies, matched-innovation census endpoints with no decision reversal, conjunction means, tie attribution, LOO limitation and corrected contrast MCSE.",
-        "report_sha256": "0b5fe513662738b387730309966b4c245f2078ed10eb0c204a6e64e39ae239db"
+        "review_artifact_sha256": "312abd3aa7422bf58f1a1e6f890ecf9067252dbef3b8e2ca9e3073a2420012f0",
+        "worker_response_summary": "NO ISSUES after verifying shared both-mask empty counts (15/150), observed-level/conditional notes, all tied beta=1 is_min_p flags (20 true), free-scatter beta=1 tie distribution (83/9/4; 13/96 three-or-four), and all report/TSV/validation consistency.",
+        "report_sha256": "37071dc0509e0aa1e9b456003a79741d4095f4e97f7cbe17c722559575a0dabb"
       }
     }
   },
-  "notes": "Final post-audit corrections reviewed; protected files untouched."
+  "notes": "Final diagnostic corrections reviewed; protected files untouched."
 }

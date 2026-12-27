@@ -320,7 +320,7 @@ def contributions_table(grid, sigma_ref):
                 statistic=s, observed=float(r[f"obs_{s}"]), calibration_median=float(r[f"cal_median_{s}"]),
                 p_low=float(r[f"p_low_{s}"]), p_high=float(r[f"p_high_{s}"]),
                 p_two=float(r[f"p_two_{s}"]), tail_direction=str(r[f"direction_{s}"]),
-                is_min_p=bool(s == r["driving_stat"]), min_p_s=float(r["min_p_s"]),
+                is_min_p=bool(abs(float(r[f"p_two_{s}"]) - minv) <= 1e-12), min_p_s=float(r["min_p_s"]),
                 p_omni=float(r["p_omni"]), calibrated_compatible=bool(r["calibrated_compatible"]),
                 original_compatible=bool(r["original_compatible"]),
                 n_stats_tied_at_min_p=tie_n, tied_min_p_stats=tied,
@@ -629,7 +629,10 @@ def pattern_analysis(data, grid, cal_store, sigma_vals, subs):
                 else:
                     pat = (~any_full[mask]) & any_nest[mask]
                     f = float(np.mean(pat)); mean_n = float(np.mean(nnest[mask]))
-                    note = "shared nine-species paired-mask cohort; exact subset slices; Stage 2 original rule uses Stage 2 grid and conditional nested calibration"
+                    if rule == "stage2_original_grid_observed_level_nested_calibration":
+                        note = "shared nine-species paired-mask cohort; exact subset slices; Stage 2 original rule uses Stage 2 grid with observed-level nested calibration audit replay"
+                    else:
+                        note = "shared nine-species paired-mask cohort; exact subset slices; Stage 2 original rule uses Stage 2 grid and conditional nested calibration"
                 mf = float(np.mean(nfull[mask]))
                 nn_float = float(np.mean(nnest[mask])) if rule != "stage3_calibrated_refined_grid" else np.nan
                 rule_rows.append(dict(
@@ -644,14 +647,19 @@ def pattern_analysis(data, grid, cal_store, sigma_vals, subs):
                     n_full_empty=int(np.sum(~any_full[mask])), note=note))
             if rule == "stage3_calibrated_refined_grid":
                 assert not np.any(~any_full["legacy_primary"]) and not np.any(~any_full["current_paf_matched"])
-                fb = 0.0; n_empty = int(np.sum(~any_full["legacy_primary"]) + np.sum(~any_full["current_paf_matched"]))
+                fb = 0.0
+                n_empty = int(np.sum((~any_full["legacy_primary"]) & (~any_full["current_paf_matched"])))
                 mean_n_b = np.nan
                 note_b = "prespecified calibrated-rule both-mask conjunction: full cohort never empty in either mask; pattern=0"
             else:
                 pat_b = (~any_full["legacy_primary"]) & any_nest["legacy_primary"] & (~any_full["current_paf_matched"]) & any_nest["current_paf_matched"]
-                fb = float(np.mean(pat_b)); n_empty = int(np.sum(~any_full["legacy_primary"]) + np.sum(~any_full["current_paf_matched"]))
+                fb = float(np.mean(pat_b))
+                n_empty = int(np.sum((~any_full["legacy_primary"]) & (~any_full["current_paf_matched"])))
                 mean_n_b = 0.5 * (float(np.mean(nnest["legacy_primary"])) + float(np.mean(nnest["current_paf_matched"])))
-                note_b = "both-mask conjunction of full-empty/nested-nonempty pattern; means are averages across masks"
+                if rule == "stage2_original_grid_observed_level_nested_calibration":
+                    note_b = "both-mask conjunction of full-empty/nested-nonempty pattern with observed-level nested calibration audit replay; means are averages across masks"
+                else:
+                    note_b = "both-mask conjunction of full-empty/nested-nonempty pattern with conditional nested calibration; means are averages across masks"
             mf_leg = float(np.mean(nfull["legacy_primary"])); mf_cur = float(np.mean(nfull["current_paf_matched"]))
             rule_rows.append(dict(
                 rule=rule, designation=designation, true_beta=tb, true_sigma_multiplier=smult,

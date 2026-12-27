@@ -26,7 +26,7 @@ mutation/reference data, and writes all `stage3_*.tsv` outputs plus
 primary calibration grid, 180 validation rows, four-member regions, four
 lower-tail composite p-values, all 81 cohort-discrepancy rows (two faithful
 Stage 2 original-grid rules across frozen and exploratory supported models plus
-the frozen calibrated rule), 32 census endpoint results with matched
+the frozen calibrated rule; shared both-mask empty counts, observed-level notes, all tied is_min_p flags and free-scatter beta=1 tie counts), 32 census endpoint results with matched
 innovations and paired draws, all 1,344 sensitivity cells, direct cohort
 contrasts with corrected MCSE, 56 leave-one-out rows with component deltas and
 phylogenetic PIC/PGLS-style contrasts (R/ape); it has no mandatory `.pi`

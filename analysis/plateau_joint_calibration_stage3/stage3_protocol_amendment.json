@@ -31,13 +31,18 @@
     },
     {
       "item": "conjunction means, attribution uncertainty and tie handling",
-      "correction": "conjunction rows report per-mask means and their two-mask average rather than legacy-only means; contrast two-sided MCSE uses tail delta method min(1,2*sqrt(tail*(1-tail)/(B+1))); LOO is explicitly fixed-candidate only and does not rescan regions; beta=1 has all five component p-values tied at the 0.0000 simulation floor so no unique slope attribution is made; n_high fixed at 9/5 by threshold",
-      "reason": "auditor identified copied legacy means, understated contrast MCSE, overclaimed region inference and unsupported unique-slope attribution"
+      "correction": "conjunction rows report per-mask means and their two-mask average rather than legacy-only means; contrast two-sided MCSE uses tail delta method min(1,2*sqrt(tail*(1-tail)/(B+1))); LOO is explicitly fixed-candidate only and does not rescan regions; at reference scatter beta=1 has all five component p-values tied at the 0.0000 floor so no unique slope attribution is made; across 96 free-scatter beta=1 cells 83 tie all five, 9 tie four and 4 tie three (13/96 three or four tied); n_high fixed at 9/5 by threshold",
+      "reason": "auditor identified copied legacy means, understated contrast MCSE, overclaimed region inference and unsupported unique-slope attribution Auditor also required qualifying the five-way tie beyond reference scatter and marking every tied statistic is_min_p."
     },
     {
       "item": "independent verification",
       "correction": "checks independently replay the 1,824-cell primary grid, 180 validation rows, lower-tail composite adequacy, all 81 cohort-discrepancy rows (two faithful Stage 2 rules on frozen+exploratory models and frozen calibrated rule), 32 census endpoints with matched seed plus paired draw digest/quantiles, 1,344 sensitivity cells, contrasts with corrected MCSE, 56 LOO rows with component deltas, decomposition/baseline repeat and R/ape phylogeny contrasts",
       "reason": "auditor required independent verification of corrected outputs and removal of overstated claims"
+    },
+    {
+      "item": "both-mask empty counts and observed-level note diagnostics",
+      "correction": "conjunction n_full_empty now counts shared draws where both masks full cohorts are empty, not the sum of per-mask counts; observed-level discrepancy rows identify observed-level nested calibration audit replay in notes; is_min_p marks every component statistic tied at the minimum p; checks replay shared conjunction counts, notes, tie flags, and free-scatter beta=1 tie distribution (83 five / 9 four / 4 three)",
+      "reason": "auditor replay showed summed empty counts (35 vs 15 at beta=0 half-reference; 370 vs 150 at beta=0.1/sigma=0.1), mislabelled observed-level notes, and 16 tied beta=1 rows wrongly marked false"
     }
   ],
   "claim_impact": "Composite adequacy is not rejected overall but current-full lower-tail p=0.0559 is borderline (MCSE 0.0073). Stage 2 empty-full pattern is grid/rule-dependent and heterogeneous across supported models: exploratory both-mask frequencies 0.164 and 0.296 for beta=0.075/sigma=0.125 and beta=0.1/sigma=0.1, while beta=0/sigma=0.75sigma_ref is supported with zero discrepancies; 19/36 supported pairs have <=13/500 full-empty outcomes. Under matched census innovations endpoint decisions do not change, so census interval sensitivity is modest with only 2/9 coverage. All conclusions remain model-relative and exploratory; no causal mechanism or asymptotic ceiling is inferred."

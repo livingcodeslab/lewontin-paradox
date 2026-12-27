@@ -206,12 +206,16 @@ give current-full slope q025--q975 0.0987--0.1042 and legacy-full
 
 At reference scatter, beta=0 incompatibility has smallest component p for
 `upper_edge_T` in all four groups (p_two 0.0155 legacy full, 0.0490 legacy
-nested, 0.0035 current full, 0.0165 current nested). At beta=1, **all five
-component p-values tie at the simulation-resolution floor (0.0000; 5 tied
-statistics per group)**; rejection is a gross joint mismatch and cannot be uniquely attributed to `slope_ols`; all five
-component p-values tie at the simulation floor. `stage3_stat_contributions.tsv`
-records tie counts and tied statistic names; no component is claimed to have
-uniquely largest standardized mismatch. Sensitivity over seven mutation scenarios and both
+nested, 0.0035 current full, 0.0165 current nested). At reference scatter,
+beta=1 has **all five component p-values tied at the simulation-resolution
+floor (0.0000; 5 tied statistics per group; all five flagged `is_min_p=True`)**;
+rejection is a gross joint mismatch and cannot be uniquely attributed to
+`slope_ols`. Across the 96 free-scatter beta=1 cells, the tie is not universal:
+83 have all five statistics tied at the floor, 9 have four tied and 4 have only
+three tied (13/96 have three or four tied). Rejection remains a strong joint
+mismatch in every free-scatter cell. `stage3_stat_contributions.tsv` records
+reference-scatter tie counts and tied statistic names; no component is claimed
+to have uniquely largest standardized mismatch. Sensitivity over seven mutation scenarios and both
 observation modes (1,344 cells) gives p_omni range 0.0005--0.8256; compatibility
 fractions are 0.259 zero and 0.263 stage1_proxy, beta=1 compatible in 0/224
 cells and beta=0 in 100/224.
@@ -221,7 +225,10 @@ cells and beta=0 in 100/224.
 1. **Evidence against beta=1:** strong across masks/thresholds and sensitivity
    scenarios: beta=1 is never compatible in the free-scatter grid (0/224
    sensitivity cells), power is 1.0 at true beta<=0.1 and high through 0.5, and
-   rejection involves all five statistics tied at the simulation floor.
+   reference-scatter rejection has all five statistics tied at the simulation
+   floor; across free-scatter beta=1 cells, 13/96 have three or four tied (the
+   remaining 83 tie all five), so the tie is common but not universal while
+   beta=1 rejection remains strong and joint.
 2. **Beta=0 versus small positive growth:** beta=0 compatibility is real only
    with freely varied low scatter (36 four-group pairs at beta 0--0.1, sigma
    0.10--0.225; only 4 at beta=0); fixed-reference compatibility is partial and
