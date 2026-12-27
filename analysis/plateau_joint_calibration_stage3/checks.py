@@ -208,6 +208,11 @@ def main():
         assert _close(r["p_two"], row[f"p_two_{r['statistic']}"])
         assert _close(r["p_omni"], row["p_omni"])
         assert str(r["statistic"]) == str(row["driving_stat"]) if bool(r["is_min_p"]) else True
+        vals = [float(row[f"p_two_{st}"]) for st in CORE]
+        mn = min(vals)
+        assert int(r["n_stats_tied_at_min_p"]) == int(sum(abs(v - mn) <= 1e-12 for v in vals))
+        tied = "|".join(st for st, v in zip(CORE, vals) if abs(v - mn) <= 1e-12)
+        assert str(r["tied_min_p_stats"]) == tied
     # validation table: independently replay all 180 rows
     val = pd.read_csv(OUT / "stage3_calibration_validation.tsv", sep="\t")
     assert len(val) == 180
@@ -278,8 +283,10 @@ def main():
             assert _close(row["observed_contrast"], c_obs)
             assert _close(row["null_mean"], np.mean(c_sim)); assert _close(row["null_sd"], np.std(c_sim, ddof=1))
             lo = (1 + np.sum(c_sim <= c_obs)) / (BC + 1); hi = (1 + np.sum(c_sim >= c_obs)) / (BC + 1)
-            p2 = min(1.0, 2 * min(lo, hi))
+            tail = min(lo, hi); p2 = min(1.0, 2 * tail)
+            exp_mc = min(1.0, 2 * math.sqrt(max(tail * (1 - tail), 0) / (BC + 1)))
             assert _close(row["p_low"], lo); assert _close(row["p_high"], hi); assert _close(row["p_two"], p2)
+            assert _close(row["mcse_p_two"], exp_mc, atol=1e-12)
     # LOO exact replay for all 56 rows
     loo = pd.read_csv(OUT / "stage3_influence_loo.tsv", sep="\t")
     assert len(loo) == 56
@@ -375,31 +382,36 @@ write.table(do.call(rbind,out), args[3], sep="\\t", row.names=FALSE, quote=FALSE
         assert _close(row["max_p_omni_observed"], best["p_omni"])
         assert _close(row["p_composite"], (1 + np.sum(maxp <= float(best["p_omni"]))) / (BCMP + 1))
         assert bool(row["composite_rejected"]) == bool(row["p_composite"] <= .05)
-    # pattern replay: Stage 2 original grid with conditional nested calibration, observed-level audit replay, Stage 3 calibrated
+    # pattern replay: faithful Stage 2 original grid with conditional nested calibration and observed-level replay,
+    # plus exploratory supported-model sensitivity (same 500 draws seed 20270106)
     pat = pd.read_csv(OUT / "stage3_cohort_discrepancy.tsv", sep="\t")
-    assert len(pat) == 45 and pat["freq_pattern"].between(0, 1).all()
+    assert len(pat) == 66 and pat["freq_pattern"].between(0, 1).all()
     assert set(pat["rule"]) == {"stage2_original_grid_conditional_nested_calibration",
-                               "stage2_original_grid_observed_level_nested_calibration",
-                               "stage3_calibrated_refined_grid"}
+                               "stage2_original_grid_observed_level_nested_calibration"}
+    assert set(pat["designation"]) == {"frozen_protocol_common_models", "exploratory_supported_model_sensitivity"}
     BPAT = int(D["cohort_discrepancy"]["B_pattern"]); SPAT = int(D["cohort_discrepancy"]["seed_pattern"])
-    common = D["cohort_discrepancy"]["common_models"]
+    common = list(D["cohort_discrepancy"]["common_models"])
+    expl_abs = [(0.025, 0.142699), (0.050, 0.125), (0.075, 0.125), (0.075, 0.142699), (0.100, 0.100), (0.100, 0.125)]
+    spec_models = [(float(b), float(m), "frozen_protocol_common_models") for b, m in common] + [
+        (float(b), float(sig / sr), "exploratory_supported_model_sensitivity") for b, sig in expl_abs]
     cohorts = {}; meta = {}
-    for mi, (tb, smult) in enumerate(common):
-        tb = float(tb); sigma = float(sr * float(smult)); seed = int(SPAT + 1000 * mi)
+    for mi, (tb, smult, desig) in enumerate(spec_models):
+        sigma = float(sr * smult)
+        seed = int(SPAT + (1000 * mi if mi < len(common) else 0))
         rng = np.random.default_rng(seed); el, ec = _paired_noise(BPAT, 9, sigma, np.zeros(9), np.zeros(9), rho, rng)
-        meta[mi] = (tb, float(smult), sigma, seed)
+        meta[mi] = (tb, smult, sigma, seed, desig)
         for mask in ("legacy_primary", "current_paf_matched"):
             ef = ec if mask == "current_paf_matched" else el; subf = subs[(mask, "Nc>=1e9")]
             a_full = float(np.mean(subf["Y_adj"] - tb * subf["Xc"]))
-            Yadjf = a_full + tb * subf["Xc"][None, :] + ef
-            Yf = Yadjf + subf["logmu"][None, :]; theta = 4.0 * np.power(10.0, Yf); Hf = theta / (1.0 + (4.0 / 3.0) * theta)
+            Yadjf = a_full + tb * subf["Xc"][None, :] + ef; Yf = Yadjf + subf["logmu"][None, :]
+            theta = 4.0 * np.power(10.0, Yf); Hf = theta / (1.0 + (4.0 / 3.0) * theta)
             cohorts[(mi, mask, "Nc>=1e9")] = (Yadjf, Hf, subf["X"], subf["lower_h"])
             cohorts[(mi, mask, "Nc>=1e10")] = (Yadjf[:, nested_idx], Hf[:, nested_idx], subf["X"][nested_idx], subf["lower_h"])
-    st2d = json.loads((ROOT / "analysis/plateau_level_matched_stage2/stage2_design.json").read_text())
-    s2_beta = [float(x) for x in st2d["model"]["beta_grid"]]
+    s2d = json.loads((ROOT / "analysis/plateau_level_matched_stage2/stage2_design.json").read_text())
+    s2_beta = [float(x) for x in s2d["model"]["beta_grid"]]
     vv = {}
-    for xx in list(st2d["model"]["sigma_grid"]["fixed_values"]) + [sr] + [
-            float(k) * sr for k in st2d["model"]["sigma_grid"]["multipliers_of_sigma_ref"]]:
+    for xx in list(s2d["model"]["sigma_grid"]["fixed_values"]) + [sr] + [
+            float(k) * sr for k in s2d["model"]["sigma_grid"]["multipliers_of_sigma_ref"]]:
         vv.setdefault(round(float(xx), 12), float(xx))
     s2_sigma = [vv[k] for k in sorted(vv)]
     st2r = pd.read_csv(ROOT / "analysis/plateau_level_matched_stage2/stage2_model_compatibility.tsv", sep="\t")
@@ -431,47 +443,53 @@ write.table(do.call(rbind,out), args[3], sep="\\t", row.names=FALSE, quote=FALSE
                     st = _core_stats(Yadj, H, X, float(beta2), lh)
                     qlo[li] = np.quantile(st, 0.025, axis=0); qhi[li] = np.quantile(st, 0.975, axis=0)
                 surfaces[(mask, round(float(beta2), 12), round(float(sigma2), 12))] = (nl, qlo, qhi)
-    # frequency lookup from stored pattern rows
-    pat_idx = {(str(r["rule"]), round(float(r["true_beta"]), 12), np.float64(r["true_sigma_multiplier"]).item(), str(r["mask"])): r for _, r in pat.iterrows()}
+    pat_idx = {(str(r["rule"]), str(r["designation"]), round(float(r["true_beta"]), 12),
+                round(float(r["true_sigma_multiplier"]), 12), str(r["mask"])): r for _, r in pat.iterrows()}
     for rule in ("stage2_original_grid_conditional_nested_calibration",
-                 "stage2_original_grid_observed_level_nested_calibration",
-                 "stage3_calibrated_refined_grid"):
-        for mi, (tb, smult, sigma, seed) in meta.items():
+                 "stage2_original_grid_observed_level_nested_calibration"):
+        for mi, (tb, smult, sigma, seed, desig) in meta.items():
             any_f = {}; any_n = {}; nf = {}; nn = {}
             for mask in ("legacy_primary", "current_paf_matched"):
                 B = cohorts[(mi, mask, "Nc>=1e9")][0].shape[0]
                 any_f[mask] = np.zeros(B, bool); any_n[mask] = np.zeros(B, bool); nf[mask] = np.zeros(B, int); nn[mask] = np.zeros(B, int)
                 for thn in ("Nc>=1e9", "Nc>=1e10"):
                     Yadj, H, X, lh = cohorts[(mi, mask, thn)]; mvec = Yadj.mean(axis=1)
-                    betas = BETA if rule.startswith("stage3") else s2_beta
-                    sigmas = sig_vals if rule.startswith("stage3") else s2_sigma
-                    for cb in betas:
+                    for cb in s2_beta:
                         stats = _core_stats(Yadj, H, X, float(cb), lh)
-                        for sg in sigmas:
-                            if rule.startswith("stage3"):
-                                rec = rec_cache[(mask, thn, round(float(cb), 12), round(float(sg), 12))]
-                                _, _, pv, orig = _eval_rec(rec, stats)
-                                ok = pv > .05
+                        for sg in s2_sigma:
+                            if thn == "Nc>=1e9" or rule.endswith("observed_level_nested_calibration"):
+                                qlo, qhi = qmap[(mask, thn, round(float(cb), 12), round(float(sg), 12))]
+                                lo2 = np.broadcast_to(qlo[None, :], (B, 5)); hi2 = np.broadcast_to(qhi[None, :], (B, 5))
                             else:
-                                if thn == "Nc>=1e9" or rule.endswith("observed_level_nested_calibration"):
-                                    qlo, qhi = qmap[(mask, thn, round(float(cb), 12), round(float(sg), 12))]
-                                    lo2 = np.broadcast_to(qlo[None, :], (B, 5)); hi2 = np.broadcast_to(qhi[None, :], (B, 5))
-                                else:
-                                    lv, qlo_t, qhi_t = surfaces[(mask, round(float(cb), 12), round(float(sg), 12))]
-                                    lo2 = np.empty((B, 5)); hi2 = np.empty((B, 5))
-                                    for j in range(5):
-                                        lo2[:, j] = np.interp(mvec, lv, qlo_t[:, j], left=qlo_t[0, j], right=qlo_t[-1, j])
-                                        hi2[:, j] = np.interp(mvec, lv, qhi_t[:, j], left=qhi_t[0, j], right=qhi_t[-1, j])
-                                ok = np.all((stats >= lo2) & (stats <= hi2), axis=1)
+                                lv, qlo_t, qhi_t = surfaces[(mask, round(float(cb), 12), round(float(sg), 12))]
+                                lo2 = np.empty((B, 5)); hi2 = np.empty((B, 5))
+                                for j in range(5):
+                                    lo2[:, j] = np.interp(mvec, lv, qlo_t[:, j], left=qlo_t[0, j], right=qlo_t[-1, j])
+                                    hi2[:, j] = np.interp(mvec, lv, qhi_t[:, j], left=qhi_t[0, j], right=qhi_t[-1, j])
+                            ok = np.all((stats >= lo2) & (stats <= hi2), axis=1)
                             if thn == "Nc>=1e9": any_f[mask] |= ok; nf[mask] += ok.astype(int)
                             else: any_n[mask] |= ok; nn[mask] += ok.astype(int)
             for mask in ("legacy_primary", "current_paf_matched"):
                 f = float(np.mean((~any_f[mask]) & any_n[mask]))
-                row = pat_idx[(rule, round(float(tb), 12), float(smult), mask)]
-                assert _close(row["freq_pattern"], f); assert _close(row["mean_full_compatible_pairs"], np.mean(nf[mask])); assert _close(row["mean_nested_compatible_pairs"], np.mean(nn[mask]))
+                row = pat_idx[(rule, desig, round(float(tb), 12), round(float(smult), 12), mask)]
+                assert _close(row["freq_pattern"], f)
+                assert _close(row["mean_full_compatible_pairs"], np.mean(nf[mask]))
+                assert _close(row["mean_nested_compatible_pairs"], np.mean(nn[mask]))
+                assert int(row["seed_pattern"]) == seed
             fb = float(np.mean((~any_f["legacy_primary"]) & any_n["legacy_primary"] & (~any_f["current_paf_matched"]) & any_n["current_paf_matched"]))
-            row = pat_idx[(rule, round(float(tb), 12), float(smult), "both_masks_conjunction")]
+            row = pat_idx[(rule, desig, round(float(tb), 12), round(float(smult), 12), "both_masks_conjunction")]
             assert _close(row["freq_pattern"], fb)
+    # check auditor-specified exploratory supported-model frequencies were preserved (seed 20270106 conditional)
+    r1 = pat[(pat["rule"] == "stage2_original_grid_conditional_nested_calibration") &
+             (pat["designation"] == "exploratory_supported_model_sensitivity") &
+             (pat["mask"] == "both_masks_conjunction") & np.isclose(pat["true_beta"], 0.075) &
+             np.isclose(pat["true_sigma"], 0.125)]
+    r2 = pat[(pat["rule"] == "stage2_original_grid_conditional_nested_calibration") &
+             (pat["designation"] == "exploratory_supported_model_sensitivity") &
+             (pat["mask"] == "both_masks_conjunction") & np.isclose(pat["true_beta"], 0.1) &
+             np.isclose(pat["true_sigma"], 0.1)]
+    assert len(r1) == 1 and abs(float(r1["freq_pattern"].iloc[0]) - 0.164) <= 1e-12
+    assert len(r2) == 1 and abs(float(r2["freq_pattern"].iloc[0]) - 0.296) <= 1e-12
     # decomposition and baseline repeat consistency
     decomp = pd.read_csv(OUT / "stage3_grid_rule_decomposition.tsv", sep="\t")
     assert len(decomp) == 20
@@ -499,22 +517,72 @@ write.table(do.call(rbind,out), args[3], sep="\\t", row.names=FALSE, quote=FALSE
         assert _close(rr["p_omni_primary"], gr["p_omni"])
         assert _close(rr["p_omni_sensitivity_repeat"], srrow["p_omni"])
         assert bool(rr["decision_changed"]) == bool(bool(gr["calibrated_compatible"]) != bool(srrow["calibrated_compatible"]))
-    # census sensitivity: paired draw digest/stat quantiles and endpoint observed stats
+    # census sensitivity: paired draw digest/observed-stat quantiles and full endpoint replay
     cens = pd.read_csv(OUT / "stage3_census_sensitivity.tsv", sep="\t")
     assert len(cens) == 36
     dr = cens[cens["scenario"] == "paired_loguniform_draws"]
     assert len(dr) == 4 and dr["census_draw_seed"].nunique() == 1 and dr["census_draw_digest"].nunique() == 1
-    # recompute paired draw digest and quantiles independently
     inter = pd.read_csv(ROOT / "analysis/plateau_target/census_intervals.tsv", sep="\t")
     imap = {str(r.species).strip(): (float(r.low), float(r.high)) for _, r in inter.iterrows()}
     iv_all = sorted(set(imap.keys()) & set(full_sp))
     rng = np.random.default_rng(int(dr["census_draw_seed"].iloc[0]))
-    draws = rng.uniform(0, 1, (1000, len(iv_all)))
-    nc_draw = 10.0 ** (np.log10(np.array([imap[s][0] for s in iv_all]))[None, :] + draws * (np.log10(np.array([imap[s][1] for s in iv_all])) - np.log10(np.array([imap[s][0] for s in iv_all])))[None, :])
+    Bdraw = 1000
+    draws = rng.uniform(0, 1, (Bdraw, len(iv_all)))
+    nc_draw = 10.0 ** (np.log10(np.array([imap[s][0] for s in iv_all]))[None, :] +
+                       draws * (np.log10(np.array([imap[s][1] for s in iv_all])) -
+                                np.log10(np.array([imap[s][0] for s in iv_all])))[None, :])
     assert hashlib.sha256(np.ascontiguousarray(nc_draw).tobytes()).hexdigest() == str(dr["census_draw_digest"].iloc[0])
+    iv_pos = {sp: j for j, sp in enumerate(iv_all)}
+    for _, rr in dr.iterrows():
+        mask = rr["mask"]; thn = rr["threshold"]
+        base_sub = subs[(mask, thn)]; species = base_sub["species"]; Xbase = base_sub["X"].copy()
+        Y = base_sub["Y_adj"]; H_obs = base_sub["H"]
+        slopes = []; resids = []
+        for bi in range(Bdraw):
+            X = Xbase.copy()
+            for ii, sp in enumerate(species):
+                if sp in iv_pos:
+                    X[ii] = math.log10(nc_draw[bi, iv_pos[sp]])
+            st = s2.ols_stats(Y, X, 0.0, X0)
+            slopes.append(st["slope"]); resids.append(st["residual_sd"])
+        ed = s2.edge_stats(H_obs, base_sub["lower_h"])
+        assert _close(rr["slope_q025"], np.quantile(slopes, 0.025), atol=1e-12)
+        assert _close(rr["slope_q975"], np.quantile(slopes, 0.975), atol=1e-12)
+        assert _close(rr["residual_sd_q025"], np.quantile(resids, 0.025), atol=1e-12)
+        assert _close(rr["residual_sd_q975"], np.quantile(resids, 0.975), atol=1e-12)
+        assert _close(rr["observed_upper_edge_T"], ed["upper_edge_T"])
+    # replay all endpoint calibrations at each candidate's stated sigma
+    CENS_B = 2000
     for _, rr in cens[cens["scenario"] != "paired_loguniform_draws"].iterrows():
-        assert int(rr["n_interval_species"]) == 2
-        assert np.isfinite(float(rr["p_omni"]))
+        mask = rr["mask"]; thn = rr["threshold"]; scen = rr["scenario"]
+        beta = float(rr["candidate_beta"]); sigma = float(rr["candidate_sigma"])
+        seedn = int(rr["census_draw_seed"])
+        rng = np.random.default_rng(seedn)
+        el, ec = _paired_noise(2 * CENS_B, 9, sigma, np.zeros(9), np.zeros(9), rho, rng)
+        ef = ec if mask == "current_paf_matched" else el
+        idx = None if thn == "Nc>=1e9" else nested_idx
+        base_sub = subs[(mask, thn)]
+        X = base_sub["X"].copy()
+        for i, sp in enumerate(base_sub["species"]):
+            if sp in imap:
+                lo, hi = imap[sp]
+                if scen == "low_endpoint": nc = lo
+                elif scen == "high_endpoint": nc = hi
+                elif scen == "log_midpoint": nc = math.sqrt(lo * hi)
+                else: nc = None
+                if nc is not None: X[i] = math.log10(nc)
+        sub2 = dict(base_sub); sub2["X"] = X; sub2["Xc"] = X - X0
+        e = (ef[:, nested_idx] if idx is not None else ef).copy()
+        Yadj, H = _build(sub2, e, beta)
+        stats = _core_stats(Yadj, H, sub2["X"], beta, sub2["lower_h"])
+        obs = _core_stats(sub2["Y_adj"], sub2["H"], sub2["X"], beta, sub2["lower_h"])[0]
+        rec = _record(stats[:CENS_B], stats[CENS_B:], obs)
+        assert _close(rr["p_omni"], rec["p_omni"])
+        assert bool(rr["calibrated_compatible"]) == bool(rec["p_omni"] > 0.05)
+        assert bool(rr["original_compatible"]) == rec["original"]
+        for j, key in enumerate(("observed_slope_ols", "observed_residual_sd_beta", "observed_log10_H_sd",
+                                 "observed_absolute_H_sd", "observed_upper_edge_T")):
+            assert _close(rr[key], obs[j])
     # full sensitivity replay
     SID = {(str(r["mask"]), str(r["threshold"]), round(float(r["beta"]), 12), round(float(r["sigma"]), 12),
             str(r["mutation_scenario"]), str(r["obs_mode"])): r for _, r in sens.iterrows()}

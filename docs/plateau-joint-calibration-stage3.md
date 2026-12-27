@@ -113,28 +113,40 @@ borderline with MCSE 0.0073 and should not be read as strong evidence of
 adequate model form. Borderline current-full is noted separately from the
 strong beta=1 rejection.
 
-## Faithful Stage 2 cohort-discrepancy simulation
+## Faithful Stage 2 cohort-discrepancy simulation and supported-model sensitivity
 
 Amendment 2 restores the Stage 2 original 9×14 grid and calibrates nested
 quantiles conditionally on each simulated shared subset's mean Y_adj level
-(level-grid interpolation from Stage 2-seeded B=5000 simulations; observed
-level included as audit check). On shared nine-species paired-mask cohorts
-(`B=500`, seed family 20270106–20274106 by common model) at beta=0 and half-reference scatter, the original
-full-empty/nested-nonempty pattern frequency is **0.034 legacy / 0.030 current
-/ 0.026 both-mask conjunction (13/500)** under faithful conditional nested
-calibration; the auditor-style observed-level nested calibration on the same
-Stage 2 grid gives **0.030/0.026/0.024 (12/500 both)**, confirming the grid
-restriction accounts for the rise from 1/500 to 12/500 while conditional level
-changes it modestly to 13/500. At beta=0/reference scatter conditional
+(level-grid interpolation from Stage 2-seeded B=5000 simulations). The
+unfaithful Stage 3 calibrated refined-grid discrepancy scan (which reused
+observed-level nested calibration) is removed from the reported discrepancy
+table; only faithful Stage 2 original-rule scans are reported. On shared
+nine-species paired-mask cohorts at beta=0 and half-reference scatter, the
+frozen common-model full-empty/nested-nonempty pattern frequencies are
+0.034 legacy / 0.030 current / 0.026 both-mask conjunction under conditional
+nested calibration, and 0.030/0.026/0.024 under the observed-level nested
+audit replay (grid restriction accounts for the rise from 1/500 to 12/500,
+conditional level gives 13/500). At beta=0/reference scatter conditional
 frequencies are 0.006 legacy/0.008 current/0.004 both; beta=0.10/reference
-0.006/0.010/0.002; beta=0.25/reference 0.002/0.004/0. At beta=0/0.75 sigma_ref
-they are 0.004/0.002/0. The Stage 3 calibrated refined-grid pattern is **0 in
-every case**. Under conditional nested calibration, mean Stage 2 original-rule compatible
-pairs are 4.8--9.5 full and 10.3--23.7 nested across common models; the
-observed-level nested-calibration variant has the same full range and
-5.8--23.1 nested. Calibrated means are 73--122 full and 98--185 nested. The Stage 2 pattern is therefore rare under common models and
-sensitive to grid/calibration details; it is not robust evidence against the
-shared Gaussian model.
+0.006/0.010/0.002; beta=0.25/reference 0.002/0.004/0; at beta=0/0.75 sigma_ref
+0.004/0.002/0. Under conditional nested calibration, mean Stage 2
+original-rule compatible pairs are 4.8--9.5 full and 10.3--23.7 nested across
+the five frozen models; observed-level variant is 4.8--9.5 full and 5.8--23.1
+nested.
+
+Post-audit exploratory sensitivity covers supported models outside the frozen
+five-model list, using the same 500 shared draws (seed 20270106) under exact
+conditional Stage 2 calibration. Both-mask full-empty/nested-nonempty
+frequencies are much higher for these supported common models: 0.164 at
+beta=0.075/sigma=0.125 (82/500), 0.296 at beta=0.10/sigma=0.10 (148/500),
+0.040 at beta=0.025/sigma=0.1427, 0.108 at beta=0.05/sigma=0.125, 0.104 at
+beta=0.075/sigma=0.1427, and 0.182 at beta=0.10/sigma=0.125. The corresponding
+observed-level nested-calibration values are 0.160 and 0.292 for the two
+highlighted models. Thus the Stage 2 discrepancy pattern is **not** rare
+across common models in general; it is rare only for the frozen five
+unsupported/high-scatter models and is strongly sensitive to the parameter
+region and grid/rule details. It is not robust evidence against the shared
+Gaussian model.
 
 ## Direct cohort contrast, influence, phylogeny and census uncertainty
 
@@ -143,31 +155,46 @@ The direct cohort contrast `slope(full Nc>=1e9)-slope(nested Nc>=1e10)` is
 0.360--0.818 across sigma multipliers 0.5--1.5 (sigma_ref p=0.722/0.647); no
 cohort-slope evidence is detected.
 
-Leave-one-high-species-out (`B_loo_cal=B_loo_test=2000`, seed 20270108) gives
+Leave-one-high-species-out (`B_loo_cal=B_loo_test=2000`, seed family 20270108–20283108 by deletion) gives
 13 compatibility flips out of 56 deletion×candidate cells, all at beta=0:
 7/18 legacy full, 1/18 current full, 5/10 current nested, 0/10 legacy nested;
 beta=1 never flips. Output now includes per-statistic component p values and
 deltas (`p_two_<stat>`, `baseline_p_two_<stat>`, `delta_p_two_<stat>`) for every
-deletion. Influential full-cohort deletions include Gymnoscopelus braueri,
-Hirundo rustica, Passer domesticus, Protomyctophum bolini, Sardina pilchardus,
-Scomber japonicus and Sprattus sprattus; the empty full region is sensitive to
-single species.
+deletion. Influential full-cohort deletions under the two fixed tested
+candidates include Gymnoscopelus braueri, Hirundo rustica, Passer domesticus,
+Protomyctophum bolini, Sardina pilchardus, Scomber japonicus and Sprattus
+sprattus. These LOO diagnostics test only beta=0 and beta=1 at sigma_ref and do
+not rescan the compatibility region; they therefore do not establish stability
+or instability of the empty full region as a whole.
 
 Named-tip phylogenetic independent contrasts (9 taxa, 8 contrasts) give PIC
 slopes 0.1876 legacy (SE 0.1150, residual SD 0.9482, R2 0.275) and 0.1490
 current (SE 0.0987, residual SD 0.8258, R2 0.246), versus OLS 0.1021/0.1015;
 exploratory only.
 
-Census-interval sensitivity now uses the paired interval data rather than
-leaving it unused (`stage3_census_sensitivity.tsv`). Only 2/9 high species
-have archived intervals; paired census draws use a shared seed and SHA-256
-digest (`a908a90f...`) across masks/thresholds. Endpoint calibration
-sensitivity changes current-nested best-model p_omni from 0.059 (point) to
-0.025 (low), 0.036 (high), 0.033 (log-midpoint), and current-full from 0.017 to
-0.009/0.026/0.014; legacy-nested moves 0.088 to 0.053/0.077/0.082 and
-legacy-full 0.052 to 0.052/0.072/0.058. Paired log-uniform census draws give
-current-full slope q025--q975 0.0987--0.1042 and legacy-full 0.0993--0.1048;
-coverage limits generalization.
+Census-interval sensitivity now uses the paired interval data
+(`stage3_census_sensitivity.tsv`) with calibration noise generated at each
+candidate's stated sigma. Only 2/9 high species have archived intervals;
+paired census draws use a shared seed and SHA-256 digest (`a908a90f...`)
+across masks/thresholds. Endpoint calibration sensitivity is:
+- current nested best model (beta=0.05, sigma=0.0713): point p_omni 0.990,
+  low 0.995, high 0.976, log-midpoint 0.978; reference beta=0,sigma_ref:
+  point 0.054, low 0.039, high 0.0485, log-midpoint 0.043 (point compatible,
+  endpoints/midpoint rejected);
+- current full best model (beta=0.075, sigma=0.125): point 0.524, low 0.486,
+  high 0.483, log-midpoint 0.510; reference beta=0,sigma_ref: point 0.019,
+  low 0.0175, high 0.0145, log-midpoint 0.0165 (all rejected);
+- legacy nested best model (beta=0.05, sigma=0.10): point 0.988, low 0.984,
+  high 0.997, log-midpoint 0.985; reference: point 0.108, low 0.0725, high
+  0.105, log-midpoint 0.115 (all compatible);
+- legacy full best model (beta=0.075, sigma=0.1427): point 0.733, low 0.724,
+  high 0.725, log-midpoint 0.758; reference: point 0.0345 rejected, low 0.052,
+  high 0.056, log-midpoint 0.055 compatible.
+Using candidate sigma rather than sigma_ref changes current-nested point p from
+0.0595 to 0.990 and current-full from 0.0170 to 0.524; seven compatibility
+decisions change relative to the erroneous wrong-scatter output. Paired
+log-uniform census draws give current-full slope q025--q975 0.0987--0.1042
+and legacy-full 0.0993--0.1047; coverage limits generalization.
 
 ## Statistic contributions and ties
 
@@ -205,16 +232,19 @@ cells and beta=0 in 100/224.
    repeat makes that boundary non-firm.
 4. **Shared Gaussian model adequacy:** corrected lower-tail composite p-values
    do not reject the composite model overall, but current-full p=0.0559 is
-   borderline; the original full-empty/nested-nonempty pattern is rare under
-   common models and strongly grid/rule-dependent (0->28/12 full pairs from
-   grid refinement alone). The Stage 2 discrepancy is therefore not robust
-   evidence of model inadequacy.
+   borderline. The original full-empty/nested-nonempty pattern is rare for the
+   frozen five common models but common for exploratory supported models
+   (0.164 and 0.296 both-mask frequencies at beta=0.075/sigma=0.125 and
+   beta=0.1/sigma=0.1) and strongly grid/rule-dependent (0->28/12 full pairs
+   from grid refinement alone). The Stage 2 discrepancy is therefore not
+   robust evidence of model inadequacy.
 
 All conclusions are model-relative and exploratory: no causal mechanism, no
 universal molecular ceiling, and no asymptotic claim is identified. Missing
 species-specific recombination maps, historical demography/Ne trajectories
 and sparse census intervals remain explicit scenario assumptions. Outputs are
 under `analysis/plateau_joint_calibration_stage3/`; checks independently replay
-the primary grid, validation, composite adequacy, all three discrepancy rules,
-census sensitivity, sensitivity grid, contrasts, LOO component deltas and
-R/ape phylogeny contrasts.
+the primary grid, validation, lower-tail composite adequacy, both faithful
+Stage 2 discrepancy rules (frozen and exploratory supported-model rows),
+paired census endpoints/digest, sensitivity grid, contrasts with corrected
+MCSE, LOO component deltas and R/ape phylogeny contrasts.
