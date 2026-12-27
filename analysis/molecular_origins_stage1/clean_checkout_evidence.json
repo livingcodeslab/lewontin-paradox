@@ -1,26 +1,26 @@
 {
-  "commit": "ba93a4b10fcc1a209d82afb721a6c7b745c34c50",
-  "timestamp_utc": "2026-12-27T17:00:43.519886Z",
-  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/molecular_stage1_clean2",
-  "run_command": "cd /tmp/molecular_stage1_clean2 && python3 analysis/molecular_origins_stage1/genealogy_null.py",
-  "finite_command": "cd /tmp/molecular_stage1_clean2 && python3 analysis/molecular_origins_stage1/finite_population.py",
-  "checks_command": "cd /tmp/molecular_stage1_clean2 && python3 analysis/molecular_origins_stage1/checks.py",
+  "commit": "aba1604dad5da2fff1b243bd9c52244eadb64492",
+  "timestamp_utc": "2026-12-27T17:12:56.879067Z",
+  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/molecular_stage1_clean3",
+  "run_command": "cd /tmp/molecular_stage1_clean3 && python3 analysis/molecular_origins_stage1/genealogy_null.py",
+  "finite_command": "cd /tmp/molecular_stage1_clean3 && python3 analysis/molecular_origins_stage1/finite_population.py",
+  "checks_command": "cd /tmp/molecular_stage1_clean3 && python3 analysis/molecular_origins_stage1/checks.py",
   "run_exit_code": 0,
   "finite_exit_code": 0,
   "checks_exit_code": 0,
-  "files_compared": 18,
+  "files_compared": 20,
   "hash_mismatches": [],
   "file_hashes": [
     {
       "file": "analysis/molecular_origins_stage1/README.md",
-      "repo_sha256": "5ca23971369ec901ccd70bad36a722153ad49a41f66421e05b55e3aa35e9b0ab",
-      "clean_sha256": "5ca23971369ec901ccd70bad36a722153ad49a41f66421e05b55e3aa35e9b0ab",
+      "repo_sha256": "463ab3644493e0a1c7c1f73e9d8180157205a634d00fa825cd6c61846ead9694",
+      "clean_sha256": "463ab3644493e0a1c7c1f73e9d8180157205a634d00fa825cd6c61846ead9694",
       "match": true
     },
     {
       "file": "analysis/molecular_origins_stage1/checks.py",
-      "repo_sha256": "e699832c7a82c8529cce5b54435d91c12c54e26f04677325514b9488cd705cef",
-      "clean_sha256": "e699832c7a82c8529cce5b54435d91c12c54e26f04677325514b9488cd705cef",
+      "repo_sha256": "4d8edce52bb97f5990e334ab570bfdea9f73309a8da99f9dd10b604be9361b22",
+      "clean_sha256": "4d8edce52bb97f5990e334ab570bfdea9f73309a8da99f9dd10b604be9361b22",
       "match": true
     },
     {
@@ -31,8 +31,8 @@
     },
     {
       "file": "analysis/molecular_origins_stage1/finite_population.py",
-      "repo_sha256": "7e3322ef9629c2ba3f8b46209ae669df7d88ed4082bf0e8323396ce9c62bee49",
-      "clean_sha256": "7e3322ef9629c2ba3f8b46209ae669df7d88ed4082bf0e8323396ce9c62bee49",
+      "repo_sha256": "2b19014a9f53fa7768e6749662a07ca75a9b80712eb760a47762fdf34a47b836",
+      "clean_sha256": "2b19014a9f53fa7768e6749662a07ca75a9b80712eb760a47762fdf34a47b836",
       "match": true
     },
     {
@@ -55,20 +55,20 @@
     },
     {
       "file": "analysis/molecular_origins_stage1/finite_population_predictions.tsv",
-      "repo_sha256": "a70af664d72f97e1a3b407e7799ade62deef7464cdde1a04597185ec06c838c1",
-      "clean_sha256": "a70af664d72f97e1a3b407e7799ade62deef7464cdde1a04597185ec06c838c1",
+      "repo_sha256": "2d180a2dd656e1f870ede24cde4970126cdb7762f29aa6cea3ac5a2312070688",
+      "clean_sha256": "2d180a2dd656e1f870ede24cde4970126cdb7762f29aa6cea3ac5a2312070688",
       "match": true
     },
     {
       "file": "analysis/molecular_origins_stage1/finite_population_summary.tsv",
-      "repo_sha256": "e9694318876e9666e82f8b829dac7b4e97d734d7d1992d7365237f214202ad1d",
-      "clean_sha256": "e9694318876e9666e82f8b829dac7b4e97d734d7d1992d7365237f214202ad1d",
+      "repo_sha256": "712ee78a43e7abff01e1fd83bb3a5804b1280aba89f16a4c30a5fb610eecbc7f",
+      "clean_sha256": "712ee78a43e7abff01e1fd83bb3a5804b1280aba89f16a4c30a5fb610eecbc7f",
       "match": true
     },
     {
       "file": "analysis/molecular_origins_stage1/finite_population_metrics.json",
-      "repo_sha256": "4bff6ef43225d203ab3a4efa31d2642f1cd66c0097dc297001a2c69c5766eb95",
-      "clean_sha256": "4bff6ef43225d203ab3a4efa31d2642f1cd66c0097dc297001a2c69c5766eb95",
+      "repo_sha256": "b1d8c6ec05c90e4f7c5c4d6ce6ee52ae70a500d391e4ca4c4edd55df89e9c7a9",
+      "clean_sha256": "b1d8c6ec05c90e4f7c5c4d6ce6ee52ae70a500d391e4ca4c4edd55df89e9c7a9",
       "match": true
     },
     {
@@ -102,23 +102,35 @@
       "match": true
     },
     {
+      "file": "analysis/molecular_origins_stage1/adversarial_review_round3.md",
+      "repo_sha256": "d880ba41d8153c7cae71becef1e0c8d6a73095e85642056b27128fa1c37bf78d",
+      "clean_sha256": "d880ba41d8153c7cae71becef1e0c8d6a73095e85642056b27128fa1c37bf78d",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/adversarial_review_round3_raw.md",
+      "repo_sha256": "09d901b52fb9bcf6342f244d40cba1edb813337746e7c9767ae0ffdc66bbf6ce",
+      "clean_sha256": "09d901b52fb9bcf6342f244d40cba1edb813337746e7c9767ae0ffdc66bbf6ce",
+      "match": true
+    },
+    {
       "file": "analysis/molecular_origins_stage1/adversarial_review_evidence.json",
-      "repo_sha256": "ca191332e84236ab837e03a4927b5221a4bbcc63325edc00b4174aa39893ada4",
-      "clean_sha256": "ca191332e84236ab837e03a4927b5221a4bbcc63325edc00b4174aa39893ada4",
+      "repo_sha256": "0357103f78ce2fdd6ed44e0aabd89f0537bb0b79c6c654ec752ca354afd6a89b",
+      "clean_sha256": "0357103f78ce2fdd6ed44e0aabd89f0537bb0b79c6c654ec752ca354afd6a89b",
       "match": true
     },
     {
       "file": "docs/molecular-origins-inventory.md",
-      "repo_sha256": "82b26c89fcd5efcdd193da93de028a5bcec25242b424f520426dec3d86261366",
-      "clean_sha256": "82b26c89fcd5efcdd193da93de028a5bcec25242b424f520426dec3d86261366",
+      "repo_sha256": "5206db8b19da977b1593faa8fa60182e11e53bea08354475d2f86920250cd5c9",
+      "clean_sha256": "5206db8b19da977b1593faa8fa60182e11e53bea08354475d2f86920250cd5c9",
       "match": true
     },
     {
       "file": "docs/molecular-origins-stage1.md",
-      "repo_sha256": "3e3e76e7f81ae80c899de7a5a1d13171340853f28f1c4a259ae6e4dcc928fbf7",
-      "clean_sha256": "3e3e76e7f81ae80c899de7a5a1d13171340853f28f1c4a259ae6e4dcc928fbf7",
+      "repo_sha256": "5363c69dc974315f4577c73b0f5456bf8db3fe3d82d5720d053c163a53a50e73",
+      "clean_sha256": "5363c69dc974315f4577c73b0f5456bf8db3fe3d82d5720d053c163a53a50e73",
       "match": true
     }
   ],
-  "notes": "Clean archive contained only Git-tracked files (no .pi directory). genealogy_null.py, finite_population.py and checks.py all exited 0; every compared tracked Stage 1 code/data/evidence/document/review file matched repository SHA-256 hashes. Checks independently verified observed histogram, Gamma closed forms by quadrature and Monte Carlo, legacy both-flanks agreement, finite-population analytic/root/saturation/elastic checks, and all summary/aggregate counts. This evidence certifies commit ba93a4b10fcc1a209d82afb721a6c7b745c34c50 and is committed after that commit; only the evidence file itself is added in the subsequent evidence commit. The independent adversarial review evidence JSON certifies reviewed commit 297e897 and the packaging commit ba93a4b adds the review artifacts and report corrections; analysis outputs/scripts are unchanged between those commits."
+  "notes": "Clean archive contained only Git-tracked files (no .pi directory). genealogy_null.py, finite_population.py and checks.py all exited 0; every compared tracked Stage 1 code/data/evidence/document/review file matched repository SHA-256 hashes. Checks independently verified observed histogram, Gamma closed forms by quadrature and Monte Carlo, legacy both-flanks agreement, all-row Kummer/finite-population event-weighted saturation/elasticity checks, and all summary/aggregate counts. This evidence certifies commit aba1604dad5da2fff1b243bd9c52244eadb64492 and is committed after that commit; only the evidence file itself is added in the subsequent evidence commit."
 }
