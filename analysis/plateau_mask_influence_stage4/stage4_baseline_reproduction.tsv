@@ -1,0 +1,7 @@
+check	n_compared	max_abs_diff	mismatch_count	pass	note
+primary_grid_p_omni	1824	1.1102230246251565e-16	0	True	Exact Stage 3 primary grid recomputation; p_omni absolute tolerance 1e-12
+primary_grid_flags	1824		0	True	calibrated_compatible and original_compatible exact mismatch count
+observed_core_statistics	1824	2.220446049250313e-16	0	True	max absolute observed core-statistic difference across 1824 cells
+fixed_reference_summary	4		0	True	Compared to committed Stage 3 fixed_reference.tsv (4 mask/threshold groups)
+free_scatter_summary	4		0	True	Compared to committed Stage 3 free_scatter_summary.tsv
+overall_baseline_reproduction	1824	1.1102230246251565e-16	0	True	All baseline reproduction gates must pass before new primary outputs
