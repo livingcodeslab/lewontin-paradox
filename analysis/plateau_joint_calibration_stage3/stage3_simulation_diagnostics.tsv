@@ -1,0 +1,5 @@
+mask	threshold	n_grid_rows	n_calibrated_compatible	n_original_compatible	max_p_omni	min_p_omni	max_p_omni_mcse	note
+current_paf_matched	Nc>=1e10	456	88	57	0.9897525618595351	0.00024993751562109475	0.007904468850786005	Stage 3 primary calibrated omnibus grid diagnostics
+current_paf_matched	Nc>=1e9	456	36	12	0.4816295926018495	0.00024993751562109475	0.007899369090313494	Stage 3 primary calibrated omnibus grid diagnostics
+legacy_primary	Nc>=1e10	456	125	77	0.9917520619845038	0.00024993751562109475	0.007904597240870033	Stage 3 primary calibrated omnibus grid diagnostics
+legacy_primary	Nc>=1e9	456	54	28	0.7228192951762059	0.0004998750312421895	0.007904686125091228	Stage 3 primary calibrated omnibus grid diagnostics

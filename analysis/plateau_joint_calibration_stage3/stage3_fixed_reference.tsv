@@ -1,0 +1,5 @@
+mask	threshold	sigma_ref	n_beta	n_compatible	compatible_betas	beta_min_supported	beta_max_supported	beta0_compatible	beta1_compatible	best_beta	max_p_omni	original_n_compatible	original_compatible_betas	note
+legacy_primary	Nc>=1e9	0.2853971243341575	19	3	0.025|0.05|0.075	0.025	0.075	False	False	0.05	0.058485378655336165	0		fixed-reference scatter (sigma=sigma_ref) calibrated omnibus compatibility
+legacy_primary	Nc>=1e10	0.2853971243341575	19	8	-0.1|0|0.01|0.025|0.05|0.075|0.1|0.15	-0.1	0.15	True	False	0.0	0.09372656835791052	0		fixed-reference scatter (sigma=sigma_ref) calibrated omnibus compatibility
+current_paf_matched	Nc>=1e9	0.2853971243341575	19	0				False	False	0.05	0.02124468882779305	0		fixed-reference scatter (sigma=sigma_ref) calibrated omnibus compatibility
+current_paf_matched	Nc>=1e10	0.2853971243341575	19	0				False	False	0.1	0.03624093976505874	0		fixed-reference scatter (sigma=sigma_ref) calibrated omnibus compatibility

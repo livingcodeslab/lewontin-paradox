@@ -1,0 +1,29 @@
+{
+  "stage": 3,
+  "base_stage2_commit": "52d2cc3",
+  "design": "stage3_design.json",
+  "n_primary_grid_rows": 1824,
+  "n_sigma_values": 24,
+  "sigma_ref": 0.2853971243341575,
+  "rho_mask": 0.9837847376902923,
+  "X0": 10.470522211136528,
+  "n_validation_rows": 180,
+  "n_sensitivity_rows": 1344,
+  "n_pattern_rows": 15,
+  "n_loo_rows": 56,
+  "size_tolerance_pass": true,
+  "passes": {
+    "primary_grid": true,
+    "fixed_reference": true,
+    "free_scatter": true,
+    "contributions": true,
+    "dependence_aware": true,
+    "validation": true,
+    "sensitivity": true,
+    "composite": true,
+    "cohort_discrepancy": true,
+    "cohort_contrast": true,
+    "influence_loo": true,
+    "phylogeny": true
+  }
+}
