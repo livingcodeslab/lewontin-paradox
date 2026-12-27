@@ -176,8 +176,9 @@ dialectics, not merely name their stages:
   \(\pi_{\rm co}\) coverage was `0.6514`/`0.7890` at q90/q95, and the fitted
   cap was seed-sensitive and failed census-threshold extrapolation. Under the
   corrected six-quantile objective, \(k=0\) was near-optimal in 30/30 fits,
-  \(\pi_{\rm ch}\) improved in 30/30 while \(\pi_{\rm co}\) worsened in
-  29/30; cap identification therefore failed under the corrected objective.
+  \(\pi_{\rm ch}\) improved in 29/30 and tied in 1/30 (never worsened) while
+  \(\pi_{\rm co}\) worsened in 29/30; cap identification therefore failed
+  under the corrected objective.
 - **Persistent conditional GC-conserving tail undercoverage.** Stage 4 showed
   that high-census \(\pi_{\rm co}\) upper-tail undercoverage persists after
   conditioning on observed total diversity (`docs/plateau-stage4.md`: residual
@@ -198,10 +199,14 @@ dialectics, not merely name their stages:
   nested \(N_c\ge10^{10}\) compatibility only at low scatter, and the
   upper-edge was supported in primary baseline scenarios; \(\beta=0\)
   residual concentration was not unusually tight at \(N_c\ge10^9\).
-  Stage 3's omnibus calibration and calibrated refined-grid rule confirmed
-  persistent high-census \(\pi_{\rm co}\) undercoverage/component conflict
-  (composite lower-tail p 0.122/0.826/0.0559/0.881; calibrated frozen-model
-  pattern 0; no empty full-cohort compatible set).
+  Stage 3's omnibus calibration tested **total diversity only**; its central
+  finding was **36 all-four-compatible parameter pairs** spanning \(\beta=0\)–0.1
+  and sigma 0.10–0.225 (4 at \(\beta=0\)), with insufficient power to distinguish
+  flat from shallow growth at this sample size. Persistent GC-conserving
+  undercoverage is established by the old-run conditional tail analyses
+  (`docs/plateau-stage3.md`, `docs/plateau-stage4.md`) and Stage 2's high-census
+  \(\pi_{\rm co}\) coverage (0.6514/0.7890 at q90/q95), not by the Stage 3
+  total-diversity omnibus.
 - **Stage 4 mask influence and deletion stability (new run).** All 28
   mask-cohort-specific deletion comparisons are confirmation-limited:
   `simulation_limited_or_unresolved` 28/28 under comparison-level and
@@ -223,19 +228,21 @@ reused without the final reports and protocol amendments.
 
 ## D. Numerical and empirical results available
 
-- **Survey:** 510/511-species within-individual core heterozygosity. The
-  511-row legacy core table has median \(\pi_{\rm core}=0.003130\)
-  (`results/vgp500/v1/swdef_audit/two_compartment_1mb.tsv`), whereas the
-  survey-protocol agent-assembled column has median
-  \(\pi_{\rm agent}=0.006680\) (`species_survey_protocol.tsv`); the
-  approximate 0.0067 figure must therefore be qualified by its assay/source.
-  The span is ~2.2 orders; broad quantile slopes (at
-  \(N_c\ge10^4\), 256 taxa) total .117/.054/.039/.003 at q50/90/95/99; W/S
-  and conserving pairs .114/.003 and .150/.018; 275-taxon weighted curve
-  imposes 1.497% asymptote with 39 observations above the curve. Survey
-  quantile summaries are exploratory and should not be interpreted as an
-  ordered conditional distribution at the top. (`docs/plateau-synthesis.md`,
-  `results/vgp500/v1/swdef_audit/`.)
+- **Survey:** the 511-row `species_survey_protocol.tsv` has 510 named species
+  plus a `?` row; assay columns have different ranges and must not be conflated.
+  `pi_g` has median 0.0056635 and span 2.202 orders (0.000443–0.0705065);
+  `pi_c` median 0.0046555, span 2.218; `pi_survey` median 0.0048835, span
+  2.202; `pi_agent` median 0.0066798, span 3.875; the legacy 511-row
+  two-compartment core table (`two_compartment_1mb.tsv`) has
+  \(\pi_{\rm core}\) median 0.00312993, span 3.368
+  (1.82e-5–0.0424176). The previously quoted pairing median 0.0067 with a
+  2.2-order span mixed `pi_agent` median with `pi_g`/`pi_survey` span and must
+  not be repeated. Broad quantile slopes (at \(N_c\ge10^4\), 256 taxa)
+  total .117/.054/.039/.003 at q50/90/95/99; W/S and conserving pairs .114/.003
+  and .150/.018; 275-taxon weighted curve imposes 1.497% asymptote with 39
+  observations above the curve. Survey quantile summaries are exploratory and
+  should not be interpreted as an ordered conditional distribution at the top.
+  (`docs/plateau-synthesis.md`, `results/vgp500/v1/swdef_audit/`.)
 - **Tract opportunity/exposure:** 527 pairs / 514 core species; observed core
   median any-side W/S opportunity .49035 and both-side .21297 under the
   human 2-component tract mixture; homogeneous-Poisson medians .24011/.08787;
@@ -250,10 +257,13 @@ reused without the final reports and protocol amendments.
   calibrated to reproduce the exact neutral four-allele total. Random-phase
   saturation uses event-frequency tract weights (not coverage-length weights
   twice). Across \(N_c=10^2\text{--}10^{13}\) it finds a component-specific
-  W/S ceiling (0.2188% direct; 0.2429% random-phase-saturated at high
-  diversity, \(F\approx0.901\)) while total diversity keeps growing in the
-  biologically accessible range; an illustrative demographic-deceleration
-  competitor gives \(\beta_{\rm total}(N_c)=0.1043\text{--}0.1160\).
+  W/S ceiling (exact deterministic \(x(\sqrt{1+x^2}-x)\) with
+  \(x=2(a/s_0)=2\mu/(3u\delta)\), 0.2188% direct; 0.2429%
+  random-phase-saturated at high diversity, \(F\approx0.901\)) while total
+  diversity keeps growing in the biologically accessible range; converged local
+  elasticities satisfy the component identity and an illustrative
+  demographic-deceleration competitor gives
+  \(\beta_{\rm total}(N_c)=0.1039\text{--}0.1160\).
   See `docs/molecular-origins-stage1.md` §3; this is a scenario prototype, not
   a fitted explanation.
 - **Passenger/tract simulations:** exact reference, empirical MC, fixture

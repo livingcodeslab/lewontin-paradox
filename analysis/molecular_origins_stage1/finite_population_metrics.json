@@ -20,11 +20,12 @@
   "census_min": 100.0,
   "census_max": 10000000000000.0,
   "neutral_small_M_slope": 1.0,
-  "direct_high_beta_total_M_min": 0.00010951717614391115,
-  "direct_high_beta_total_M_max": 0.9999996650585996,
-  "saturated_high_beta_total_M_min": 0.00010946453897756312,
-  "saturated_high_beta_total_M_max": 0.9999996650587015,
-  "demographic_beta_total_Nc_min": 0.10432200369036101,
-  "demographic_beta_total_Nc_max": 0.11599910200888829,
+  "elasticity_method": "five-point central log-Nc derivative on continuous model; h_logNc=1e-3; beta_M=beta_Nc/map_slope",
+  "direct_high_beta_total_M_min": 8.10058164342949e-05,
+  "direct_high_beta_total_M_max": 0.9999997528071051,
+  "saturated_high_beta_total_M_min": 8.096688385491231e-05,
+  "saturated_high_beta_total_M_max": 0.9999997528074012,
+  "demographic_beta_total_Nc_min": 0.10394501624973647,
+  "demographic_beta_total_Nc_max": 0.11602448953322111,
   "basis": "finite-M diffusion approximation with exact Kummer stationary class heterozygosity + neutral within-class two-state identity coalescent, calibrated to the exact symmetric four-allele neutral limit; event-frequency tract saturation weighting; illustrative scenario parameters; not a fitted mechanistic model"
 }

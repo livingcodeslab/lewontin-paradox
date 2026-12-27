@@ -173,6 +173,36 @@ def predict_scenario(kind, Nc):
                 K20=(float(tract_k(20.0)) if kind != "demographic_deceleration" else float(tract_k(20.0))))
 
 
+ELASTICITY_STEP = 1e-3  # five-point central step in log Nc
+DEMOGRAPHIC_EXPONENT = 0.116768
+
+
+def local_elasticities(kind, Nc, h=ELASTICITY_STEP):
+    """Converged five-point central log-log derivatives at one census point.
+
+    Evaluates the model at Nc*exp(k*h), k=-2,-1,1,2 and uses the fourth-order
+    central stencil.  Returns derivatives with respect to log M and log Nc for
+    pi_ch, pi_co and pi_total.  The demographic scenario has
+    d log M / d log Nc = DEMOGRAPHIC_EXPONENT; all other scenarios have 1.
+    """
+    fields = ("pi_ch", "pi_co", "pi_total")
+    log_vals = {f: [] for f in fields}
+    for k in (-2, -1, 1, 2):
+        r = predict_scenario(kind, float(Nc) * math.exp(k * h))
+        for f in fields:
+            log_vals[f].append(math.log(r[f]))
+    slope = DEMOGRAPHIC_EXPONENT if kind == "demographic_deceleration" else 1.0
+    out = {}
+    for f in fields:
+        y_m2, y_m1, y_p1, y_p2 = log_vals[f]
+        d_logNc = (y_m2 - 8.0 * y_m1 + 8.0 * y_p1 - y_p2) / (12.0 * h)
+        out[f + "_Nc"] = d_logNc
+        out[f + "_M"] = d_logNc / slope
+    # Verify the additive component identity at the same center point to the
+    # accuracy of the central stencil; store the direct total derivative.
+    return out
+
+
 def main():
     Ncs = np.logspace(2, 13, 45)
     scenarios = ["neutral_high", "neutral_low", "gbgc_direct_high", "gbgc_saturated_high",
@@ -196,15 +226,14 @@ def main():
                 "beta_pi_ch_Nc", "beta_pi_co_Nc", "beta_pi_total_Nc"):
         df[col] = np.nan
     df["valid_M_ge_2"] = df["M"].to_numpy(float) >= 2.0
-    # Local elasticities versus M and versus Nc; central differences in log space.
-    # Only points with M>=2 are meaningful population-genetic scenarios.
-    for sc in scenarios:
-        mask = (df["scenario"] == sc) & df["valid_M_ge_2"]
-        sub = df.loc[mask].sort_values("Nc")
-        for col in ("pi_ch", "pi_co", "pi_total"):
-            y = np.log(sub[col].to_numpy(float))
-            df.loc[mask, f"beta_{col}_M"] = np.gradient(y, np.log(sub["M"].to_numpy(float)))
-            df.loc[mask, f"beta_{col}_Nc"] = np.gradient(y, np.log(sub["Nc"].to_numpy(float)))
+    # Converged local elasticities versus M and Nc: five-point central
+    # differences in log space with h=1e-3, evaluated on the continuous model
+    # rather than on the coarse quarter-decade output grid.
+    for idx, row in df.iterrows():
+        el = local_elasticities(row["scenario"], float(row["Nc"]), ELASTICITY_STEP)
+        for field in ("pi_ch", "pi_co", "pi_total"):
+            df.at[idx, f"beta_{field}_M"] = el[field + "_M"]
+            df.at[idx, f"beta_{field}_Nc"] = el[field + "_Nc"]
     df.to_csv(OUT / "finite_population_predictions.tsv", sep="\t", index=False, float_format="%.12g")
     # Summary at representative census points and whole-range bounds.
     summary_rows = []
@@ -232,6 +261,7 @@ def main():
         n_census_grid=int(len(Ncs)),
         census_min=float(Ncs.min()), census_max=float(Ncs.max()),
         neutral_small_M_slope=1.0,
+        elasticity_method="five-point central log-Nc derivative on continuous model; h_logNc=1e-3; beta_M=beta_Nc/map_slope",
         direct_high_beta_total_M_min=float(df.loc[df.scenario == "gbgc_direct_high", "beta_pi_total_M"].min()),
         direct_high_beta_total_M_max=float(df.loc[df.scenario == "gbgc_direct_high", "beta_pi_total_M"].max()),
         saturated_high_beta_total_M_min=float(df.loc[df.scenario == "gbgc_saturated_high", "beta_pi_total_M"].min()),

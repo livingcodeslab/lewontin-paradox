@@ -94,5 +94,7 @@ illustrative demographic mapping \(N_e=10^6(N_c/10^7)^{0.116768}\).
 `checks.py` independently validates all 303 stored rows with high-precision
 Kummer ratios (plus scipy hyp1f1 in its safe range), checks exact neutral
 four-allele limits, exact Kummer/direct Poisson-binomial event-weighted
-saturation sums and fixed points, central-difference elasticities, and exact
+saturation sums and fixed points, converged continuous-model elasticities
+(five-point log-Nc, \(h=10^{-3}\)) checked against an independent Richardson
+3-point derivative and the component weighted-average identity, and exact
 summary projections.

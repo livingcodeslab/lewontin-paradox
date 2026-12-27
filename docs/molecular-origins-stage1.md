@@ -224,33 +224,40 @@ physics so that differences are attributable to copying or demography.
 | scenario | census | \(N_e\) | \(\pi_{\rm ch}\) | \(\pi_{\rm co}\) | \(\pi_{\rm total}\) | \(\beta_{\rm total}\) vs \(M\) | F |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | neutral (high ratio) | \(10^2\) | 10 | \(1.23\times10^{-7}\) | \(6.14\times10^{-8}\) | \(1.84\times10^{-7}\) | 1.000 | 1 |
-| neutral (high ratio) | \(10^6\) | \(10^5\) | 0.001226 | 0.000613 | 0.001839 | 0.997 | 1 |
-| neutral (high ratio) | \(10^9\) | \(10^8\) | 0.355407 | 0.177703 | 0.533110 | 0.294 | 1 |
-| direct gBGC (high ratio) | \(10^6\) | \(10^5\) | 0.001112 | 0.000613 | 0.001725 | 0.867 | 1 |
-| direct gBGC (high ratio) | \(10^9\) | \(10^8\) | 0.002188 | 0.275080 | 0.277268 | 0.446 | 1 |
-| saturated gBGC (high ratio) | \(10^9\) | \(10^8\) | 0.002429 | 0.275013 | 0.277442 | 0.446 | 0.901 |
-| direct gBGC (low ratio) | \(10^9\) | \(10^6\) | 0.002188 | 0.006057 | 0.008245 | 0.721 | 1 |
-| saturated gBGC (low ratio) | \(10^9\) | \(10^6\) | 0.002428 | 0.006056 | 0.008483 | 0.703 | 0.901 |
+| neutral (high ratio) | \(10^6\) | \(10^5\) | 0.001226 | 0.000613 | 0.001839 | 0.998 | 1 |
+| neutral (high ratio) | \(10^9\) | \(10^8\) | 0.355407 | 0.177703 | 0.533110 | 0.289 | 1 |
+| direct gBGC (high ratio) | \(10^6\) | \(10^5\) | 0.001112 | 0.000613 | 0.001725 | 0.881 | 1 |
+| direct gBGC (high ratio) | \(10^9\) | \(10^8\) | 0.002188 | 0.275080 | 0.277268 | 0.445 | 1 |
+| saturated gBGC (high ratio) | \(10^9\) | \(10^8\) | 0.002429 | 0.275013 | 0.277442 | 0.445 | 0.901 |
+| direct gBGC (low ratio) | \(10^9\) | \(10^6\) | 0.002188 | 0.006057 | 0.008245 | 0.726 | 1 |
+| saturated gBGC (low ratio) | \(10^9\) | \(10^6\) | 0.002428 | 0.006056 | 0.008483 | 0.706 | 0.901 |
 | demographic competitor | \(10^9\) | \(1.71\times10^6\) | 0.020192 | 0.010096 | 0.030288 | 0.960 (vs M; 0.112 vs \(N_c\)) | 1 |
 
 The main finite-population result is a **component-specific plateau** rather
 than a total-diversity plateau under the calibrated parameters. Direct gBGC
-drives \(\pi_{\rm ch}\) toward the mutation-to-drive ratio
-\(2a/s_0=2\mu/(3u\delta)\), with deterministic balance
-\(2a/(s_0+2a)\approx0.2188%\) at the human midpoint (the large-\(M\)
-direct-high calculation gives 0.218847%). Random-phase saturation weakens
-\(s_{\rm eff}\) by \(F\approx0.901\) at high diversity, raising the W/S ceiling
-to 0.242881%—not 0.4669%, which resulted from the previously doubled tract
-length weighting. However, the GC-conserving identity component keeps growing
+drives \(\pi_{\rm ch}\) toward the deterministic mutation–drive balance.
+Writing \(x=2a/s_0=2\mu/(3u\delta)\), the exact deterministic heterozygosity is
+\(H_{\det}=x(\sqrt{1+x^2}-x)=0.002188467859\) (0.218847% at the large-\(M\)
+direct-high calculation). Random-phase saturation weakens \(s_{\rm eff}\) by
+\(F\approx0.901\) at high diversity, raising the W/S ceiling to 0.242881%—not
+0.4669%, which resulted from the previously doubled tract length weighting. However, the GC-conserving identity component keeps growing
 in the biologically accessible range and dominates the total once \(N_e\)
 exceeds roughly \(10^5\text{--}10^6\). The total log-slope remains positive: over
 the grid \(\beta_{\rm total}(M)\) ranges from 1.000 to
-\(1.095\times10^{-4}\) for direct high-ratio gBGC and from 1.000 to
-\(1.095\times10^{-4}\) for saturated high-ratio gBGC, with the tiny lower values
+\(8.10\times10^{-5}\) for direct high-ratio gBGC and from 1.000 to
+\(8.10\times10^{-5}\) for saturated high-ratio gBGC, with the tiny lower values
 occurring only when recurrent four-allele mutation drives the total toward its
-finite-allele ceiling at astronomically large \(M\). At \(N_c=10^9\) the
+finite-allele ceiling at astronomically large \(M\). Local elasticities are
+converged five-point central log-\(N_c\) derivatives (\(h=10^{-3}\)) evaluated
+on the continuous model, not coarse grid differences: at
+\(M=632455.532\) the direct high-ratio total elasticity is 0.587554 (not
+0.618067), and at \(M=2\times10^6\) its W/S elasticity is 0.000632 (not
+0.003571). The additive identity
+\(\beta_{\rm total}=(\pi_{\rm ch}/\pi_{\rm total})\beta_{\rm ch}
++(\pi_{\rm co}/\pi_{\rm total})\beta_{\rm co}\) holds to
+\(9.7\times10^{-12}\) absolute error across the grid. At \(N_c=10^9\) the
 high-ratio direct and saturated scenarios both still have
-\(\beta_{\rm total}=0.446\), not a shallow observed-scale slope. At the smallest
+\(\beta_{\rm total}=0.445\), not a shallow observed-scale slope. At the smallest
 population \(M=2\), direct gBGC gives
 \(\pi_{\rm ch}=1.228987\times10^{-8}\) and \(\beta_{\rm total}=1.000\), as
 expected in the low-mutation limit; the earlier Gauss-Jacobi prototype's
@@ -258,7 +265,7 @@ spurious 28% W/S error and 1.400 elasticity are fixed by exact Kummer
 evaluation. Random-phase sequence-dependent saturation alone therefore does not
 flatten total diversity at human-calibrated parameters. The illustrative
 demographic competitor produces
-\(\beta_{\rm total}(N_c)=0.1043\text{--}0.1160\) across
+\(\beta_{\rm total}(N_c)=0.1039\text{--}0.1160\) across
 \(N_c=10^2\text{--}10^{13}\), matching the shallow slope scale without any
 molecular copying effect. Its exponent 0.116768 is chosen to coincide with the
 survey slope, so this slope agreement is by construction and is not independent
@@ -277,9 +284,11 @@ error \(1.54\times10^{-9}\)), the identity decomposition, event-frequency
 Poisson-binomial saturation sums (maximum error \(5.3\times10^{-13}\)) and
 self-consistent fixed points (maximum relative error \(3.9\times10^{-12}\)),
 the corrected long-component base share (18.455%), coverage-kernel \(K_{20}\)
-and \(\kappa\), local elasticities against direct central differences (maximum
-error \(6.7\times10^{-11}\)), demographic slopes (maximum error
-\(9.4\times10^{-12}\)), and all summary/metrics projections. The model is a
+and \(\kappa\), local elasticities against an independent Richardson-extrapolated
+3-point continuous derivative (maximum absolute error \(7.8\times10^{-12}\)),
+the component elasticity identity (maximum error \(9.7\times10^{-12}\)), and
+demographic slopes against the analytic neutral derivative (maximum error
+\(1.0\times10^{-11}\)), plus all summary/metrics projections. The model is a
 first-stage diffusion/coalescent prototype: it assumes additive W/S selection,
 independent within-class identity mixing, no recombination within tracts, a
 single constant-size genealogy and no demographic age structure. Its predictions

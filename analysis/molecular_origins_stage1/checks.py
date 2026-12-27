@@ -348,20 +348,48 @@ def finite_population_checks():
     assert abs(float(r_sat["F_saturation"]) - 0.90083) <= 2e-4, r_sat["F_saturation"]
     assert abs(float(r_sat["pi_ch"]) - 0.00242880) <= 5e-7, r_sat["pi_ch"]
 
-    # Check local elasticities against independent central differences.
-    beta_err = 0.0
-    for sc in scenarios:
-        sub = pred[pred["scenario"] == sc].sort_values("Nc").reset_index(drop=True)
-        if len(sub) < 3:
-            continue
-        for i in range(1, len(sub) - 1):
-            for col in ("pi_ch", "pi_co", "pi_total"):
-                b = (math.log(float(sub.loc[i + 1, col])) - math.log(float(sub.loc[i - 1, col]))) / (
-                    math.log(float(sub.loc[i + 1, "M"])) - math.log(float(sub.loc[i - 1, "M"])))
-                bN = (math.log(float(sub.loc[i + 1, col])) - math.log(float(sub.loc[i - 1, col]))) / (
-                    math.log(float(sub.loc[i + 1, "Nc"])) - math.log(float(sub.loc[i - 1, "Nc"])))
-                beta_err = max(beta_err, abs(b - float(sub.loc[i, "beta_" + col + "_M"])), abs(bN - float(sub.loc[i, "beta_" + col + "_Nc"])))
-    assert beta_err <= 1e-7, beta_err
+    # Converged local elasticities: independently differentiate the continuous
+    # model with a 3-point central stencil and Richardson extrapolation using
+    # steps h=2e-3 and h=1e-3 in log Nc (different scheme from production's
+    # 5-point stencil).  Also verify the component weighted-average identity
+    # beta_total = (pi_ch/pi_total) beta_ch + (pi_co/pi_total) beta_co.
+    import finite_population as fp_mod
+    def independent_log_derivatives(kind, Nc, h=2e-3):
+        slope = fp_mod.DEMOGRAPHIC_EXPONENT if kind == "demographic_deceleration" else 1.0
+        out = {}
+        for field in ("pi_ch", "pi_co", "pi_total"):
+            d = {}
+            for hh in (h, h / 2.0):
+                yp = math.log(fp_mod.predict_scenario(kind, float(Nc) * math.exp(hh))[field])
+                ym = math.log(fp_mod.predict_scenario(kind, float(Nc) * math.exp(-hh))[field])
+                d[hh] = (yp - ym) / (2.0 * hh)
+            dn = (4.0 * d[h / 2.0] - d[h]) / 3.0
+            out[field + "_Nc"] = dn
+            out[field + "_M"] = dn / slope
+        return out
+    beta_err = 0.0; identity_err = 0.0
+    for _, r in pred.iterrows():
+        el = independent_log_derivatives(r["scenario"], float(r["Nc"]))
+        for field in ("pi_ch", "pi_co", "pi_total"):
+            for suffix in ("M", "Nc"):
+                err = abs(el[field + "_" + suffix] - float(r["beta_" + field + "_" + suffix]))
+                beta_err = max(beta_err, err)
+                assert err <= 2e-8, (r["scenario"], r["Nc"], field, suffix, el[field + "_" + suffix], r["beta_" + field + "_" + suffix], err)
+        w = float(r["pi_ch"]) / float(r["pi_total"])
+        identity = w * float(r["beta_pi_ch_M"]) + (1.0 - w) * float(r["beta_pi_co_M"])
+        identity_err = max(identity_err, abs(identity - float(r["beta_pi_total_M"])))
+        assert abs(identity - float(r["beta_pi_total_M"])) <= 1e-8, (r["scenario"], r["Nc"], identity, r["beta_pi_total_M"])
+    # Auditor-specified converged reference points.
+    r_a = pred[(pred["scenario"] == "gbgc_direct_high") & np.isclose(pred["M"], 632455.5320336759, rtol=1e-8)]
+    assert len(r_a) == 1
+    assert abs(float(r_a.iloc[0]["beta_pi_total_M"]) - 0.587554047818) <= 2e-7, r_a.iloc[0]["beta_pi_total_M"]
+    r_b = pred[(pred["scenario"] == "gbgc_direct_high") & np.isclose(pred["M"], 2e6, rtol=0)]
+    assert len(r_b) == 1
+    assert abs(float(r_b.iloc[0]["beta_pi_ch_M"]) - 0.000631707698077) <= 2e-7, r_b.iloc[0]["beta_pi_ch_M"]
+    r_c = pred[(pred["scenario"] == "gbgc_direct_low") & np.isclose(pred["M"], 2.0, rtol=0)]
+    assert len(r_c) == 1
+    assert abs(float(r_c.iloc[0]["beta_pi_total_M"]) - 1.0) <= 1e-5, r_c.iloc[0]["beta_pi_total_M"]
+    assert "five-point" in met["elasticity_method"] and "h_logNc=1e-3" in met["elasticity_method"]
 
     # Summary table exact projections of prediction table and metric bounds.
     assert len(summ) >= 20
@@ -377,18 +405,19 @@ def finite_population_checks():
     dem = pred[pred["scenario"] == "demographic_deceleration"].sort_values("Nc").reset_index(drop=True)
     assert float(dem["beta_pi_total_Nc"].min()) > 0.10
     assert float(dem["beta_pi_total_Nc"].max()) < 0.117
-    def neutral_of_Nc(Nc):
+    def neutral_of_logNc(logNc):
+        Nc = math.exp(logNc)
         Ne = 1e6 * (Nc / 1e7) ** 0.116768
         M = 2.0 * Ne
-        return 6.0 * M * mu / (3.0 + 8.0 * M * mu)
+        return math.log(6.0 * M * mu / (3.0 + 8.0 * M * mu))
     dem_beta_err = 0.0
-    for i in range(1, len(dem) - 1):
-        b_analytic = (math.log(neutral_of_Nc(float(dem.loc[i + 1, "Nc"]))) -
-                      math.log(neutral_of_Nc(float(dem.loc[i - 1, "Nc"])))) / (
-            math.log(float(dem.loc[i + 1, "Nc"])) - math.log(float(dem.loc[i - 1, "Nc"])))
-        err = abs(b_analytic - float(dem.loc[i, "beta_pi_total_Nc"]))
+    for _, r in dem.iterrows():
+        x = math.log(float(r["Nc"])); h = 1e-3
+        vals = [neutral_of_logNc(x + k * h) for k in (-2, -1, 1, 2)]
+        b_analytic = (vals[0] - 8.0 * vals[1] + 8.0 * vals[2] - vals[3]) / (12.0 * h)
+        err = abs(b_analytic - float(r["beta_pi_total_Nc"]))
         dem_beta_err = max(dem_beta_err, err)
-        assert err <= 1e-7, (i, b_analytic, dem.loc[i, "beta_pi_total_Nc"])
+        assert err <= 1e-8, (r["Nc"], b_analytic, r["beta_pi_total_Nc"], err)
 
     print("Stage 1 finite-population checks PASS")
     print(json.dumps(dict(n_rows=int(len(pred)), n_summary=int(len(summ)),
@@ -399,6 +428,7 @@ def finite_population_checks():
                           saturation_direct_max_abs_error=float(sat_direct_err),
                           saturation_fixed_point_max_relative_error=float(sat_fixed_err),
                           elasticity_max_abs_error=float(beta_err),
+                          component_identity_max_abs_error=float(identity_err),
                           demographic_slope_max_abs_error=float(dem_beta_err)), indent=2))
 
 if __name__ == "__main__":
