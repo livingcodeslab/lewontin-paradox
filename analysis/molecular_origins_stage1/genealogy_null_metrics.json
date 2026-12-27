@@ -1,0 +1,23 @@
+{
+  "script": "analysis/molecular_origins_stage1/genealogy_null.py",
+  "model": "human_2comp",
+  "n_all_core": 514,
+  "n_screened_census": 191,
+  "representative_rho": 0.00297573074083975,
+  "representative_poisson_any": 0.2401108312953638,
+  "representative_poisson_both": 0.08786649687769835,
+  "representative_gamma_any": 0.29944298642361084,
+  "representative_gamma_both": 0.11449327952769915,
+  "all_core_median_obs_any": 0.49035031880389324,
+  "all_core_median_obs_both": 0.21296729955084903,
+  "all_core_median_poisson_any": 0.2401108076384501,
+  "all_core_median_poisson_both": 0.08786647597264494,
+  "all_core_median_gamma_any": 0.29944295920288905,
+  "all_core_median_gamma_both": 0.11449326220159689,
+  "all_core_median_frac_explained_any": 0.2475329450150982,
+  "all_core_median_frac_explained_both": 0.23090609779934473,
+  "screened_median_frac_explained_any": 0.2860664899270856,
+  "screened_median_frac_explained_both": 0.26300082552003673,
+  "existing_both_flanks_match": true,
+  "note": "Gamma(2,1) local-genealogy neutral reference; exact integration over tract mixture; no recombination within tract or population-size variation yet."
+}
