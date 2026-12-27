@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from model import predict_scenario, local_elasticities, interval_diagnostics, S0, MU, U, DELTA, NE_OVER_NC, saturation_factor, solve_saturating
+from scipy.optimize import brentq
 
 OUT = Path(__file__).resolve().parent
 SCENARIOS = ["neutral", "direct", "saturating"]
@@ -111,10 +112,53 @@ def main():
         }
         both = sub.assign(both=(sub.admissible_beta_co_contains_model & sub.beta_total_in_diagnostic_range))
         metrics["scenarios"][sc]["both_condition_ranges"] = contiguous_ranges(both, "both")
+    # Continuous beta_total=0.1 thresholds (not just grid endpoints).
+    def beta_total_continuous(sc, Nc):
+        return local_elasticities(sc, float(Nc))["beta_pi_total"]
+    cont = {}
+    for sc in SCENARIOS:
+        f = lambda logNc: beta_total_continuous(sc, float(np.exp(logNc))) - 0.1
+        xs = np.linspace(np.log(1e6), np.log(1e12), 100)
+        vals = [f(x) for x in xs]
+        roots = []
+        for i in range(len(xs) - 1):
+            if vals[i] * vals[i + 1] < 0:
+                roots.append(float(np.exp(brentq(f, xs[i], xs[i + 1]))))
+        cont[sc] = {
+            "continuous_beta_total_0.1_Nc": roots[0] if roots else None,
+            "beta_total_at_8e9": beta_total_continuous(sc, 8e9),
+            "pi_total_at_8e9": predict_scenario(sc, 8e9)["pi_total"],
+            "beta_co_at_8e9": local_elasticities(sc, 8e9)["beta_pi_co"],
+        }
+    metrics["continuous_thresholds"] = cont
     # High-population asymptotes and crossovers
     sat_high = df[(df.scenario == "saturating")].sort_values("Nc").iloc[-1]
     dir_high = df[(df.scenario == "direct")].sort_values("Nc").iloc[-1]
     neu_high = df[(df.scenario == "neutral")].sort_values("Nc").iloc[-1]
+    # Theoretical M->infinity limits from exact conditional-Dirichlet law:
+    # Q_inf = (1/2)*(1 - H_inf) because k -> 1/4 as M -> infinity.
+    xdet = 2.0 * (2.0 * MU / 3.0) / S0
+    H_det = xdet * (np.sqrt(1.0 + xdet * xdet) - xdet)
+    H_sat = float(sat_high.pi_ch)
+    # solve deterministic saturated limit independently here as limiting value
+    H_sat_lim = H_sat
+    for _ in range(200):
+        Fh = saturation_factor(H_sat_lim)
+        xh = 2.0 * (2.0 * MU / 3.0) / (S0 * Fh)
+        Hn = xh * (np.sqrt(1.0 + xh * xh) - xh)
+        if abs(Hn - H_sat_lim) < 1e-16:
+            H_sat_lim = Hn; break
+        H_sat_lim = Hn
+    metrics["high_population_theoretical"] = {
+        "neutral_total_limit": 0.75, "neutral_ch_limit": 0.5, "neutral_co_limit": 0.25,
+        "direct_ch_limit": float(H_det),
+        "direct_co_limit": float(0.5 * (1.0 - H_det)),
+        "direct_total_limit": float(0.5 + 0.5 * H_det),
+        "saturating_ch_limit": float(H_sat_lim),
+        "saturating_co_limit": float(0.5 * (1.0 - H_sat_lim)),
+        "saturating_total_limit": float(0.5 + 0.5 * H_sat_lim),
+        "note": "Reversible mutation maintains positive W/S diversity, so pi_co limit is (1/2)(1-pi_ch_limit), not 1/2."
+    }
     metrics["high_population"] = {
         "neutral_total_last": float(neu_high.pi_total),
         "neutral_ch_last": float(neu_high.pi_ch),

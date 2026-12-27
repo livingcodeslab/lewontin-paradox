@@ -17,10 +17,10 @@
         16.9,
         724.7
       ],
-      "saturation_weighting": "event frequencies (not coverage-length weights); F(rho)=sum_i f_i E|D_i|/sum_i f_i rho len_i with lambda_i=rho len_i and E|D|=lambda*(I0+I1)"
+      "saturation_weighting": "event frequencies (not coverage-length weights); F(rho)=sum_i f_i E|D_i|/sum_i f_i rho len_i with lambda_i=rho len_i and E|D|=lambda*exp(-lambda)*(I0+I1)=lambda*(ive0+ive1)"
     },
     "neutral_reference": "exact four-allele diffusion moments: pi_ch=4Mmu/(3+8Mmu), pi_co=2Mmu/(3+8Mmu), total=6Mmu/(3+8Mmu)",
-    "pi_co_derivation": "exact stationary Q balance Q*(1/M+8mu/3)=2mu/3+4*s_eff*Delta with Delta=E[(1-p)q_S-p q_W]; conditional-Dirichlet closure (independent Beta(2Mmu/3,2Mmu/3) within classes) gives Delta=-(k/2)E[H(1-2p)], Q=[2mu/3-2s_eff*k*E[H(1-2p)]]/(1/M+8mu/3), k=beta/[2(2beta+1)]",
+    "pi_co_derivation": "exact stationary Q balance Q*(1/M+8mu/3)=2mu/3+4*s_eff*Delta with Delta=E[(1-p)q_S-p q_W]; exact stationary density exp(2M s_eff p)*(x_A x_T x_G x_C)^(beta-1), beta=2Mmu/3, yields exact class density and conditional independent Beta(beta,beta) within-class identity proportions; exact Q=2k(1-H), Delta=-(k/2)E[H(1-2p)], k=beta/[2(2beta+1)]",
     "association_bounds": "Delta_min=-E[p(1-p)^2]/4, Delta_max=E[(1-p)p^2]/4, giving exact algebraic bounds on Q for arbitrary identity-class association",
     "calibration": {
       "mu": 4.608702686559481e-09,
@@ -33,6 +33,11 @@
       "Ne_over_Nc": 0.1,
       "M_definition": "M=2*Ne=0.2*Nc",
       "note": "proportional mapping cannot impose a shallow total-diversity slope by construction"
+    },
+    "high_population_limits": {
+      "neutral": "(pi_ch,pi_co,total)->(1/2,1/4,3/4)",
+      "direct": "pi_ch=H_det=x(sqrt(1+x^2)-x), x=2a/s0=2mu/(3u delta); pi_co=(1/2)(1-H_det)=0.498905766; total=0.501094234",
+      "saturating": "pi_ch=0.002428813178; pi_co=0.498785593411; total=0.501214406589"
     }
   },
   "grid": {
@@ -64,7 +69,7 @@
     "scipy hyp1f1 independent Kummer moments",
     "endpoint-stabilised mpmath quadrature for high gamma",
     "direct Poisson-binomial and mpmath Bessel saturation evaluation",
-    "Richardson 3-point continuous derivative and component identity",
+    "independent exact-law evaluator (Q=2k(1-H), independent Kummer/mpmath-Bessel saturation) with 7-point central derivative h=2e-3 and component identity",
     "exact finite-M four-allele WF Markov chain for M=4,8,12",
     "high-M deterministic and saturated limits"
   ],
@@ -77,11 +82,22 @@
       "admissible_interval_sound"
     ],
     "local_build": "lake build completed 2122 jobs",
-    "fresh_build_attempt": "timed out after 240s while compiling Mathlib from source; see lean_fresh_build_attempt.log"
+    "fresh_build_attempt": "timed out after 240s while compiling Mathlib from source (1257/2130 Mathlib targets); see lean_fresh_build_attempt.log"
   },
   "figures": [
     "analysis/molecular_origins_stage2/figures/fig_stage2_diversity_elasticity.pdf",
     "analysis/molecular_origins_stage2/figures/fig_stage2_interval_diagnostic.pdf"
   ],
-  "created_utc": "2026-12-27T18:01:03.136286Z"
+  "created_utc": "2026-12-27T18:01:03.136286Z",
+  "continuous_thresholds_beta_total_0.1": {
+    "neutral_Nc": 3661551015.0414314,
+    "direct_Nc": 7283615077.21178,
+    "saturating_Nc": 7279288749.165844,
+    "values_at_8e9": {
+      "direct_beta_total": 0.09187590798353147,
+      "saturating_beta_total": 0.091827287937792,
+      "direct_pi_co_beta": 0.09231991437651706,
+      "saturating_pi_co_beta": 0.09231991413021408
+    }
+  }
 }

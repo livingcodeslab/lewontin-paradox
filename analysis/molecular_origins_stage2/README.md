@@ -7,7 +7,7 @@ formalization evidence.
 ## Files
 
 - `model.py` — four-nucleotide class/identity diffusion model, exact stationary
-  class moments, conditional-Dirichlet closure for GC-conserving diversity, exact
+  class moments, exact conditional-Dirichlet stationary law for GC-conserving diversity, exact
   identity-class association bounds, Stage 1 event-weighted tract saturation, and
   converged five-point log-census derivatives.
 - `run.py` — generates `stage2_predictions.tsv` (135 rows: 3 scenarios × 45 census
@@ -15,7 +15,7 @@ formalization evidence.
   `stage2_metrics.json`.
 - `checks.py` — independent verification: exact neutral recovery, independent
   SciPy/quadrature moments, direct Poisson-binomial/Bessel saturation, independent
-  Richardson derivatives and component identity, interval algebra, exact
+  exact-law evaluator with 7-point continuous derivatives and component identity, interval algebra, exact
   finite-M four-allele Wright–Fisher Markov chains, high-population limits and
   programmatic report assertions. Writes `stage2_validation.json`.
 - `plot_stage2.R` — R/ggplot2 vector figures using `analysis/theme_lewontin.R`.

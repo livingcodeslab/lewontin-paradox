@@ -8,7 +8,7 @@ cols <- c("Neutral"="#425764", "Direct bias"="#D53E4F", "Tract-saturating"="#328
 fmt_nc <- function(x) parse(text=paste0("10^{", format(log10(x), trim=TRUE), "}"))
 
 p1 <- ggplot(d, aes(Nc, pi_total, colour=scenario)) +
-  geom_line(linewidth=0.7) + scale_x_log10(labels=fmt_nc) + scale_y_log10(labels=number_format(accuracy=0.001)) +
+  geom_line(linewidth=0.7) + scale_x_log10(labels=fmt_nc) + scale_y_log10(labels=function(x) format(x, scientific=TRUE, trim=TRUE)) +
   scale_colour_manual(values=cols) + labs(x=expression(N[c]), y=expression(pi[total])) +
   ggtitle("A  Total diversity", subtitle="Proportional mapping: Ne = 0.1 Nc") + theme_lewontin() +
   theme(legend.position="bottom")
@@ -16,7 +16,7 @@ p1 <- ggplot(d, aes(Nc, pi_total, colour=scenario)) +
 p2 <- ggplot(d %>% filter(scenario != "Neutral"), aes(Nc, pi_ch, colour=scenario, linetype="GC-changing")) +
   geom_line(linewidth=0.7) +
   geom_line(aes(y=pi_co, linetype="GC-conserving"), linewidth=0.7) +
-  scale_x_log10(labels=fmt_nc) + scale_y_log10(labels=number_format(accuracy=0.001)) +
+  scale_x_log10(labels=fmt_nc) + scale_y_log10(labels=function(x) format(x, scientific=TRUE, trim=TRUE)) +
   scale_colour_manual(values=cols) + scale_linetype_manual(values=c("GC-changing"="solid","GC-conserving"="dashed")) +
   labs(x=expression(N[c]), y=expression(pi[ch]~"or"~pi[co])) +
   ggtitle("B  Components", subtitle="Selected models") + theme_lewontin() +

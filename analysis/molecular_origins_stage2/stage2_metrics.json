@@ -187,6 +187,38 @@
       "pi_co_over_neutral_max": 1.99506121007537
     }
   },
+  "continuous_thresholds": {
+    "neutral": {
+      "continuous_beta_total_0.1_Nc": 3661551015.0414314,
+      "beta_total_at_8e9": 0.048393813844948196,
+      "pi_total_at_8e9": 0.713704639616286,
+      "beta_co_at_8e9": 0.04839381384506384
+    },
+    "direct": {
+      "continuous_beta_total_0.1_Nc": 7283615077.21178,
+      "beta_total_at_8e9": 0.09187590798353147,
+      "pi_total_at_8e9": 0.4550352957637982,
+      "beta_co_at_8e9": 0.09231991437651706
+    },
+    "saturating": {
+      "continuous_beta_total_0.1_Nc": 7279288749.165844,
+      "beta_total_at_8e9": 0.091827287937792,
+      "pi_total_at_8e9": 0.4551665626188935,
+      "beta_co_at_8e9": 0.09231991413021408
+    }
+  },
+  "high_population_theoretical": {
+    "neutral_total_limit": 0.75,
+    "neutral_ch_limit": 0.5,
+    "neutral_co_limit": 0.25,
+    "direct_ch_limit": 0.0021884678593609274,
+    "direct_co_limit": 0.49890576607031956,
+    "direct_total_limit": 0.5010942339296804,
+    "saturating_ch_limit": 0.0024288131784157923,
+    "saturating_co_limit": 0.4987855934107921,
+    "saturating_total_limit": 0.5012144065892079,
+    "note": "Reversible mutation maintains positive W/S diversity, so pi_co limit is (1/2)(1-pi_ch_limit), not 1/2."
+  },
   "high_population": {
     "neutral_total_last": 0.7499694883162089,
     "neutral_ch_last": 0.49997965887747264,

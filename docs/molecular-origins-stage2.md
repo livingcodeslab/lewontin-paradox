@@ -19,10 +19,12 @@ its neutral value at the same `M` (and up to about `2.0×` larger because
 selection concentrates pairs in the same GC class). Total diversity therefore
 continues to grow across the biologically relevant range: at `Nc=10^9`,
 direct and tract-saturating models give `pi_total=0.2773`/`0.2774` with total
-elasticity `0.445`, far above the observed vertebrate upper range. A total
-elasticity in the diagnostic interval `[0, 0.1]` occurs only for `Nc ≥ 10^10`
-(direct/saturating; `5.62×10^9` neutral), where total diversity is already
-`0.46–0.70`, driven by ordinary four-allele mutation saturation within
+elasticity `0.445`, far above the observed vertebrate upper range. Continuous
+roots where total elasticity crosses `0.1` are `Nc=3.6616×10^9` neutral,
+`7.2836×10^9` direct and `7.2793×10^9` saturating (`0.09188`/`0.09183` already
+at `Nc=8×10^9`); on the output grid, both-condition ranges begin at
+`5.62×10^9` neutral and `10^10` direct/saturating. There total diversity is
+already `0.46–0.70`, driven by ordinary four-allele mutation saturation within
 classes. The low observed plateau is not explained by this mechanism alone.
 
 Indirect suppression of π_co is mathematically possible only if the
@@ -30,8 +32,8 @@ identity–class association term
 \[
   \Delta=E[(1-p)q_S-p q_W],\qquad q_W=x_Ax_T,\ q_S=x_Gx_C
 \]
-is negative. Under the conditional-Dirichlet closure with identity-blind
-copying and symmetric within-class mutation, Δ is non-negative for the
+is negative. Under the exact conditional-Dirichlet law of this diffusion (identity-blind
+copying and symmetric within-class mutation), Δ is non-negative for the
 positive S-favouring bias: write `g(p)=H(1-2p)`, which is antisymmetric
 (`g(1-p)=-g(p)`, positive below 1/2 and negative above). The positive tilt
 `e^{γp}` (`γ>0`) gives more weight to `p>1/2`, so
@@ -66,13 +68,13 @@ uses the encoding `A=W0, T=W1, G=S0, C=S1`, with W={A,T} and S={G,C}.
    `u=7.87×10^-6`, `δ=0.178`, hence `s_0=2.80172×10^-6`. The long component is
    18.455% of covered bases. Saturation is event-weighted:
    `F(ρ)=Σ f_i E|D_{λ_i}| / Σ f_i λ_i`, `λ_i=ρ m_i`,
-   `E|D_λ|=λ(I_0(λ)+I_1(λ))`.
+   `E|D_λ|=λ e^{-λ}[I_0(λ)+I_1(λ)]=λ[\operatorname{ive}_0(λ)+\operatorname{ive}_1(λ)]`.
 4. **Population mapping.** `Ne=0.1 Nc` and `M=0.2 Nc` (proportional). This mapping
    cannot impose a shallow total-diversity slope by construction. The census
    grid is 45 log-spaced points from `10^2` to `10^13`.
 5. **Ancestry/stationary assumptions.** Constant-size Wright–Fisher diffusion,
    stationary class frequencies, symmetric mutation, and conditional
-   identity-class independence as specified by the closure below.
+   identity-class distribution specified by the exact conditional-Dirichlet law below.
 
 ## 3. Derivation of the π_co recursion and indirect-suppression criterion
 
@@ -100,19 +102,33 @@ association. At `s_eff=0`, Δ=0 and the solution is
 `Q=2Mμ/(3+8Mμ)`, matching the exact symmetric four-allele neutral expectation
 (and `π_ch=4Mμ/(3+8Mμ)`, total `6Mμ/(3+8Mμ)`).
 
-### 3.2 Controlled conditional-Dirichlet closure and exact bounds
+### 3.2 Exact conditional-Dirichlet stationary law and exact bounds
 
-Conditional on `p`, assume the within-class identity proportions have
-independent `Beta(β,β)` distributions with `β=2Mμ/3`. Then
-`Δ=-(k/2)E[H(1-2p)]` with `k=β/[2(2β+1)]`, yielding the closed recursion
+For the specified symmetric four-allele mutation and genic class-selection
+diffusion, the stationary density on the simplex is exactly proportional to
+\[
+  f(x_A,x_T,x_G,x_C)\propto
+  e^{\gamma p}(x_Ax_Tx_Gx_C)^{\beta-1},\qquad
+  \beta=\frac{2M\mu}{3},\quad p=x_G+x_C,\quad \gamma=2Ms_{\rm eff}.
+\]
+Integrating out the within-class compositions gives the class density
+`p^{α-1}(1-p)^{α-1}e^{γp}` with `α=2β=4Mμ/3`. Conditional on `p`, the S and W
+within-class identity proportions are therefore **exactly independent
+`Beta(β,β)`**, with `k=E[u(1-u)]=β/[2(2β+1)]`. This is a derived property of
+the diffusion, not an assumed closure. It gives exactly
+\[
+  \pi_{\rm co}=2k(1-E[H]),\qquad H=2p(1-p),
+\]
+and `Δ=-(k/2)E[H(1-2p)]`, equivalent to the moment recursion
 \[
   \pi_{\rm co}=
   \frac{\frac{2\mu}{3}-2s_{\rm eff}k\,E[H(1-2p)]}
        {\frac1M+\frac{8\mu}{3}},
 \]
-with `E[H(1-2p)]=2E[p]-6E[p^2]+4E[p^3]`. This closure is compared against an
-exact finite-M four-allele Wright–Fisher Markov chain in §6.
-
+with `E[H(1-2p)]=2E[p]-6E[p^2]+4E[p^3]`. The resulting diffusion prediction is
+compared with an exact finite-M four-allele Wright–Fisher Markov chain in §6
+(discrepancies there quantify diffusion vs discrete-WF approximation, not the
+conditional law).
 For arbitrary identity–class association, `q_W≤A²/4` and `q_S≤p²/4`, so
 \[
   \Delta_{\min}=-\frac{E[pA^2]}4,\qquad
@@ -120,17 +136,17 @@ For arbitrary identity–class association, `q_W≤A²/4` and `q_S≤p²/4`, so
 \]
 which gives exact algebraic bounds on `Q` at every grid point (Table outputs
 `pi_co_association_lower/upper`). Under positive S bias and identity-blind
-copying, the closure term is non-negative (`E[H(1-2p)]≤0` across all 135
-rows), and `π_co` lies between the neutral value and the upper association
-bound; it is never below the neutral value at the same `M`.
+copying, the exact conditional-law term is non-negative (`E[H(1-2p)]≤0` across
+all 135 rows), and `π_co` lies between the neutral value and the upper
+association bound; it is never below the neutral value at the same `M`.
 
 ### 3.3 Which assumptions permit or prevent indirect suppression
 
 - **Prevents suppression:** copying depends only on W/S class; mutation is
   symmetric within and between classes; identity is conditionally independent
-  of class (conditional-Dirichlet closure). Then `Δ≥0`, so W/S bias cannot
-  reduce π_co relative to neutral; it increases the same-class component while
-  reducing π_ch.
+  of class (the exact conditional-Dirichlet stationary law). Then `Δ≥0`, so
+  W/S bias cannot reduce π_co relative to neutral; it increases the same-class
+  component while reducing π_ch.
 - **Permits suppression:** any mechanism making `Δ<0`, i.e. concentrating
   identity diversity in the disfavoured W class or depleting it in favoured S
   (`E[p q_W]>E[A q_S]`). Examples include asymmetric within-class mutation,
@@ -145,7 +161,8 @@ bound; it is never below the neutral value at the same `M`.
 Selected grid points (`analysis/molecular_origins_stage2/stage2_summary.tsv`;
 full 135-row table in `stage2_predictions.tsv`). Elasticities are converged
 five-point central log-`Nc` derivatives (`h=10^-3`) on the continuous model,
-independently checked by a Richardson-extrapolated 3-point derivative.
+independently checked by an independent exact-law evaluator with a 7-point
+central stencil at a different step/evaluation points (§6).
 
 | scenario | Nc | π_ch | π_co | π_total | β_ch | β_co | β_total | F |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -170,11 +187,21 @@ The component identity
 (total target region and admissible π_co interval).
 
 **Ordinary mutation saturation vs molecular plateau.** At `Nc=10^13`, neutral
-total is `0.74997` (`π_ch→1/2`, `π_co→1/4`); direct and saturating totals are
-`0.50105`/`0.50117` (`π_ch→0.218847%`/`0.242881%`, `π_co→1/2` because S is
-fixed and G/C identity diversity saturates at 1/2). The selected models' high
-plateau is an ordinary finite-allele mutation-saturation ceiling at ~50%
-diversity, not a low observed-scale plateau (~1–5%). The tract-saturation
+total is `0.74997` (`π_ch→1/2`, `π_co→1/4`). Direct and saturating finite-grid
+totals are `0.501054`/`0.501174`. Because reversible mutation maintains
+positive W/S diversity (`π_ch→0.218847%` direct, `0.242881%` saturating), the
+exact infinite-M conditional-Dirichlet limits are
+\[
+  \pi_{
+m co}	o 	frac12(1-\pi_{
+m ch}^{\lim})
+  =0.498906\ 	ext{(direct)},\qquad
+  0.498786\ 	ext{(saturating)},
+\]
+with total limits `0.501094`/`0.501214`—not `1/2` exactly, and not S fixation.
+The selected models' high plateau is an ordinary finite-allele
+mutation-saturation ceiling at ~50% diversity, not a low observed-scale
+plateau (~1–5%). The tract-saturation
 factor decreases from 0.999991 at `Nc=10^2` to 0.900827 at high diversity
 (`F<0.95` first at `Nc=10^6`, `F<0.999` first at `Nc=1.78×10^4`); the direct
 and W/S crossover scale `M s_0=1` corresponds to `Nc=1.78×10^6`, while
@@ -199,10 +226,15 @@ This is an algebraic **diagnostic**, not an empirical confidence interval.
 which side the model lies on, and whether both the model β_co is inside the
 interval and β_total lies in `[0,0.1]`.
 
-- **Contiguous census ranges satisfying β_total∈[0,0.1] and model β_co inside
+- **Contiguous grid ranges satisfying β_total∈[0,0.1] and model β_co inside
   the admissible interval:** neutral `Nc=5.623×10^9–10^13` (14 grid points);
-  direct and saturating `Nc=10^10–10^13` (13 grid points each). No grid point
-  with `Nc≤10^9` satisfies the target range in any scenario.
+  direct and saturating `Nc=10^10–10^13` (13 grid points each). These are
+  grid-point endpoints; continuous roots where β_total crosses 0.1 are
+  `Nc=3.6616×10^9` (neutral), `7.2836×10^9` (direct) and `7.2793×10^9`
+  (saturating). At `Nc=8×10^9`, direct and saturating total elasticities are
+  already `0.09188`/`0.09183` (π_co elasticities `0.09232`, totals
+  `0.45504`/`0.45517`), inside the target. No grid point with `Nc≤10^9`
+  satisfies the target range in any scenario.
 - **Degrees of departure:** at `Nc=10^9`, model β_co exceeds the admissible
   upper bound by `0.568` (neutral), `0.348` (direct) and `0.348`
   (saturating); at `Nc=1e8`, model β_co exceeds the upper bound by `0.786`
@@ -211,12 +243,13 @@ interval and β_total lies in `[0,0.1]`.
   saturating 2.257). The maximum absolute departure across the grid is 2.70 at
   `Nc=10^2`, where both component elasticities are ~1 and the interval is far
   below them.
-- **What satisfaction means:** at the first in-range point, total diversity is
-  already `0.6994` (neutral, `Nc=5.62×10^9`), `0.4636` (direct, `Nc=10^10`)
-  and `0.4637` (saturating, `Nc=10^10`) — >30-fold above the observed upper
-  diversity range. The diagnostic is satisfied only after ordinary
-  four-allele mutation saturation has compressed both components, not by a
-  low-diversity molecular plateau.
+- **What satisfaction means:** at the first in-range grid points, total
+  diversity is already `0.6994` (neutral, `Nc=5.62×10^9`), `0.4636` (direct,
+  `Nc=10^10`) and `0.4637` (saturating, `Nc=10^10`). Relative to the
+  manuscript's `1.643%` observed maximum, the direct/saturating first-point
+  values are ~`28.2×` higher (neutral ~`42.6×`), not >30-fold. The diagnostic
+  is satisfied only after ordinary four-allele mutation saturation has
+  compressed both components, not by a low-diversity molecular plateau.
 
 ## 6. Independent numerical verification
 
@@ -235,22 +268,31 @@ It uses genuinely distinct methods and documents tolerances and discrepancies:
   saturated row (max error `5.33×10^-13`) and mpmath Bessel evaluation
   (max error `2.33×10^-13`); event weighting verified with long-component share
   `18.455%`; monotone `F(ρ)` from `1` at zero density.
-- **Elasticities:** independent Richardson-extrapolated 3-point derivative
-  against production 5-point derivative across all 135 rows (max absolute error
-  `2.62×10^-12`, tolerance `2e-8`); component identity max residual
+- **Elasticities:** genuinely independent evaluator using the exact
+  conditional-law form `Q=2k(1-H)`, independent Kummer evaluation (SciPy where
+  safe, mpmath otherwise), independent mpmath-Bessel saturation fixed points,
+  and a 7-point central stencil at `h=2×10^-3` on different evaluation points
+  from production's 5-point `h=10^-3` stencil; agreement across all 135 rows
+  has max absolute error `3.48×10^-12` (tolerance `5e-8`). Exact conditional-law
+  identity max error is below `2×10^-12`; component identity max residual
   `1.67×10^-12`; interval algebra max error `9.11×10^-12`.
 - **Exact small-population four-allele Wright–Fisher Markov chains**
   (`stage2_small_markov_validation.tsv`): exact stationary distributions for
-  `M=4,8,12`, scaled `μ=0.01`, `s=0` and `s=1`. The closure matches exact
-  π_co to `1.80%` relative (tolerance 3%), while the diffusion approximation
-  for class H departs by up to `53.3%` at `M=12, s=1`, where the diffusion limit
-  is poor; this discrepancy is documented rather than hidden.
+  `M=4,8,12`, scaled `μ=0.01`, `s=0` and `s=1`. The diffusion prediction
+  matches exact-chain π_co to `1.80%` relative (tolerance 3%), and confirms the
+  sign claim: at matched M the exact-chain π_co is higher for `s=1` than `s=0`
+  at every tested M (`exact_Q_selected_minus_neutral>0`, saved as a table
+  column). The diffusion approximation for class H departs by up to `53.3%` at
+  `M=4, s=1` (and ~`51%` at `M=12, s=1`) where the diffusion limit is poor;
+  this discrepancy is documented rather than hidden.
 - **High-population limits and crossover:** neutral `M→∞` limit `(π_ch,π_co,total)
   →(1/2,1/4,3/4)` recovered; direct deterministic limit
   `H_det=x(√(1+x²)-x)` with `x=2a/s_0=2μ/(3uδ)`, giving
   `π_ch=0.218847%`; independent high-M saturating fixed point gives
-  `π_ch=0.242881%` and `F=0.900827`. At the last grid point all limits are
-  matched within stated tolerances.
+  `π_ch=0.242881%` and `F=0.900827`. Exact conditional-Dirichlet limits are
+  `π_co→(1/2)(1-π_ch)` = `0.498906` direct / `0.498786` saturating (totals
+  `0.501094`/`0.501214`), and finite-grid last values approach them within
+  `≤10^-4`; checks assert these values rather than loose `1/2` tolerances.
 - **Programmatic assertions:** `checks.py` hard-asserts the headline numbers,
   contiguous range endpoints, departures, counts, high-M limits, saturation
   threshold and the exact weight share, so the report cannot silently drift
@@ -282,12 +324,13 @@ component-elasticity identity and the affine interval-membership criterion
   Linked hitchhiking/background selection that breaks conditional
   identity–class independence is explicitly identified as a route to indirect
   suppression and bounded algebraically, but not claimed to be calibrated.
-- The conditional-Dirichlet closure is a controlled approximation; exact
-  small-M Markov chains show up to 1.8% π_co discrepancy in tested scaled
-  regimes and much larger class-H diffusion error at extreme `Ms`. The
-  production high-γ regime (`γ` up to ~`10^7`) cannot be reached by exact
-  small-M Markov chains; it is covered by the independent quadrature and
-  deterministic high-M limit checks, not by the small-M chain.
+- The conditional-Dirichlet law is exact for the specified four-allele
+  diffusion, but diffusion predictions differ from discrete finite-M WF chains
+  at tiny scaled population sizes: exact small-M Markov chains show up to 1.8%
+  π_co discrepancy and up to 53.3% class-H error at `M=4, s=1`. The production
+  high-γ regime (`γ` up to ~`10^7`) cannot be reached by exact small-M Markov
+  chains; it is covered by the independent quadrature and deterministic
+  high-M limit checks, not by the small-M chain.
 - Calibration is scenario-based: bird/fish geometric mean mutation and human
   conversion/bias proxies; `μ`, `u`, `δ` and tract mixture are not fitted
   species parameters. The Stage 1 event-weighting correction is retained.
@@ -319,8 +362,8 @@ assertions for the 2.70/2.20 departures and `β_co≥0.89` via `Nc≤10^8`, an
 exact-chain column confirming the π_co sign at matched `M`, and an explicit note
 that the high-γ regime is covered by quadrature/deterministic limits rather
 than the small-M chain. Residual limitations (one-site diffusion, no calibrated
-linked-tract hitchhiking model, proxy calibration, closure error, cached local
-Lean build) are stated in §8 and in the reviewer report.
+linked-tract hitchhiking model, proxy calibration, discrete-WF vs diffusion
+small-M discrepancy, cached local Lean build) are stated in §8 and in the reviewer report.
 
 ## 10. Reproduction
 

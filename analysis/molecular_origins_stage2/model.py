@@ -20,13 +20,20 @@ The GC-conserving diversity Q=pi_co=2*E[x_A x_T+x_G x_C] obeys the exact
 stationary moment balance
     Q*(1/M + 8*mu/3) = 2*mu/3 + 4*s_eff*Delta,
     Delta=E[(1-p)*q_S - p*q_W], q_W=x_A x_T, q_S=x_G x_C,
-derived from the full four-allele diffusion generator. The controlled
-conditional-Dirichlet closure assumes, conditional on p, independent
-Beta(beta,beta) within-class identity proportions with beta=2*M*mu/3, giving
-    Delta_closure = -(k/2)*E[H*(1-2p)],  k=beta/[2*(2*beta+1)],
-    H=2p(1-p),
-and hence
-    pi_co = [2*mu/3 - 2*s_eff*k*E[H*(1-2p)]] / (1/M + 8*mu/3).
+derived from the full four-allele diffusion generator.
+
+For this symmetric four-allele mutation + genic class-selection diffusion, the
+stationary density on the simplex is exactly proportional to
+    exp(2*M*s_eff*p) * (x_A*x_T*x_G*x_C)^(beta-1),  beta=2*M*mu/3.
+Integrating out within-class proportions gives the class density
+p^(alpha-1)(1-p)^(alpha-1)exp(gamma p) with alpha=2*beta=4*M*mu/3 and
+gamma=2*M*s_eff. Conditional on p, the within-class proportions are independent
+Beta(beta,beta), with k=E[u(1-u)]=beta/[2*(2*beta+1)]. This exact conditional
+law gives
+    Q = 2*k*(1 - E[H]),       H=2p(1-p),
+and
+    Delta = -(k/2)*E[H*(1-2p)],
+equivalently Q=[2*mu/3 - 2*s_eff*k*E[H*(1-2p)]]/(1/M+8*mu/3).
 At s_eff=0 this is exactly the symmetric four-allele neutral expectation
 2*M*mu/(3+8*M*mu), and pi_ch=4*M*mu/(3+8*M*mu), total=6*M*mu/(3+8*M*mu).
 
@@ -60,7 +67,9 @@ def saturation_factor(rho):
     """Corrected Stage 1 event-frequency tract saturation factor F(rho).
 
     A random event selects component i with frequency f_i and carries
-    m~Poisson(rho*len_i) W/S mismatches; E[m]=rho*sum_i f_i len_i.  Coverage
+    m~Poisson(rho*len_i) W/S mismatches; E[m]=rho*sum_i f_i len_i.  The
+    Bessel factor is E|D_lambda|=lambda exp(-lambda)(I0(lambda)+I1(lambda))
+    = lambda*(ive0(lambda)+ive1(lambda)); coverage
     weights are NOT applied here (they belong only to spatial reach kernels).
     """
     rho = float(rho)

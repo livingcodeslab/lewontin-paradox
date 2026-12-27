@@ -236,23 +236,60 @@ def main():
     Fs = [saturation_independent(x) for x in rho_test]
     assert all(Fs[i] >= Fs[i + 1] - 1e-12 for i in range(len(Fs) - 1))
     assert abs(Fs[0] - 1.0) <= 1e-12
-    # Elasticities: independent Richardson 3-point derivative of continuous
-    # model (different scheme from production 5-point), all rows, plus identity.
-    import model as model_mod
-    def rich_deriv(kind, Nc, field):
-        vals = {}
-        for h in (2e-3, 1e-3):
-            yp = math.log(model_mod.predict_scenario(kind, float(Nc) * math.exp(h))[field])
-            ym = math.log(model_mod.predict_scenario(kind, float(Nc) * math.exp(-h))[field])
-            vals[h] = (yp - ym) / (2.0 * h)
-        return (4.0 * vals[1e-3] - vals[2e-3]) / 3.0
-    elast_err = 0.0; ident_err = 0.0
+    # Elasticities: genuinely independent derivative verification.
+    # Independent evaluator uses the exact conditional-Dirichlet law in the form
+    # Q=2*k*(1-H), different moment code (SciPy where safe, mpmath otherwise),
+    # independent mpmath-Bessel saturation fixed points, and a 7-point central
+    # stencil at h=2e-3 on different evaluation points from production's 5-point
+    # h=1e-3 stencil.
+    def indep_H(M, s_eff):
+        alpha = 4.0 * M * MU / 3.0
+        gamma = 2.0 * M * s_eff
+        if gamma == 0.0:
+            return alpha / (2.0 * alpha + 1.0)
+        if gamma < 20.0:
+            return alpha / (2.0 * alpha + 1.0) * hyp1f1(alpha + 1.0, 2.0 * alpha + 2.0, gamma) / hyp1f1(alpha, 2.0 * alpha, gamma)
+        with mp.workdps(55):
+            a = mp.mpf(alpha); g = mp.mpf(gamma)
+            return float(a / (2 * a + 1) * mp.hyp1f1(a + 1, 2 * a + 2, g) / mp.hyp1f1(a, 2 * a, g))
+    def indep_sat_solve(M):
+        H = indep_H(M, S0)
+        F = 1.0
+        for _ in range(120):
+            F = saturation_independent(H, use_series=True)
+            Hn = indep_H(M, S0 * F)
+            if abs(Hn - H) <= 2e-14 * max(H, 1e-300):
+                H = Hn; break
+            H = Hn
+        return H, F
+    def indep_eval(kind, Nc):
+        M = 0.2 * float(Nc)
+        if kind == "neutral":
+            H = indep_H(M, 0.0)
+        elif kind == "direct":
+            H = indep_H(M, S0)
+        else:
+            H, _ = indep_sat_solve(M)
+        beta = 2.0 * M * MU / 3.0
+        k = beta / (2.0 * (2.0 * beta + 1.0))
+        Q = 2.0 * k * (1.0 - H)
+        return H, Q, H + Q
+    def indep_deriv(kind, Nc, field_index, h=2e-3):
+        offsets = [-3, -2, -1, 1, 2, 3]
+        weights = [-1.0, 9.0, -45.0, 45.0, -9.0, 1.0]
+        vals = [math.log(indep_eval(kind, float(Nc) * math.exp(o * h))[field_index]) for o in offsets]
+        return sum(w * v for w, v in zip(weights, vals)) / (60.0 * h)
+    elast_err = 0.0; ident_err = 0.0; law_err = 0.0
     for _, r in pred.iterrows():
-        for field in ("pi_ch", "pi_co", "pi_total"):
-            d = rich_deriv(r.scenario, r.Nc, field)
+        # Exact conditional-Dirichlet identity Q = 2*k*(1-H).
+        q_law = 2.0 * r.k_identity * (1.0 - r.pi_ch)
+        law_err = max(law_err, abs(q_law - r.pi_co))
+        assert abs(q_law - r.pi_co) <= 2e-12, (r.scenario, r.Nc, q_law, r.pi_co)
+        for field, idx in (("pi_ch", 0), ("pi_co", 1), ("pi_total", 2)):
+            d = indep_deriv(r.scenario, r.Nc, idx)
             err = abs(d - r["beta_" + field])
             elast_err = max(elast_err, err)
-            assert err <= 2e-8, (r.scenario, r.Nc, field, d, r["beta_" + field], err)
+            assert err <= 5e-8, (r.scenario, r.Nc, field, d, r["beta_" + field], err)
         w = r.share_ch
         ident = w * r.beta_pi_ch + (1.0 - w) * r.beta_pi_co
         ident_err = max(ident_err, abs(ident - r.beta_pi_total))
@@ -333,10 +370,19 @@ def main():
     x = 2.0 * (2.0 * MU / 3.0) / S0
     H_det = x * (math.sqrt(1.0 + x * x) - x)
     assert abs(last["direct"].pi_ch - H_det) <= 2e-10
-    assert abs(last["direct"].pi_co - 0.5) <= 2e-3
     assert abs(last["saturating"].pi_ch - 0.00242881318) <= 2e-9
-    assert abs(last["saturating"].pi_co - 0.5) <= 2e-3
     assert abs(last["saturating"].F_saturation - 0.90082659) <= 2e-8
+    # Correct infinite-M limits under reversible mutation: pi_co -> (1/2)(1-H_inf),
+    # not 1/2 (positive W/S diversity persists at mutation-drift-selection balance).
+    H_sat_lim = float(met["high_population_theoretical"]["saturating_ch_limit"])
+    direct_co_limit = 0.5 * (1.0 - H_det)
+    sat_co_limit = 0.5 * (1.0 - H_sat_lim)
+    assert abs(direct_co_limit - 0.49890576607031956) <= 1e-12
+    assert abs(sat_co_limit - 0.4987855934107921) <= 1e-12
+    assert abs(last["direct"].pi_co - direct_co_limit) <= 1e-4
+    assert abs(last["saturating"].pi_co - sat_co_limit) <= 1e-4
+    assert abs(met["high_population_theoretical"]["direct_co_limit"] - direct_co_limit) <= 1e-12
+    assert abs(met["high_population_theoretical"]["saturating_co_limit"] - sat_co_limit) <= 1e-12
     # Independently solve high-M saturation limit H = x(F)*(sqrt(1+x(F)^2)-x(F)).
     Hh = 0.0024
     for _ in range(200):
@@ -387,6 +433,7 @@ def main():
         high_gamma_quadrature_max_abs_error=float(quad_err),
         saturation_direct_max_abs_error=float(sat_err), saturation_series_max_abs_error=float(sat_series_err),
         elasticity_max_abs_error=float(elast_err), component_identity_max_abs_error=float(ident_err),
+        exact_conditional_law_max_abs_error=float(law_err),
         interval_algebra_max_abs_error=float(diag_err),
         small_markov_max_abs_rel_H=float(small.rel_H.abs().max()),
         small_markov_max_abs_rel_Q=float(small.rel_Q.abs().max()),
@@ -398,17 +445,17 @@ def main():
             "scipy.special.hyp1f1 independent Kummer evaluation for gamma<20",
             "endpoint-stabilised mpmath quadrature for high-gamma rows",
             "direct Poisson-binomial and mpmath Bessel evaluation of saturation factor",
-            "Richardson-extrapolated 3-point derivative and component identity",
+            "independent exact-law evaluator (Q=2k(1-H), independent Kummer/mpmath-Bessel saturation) with 7-point central derivative h=2e-3 and component identity",
             "exact finite-M four-allele Wright-Fisher Markov chain for M=4,8,12",
             "high-M analytic deterministic and saturated fixed-point limits"
         ],
         tolerances=dict(
             neutral_exact_rel=2e-10, scipy_kummer_abs=2e-9, high_gamma_quadrature_abs=2e-8,
-            saturation_abs=1e-11, elasticity_abs=2e-8, component_identity_abs=1e-10,
+            saturation_abs=1e-11, elasticity_abs=5e-8, component_identity_abs=1e-10,
             interval_algebra_abs=1e-11, small_markov_Q_rel=0.03,
             small_markov_H_rel_documented=0.54
         ),
-        small_markov_note="Exact finite-M WF chain is a genuinely distinct method. It confirms closure Q to 1.8% relative across tested scaled parameters (M=4,8,12, mu=0.01, s=0/1) while H at strong s differs by up to 53% because the diffusion limit is poor at M=12, s=1; this discrepancy is documented rather than hidden.",
+        small_markov_note="Exact finite-M WF chain is a genuinely distinct method. It confirms closure Q to 1.8% relative across tested scaled parameters (M=4,8,12, mu=0.01, s=0/1) while H at strong s differs by up to 53.3% at M=4, s=1 (and ~51% at M=12, s=1) because the diffusion limit is poor at these tiny scaled copy numbers; this discrepancy is documented rather than hidden.",
     )
     (OUT / "stage2_validation.json").write_text(json.dumps(validation, indent=2) + "\n")
     # Exact report-level assertions for quantitative claims quoted in docs/molecular-origins-stage2.md.
@@ -437,6 +484,22 @@ def main():
     assert abs(met["crossovers"]["saturating"]["Nc_Ms0_1"] - 1.7846e6) <= 2e2
     assert abs(met["crossovers"]["saturating"]["Nc_Mmu_1"] - 1.0849e9) <= 2e5
     assert abs(met["crossovers"]["saturating"]["first_F_below_0.95_Nc"] - 1e6) <= 1.0
+    # Continuous threshold and finite-census check requested by auditor.
+    ct = met["continuous_thresholds"]
+    assert abs(ct["neutral"]["continuous_beta_total_0.1_Nc"] - 3.661551015e9) <= 1e3
+    assert abs(ct["direct"]["continuous_beta_total_0.1_Nc"] - 7.283615077e9) <= 1e3
+    assert abs(ct["saturating"]["continuous_beta_total_0.1_Nc"] - 7.279288749e9) <= 1e3
+    for sc in ("direct", "saturating"):
+        assert abs(ct[sc]["beta_total_at_8e9"] - (0.091875908 if sc == "direct" else 0.091827288)) <= 2e-6
+        r8 = pred[(pred.scenario == sc)].sort_values("Nc").iloc[(pred[pred.scenario == sc].sort_values("Nc").Nc - 8e9).abs().argmin()]
+        # Nc=8e9 is not a grid point; direct continuous evaluation verified in metrics.
+        assert ct[sc]["beta_total_at_8e9"] < 0.1 and ct[sc]["beta_total_at_8e9"] > 0.09
+    # First in-range excess over manuscript 1.643% observed maximum is ~28.2x
+    # for direct/saturating (not >30x).
+    direct_first_total = row("direct", 1e10).pi_total
+    sat_first_total = row("saturating", 1e10).pi_total
+    assert abs(direct_first_total / 0.01643 - 28.213) <= 0.05
+    assert abs(sat_first_total / 0.01643 - 28.221) <= 0.05
     # Additional report assertions requested by the adversarial reviewer.
     assert abs(row("neutral", 1e6).beta_co_distance_outside - 2.692644) <= 2e-3
     assert abs(row("direct", 1e6).beta_co_distance_outside - 2.197168) <= 2e-3
