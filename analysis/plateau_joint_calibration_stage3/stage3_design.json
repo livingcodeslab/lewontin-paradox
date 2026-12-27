@@ -1,0 +1,126 @@
+{
+  "stage": 3,
+  "run": "d-20261226T173537-aa575a53",
+  "base_stage2_commit": "52d2cc3",
+  "base_stage2_protocol": "f46af5e",
+  "base_stage1_commit": "45a7049",
+  "branch": "research/plateau-dialectic-2026-12",
+  "status": "frozen_before_new_outcome_analysis",
+  "scope": "Stage 3 omnibus calibration and joint compatibility analysis of Stage 2 level-matched high-census diversity model; tests whether empty nine-species baseline region and nested five-species low-scatter compatibility reflect model inadequacy or statistical/sampling effects.",
+  "exploratory_status": "Both Nc>=1e9 (9 taxa) and nested Nc>=1e10 (5 fish) cohorts and both masks were inspected in Stage 2; they are exploratory samples, not newly independent confirmation.",
+  "source_inputs": {
+    "primary_frames": "Stage 1 load_primary and _corrected_current_primary via Stage 2 code",
+    "mutation_calibration": "Stage 1 tracked stage1_neutral_calibration.tsv and stage1_neutral_mutation_species.tsv",
+    "reference_scatter": "Stage 2 pooled lower-census Birds/Fish sigma_ref and paired rho_mask (Stage 2 rules); no high-census scatter used",
+    "window_precision": "Stage 1 stage1_window_precision.tsv for stage1_proxy observation-uncertainty sensitivity",
+    "census_intervals": "analysis/plateau_target/census_intervals.tsv",
+    "phylogeny": "results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk and Stage 2 named-tip mapping"
+  },
+  "cohorts": {
+    "full_Nc_ge_1e9": {"n_per_mask": 9, "clades": "2 birds, 7 fish", "exploratory": true},
+    "nested_Nc_ge_1e10": {"n_per_mask": 5, "clades": "5 fish", "exploratory": true},
+    "masks": ["legacy_primary", "current_paf_matched"],
+    "lower_reference": {"rule": "Birds/Fish 1e7<=Nc<1e9 paired masks averaged per species", "n": 63, "use": "scatter reference only"},
+    "dependence": "Nested five species are retained as slices of the same nine-species paired-mask simulation draws; paired masks share innovations with rho_mask; census-interval draws paired across masks and thresholds."
+  },
+  "model": {
+    "transform": "H=pi_total; theta=H/(1-4H/3); Y=log10(theta/4); X=log10 Nc; Y_adj=Y-log10(mu_clade); X0=median high_primary X (Stage 2 value 10.470522)",
+    "equation": "Y_adj = a + beta*(X-X0) + epsilon; shared location a_beta=mean_high(Y_adj-beta*(X-X0)), refit in every simulation replicate",
+    "mutation": "bird/fish geometric-mean clade calibration from Stage 1 deduplicated species table; baseline for primary calibration",
+    "observation_uncertainty": "zero for primary calibration; stage1_proxy (Stage 1 per-species log10_var_total) in sensitivity only",
+    "beta_grid": [-0.5, -0.25, -0.1, 0.0, 0.01, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.25, 0.35, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
+    "beta_grid_note": "refined near zero to distinguish beta=0 from small positive growth; endpoints and beyond retained",
+    "sigma_fixed": [0.05, 0.075, 0.10, 0.125, 0.15, 0.175, 0.20, 0.225, 0.25, 0.275, 0.30, 0.325, 0.35, 0.40, 0.45, 0.50, 0.60],
+    "sigma_multipliers_of_sigma_ref": [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0],
+    "sigma_grid_rule": "deduplicated sorted union of fixed values, sigma_ref, and sigma_ref*multipliers",
+    "nuisance_treatment": "primary omnibus tests treat each candidate (beta,sigma) as fixed null with shared location refit in simulations; fixed-reference (sigma_ref) and freely varied scatter scans are distinguished; composite adequacy profiles over beta/sigma with parametric bootstrap search calibration"
+  },
+  "omnibus_statistic": {
+    "core_statistics": ["slope_ols", "residual_sd_beta", "log10_H_sd", "absolute_H_sd", "upper_edge_T"],
+    "empirical_cdf": "for a candidate model, let F_s(x) be calibration-sample empirical CDF of core statistic s, F_s(x)=(#cal<=x+0.5*#cal==x)/B_cal",
+    "two_sided_marginal_p": "p_s(x)=min(1, 2*min(F_s(x), 1-F_s(x)))",
+    "tail_directions": {"slope_ols": "two-sided; report above/below calibration median and lower/upper tail p", "residual_sd_beta": "two-sided; upper=excess scatter, lower=scatter contraction", "log10_H_sd": "two-sided; lower=concentration, upper=overdispersion", "absolute_H_sd": "two-sided; lower=concentration, upper=overdispersion", "upper_edge_T": "two-sided; upper=edge concentration, lower=weak edge"},
+    "omnibus_statistic_M": "M(x)=min_s p_s(x)",
+    "p_value": "independent test-sample null M_j; p_omni=(1+#{M_j<=M_obs})/(B_test+1); reject candidate model if p_omni<=0.05, compatible if p_omni>0.05",
+    "component_contributions": "report p_low=F_s, p_high=1-F_s, p_s, direction relative calibration median, minimum p_s and driving statistic",
+    "calibration_budgets": {"B_cal": 4000, "B_test": 4000, "seed_primary": 20270103},
+    "seed_rule": "deterministic common random numbers per (sigma index, mutation scenario, observation mode) reused across beta grid; paired masks and nested subsets preserved; validation/pattern/influence use independent derived seeds recorded in outputs"
+  },
+  "primary_grid": {
+    "masks": 2, "thresholds": 2, "beta_values": 19, "sigma_values": "deduplicated grid (~24)",
+    "mutation": "baseline only", "observation_mode": "zero only",
+    "outputs": ["stage3_omnibus_grid.tsv", "stage3_fixed_reference.tsv", "stage3_free_scatter.tsv", "stage3_stat_contributions.tsv"],
+    "fixed_reference_scatter": "sigma=sigma_ref rows; compatibility beta set where p_omni>0.05",
+    "free_scatter": "all (beta,sigma) pairs where p_omni>0.05; report beta and sigma supported ranges"
+  },
+  "composite_model_adequacy": {
+    "definition": "per mask/threshold select best model among primary grid maximizing p_omni (ties smallest beta then sigma); max_p_obs=p_omni(best); simulate B_comp paired shared cohorts from best model; recompute profile max p_omni over primary grid using stored calibration CDFs; p_composite=(1+#{max_p_sim>=max_p_obs})/(B_comp+1); reject composite adequacy if p_composite<=0.05",
+    "budgets": {"B_comp": 1000, "seed_composite": 20270109}
+  },
+  "dependence_aware_rule": {
+    "all_four": "both masks x both thresholds; all_four_reject if all four p_omni<=0.05; all_four_compatible if all four p_omni>0.05; else mixed",
+    "rule": "do not multiply p-values or treat masks/thresholds as independent; report member p-values, intersection-union conclusion and direct cohort contrast; no multiplicity correction beyond calibrated omnibus per cohort"
+  },
+  "validation": {
+    "target_size": 0.05,
+    "size_tolerance_abs": 0.02,
+    "B_val": 2000,
+    "seed_validation": 20270105,
+    "size_settings": {"beta": [0.0, 0.05, 0.1, 0.25, 0.5, 0.75, 1.0], "sigma_multipliers": [0.5, 1.0, 1.5]},
+    "power_settings": {
+      "reject_beta1": {"candidate_beta": 1.0, "candidate_sigma_multiplier": 1.0, "true_beta": [0.0, 0.05, 0.1, 0.25, 0.5, 0.75, 1.0], "true_sigma_multiplier": 1.0},
+      "distinguish_beta0_from_small_positive": {"candidate_beta": 0.0, "candidate_sigma_multiplier": 1.0, "true_beta": [0.0, 0.01, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.25, 0.35], "true_sigma_multiplier": 1.0},
+      "reject_reference_scatter": {"candidate_beta": 0.0, "candidate_sigma_multiplier": 1.0, "true_beta": [0.0], "true_sigma_multipliers": [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0]}
+    },
+    "rules_compared": ["calibrated_omnibus", "original_all_five_inside_95pct_calibration_intervals"],
+    "report": "size, power, false-rejection rates, original-vs-calibrated differences, binomial MCSE, and pass/fail against frozen size tolerance; no outcome-dependent tolerance changes"
+  },
+  "sensitivity_grid": {
+    "beta_values": [0.0, 0.05, 0.1, 0.25, 0.5, 1.0],
+    "sigma_multipliers": [0.5, 0.75, 1.0, 1.25],
+    "mutation_scenarios": "all seven Stage 2 scenarios",
+    "observation_modes": ["zero", "stage1_proxy"],
+    "budgets": {"B_cal": 2000, "B_test": 2000, "seed_sensitivity": 20270104},
+    "output": "stage3_sensitivity_omnibus.tsv"
+  },
+  "cohort_discrepancy": {
+    "pattern_original_rule": "full-empty/nested-nonempty: zero original-rule compatible (beta,sigma) pairs in Nc>=1e9 scan and >=1 original-rule compatible pair in nested Nc>=1e10 scan; also report calibrated-rule pattern",
+    "common_models": [[0.0, 0.5], [0.0, 0.75], [0.0, 1.0], [0.1, 1.0], [0.25, 1.0]],
+    "common_models_note": "pairs are (beta, sigma multiplier of sigma_ref); each shared nine-species paired-mask cohort is scanned over full primary grid for both thresholds",
+    "B_pattern": 500,
+    "seed_pattern": 20270106,
+    "report": "frequency per true common model and mask, both-mask conjunction frequency, binomial MCSE; repeats both parameter scans on shared simulated cohorts"
+  },
+  "direct_cohort_contrast": {
+    "statistic": "C_cohort = slope_ols(full Nc>=1e9) - slope_ols(nested Nc>=1e10) per mask",
+    "null_reference": "paired shared-cohort simulation under (beta=0,sigma=sigma_ref), B_contrast=5000, seed_contrast=20270107; sensitivity sigma multipliers [0.5,0.75,1.0,1.25,1.5]",
+    "tail": "two-sided empirical p; report observed contrast, null mean/SD, p and MCSE"
+  },
+  "leave_one_out": {
+    "candidate_models": [[0.0, 1.0], [1.0, 1.0]],
+    "candidate_note": "pairs are (beta, sigma multiplier of sigma_ref)",
+    "deletions": "each high species omitted in turn from full and nested cohorts separately, both masks",
+    "budgets": {"B_loo_cal": 2000, "B_loo_test": 2000, "seed_loo": 20270108},
+    "report": "delta p_omni, delta component p, compatibility flip, driving statistic for each deletion; no new confirmatory claim"
+  },
+  "phylogeny_sensitivity": {
+    "method": "named-tip phylogenetic independent contrasts of Y_adj on X on minimum subtree of high-nine taxa, both masks, via R/ape",
+    "report": "PIC slope, SE, residual SD, R2, raw OLS comparison; exploratory"
+  },
+  "outputs_required": [
+    "stage3_omnibus_grid.tsv", "stage3_fixed_reference.tsv", "stage3_free_scatter.tsv",
+    "stage3_composite_adequacy.tsv", "stage3_calibration_validation.tsv",
+    "stage3_original_vs_calibrated.tsv", "stage3_cohort_discrepancy.tsv",
+    "stage3_cohort_contrast.tsv", "stage3_influence_loo.tsv",
+    "stage3_phylogeny_sensitivity.tsv", "stage3_stat_contributions.tsv",
+    "stage3_sensitivity_omnibus.tsv", "stage3_simulation_diagnostics.tsv",
+    "stage3_validation.json"
+  ],
+  "claim_boundaries": [
+    "Both cohorts and masks are exploratory previously inspected samples, not independent confirmation",
+    "Calibrated omnibus p-values are model-relative and conditional on candidate beta,sigma,lower-reference scatter,mutation calibration and Gaussian residual model",
+    "Do not infer causal mechanism or asymptotic ceiling; separate evidence against beta=1, beta=0 vs small-positive growth, scatter contraction and shared Gaussian adequacy",
+    "No species-specific recombination maps or historical demography/Ne trajectories; unsupported quantities remain scenario assumptions",
+    "Missing phylogenetic/demographic calibration and small n limit power and identifiability; report non-identifiability explicitly"
+  ]
+}
