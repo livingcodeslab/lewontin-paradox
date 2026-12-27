@@ -26,8 +26,10 @@ formalization evidence.
   formalization evidence.
 - `figures/` — vector PDFs and PNG previews.
 - `adversarial_review.md`, `adversarial_review_raw.md`,
-  `adversarial_review_evidence.json` — independent review report and provenance
-  (APPROVE, no blockers; minor checks added in packaging commit).
+  `adversarial_review_round2.md`, `adversarial_review_round2_raw.md` and
+  `adversarial_review_evidence.json` — independent review reports and provenance
+  (initial APPROVE; post-auditor round-2 verification with formatting blocker
+  fixed in packaging commit).
 - `clean_checkout_evidence.json` — clean git-archive reproduction hashes.
 
 ## Run

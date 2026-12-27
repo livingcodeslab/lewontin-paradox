@@ -181,7 +181,7 @@ central stencil at a different step/evaluation points (§6).
 
 The component identity
 `β_total=(π_ch/π_total)β_ch+(π_co/π_total)β_co` holds to
-`1.67×10^-12` absolute residual across all 135 rows. Figures:
+`1.73×10^-12` absolute residual across all 135 rows (maximum per-scenario value in metrics). Figures:
 `analysis/molecular_origins_stage2/figures/fig_stage2_diversity_elasticity.pdf`
 (total/components/elasticities) and `fig_stage2_interval_diagnostic.pdf`
 (total target region and admissible π_co interval).
@@ -192,11 +192,9 @@ totals are `0.501054`/`0.501174`. Because reversible mutation maintains
 positive W/S diversity (`π_ch→0.218847%` direct, `0.242881%` saturating), the
 exact infinite-M conditional-Dirichlet limits are
 \[
-  \pi_{
-m co}	o 	frac12(1-\pi_{
-m ch}^{\lim})
-  =0.498906\ 	ext{(direct)},\qquad
-  0.498786\ 	ext{(saturating)},
+  \pi_{\mathrm{co}}\to \tfrac{1}{2}(1-\pi_{\mathrm{ch}}^{\lim})
+  =0.498906\ \text{(direct)},\qquad
+  0.498786\ \text{(saturating)},
 \]
 with total limits `0.501094`/`0.501214`—not `1/2` exactly, and not S fixation.
 The selected models' high plateau is an ordinary finite-allele
@@ -247,7 +245,7 @@ interval and β_total lies in `[0,0.1]`.
   diversity is already `0.6994` (neutral, `Nc=5.62×10^9`), `0.4636` (direct,
   `Nc=10^10`) and `0.4637` (saturating, `Nc=10^10`). Relative to the
   manuscript's `1.643%` observed maximum, the direct/saturating first-point
-  values are ~`28.2×` higher (neutral ~`42.6×`), not >30-fold. The diagnostic
+  values are ~`28.2×` higher (neutral ~`42.5×`), not >30-fold. The diagnostic
   is satisfied only after ordinary four-allele mutation saturation has
   compressed both components, not by a low-diversity molecular plateau.
 
@@ -275,7 +273,7 @@ It uses genuinely distinct methods and documents tolerances and discrepancies:
   from production's 5-point `h=10^-3` stencil; agreement across all 135 rows
   has max absolute error `3.48×10^-12` (tolerance `5e-8`). Exact conditional-law
   identity max error is below `2×10^-12`; component identity max residual
-  `1.67×10^-12`; interval algebra max error `9.11×10^-12`.
+  `1.73×10^-12` (or `1.67×10^-12` global recomputation in checks.py); interval algebra max error `9.11×10^-12`.
 - **Exact small-population four-allele Wright–Fisher Markov chains**
   (`stage2_small_markov_validation.tsv`): exact stationary distributions for
   `M=4,8,12`, scaled `μ=0.01`, `s=0` and `s=1`. The diffusion prediction
@@ -351,19 +349,33 @@ prompt/output hashes and inspected files are recorded in
 verbatim report is `adversarial_review_raw.md` and its summary
 `adversarial_review.md`.
 
-The reviewer returned **APPROVE** with no blocking errors. It independently
-re-derived the neutral balance, selection term, conditional-Dirichlet algebra,
-association bounds, deterministic ceiling `H_det=x(√(1+x²)-x)`, crossover scales
-(`Nc=1.78×10^6` for `Ms0=1`, `1.08×10^9` for `Mμ=1`) and high-M limits, and
-confirmed the matched-table values, contiguous ranges/departures, distinct
-checks, Lean scope and honest fresh-build/gamma blocker statements. Three
-minor non-blocking suggestions were adopted in the packaging commit: explicit
-assertions for the 2.70/2.20 departures and `β_co≥0.89` via `Nc≤10^8`, an
-exact-chain column confirming the π_co sign at matched `M`, and an explicit note
-that the high-γ regime is covered by quadrature/deterministic limits rather
-than the small-M chain. Residual limitations (one-site diffusion, no calibrated
+The first reviewer returned **APPROVE** with no blocking errors. It
+independently re-derived the neutral balance, selection term, conditional-
+Dirichlet algebra, association bounds, deterministic ceiling
+`H_det=x(√(1+x²)-x)`, crossover scales (`Nc=1.78×10^6` for `Ms0=1`,
+`1.08×10^9` for `Mμ=1`) and high-M limits, and confirmed the matched-table
+values, contiguous ranges/departures, distinct checks, Lean scope and honest
+fresh-build/gamma blocker statements. Three minor suggestions were adopted in
+the first packaging commit: explicit assertions for the departures and
+`β_co≥0.89` via `Nc≤10^8`, an exact-chain column confirming the π_co sign at
+matched `M`, and a note that the high-γ regime is covered by
+quadrature/deterministic limits rather than the small-M chain.
+
+After the independent completion auditor identified five remaining errors
+(tract formula missing `e^{-λ}`, high-M limit stated as `1/2` instead of
+`(1/2)(1-π_ch^lim)` and conditional law merely assumed, reviewer-equivalent
+elasticity stencil, grid-vs-continuous threshold and M=4 vs M=12 discrepancy,
+and unreadable log-axis `0.000` ticks), a second independent adversarial review
+(`adversarial_review_round2.md` / `adversarial_review_round2_raw.md`, recorded in
+`adversarial_review_evidence.json`) verified all five repairs and returned
+**REVISE** solely for one corrupted LaTeX control-character block in the high-M
+display formula. That block and two minor wording values were corrected in the
+packaging commit; PDF text extraction confirms the regenerated log-axis tick
+labels are distinct scientific notation (`1e-06`, `1e-04`, `1e-02`, `1e+00`),
+not `0.000`. Residual limitations (one-site diffusion, no calibrated
 linked-tract hitchhiking model, proxy calibration, discrete-WF vs diffusion
-small-M discrepancy, cached local Lean build) are stated in §8 and in the reviewer report.
+small-M discrepancy, cached local Lean build) are stated in §8 and in the
+reviewer reports.
 
 ## 10. Reproduction
 

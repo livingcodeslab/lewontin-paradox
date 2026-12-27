@@ -81,5 +81,228 @@
     "conditional-Dirichlet closure approximate; small-M exact chain discrepancies documented",
     "calibration uses bird/fish mutation mean and human u, delta, tract proxies",
     "Lean local build cached/replayed; fresh non-cached attempt timed out at 240s (1257/2130 Mathlib jobs)"
-  ]
+  ],
+  "reviews": [
+    {
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral (--no-session)",
+      "tools": "read (read-only review; no repository edits)",
+      "reviewed_commit": "6c7d849",
+      "timestamp_start_utc": "2026-12-27T22:08:38Z",
+      "timestamp_end_utc": "2026-12-27T22:10:12Z",
+      "command": "timeout 600 pi --provider lunaroute --model glm-5.3 --thinking low --print --no-session --tools read -- \"$(cat /tmp/stage2_review_prompt2.md)\"",
+      "prompt_file_hash_sha256": "f5bac04a7875f1cf9a7e505ed92a23cde3596acea788aa1bd7b921bb72f02e54",
+      "output_file": "analysis/molecular_origins_stage2/adversarial_review_raw.md",
+      "output_sha256": "d6665058dc7d21d96a0c60fcb3cd9dfb693bbdcd6ee751ffaff40fa5c85a019e",
+      "verdict": "APPROVE",
+      "blockers": [],
+      "minor_issues_addressed": [
+        "added programmatic assertions for max departure 2.70, Nc=1e6 departures and beta_co>=0.89 for selected models at Nc<=1e8",
+        "added exact small-M Markov-chain sign column exact_Q_selected_minus_neutral and assertions",
+        "added explicit note that production high-gamma regime is covered by quadrature/deterministic limits, not small-M chain"
+      ],
+      "independent_recomputations": [
+        "re-derived neutral balance, selection term, closure algebra, association bounds and H_det=x(sqrt(1+x^2)-x)",
+        "confirmed high-M limits, crossover scales Nc(Ms0=1)=1.7846e6, Nc(Mmu=1)=1.0849e9",
+        "verified Nc=1e9 totals 0.5331/0.277268/0.277442 and beta values, contiguous ranges 14/13/13 points, departures and table consistency"
+      ],
+      "inspected_file_hashes_at_reviewed_commit": [
+        {
+          "file": "docs/molecular-origins-stage2.md",
+          "sha256": "1e5500fbd759cdb73df1d0a9497d8a3ebdab47e06c7258658cfebb2d0a0169f7"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/model.py",
+          "sha256": "55b9e472ad7f90c6d7a39e2bd3fe6a6c41e834aeca47b5a96bfeb3e7d52773ff"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/run.py",
+          "sha256": "f134a9ca772978c5eab2478e5eb0864827cb575cf5461f43ea4105a9735ddeed"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/checks.py",
+          "sha256": "a8c2176b4b3e4da7ce99e60da08e4ec958958a23b55d74bc5683e60fab1c3434"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_metrics.json",
+          "sha256": "d1413a9eed2ea07f2986956917acffe7c5424ff4af6724407da2d4dc93712ea0"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_validation.json",
+          "sha256": "de72f2e4aede94967a5f800e6800c0726a44e83a7ee32cd756a227ceba75e34f"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_predictions.tsv",
+          "sha256": "353a64e60f3fc7568d03c80de86ec0a40a5471079ffc423ab1437ad616826a7b"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_summary.tsv",
+          "sha256": "887b8a463c59a28e0953ba3d3d89d5f082de94ab9371368488b154b6364c3c85"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_interval_diagnostics.tsv",
+          "sha256": "df9352a032ad601a570e4a64f09802e8cb903b94ad30318243bedc46e7e09416"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_small_markov_validation.tsv",
+          "sha256": "db71e7bf6a449ccf417ae98ecc665735052f9319185eb2c43838eb301f5a9e0b"
+        },
+        {
+          "file": "lean/src/LewontinParadox/Stage2ComponentElasticity.lean",
+          "sha256": "1799edd42dc9067aef42f676d2b6ff78c3b4c1ba1b1ba317ea4d0aecce9cf432"
+        },
+        {
+          "file": "lean/src/LewontinParadox.lean",
+          "sha256": "600787c29712ce9b897c6799243e2d92d34a03772ca851d3d16af9032cfc6f76"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/lean_build_evidence.json",
+          "sha256": "d669c0fae4d737e18369820564a13d5748c55195accf694b0c4b68a8a003e69a"
+        }
+      ],
+      "residual_limitations": [
+        "one-site diffusion with genic class selection; no calibrated linked-tract/hitchhiking model",
+        "conditional-Dirichlet closure approximate; small-M exact chain discrepancies documented",
+        "calibration uses bird/fish mutation mean and human u, delta, tract proxies",
+        "Lean local build cached/replayed; fresh non-cached attempt timed out at 240s (1257/2130 Mathlib jobs)"
+      ]
+    },
+    {
+      "label": "round-2 adversarial review after completion-auditor corrections",
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral (--no-session)",
+      "tools": "read",
+      "reviewed_commit": "0e569a4",
+      "timestamp_start_utc": "2026-12-27T22:20:21Z",
+      "timestamp_end_utc": "2026-12-27T22:23:02Z",
+      "command": "timeout 600 pi --provider lunaroute --model glm-5.3 --thinking low --print --no-session --tools read -- \"$(cat /tmp/stage2_review_prompt3.md)\"",
+      "prompt_file_hash_sha256": "77ad281ab81a5e71b4628ac37a95ea19a1a466d1422e813b88443159b617fb54",
+      "output_file": "analysis/molecular_origins_stage2/adversarial_review_round2_raw.md",
+      "output_sha256": "32ce28370fca06793489a2765f386e87b17a9c84e5b69ec8fd276839c1840945",
+      "verdict": "REVISE",
+      "blockers": [
+        "corrupted LaTeX control-character block in docs/molecular-origins-stage2.md high-M formula; fixed in packaging commit"
+      ],
+      "minor_issues": [
+        "component identity residual quote corrected to 1.73e-12 / global 1.67e-12",
+        "neutral excess ratio corrected to ~42.5x",
+        "figure tick readability verified by PyMuPDF extraction showing distinct scientific notation"
+      ],
+      "independently_verified_repaired": [
+        "exp(-lambda) in tract formula and F=0.900827",
+        "exact conditional-Dirichlet stationary law and Q=(1/2)(1-pi_ch_lim): 0.498906 direct, 0.498786 saturating",
+        "genuinely distinct independent exact-law evaluator/7-point stencil; 3.48e-12 agreement",
+        "continuous thresholds and Nc=8e9 values; max small-chain discrepancy at M=4; 28.2x first-range ratio",
+        "Lean formalization and fresh-build blocker honest; negative conclusion sound"
+      ],
+      "inspected_file_hashes_at_reviewed_commit": [
+        {
+          "file": "docs/molecular-origins-stage2.md",
+          "sha256": "bacf9f37c8140491bb3daf900e54af2da7296fc491c9431790c12cef4f8806f1"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/model.py",
+          "sha256": "b88738062cdb9d6fceed38c912b1bec36f8865e657c22208b7a593c647f04985"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/checks.py",
+          "sha256": "f72e52deed2642f6f59ae461502a64f416201cdbbb413a0651b49fe38bb3c634"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/run.py",
+          "sha256": "6eab76a4e1946fd4f3381da5d576414891e7b2914802a1b72c9759c9afcec84e"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_design.json",
+          "sha256": "c75b9d7c439d9ec80cf2a696bc4a7983cfc3d86796922f496b3a3252cab40b62"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_metrics.json",
+          "sha256": "627950db7406d0c5d83dee50b3b16e0783ae2a7d3af604c56ada4e06c5e54e94"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_validation.json",
+          "sha256": "35d5c48f9e82b3d07c7d40a66b45c2a4d0d730aea78814d10b788e747f6d4d0b"
+        },
+        {
+          "file": "analysis/molecular_origins_stage2/stage2_small_markov_validation.tsv",
+          "sha256": "6796c27f914972dbbb769625eb03eff4ea626301ca37c2a3b00387b65a36de2e"
+        },
+        {
+          "file": "lean/src/LewontinParadox/Stage2ComponentElasticity.lean",
+          "sha256": "1799edd42dc9067aef42f676d2b6ff78c3b4c1ba1b1ba317ea4d0aecce9cf432"
+        }
+      ]
+    }
+  ],
+  "review_2": {
+    "label": "round-2 adversarial review after completion-auditor corrections",
+    "reviewer_model": "lunaroute/glm-5.3",
+    "thinking_level": "low",
+    "session": "ephemeral (--no-session)",
+    "tools": "read",
+    "reviewed_commit": "0e569a4",
+    "timestamp_start_utc": "2026-12-27T22:20:21Z",
+    "timestamp_end_utc": "2026-12-27T22:23:02Z",
+    "command": "timeout 600 pi --provider lunaroute --model glm-5.3 --thinking low --print --no-session --tools read -- \"$(cat /tmp/stage2_review_prompt3.md)\"",
+    "prompt_file_hash_sha256": "77ad281ab81a5e71b4628ac37a95ea19a1a466d1422e813b88443159b617fb54",
+    "output_file": "analysis/molecular_origins_stage2/adversarial_review_round2_raw.md",
+    "output_sha256": "32ce28370fca06793489a2765f386e87b17a9c84e5b69ec8fd276839c1840945",
+    "verdict": "REVISE",
+    "blockers": [
+      "corrupted LaTeX control-character block in docs/molecular-origins-stage2.md high-M formula; fixed in packaging commit"
+    ],
+    "minor_issues": [
+      "component identity residual quote corrected to 1.73e-12 / global 1.67e-12",
+      "neutral excess ratio corrected to ~42.5x",
+      "figure tick readability verified by PyMuPDF extraction showing distinct scientific notation"
+    ],
+    "independently_verified_repaired": [
+      "exp(-lambda) in tract formula and F=0.900827",
+      "exact conditional-Dirichlet stationary law and Q=(1/2)(1-pi_ch_lim): 0.498906 direct, 0.498786 saturating",
+      "genuinely distinct independent exact-law evaluator/7-point stencil; 3.48e-12 agreement",
+      "continuous thresholds and Nc=8e9 values; max small-chain discrepancy at M=4; 28.2x first-range ratio",
+      "Lean formalization and fresh-build blocker honest; negative conclusion sound"
+    ],
+    "inspected_file_hashes_at_reviewed_commit": [
+      {
+        "file": "docs/molecular-origins-stage2.md",
+        "sha256": "bacf9f37c8140491bb3daf900e54af2da7296fc491c9431790c12cef4f8806f1"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/model.py",
+        "sha256": "b88738062cdb9d6fceed38c912b1bec36f8865e657c22208b7a593c647f04985"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/checks.py",
+        "sha256": "f72e52deed2642f6f59ae461502a64f416201cdbbb413a0651b49fe38bb3c634"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/run.py",
+        "sha256": "6eab76a4e1946fd4f3381da5d576414891e7b2914802a1b72c9759c9afcec84e"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/stage2_design.json",
+        "sha256": "c75b9d7c439d9ec80cf2a696bc4a7983cfc3d86796922f496b3a3252cab40b62"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/stage2_metrics.json",
+        "sha256": "627950db7406d0c5d83dee50b3b16e0783ae2a7d3af604c56ada4e06c5e54e94"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/stage2_validation.json",
+        "sha256": "35d5c48f9e82b3d07c7d40a66b45c2a4d0d730aea78814d10b788e747f6d4d0b"
+      },
+      {
+        "file": "analysis/molecular_origins_stage2/stage2_small_markov_validation.tsv",
+        "sha256": "6796c27f914972dbbb769625eb03eff4ea626301ca37c2a3b00387b65a36de2e"
+      },
+      {
+        "file": "lean/src/LewontinParadox/Stage2ComponentElasticity.lean",
+        "sha256": "1799edd42dc9067aef42f676d2b6ff78c3b4c1ba1b1ba317ea4d0aecce9cf432"
+      }
+    ]
+  }
 }
