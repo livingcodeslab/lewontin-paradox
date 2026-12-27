@@ -1,0 +1,62 @@
+{
+  "commit": "3ff7470",
+  "timestamp_utc": "2026-12-27T12:59:21.009483Z",
+  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/molecular_stage1_clean",
+  "run_command": "cd /tmp/molecular_stage1_clean && python3 analysis/molecular_origins_stage1/genealogy_null.py",
+  "checks_command": "cd /tmp/molecular_stage1_clean && python3 analysis/molecular_origins_stage1/checks.py",
+  "run_exit_code": 0,
+  "checks_exit_code": 0,
+  "files_compared": 8,
+  "hash_mismatches": [],
+  "file_hashes": [
+    {
+      "file": "analysis/molecular_origins_stage1/README.md",
+      "repo_sha256": "aedf4552f1e635192a59c94b1edf55688551a8e8ceaa76d66292fe5a9e5b1ad8",
+      "clean_sha256": "aedf4552f1e635192a59c94b1edf55688551a8e8ceaa76d66292fe5a9e5b1ad8",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/checks.py",
+      "repo_sha256": "41ef4885c8df348415ca51f7c2b35f6eb168677d265f041571a944e5b7432719",
+      "clean_sha256": "41ef4885c8df348415ca51f7c2b35f6eb168677d265f041571a944e5b7432719",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/genealogy_null.py",
+      "repo_sha256": "a6a9feeda32a90c4f4390b880c607c6ba0921bdb65d0d136e23425313430c55e",
+      "clean_sha256": "a6a9feeda32a90c4f4390b880c607c6ba0921bdb65d0d136e23425313430c55e",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/genealogy_null_by_species.tsv",
+      "repo_sha256": "4dcecf50042f46d12bc86409053bc46c2cdec69579a6b6e2cc6135ef33209774",
+      "clean_sha256": "4dcecf50042f46d12bc86409053bc46c2cdec69579a6b6e2cc6135ef33209774",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/genealogy_null_metrics.json",
+      "repo_sha256": "39a5e8a03797db9f533fc058b001a03c4788f642fd719e8be1ddd6ecf2c2b79c",
+      "clean_sha256": "39a5e8a03797db9f533fc058b001a03c4788f642fd719e8be1ddd6ecf2c2b79c",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/genealogy_null_summary.tsv",
+      "repo_sha256": "0f02e6840b5bcdeb0638a8be4a8ffa25da8da886b488876bd21b3686524cb4df",
+      "clean_sha256": "0f02e6840b5bcdeb0638a8be4a8ffa25da8da886b488876bd21b3686524cb4df",
+      "match": true
+    },
+    {
+      "file": "docs/molecular-origins-inventory.md",
+      "repo_sha256": "76ab4c6c763c89fbf018e7e336a8fc628a232df2ab0906e96086567c4e0b4ddd",
+      "clean_sha256": "76ab4c6c763c89fbf018e7e336a8fc628a232df2ab0906e96086567c4e0b4ddd",
+      "match": true
+    },
+    {
+      "file": "docs/molecular-origins-stage1.md",
+      "repo_sha256": "f11b9f8783fc5e0fb45b844b0b1c3dcc0f2cdea1305762d03647e952ee3831d7",
+      "clean_sha256": "f11b9f8783fc5e0fb45b844b0b1c3dcc0f2cdea1305762d03647e952ee3831d7",
+      "match": true
+    }
+  ],
+  "notes": "Clean archive contained only Git-tracked files (no .pi directory); run.py-equivalent genealogy_null.py and checks.py exited 0; all Stage 1 outputs and documents matched repository SHA-256 hashes. Checks independently verified observed histogram, Gamma closed forms by quadrature and Monte Carlo, legacy both-flanks agreement, and all summary/aggregate counts."
+}
