@@ -322,8 +322,11 @@ verified correct. The table values, maximum-suppression location, continuous
 vs grid-sweep provenance, `r_eff` asymmetry caveat and `C_link` consistency
 caveat were corrected in the packaging commit. Figure PDF tick labels were
 verified by text extraction to be distinct readable values (scientific
-notation/nonzero ticks). Residual limitations are recorded in §8 and in the
-review report.
+notation/nonzero ticks). A subsequent confirmation review
+(`adversarial_review_round2.md` / `adversarial_review_round2_raw.md`) verified
+all table corrections and caveats against the TSVs/metrics/discovery note and
+returned **APPROVE** with no remaining issues. Residual limitations are recorded
+in §8 and in the review reports.
 
 ## 10. Reproduction
 

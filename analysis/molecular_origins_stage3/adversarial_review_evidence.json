@@ -74,6 +74,65 @@
           "sha256": "ffc8be08de1e616848f171b54b9d2f6416efe04462dee0543c1dd852fbb78a9a"
         }
       ]
+    },
+    {
+      "label": "round-2 confirmation after table/caveat corrections",
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "reviewed_commit": "b1f94a8",
+      "timestamp_start_utc": "2026-12-27T23:01:01Z",
+      "timestamp_end_utc": "2026-12-27T23:01:59Z",
+      "command": "timeout 600 pi --provider lunaroute --model glm-5.3 --thinking low --print --no-session --tools read -- \"$(cat /tmp/stage3_review_prompt2.md)\"",
+      "prompt_file_hash_sha256": "f8b0157dce93b407f55e7e67dcff8de9ffd36e07f3ed8df14f3335372cf08ffa",
+      "output_file": "analysis/molecular_origins_stage3/adversarial_review_round2_raw.md",
+      "output_sha256": "00a5b780ebf162cabcbdc66186afaa120758d04882d2446005fd5c5253a34240",
+      "verdict": "APPROVE",
+      "blockers": [],
+      "verified": [
+        "required s at r=0 column matches TSV/metrics",
+        "max suppression grid location",
+        "continuous vs grid B provenance",
+        "r_eff focal-only conversion caveat",
+        "C_link algebraic-consistency caveat",
+        "figure tick-label verification noted",
+        "Lean/build/discovery consistency"
+      ],
+      "inspected_file_hashes": [
+        {
+          "file": "docs/molecular-origins-stage3.md",
+          "sha256": "1a0d300b51c78a6d8aa283957a7771fb3214d6390cb5659188e0958f1f160f0d"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/stage3_suppression_budget.tsv",
+          "sha256": "6aed2305f8e67ca1eb0529d46cfbb95362c9e81ab2c16b50940aa893567095be"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/stage3_metrics.json",
+          "sha256": "9c533f4fbd2d99d3e5c0204cefc7036ed339ddf9321191ac3c3aab21cbd577b9"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/stage3_validation.json",
+          "sha256": "42165a26bb15ef1c69b293e2b0f008b70102263e462a28ec95fd03336350b7e6"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/stage3_small_two_locus.tsv",
+          "sha256": "a57d703b884f36d75f965aa4d49e7b72a6e6eea8ea3dd76a50b73608b4caae74"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/README.md",
+          "sha256": "78fc3a1a9ca10d0fe0295663dcd30f6500654bebd8e7d2cee63cfac512025f51"
+        },
+        {
+          "file": ".pi/dialectic/runs/d-20261227T124609-d028f4ff/discoveries/stage-3.md",
+          "sha256": "78ffc84dcf8e6ca08cb0b378fbb68469964f311cd65f5c77b8481f5555df16bb"
+        },
+        {
+          "file": "lean/src/LewontinParadox/Stage3LinkageElasticity.lean",
+          "sha256": "cbd837ad21e701aa350b33b4dc05011e28bdd8f1485a79a93736cba467bd5b7f"
+        }
+      ]
     }
   ],
   "latest_reviewed_state": "uncommitted Stage 3 working tree on b4889f3",
@@ -90,5 +149,64 @@
     "proxy Stage1-2 calibration",
     "high-gamma linked regime not reached by small-M chains",
     "fresh noncached Lean build timed out at 240s"
-  ]
+  ],
+  "review_round2": {
+    "label": "round-2 confirmation after table/caveat corrections",
+    "reviewer_model": "lunaroute/glm-5.3",
+    "thinking_level": "low",
+    "session": "ephemeral",
+    "tools": "read",
+    "reviewed_commit": "b1f94a8",
+    "timestamp_start_utc": "2026-12-27T23:01:01Z",
+    "timestamp_end_utc": "2026-12-27T23:01:59Z",
+    "command": "timeout 600 pi --provider lunaroute --model glm-5.3 --thinking low --print --no-session --tools read -- \"$(cat /tmp/stage3_review_prompt2.md)\"",
+    "prompt_file_hash_sha256": "f8b0157dce93b407f55e7e67dcff8de9ffd36e07f3ed8df14f3335372cf08ffa",
+    "output_file": "analysis/molecular_origins_stage3/adversarial_review_round2_raw.md",
+    "output_sha256": "00a5b780ebf162cabcbdc66186afaa120758d04882d2446005fd5c5253a34240",
+    "verdict": "APPROVE",
+    "blockers": [],
+    "verified": [
+      "required s at r=0 column matches TSV/metrics",
+      "max suppression grid location",
+      "continuous vs grid B provenance",
+      "r_eff focal-only conversion caveat",
+      "C_link algebraic-consistency caveat",
+      "figure tick-label verification noted",
+      "Lean/build/discovery consistency"
+    ],
+    "inspected_file_hashes": [
+      {
+        "file": "docs/molecular-origins-stage3.md",
+        "sha256": "1a0d300b51c78a6d8aa283957a7771fb3214d6390cb5659188e0958f1f160f0d"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/stage3_suppression_budget.tsv",
+        "sha256": "6aed2305f8e67ca1eb0529d46cfbb95362c9e81ab2c16b50940aa893567095be"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/stage3_metrics.json",
+        "sha256": "9c533f4fbd2d99d3e5c0204cefc7036ed339ddf9321191ac3c3aab21cbd577b9"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/stage3_validation.json",
+        "sha256": "42165a26bb15ef1c69b293e2b0f008b70102263e462a28ec95fd03336350b7e6"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/stage3_small_two_locus.tsv",
+        "sha256": "a57d703b884f36d75f965aa4d49e7b72a6e6eea8ea3dd76a50b73608b4caae74"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/README.md",
+        "sha256": "78fc3a1a9ca10d0fe0295663dcd30f6500654bebd8e7d2cee63cfac512025f51"
+      },
+      {
+        "file": ".pi/dialectic/runs/d-20261227T124609-d028f4ff/discoveries/stage-3.md",
+        "sha256": "78ffc84dcf8e6ca08cb0b378fbb68469964f311cd65f5c77b8481f5555df16bb"
+      },
+      {
+        "file": "lean/src/LewontinParadox/Stage3LinkageElasticity.lean",
+        "sha256": "cbd837ad21e701aa350b33b4dc05011e28bdd8f1485a79a93736cba467bd5b7f"
+      }
+    ]
+  }
 }

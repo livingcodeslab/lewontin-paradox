@@ -16,7 +16,10 @@ Stage 2 baseline `b4889f3`.
   report assertions; writes `stage3_validation.json` and
   `stage3_small_two_locus.tsv`.
 - `plot_stage3.R`, `figures/` — R/ggplot2/theme_lewontin vector figures.
-- `stage3_design.json`, `lean_build_evidence.json`, logs and review artifacts.
+- `stage3_design.json`, `lean_build_evidence.json`, logs and review artifacts
+  (`adversarial_review.md`, `adversarial_review_round1_raw.md`,
+  `adversarial_review_round2.md`, `adversarial_review_round2_raw.md`,
+  `adversarial_review_evidence.json`).
 
 Run:
 ```sh
