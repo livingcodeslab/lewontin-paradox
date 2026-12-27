@@ -25,6 +25,10 @@ formalization evidence.
   `lean_build_stage2.log`, `lean_fresh_build_attempt.log` — validation and
   formalization evidence.
 - `figures/` — vector PDFs and PNG previews.
+- `adversarial_review.md`, `adversarial_review_raw.md`,
+  `adversarial_review_evidence.json` — independent review report and provenance
+  (APPROVE, no blockers; minor checks added in packaging commit).
+- `clean_checkout_evidence.json` — clean git-archive reproduction hashes.
 
 ## Run
 

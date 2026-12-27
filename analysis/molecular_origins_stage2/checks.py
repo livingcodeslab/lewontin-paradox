@@ -315,6 +315,14 @@ def main():
                                exact_Q=q_ex, closure_Q=Q_cl,
                                rel_Q=(Q_cl - q_ex) / q_ex if q_ex > 0 else np.nan))
     small = pd.DataFrame(small_rows)
+    # Exact-chain sign check: at matched M, positive S bias raises pi_co at small M.
+    small["exact_Q_selected_minus_neutral"] = np.nan
+    for M in sorted(small.M.unique()):
+        sub = small[small.M == M]
+        q0 = float(sub[sub.s == 0.0].exact_Q.iloc[0])
+        q1 = float(sub[sub.s == 1.0].exact_Q.iloc[0])
+        small.loc[sub.index, "exact_Q_selected_minus_neutral"] = q1 - q0
+        assert q1 > q0, (M, q0, q1)
     small.to_csv(OUT / "stage2_small_markov_validation.tsv", sep="\t", index=False, float_format="%.12g")
     assert small.rel_Q.abs().max() <= 0.03, small
     # High-population limits and crossovers.
@@ -429,6 +437,15 @@ def main():
     assert abs(met["crossovers"]["saturating"]["Nc_Ms0_1"] - 1.7846e6) <= 2e2
     assert abs(met["crossovers"]["saturating"]["Nc_Mmu_1"] - 1.0849e9) <= 2e5
     assert abs(met["crossovers"]["saturating"]["first_F_below_0.95_Nc"] - 1e6) <= 1.0
+    # Additional report assertions requested by the adversarial reviewer.
+    assert abs(row("neutral", 1e6).beta_co_distance_outside - 2.692644) <= 2e-3
+    assert abs(row("direct", 1e6).beta_co_distance_outside - 2.197168) <= 2e-3
+    assert abs(row("saturating", 1e6).beta_co_distance_outside - 2.257157) <= 2e-3
+    assert abs(pred.beta_co_distance_outside.max() - 2.699999) <= 2e-3
+    for sc in ("direct", "saturating"):
+        sub = pred[(pred.scenario == sc) & (pred.Nc <= 1e8 + 1e-6)]
+        assert float(sub.beta_pi_co.min()) >= 0.8905, (sc, sub.beta_pi_co.min())
+    assert (pred.delta_closure >= -1e-15).all()
     print("Stage 2 checks PASS")
     print(json.dumps(validation, indent=2))
 

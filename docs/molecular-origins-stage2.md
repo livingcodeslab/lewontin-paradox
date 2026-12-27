@@ -32,9 +32,13 @@ identity–class association term
 \]
 is negative. Under the conditional-Dirichlet closure with identity-blind
 copying and symmetric within-class mutation, Δ is non-negative for the
-positive S-favouring bias (`Δ=-(k/2)E[H(1-2p)]`, numerically ≥0 across the
-grid): selection **raises** π_co relative to the neutral value at the same
-`M`, while lowering π_ch. Generating a low total plateau would require
+positive S-favouring bias: write `g(p)=H(1-2p)`, which is antisymmetric
+(`g(1-p)=-g(p)`, positive below 1/2 and negative above). The positive tilt
+`e^{γp}` (`γ>0`) gives more weight to `p>1/2`, so
+`E_γ[g]=C∫_0^{1/2} g(p)f_0(p)(e^{γp}-e^{γ(1-p)})dp<0`; hence
+`Δ=-(k/2)E[H(1-2p)]>0` for positive bias and `=0` at `γ=0` (also verified
+across all 135 rows). Selection **raises** π_co relative to the neutral value
+at the same `M`, while lowering π_ch. Generating a low total plateau would require
 breaking identity–class independence (for example, asymmetric within-class
 mutation, direct within-class sequence preference, identity-dependent repair,
 or linked hitchhiking that relocates identity diversity into the disfavoured
@@ -175,7 +179,8 @@ factor decreases from 0.999991 at `Nc=10^2` to 0.900827 at high diversity
 (`F<0.95` first at `Nc=10^6`, `F<0.999` first at `Nc=1.78×10^4`); the direct
 and W/S crossover scale `M s_0=1` corresponds to `Nc=1.78×10^6`, while
 `Mμ=1` is `Nc=1.08×10^9`. Near the biologically relevant low-diversity range
-(`Nc≤10^8`), `π_co` rises with elasticity `0.89` or more, preventing a total
+(`Nc≤10^8`), `π_co` in the direct and saturating models rises with elasticity
+`0.891` or more (neutral minimum `0.803` at `10^8`), preventing a total
 plateau.
 
 ## 5. Admissible π_co elasticity interval and departures
@@ -202,9 +207,10 @@ interval and β_total lies in `[0,0.1]`.
   upper bound by `0.568` (neutral), `0.348` (direct) and `0.348`
   (saturating); at `Nc=1e8`, model β_co exceeds the upper bound by `0.786`
   (direct) and `0.786` (saturating); at `Nc=1e6` the interval itself is
-  negative while β_co≈0.998 (departure ≈2.20). The maximum absolute departure
-  across the grid is 2.70 at `Nc=10^2`, where both component elasticities are
-  ~1 and the interval is far below them.
+  negative while β_co≈0.998 (departures: neutral 2.693, direct 2.197,
+  saturating 2.257). The maximum absolute departure across the grid is 2.70 at
+  `Nc=10^2`, where both component elasticities are ~1 and the interval is far
+  below them.
 - **What satisfaction means:** at the first in-range point, total diversity is
   already `0.6994` (neutral, `Nc=5.62×10^9`), `0.4636` (direct, `Nc=10^10`)
   and `0.4637` (saturating, `Nc=10^10`) — >30-fold above the observed upper
@@ -278,7 +284,10 @@ component-elasticity identity and the affine interval-membership criterion
   suppression and bounded algebraically, but not claimed to be calibrated.
 - The conditional-Dirichlet closure is a controlled approximation; exact
   small-M Markov chains show up to 1.8% π_co discrepancy in tested scaled
-  regimes and much larger class-H diffusion error at extreme `Ms`.
+  regimes and much larger class-H diffusion error at extreme `Ms`. The
+  production high-γ regime (`γ` up to ~`10^7`) cannot be reached by exact
+  small-M Markov chains; it is covered by the independent quadrature and
+  deterministic high-M limit checks, not by the small-M chain.
 - Calibration is scenario-based: bird/fish geometric mean mutation and human
   conversion/bias proxies; `μ`, `u`, `δ` and tract mixture are not fitted
   species parameters. The Stage 1 event-weighting correction is retained.
@@ -290,7 +299,30 @@ component-elasticity identity and the affine interval-membership criterion
   of the symmetry/independence breaks in §3.3, or a demographic/linked-selection
   mechanism outside this model.
 
-## 9. Reproduction
+## 9. Independent adversarial review
+
+An independent read-only review was run with `lunaroute/glm-5.3` (low
+thinking, ephemeral no-session) against commit `6c7d849`; command, timestamps,
+prompt/output hashes and inspected files are recorded in
+`analysis/molecular_origins_stage2/adversarial_review_evidence.json`; the
+verbatim report is `adversarial_review_raw.md` and its summary
+`adversarial_review.md`.
+
+The reviewer returned **APPROVE** with no blocking errors. It independently
+re-derived the neutral balance, selection term, conditional-Dirichlet algebra,
+association bounds, deterministic ceiling `H_det=x(√(1+x²)-x)`, crossover scales
+(`Nc=1.78×10^6` for `Ms0=1`, `1.08×10^9` for `Mμ=1`) and high-M limits, and
+confirmed the matched-table values, contiguous ranges/departures, distinct
+checks, Lean scope and honest fresh-build/gamma blocker statements. Three
+minor non-blocking suggestions were adopted in the packaging commit: explicit
+assertions for the 2.70/2.20 departures and `β_co≥0.89` via `Nc≤10^8`, an
+exact-chain column confirming the π_co sign at matched `M`, and an explicit note
+that the high-γ regime is covered by quadrature/deterministic limits rather
+than the small-M chain. Residual limitations (one-site diffusion, no calibrated
+linked-tract hitchhiking model, proxy calibration, closure error, cached local
+Lean build) are stated in §8 and in the reviewer report.
+
+## 10. Reproduction
 
 ```sh
 python3 analysis/molecular_origins_stage2/run.py
