@@ -1,0 +1,87 @@
+{
+  "stage": 2,
+  "run": "d-20261227T124609-d028f4ff",
+  "base_branch": "research/plateau-dialectic-2026-12",
+  "base_commit": "0ce93ac",
+  "model": {
+    "alphabet": "A=W0, T=W1, G=S0, C=S1; W={A,T}, S={G,C}",
+    "population": "haploid Wright-Fisher diffusion with M=2*Ne gene copies",
+    "mutation": "symmetric four-allele mutation: each copy mutates to each of the other three bases at rate mu/3 per generation; class flip a=2*mu/3; within-class identity flip nu=mu/3",
+    "copying": "effective genic selection s_eff=2*u*delta*F favouring S; s_eff=0 neutral; s_eff=s0 direct bias; saturating F(pi_ch) solved self-consistently; no direct within-class preference",
+    "tract_mixture": {
+      "frequencies": [
+        0.99475,
+        0.00525
+      ],
+      "means_bp": [
+        16.9,
+        724.7
+      ],
+      "saturation_weighting": "event frequencies (not coverage-length weights); F(rho)=sum_i f_i E|D_i|/sum_i f_i rho len_i with lambda_i=rho len_i and E|D|=lambda*(I0+I1)"
+    },
+    "neutral_reference": "exact four-allele diffusion moments: pi_ch=4Mmu/(3+8Mmu), pi_co=2Mmu/(3+8Mmu), total=6Mmu/(3+8Mmu)",
+    "pi_co_derivation": "exact stationary Q balance Q*(1/M+8mu/3)=2mu/3+4*s_eff*Delta with Delta=E[(1-p)q_S-p q_W]; conditional-Dirichlet closure (independent Beta(2Mmu/3,2Mmu/3) within classes) gives Delta=-(k/2)E[H(1-2p)], Q=[2mu/3-2s_eff*k*E[H(1-2p)]]/(1/M+8mu/3), k=beta/[2(2beta+1)]",
+    "association_bounds": "Delta_min=-E[p(1-p)^2]/4, Delta_max=E[(1-p)p^2]/4, giving exact algebraic bounds on Q for arbitrary identity-class association",
+    "calibration": {
+      "mu": 4.608702686559481e-09,
+      "u": 7.87e-06,
+      "delta": 0.178,
+      "s0": 2.8017199999999995e-06,
+      "notes": "bird/fish geometric mean mutation calibration and human conversion/bias proxies from Stage 1; scenario inputs, not fitted species estimates"
+    },
+    "population_mapping": {
+      "Ne_over_Nc": 0.1,
+      "M_definition": "M=2*Ne=0.2*Nc",
+      "note": "proportional mapping cannot impose a shallow total-diversity slope by construction"
+    }
+  },
+  "grid": {
+    "Nc_min": 100.0,
+    "Nc_max": 10000000000000.0,
+    "n_points": 45,
+    "spacing": "log10 quarter-decade (45 points)"
+  },
+  "scenarios": [
+    "neutral",
+    "direct",
+    "saturating"
+  ],
+  "elasticities": {
+    "definition": "d log pi / d log Nc = d log pi / d log M (proportional mapping)",
+    "method": "five-point central difference on continuous model in log Nc with h=1e-3",
+    "component_identity": "beta_total=(pi_ch/pi_total)beta_ch+(pi_co/pi_total)beta_co"
+  },
+  "interval_diagnostic": {
+    "target_total_elasticity": [
+      0.0,
+      0.1
+    ],
+    "admissible_beta_co_formula": "[(0-f_ch*beta_ch)/f_co, (0.1-f_ch*beta_ch)/f_co] with f_co=1-f_ch",
+    "interpretation": "algebraic diagnostic, not an empirical confidence interval"
+  },
+  "independent_checks": [
+    "exact neutral analytic recovery",
+    "scipy hyp1f1 independent Kummer moments",
+    "endpoint-stabilised mpmath quadrature for high gamma",
+    "direct Poisson-binomial and mpmath Bessel saturation evaluation",
+    "Richardson 3-point continuous derivative and component identity",
+    "exact finite-M four-allele WF Markov chain for M=4,8,12",
+    "high-M deterministic and saturated limits"
+  ],
+  "lean": {
+    "module": "lean/src/LewontinParadox/Stage2ComponentElasticity.lean",
+    "theorems": [
+      "component_elasticity_share",
+      "component_elasticity_identity",
+      "interval_membership_iff",
+      "admissible_interval_sound"
+    ],
+    "local_build": "lake build completed 2122 jobs",
+    "fresh_build_attempt": "timed out after 240s while compiling Mathlib from source; see lean_fresh_build_attempt.log"
+  },
+  "figures": [
+    "analysis/molecular_origins_stage2/figures/fig_stage2_diversity_elasticity.pdf",
+    "analysis/molecular_origins_stage2/figures/fig_stage2_interval_diagnostic.pdf"
+  ],
+  "created_utc": "2026-12-27T18:01:03.136286Z"
+}

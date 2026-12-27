@@ -1,0 +1,40 @@
+# Stage 2 molecular-origins analysis: four-nucleotide finite-population model
+
+This directory contains the Stage 2 model, matched scenario comparisons,
+component-elasticity interval diagnostics, figures, independent checks and
+formalization evidence.
+
+## Files
+
+- `model.py` — four-nucleotide class/identity diffusion model, exact stationary
+  class moments, conditional-Dirichlet closure for GC-conserving diversity, exact
+  identity-class association bounds, Stage 1 event-weighted tract saturation, and
+  converged five-point log-census derivatives.
+- `run.py` — generates `stage2_predictions.tsv` (135 rows: 3 scenarios × 45 census
+  points), `stage2_summary.tsv`, `stage2_interval_diagnostics.tsv` and
+  `stage2_metrics.json`.
+- `checks.py` — independent verification: exact neutral recovery, independent
+  SciPy/quadrature moments, direct Poisson-binomial/Bessel saturation, independent
+  Richardson derivatives and component identity, interval algebra, exact
+  finite-M four-allele Wright–Fisher Markov chains, high-population limits and
+  programmatic report assertions. Writes `stage2_validation.json`.
+- `plot_stage2.R` — R/ggplot2 vector figures using `analysis/theme_lewontin.R`.
+- `stage2_design.json` — explicit model, calibration, mapping and diagnostic
+  specification.
+- `stage2_validation.json`, `stage2_small_markov_validation.tsv`,
+  `lean_build_stage2.log`, `lean_fresh_build_attempt.log` — validation and
+  formalization evidence.
+- `figures/` — vector PDFs and PNG previews.
+
+## Run
+
+```sh
+python3 analysis/molecular_origins_stage2/run.py
+python3 analysis/molecular_origins_stage2/checks.py
+Rscript analysis/molecular_origins_stage2/plot_stage2.R
+```
+
+The proportional mapping is Ne = 0.1 Nc, M = 0.2 Nc; it cannot impose a shallow
+total-diversity slope by construction. The admissible `pi_co` elasticity interval
+is an algebraic diagnostic for a total-elasticity target of [0, 0.1], not an
+empirical confidence interval.

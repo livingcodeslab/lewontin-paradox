@@ -29,3 +29,5 @@ import LewontinParadox.PassengerEquilibrium
 import LewontinParadox.TwoLocusCoalescence
 import LewontinParadox.ParentalBounds
 import LewontinParadox.PassengerCM
+
+import LewontinParadox.Stage2ComponentElasticity

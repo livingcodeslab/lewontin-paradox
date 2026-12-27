@@ -1,0 +1,19 @@
+{
+  "local_build": {
+    "command": "cd lean && lake build",
+    "exit_code": 0,
+    "jobs_completed": 2122,
+    "log": "analysis/molecular_origins_stage2/lean_build_stage2.log",
+    "log_sha256": "1b89ea45fe5aee5cc98b79b1ba9525507e6764dab509c4b6f883ebd6f07d6bfc",
+    "note": "local build used prebuilt/replayed Mathlib jobs; Stage2ComponentElasticity built successfully"
+  },
+  "fresh_non_cached_attempt": {
+    "timestamp_start_utc": "2026-12-27T17:53:42Z",
+    "timestamp_end_utc": "2026-12-27T17:57:42Z",
+    "command": "tar --exclude=./.lake -cf - -C lean . | tar -xf - -C /tmp/lean_fresh_stage2 && cd /tmp/lean_fresh_stage2 && timeout 240 lake build",
+    "exit_code": 124,
+    "blocker": "fresh checkout had no prebuilt Mathlib oleans; lake began compiling Mathlib from source and reached target 1257/2130 before the 240s timeout; full non-cached build remains environment/time-limited",
+    "log": "analysis/molecular_origins_stage2/lean_fresh_build_attempt.log",
+    "log_sha256": "3e54ccf95c3fd7d298fcc9d5618b1512b48e114dccb55c42f8178c9dae89d175"
+  }
+}
