@@ -81,11 +81,16 @@ made: this is a neutral-opportunity reference.
 `finite_population.py` is a transparent scenario prototype, not a fitted
 mechanistic model. It evaluates the stationary W/S class diffusion with
 symmetric class mutation \(a=2\mu/3\) and effective selection
-\(s_{\rm eff}=2u\delta F\), the exact neutral two-state within-class identity
-heterozygosity, and the neutral four-allele limit check
-\(\pi_0=6M\mu/(3+8M\mu)\). It compares high/low \(N_e/N_c\) mappings,
-direct and random-phase-saturated gBGC, and an illustrative demographic
-mapping \(N_e=10^6(N_c/10^7)^{0.116768}\). `checks.py` independently validates
-its outputs against the confluent-hypergeometric analytic class
-heterozygosity, independent root solves, direct Poisson-binomial saturation
-sums, central-difference elasticities and exact summary projections.
+\(s_{\rm eff}=2u\delta F\) via exact Kummer ratios in 50-digit mpmath, the
+exact neutral two-state within-class identity heterozygosity, and the neutral
+four-allele limit check \(\pi_0=6M\mu/(3+8M\mu)\). For random-phase
+saturation, \(F(\rho)=\sum_i f_i E|D_{\lambda_i}|/\sum_i f_i\lambda_i\)
+uses event frequencies \(f_i\) and \(\lambda_i=\rho m_i\); coverage-length
+weights are reserved for the spatial reach kernel \(K(d)\). It compares
+high/low \(N_e/N_c\) mappings, direct and random-phase-saturated gBGC, and an
+illustrative demographic mapping \(N_e=10^6(N_c/10^7)^{0.116768}\).
+`checks.py` independently validates all 303 stored rows with high-precision
+Kummer ratios (plus scipy hyp1f1 in its safe range), checks exact neutral
+four-allele limits, exact Kummer/direct Poisson-binomial event-weighted
+saturation sums and fixed points, central-difference elasticities, and exact
+summary projections.

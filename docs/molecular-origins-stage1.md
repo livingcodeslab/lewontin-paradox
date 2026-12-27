@@ -16,21 +16,25 @@ results, paper-level proofs awaiting formalization, numerical/empirical
 results, calibration assumptions, invalidated results, open questions and
 manuscript-integration targets. Key conclusions from the audit:
 
-- The single-site W/S bound and the transmission-martingale / marginal-
-  coalescent invariance are established and Lean-checked. The old
-  conversion-homogenization ceiling \(\pi=\mu/(cL)\) is refuted.
+- The single-site W/S bound and the transmission-martingale algebra are
+  established and Lean-checked. Marginal-coalescent invariance at one site is
+  a standard analytic result (Kingman coalescent); `Coalescent.lean` imports
+  \(E[T_{\rm MRCA}]=2N_e\) as a definition/analytic hypothesis and verifies its
+  algebraic consequences, rather than formalizing the coalescent process; the
+  supplement distinguishes this assumption. The old conversion-homogenization
+  ceiling \(\pi=\mu/(cL)\) is refuted.
 - Linked-passenger and whole-tract calculations are established in Lean and
   paper analyses; sparse calibrated effects are far smaller than required for
   the survey compression.
 - The four-base hidden-identity obstruction and finite-population plateaus are
   not yet fully formalized; exact saturation asymptotics and
   sequence-dependent stationary laws are major open frontiers.
-- The Lean guard passes (`no sorry/admit/axiom`) and a full `lake build` in
-  `lean/` completed successfully during Stage 1 (2,121 jobs, Lean
-  `v4.32.0-rc1`, exit code 0; evidence and log hash in
-  `analysis/molecular_origins_stage1/operational_evidence.json` and
-  `lean_build.log`). Only unused-variable linter warnings were emitted; no
-  build errors. See inventory §B.
+- The Lean guard passes (`no sorry/admit/axiom`) and a local `lake build`
+  completed (2,121 jobs, Lean `v4.32.0-rc1`, exit code 0; evidence and log
+  hash in `analysis/molecular_origins_stage1/operational_evidence.json` and
+  `lean_build.log`). This used prebuilt/replayed Mathlib jobs, so it is a
+  cached local build rather than fresh-checkout formal verification; only
+  unused-variable linter warnings were emitted. See inventory §B.
 - Prior Stage 1–4 dialectic work was audited and preserved; invalidated
   corrections and local WIP branches are listed in the inventory.
 
@@ -149,110 +153,136 @@ estimates of transmission bias.
 
 ## 3. Finite-population prototype across biologically accessible census sizes
 
-The occupancy analysis above conditions on observed \\(\pi_{\rm ch}\\) and therefore
+The occupancy analysis above conditions on observed \(\pi_{\rm ch}\) and therefore
 does not by itself predict diversity as a function of population size. To address
 that requirement we added `analysis/molecular_origins_stage1/finite_population.py`,
 a deliberately transparent mean-field/diffusion prototype on a 45-point
-log-spaced census grid \\(N_c=10^2\text{--}10^{13}\\) (303 retained rows with
-\\(M\ge2\\) gene copies; outputs `finite_population_predictions.tsv`,
+log-spaced census grid \(N_c=10^2\text{--}10^{13}\) (303 retained rows with
+\(M\ge2\) gene copies; outputs `finite_population_predictions.tsv`,
 `finite_population_summary.tsv`, `finite_population_metrics.json`).
 
 ### 3.1 Model and parameterisation
 
-For gene-copy number \\(M=2N_e\\), the W/S class frequency \\(p\\) evolves under
-symmetric class mutation \\(a=2\mu/3\\) and effective genic selection
-\\(s_{\rm eff}=2u\delta F\\) (favouring S), with stationary diffusion density on
-\\([0,1]\\)
+For gene-copy number \(M=2N_e\), the W/S class frequency \(p\) evolves under
+symmetric class mutation \(a=2\mu/3\) and effective genic selection
+\(s_{\rm eff}=2u\delta F\) (favouring S), with stationary diffusion density on
+\([0,1]\)
 \[
   f(p)\propto p^{\alpha-1}(1-p)^{\alpha-1}e^{\gamma p},\qquad
   \alpha=2Ma,\quad \gamma=2Ms_{\rm eff}.
 \]
-The W/S mismatch prediction is \\(\pi_{\rm ch}=E[2p(1-p)]\\). The GC-conserving
-component uses the exact neutral two-state identity heterozygosity
-\\(H_{\rm id}(M,\nu)=2a_0M/[1+4a_0(M-1)]\\), \\(a_0=\nu(1-\nu)\\),
-\\(\nu=\mu/3\\), multiplied by the same-class pair probability
-\\((1-\pi_{\rm ch})\\):
+The exact stationary W/S mismatch is evaluated by the confluent-hypergeometric
+ratio
+\[
+  \pi_{\rm ch}=\frac{\alpha}{2\alpha+1}
+  \frac{{}_1F_1(\alpha+1;2\alpha+2;\gamma)}
+       {{}_1F_1(\alpha;2\alpha;\gamma)}
+\]
+in 50-digit `mpmath` across the whole grid (no quadrature endpoint approximation
+or deterministic-root switch; the \(\gamma=0\) limit is \(\alpha/(2\alpha+1)\)).
+The GC-conserving component uses the exact neutral two-state identity
+heterozygosity \(H_{\rm id}(M,\nu)=2a_0M/[1+4a_0(M-1)]\),
+\(a_0=\nu(1-\nu)\), \(\nu=\mu/3\), multiplied by the same-class pair probability
+\((1-\pi_{\rm ch})\):
 \[
   \pi_{\rm co}=(1-\pi_{\rm ch})H_{\rm id}(M_{\rm eff},\mu/3).
 \]
 Under neutrality this decomposition reproduces the exact symmetric four-allele
-expectation \\(\pi_0(M)=6M\mu/(3+8M\mu)\\) up to the \(O(\nu)\) analytic approximation error (maximum
-relative error \\(1.54\times10^{-9}\\) across the grid). For the random-phase
-collective-saturation scenario, \\(F=E|D|/E[m]\\) is evaluated from the
-`human_2comp` tract mixture and \\(s_{\rm eff}=s_0F\\) is solved
-self-consistently, with the extra phase-decay hazard
-\\(\kappa=(2u\delta K_{20})^2/4=3.47\times10^{-13}\\) acting as
-\\(M_{\rm eff}=M/(1+\kappa)\\).
-Here \(K_{20}\) is the tract-coverage kernel at an illustrative 20 bp
-linked-mismatch separation; this is a scenario sensitivity parameter, not a
-fitted conversion rate, and the resulting hazard is numerically negligible at
-human-calibrated parameters. Parameters are illustrative scenario inputs,
-not fitted species estimates: bird/fish mutation calibration
-\\(\mu=4.608702686559481\times10^{-9}\\) (Stage 1 neutral calibration table),
-human conversion coverage \\(u=7.87\times10^{-6}\\), and GC bias
-\\(\delta=0.178\\) (`s_0=2uδ=2.80172×10^{-6}`).
+expectation \(\pi_0(M)=6M\mu/(3+8M\mu)\) up to the \(O(\nu)\) analytic
+approximation error (maximum relative error \(1.54\times10^{-9}\) across the
+grid). For the random-phase collective-saturation scenario, the event-weighted
+tract mixture has frequencies \(f=(0.99475,0.00525)\) and component mean lengths
+\(m=(16.9,724.7)\) bp; with \(\lambda_i=\rho m_i\) and
+\(m\sim\mathrm{Poisson}(\lambda_i)\),
+\[
+  F(\rho)=\frac{\sum_i f_i\,E|D_{\lambda_i}|}{\sum_i f_i\lambda_i},
+  \qquad \rho=\pi_{\rm ch},
+\]
+and \(s_{\rm eff}=s_0F(\pi_{\rm ch})\) is solved self-consistently. The long
+component represents 18.46% of covered bases; using coverage-length weights
+\(w_i=f_im_i/\sum_jf_jm_j\) in a second length multiplication would wrongly give
+it a 90.66% effective weight, so coverage weights are used only in the spatial
+reach kernel \(K(d)\), not in \(F\). The extra phase-decay hazard
+\(\kappa=(2u\delta K_{20})^2/4=3.47\times10^{-13}\) acts as
+\(M_{\rm eff}=M/(1+\kappa)\); here \(K_{20}\) is the tract-coverage kernel at an
+illustrative 20 bp linked-mismatch separation and the hazard is numerically
+negligible at human-calibrated parameters. Parameters are illustrative scenario
+inputs, not fitted species estimates: bird/fish mutation calibration
+\(\mu=4.608702686559481\times10^{-9}\) (Stage 1 neutral calibration table),
+human conversion coverage \(u=7.87\times10^{-6}\), and GC bias
+\(\delta=0.178\) (`s_0=2uδ=2.80172×10^{-6}`, `a=2μ/3`).
 
-Scenarios are: neutral with \\(N_e/N_c=0.1\\) or \\(0.001\\); direct gBGC with
-\\(F=1\\) and either \\(N_e/N_c\\); random-phase-saturated gBGC with the same two
+Scenarios are: neutral with \(N_e/N_c=0.1\) or \(0.001\); direct gBGC with
+\(F=1\) and either \(N_e/N_c\); random-phase-saturated gBGC with the same two
 mappings; and an illustrative demographic-deceleration competitor
-\\(N_e=10^6(N_c/10^7)^{0.116768}\\) with neutral within-class evolution. All
+\(N_e=10^6(N_c/10^7)^{0.116768}\) with neutral within-class evolution. All
 scenarios use the same mutation calibration and the same four-allele identity
 physics so that differences are attributable to copying or demography.
 
 ### 3.2 Representative predictions and elasticities
 
-| scenario | census | \\(N_e\\) | \\(\pi_{\rm ch}\\) | \\(\pi_{\rm co}\\) | \\(\pi_{\rm total}\\) | \\(\beta_{\rm total}\\) vs \\(M\\) | F |
+| scenario | census | \(N_e\) | \(\pi_{\rm ch}\) | \(\pi_{\rm co}\) | \(\pi_{\rm total}\) | \(\beta_{\rm total}\) vs \(M\) | F |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| neutral (high ratio) | \\(10^2\\) | 10 | \\(1.23\times10^{-7}\\) | \\(6.14\times10^{-8}\\) | \\(1.84\times10^{-7}\\) | 1.000 | 1 |
-| neutral (high ratio) | \\(10^6\\) | \\(10^5\\) | 0.001226 | 0.000613 | 0.001839 | 0.997 | 1 |
-| neutral (high ratio) | \\(10^9\\) | \\(10^8\\) | 0.355407 | 0.177703 | 0.533110 | 0.294 | 1 |
-| direct gBGC (high ratio) | \\(10^6\\) | \\(10^5\\) | 0.001112 | 0.000613 | 0.001725 | 0.867 | 1 |
-| direct gBGC (high ratio) | \\(10^9\\) | \\(10^8\\) | 0.002188 | 0.275080 | 0.277268 | 0.446 | 1 |
-| saturated gBGC (high ratio) | \\(10^9\\) | \\(10^8\\) | 0.004669 | 0.274396 | 0.279065 | 0.442 | 0.468 |
-| direct gBGC (low ratio) | \\(10^9\\) | \\(10^6\\) | 0.002188 | 0.006057 | 0.008245 | 0.721 | 1 |
-| saturated gBGC (low ratio) | \\(10^9\\) | \\(10^6\\) | 0.004583 | 0.006043 | 0.010625 | 0.625 | 0.471 |
+| neutral (high ratio) | \(10^2\) | 10 | \(1.23\times10^{-7}\) | \(6.14\times10^{-8}\) | \(1.84\times10^{-7}\) | 1.000 | 1 |
+| neutral (high ratio) | \(10^6\) | \(10^5\) | 0.001226 | 0.000613 | 0.001839 | 0.997 | 1 |
+| neutral (high ratio) | \(10^9\) | \(10^8\) | 0.355407 | 0.177703 | 0.533110 | 0.294 | 1 |
+| direct gBGC (high ratio) | \(10^6\) | \(10^5\) | 0.001112 | 0.000613 | 0.001725 | 0.867 | 1 |
+| direct gBGC (high ratio) | \(10^9\) | \(10^8\) | 0.002188 | 0.275080 | 0.277268 | 0.446 | 1 |
+| saturated gBGC (high ratio) | \(10^9\) | \(10^8\) | 0.002429 | 0.275013 | 0.277442 | 0.446 | 0.901 |
+| direct gBGC (low ratio) | \(10^9\) | \(10^6\) | 0.002188 | 0.006057 | 0.008245 | 0.721 | 1 |
+| saturated gBGC (low ratio) | \(10^9\) | \(10^6\) | 0.002428 | 0.006056 | 0.008483 | 0.703 | 0.901 |
 | demographic competitor | \(10^9\) | \(1.71\times10^6\) | 0.020192 | 0.010096 | 0.030288 | 0.960 (vs M; 0.112 vs \(N_c\)) | 1 |
 
 The main finite-population result is a **component-specific plateau** rather
 than a total-diversity plateau under the calibrated parameters. Direct gBGC
-drives \\(\pi_{\rm ch}\\) toward its mutation–selection ceiling
-\\(\approx 2u\delta\\) scaling (0.2188% at the human midpoint; 0.4669% when
-random-phase saturation weakens \\(s_{\rm eff}\\) by \\(F\approx0.47\\) at high
-diversity). However, the GC-conserving identity component keeps growing in the
-biologically accessible range and dominates the total once \\(N_e\\) exceeds
-roughly \\(10^5\text{--}10^6\\). The total log-slope remains positive: over the
-grid \\(\beta_{\rm total}(M)\\) ranges from 1.003 to
-\\(1.095\times10^{-4}\\) for direct high-ratio gBGC and from 1.003 to
-\\(1.090\times10^{-4}\\) for saturated high-ratio gBGC, with the tiny lower values
+drives \(\pi_{\rm ch}\) toward the mutation-to-drive ratio
+\(2a/s_0=2\mu/(3u\delta)\): 0.2188% at the human midpoint (0.218846% in the
+large-\(M\) direct-high calculation). Random-phase saturation weakens
+\(s_{\rm eff}\) by \(F\approx0.901\) at high diversity, raising the W/S ceiling
+to 0.242881%—not 0.4669%, which resulted from the previously doubled tract
+length weighting. However, the GC-conserving identity component keeps growing
+in the biologically accessible range and dominates the total once \(N_e\)
+exceeds roughly \(10^5\text{--}10^6\). The total log-slope remains positive: over
+the grid \(\beta_{\rm total}(M)\) ranges from 1.000 to
+\(1.095\times10^{-4}\) for direct high-ratio gBGC and from 1.000 to
+\(1.090\times10^{-4}\) for saturated high-ratio gBGC, with the tiny lower values
 occurring only when recurrent four-allele mutation drives the total toward its
-finite-allele ceiling at astronomically large \\(M\\). At \\(N_c=10^9\\) the
-high-ratio direct scenario still has \\(\beta_{\rm total}=0.446\\), not a
-shallow observed-scale slope. Random-phase sequence-dependent saturation alone
-therefore does not flatten total diversity at human-calibrated parameters.
-The illustrative demographic competitor produces
-\\(\beta_{\rm total}(N_c)=0.1043\text{--}0.1160\\) across \\(N_c=10^2\text{--}10^{13}\\),
-matching the shallow slope scale without any molecular copying effect. Its
-exponent 0.116768 is chosen to coincide with the survey slope, so this slope
-agreement is by construction and is not independent evidence for or against
-molecular mechanisms; it is an explicit reminder that elasticity alone cannot
-discriminate the explanations.
+finite-allele ceiling at astronomically large \(M\). At \(N_c=10^9\) the
+high-ratio direct and saturated scenarios both still have
+\(\beta_{\rm total}=0.446\), not a shallow observed-scale slope. At the smallest
+population \(M=2\), direct gBGC gives
+\(\pi_{\rm ch}=1.228987\times10^{-8}\) and \(\beta_{\rm total}=1.000\), as
+expected in the low-mutation limit; the earlier Gauss-Jacobi prototype's
+spurious 28% W/S error and 1.400 elasticity are fixed by exact Kummer
+evaluation. Random-phase sequence-dependent saturation alone therefore does not
+flatten total diversity at human-calibrated parameters. The illustrative
+demographic competitor produces
+\(\beta_{\rm total}(N_c)=0.1043\text{--}0.1160\) across
+\(N_c=10^2\text{--}10^{13}\), matching the shallow slope scale without any
+molecular copying effect. Its exponent 0.116768 is chosen to coincide with the
+survey slope, so this slope agreement is by construction and is not independent
+evidence for or against molecular mechanisms; it is an explicit reminder that
+elasticity alone cannot discriminate the explanations.
 
 ### 3.3 Checks and interpretation
 
-`checks.py` independently verifies the finite-M output: class heterozygosity
-against the confluent-hypergeometric analytic expression for moderate selection
-(maximum error \(2.02\times10^{-9}\)); high-selection rows against an
-independent root solve and through the \(M=10^9\) regime via high-precision
-`mpmath` Kummer ratios (maximum error \(7.62\times10^{-10}\)); root-switch
-continuity (\(7.62\times10^{-10}\)); exact neutral four-allele limits
-(maximum relative error \(1.54\times10^{-9}\)); the identity decomposition;
-independent tract-kernel and Poisson-binomial saturation sums (maximum error
-\(5.4\times10^{-13}\)); local elasticities against direct central differences
-(maximum error \(6.7\times10^{-11}\)); and all summary/metrics projections.
-The model is a first-stage diffusion/coalescent prototype: it assumes additive W/S selection, independent
-within-class identity mixing, no recombination within tracts, a single
-constant-size genealogy and no demographic age structure. Its predictions are
-scenario-relative and should not be reported as a fitted explanation of the
+`checks.py` independently evaluates every one of the 303 stored rows with a
+60-digit Kummer ratio (maximum relative error \(5.4\times10^{-12}\)) and 227
+rows additionally with `scipy.special.hyp1f1` (maximum relative error
+\(5.4\times10^{-12}\)); it includes explicit regressions for the
+\(M=2,\gamma\approx1.12\times10^{-5}\) row (exact W/S value and total elasticity
+1.000). It also verifies exact neutral four-allele limits (maximum relative
+error \(1.54\times10^{-9}\)), the identity decomposition, event-frequency
+Poisson-binomial saturation sums (maximum error \(5.3\times10^{-13}\)) and
+self-consistent fixed points (maximum relative error \(3.9\times10^{-12}\)),
+the corrected long-component base share (18.455%), coverage-kernel \(K_{20}\)
+and \(\kappa\), local elasticities against direct central differences (maximum
+error \(6.7\times10^{-11}\)), demographic slopes (maximum error
+\(9.4\times10^{-12}\)), and all summary/metrics projections. The model is a
+first-stage diffusion/coalescent prototype: it assumes additive W/S selection,
+independent within-class identity mixing, no recombination within tracts, a
+single constant-size genealogy and no demographic age structure. Its predictions
+are scenario-relative and should not be reported as a fitted explanation of the
 vertebrate survey.
 
 ## 4. Independent review and competing-team checks

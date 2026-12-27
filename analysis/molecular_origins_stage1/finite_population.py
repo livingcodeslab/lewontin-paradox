@@ -6,7 +6,8 @@ calculation, not a claim of a completed finite-population theory:
 
 * W/S class frequency p evolves under symmetric mutation a=2*mu/3 and genic
   selection s_eff=2*u*delta*F, where F is 1 (direct) or the random-phase
-  collective saturation factor E|D|/E[m] for the empirical tract mixture.
+  collective saturation factor E|D|/E[m] for the empirical tract mixture
+  (event frequencies, not coverage-length-biased weights).
   Stationary density on [0,1] is proportional to
       p^(alpha-1) (1-p)^(alpha-1) exp(gamma p),
   alpha=2 M a, gamma=2 M s_eff, for M gene copies.  E[2p(1-p)] is the W/S
@@ -34,7 +35,8 @@ import math
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from scipy.special import roots_jacobi, ive
+import mpmath as mp
+from scipy.special import ive
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
@@ -66,37 +68,38 @@ def e_abs_D_poisson(lam):
 
 
 def saturation_factor(rho):
-    """F(rho)=E|D|/E[m] for coverage-weighted tract mixture, m~Poisson(rho*mean_len)."""
+    """F(rho)=E|D|/E[m] under event-frequency tract mixture and Poisson(mean_len) m.
+
+    A random conversion event chooses component i with frequency f_i and has
+    m~Poisson(rho*len_i); E[m]=rho*sum_i f_i len_i.  Coverage-length weights
+    w_i=f_i len_i/sum(f len) belong in the spatial reach kernel K(d), not here.
+    """
     rho = float(rho)
     if rho <= 0:
         return 1.0
-    w = TRACT_FREQ * TRACT_LEN
-    w = w / w.sum()
     lam = rho * TRACT_LEN
-    num = float(np.sum(w * e_abs_D_poisson(lam)))
-    den = float(np.sum(w * lam))
+    num = float(np.sum(TRACT_FREQ * e_abs_D_poisson(lam)))
+    den = float(np.sum(TRACT_FREQ * lam))
     return num / den if den > 0 else 1.0
 
 
 def class_heterozygosity(M, s_eff):
-    """Stationary E[2p(1-p)] for the W/S class diffusion approximation."""
+    """Exact stationary E[2p(1-p)] for the W/S class diffusion approximation.
+
+    For density p^(alpha-1)(1-p)^(alpha-1) exp(gamma p), integration gives
+    H = alpha/(2 alpha+1) * M(alpha+1; 2 alpha+2; gamma)/M(alpha; 2 alpha; gamma).
+    High-precision mpmath evaluation is used across the whole range to avoid
+    endpoint-singular quadrature errors at small alpha and overflow at large gamma.
+    """
     alpha = float(2.0 * M * A_CLASS)
     gamma = float(2.0 * M * s_eff)
-    if gamma <= 1e-14:
+    if gamma == 0.0:
         return alpha / (2.0 * alpha + 1.0)
-    # For M >= 1e9 the finite-M diffusion correction is below 1e-9; use the
-    # deterministic mutation-selection root to avoid endpoint underflow.
-    if M >= 1e9:
-        p = ((s_eff - 2.0 * A_CLASS) + math.sqrt(s_eff * s_eff + 4.0 * A_CLASS * A_CLASS)) / (2.0 * s_eff)
-        return float(2.0 * p * (1.0 - p))
-    # Gauss-Jacobi quadrature for weight p^(alpha-1)(1-p)^(alpha-1), with the
-    # exponential factor scaled by exp(gamma(p-1)) to avoid overflow.
-    x, w = roots_jacobi(600, alpha - 1.0, alpha - 1.0)
-    p = (x + 1.0) / 2.0
-    logw = np.log(w) + gamma * (p - 1.0)
-    logw -= logw.max()
-    ww = np.exp(logw)
-    return float(np.sum(ww * 2.0 * p * (1.0 - p)) / np.sum(ww))
+    with mp.workdps(50):
+        al = mp.mpf(alpha)
+        ga = mp.mpf(gamma)
+        ratio = mp.hyp1f1(al + 1, 2 * al + 2, ga) / mp.hyp1f1(al, 2 * al, ga)
+        return float(al / (2 * al + 1) * ratio)
 
 
 def saturated_class(M):
@@ -235,7 +238,7 @@ def main():
         saturated_high_beta_total_M_max=float(df.loc[df.scenario == "gbgc_saturated_high", "beta_pi_total_M"].max()),
         demographic_beta_total_Nc_min=float(df.loc[df.scenario == "demographic_deceleration", "beta_pi_total_Nc"].min()),
         demographic_beta_total_Nc_max=float(df.loc[df.scenario == "demographic_deceleration", "beta_pi_total_Nc"].max()),
-        basis="finite-M diffusion approximation for W/S class + neutral within-class two-state identity coalescent, calibrated to the exact symmetric four-allele neutral limit; illustrative scenario parameters; not a fitted mechanistic model",
+        basis="finite-M diffusion approximation with exact Kummer stationary class heterozygosity + neutral within-class two-state identity coalescent, calibrated to the exact symmetric four-allele neutral limit; event-frequency tract saturation weighting; illustrative scenario parameters; not a fitted mechanistic model",
     )
     (OUT / "finite_population_metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
     print(json.dumps(metrics, indent=2))

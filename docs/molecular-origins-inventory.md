@@ -31,9 +31,14 @@ changes.
    marginal coalescent at one site is invariant to conversion, so
    \(E[\pi]=4N_e\mu\) is independent of conversion rate. The old
    \(\pi=\mu/(cL)\) balance matches neutrality only on the measure-zero
-   relation \(cLN_e=1/4\). (`docs/passenger-c-m.md`, `docs/plateau-synthesis.md`,
-   `L/Transmission.lean`, `L/Coalescent.lean`, `L/DocumentModel.lean`,
-   `L/Refutation.lean`, `L/Drift.lean`.)
+   relation \(cLN_e=1/4\). Scope of Lean: `Transmission.lean`,
+   `DocumentModel.lean`, `Refutation.lean` and `Drift.lean` check the
+   transmission-martingale algebra; `Coalescent.lean` defines/imports
+   \(E[T_{\rm MRCA}]=2N_e\) as the Kingman mean and verifies its algebraic
+   consequences (`E[π]=4N_eμ` and c-independence), not the coalescent process
+   itself. The supplement distinguishes this imported assumption.
+   (`docs/passenger-c-m.md`, `docs/plateau-synthesis.md`,
+   `supplement-content.typ:305–320`.)
 3. **Linked two-locus / passenger identities.** Whole-tract biased copying
    can affect a neighbouring passenger through shared transmission; the signed
    moments, phase contraction and two-locus fixed-point balance are derived,
@@ -95,9 +100,11 @@ module/declaration inventory. The guard in `lean/ci.sh` passed (no `sorry`/
 successfully on the pinned toolchain (`leanprover/lean4:v4.32.0-rc1`,
 2,121 jobs, exit code 0; evidence in
 `analysis/molecular_origins_stage1/operational_evidence.json` and
-`lean_build.log`). Only unused-variable linter warnings were emitted. This
-confirms the existing formal libraries compile and pass the source guards; it
-does not establish the paper-level or open results listed below.
+`lean_build.log`). This was a local build using prebuilt/replayed Mathlib jobs,
+not an independent fresh-checkout formal verification; only unused-variable
+linter warnings were emitted. It confirms the existing formal libraries compile
+and pass the source guards; it does not establish the paper-level or open
+results listed below.
 
 - **Heterozygosity / composition / transmission:** `Heterozygosity.lean`,
   `Transmission.lean`, `DocumentModel.lean`, `Coalescent.lean`,
@@ -157,6 +164,63 @@ finite-population plateau-width/crossover/hysteresis laws, and a quantitative
 molecular-origins solution to Lewontin's plateau. These are targets for
 subsequent stages (see §G and the governing charter).
 
+## C2. Prior dialectic central findings (recovered and preserved)
+
+The inventory must carry forward the central results of both earlier
+dialectics, not merely name their stages:
+
+- **Old run Stage 1–4 (cap, joint model and share-slope intervention).**
+  The survey does not establish a predictive requirement for a cap (60 archived
+  slopes reproduced; Stage 1 verdict negative/exploratory). The joint
+  nonsaturating model did not outperform Stage 1 overall; its high-census
+  \(\pi_{\rm co}\) coverage was `0.6514`/`0.7890` at q90/q95, and the fitted
+  cap was seed-sensitive and failed census-threshold extrapolation. Under the
+  corrected six-quantile objective, \(k=0\) was near-optimal in 30/30 fits,
+  \(\pi_{\rm ch}\) improved in 30/30 while \(\pi_{\rm co}\) worsened in
+  29/30; cap identification therefore failed under the corrected objective.
+- **Persistent conditional GC-conserving tail undercoverage.** Stage 4 showed
+  that high-census \(\pi_{\rm co}\) upper-tail undercoverage persists after
+  conditioning on observed total diversity (`docs/plateau-stage4.md`: residual
+  term large and positive under both continuing growth and `held_T`), with
+  strong location/dispersion misspecification in conditional logit-`p`
+  residuals. The restricted share-slope intervention was rejected (overall and
+  strict overall negative; aggregation-dependent; worse than `held_T`).
+- **New run Stages 1–4 (census-proxy null, level-matched model, omnibus
+  calibration, mask/deletion stability).** Stage 1's census-proxy neutral null
+  is rejected model-relatively: high-census required mutation is
+  \(\sim10^{-13}\) (medians \(9.33\times10^{-14}\)/
+  \(1.01\times10^{-13}\) at \(N_c\ge10^9\)), published/required median
+  ratios \(3.49\times10^4\)/\(3.23\times10^4\), log-log slopes
+  \(-0.940\)/\(-0.941\), and implied \(N_e/N_c\) median
+  \(2.87\times10^{-5}\)/\(3.10\times10^{-5}\). Stage 2's level-matched
+  generative analysis (7,056 scenarios) found no jointly compatible
+  \(\beta=1\) model; all 155 jointly compatible pairs had \(\beta=0\),
+  nested \(N_c\ge10^{10}\) compatibility only at low scatter, and the
+  upper-edge was supported in primary baseline scenarios; \(\beta=0\)
+  residual concentration was not unusually tight at \(N_c\ge10^9\).
+  Stage 3's omnibus calibration and calibrated refined-grid rule confirmed
+  persistent high-census \(\pi_{\rm co}\) undercoverage/component conflict
+  (composite lower-tail p 0.122/0.826/0.0559/0.881; calibrated frozen-model
+  pattern 0; no empty full-cohort compatible set).
+- **Stage 4 mask influence and deletion stability (new run).** All 28
+  mask-cohort-specific deletion comparisons are confirmation-limited:
+  `simulation_limited_or_unresolved` 28/28 under comparison-level and
+  supplemental boundary confirmation; 395 conflicts occur across all 40
+  datasets; fixed-reference beta=1 compatible in 0/28 deletions and free-scatter
+  beta=1 in 0/28; 13 prior candidate flips persist on confirmation but only
+  *Hirundo rustica* changes pooled fixed-region emptiness; 8 primary pooled
+  fixed-region emptiness changes reduce to 3 confirmed contrasts; 5/6
+  current-full gains lose all confirmed cells; 359/360 validation rows pass
+  with one genuine tolerance failure; obs-var substitution yields 0/144
+  flips; measurement-priority ranking assigns all 28 designs to tier 2.
+
+These findings are preserved in `docs/plateau-stage4.md`,
+`docs/plateau-effective-sampling-stage1.md`,
+`docs/plateau-level-matched-stage2.md`,
+`docs/plateau-joint-calibration-stage3.md` and
+`docs/plateau-mask-influence-stage4.md`; old superseded numbers must not be
+reused without the final reports and protocol amendments.
+
 ## D. Numerical and empirical results available
 
 - **Survey:** 510/511-species within-individual core heterozygosity. The
@@ -180,17 +244,18 @@ subsequent stages (see §G and the governing charter).
   `analysis/molecular_origins_stage1/`). Phase-pilot experiments
   (`analysis/phase/`, `analysis/phase2/`, `results/vgp500/v1/phase_pilot/`)
   exist but have not yet established a positive transmission effect.
-- **Stage 1 finite-M prototype:** `finite_population.py` predicts W/S class
-  pair mismatch from finite-M diffusion with symmetric class mutation and
-  selection, and within-class identity from the exact two-state coalescent
-  (calibrated to reproduce the exact neutral four-allele total). Across
-  \(N_c=10^2\text{--}10^{13}\) it finds a component-specific W/S ceiling
-  (0.2188% direct; 0.4669% random-phase-saturated at high diversity) while
-  total diversity keeps growing in the biologically accessible range; an
-  illustrative demographic-deceleration competitor gives
-  \(\beta_{\rm total}(N_c)=0.1043\text{--}0.1160\). See
-  `docs/molecular-origins-stage1.md` §3; this is a scenario prototype, not a
-  fitted explanation.
+- **Stage 1 finite-M prototype:** `finite_population.py` evaluates the
+  stationary W/S class diffusion by exact all-row Kummer ratios (50-digit
+  mpmath), and within-class identity from the exact two-state coalescent
+  calibrated to reproduce the exact neutral four-allele total. Random-phase
+  saturation uses event-frequency tract weights (not coverage-length weights
+  twice). Across \(N_c=10^2\text{--}10^{13}\) it finds a component-specific
+  W/S ceiling (0.2188% direct; 0.2429% random-phase-saturated at high
+  diversity, \(F\approx0.901\)) while total diversity keeps growing in the
+  biologically accessible range; an illustrative demographic-deceleration
+  competitor gives \(\beta_{\rm total}(N_c)=0.1043\text{--}0.1160\).
+  See `docs/molecular-origins-stage1.md` §3; this is a scenario prototype, not
+  a fitted explanation.
 - **Passenger/tract simulations:** exact reference, empirical MC, fixture
   scaling, low-\(\nu\) extrapolation, matched-rate simulations; predicted
   linked effects are far smaller than required under calibrated sparse
