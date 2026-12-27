@@ -1,20 +1,20 @@
 {
-  "commit": "3139b1e5b3039bdccb2abbe4ac6d6c141e2ef85a",
-  "timestamp_utc": "2026-12-27T22:25:24.851007Z",
-  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/molecular_stage2_clean2",
-  "run_command": "cd /tmp/molecular_stage2_clean2 && python3 analysis/molecular_origins_stage2/run.py",
-  "checks_command": "cd /tmp/molecular_stage2_clean2 && python3 analysis/molecular_origins_stage2/checks.py",
-  "plot_command": "cd /tmp/molecular_stage2_clean2 && Rscript analysis/molecular_origins_stage2/plot_stage2.R",
+  "commit": "047231666a3fd208806c83455830ec5a6037fc2e",
+  "timestamp_utc": "2026-12-27T22:32:46.267464Z",
+  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/molecular_stage2_clean3",
+  "run_command": "cd /tmp/molecular_stage2_clean3 && python3 analysis/molecular_origins_stage2/run.py",
+  "checks_command": "cd /tmp/molecular_stage2_clean3 && python3 analysis/molecular_origins_stage2/checks.py",
+  "plot_command": "cd /tmp/molecular_stage2_clean3 && Rscript analysis/molecular_origins_stage2/plot_stage2.R",
   "run_exit_code": 0,
   "checks_exit_code": 0,
   "plot_exit_code": 0,
-  "files_compared": 26,
+  "files_compared": 28,
   "hash_mismatches": [],
   "file_hashes": [
     {
       "file": "analysis/molecular_origins_stage2/README.md",
-      "repo_sha256": "4f874d368ffaad7dfec57b844d9e1c54c76ebf494df0ff9028443e47ba2d8719",
-      "clean_sha256": "4f874d368ffaad7dfec57b844d9e1c54c76ebf494df0ff9028443e47ba2d8719",
+      "repo_sha256": "2ce0308cd68e02395ddeaf3111238169fbbde21cea71c33d2902feea5de142c6",
+      "clean_sha256": "2ce0308cd68e02395ddeaf3111238169fbbde21cea71c33d2902feea5de142c6",
       "match": true
     },
     {
@@ -25,14 +25,14 @@
     },
     {
       "file": "analysis/molecular_origins_stage2/run.py",
-      "repo_sha256": "6eab76a4e1946fd4f3381da5d576414891e7b2914802a1b72c9759c9afcec84e",
-      "clean_sha256": "6eab76a4e1946fd4f3381da5d576414891e7b2914802a1b72c9759c9afcec84e",
+      "repo_sha256": "cf4d13d609f3dcbcd396b156987089e636549a6243f0c9dde3d21e25ed54d489",
+      "clean_sha256": "cf4d13d609f3dcbcd396b156987089e636549a6243f0c9dde3d21e25ed54d489",
       "match": true
     },
     {
       "file": "analysis/molecular_origins_stage2/checks.py",
-      "repo_sha256": "f72e52deed2642f6f59ae461502a64f416201cdbbb413a0651b49fe38bb3c634",
-      "clean_sha256": "f72e52deed2642f6f59ae461502a64f416201cdbbb413a0651b49fe38bb3c634",
+      "repo_sha256": "76445afa0b3748d3ecc0dc74c41b1260fc1630821a3aa783743baf134f3b02ed",
+      "clean_sha256": "76445afa0b3748d3ecc0dc74c41b1260fc1630821a3aa783743baf134f3b02ed",
       "match": true
     },
     {
@@ -43,8 +43,8 @@
     },
     {
       "file": "analysis/molecular_origins_stage2/stage2_design.json",
-      "repo_sha256": "c75b9d7c439d9ec80cf2a696bc4a7983cfc3d86796922f496b3a3252cab40b62",
-      "clean_sha256": "c75b9d7c439d9ec80cf2a696bc4a7983cfc3d86796922f496b3a3252cab40b62",
+      "repo_sha256": "9438ec29d8f729776ef8e31dc7d252c6e0ba32cb74fc4afa42d20de95739d2b5",
+      "clean_sha256": "9438ec29d8f729776ef8e31dc7d252c6e0ba32cb74fc4afa42d20de95739d2b5",
       "match": true
     },
     {
@@ -67,20 +67,20 @@
     },
     {
       "file": "analysis/molecular_origins_stage2/stage2_metrics.json",
-      "repo_sha256": "627950db7406d0c5d83dee50b3b16e0783ae2a7d3af604c56ada4e06c5e54e94",
-      "clean_sha256": "627950db7406d0c5d83dee50b3b16e0783ae2a7d3af604c56ada4e06c5e54e94",
+      "repo_sha256": "c7f2615e545d1c40450b53cbffe942a62c2fc14c5f584b26c5a95fabe5dc1f96",
+      "clean_sha256": "c7f2615e545d1c40450b53cbffe942a62c2fc14c5f584b26c5a95fabe5dc1f96",
       "match": true
     },
     {
       "file": "analysis/molecular_origins_stage2/stage2_small_markov_validation.tsv",
-      "repo_sha256": "6796c27f914972dbbb769625eb03eff4ea626301ca37c2a3b00387b65a36de2e",
-      "clean_sha256": "6796c27f914972dbbb769625eb03eff4ea626301ca37c2a3b00387b65a36de2e",
+      "repo_sha256": "bf02294991cc94ca2d4e82c114a20645fd0f182254979f05575a0ba85d5d831a",
+      "clean_sha256": "bf02294991cc94ca2d4e82c114a20645fd0f182254979f05575a0ba85d5d831a",
       "match": true
     },
     {
       "file": "analysis/molecular_origins_stage2/stage2_validation.json",
-      "repo_sha256": "35d5c48f9e82b3d07c7d40a66b45c2a4d0d730aea78814d10b788e747f6d4d0b",
-      "clean_sha256": "35d5c48f9e82b3d07c7d40a66b45c2a4d0d730aea78814d10b788e747f6d4d0b",
+      "repo_sha256": "84fc2e9d99a296a8c2c1eb6196c1193ad9a331f7eb29f154853fa39831198f6f",
+      "clean_sha256": "84fc2e9d99a296a8c2c1eb6196c1193ad9a331f7eb29f154853fa39831198f6f",
       "match": true
     },
     {
@@ -126,9 +126,21 @@
       "match": true
     },
     {
+      "file": "analysis/molecular_origins_stage2/adversarial_review_round3.md",
+      "repo_sha256": "c5f2177f800337586243dacace1fab15a09bfb0d99ad453359b886872c3bfab3",
+      "clean_sha256": "c5f2177f800337586243dacace1fab15a09bfb0d99ad453359b886872c3bfab3",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage2/adversarial_review_round3_raw.md",
+      "repo_sha256": "cc15f6d7c6aa2422aa2266345f07bd9c84235462be7900ce15bf0f670f50d903",
+      "clean_sha256": "cc15f6d7c6aa2422aa2266345f07bd9c84235462be7900ce15bf0f670f50d903",
+      "match": true
+    },
+    {
       "file": "analysis/molecular_origins_stage2/adversarial_review_evidence.json",
-      "repo_sha256": "1165febd286901ddc80ee92900df30ce8fccf3e5455573b595eee31e607e59a5",
-      "clean_sha256": "1165febd286901ddc80ee92900df30ce8fccf3e5455573b595eee31e607e59a5",
+      "repo_sha256": "54035613b13b9442a2c5ca3653a935a900f0335aabd22a30434864b3c8de02d5",
+      "clean_sha256": "54035613b13b9442a2c5ca3653a935a900f0335aabd22a30434864b3c8de02d5",
       "match": true
     },
     {
@@ -145,8 +157,8 @@
     },
     {
       "file": "docs/molecular-origins-stage2.md",
-      "repo_sha256": "aa94a03466b7220e278567479f66ba5e097fab54f23b7976a52402921ba10562",
-      "clean_sha256": "aa94a03466b7220e278567479f66ba5e097fab54f23b7976a52402921ba10562",
+      "repo_sha256": "c2649c7bcd8364106057f38e1b5abede6c23b9ba61099aea2043e6f02430aae5",
+      "clean_sha256": "c2649c7bcd8364106057f38e1b5abede6c23b9ba61099aea2043e6f02430aae5",
       "match": true
     },
     {
@@ -163,11 +175,11 @@
     },
     {
       "file": ".pi/dialectic/runs/d-20261227T124609-d028f4ff/discoveries/stage-2.md",
-      "repo_sha256": "961641c9f0ea7978646b39a95d7b7ac2b558508f592fd052e5eb1af235b2a311",
-      "clean_sha256": "961641c9f0ea7978646b39a95d7b7ac2b558508f592fd052e5eb1af235b2a311",
+      "repo_sha256": "d5caa28dde486a952b0f360fd265b7aa6a36288c91f30f1687b3fa15db92e954",
+      "clean_sha256": "d5caa28dde486a952b0f360fd265b7aa6a36288c91f30f1687b3fa15db92e954",
       "match": true
     }
   ],
-  "pdf_note": "Both vector PDF figures were regenerated successfully in the clean archive (exit 0); Cairo PDF embeds creation-time metadata so PDF binary SHA-256 is not bitwise reproducible across runs/time. PNG previews and all 26 other compared tracked files match SHA-256 exactly; PDFs are therefore excluded from binary hash comparison and this nondeterminism is disclosed. PDF text extraction verified readable scientific-notation log-axis ticks after the label fix.",
-  "notes": "Clean archive contained only Git-tracked files, including tracked Stage 2 discovery note and Stage 1 files; no other .pi files. run.py, checks.py and Rscript plot_stage2.R all exited 0; every compared tracked Stage 2 code/data/document/review/PNG/Lean/discovery file matched repository SHA-256 hashes. Lean fresh non-cached build is documented separately in lean_build_evidence.json. This evidence certifies commit 3139b1e5b3039bdccb2abbe4ac6d6c141e2ef85a and is committed after that commit; only the evidence file itself is added in the subsequent evidence commit."
+  "pdf_note": "Both vector PDF figures were regenerated successfully in the clean archive (exit 0); Cairo PDF embeds creation-time metadata so binary SHA-256 is non-deterministic across runs/time. PNG previews and all 26 other compared tracked files match SHA-256 exactly; PDF rendering equivalence and readable scientific-notation log-axis labels were verified, and PDF binaries are disclosed as outside binary hash comparison.",
+  "notes": "Clean archive contained only Git-tracked files, including tracked Stage 2 discovery note and Stage 1 files; no other .pi files. run.py, checks.py and Rscript plot_stage2.R exited 0; every compared tracked Stage 2 code/data/document/review/PNG/Lean/discovery file matched repository SHA-256 hashes. Lean fresh non-cached build is documented separately in lean_build_evidence.json. This evidence certifies commit 047231666a3fd208806c83455830ec5a6037fc2e and is committed after that commit; only the evidence file itself is added in the subsequent evidence commit."
 }
