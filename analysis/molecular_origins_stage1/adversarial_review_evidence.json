@@ -1,0 +1,112 @@
+{
+  "reviewer_model": "lunaroute/glm-5.3",
+  "thinking_level": "medium",
+  "session": "ephemeral (--no-session)",
+  "tools": "read,bash (read-only review; no repository edits)",
+  "reviewed_commit": "297e897",
+  "reviewed_commit_note": "Review ran on a clean committed state at 297e897. The packaging commit immediately after adds this review artifact and corrects one typo/minor wording flagged by the reviewer; deterministic analysis outputs and scripts are unchanged.",
+  "reviews": [
+    {
+      "label": "initial adversarial review",
+      "timestamp_start_utc": "2026-12-27T16:41:49Z",
+      "timestamp_end_utc": "2026-12-27T16:49:29Z",
+      "command": "timeout 720 pi --provider lunaroute --model glm-5.3 --thinking medium --print --no-session --tools read,bash -- \"$(cat /tmp/stage1_review_prompt2.md)\"",
+      "prompt_file_hash_sha256": "207c404bc7090e8fc56aabfcd220b640edad068fdf3cb8e8a51050ca05b73b00",
+      "output_file": "analysis/molecular_origins_stage1/adversarial_review_initial.md",
+      "output_sha256": "b9487e55d96eefa645cb8eae4a937371c9f376c700dd5949a08c2c00aa85c5b1",
+      "verdict": "REVISE",
+      "blockers": [
+        "repairs uncommitted",
+        "stale report numbers",
+        "stale clean-checkout evidence",
+        "missing completed adversarial-review artifact"
+      ]
+    },
+    {
+      "label": "final adversarial review",
+      "timestamp_start_utc": "2026-12-27T16:52:43Z",
+      "timestamp_end_utc": "2026-12-27T16:58:47Z",
+      "command": "timeout 720 pi --provider lunaroute --model glm-5.3 --thinking medium --print --no-session --tools read,bash -- \"$(cat /tmp/stage1_review_prompt3.md)\"",
+      "prompt_file_hash_sha256": "2cc1dc9bde4b6bc4e57c14da36e2bb4d12d9296804ad5584a02802e8269ca232",
+      "output_file": "analysis/molecular_origins_stage1/adversarial_review_raw.md",
+      "output_sha256": "5441472107352a6b8d4a7350903e262f9b749c0ce4a08a95910ec0a015710e76",
+      "verdict": "APPROVE (conditional on packaging commit)",
+      "packaging_conditions": [
+        "add adversarial_review.md and final raw output",
+        "add adversarial_review_evidence.json",
+        "correct line 122 digit 0.3678 to 0.3680"
+      ]
+    }
+  ],
+  "inspected_file_hashes_at_reviewed_commit": [
+    {
+      "file": "docs/molecular-origins-stage1.md",
+      "sha256": "c76cb69a114670213acf25e52698def3dc25fd614daa4fec08f8cff5f991360a"
+    },
+    {
+      "file": "docs/molecular-origins-inventory.md",
+      "sha256": "82b26c89fcd5efcdd193da93de028a5bcec25242b424f520426dec3d86261366"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/genealogy_null.py",
+      "sha256": "c35f3340f8a733a0c0cdd8c5b77ab3469a7a632a24ea1e8c85e9292decca3546"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/finite_population.py",
+      "sha256": "7e3322ef9629c2ba3f8b46209ae669df7d88ed4082bf0e8323396ce9c62bee49"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/checks.py",
+      "sha256": "e699832c7a82c8529cce5b54435d91c12c54e26f04677325514b9488cd705cef"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/README.md",
+      "sha256": "375fd2b2953df51f5eef764053779a0f76d6baeb93595eb214d1d461a77993c0"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/genealogy_null_metrics.json",
+      "sha256": "7a81583283a9f2156321709beaefaa6dfeb58277d9ef69e6860b207cb8cde2d3"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/genealogy_null_summary.tsv",
+      "sha256": "ec180633ee2dd1b7268ae85e14110c049450405d879ee8527d42e08402c5812f"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/finite_population_metrics.json",
+      "sha256": "4bff6ef43225d203ab3a4efa31d2642f1cd66c0097dc297001a2c69c5766eb95"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/finite_population_summary.tsv",
+      "sha256": "e9694318876e9666e82f8b829dac7b4e97d734d7d1992d7365237f214202ad1d"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/clean_checkout_evidence.json",
+      "sha256": "912f8cce860b66bf06a2e276f45cc042b9fd397f368344181ebdcccad0d4ba64"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/operational_evidence.json",
+      "sha256": "1bd581402504d766dd5ae73b50aedc2b6431cc670e0cdb29a1d0cd904d73106a"
+    },
+    {
+      "file": "analysis/molecular_origins_stage1/lean_build.log",
+      "sha256": "9b2f9a758350227842df0a883a3c0981a194c9d5809711d86046f2a33e67ccc5"
+    }
+  ],
+  "independently_verified_by_reviewer": [
+    "chimp gamma_any 0.203433397691 (error 1.05e-13)",
+    "392 differing rows and 103 primary-model species between 679c8dd and repaired outputs",
+    "all-core median fractions 0.248126/0.230906; IQRs 0.166057-0.402886 / 0.163815-0.316494",
+    "514/514 Gamma>Poisson; long_shift any 0.285666; beta floors 1.09517e-4 / 1.08975e-4",
+    "14/14 clean-checkout SHA-256 hashes match at commit 128ac79",
+    "finite-population Kummer/root/mid-gamma/saturation/elasticity checks; 303 rows; 46 summary rows",
+    "legacy pi_core median 0.00312993; pi_agent median 0.00668",
+    "Lean build log 2,121 jobs exit 0 and no sorry/admit/axiom declarations"
+  ],
+  "residual_limitations_carried_forward": [
+    "Gamma(2,1) baseline is constant-size/single local tree; no recombination within tracts, demography, mutation heterogeneity or mask effects; residual excess remains unexplained",
+    "tract-mixture calibration first-order uncertainty; any-side bin-midpoint sensitivity not yet checked",
+    "finite-population prototype is a mean-field scenario model, demographic competitor circular by construction, species non-independence unresolved",
+    "report numbers should be generated/asserted programmatically in Stage 2",
+    "Lean provenance currently includes replayed cached jobs; strengthen with fresh non-cached build when needed"
+  ]
+}

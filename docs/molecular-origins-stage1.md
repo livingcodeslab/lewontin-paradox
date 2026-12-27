@@ -119,7 +119,7 @@ opportunity (minimum any-side excess 0.000208). The shared-genealogy correction 
 |---|---:|---:|---:|---:|
 | human_2comp | 0.4904 / 0.2130 | 0.2401 / 0.0879 | 0.2994 / 0.1145 | 0.2481 / 0.2309 |
 | short_only | 0.3920 / 0.1097 | 0.0909 / 0.0022 | 0.1609 / 0.0102 | 0.2410 / 0.0789 |
-| long_shift | 0.6422 / 0.3753 | 0.4683 / 0.2189 | 0.5112 / 0.2740 | 0.2857 / 0.3678 |
+| long_shift | 0.6422 / 0.3753 | 0.4683 / 0.2189 | 0.5112 / 0.2740 | 0.2857 / 0.3680 |
 | mean_only | 0.4253 / 0.1299 | 0.1097 / 0.0032 | 0.1899 / 0.0143 | 0.2627 / 0.0922 |
 
 The neutral-genealogy correction increases opportunity under every mixture,
@@ -176,7 +176,7 @@ component uses the exact neutral two-state identity heterozygosity
   \pi_{\rm co}=(1-\pi_{\rm ch})H_{\rm id}(M_{\rm eff},\mu/3).
 \]
 Under neutrality this decomposition reproduces the exact symmetric four-allele
-expectation \\(\pi_0(M)=6M\mu/(3+8M\mu)\\) to numerical precision (maximum
+expectation \\(\pi_0(M)=6M\mu/(3+8M\mu)\\) up to the \(O(\nu)\) analytic approximation error (maximum
 relative error \\(1.54\times10^{-9}\\) across the grid). For the random-phase
 collective-saturation scenario, \\(F=E|D|/E[m]\\) is evaluated from the
 `human_2comp` tract mixture and \\(s_{\rm eff}=s_0F\\) is solved
@@ -241,12 +241,15 @@ discriminate the explanations.
 
 `checks.py` independently verifies the finite-M output: class heterozygosity
 against the confluent-hypergeometric analytic expression for moderate selection
-(maximum error \\(2.02\times10^{-9}\\)); high-selection rows against an
-independent root solve; exact neutral four-allele limits; the identity
-decomposition; independent tract-kernel and Poisson-binomial saturation sums
-(maximum error \\(5.4\times10^{-13}\\)); local elasticities against direct central
-differences; and all summary/metrics projections. The model is a first-stage
-diffusion/coalescent prototype: it assumes additive W/S selection, independent
+(maximum error \(2.02\times10^{-9}\)); high-selection rows against an
+independent root solve and through the \(M=10^9\) regime via high-precision
+`mpmath` Kummer ratios (maximum error \(7.62\times10^{-10}\)); root-switch
+continuity (\(7.62\times10^{-10}\)); exact neutral four-allele limits
+(maximum relative error \(1.54\times10^{-9}\)); the identity decomposition;
+independent tract-kernel and Poisson-binomial saturation sums (maximum error
+\(5.4\times10^{-13}\)); local elasticities against direct central differences
+(maximum error \(6.7\times10^{-11}\)); and all summary/metrics projections.
+The model is a first-stage diffusion/coalescent prototype: it assumes additive W/S selection, independent
 within-class identity mixing, no recombination within tracts, a single
 constant-size genealogy and no demographic age structure. Its predictions are
 scenario-relative and should not be reported as a fitted explanation of the
@@ -254,16 +257,22 @@ vertebrate survey.
 
 ## 4. Independent review and competing-team checks
 
-An independent read-only review was run with a separate reviewer model
-(`lunaroute/glm-5.3`, medium thinking, no session; command, timestamp and
-output hash recorded in `analysis/molecular_origins_stage1/adversarial_review_evidence.json`).
-The first review verified the Gamma repair (including independent quadrature),
-the finite-population mathematics and checks, and the inventory corrections,
-and returned **REVISE** solely for uncommitted repairs, stale report numbers,
-stale clean-checkout evidence, and the missing completed review artifact.
-Those blockers were addressed before resubmission; the final review and raw
-output are saved in `analysis/molecular_origins_stage1/adversarial_review.md`
-and `adversarial_review_raw.md`.
+Two independent read-only adversarial review passes were run with a separate
+reviewer model (`lunaroute/glm-5.3`, medium thinking, ephemeral no-session;
+commands, timestamps, prompt/output hashes and inspected-file hashes recorded in
+`analysis/molecular_origins_stage1/adversarial_review_evidence.json`). The first
+pass (`adversarial_review_initial.md`) independently verified the Gamma repair,
+finite-population mathematics and inventory corrections, and returned **REVISE**
+only for uncommitted repairs, stale report numbers, stale clean-checkout evidence
+and the missing review artifact. After those repairs and commits, the final pass
+(`adversarial_review.md`, raw output `adversarial_review_raw.md`) returned
+**APPROVE**, conditional on the packaging commit that adds the review artifacts
+and corrects one minor digit/wording; it independently recomputed the headline
+Gamma and finite-population values, verified all 14 clean-checkout hashes, the
+Lean build log and the inventory corrections. Residual limitations carried to
+Stage 2 include constant-size/single-tree Gamma baseline, tract-mixture and
+any-side binning sensitivity, scenario/demographic model circularity and the
+need for programmatic report-number assertions and a fresh non-cached Lean build.
 
 ## 5. Highest-value next steps identified
 
