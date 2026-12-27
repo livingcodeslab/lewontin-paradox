@@ -1,0 +1,124 @@
+{
+  "commit": "7defa52",
+  "base_stage2_commit": "52d2cc3",
+  "base_stage1_commit": "45a7049",
+  "timestamp_utc": "2026-12-27T00:58:43.027117Z",
+  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/stage3_clean_test",
+  "run_command": "cd /tmp/stage3_clean_test && python3 analysis/plateau_joint_calibration_stage3/run.py",
+  "checks_command": "cd /tmp/stage3_clean_test && python3 analysis/plateau_joint_calibration_stage3/checks.py",
+  "run_exit_code": 0,
+  "checks_exit_code": 0,
+  "files_compared": 18,
+  "hash_mismatches": [],
+  "file_hashes": [
+    {
+      "file": "stage3_calibration_validation.tsv",
+      "repo_sha256": "f7d4581c85e15eeaead7b36ceae0fb42d53114b376ba72aa0141fc53d961680b",
+      "clean_sha256": "f7d4581c85e15eeaead7b36ceae0fb42d53114b376ba72aa0141fc53d961680b",
+      "match": true
+    },
+    {
+      "file": "stage3_cohort_contrast.tsv",
+      "repo_sha256": "94872a6819290312a0a98f64b7a864b071787468c29218a80a9a573d1f8dc48d",
+      "clean_sha256": "94872a6819290312a0a98f64b7a864b071787468c29218a80a9a573d1f8dc48d",
+      "match": true
+    },
+    {
+      "file": "stage3_cohort_discrepancy.tsv",
+      "repo_sha256": "5beee459761cab061ba336f8e4f8e3d55d8be06ef5f750fa3c0e4ff66c97d3ce",
+      "clean_sha256": "5beee459761cab061ba336f8e4f8e3d55d8be06ef5f750fa3c0e4ff66c97d3ce",
+      "match": true
+    },
+    {
+      "file": "stage3_composite_adequacy.tsv",
+      "repo_sha256": "55b35aabd5be92b3c8e1a780f8dadff1912aec8f15e247107e701cc53dd8a514",
+      "clean_sha256": "55b35aabd5be92b3c8e1a780f8dadff1912aec8f15e247107e701cc53dd8a514",
+      "match": true
+    },
+    {
+      "file": "stage3_dependence_aware_summary.tsv",
+      "repo_sha256": "8f31608c2722283f1929817a239a31db4865202a42589a84a15a852c37250c2f",
+      "clean_sha256": "8f31608c2722283f1929817a239a31db4865202a42589a84a15a852c37250c2f",
+      "match": true
+    },
+    {
+      "file": "stage3_design.json",
+      "repo_sha256": "6a18c746df296bdb4f9aea899e16234b524bb09a895da1767dc068a1ebb4bb68",
+      "clean_sha256": "6a18c746df296bdb4f9aea899e16234b524bb09a895da1767dc068a1ebb4bb68",
+      "match": true
+    },
+    {
+      "file": "stage3_fixed_reference.tsv",
+      "repo_sha256": "7ef440b2ecc679ef463de5cbe55a83465b05043273b2e5d1051ceaa86c96a46e",
+      "clean_sha256": "7ef440b2ecc679ef463de5cbe55a83465b05043273b2e5d1051ceaa86c96a46e",
+      "match": true
+    },
+    {
+      "file": "stage3_free_scatter.tsv",
+      "repo_sha256": "b2ccbeb2c8ab174d4f3a94d1459e2d89b663bb0c7e40fa7d25c69552f9503349",
+      "clean_sha256": "b2ccbeb2c8ab174d4f3a94d1459e2d89b663bb0c7e40fa7d25c69552f9503349",
+      "match": true
+    },
+    {
+      "file": "stage3_free_scatter_summary.tsv",
+      "repo_sha256": "5b5dd2c85a419bde4875fb20f1d262c6ef7225a4684a577fea65f48adf3d0449",
+      "clean_sha256": "5b5dd2c85a419bde4875fb20f1d262c6ef7225a4684a577fea65f48adf3d0449",
+      "match": true
+    },
+    {
+      "file": "stage3_influence_loo.tsv",
+      "repo_sha256": "ee0c1784ba82a31a3e343e44d1b5f5e00d9ff1f3b9a25b8504f5eb7dcb133ed9",
+      "clean_sha256": "ee0c1784ba82a31a3e343e44d1b5f5e00d9ff1f3b9a25b8504f5eb7dcb133ed9",
+      "match": true
+    },
+    {
+      "file": "stage3_omnibus_grid.tsv",
+      "repo_sha256": "8e6125863ab68d35a3ae06943c175b2a2b74dfb69ba10193dd56e21f696cdc65",
+      "clean_sha256": "8e6125863ab68d35a3ae06943c175b2a2b74dfb69ba10193dd56e21f696cdc65",
+      "match": true
+    },
+    {
+      "file": "stage3_original_vs_calibrated.tsv",
+      "repo_sha256": "c99b1fae5b1e6d0f5a3709626c0fcf58b6e46fd177d6d9e18a6ac1d046953353",
+      "clean_sha256": "c99b1fae5b1e6d0f5a3709626c0fcf58b6e46fd177d6d9e18a6ac1d046953353",
+      "match": true
+    },
+    {
+      "file": "stage3_phylogeny_input.tsv",
+      "repo_sha256": "bb4aef1354650e4d58a5c19815f6f7d97a3af514399ba3ae064686ba587767dc",
+      "clean_sha256": "bb4aef1354650e4d58a5c19815f6f7d97a3af514399ba3ae064686ba587767dc",
+      "match": true
+    },
+    {
+      "file": "stage3_phylogeny_sensitivity.tsv",
+      "repo_sha256": "7a8927cc3e819d9509fe793b05f303781622a4ad8976afe403533174a8f926f4",
+      "clean_sha256": "7a8927cc3e819d9509fe793b05f303781622a4ad8976afe403533174a8f926f4",
+      "match": true
+    },
+    {
+      "file": "stage3_sensitivity_omnibus.tsv",
+      "repo_sha256": "5d9a3f5068f013d8ac7472856a2fca44e1e3bda141956e226f74134d643b2db2",
+      "clean_sha256": "5d9a3f5068f013d8ac7472856a2fca44e1e3bda141956e226f74134d643b2db2",
+      "match": true
+    },
+    {
+      "file": "stage3_simulation_diagnostics.tsv",
+      "repo_sha256": "600a2249463f7eb7467a4e995964bb513be96cd9956ffb2b05548fe4412d4e81",
+      "clean_sha256": "600a2249463f7eb7467a4e995964bb513be96cd9956ffb2b05548fe4412d4e81",
+      "match": true
+    },
+    {
+      "file": "stage3_stat_contributions.tsv",
+      "repo_sha256": "bac624e894f1f38d9a728342affc1f6535c67575700e46239496904e97100cde",
+      "clean_sha256": "bac624e894f1f38d9a728342affc1f6535c67575700e46239496904e97100cde",
+      "match": true
+    },
+    {
+      "file": "stage3_validation.json",
+      "repo_sha256": "faddc195766c163909387cc803524ae666537fbee0622e507a5986cb38cfde21",
+      "clean_sha256": "faddc195766c163909387cc803524ae666537fbee0622e507a5986cb38cfde21",
+      "match": true
+    }
+  ],
+  "notes": "Clean archive contained only Git-tracked files (no untracked .pi discovery note); run.py and checks.py both exited 0; all stage3_* regenerated files matched repository SHA-256 hashes."
+}
