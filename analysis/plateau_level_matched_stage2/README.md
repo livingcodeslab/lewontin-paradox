@@ -29,3 +29,7 @@ recomputes cohorts, transforms, reference scatter, observed statistics,
 compatibility summaries, interval/technical/phylogeny/validation consistency
 from source inputs and does not require the untracked `.pi/` directory on a
 fresh checkout. Full report: `docs/plateau-level-matched-stage2.md`.
+
+Clean-checkout evidence is recorded in `clean_checkout_evidence.json` (Git
+archive of commit 25f7b29; `run.py` and `checks.py` both pass; 17/17 file
+hashes match). Model assignment evidence is in `model_routing_evidence.json`.

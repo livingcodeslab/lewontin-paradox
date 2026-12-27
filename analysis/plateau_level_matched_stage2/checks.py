@@ -479,6 +479,12 @@ def main():
         assert a.get("auditor", {}).get("model") == "openai-codex/gpt-6.3-astra:xhigh"
         assert a.get("executor_analysis", {}).get("model") == "lunaroute/deepseek-4.1-flash:max"
         assert "writing" in a and a["writing"].get("model") in ("zai/glm-5.4", "lunaroute/glm-5.3")
+    clean_ev = OUT / "clean_checkout_evidence.json"
+    if clean_ev.exists():
+        ce = json.loads(clean_ev.read_text())
+        assert ce.get("run_exit_code") == 0 and ce.get("checks_exit_code") == 0
+        assert ce.get("hash_mismatches") == []
+        assert ce.get("files_compared", 0) >= 17
     disc = ROOT / ".pi/dialectic/runs/d-20261226T173537-aa575a53/discoveries/stage-2.md"
     if disc.exists():
         t = disc.read_text()

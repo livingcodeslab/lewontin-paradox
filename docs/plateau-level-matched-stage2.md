@@ -185,3 +185,19 @@ independent checks script recomputes cohorts, transform, reference scatter,
 observed statistics, compatibility summaries, sensitivity tables and
 validation arithmetic from source inputs, and has no `.pi` dependency on a
 fresh checkout.
+
+## Reproducibility and model-assignment evidence
+
+`analysis/plateau_level_matched_stage2/clean_checkout_evidence.json` records a
+clean Git-archive test of commit `25f7b29`: `run.py` and `checks.py` both
+exited 0 in an archive containing only tracked files, with no untracked `.pi`
+directory, and all 17 regenerated `stage2_*` files matched the repository
+SHA-256 hashes (zero mismatches). `model_routing_evidence.json` records the
+requested model assignments: dialectician/auditor
+`openai-codex/gpt-6.3-astra:xhigh`, executor/analysis
+`lunaroute/deepseek-4.1-flash:max`, and writing fallback
+`lunaroute/glm-5.3` (`zai/glm-5.4` not configured in this environment), with
+the active session metadata. `checks.py` validates these evidence records when
+present and remains runnable from a clean checkout without `.pi` or untracked
+files. Protected manuscript, supplement, release and deposit files are
+unchanged.
