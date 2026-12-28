@@ -5,8 +5,8 @@ These results concern the declared Stage 3 diagnostic calculations: component
 elasticity shares, invariance of discrete log-log elasticity under a constant
 total multiplicative suppression, and the neutral four-allele level/elasticity
 tradeoff.  They do NOT assert an exact closed form for the population-dependent
-linked diffusion; that model is treated with exact finite-M chains and an
-explicit conservative uncertainty envelope in analysis/molecular_origins_stage3.
+linked diffusion; intermediate finite-population linked predictions and linked
+elasticity are explicitly unresolved in analysis/molecular_origins_stage3.
 -/
 
 import Mathlib.Data.Real.Basic

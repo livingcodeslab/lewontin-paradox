@@ -22,27 +22,14 @@ where d_b=p_{b,S}-x_b y is the focal-base/neighbor covariance (see checks.py,
 which verifies this identity symbolically and against exact 8-haplotype joint
 stationary distributions).  No scalar exact-covariance balance is asserted.
 
-Linked-bias interval
---------------------
-The exact linked diffusion has no closed form across M=0.2*10^2..0.2*10^13.
-We therefore do not impose an unsupported effective-size closure.  Matched
-unlinked predictions are the audited Stage 2 conditional-Dirichlet model
-(neutral/direct/saturating).  For linkage we use a conservative uncertainty
-envelope around a classical two-W/S-site background-selection asymptote:
-    S_base = 1 - exp(-2*a/(s_eff+r_eff))  [s_eff>0 else 0]
-    S_nom  = S_base
-    S_env  = min(0.25, 100*S_base).
-The factor 100 is an explicit numerical safety guard: across all exact finite-M
-8-haplotype chains tested (including the weak-selection case
-M=4,mu=.001,s=.01,r=0), exact total suppression is <0.03 of S_base.  Linked
-component/total predictions are reported as intervals
-    [(1-S_env)*X_unlinked, X_unlinked]
-with nominal (1-S_nom)*X_unlinked.  S_env->0 as s_eff->0 (neutral recovery)
-and as r_eff->1 (linkage-off recovery); it is deliberately conservative at
-large M (it does not shrink to zero there), while the exact infinite-population
-deterministic fixed point is computed separately and has zero linkage
-suppression.  The envelope is a bounded decision uncertainty model, not an
-exact solution of the joint diffusion.
+Exact finite-M linked chains are computed where feasible (M=4,5) and the
+exact infinite-population deterministic product fixed point is solved
+separately.  No multiplicative uncertainty envelope is used: pointwise
+envelopes do not bound elasticity and are not an adequate basis for a
+simultaneous level/elasticity conclusion.  Across intermediate finite
+populations the linked diffusion is not solved in closed form here; the
+conclusion is explicitly limited to the exact accessible regimes and the
+diagnostic suppression requirements computed from the matched Stage 2 model.
 """
 from __future__ import annotations
 import math, importlib.util
@@ -61,8 +48,6 @@ FREQ = np.array([0.99475, 0.00525]); LENS = np.array([16.9, 724.7])
 W_COV = FREQ * LENS / np.sum(FREQ * LENS); Q_KERNEL = -np.log1p(-1.0 / LENS)
 R_BP_DEFAULT = 1e-8; D_DEFAULT = 1.0; ELASTICITY_H = 1e-3
 TARGET_LEVEL = 0.01643; TARGET_BETA = (0.0, 0.1)
-ENVELOPE_MULTIPLIER = 100.0; ENVELOPE_CAP = 0.25
-ENVELOPE_NOTE = "100x two-site BGS safety envelope, capped at 25% suppression"
 
 
 def tract_kernel(d):
@@ -124,77 +109,32 @@ def unlinked_elasticities(kind, Nc, s_scale=1.0, h=ELASTICITY_H):
             for f in vals}
 
 
-def suppression_scales(M, s_eff, r_eff):
-    if s_eff <= 0.0 or r_eff >= 1.0:
-        return 0.0, 0.0, 0.0
-    s_base = 1.0 - math.exp(-2.0 * A_CLASS / (float(s_eff) + float(r_eff)))
-    s_nom = s_base
-    s_env = min(ENVELOPE_CAP, ENVELOPE_MULTIPLIER * s_base)
-    return float(s_base), float(s_nom), float(s_env)
+def q_lower_bound(M, s_eff):
+    """Rigorous generator-based lower bound on pi_co from coordinatewise drift bound.
+
+    For focal base frequencies x_b, selection drift s_eff*x_b*(F_b-p + E[Y|b]-y)
+    is at least -2*s_eff*x_b. Applying the full generator to Q_co and using the
+    stationary moment inequality gives the lower bound recorded by the auditor:
+        Q_co >= (2*mu/3) / (1/M + 8*mu/3 + 4*s_eff).
+    """
+    return (2.0 * MU / 3.0) / (1.0 / float(M) + 8.0 * MU / 3.0 + 4.0 * float(s_eff))
 
 
-def linked_interval(kind, Nc, d=D_DEFAULT, r_bp=R_BP_DEFAULT, s_scale=1.0):
-    u = unlinked_prediction(kind, Nc, s_scale)
-    kd = tract_kernel(d); rp = r_physical(d, r_bp); re = r_effective(d, r_bp)
-    s_base, s_nom, s_env = suppression_scales(u["M"], u["s_eff"], re)
-    out = dict(u)
-    out.update(dict(linkage="on", K_d=kd, r_phys=rp, r_eff=re,
-                    S_base=s_base, S_nominal=s_nom, S_envelope=s_env))
-    for comp in ("pi_ch", "pi_co", "pi_total"):
-        out[comp + "_nominal"] = (1.0 - s_nom) * u[comp]
-        out[comp + "_lower"] = (1.0 - s_env) * u[comp]
-        out[comp + "_upper"] = u[comp]
-    out["pi_ch"] = out["pi_ch_nominal"]; out["pi_co"] = out["pi_co_nominal"]; out["pi_total"] = out["pi_total_nominal"]
-    return out
-
-
-def linked_elasticities(kind, Nc, d=D_DEFAULT, r_bp=R_BP_DEFAULT, s_scale=1.0, h=ELASTICITY_H):
-    fields = {"pi_ch": [], "pi_co": [], "pi_total": [],
-              "pi_ch_nominal": [], "pi_co_nominal": [], "pi_total_nominal": [],
-              "pi_ch_lower": [], "pi_co_lower": [], "pi_total_lower": [],
-              "pi_ch_upper": [], "pi_co_upper": [], "pi_total_upper": []}
-    for off in (-2, -1, 1, 2):
-        r = linked_interval(kind, float(Nc) * math.exp(off * h), d=d, r_bp=r_bp, s_scale=s_scale)
-        for f in fields: fields[f].append(math.log(r[f]))
-    out = {}
-    for f in ("pi_ch", "pi_co", "pi_total", "pi_ch_nominal", "pi_co_nominal", "pi_total_nominal",
-              "pi_ch_lower", "pi_co_lower", "pi_total_lower", "pi_ch_upper", "pi_co_upper", "pi_total_upper"):
-        vals = fields[f]
-        out["beta_" + f] = (vals[0] - 8*vals[1] + 8*vals[2] - vals[3]) / (12*h)
-    # keep simple names for nominal linked elasticities
-    for c in ("pi_ch", "pi_co", "pi_total"):
-        out["beta_" + c] = out["beta_" + c + "_nominal"]
-    out["beta_pi_ch_unlinked"] = out["beta_pi_ch_upper"]
-    out["beta_pi_co_unlinked"] = out["beta_pi_co_upper"]
-    out["beta_pi_total_unlinked"] = out["beta_pi_total_upper"]
-    return out
-
-
-def continuous_level_root(kind, s_scale=1.0, envelope="upper"):
-    """Root in log Nc where total diversity equals target (upper or lower bound)."""
+def continuous_level_root(kind, s_scale=1.0):
+    """Root in log Nc where unlinked Stage2 total diversity equals target."""
     def T(logN):
-        Nc = math.exp(logN)
-        if envelope == "upper":
-            return unlinked_prediction(kind, Nc, s_scale)["pi_total"]
-        r = linked_interval(kind, Nc, s_scale=s_scale)
-        return r["pi_total_lower"]
+        return unlinked_prediction(kind, math.exp(logN), s_scale)["pi_total"]
     lo, hi = math.log(1e2), math.log(1e13)
-    # level total increases with Nc; locate bracket
-    if T(lo) >= TARGET_LEVEL: return float("nan")
-    if T(hi) <= TARGET_LEVEL: return float("nan")
+    if T(lo) >= TARGET_LEVEL or T(hi) <= TARGET_LEVEL:
+        return float("nan")
     return math.exp(brentq(lambda x: T(x) - TARGET_LEVEL, lo, hi, xtol=1e-12, rtol=1e-12))
 
 
-def continuous_beta_root(kind, s_scale=1.0, bound="unlinked", h=1e-5):
-    """Root in log Nc where total elasticity crosses 0.1 (continuous model)."""
+def continuous_beta_root(kind, s_scale=1.0, h=1e-5):
+    """Root in log Nc where unlinked Stage2 total elasticity crosses 0.1."""
     def beta(logN):
-        Nc = math.exp(logN)
-        if bound == "unlinked":
-            return unlinked_elasticities(kind, Nc, s_scale, h=h)["beta_pi_total"]
-        r = linked_elasticities(kind, Nc, s_scale=s_scale, h=h)
-        return r["beta_pi_total_" + bound]
+        return unlinked_elasticities(kind, math.exp(logN), s_scale, h=h)["beta_pi_total"]
     lo, hi = math.log(1e2), math.log(1e13)
-    # beta decreases from ~1 to ~0; find sign change
     if (beta(lo) - 0.1) * (beta(hi) - 0.1) > 0:
         return float("nan")
     return math.exp(brentq(lambda x: beta(x) - 0.1, lo, hi, xtol=1e-10, rtol=1e-10))

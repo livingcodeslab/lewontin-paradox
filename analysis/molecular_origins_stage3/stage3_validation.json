@@ -1,6 +1,6 @@
 {
-  "predictions_rows": 225,
-  "independent_H_Q_max_error": 4.950484466803573e-13,
+  "predictions_rows": 135,
+  "independent_H_Q_max_error": 5.120348589571222e-13,
   "independent_elasticity_max_error": 1.2678746941219288e-12,
   "symbolic_generator_identity": {
     "H": "0",
@@ -58,38 +58,37 @@
   },
   "exact_chain_validation": {
     "cases": 10,
-    "envelope_all_covered": true,
-    "max_exact_over_S_base": 0.024169843517170962,
-    "weak_auditor_case_exact_Q_suppression": 7.376809331161027e-07,
-    "weak_auditor_case_exact_total_suppression": 7.366997575308787e-07,
-    "weak_auditor_case_S_envelope_test": 0.25,
-    "weak_scaling_s001_exact_Q_suppression": 7.380605349105451e-09,
+    "weak_auditor_Q_suppression": 7.376809331161027e-07,
+    "weak_auditor_total_suppression": 7.366997575308787e-07,
     "weak_scaling_ratio_s_vs_s_over_2": 3.9999847771101167,
-    "neutral_r_invariance_abs": 6.938893903907228e-18
+    "neutral_r_invariance": 6.938893903907228e-18,
+    "linkage_off_four_vs_eight_diff_M4": 5.491961999617989e-05,
+    "linkage_off_four_vs_eight_diff_M5": 6.838668517879232e-05,
+    "max_exact_Q_suppression": 0.0033120548914102876,
+    "max_exact_total_suppression": 0.0017493419242893271
   },
-  "matched_sensitivity_s_scale_001": [
-    {
-      "S_base": 0.0152555381691,
-      "S_nominal": 0.0152555381691,
-      "S_envelope": 0.25,
-      "pi_total_unlinked": 0.504065820137,
-      "pi_total_nominal": 0.496376024778
-    }
-  ],
-  "continuous_roots": {
+  "diagnostic_budget": {
     "direct": {
-      "level_upper_root_Nc": 23909711.135113183,
-      "level_lower_root_Nc": 30722012.529465742,
-      "beta_unlinked_root_Nc": 7283615075.175162,
-      "beta_nominal_root_Nc": 7283615075.656001,
-      "beta_lower_root_Nc": 7283615077.462576
+      "level_ok_points": 22,
+      "elasticity_ok_points": 13,
+      "simultaneous_unlinked_points": 0,
+      "required_suppression_max": 0.9672090997635188
     },
     "saturating": {
-      "level_upper_root_Nc": 23500546.495302122,
-      "level_lower_root_Nc": 31136087.270082355,
-      "beta_unlinked_root_Nc": 7279288749.966455,
-      "beta_nominal_root_Nc": 7279288746.347461,
-      "beta_lower_root_Nc": 7279288361.62117
+      "level_ok_points": 22,
+      "elasticity_ok_points": 13,
+      "simultaneous_unlinked_points": 0,
+      "required_suppression_max": 0.9672169630837898
+    }
+  },
+  "continuous_roots": {
+    "direct": {
+      "level_unlinked_root_Nc": 23909711.135113183,
+      "beta_unlinked_root_Nc": 7283615075.175162
+    },
+    "saturating": {
+      "level_unlinked_root_Nc": 23500546.495302122,
+      "beta_unlinked_root_Nc": 7279288749.966455
     }
   },
   "deterministic_limits": [
@@ -103,7 +102,7 @@
       "pi_ch": 0.00218846785936,
       "pi_co": 0.49890576607,
       "pi_total": 0.50109423393,
-      "note": "unique product deterministic fixed point; linked=unlinked"
+      "note": "product deterministic fixed point; linked=unlinked at M->infinity"
     },
     {
       "bias_kind": "saturating",
@@ -115,9 +114,10 @@
       "pi_ch": 0.00242881317842,
       "pi_co": 0.498785593411,
       "pi_total": 0.501214406589,
-      "note": "unique product deterministic fixed point; linked=unlinked"
+      "note": "product deterministic fixed point; linked=unlinked at M->infinity"
     }
   ],
-  "no_simultaneous_points_envelope": true,
+  "q_lower_bound_respected": true,
+  "status": "unresolved_across_intermediate_finite_population",
   "all_checks_passed": true
 }

@@ -3,83 +3,55 @@ suppressPackageStartupMessages({ library(ggplot2); library(patchwork); library(s
 source("analysis/theme_lewontin.R")
 d <- read.delim("analysis/molecular_origins_stage3/stage3_predictions.tsv", sep="\t", stringsAsFactors=FALSE)
 b <- read.delim("analysis/molecular_origins_stage3/stage3_suppression_budget.tsv", sep="\t", stringsAsFactors=FALSE)
-s <- read.delim("analysis/molecular_origins_stage3/stage3_linkage_sensitivity.tsv", sep="\t", stringsAsFactors=FALSE)
-cols <- c("neutral"="#425764","unlinked_direct"="#F46D43","linked_direct"="#FDAE61",
-          "unlinked_saturating"="#D53E4F","linked_saturating"="#3288BD")
-labs <- c("neutral"="Neutral","unlinked_direct"="Unlinked direct","linked_direct"="Linked direct",
-          "unlinked_saturating"="Unlinked saturating","linked_saturating"="Linked saturating")
+e <- read.delim("analysis/molecular_origins_stage3/stage3_small_eight_haplotype_validation.tsv", sep="\t", stringsAsFactors=FALSE)
+s <- read.delim("analysis/molecular_origins_stage3/stage3_exact_chain_sensitivity.tsv", sep="\t", stringsAsFactors=FALSE)
+cols <- c("neutral"="#425764","unlinked_direct"="#F46D43","unlinked_saturating"="#3288BD")
+labs <- c("neutral"="Neutral","unlinked_direct"="Unlinked direct","unlinked_saturating"="Unlinked saturating")
 d$scenario_lab <- factor(labs[d$scenario], levels=unname(labs))
 fmt_nc <- function(x) parse(text=paste0("10^{", format(log10(x), trim=TRUE), "}"))
 fmt_y <- function(x) format(x, scientific=TRUE, trim=TRUE)
-
-subA <- d %>% filter(scenario %in% c("neutral","unlinked_saturating","linked_saturating"))
-pA <- ggplot(subA, aes(Nc, pi_total, colour=scenario_lab)) +
-  geom_line(linewidth=0.7) + scale_x_log10(labels=fmt_nc) + scale_y_log10(labels=fmt_y) +
-  scale_colour_manual(values=cols, breaks=unname(labs[c("neutral","unlinked_saturating","linked_saturating")])) +
-  labs(x=expression(N[c]), y=expression(pi[total]), colour=NULL) +
-  ggtitle("A  Total diversity", subtitle="Linked nominal and 100x safety envelope overlap near unlinked") + theme_lewontin() +
-  theme(legend.position="bottom")
-
-subB <- d %>% filter(scenario %in% c("unlinked_saturating","linked_saturating"))
-pB <- ggplot(subB, aes(Nc, pi_total_lower, colour=scenario_lab)) +
-  geom_line(linewidth=0.7) +
+pA <- ggplot(d, aes(Nc, pi_total, colour=scenario_lab)) + geom_line(linewidth=0.7) +
   scale_x_log10(labels=fmt_nc) + scale_y_log10(labels=fmt_y) +
-  scale_colour_manual(values=cols, breaks=unname(labs[c("unlinked_saturating","linked_saturating")])) +
-  labs(x=expression(N[c]), y=expression(pi[total]~"lower envelope"), colour=NULL) +
-  ggtitle("B  Conservative linked lower bound", subtitle="Envelope: 100x two-site BGS, capped at 25%") + theme_lewontin() +
-  theme(legend.position="bottom")
-
-subC <- d %>% filter(scenario %in% c("neutral","unlinked_saturating","linked_saturating"))
-pC <- ggplot(subC, aes(Nc, beta_pi_total, colour=scenario_lab)) +
+  scale_colour_manual(values=cols, breaks=unname(labs)) +
+  labs(x=expression(N[c]), y=expression(pi[total]), colour=NULL) +
+  ggtitle("A  Matched unlinked total diversity", subtitle="Stage 2 exact; linked grid unresolved") + theme_lewontin() + theme(legend.position="bottom")
+pB <- ggplot(d, aes(Nc, pi_co, colour=scenario_lab)) + geom_line(linewidth=0.7) +
+  scale_x_log10(labels=fmt_nc) + scale_y_log10(labels=fmt_y) +
+  scale_colour_manual(values=cols, breaks=unname(labs)) +
+  labs(x=expression(N[c]), y=expression(pi[co]), colour=NULL) +
+  ggtitle("B  GC-conserving component", subtitle="Neutral, direct and saturating matched unlinked") + theme_lewontin() + theme(legend.position="bottom")
+pC <- ggplot(d, aes(Nc, beta_pi_total, colour=scenario_lab)) +
   geom_hline(yintercept=c(0,0.1), linetype=2, colour="grey45", linewidth=0.3) +
   geom_line(linewidth=0.7) + scale_x_log10(labels=fmt_nc) + scale_y_log10(labels=fmt_y) +
-  scale_colour_manual(values=cols, breaks=unname(labs[c("neutral","unlinked_saturating","linked_saturating")])) +
+  scale_colour_manual(values=cols, breaks=unname(labs)) +
   labs(x=expression(N[c]), y=expression(beta[total]), colour=NULL) +
-  ggtitle("C  Total elasticity", subtitle="Dashed: diagnostic band [0, 0.1]") + theme_lewontin() +
-  theme(legend.position="bottom")
-
-pD <- ggplot(b %>% filter(bias_kind=="saturating"), aes(Nc)) +
-  geom_line(aes(y=100*S_envelope, colour="Envelope max"), linewidth=0.7) +
-  geom_line(aes(y=100*required_total_suppression, colour="Required for level"), linewidth=0.7) +
+  ggtitle("C  Matched unlinked elasticity", subtitle="Dashed: diagnostic band [0, 0.1]") + theme_lewontin() + theme(legend.position="bottom")
+pD <- ggplot(b %>% filter(bias_kind=="saturating"), aes(Nc, 100*required_total_suppression)) +
+  geom_line(linewidth=0.75, colour="#3288BD") +
   geom_hline(yintercept=0.1*100, linetype=2, colour="grey45", linewidth=0.3) +
-  scale_x_log10(labels=fmt_nc) + scale_colour_manual(values=c("Envelope max"="#3288BD","Required for level"="#D53E4F")) +
-  labs(x=expression(N[c]), y="Suppression (%)", colour=NULL) +
-  ggtitle("D  Required vs available suppression", subtitle="Diagnostic target 0.01643") + theme_lewontin() +
-  theme(legend.position="bottom")
+  scale_x_log10(labels=fmt_nc) +
+  labs(x=expression(N[c]), y="Required suppression (%)") +
+  ggtitle("D  Diagnostic suppression requirement", subtitle="To reach total diversity 0.01643 (not a linked prediction)") + theme_lewontin()
 fig1 <- (pA | pB) / (pC | pD)
 save_fig(fig1, "analysis/molecular_origins_stage3/figures/fig_stage3_diversity_suppression.pdf", width_mm=180, height_mm=155)
-
-pE <- ggplot(b %>% filter(bias_kind=="saturating"), aes(Nc, pi_total_lower, colour="Lower envelope")) +
-  geom_hline(yintercept=0.01643, linetype=2, colour="grey35", linewidth=0.4) +
-  geom_line(linewidth=0.75) +
-  scale_x_log10(labels=fmt_nc) + scale_y_log10(labels=fmt_y) +
-  scale_colour_manual(values=c("Lower envelope"="#3288BD")) +
-  labs(x=expression(N[c]), y=expression(pi[total]~"linked lower"), colour=NULL) +
-  ggtitle("A  Lower-envelope level", subtitle="Dashed: 0.01643 benchmark") + theme_lewontin() +
-  theme(legend.position="bottom")
-
-pF <- ggplot(b %>% filter(bias_kind=="saturating"), aes(Nc, shortfall_ratio)) +
-  geom_line(linewidth=0.75, colour="#D53E4F") +
-  scale_x_log10(labels=fmt_nc) +
-  labs(x=expression(N[c]), y="Required / envelope suppression") +
-  ggtitle("B  Suppression shortfall", subtitle="Ratio > 1 where level benchmark is active") + theme_lewontin()
-
-sep <- s %>% filter(sweep=="separation" & bias_kind=="saturating")
-sep$Nc_lab <- factor(paste0("Nc=1e", format(log10(sep$Nc), trim=TRUE)))
-pG <- ggplot(sep, aes(d_bp, 100*S_nominal, colour=Nc_lab)) +
-  geom_line(linewidth=0.6) + geom_point(size=0.8) +
-  scale_x_continuous(trans="pseudo_log", breaks=c(0,1,10,20,100,725,2000)) +
-  scale_colour_viridis_d(end=0.85) +
-  labs(x="Neighbor separation d (bp)", y="Nominal suppression (%)", colour=NULL) +
-  ggtitle("C  Separation sensitivity", subtitle="Nominal BGS baseline, r_bp=1e-8") + theme_lewontin() +
-  theme(legend.position="bottom")
-
-ss <- s %>% filter(sweep=="s_scale" & bias_kind=="saturating")
-ss$s_lab <- factor(paste0("s x", format(ss$s_scale, trim=TRUE)))
-pS <- ggplot(ss, aes(s_lab, 100*S_nominal, fill=s_lab)) +
-  geom_col(width=0.65, fill="#3288BD") +
-  labs(x="s_eff scale", y="Matched nominal suppression (%)") +
-  ggtitle("D  Matched selection sensitivity", subtitle="Unlinked denominator uses the same scaled s_eff") + theme_lewontin() +
-  theme(legend.position="none")
-fig2 <- (pE | pF) / (pG | pS)
+e$recomb_f <- factor(paste0("r=", e$recomb))
+pE <- ggplot(e %>% filter(s>0), aes(factor(paste0("M=",M," mu=",mu," s=",s)), 100*relative_suppression_Qco, fill=recomb_f)) +
+  geom_col(position="dodge", width=0.7) +
+  labs(x="Exact chain parameters", y="Q_co suppression vs r=1 (%)", fill="Recomb r") +
+  ggtitle("A  Exact finite-M chain suppression", subtitle="M=4,5; suppression relative to matched r=1 chain") + theme_lewontin() +
+  theme(axis.text.x=element_text(angle=35,hjust=1), legend.position="bottom")
+pF <- ggplot(s %>% filter(sweep=="recombination"), aes(r, 100*relative_total_supp, colour="Total")) +
+  geom_line(linewidth=0.7) + geom_point(size=1) +
+  labs(x="Recombination parameter r", y="Total suppression (%)", colour=NULL) +
+  ggtitle("B  Exact-chain recombination sensitivity", subtitle="M=4, mu=0.02, s=0.2") + theme_lewontin()
+pG <- ggplot(s %>% filter(sweep=="selection"), aes(s, 100*relative_total_supp)) +
+  geom_line(linewidth=0.7, colour="#F46D43") + geom_point(size=1) +
+  scale_x_log10() +
+  labs(x="Selection s", y="Total suppression (%)") +
+  ggtitle("C  Exact-chain selection sensitivity", subtitle="M=4, mu=0.02, r=0") + theme_lewontin()
+pH <- ggplot(e %>% filter(s==0), aes(recomb, 100*relative_suppression_total)) +
+  geom_col(fill="#425764", width=0.6) +
+  labs(x="Recombination r", y="Neutral suppression (%)") +
+  ggtitle("D  Neutral r-invariance check", subtitle="Absolute difference < 1e-12") + theme_lewontin()
+fig2 <- (pE | pF) / (pG | pH)
 save_fig(fig2, "analysis/molecular_origins_stage3/figures/fig_stage3_budget_linkage.pdf", width_mm=180, height_mm=155)

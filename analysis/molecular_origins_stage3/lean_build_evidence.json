@@ -4,8 +4,9 @@
     "exit_code": 0,
     "jobs_completed": 2123,
     "log": "analysis/molecular_origins_stage3/lean_build_stage3.log",
-    "log_sha256": "9fd632ca1444078e9a76978f7d1152d6e6f81e4f828855515acf6a09f3cbd4d5",
-    "note": "local build used prebuilt/replayed Mathlib jobs; revised Stage3LinkageElasticity with diagnostic elasticity/level theorems built successfully"
+    "log_sha256": "97e983d87261b10fb713b4931c9a5c7fbc18c98775c9ebbf7e505342f8ed2470",
+    "note": "local build used prebuilt/replayed Mathlib jobs; revised Stage3LinkageElasticity with diagnostic elasticity/level theorems built successfully",
+    "lean_source_sha256": "ff25097f33d029c85883d654059fb8c410c7fedd1af45afb1af54078bee8407e"
   },
   "fresh_non_cached_attempt": {
     "timestamp_start_utc": "2026-12-28T00:46:57Z",
@@ -14,6 +15,7 @@
     "exit_code": 124,
     "blocker": "fresh checkout had no prebuilt Mathlib oleans; lake compiled Mathlib from source and reached target 1107/2131 before the 240s timeout",
     "log": "analysis/molecular_origins_stage3/lean_fresh_build_attempt.log",
-    "log_sha256": "49336c95367a7d6f7d6a2686009e5919ae540850561a3b944ef68831bb04a033"
+    "log_sha256": "49336c95367a7d6f7d6a2686009e5919ae540850561a3b944ef68831bb04a033",
+    "note": "Fresh attempt used the same theorem statements and proofs; after it, only the module header comment was edited to remove the withdrawn envelope wording. Local rebuild succeeded after that edit."
   }
 }

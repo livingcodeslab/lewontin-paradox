@@ -349,9 +349,124 @@
           "sha256": "2722829cbbefaebea5ce51df453bda09ea53546085eb79f15d4f8c6dd06984d3"
         }
       ]
+    },
+    {
+      "label": "round-7 adversarial review of unresolved revision",
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-28T01:07:29Z",
+      "timestamp_end_utc": "2026-12-28T01:09:40Z",
+      "command": "timeout 600 pi --provider lunaroute --model glm-5.3 --thinking low --print --no-session --tools read -- \"$(cat /tmp/stage3_review_prompt7.md)\"",
+      "prompt_file_hash_sha256": "fcbdef952c2443aadc1751d71f625a94e8732383c02e799afb3c8fc2dc1a3676",
+      "output_file": "analysis/molecular_origins_stage3/adversarial_review_round7_raw.md",
+      "output_sha256": "8e3a7c5a1e5324ba30150f94c92173b8892e42d8ac46bac32401148a12dfa305",
+      "verdict": "REVISE",
+      "blockers": [
+        "withdrawn envelope re-asserted in Lean module header",
+        "unsupported O(s/M) linkage-off claim contradicted by M4/M5 data"
+      ],
+      "minor_issues": [
+        "dead conditional in checks",
+        "duplicate small_eight files",
+        "README summary mismatch",
+        "counterexample provenance wording",
+        "figure panel description",
+        "panel B neutral curve"
+      ]
+    },
+    {
+      "label": "round-8 final confirmation of unresolved exact-generator revision",
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-28T01:11:01Z",
+      "timestamp_end_utc": "2026-12-28T01:12:42Z",
+      "command": "timeout 300 pi --provider lunaroute --model glm-5.3 --thinking low --print --no-session --tools read -- \"$(cat /tmp/stage3_review_prompt8.md)\"",
+      "prompt_file_hash_sha256": "ce2c26b71fe1b42a98547a6e8545a496122a2f65b2a6b5dc315a1a64206691cd",
+      "output_file": "analysis/molecular_origins_stage3/adversarial_review_round8_raw.md",
+      "output_sha256": "6321b4e23e465559056b7c4007be644b21fa6f8937bd09617fa883f6a78ed1a8",
+      "verdict": "APPROVE",
+      "blockers": [],
+      "verified": [
+        "Lean header envelope clause fixed; theorems unchanged; build evidence consistent",
+        "O(s/M) and decreasing-M claims removed; discrepancy <=6.9e-5 scaling undetermined",
+        "dead conditional removed; duplicate TSV removed; counterexample marked illustration; figure description aligned; neutral pi_co added"
+      ],
+      "minor_issues": [
+        "residual stage3_summary.tsv mention (fixed after review)"
+      ],
+      "inspected_file_hashes": [
+        {
+          "file": "docs/molecular-origins-stage3.md",
+          "sha256": "1a5daa0a4126fa9e658ac4c4eae2a9fc76ce7fde76bbc12156ee6c7675960257"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/model.py",
+          "sha256": "3f1ceb6790b329923b0379870a244d3aa055d40a9af600dee53d89c33456a10f"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/run.py",
+          "sha256": "e0401a7cdcea4dcea8096e0230c8b64143fed2edd03a24f173c3a40122158649"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/checks.py",
+          "sha256": "064f20e20eb158853e34fdac44384dee05cf6719fb99378448013ac78744a4a3"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/stage3_design.json",
+          "sha256": "7774e9ee9597a903a3d2e9933a0b543138a019ee4263ff4fa896f09f15776703"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/stage3_validation.json",
+          "sha256": "f57759752ac21c8a20acdefc40dc6445c2363241542c0c35ef606f0a59426fba"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/stage3_metrics.json",
+          "sha256": "373f7d9c2a165bad8dca5fa8aa166aeb98ce70dd5b492432f06417e40ca0108a"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/stage3_predictions.tsv",
+          "sha256": "215d86a7488ac3a9616abff62e61a5413e1165cc54c8a3ff6e18067295c2ac9a"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/stage3_suppression_budget.tsv",
+          "sha256": "92e9d142372d3c53de2fb4d799711e200d8d74dc8553653bca341055026fc065"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/stage3_small_eight_haplotype_validation.tsv",
+          "sha256": "60df00bc9f95fb39d4bc7a14a62d5e7178828df5a2abea487b57f23322d9f8b7"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/stage3_exact_chain_sensitivity.tsv",
+          "sha256": "ecd3bab63a7e3ef2e7ddb6a7c304805227a4371f98b0662cdac348fd50eaaaec"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/stage3_deterministic_limits.tsv",
+          "sha256": "241b6cd21e4778e37071db6f534ab7bb8f1d1dc9e2cc26a108444c4c53368118"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/README.md",
+          "sha256": "998d3cf6108fff2ea339ff35a56658dccdae1b8d9acf0c9a7b402002dc08989b"
+        },
+        {
+          "file": "lean/src/LewontinParadox/Stage3LinkageElasticity.lean",
+          "sha256": "ff25097f33d029c85883d654059fb8c410c7fedd1af45afb1af54078bee8407e"
+        },
+        {
+          "file": "analysis/molecular_origins_stage3/lean_build_evidence.json",
+          "sha256": "e70077d75acdc5870bf8dbeec40306b016ac318fa594f6c761a21d987ed2c689"
+        },
+        {
+          "file": ".pi/dialectic/runs/d-20261227T124609-d028f4ff/discoveries/stage-3.md",
+          "sha256": "08b8cc3be8869b3918cf193717174f36b3471b1b033d94f7b207f8cb6d178554"
+        }
+      ]
     }
   ],
-  "latest_reviewed_state": "revised Stage 3 exact-generator + bounded-envelope model working tree on research/plateau-dialectic-2026-12",
+  "latest_reviewed_state": "unresolved exact-generator Stage 3 revision, round-8 APPROVE",
   "independent_recomputations": [
     "explicit 8-haplotype joint model: focal Jukes-Cantor mu/3, neighbor class a=2mu/3, additive class genic copying s_eff once, r_eff from corrected tract kernel; no double counting",
     "covariance balance Q_id(1/M+4nu)=2nu+2s_eff C_link; all 90 linked rows |C|<=Q_id/2; max ratio 1.86e-4; reconstruction error 2.79e-15",
@@ -589,6 +704,95 @@
       {
         "file": "analysis/molecular_origins_stage3/lean_build_evidence.json",
         "sha256": "2722829cbbefaebea5ce51df453bda09ea53546085eb79f15d4f8c6dd06984d3"
+      }
+    ]
+  },
+  "review_round8": {
+    "label": "round-8 final confirmation of unresolved exact-generator revision",
+    "reviewer_model": "lunaroute/glm-5.3",
+    "thinking_level": "low",
+    "session": "ephemeral",
+    "tools": "read",
+    "timestamp_start_utc": "2026-12-28T01:11:01Z",
+    "timestamp_end_utc": "2026-12-28T01:12:42Z",
+    "command": "timeout 300 pi --provider lunaroute --model glm-5.3 --thinking low --print --no-session --tools read -- \"$(cat /tmp/stage3_review_prompt8.md)\"",
+    "prompt_file_hash_sha256": "ce2c26b71fe1b42a98547a6e8545a496122a2f65b2a6b5dc315a1a64206691cd",
+    "output_file": "analysis/molecular_origins_stage3/adversarial_review_round8_raw.md",
+    "output_sha256": "6321b4e23e465559056b7c4007be644b21fa6f8937bd09617fa883f6a78ed1a8",
+    "verdict": "APPROVE",
+    "blockers": [],
+    "verified": [
+      "Lean header envelope clause fixed; theorems unchanged; build evidence consistent",
+      "O(s/M) and decreasing-M claims removed; discrepancy <=6.9e-5 scaling undetermined",
+      "dead conditional removed; duplicate TSV removed; counterexample marked illustration; figure description aligned; neutral pi_co added"
+    ],
+    "minor_issues": [
+      "residual stage3_summary.tsv mention (fixed after review)"
+    ],
+    "inspected_file_hashes": [
+      {
+        "file": "docs/molecular-origins-stage3.md",
+        "sha256": "1a5daa0a4126fa9e658ac4c4eae2a9fc76ce7fde76bbc12156ee6c7675960257"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/model.py",
+        "sha256": "3f1ceb6790b329923b0379870a244d3aa055d40a9af600dee53d89c33456a10f"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/run.py",
+        "sha256": "e0401a7cdcea4dcea8096e0230c8b64143fed2edd03a24f173c3a40122158649"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/checks.py",
+        "sha256": "064f20e20eb158853e34fdac44384dee05cf6719fb99378448013ac78744a4a3"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/stage3_design.json",
+        "sha256": "7774e9ee9597a903a3d2e9933a0b543138a019ee4263ff4fa896f09f15776703"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/stage3_validation.json",
+        "sha256": "f57759752ac21c8a20acdefc40dc6445c2363241542c0c35ef606f0a59426fba"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/stage3_metrics.json",
+        "sha256": "373f7d9c2a165bad8dca5fa8aa166aeb98ce70dd5b492432f06417e40ca0108a"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/stage3_predictions.tsv",
+        "sha256": "215d86a7488ac3a9616abff62e61a5413e1165cc54c8a3ff6e18067295c2ac9a"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/stage3_suppression_budget.tsv",
+        "sha256": "92e9d142372d3c53de2fb4d799711e200d8d74dc8553653bca341055026fc065"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/stage3_small_eight_haplotype_validation.tsv",
+        "sha256": "60df00bc9f95fb39d4bc7a14a62d5e7178828df5a2abea487b57f23322d9f8b7"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/stage3_exact_chain_sensitivity.tsv",
+        "sha256": "ecd3bab63a7e3ef2e7ddb6a7c304805227a4371f98b0662cdac348fd50eaaaec"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/stage3_deterministic_limits.tsv",
+        "sha256": "241b6cd21e4778e37071db6f534ab7bb8f1d1dc9e2cc26a108444c4c53368118"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/README.md",
+        "sha256": "998d3cf6108fff2ea339ff35a56658dccdae1b8d9acf0c9a7b402002dc08989b"
+      },
+      {
+        "file": "lean/src/LewontinParadox/Stage3LinkageElasticity.lean",
+        "sha256": "ff25097f33d029c85883d654059fb8c410c7fedd1af45afb1af54078bee8407e"
+      },
+      {
+        "file": "analysis/molecular_origins_stage3/lean_build_evidence.json",
+        "sha256": "e70077d75acdc5870bf8dbeec40306b016ac318fa594f6c761a21d987ed2c689"
+      },
+      {
+        "file": ".pi/dialectic/runs/d-20261227T124609-d028f4ff/discoveries/stage-3.md",
+        "sha256": "08b8cc3be8869b3918cf193717174f36b3471b1b033d94f7b207f8cb6d178554"
       }
     ]
   }
