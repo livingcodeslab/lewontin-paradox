@@ -7,9 +7,9 @@ with population size M_sim and per-generation rates scaled by M_actual/M_sim,
 choosing M_sim large and per-generation rates small (s'<=s_cap) so the discrete
 chain approximates the diffusion; independent replicates and rates are fixed
 seeds so output is deterministic.  A monomorphic-state event-driven shortcut is
-used only when the per-generation mutation probability is tiny (mu<1e-3 and
-event probability<0.01); it samples the exact geometric wait and the
-single-mutant conditional event (multi-mutant probability is O(alpha^2)).
+used only when per-generation mutation is tiny (mu<1e-3 and event probability
+<0.01); it samples the exact geometric waiting time and the exact conditional
+multinomial given at least one mutation (including multi-mutant events).
 """
 from __future__ import annotations
 import argparse, os, subprocess, sys, math, json, time

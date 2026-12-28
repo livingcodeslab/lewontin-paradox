@@ -10,6 +10,7 @@ int main(int argc,char**argv){
     long long M=atoll(argv[2]); double mu=atof(argv[3]),s=atof(argv[4]),r=atof(argv[5]);
     int R=atoi(argv[6]); double Tgen=atof(argv[7]); unsigned long long seed=strtoull(argv[8],nullptr,10);
     double burnfrac=argc>9?atof(argv[9]):0.1;
+    bool allow_skip=(argc>10?atoi(argv[10]):1)!=0;
     double a=2*mu/3;
     mt19937_64* g_rng=nullptr;
     int K=(mode==8?8:4);
@@ -90,9 +91,12 @@ int main(int argc,char**argv){
             if(ismono){
                 f.fill(0); f[mono]=1.0; mapfreq(f,out);
                 double pm=out[mono];
-                double pall=exp(min(0.0,(double)M*log(max(pm,1e-300))));
-                double pev=1.0-pall;
-                if(pev>0 && pev<0.01 && mu<1e-3){
+                double qnon=max(0.0,1.0-pm);
+                // exact probability of at least one non-monomorphic draw
+                double logpall=(double)M*log1p(-qnon);
+                double pall=exp(min(0.0,logpall));
+                double pev=-expm1(min(0.0,logpall));
+                if(allow_skip && pev>0.0 && pev<0.01 && mu<1e-3 && qnon>0.0){
                     double U=max(udpos(),1e-300);
                     double fail=floor(log(U)/log(max(pall,1e-300)));
                     if(fail<0) fail=0;
@@ -100,10 +104,30 @@ int main(int argc,char**argv){
                     double tnext=t+event_time;
                     if(tnext>burn) tacc += (tnext-max(t,burn));
                     t=tnext;
-                    double totn=0; for(int k=0;k<K;k++) if(k!=mono) totn+=out[k];
-                    double u=ud()*totn, cum=0; int mut=mono;
-                    for(int k=0;k<K;k++) if(k!=mono){ cum+=out[k]; if(u<=cum){mut=k;break;} }
-                    cnt.fill(0); cnt[mono]=M-1; cnt[mut]+=1;
+                    // Conditioned on >=1 mutation event, draw total K>=1 from
+                    // Binomial(M,qnon) conditioned K>=1 (exact conditional law;
+                    // includes multi-mutant events rather than forcing K=1).
+                    double logP1=log((double)M)+log(qnon)+(double)(M-1)*log1p(-qnon)-log(pev);
+                    double P=min(1.0,exp(logP1));
+                    double CDF=P;
+                    double uK=ud();
+                    long long Kmut=1;
+                    while(uK>CDF && Kmut<M){
+                        ++Kmut;
+                        P *= ((double)(M-Kmut+1)/(double)Kmut)*(qnon/(1.0-qnon));
+                        CDF += P;
+                        if(CDF>1.0) CDF=1.0;
+                    }
+                    if(Kmut>M) Kmut=M;
+                    if(Kmut<1) Kmut=1;
+                    cnt.fill(0); cnt[mono]=M-Kmut;
+                    int last_non=mono;
+                    for(int k=0;k<K;k++) if(k!=mono) last_non=k;
+                    for(long long tt=0; tt<Kmut; ++tt){
+                        double u=ud()*qnon, cum=0.0; int mut=last_non;
+                        for(int k=0;k<K;k++) if(k!=mono){ cum+=out[k]; if(u<=cum){mut=k;break;} }
+                        cnt[mut]+=1;
+                    }
                     for(int k=0;k<K;k++) f[k]=(double)cnt[k]/M;
                     didskip=true;
                 }

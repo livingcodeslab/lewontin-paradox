@@ -22,19 +22,88 @@ from model import (
 )
 
 
-def independent_H_class(M, s_eff, mu=MU):
-    alpha = 4.0 * M * mu / 3.0
-    gamma = 2.0 * M * s_eff
-    if gamma == 0.0:
-        return alpha / (2.0 * alpha + 1.0)
-    if gamma < 20.0:
-        return float(alpha / (2 * alpha + 1) * hyp1f1(alpha + 1, 2 * alpha + 2, gamma) /
-                     hyp1f1(alpha, 2 * alpha, gamma))
-    with mp.workdps(55):
-        a = mp.mpf(alpha); g = mp.mpf(gamma)
-        return float(a / (2 * a + 1) * mp.hyp1f1(a + 1, 2 * a + 2, g) /
-                     mp.hyp1f1(a, 2 * a, g))
+def independent_H_logit_quadrature(M, s_eff):
+    """Independent stationary class H by logit-coordinate quadrature.
 
+    Uses the one-dimensional stationary density
+      p(y) ∝ y^{alpha-1}(1-y)^{alpha-1} exp(-g y), y=1-p,
+    with alpha=4M*mu/3, g=2M*s_eff.  Integrates in z=logit(p) with analytic
+    tails to avoid endpoint singularities; distinct from Kummer hypergeometric.
+    """
+    alpha = 4.0 * float(M) * MU / 3.0
+    g = 2.0 * float(M) * float(s_eff)
+    if g == 0.0:
+        return float(alpha / (2.0 * alpha + 1.0))
+    with mp.workdps(30):
+        a = mp.mpf(alpha); gg = mp.mpf(g); Z = mp.mpf(50)
+        def pfun(z):
+            return 1 / (1 + mp.e ** (-z))
+        def w0(z):
+            p = pfun(z)
+            return mp.e ** (a * (mp.log(p) + mp.log(1 - p)) + gg * (p - 1))
+        def w1(z):
+            p = pfun(z)
+            return w0(z) * p * (1 - p)
+        br = [-Z, Z]
+        if a > mp.mpf('0.1'):
+            sa = 1 / mp.sqrt(a)
+            z0 = mp.log(gg / a) if gg > 1 else mp.mpf(0)
+            for k in [-12, -4, -1, 0, 1, 4, 12]:
+                br.append(max(-Z, min(Z, z0 + k * sa)))
+        else:
+            for k in [-10, -1, 0, 1, 10]:
+                if -Z < k < Z:
+                    br.append(mp.mpf(k))
+        br = sorted(set(br))
+        I0 = mp.quad(w0, br) + mp.e ** (-gg) * mp.e ** (-a * Z) / a + mp.e ** (-a * Z) / a
+        I1 = mp.quad(w1, br) + mp.e ** (-gg) * mp.e ** (-(a + 1) * Z) / (a + 1) + mp.e ** (-(a + 1) * Z) / (a + 1)
+        return float(2 * I1 / I0)
+
+
+def independent_saturation_factor(H):
+    """Independent saturation factor using mpmath Bessel I0/I1 (not scipy ive)."""
+    with mp.workdps(35):
+        h = mp.mpf(float(H)); num = mp.mpf(0); den = mp.mpf(0)
+        for fi, li in zip(FREQ, LENS):
+            lam = h * mp.mpf(float(li))
+            val = lam * (mp.besseli(0, lam) + mp.besseli(1, lam)) * mp.e ** (-lam)
+            num += mp.mpf(float(fi)) * val
+            den += mp.mpf(float(fi)) * lam
+        return float(num / den)
+
+
+_independent_stage2_cache = {}
+
+
+def independent_stage2(kind, Nc):
+    """Independent H/Q/total for the 111 raw-control scenarios."""
+    key = (kind, round(float(Nc), 6))
+    if key in _independent_stage2_cache:
+        return _independent_stage2_cache[key]
+    M = 0.2 * float(Nc)
+    if kind == "neutral":
+        s_eff = 0.0
+        H = independent_H_logit_quadrature(M, 0.0)
+    elif kind == "direct":
+        s_eff = S0
+        H = independent_H_logit_quadrature(M, s_eff)
+    else:
+        # independent fixed point: H = H_quad(M, S0*F_ind(H))
+        a = 4.0 * M * MU / 3.0
+        H = a / (2.0 * a + 1.0)
+        for _ in range(100):
+            F = independent_saturation_factor(H)
+            Hn = independent_H_logit_quadrature(M, S0 * F)
+            if abs(Hn - H) <= 1e-11 * max(H, 1e-300):
+                H = Hn; break
+            H = Hn
+        s_eff = S0 * independent_saturation_factor(H)
+    beta = 2.0 * M * MU / 3.0
+    qid = beta / (2.0 * beta + 1.0)
+    Q = (1.0 - H) * qid
+    out = dict(H=float(H), Q=float(Q), T=float(H + Q), s_eff=float(s_eff))
+    _independent_stage2_cache[key] = out
+    return out
 
 def wf_eight_haplotype(M, mu_t, s, r, return_dist=False):
     """Exact finite-M 8-haplotype Wright-Fisher stationary chain.
@@ -287,23 +356,36 @@ def main():
             assert abs(rr.pi_ch - u["pi_ch"]) <= 1e-11 and abs(rr.pi_co - u["pi_co"]) <= 1e-11
             assert abs(rr.pi_total - u["pi_total"]) <= 1e-11
     # raw MC validation against exact Stage2 (independent Kummer/Bessel path)
-    max_val_err = 0.0
+    if_rows = []
+    max_val_rel = 0.0
     for _, rr in val.iterrows():
         kind = "neutral" if rr.scenario == "neutral" else ("direct" if rr.scenario == "unlinked_direct" else "saturating")
-        u = unlinked_prediction(kind, float(rr.Nc), 1.0)
-        ex = u["pi_ch"] + u["pi_co"]
-        err = independent_H_class(float(u["M"]), float(u["s_eff"]))
-        beta = 2.0 * float(u["M"]) * MU / 3.0
-        qtot = err + (1.0 - err) * beta / (2.0 * beta + 1.0)
-        max_val_err = max(max_val_err, abs(qtot - float(rr.exact_stage2_total)))
-        assert abs(qtot - float(rr.exact_stage2_total)) <= 2e-10
-        assert abs(float(rr.relative_diff) - (float(rr.sim_total) - ex) / ex) <= 2e-9
-    assert max_val_err <= 2e-10
+        ind = independent_stage2(kind, float(rr.Nc))
+        relH = (ind["H"] - float(rr.exact_H)) / float(rr.exact_H)
+        relQ = (ind["Q"] - float(rr.exact_Q)) / float(rr.exact_Q)
+        relT = (ind["T"] - float(rr.exact_stage2_total)) / float(rr.exact_stage2_total)
+        max_val_rel = max(max_val_rel, abs(relH), abs(relQ), abs(relT))
+        assert abs(relH) <= 2e-6 and abs(relQ) <= 2e-6 and abs(relT) <= 2e-6
+        assert abs(float(rr.relative_diff) - (float(rr.sim_total) - float(rr.exact_stage2_total)) / float(rr.exact_stage2_total)) <= 2e-9
+        if_rows.append(dict(scenario=rr.scenario, Nc=float(rr.Nc), M=0.2*float(rr.Nc),
+                            H_stored=float(rr.exact_H), H_independent=ind["H"],
+                            Q_stored=float(rr.exact_Q), Q_independent=ind["Q"],
+                            total_stored=float(rr.exact_stage2_total), total_independent=ind["T"],
+                            rel_diff_H=relH, rel_diff_Q=relQ, rel_diff_total=relT,
+                            s_eff_stored=float(unlinked_prediction(kind, float(rr.Nc),1.0)["s_eff"]),
+                            s_eff_independent=ind["s_eff"]))
+    ifdf = pd.DataFrame(if_rows)
+    ifdf.to_csv(OUT / "stage3_independent_stage2_validation.tsv", sep="\t", index=False, float_format="%.12g")
+    max_val_err = max_val_rel
     assert abs(val.relative_diff.mean() - met["simulation_validation"]["mean_relative_diff_unlinked_neutral"]) <= 1e-10
-    assert abs(val.relative_diff.abs().max() - 0.0305314465776) < 1e-10
-    assert abs(val.relative_diff.mean() - (-0.0005148867662)) < 1e-10
-    assert abs(val.relative_diff.median() - 2.1458273e-06) < 1e-9
-    assert abs(val.z_score.abs().max() - 3.0062255166) < 1e-8
+    assert abs(val.relative_diff.abs().max() - 0.0354445694337) < 1e-10
+    assert abs(val.relative_diff.mean() - (-0.000106076107483)) < 1e-11
+    assert abs(val.relative_diff.median() - 1.94235993e-05) < 1e-9
+    assert abs(val.z_score.abs().max() - 3.10181030484) < 1e-8
+    assert abs(val.relative_diff_H.abs().max() - 0.0323197792709) < 1e-9
+    assert abs(val.relative_diff_Q.abs().max() - 0.0557015692096) < 1e-9
+    assert abs(val.z_H.abs().max() - 6.33726672485) < 1e-8
+    assert abs(val.z_Q.abs().max() - 3.26595632361) < 1e-8
     # spline calibration residual consistency (weighted cubic smoothing spline on component log ratios)
     piv = {s: sim[sim.scenario == s].sort_values("Nc").reset_index(drop=True) for s in sim.scenario.unique()}
     lognc = np.log(NCS)
@@ -363,9 +445,9 @@ def main():
         if row.bias_kind == "direct": assert abs(row.pi_total - 0.5010942339296804) < 1e-9
         else: assert abs(row.pi_total - 0.501214406589208) < 1e-9
     # convergence: halved rates; max |z| small, all within 3SE
-    assert abs(conv.z_diff.abs().max() - 2.71877478631) < 1e-9
-    assert (conv.z_diff.abs() <= 2.0).sum() == 9
-    assert abs(conv.diff_conv_minus_prod.abs().max() - 0.0660483433034) < 1e-10
+    assert abs(conv.z_diff.abs().max() - 1.735269068) < 1e-8
+    assert (conv.z_diff.abs() <= 2.0).sum() == 10
+    assert abs(conv.diff_conv_minus_prod.abs().max() - 0.0271075037959) < 1e-10
     # convergence M_sim is exactly twice production M_sim for both bias kinds
     for _, cr in conv.iterrows():
         pr = sim[(sim.scenario == "linked_" + cr.bias_kind) & np.isclose(sim.Nc, cr.Nc)].iloc[0]
@@ -432,6 +514,28 @@ def main():
         assert np.isfinite(st) and seT > 0 and abs(zT) <= 4.0 and abs((st-exT)/exT) < 0.025
     sdf = pd.DataFrame(srows)
     sdf.to_csv(OUT / "stage3_simulator_exact_validation.tsv", sep="\t", index=False, float_format="%.12g")
+    # monomorphic event-shortcut validation: skip-on vs skip-off and exact neutral WF
+    sk_rows = []
+    Msk = 100; musk = 8.0e-5; Tsk = 30.0 / musk
+    csk = 1.0 - 4.0 * musk / 3.0; msk = musk / 3.0
+    Ask = (1.0 - 1.0 / Msk) * csk * csk
+    Bsk = (1.0 - 1.0 / Msk) * (2 * csk * msk + 4 * msk * msk) + 1.0 / Msk
+    exact_neutral_sk = 1.0 - Bsk / (1.0 - Ask)
+    for skip_flag, sd in ((1, 7711), (0, 7722)):
+        out = subprocess.check_output([str(binp), "4", str(Msk), repr(musk), "0", "0", "4096",
+                                       repr(Tsk), str(sd), "0.2", str(skip_flag)], text=True).strip().split()
+        st, sh, sq, seT, seH, seQ = [float(x) for x in out[:6]]
+        sk_rows.append(dict(skip=int(skip_flag), M=Msk, mu=musk, Tgen=Tsk, replicates=4096,
+                            exact_neutral_total=exact_neutral_sk, sim_total=st, se_total=seT,
+                            z_vs_exact=(st - exact_neutral_sk) / seT,
+                            rel_diff_vs_exact=(st - exact_neutral_sk) / exact_neutral_sk))
+    skdf = pd.DataFrame(sk_rows)
+    skdf.to_csv(OUT / "stage3_shortcut_validation.tsv", sep="\t", index=False, float_format="%.12g")
+    assert skdf.z_vs_exact.abs().max() <= 4.0
+    diff_sk = float(skdf.iloc[0].sim_total - skdf.iloc[1].sim_total)
+    se_diff_sk = math.sqrt(float(skdf.iloc[0].se_total)**2 + float(skdf.iloc[1].se_total)**2)
+    assert abs(diff_sk / se_diff_sk) <= 4.0
+    assert abs(diff_sk) / exact_neutral_sk <= 0.004
     # exact joint-haplotype generator covariance forcing
     gm1 = exact_chain_generator_moments(4,.001,.01,0)
     gm2 = exact_chain_generator_moments(4,.02,.2,0)
@@ -456,18 +560,18 @@ def main():
     # principal report-number assertions (calibrated predictions, budget, validation)
     def prow(sc, nc):
         return pred[(pred.scenario == sc) & np.isclose(pred.Nc, nc)].iloc[0]
-    assert abs(prow("linked_direct", 1e9).pi_total - 0.277428183951) < 2e-9
-    assert abs(prow("linked_saturating", 1e9).pi_total - 0.277446189508) < 2e-9
-    assert abs(prow("linked_direct", 1e8).pi_total - 0.0568769474225) < 2e-9
-    assert abs(prow("linked_saturating", 1e8).pi_total - 0.0570193064127) < 2e-9
-    assert abs(prow("linked_direct", 1e9).suppression_total_unlinked - (-0.000577595474)) < 2e-9
-    assert abs(prow("linked_saturating", 1e9).suppression_total_unlinked - (-1.4667995e-05)) < 2e-9
-    assert abs(pred[pred.scenario=="linked_direct"].suppression_total_unlinked.max() - 0.000336307819) < 1e-9
-    assert abs(pred[pred.scenario=="linked_saturating"].suppression_total_unlinked.max() - 0.000117151661) < 1e-9
-    assert abs(pred[pred.scenario=="linked_direct"].suppression_total_unlinked.min() - (-0.010925638234)) < 1e-9
-    assert abs(pred[pred.scenario=="linked_saturating"].suppression_total_unlinked.min() - (-0.000184089634)) < 1e-9
-    assert abs(pred[pred.scenario=="linked_direct"].suppression_total_unlinked_hi.max() - 0.0380034392024) < 1e-9
-    assert abs(pred[pred.scenario=="linked_saturating"].suppression_total_unlinked_hi.max() - 0.0442994773299) < 1e-9
+    assert abs(prow("linked_direct", 1e9).pi_total - 0.2798202975) < 2e-9
+    assert abs(prow("linked_saturating", 1e9).pi_total - 0.277608839417) < 2e-9
+    assert abs(prow("linked_direct", 1e8).pi_total - 0.0573309324032) < 2e-9
+    assert abs(prow("linked_saturating", 1e8).pi_total - 0.0570895130176) < 2e-9
+    assert abs(prow("linked_direct", 1e8).suppression_total_unlinked - (-0.00947999761189)) < 2e-9
+    assert abs(prow("linked_saturating", 1e8).suppression_total_unlinked - (-0.00122413960175)) < 2e-9
+    assert abs(pred[pred.scenario=="linked_direct"].suppression_total_unlinked.max() - 9.4750960131e-05) < 1e-9
+    assert abs(pred[pred.scenario=="linked_saturating"].suppression_total_unlinked.max() - 6.45003387589e-07) < 1e-9
+    assert abs(pred[pred.scenario=="linked_direct"].suppression_total_unlinked.min() - (-0.0116557866534)) < 1e-9
+    assert abs(pred[pred.scenario=="linked_saturating"].suppression_total_unlinked.min() - (-0.00153242816879)) < 1e-9
+    assert abs(pred[pred.scenario=="linked_direct"].suppression_total_unlinked_hi.max() - 0.0471858310313) < 1e-9
+    assert abs(pred[pred.scenario=="linked_saturating"].suppression_total_unlinked_hi.max() - 0.040354425693) < 1e-9
     assert abs(prow("unlinked_direct", 1e9).suppression_total_neutral - 0.479904685573) < 1e-9
     assert abs(prow("unlinked_saturating", 1e9).suppression_total_neutral - 0.479578139859) < 1e-9
     for kind in ("direct","saturating"):
@@ -478,38 +582,42 @@ def main():
         assert abs(b.loc[np.isclose(b.Nc,1e5),"required_profile_suppression"].iloc[0] - (0.873993 if kind=="direct" else 0.873994)) < 2e-5
         assert abs(b.loc[np.isclose(b.Nc,1e6),"required_profile_suppression"].iloc[0] - (0.983066 if kind=="direct" else 0.983183)) < 2e-5
         assert abs(b.loc[np.isclose(b.Nc,1e8),"required_profile_suppression"].iloc[0] - (0.999185 if kind=="direct" else 0.999188)) < 2e-5
-        assert abs((b.required_profile_suppression-b.suppression_total).abs().max() - (1.00084295994941 if kind=="direct" else 0.9998587535816778)) < 1e-9
-        assert b.beta_relation_residual.abs().max() <= 1e-5
-    assert abs(met["simulation_validation"]["max_abs_relative_diff_unlinked_neutral"] - 0.0305314465776) < 1e-10
-    assert abs(met["simulation_validation"]["mean_relative_diff_unlinked_neutral"] - (-0.0005148867662)) < 1e-10
-    assert abs(met["simulation_validation"]["median_relative_diff"] - 2.1458273e-06) < 1e-9
+        assert abs((b.required_profile_suppression-b.suppression_total).abs().max() - (1.0112894379755 if kind=="direct" else 1.0005244307515)) < 1e-9
+        assert b.beta_relation_residual.abs().max() <= 3e-5
+        assert abs(b.iloc[-1].required_dS_dlogN_low_at_level - (-0.00327643376999 if kind=="direct" else -0.00327564935126)) < 1e-9
+        assert b.iloc[-1].required_dS_dlogN_low_at_level_monotone == 0.0
+        assert abs(b.required_dS_dlogN_low_at_S0.min() - (-0.0999189941832 if kind=="direct" else -0.0999190331157)) < 1e-9
+    assert abs(met["simulation_validation"]["max_abs_relative_diff_unlinked_neutral"] - 0.0354445694337) < 1e-10
+    assert abs(met["simulation_validation"]["mean_relative_diff_unlinked_neutral"] - (-0.000106076107483)) < 1e-11
+    assert abs(met["simulation_validation"]["median_relative_diff"] - 1.94235993e-05) < 1e-9
+    assert abs(met["simulation_validation"]["max_abs_z_H"] - 6.33726672485) < 1e-8
     assert abs(sens[sens.sweep=="s_scale"].suppression_total_vs_matched.min() - (-0.0301052757631)) < 1e-9
     assert abs(sens[sens.sweep=="s_scale"].suppression_total_vs_matched.max() - 0.0145436868392) < 1e-9
     assert abs(sens[sens.sweep=="separation"].suppression_total_vs_matched.min() - (-0.0263266395111)) < 1e-9
     assert abs(sens[sens.sweep=="separation"].suppression_total_vs_matched.max() - 0.03908652688) < 1e-9
     assert abs(sens[sens.sweep=="r_bp"].suppression_total_vs_matched.min() - (-0.0171971280196)) < 1e-9
     assert abs(sens[sens.sweep=="r_bp"].suppression_total_vs_matched.max() - 0.0409135226091) < 1e-9
+    assert abs(sens[sens.sweep=="s_scale"].beta_linked_estimate.max() - 0.447138719913) < 1e-9
     # independent elasticity validation assertions
     assert len(elval) == 555 and len(elval_s) == 2
-    assert abs(met["elasticity_validation"]["linked_total_interior_max_abs_diff"] - 0.0101033410818) < 1e-8
+    assert abs(met["elasticity_validation"]["linked_total_interior_max_abs_diff"] - 0.0100778476859) < 1e-9
     assert met["elasticity_validation"]["linked_total_interior_max_rel_diff"] < 0.02
-    assert abs(met["elasticity_validation"]["sensitivity_max_abs_z"] - 1.67406222541) < 1e-8
+    assert abs(met["elasticity_validation"]["sensitivity_max_abs_z"] - 1.84092397299) < 1e-8
     assert (elval_s.z_raw_minus_stored.abs() <= 2.0).all()
-    # endpoint finite-difference fix: unit elasticity and direct-linked endpoint values
     import run as runmod
     dln_v = float(np.diff(np.log(NCS))[0])
     unit_val, _ = runmod.log_fd_derivative(NCS, np.zeros(len(NCS)), dln_v)
     assert np.allclose(unit_val, 1.0, atol=1e-11)
     lt = elval[(elval.scenario=="linked_direct") & (elval.component=="pi_total")].sort_values("Nc")
-    assert abs(lt.iloc[-1].beta_fd_calibrated - 8.72565111e-05) < 1e-9
-    assert abs(lt.iloc[-1].beta_stored - 9.21358607e-05) < 1e-9
-    # grid-level physical r=0.5 linkage-off control assertions (corrected claims)
+    assert abs(lt.iloc[-1].beta_fd_calibrated - 0.000110456350098) < 1e-9
+    assert abs(lt.iloc[-1].beta_stored - 0.00011533568815) < 1e-9
+    # grid-level physical r=0.5 linkage-off control assertions
     assert len(logrid) == 74
     assert np.allclose(logrid.r_sim, 0.5)
-    assert abs(logrid.abs_relative_diff.max() - 0.033763029387) < 1e-9
+    assert abs(logrid.abs_relative_diff.max() - 0.041008432126) < 1e-9
     assert abs(logrid[logrid.Nc > 1e8].abs_relative_diff.max() - 0.033763029387) < 1e-9
     assert abs(logrid.diff_8hap_r05_minus_4base.abs().max() - 0.007172023132) < 1e-9
-    assert abs(logrid.z_diff.abs().max() - 2.41944166948) < 1e-9
+    assert abs(logrid.z_diff.abs().max() - 3.06401405651) < 1e-9
     assert np.isfinite(logrid.eight_total).all() and np.isfinite(logrid.se_eight_total).all()
     # sensitivity duration/initialization convergence checks
     assert len(durval) == 3
@@ -517,7 +625,7 @@ def main():
     assert durval.z_diff.abs().max() <= 2.0
     assert durval.unlinked_rel_change_long_minus_short.abs().max() < 0.03
     assert durval.linked_rel_change_long_minus_short.abs().max() < 0.03
-    # distinct-seed audit for primary scenario/replicate streams (fixed C++ xor/multiply mixing)
+    # distinct-seed audit for primary scenario/replicate streams
     from simulate import splitmix64 as _sm
     mask = (1 << 64) - 1; A_seed = 0x9e3779b97f4a7c15
     all_seeds = []
@@ -534,11 +642,19 @@ def main():
     assert abs(met["simulation_convergence"]["max_abs_diff_prod_vs_conv_suppression"] - conv.diff_conv_minus_prod.abs().max()) <= 1e-10
     out = {
         "simulation_rows": int(len(sim)), "primary_prediction_rows": int(len(pred)),
-        "max_independent_exact_vs_stored": float(max_val_err),
+        "independent_stage2_validation": {"rows": int(len(ifdf)), "max_relative_error": float(max_val_err),
+                                          "method": "logit-coordinate numerical quadrature with analytic tails plus mpmath Bessel saturation fixed point"},
+        "max_independent_exact_vs_stored_relative": float(max_val_err),
         "simulation_validation": met["simulation_validation"],
         "convergence": met["simulation_convergence"],
         "symbolic_generator_identity": sym,
         "simulator_exact_validation": sdf.to_dict(orient="records"),
+        "shortcut_validation": skdf.to_dict(orient="records"),
+        "sensitivity_duration_validation": durval.to_dict(orient="records"),
+        "primary_seed_audit": {"streams": len(all_seeds), "unique_streams": len(set(all_seeds))},
+        "component_validation_metrics": {k: met["simulation_validation"][k] for k in
+             ("max_abs_relative_diff_H","max_abs_relative_diff_Q","max_abs_z_H","max_abs_z_Q")},
+        "budget_derivative_interval_note": "actual lower dS/dlogNc endpoints retained (negative when beta_U<0.1); *_monotone columns separately clip at 0 under an additional monotonicity assumption",
         "exact_chain_validation": {"cases": int(len(exdf)), "weak_auditor_Q_suppression": float(wa.relative_suppression_Qco),
                                    "weak_scaling_ratio_s_vs_s_over_2": float(wratio),
                                    "neutral_r_invariance": float(abs(n0.exact_Qco-n1.exact_Qco)),

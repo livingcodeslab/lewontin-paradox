@@ -273,10 +273,16 @@ def main():
         Tprof_deriv = derivative_values(np.log(Tprof), LOGNC[1]-LOGNC[0])
         prof_beta = Tprof_deriv
         req_level = np.maximum(0.0, 1.0 - TARGET_LEVEL / Uex)
-        req_dS_low_S0 = np.maximum(0.0, Bex - 0.1)
+        # exact derivative-relation admissible interval at S=0 and at S_level:
+        # dS/dlogNc in [(1-S)(beta_U-0.1), (1-S)beta_U]; lower can be negative
+        # when beta_U<0.1.  An additional monotonicity assumption S' >= 0
+        # would clip the lower end at zero; report both explicitly.
+        req_dS_low_S0 = Bex - 0.1
         req_dS_high_S0 = Bex
-        req_dS_low_level = np.where(Bex > 0.1, (1.0 - req_level) * (Bex - 0.1), 0.0)
+        req_dS_low_level = (1.0 - req_level) * (Bex - 0.1)
         req_dS_high_level = (1.0 - req_level) * Bex
+        req_dS_low_S0_monotone = np.maximum(0.0, req_dS_low_S0)
+        req_dS_low_level_monotone = np.maximum(0.0, req_dS_low_level)
         for i, Nc in enumerate(NCS):
             level_ok = bool(Tl[i] <= TARGET_LEVEL)
             elasticity_ok = bool(0.0 <= bL[i] <= 0.1)
@@ -295,6 +301,8 @@ def main():
                 required_dS_dlogN_high_at_S0=float(req_dS_high_S0[i]),
                 required_dS_dlogN_low_at_level=float(req_dS_low_level[i]),
                 required_dS_dlogN_high_at_level=float(req_dS_high_level[i]),
+                required_dS_dlogN_low_at_S0_monotone=float(req_dS_low_S0_monotone[i]),
+                required_dS_dlogN_low_at_level_monotone=float(req_dS_low_level_monotone[i]),
                 level_ok_linked=level_ok, elasticity_ok_linked=elasticity_ok,
                 simultaneous_linked=bool(level_ok and elasticity_ok),
                 level_ok_upper95=bool(Tl_hi[i] <= TARGET_LEVEL),
@@ -335,10 +343,17 @@ def main():
         sub = pred[pred.scenario == sc].sort_values("Nc")
         ex = sub.stage2_unlinked_pi_total.to_numpy()
         simv = sub.sim_pi_total.to_numpy(); sev = sub.se_sim_pi_total.to_numpy()
-        for Nc, sv, exv, sev_, in zip(sub.Nc, simv, ex, sev):
+        simH = sub.sim_pi_ch.to_numpy(); simQ = sub.sim_pi_co.to_numpy()
+        seH = sub.se_sim_pi_ch.to_numpy(); seQ = sub.se_sim_pi_co.to_numpy()
+        exH = sub.stage2_unlinked_pi_ch.to_numpy(); exQ = sub.stage2_unlinked_pi_co.to_numpy()
+        for Nc, sv, exv, sev_, sh, sq, seh, seq, eh, eqv in zip(sub.Nc, simv, ex, sev, simH, simQ, seH, seQ, exH, exQ):
             val_rows.append(dict(scenario=sc, Nc=float(Nc), sim_total=float(sv), se_sim=float(sev_),
                                  exact_stage2_total=float(exv), relative_diff=float((sv-exv)/exv),
-                                 z_score=float((sv-exv)/max(sev_,1e-300))))
+                                 z_score=float((sv-exv)/max(sev_,1e-300)),
+                                 sim_H=float(sh), se_H=float(seh), exact_H=float(eh),
+                                 relative_diff_H=float((sh-eh)/eh), z_H=float((sh-eh)/max(seh,1e-300)),
+                                 sim_Q=float(sq), se_Q=float(seq), exact_Q=float(eqv),
+                                 relative_diff_Q=float((sq-eqv)/eqv), z_Q=float((sq-eqv)/max(seq,1e-300))))
     vdf = pd.DataFrame(val_rows); vdf.to_csv(OUT / "stage3_simulation_validation.tsv", sep="\t", index=False, float_format="%.12g")
 
     # convergence merging production suppression ratio
@@ -502,7 +517,11 @@ def main():
              "max_abs_relative_diff_unlinked_neutral": float(vdf.relative_diff.abs().max()),
              "mean_relative_diff_unlinked_neutral": float(vdf.relative_diff.mean()),
              "max_abs_z_unlinked_neutral": float(vdf.z_score.abs().max()),
-             "median_relative_diff": float(vdf.relative_diff.median())},
+             "median_relative_diff": float(vdf.relative_diff.median()),
+             "max_abs_relative_diff_H": float(vdf.relative_diff_H.abs().max()),
+             "max_abs_relative_diff_Q": float(vdf.relative_diff_Q.abs().max()),
+             "max_abs_z_H": float(vdf.z_H.abs().max()),
+             "max_abs_z_Q": float(vdf.z_Q.abs().max())},
         "simulation_convergence": conv_summary,
         "sensitivity": sens_summary,
         "elasticity_validation": aval,
@@ -544,6 +563,18 @@ def main():
             "max_abs_required_minus_actual_suppression": float((b.required_profile_suppression - b.suppression_total).abs().max()),
             "required_dS_low_at_S0_max": float(b.required_dS_dlogN_low_at_S0.max()),
             "required_dS_low_at_level_max": float(b.required_dS_dlogN_low_at_level.max()),
+            "required_dS_low_at_S0_min": float(b.required_dS_dlogN_low_at_S0.min()),
+            "required_dS_low_at_level_min": float(b.required_dS_dlogN_low_at_level.min()),
+            "required_dS_low_at_S0_monotone_min": float(b.required_dS_dlogN_low_at_S0_monotone.min()),
+            "required_dS_low_at_level_monotone_min": float(b.required_dS_dlogN_low_at_level_monotone.min()),
+            "first_level_active_required_suppression": float(b[b.required_level_suppression>0].iloc[0].required_level_suppression),
+            "max_upper95_suppression": float(b.suppression_total_hi.max()),
+            "necessary_factor_first_active_vs_max_upper95": float(b[b.required_level_suppression>0].iloc[0].required_level_suppression / max(b.suppression_total_hi.max(),1e-300)),
+            "necessary_factor_Nc1e8_vs_upper95": float(b[np.isclose(b.Nc,1e8)].required_level_suppression.iloc[0] / max(b[np.isclose(b.Nc,1e8)].suppression_total_hi.iloc[0],1e-300)),
+            "required_level_Nc1e8": float(b[np.isclose(b.Nc,1e8)].required_level_suppression.iloc[0]),
+            "required_profile_Nc1e8": float(b[np.isclose(b.Nc,1e8)].required_profile_suppression.iloc[0]),
+            "required_dS_at_level_Nc1e13": float(b.iloc[-1].required_dS_dlogN_low_at_level),
+            "required_dS_at_level_Nc1e13_high": float(b.iloc[-1].required_dS_dlogN_high_at_level),
         }
     def san(o):
         if isinstance(o, dict): return {k: san(v) for k, v in o.items()}

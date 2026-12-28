@@ -15,9 +15,13 @@ d$scenario_lab <- factor(unname(scen_labels[d$scenario]), levels=unname(scen_lab
 fmt_nc <- function(x) parse(text=paste0("10^{", format(log10(x), trim=TRUE), "}"))
 fmt_y <- function(x) format(x, scientific=TRUE, trim=TRUE)
 
+pA_rib <- d %>% filter(linkage == "on")
 pA <- ggplot(d, aes(Nc, pi_ch, colour=scenario_lab)) +
+  geom_ribbon(data=pA_rib, aes(ymin=pi_ch_lo, ymax=pi_ch_hi, fill=scenario_lab),
+              alpha=0.16, linewidth=0, colour=NA, inherit.aes=TRUE, show.legend=FALSE) +
   geom_line(linewidth=0.7) + scale_x_log10(labels=fmt_nc) + scale_y_log10(labels=fmt_y) +
   scale_colour_manual(values=scen_cols, breaks=unname(scen_labels[scen_levels]), name=NULL) +
+  scale_fill_manual(values=scen_cols, guide="none") +
   labs(x=expression(N[c]), y=expression(pi[ch])) +
   ggtitle("A  Focal W/S class diversity", subtitle="Exact controls; calibrated linked MC with 95% spline bootstrap bands") +
   theme_lewontin() + theme(legend.position="bottom", legend.box="vertical") +
@@ -77,9 +81,8 @@ pF <- ggplot(b, aes(Nc, colour=bias_lab)) +
   scale_x_log10(labels=fmt_nc) + scale_y_continuous(labels=percent_format(accuracy=1)) +
   scale_colour_manual(values=bcols, breaks=c("Direct","Saturating"), name=NULL) +
   scale_linetype_manual(values=c("Required profile"="solid","Level-only"="dashed",
-                                 "Realised upper 95%"="dotted","Unlinked exact"="dotdash"),
-                        breaks=c("Required profile","Level-only","Realised upper 95%","Unlinked exact"),
-                        limits=c("Required profile","Level-only","Realised upper 95%","Unlinked exact"), drop=FALSE) +
+                                 "Realised upper 95%"="dotted"),
+                        breaks=c("Required profile","Level-only","Realised upper 95%")) +
   guides(colour=guide_legend(order=1, nrow=1), linetype=guide_legend(order=2, nrow=1)) +
   labs(x=expression(N[c]), y="Total suppression") +
   ggtitle("B  Required population-dependent suppression", subtitle="Profile caps local elasticity at 0.1 across primary grid") +
@@ -104,10 +107,12 @@ pS <- ggplot(ss, aes(s_scale, beta_linked_estimate, colour=bias_lab)) +
   geom_errorbar(aes(ymin=beta_linked_estimate-se_beta_linked_estimate,
                     ymax=beta_linked_estimate+se_beta_linked_estimate), width=0.08, linewidth=0.35, show.legend=FALSE) +
   geom_line(linewidth=0.5, show.legend=FALSE) + geom_point(size=1.2, show.legend=FALSE) +
-  geom_line(aes(y=beta_unlinked_exact, linetype="Unlinked exact"), linewidth=0.5, show.legend=FALSE) +
+  geom_line(data=ss, aes(x=s_scale, y=beta_unlinked_exact, linetype="Unlinked exact", group=bias_lab),
+            inherit.aes=FALSE, colour="black", linewidth=0.5, show.legend=TRUE) +
   scale_x_log10() +
   scale_colour_manual(values=bcols, breaks=c("Direct","Saturating"), name=NULL) +
   scale_linetype_manual(values=c("Unlinked exact"="dashed"), breaks="Unlinked exact") +
+  guides(colour="none", linetype=guide_legend(order=2, nrow=1)) +
   labs(x="Selection scale factor", y=expression(beta[total])) +
   ggtitle("D  Selection sensitivity of elasticity", subtitle="Calibrated linked MC estimate ±1 SE") +
   theme_lewontin()

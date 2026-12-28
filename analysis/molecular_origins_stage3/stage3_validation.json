@@ -1,19 +1,28 @@
 {
   "simulation_rows": 185,
   "primary_prediction_rows": 185,
-  "max_independent_exact_vs_stored": 5.193623309196482e-13,
+  "independent_stage2_validation": {
+    "rows": 111,
+    "max_relative_error": 2.6450956719059363e-07,
+    "method": "logit-coordinate numerical quadrature with analytic tails plus mpmath Bessel saturation fixed point"
+  },
+  "max_independent_exact_vs_stored_relative": 2.6450956719059363e-07,
   "simulation_validation": {
     "rows": 111,
-    "max_abs_relative_diff_unlinked_neutral": 0.030531446577639763,
-    "mean_relative_diff_unlinked_neutral": -0.0005148867662178516,
-    "max_abs_z_unlinked_neutral": 3.006225516606572,
-    "median_relative_diff": 2.1458270253022086e-06
+    "max_abs_relative_diff_unlinked_neutral": 0.03544456943372721,
+    "mean_relative_diff_unlinked_neutral": -0.00010607610748297042,
+    "max_abs_z_unlinked_neutral": 3.1018103048411976,
+    "median_relative_diff": 1.9423599288685805e-05,
+    "max_abs_relative_diff_H": 0.0323197792709261,
+    "max_abs_relative_diff_Q": 0.05570156920964849,
+    "max_abs_z_H": 6.337266724846935,
+    "max_abs_z_Q": 3.2659563236093954
   },
   "convergence": {
     "rows": 10,
-    "max_abs_diff_prod_vs_conv_suppression": 0.0660483433034,
-    "max_abs_z_diff": 2.71877478631,
-    "rows_within_2se": 9,
+    "max_abs_diff_prod_vs_conv_suppression": 0.0271075037959,
+    "max_abs_z_diff": 1.735269068,
+    "rows_within_2se": 10,
     "convergence_note": "half-rate runs double M_sim and halve per-generation s,mu,r, with Tgen doubled to preserve diffusion time; statistical uncertainty at low/mid Nc is large"
   },
   "symbolic_generator_identity": {
@@ -114,6 +123,135 @@
       "rel_diff_total": 0.0006287694280282355
     }
   ],
+  "shortcut_validation": [
+    {
+      "skip": 1,
+      "M": 100,
+      "mu": 8e-05,
+      "Tgen": 374999.99999999994,
+      "replicates": 4096,
+      "exact_neutral_total": 0.015511568348718696,
+      "sim_total": 0.0155558993224,
+      "se_total": 2.83207e-05,
+      "z_vs_exact": 1.5653205493262665,
+      "rel_diff_vs_exact": 0.0028579298162952215
+    },
+    {
+      "skip": 0,
+      "M": 100,
+      "mu": 8e-05,
+      "Tgen": 374999.99999999994,
+      "replicates": 4096,
+      "exact_neutral_total": 0.015511568348718696,
+      "sim_total": 0.0155245013729,
+      "se_total": 2.79648e-05,
+      "z_vs_exact": 0.46247511805213065,
+      "rel_diff_vs_exact": 0.0008337663794243302
+    }
+  ],
+  "sensitivity_duration_validation": [
+    {
+      "Nc": 1778279410.04,
+      "s_scale": 10.0,
+      "bias_kind": "direct",
+      "Tgen_base": 6079205.49008,
+      "Tgen_short": 6079205.49008,
+      "Tgen_long": 12158410.9802,
+      "unlinked_short": 0.343285274848,
+      "se_unlinked_short": 0.00397106,
+      "unlinked_long": 0.340416870856,
+      "se_unlinked_long": 0.00277324,
+      "linked_short": 0.344697087914,
+      "se_linked_short": 0.00397442,
+      "linked_long": 0.342429667925,
+      "se_linked_long": 0.00271168,
+      "suppression_short": -0.00411265256462,
+      "se_suppression_short": 0.0163999415362,
+      "suppression_long": -0.00591274182134,
+      "se_suppression_long": 0.011428368461,
+      "diff_long_minus_short": -0.00180008925672,
+      "se_diff": 0.0199891392529,
+      "z_diff": -0.0900533651773,
+      "unlinked_rel_change_long_minus_short": -0.00835574433908,
+      "linked_rel_change_long_minus_short": -0.00657800738243,
+      "M_sim": 332150,
+      "mu_sim": 4.93485539335e-06,
+      "s_sim": 0.0299999457396,
+      "r_sim": 0,
+      "replicates": 64
+    },
+    {
+      "Nc": 1000000000.0,
+      "s_scale": 10.0,
+      "bias_kind": "direct",
+      "Tgen_base": 6079216.19281,
+      "Tgen_short": 6079216.19281,
+      "Tgen_long": 12158432.3856,
+      "unlinked_short": 0.2721743196,
+      "se_unlinked_short": 0.00390787,
+      "unlinked_long": 0.277069580766,
+      "se_unlinked_long": 0.00305061,
+      "linked_short": 0.279973656375,
+      "se_linked_short": 0.00488706,
+      "linked_long": 0.275507076105,
+      "se_linked_long": 0.00255704,
+      "suppression_short": -0.0286556673916,
+      "se_suppression_short": 0.0232495113148,
+      "suppression_long": 0.00563939446792,
+      "se_suppression_long": 0.0143190309129,
+      "diff_long_minus_short": 0.0342950618595,
+      "se_diff": 0.0273052087094,
+      "z_diff": 1.25598973531,
+      "unlinked_rel_change_long_minus_short": 0.0179857569707,
+      "linked_rel_change_long_minus_short": -0.0159535733748,
+      "M_sim": 186782,
+      "mu_sim": 4.93484670531e-06,
+      "s_sim": 0.0299998929233,
+      "r_sim": 0,
+      "replicates": 64
+    },
+    {
+      "Nc": 1000000000.0,
+      "s_scale": 0.01,
+      "bias_kind": "direct",
+      "Tgen_base": 300000.0,
+      "Tgen_short": 300000.0,
+      "Tgen_long": 600000.0,
+      "unlinked_short": 0.401184737542,
+      "se_unlinked_short": 0.00105532,
+      "unlinked_long": 0.400999804241,
+      "se_unlinked_long": 0.000649282,
+      "linked_short": 0.401103709677,
+      "se_linked_short": 0.00116072,
+      "linked_long": 0.4000274564,
+      "se_linked_long": 0.000765196,
+      "suppression_short": 0.000201971454588,
+      "se_suppression_short": 0.00390993169272,
+      "suppression_long": 0.00242480876728,
+      "se_suppression_long": 0.00250005572619,
+      "diff_long_minus_short": 0.00222283731269,
+      "se_diff": 0.0046408883283,
+      "z_diff": 0.478968067198,
+      "unlinked_rel_change_long_minus_short": -0.000460967937447,
+      "linked_rel_change_long_minus_short": -0.00268322942679,
+      "M_sim": 1000,
+      "mu_sim": 0.000921740537312,
+      "s_sim": 0.00560344,
+      "r_sim": 0,
+      "replicates": 64
+    }
+  ],
+  "primary_seed_audit": {
+    "streams": 23680,
+    "unique_streams": 23680
+  },
+  "component_validation_metrics": {
+    "max_abs_relative_diff_H": 0.0323197792709261,
+    "max_abs_relative_diff_Q": 0.05570156920964849,
+    "max_abs_z_H": 6.337266724846935,
+    "max_abs_z_Q": 3.2659563236093954
+  },
+  "budget_derivative_interval_note": "actual lower dS/dlogNc endpoints retained (negative when beta_U<0.1); *_monotone columns separately clip at 0 under an additional monotonicity assumption",
   "exact_chain_validation": {
     "cases": 10,
     "weak_auditor_Q_suppression": 7.376809331161027e-07,
@@ -284,12 +422,12 @@
   ],
   "calibrated_spline_residuals": {
     "direct": {
-      "resid_H": 27.14653481890995,
-      "resid_Q": 36.997324009679545
+      "resid_H": 22.917847600341943,
+      "resid_Q": 36.997331740983675
     },
     "saturating": {
-      "resid_H": 34.72229179222593,
-      "resid_Q": 17.015390909507378
+      "resid_H": 16.66764449788126,
+      "resid_Q": 28.974609978849674
     }
   },
   "no_simultaneous_points": true,

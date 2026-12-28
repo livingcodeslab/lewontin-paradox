@@ -35,13 +35,14 @@
       "bootstrap": 256
     },
     "control_variate": "weighted cubic spline fit to simulated linked/unlinked component log-ratios, applied to exact Stage 2 unlinked component baselines; parametric bootstrap 95% bands",
-    "validation": "111 raw unlinked/neutral controls vs independent exact Stage 2 Kummer/Bessel; five direct simulator-vs-exact finite-M stationary chains (M=4,5; max |z|=1.47, max rel 6.71e-4); exact deterministic M->infinity limits; half-rate convergence max |z|=2.72 (9/10 within 2SE)",
+    "validation": "111 raw controls vs independent Stage 2 quadrature/saturation check max relative error 2.65e-7; raw totals mean -0.011%, median +0.0019%, max abs rel 3.54%, max |z|3.10; raw components max rel H 3.23%, Q 5.57%, max |z_H|6.34 (tiny SE, rel 5.9e-5 at high Nc); five direct simulator-vs-exact chains max |z|1.47; exact deterministic limits; half-rate convergence max |z|1.74 all10 within2SE",
     "convergence": "half-rate (M_sim doubled, per-generation s,mu,r halved, Tgen doubled to preserve scaled diffusion time) at Nc=1e4,1e6,1e8,1e10,1e13",
     "binomial_sampler": "GSL gsl_ran_binomial with deterministic GSL mt19937 seed per replicate (initial libstdc++ std::binomial_distribution build rejected by exact neutral benchmark)",
-    "linkage_off_grid": "R=512 empirical eight-haplotype r_sim=0.5 vs four-base grid control (not claimed rigorous upper bound), max abs relative 3.38% at Nc=5.62e8 saturating, <=0.48% at Nc=1e8-1e10",
+    "linkage_off_grid": "R=512 empirical eight-haplotype r_sim=0.5 vs four-base grid control at production M_sim (not a rigorous bound): overall max abs rel 4.10% at Nc=5.62e6 direct (0.00022 abs), max abs 0.00717 (-3.38% rel, z=-2.42) at Nc=5.62e8 sat; max above Nc1e8 3.38%; named Nc1e8/1e9/1e10 differences <=0.48%",
     "Tgen": "max(3e5, 5000/(M_actual*mu), 30/mu_sim), burn 20%",
     "seed_streams": "splitmix64 base seed per job and splitmix64(seed xor A*(rep+1)) per replicate; primary 23,680 streams verified unique in checks.py",
-    "duration_validation": "stage3_sensitivity_duration_validation.tsv: independent Tgen_base vs 2*Tgen_base at s_scale=10 Nc=1.778e9,1e9 and s_scale=0.01 Nc=1e9; max |z_diff|=1.26"
+    "duration_validation": "stage3_sensitivity_duration_validation.tsv: independent Tgen_base vs 2*Tgen_base at s_scale=10 Nc=1.778e9,1e9 and s_scale=0.01 Nc=1e9; max |z_diff|=1.26",
+    "monomorphic_shortcut": "exact geometric waiting time and exact conditional multinomial given >=1 mutation (Binomial(M,q) conditioned K>=1 plus multinomial allocation; multi-mutant events included); validated skip-on/off vs exact neutral at M=100, mu=8e-5, R=4096"
   },
   "benchmarks": {
     "pi_total_max": 0.01643,
@@ -49,7 +50,8 @@
       0.0,
       0.1
     ],
-    "note": "diagnostic, not empirical confidence bounds"
+    "note": "diagnostic, not empirical confidence bounds",
+    "derivative_interval_note": "exact admissible dS/dlogNc interval [(1-S)(beta_U-0.1),(1-S)beta_U] retained including negative lower endpoints; monotone-clipped variants separate columns; at Nc1e13 direct at S_level [-0.003276,2.66e-6]"
   },
   "suppression_budget": "level-only roots, population-dependent derivative relation beta_L=beta_U-dS/dlogNc/(1-S), required profile growth cap 0.1, local required suppression slope, continuous-range/no-simultaneous flags",
   "independent_checks": [
@@ -63,7 +65,7 @@
     "local-stencil 5-point FD unit-elasticity test and raw-MC 3-Nc elasticity derivative",
     "primary scenario/replicate seed uniqueness audit",
     "sensitivity duration/initialization convergence check",
-    "empirical physical r=0.5 grid linkage-off control (not claimed rigorous bound; max rel 3.38%)"
+    "empirical physical r=0.5 grid linkage-off control (not claimed rigorous bound; overall max abs rel 4.10% at Nc5.62e6 direct; max abs 0.00717 at Nc5.62e8 sat)"
   ],
   "lean": {
     "module": "lean/src/LewontinParadox/Stage3LinkageElasticity.lean",
@@ -81,5 +83,5 @@
     "analysis/molecular_origins_stage3/figures/fig_stage3_diversity_suppression.pdf",
     "analysis/molecular_origins_stage3/figures/fig_stage3_budget_linkage.pdf"
   ],
-  "notes": "control attribution fixed (unlinked neutral-relative suppression 47.99%/47.96% at Nc1e9); sensitivity elasticity merged at Nc1e9 only; 23,680 distinct primary seed streams; sensitivity duration checks max |z_diff|=1.26; FD endpoint stencil corrected with unit-elasticity test"
+  "notes": "exact shortcut conditional multinomial implemented and validated; independent Stage2 quadrature check max rel 2.65e-7 (no reuse of production saturation/Kummer at high selection); component discretization explicitly reported; neutral-relative suppression for all controls; sensitivity elasticity merge at Nc only; FD endpoint stencil fixed with unit-elasticity test; sensitivity duration checks max |z_diff|1.26; unknown/unmatched sampling-LD differences quantified not asserted as rigorous bound"
 }
