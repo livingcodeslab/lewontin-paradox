@@ -25,9 +25,14 @@ Recombination uses the **physical crossover probability** `r_phys(d)` only
 with explicit coverage masks encoding tract uncoupling, avoiding double
 counting the Stage 3 tract-mixture uncoupling term; interval-break mixture is
 exploratory. All-site mismatch (`H_focal+H_n1+H_n2`) and event-weighted
-covered mismatch (`H_focal+cov1*H_n1+cov2*H_n2`) are reported separately.
-Empirical calibration inputs (MU, tract f/m, U, delta, r_bp) are distinguished
-from exploratory collective-rule/projection/recombination/control choices in
+covered mismatch (`H_focal+cov1*H_n1+cov2*H_n2`) are reported separately;
+all-site absD/D2 and covered-event absD_covered/D2_covered are also separate.
+Per-mask drift B_b^C, C_Q^C, B_p^C and collective increments are provided in
+`model.collective_decomposition` / `stage4_collective_decomposition.tsv`,
+with faithful per-mask definitions and reinforce/cancel/saturate regimes.
+Empirical calibration inputs (MU, tract f/m, U, delta) are distinguished
+from exploratory collective-rule/projection/recombination/control choices
+(including exploratory physical crossover scale r_bp=1e-8) in
 `stage4_design.json` and the report; quantitative collective predictions are
 model-relative exploratory consequences.
 
@@ -63,6 +68,10 @@ sampling LD).
   conservation/nonnegativity/A00-G11/full-mask checks, phase decomposition and
   product-manifold checks, bounds/threshold/budget assertions, sampling-LD
   assertions, convergence/duration/recombination, seed audit.
+- Covered-mismatch ratio: adding the second neighbour roughly doubles the
+  neighbour contribution, while total covered mismatch increases `1.464-1.514x`;
+  all-site and covered-event absD/D2 are separate columns; `r_bp=1e-8` is
+  exploratory (as in Stage 3).
 - `plot_stage4.R`, `figures/` — three figures: diversity/elasticity;
   covered mismatch/phase/budget; site-density, distance/recombination and
   coverage-class weights.

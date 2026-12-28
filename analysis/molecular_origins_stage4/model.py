@@ -483,6 +483,224 @@ def deterministic_generator_fixed_point(kmax, mu=MU, u=U, delta=DELTA, r=None,
                 r_used=r, phase_project=bool(phase_project), weights=np.asarray(weights, float))
 
 
+def collective_decomposition(freqs, kmax, u=U, delta=DELTA, weights=None, d=D_DEFAULT):
+    """Per-mask focal drift, diversity-generator terms and collective increments.
+
+    For each covered-neighbour mask C (not an averaged mixture), define
+      B_b^C = u * [ (M_C(f))_{base b} - x_b ],
+    C_Q^C = 2 * sum_b B_b^C * partner_b,  B_p^C = sum_{b in S} B_b^C.
+    Then B_b = sum_C w_C B_b^C, C_Q = sum_C w_C C_Q^C and the collective
+    cross-site increments relative to the focal-only mask 0 are
+      B_b^coll = B_b - B_b^0 = sum_{C!=0} w_C (B_b^C-B_b^0),
+    C_Q^coll = C_Q - C_Q^0.  Also returns per-mask all-site and covered-event
+    score contrast moments absD_C = E|S_C-S_C'|, D2_C = E[(S_C-S_C')^2].
+    """
+    kmax = int(kmax); NB = 1 << kmax
+    if weights is None: weights = coverage_weights(d, kmax)
+    f = np.asarray(freqs, float).reshape(-1); f = f / f.sum()
+    arr = f.reshape(4, NB); xb = arr.sum(axis=1)
+    partner = np.array([xb[1], xb[0], xb[3], xb[2]])
+    B_C = np.zeros((NB, 4)); CQ_C = np.zeros(NB); Bp_C = np.zeros(NB)
+    absD_C = np.zeros(NB); D2_C = np.zeros(NB)
+    ns = kmax + 2
+    for cm in range(NB):
+        ev = copy_event_mask(f, kmax, cm, delta=delta)
+        fm = ev.reshape(4, NB).sum(axis=1)
+        BC = u * (fm - xb)
+        B_C[cm] = BC; CQ_C[cm] = 2.0 * float(np.dot(BC, partner))
+        Bp_C[cm] = float(BC[2:].sum())
+        scores = np.array([(1 if b >= 2 else 0) + bin(m & cm).count("1")
+                           for b in range(4) for m in range(NB)], int)
+        Cs = np.bincount(scores, weights=f, minlength=ns)
+        absD_C[cm] = sum(Cs[s]*Cs[t]*abs(s-t) for s in range(ns) for t in range(ns))
+        D2_C[cm] = sum(Cs[s]*Cs[t]*(s-t)**2 for s in range(ns) for t in range(ns))
+    wloc = np.asarray(weights[:NB], float)
+    B_total = wloc @ B_C; CQ_total = float(wloc @ CQ_C); Bp_total = float(wloc @ Bp_C)
+    B0 = B_C[0]; CQ0 = float(CQ_C[0]); Bp0 = float(Bp_C[0])
+    return dict(weights=wloc, B_C=B_C, CQ_C=CQ_C, Bp_C=Bp_C,
+                absD_C=absD_C, D2_C=D2_C,
+                B=B_total, CQ=CQ_total, Bp=Bp_total,
+                B_direct=B0, CQ_direct=CQ0, Bp_direct=Bp0,
+                B_collective=B_total - B0, CQ_collective=CQ_total - CQ0,
+                Bp_collective=Bp_total - Bp0,
+                B_sum=float(B_total.sum()),
+                covers_identity_residual=float(np.max(np.abs(B_total - (B0 + (B_total - B0))))),
+                absD_full=float(sum(np.bincount(np.array([(1 if b >= 2 else 0) + bin(m).count("1")
+                    for b in range(4) for m in range(NB)], int), weights=f, minlength=ns)[s] *
+                    np.bincount(np.array([(1 if b >= 2 else 0) + bin(m).count("1")
+                    for b in range(4) for m in range(NB)], int), weights=f, minlength=ns)[t] * abs(s-t)
+                    for s in range(ns) for t in range(ns))),
+                D2_full=float(sum(np.bincount(np.array([(1 if b >= 2 else 0) + bin(m).count("1")
+                    for b in range(4) for m in range(NB)], int), weights=f, minlength=ns)[s] *
+                    np.bincount(np.array([(1 if b >= 2 else 0) + bin(m).count("1")
+                    for b in range(4) for m in range(NB)], int), weights=f, minlength=ns)[t] * (s-t)**2
+                    for s in range(ns) for t in range(ns))))
+
+
+def _map_step_mp(f, kmax, mu, u, delta, r, weights):
+    """mpmath full 16/8-state deterministic map identical to map_step_cov."""
+    import mpmath as mp
+    NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
+    f = [mp.mpf(x) for x in f]
+    etot = [mp.mpf(0)] * K
+    for cm in range(NB):
+        wc = mp.mpf(weights[cm])
+        if wc == 0: continue
+        umask = (NB - 1) ^ cm
+        Xcov = [mp.mpf(0)] * K; cond = [[mp.mpf(0)] * ns for _ in range(NB)]
+        for b in range(4):
+            for mask in range(NB):
+                pr = f[b * NB + mask]; ukey = b * NB + (mask & cm); v = mask & umask
+                sc = (1 if b >= 2 else 0) + bin(mask & cm).count("1")
+                Xcov[ukey] += pr; cond[v][sc] += pr
+        Xunc = [sum(cond[v]) for v in range(NB)]
+        tot = [sum(cond[v][s] for v in range(NB)) for s in range(ns)]
+        phi = [sum(tot[:s]) - sum(tot[s + 1:]) for s in range(ns)]
+        for b in range(4):
+            for mask in range(NB):
+                h = b * NB + mask; ukey = b * NB + (mask & cm); v = mask & umask
+                sc = (1 if b >= 2 else 0) + bin(mask & cm).count("1")
+                Q = mp.mpf(0)
+                for s0 in range(ns):
+                    if sc > s0: Q += cond[v][s0]
+                    elif sc < s0: Q -= cond[v][s0]
+                Mh = Xcov[ukey] * (mp.mpf('0.5') * Xunc[v] + delta * Q) + \
+                     f[h] * (mp.mpf('0.5') + delta * phi[sc])
+                etot[h] += wc * Mh
+    g = [(1 - u) * f[h] + u * etot[h] for h in range(K)]
+    c4 = 1 - 4 * mu / 3; mm = mu / 3
+    g2 = [mp.mpf(0)] * K
+    for mask in range(NB):
+        col = sum(g[b * NB + mask] for b in range(4))
+        for b in range(4):
+            g2[b * NB + mask] = c4 * g[b * NB + mask] + mm * col
+    a = 2 * mu / 3
+    g3 = [mp.mpf(0)] * K
+    for b in range(4):
+        for mp_mask in range(NB):
+            z = mp.mpf(0)
+            for mask in range(NB):
+                diff = bin(mask ^ mp_mask).count("1")
+                z += g2[b * NB + mask] * (a ** diff) * ((1 - a) ** (kmax - diff))
+            g3[b * NB + mp_mask] = z
+    xb = [sum(g3[b * NB + mask] for mask in range(NB)) for b in range(4)]
+    qv = [sum(g3[b * NB + mask] for b in range(4) for mask in range(NB) if mask & (1 << j)) for j in range(kmax)]
+    if kmax == 0 or r <= 0:
+        return g3
+    out = [mp.mpf(0)] * K
+    if kmax == 1:
+        q1 = qv[0]
+        for b in range(4):
+            for mask in range(2):
+                prod = xb[b] * (q1 if (mask & 1) else (1 - q1))
+                out[b * 2 + mask] = (1 - r) * g3[b * 2 + mask] + r * prod
+    else:
+        q1, q2 = qv; Pr = (1 - r) ** 2; Pboth = r * r; Pone = r * (1 - r)
+        for h in range(K): out[h] = Pr * g3[h]
+        for b in range(4):
+            for y2 in range(2):
+                joint = sum(g3[b * 4 + (y1 | (y2 << 1))] for y1 in range(2))
+                for y1 in range(2):
+                    out[b * 4 + (y1 | (y2 << 1))] += Pone * (q1 if y1 else 1 - q1) * joint
+            for y1 in range(2):
+                joint = sum(g3[b * 4 + (y1 | (y2 << 1))] for y2 in range(2))
+                for y2 in range(2):
+                    out[b * 4 + (y1 | (y2 << 1))] += Pone * (q2 if y2 else 1 - q2) * joint
+            for y1 in range(2):
+                for y2 in range(2):
+                    out[b * 4 + (y1 | (y2 << 1))] += Pboth * xb[b] * (q1 if y1 else 1 - q1) * (q2 if y2 else 1 - q2)
+    return out
+
+
+def deterministic_map_fixed_point_hp(kmax, mu, u, delta, r, weights=None, d=D_DEFAULT):
+    """High-precision symmetric deterministic-map fixed point (mpmath, 60 dps).
+
+    For d=1 the map is symmetric under A<->T, G<->C and left/right neighbour
+    exchange.  For kmax=2 solve the 5 independent symmetric variables (six
+    categories with unit-sum constraint); for kmax=1 solve 3 independent
+    variables.  Returns converged fixed point, tiny residual, and phase metrics
+    computed in mpmath.  Used for the uncompressed deterministic validation.
+    """
+    import mpmath as mp
+    mp.mp.dps = 60
+    kmax = int(kmax)
+    if weights is None: weights = coverage_weights(d, kmax)
+    if kmax not in (1, 2):
+        raise NotImplementedError("hp symmetric solver supports kmax 1,2")
+    wmp = [mp.mpf(repr(float(x))) for x in weights]
+    mup = mp.mpf(repr(float(mu))); up = mp.mpf(repr(float(u)))
+    deltap = mp.mpf(repr(float(delta))); rp = mp.mpf(repr(float(r)))
+    # float initial guess from general solver
+    init = deterministic_map_fixed_point(kmax, mu, u, delta, r, weights=weights)["freqs"]
+    arr0 = init.reshape(4, 1 << kmax)
+    def unpack(z):
+        if kmax == 2:
+            xW0, xW1, xW2, xS0, xS1 = [mp.mpf(v) for v in z]
+            xS2 = (mp.mpf(1) - 2 * (xW0 + 2 * xW1 + xW2 + xS0 + 2 * xS1)) / 2
+            f = [mp.mpf(0)] * 16
+            for b in (0, 1):
+                f[b*4+0]=xW0; f[b*4+1]=xW1; f[b*4+2]=xW1; f[b*4+3]=xW2
+            for b in (2, 3):
+                f[b*4+0]=xS0; f[b*4+1]=xS1; f[b*4+2]=xS1; f[b*4+3]=xS2
+            return f
+        else:
+            xW0, xW1, xS0 = [mp.mpf(v) for v in z]
+            xS1 = mp.mpf('0.5') - xW0 - xW1 - xS0
+            f = [mp.mpf(0)] * 8
+            for b in (0, 1): f[b*2+0]=xW0; f[b*2+1]=xW1
+            for b in (2, 3): f[b*2+0]=xS0; f[b*2+1]=xS1
+            return f
+    if kmax == 2:
+        z0 = [mp.mpf(repr(float((arr0[0,0]+arr0[1,0])/2))),
+              mp.mpf(repr(float((arr0[0,1]+arr0[1,1])/2))),
+              mp.mpf(repr(float((arr0[0,3]+arr0[1,3])/2))),
+              mp.mpf(repr(float((arr0[2,0]+arr0[3,0])/2))),
+              mp.mpf(repr(float((arr0[2,1]+arr0[3,1])/2)))]
+    else:
+        z0 = [mp.mpf(repr(float((arr0[0,0]+arr0[1,0])/2))),
+              mp.mpf(repr(float((arr0[0,1]+arr0[1,1])/2))),
+              mp.mpf(repr(float((arr0[2,0]+arr0[3,0])/2)))]
+    def fun(*z):
+        f = unpack(list(z)); out = _map_step_mp(f, kmax, mup, up, deltap, rp, wmp)
+        if kmax == 2:
+            vals = [(out[0]+out[4])/2,
+                    (out[1]+out[2]+out[5]+out[6])/4,
+                    (out[3]+out[7])/2,
+                    (out[8]+out[12])/2,
+                    (out[9]+out[10]+out[13]+out[14])/4]
+        else:
+            vals = [(out[0]+out[2])/2, (out[1]+out[3])/2, (out[4]+out[6])/2]
+        return [vals[i] - mp.mpf(z[i]) for i in range(len(z))]
+    sol = mp.findroot(fun, tuple(z0), tol=mp.mpf('1e-45'), maxsteps=300)
+    z = [sol[i] for i in range(len(sol))] if not isinstance(sol, tuple) else list(sol)
+    f = unpack(z); out = _map_step_mp(f, kmax, mup, up, deltap, rp, wmp)
+    res_mp = max(abs(out[i] - f[i]) for i in range(len(f)))
+    residual = float(res_mp)
+    # mpmath phase metrics
+    NB = 1 << kmax; arr = [[f[b*NB+m] for m in range(NB)] for b in range(4)]
+    xb = [sum(arr[b]) for b in range(4)]; p = xb[2]+xb[3]
+    H = 2*p*(1-p); Qv = 2*(xb[0]*xb[1]+xb[2]*xb[3])
+    qv = [sum(arr[b][m] for b in range(4) for m in range(NB) if m & (1 << j)) for j in range(kmax)]
+    phcov = sum(sum(arr[b][m] for b in range(2,4) for m in range(NB) if m & (1 << j)) - p*qv[j]
+                for j in range(kmax))
+    if kmax > 0: phcov /= kmax
+    EK = sum(bin(m).count('1')*arr[b][m] for b in range(4) for m in range(NB))
+    EK2 = sum(bin(m).count('1')**2*arr[b][m] for b in range(4) for m in range(NB))
+    EFK = sum(bin(m).count('1')*arr[b][m] for b in range(2,4) for m in range(NB))
+    varF = p*(1-p); varK = EK2-EK*EK
+    phcor = 0 if varF <= 0 or varK <= 0 else (EFK-p*EK)/mp.sqrt(varF*varK)
+    nbrcor = mp.mpf(0)
+    if kmax == 2:
+        Eyy = sum(arr[b][3] for b in range(4)); varq = qv[0]*(1-qv[0])*qv[1]*(1-qv[1])
+        if varq > 0: nbrcor = (Eyy-qv[0]*qv[1])/mp.sqrt(varq)
+    return dict(freqs=np.array([float(x) for x in f]), pi_ch=float(H), pi_co=float(Qv),
+                pi_total=float(H+Qv), residual=residual,
+                success=bool(res_mp < mp.mpf('1e-20')), method="mpmath_60dps_product_symmetry",
+                iterations=int(getattr(sol, 'iterations', 0)) if hasattr(sol, 'iterations') else 0,
+                phase_cov=float(phcov), phase_corr=float(phcor), neighbor_corr=float(nbrcor),
+                min_prob=float(min(f)), r_used=float(r))
+
+
 def phase_metrics_from_freq(freqs, kmax):
     """Deterministic phase covariance/correlation and marginal diagnostics."""
     kmax = int(kmax); NB = 1 << kmax

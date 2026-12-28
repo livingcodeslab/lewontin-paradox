@@ -250,8 +250,10 @@ def main():
             row.update({col: float(simr[col]) for col in ["mean_total","mean_H","mean_Q","mean_mismatch",
                 "mean_absD","mean_D2","mean_phase_cov","mean_phase_corr","mean_neighbor_corr","mean_qn","mean_pS",
                 "mean_phase_cov2","mean_phase_corr2","mean_mismatch_covered",
+                "mean_absD_covered","mean_D2_covered",
                 "se_total","se_H","se_Q","se_mismatch","se_absD","se_D2","se_phase_cov","se_phase_corr",
-                "se_neighbor_corr","se_qn","se_pS","se_phase_cov2","se_phase_corr2","se_mismatch_covered"]})
+                "se_neighbor_corr","se_qn","se_pS","se_phase_cov2","se_phase_corr2","se_mismatch_covered",
+                "se_absD_covered","se_D2_covered"]})
             if sc in ("neutral", "neutral_linkage_off"):
                 row["mismatch_density_all_sites"] = float(3.0 * pn["pi_ch"])
                 row["se_mismatch_density_all_sites"] = 0.0
@@ -281,7 +283,9 @@ def main():
     pred.to_csv(OUT / "stage4_predictions.tsv", sep="\t", index=False, float_format="%.12g")
     mp = pred[["scenario","Nc","mismatch_density_all_sites","se_mismatch_density_all_sites",
                "mismatch_density_covered","se_mismatch_density_covered",
-               "mean_absD","se_absD","mean_D2","se_D2","mean_phase_cov","se_phase_cov",
+               "mean_absD","se_absD","mean_D2","se_D2",
+               "mean_absD_covered","se_absD_covered","mean_D2_covered","se_D2_covered",
+               "mean_phase_cov","se_phase_cov",
                "mean_phase_corr","se_phase_corr","mean_phase_cov2","se_phase_cov2",
                "mean_phase_corr2","se_phase_corr2","mean_neighbor_corr","se_neighbor_corr",
                "mean_qn","se_qn","mean_pS","se_pS","w0","wL","wR","wB"]].copy()
@@ -299,7 +303,8 @@ def main():
                 suppression_total_unlinked=float(rr.suppression_total_unlinked),
                 mismatch_density_covered=float(rr.mismatch_density_covered),
                 mismatch_density_all_sites=float(rr.mismatch_density_all_sites),
-                mean_phase_corr=float(rr.mean_phase_corr), mean_absD=float(rr.mean_absD)))
+                mean_phase_corr=float(rr.mean_phase_corr), mean_absD=float(rr.mean_absD),
+                mean_absD_covered=float(rr.mean_absD_covered), mean_D2_covered=float(rr.mean_D2_covered)))
     pd.DataFrame(srows).to_csv(OUT / "stage4_summary.tsv", sep="\t", index=False, float_format="%.12g")
 
     # Suppression budget for linked scenarios and target-specific bounds.
@@ -453,12 +458,12 @@ def main():
                            ("multi_site",2,m.r_physical(1.0)),
                            ("linkage_off",2,0.5)):
         wloc = m.coverage_weights(1.0, kmax)
-        dm = m.deterministic_map_fixed_point(kmax, m.MU, m.U, m.DELTA, ruse, weights=wloc)
-        pmdet = m.phase_metrics_from_freq(dm["freqs"], kmax)
+        dm = m.deterministic_map_fixed_point_hp(kmax, m.MU, m.U, m.DELTA, ruse, weights=wloc)
         uncomp_rows.append(dict(scenario=sc, kmax=kmax, mu=m.MU, u=m.U, delta=m.DELTA,
             r_used=ruse, pi_total=dm["pi_total"], pi_ch=dm["pi_ch"], pi_co=dm["pi_co"],
-            phase_cov=pmdet["phase_cov"], phase_corr=pmdet["phase_corr"],
-            neighbor_corr=pmdet["neighbor_corr"], residual=dm["residual"], success=dm["success"]))
+            phase_cov=dm["phase_cov"], phase_corr=dm["phase_corr"],
+            neighbor_corr=dm["neighbor_corr"], residual=dm["residual"], success=dm["success"],
+            method=dm["method"], min_prob=dm["min_prob"]))
     uncompdf = pd.DataFrame(uncomp_rows); uncompdf.to_csv(OUT / "stage4_deterministic_uncompressed_phase.tsv", sep="\t", index=False, float_format="%.12g")
 
     # Sampling-LD separation: compare stochastic phase statistics with no-sampling

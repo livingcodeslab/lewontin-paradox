@@ -176,13 +176,15 @@ exposure (`stage4_site_density_bounds.tsv`, `stage4_coverage_weights.tsv`).
 - *Evidence-supported inputs:* mutation `MU=4.608702686559481e-9` from the
   Stage 1 neutral calibration; human conversion tract frequency/length mixture
   `f,m`; event budget/bias proxies `U=7.87e-6`, `delta=0.178` from human
-  conversion calibration in Stages 1–3; physical crossover scale `r_bp=1e-8`.
+  conversion calibration in Stages 1–3.
 - *Exploratory model choices:* the whole-tract collective sign rule
   `q=1/2+delta*sgn(S_C(a)-S_C(r))` with no within-class preference and a
   shared `delta` per event independent of mismatch count; conditional
   dual-flank coverage probability `K(2d)` derived from the mixture rather than
   directly observed; the phase-independent projection control; interval-break
-  recombination; and the compressed maximal-recombination linkage-off control.
+  recombination; physical crossover scale `r_bp=1e-8` (explicitly
+  exploratory in Stage 3, with no new supporting evidence); and the compressed
+  maximal-recombination linkage-off control.
   All quantitative collective-transmission predictions are exploratory model
   consequences, not empirical confirmation of the collective rule; data
   support calibration of site-level proxy parameters only.
@@ -203,12 +205,21 @@ claimed as conservative actual-M sampling LD.
 
 ## 3. Phase decomposition and collective suppression bound
 
-For mask `C`, focal base drift is
-`B_b^C=u[(sum_C w_C M_C(f))_{base b}-x_b]`; total `B_b=sum_C w_C B_b^C` and
-`B_b=B_b^{ind}+B_b^{assoc}` with baseline `p0_{b,y}=x_b q_y` preserving focal
-and joint neighbour marginals.  For fully covered mask this reduces to
-`B_b^C=2u delta sum_y p_{b,y} phi_{F_b+S_y}` and, under `p0`,
-`2u delta x_b sum_k Q_k phi0_{F_b+k}` where `Q_k=sum_{|y|=k}q_y` is the
+For each covered mask `C` separately (not an already-averaged mixture), define
+the mask-specific event map `M_C(f)` and focal base drift
+\[
+B_b^C=u\left[(M_C(f))_{base b}-x_b
+ight]
+ =u\delta\sum_{a,r}p_a p_r\,\mathrm{sgn}(D_C)igl(\mathbf 1_{base(a)=b}
+ -\mathbf 1_{base(r)=b}igr),
+\]
+where `D_C=S_C(a)-S_C(r)=d_F+d_{N,C}` with `d_F=F_a-F_r in {-1,0,1}` and
+covered-neighbour contrast `d_{N,C}=sum_{j in C}(y_{a,j}-y_{r,j})`.  The
+coverage-weighted focal drift is `B_b=sum_C w_C B_b^C`; it splits exactly as
+`B_b=B_b^{ind}+B_b^{assoc}` using the focal–neighbour independent baseline
+`p0_{b,y}=x_b q_y` and the same mask event maps.  For the fully covered mask,
+`B_b^{C}=2u delta sum_y p_{b,y} phi_{F_b+S_y}` and under `p0` it becomes
+`2u delta x_b sum_k Q_k phi0_{F_b+k}`, where `Q_k=sum_{|y|=k}q_y` is the
 neighbour-count distribution and `phi0` is evaluated from the baseline score
 distribution (since `phi` itself depends on phase).  `B_assoc` has no universal
 sign; positive association need not reinforce focal bias.  Exact identity and
@@ -217,6 +228,46 @@ implementation on 200 random distributions, all 1,554 exact stationary states,
 and deterministic fixed points; neutral `delta=0` decomposition entries are
 identically zero (`stage4_phase_decomposition_validation.tsv`,
 `stage4_phase_decomposition_deterministic.tsv`).
+
+**Collective contributions to the diversity generator.**  At the diversity
+level, per-mask copying contributes
+\[
+C_Q^C=2\sum_b B_b^C\,\mathrm{partner}_b,\qquad
+B_p^C=\sum_{b\in S}B_b^C,\qquad
+\Delta H_{
+m copy}^C=2(1-2p)B_p^C,
+\]
+so `C_Q=sum_C w_C C_Q^C` and `B_p=sum_C w_C B_p^C`; these are exactly the
+copying contributions to `LQ_co` and `LH` (with mutation/sampling terms
+separate).  The **collective cross-site increments** relative to the
+focal-only mask `0` are
+\[
+B_b^{
+m coll}=B_b-B_b^0=\sum_{C
+e0}w_C(B_b^C-B_b^0),\qquad
+C_Q^{
+m coll}=C_Q-C_Q^0,\qquad
+B_p^{
+m coll}=B_p-B_p^0.
+\]
+The sign kernel determines three regimes pair by pair: if `d_F!=0` and
+`sign(D_C)=sign(d_F)`, covered neighbours **reinforce** focal directional
+drift; if `D_C=0` with `d_F!=0` the pair contribution is exactly cancelled
+(e.g. one neighbour mismatch opposite to focal); if `sign(D_C)=-sign(d_F)`,
+one or more covered neighbours **oppose/reverse** focal direction (with two
+neighbours able to overwhelm the focal unit mismatch).  Because
+`|sgn(D_C)|<=1`, pair contributions **saturate** once the sign is fixed:
+extra aligned/opposed mismatches cannot increase per-pair bias beyond one, and
+under fair independent phase with a focal mismatch the expected attenuation is
+`G_k(H)` (decreasing with `k`; ties/oppositions cancel parts of the bias, e.g.
+`G_2(1)=1/2`, `G_20(1)=0.1762`).  Phase association changes the probability of
+ties and oppositions.  For the explicit distribution `70% A11, 30% G00`, the G
+drift by mask (focal-only, one left, one right, both) is
+`+5.883612e-7, 0, 0, -5.883612e-7`, so coverage changes reinforcement to exact
+cancellation to reversal; the weighted G drift is `-5.313e-7`, while the
+focal-only baseline is `+5.884e-7`.  These per-mask identities, the example,
+and collective increments are validated programmatically in
+`stage4_collective_decomposition.tsv` and `checks.py`.
 
 The focal base drift for any coverage mask mixture is bounded by
 `|B_b|<=2u delta_max x_b` (pair-indicator flux with bounded directed kernel),
@@ -300,8 +351,13 @@ manifold: product-independence residual `5.55e-17`, neighbour drift
 `8.32e-23`, full-L off-manifold residual `5.03e-12` (not claimed as full
 `L=0`).  Independent BDF integration of a separately coded generator matches
 multi-site within `1e-10` (`residual 1.16e-22`).  Uncompressed deterministic
-phase correlations at biological rates are `1.0136e-3` single, `1.4313e-3`
-multi and `4.3574e-9` linkage-off (`r=.5`).
+phase correlations at biological rates from the 60-digit map solution are
+`1.0135936e-3` single, `1.4312582e-3` multi and `4.219331e-9` linkage-off
+(`r=.5`; `success=True`, residual `1.35e-22`; independent full-state mpmath
+solution agrees relatively to `1.0e-12`).  The per-mask collective decomposition
+example and identities are tabulated in `stage4_collective_decomposition.tsv`
+(G-mask drifts `+5.883612e-7,0,0,-5.883612e-7`; weighted total `-5.313e-7`
+versus focal-only `+5.884e-7`).
 
 **Sampling-LD separation.**  `stage4_sampling_ld.tsv` separates signed mean
 from unsigned RMS covariance/correlation and compares with deterministic
@@ -310,7 +366,7 @@ no-sampling fixed points at identical scaled rates/coverage weights.  At
 compressed deterministic covariance `3.3774e-8` (deterministic correlation
 `4.2485e-5`, stochastic mean `4.2477e-5`), RMS covariance `7.536e-8`,
 sampling RMS covariance `6.737e-8`, RMS correlation `9.48e-5`; uncompressed
-deterministic correlation is only `4.357e-9`.  Thus compressed linkage-off
+deterministic correlation is only `4.219e-9`.  Thus compressed linkage-off
 phase correlation is dominated by deterministic compressed copy/recombination
 strength, not sampling, and is not used as a conservative actual-M sampling-LD
 estimate.  Pure sampling is quantified by neutral linkage-off (deterministic
@@ -345,7 +401,9 @@ neutral and `+0.099%` relative to unlinked (point suppression `-0.099%`).
 (unlinked), `0.004383` (single), `0.006587` (multi), `0.006575` (phase),
 `0.006579` (linkage-off) and `1.031741` (neutral); all-site mismatch densities
 are `0.002188`, `0.004495`, `0.006811`, `0.006799`, `0.006802`, `1.066220`.
-The second neighbour roughly doubles covered mismatch exposure; multi minus
+Adding the second neighbour roughly doubles the neighbour contribution to
+covered mismatch exposure; total covered mismatch increases `1.464–1.514x`
+across the grid (not 2x because the focal term is shared).  Multi minus
 phase-independence covered mismatch is at most about `1.86e-4` on the grid.
 At `Nc=1e9`, signed phase correlations are `0.000637` single, `0.001018`
 multi, `3.69e-5` linkage-off, `-0.000302` neutral, `-2.19e-7` neutral
@@ -438,14 +496,18 @@ Checks (`checks.py`, all assertions pass): neutral/neutral-linkage-off/unlinked
 exact recovery; independent quadrature Stage 2 validation for 74 controls (max
 rel `2.49e-7`); exact small-population chains with exact coverage-event law and
 correct CLI (multi M2/M3, single M4, linkage-off M2, neutral linkage-off M2;
-minimum transition probability positive); coverage-event identity/conservation/
-nonnegativity/full-mask limit and `A00/G11` positive mosaic check; coverage-
-mixture phase decomposition and zero neutral decomposition; phase-product
-manifold and exact-generator residuals; joint-bootstrap prediction bounds;
-sampling-LD separation assertions; threshold/budget range assertions;
-convergence/duration/recombination checks; 33,152 primary seed streams and raw
-replicate count; exact-generator limits and independent BDF integration;
-unit-elasticity finite-difference and raw-MC elasticity consistency.  Figures:
+minimum transition probability positive; all-site and covered mismatch/absD/D2
+validated); coverage-event identity/conservation/nonnegativity/full-mask limit
+and `A00/G11` positive mosaic check; per-mask collective decomposition
+identities, inclusive example and C_Q generator validation; coverage-mixture
+phase decomposition and zero neutral decomposition; phase-product manifold and
+exact-generator residuals; high-precision uncompressed linkage-off equilibrium
+with success/residual and independent full-state mpmath relative-accuracy
+validation; joint-bootstrap prediction bounds; sampling-LD separation
+assertions; threshold/budget range assertions; convergence/duration/
+recombination checks; 33,152 primary seed streams and raw replicate count;
+exact-generator limits and independent BDF integration; unit-elasticity
+finite-difference and raw-MC elasticity consistency.  Figures:
 `fig_stage4_predictions.pdf`, `fig_stage4_mismatch_budget.pdf` (covered
 mismatch availability, bounded phase association, realised suppression,
 conditional anchor/level/universal-bound comparison), and

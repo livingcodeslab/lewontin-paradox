@@ -483,8 +483,8 @@
       "sampling_rms_cov": 6.737137718045271e-08,
       "mean_phase_corr": 4.24767279854e-05,
       "rms_phase_corr": 9.479505275165999e-05,
-      "det_uncompressed_phase_cov": 3.4638958368304884e-12,
-      "det_uncompressed_phase_corr": 4.3574339858078934e-09
+      "det_uncompressed_phase_cov": 3.3539914399868522e-12,
+      "det_uncompressed_phase_corr": 4.219331185454292e-09
     },
     "neutral_linkage_off_Nc1e13_pure_sampling": {
       "mean_phase_cov": -8.53101990408e-10,

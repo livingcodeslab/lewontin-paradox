@@ -145,6 +145,9 @@ def main():
                           mean_mismatch_all_sites=float(rr.mean_mismatch),
                           mean_mismatch_covered=float(rr.mean_mismatch_covered),
                           mean_absD=float(rr.mean_absD),
+                          mean_D2=float(rr.mean_D2),
+                          mean_absD_covered=float(rr.mean_absD_covered),
+                          mean_D2_covered=float(rr.mean_D2_covered),
                           mean_phase_corr=float(rr.mean_phase_corr),
                           suppression_vs_exact_unlinked=sup, se_suppression=float(rr.se_total / exu),
                           exact_unlinked_total=float(exu)))

@@ -185,7 +185,7 @@ int main(int argc,char**argv){
         double z=0; for(int h=0;h<K;h++) z+=f_eq[h];
         for(int h=0;h<K;h++) f_eq[h]/=z;
     }
-    vector<double> rT(R),rH(R),rQ(R),rMism(R),rAbsD(R),rD2(R),rPhCov(R),rPhCor(R),rPhCov2(R),rPhCor2(R),rNbrCor(R),rQn(R),rPS(R),rCovMism(R);
+    vector<double> rT(R),rH(R),rQ(R),rMism(R),rAbsD(R),rD2(R),rPhCov(R),rPhCor(R),rPhCov2(R),rPhCor2(R),rNbrCor(R),rQn(R),rPS(R),rCovMism(R),rAbsDcov(R),rD2cov(R);
     #pragma omp parallel for schedule(dynamic)
     for(int rep=0;rep<R;rep++){
         gsl_rng* rng=gsl_rng_alloc(gsl_rng_mt19937);
@@ -204,7 +204,7 @@ int main(int argc,char**argv){
         for(int h=0;h<K;h++) f[h]=(double)cnt[h]/M;
         if(phase_project) project_phase(f,f);
         double t=0, burn=burnfrac*Tgen, tacc=0;
-        double accT=0,accH=0,accQ=0,accMism=0,accAbsD=0,accD2=0,accPhCov=0,accPhCor=0,accPhCov2=0,accPhCor2=0,accNbrCor=0,accQn=0,accPS=0,accCovMism=0;
+        double accT=0,accH=0,accQ=0,accMism=0,accAbsD=0,accD2=0,accPhCov=0,accPhCor=0,accPhCov2=0,accPhCor2=0,accNbrCor=0,accQn=0,accPS=0,accCovMism=0,accAbsDcov=0,accD2cov=0;
         // Accumulate one population-frequency state over a time weight wt.
         // Proper normalisation includes monomorphic waiting intervals; phase
         // correlation is the Cauchy-Schwarz bounded corr(F, K=sum_j y_j), so
@@ -222,6 +222,19 @@ int main(int argc,char**argv){
             double absD=0,D2=0;
             for(int s=0;s<ns;s++) for(int t2=0;t2<ns;t2++){
                 double pr=Cs[s]*Cs[t2]; absD+=pr*abs(s-t2); D2+=pr*(s-t2)*(s-t2);
+            }
+            double absDcov=0,D2cov=0;
+            for(int cm=0;cm<NB;cm++){
+                double ccs[5]={0,0,0,0,0};
+                for(int b=0;b<4;b++) for(int mm=0;mm<NB;mm++){
+                    int sc=(b>=2?1:0)+__builtin_popcount((unsigned)(mm&cm));
+                    ccs[sc]+=ff[idx(b,mm)];
+                }
+                double aa=0,dd=0;
+                for(int s=0;s<ns;s++) for(int t2=0;t2<ns;t2++){
+                    double pr=ccs[s]*ccs[t2]; aa+=pr*abs(s-t2); dd+=pr*(s-t2)*(s-t2);
+                }
+                absDcov+=wmask[cm]*aa; D2cov+=wmask[cm]*dd;
             }
             double Hn=0; for(int j=0;j<nbits;j++) Hn += 2*q[j]*(1-q[j]);
             double mism=H+Hn;
@@ -264,7 +277,8 @@ int main(int argc,char**argv){
             }
             tacc += wt;
             accT+=wt*(H+Q); accH+=wt*H; accQ+=wt*Q; accMism+=wt*mism;
-            accAbsD+=wt*absD; accD2+=wt*D2; accPhCov+=wt*phcov; accPhCor+=wt*phcor;
+            accAbsD+=wt*absD; accD2+=wt*D2; accAbsDcov+=wt*absDcov; accD2cov+=wt*D2cov;
+            accPhCov+=wt*phcov; accPhCor+=wt*phcor;
             accPhCov2+=wt*phcov*phcov; accPhCor2+=wt*phcor*phcor;
             accNbrCor+=wt*nbrcor; accQn+=wt*qmean; accPS+=wt*p; accCovMism+=wt*covmism;
         };
@@ -325,16 +339,18 @@ int main(int argc,char**argv){
         rPhCov[rep]=accPhCov/denom; rPhCor[rep]=accPhCor/denom;
         rPhCov2[rep]=accPhCov2/denom; rPhCor2[rep]=accPhCor2/denom;
         rNbrCor[rep]=accNbrCor/denom; rQn[rep]=accQn/denom; rPS[rep]=accPS/denom; rCovMism[rep]=accCovMism/denom;
+        rAbsDcov[rep]=accAbsDcov/denom; rD2cov[rep]=accD2cov/denom;
         gsl_rng_free(rng);
     }
     auto avg=[&](const vector<double>& v){ double s=0; for(double z:v) s+=z; return s/R; };
     auto se=[&](const vector<double>& v,double m){ double s=0; for(double z:v) s+=(z-m)*(z-m); return sqrt(s/((double)R*(R-1))); };
-    double mT=avg(rT),mH=avg(rH),mQ=avg(rQ),mMism=avg(rMism),mAbsD=avg(rAbsD),mD2=avg(rD2),mPhCov=avg(rPhCov),mPhCor=avg(rPhCor),mPhCov2=avg(rPhCov2),mPhCor2=avg(rPhCor2),mNbrCor=avg(rNbrCor),mQn=avg(rQn),mPS=avg(rPS),mCovMism=avg(rCovMism);
-    printf("%.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g\n",
+    double mT=avg(rT),mH=avg(rH),mQ=avg(rQ),mMism=avg(rMism),mAbsD=avg(rAbsD),mD2=avg(rD2),mPhCov=avg(rPhCov),mPhCor=avg(rPhCor),mPhCov2=avg(rPhCov2),mPhCor2=avg(rPhCor2),mNbrCor=avg(rNbrCor),mQn=avg(rQn),mPS=avg(rPS),mCovMism=avg(rCovMism),mAbsDcov=avg(rAbsDcov),mD2cov=avg(rD2cov);
+    printf("%.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g\n",
         mT,mH,mQ,mMism,mAbsD,mD2,mPhCov,mPhCor,mNbrCor,mQn,mPS,mPhCov2,mPhCor2,mCovMism,
         se(rT,mT),se(rH,mH),se(rQ,mQ),se(rMism,mMism),se(rAbsD,mAbsD),se(rD2,mD2),
         se(rPhCov,mPhCov),se(rPhCor,mPhCor),se(rNbrCor,mNbrCor),se(rQn,mQn),se(rPS,mPS),
-        se(rPhCov2,mPhCov2),se(rPhCor2,mPhCor2),se(rCovMism,mCovMism));
+        se(rPhCov2,mPhCov2),se(rPhCor2,mPhCor2),se(rCovMism,mCovMism),
+        mAbsDcov,mD2cov,se(rAbsDcov,mAbsDcov),se(rD2cov,mD2cov));
     if(print_raw){
         for(int rep=0;rep<R;rep++)
             printf("RAW %d %.12g %.12g %.12g\n",rep,rT[rep],rH[rep],rQ[rep]);

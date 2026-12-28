@@ -31,7 +31,8 @@ COLS = ["mean_total", "mean_H", "mean_Q", "mean_mismatch", "mean_absD", "mean_D2
         "mean_phase_cov2", "mean_phase_corr2", "mean_mismatch_covered",
         "se_total", "se_H", "se_Q", "se_mismatch", "se_absD", "se_D2",
         "se_phase_cov", "se_phase_corr", "se_neighbor_corr", "se_qn", "se_pS",
-        "se_phase_cov2", "se_phase_corr2", "se_mismatch_covered"]
+        "se_phase_cov2", "se_phase_corr2", "se_mismatch_covered",
+        "mean_absD_covered", "mean_D2_covered", "se_absD_covered", "se_D2_covered"]
 
 
 def splitmix64(x):
