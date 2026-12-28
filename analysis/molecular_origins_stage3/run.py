@@ -357,8 +357,8 @@ def main():
             conv_df = pd.DataFrame(crows).sort_values(["Nc","bias_kind"]).reset_index(drop=True)
             conv_df.to_csv(conv_path, sep="\t", index=False, float_format="%.12g")
         conv_summary = {"rows": int(len(conv_df)),
-                        "max_abs_diff_prod_vs_conv_suppression": float(conv_df.diff_conv_minus_prod.abs().max()),
-                        "max_abs_z_diff": float(conv_df.z_diff.abs().max()),
+                        "max_abs_diff_prod_vs_conv_suppression": float(f"{conv_df.diff_conv_minus_prod.abs().max():.12g}"),
+                        "max_abs_z_diff": float(f"{conv_df.z_diff.abs().max():.12g}"),
                         "rows_within_2se": int((conv_df.z_diff.abs()<=2.0).sum()),
                         "convergence_note": "half-rate runs double M_sim and halve per-generation s,mu,r, with Tgen doubled to preserve diffusion time; statistical uncertainty at low/mid Nc is large"}
     # sensitivity merge and kernel values

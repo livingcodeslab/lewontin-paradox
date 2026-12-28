@@ -891,7 +891,7 @@
     },
     {
       "file": "analysis/molecular_origins_stage3/run.py",
-      "sha256": "3a36d4577ace7f5aaa3c453d99858df14df577ccab7774e10874d71a568eca7b"
+      "sha256": "accee96f72cbf98f10c80966443f4b3b7d827f0c2de1c062a5a334039988f685"
     },
     {
       "file": "analysis/molecular_origins_stage3/checks.py",
@@ -1022,5 +1022,5 @@
       "sha256": "b0402f4645965ab10712697b52c592c69381b3ac0e9500b3033e9583e96878f2"
     }
   ],
-  "post_review_note": "After round 10, explicit ggplot guide ordering was added to plot_stage3.R so legend order is identical across checkout paths; cosmetically regenerated figures only, no data/claims changed."
+  "post_review_note": "Round 11 APPROVE. After round 11, run.py convergence summary metrics were rounded to 12 significant digits so fresh-archive reproduction hashes exactly match the workspace JSON; no scientific value or claim changed. Full-simulation clean-checkout reproduction follows."
 }
