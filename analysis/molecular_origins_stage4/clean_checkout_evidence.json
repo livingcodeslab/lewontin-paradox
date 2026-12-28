@@ -1,7 +1,7 @@
 {
-  "commit": "b07f45b3f33043e9a73e2008fc2025ac54d37f71",
-  "timestamp_utc": "2026-12-28T20:18:36.626861Z",
-  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/molecular_stage4_clean_v6",
+  "commit": "79eb9e9f9a961d0849f59fd518d1071c6f050991",
+  "timestamp_utc": "2026-12-28T20:48:50.747336Z",
+  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/molecular_stage4_clean_v7",
   "commands": [
     "bash analysis/molecular_origins_stage4/reproduce_all.sh",
     "  g++ -O3 -fopenmp -o analysis/molecular_origins_stage4/wf_mc4_bin analysis/molecular_origins_stage4/wf_mc4.cpp -lgsl -lgslcblas",
@@ -15,7 +15,7 @@
   "run_exit_code": 0,
   "checks_exit_code": 0,
   "plot_exit_code": 0,
-  "files_compared": 54,
+  "files_compared": 55,
   "hash_mismatches": [],
   "simulation_files_reproduced_and_hash_matched": [
     "analysis/molecular_origins_stage4/stage4_simulation_predictions.tsv",
@@ -49,26 +49,26 @@
   "file_hashes": [
     {
       "file": ".pi/dialectic/runs/d-20261227T124609-d028f4ff/discoveries/stage-4.md",
-      "repo_sha256": "68b3a8432825279fd700f33ab4c79d47ca65948b88b385d3541aeea76788e9a8",
-      "clean_sha256": "68b3a8432825279fd700f33ab4c79d47ca65948b88b385d3541aeea76788e9a8",
+      "repo_sha256": "2e269f0b0cb08a539eb16f62bf6cfd259b8fe8fd8bcea486fa6d36df36a9a9c1",
+      "clean_sha256": "2e269f0b0cb08a539eb16f62bf6cfd259b8fe8fd8bcea486fa6d36df36a9a9c1",
       "match": true
     },
     {
       "file": "analysis/molecular_origins_stage4/README.md",
-      "repo_sha256": "6dd3ef39a0a0320f0cdefb5a420d8aede154bf7b36cc60ba7ab683f4a96bf892",
-      "clean_sha256": "6dd3ef39a0a0320f0cdefb5a420d8aede154bf7b36cc60ba7ab683f4a96bf892",
+      "repo_sha256": "0f7cb3c80163de4b6de32ca85f526f22036f0731e6a332d58a2bdc2e9115a591",
+      "clean_sha256": "0f7cb3c80163de4b6de32ca85f526f22036f0731e6a332d58a2bdc2e9115a591",
       "match": true
     },
     {
       "file": "analysis/molecular_origins_stage4/adversarial_review.md",
-      "repo_sha256": "93e163e8e5b35c231553be5fb56f596dc80d473e16ed4ad5d53a62ed681932a2",
-      "clean_sha256": "93e163e8e5b35c231553be5fb56f596dc80d473e16ed4ad5d53a62ed681932a2",
+      "repo_sha256": "b791251c8b926fcbba915f15cd955c31cde0aaea314d2198d1af80706ec9b539",
+      "clean_sha256": "b791251c8b926fcbba915f15cd955c31cde0aaea314d2198d1af80706ec9b539",
       "match": true
     },
     {
       "file": "analysis/molecular_origins_stage4/adversarial_review_evidence.json",
-      "repo_sha256": "bd00840136d5546f894278b2a7007d41951e39623c75518683774fd3fca17197",
-      "clean_sha256": "bd00840136d5546f894278b2a7007d41951e39623c75518683774fd3fca17197",
+      "repo_sha256": "fe95f833d6c01a592788cd7f4549cb784027ad4b43c0c5fd800be98982583936",
+      "clean_sha256": "fe95f833d6c01a592788cd7f4549cb784027ad4b43c0c5fd800be98982583936",
       "match": true
     },
     {
@@ -108,9 +108,15 @@
       "match": true
     },
     {
+      "file": "analysis/molecular_origins_stage4/adversarial_review_round7_raw.md",
+      "repo_sha256": "edacbd2e3e29af5bd68a6f2b71b0947aff383e33f45b4adb4f1f8805d4a40769",
+      "clean_sha256": "edacbd2e3e29af5bd68a6f2b71b0947aff383e33f45b4adb4f1f8805d4a40769",
+      "match": true
+    },
+    {
       "file": "analysis/molecular_origins_stage4/checks.py",
-      "repo_sha256": "9be740b96f910b89821b61af6ae3c816413f59b4781c8077f050bcd37e7e7e7b",
-      "clean_sha256": "9be740b96f910b89821b61af6ae3c816413f59b4781c8077f050bcd37e7e7e7b",
+      "repo_sha256": "e231c4ea6ffc150c96c1db916c760e37088015fb3f993d8ad156f339d5962402",
+      "clean_sha256": "e231c4ea6ffc150c96c1db916c760e37088015fb3f993d8ad156f339d5962402",
       "match": true
     },
     {
@@ -169,8 +175,8 @@
     },
     {
       "file": "analysis/molecular_origins_stage4/run.py",
-      "repo_sha256": "9811c914eca1cc9b5d6776380d5e75cb32b0d33f6f3e862dc5599c66f65023ec",
-      "clean_sha256": "9811c914eca1cc9b5d6776380d5e75cb32b0d33f6f3e862dc5599c66f65023ec",
+      "repo_sha256": "ae277890dae48a9cffaa9288497b3d530ac17719381d1409718c848cb0b5e1dc",
+      "clean_sha256": "ae277890dae48a9cffaa9288497b3d530ac17719381d1409718c848cb0b5e1dc",
       "match": true
     },
     {
@@ -205,8 +211,8 @@
     },
     {
       "file": "analysis/molecular_origins_stage4/stage4_design.json",
-      "repo_sha256": "a5d988e04c8a5ce6de5abdb4f9e26cdf7129d23e4d469db0dcb95b8ebdae2de6",
-      "clean_sha256": "a5d988e04c8a5ce6de5abdb4f9e26cdf7129d23e4d469db0dcb95b8ebdae2de6",
+      "repo_sha256": "57f8a0843ac4be8db30aceac88477e59df33ff8823a31e414c897e8e07c07290",
+      "clean_sha256": "57f8a0843ac4be8db30aceac88477e59df33ff8823a31e414c897e8e07c07290",
       "match": true
     },
     {
@@ -229,14 +235,14 @@
     },
     {
       "file": "analysis/molecular_origins_stage4/stage4_elasticity_validation.tsv",
-      "repo_sha256": "7bd8a1b333a4d450f018fbf9690a80d701b786699a0d993c3a8b1696216edd4e",
-      "clean_sha256": "7bd8a1b333a4d450f018fbf9690a80d701b786699a0d993c3a8b1696216edd4e",
+      "repo_sha256": "2ce9e58af5eb3fbc13da05192e86e979427dd3b6cf98151b3edfae7c735e7992",
+      "clean_sha256": "2ce9e58af5eb3fbc13da05192e86e979427dd3b6cf98151b3edfae7c735e7992",
       "match": true
     },
     {
       "file": "analysis/molecular_origins_stage4/stage4_exact_chain_validation.tsv",
-      "repo_sha256": "5ccaf44617d84010a5dc48ebd82fb3772c8f7697535e57b423d3e96dd585304a",
-      "clean_sha256": "5ccaf44617d84010a5dc48ebd82fb3772c8f7697535e57b423d3e96dd585304a",
+      "repo_sha256": "b7f28262e98097abe74c23e40fd3cd9091e2885e65ee9452c506defb6c322550",
+      "clean_sha256": "b7f28262e98097abe74c23e40fd3cd9091e2885e65ee9452c506defb6c322550",
       "match": true
     },
     {
@@ -247,8 +253,8 @@
     },
     {
       "file": "analysis/molecular_origins_stage4/stage4_metrics.json",
-      "repo_sha256": "930699f5d1fa553dcbbb14f0313ca550a096f723f8a9b6dadbeaa46a2aa3a363",
-      "clean_sha256": "930699f5d1fa553dcbbb14f0313ca550a096f723f8a9b6dadbeaa46a2aa3a363",
+      "repo_sha256": "9960dbb57a929fcfff9db5b5405c0c733752d2a171617492f96adf5f577c1d0f",
+      "clean_sha256": "9960dbb57a929fcfff9db5b5405c0c733752d2a171617492f96adf5f577c1d0f",
       "match": true
     },
     {
@@ -295,8 +301,8 @@
     },
     {
       "file": "analysis/molecular_origins_stage4/stage4_simulation_manifest.json",
-      "repo_sha256": "b9c60d5d8153bcb296e9749a01cc332d788ed6958e83a674e7b225edae88cd6c",
-      "clean_sha256": "b9c60d5d8153bcb296e9749a01cc332d788ed6958e83a674e7b225edae88cd6c",
+      "repo_sha256": "b41c4b1194756cdf820e864cd0e483b6d0fdb722665c59094659dc07cda25e85",
+      "clean_sha256": "b41c4b1194756cdf820e864cd0e483b6d0fdb722665c59094659dc07cda25e85",
       "match": true
     },
     {
@@ -331,8 +337,8 @@
     },
     {
       "file": "analysis/molecular_origins_stage4/stage4_suppression_budget.tsv",
-      "repo_sha256": "8cd2d7e6018f742493545f3a7065e83b65f6f2231043842a22aec03fa6376bce",
-      "clean_sha256": "8cd2d7e6018f742493545f3a7065e83b65f6f2231043842a22aec03fa6376bce",
+      "repo_sha256": "48346e5efac908360550f0c9e02e707a7efcced91e65cd0846a792662aee090d",
+      "clean_sha256": "48346e5efac908360550f0c9e02e707a7efcced91e65cd0846a792662aee090d",
       "match": true
     },
     {
@@ -343,8 +349,8 @@
     },
     {
       "file": "analysis/molecular_origins_stage4/stage4_validation.json",
-      "repo_sha256": "dcfb3e17079c11b81b5a63723f8c1b3994976676e125be2fa7fbda008ac26ec3",
-      "clean_sha256": "dcfb3e17079c11b81b5a63723f8c1b3994976676e125be2fa7fbda008ac26ec3",
+      "repo_sha256": "ba75724465b0bcf44e408d344bac252c849a8b434cb62d8510793025bf88e004",
+      "clean_sha256": "ba75724465b0bcf44e408d344bac252c849a8b434cb62d8510793025bf88e004",
       "match": true
     },
     {
@@ -355,8 +361,8 @@
     },
     {
       "file": "docs/molecular-origins-stage4.md",
-      "repo_sha256": "450e24e25174dd8d9863119a5319f381c9cfc1335289e1cf3df2236b2e33aa33",
-      "clean_sha256": "450e24e25174dd8d9863119a5319f381c9cfc1335289e1cf3df2236b2e33aa33",
+      "repo_sha256": "cd434aeb614ecb9afd92e0800bafbadbd2dbaa861d1de706df77a6c992bb36ac",
+      "clean_sha256": "cd434aeb614ecb9afd92e0800bafbadbd2dbaa861d1de706df77a6c992bb36ac",
       "match": true
     },
     {
