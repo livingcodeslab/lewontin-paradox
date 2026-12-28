@@ -35,10 +35,13 @@
       "bootstrap": 256
     },
     "control_variate": "weighted cubic spline fit to simulated linked/unlinked component log-ratios, applied to exact Stage 2 unlinked component baselines; parametric bootstrap 95% bands",
-    "validation": "111 raw unlinked/neutral controls vs independent exact Stage 2 Kummer/Bessel; five direct simulator-vs-exact finite-M stationary chains (M=4,5; max |z|=1.15); exact deterministic M->infinity limits; half-rate convergence",
+    "validation": "111 raw unlinked/neutral controls vs independent exact Stage 2 Kummer/Bessel; five direct simulator-vs-exact finite-M stationary chains (M=4,5; max |z|=1.47, max rel 6.71e-4); exact deterministic M->infinity limits; half-rate convergence max |z|=2.72 (9/10 within 2SE)",
     "convergence": "half-rate (M_sim doubled, per-generation s,mu,r halved, Tgen doubled to preserve scaled diffusion time) at Nc=1e4,1e6,1e8,1e10,1e13",
     "binomial_sampler": "GSL gsl_ran_binomial with deterministic GSL mt19937 seed per replicate (initial libstdc++ std::binomial_distribution build rejected by exact neutral benchmark)",
-    "linkage_off_grid": "R=512 conservative physical r_sim=0.5 eight-haplotype vs four-base control at all 37 Nc x 2 biases; M_sim<=M_actual; differences quantified not assumed zero"
+    "linkage_off_grid": "R=512 empirical eight-haplotype r_sim=0.5 vs four-base grid control (not claimed rigorous upper bound), max abs relative 3.38% at Nc=5.62e8 saturating, <=0.48% at Nc=1e8-1e10",
+    "Tgen": "max(3e5, 5000/(M_actual*mu), 30/mu_sim), burn 20%",
+    "seed_streams": "splitmix64 base seed per job and splitmix64(seed xor A*(rep+1)) per replicate; primary 23,680 streams verified unique in checks.py",
+    "duration_validation": "stage3_sensitivity_duration_validation.tsv: independent Tgen_base vs 2*Tgen_base at s_scale=10 Nc=1.778e9,1e9 and s_scale=0.01 Nc=1e9; max |z_diff|=1.26"
   },
   "benchmarks": {
     "pi_total_max": 0.01643,
@@ -55,9 +58,12 @@
     "direct simulator-vs-exact stationary validation",
     "Kummer/Bessel Stage 2 comparison",
     "5-point finite-difference and raw-MC elasticity validation",
-    "conservative r=0.5 grid linkage-off control",
     "budget/profile/derivative assertions",
-    "deterministic limits"
+    "deterministic limits",
+    "local-stencil 5-point FD unit-elasticity test and raw-MC 3-Nc elasticity derivative",
+    "primary scenario/replicate seed uniqueness audit",
+    "sensitivity duration/initialization convergence check",
+    "empirical physical r=0.5 grid linkage-off control (not claimed rigorous bound; max rel 3.38%)"
   ],
   "lean": {
     "module": "lean/src/LewontinParadox/Stage3LinkageElasticity.lean",
@@ -74,5 +80,6 @@
   "figures": [
     "analysis/molecular_origins_stage3/figures/fig_stage3_diversity_suppression.pdf",
     "analysis/molecular_origins_stage3/figures/fig_stage3_budget_linkage.pdf"
-  ]
+  ],
+  "notes": "control attribution fixed (unlinked neutral-relative suppression 47.99%/47.96% at Nc1e9); sensitivity elasticity merged at Nc1e9 only; 23,680 distinct primary seed streams; sensitivity duration checks max |z_diff|=1.26; FD endpoint stencil corrected with unit-elasticity test"
 }

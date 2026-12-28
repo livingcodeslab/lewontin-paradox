@@ -24,6 +24,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--replicates", type=int, default=64)
     ap.add_argument("--workers", type=int, default=160)
+    ap.add_argument("--threads", type=int, default=1)
     args = ap.parse_args()
     ensure_bin()
     prod = pd.read_csv(OUT / "stage3_simulation_predictions.tsv", sep="\t")
@@ -39,7 +40,7 @@ def main():
     def do(job):
         Nc, kind, p, s_sim, seed = job
         res = run_one(8, int(p["M_sim"]), float(p["mu_sim"]), float(s_sim), 0.5,
-                      args.replicates, float(p["Tgen"]), seed)
+                      args.replicates, float(p["Tgen"]), seed, threads=args.threads)
         return dict(Nc=Nc, bias_kind=kind, M_actual=p["M_actual"], M_sim=int(p["M_sim"]),
                     mu_sim=p["mu_sim"], s_sim=s_sim, r_sim=0.5, Tgen=p["Tgen"],
                     replicates=args.replicates, mean_total=res["mean_total"],

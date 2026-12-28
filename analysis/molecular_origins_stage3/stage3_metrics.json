@@ -19,8 +19,8 @@
     "mu_sim_max": 4.93486430775e-05,
     "s_sim_max": 0.0299999999319,
     "r_sim_max": 0.00419467245774,
-    "Tgen_min": 300000.0,
-    "Tgen_max": 542452002.228,
+    "Tgen_min": 607919.450853,
+    "Tgen_max": 3254712013.37,
     "control_variate": "component log-ratios linked/unlinked simulated are smoothed (weighted cubic spline, s=n) and applied to exact Stage 2 unlinked component baselines; uncertainty by parametric bootstrap"
   },
   "model": {
@@ -76,113 +76,113 @@
   ],
   "calibrated_spline_residuals": {
     "direct": {
-      "resid_H": 36.989271748753254,
-      "resid_Q": 27.524250442140445
+      "resid_H": 27.14653481890995,
+      "resid_Q": 36.997324009679545
     },
     "saturating": {
-      "resid_H": 37.03162200955445,
-      "resid_Q": 32.88109522417635
+      "resid_H": 34.72229179222593,
+      "resid_Q": 17.015390909507378
     }
   },
   "simulation_validation": {
     "rows": 111,
-    "max_abs_relative_diff_unlinked_neutral": 0.09502508934900379,
-    "mean_relative_diff_unlinked_neutral": -0.003786736601768936,
-    "max_abs_z_unlinked_neutral": 3.148152896060103,
-    "median_relative_diff": -4.9533853105263707e-05
+    "max_abs_relative_diff_unlinked_neutral": 0.030531446577639763,
+    "mean_relative_diff_unlinked_neutral": -0.0005148867662178516,
+    "max_abs_z_unlinked_neutral": 3.006225516606572,
+    "median_relative_diff": 2.1458270253022086e-06
   },
   "simulation_convergence": {
     "rows": 10,
-    "max_abs_diff_prod_vs_conv_suppression": 0.0860340224955,
-    "max_abs_z_diff": 1.6264899784,
-    "rows_within_2se": 10,
+    "max_abs_diff_prod_vs_conv_suppression": 0.0660483433034,
+    "max_abs_z_diff": 2.71877478631,
+    "rows_within_2se": 9,
     "convergence_note": "half-rate runs double M_sim and halve per-generation s,mu,r, with Tgen doubled to preserve diffusion time; statistical uncertainty at low/mid Nc is large"
   },
   "sensitivity": {
     "rows": 72,
     "source": "stage3_simulation_sensitivity.tsv + elasticity",
-    "separation_suppression_min": -0.0440410340551,
-    "separation_suppression_max": 0.0388164902234,
-    "r_bp_suppression_min": -0.0468581130712,
-    "r_bp_suppression_max": 0.0453061526599,
-    "s_scale_suppression_min": -0.0540594925485,
-    "s_scale_suppression_max": 0.0644097859869,
-    "elasticity_rows": 72,
-    "beta_linked_estimate_min": 0.254621407254,
-    "beta_linked_estimate_max": 0.508157522103
+    "separation_suppression_min": -0.0263266395111,
+    "separation_suppression_max": 0.03908652688,
+    "r_bp_suppression_min": -0.0171971280196,
+    "r_bp_suppression_max": 0.0409135226091,
+    "s_scale_suppression_min": -0.0301052757631,
+    "s_scale_suppression_max": 0.0145436868392,
+    "elasticity_rows": 24,
+    "beta_linked_estimate_min": 0.260711398876,
+    "beta_linked_estimate_max": 0.488121819104
   },
   "elasticity_validation": {
     "rows": 555,
-    "max_abs_diff_fd_calibrated_linked": 0.07203359299618861,
-    "max_abs_diff_fd_calibrated_all": 0.07203359299618861,
-    "linked_total_interior_max_abs_diff": 0.010336830047716905,
-    "linked_total_interior_max_rel_diff": 0.01772895789100803,
+    "max_abs_diff_fd_calibrated_linked": 0.010338493011237654,
+    "max_abs_diff_fd_calibrated_all": 0.010338493011237654,
+    "linked_total_interior_max_abs_diff": 0.010103341081830308,
+    "linked_total_interior_max_rel_diff": 0.017215115364746993,
     "endpoint_note": "interior 5-point central log-log finite differences; endpoints use 5-point one-sided stencils on coarse grid and are reported separately",
     "sensitivity_rows": 2,
-    "sensitivity_max_abs_z": 1.2193963343007264,
+    "sensitivity_max_abs_z": 1.6740622254072433,
     "sensitivity_details": [
       {
         "bias_kind": "direct",
         "Nc": 1000000000.0,
-        "beta_stored": 0.44438346904693,
-        "beta_stored_lo": 0.43467281873071584,
-        "beta_stored_hi": 0.5049401526866405,
-        "beta_raw_linked_total_fd": 0.47607244295137535,
-        "se_beta_raw_linked_total_fd": 0.02598742755989806,
-        "diff_raw_minus_stored": 0.03168897390444536,
-        "z_raw_minus_stored": 1.2193963343007264,
+        "beta_stored": 0.4444901987190681,
+        "beta_stored_lo": 0.4177364131122305,
+        "beta_stored_hi": 0.4865257053875234,
+        "beta_raw_linked_total_fd": 0.4748445443869771,
+        "se_beta_raw_linked_total_fd": 0.01813214897703388,
+        "diff_raw_minus_stored": 0.03035434566790901,
+        "z_raw_minus_stored": 1.6740622254072433,
         "n_sensitivity_points": 3
       },
       {
         "bias_kind": "saturating",
         "Nc": 1000000000.0,
-        "beta_stored": 0.44422422260535993,
-        "beta_stored_lo": 0.3956816458553685,
-        "beta_stored_hi": 0.4601285974199751,
-        "beta_raw_linked_total_fd": 0.43779084289368403,
-        "se_beta_raw_linked_total_fd": 0.023245656075258633,
-        "diff_raw_minus_stored": -0.006433379711675902,
-        "z_raw_minus_stored": -0.2767562116056268,
+        "beta_stored": 0.4447104563127442,
+        "beta_stored_lo": 0.4238369058149628,
+        "beta_stored_hi": 0.4774057100942454,
+        "beta_raw_linked_total_fd": 0.4385126299218748,
+        "se_beta_raw_linked_total_fd": 0.018134726516459077,
+        "diff_raw_minus_stored": -0.00619782639086941,
+        "z_raw_minus_stored": -0.34176563871775306,
         "n_sensitivity_points": 3
       }
     ],
     "linkage_off_grid": {
       "rows": 74,
-      "max_abs_relative_diff": 0.131879393169,
-      "max_abs_diff": 0.009580867889,
-      "max_abs_z": 2.96401884926,
-      "mean_relative_diff": 0.00259813410367205,
-      "note": "conservative rescaled-chain r=0.5 eight-haplotype vs matched four-base control; M_sim <= M_actual"
+      "max_abs_relative_diff": 0.033763029387,
+      "max_abs_diff": 0.007172023132,
+      "max_abs_z": 2.41944166948,
+      "mean_relative_diff": 0.00023202912861581526,
+      "note": "empirical r_sim=0.5 eight-haplotype vs matched four-base control at production M_sim, mu_sim, s_sim across grid; not a rigorous bound"
     }
   },
   "scenarios": {
     "linked_direct": {
       "rows": 37,
-      "pi_total_first": 1.803747418296121e-05,
-      "pi_total_last": 0.5010547057812922,
-      "beta_total_first": 1.0877415725589017,
-      "beta_total_last": 8.928546538803514e-05,
-      "suppression_total_unlinked_max": 0.021522724537170967,
-      "suppression_total_unlinked_min": -0.0292382689188857,
-      "suppression_total_neutral_max": 0.6201540014258771,
-      "suppression_total_neutral_min": -0.029166472153113965,
-      "suppression_co_unlinked_max": -6.209841085791368e-07,
-      "suppression_ch_unlinked_max": 0.04433559307212365,
-      "max_sim_se_relative": 0.035566653491238914
+      "pi_total_first": 1.8635634733481853e-05,
+      "pi_total_last": 0.5010515121537934,
+      "beta_total_first": 0.9971999096772199,
+      "beta_total_last": 9.213586072416249e-05,
+      "suppression_total_unlinked_max": 0.00033630781855509273,
+      "suppression_total_unlinked_min": -0.010925638233912904,
+      "suppression_total_neutral_max": 0.6212820537582107,
+      "suppression_total_neutral_min": -0.010918584910575735,
+      "suppression_co_unlinked_max": 0.00033912176298134256,
+      "suppression_ch_unlinked_max": -8.024722094379655e-06,
+      "max_sim_se_relative": 0.01621172440763774
     },
     "linked_saturating": {
       "rows": 37,
-      "pi_total_first": 1.828648044699024e-05,
-      "pi_total_last": 0.5011762788384004,
-      "beta_total_first": 1.0267482879643204,
-      "beta_total_last": 0.00010767935350768863,
-      "suppression_total_unlinked_max": 0.008014916126228622,
-      "suppression_total_unlinked_min": -0.018188903623567843,
-      "suppression_total_neutral_max": 0.6180425353169963,
-      "suppression_total_neutral_min": -0.017491907791457262,
-      "suppression_co_unlinked_max": 5.377460720712435e-06,
-      "suppression_ch_unlinked_max": 0.01923570291808485,
-      "max_sim_se_relative": 0.03432578288985486
+      "pi_total_first": 1.8437622798790072e-05,
+      "pi_total_last": 0.5011743546987797,
+      "beta_total_first": 0.9998596995836241,
+      "beta_total_last": 8.254662997009384e-05,
+      "suppression_total_unlinked_max": 0.00011715166116132991,
+      "suppression_total_unlinked_min": -0.0001840896344293963,
+      "suppression_total_neutral_max": 0.6193218208133102,
+      "suppression_total_neutral_min": -0.00017712385079349247,
+      "suppression_co_unlinked_max": 0.00033485158932122783,
+      "suppression_ch_unlinked_max": 0.00020528152555132628,
+      "max_sim_se_relative": 0.016921610857778786
     },
     "neutral": {
       "rows": 37,
@@ -237,10 +237,10 @@
       "required_profile_suppression_min": 0.0,
       "required_profile_beta_min": 0.09999999999999834,
       "required_profile_beta_max": 0.10000000000000278,
-      "actual_suppression_min": -0.0292382689188857,
-      "actual_suppression_max": 0.021522724537170967,
-      "max_abs_beta_relation_residual": 0.0007068611457230478,
-      "max_abs_required_minus_actual_suppression": 1.0062548265740618,
+      "actual_suppression_min": -0.010925638233912904,
+      "actual_suppression_max": 0.00033630781855509273,
+      "max_abs_beta_relation_residual": 4.050936030175478e-06,
+      "max_abs_required_minus_actual_suppression": 1.0008429599489619,
       "required_dS_low_at_S0_max": 0.8999614670171593,
       "required_dS_low_at_level_max": 0.8999614670171593
     },
@@ -249,7 +249,7 @@
       "elasticity_ok_points": 13,
       "simultaneous_points": 0,
       "level_upper95_points": 14,
-      "elasticity_interval_points": 12,
+      "elasticity_interval_points": 13,
       "level_ranges": [
         {
           "start_Nc": 10000.0,
@@ -274,10 +274,10 @@
       "required_profile_suppression_min": 0.0,
       "required_profile_beta_min": 0.09999999999999834,
       "required_profile_beta_max": 0.10000000000000508,
-      "actual_suppression_min": -0.018188903623567843,
-      "actual_suppression_max": 0.008014916126228622,
-      "max_abs_beta_relation_residual": 2.1300303278293242e-05,
-      "max_abs_required_minus_actual_suppression": 1.002214890377527,
+      "actual_suppression_min": -0.0001840896344293963,
+      "actual_suppression_max": 0.00011715166116132991,
+      "max_abs_beta_relation_residual": 7.500732718268566e-07,
+      "max_abs_required_minus_actual_suppression": 0.9998587535820158,
       "required_dS_low_at_S0_max": 0.8999615047372086,
       "required_dS_low_at_level_max": 0.8999615047372086
     }

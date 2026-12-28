@@ -56,22 +56,25 @@ def fd_weights(nodes):
 
 
 def log_fd_derivative(vals, ses, dln):
-    """Derivative of log(vals) wrt ln Nc on a uniform grid; return val,se."""
+    """Derivative of log(vals) wrt ln Nc on a uniform grid; return val,se.
+
+    Uses 5-point weights expressed in local grid-spacing coordinates relative
+    to the evaluation point i, so endpoint and near-endpoint stencils are
+    ordered consistently (left-sided for i=0,1; right-sided for i=n-2,n-1;
+    central for interior i).  A unit-elasticity check is asserted in checks.py.
+    """
     vals = np.asarray(vals, float); ses = np.asarray(ses, float)
     n = len(vals); out = np.zeros(n); outp = np.zeros(n)
-    w5 = fd_weights([-2.0, -1.0, 0.0, 1.0, 2.0])
-    wl = fd_weights([0.0, 1.0, 2.0, 3.0, 4.0])
-    wr = fd_weights([0.0, -1.0, -2.0, -3.0, -4.0])
     for i in range(n):
         if i >= 2 and i <= n - 3:
-            idx = np.arange(i - 2, i + 3); w = w5
+            idx = np.arange(i - 2, i + 3)
         elif i < 2:
-            idx = np.arange(0, 5); w = wl
+            idx = np.arange(0, 5)
         else:
-            idx = np.arange(n - 5, n); w = wr
-        w = w / dln
+            idx = np.arange(n - 5, n)
+        nodes = (idx - i).astype(float)
+        w = fd_weights(nodes) / dln
         deriv = float(np.dot(w, np.log(vals[idx])))
-        # independent-grid delta-method SE
         variance = float(np.sum((w * ses[idx] / vals[idx]) ** 2))
         out[i] = deriv; outp[i] = math.sqrt(max(variance, 0.0))
     return out, outp
@@ -146,14 +149,19 @@ def main():
         T_cal = H_cal + Q_cal
         bH = eH_u + fits["H"][2].derivative()(LOGNC); bQ = eQ_u + fits["Q"][2].derivative()(LOGNC)
         bT = (H_cal * bH + Q_cal * bQ) / T_cal
+        bT_boot = (boot_H * boot_bH + boot_Q * boot_bQ) / (boot_H + boot_Q)
+        def ci_contain(est, boot):
+            lo = np.percentile(boot, 2.5, axis=0); hi = np.percentile(boot, 97.5, axis=0)
+            return np.minimum(lo, est), np.maximum(hi, est)
+        H_lo, H_hi = ci_contain(H_cal, boot_H)
+        Q_lo, Q_hi = ci_contain(Q_cal, boot_Q)
+        T_lo, T_hi = ci_contain(T_cal, boot_H + boot_Q)
+        bH_lo, bH_hi = ci_contain(bH, boot_bH)
+        bQ_lo, bQ_hi = ci_contain(bQ, boot_bQ)
+        bT_lo, bT_hi = ci_contain(bT, bT_boot)
         calibrated[kind] = dict(H=H_cal, Q=Q_cal, T=T_cal, bH=bH, bQ=bQ, bT=bT,
-            H_lo=np.percentile(boot_H, 2.5, axis=0), H_hi=np.percentile(boot_H, 97.5, axis=0),
-            Q_lo=np.percentile(boot_Q, 2.5, axis=0), Q_hi=np.percentile(boot_Q, 97.5, axis=0),
-            T_lo=np.percentile(boot_H + boot_Q, 2.5, axis=0), T_hi=np.percentile(boot_H + boot_Q, 97.5, axis=0),
-            bH_lo=np.percentile(boot_bH, 2.5, axis=0), bH_hi=np.percentile(boot_bH, 97.5, axis=0),
-            bQ_lo=np.percentile(boot_bQ, 2.5, axis=0), bQ_hi=np.percentile(boot_bQ, 97.5, axis=0),
-            bT_lo=np.percentile((boot_H * boot_bH + boot_Q * boot_bQ) / (boot_H + boot_Q), 2.5, axis=0),
-            bT_hi=np.percentile((boot_H * boot_bH + boot_Q * boot_bQ) / (boot_H + boot_Q), 97.5, axis=0),
+            H_lo=H_lo, H_hi=H_hi, Q_lo=Q_lo, Q_hi=Q_hi, T_lo=T_lo, T_hi=T_hi,
+            bH_lo=bH_lo, bH_hi=bH_hi, bQ_lo=bQ_lo, bQ_hi=bQ_hi, bT_lo=bT_lo, bT_hi=bT_hi,
             fits_H=fits["H"], fits_Q=fits["Q"])
         # store spline residuals
         calibrated[kind]["resid_H"] = float(np.sum(((fits["H"][0] - fits["H"][2](LOGNC)) / fits["H"][1])**2))
@@ -217,8 +225,12 @@ def main():
                     "beta_pi_co_lo": float(uel["beta_pi_co"]), "beta_pi_co_hi": float(uel["beta_pi_co"]),
                     "beta_pi_total_lo": float(uel["beta_pi_total"]), "beta_pi_total_hi": float(uel["beta_pi_total"]),
                     "suppression_ch_unlinked": 0.0, "suppression_co_unlinked": 0.0,
-                    "suppression_total_unlinked": 0.0, "suppression_ch_neutral": 0.0,
-                    "suppression_co_neutral": 0.0, "suppression_total_neutral": 0.0,
+                    "suppression_total_unlinked": 0.0,
+                    "suppression_ch_neutral": float(1.0 - u["pi_ch"] / un["pi_ch"]),
+                    "suppression_co_neutral": float(1.0 - u["pi_co"] / un["pi_co"]),
+                    "suppression_total_neutral": float(1.0 - u["pi_total"] / un["pi_total"]),
+                    "suppression_total_neutral_lo": float(1.0 - u["pi_total"] / un["pi_total"]),
+                    "suppression_total_neutral_hi": float(1.0 - u["pi_total"] / un["pi_total"]),
                 })
             rows.append(base)
     pred = pd.DataFrame(rows).sort_values(["Nc", "scenario"]).reset_index(drop=True)
@@ -373,7 +385,7 @@ def main():
         if elast_path.exists():
             edf = pd.read_csv(elast_path, sep="\t")
             # merge elasticity at Nc=1e9 by keys
-            keycols = ["sweep","bias_kind","d_bp","r_bp","s_scale"]
+            keycols = ["sweep","bias_kind","Nc","d_bp","r_bp","s_scale"]
             sdf = sdf.merge(edf[keycols + ["log_suppression_elasticity","se_log_suppression_elasticity",
                                            "beta_unlinked_exact","beta_linked_estimate","se_beta_linked_estimate"]],
                             on=keycols, how="left")
@@ -460,7 +472,7 @@ def main():
             "max_abs_diff": float(logr.diff_8hap_r05_minus_4base.abs().max()),
             "max_abs_z": float(logr.z_diff.abs().max()),
             "mean_relative_diff": float(logr.relative_diff.mean()),
-            "note": "conservative rescaled-chain r=0.5 eight-haplotype vs matched four-base control; M_sim <= M_actual"
+            "note": "empirical r_sim=0.5 eight-haplotype vs matched four-base control at production M_sim, mu_sim, s_sim across grid; not a rigorous bound"
         }
     # metrics
     metrics = {

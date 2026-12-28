@@ -26,14 +26,14 @@ def params(kind, Nc, s_scale=1.0, d=m.D_DEFAULT, r_bp=m.R_BP_DEFAULT):
     mu_sim = M_actual * m.MU / M_sim
     s_sim = M_actual * s_eff / M_sim
     r_sim = M_actual * r_eff / M_sim
-    Tgen = max(300000.0, 5000.0 / (M_actual * m.MU))
+    Tgen = max(300000.0, 5000.0 / (M_actual * m.MU), 30.0 / mu_sim)
     return dict(Nc=float(Nc), kind=kind, M_actual=M_actual, M_sim=M_sim, mu_sim=mu_sim,
                 s_sim=s_sim, r_sim=r_sim, Tgen=Tgen, s_eff=s_eff, r_eff=r_eff,
                 exact_total=u["pi_total"], exact_ch=u["pi_ch"], exact_co=u["pi_co"])
 
 
-def run_one(mode, M_sim, mu, s, r, R, Tgen, seed, s_cap=None):
-    env = os.environ.copy(); env["OMP_NUM_THREADS"] = "1"
+def run_one(mode, M_sim, mu, s, r, R, Tgen, seed, s_cap=None, threads=1):
+    env = os.environ.copy(); env["OMP_NUM_THREADS"] = str(int(threads))
     cmd = [str(BIN), str(mode), str(M_sim), repr(mu), repr(s), repr(r), str(R), repr(Tgen), str(seed), "0.2"]
     out = subprocess.check_output(cmd, env=env, text=True).strip().split()
     v = [float(x) for x in out[:6]]
@@ -42,7 +42,7 @@ def run_one(mode, M_sim, mu, s, r, R, Tgen, seed, s_cap=None):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--replicates", type=int, default=64)
-    ap.add_argument("--workers", type=int, default=120)
+    ap.add_argument("--workers", type=int, default=120); ap.add_argument("--threads", type=int, default=1)
     args = ap.parse_args()
     if not BIN.exists():
         subprocess.run(["g++", "-O3", "-fopenmp", "-o", str(BIN), str(OUT / "wf_mc.cpp"), "-lgsl", "-lgslcblas"], check=True)
@@ -85,7 +85,7 @@ def main():
     rows = []
     def do_job(job):
         typ, kind, meta, p, mode, seed = job
-        res = run_one(mode, p["M_sim"], p["mu_sim"], p["s_sim"], p["r_sim"], R, p["Tgen"], seed)
+        res = run_one(mode, p["M_sim"], p["mu_sim"], p["s_sim"], p["r_sim"], R, p["Tgen"], seed, threads=args.threads)
         row = dict(table="sensitivity", sweep=typ, bias_kind=kind, Nc=Nc, d_bp=meta["d"], r_bp=meta["r_bp"],
                    s_scale=meta["s_scale"], M_sim=p["M_sim"], mu_sim=p["mu_sim"], s_sim=p["s_sim"],
                    r_sim=p["r_sim"], Tgen=p["Tgen"], exact_total=p["exact_total"], exact_ch=p["exact_ch"],
@@ -93,7 +93,7 @@ def main():
         return row
     def do_conv(j):
         seed = 40000 + int(math.log10(j["Nc"])*100) + (0 if j["kind"]=="neutral" else 1000 if j["kind"]=="direct" else 2000) + (0 if j["model"]!="linked" else 500)
-        res = run_one(j["mode"], j["M_sim"], j["mu"], j["s"], j["r"], R, j["Tgen"], seed)
+        res = run_one(j["mode"], j["M_sim"], j["mu"], j["s"], j["r"], R, j["Tgen"], seed, threads=args.threads)
         row = dict(table="convergence", sweep=j["model"], bias_kind=j["kind"], Nc=j["Nc"],
                    d_bp=1.0, r_bp=1e-8, s_scale=1.0, M_sim=j["M_sim"], mu_sim=j["mu"], s_sim=j["s"],
                    r_sim=j["r"], Tgen=j["Tgen"], exact_total=params(j["kind"],j["Nc"])["exact_total"],

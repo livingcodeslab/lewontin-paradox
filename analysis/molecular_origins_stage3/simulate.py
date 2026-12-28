@@ -28,6 +28,13 @@ BIN = OUT / "wf_mc_bin"
 SCENARIOS = ["neutral", "unlinked_direct", "linked_direct", "unlinked_saturating", "linked_saturating"]
 
 
+def splitmix64(x):
+    x = (int(x) + 0x9e3779b97f4a7c15) & 0xFFFFFFFFFFFFFFFF
+    x = ((x ^ (x >> 30)) * 0xbf58476d1ce4e5b9) & 0xFFFFFFFFFFFFFFFF
+    x = ((x ^ (x >> 27)) * 0x94d049bb133111eb) & 0xFFFFFFFFFFFFFFFF
+    return (x ^ (x >> 31)) & 0xFFFFFFFFFFFFFFFF
+
+
 def ensure_bin():
     if not BIN.exists() or BIN.stat().st_mtime < SRC.stat().st_mtime:
         subprocess.run(["g++", "-O3", "-fopenmp", "-o", str(BIN), str(SRC), "-lgsl", "-lgslcblas"], check=True)
@@ -45,7 +52,9 @@ def params_for(Nc, s_cap=0.03, M_min=1000):
     r_eff = m.r_effective(m.D_DEFAULT, m.R_BP_DEFAULT)
     r_sim = M_actual * r_eff / M_sim
     alpha = M_actual * m.MU
-    Tgen = max(300000.0, 5000.0 / alpha)
+    # duration criterion: enough mutation steps at the rescaled rate plus burn-in;
+    # 30/mu_sim scales with M_sim and fixes strong-selection-scaled sensitivity runs
+    Tgen = max(300000.0, 5000.0 / alpha, 30.0 / mu_sim)
     return dict(Nc=float(Nc), M_actual=M_actual, M_sim=M_sim, mu_sim=mu_sim,
                 r_eff=r_eff, r_sim=r_sim, alpha=alpha, Tgen=Tgen,
                 s_direct=direct["s_eff"], s_sat=sat["s_eff"],
@@ -55,7 +64,7 @@ def params_for(Nc, s_cap=0.03, M_min=1000):
 
 
 def run_job(args):
-    binp, Nc, scenario, rep, s_cap, seed = args
+    binp, Nc, scenario, rep, s_cap, seed, threads = args
     p = params_for(Nc, s_cap=s_cap)
     if scenario == "neutral":
         mode = 4; s_sim = 0.0; r_sim = 0.0
@@ -69,7 +78,7 @@ def run_job(args):
         mode = 8; s_sim = p["M_actual"] * p["s_sat"] / p["M_sim"]; r_sim = p["r_sim"]
     else:
         raise KeyError(scenario)
-    env = os.environ.copy(); env["OMP_NUM_THREADS"] = "1"
+    env = os.environ.copy(); env["OMP_NUM_THREADS"] = str(int(threads))
     cmd = [str(binp), str(mode), str(p["M_sim"]), repr(p["mu_sim"]), repr(s_sim), repr(r_sim),
            str(rep), repr(p["Tgen"]), str(seed), "0.2"]
     out = subprocess.check_output(cmd, env=env, text=True).strip().split()
@@ -92,14 +101,15 @@ def main():
     ap.add_argument("--s-cap", type=float, default=0.03)
     ap.add_argument("--n-grid", type=int, default=37)
     ap.add_argument("--out", default="stage3_simulation_predictions.tsv")
+    ap.add_argument("--threads", type=int, default=1)
     args = ap.parse_args()
     binp = ensure_bin()
     Ncs = np.logspace(4, 13, args.n_grid)
     jobs = []
     for i, Nc in enumerate(Ncs):
         for j, sc in enumerate(SCENARIOS):
-            seed = 1000003 * (1000 * i + j + 1) + 17
-            jobs.append((binp, float(Nc), sc, args.replicates, args.s_cap, seed))
+            seed = splitmix64(1000003 * (1000 * i + j + 1) + 17)
+            jobs.append((binp, float(Nc), sc, args.replicates, args.s_cap, seed, args.threads))
     rows = []
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=args.workers) as ex:

@@ -13,7 +13,7 @@ NCS_SENS = [1e9 * 10**(-0.25), 1e9, 1e9 * 10**(0.25)]
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--replicates", type=int, default=64)
-    ap.add_argument("--workers", type=int, default=140); args = ap.parse_args()
+    ap.add_argument("--workers", type=int, default=140); ap.add_argument("--threads", type=int, default=1); args = ap.parse_args()
     if not BIN.exists():
         subprocess.run(["g++", "-O3", "-fopenmp", "-o", str(BIN), str(OUT / "wf_mc.cpp"), "-lgsl", "-lgslcblas"], check=True)
     # production unlinked R128 controls for d/rbp at grid Nc (already includes these 3 Nc)
@@ -39,7 +39,8 @@ def main():
     rows = []
     def do(job):
         st, Nc, p, mode, seed = job
-        res = run_one(mode, p["M_sim"], p["mu_sim"], p["s_sim"] if mode==8 else (p["s_sim"]*0.0 if False else p["s_sim"]), p["r_sim"] if mode==8 else 0.0, args.replicates, p["Tgen"], seed)
+        res = run_one(mode, p["M_sim"], p["mu_sim"], p["s_sim"], p["r_sim"] if mode==8 else 0.0,
+                      args.replicates, p["Tgen"], seed, threads=args.threads)
         return dict(sweep=st["sweep"], bias_kind=st["bias_kind"], Nc=Nc, d_bp=st["d_bp"], r_bp=st["r_bp"], s_scale=st["s_scale"],
                     model="linked" if mode==8 else "unlinked_sim", M_sim=p["M_sim"], mu_sim=p["mu_sim"],
                     s_sim=p["s_sim"], r_sim=p["r_sim"] if mode==8 else 0.0, Tgen=p["Tgen"],

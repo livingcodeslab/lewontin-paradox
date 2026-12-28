@@ -8,35 +8,40 @@ and finite-N/rate scaling Monte Carlo across `Nc=1e4–1e13` (37 points).
   predictions (with `s_scale`), tract/recombination kernel, deterministic
   limits and rigorous `pi_co` lower bound.
 - `wf_mc.cpp`, `simulate.py`, `simulate_extras.py`,
-  `simulate_sensitivity_elasticity.py`, `simulate_linkage_off.py` —
-  deterministic-seed rescaled Wright–Fisher MC (8-haplotype and matched
-  4-base controls; GSL binomial sampling after the initial libstdc++
-  binomial path failed exact neutral validation), rate-halving convergence,
-  three-census sensitivity and conservative physical r=0.5 grid control.
-- `run.py` — component log-ratio control-variate spline calibration (with 256
-  bootstrap draws), primary prediction table/summary, suppression budget,
-  derivative relation, required population-dependent suppression profile,
-  convergence/sensitivity merges and figures inputs; writes all TSVs/JSON.
+  `simulate_sensitivity_elasticity.py`, `simulate_linkage_off.py`,
+  `simulate_sensitivity_convergence.py` — deterministic-seed GSL-binomial
+  rescaled Wright–Fisher MC (8-haplotype and matched 4-base controls), with
+  distinct mixed streams, `Tgen=max(3e5,5000/(M_actual mu),30/mu_sim)`,
+  rate-halving convergence, three-census sensitivity, empirical physical
+  r=0.5 grid linkage-off control and short-vs-doubled-duration sensitivity
+  convergence checks.
+- `run.py` — component log-ratio control-variate spline calibration (256
+  bootstrap draws, intervals widened to include point estimates), primary
+  predictions and neutral-relative suppression for all controls, suppression
+  budget, derivative relation, required population-dependent suppression
+  profile, corrected local-stencil finite-difference elasticity validation and
+  sensitivity merge at `Nc` only; writes all TSVs/JSON.
 - `checks.py` — symbolic exact generator, exact finite-M chains including
-  weak-selection O(s^2) and direct simulator-vs-exact stationary validation,
+  weak-selection O(s^2), direct simulator-vs-exact stationary validation,
   exact and grid-wide physical-r linkage-off controls, exact Kummer/Bessel
-  Stage 2 validation, finite-difference/raw-MC elasticity validation,
-  spline/budget/derivative/sensitivity assertions and deterministic limits.
+  Stage 2 validation, unit-elasticity/endpoint FD validation, sensitivity merge
+  and duration checks, primary 23,680-stream seed audit, budget assertions and
+  deterministic limits.
 - `plot_stage3.R`, `figures/` — two 2×2 R/ggplot2/theme_lewontin figures with
-  component `pi_ch`/`pi_co` panels, distinct labeled colors, MC bands and
-  sensitivity elasticity responses.
+  five distinct colours, bottom legends, component `pi_ch`/`pi_co` panels
+  including controls, MC bands and sensitivity diversity/elasticity responses.
 - `stage3_design.json`, `stage3_metrics.json`, `stage3_validation.json`,
   `clean_checkout_evidence.json`, `lean_build_evidence.json`; historical
-  reviews `adversarial_review_round1*`–`round8*` concern prior versions; current
-  review is `adversarial_review_round9*`.
+  reviews `adversarial_review_round1*`–`round10*` are prior versions; current
+  review is `adversarial_review_round12*` (round 11 covered the preceding
+  revision).
 
 Run:
 ```sh
-python3 analysis/molecular_origins_stage3/run.py
-python3 analysis/molecular_origins_stage3/checks.py
-Rscript analysis/molecular_origins_stage3/plot_stage3.R
+bash analysis/molecular_origins_stage3/reproduce_all.sh
 ```
-MC outputs `stage3_simulation_*.tsv` are tracked deterministic fixed-seed
-artifacts; regenerate with the three `simulate*.py` commands documented in
-`stage3_simulation_manifest.json`. Benchmarks `pi_total<=0.01643` and total
-elasticity in `[0,0.1]` are diagnostics, not empirical confidence bounds.
+or separately compile with GSL (`g++ -O3 -fopenmp -o analysis/molecular_origins_stage3/wf_mc_bin analysis/molecular_origins_stage3/wf_mc.cpp -lgsl -lgslcblas`), run the four `simulate*.py` scripts plus `simulate_sensitivity_convergence.py`, then `run.py`, `checks.py`, `plot_stage3.R`.
+MC outputs are tracked deterministic fixed-seed artifacts; `reproduce_all.sh`
+reruns compilation, all simulations, analysis, checks and figures. Benchmarks
+`pi_total<=0.01643` and total elasticity in `[0,0.1]` are diagnostics, not
+empirical confidence bounds.

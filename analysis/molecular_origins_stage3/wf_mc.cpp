@@ -74,7 +74,7 @@ int main(int argc,char**argv){
     #pragma omp parallel for schedule(dynamic)
     for(int rep=0;rep<R;rep++){
         gsl_rng* rng=gsl_rng_alloc(gsl_rng_mt19937);
-        gsl_rng_set(rng, (unsigned long)splitmix64(seed + 1000003ULL*(unsigned long long)rep));
+        gsl_rng_set(rng, (unsigned long)splitmix64(seed ^ (0x9e3779b97f4a7c15ULL * (unsigned long long)(rep + 1))));
         array<long long,8> cnt{}; array<double,8> f{}, out{};
         auto ud=[&](){ return gsl_rng_uniform(rng); };
         auto udpos=[&](){ return gsl_rng_uniform_pos(rng); };
