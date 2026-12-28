@@ -1,0 +1,290 @@
+{
+  "commit": "30bafc527c983531d8de452cf272f408ceebcd8e",
+  "timestamp_utc": "2026-12-28T15:33:17.743812Z",
+  "clean_archive_command": "git archive HEAD | tar -x -C /tmp/molecular_stage4_clean_final",
+  "commands": [
+    "bash analysis/molecular_origins_stage4/reproduce_all.sh",
+    "  g++ -O3 -fopenmp -o analysis/molecular_origins_stage4/wf_mc4_bin analysis/molecular_origins_stage4/wf_mc4.cpp -lgsl -lgslcblas",
+    "  python3 analysis/molecular_origins_stage4/simulate.py --replicates 128 --workers 48 --threads 4 --n-grid 37 --out stage4_simulation_predictions.tsv",
+    "  python3 analysis/molecular_origins_stage4/simulate_extras4.py --replicates 64 --workers 16 --threads 8",
+    "  python3 analysis/molecular_origins_stage4/run.py",
+    "  python3 analysis/molecular_origins_stage4/checks.py",
+    "  Rscript analysis/molecular_origins_stage4/plot_stage4.R"
+  ],
+  "reproduce_all_exit_code": 0,
+  "run_exit_code": 0,
+  "checks_exit_code": 0,
+  "plot_exit_code": 0,
+  "files_compared": 41,
+  "hash_mismatches": [],
+  "simulation_files_reproduced_and_hash_matched": [
+    "analysis/molecular_origins_stage4/stage4_simulation_predictions.tsv",
+    "analysis/molecular_origins_stage4/stage4_simulation_convergence.tsv",
+    "analysis/molecular_origins_stage4/stage4_duration_validation.tsv",
+    "analysis/molecular_origins_stage4/stage4_recombination_sensitivity.tsv",
+    "analysis/molecular_origins_stage4/stage4_predictions.tsv",
+    "analysis/molecular_origins_stage4/stage4_mismatch_phase.tsv",
+    "analysis/molecular_origins_stage4/stage4_suppression_budget.tsv",
+    "analysis/molecular_origins_stage4/stage4_thresholds.tsv",
+    "analysis/molecular_origins_stage4/stage4_elasticity_validation.tsv",
+    "analysis/molecular_origins_stage4/stage4_deterministic_limits.tsv",
+    "analysis/molecular_origins_stage4/stage4_exact_chain_validation.tsv",
+    "analysis/molecular_origins_stage4/stage4_independent_stage2_validation.tsv",
+    "analysis/molecular_origins_stage4/stage4_validation.json"
+  ],
+  "excluded_from_hash_comparison": [
+    "analysis/molecular_origins_stage4/figures/fig_stage4_predictions.pdf",
+    "analysis/molecular_origins_stage4/figures/fig_stage4_mismatch_budget.pdf",
+    "analysis/molecular_origins_stage4/figures/fig_stage4_density_recombination.pdf",
+    "analysis/molecular_origins_stage4/clean_checkout_evidence.json"
+  ],
+  "pdf_rendering_note": "Full clean archive compiled the GSL simulator and reran primary R128 grid, extras/convergence/duration/recombination runs, analysis, checks and figures; all text/data/code/PNG files hash-compared; only Cairo PDF metadata excluded.",
+  "file_hashes": [
+    {
+      "file": ".pi/dialectic/runs/d-20261227T124609-d028f4ff/discoveries/stage-4.md",
+      "repo_sha256": "d432db313dada0987f534e8c8dd79c7fc77047b2e23902e89f2190d41957cb9a",
+      "clean_sha256": "d432db313dada0987f534e8c8dd79c7fc77047b2e23902e89f2190d41957cb9a",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/README.md",
+      "repo_sha256": "1441b7c22920f2a70b47f277ff8e0261b879d9642f6b961d253393f9d2da6e56",
+      "clean_sha256": "1441b7c22920f2a70b47f277ff8e0261b879d9642f6b961d253393f9d2da6e56",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/adversarial_review.md",
+      "repo_sha256": "6d5cf62ef6a4ed6153dce716251e3de363e85832df6a3b557e114f83a7a9e54f",
+      "clean_sha256": "6d5cf62ef6a4ed6153dce716251e3de363e85832df6a3b557e114f83a7a9e54f",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/adversarial_review_evidence.json",
+      "repo_sha256": "37445fd98d709b38d3fb5a0cfa94ac2940a618f1493dc5b56290a8e2d366481b",
+      "clean_sha256": "37445fd98d709b38d3fb5a0cfa94ac2940a618f1493dc5b56290a8e2d366481b",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/adversarial_review_round1_raw.md",
+      "repo_sha256": "0cf50753eb4c96efdbfd495edfe9dce8ea1fae988119c608842cf5530cd6f5d4",
+      "clean_sha256": "0cf50753eb4c96efdbfd495edfe9dce8ea1fae988119c608842cf5530cd6f5d4",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/checks.py",
+      "repo_sha256": "cc0b16bae92d20c5305b1e3b603b3ccf606e1f9c335359dfd25d5394d2397fc1",
+      "clean_sha256": "cc0b16bae92d20c5305b1e3b603b3ccf606e1f9c335359dfd25d5394d2397fc1",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/figures/fig_stage4_density_recombination.png",
+      "repo_sha256": "67f8e0e044121d4f38b780423b1b31886c3bc18f00fb8e2b9f556871923e97aa",
+      "clean_sha256": "67f8e0e044121d4f38b780423b1b31886c3bc18f00fb8e2b9f556871923e97aa",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/figures/fig_stage4_mismatch_budget.png",
+      "repo_sha256": "230025e90ac74f831b2c023009e425e09612a8658c1d717b9591ac445aa6f0b7",
+      "clean_sha256": "230025e90ac74f831b2c023009e425e09612a8658c1d717b9591ac445aa6f0b7",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/figures/fig_stage4_predictions.png",
+      "repo_sha256": "e4b93805fea39475726d9bad947438acc8cc6051623edfc067aa17c4db349e75",
+      "clean_sha256": "e4b93805fea39475726d9bad947438acc8cc6051623edfc067aa17c4db349e75",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/lean_build_evidence.json",
+      "repo_sha256": "a8079f7e93bf6257e0ed09eea9883308929f8a32a9a1bbc9f446508f56dad1eb",
+      "clean_sha256": "a8079f7e93bf6257e0ed09eea9883308929f8a32a9a1bbc9f446508f56dad1eb",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/lean_build_stage4.log",
+      "repo_sha256": "1befb4ce53156a0ec8b68673e64fb9117466f54443cad8cce2c4e2287036b384",
+      "clean_sha256": "1befb4ce53156a0ec8b68673e64fb9117466f54443cad8cce2c4e2287036b384",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/lean_fresh_build_attempt.log",
+      "repo_sha256": "883a2b1611ece77ef2d7eb72d134fcd8a1f833404a9024ee90cb1867aad216fa",
+      "clean_sha256": "883a2b1611ece77ef2d7eb72d134fcd8a1f833404a9024ee90cb1867aad216fa",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/model.py",
+      "repo_sha256": "b4230bf9e1116e0db894271dfe56a94ad8b70b458bfb2a3bf01ba5c295745480",
+      "clean_sha256": "b4230bf9e1116e0db894271dfe56a94ad8b70b458bfb2a3bf01ba5c295745480",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/plot_stage4.R",
+      "repo_sha256": "bf0d7753008d7dffbfaf75aa259eaede19e3c9e93c28c329a62c45ce6ce4cbb2",
+      "clean_sha256": "bf0d7753008d7dffbfaf75aa259eaede19e3c9e93c28c329a62c45ce6ce4cbb2",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/reproduce_all.sh",
+      "repo_sha256": "db9310219c52880e26cd072bcf45e2eb98922863e4f26aca612e7c68b60640c4",
+      "clean_sha256": "db9310219c52880e26cd072bcf45e2eb98922863e4f26aca612e7c68b60640c4",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/run.py",
+      "repo_sha256": "0627c99469e7d64a0516265e4cc102be5fcac94f514c55ed4ef0562b05c83668",
+      "clean_sha256": "0627c99469e7d64a0516265e4cc102be5fcac94f514c55ed4ef0562b05c83668",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/simulate.py",
+      "repo_sha256": "845211c51ed8588e6c04e02076fa6981d12d9e8a426ffce07424657c7f11f829",
+      "clean_sha256": "845211c51ed8588e6c04e02076fa6981d12d9e8a426ffce07424657c7f11f829",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/simulate_extras4.py",
+      "repo_sha256": "daebc19e5d75e520e510463e72fa6b8a6b5f53f35ecda9cb09aebd6eb82ec519",
+      "clean_sha256": "daebc19e5d75e520e510463e72fa6b8a6b5f53f35ecda9cb09aebd6eb82ec519",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_design.json",
+      "repo_sha256": "a420f5561178690b80ee7e13acf82577263a40721c361269d78019b6dc55515e",
+      "clean_sha256": "a420f5561178690b80ee7e13acf82577263a40721c361269d78019b6dc55515e",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_deterministic_limits.tsv",
+      "repo_sha256": "cdb9f441245aa433f92a815a3231a3875e7f022d64c0b9f7be3e83ae723f447d",
+      "clean_sha256": "cdb9f441245aa433f92a815a3231a3875e7f022d64c0b9f7be3e83ae723f447d",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_duration_validation.tsv",
+      "repo_sha256": "502c72c69ee04738c946483e29597c2c123d62995771c00297b89b50f9218967",
+      "clean_sha256": "502c72c69ee04738c946483e29597c2c123d62995771c00297b89b50f9218967",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_elasticity_validation.tsv",
+      "repo_sha256": "57258013edf274007f39a7c27ceb66be3b5861576532c911ed0f77abaf44ad10",
+      "clean_sha256": "57258013edf274007f39a7c27ceb66be3b5861576532c911ed0f77abaf44ad10",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_exact_chain_validation.tsv",
+      "repo_sha256": "cd1af73dc70835911850ec5b7650fe859c6caa4dc8007e4fd7e98213414fc89d",
+      "clean_sha256": "cd1af73dc70835911850ec5b7650fe859c6caa4dc8007e4fd7e98213414fc89d",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_independent_stage2_validation.tsv",
+      "repo_sha256": "99264ec8ec7ad5e6ac4dce87ea511fc38d89c7958a82ac6eaa10c99b0140661c",
+      "clean_sha256": "99264ec8ec7ad5e6ac4dce87ea511fc38d89c7958a82ac6eaa10c99b0140661c",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_metrics.json",
+      "repo_sha256": "e51b5ab48fd44608426b9ecb55304001f05bec447272b70a2263b89ce7a0f154",
+      "clean_sha256": "e51b5ab48fd44608426b9ecb55304001f05bec447272b70a2263b89ce7a0f154",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_mismatch_phase.tsv",
+      "repo_sha256": "810536730a2d5afdd9eb59b96acb3040156c5753c42891d8b4d605eb7427b4e1",
+      "clean_sha256": "810536730a2d5afdd9eb59b96acb3040156c5753c42891d8b4d605eb7427b4e1",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_predictions.tsv",
+      "repo_sha256": "f71a04e155dfe68762c15aa793d2366e5a8535a714d56195db7ad7444251b701",
+      "clean_sha256": "f71a04e155dfe68762c15aa793d2366e5a8535a714d56195db7ad7444251b701",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_recombination_sensitivity.tsv",
+      "repo_sha256": "8605a86fd282ec6c59a71b1a601bcaad5bcc6e075b72470a51fae3c1b993eaef",
+      "clean_sha256": "8605a86fd282ec6c59a71b1a601bcaad5bcc6e075b72470a51fae3c1b993eaef",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_simulation_convergence.tsv",
+      "repo_sha256": "d5e94eb9cafa9d15fed8b6a8502fde31b76f57ce7ec74e38f444095758d1483e",
+      "clean_sha256": "d5e94eb9cafa9d15fed8b6a8502fde31b76f57ce7ec74e38f444095758d1483e",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_simulation_manifest.json",
+      "repo_sha256": "18f96e3ec385530c05aafc007bf4497c4e4759c7f22e37278bb4201715935827",
+      "clean_sha256": "18f96e3ec385530c05aafc007bf4497c4e4759c7f22e37278bb4201715935827",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_simulation_predictions.tsv",
+      "repo_sha256": "b41bc2d95e498788aa4ee2647422d309b0ec2813bdfeafc2330f4f39dccb6c04",
+      "clean_sha256": "b41bc2d95e498788aa4ee2647422d309b0ec2813bdfeafc2330f4f39dccb6c04",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_simulation_validation.tsv",
+      "repo_sha256": "cbea91ba88076d80d50c948eebc62b1ab49a6cca2e5f10c82d29a116d5d32162",
+      "clean_sha256": "cbea91ba88076d80d50c948eebc62b1ab49a6cca2e5f10c82d29a116d5d32162",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_site_density_bounds.tsv",
+      "repo_sha256": "f04aa832dc08409c99f0a6c2f7bafb5374f281f4e5b0129ec754589c4a126e1b",
+      "clean_sha256": "f04aa832dc08409c99f0a6c2f7bafb5374f281f4e5b0129ec754589c4a126e1b",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_summary.tsv",
+      "repo_sha256": "49828954f62fe468e337f42c213dcaea4f9dc4ea5791bc39fd05982b90be08e6",
+      "clean_sha256": "49828954f62fe468e337f42c213dcaea4f9dc4ea5791bc39fd05982b90be08e6",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_suppression_budget.tsv",
+      "repo_sha256": "17d75372ff5c3e085848970f69032a00ca6c2c8052227ee3a6906ec95f2ec386",
+      "clean_sha256": "17d75372ff5c3e085848970f69032a00ca6c2c8052227ee3a6906ec95f2ec386",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_thresholds.tsv",
+      "repo_sha256": "973f19abfb45d2e062389277114ee74d7fd42faeff5c3c6fd25a837fe235416d",
+      "clean_sha256": "973f19abfb45d2e062389277114ee74d7fd42faeff5c3c6fd25a837fe235416d",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/stage4_validation.json",
+      "repo_sha256": "1abc5bcd922dbd1b22f4b2aced7b877f7565879a5685958383dfaf1e74c15be4",
+      "clean_sha256": "1abc5bcd922dbd1b22f4b2aced7b877f7565879a5685958383dfaf1e74c15be4",
+      "match": true
+    },
+    {
+      "file": "analysis/molecular_origins_stage4/wf_mc4.cpp",
+      "repo_sha256": "cb06c47d529d9c0a4df39e3f7c0027c0624d14c2ced395fa2651c01cdaadef2d",
+      "clean_sha256": "cb06c47d529d9c0a4df39e3f7c0027c0624d14c2ced395fa2651c01cdaadef2d",
+      "match": true
+    },
+    {
+      "file": "docs/molecular-origins-stage4.md",
+      "repo_sha256": "dee5c5ab03022febd74667db3ec1eed662e72bb10f4556167a74f5978b8c4df8",
+      "clean_sha256": "dee5c5ab03022febd74667db3ec1eed662e72bb10f4556167a74f5978b8c4df8",
+      "match": true
+    },
+    {
+      "file": "lean/src/LewontinParadox.lean",
+      "repo_sha256": "d35eb40f88d3e9f5876de287dbbbfbc070c10e8bf6bdc5ffbf88b85ec5b1101c",
+      "clean_sha256": "d35eb40f88d3e9f5876de287dbbbfbc070c10e8bf6bdc5ffbf88b85ec5b1101c",
+      "match": true
+    },
+    {
+      "file": "lean/src/LewontinParadox/Stage4CollectiveBound.lean",
+      "repo_sha256": "7914c98741e65aabe5260fe8c4593ea6bb8c33f6d41123073867f0f68e6b19ba",
+      "clean_sha256": "7914c98741e65aabe5260fe8c4593ea6bb8c33f6d41123073867f0f68e6b19ba",
+      "match": true
+    }
+  ]
+}
