@@ -14,10 +14,14 @@ S_CAP_DEFAULT = 0.03
 
 def params(kind, Nc, s_scale=1.0, d=m.D_DEFAULT, r_bp=m.R_BP_DEFAULT):
     u = m.unlinked_prediction(kind, float(Nc), float(s_scale))
+    direct = m.unlinked_prediction("direct", float(Nc), float(s_scale))
+    sat = m.unlinked_prediction("saturating", float(Nc), float(s_scale))
     M_actual = 0.2 * float(Nc)
     s_eff = u["s_eff"]
+    s_max = max(direct["s_eff"], sat["s_eff"])
     r_eff = m.r_effective(d, r_bp)
-    M_sim = max(1000, int(math.ceil(M_actual * max(s_eff, 1e-12) / S_CAP_DEFAULT)))
+    # use the same production M_sim for all bias kinds at a given Nc/s_scale
+    M_sim = max(1000, int(math.ceil(M_actual * max(s_max, 1e-12) / S_CAP_DEFAULT)))
     # in convergence caller overrides s_cap
     mu_sim = M_actual * m.MU / M_sim
     s_sim = M_actual * s_eff / M_sim
@@ -41,7 +45,7 @@ def main():
     ap.add_argument("--workers", type=int, default=120)
     args = ap.parse_args()
     if not BIN.exists():
-        subprocess.run(["g++", "-O3", "-fopenmp", "-o", str(BIN), str(OUT / "wf_mc.cpp")], check=True)
+        subprocess.run(["g++", "-O3", "-fopenmp", "-o", str(BIN), str(OUT / "wf_mc.cpp"), "-lgsl", "-lgslcblas"], check=True)
     # ---- sensitivity at Nc=1e9 ----
     Nc = 1e9; R = args.replicates
     jobs = []

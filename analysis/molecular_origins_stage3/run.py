@@ -47,6 +47,36 @@ def fit_smooth(x, y, se, s_mult=1.0):
     return UnivariateSpline(x, y, w=1.0/np.maximum(se, 1e-12), k=3, s=float(n)*s_mult)
 
 
+def fd_weights(nodes):
+    """First-derivative finite-difference weights on nodes (in spacing units)."""
+    n = len(nodes)
+    A = np.vstack([np.array(nodes, dtype=float) ** k for k in range(n)])
+    rhs = np.zeros(n); rhs[1] = 1.0
+    return np.linalg.solve(A, rhs)
+
+
+def log_fd_derivative(vals, ses, dln):
+    """Derivative of log(vals) wrt ln Nc on a uniform grid; return val,se."""
+    vals = np.asarray(vals, float); ses = np.asarray(ses, float)
+    n = len(vals); out = np.zeros(n); outp = np.zeros(n)
+    w5 = fd_weights([-2.0, -1.0, 0.0, 1.0, 2.0])
+    wl = fd_weights([0.0, 1.0, 2.0, 3.0, 4.0])
+    wr = fd_weights([0.0, -1.0, -2.0, -3.0, -4.0])
+    for i in range(n):
+        if i >= 2 and i <= n - 3:
+            idx = np.arange(i - 2, i + 3); w = w5
+        elif i < 2:
+            idx = np.arange(0, 5); w = wl
+        else:
+            idx = np.arange(n - 5, n); w = wr
+        w = w / dln
+        deriv = float(np.dot(w, np.log(vals[idx])))
+        # independent-grid delta-method SE
+        variance = float(np.sum((w * ses[idx] / vals[idx]) ** 2))
+        out[i] = deriv; outp[i] = math.sqrt(max(variance, 0.0))
+    return out, outp
+
+
 def contig(sub, col):
     sub = sub.sort_values("Nc").reset_index(drop=True); fl = sub[col].to_numpy(bool)
     out = []; i = 0
@@ -312,7 +342,8 @@ def main():
                 U = pred[(pred.Nc==rr.Nc)&(pred.scenario=="unlinked_"+rr.bias_kind)].iloc[0]
                 L = pred[(pred.Nc==rr.Nc)&(pred.scenario=="linked_"+rr.bias_kind)].iloc[0]
                 prod_sup = float(1.0 - L.sim_pi_total / U.sim_pi_total)
-                prod_se = float((1.0 - L.sim_pi_total/U.sim_pi_total) * math.sqrt((L.se_sim_pi_total/L.sim_pi_total)**2 + (U.se_sim_pi_total/U.sim_pi_total)**2))
+                ratio_prod = float(L.sim_pi_total / U.sim_pi_total)
+                prod_se = float(ratio_prod * math.sqrt((L.se_sim_pi_total/L.sim_pi_total)**2 + (U.se_sim_pi_total/U.sim_pi_total)**2))
                 se_diff = math.sqrt(float(rr.se_suppression)**2 + prod_se**2)
                 diff = float(rr.suppression_total_vs_unlinked) - prod_sup
                 crows.append(dict(Nc=float(rr.Nc), bias_kind=rr.bias_kind,
@@ -360,6 +391,77 @@ def main():
         # also write elasticity summary file unchanged
     else:
         sens_summary = {"rows": 0, "source": "missing"}
+    # Independent elasticity validation: finite differences of final calibrated/exact curves
+    # and raw-MC finite differences (distinct from the spline analytical derivative).
+    el_rows = []
+    dln = float(np.diff(np.log(NCS))[0])
+    for sc in pred.scenario.unique():
+        sub = pred[pred.scenario == sc].sort_values("Nc").reset_index(drop=True)
+        for col, bcol in (("pi_ch", "beta_pi_ch"), ("pi_co", "beta_pi_co"), ("pi_total", "beta_pi_total")):
+            bfd, _ = log_fd_derivative(sub[col].to_numpy(), np.zeros(len(sub)), dln)
+            braw, sraw = log_fd_derivative(sub.sim_pi_total.to_numpy() if col == "pi_total" else sub["sim_" + col].to_numpy(),
+                                            sub.se_sim_pi_total.to_numpy() if col == "pi_total" else sub["se_sim_" + col].to_numpy(), dln)
+            bstored = sub[bcol].to_numpy()
+            for i, Nc in enumerate(sub.Nc):
+                el_rows.append(dict(scenario=sc, component=col, Nc=float(Nc),
+                                    beta_stored=float(bstored[i]), beta_fd_calibrated=float(bfd[i]),
+                                    abs_diff_fd_calibrated=float(abs(bfd[i] - bstored[i])),
+                                    beta_raw_mc_fd=float(braw[i]) if col == "pi_total" else np.nan,
+                                    se_beta_raw_mc_fd=float(sraw[i]) if col == "pi_total" else np.nan))
+    eldf = pd.DataFrame(el_rows)
+    eldf.to_csv(OUT / "stage3_elasticity_validation.tsv", sep="\t", index=False, float_format="%.12g")
+    linked_el = eldf[eldf.scenario.str.startswith("linked")]
+    lt = eldf[(eldf.scenario.str.startswith("linked")) & (eldf.component == "pi_total")]
+    lt = lt.sort_values(["scenario", "Nc"])
+    lt_int = lt.groupby("scenario", group_keys=False).apply(lambda g: g.iloc[2:-2])
+    lt_rel = (lt_int.abs_diff_fd_calibrated / np.maximum(np.abs(lt_int.beta_stored), 1e-12))
+    aval = {
+        "rows": int(len(eldf)),
+        "max_abs_diff_fd_calibrated_linked": float(linked_el.abs_diff_fd_calibrated.max()),
+        "max_abs_diff_fd_calibrated_all": float(eldf.abs_diff_fd_calibrated.max()),
+        "linked_total_interior_max_abs_diff": float(lt_int.abs_diff_fd_calibrated.max()),
+        "linked_total_interior_max_rel_diff": float(lt_rel.max()),
+        "endpoint_note": "interior 5-point central log-log finite differences; endpoints use 5-point one-sided stencils on coarse grid and are reported separately",
+    }
+    # direct MC sensitivity derivative at Nc=1e9, using the 3-Nc sensitivity runs (raw total)
+    sens_path_sim = OUT / "stage3_simulation_sensitivity.tsv"
+    sens_el_path = OUT / "stage3_elasticity_validation_sensitivity.tsv"
+    if sens_path_sim.exists():
+        ssim = pd.read_csv(sens_path_sim, sep="\t")
+        sepdef = ssim[(ssim.sweep == "separation") & np.isclose(ssim.d_bp, 1.0) & np.isclose(ssim.r_bp, 1e-8) & np.isclose(ssim.s_scale, 1.0)]
+        srows = []
+        for kind in ("direct", "saturating"):
+            kk = sepdef[sepdef.bias_kind == kind].sort_values("Nc")
+            if len(kk) == 3:
+                lo, mid, hi = kk.iloc[0], kk.iloc[1], kk.iloc[2]
+                dln_s = float(math.log(hi.Nc) - math.log(mid.Nc))
+                braw = float((math.log(hi.mean_total) - math.log(lo.mean_total)) / (2 * dln_s))
+                seb = float(math.sqrt((hi.se_total / hi.mean_total) ** 2 + (lo.se_total / lo.mean_total) ** 2) / (2 * dln_s))
+                pr = pred[(pred.scenario == "linked_" + kind) & np.isclose(pred.Nc, mid.Nc)].iloc[0]
+                srows.append(dict(bias_kind=kind, Nc=float(mid.Nc), beta_stored=float(pr.beta_pi_total),
+                                  beta_stored_lo=float(pr.beta_pi_total_lo), beta_stored_hi=float(pr.beta_pi_total_hi),
+                                  beta_raw_linked_total_fd=braw, se_beta_raw_linked_total_fd=seb,
+                                  diff_raw_minus_stored=braw - float(pr.beta_pi_total),
+                                  z_raw_minus_stored=(braw - float(pr.beta_pi_total)) / seb if seb > 0 else np.nan,
+                                  n_sensitivity_points=3))
+        if srows:
+            sdfel = pd.DataFrame(srows)
+            sdfel.to_csv(sens_el_path, sep="\t", index=False, float_format="%.12g")
+            aval["sensitivity_rows"] = int(len(sdfel))
+            aval["sensitivity_max_abs_z"] = float(sdfel.z_raw_minus_stored.abs().max())
+            aval["sensitivity_details"] = sdfel.to_dict(orient="records")
+    # linkage-off conservative grid summary
+    lo_grid_path = OUT / "stage3_simulation_linkage_off_grid.tsv"
+    if lo_grid_path.exists():
+        logr = pd.read_csv(lo_grid_path, sep="\t")
+        aval["linkage_off_grid"] = {
+            "rows": int(len(logr)),
+            "max_abs_relative_diff": float(logr.abs_relative_diff.max()),
+            "max_abs_diff": float(logr.diff_8hap_r05_minus_4base.abs().max()),
+            "max_abs_z": float(logr.z_diff.abs().max()),
+            "mean_relative_diff": float(logr.relative_diff.mean()),
+            "note": "conservative rescaled-chain r=0.5 eight-haplotype vs matched four-base control; M_sim <= M_actual"
+        }
     # metrics
     metrics = {
         "stage": 3, "run": "d-20261227T124609-d028f4ff", "base_commit": "b4889f3",
@@ -391,6 +493,7 @@ def main():
              "median_relative_diff": float(vdf.relative_diff.median())},
         "simulation_convergence": conv_summary,
         "sensitivity": sens_summary,
+        "elasticity_validation": aval,
     }
     for sc in pred.scenario.unique():
         sub = pred[pred.scenario == sc].sort_values("Nc")

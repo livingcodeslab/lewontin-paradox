@@ -15,7 +15,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--replicates", type=int, default=64)
     ap.add_argument("--workers", type=int, default=140); args = ap.parse_args()
     if not BIN.exists():
-        subprocess.run(["g++", "-O3", "-fopenmp", "-o", str(BIN), str(OUT / "wf_mc.cpp")], check=True)
+        subprocess.run(["g++", "-O3", "-fopenmp", "-o", str(BIN), str(OUT / "wf_mc.cpp"), "-lgsl", "-lgslcblas"], check=True)
     # production unlinked R128 controls for d/rbp at grid Nc (already includes these 3 Nc)
     prod = pd.read_csv(OUT / "stage3_simulation_predictions.tsv", sep="\t")
     settings = []

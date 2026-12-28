@@ -1,4 +1,6 @@
 #include <bits/stdc++.h>
+#include <gsl/gsl_rng.h>
+#include <gsl/gsl_randist.h>
 using namespace std;
 // Rescaled discrete Wright-Fisher Monte Carlo for the 8-haplotype linked model
 // (mode=8) or matched 4-base unlinked/neutral model (mode=4).
@@ -47,12 +49,19 @@ int main(int argc,char**argv){
             for(int b=0;b<4;b++) out[b]/=tot;
         }
     };
-    auto sample_counts=[&](mt19937_64& rng, const array<double,8>& p, array<long long,8>& cnt){
+    auto splitmix64=[](uint64_t x){
+        x += 0x9e3779b97f4a7c15ULL;
+        x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+        x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+        return x ^ (x >> 31);
+    };
+    auto sample_counts=[&](gsl_rng* rng, const array<double,8>& p, array<long long,8>& cnt){
         long long rem=M; double used=0; cnt.fill(0);
         for(int k=0;k<K-1;k++){
             double pk=p[k]/max(1e-300,1.0-used); pk=min(1.0,max(0.0,pk));
-            binomial_distribution<long long> bin(rem,pk);
-            long long d=bin(rng); cnt[k]=d; rem-=d; used+=p[k];
+            long long d=(long long)gsl_ran_binomial(rng,pk,(unsigned int)rem);
+            if(d<0) d=0; if(d>rem) d=rem;
+            cnt[k]=d; rem-=d; used+=p[k];
         }
         cnt[K-1]=rem;
     };
@@ -64,11 +73,13 @@ int main(int argc,char**argv){
     vector<double> repT(R),repH(R),repQ(R);
     #pragma omp parallel for schedule(dynamic)
     for(int rep=0;rep<R;rep++){
-        mt19937_64 rng(seed + 1000003ULL*(unsigned long long)rep);
+        gsl_rng* rng=gsl_rng_alloc(gsl_rng_mt19937);
+        gsl_rng_set(rng, (unsigned long)splitmix64(seed + 1000003ULL*(unsigned long long)rep));
         array<long long,8> cnt{}; array<double,8> f{}, out{};
-        uniform_real_distribution<double> ud(0,1);
+        auto ud=[&](){ return gsl_rng_uniform(rng); };
+        auto udpos=[&](){ return gsl_rng_uniform_pos(rng); };
         long long rem=M; double used=0;
-        for(int k=0;k<K-1;k++){ double pk=peq[k]/max(1e-300,1-used); pk=min(1.0,max(0.0,pk)); binomial_distribution<long long> bin(rem,pk); long long d=bin(rng); cnt[k]=d; rem-=d; used+=peq[k]; }
+        for(int k=0;k<K-1;k++){ double pk=peq[k]/max(1e-300,1-used); pk=min(1.0,max(0.0,pk)); long long d=(long long)gsl_ran_binomial(rng,pk,(unsigned int)rem); if(d<0)d=0; if(d>rem)d=rem; cnt[k]=d; rem-=d; used+=peq[k]; }
         cnt[K-1]=rem;
         for(int k=0;k<K;k++) f[k]=(double)cnt[k]/M;
         double t=0, burn=burnfrac*Tgen, accT=0, accH=0, accQ=0, tacc=0;
@@ -82,7 +93,7 @@ int main(int argc,char**argv){
                 double pall=exp(min(0.0,(double)M*log(max(pm,1e-300))));
                 double pev=1.0-pall;
                 if(pev>0 && pev<0.01 && mu<1e-3){
-                    double U=max(ud(rng),1e-300);
+                    double U=max(udpos(),1e-300);
                     double fail=floor(log(U)/log(max(pall,1e-300)));
                     if(fail<0) fail=0;
                     double event_time=fail+1.0;
@@ -90,7 +101,7 @@ int main(int argc,char**argv){
                     if(tnext>burn) tacc += (tnext-max(t,burn));
                     t=tnext;
                     double totn=0; for(int k=0;k<K;k++) if(k!=mono) totn+=out[k];
-                    double u=ud(rng)*totn, cum=0; int mut=mono;
+                    double u=ud()*totn, cum=0; int mut=mono;
                     for(int k=0;k<K;k++) if(k!=mono){ cum+=out[k]; if(u<=cum){mut=k;break;} }
                     cnt.fill(0); cnt[mono]=M-1; cnt[mut]+=1;
                     for(int k=0;k<K;k++) f[k]=(double)cnt[k]/M;
@@ -111,10 +122,11 @@ int main(int argc,char**argv){
         }
         double denom=max(tacc,1.0);
         repT[rep]=accT/denom; repH[rep]=accH/denom; repQ[rep]=accQ/denom;
+        gsl_rng_free(rng);
     }
     double mT=0,mH=0,mQ=0;
     for(int i=0;i<R;i++){ mT+=repT[i]; mH+=repH[i]; mQ+=repQ[i]; }
     mT/=R; mH/=R; mQ/=R;
-    auto se=[&](const vector<double>& v,double m){ double s=0; for(double z:v) s+=(z-m)*(z-m); return sqrt(s/(R*(R-1))); };
+    auto se=[&](const vector<double>& v,double m){ double s=0; for(double z:v) s+=(z-m)*(z-m); return sqrt(s/((double)R*(R-1))); };
     printf("%.12g %.12g %.12g %.6g %.6g %.6g\n",mT,mH,mQ,se(repT,mT),se(repH,mH),se(repQ,mQ));
 }

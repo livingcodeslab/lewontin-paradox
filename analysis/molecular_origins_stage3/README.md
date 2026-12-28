@@ -8,17 +8,20 @@ and finite-N/rate scaling Monte Carlo across `Nc=1e4–1e13` (37 points).
   predictions (with `s_scale`), tract/recombination kernel, deterministic
   limits and rigorous `pi_co` lower bound.
 - `wf_mc.cpp`, `simulate.py`, `simulate_extras.py`,
-  `simulate_sensitivity_elasticity.py` — deterministic-seed rescaled
-  Wright–Fisher MC (8-haplotype and matched 4-base controls), rate-halving
-  convergence and sensitivity runs.
+  `simulate_sensitivity_elasticity.py`, `simulate_linkage_off.py` —
+  deterministic-seed rescaled Wright–Fisher MC (8-haplotype and matched
+  4-base controls; GSL binomial sampling after the initial libstdc++
+  binomial path failed exact neutral validation), rate-halving convergence,
+  three-census sensitivity and conservative physical r=0.5 grid control.
 - `run.py` — component log-ratio control-variate spline calibration (with 256
   bootstrap draws), primary prediction table/summary, suppression budget,
   derivative relation, required population-dependent suppression profile,
   convergence/sensitivity merges and figures inputs; writes all TSVs/JSON.
 - `checks.py` — symbolic exact generator, exact finite-M chains including
-  weak-selection O(s^2), linkage-off four-base/finite-M controls, exact
-  Kummer/Bessel Stage 2 validation, spline/budget/derivative/sensitivity
-  assertions and deterministic limits.
+  weak-selection O(s^2) and direct simulator-vs-exact stationary validation,
+  exact and grid-wide physical-r linkage-off controls, exact Kummer/Bessel
+  Stage 2 validation, finite-difference/raw-MC elasticity validation,
+  spline/budget/derivative/sensitivity assertions and deterministic limits.
 - `plot_stage3.R`, `figures/` — two 2×2 R/ggplot2/theme_lewontin figures with
   component `pi_ch`/`pi_co` panels, distinct labeled colors, MC bands and
   sensitivity elasticity responses.

@@ -1,19 +1,35 @@
 {
+  "compiler": "g++ -O3 -fopenmp -o analysis/molecular_origins_stage3/wf_mc_bin analysis/molecular_origins_stage3/wf_mc.cpp -lgsl -lgslcblas",
   "commands": [
-    "g++ -O3 -fopenmp -o analysis/molecular_origins_stage3/wf_mc_bin analysis/molecular_origins_stage3/wf_mc.cpp",
+    "bash analysis/molecular_origins_stage3/reproduce_all.sh"
+  ],
+  "seeds": "deterministic scenario/Nc-index seeds in each script; primary R=128, extras/sensitivity R=64, linkage-off grid R=512; GSL mt19937 seeded per replicate via splitmix64",
+  "files": {
+    "wf_mc.cpp": "20b85d0d8ca0e5d23101bea19cea7234e91d8f2537f1d3cbe2274c81381fa12b",
+    "simulate.py": "ffe021bd86f51fde654eae81e466d37a6e13cdea72a7ffb51733ee788033a6bc",
+    "simulate_extras.py": "0a780b16bbc793fb03e0a7b854dc1c2741122b01cce24faa7e6971feac6093bb",
+    "simulate_sensitivity_elasticity.py": "977c9e2bc879fe035a5779df9e5f9cdd9680ee446517f1ecbf83b602133244c1",
+    "simulate_linkage_off.py": "560e3149790933d939babcfe45a5ed573e0e5f234ccd94f3cd35aec92e412d0e",
+    "reproduce_all.sh": "bc3d28cc666274402562b0c15b84724b717925c63eda7bb5b986ee4f0886e9ea",
+    "stage3_simulation_predictions.tsv": "1095ebdcca414165eeb093cebb40b6f279116eebf39a7a17a251d33897a09036",
+    "stage3_simulation_convergence.tsv": "96a2eafc7a6b7d9d167be2357d2e538b2125f8b68cfb64e59b7a1a05e04323dd",
+    "stage3_simulation_convergence_raw.tsv": "c5ae8afa7bd56d565c2002bd07ddad428991655079197e7cfbaac2e7c6989f5b",
+    "stage3_simulation_sensitivity.tsv": "e03f4a1069cd8a3fbe8c357660ccb20f915ee85f9c8925c0728f75c8a5eb82d4",
+    "stage3_simulation_sensitivity_elasticity.tsv": "aae54b12834081311264eb8764a797a21a115e0d157f46db8b6a28bb22e4cb5a",
+    "stage3_simulation_validation.tsv": "5cc90f20097260afcaa535a98cb1daa7d93ac6b90f706074c275646849d8f311",
+    "stage3_simulation_linkage_off_grid.tsv": "486b1122030708fd43863f9b825ea6bf835a9025e9a09602183708eaab10c6a8",
+    "stage3_simulator_exact_validation.tsv": "b2ef98e7d9f1f8cf40e7271eb3ddf5851448d61d5411cb22177cbcaed326603b",
+    "stage3_elasticity_validation.tsv": "1fae976aa7a9c6e0c6b74a941fac3352033d88f1bb7949f1b7ef62a66825bd62",
+    "stage3_elasticity_validation_sensitivity.tsv": "10b95592f9ec0b03328959f4c62df4df3867b4f8cc590f745cd0cdfbf2472f57"
+  },
+  "detailed_commands": [
+    "g++ -O3 -fopenmp -o analysis/molecular_origins_stage3/wf_mc_bin analysis/molecular_origins_stage3/wf_mc.cpp -lgsl -lgslcblas",
     "python3 analysis/molecular_origins_stage3/simulate.py --replicates 128 --workers 190 --n-grid 37 --out stage3_simulation_predictions.tsv",
     "python3 analysis/molecular_origins_stage3/simulate_extras.py --replicates 64 --workers 160",
-    "python3 analysis/molecular_origins_stage3/simulate_sensitivity_elasticity.py --replicates 64 --workers 160"
-  ],
-  "seeds": "deterministic scenario/Nc-index seeds in each script; 128 primary replicates, 64 extra/convergence/sensitivity replicates",
-  "files": {
-    "wf_mc.cpp": "eaf3624e15a05eb451005f9ca074d7fbac679e8c18eddf01629ae6fbb0f48ebb",
-    "simulate.py": "f0768c6a9273f61e1244e62a317793e6bf9aa3e17fcb4c0f56cc56ec0d30c2cd",
-    "simulate_extras.py": "e125ab615870536af10c439a7dc8cb2adfe5c4b13746698a2f8b7cc454a115c0",
-    "simulate_sensitivity_elasticity.py": "5dc34cb761c9538d8475beda1276469fd70f665710a999f8d8fc9be59cdd51f5",
-    "stage3_simulation_predictions.tsv": "21a99cd6572973311ccd3f172675c8714242cccf6782a58d3eeac4e57fa5f41e",
-    "stage3_simulation_convergence.tsv": "2845cd96063da65863e7bfa4632ebb25a4a361a03488102505be5a5c2b445b85",
-    "stage3_simulation_sensitivity.tsv": "f4d6ad7f4b137c4999d35752846a3790420386ae02bfa316cfd3bc2d2b361b06",
-    "stage3_simulation_sensitivity_elasticity.tsv": "75ce4b371be8d9a56cf6517c1173f232bc8e5a2a45ffd660b235eda84c2ac69c"
-  }
+    "python3 analysis/molecular_origins_stage3/simulate_sensitivity_elasticity.py --replicates 64 --workers 160",
+    "python3 analysis/molecular_origins_stage3/simulate_linkage_off.py --replicates 512 --workers 190",
+    "python3 analysis/molecular_origins_stage3/run.py",
+    "python3 analysis/molecular_origins_stage3/checks.py",
+    "Rscript analysis/molecular_origins_stage3/plot_stage3.R"
+  ]
 }

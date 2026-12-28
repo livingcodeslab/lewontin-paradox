@@ -520,24 +520,54 @@
         "cosmetic -0.003% vs -0.002% endpoint rounding in report section 4"
       ],
       "post_review_changes": "cosmetic rounding fixed to -0.002% in report section 4."
+    },
+    {
+      "label": "round-11 adversarial review after GSL, convergence, linkage-off, figure and elasticity fixes",
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-28T12:08:38Z",
+      "timestamp_end_utc": "2026-12-28T12:09:41Z",
+      "command": "timeout 600 pi --provider lunaroute --model glm-5.3 --thinking low --print --no-session --tools read -- \"$(cat /tmp/stage3_review_prompt11.md)\"",
+      "prompt_file_hash_sha256": "806a6d64b70cab8f3571923f30f653806ce85af561ed5df17ba508a1f7e7292c",
+      "output_file": "analysis/molecular_origins_stage3/adversarial_review_round11_raw.md",
+      "output_sha256": "15cc7773209c4c4335541d6a266456d10bd910d828231ed8de7a42d2906caa41",
+      "verdict": "APPROVE",
+      "blockers": [],
+      "verified": [
+        "GSL binomial exact neutral and direct exact-chain simulator validation",
+        "corrected L/U SE factor and production-doubled M_sim/Tgen convergence scaling",
+        "r1 labels, direct simulator-vs-exact table, exact r=.5 and R512 grid physical linkage-off controls with honest 13.2% low-census reporting",
+        "five-color figures, all-scenario pi_co panel and clean single legends",
+        "finite-difference and raw-MC elasticity validation; corrected 21.97% wording; reproduce_all.sh full clean-checkout chain"
+      ],
+      "minor_issues": [
+        "clean evidence simulation rerun is next step",
+        "convergence seed derivation fragile but committed deterministic artifacts valid",
+        "pB_rib self-rename no-op",
+        "bootstrap conditional on residual ratio bias explicitly acknowledged"
+      ],
+      "post_review_changes": "Next: full-simulation clean-checkout reproduction and evidence, then commit."
     }
   ],
-  "latest_reviewed_state": "rescaled-WF simulation Stage 3 revision, round-10 APPROVE (all round-9 minor notes addressed)",
+  "latest_reviewed_state": "post-audit GSL/convergence/linkage-off/figure/elasticity revision, round-11 APPROVE; full-simulation clean reproduction next",
   "independent_recomputations": [
-    "exact symbolic focal generator identity residual 0 for H,Q,T,class drift; direct joint covariance forcing negative",
-    "exact 8-haplotype and four-base finite-M stationary chains (10 cases incl weak M4 mu=.001 s=.01 r=0; O(s^2) ratio 3.999985; neutral r-invariance 6.9e-18)",
-    "exact Kummer/Bessel Stage 2 independent validation of 111 MC controls max error 5.19e-13",
-    "rescaled WF simulation R=128 primary, R=64 convergence/sensitivity; half-rate with doubled Tgen preserving scaled diffusion time; max |z|=3.06, 7/10 within 2SE",
-    "control-variate weighted cubic spline of linked/unlinked component log ratios on exact Stage 2 baselines; 256 bootstrap; residual chi2 24.3/28.8 direct and 29.8/37.0 saturating",
-    "population-dependent suppression budget beta_L=beta_U-dS/dlogNc/(1-S), required profile growth<=0.1, level 14 pts 1e4-1.778e7, elasticity 13 pts 1e10-1e13, zero simultaneous",
-    "linkage-off physical r<=1/2: 8-hap vs 4-base abs Q differences 5.59e-5/9.39e-5 at M4/M5, relative suppression 0.14-0.16%",
-    "exact deterministic M->infinity limits 0.501094234 direct / 0.501214407 saturating; finite-grid 1e13 distinct"
+    "GSL binomial simulator matches exact neutral discrete WF and five exact M=4,5 stationary chains max |z|1.15 max rel 7.5e-4",
+    "raw neutral/unlinked controls vs independent Stage 2 Kummer/Bessel: mean -0.38%, median -0.005%, max abs rel 9.50%, max |z|3.15 over 111 controls",
+    "half-rate convergence with M_sim doubled, rates halved, Tgen doubled, production M_sim for both biases: max |z|1.63 all 10 within 2SE; L/U SE factor fixed",
+    "rescaled WF R=128 primary; control-variate spline component log ratios on exact Stage 2 baselines with 256 bootstrap bands",
+    "exact chains 10 cases incl weak M4 mu=.001 s=.01 r=0 Q suppression 7.376809e-7, O(s^2) ratio 3.999985, neutral r-invariance 6.9e-18",
+    "conservative grid R=512 eight-hap r_sim=0.5 vs four-base 74-row control max abs rel 13.19% at Nc=1.78e7, <=0.77% above 1e8; explicitly reported not dismissed",
+    "budget beta relation, required profile growth<=0.1, zero simultaneous points, level 14 pts 1e4-1.778e7, elasticity 13 pts 1e10-1e13; required suppression 21.2-96.7% in level-active range",
+    "5-point finite-difference linked elasticity interior max abs diff 0.01034 rel 1.77%; raw 3-Nc MC derivative z 1.22/0.28",
+    "exact deterministic M->infinity limits 0.501094234/0.501214407 distinct from finite-grid Nc=1e13 values"
   ],
   "residual_limitations": [
     "minimal one-neighbor additive class-transfer eight-haplotype model; not complete biology",
-    "raw MC absolute controls differ from exact Stage 2 by mean +3.12% (max 10.7%); control-variate log-ratio spline calibrates to exact unlinked baselines, bootstrap bands conditional on residual ratio bias",
-    "low/mid-Nc suppression resolved only to several percent; half-rate convergence max |z|=3.06 with 7/10 within 2SE",
-    "physical recombination r_eff capped at 1/2; four-base control differs from 8-hap finite-M by <=9.4e-5 absolute diversity",
+    "raw MC absolute controls mean -0.38%, median -0.005%, max abs rel 9.50%, max |z|3.15; control-variate bootstrap conditional on residual log-ratio bias",
+    "low/mid-Nc suppression resolved to a few percent; convergence max |z|1.63",
+    "conservative physical r=0.5 grid control differs up to 13.2% at low Nc (M_sim=1000) and <=0.77% above 1e8; not exact zero sampling-LD artifact",
     "fresh non-cached Lean build timed out at 240s without prebuilt Mathlib oleans; local cached build 2,123 jobs passed"
   ],
   "review_round2": {
@@ -857,75 +887,87 @@
   "final_inspected_file_hashes": [
     {
       "file": "docs/molecular-origins-stage3.md",
-      "sha256": "9c172e1c8c7b86acb00067a5c09c730d94cc0fc45de09b642934294ba1e67f60"
+      "sha256": "3f1cab4d9eee23db646db8d8c7cd7da9d2fce7b0d94850e34e805d7e51982a0a"
     },
     {
       "file": "analysis/molecular_origins_stage3/run.py",
-      "sha256": "b7644f7bb0c13e2740612da696fcf3e5b1ffe8c1b7ffd07180d5d9d051e61793"
+      "sha256": "3a36d4577ace7f5aaa3c453d99858df14df577ccab7774e10874d71a568eca7b"
     },
     {
       "file": "analysis/molecular_origins_stage3/checks.py",
-      "sha256": "b9bfe90d33eff529464b3ef464adf91fda28afb3fab2ce81c7fed5ddb4f349d5"
+      "sha256": "efc2060fc1f413635e4ee2caa620a4b177c7fdca0029a82c41299714dfdef63c"
     },
     {
       "file": "analysis/molecular_origins_stage3/simulate.py",
-      "sha256": "f0768c6a9273f61e1244e62a317793e6bf9aa3e17fcb4c0f56cc56ec0d30c2cd"
+      "sha256": "ffe021bd86f51fde654eae81e466d37a6e13cdea72a7ffb51733ee788033a6bc"
     },
     {
       "file": "analysis/molecular_origins_stage3/simulate_extras.py",
-      "sha256": "e125ab615870536af10c439a7dc8cb2adfe5c4b13746698a2f8b7cc454a115c0"
+      "sha256": "0a780b16bbc793fb03e0a7b854dc1c2741122b01cce24faa7e6971feac6093bb"
     },
     {
       "file": "analysis/molecular_origins_stage3/simulate_sensitivity_elasticity.py",
-      "sha256": "5dc34cb761c9538d8475beda1276469fd70f665710a999f8d8fc9be59cdd51f5"
+      "sha256": "977c9e2bc879fe035a5779df9e5f9cdd9680ee446517f1ecbf83b602133244c1"
+    },
+    {
+      "file": "analysis/molecular_origins_stage3/simulate_linkage_off.py",
+      "sha256": "560e3149790933d939babcfe45a5ed573e0e5f234ccd94f3cd35aec92e412d0e"
+    },
+    {
+      "file": "analysis/molecular_origins_stage3/reproduce_all.sh",
+      "sha256": "bc3d28cc666274402562b0c15b84724b717925c63eda7bb5b986ee4f0886e9ea"
     },
     {
       "file": "analysis/molecular_origins_stage3/wf_mc.cpp",
-      "sha256": "eaf3624e15a05eb451005f9ca074d7fbac679e8c18eddf01629ae6fbb0f48ebb"
+      "sha256": "20b85d0d8ca0e5d23101bea19cea7234e91d8f2537f1d3cbe2274c81381fa12b"
     },
     {
       "file": "analysis/molecular_origins_stage3/plot_stage3.R",
-      "sha256": "f54e105d48ea9962b59ab28c08cfc379f7319f9e23c37386b7f433f0d2b0f245"
+      "sha256": "cec7bedea1110781f3274e01f1f6b34cf05566bba6dc2b89e91b8695bec72a75"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_design.json",
-      "sha256": "2f74ba730190a6641975c0fbbb7ff6ca72cbd4e2e4c35bf07d4a42ed0576a4b5"
+      "sha256": "81ddd701e4330619b1f3b377905673610c938e6c1fbcc25a782c18cb086effb1"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_metrics.json",
-      "sha256": "d0d4b5df170145cd7d40a0901b21ac441d65016e422fa28a2412f23beafadc97"
+      "sha256": "8f8c8bf02f2d0348f6a249e44f2602e3c1c77f15c9a4e5db4971af852721239c"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_validation.json",
-      "sha256": "3141c3be82791a99476f54f072264a26e0d585ff56f4ad925d3f0f83db25f27e"
+      "sha256": "7c3c0ccbba8469392f792d97592109c24a37b4d1dddd3f5d2709c42d23df9fe9"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_predictions.tsv",
-      "sha256": "4e80e39a24d2a5b3e822fc4e6d0ee35893829a0ed864a406ae43133e594a0d31"
+      "sha256": "9393255c2fbddb28760861cfe6cf187a39d4bfa13db0d661a61c82ba54fcc2e3"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_summary.tsv",
-      "sha256": "e24ce884c25fd7f1b37c437bbf159963169bf89df060935199062c64b36b07fe"
+      "sha256": "115ebb22d9e1046ebe90f11f9432692de6fea83806f82e8b8bc76d4449437ca3"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_suppression_budget.tsv",
-      "sha256": "7e357588666b5b72c04c00e17ce535b6e4b8fe3021d42cb8daab1504b544e469"
+      "sha256": "a278082f7034742e03362283e0a1c59b02e55e13fbad984bf9e3c2a7cf933a04"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_linkage_sensitivity.tsv",
-      "sha256": "50a331777838fd11d02a106ff4a2d178ca8d0a6f8000d3d7dfb069d99c3fbfa3"
+      "sha256": "6ce6a20833d5d898b722191f4be2d0497512f04c96f3b5dfbe38efffa7d4b51b"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_simulation_predictions.tsv",
-      "sha256": "21a99cd6572973311ccd3f172675c8714242cccf6782a58d3eeac4e57fa5f41e"
+      "sha256": "1095ebdcca414165eeb093cebb40b6f279116eebf39a7a17a251d33897a09036"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_simulation_validation.tsv",
-      "sha256": "63d177c962eef9510090074f2333e6387e2e936267dd4c5c32b56f5779ea4105"
+      "sha256": "5cc90f20097260afcaa535a98cb1daa7d93ac6b90f706074c275646849d8f311"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_simulation_convergence.tsv",
-      "sha256": "2845cd96063da65863e7bfa4632ebb25a4a361a03488102505be5a5c2b445b85"
+      "sha256": "96a2eafc7a6b7d9d167be2357d2e538b2125f8b68cfb64e59b7a1a05e04323dd"
+    },
+    {
+      "file": "analysis/molecular_origins_stage3/stage3_simulation_convergence_raw.tsv",
+      "sha256": "c5ae8afa7bd56d565c2002bd07ddad428991655079197e7cfbaac2e7c6989f5b"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_linkage_off_control.tsv",
@@ -933,7 +975,31 @@
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_small_eight_haplotype_validation.tsv",
-      "sha256": "60df00bc9f95fb39d4bc7a14a62d5e7178828df5a2abea487b57f23322d9f8b7"
+      "sha256": "e9c3e780629768b32a7da465844eaa10f447c37c3ec13416cd899c546f305f32"
+    },
+    {
+      "file": "analysis/molecular_origins_stage3/stage3_simulator_exact_validation.tsv",
+      "sha256": "b2ef98e7d9f1f8cf40e7271eb3ddf5851448d61d5411cb22177cbcaed326603b"
+    },
+    {
+      "file": "analysis/molecular_origins_stage3/stage3_simulation_linkage_off_grid.tsv",
+      "sha256": "486b1122030708fd43863f9b825ea6bf835a9025e9a09602183708eaab10c6a8"
+    },
+    {
+      "file": "analysis/molecular_origins_stage3/stage3_elasticity_validation.tsv",
+      "sha256": "1fae976aa7a9c6e0c6b74a941fac3352033d88f1bb7949f1b7ef62a66825bd62"
+    },
+    {
+      "file": "analysis/molecular_origins_stage3/stage3_elasticity_validation_sensitivity.tsv",
+      "sha256": "10b95592f9ec0b03328959f4c62df4df3867b4f8cc590f745cd0cdfbf2472f57"
+    },
+    {
+      "file": "analysis/molecular_origins_stage3/stage3_simulation_sensitivity.tsv",
+      "sha256": "e03f4a1069cd8a3fbe8c357660ccb20f915ee85f9c8925c0728f75c8a5eb82d4"
+    },
+    {
+      "file": "analysis/molecular_origins_stage3/stage3_simulation_sensitivity_elasticity.tsv",
+      "sha256": "aae54b12834081311264eb8764a797a21a115e0d157f46db8b6a28bb22e4cb5a"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_deterministic_limits.tsv",
@@ -941,7 +1007,7 @@
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_simulation_manifest.json",
-      "sha256": "6202ea7d80cda87bbde4cfdc8269d9793ebe1b4ae5538cf93db26bafaeda16c6"
+      "sha256": "7045836386a9178ba9945dda7aadc641d06511b6b4b24617175c0744579c2010"
     },
     {
       "file": "analysis/molecular_origins_stage3/lean_build_evidence.json",
@@ -953,7 +1019,7 @@
     },
     {
       "file": ".pi/dialectic/runs/d-20261227T124609-d028f4ff/discoveries/stage-3.md",
-      "sha256": "bc7ce2efac3b9a9f35f76b0dbca5a4d8867f4b000b555c66c4843000165082ea"
+      "sha256": "b0402f4645965ab10712697b52c592c69381b3ac0e9500b3033e9583e96878f2"
     }
   ],
   "post_review_note": "After round 10, explicit ggplot guide ordering was added to plot_stage3.R so legend order is identical across checkout paths; cosmetically regenerated figures only, no data/claims changed."

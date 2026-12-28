@@ -13,7 +13,7 @@
     "joint_haplotypes": 8,
     "copying": "class-only additive genic drift s_eff p_h[(I_c-p)+(I_y-y)]; no direct within-class preference; F evaluated once",
     "mutation": "focal symmetric Jukes-Cantor mu/3; neighbor symmetric class flip a=2mu/3",
-    "tract_kernel": "K(d)=sum w_i exp(-q_i d), corrected mixture f=(0.99475,0.00525), m=(16.9,724.7) bp",
+    "tract_kernel": "K(d) corrected event-weighted mixture",
     "recombination": "r_phys=min(1/2,1-(1-r_bp)^d); r_eff=min(1/2,1-(1-r_phys)(1-u(1-K)))",
     "focal_generator": "L_full f(x)=L_Stage2 f(x)+s_eff sum_b d_b partial_b f(x), symbolically verified",
     "no_envelope": true,
@@ -35,8 +35,10 @@
       "bootstrap": 256
     },
     "control_variate": "weighted cubic spline fit to simulated linked/unlinked component log-ratios, applied to exact Stage 2 unlinked component baselines; parametric bootstrap 95% bands",
-    "validation": "111 raw unlinked/neutral controls vs independent exact Stage 2 Kummer/Bessel; exact finite-M chains; rate-halved convergence at 5 Nc; exact deterministic M->infinity limits",
-    "convergence": "half-rate (M_sim doubled, per-generation s,mu,r halved, Tgen doubled to preserve scaled diffusion time) at Nc=1e4,1e6,1e8,1e10,1e13"
+    "validation": "111 raw unlinked/neutral controls vs independent exact Stage 2 Kummer/Bessel; five direct simulator-vs-exact finite-M stationary chains (M=4,5; max |z|=1.15); exact deterministic M->infinity limits; half-rate convergence",
+    "convergence": "half-rate (M_sim doubled, per-generation s,mu,r halved, Tgen doubled to preserve scaled diffusion time) at Nc=1e4,1e6,1e8,1e10,1e13",
+    "binomial_sampler": "GSL gsl_ran_binomial with deterministic GSL mt19937 seed per replicate (initial libstdc++ std::binomial_distribution build rejected by exact neutral benchmark)",
+    "linkage_off_grid": "R=512 conservative physical r_sim=0.5 eight-haplotype vs four-base control at all 37 Nc x 2 biases; M_sim<=M_actual; differences quantified not assumed zero"
   },
   "benchmarks": {
     "pi_total_max": 0.01643,
@@ -49,10 +51,12 @@
   "suppression_budget": "level-only roots, population-dependent derivative relation beta_L=beta_U-dS/dlogNc/(1-S), required profile growth cap 0.1, local required suppression slope, continuous-range/no-simultaneous flags",
   "independent_checks": [
     "symbolic exact focal generator",
-    "exact 8-hap/4-base chains including weak O(s^2) and linkage-off controls",
-    "independent Stage 2 Kummer/Bessel comparison",
+    "exact 8-hap/4-base chains including weak O(s^2)",
+    "direct simulator-vs-exact stationary validation",
+    "Kummer/Bessel Stage 2 comparison",
+    "5-point finite-difference and raw-MC elasticity validation",
+    "conservative r=0.5 grid linkage-off control",
     "budget/profile/derivative assertions",
-    "sensitivity elasticity identity",
     "deterministic limits"
   ],
   "lean": {

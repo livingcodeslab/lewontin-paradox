@@ -1,0 +1,21 @@
+## Verdict: APPROVE
+
+All five prior blockers are resolved, and I found no concrete contradictions, unsupported claims, circular verification, or misleading figures.
+
+**Blocker 1 (binomial bias) — fixed.** `wf_mc.cpp` uses `gsl_ran_binomial` with deterministic per-replicate GSL seeding; the report candidly documents the rejected `std::binomial_distribution` build. Direct simulator-vs-exact stationary validation (`stage3_simulator_exact_validation.tsv`) covers four-base neutral/selected and three 8-haplotype M=4,5 cases including r=1; max |z|=1.15, max rel. diff 7.49e-4, consistent with the report's claims. `checks.py` independently rebuilds exact chains and re-runs the simulator subprocess for these cases.
+
+**Blocker 2 (convergence SE/scaling) — fixed.** `run.py` computes the production suppression SE via the ratio `L/U` (delta-method on `log(L/U)`), not `1-L/U`. `simulate_extras.py` uses one production `M_sim` formula (`s_max` over both bias kinds), doubles `M_sim`, halves s/mu/r, and doubles `Tgen` for convergence runs; `checks.py` asserts `conv_M_sim == 2 × production M_sim` for every row. The convergence TSV confirms max |z|=1.63, all 10 rows within 2 SE, and `conv_Tgen` exactly twice production; the report's numbers match.
+
+**Blocker 3 (linkage-off controls) — fixed.** `r=1` columns are labelled `r1_*` everywhere (small-chain TSV, `checks.py`, report). Exact M=4,5 physical r=.5 controls exist (`stage3_linkage_off_control.tsv`), and the R=512 grid control (`stage3_simulation_linkage_off_grid.tsv`, 74 rows at r_sim=0.5) is asserted in `checks.py` (max abs rel 13.19%, z max 2.96) and honestly reported in §6/§7, including the up-to-13.2% low-census (Nc=1.78e7) discrepancy with the required-profile context (~99.7% there).
+
+**Blocker 4 (figures) — fixed.** `plot_stage3.R` defines a five-colour palette mapped to explicit labelled scenarios; the `pi_co` panel plots all five scenarios plus linked ribbons; legends are bottom-placed with `guides="collect"`; the rendered PNG confirms distinct colours, legends, and no clipping. The budget figure uses single colour and linetype legends at bottom.
+
+**Blocker 5 (independent verification / wording) — fixed.** Finite-difference validation (`stage3_elasticity_validation.tsv`, 555 rows; interior max abs diff 0.01034, rel 1.77%) and raw-MC three-census derivative checks (`stage3_elasticity_validation_sensitivity.tsv`: z=1.22 direct, −0.28 saturating) exist and are asserted in `checks.py`. The report uses the corrected "21.2–96.7% (at least 71% at Nc≥1e8)" wording and retains model-relative, uncertainty-bounded framing. `reproduce_all.sh` exists and chains all simulate scripts + run/checks/plot; `clean_checkout_evidence.json` records a fresh-archive `run.py`/`checks.py`/`plot_stage3.R` execution (all exit 0) and 52-file hash comparison (PDFs excluded for Cairo metadata only), consistent with the instruction that full-simulation clean evidence is the next step.
+
+**Number/claim spot-checks pass:** report §1/§4/§5 values (−2.92/+2.15%, −1.82/+0.80%, bootstrap 9.22%/9.03%, level 14 pts 1e4–1.778e7, elasticity 13 pts 1e10–1e13, zero simultaneous, required level max 96.72%, profile max 99.98%, deterministic limits 0.501094234/0.501214407, validation mean −0.38%/median −0.005%/max 9.50%/z 3.15, sensitivity ranges) all match `stage3_metrics.json`, the TSVs and `checks.py` assertions.
+
+**Non-blocking notes:**
+1. The clean-checkout evidence ran analysis/checks/plots but not the simulation scripts; the tracked fixed-seed simulation TSVs were hash-verified instead. This is acceptable per the stated plan (full-simulation clean evidence is next), but the report's §7 sentence could more explicitly say simulations were hash-compared rather than rerun in that clean run.
+2. In `simulate_extras.py` convergence `do_conv` seeding is somewhat fragile (log-based, potential collisions), but this does not affect the validity of the committed deterministic artifacts.
+3. `plot_stage3.R` line `pB_rib` renames columns to themselves (no-op); harmless.
+4. The bootstrap is conditional on residual finite-rate bias in the log-ratios being small; this is explicitly acknowledged in the report, and half-rate convergence supports it within statistical error.

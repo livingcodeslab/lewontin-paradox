@@ -30,7 +30,7 @@ SCENARIOS = ["neutral", "unlinked_direct", "linked_direct", "unlinked_saturating
 
 def ensure_bin():
     if not BIN.exists() or BIN.stat().st_mtime < SRC.stat().st_mtime:
-        subprocess.run(["g++", "-O3", "-fopenmp", "-o", str(BIN), str(SRC)], check=True)
+        subprocess.run(["g++", "-O3", "-fopenmp", "-o", str(BIN), str(SRC), "-lgsl", "-lgslcblas"], check=True)
     return BIN
 
 

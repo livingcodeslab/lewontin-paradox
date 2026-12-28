@@ -4,16 +4,16 @@
   "max_independent_exact_vs_stored": 5.193623309196482e-13,
   "simulation_validation": {
     "rows": 111,
-    "max_abs_relative_diff_unlinked_neutral": 0.10706407293981546,
-    "mean_relative_diff_unlinked_neutral": 0.031239719950754967,
-    "max_abs_z_unlinked_neutral": 5.792834860958899,
-    "median_relative_diff": 0.01744749332046889
+    "max_abs_relative_diff_unlinked_neutral": 0.09502508934900379,
+    "mean_relative_diff_unlinked_neutral": -0.003786736601768936,
+    "max_abs_z_unlinked_neutral": 3.148152896060103,
+    "median_relative_diff": -4.9533853105263707e-05
   },
   "convergence": {
     "rows": 10,
-    "max_abs_diff_prod_vs_conv_suppression": 0.142930119955,
-    "max_abs_z_diff": 3.05679437117,
-    "rows_within_2se": 7,
+    "max_abs_diff_prod_vs_conv_suppression": 0.0860340224955,
+    "max_abs_z_diff": 1.6264899784,
+    "rows_within_2se": 10,
     "convergence_note": "half-rate runs double M_sim and halve per-generation s,mu,r, with Tgen doubled to preserve diffusion time; statistical uncertainty at low/mid Nc is large"
   },
   "symbolic_generator_identity": {
@@ -22,6 +22,98 @@
     "T": "0",
     "class_drift": "0"
   },
+  "simulator_exact_validation": [
+    {
+      "model": "fourbase",
+      "M": 4,
+      "mu": 0.02,
+      "s": 0.2,
+      "r_recomb": 0.0,
+      "exact_Qco": 0.03425524513522933,
+      "exact_Hf": 0.06278293463745116,
+      "exact_total": 0.09703817977268049,
+      "sim_total": 0.0970222708333,
+      "sim_H": 0.0627865117187,
+      "sim_Q": 0.0342357591146,
+      "se_total": 4.3927e-05,
+      "se_H": 3.58811e-05,
+      "se_Q": 2.79451e-05,
+      "z_total": -0.3621676731961003,
+      "rel_diff_total": -0.0001639451545541459
+    },
+    {
+      "model": "fourbase",
+      "M": 4,
+      "mu": 0.02,
+      "s": 0.0,
+      "r_recomb": 0.0,
+      "exact_Qco": 0.03408567480423769,
+      "exact_Hf": 0.06817134960847536,
+      "exact_total": 0.10225702441271305,
+      "sim_total": 0.102217632813,
+      "sim_H": 0.06817534375,
+      "sim_Q": 0.0340422890625,
+      "se_total": 4.58634e-05,
+      "se_H": 3.82883e-05,
+      "se_Q": 2.77533e-05,
+      "z_total": -0.8588896530358161,
+      "rel_diff_total": -0.0003852214548514235
+    },
+    {
+      "model": "eight",
+      "M": 4,
+      "mu": 0.02,
+      "s": 0.2,
+      "r_recomb": 0.5,
+      "exact_Qco": 0.034199308003819165,
+      "exact_Hf": 0.06270705694329527,
+      "exact_total": 0.09690636494711444,
+      "sim_total": 0.0968806145833,
+      "sim_H": 0.0626967395833,
+      "sim_Q": 0.034183875,
+      "se_total": 4.39707e-05,
+      "se_H": 3.58433e-05,
+      "se_Q": 2.78508e-05,
+      "z_total": -0.5856255145913494,
+      "rel_diff_total": -0.0002657241743459763
+    },
+    {
+      "model": "eight",
+      "M": 5,
+      "mu": 0.01,
+      "s": 0.2,
+      "r_recomb": 0.5,
+      "exact_Qco": 0.02407750700857681,
+      "exact_Hf": 0.04096012960012147,
+      "exact_total": 0.06503763660869828,
+      "sim_total": 0.0650863575,
+      "sim_H": 0.0409867683333,
+      "sim_Q": 0.0240995891667,
+      "se_total": 4.22507e-05,
+      "se_H": 3.35583e-05,
+      "se_Q": 2.7086e-05,
+      "z_total": 1.153138085326754,
+      "rel_diff_total": 0.0007491184157697243
+    },
+    {
+      "model": "eight",
+      "M": 4,
+      "mu": 0.02,
+      "s": 0.2,
+      "r_recomb": 1.0,
+      "exact_Qco": 0.03421975245064549,
+      "exact_Hf": 0.06272801501745498,
+      "exact_total": 0.09694776746810047,
+      "sim_total": 0.0969477630208,
+      "sim_H": 0.0627175859375,
+      "sim_Q": 0.0342301770833,
+      "se_total": 4.40114e-05,
+      "se_H": 3.60067e-05,
+      "se_Q": 2.80019e-05,
+      "z_total": -0.00010104882958629874,
+      "rel_diff_total": -4.587316010054343e-08
+    }
+  ],
   "exact_chain_validation": {
     "cases": 10,
     "weak_auditor_Q_suppression": 7.376809331161027e-07,
@@ -192,12 +284,12 @@
   ],
   "calibrated_spline_residuals": {
     "direct": {
-      "resid_H": 24.269224244200505,
-      "resid_Q": 28.823523804084562
+      "resid_H": 36.989271748753254,
+      "resid_Q": 27.524250442140445
     },
     "saturating": {
-      "resid_H": 29.82679177098718,
-      "resid_Q": 36.998193936150884
+      "resid_H": 37.03162200955445,
+      "resid_Q": 32.88109522417635
     }
   },
   "no_simultaneous_points": true,
