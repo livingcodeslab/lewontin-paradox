@@ -79,6 +79,29 @@
         "report wording for uncompressed r=.5 linkage-off clarified",
         "actual-M midrange r=1/2 spot run optional future work"
       ]
+    },
+    {
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-28T18:21:12Z",
+      "timestamp_end_utc": "2026-12-28T18:24:43Z",
+      "prompt_file_hash_sha256": "ef440d423c9a19bed25ef391ffcbb5b05284a2d9d448f05c4570145a1f485b38",
+      "output_file": "analysis/molecular_origins_stage4/adversarial_review_round4_raw.md",
+      "output_sha256": "538f5dd0154be3fedb4f84a37327c6268c44ec363769631f2b3e9d6749e54019",
+      "verdict": "APPROVE",
+      "verified_after_third_audit": [
+        "exact microscopic event map includes unbiased half replacement flux and directional term; nonnegative/no clipping; A00/G11 positive A11; min transition positive across816 M3 states; physical r_phys only avoiding double counted tract uncoupling",
+        "exact-chain CLI includes print_raw and coverage weights; all exact z<=1.99 including pS/mismatch_covered",
+        "Lean stationary_expectation_q_lower_bound uses LQ generator identity and stationarity sum pi LQ=0, handles monomorphic state, averages to expected balance; scope delimited",
+        "evidence-supported calibration vs exploratory collective-rule choices separated; all-site vs event-weighted covered mismatch separated throughout (d2000 .314235 vs .005832)"
+      ],
+      "non_blocking_notes": [
+        "round3_raw filename/content chronology clarified in adversarial_review.md",
+        "checks exact-chain assertions tightened to2.0 to match report observed <=1.99",
+        "clean reproduction and fresh Lean attempt pending (fresh documented; clean regenerated after commit)"
+      ]
     }
   ]
 }

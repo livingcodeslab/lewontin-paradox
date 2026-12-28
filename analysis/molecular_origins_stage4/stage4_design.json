@@ -2,7 +2,7 @@
   "stage": 4,
   "run": "d-20261227T124609-d028f4ff",
   "base_commit": "2497408",
-  "status": "collective_tract_model_coverage_dependent_bounded_negative_after_second_audit_revision",
+  "status": "collective_tract_model_exact_coverage_copying_bounded_negative_after_third_audit_revision",
   "primary_grid": {
     "Nc_min": 10000.0,
     "Nc_max": 10000000000000.0,
@@ -13,10 +13,10 @@
     "focal_bases": 4,
     "neighbors": "two flanking W/S polymorphisms at distance d=1 bp (kmax=2; single-neighbour kmax=1; focal-only unlinked kmax=0)",
     "score": "S_h=F_b+y1+y2",
-    "copying": "coverage-dependent joint copying: mixture over covered-neighbour masks none/left/right/both with w0=1-2K(d)+K(2d), wL=wR=K(d)-K(2d), wB=K(2d) for kmax=2 and (1-K(d),K(d)) for kmax=1; within mask C recipient covered alleles are replaced by donor covered alleles with probability 1/2+delta*sgn(S_C(a)-S_C(r)); g_h=u*delta*sum_C w_C D_C(h); fixed event budget U=7.87e-6, delta=0.178. At d=1 wBoth=0.905843; d=20 wBoth=0.245724; d=2000 wBoth=0.000736817.",
+    "copying": "exact microscopic coverage-dependent joint copying: masks none/left/right/both with w0=1-2K(d)+K(2d), wL=wR=K(d)-K(2d), wB=K(2d) for kmax=2, (1-K(d),K(d)) for kmax=1; ordered donor/recipient pair replaces recipient covered alleles by donor covered alleles with q=1/2+delta*sgn(S_C(a)-S_C(r)), otherwise recipient unchanged; event map M_C includes unbiased half replacement flux and directional flux; one-generation g=(1-u)p+u sum_C w_C M_C(p), nonnegative for delta<=1/2 without clipping; generator copy term u*(sum_C w_C M_C(p)-p). Calibrated fixed event budget U=7.87e-6, delta=0.178. At d=1 wBoth=0.905843; d=20 0.245724; d=2000 0.000736817.",
     "mutation": "focal JC mu/3; neighbour symmetric flip a=2mu/3",
     "tract_kernel": "corrected event-weighted mixture f=(0.99475,0.00525), m=(16.9,724.7) bp; K(d), r_phys(d), r_eff(d) min 1/2",
-    "recombination": "default d=1 r_eff=3.91743258165711e-7; explicit independent interval-break mixture for 2 flanking intervals; sensitivity d=1,20,2000 bp (population recombination only; copying still scores both neighbours)",
+    "recombination": "physical crossover probability r_phys(d)=min(1/2,1-(1-r_bp)^d) only (default r_bp=1e-8, d=1 r_phys=1.000000005e-8); explicit coverage masks encode tract uncoupling, avoiding double-counted Stage3 tract-mixture uncoupling. Interval-break mixture exploratory; distance sensitivity d=1,20,2000 where both coverage weights and r_phys vary.",
     "scenarios": {
       "neutral": "kmax=2, delta=0, default tract r_eff",
       "neutral_linkage_off": "kmax=2, delta=0, compressed-M_sim chain with r_sim=0.5, no projection; deterministic phase baseline zero so phase covariance/correlation RMS measures pure finite-population sampling association",
@@ -26,9 +26,9 @@
       "phase_independent": "kmax=2 post-sampling product projection; exploratory control eliminating focal-neighbour, neighbour-neighbour and finite-M sampling associations by construction (not a linkage-off limit)",
       "linkage_off": "kmax=2 with both neighbours retained in mutation and coverage-dependent copying; compressed-M_sim chain with maximal per-generation r_sim=0.5; no post-sampling projection; compression changes copying/recombination ratio and is not claimed as conservative actual-M sampling-LD; sampling separated separately"
     },
-    "phase_decomposition": "coverage-mixture focal drift B_b=sum_C w_C B_b^C; focal-neighbour independent baseline p0_{b,y}=x_b q_y; B_ind=sum_C w_C B_b^C(p0) equals 2u*delta*x_b*sum_k Q_k*phi0_{F_b+k} for fully covered mask with Q_k neighbour-count marginal and phi0 phase-independent distribution; phi depends on phase; B_assoc=B-B_ind has no universal sign; neutral delta=0 decomposition zero; verified 200 random and 1554 exact states",
-    "phase_correlation_metric": "Cauchy-Schwarz bounded corr(F,K=y1+y2) with Var(K) including neighbour covariance; signed mean and unsigned mean-square/RMS recorded",
-    "universal_bound": "stationary expectation E[Q_co] >= (2mu/3)/(1/M+8mu/3+4*u*delta_max), independent of finite neighbour space, coverage mask mixture, phase coherence and recombination; pointwise generator balance averaged over finite stationary distribution (Lean stationary_expectation_q_lower_bound); coverage-compatible pair kernel bound (Lean abs_pairFocalDrift_le)",
+    "phase_decomposition": "coverage-mixture focal copying drift B_b=u*[(sum_C w_C M_C(f)) focal marginal - x_b]; focal-neighbour independent baseline p0_{b,y}=x_b q_y; B_ind is same event-map focal drift at p0; for fully covered mask this equals 2u*delta*x_b*sum_k Q_k*phi0_{F_b+k} with Q_k neighbour-count marginal and phi0 from phase-independent baseline; phi depends on phase; B_assoc no universal sign; neutral delta=0 decomposition zero",
+    "phase_correlation_metric": "Cauchy-Schwarz corr(F,K=y1+y2) with Var(K) including neighbour covariance; signed mean and unsigned mean-square/RMS recorded",
+    "universal_bound": "stationary expectation E[Q_co] >= (2mu/3)/(1/M+8mu/3+4*u*delta_max); pointwise generator application LQ = 2mu/3 - (1/M+8mu/3)Q + C (not pointwise zero; monomorphic state Q=C=0,LQ=2mu/3); stationarity sum pi LQ=0 averaged over finite stationary distribution gives expected balance; coverage-compatible bounded pair kernel bound abs_pairFocalDrift_le and microscopic C_Q bound; independent of finite neighbour space/coverage masks/phase/recombination; necessary only; benchmark-only bound nonbinding",
     "threshold_scope": "benchmark-only T<=0.01643 gives q_bound<=1.9505e-4 max and u*delta_max>=4.3678e-8 at Nc1e13 (u>=8.7357e-8 at delta_max=1/2 =0.0111x U; delta>=0.00555 at U), all37 bound-compatible; conditional auxiliary control-anchored profile (starts at unlinked Nc1e4, never exceeds unlinked, slope<=0.1, cap0.01643) gives Nc1e6 u*delta_max>=2.5038e-5, delta>=3.1814 (17.9x delta), u>=5.0075e-5 (6.36x U); grid max u>=5.1245e-5 (6.51x U), delta>=3.2557 (18.3x); maximal-bias bound exceeds anchor target at34/37 points. Conditional, necessary not sufficient, not benchmark-only.",
     "calibration": {
       "mu": 4.608702686559481e-09,
@@ -43,10 +43,28 @@
       0.04565066411576746,
       0.9058432034964455
     ],
-    "sampling_ld": "compressed linkage_off M_sim chain r_sim=.5 is not a conservative actual-M sampling-LD estimate; at Nc1e13 phase_corr simulation 4.2564e-5, compressed deterministic 4.2570e-5, uncompressed deterministic 4.3509e-9; sampling RMS cov 6.741e-8 vs mean cov 3.384e-8 and RMS cov 7.543e-8; pure sampling neutral_linkage_off RMS cov 1.494e-5 and RMS corr 8.450e-5 at Nc1e13 (max grid RMS cov 1.159e-3, RMS corr .0191); signed mean cancels fluctuations"
+    "sampling_ld": "compressed linkage_off is not conservative actual-M sampling-LD estimate; at Nc1e13 mean phase cov3.37684e-8, compressed deterministic cov3.377438e-8/corr4.248527e-5, stochastic mean corr4.247673e-5, RMS cov7.53605e-8, sampling RMS cov6.73714e-8, RMS corr9.4795e-5, uncompressed deterministic corr4.357434e-9; pure sampling neutral_linkage_off Nc1e13 mean cov-8.53e-10, RMS cov1.49273e-5, mean corr-4.825e-9, RMS corr8.4445e-5; grid max pure-sampling RMS cov1.1523e-3, RMS corr.0190; signed means cancel fluctutations",
+    "mismatch_exposure": "separate all-site mismatch density H_focal+H_n1+H_n2 (unweighted; for d=2000 at Nc1e9 0.314235) from event-weighted covered mismatch H_focal+cov1*H_n1+cov2*H_n2 (0.005832 at d=2000; coverage cov_j=sum_{C contains j}w_C); both output in predictions/mismatch/recombination tables; coverage-weighted used for exposure interpretation.",
+    "evidence_status": {
+      "evidence_supported_inputs": [
+        "mutation rate MU=4.608702686559481e-9 from Stage1 neutral calibration",
+        "human conversion tract frequency/length mixture f=(0.99475,0.00525), m=(16.9,724.7) bp",
+        "U=7.87e-6 and delta=0.178 calibrated human conversion coverage/bias proxies from Stages1-3",
+        "physical recombination r_bp=1e-8"
+      ],
+      "exploratory_model_choices": [
+        "whole-tract collective sign rule q=1/2+delta*sgn(S_C(a)-S_C(r)) with no within-class preference",
+        "fixed shared delta per event regardless of mismatch count",
+        "conditional coverage-class probabilities w0,wL,wR,wB derived from mixture (joint dual-flank K(2d) not directly observed)",
+        "phase-independent projection control",
+        "intervals-break recombination convention",
+        "compressed maximal-r linkage-off control"
+      ],
+      "note": "quantitative collective-transmission results are exploratory model consequences, not empirical confirmation of the collective sign rule; data support calibration of site-level proxy parameters only"
+    }
   },
   "simulation": {
-    "method": "rescaled 16/8/4-state WF with coverage-dependent joint copying; rates preserve M*mu, M*u, M*r for tract-mixture scenarios; M_sim adaptive cap 2*u_sim*delta<=0.03; Tgen=max(3e5,5000/(M_actual*mu),30/mu_sim); 20% burn; GSL binomial; distinct splitmix streams; exact conditional multinomial monomorphic shortcut; monomorphic waiting intervals fully time-weighted; 7 scenarios x37 Nc x R=128; phase covariance mean and mean square recorded",
+    "method": "rescaled 16/8/4-state WF with exact coverage-event joint copying; rates preserve M*mu,M*u,M*r for tract-mixture scenarios; M_sim adaptive cap 2*u_sim*delta<=0.03; Tgen=max(3e5,5000/(M_actual*mu),30/mu_sim); 20% burn; GSL binomial; distinct splitmix; exact conditional multinomial monomorphic shortcut; fully time-weighted monomorphic intervals; 7 scenarios x37 Nc x R=128; phase covariance mean and mean square; all-site and covered mismatch recorded",
     "replicates": {
       "primary": 128,
       "extras": 64,
@@ -54,18 +72,18 @@
     },
     "control_variate": "component linked/unlinked simulation log-ratio weighted cubic spline (k=3,s=n) applied to exact Stage2 direct baseline",
     "uncertainty": "joint replicate bootstrap: same resampled indices for H,Q within Nc/scenario, both splines refit, total T=H+Q and component/total elasticities recomputed from each resampled curve; percentile intervals widened only to include point",
-    "validation": "raw neutral 1.73/2.63/2.43% total/H/Q (max|z|2.99); neutral_linkage_off 1.56/2.23/3.20% (max|z|2.22); unlinked 2.02/2.76/2.85% (max total/Q |z|1.56; H max|z|7.05 at tiny SE); independent logit quadrature Stage2 74 controls max rel2.49e-7; exact chains multi M2/M3 (136/816 states), single M4 (330), linkage_off M2 r=.5, neutral_linkage_off M2 r=.5 all total/H/Q/mismatch/pS/phase-corr |z|<=2.82; coverage-mixture drift vs independent ordered-pair implementation and coverage bound; phase decomposition 200 random +1554 exact states; half-rate convergence max|z_total|2.17 (33/35 within2SE), max|z_suppression|2.17, max supp diff0.0684; duration five linked scenarios at Nc1e9 max|z|0.897 max rel1.71%; recombination/distance d=1/20/2000 multi -0.44/+0.037/+2.02%, phase +0.30/+3.00/-0.58% (SE1.30-1.42)",
+    "validation": "raw neutral2.30/2.98/2.92% total/H/Q max|z|2.88; neutral_linkage_off1.42/2.09/3.99% max|z|2.40; unlinked2.00/2.76/2.85% max total/Q|z|1.56, H max|z|7.05 tiny SE; independent Stage2 quadrature74 controls max rel2.49e-7; exact chains multi M2/M3(136/816 states), single M4(330), linkage_off M2 r=.5, neutral_linkage_off M2 r=.5 all total/H/Q/mismatch/mismatch_covered/pS/phase-corr |z|<=1.99, min transition probability1.852e-5>0 (no clipping); coverage-mixture event map vs independent ordered-pair implementation, conservation, full-mask limit, coverage bound, A00/G11 nonnegative A11; half-rate convergence35 comparisons max|z_total|2.08 (34/35 within2SE), max|z_suppression|2.01, max supp diff.0514; duration max|z|1.087 max rel1.80%; distance/recombination d=1/20/2000 multi +2.73/+2.77/-1.41%, phase -0.53/-1.04/+1.42% (SE1.40-1.51); mismatch d2000 multi all .314235 vs covered .005832",
     "deterministic_limits": {
-      "method": "exact first-order generator L(f)=0 with coverage d=1 and nonzero default r_eff=3.9174e-7; residual<=2.7e-23; phase product fixed point solved on marginal manifold (product independence1.08e-19, neighbor drift1.25e-22, full L off-manifold5.03e-12); independent BDF generator integration matches multi within1e-10",
+      "method": "exact first-order generator L(f)=0 with coverage d=1 and physical recombination r_phys=1.000000005e-8; residuals<=1.3e-21; phase product fixed point on marginal manifold (product independence5.55e-17, neighbour drift8.32e-23, full L off-manifold5.03e-12); independent BDF integration matches multi within1e-10",
       "neutral": 0.75,
       "unlinked_biased": 0.5010942339296806,
-      "single_neighbor": 0.5010954288493977,
-      "multi_site": 0.5010966241565195,
+      "single_neighbor": 0.501095428701536,
+      "multi_site": 0.5010966237174157,
       "phase_independent": 0.5010966309534558,
       "uncompressed_phase_corr": {
-        "single_neighbor": 0.0009519336,
-        "multi_site": 0.001344258,
-        "linkage_off": 4.350878e-09
+        "single_neighbor": 0.001013596452,
+        "multi_site": 0.001431258172,
+        "linkage_off": 4.357433986e-09
       }
     }
   },
@@ -83,58 +101,58 @@
       "elasticity_points": 13,
       "simultaneous": 0,
       "suppression_range": [
-        -5.30642328009e-05,
-        0.00907291537294
+        -0.000934466963733,
+        0.0068000018021
       ],
-      "upper95_max": 0.0369154748474,
-      "anchor_gap_max": 0.999848573516,
-      "beta_relation_residual_max": 1.88048712079e-05
+      "upper95_max": 0.0375177064975,
+      "anchor_gap_max": 1.00039625791,
+      "beta_relation_residual_max": 1.94207244332e-05
     },
     "multi_site": {
       "level_points": 14,
       "elasticity_points": 13,
       "simultaneous": 0,
       "suppression_range": [
-        -0.00105557159466,
-        0.0107903788798
+        -0.00175474114897,
+        0.00577054363965
       ],
-      "upper95_max": 0.0459732037522,
-      "anchor_gap_max": 1.0003951942,
-      "beta_relation_residual_max": 2.66782108231e-05
+      "upper95_max": 0.0392859608568,
+      "anchor_gap_max": 1.00091109541,
+      "beta_relation_residual_max": 2.34030906378e-05
     },
     "phase_independent": {
       "level_points": 14,
       "elasticity_points": 13,
       "simultaneous": 0,
       "suppression_range": [
-        -0.00181517381341,
-        0.00140213404965
+        -0.00266797010702,
+        -8.30891552672e-07
       ],
-      "upper95_max": 0.0332463369378,
-      "anchor_gap_max": 1.00054294399,
-      "beta_relation_residual_max": 1.93484502871e-05
+      "upper95_max": 0.0320232513986,
+      "anchor_gap_max": 1.00123383214,
+      "beta_relation_residual_max": 2.45207678718e-05
     },
     "linkage_off": {
       "level_points": 14,
       "elasticity_points": 13,
       "simultaneous": 0,
       "suppression_range": [
-        -0.00164112100236,
-        0.00752452694823
+        -0.00137449597311,
+        0.00573301953377
       ],
-      "upper95_max": 0.0421813165579,
-      "anchor_gap_max": 1.00068258184,
-      "beta_relation_residual_max": 5.05792406631e-05
+      "upper95_max": 0.0399001720341,
+      "anchor_gap_max": 1.00050951922,
+      "beta_relation_residual_max": 2.01423299586e-05
     }
   },
   "independent_checks": [
-    "coverage-mixture drift D_C identity/conservation vs independent ordered-pair implementation; coverage-class conservation; universal focal/CQ bounds on random states",
-    "exact small-population Markov chains including coverage-dependent copying, linkage_off r=0.5 and neutral_linkage_off; exact C_Q bound on stationary states",
+    "coverage-event map M_C (including unbiased half flux) identity/conservation/nonnegativity vs independent ordered-pair implementation; A00/G11 positive A11; min transition probability positive across exact states; physical r_phys only",
+    "exact small-population Markov chains with correct print_raw/coverage args including coverage event law, linkage_off r=.5 and neutral_linkage_off; exact C_Q bound on stationary states",
     "independent Stage2 logit-coordinate quadrature for all74 neutral/unlinked controls",
-    "coverage-mixture phase decomposition vs independent implementation on200 random and all1554 exact stationary states; neutral decomposition zero",
-    "phase-product marginal-manifold fixed point residual checks; exact-generator roots and independent BDF generator integration",
-    "sampling-LD separation: signed mean vs unsigned RMS covariance/correlation, compressed deterministic baselines and uncompressed deterministic values",
-    "half-rate convergence, duration and distance/recombination sensitivity;33152 unique primary seed streams; joint replicate bootstrap and FD elasticity validation"
+    "coverage-mixture phase decomposition vs independent implementation on200 random and all1554 exact states; neutral decomposition zero",
+    "phase-product marginal-manifold fixed point; exact-generator roots with LQ-aware stationary expectation theorem and independent BDF generator integration",
+    "sampling-LD separation signed mean vs unsigned RMS, compressed deterministic baselines, uncompressed deterministic values",
+    "half-rate convergence, duration and distance/recombination sensitivity;33152 seed streams; joint replicate bootstrap and FD elasticity validation"
   ],
   "figures": [
     "analysis/molecular_origins_stage4/figures/fig_stage4_predictions.pdf",
@@ -157,8 +175,8 @@
       "two_neighbor_phase_factor_bounds",
       "two_neighbor_phase_factor_declines"
     ],
-    "scope": "coverage-compatible bounded pair-kernel focal drift, microscopic C_Q bound, stationary finite-distribution expectation averaging of pointwise generator balance, universal Q_co lower bound/target-specific threshold/probability-cap corollary and fair-phase factor; pointwise generator identity assumed; necessary only, not full multi-locus diffusion; benchmark-only bound nonbinding",
-    "local_build": "lake build passed 2124 jobs after adding coverage-compatible pairFocalDrift and stationary expectation theorem (no sorry/admit)",
-    "fresh_non_cached_attempt": "timeout 240s compiling Mathlib from source to target 1789/2132; recorded honestly in lean_build_evidence.json (not theorem failure)"
+    "scope": "coverage-compatible bounded pair-kernel focal drift; microscopic C_Q bound; finite-state stationary expectation theorem with pointwise generator LQ identity and stationary sum pi LQ=0 (correctly handles monomorphic Q=C=0,LQ=2mu/3); universal Q_co lower bound, target-specific threshold, probability-cap corollary and fair-phase factor; pointwise generator identity assumed; necessary only; not full multi-locus diffusion; benchmark-only bound nonbinding",
+    "local_build": "lake build passed 2124 jobs after LQ-aware stationary expectation theorem (no sorry/admit)",
+    "fresh_non_cached_attempt": "timeout 240s compiling Mathlib from source to target 1831/2132; recorded honestly in lean_build_evidence.json (not theorem failure)"
   }
 }

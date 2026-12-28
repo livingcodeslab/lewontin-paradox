@@ -64,7 +64,7 @@ def main():
             p = params_for_scenario(1e9, sc, d=d)
             seed = splitmix64(11000001 + 7919 * tag); tag += 1
             jobs.append(dict(kind="recomb", Nc=1e9, scenario=sc, M_sim=p["M_sim"], mu=p["mu_sim"],
-                             u=p["u_sim"], r=p["r_sim"], r_eff=p["r_eff"], r_sim=p["r_sim"],
+                             u=p["u_sim"], r=p["r_sim"], r_phys=p["r_phys"], r_sim=p["r_sim"],
                              Tgen=p["Tgen"], seed=seed, d=d, r_bp=p["r_bp"],
                              weights=p["coverage_weights"]))
 
@@ -138,11 +138,13 @@ def main():
     exu = m.stage2_baseline("direct", 1e9)[0]["pi_total"]
     for _, rr in df[df.kind == "recomb"].sort_values(["d_bp", "scenario"]).iterrows():
         sup = 1.0 - float(rr.mean_total) / exu
-        reff = m.r_effective(float(rr.d_bp), float(rr.r_bp))
-        rrows.append(dict(scenario=rr.scenario, Nc=1e9, d_bp=float(rr.d_bp), r_eff=float(reff),
+        rphys = m.r_physical(float(rr.d_bp), float(rr.r_bp))
+        rrows.append(dict(scenario=rr.scenario, Nc=1e9, d_bp=float(rr.d_bp), r_phys=float(rphys),
                           r_sim=float(rr.r_sim), mean_total=float(rr.mean_total), se_total=float(rr.se_total),
                           mean_H=float(rr.mean_H), mean_Q=float(rr.mean_Q),
-                          mean_mismatch=float(rr.mean_mismatch), mean_absD=float(rr.mean_absD),
+                          mean_mismatch_all_sites=float(rr.mean_mismatch),
+                          mean_mismatch_covered=float(rr.mean_mismatch_covered),
+                          mean_absD=float(rr.mean_absD),
                           mean_phase_corr=float(rr.mean_phase_corr),
                           suppression_vs_exact_unlinked=sup, se_suppression=float(rr.se_total / exu),
                           exact_unlinked_total=float(exu)))

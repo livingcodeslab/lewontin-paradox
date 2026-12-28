@@ -1,14 +1,10 @@
 # Stage 4 adversarial reviews
 
-Independent read-only reviews (lunaroute/glm-5.3) of the Stage 4 package.
+Independent read-only reviews (lunaroute/glm-5.3) of the Stage 4 package. File numbering follows the chronological review rounds; the blocker rounds are separately identified here.
 
-## Round 1 (pre-first-audit): APPROVE
-2026-12-28T15:20:51Z–15:22:55Z. Verified initial minimal tract model, universal bound and threshold algebra, validation, figures, Lean scope and model-relative conclusion. First completion audit raised six material blockers, addressed in revision 2.
+- **Round 1** (`adversarial_review_round1_raw.md`, 2026-12-28T15:20:51Z–15:22:55Z): initial package; APPROVE. First completion audit raised six blockers (phase decomposition, finite-pop accumulator/phase normalisation, retained-neighbour linkage-off/sampling, thresholds, uncertainty/asymptotic calculation, Lean mechanistic bridge).
+- **Round 2** (`adversarial_review_round2_raw.md`, 16:24:45Z–16:26:31Z): revision after first audit; APPROVE. Second completion audit raised four blockers (coverage-dependent joint copying, sampling-association separation/conservative claim, phase-product equilibrium/decomposition delta, stationary expectation bridge/scope).
+- **Round 3** (`adversarial_review_round3_raw.md`, 17:23:10Z–17:26:50Z): revision after second audit (coverage masks/sampling RMS/phase product/pairFocalDrift); APPROVE. Third completion audit raised four blockers (exact microscopic law with unbiased half flux/no clipping/no double-count recombination, exact-chain CLI `print_raw` bug, LQ-aware expectation theorem, evidence/exploratory and covered-mismatch separation).
+- **Round 4** (`adversarial_review_round4_raw.md`, 18:21:12Z–18:24:43Z): revision after third audit; APPROVE. Verified exact ordered-pair event map with unbiased half flux and nonnegativity/no clipping, corrected exact-chain CLI coverage validation, physical r_phys only, Lean LQ-aware stationary expectation theorem, and evidence-versus-exploratory/all-site-versus-covered-mismatch separation. Non-blocking: exact-chain assertion tightened to 2.0; clean reproduction pending (regenerated after commit).
 
-## Round 2 (post-first-audit revision): APPROVE
-2026-12-28T16:24:45Z–16:26:31Z. Verified corrected phase decomposition, finite-population accumulator/phase normalisation, retained-neighbour linkage-off controls, threshold separation, joint bootstrap/exact generator, and Lean microscopic bridge. Second completion audit raised four further blockers (coverage-dependent joint copying, sampling-association separation/conservative claim, phase-product equilibrium/decomposition delta, stationary expectation bridge/scope), addressed in revision 3.
-
-## Round 3 (post-second-audit revision): APPROVE
-2026-12-28T17:23:10Z–17:26:50Z. Verified coverage-dependent joint copying over K(d)/K(2d) mask mixtures in report/model/C++/checks; sampling-LD separation via signed/unsigned RMS and deterministic compressed/uncompressed baselines with the conservative claim withdrawn; product-manifold phase fixed point with honest residuals and scenario-specific delta decomposition; Lean `abs_pairFocalDrift_le` plus finite-state stationary-expectation averaging theorem with accurate non-binding-benchmark scope. Non-blocking notes: clean-checkout evidence pending regeneration (done after review), `sampling_rms_cov` definition and uncompressed linkage wording clarified in report, actual-M spot run optional future work.
-
-Raw transcripts: `adversarial_review_round1_raw.md`, `adversarial_review_round2_raw.md`, `adversarial_review_round3_raw.md`.
+Raw transcripts: `adversarial_review_round1_raw.md`, `adversarial_review_round2_raw.md`, `adversarial_review_round3_raw.md`, `adversarial_review_round4_raw.md`.

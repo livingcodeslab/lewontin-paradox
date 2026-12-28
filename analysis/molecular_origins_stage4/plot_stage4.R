@@ -57,13 +57,13 @@ fig1 <- (pA | pB) / (pC | pD) + plot_layout(guides="collect") &
         legend.text=element_text(size=7), legend.key.size=unit(3,"mm"))
 save_fig(fig1, "analysis/molecular_origins_stage4/figures/fig_stage4_predictions.pdf", width_mm=180, height_mm=225)
 
-pE <- ggplot(mp, aes(Nc, mismatch_density, colour=scenario_lab, linetype=scenario_lab)) +
+pE <- ggplot(mp, aes(Nc, mismatch_density_covered, colour=scenario_lab, linetype=scenario_lab)) +
   geom_line(linewidth=0.7, show.legend=TRUE) + scale_x_log10(labels=fmt_nc) + scale_y_log10(labels=fmt_y) +
   scale_colour_manual(values=scen_cols, breaks=unname(scen_labels)) +
   scale_linetype_manual(values=scen_ltypes, breaks=unname(scen_labels)) +
   guides(colour=guide_legend(order=1, nrow=2), linetype="none") +
-  labs(x=expression(N[c]), y="Expected W/S mismatches per pair", colour=NULL, linetype=NULL) +
-  ggtitle("A  Mismatch availability", subtitle="Self-consistent diversity-dependent mismatch density") +
+  labs(x=expression(N[c]), y="Covered W/S mismatches per pair", colour=NULL, linetype=NULL) +
+  ggtitle("A  Covered mismatch availability", subtitle="Event-weighted covered mismatches; all-site mismatch reported separately") +
   theme_lewontin()
 pF <- ggplot(mp, aes(Nc, mean_phase_corr, colour=scenario_lab, linetype=scenario_lab)) +
   geom_hline(yintercept=0, colour="grey45", linewidth=0.3) +
@@ -120,7 +120,7 @@ pJ <- ggplot(sg, aes(d_bp, 100*suppression_vs_exact_unlinked, colour=scenario_la
   scale_x_continuous(trans="pseudo_log", breaks=c(1,20,2000)) +
   scale_colour_manual(values=c("Multi-site"="#3288BD","Phase-independent"="#984EA3")) +
   labs(x="Neighbour separation d (bp)", y="Suppression vs exact unlinked (%)", colour=NULL) +
-  ggtitle("B  Recombination/distance sensitivity (Nc = 1e9)", subtitle="Coverage weights and tract r_eff both vary with d; MC ±1 SE") +
+  ggtitle("B  Recombination/distance sensitivity (Nc = 1e9)", subtitle="Coverage weights and physical r_phys both vary with d; MC ±1 SE") +
   theme_lewontin() + theme(legend.position="bottom")
 cw_long <- bind_rows(
   data.frame(d=cw$d_bp, class="Neither flank covered", prob=cw$w0_k2),

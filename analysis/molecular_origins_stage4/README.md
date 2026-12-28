@@ -1,61 +1,71 @@
-# Stage 4 molecular-origins analysis: coverage-dependent collective tract transmission
+# Stage 4 molecular-origins analysis: exact coverage-dependent collective tract transmission
 
 Stage 4 on `research/plateau-dialectic-2026-12` from audited Stage 3 baseline
 `2497408`. Minimal tract-level model: four-nucleotide focal site plus two
 flanking W/S neighbour polymorphisms (16 states; single-neighbour 8;
-focal-only 4), bounded microscopic coverage-dependent joint copying with fixed
+focal-only 4), exact microscopic coverage-dependent joint copying with fixed
 event budget `U=7.87e-6`, `delta=0.178`, focal JC mutation, neighbour flips
-`2mu/3`, corrected tract mixture and interval-break recombination;
+`2mu/3`, physical recombination `r_phys(d)` and interval-break mixture;
 `Ne=0.1Nc`, `M=0.2Nc`.
 
-**Coverage-dependent joint copying.** Conditional on focal coverage, both
-flanks at `-d,+d` are covered with probability `wB=K(2d)`; exactly one flank
-with probability `wL=wR=K(d)-K(2d)`; focal only with
-`w0=1-2K(d)+K(2d)`.  Within each covered mask `C`, recipient covered alleles
-are replaced by donor covered alleles with probability
-`1/2+delta*sgn(S_C(a)-S_C(r))`; uncovered recipient alleles remain.  The
-drift numerator `D_C` and coverage mixture are implemented identically in
-C++ and Python.  At d=1 `wB=0.905843`; d=20 `wB=0.245724`; d=2000
-`wB=0.000736817`.
+**Coverage-dependent joint copying.** Conditional on focal coverage and mask
+`C` (`none/left/right/both`), weights are `w0=1-2K(d)+K(2d)`,
+`wL=wR=K(d)-K(2d)`, `wB=K(2d)` for kmax=2 and `(1-K(d),K(d))` for kmax=1.
+An ordered donor/recipient pair replaces recipient covered alleles by donor
+covered alleles with probability `q_C(a,r)=1/2+delta*sgn(S_C(a)-S_C(r))`,
+otherwise the recipient is unchanged. The expected event map
+`M_C(h)=sum_{a,r} p_a p_r[q_C(a,r)1_{c=h}+(1-q_C(a,r))1_{r=h}]` retains both
+the unbiased half replacement flux and directional flux, is nonnegative for
+`0<=delta<=1/2` and sums to one; the one-generation map is
+`g=(1-u)p+u sum_C w_C M_C(p)` with no frequency clipping. The first-order
+generator copy term is `u*(sum_C w_C M_C(p)-p)`. At d=1 `K(2d)=0.905843`,
+d=20 `0.245724`, d=2000 `0.000736817`.
+
+Recombination uses the **physical crossover probability** `r_phys(d)` only
+with explicit coverage masks encoding tract uncoupling, avoiding double
+counting the Stage 3 tract-mixture uncoupling term; interval-break mixture is
+exploratory. All-site mismatch (`H_focal+H_n1+H_n2`) and event-weighted
+covered mismatch (`H_focal+cov1*H_n1+cov2*H_n2`) are reported separately.
+Empirical calibration inputs (MU, tract f/m, U, delta, r_bp) are distinguished
+from exploratory collective-rule/projection/recombination/control choices in
+`stage4_design.json` and the report; quantitative collective predictions are
+model-relative exploratory consequences.
 
 Seven primary scenarios: `neutral`, `neutral_linkage_off`, `unlinked_biased`
-(focal-only; not a retained-neighbour linkage-off limit), `single_neighbor`,
+(focal-only; not retained-neighbour linkage-off), `single_neighbor`,
 `multi_site`, `phase_independent` (post-sampling product projection;
 exploratory control, not linkage-off), and `linkage_off` (both neighbours
 retained in mutation and coverage-dependent copying; compressed-M_sim
-`r_sim=0.5`, no post-sampling projection; compressed ratio not claimed as a
-conservative actual-M sampling-LD estimate).
+`r_sim=0.5`, no post-sampling projection; not claimed conservative actual-M
+sampling LD).
 
-- `model.py` — coverage weights, coverage-mixture copying drift `D_C` and
-  phase decomposition using focal-neighbour independent baseline `p0=x_b q_y`,
-  `Q_k` neighbour-count distribution and phase-dependent `phi0`; fair-phase
-  factor `G_k(H)`; universal `Q_co` bound/target-specific thresholds; exact
-  first-order generator and product-manifold deterministic fixed points;
-  deterministic one-generation map fixed points; Stage 2 exact baselines.
+- `model.py` — coverage weights, exact event maps `M_C`, coverage drift
+  `g=(1-u)p+u sum w M`, phase decomposition with `p0=x_b q_y`, fair-phase
+  factor `G_k`, universal Q bound/target-specific thresholds, exact generator
+  and product-manifold deterministic fixed points, deterministic map fixed
+  points, Stage 2 exact baselines.
 - `wf_mc4.cpp`, `simulate.py` — rescaled 16/8/4-state WF primary simulations
-  (R=128, 37 `Nc`, seven scenarios; explicit coverage weights; GSL binomial;
-  splitmix seeds; fully time-weighted monomorphic waiting intervals; bounded
-  Cauchy–Schwarz phase correlation; signed and unsigned phase covariance
-  moments; raw replicate output).
+  (R=128, 37 Nc, seven scenarios; exact coverage event map, unbiased half flux,
+  no clipping; GSL binomial; splitmix seeds; time-weighted monomorphic
+  intervals; bounded Cauchy–Schwarz phase correlation; signed and unsigned
+  phase covariance moments; all-site and covered mismatch; raw replicates).
 - `simulate_extras4.py` — half-rate convergence (35 comparisons), duration
-  (five linked scenarios at `Nc=1e9`) and distance/recombination sensitivity
-  (`d=1,20,2000 bp`; coverage weights and r_eff both vary).
-- `run.py` — component control-variate spline calibration to exact Stage 2
-  unlinked baseline, joint replicate bootstrap (H,Q resampled together; total
-  and elasticity recomputed per draw), coverage weights table, predictions,
-  mismatch/phase tables, suppression budget, benchmark-only versus conditional
-  anchor-profile thresholds, deterministic limits, uncompressed deterministic
-  phase table and sampling-LD separation (`stage4_sampling_ld.tsv`).
-- `checks.py` — independent coverage-mixture ordered-pair implementation,
-  exact small-population chains (including coverage-dependent copying,
-  linkage-off and neutral linkage-off), microscopic/coverage drift bounds,
-  coverage-mixture phase decomposition, product-manifold and exact-generator
-  residual checks, BDF independent generator integration, sampling-LD
-  assertions, threshold/budget assertions, convergence/duration/recombination,
-  seed audit.
-- `plot_stage4.R`, `figures/` — three figures: diversity and elasticity;
-  mismatch/phase/budget; site-density extension, distance/recombination
-  sensitivity and coverage-class weights.
+  (five linked scenarios at Nc=1e9) and distance/recombination sensitivity
+  (d=1,20,2000 bp; coverage weights and r_phys vary together) with both mismatch
+  statistics.
+- `run.py` — component control-variate spline calibration, joint replicate
+  bootstrap (H,Q together; total/elasticity per draw), coverage weights table,
+  predictions, mismatch/phase tables, suppression budget, benchmark-only vs
+  conditional anchor-profile thresholds, exact generator and uncompressed
+  deterministic tables, sampling-LD separation (`stage4_sampling_ld.tsv`).
+- `checks.py` — independent ordered-pair event-map implementation, exact small
+  chains with correct CLI (including coverage weights), coverage-event
+  conservation/nonnegativity/A00-G11/full-mask checks, phase decomposition and
+  product-manifold checks, bounds/threshold/budget assertions, sampling-LD
+  assertions, convergence/duration/recombination, seed audit.
+- `plot_stage4.R`, `figures/` — three figures: diversity/elasticity;
+  covered mismatch/phase/budget; site-density, distance/recombination and
+  coverage-class weights.
 - `stage4_design.json`, `stage4_metrics.json`, `stage4_validation.json`,
   `stage4_simulation_manifest.json`, `clean_checkout_evidence.json`,
   `lean_build_evidence.json`.
@@ -65,7 +75,7 @@ Run all from repository root:
 bash analysis/molecular_origins_stage4/reproduce_all.sh
 ```
 Benchmarks `pi_total<=0.01643` and total elasticity in `[0,0.1]` are diagnostic
-thresholds, not empirical confidence bounds. The 6.36–6.51× event-rate values
-apply only to the explicitly defined auxiliary control-anchored profile; the
-benchmark-only necessary event-rate threshold is `8.74e-8` at `delta_max=1/2`
-(`0.0111x U`) and the universal bound alone does not exclude rescue.
+thresholds. The 6.36–6.51× event-rate values apply only to the auxiliary
+control-anchored profile; the benchmark-only threshold is `8.74e-8`
+(`0.0111x U` at delta_max=1/2), and the universal bound alone does not rule out
+the level benchmark or exclude rescue.

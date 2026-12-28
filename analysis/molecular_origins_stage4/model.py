@@ -2,17 +2,22 @@
 """Stage 4 collective tract model and analytic bounds.
 
 Minimal tract: four-nucleotide focal site + kmax=0,1,2 neighboring W/S sites
-(flanking left/right for kmax=2).  State h=(b,y1,...,yk), score S=F_b+sum y_j
-where F_b=I(b in {G,C}).  Copying/transmission event mixture: with probability
-u per reproduction an ordered homologue pair (a,b) is drawn and a is copied with
-probability 1/2 + delta*sgn(S_a-S_b); expected frequency drift is
-    g_h = 2*u*delta*p_h*phi_{S_h},
-    phi_s = P(S<s) - P(S>s).
-This is exact for the pairwise biased-event mixture.  Mutation: focal JC
-(mu/3 to each other base); neighbor symmetric W/S flip a=2mu/3.  Recombination:
-interval break probability r_eff(d) from the corrected Stage 1/3 tract mixture;
-for kmax=2 left/right breaks independently mix to product marginals across the
-broken interval (no double counting of tract saturation).
+(flanking left/right for kmax=2).  State h=(b,y1,...,yk), covered-mask score
+S_C=F_b+sum_{j in C} y_j where F_b=I(b in {G,C}).  Conditional on focal
+coverage, masks C have weights w0,wL,wR,wB from K(d),K(2d).  In a tract event an
+ordered donor/recipient pair (a,r) replaces recipient covered alleles by donor
+covered alleles with probability q_C(a,r)=1/2+delta*sgn(S_C(a)-S_C(r)); otherwise
+the recipient is unchanged.  The expected event map M_C includes BOTH the
+unbiased 1/2 replacement flux and the directional term (the unbiased term does
+not cancel for partial coverage); the one-generation map is
+    g = (1-u) p + u * sum_C w_C M_C(p),
+which is nonnegative for delta<=1/2 without clipping, and the first-order
+generator copy term is u*(sum_C w_C M_C(p)-p).  Mutation: focal JC (mu/3 to
+each other base); neighbor symmetric W/S flip a=2mu/3.  Recombination uses the
+physical crossover probability r_phys(d) only: explicit coverage masks encode
+tract uncoupling, avoiding double counting of the Stage 3 tract-mixture
+uncoupling term; interval breaks mix to product marginals across broken
+intervals.
 
 Calibration fixed to Stage 3: MU=4.608702686559481e-9, U=7.87e-6,
 DELTA=0.178, S0=2*U*DELTA=2.80172e-6, Ne=0.1Nc, M=0.2Nc, default d=1 bp.
@@ -43,6 +48,8 @@ def r_physical(d, r_bp=R_BP_DEFAULT):
 
 
 def r_effective(d, r_bp=R_BP_DEFAULT, u=U):
+    """Stage 3 tract-mixture recombination/uncoupling (retained for reference only;
+    Stage 4 coverage model uses r_physical to avoid double counting)."""
     return s3.r_effective(d, r_bp, u)
 
 
@@ -74,87 +81,6 @@ def coverage_weights(d=D_DEFAULT, kmax=2):
     ws = [max(0.0, w0), max(0.0, w1), max(0.0, w1), max(0.0, k2)]
     z = sum(ws)
     return [u / z for u in ws]
-
-
-def copy_drift_mask(freqs, kmax, cmask):
-    """Exact haplotype drift numerator D_C for a fixed covered-neighbour mask.
-
-    cmask marks which neighbour bits (0..kmax-1) are included in the tract.
-    With probabilities p_h and pairwise signed score comparison over covered
-    sites, recipient haplotype h has covered alleles replaced by donor covered
-    alleles.  The drift of focal base b is bounded by 2u*delta_max*x_b and the
-    full-coverage mask reduces to 2*p_h*phi(S_h).
-    """
-    kmax = int(kmax); NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
-    f = np.asarray(freqs, float).reshape(-1)
-    cmask = int(cmask) & (NB - 1); umask = (NB - 1) ^ cmask
-    Xcov = np.zeros(K); cond = np.zeros((NB, ns))
-    for b in range(4):
-        Fb = 1 if b >= 2 else 0
-        for m in range(NB):
-            h = b * NB + m; pr = f[h]
-            ukey = b * NB + (m & cmask); v = m & umask
-            sc = Fb + bin(m & cmask).count("1")
-            Xcov[ukey] += pr; cond[v, sc] += pr
-    tot = cond.sum(axis=0)
-    phi = np.array([tot[:s].sum() - tot[s + 1:].sum() for s in range(ns)])
-    D = np.zeros(K)
-    for b in range(4):
-        Fb = 1 if b >= 2 else 0
-        for m in range(NB):
-            h = b * NB + m; pr = f[h]
-            ukey = b * NB + (m & cmask); v = m & umask
-            sc = Fb + bin(m & cmask).count("1")
-            Q = 0.0
-            for s0 in range(ns):
-                if sc > s0: Q += cond[v, s0]
-                elif sc < s0: Q -= cond[v, s0]
-            D[h] = Xcov[ukey] * Q + pr * phi[sc]
-    return D
-
-
-def coverage_copy_drift(freqs, kmax, weights=None, d=D_DEFAULT):
-    """Coverage-mixture haplotype drift numerator sum_C w_C D_C(f)."""
-    kmax = int(kmax)
-    if weights is None:
-        weights = coverage_weights(d, kmax)
-    NB = 1 << kmax
-    f = np.asarray(freqs, float).reshape(-1)
-    out = np.zeros_like(f)
-    for cmask in range(NB):
-        if cmask < len(weights) and weights[cmask] != 0.0:
-            out += float(weights[cmask]) * copy_drift_mask(f, kmax, cmask)
-    return out
-
-
-def phase_decomposition(freqs, kmax, u=U, delta=DELTA, weights=None, d=D_DEFAULT):
-    """Exact coverage-mixture copying drift and focal-neighbour baseline split.
-
-    Actual B_b = u*delta*(coverage_copy_drift(f) summed over neighbour masks).
-    The focal-neighbour independent baseline keeps focal marginal x_b and
-    joint neighbour marginal q_y: p0_{b,y}=x_b*q_y; B_ind is the same coverage
-    mixture evaluated at p0.  Equivalently, for the fully covered mask this is
-    2u*delta*x_b*sum_k Q_k*phi0_{F_b+k} with Q_k the neighbour-count marginal
-    and phi0 evaluated from the phase-independent baseline (phi itself depends
-    on phase).  B_assoc = B - B_ind has no universal sign.
-    """
-    kmax = int(kmax); NB = 1 << kmax
-    if weights is None: weights = coverage_weights(d, kmax)
-    f = np.asarray(freqs, float).reshape(-1); s = f.sum()
-    if s <= 0: raise ValueError("nonpositive total mass")
-    f = f / s
-    arr = f.reshape(4, NB); xb = arr.sum(axis=1); qmask = arr.sum(axis=0)
-    D = coverage_copy_drift(f, kmax, weights)
-    B = (u * delta * D).reshape(4, NB).sum(axis=1)
-    p0 = np.array([xb[b] * qmask[m] for b in range(4) for m in range(NB)])
-    D0 = coverage_copy_drift(p0, kmax, weights)
-    B_ind = (u * delta * D0).reshape(4, NB).sum(axis=1)
-    B_assoc = B - B_ind
-    Qk = np.zeros(kmax + 1)
-    for m in range(NB): Qk[bin(m).count("1")] += qmask[m]
-    return dict(xb=xb, qmask=qmask, Qk=Qk, weights=np.asarray(weights, float),
-                D=D, D0=D0, B=B, B_ind=B_ind, B_assoc=B_assoc,
-                sum_B=float(B.sum()), identity_residual=float(np.max(np.abs(B - (B_ind + B_assoc)))))
 
 
 def stage2_baseline(kind, Nc):
@@ -234,7 +160,6 @@ def phase_factor_all_mismatch(k):
         return _m.comb(k, k // 2) / (2 ** k)
     return _m.comb(k, (k + 1) // 2) / (2 ** k)
 
-
 def project_product(freqs, kmax):
     """Project haplotype frequencies to focal x independent neighbour marginals."""
     kmax = int(kmax); NB = 1 << kmax
@@ -252,6 +177,91 @@ def project_product(freqs, kmax):
     return out.reshape(-1)
 
 
+def copy_event_mask(freqs, kmax, cmask, delta=DELTA):
+    """Exact expected haplotype distribution after one covered-mask copy event.
+
+    Ordered donor/recipient pair (a,r) replaces recipient covered alleles with
+    donor covered alleles with probability q(a,r)=1/2+delta*sgn(S_C(a)-S_C(r));
+    otherwise the recipient is unchanged.  This includes BOTH the unbiased
+    1/2 replacement flux and the directional term (the unbiased term does not
+    cancel for partial coverage).  M_C(h) = sum_{a,r} p_a p_r
+    [q(a,r) 1_{c=h} + (1-q(a,r)) 1_{r=h}], evaluated in O(K) grouped form and
+    nonnegative for 0<=delta<=1/2, sum_h M_C(h)=1.
+    """
+    kmax = int(kmax); NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
+    f = np.asarray(freqs, float).reshape(-1); f = f / f.sum()
+    cmask = int(cmask) & (NB - 1); umask = (NB - 1) ^ cmask
+    Xcov = np.zeros(K); cond = np.zeros((NB, ns))
+    for b in range(4):
+        Fb = 1 if b >= 2 else 0
+        for m in range(NB):
+            h = b * NB + m; pr = f[h]
+            ukey = b * NB + (m & cmask); v = m & umask
+            sc = Fb + bin(m & cmask).count("1")
+            Xcov[ukey] += pr; cond[v, sc] += pr
+    Xunc = cond.sum(axis=1)
+    tot = cond.sum(axis=0)
+    phi = np.array([tot[:s].sum() - tot[s + 1:].sum() for s in range(ns)])
+    M = np.zeros(K)
+    for b in range(4):
+        Fb = 1 if b >= 2 else 0
+        for m in range(NB):
+            h = b * NB + m; pr = f[h]
+            ukey = b * NB + (m & cmask); v = m & umask
+            sc = Fb + bin(m & cmask).count("1")
+            Q = 0.0
+            for s0 in range(ns):
+                if sc > s0: Q += cond[v, s0]
+                elif sc < s0: Q -= cond[v, s0]
+            gain = Xcov[ukey] * (0.5 * Xunc[v] + delta * Q)
+            retain = pr * (0.5 + delta * phi[sc])
+            M[h] = gain + retain
+    return M
+
+
+def coverage_copy_event(freqs, kmax, weights=None, d=D_DEFAULT, delta=DELTA):
+    """Coverage-mixture expected haplotype distribution after one copy event."""
+    kmax = int(kmax)
+    if weights is None: weights = coverage_weights(d, kmax)
+    NB = 1 << kmax
+    f = np.asarray(freqs, float).reshape(-1)
+    out = np.zeros_like(f)
+    for cmask in range(NB):
+        if cmask < len(weights) and weights[cmask] != 0.0:
+            out += float(weights[cmask]) * copy_event_mask(f, kmax, cmask, delta=delta)
+    return out
+
+
+def phase_decomposition(freqs, kmax, u=U, delta=DELTA, weights=None, d=D_DEFAULT):
+    """Exact coverage-mixture copying drift and focal-neighbour baseline split.
+
+    Actual focal drift B_b=u*[sum_C w_C M_C(f)] focal marginal minus x_b,
+    using the full microscopic event map including the unbiased half flux.
+    Baseline p0_{b,y}=x_b*q_y keeps focal and joint neighbour marginals;
+    B_ind uses the same event map at p0.  For fully covered mask this reduces to
+    2u*delta*x_b*sum_k Q_k*phi0_{F_b+k} with Q_k the neighbour-count marginal
+    and phi0 evaluated from the phase-independent baseline (phi itself depends
+    on phase).  B_assoc=B-B_ind has no universal sign.
+    """
+    kmax = int(kmax); NB = 1 << kmax
+    if weights is None: weights = coverage_weights(d, kmax)
+    f = np.asarray(freqs, float).reshape(-1); sf = f.sum()
+    if sf <= 0: raise ValueError("nonpositive total mass")
+    f = f / sf
+    arr = f.reshape(4, NB); xb = arr.sum(axis=1); qmask = arr.sum(axis=0)
+    ev = coverage_copy_event(f, kmax, weights, delta=delta)
+    B = u * (ev.reshape(4, NB).sum(axis=1) - xb)
+    p0 = np.array([xb[b] * qmask[m] for b in range(4) for m in range(NB)])
+    ev0 = coverage_copy_event(p0, kmax, weights, delta=delta)
+    B_ind = u * (ev0.reshape(4, NB).sum(axis=1) - xb)
+    B_assoc = B - B_ind
+    Qk = np.zeros(kmax + 1)
+    for m in range(NB): Qk[bin(m).count("1")] += qmask[m]
+    return dict(xb=xb, qmask=qmask, Qk=Qk, weights=np.asarray(weights, float),
+                event=ev, event0=ev0, B=B, B_ind=B_ind, B_assoc=B_assoc,
+                sum_B=float(B.sum()), identity_residual=float(np.max(np.abs(B - (B_ind + B_assoc)))))
+
+
 def generator_operator(freqs, kmax, mu=MU, u=U, delta=DELTA, r=0.0, weights=None, d=D_DEFAULT):
     """First-order diffusion-limit generator L f with coverage-dependent copying.
 
@@ -263,7 +273,7 @@ def generator_operator(freqs, kmax, mu=MU, u=U, delta=DELTA, r=0.0, weights=None
     if weights is None: weights = coverage_weights(d, kmax)
     f = np.asarray(freqs, float).reshape(-1)
     arr = f.reshape(4, NB)
-    out = u * delta * coverage_copy_drift(f, kmax, weights)
+    out = u * (coverage_copy_event(f, kmax, weights, delta=delta) - f)
     o = out.reshape(4, NB)
     for m in range(NB):
         col = arr[:, m].sum()
@@ -304,9 +314,11 @@ def map_step_cov(freqs, kmax, mu=MU, u=U, delta=DELTA, r=0.0, weights=None,
     kmax = int(kmax); NB = 1 << kmax; K = 4 * NB
     if weights is None: weights = coverage_weights(d, kmax)
     f = np.asarray(freqs, float).reshape(-1); arr = f.reshape(4, NB)
-    D = coverage_copy_drift(f, kmax, weights)
-    g = np.maximum(f + u * delta * D, 0.0)
-    sg = g.sum(); g = g / sg if sg > 0 else np.ones(K) / K
+    ev = coverage_copy_event(f, kmax, weights, delta=delta)
+    g = (1.0 - u) * f + u * ev
+    if float(np.min(g)) < -1e-13:
+        raise RuntimeError(f"negative copy-event frequency {np.min(g)}")
+    sg = g.sum(); g = g / sg
     ga = g.reshape(4, NB); g2 = np.zeros(K)
     c4 = 1.0 - 4.0 * mu / 3.0; mm = mu / 3.0
     for m in range(NB):
@@ -349,7 +361,8 @@ def map_step_cov(freqs, kmax, mu=MU, u=U, delta=DELTA, r=0.0, weights=None,
             for y1 in range(2):
                 for y2 in range(2):
                     out[b * NB + (y1 | (y2 << 1))] += r * r * xb[b] * (q1 if y1 else 1 - q1) * (q2 if y2 else 1 - q2)
-    out = np.maximum(out, 0.0)
+    if float(np.min(out)) < -1e-13:
+        raise RuntimeError(f"negative map frequency {np.min(out)}")
     if phase_project:
         out = project_product(out, kmax)
     return out / out.sum()
@@ -385,15 +398,17 @@ def deterministic_generator_fixed_point(kmax, mu=MU, u=U, delta=DELTA, r=None,
                                         phase_project=False, weights=None, d=D_DEFAULT):
     """Solve the exact first-order generator stationary state.
 
-    For phase_project=False solves full L(f)=0 with nonzero default r_eff.
-    For phase_project=True solves the projected marginal dynamics on the product
-    manifold f_prod(x,q)=x_b*prod_j Bern(q_j) by finding x,q where the focal
-    and neighbour marginal components of L(f_prod) vanish; this avoids applying
-    the nonlinear product projection to a drift vector.
+    For phase_project=False solves full L(f)=0 with nonzero default physical
+    recombination r_phys, while explicit coverage masks account for tract
+    uncoupling without double counting.  For phase_project=True solves the
+    projected marginal dynamics on the product manifold
+    f_prod(x,q)=x_b*prod_j Bern(q_j) by finding x,q where focal and neighbour
+    marginal components of L(f_prod) vanish; this avoids applying the nonlinear
+    product projection to a drift vector.
     """
     from scipy.optimize import root
     kmax = int(kmax); NB = 1 << kmax; K = 4 * NB
-    if r is None: r = r_effective(D_DEFAULT, R_BP_DEFAULT)
+    if r is None: r = r_physical(D_DEFAULT, R_BP_DEFAULT)
     r = float(r)
     if weights is None: weights = coverage_weights(d, kmax)
     if phase_project:

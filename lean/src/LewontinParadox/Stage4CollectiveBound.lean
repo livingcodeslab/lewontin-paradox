@@ -12,12 +12,13 @@ moment balance
   Q_co * (1/M + 8*mu/3) = 2*mu/3 + C_Q
 to obtain the universal lower bound and target-specific necessary thresholds.
 The bound is independent of the number and nature of neighbouring sites and
-of phase coherence.  A second theorem averages the pointwise moment balance
-and pointwise copying bound over a finite stationary distribution (sum of
-probability weights equal to one), so Q on the left is the stationary
-expectation E[Q_co], not an arbitrary single frequency vector.  The pointwise
-diffusion generator moment identity itself is stated as a hypothesis; the
-module does not formalize the full multi-locus diffusion or numerical
+of phase coherence.  A second theorem states the pointwise generator application as
+LQ = 2mu/3 - (1/M+8mu/3)Q + C (NOT a pointwise zero balance; monomorphic
+states have Q=C=0 but LQ=2mu/3>0), imposes stationary expectation
+sum pi LQ = 0 and sum pi = 1, averages the identity to obtain the expected
+moment balance, and then applies the pointwise copying bound to E[Q_co].
+The pointwise diffusion generator identity itself is stated as a hypothesis;
+the module does not formalize the full multi-locus diffusion or numerical
 simulation.  The result is necessary only, not sufficient, does not cover
 direct within-class transmission discrimination, and the benchmark-only
 threshold obtained from it is non-binding.
@@ -460,42 +461,49 @@ theorem necessary_event_rate_at_max_bias {Y : Type*} [Fintype Y]
   have hmul : u * δ ≤ u * (1 / 2) := mul_le_mul_of_nonneg_left hdeltaCap hu
   linarith
 
-/-- Finite-state stationary expectation of `Q_co` and `C_Q` when the
-pointwise generator balance and pointwise copying-drift bound hold.  The
-stationary moment balance is obtained by averaging the pointwise balance over
-the stationary distribution (`∑ π = 1`), not by assuming the balance holds at
-one arbitrary frequency vector; `Q` here is the stationary expectation of the
-GC-conserving component. -/
+/-- Finite-state stationary expectation of `Q_co` and `C_Q`.  The pointwise
+generator application is `LQ = 2mu/3 - (1/M + 8mu/3) Q + C` (not a pointwise
+zero balance; e.g. at a monomorphic state Q=C=0 but LQ=2mu/3>0).  Stationarity
+gives `sum omega, pi omega * LQ omega = 0`; averaging the pointwise generator
+identity over the finite stationary distribution (`sum pi=1`) yields the
+expected moment balance `E[Q]*(1/M+8mu/3) = 2mu/3 + E[C]`, and the pointwise
+copying-drift bound then yields the lower bound on `E[Q]`. -/
 theorem stationary_expectation_q_lower_bound {Ω : Type*} [Fintype Ω]
-    (π Q C : Ω → ℝ) {M u δ mu : ℝ}
+    (π Q C LQ : Ω → ℝ) {M u δ mu : ℝ}
     (hM : 0 < M) (hmu : 0 < mu) (hu : 0 ≤ u) (hδ : 0 ≤ δ)
     (hπ0 : ∀ ω, 0 ≤ π ω) (hπ1 : ∑ ω, π ω = 1)
     (hQ0 : ∀ ω, 0 ≤ Q ω)
-    (hbalance : ∀ ω, Q ω * (1 / M + 8 * mu / 3) = 2 * mu / 3 + C ω)
+    (hgenerator : ∀ ω, LQ ω = 2 * mu / 3 - (1 / M + 8 * mu / 3) * Q ω + C ω)
+    (hstationary : ∑ ω, π ω * LQ ω = 0)
     (hbound : ∀ ω, -4 * u * δ * Q ω ≤ C ω) :
     (2 * mu / 3) / (1 / M + 8 * mu / 3 + 4 * u * δ) ≤ ∑ ω, π ω * Q ω := by
   classical
   let EQ : ℝ := ∑ ω, π ω * Q ω
   let EC : ℝ := ∑ ω, π ω * C ω
+  let A : ℝ := 1 / M + 8 * mu / 3
   have hEQ_nonneg : 0 ≤ EQ := by
     refine Finset.sum_nonneg (fun ω _ => mul_nonneg (hπ0 ω) (hQ0 ω))
-  have hstep : (∑ ω, π ω * (2 * mu / 3)) = (2 * mu / 3) * (∑ ω, π ω) := by
+  have hconst : (∑ ω, π ω * (2 * mu / 3)) = (2 * mu / 3) * (∑ ω, π ω) := by
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl (fun ω _ => by ring)
-  have hbal_sum : EQ * (1 / M + 8 * mu / 3) = 2 * mu / 3 + EC := by
+  have hQsum : (∑ ω, π ω * (A * Q ω)) = A * EQ := by
+    unfold EQ A
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun ω _ => ?_); ring
+  have hgen_sum : ∑ ω, π ω * LQ ω = 2 * mu / 3 - A * EQ + EC := by
     calc
-      EQ * (1 / M + 8 * mu / 3)
-          = ∑ ω, π ω * (Q ω * (1 / M + 8 * mu / 3)) := by
-              unfold EQ
-              rw [Finset.sum_mul]
-              refine Finset.sum_congr rfl (fun ω _ => ?_); ring
-      _ = ∑ ω, (π ω * (2 * mu / 3) + π ω * C ω) := by
+      ∑ ω, π ω * LQ ω
+          = ∑ ω, (π ω * (2 * mu / 3) - π ω * (A * Q ω) + π ω * C ω) := by
               refine Finset.sum_congr rfl (fun ω _ => ?_)
-              rw [hbalance ω]; ring
-      _ = (∑ ω, π ω * (2 * mu / 3)) + EC := by
-              rw [Finset.sum_add_distrib]
-      _ = (2 * mu / 3) * (∑ ω, π ω) + EC := by rw [hstep]
-      _ = 2 * mu / 3 + EC := by rw [hπ1]; ring
+              rw [hgenerator ω]; unfold A; ring
+      _ = (∑ ω, π ω * (2 * mu / 3)) - (∑ ω, π ω * (A * Q ω))
+            + ∑ ω, π ω * C ω := by
+              rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+      _ = 2 * mu / 3 - A * EQ + EC := by
+              rw [hconst, hQsum, hπ1]; ring
+  have hbal_sum : EQ * A = 2 * mu / 3 + EC := by
+    rw [hstationary] at hgen_sum
+    linarith
   have hbound_sum : -4 * u * δ * EQ ≤ EC := by
     have hle : ∑ ω, (-4 * u * δ) * (π ω * Q ω) ≤ ∑ ω, π ω * C ω := by
       refine Finset.sum_le_sum (fun ω _ => ?_)
@@ -506,13 +514,13 @@ theorem stationary_expectation_q_lower_bound {Ω : Type*} [Fintype Ω]
       -4 * u * δ * EQ = ∑ ω, (-4 * u * δ) * (π ω * Q ω) := by
           unfold EQ; rw [Finset.mul_sum]
       _ ≤ EC := hle
-  have hden : 0 < 1 / M + 8 * mu / 3 + 4 * u * δ := by positivity
-  have hmain : (2 * mu / 3) / (1 / M + 8 * mu / 3 + 4 * u * δ) ≤ EQ := by
+  have hden : 0 < A + 4 * u * δ := by
+    unfold A; positivity
+  have hmain : (2 * mu / 3) / (A + 4 * u * δ) ≤ EQ := by
     rw [div_le_iff₀ hden]
-    have hprod : EQ * (1 / M + 8 * mu / 3 + 4 * u * δ)
-        = EQ * (1 / M + 8 * mu / 3) + 4 * u * δ * EQ := by ring
+    have hprod : EQ * (A + 4 * u * δ) = EQ * A + 4 * u * δ * EQ := by ring
     nlinarith [hbal_sum, hbound_sum, hprod]
-  simpa [EQ] using hmain
+  simpa [EQ, A] using hmain
 
 /-- Under independent fair phase with neighbour mismatch probability `H`, two
 neighbours give the marginal focal bias attenuation `G_2(H)=1-H+H^2/2`. -/

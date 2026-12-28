@@ -237,7 +237,7 @@ def main():
                     beta_pi_total_lo=float(c["bT_lo"][i]), beta_pi_total_hi=float(c["bT_hi"][i]))
             row = dict(scenario=sc, Nc=float(Nc), M_actual=float(simr.M_actual), M_sim=float(simr.M_sim),
                 mu_sim=float(simr.mu_sim), u_sim=float(simr.u_sim), delta=float(simr.delta),
-                r_eff=float(simr.r_eff), r_sim=float(simr.r_sim), r_mode=str(simr.r_mode), Tgen=float(simr.Tgen),
+                r_phys=float(simr.r_phys), r_sim=float(simr.r_sim), r_mode=str(simr.r_mode), Tgen=float(simr.Tgen),
                 w0=float(simr.w0), wL=float(simr.wL), wR=float(simr.wR), wB=float(simr.wB),
                 stage2_neutral_pi_ch=float(pn["pi_ch"]), stage2_neutral_pi_co=float(pn["pi_co"]),
                 stage2_neutral_pi_total=float(pn["pi_total"]),
@@ -249,18 +249,25 @@ def main():
                 **base)
             row.update({col: float(simr[col]) for col in ["mean_total","mean_H","mean_Q","mean_mismatch",
                 "mean_absD","mean_D2","mean_phase_cov","mean_phase_corr","mean_neighbor_corr","mean_qn","mean_pS",
-                "mean_phase_cov2","mean_phase_corr2",
+                "mean_phase_cov2","mean_phase_corr2","mean_mismatch_covered",
                 "se_total","se_H","se_Q","se_mismatch","se_absD","se_D2","se_phase_cov","se_phase_corr",
-                "se_neighbor_corr","se_qn","se_pS","se_phase_cov2","se_phase_corr2"]})
+                "se_neighbor_corr","se_qn","se_pS","se_phase_cov2","se_phase_corr2","se_mismatch_covered"]})
             if sc in ("neutral", "neutral_linkage_off"):
-                row["mismatch_density"] = float(3.0 * pn["pi_ch"])
-                row["se_mismatch_density"] = 0.0
+                row["mismatch_density_all_sites"] = float(3.0 * pn["pi_ch"])
+                row["se_mismatch_density_all_sites"] = 0.0
+                kd1 = m.tract_kernel(float(simr.d_bp))
+                row["mismatch_density_covered"] = float(pn["pi_ch"] * (1.0 + 2.0 * kd1))
+                row["se_mismatch_density_covered"] = 0.0
             elif sc == "unlinked_biased":
-                row["mismatch_density"] = float(pu["pi_ch"])
-                row["se_mismatch_density"] = 0.0
+                row["mismatch_density_all_sites"] = float(pu["pi_ch"])
+                row["se_mismatch_density_all_sites"] = 0.0
+                row["mismatch_density_covered"] = float(pu["pi_ch"])
+                row["se_mismatch_density_covered"] = 0.0
             else:
-                row["mismatch_density"] = float(simr.mean_mismatch)
-                row["se_mismatch_density"] = float(simr.se_mismatch)
+                row["mismatch_density_all_sites"] = float(simr.mean_mismatch)
+                row["se_mismatch_density_all_sites"] = float(simr.se_mismatch)
+                row["mismatch_density_covered"] = float(simr.mean_mismatch_covered)
+                row["se_mismatch_density_covered"] = float(simr.se_mismatch_covered)
             row["suppression_total_unlinked"] = float(1.0 - row["pi_total"] / row["stage2_unlinked_pi_total"])
             row["suppression_total_neutral"] = float(1.0 - row["pi_total"] / row["stage2_neutral_pi_total"])
             if sc in LINED:
@@ -272,11 +279,12 @@ def main():
             rows.append(row)
     pred = pd.DataFrame(rows).sort_values(["Nc", "scenario"]).reset_index(drop=True)
     pred.to_csv(OUT / "stage4_predictions.tsv", sep="\t", index=False, float_format="%.12g")
-    mp = pred[["scenario","Nc","mismatch_density","se_mismatch_density","mean_absD","se_absD",
-               "mean_D2","se_D2","mean_phase_cov","se_phase_cov","mean_phase_corr","se_phase_corr",
-               "mean_phase_cov2","se_phase_cov2","mean_phase_corr2","se_phase_corr2",
-               "mean_neighbor_corr","se_neighbor_corr","mean_qn","se_qn","mean_pS","se_pS",
-               "w0","wL","wR","wB"]].copy()
+    mp = pred[["scenario","Nc","mismatch_density_all_sites","se_mismatch_density_all_sites",
+               "mismatch_density_covered","se_mismatch_density_covered",
+               "mean_absD","se_absD","mean_D2","se_D2","mean_phase_cov","se_phase_cov",
+               "mean_phase_corr","se_phase_corr","mean_phase_cov2","se_phase_cov2",
+               "mean_phase_corr2","se_phase_corr2","mean_neighbor_corr","se_neighbor_corr",
+               "mean_qn","se_qn","mean_pS","se_pS","w0","wL","wR","wB"]].copy()
     mp.to_csv(OUT / "stage4_mismatch_phase.tsv", sep="\t", index=False, float_format="%.12g")
 
     # Summary selected points
@@ -289,7 +297,8 @@ def main():
             srows.append(dict(scenario=sc, Nc=float(rr.Nc), pi_ch=float(rr.pi_ch), pi_co=float(rr.pi_co),
                 pi_total=float(rr.pi_total), beta_pi_total=float(rr.beta_pi_total),
                 suppression_total_unlinked=float(rr.suppression_total_unlinked),
-                mismatch_density=float(rr.mismatch_density),
+                mismatch_density_covered=float(rr.mismatch_density_covered),
+                mismatch_density_all_sites=float(rr.mismatch_density_all_sites),
                 mean_phase_corr=float(rr.mean_phase_corr), mean_absD=float(rr.mean_absD)))
     pd.DataFrame(srows).to_csv(OUT / "stage4_summary.tsv", sep="\t", index=False, float_format="%.12g")
 
@@ -409,7 +418,7 @@ def main():
     unit, _ = log_fd_derivative(NCS, np.zeros(len(NCS)), dln)
     assert np.allclose(unit, 1.0, atol=1e-11)
 
-    # Exact deterministic generator fixed points (nonzero default r_eff, coverage weights)
+    # Exact deterministic generator fixed points (nonzero default physical recombination, coverage weights)
     det_rows = []
     for label, kmax, proj, delta in (("neutral_k2",2,0,0.0), ("unlinked_biased",0,0,m.DELTA),
                                      ("single_neighbor",1,0,m.DELTA), ("multi_site",2,0,m.DELTA),
@@ -440,8 +449,8 @@ def main():
 
     # Uncompressed deterministic phase association at biological rates (coverage d=1)
     uncomp_rows = []
-    for sc, kmax, ruse in (("single_neighbor",1,m.r_effective(1.0)),
-                           ("multi_site",2,m.r_effective(1.0)),
+    for sc, kmax, ruse in (("single_neighbor",1,m.r_physical(1.0)),
+                           ("multi_site",2,m.r_physical(1.0)),
                            ("linkage_off",2,0.5)):
         wloc = m.coverage_weights(1.0, kmax)
         dm = m.deterministic_map_fixed_point(kmax, m.MU, m.U, m.DELTA, ruse, weights=wloc)
@@ -495,10 +504,10 @@ def main():
         "status": "bounded_collective_tract_model_uncertainty_bounded",
         "primary_grid": {"Nc_min": 1e4, "Nc_max": 1e13, "n": 37, "mapping": "Ne=0.1Nc, M=0.2Nc"},
         "model": {"focal_bases": 4, "neighbors_kmax": 2,
-            "copy_rule": "coverage-dependent joint copying: mixture over covered-neighbour masks (none, left, right, both) with weights w0=1-2K(d)+K(2d), wL=wR=K(d)-K(2d), wB=K(2d); within each mask recipient covered alleles replaced by donor covered alleles with 1/2+delta*sgn(covered score difference); kmax=1 uses (1-K(d),K(d))",
+            "copy_rule": "exact microscopic coverage-dependent joint copying: mixture over covered-neighbour masks (none,left,right,both) with w0=1-2K(d)+K(2d), wL=wR=K(d)-K(2d), wB=K(2d); within mask ordered donor/recipient pair replaces recipient covered alleles by donor covered alleles with q=1/2+delta*sgn(S_C(a)-S_C(r)), otherwise recipient unchanged; event map M_C=(1-u)p+u sum_C w_C M_C includes unbiased half replacement flux and is nonnegative without clipping; kmax=1 uses (1-K(d),K(d))",
             "coverage_weights_default_d1": m.coverage_weights(1.0, 2),
             "u": m.U, "delta": m.DELTA, "S0": m.S0, "delta_max_probability": m.DELTA_MAX_PROB,
-            "tract_recomb_eff": float(m.r_effective(1.0, m.R_BP_DEFAULT)),
+            "tract_recomb_phys": float(m.r_physical(1.0, m.R_BP_DEFAULT)),
             "tract_event_budget": "fixed u=7.87e-6 and delta=0.178 across k=0,1,2, coverage masks, distances and phase controls",
             "linkage_off": "kmax=2 with both neighbours retained in mutation and coverage-dependent copying score; compressed-M_sim chain with maximal per-generation r_sim=0.5, no post-sampling projection; compression changes dimensionless copying/recombination strength so phase correlations are not claimed as conservative actual-M sampling LD; exact small-M chains and separate sampling-LD decomposition provided",
             "phase_independent_control": "post-sampling product projection removes focal-neighbour and neighbour-neighbour association including finite-M sampling associations by construction; exploratory control, not a linkage-off limit"},
@@ -557,8 +566,10 @@ def main():
     for sc in ALLSC:
         mps = mp[mp.scenario == sc].sort_values("Nc")
         sld = sampdf[sampdf.scenario == sc].sort_values("Nc")
-        samp[sc] = {"mismatch_min": float(mps.mismatch_density.min()),
-                    "mismatch_max": float(mps.mismatch_density.max()),
+        samp[sc] = {"mismatch_covered_min": float(mps.mismatch_density_covered.min()),
+                    "mismatch_covered_max": float(mps.mismatch_density_covered.max()),
+                    "mismatch_all_sites_min": float(mps.mismatch_density_all_sites.min()),
+                    "mismatch_all_sites_max": float(mps.mismatch_density_all_sites.max()),
                     "max_abs_phase_corr": float(mps.mean_phase_corr.abs().max()),
                     "max_abs_neighbor_corr": float(mps.mean_neighbor_corr.abs().max()),
                     "phase_corr_lowNc": float(mps.mean_phase_corr.iloc[0]),
@@ -610,7 +621,7 @@ def main():
         rv = pd.read_csv(rpath, sep="\t")
         metrics["recombination_sensitivity"] = {"rows": int(len(rv)),
             "d_bp_values": [float(x) for x in sorted(rv.d_bp.unique())],
-            "r_eff_min": float(rv.r_eff.min()), "r_eff_max": float(rv.r_eff.max()),
+            "r_phys_min": float(rv.r_phys.min()), "r_phys_max": float(rv.r_phys.max()),
             "suppression_min": float(rv.suppression_vs_exact_unlinked.min()),
             "suppression_max": float(rv.suppression_vs_exact_unlinked.max()),
             "mean_phase_corr_max": float(rv.mean_phase_corr.abs().max()),
