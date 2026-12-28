@@ -336,6 +336,190 @@ def anchor_separation():
     return df
 
 
+def _cross_down(y, level, logn):
+    for i in range(len(y) - 1):
+        y1 = y[i] - level; y2 = y[i + 1] - level
+        if y1 > 0.0 and y2 <= 0.0:
+            return float(logn[i] + (logn[i + 1] - logn[i]) * (-y1) / (y2 - y1))
+    return np.nan
+
+
+def _cross_up(y, level, logn):
+    for i in range(len(y) - 1):
+        y1 = y[i] - level; y2 = y[i + 1] - level
+        if y1 <= 0.0 and y2 > 0.0:
+            return float(logn[i] + (logn[i + 1] - logn[i]) * (-y1) / (y2 - y1))
+    return np.nan
+
+
+def _beta_at_cross(T, beta, level, logn, direction="up"):
+    x = _cross_up(T, level, logn) if direction == "up" else _cross_down(T, level, logn)
+    if not np.isfinite(x):
+        return np.nan
+    return float(np.interp(x, logn, beta))
+
+
+def range_uncertainty(root_global):
+    """Full-model bootstrap uncertainty for crossing positions, durations and endpoint qualification."""
+    logn = np.log10(NCS)
+    B = 256
+    cases = [
+        ("single_S_ref", OUT / "stage5_primary_replicates.tsv", "single_S", 0.0, m.DELTA),
+        ("dual_ref", OUT / "stage5_primary_replicates.tsv", "dual", m.DELTA, m.DELTA),
+        ("gamma_0135", OUT / "stage5_range_validation_replicates.tsv", "gamma_0135", 0.0, 0.0135),
+        ("gamma_0140", OUT / "stage5_range_validation_replicates.tsv", "gamma_0140", 0.0, 0.0140),
+        ("gamma_0200", OUT / "stage5_range_validation_replicates.tsv", "gamma_0200", 0.0, 0.0200),
+        ("gamma_0500", OUT / "stage5_range_validation_replicates.tsv", "gamma_0500", 0.0, 0.0500),
+    ]
+    red_ranges = {}
+    if (OUT / "stage5_qualifying_ranges.tsv").exists():
+        rr = pd.read_csv(OUT / "stage5_qualifying_ranges.tsv", sep="\t")
+        for _, r in rr.iterrows():
+            red_ranges[round(float(r.gamma), 6)] = float(r.longest_log10_span)
+    rows = []
+    for idx, (name, rawfile, rawsc, alpha, gamma) in enumerate(cases):
+        ncs, arr = load_raw_matrix(rawfile, rawsc)
+        assert np.allclose(ncs, NCS, rtol=1e-9)
+        T = arr["mean_total"].mean(axis=1); beta = log_beta(T)
+        Tb = boot_curve(arr["mean_total"], B, 6000 + idx)
+        bb = log_beta(Tb)
+        def longest(mask):
+            best = 0.0; best_start = np.nan; best_end = np.nan; best_endpoint = False; nonempty = False
+            i = 0; n = len(mask)
+            while i < n:
+                if not mask[i]: i += 1; continue
+                nonempty = True; j = i
+                while j + 1 < n and mask[j + 1]: j += 1
+                span = logn[j] - logn[i]
+                if span > best or (span == best and best == 0.0 and not np.isfinite(best_start)):
+                    best = span; best_start = logn[i]; best_end = logn[j]; best_endpoint = (j == n - 1)
+                i = j + 1
+            return best, best_start, best_end, best_endpoint, nonempty
+        qual_point = (T <= TARGET) & (beta >= 0.0) & (beta <= 0.1)
+        span_pt, start_pt, end_pt, endpt_pt, any_pt = longest(qual_point)
+        boot = []
+        for k in range(B):
+            y = Tb[k]; bt = bb[k]; mask = (y <= TARGET) & (bt >= 0.0) & (bt <= 0.1)
+            lc = _cross_up(y, TARGET, logn)
+            b01 = _cross_down(bt, 0.1, logn)
+            b0 = _cross_down(bt, 0.0, logn)
+            span, st, en, ep, anyv = longest(mask)
+            boot.append(dict(level_cross=lc, beta01_cross=b01, beta0_cross=b0,
+                             span=span, start=st, end=en, endpoint=bool(ep), nonempty=bool(anyv),
+                             endpoint_beta=float(bt[-1]), endpoint_level=bool(y[-1] <= TARGET)))
+        bdf = pd.DataFrame(boot)
+        def q(v):
+            v = np.asarray(v, float); v = v[np.isfinite(v)]
+            return (float(np.percentile(v, 2.5)) if len(v) else np.nan,
+                    float(np.median(v)) if len(v) else np.nan,
+                    float(np.percentile(v, 97.5)) if len(v) else np.nan)
+        lc_q = q(bdf.level_cross); b01_q = q(bdf.beta01_cross); b0_q = q(bdf.beta0_cross)
+        epb_q = q(bdf.endpoint_beta); sp_q = q(bdf.span); st_q = q(bdf.start); en_q = q(bdf.end)
+        gkey = round(gamma, 6)
+        rows.append(dict(scenario=name, alpha=alpha, gamma=gamma, replicates=int(arr["mean_total"].shape[1]), B=B,
+            Nc_points=len(NCS),
+            level_cross_point=_cross_up(T, TARGET, logn),
+            level_cross_q025=lc_q[0], level_cross_median=lc_q[1], level_cross_q975=lc_q[2],
+            level_cross_finite_fraction=float(np.isfinite(bdf.level_cross).mean()),
+            level_always_below_point=bool(np.all(T <= TARGET)),
+            beta01_cross_point=_cross_down(beta, 0.1, logn),
+            beta01_cross_q025=b01_q[0], beta01_cross_median=b01_q[1], beta01_cross_q975=b01_q[2],
+            beta01_finite_fraction=float(np.isfinite(bdf.beta01_cross).mean()),
+            beta0_cross_point=_cross_down(beta, 0.0, logn),
+            beta0_cross_q025=b0_q[0], beta0_cross_median=b0_q[1], beta0_cross_q975=b0_q[2],
+            beta0_finite_fraction=float(np.isfinite(bdf.beta0_cross).mean()),
+            endpoint_beta_point=float(beta[-1]), endpoint_beta_q025=epb_q[0],
+            endpoint_beta_median=epb_q[1], endpoint_beta_q975=epb_q[2],
+            endpoint_level_ok_fraction=float(bdf.endpoint_level.mean()),
+            endpoint_qual_prob=float(bdf.endpoint.mean()),
+            nonempty_prob=float(bdf.nonempty.mean()),
+            longest_span_point=float(span_pt),
+            longest_span_q025=sp_q[0], longest_span_median=sp_q[1], longest_span_q975=sp_q[2],
+            longest_span_max=float(bdf.span.max()),
+            point_start_log10Nc=float(start_pt) if np.isfinite(start_pt) else np.nan,
+            point_end_log10Nc=float(end_pt) if np.isfinite(end_pt) else np.nan,
+            start_log10Nc_q025=st_q[0], start_log10Nc_median=st_q[1], start_log10Nc_q975=st_q[2],
+            end_log10Nc_q025=en_q[0], end_log10Nc_median=en_q[1], end_log10Nc_q975=en_q[2],
+            reduced_longest_span_provisional=red_ranges.get(gkey, np.nan),
+            scope="full four-state MC bootstrap; point curves and 256 resamples; ranges use 5-point log elasticity"))
+    rdf = pd.DataFrame(rows)
+    rdf.to_csv(OUT / "stage5_range_uncertainty.tsv", sep="\t", index=False, float_format="%.12g")
+
+    # Threshold bootstrap uncertainty across fixed gamma scenarios (R=64 threshold scan)
+    tp_raw = pd.read_csv(OUT / "stage5_threshold_replicates.tsv", sep="\t")
+    useg = [0.012, 0.013, 0.0132, 0.0134, 0.0135]
+    curves = {}
+    for j, g in enumerate(useg):
+        name = f"a0_g{g:.4f}"
+        _, ar = load_raw_matrix(OUT / "stage5_threshold_replicates.tsv", name)
+        Tb = boot_curve(ar["mean_total"], B, 7100 + j)
+        bb = log_beta(Tb)
+        curves[g] = (Tb, bb)
+    def boot_gamma_any():
+        roots = []
+        bcap = {}
+        for g in useg:
+            Tb, bb = curves[g]
+            bcap[g] = np.array([_beta_at_cross(Tb[k], bb[k], TARGET, logn, "up") for k in range(B)])
+        for k in range(B):
+            xs = [g for g in useg if np.isfinite(bcap[g][k])]
+            ys = [bcap[g][k] for g in xs]
+            if len(xs) < 2: continue
+            for i in range(len(xs) - 1):
+                a = ys[i] - 0.1; b = ys[i + 1] - 0.1
+                if a == 0.0:
+                    roots.append(xs[i]); break
+                if a * b < 0:
+                    roots.append(xs[i] + (xs[i + 1] - xs[i]) * (-a) / (b - a)); break
+        return np.array(roots)
+    ga_roots = boot_gamma_any()
+    # endpoint bootstrap root across threshold scan gammas 0.0132..0.0136
+    useend = [0.0132, 0.0134, 0.0135, 0.0136]
+    endT = {}
+    for j, g in enumerate(useend):
+        name = f"a0_g{g:.4f}"
+        _, ar = load_raw_matrix(OUT / "stage5_threshold_replicates.tsv", name)
+        Tb = boot_curve(ar["mean_total"], B, 7200 + j)
+        endT[g] = Tb[:, -1]
+    eroots = []
+    for k in range(B):
+        xs = np.array(useend); ys = np.array([endT[g][k] for g in useend])
+        # linear least squares T = a + b*gamma; root (TARGET-a)/b
+        X = np.vstack([np.ones(len(xs)), xs]).T
+        coef = np.linalg.lstsq(X, ys, rcond=None)[0]
+        if abs(coef[1]) > 1e-15:
+            eroots.append((TARGET - coef[0]) / coef[1])
+    eroots = np.array(eroots)
+    # corrected analytic weighted fit and derivative sign
+    dh = pd.read_csv(OUT / "stage5_threshold_predictions.tsv", sep="\t")
+    dh = dh[(dh.Nc > 9e12) & (dh.alpha == 0)]
+    sel = (dh.gamma >= 0.0132) & (dh.gamma <= 0.0136)
+    garr = dh.gamma.to_numpy(); Tarr = dh.mean_total.to_numpy(); seh = dh.se_total.to_numpy()
+    X = np.vstack([np.ones(sel.sum()), garr[sel]]).T
+    W = 1.0 / seh[sel] ** 2
+    cov = np.linalg.inv(X.T @ (W[:, None] * X))
+    coef = cov @ (X.T @ (W * Tarr[sel]))
+    a, b = coef; end_root = float((TARGET - a) / b)
+    grad = np.array([-1.0 / b, -(TARGET - a) / b ** 2])
+    end_se_corrected = float(math.sqrt(grad @ cov @ grad))
+    th_json = dict(
+        gamma_any_reduced=float(root_global["gamma_any_min"]),
+        gamma_any_mc_bootstrap_median=float(np.median(ga_roots)) if len(ga_roots) else None,
+        gamma_any_mc_bootstrap_q025=float(np.percentile(ga_roots, 2.5)) if len(ga_roots) else None,
+        gamma_any_mc_bootstrap_q975=float(np.percentile(ga_roots, 97.5)) if len(ga_roots) else None,
+        gamma_any_bootstrap_fraction=float(len(ga_roots) / B),
+        gamma_endpoint_reduced=float(root_global["gamma_endpoint_min"]),
+        gamma_endpoint_mc_bootstrap_median=float(np.median(eroots)) if len(eroots) else None,
+        gamma_endpoint_mc_bootstrap_q025=float(np.percentile(eroots, 2.5)) if len(eroots) else None,
+        gamma_endpoint_mc_bootstrap_q975=float(np.percentile(eroots, 97.5)) if len(eroots) else None,
+        gamma_endpoint_analytic_weighted_root=end_root,
+        gamma_endpoint_analytic_weighted_se=end_se_corrected,
+        gradient_used="[-(1/b), -((TARGET-a)/b^2)]",
+        note="full-model MC bootstrap uncertainty includes both T level and elasticity crossing noise; reduced-model values are analytic p=1 approximation; endpoint analytic SE uses corrected root gradient sign")
+    (OUT / "stage5_threshold_uncertainty.json").write_text(json.dumps(th_json, indent=2) + "\n")
+    return rdf, th_json
+
+
 def large_limits():
     rows = []
     for sc, a, g, dlt in [("neutral", 0.0, 0.0, 0.0),
@@ -372,6 +556,7 @@ def main():
     scan = region_scan_summary(roots)
     lim = large_limits()
     anchor = anchor_separation()
+    range_unc, th_unc = range_uncertainty(roots)
     metrics = {
         "stage": 5, "run": "d-20261227T124609-d028f4ff", "base_commit": "bb827f8",
         "status": "within_class_discrimination_model_bounded_region",
@@ -407,6 +592,8 @@ def main():
         },
         "thresholds": roots,
         "threshold_scope": "reduced p=1 S-class exact diffusion plus exact autonomous class H; full-model MC validation and finite-p corrections assessed separately; benchmark-only attempts separated from stronger conditional anchors",
+        "threshold_uncertainty": th_unc,
+        "range_uncertainty": range_unc.replace([np.inf, -np.inf], np.nan).where(pd.notnull(range_unc), None).to_dict(orient="records"),
         "conditional_anchor": {
             "definition": "auxiliary Stage-4-style profile starting at matched W/S-only Nc=1e4 diversity, log-slope<=0.1, never above matched W/S-only baseline or cap",
             "Nc1e6_anchor_target": float(anchor[np.isclose(anchor.Nc,1e6)].iloc[0].anchor_target),

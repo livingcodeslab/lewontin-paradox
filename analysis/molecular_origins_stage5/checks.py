@@ -117,6 +117,8 @@ def main():
     bpred = pd.read_csv(OUT / "stage5_boundary_predictions.tsv", sep="\t")
     met = json.loads((OUT / "stage5_metrics.json").read_text())
     anch = pd.read_csv(OUT / "stage5_anchor_separation.tsv", sep="\t")
+    ru = pd.read_csv(OUT / "stage5_range_uncertainty.tsv", sep="\t")
+    thu = json.loads((OUT / "stage5_threshold_uncertainty.json").read_text())
     ev = pd.read_csv(OUT / "stage5_evidence_matrix.tsv", sep="\t").fillna("")
     evc = pd.read_csv(OUT / "stage5_evidence_comparison.tsv", sep="\t")
 
@@ -249,6 +251,12 @@ def main():
     assert ev.loc[ev.id == "allawi1999", "doi"].iloc[0] == "10.1021/bi9825091"
     assert "Detloff" in ev.citation.str.cat()
     assert "exploratory" in evc.model_status.str.cat().lower()
+    assert "159" in ev.loc[ev.id == "stahl2016", "observation"].iloc[0]
+    assert "422" in ev.loc[ev.id == "stahl2016", "observation"].iloc[0]
+    assert "59%" in ev.loc[ev.id == "smeds2016", "observation"].iloc[0]
+    assert "0.09" in ev.loc[ev.id == "smeds2016", "observation"].iloc[0]
+    for hid in ("halldorsson2016", "narasimhan2017", "williams2015"):
+        assert hid in set(ev.id)
     # benchmark-only vs conditional control-anchored separation
     a16 = anch[np.isclose(anch.Nc, 1e6)].iloc[0]
     assert abs(a16.anchor_target - 2.921628407593438e-5) < 1e-12
@@ -266,10 +274,31 @@ def main():
     cov = np.linalg.inv(X.T @ (W[:, None] * X))
     coef = cov @ (X.T @ (W * Tarr[sel]))
     end_root = float((TARGET - coef[0]) / coef[1])
-    grad = np.array([-1.0 / coef[1], (TARGET - coef[0]) / coef[1] ** 2])
+    grad = np.array([-1.0 / coef[1], -(TARGET - coef[0]) / coef[1] ** 2])
     end_se = float(math.sqrt(grad @ cov @ grad))
     assert abs(end_root - 0.01351167501740853) < 1e-8
-    assert abs(end_se - 8.877792392944625e-5) < 1e-8
+    assert abs(end_se - 5.653721368901757e-7) < 1e-12
+    assert abs(thu["gamma_endpoint_analytic_weighted_se"] - end_se) < 1e-18
+    assert abs(thu["gamma_any_mc_bootstrap_median"] - 0.013256970045697973) < 1e-8
+    assert abs(thu["gamma_any_mc_bootstrap_q025"] - 0.012876916328472954) < 1e-8
+    assert abs(thu["gamma_any_mc_bootstrap_q975"] - 0.013344307931852204) < 1e-8
+    assert abs(thu["gamma_endpoint_mc_bootstrap_median"] - 0.013511887987661108) < 1e-8
+    # full-model contiguous-range uncertainty
+    r_s = ru.set_index("scenario")
+    assert len(ru) == 6
+    assert abs(float(r_s.loc["single_S_ref", "longest_span_median"]) - 0.5) < 1e-9
+    assert abs(float(r_s.loc["single_S_ref", "longest_span_q975"]) - 1.0) < 1e-9
+    assert abs(float(r_s.loc["single_S_ref", "endpoint_qual_prob"]) - 0.03515625) < 1e-9
+    assert abs(float(r_s.loc["dual_ref", "endpoint_qual_prob"]) - 0.0) < 1e-9
+    assert abs(float(r_s.loc["single_S_ref", "reduced_longest_span_provisional"]) - 6.25) < 1e-9
+    assert abs(float(r_s.loc["single_S_ref", "beta01_cross_median"]) - 6.61079042124) < 1e-6
+    assert abs(float(r_s.loc["gamma_0135", "level_cross_median"]) - 7.89337005414) < 1e-6
+    assert float(r_s.loc["gamma_0135", "level_cross_q975"]) > 8.5
+    assert float(r_s.loc["gamma_0135", "longest_span_median"]) == 0.0
+    assert float(r_s.loc["gamma_0200", "endpoint_qual_prob"]) > 0.15
+    assert float(r_s.loc["gamma_0500", "endpoint_qual_prob"]) < 0.05
+    assert float(ru.longest_span_q975.max()) <= 1.2
+    assert (ru.longest_span_median <= 0.5 + 1e-12).all()
     # boundary spot full-vs-reduced offset and gamma_any uncertainty
     bdiffs = []
     for _, r in bpred[bpred.alpha == 0].iterrows():
@@ -344,6 +373,8 @@ def main():
         "deterministic_limits_valid": True,
         "thresholds": th,
         "conditional_anchor": met["conditional_anchor"],
+        "threshold_uncertainty": thu,
+        "range_uncertainty_summary": ru[["scenario","gamma","beta01_cross_median","beta01_cross_q025","beta01_cross_q975","beta0_cross_median","endpoint_qual_prob","longest_span_median","longest_span_q025","longest_span_q975","reduced_longest_span_provisional"]].to_dict(orient="records"),
         "threshold_mc_validation": {
             "endpoint_mc_leftroot": end_root, "endpoint_mc_leftroot_se": end_se,
             "boundary_full_minus_reduced_mean": bmean,

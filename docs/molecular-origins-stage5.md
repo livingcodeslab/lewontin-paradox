@@ -12,15 +12,24 @@ process (`mu/3` to each other base; `mu = 4.608702686559481e-9`).
 
 Two conclusions must be kept separate:
 
-* **Mathematical sufficiency within the stipulated model.** Persistent
-  within-class copying bias in the S class removes the ordinary high-census
-  neutral within-class mutation saturation.  The reduced exact diffusion model
-  requires `|b_GC| >= 0.013090` for a simultaneous level/elasticity point and
-  `|b_GC| >= 0.013510` for the qualifying range to reach the high-census
-  endpoint `Nc=1e13`; with `b_GC = 0.178` the high-census total falls from the
-  W/S-only saturation value `0.501094` to the low mutation–selection ceiling
-  `0.003284`.  This is a genuine low-diversity ceiling of mutation–selection
-  balance, not ordinary neutral mutation saturation.
+* **Mathematical sufficiency of a low-diversity ceiling within the
+  stipulated model.** Persistent within-class copying bias in the S class
+  removes the ordinary high-census neutral within-class mutation saturation:
+  with `b_GC = 0.178` the high-census total falls from the W/S-only saturation
+  value `0.501094` to the low mutation–selection ceiling `0.003284`.  This is
+  a genuine low-diversity ceiling of mutation–selection balance, not ordinary
+  neutral mutation saturation.  The reduced exact `p=1` model gives provisional
+  analytical thresholds `|b_GC| >= 0.013090` (first simultaneous point) and
+  `|b_GC| >= 0.013510` (endpoint), but the full four-state MC bootstrap does
+  **not** validate a contiguous positive-elasticity range of 6.25 decades:
+  longest contiguous qualifying spans have median `0.5` dex (95% interval up
+  to about `1.0`–`1.2` dex) and high-census endpoint qualification
+  probabilities are low (`0.035` single-S, `0.000` dual, `0.004` at
+  `gamma=0.014`, `0.223` at `gamma=0.020`, `0.023` at `gamma=0.05`).  The
+  formal nonnegative-elasticity benchmark over a long high-census span is
+  therefore **uncertainty-bounded and not established by full-model MC**; only
+  the static low-diversity ceiling and the elasticity-crossing location
+  (~`10^7.7`–`10^7.8` for near-threshold biases) are well resolved.
 * **Biological plausibility.** Independent experiments establish that mismatch
   repair can depend on base identity and context, including inefficient repair
   of C/C relative to G/G mismatches in yeast meiosis and differing correction
@@ -241,23 +250,30 @@ The exact reduced model gives two distinct benchmark thresholds
 
 | threshold | value | meaning |
 |---|---:|---|
-| `gamma_any_min` | 0.013090296 | minimum `|gamma|` for any simultaneous level (`pi_total<=0.01643`) and elasticity (`0<=beta<=0.1`) point; crossing at `Nc=5.3111e7`, `beta=0.1` |
-| `gamma_endpoint_min` | 0.013509870 | minimum `|gamma|` for the qualifying range to reach `Nc=1e13` |
+| `gamma_any_min` | 0.013090296 | reduced `p=1` minimum `|gamma|` for any simultaneous level (`pi_total<=0.01643`) and elasticity (`0<=beta<=0.1`) point; crossing at `Nc=5.3111e7`, `beta=0.1` |
+| full-model gamma_any bootstrap | 0.01325697 [0.01287692,0.01334431] | median and 95% bootstrap interval including both level and elasticity-crossing MC uncertainty (R=64 threshold scan); 100% of draws gave a root |
+| `gamma_endpoint_min` | 0.013509870 | reduced `p=1` minimum `|gamma|` for a qualifying range to reach `Nc=1e13` |
+| full-model gamma_endpoint bootstrap | 0.01351189 [0.01351093,0.01351297] | median and 95% interval from bootstrap high-census threshold scan |
 | `gamma_infinite_limit_min` | 0.013510013 | deterministic `M->infty` limit threshold |
-| MC endpoint root | 0.013511675 +/- 0.0000888 | weighted linear fit of full-model high-census MC near endpoint |
-| MC boundary correction | full − reduced = 2.34e-5 +/- 1.46e-4 | boundary spot `R=512`; yields `gamma_any` shift estimate `2.49e-5 +/- 1.55e-4` |
+| MC endpoint analytic root | 0.013511675 +/- **5.6537e-7** | corrected weighted linear-fit derivative `[−1/b, −(TARGET−a)/b²]`; previous 8.88e-5 used the wrong sign |
+| MC boundary correction | full − reduced = 2.34e-5 +/- 1.46e-4 | boundary spot `R=512`; gives approximate `gamma_any` shift `2.49e-5 +/- 1.55e-4`, smaller than and contained in the full bootstrap interval |
 
-Thus the minimum persistent bias `max(|b_AT|,|b_GC|)` for simultaneous
-benchmark satisfaction is ~`0.0131` (benchmark-only; full-model MC uncertainty
-~`1.5e-4`), and a qualifying range reaches the high-census endpoint only for
-`|gamma| >= ~0.0135`.  `alpha` does not change the threshold materially in the
-relevant high-`Nc` regime: class `H` is independent of `alpha,gamma`, and the W
-class carries frequency `1-p~0.0011`, so its contribution is bounded by
-`(1-p)^2`; `stage5_boundary` and the `alpha=0.5` probes at `gamma=0.012-0.0135`
-agree within MC uncertainty, and `alpha`-only (`gamma=0`) never produces a
-simultaneous point at high census (`stage5_region_scan_summary.tsv`).
+Thus the estimated minimum persistent bias `max(|b_AT|,|b_GC|)` for a
+benchmark-only simultaneous point is ~`0.0131` (reduced analytic `0.013090`;
+full-MC bootstrap median `0.013257`, 95% interval `0.012877–0.013344`), and
+the reduced analytic endpoint threshold is `0.013510` (full-MC bootstrap
+median `0.013512`, 95% interval `0.013511–0.013513`).  These are benchmark-only
+thresholds conditional on the model; they do not imply that a long contiguous
+positive-elasticity range or high-census endpoint is statistically supported
+(Section 5 full-model range analysis above).  `alpha` does not change the
+threshold materially in the relevant high-`Nc` regime: class `H` is independent
+of `alpha,gamma`, and the W class carries frequency `1-p~0.0011`, so its
+contribution is bounded by `(1-p)^2`; `stage5_boundary` and the `alpha=0.5`
+probes agree within MC uncertainty, and `alpha`-only (`gamma=0`) never produces
+a simultaneous point at high census (`stage5_region_scan_summary.tsv`).
 
-`stage5_qualifying_ranges.tsv` (fixed parameters, reduced exact model) gives:
+`stage5_qualifying_ranges.tsv` gives the **provisional reduced-model (p=1)
+ranges**.  They are analytic predictions, not full-model-validated spans:
 
 | gamma | qualifying points | ranges | longest log10 span | reaches Nc=1e13 |
 |---:|---:|---:|---:|---|
@@ -273,13 +289,33 @@ simultaneous point at high census (`stage5_region_scan_summary.tsv`).
 | 0.178 | 26 | 1 | 6.25 | yes |
 | 0.300–0.500 | 26 | 1 | 6.25 | yes |
 
-For `gamma=0.0132–0.0135` the simultaneous range is intermediate and does not
-reach the endpoint, since the deterministic high-census total `T_inf` exceeds
-the 0.01643 cap; `gamma>=0.0136` reaches `Nc=1e13` with a longest span of 6.25
-decades (`Nc=5.62e6` to `1e13` at `gamma>=0.178`).  The preference-region map in
-`stage5_preference_region.tsv` is therefore nearly vertical in `|gamma|` with
-thresholds `0.013090` (any simultaneous) and `0.013510` (endpoint), symmetric
-under sign changes, and restricted to admissible `|b|<=0.5`.
+**Full-model range uncertainty (`stage5_range_uncertainty.tsv`, 256 bootstrap
+resamples of fixed-parameter full-chromosome MC curves).**  The elasticity
+`beta=0.1` crossing is tightly localized in log10 `Nc`: single-S `6.6108`
+[6.5881,6.6300], dual `6.6225` [6.5968,6.6475], `gamma=0.0135`
+`7.7875` [7.7331,7.8320], `gamma=0.014` `7.7261` [7.6982,7.7658],
+`gamma=0.020` `7.6147` [7.5812,7.6562], `gamma=0.050` `7.1431`
+[7.0908,7.2058].  The level-cap crossing is absent for strong biases where
+`T<0.01643` at all `Nc`; for `gamma=0.0135` it is `7.893` with a wide interval
+[7.732,8.895] (all bootstrap curves cross, but the shallow curve makes the
+crossing location broad), and at `gamma=0.014` the point curve is always below
+the cap with only 0.39% of bootstrap draws crossing.  The beta-zero crossing is much less stable (e.g. single-S median
+`6.728` [6.704,6.749], dual `7.004` [6.742,7.505]), reflecting the unresolved
+tiny slope near the plateau.  Consequently the full-model longest contiguous
+qualifying span is far shorter than the reduced 5.25–6.25 dex claims: median
+`0.5` dex (2.5–97.5% `0.25–1.0` dex, max `1.25` dex) for single-S, and median
+`0.5` (max `1.25`) for dual (global bootstrap maximum across tested gamma is `1.75` dex at `gamma=0.020`, still far below the reduced spans); endpoint qualification probabilities are
+`0.035` single-S, `0.000` dual, `0.004` `gamma=0.014`, `0.223`
+`gamma=0.020`, `0.023` `gamma=0.050`, and `0` `gamma=0.0135` (with
+`nonempty_prob=0.98` for the latter).  These results resolve the earlier
+pointwise bootstrap discrepancy honestly: the negative single-S plateau-start
+elasticity point estimate and the dual endpoint bootstrap interval (which
+excludes zero on the negative side in the primary R=256 table) reflect
+finite-sample noise plus an algebraically tiny true slope; full MC does not
+establish a positive endpoint slope.  The reduced 6.25-decade span is therefore
+withdrawn as a supported claim; the preference-region map
+(`stage5_preference_region.tsv`) remains a provisional reduced-model landscape,
+symmetric under sign changes and admissible for `max(|b_AT|,|b_GC|)<=0.5`.
 
 **Benchmark-only versus conditional anchor.**  The benchmark-only result uses
 only `pi_total<=0.01643` and `0<=beta<=0.1`; no universal biological threshold
@@ -327,17 +363,23 @@ The evidence matrix (`stage5_evidence_matrix.tsv`) and comparison table
 discrimination, mismatch-recognition/repair efficiency and directional
 transmission:
 
-* **Yeast meiosis:** Detloff, Sieber & Petes (1991, *Mol Cell Biol*
-  11:737–745, doi:10.1128/mcb.11.2.737-745.1991) found C/C mismatches repaired
-  inefficiently relative to G/G and several other mismatches at HIS4;
-  Lichten et al. (1990, *PNAS* 87:7653–7657, doi:10.1073/pnas.87.19.7653)
-  physically detected C.C heteroduplexes in MMR-competent spores while C.C and
-  G.G were nearly equal in MMR-deficient spores.  Stahl et al. (2016,
-  *Genetics* 204:129–137, doi:10.1534/genetics.116.191635) further caution
-  that meiotic conversion disparity can mix MMR and double-strand-break
-  components and is not itself directional copying preference.  Together
-  these establish identity-dependent repair efficiency, not directional
-  conversion bias or persistent population preference.
+* **Yeast meiosis and conversion disparity:** Detloff, Sieber & Petes (1991,
+  *Mol Cell Biol* 11:737–745, doi:10.1128/mcb.11.2.737-745.1991) found C/C
+  mismatches repaired inefficiently relative to G/G and several other
+  mismatches at HIS4; Lichten et al. (1990, *PNAS* 87:7653–7657,
+  doi:10.1073/pnas.87.19.7653) physically detected C.C heteroduplexes in
+  MMR-competent spores while C.C and G.G were nearly equal in MMR-deficient
+  spores.  Stahl et al. (2016, *Genetics* 204:129–137,
+  doi:10.1534/genetics.116.191635) Table 1 reports his4-ATC conversion
+  disparity counts 159 (6:2) vs 51 (2:6) full conversions and 78 vs 78 half
+  conversions; their Table 4 (Y55 zero-growth background) reports 19 vs 43
+  half conversions (5:3 vs 3:5) and 422 vs 585 full conversions (6:2 vs 2:6),
+  with the FC direction reversed relative to Table 1.  The paper attributes
+  the HC disparity to DSB disparity and the FC disparity to opposing DSB/MMR
+  components: a quantitative demonstration that conversion disparity is not a
+  single persistent copying preference.  These studies establish
+  identity-dependent repair efficiency and opposing recombination components,
+  not directional copying bias or long-term population preference.
 * **Mammalian/simian mismatch correction:** Brown & Jiricny (1988, *Cell*
   54:705–711, doi:10.1016/S0092-8674(88)80015-1) showed different base/base
   mispairs are corrected with different efficiencies and specificities in
@@ -353,12 +395,21 @@ transmission:
   the orientation-averaging discussion, but conflate mutation or strand
   donation with base-identity copying preference if naively mapped to
   `b_AT`/`b_GC`.
-* **W/S calibration:** Smeds et al. (2016, *PLoS Genet* 12:e1006044,
-  doi:10.1371/journal.pgen.1006044) reported ~0.18 transmission bias favoring
-  strong G/C over weak A/T at avian non-crossovers; Duret & Arndt (2008,
-  *PLoS Genet* 4:e1000071, doi:10.1371/journal.pgen.1000071) and the wider gBGC
-  literature support cross-class S-over-W bias.  This is the evidence base for
-  `delta=0.178`; it does not supply within-class `b_AT,b_GC`.
+* **W/S calibration and provenance:** the Stage 5 value `delta=0.178` is the
+  midpoint of the **human marker-level** GC-bias range `0.176–0.18`
+  (`G/C` transmitted in 67.6–68% of converted SNP markers; Williams et al.
+  2015, *eLife* 4:e04637; Halldorsson et al. 2016, *Nat Genet* 48:1377–1384;
+  the 58–78% CI gives sensitivity `delta≈0.08–0.28`).  The companion coverage
+  midpoint `u=7.875e-6` (rounded to `7.87e-6`) is between Halldorsson et al.'s
+  `7.0e-6` conversions per Mb per generation and Narasimhan et al.'s (2017,
+  *Nat Commun* 8:303) `8.75e-6` from autozygous exome segments.  These are
+  marker-level calibration proxies, not tract-event bias.  Smeds et al.
+  (2016, *PLoS Genet* 12:e1006044, doi:10.1371/journal.pgen.1006044) report
+  59% transmission in an avian pedigree, i.e. excess `0.09` under the
+  `q=1/2+b` convention—not 0.18—and provide independent cross-class S-over-W
+  qualitative support only.  Duret & Arndt (2008, *PLoS Genet* 4:e1000071,
+  doi:10.1371/journal.pgen.1000071) and wider gBGC literature support
+  cross-class W/S bias.  None supplies within-class `b_AT,b_GC`.
 * **DNA thermodynamics:** Allawi & SantaLucia (1998, *Biochemistry* 37:2170,
   doi:10.1021/bi9724873) and Peyret, Seneviratne, Allawi & SantaLucia (1999,
   *Biochemistry* 38:3468, doi:10.1021/bi9825091) showed
@@ -370,10 +421,16 @@ transmission:
 
 **Evidence assessment.**  There is moderate evidence that mismatch repair
 machinery can distinguish base identity/context and repair some within-class
-mismatches differently.  There is no direct independent evidence for the
-specific persistent within-class transmission bias `|b_AT|` or `|b_GC| ~ 0.013`
-(or larger) required here; G/T and A/C directional data concern cross-class
-mismatches, and thermodynamic stability is not a transmission bias.  The
+mismatches differently; the quantitative Stahl Table 1/Table 4 tetrad counts
+also show opposite FC directions across backgrounds and DSB/MMR opposition, so
+even observed conversion disparity is not a single persistent copying bias.
+There is no direct independent evidence for the specific persistent
+within-class transmission bias `|b_AT|` or `|b_GC| ~ 0.013` required here; G/T
+and A/C directional data concern cross-class W/S pairs, avian 59% transmission
+implies a cross-class excess of 0.09 rather than 0.178, and thermodynamic
+stability is not a transmission bias.  The human marker-level W/S proxy
+`delta=0.178` (Williams/Halldorsson; coverage Halldorsson/Narasimhan) is
+restored separately from MMR mismatch-repair assays.  The
 model's `b_AT`/`b_GC` rules are therefore exploratory, and the biological
 plausibility conclusion is unresolved/unsupported at the required magnitude.
 Even the minimum threshold `0.0131` is only a ~1.3% persistent transmission
@@ -397,14 +454,25 @@ needed for an earlier or wider plateau are less plausible.  The calibrated W/S
   (reported per point and bootstrap bands); neutral/W-S-only recovery max
   relative total errors are `2.13%/2.17%`, with component z outliers at tiny
   SE documented in `stage5_control_recovery.tsv`.
-* The reported qualifying ranges use fixed parameters within each range; MC
-  raw beta point estimates near the plateau are noisy, so range boundaries are
-  taken from the exact reduced model and uncertainty is quantified by the
-  full-model endpoint and boundary fits, not by unqualified MC sign flips.
+* The reported reduced qualifying ranges use fixed parameters within each
+  range and are provisional analytic predictions; full-model MC bootstrap
+  (`stage5_range_uncertainty.tsv`) shows that the elasticity=0.1 crossing is
+  well localized but the beta=0 crossing and long contiguous spans are
+  unstable, so the reduced 5.25–6.25 dex spans are not claimed as supported.
+  Full-model endpoint qualification probabilities, crossing intervals,
+  duration quantiles and every-bootstrap longest span are reported explicitly;
+  the audit-flagged negative pointwise single-S plateau-start and dual endpoint
+  intervals are explained as finite-sample noise plus unresolved tiny slope,
+  not as evidence that the low static ceiling disappears.
 * `stage5_preference_region.tsv` maps the admissible `|b|<=0.5` region using the
   gamma threshold and exact alpha-independence of `H`; alpha effect on Q at
   high census is negligible and checked with `alpha=0.5` probes.  This does
   not assert that all bias combinations are biologically realizable.
+* Figures include `fig_stage5_predictions.pdf`, `fig_stage5_threshold_region.pdf`
+  (with gamma legend, unique preference grid and visible intermediate ranges),
+  `fig_stage5_orientation_limits.pdf`, and the new
+  `fig_stage5_evidence_comparison.pdf` showing the evidence-status matrix,
+  magnitude/scope comparison and Stahl conversion-disparity ratios.
 * Lean (`lean/src/LewontinParadox/Stage5WithinClassBias.lean`) formalizes the
   class-drift cancellation, total drift conservation, exact `LQ` decomposition
   under simplex normalization, `A<->T`/`G<->C` and reverse-complement `Q`
@@ -417,13 +485,18 @@ needed for an earlier or wider plateau are less plausible.  The calibrated W/S
   `clean_checkout_evidence.json`.
 
 **Conclusion.**  Mathematically, direct within-class discrimination in the
-dominant S class is sufficient within this four-nucleotide model to create a
-low-diversity flat ceiling: persistent `|b_GC| >= ~0.0131` suffices for a
-benchmark-only simultaneous point and `|b_GC| >= ~0.0135` for a range extending
-to `Nc=1e13`, while event-wise reverse-complement orientation averaging cancels
-within-class preferences and opposite-sign persistent heterogeneity must be
-averaged within sites rather than pooled.  Biologically, independent evidence
-supports identity-dependent mismatch processing but does not establish the
-persistent within-class transmission asymmetry magnitude required; the
-within-class model is exploratory and cannot be claimed as an empirical
-explanation of Lewontin's plateau.
+dominant S class is sufficient within this four-nucleotide model to remove
+ordinary neutral within-class mutation saturation and create a low static
+diversity ceiling (`0.501094` -> `0.003284` at `gamma=0.178`).  The reduced
+`p=1` model gives provisional threshold estimates (`|b_GC|~0.01309` for a
+simultaneous point and `~0.01351` for the endpoint), but full-model MC
+bootstrap shows that long positive-elasticity contiguous spans are not
+statistically resolved: the longest contiguous span has median `0.5` dex and
+endpoint qualification probabilities are low, with the reduced 6.25-decade
+span withdrawn.  Event-wise reverse-complement orientation averaging cancels
+within-class preferences, whereas opposite-sign persistent heterogeneity must
+be averaged within sites rather than pooled.  Biologically, independent
+evidence supports identity-dependent mismatch processing/context effects but
+does not establish the persistent within-class transmission asymmetry
+magnitude required; the within-class `b_AT,b_GC` rules remain exploratory and
+cannot be claimed as an empirical explanation of Lewontin's plateau.

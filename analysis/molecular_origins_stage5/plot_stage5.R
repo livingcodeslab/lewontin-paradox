@@ -56,30 +56,38 @@ ee$glab <- factor(g_lab(ee$gamma), levels=g_lab(gsel))
 pE <- ggplot(ee, aes(Nc, T_reduced_1d, colour=glab)) +
   geom_hline(yintercept=0.01643, linetype=2, colour="grey45", linewidth=0.3) +
   geom_line(linewidth=0.65) + scale_x_log10(labels=fmt_nc) + scale_y_log10(labels=fmt_y) +
-  scale_colour_manual(values=gcols, breaks=levels(e$glab)) +
+  scale_colour_manual(values=gcols, breaks=levels(ee$glab)) +
+  guides(colour=guide_legend(nrow=2, byrow=TRUE)) +
   labs(x=expression(N[c]), y=expression(pi[total]), colour=NULL) +
   ggtitle("A  Reduced diversity thresholds", subtitle="p=1 S-class diffusion + exact class H; dashed level benchmark") +
   theme_lewontin() + theme(legend.position="bottom")
 pF <- ggplot(ee, aes(Nc, beta_total_reduced, colour=glab)) +
   geom_hline(yintercept=c(0,0.1), linetype=2, colour="grey45", linewidth=0.3) +
   geom_line(linewidth=0.65) + scale_x_log10(labels=fmt_nc) + scale_y_continuous(limits=c(0,1.0)) +
-  scale_colour_manual(values=gcols, breaks=levels(e$glab)) +
+  scale_colour_manual(values=gcols, breaks=levels(ee$glab), guide="none") +
   labs(x=expression(N[c]), y=expression(beta[total]), colour=NULL) +
   ggtitle("B  Reduced-model elasticity", subtitle="Dashed diagnostic band [0, 0.1]") +
-  theme_lewontin() + theme(legend.position="bottom")
+  theme_lewontin()
 region_class <- function(g) {
   ag <- abs(g)
   ifelse(ag >= 0.013509870033523323, "High-census endpoint qualified",
   ifelse(ag >= 0.013090296021360763, "Intermediate-only simultaneous", "No simultaneous"))
 }
 rg$qual_class <- factor(region_class(rg$gamma), levels=c("High-census endpoint qualified","Intermediate-only simultaneous","No simultaneous"))
-pG <- ggplot(rg, aes(abs_alpha, abs_gamma, fill=qual_class)) +
-  geom_tile(width=0.05, height=0.04) +
-  geom_hline(yintercept=c(0.013090296021360763,0.013509870033523323), linetype=2, colour="grey20", linewidth=0.25) +
-  scale_fill_manual(values=c("High-census endpoint qualified"="#1B9E77","Intermediate-only simultaneous"="#FDAE61","No simultaneous"="#E0E0E0")) +
-  labs(x=expression("|"*b[AT]*"|"), y=expression("|"*b[GC]*"|"), fill=NULL) +
-  ggtitle("C  Preference-region map", subtitle="Nearly vertical b_GC thresholds; b_AT affects only within-W class Q") +
-  coord_equal() + theme_lewontin() + theme(legend.position="bottom")
+# Unique absolute-value preference grid (avoids symmetric duplicate overplotting)
+rg_abs <- rg %>% transmute(abs_alpha, abs_gamma, qual_class) %>% distinct()
+rg_abs$qual_class <- factor(as.character(rg_abs$qual_class),
+  levels=c("High-census endpoint qualified","Intermediate-only simultaneous","No simultaneous"))
+pG <- ggplot(rg_abs, aes(abs_alpha, abs_gamma, fill=qual_class)) +
+  geom_point(shape=22, size=3.2, colour="grey20") +
+  geom_hline(yintercept=c(0.013090296021360763,0.013509870033523323), linetype=2, colour="grey20", linewidth=0.3) +
+  annotate("text", x=0.36, y=0.055, label="dashed: 0.0131 (any) / 0.0135 (endpoint)", size=2.1, colour="grey20") +
+  scale_fill_manual(values=c("High-census endpoint qualified"="#1B9E77","Intermediate-only simultaneous"="#FDAE61","No simultaneous"="#D8D8D8"), guide="none") +
+  scale_x_continuous(limits=c(0,0.52), breaks=c(0,0.1,0.2,0.3,0.4,0.5)) +
+  scale_y_continuous(limits=c(0,0.52), breaks=c(0,0.1,0.2,0.3,0.4,0.5)) +
+  labs(x=expression("|"*b[AT]*"|"), y=expression("|"*b[GC]*"|")) +
+  ggtitle("C  Preference-region map", subtitle="Green endpoint; orange intermediate; grey none") +
+  coord_equal() + theme_lewontin()
 seg <- do.call(rbind, lapply(seq_len(nrow(r)), function(i) {
   js <- fromJSON(r$ranges_json[i]); if (length(js)==0) return(NULL)
   data.frame(gamma=r$gamma[i], start=js$start_Nc, end=js$end_Nc,
@@ -87,18 +95,88 @@ seg <- do.call(rbind, lapply(seq_len(nrow(r)), function(i) {
 }))
 if (!is.null(seg)) {
   seg$endpoint <- ifelse(seg$endpoint, "Reaches high-census endpoint", "Does not reach endpoint")
+  seg <- seg %>% arrange(gamma)
   pH <- ggplot(seg, aes(x=start, xend=end, y=gamma, yend=gamma, colour=endpoint)) +
-    geom_segment(linewidth=1.2) +
-    geom_point(aes(x=start, y=gamma, colour=endpoint), size=1.2, show.legend=FALSE) +
-    scale_x_log10(labels=fmt_nc) +
-    scale_colour_manual(values=c("Reaches high-census endpoint"="#1B9E77","Does not reach endpoint"="#D95F02")) +
-    labs(x=expression(N[c]), y=expression(gamma==b[GC]), colour=NULL) +
-    ggtitle("D  Qualifying ranges at fixed parameters", subtitle="Reduced exact model; longest span 6.25 decades") +
-    theme_lewontin() + theme(legend.position="bottom")
+    geom_segment(linewidth=1.1) +
+    geom_point(aes(x=start, y=gamma, colour=endpoint), size=1.3, show.legend=FALSE) +
+    scale_x_log10(labels=fmt_nc) + scale_y_log10(breaks=c(0.0135,0.02,0.05,0.1,0.178,0.5)) +
+    scale_colour_manual(values=c("Reaches high-census endpoint"="#1B9E77","Does not reach endpoint"="#D95F02"), guide="none") +
+    labs(x=expression(N[c]), y=expression(gamma==b[GC])) +
+    ggtitle("D  Reduced qualifying ranges", subtitle="Green endpoint; orange intermediate only (provisional p=1)") +
+    theme_lewontin()
 } else pH <- ggplot() + theme_lewontin()
-fig2 <- (pE | pF) / (pG | pH) + plot_layout(guides="collect") &
+ru <- read.delim("analysis/molecular_origins_stage5/stage5_range_uncertainty.tsv", sep="\t", stringsAsFactors=FALSE)
+pU <- ggplot(ru, aes(gamma, longest_span_median)) +
+  geom_hline(yintercept=0, colour="grey45", linewidth=0.3) +
+  geom_errorbar(aes(ymin=longest_span_q025, ymax=longest_span_q975), width=0.004, colour="#3288BD", linewidth=0.4) +
+  geom_point(aes(size=endpoint_qual_prob), colour="#3288BD") +
+  geom_point(aes(y=reduced_longest_span_provisional), shape=1, size=2, colour="#D7191C") +
+  scale_x_log10(breaks=c(0.0135,0.014,0.02,0.05,0.178)) +
+  scale_size_continuous(range=c(1.5,4), guide="none") +
+  labs(x=expression(gamma), y="Longest contiguous span (log10 Nc)") +
+  ggtitle("E  Full-model span uncertainty", subtitle="Blue median/95% bootstrap; red open reduced span") +
+  theme_lewontin()
+pV <- ggplot(ru, aes(gamma, endpoint_qual_prob)) +
+  geom_col(width=0.004, fill="#1B9E77") + geom_point(colour="#1B9E77", size=1.5) +
+  scale_x_log10(breaks=c(0.0135,0.014,0.02,0.05,0.178)) +
+  scale_y_continuous(limits=c(0,1)) +
+  labs(x=expression(gamma), y="P(endpoint qualifies)") +
+  ggtitle("F  Endpoint qualification probability", subtitle="Bootstrap fraction with level and 0<=beta<=0.1 at endpoint") +
+  theme_lewontin()
+fig2 <- ((pE | pF) / (pG | pH) / (pU | pV)) + plot_layout(guides="collect") &
   theme(legend.position="bottom", legend.box="vertical", legend.text=element_text(size=7), legend.key.size=unit(3,"mm"))
-save_fig(fig2, "analysis/molecular_origins_stage5/figures/fig_stage5_threshold_region.pdf", width_mm=180, height_mm=205)
+save_fig(fig2, "analysis/molecular_origins_stage5/figures/fig_stage5_threshold_region.pdf", width_mm=180, height_mm=330)
+
+# Evidence-comparison figure
+evm <- read.delim("analysis/molecular_origins_stage5/stage5_evidence_comparison.tsv", sep="\t", stringsAsFactors=FALSE)
+status_rows <- data.frame(
+  row=c("Within-class repair efficiency","Persistent within-class conversion bias","S-over-W conversion (delta=0.178)","Strand/orientation asymmetry","Mutation asymmetry","Naked-duplex thermodynamics"),
+  Existence=c("Yes","No","Yes","Yes","Yes","Yes"),
+  `Within-class direct`=c("Yes","No","No","No","No","Partial"),
+  `Directional transmission`=c("No","No","Yes","Partial","No","No"),
+  Persistence=c("No","No","Partial","No","Partial","No"),
+  `Quantitative magnitude`=c("Partial","No","Yes","Partial","Yes","Partial"),
+  check.names=FALSE
+)
+status_long <- tidyr::pivot_longer(status_rows, cols=-row, names_to="criterion", values_to="status")
+status_long$row <- factor(status_long$row, levels=rev(status_rows$row))
+status_long$criterion <- factor(status_long$criterion, levels=colnames(status_rows)[-1])
+pEvA <- ggplot(status_long, aes(criterion, row, fill=status)) + geom_tile(colour="white", linewidth=0.6) +
+  geom_text(aes(label=status), size=2.2) +
+  scale_fill_manual(values=c(Yes="#1B9E77",Partial="#FDAE61",No="#D9D9D9")) +
+  labs(x=NULL, y=NULL, fill=NULL) +
+  ggtitle("A  Evidence assessment matrix", subtitle="Repair/context effects vs persistent within-class transmission") +
+  theme_lewontin() + theme(axis.text.x=element_text(angle=25, hjust=1), legend.position="bottom")
+bars <- data.frame(
+  label=factor(c("Required within-class |b_GC|: any simultaneous","Required within-class |b_GC|: endpoint","Human marker-level W/S delta midpoint","Human W/S delta range (95% CI)","Avian Smeds W/S excess (59% transmission)"),
+               levels=c("Required within-class |b_GC|: endpoint","Required within-class |b_GC|: any simultaneous","Human marker-level W/S delta midpoint","Human W/S delta range (95% CI)","Avian Smeds W/S excess (59% transmission)")),
+  value=c(0.013090296,0.013509870,0.178,NA,0.09),
+  lo=c(NA,NA,NA,0.08,NA), hi=c(NA,NA,NA,0.28,NA),
+  kind=c("Within-class requirement","Within-class requirement","Cross-class W/S calibration","Cross-class W/S calibration","Cross-class W/S independent")
+)
+pEvB <- ggplot(bars, aes(x=value, y=label, colour=kind)) +
+  geom_point(size=2.2) +
+  geom_errorbarh(data=bars %>% filter(!is.na(lo)), aes(xmin=lo, xmax=hi), height=0.15) +
+  geom_vline(xintercept=c(0.013090296,0.013509870), linetype=2, colour="grey45", linewidth=0.3) +
+  scale_x_log10() +
+  scale_colour_manual(values=c("Within-class requirement"="#3288BD","Cross-class W/S calibration"="#D7191C","Cross-class W/S independent"="#984EA3")) +
+  labs(x="Bias magnitude (log scale)", y=NULL, colour=NULL) +
+  ggtitle("B  Magnitude and scope comparison", subtitle="Cross-class W/S estimates do not establish persistent within-class bias") +
+  theme_lewontin() + theme(legend.position="bottom")
+dispar <- data.frame(
+  dataset=c("Table 1 (his4-ATC)","Table 4 (Y55 zero-growth)"),
+  FC_ratio=c(159/51,422/585), HC_ratio=c(78/78,19/43))
+dispar_long <- tidyr::pivot_longer(dispar, cols=c(FC_ratio,HC_ratio), names_to="class", values_to="ratio")
+dispar_long$class <- recode(dispar_long$class, FC_ratio="Full conversion (6:2 / 2:6)", HC_ratio="Half conversion (5:3 / 3:5)")
+pEvC <- ggplot(dispar_long, aes(dataset, ratio, fill=class)) + geom_col(position="dodge", width=0.65) +
+  geom_hline(yintercept=1, linetype=2, colour="grey30", linewidth=0.3) +
+  scale_fill_manual(values=c("Full conversion (6:2 / 2:6)"="#3288BD","Half conversion (5:3 / 3:5)"="#FDAE61")) +
+  labs(x=NULL, y="Conversion ratio", fill=NULL) +
+  ggtitle("C  Yeast HIS4 conversion disparity", subtitle="Stahl 2016 Table 1/4: DSB and MMR components oppose; not persistent copying bias") +
+  theme_lewontin() + theme(legend.position="bottom", axis.text.x=element_text(angle=15, hjust=1))
+figEv <- wrap_plots(pEvA, pEvB, pEvC, ncol=1) + plot_layout(heights=c(1.3,1,1), guides="keep") &
+  theme(legend.position="bottom", legend.text=element_text(size=7), legend.key.size=unit(3,"mm"))
+save_fig(figEv, "analysis/molecular_origins_stage5/figures/fig_stage5_evidence_comparison.pdf", width_mm=180, height_mm=225)
 
 ol <- bind_rows(
   data.frame(Nc=o$Nc, series="Persistent +/- sites (within-site average)", value=o$total_within_site_average),

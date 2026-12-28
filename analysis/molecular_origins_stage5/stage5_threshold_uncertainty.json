@@ -1,0 +1,15 @@
+{
+  "gamma_any_reduced": 0.013090296021360763,
+  "gamma_any_mc_bootstrap_median": 0.013256970045697973,
+  "gamma_any_mc_bootstrap_q025": 0.012876916328472954,
+  "gamma_any_mc_bootstrap_q975": 0.013344307931852204,
+  "gamma_any_bootstrap_fraction": 1.0,
+  "gamma_endpoint_reduced": 0.013509870033523323,
+  "gamma_endpoint_mc_bootstrap_median": 0.013511887987661108,
+  "gamma_endpoint_mc_bootstrap_q025": 0.013510932141017557,
+  "gamma_endpoint_mc_bootstrap_q975": 0.013512967832728685,
+  "gamma_endpoint_analytic_weighted_root": 0.01351167501740853,
+  "gamma_endpoint_analytic_weighted_se": 5.653721368901757e-07,
+  "gradient_used": "[-(1/b), -((TARGET-a)/b^2)]",
+  "note": "full-model MC bootstrap uncertainty includes both T level and elasticity crossing noise; reduced-model values are analytic p=1 approximation; endpoint analytic SE uses corrected root gradient sign"
+}

@@ -2,7 +2,7 @@
   "stage": 5,
   "run": "d-20261227T124609-d028f4ff",
   "base_commit": "bb827f8",
-  "status": "four_nucleotide_within_class_discrimination_mathematically_sufficient_biologically_exploratory",
+  "status": "four_nucleotide_within_class_discrimination_uncertainty_bounded_after_audit_revision",
   "model": {
     "alleles": [
       "A",
@@ -43,23 +43,26 @@
     "gamma_endpoint_min": 0.013509870033523323,
     "gamma_infinite_limit_min": 0.0135100131929338,
     "mc_endpoint_root": 0.01351167501740853,
-    "mc_endpoint_root_se": 8.877792392944625e-05,
+    "mc_endpoint_root_se": 5.653721368901757e-07,
     "boundary_full_minus_reduced_mean": 2.3425782847584067e-05,
     "boundary_full_minus_reduced_sd": 0.00014561527431788425,
     "dT_dgamma_at_cross": -0.939865621518536,
     "gamma_any_mc_shift_estimate": 2.492460870069399e-05,
     "gamma_any_mc_uncertainty": 0.00015493201473058927,
-    "conditional_anchor": "Stage-4-style target profile starting at matched W/S-only Nc1e4; log-slope<=0.1, <= matched baseline and cap; infeasible for any within-class bias at 36/37 points because target<H_exact (Nc1e6 target2.9216284076e-5 vs H0.0011122951); conditional and NOT benchmark-only"
+    "conditional_anchor": "Stage-4-style target profile starting at matched W/S-only Nc1e4; log-slope<=0.1, <= matched baseline and cap; infeasible for any within-class bias at 36/37 points because target<H_exact (Nc1e6 target2.9216284076e-5 vs H0.0011122951); conditional and NOT benchmark-only",
+    "gamma_any_mc_bootstrap_median": 0.013256970045697973,
+    "gamma_any_mc_bootstrap_q025": 0.012876916328472954,
+    "gamma_any_mc_bootstrap_q975": 0.013344307931852204,
+    "gamma_endpoint_mc_bootstrap_median": 0.013511887987661108,
+    "gamma_endpoint_mc_bootstrap_q025": 0.013510932141017557,
+    "gamma_endpoint_mc_bootstrap_q975": 0.013512967832728685,
+    "mc_endpoint_root_se_note": "corrected derivative sign [-1/b, -(TARGET-a)/b^2]; previous 8.88e-5 erroneous"
   },
   "qualifying_ranges": {
-    "definition": "fixed parameters; reduced exact model; MC raw beta noisy near plateau so boundaries from reduced model with MC total validation",
-    "gamma_0.0132": "1 point at Nc5.623e7; does not reach endpoint",
-    "gamma_0.0134": "1 point at Nc5.623e7; does not reach endpoint",
-    "gamma_0.0135": "3 points Nc5.623e7-1.778e8; does not reach endpoint",
-    "gamma_0.0136_to_0.020": "22 points Nc5.623e7-1e13 (span 5.25 decades); reaches endpoint",
-    "gamma_0.05": "24 points Nc1.778e7-1e13 (span5.75); reaches endpoint",
-    "gamma_0.1": "25 points Nc1e7-1e13 (span6.0); reaches endpoint",
-    "gamma_0.178_to_0.5": "26 points Nc5.623e6-1e13 (span6.25); reaches endpoint"
+    "status": "reduced p=1 provisional only; 6.25-decade supported-span claim withdrawn",
+    "full_model_bootstrap": "stage5_range_uncertainty.tsv; beta=0.1 crossings localized but beta=0 noisy; longest contiguous span median0.5 dex 95% up to~1.0-1.2 dex max1.25; endpoint qualification probabilities single-S0.035 dual0 gamma.0140.004 gamma.020.223 gamma.050.023 gamma.01350",
+    "reduced_provisional_span": "gamma .0136-.020 5.25 dex; .05 5.75; .1 6.0; .178-.5 6.25; all provisional analytic p=1",
+    "note": "full-model range accounting includes level crossing, beta=0.1/0 crossing, beta=0 crossing, duration quantiles and endpoint qualification probabilities"
   },
   "orientation": {
     "Nc1e13": {
@@ -100,12 +103,13 @@
       "Nag & Petes 1990 Genetics 125:753-761",
       "Brown & Jiricny 1988 Cell 54:705-711",
       "Brown et al. 1989 PMID2751192",
-      "Smeds et al. 2016 PLoS Genet 12:e1006044",
+      "Stahl et al. 2016 Genetics 204:129-137 doi:10.1534/genetics.116.191635 (Table1 FC159/51 HC78/78; Table4 HC19/43 FC422/585 reversed FC direction; DSB and MMR oppose)",
+      "Williams et al. 2015 eLife 4:e04637; Halldorsson et al. 2016 Nat Genet 48:1377-1384; Narasimhan et al. 2017 Nat Commun 8:303 (human marker-level u7.875e-6=midpoint 7.0/8.75e-6; delta0.178=midpoint 0.176-0.18, CI sensitivity0.08-0.28)",
+      "Smeds et al. 2016 PLoS Genet 12:e1006044 (59% transmission = excess0.09 cross-class, NOT calibration0.178)",
       "Duret & Arndt 2008 PLoS Genet 4:e1000071",
-      "Allawi & SantaLucia 1998 Biochemistry 37:2170; Peyret et al. 1999 Biochemistry 38:3468 doi:10.1021/bi9825091",
-      "Stahl et al. 2016 Genetics 204:129-137 doi:10.1534/genetics.116.191635"
+      "Allawi & SantaLucia 1998 Biochemistry 37:2170; Peyret et al. 1999 Biochemistry 38:3468 doi:10.1021/bi9825091"
     ],
-    "assessment": "repair efficiency/context differences exist; directional G/T vs A/C evidence is cross-class; no direct persistent within-class transmission bias |b|~0.013-0.5; mutation asymmetry/thermodynamics do not establish copying direction; alpha,gamma exploratory; mathematical sufficiency does not establish biological plausibility"
+    "assessment": "moderate evidence for identity/context-dependent repair and conversion disparity, but Stahl Table1/Table4 show DSB/MMR opposition and reversed FC direction; no direct persistent within-class transmission bias |b|~0.013-0.5; G/T vs A/C direction is cross-class W/S; avian59% excess0.09 cross-class; thermodynamics not transmission; alpha,gamma exploratory; mathematical sufficiency of low static ceiling does not establish long positive-elasticity span or biological plausibility"
   },
   "lean": {
     "module": "Stage5WithinClassBias",
