@@ -885,7 +885,7 @@
     },
     {
       "file": "analysis/molecular_origins_stage3/plot_stage3.R",
-      "sha256": "0d27eff94282ef9b1950a0f1a98fe2680d640bb4d0b67ccec0831b1b201ee6f0"
+      "sha256": "f54e105d48ea9962b59ab28c08cfc379f7319f9e23c37386b7f433f0d2b0f245"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_design.json",
@@ -955,5 +955,6 @@
       "file": ".pi/dialectic/runs/d-20261227T124609-d028f4ff/discoveries/stage-3.md",
       "sha256": "bc7ce2efac3b9a9f35f76b0dbca5a4d8867f4b000b555c66c4843000165082ea"
     }
-  ]
+  ],
+  "post_review_note": "After round 10, explicit ggplot guide ordering was added to plot_stage3.R so legend order is identical across checkout paths; cosmetically regenerated figures only, no data/claims changed."
 }

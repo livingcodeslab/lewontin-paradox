@@ -59,8 +59,10 @@ pF <- ggplot(b, aes(Nc, colour=bias_lab)) +
   geom_line(aes(y=required_level_suppression, linetype="Level-only requirement"), linewidth=0.7) +
   geom_line(aes(y=suppression_total_hi, linetype="Realised suppression upper 95%"), linewidth=0.65) +
   scale_x_log10(labels=fmt_nc) + scale_y_continuous(labels=percent_format(accuracy=1)) +
-  scale_colour_manual(values=bcols) +
-  scale_linetype_manual(values=c("Required minimal profile"="solid","Level-only requirement"="dashed","Realised suppression upper 95%"="dotted")) +
+  scale_colour_manual(values=bcols, breaks=c("Direct","Saturating")) +
+  scale_linetype_manual(values=c("Required minimal profile"="solid","Level-only requirement"="dashed","Realised suppression upper 95%"="dotted"),
+                        breaks=c("Required minimal profile","Level-only requirement","Realised suppression upper 95%")) +
+  guides(colour=guide_legend(order=1), linetype=guide_legend(order=2)) +
   labs(x=expression(N[c]), y="Total suppression", colour=NULL, linetype=NULL) +
   ggtitle("B  Required population-dependent suppression", subtitle="Profile caps local elasticity at 0.1 across primary grid") +
   theme_lewontin() + theme(legend.position="bottom")
@@ -83,9 +85,10 @@ pS <- ggplot(ss, aes(s_scale, beta_linked_estimate, colour=bias_kind, fill=bias_
                     ymax=beta_linked_estimate+se_beta_linked_estimate), width=0.08, linewidth=0.35) +
   geom_point(size=1.2) + geom_line(aes(y=beta_unlinked_exact, linetype="Unlinked exact"), linewidth=0.5) +
   scale_x_log10() +
-  scale_colour_manual(values=c("direct"="#F46D43","saturating"="#3288BD")) +
-  scale_fill_manual(values=c("direct"="#F46D43","saturating"="#3288BD")) +
-  scale_linetype_manual(values=c("Unlinked exact"="dashed")) +
+  scale_colour_manual(values=c("direct"="#F46D43","saturating"="#3288BD"), breaks=c("direct","saturating")) +
+  scale_fill_manual(values=c("direct"="#F46D43","saturating"="#3288BD"), breaks=c("direct","saturating")) +
+  scale_linetype_manual(values=c("Unlinked exact"="dashed"), breaks="Unlinked exact") +
+  guides(colour=guide_legend(order=1), fill=guide_legend(order=1), linetype=guide_legend(order=2)) +
   labs(x="Selection scale factor", y=expression(beta[total]), colour=NULL, fill=NULL, linetype=NULL) +
   ggtitle("D  Selection sensitivity of elasticity", subtitle="Calibrated linked MC estimate ±1 SE") +
   theme_lewontin() + theme(legend.position="bottom")
