@@ -1,0 +1,22 @@
+{
+  "local_build": {
+    "command": "cd lean && lake build",
+    "exit_code": 0,
+    "jobs_completed": 2125,
+    "log": "analysis/molecular_origins_stage5/lean_build_stage5.log",
+    "log_sha256": "63a248174ef6379c62dbffc14b158561aab6c10fc064e80242767b2a25f36645",
+    "lean_source_sha256": "371503b5ca67facf85392b7a4ca133d2ce1b8b17a2dcc0959094b71ab9f0e6d3",
+    "note": "cached Mathlib oleans; Stage5WithinClassBias builds successfully: class drift independence, total drift conservation, exact LQ decomposition, Q symmetry under A/T and G/C swaps, reverse-complement Q invariance, and event-wise orientation cancellation; no sorry/admit; full lake build 2125 jobs completed"
+  },
+  "fresh_non_cached_attempt": {
+    "timestamp_start_utc": "2026-12-28T21:37:50Z",
+    "timestamp_end_utc": "2026-12-28T21:42:14Z",
+    "command": "rm -rf /tmp/lean_stage5_fresh && mkdir -p /tmp/lean_stage5_fresh && tar --exclude=.lake -cf - -C lean . | tar -xf - -C /tmp/lean_stage5_fresh && cd /tmp/lean_stage5_fresh && timeout 240 lake build",
+    "exit_code": 124,
+    "target_reached": "1853/2133",
+    "blocker": "fresh checkout has no prebuilt Mathlib oleans; Lake compiled Mathlib from source and reached the recorded target before the 240 s timeout (not a theorem failure)",
+    "log": "analysis/molecular_origins_stage5/lean_fresh_build_attempt.log",
+    "log_sha256": "5d2b09644fe141fc87561880806bf1a9cea978501a6dc0c7f5c77117a7f9cc40"
+  },
+  "scope": "Stage 5 algebraic/copying-model results: class-drift cancellation of within-class preferences, total copying conservation, exact LQ generator decomposition under simplex normalization, A<->T/G<->C and reverse-complement Q invariance, event-wise orientation cancellation of within-class entries; the pointwise diffusion generator identity and empirical evidence are not formalized; no claim of sufficiency or biological plausibility."
+}

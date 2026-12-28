@@ -1,0 +1,321 @@
+{
+  "all_checks_passed": true,
+  "symbolic_LQ_generator_residual": "0",
+  "random_state_checks": {
+    "max_class_drift_independence_residual": 2.220446049250313e-16,
+    "min_event_probability": 0.00040872688920583444,
+    "max_event_sum_error": 2.220446049250313e-16
+  },
+  "exact_chain_validation": [
+    {
+      "scenario": "neutral",
+      "M": 4,
+      "mu": 0.05,
+      "u": 0.1,
+      "delta": 0.0,
+      "alpha": 0.0,
+      "gamma": 0.0,
+      "exact_H": 0.13942307692307696,
+      "exact_Q": 0.06971153846153849,
+      "exact_T": 0.20913461538461545,
+      "sim_total": 0.20909860026,
+      "se_total": 0.000253841039215,
+      "z_total": -0.14188062232503257,
+      "sim_H": 0.139472460938,
+      "se_H": 0.000222005833496,
+      "z_H": 0.22244467249072636,
+      "sim_Q": 0.0696261393229,
+      "se_Q": 0.000159726667429,
+      "z_Q": -0.5346579880059802,
+      "state_count": 35
+    },
+    {
+      "scenario": "ws_only",
+      "M": 4,
+      "mu": 0.05,
+      "u": 0.1,
+      "delta": 0.178,
+      "alpha": 0.0,
+      "gamma": 0.0,
+      "exact_H": 0.13915488678392157,
+      "exact_Q": 0.06973017244285643,
+      "exact_T": 0.208885059226778,
+      "sim_total": 0.20882874349,
+      "se_total": 0.000255110548604,
+      "z_total": -0.22075032602990505,
+      "sim_H": 0.139079589844,
+      "se_H": 0.000219947655098,
+      "z_H": -0.3423402713159655,
+      "sim_Q": 0.0697491536458,
+      "se_Q": 0.00016308629045,
+      "z_Q": 0.11638748352915189,
+      "state_count": 35
+    },
+    {
+      "scenario": "single_W",
+      "M": 4,
+      "mu": 0.05,
+      "u": 0.1,
+      "delta": 0.178,
+      "alpha": 0.1,
+      "gamma": 0.0,
+      "exact_H": 0.1391548867839216,
+      "exact_Q": 0.0697181118678604,
+      "exact_T": 0.208872998651782,
+      "sim_total": 0.20868889974,
+      "se_total": 0.000253295639877,
+      "z_total": -0.7268143733994111,
+      "sim_H": 0.139127376302,
+      "se_H": 0.00021804323554,
+      "z_H": -0.12616984816549165,
+      "sim_Q": 0.0695615234375,
+      "se_Q": 0.000162754196813,
+      "z_Q": -0.9621160831896396,
+      "state_count": 35
+    },
+    {
+      "scenario": "single_S",
+      "M": 4,
+      "mu": 0.05,
+      "u": 0.1,
+      "delta": 0.178,
+      "alpha": 0.0,
+      "gamma": 0.1,
+      "exact_H": 0.1391548867839216,
+      "exact_Q": 0.06971526112648588,
+      "exact_T": 0.20887014791040748,
+      "sim_total": 0.208455761719,
+      "se_total": 0.000251300557215,
+      "z_total": -1.6489664646981343,
+      "sim_H": 0.138926204427,
+      "se_H": 0.000220705978462,
+      "z_H": -1.036140291781831,
+      "sim_Q": 0.0695295572917,
+      "se_Q": 0.000162252666306,
+      "z_Q": -1.1445348727622573,
+      "state_count": 35
+    },
+    {
+      "scenario": "dual",
+      "M": 4,
+      "mu": 0.05,
+      "u": 0.1,
+      "delta": 0.178,
+      "alpha": 0.1,
+      "gamma": -0.15,
+      "exact_H": 0.13915488678392157,
+      "exact_Q": 0.06968458353997442,
+      "exact_T": 0.208839470323896,
+      "sim_total": 0.209109114583,
+      "se_total": 0.000258653796901,
+      "z_total": 1.0424910143778332,
+      "sim_H": 0.13904375,
+      "se_H": 0.000223669067244,
+      "z_H": -0.4968804372056481,
+      "sim_Q": 0.0700653645833,
+      "se_Q": 0.000164283517685,
+      "z_Q": 2.3178286458151693,
+      "state_count": 35
+    }
+  ],
+  "exact_chain_max_abs_z": 2.3178286458151693,
+  "class_marginal_independence_residual": 6.106226635438361e-16,
+  "deterministic_limits_valid": true,
+  "thresholds": {
+    "gamma_any_min": 0.013090296021360763,
+    "Nc_at_any_cross": 53111224.47441119,
+    "beta_at_any_cross": 0.09999999755224327,
+    "gamma_endpoint_min": 0.013509870033523323,
+    "gamma_infinite_limit_min": 0.0135100131929338
+  },
+  "conditional_anchor": {
+    "definition": "auxiliary Stage-4-style profile starting at matched W/S-only Nc=1e4 diversity, log-slope<=0.1, never above matched W/S-only baseline or cap",
+    "Nc1e6_anchor_target": 2.921628407593438e-05,
+    "Nc1e6_H_exact": 0.001112295116254183,
+    "Nc1e6_feasible_within_class": false,
+    "n_infeasible_points": 36,
+    "first_infeasible_Nc": 17782.794100389227,
+    "note": "conditional anchor is stronger than benchmark-only and is impossible for within-class bias at points where target<H_exact; benchmark-only results use only pi_total<=0.01643 and elasticity band"
+  },
+  "threshold_mc_validation": {
+    "endpoint_mc_leftroot": 0.01351167501740853,
+    "endpoint_mc_leftroot_se": 8.877792392944625e-05,
+    "boundary_full_minus_reduced_mean": 2.3425782847584067e-05,
+    "boundary_full_minus_reduced_sd": 0.00014561527431788425,
+    "dT_dgamma_at_cross": -0.939865621518536,
+    "gamma_any_mc_shift_estimate": 2.492460870069399e-05,
+    "gamma_any_mc_uncertainty": 0.00015493201473058927,
+    "note": "reduced p=1 S-class exact diffusion gives endpoint/gamma thresholds; full four-state MC validates boundary amplitude and endpoint root; finite-p correction small compared with MC uncertainty"
+  },
+  "qualifying_ranges_summary": [
+    {
+      "gamma": 0.005,
+      "n_qualifying": 0,
+      "n_ranges": 0,
+      "longest_log10_span": 0.0,
+      "extends_to_high_census": false,
+      "T_inf": 0.0397317119489,
+      "Q_inf": 0.0375432440896
+    },
+    {
+      "gamma": 0.01,
+      "n_qualifying": 0,
+      "n_ranges": 0,
+      "longest_log10_span": 0.0,
+      "extends_to_high_census": false,
+      "T_inf": 0.0213310610874,
+      "Q_inf": 0.019142593228
+    },
+    {
+      "gamma": 0.012,
+      "n_qualifying": 0,
+      "n_ranges": 0,
+      "longest_log10_span": 0.0,
+      "extends_to_high_census": false,
+      "T_inf": 0.0181928156528,
+      "Q_inf": 0.0160043477934
+    },
+    {
+      "gamma": 0.013,
+      "n_qualifying": 0,
+      "n_ranges": 0,
+      "longest_log10_span": 0.0,
+      "extends_to_high_census": false,
+      "T_inf": 0.0169802929602,
+      "Q_inf": 0.0147918251008
+    },
+    {
+      "gamma": 0.0132,
+      "n_qualifying": 1,
+      "n_ranges": 1,
+      "longest_log10_span": 0.0,
+      "extends_to_high_census": false,
+      "T_inf": 0.0167595048955,
+      "Q_inf": 0.0145710370362
+    },
+    {
+      "gamma": 0.0134,
+      "n_qualifying": 1,
+      "n_ranges": 1,
+      "longest_log10_span": 0.0,
+      "extends_to_high_census": false,
+      "T_inf": 0.0165452105762,
+      "Q_inf": 0.0143567427169
+    },
+    {
+      "gamma": 0.0135,
+      "n_qualifying": 3,
+      "n_ranges": 1,
+      "longest_log10_span": 0.5,
+      "extends_to_high_census": false,
+      "T_inf": 0.0164404097067,
+      "Q_inf": 0.0142519418474
+    },
+    {
+      "gamma": 0.0136,
+      "n_qualifying": 22,
+      "n_ranges": 1,
+      "longest_log10_span": 5.25,
+      "extends_to_high_census": true,
+      "T_inf": 0.0163371276965,
+      "Q_inf": 0.0141486598371
+    },
+    {
+      "gamma": 0.014,
+      "n_qualifying": 22,
+      "n_ranges": 1,
+      "longest_log10_span": 5.25,
+      "extends_to_high_census": true,
+      "T_inf": 0.015938546539,
+      "Q_inf": 0.0137500786796
+    },
+    {
+      "gamma": 0.016,
+      "n_qualifying": 22,
+      "n_ranges": 1,
+      "longest_log10_span": 5.25,
+      "extends_to_high_census": true,
+      "T_inf": 0.0142408923656,
+      "Q_inf": 0.0120524245062
+    },
+    {
+      "gamma": 0.02,
+      "n_qualifying": 22,
+      "n_ranges": 1,
+      "longest_log10_span": 5.25,
+      "extends_to_high_census": true,
+      "T_inf": 0.0118541318196,
+      "Q_inf": 0.00966566396025
+    },
+    {
+      "gamma": 0.05,
+      "n_qualifying": 24,
+      "n_ranges": 1,
+      "longest_log10_span": 5.75,
+      "extends_to_high_census": true,
+      "T_inf": 0.00607784885783,
+      "Q_inf": 0.00388938099847
+    },
+    {
+      "gamma": 0.1,
+      "n_qualifying": 25,
+      "n_ranges": 1,
+      "longest_log10_span": 6.0,
+      "extends_to_high_census": true,
+      "T_inf": 0.00413726586316,
+      "Q_inf": 0.0019487980038
+    },
+    {
+      "gamma": 0.178,
+      "n_qualifying": 26,
+      "n_ranges": 1,
+      "longest_log10_span": 6.25,
+      "extends_to_high_census": true,
+      "T_inf": 0.00328449977397,
+      "Q_inf": 0.00109603191461
+    },
+    {
+      "gamma": 0.3,
+      "n_qualifying": 26,
+      "n_ranges": 1,
+      "longest_log10_span": 6.25,
+      "extends_to_high_census": true,
+      "T_inf": 0.00283931468269,
+      "Q_inf": 0.000650846823325
+    },
+    {
+      "gamma": 0.5,
+      "n_qualifying": 26,
+      "n_ranges": 1,
+      "longest_log10_span": 6.25,
+      "extends_to_high_census": true,
+      "T_inf": 0.00257931772776,
+      "Q_inf": 0.000390849868404
+    }
+  ],
+  "recovery": {
+    "neutral_max_abs_rel_total": 0.021276669069939205,
+    "ws_only_max_abs_rel_total": 0.021682978117139092,
+    "neutral_max_abs_z_total": 3.6311995981037244,
+    "ws_only_max_abs_z_total": 2.482252798167446
+  },
+  "orientation": {
+    "dual_vs_dual_negative_max_abs_z": 2.7410508004937886,
+    "dual_vs_dual_negative_mean_diff": 1.3073429374695383e-06,
+    "high_Nc1e13_within_site_total": 0.0032845681547105975,
+    "high_Nc1e13_eventwise_total": 0.5010536423675531,
+    "high_Nc1e13_pooled_frequency_total": 0.5010943094754101,
+    "high_Nc1e13_within_site_minus_pooled": -0.4978097413206995,
+    "note": "persistent opposite-sign equal mixture: average within-site diversity is Q(|b|); event-wise orientation average is W/S-only; pooled allele frequencies overestimate diversity"
+  },
+  "convergence": {
+    "max_abs_z_diff": 1.50010649844,
+    "max_abs_rel_diff": 0.00294085081202
+  },
+  "duration": {
+    "abs_z_diff": 1.63242847305,
+    "abs_rel_diff": 0.000762521031218
+  },
+  "boundary_spot_rows": 27,
+  "primary_rows": 222
+}

@@ -1,0 +1,54 @@
+{
+  "reviewer_model": "lunaroute/glm-5.3",
+  "thinking_level": "low",
+  "session": "ephemeral",
+  "tools": "read",
+  "rounds": [
+    {
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-28T21:43:04Z",
+      "timestamp_end_utc": "2026-12-28T21:44:24Z",
+      "prompt_file_hash_sha256": "9ac95bac3875feed0278dce7198a40b99d58758458db3f285d27505ff4c34b4b",
+      "output_file": "analysis/molecular_origins_stage5/adversarial_review_round1_raw.md",
+      "output_sha256": "61bd6f86276353afb5b40a22a4a94e5c1cec60876464ac8ac6629e8d72e34170",
+      "verdict": "APPROVE",
+      "verified": [
+        "four-nucleotide focal model, antisymmetry/|b|<=0.5, calibrated delta, retained mutation and Ne/M mapping",
+        "exact class drift independence, exact LQ generator separation and stationary recursion, symmetries, orientation and pooled estimand distinctions, large-pop limits",
+        "primary controls neutral/ws-only/single-W/single-S/dual, exact M=4 chains, recovery, threshold/range numbers, benchmark vs conditional anchor, evidence review, Lean scope, figures"
+      ],
+      "non_blocking_notes": [
+        "clean-checkout pending after final commit",
+        "region scan relative error artifact from low-Nc near-zero values; handled by high-Nc scope and docs",
+        "conv/dur assumption of single dual_ref row documented"
+      ]
+    },
+    {
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-28T21:46:32Z",
+      "timestamp_end_utc": "2026-12-28T21:48:15Z",
+      "prompt_file_hash_sha256": "699be58f4eb3de3fa438d056be5c79bb8b3bcb8071a5f56bedd4fda20adf0227",
+      "output_file": "analysis/molecular_origins_stage5/adversarial_review_round2_raw.md",
+      "output_sha256": "20078ed736504d17635d85feaa87f2609906ede60de92771127b21a4223a3ca3",
+      "verdict": "APPROVE",
+      "verified_after_fixes": [
+        "q_s_exact_1d dynamic mpmath precision removes gamma .002 high-Nc negative/NaN; region_scan_summary scoped Nc>=1e8 with finite values max4.17% disclosed",
+        "citations corrected Stahl 2016 Genetics 204:129-137 doi:10.1534/genetics.116.191635 and Peyret et al. 1999 Biochemistry 38:3468 doi:10.1021/bi9825091; Brown1989 PMID2751192",
+        "figure 2 panel D point markers and figure 3 legends; report/design/discovery consistency",
+        "all checks pass; Lean local2125 jobs and fresh timeout1853/2133; conditional anchor infeasible36/37; mathematical sufficiency vs biological plausibility separated"
+      ],
+      "non_blocking_notes": [
+        "Stahl et al.2016 added to report evidence prose",
+        "discovery note exists at .pi path and citations match",
+        "conv/dur single-scenario assumption documented",
+        "clean-checkout evidence pending after commit"
+      ]
+    }
+  ]
+}

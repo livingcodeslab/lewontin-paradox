@@ -35,3 +35,5 @@ import LewontinParadox.Stage2ComponentElasticity
 import LewontinParadox.Stage3LinkageElasticity
 
 import LewontinParadox.Stage4CollectiveBound
+
+import LewontinParadox.Stage5WithinClassBias

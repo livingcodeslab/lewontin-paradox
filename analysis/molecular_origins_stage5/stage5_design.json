@@ -1,0 +1,118 @@
+{
+  "stage": 5,
+  "run": "d-20261227T124609-d028f4ff",
+  "base_commit": "bb827f8",
+  "status": "four_nucleotide_within_class_discrimination_mathematically_sufficient_biologically_exploratory",
+  "model": {
+    "alleles": [
+      "A",
+      "T",
+      "G",
+      "C"
+    ],
+    "W": [
+      "A",
+      "T"
+    ],
+    "S": [
+      "G",
+      "C"
+    ],
+    "copying": "ordered donor/recipient replacement q(a,r)=1/2+b_ar, antisymmetric b_ra=-b_ar, |b_ar|<=1/2; calibrated b[S,W]=+0.178; within-class b[A,T]=alpha, b[G,C]=gamma; diagonal0",
+    "event_map": "M_i=x_i(1+2 sum_j b_ij x_j); one-generation g=(1-U)x+U M; JC mutation mu/3 to each other base; WF sampling M=0.2Nc",
+    "calibration": {
+      "U": 7.87e-06,
+      "mu": 4.608702686559481e-09,
+      "delta": 0.178,
+      "Ne_over_Nc": 0.1,
+      "M_over_Nc": 0.2
+    },
+    "admissible_region": "max(|alpha|,|gamma|)<=0.5; cross entries fixed +/-0.178",
+    "exact_separation": "p=x_G+x_C and H=2E[p(1-p)] autonomous and independent of alpha,gamma; class copying drift 2U delta p(1-p); W drift negative; total copying drift zero",
+    "LQ_identity": "LQ=2mu/3-(1/M+8mu/3)Q+4U[alpha(x_Ax_T)(x_T-x_A)+gamma(x_Gx_C)(x_C-x_G)+2delta((1-p)x_Gx_C-p x_Ax_T)]",
+    "stationary_recursion": "(1/M+8mu/3)E[Q]=2mu/3+4U[alpha E(q_W(x_T-x_A))+gamma E(q_S(x_C-x_G))+2delta E((1-p)q_S-p q_W)]",
+    "symmetries": "Q(alpha,gamma)=Q(-alpha,gamma)=Q(alpha,-gamma)=Q(-alpha,-gamma); pi_ch invariant; reverse-complement flips alpha,gamma signs preserving delta, so event-wise orientation average equals W/S-only; persistent opposite-sign sites preserve Q and require within-site average, not pooled frequencies",
+    "large_pop": "p solves (2mu/3)(1-2p)+2U delta p(1-p)=0; v=x_G/p and u=x_A/(1-p) solve 1D mutation-selection balance; high-M limits neutral .75, W/S-only .501094234, single-W .501094234, single-S/dual .003284500",
+    "evidence_status": "delta=0.178 calibration proxy supported by gBGC/pedigree evidence; alpha,gamma arbitrary persistent within-class transmission rules exploratory; independent literature supports mismatch identity/context repair differences but not persistent within-class transmission magnitude >=0.013"
+  },
+  "thresholds": {
+    "scope": "benchmark-only diagnostic pi_total<=0.01643 and 0<=beta_total<=0.1; reduced p=1 S-class exact diffusion plus autonomous exact H; full four-state MC boundary/endpoint validation; NOT a universal biological threshold",
+    "gamma_any_min": 0.013090296021360763,
+    "Nc_at_any_cross": 53111224.47441119,
+    "beta_at_any_cross": 0.09999999755224327,
+    "gamma_endpoint_min": 0.013509870033523323,
+    "gamma_infinite_limit_min": 0.0135100131929338,
+    "mc_endpoint_root": 0.01351167501740853,
+    "mc_endpoint_root_se": 8.877792392944625e-05,
+    "boundary_full_minus_reduced_mean": 2.3425782847584067e-05,
+    "boundary_full_minus_reduced_sd": 0.00014561527431788425,
+    "dT_dgamma_at_cross": -0.939865621518536,
+    "gamma_any_mc_shift_estimate": 2.492460870069399e-05,
+    "gamma_any_mc_uncertainty": 0.00015493201473058927,
+    "conditional_anchor": "Stage-4-style target profile starting at matched W/S-only Nc1e4; log-slope<=0.1, <= matched baseline and cap; infeasible for any within-class bias at 36/37 points because target<H_exact (Nc1e6 target2.9216284076e-5 vs H0.0011122951); conditional and NOT benchmark-only"
+  },
+  "qualifying_ranges": {
+    "definition": "fixed parameters; reduced exact model; MC raw beta noisy near plateau so boundaries from reduced model with MC total validation",
+    "gamma_0.0132": "1 point at Nc5.623e7; does not reach endpoint",
+    "gamma_0.0134": "1 point at Nc5.623e7; does not reach endpoint",
+    "gamma_0.0135": "3 points Nc5.623e7-1.778e8; does not reach endpoint",
+    "gamma_0.0136_to_0.020": "22 points Nc5.623e7-1e13 (span 5.25 decades); reaches endpoint",
+    "gamma_0.05": "24 points Nc1.778e7-1e13 (span5.75); reaches endpoint",
+    "gamma_0.1": "25 points Nc1e7-1e13 (span6.0); reaches endpoint",
+    "gamma_0.178_to_0.5": "26 points Nc5.623e6-1e13 (span6.25); reaches endpoint"
+  },
+  "orientation": {
+    "Nc1e13": {
+      "with_site_average_total": 0.0032845681547105975,
+      "eventwise_orientation_total": 0.5010536423675531,
+      "pooled_frequency_total": 0.5010943094754101,
+      "within_minus_pooled": -0.4978097413206995
+    },
+    "sign_symmetry": {
+      "dual_vs_dual_negative_max_abs_z": 2.7410508004937886,
+      "mean_diff": 1.3073429374695383e-06
+    },
+    "note": "event-wise orientation average cancels alpha,gamma; persistent +/- site mixture preserves within-site Q; pooled allele frequencies overestimate"
+  },
+  "simulation_validation": {
+    "primary_replicates": 256,
+    "primary_scenarios": 6,
+    "primary_Nc_points": 37,
+    "neutral_recovery_max_rel_total": 0.021276669069939205,
+    "ws_only_recovery_max_rel_total": 0.021682978117139092,
+    "neutral_max_abs_z_total": 3.6311995981037244,
+    "ws_only_max_abs_z_total": 2.482252798167446,
+    "exact_chain_M4_cases": 5,
+    "exact_chain_max_abs_z": 2.3178286458151693,
+    "half_rate_max_abs_z": 1.50010649844,
+    "half_rate_max_rel": 0.00294085081202,
+    "duration_abs_z": 1.63242847305,
+    "duration_rel": 0.000762521031218,
+    "boundary_rows": 27,
+    "boundary_replicates": 512,
+    "high_Nc_reduced_vs_MC_max_rel": 0.012930543336551135,
+    "note": "for tested gamma; full MC covers all Nc; reduced used near high-census plateau"
+  },
+  "evidence": {
+    "primary_sources": [
+      "Detloff et al. 1991 Mol Cell Biol 11:737-745",
+      "Lichten et al. 1990 PNAS 87:7653-7657",
+      "Nag & Petes 1990 Genetics 125:753-761",
+      "Brown & Jiricny 1988 Cell 54:705-711",
+      "Brown et al. 1989 PMID2751192",
+      "Smeds et al. 2016 PLoS Genet 12:e1006044",
+      "Duret & Arndt 2008 PLoS Genet 4:e1000071",
+      "Allawi & SantaLucia 1998 Biochemistry 37:2170; Peyret et al. 1999 Biochemistry 38:3468 doi:10.1021/bi9825091",
+      "Stahl et al. 2016 Genetics 204:129-137 doi:10.1534/genetics.116.191635"
+    ],
+    "assessment": "repair efficiency/context differences exist; directional G/T vs A/C evidence is cross-class; no direct persistent within-class transmission bias |b|~0.013-0.5; mutation asymmetry/thermodynamics do not establish copying direction; alpha,gamma exploratory; mathematical sufficiency does not establish biological plausibility"
+  },
+  "lean": {
+    "module": "Stage5WithinClassBias",
+    "local_build_jobs": 2125,
+    "fresh_attempt_exit": 124,
+    "fresh_target_reached": "1853/2133",
+    "no_sorry_admit": true
+  },
+  "clean_reproduction": "see clean_checkout_evidence.json"
+}

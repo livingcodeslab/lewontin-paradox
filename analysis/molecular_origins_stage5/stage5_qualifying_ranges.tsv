@@ -1,0 +1,17 @@
+gamma	alpha	max_abs_bias	n_qualifying	n_ranges	longest_log10_span	extends_to_high_census	T_inf	Q_inf	ranges_json
+0.005	0	0.005	0	0	0	False	0.0397317119489	0.0375432440896	[]
+0.01	0	0.01	0	0	0	False	0.0213310610874	0.019142593228	[]
+0.012	0	0.012	0	0	0	False	0.0181928156528	0.0160043477934	[]
+0.013	0	0.013	0	0	0	False	0.0169802929602	0.0147918251008	[]
+0.0132	0	0.0132	1	1	0	False	0.0167595048955	0.0145710370362	"[{""start_Nc"":56234132.51903491,""end_Nc"":56234132.51903491,""start_log10Nc"":7.75,""end_log10Nc"":7.75,""n_points"":1,""extends_to_high_census"":false}]"
+0.0134	0	0.0134	1	1	0	False	0.0165452105762	0.0143567427169	"[{""start_Nc"":56234132.51903491,""end_Nc"":56234132.51903491,""start_log10Nc"":7.75,""end_log10Nc"":7.75,""n_points"":1,""extends_to_high_census"":false}]"
+0.0135	0	0.0135	3	1	0.5	False	0.0164404097067	0.0142519418474	"[{""start_Nc"":56234132.51903491,""end_Nc"":177827941.00389227,""start_log10Nc"":7.75,""end_log10Nc"":8.25,""n_points"":3,""extends_to_high_census"":false}]"
+0.0136	0	0.0136	22	1	5.25	True	0.0163371276965	0.0141486598371	"[{""start_Nc"":56234132.51903491,""end_Nc"":10000000000000.0,""start_log10Nc"":7.75,""end_log10Nc"":13.0,""n_points"":22,""extends_to_high_census"":true}]"
+0.014	0	0.014	22	1	5.25	True	0.015938546539	0.0137500786796	"[{""start_Nc"":56234132.51903491,""end_Nc"":10000000000000.0,""start_log10Nc"":7.75,""end_log10Nc"":13.0,""n_points"":22,""extends_to_high_census"":true}]"
+0.016	0	0.016	22	1	5.25	True	0.0142408923656	0.0120524245062	"[{""start_Nc"":56234132.51903491,""end_Nc"":10000000000000.0,""start_log10Nc"":7.75,""end_log10Nc"":13.0,""n_points"":22,""extends_to_high_census"":true}]"
+0.02	0	0.02	22	1	5.25	True	0.0118541318196	0.00966566396025	"[{""start_Nc"":56234132.51903491,""end_Nc"":10000000000000.0,""start_log10Nc"":7.75,""end_log10Nc"":13.0,""n_points"":22,""extends_to_high_census"":true}]"
+0.05	0	0.05	24	1	5.75	True	0.00607784885783	0.00388938099847	"[{""start_Nc"":17782794.100389227,""end_Nc"":10000000000000.0,""start_log10Nc"":7.25,""end_log10Nc"":13.0,""n_points"":24,""extends_to_high_census"":true}]"
+0.1	0	0.1	25	1	6	True	0.00413726586316	0.0019487980038	"[{""start_Nc"":10000000.0,""end_Nc"":10000000000000.0,""start_log10Nc"":7.0,""end_log10Nc"":13.0,""n_points"":25,""extends_to_high_census"":true}]"
+0.178	0	0.178	26	1	6.25	True	0.00328449977397	0.00109603191461	"[{""start_Nc"":5623413.251903491,""end_Nc"":10000000000000.0,""start_log10Nc"":6.75,""end_log10Nc"":13.0,""n_points"":26,""extends_to_high_census"":true}]"
+0.3	0	0.3	26	1	6.25	True	0.00283931468269	0.000650846823325	"[{""start_Nc"":5623413.251903491,""end_Nc"":10000000000000.0,""start_log10Nc"":6.75,""end_log10Nc"":13.0,""n_points"":26,""extends_to_high_census"":true}]"
+0.5	0	0.5	26	1	6.25	True	0.00257931772776	0.000390849868404	"[{""start_Nc"":5623413.251903491,""end_Nc"":10000000000000.0,""start_log10Nc"":6.75,""end_log10Nc"":13.0,""n_points"":26,""extends_to_high_census"":true}]"
