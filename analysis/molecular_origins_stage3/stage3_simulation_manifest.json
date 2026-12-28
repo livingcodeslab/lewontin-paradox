@@ -1,0 +1,19 @@
+{
+  "commands": [
+    "g++ -O3 -fopenmp -o analysis/molecular_origins_stage3/wf_mc_bin analysis/molecular_origins_stage3/wf_mc.cpp",
+    "python3 analysis/molecular_origins_stage3/simulate.py --replicates 128 --workers 190 --n-grid 37 --out stage3_simulation_predictions.tsv",
+    "python3 analysis/molecular_origins_stage3/simulate_extras.py --replicates 64 --workers 160",
+    "python3 analysis/molecular_origins_stage3/simulate_sensitivity_elasticity.py --replicates 64 --workers 160"
+  ],
+  "seeds": "deterministic scenario/Nc-index seeds in each script; 128 primary replicates, 64 extra/convergence/sensitivity replicates",
+  "files": {
+    "wf_mc.cpp": "eaf3624e15a05eb451005f9ca074d7fbac679e8c18eddf01629ae6fbb0f48ebb",
+    "simulate.py": "f0768c6a9273f61e1244e62a317793e6bf9aa3e17fcb4c0f56cc56ec0d30c2cd",
+    "simulate_extras.py": "e125ab615870536af10c439a7dc8cb2adfe5c4b13746698a2f8b7cc454a115c0",
+    "simulate_sensitivity_elasticity.py": "5dc34cb761c9538d8475beda1276469fd70f665710a999f8d8fc9be59cdd51f5",
+    "stage3_simulation_predictions.tsv": "21a99cd6572973311ccd3f172675c8714242cccf6782a58d3eeac4e57fa5f41e",
+    "stage3_simulation_convergence.tsv": "2845cd96063da65863e7bfa4632ebb25a4a361a03488102505be5a5c2b445b85",
+    "stage3_simulation_sensitivity.tsv": "f4d6ad7f4b137c4999d35752846a3790420386ae02bfa316cfd3bc2d2b361b06",
+    "stage3_simulation_sensitivity_elasticity.tsv": "75ce4b371be8d9a56cf6517c1173f232bc8e5a2a45ffd660b235eda84c2ac69c"
+  }
+}

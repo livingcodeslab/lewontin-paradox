@@ -1,26 +1,31 @@
-# Stage 3 molecular-origins analysis: explicit eight-haplotype model (intermediate-M unresolved)
+# Stage 3 molecular-origins analysis: controlled rescaled-WF simulation and exact generator
 
-Built on Stage 2 baseline `b4889f3`. Explicit eight haplotypes `(b,y)` with
-class-only additive copying, symmetric mutation, corrected shared-tract kernel
-`K(d)` and effective recombination `r_eff(d)` capped at `1/2`.
+Stage 3 on `research/plateau-dialectic-2026-12` from Stage 2 baseline
+`b4889f3`. Minimal explicit eight-haplotype model with corrected tract mixture
+and finite-N/rate scaling Monte Carlo across `Nc=1e4–1e13` (37 points).
 
-- `model.py` — model, exact focal-generator decomposition, matched Stage 2
-  unlinked predictions with `s_scale`, rigorous generator lower bound on
-  `pi_co`, tract kernel, continuous Stage 2 roots. No multiplicative envelope.
-- `run.py` — writes `stage3_predictions.tsv` (135 unlinked/neutral rows),
-  , `stage3_suppression_budget.tsv` (diagnostic required
-  suppression), `stage3_linkage_sensitivity.tsv` (d/r_eff kernel table),
-  `stage3_deterministic_limits.tsv`, `stage3_metrics.json`.
-- `checks.py` — symbolic exact generator identity; joint-haplotype covariance
-  terms from exact chains; 10-case finite-M 8-haplotype WF validation including
-  weak auditor case and `O(s^2)`; matched four-base/8-hap limitation; Kummer/
-  Bessel pointwise and 6-point elasticity; lower bound; continuous roots;
-  deterministic limits; writes `stage3_validation.json`,
-  `stage3_small_eight_haplotype_validation.tsv`, `stage3_exact_chain_sensitivity.tsv`.
-- `plot_stage3.R`, `figures/` — component diversity, elasticity, diagnostic
-  suppression, and exact-chain sensitivity figures.
-- Historical review artifacts `adversarial_review_round1*`–`round6*` concern
-  superseded versions; round-7 review requested two textual fixes (both applied); current round-8 review `adversarial_review_round8*` is APPROVE.
+- `model.py` — exact focal-generator decomposition, matched Stage 2 unlinked
+  predictions (with `s_scale`), tract/recombination kernel, deterministic
+  limits and rigorous `pi_co` lower bound.
+- `wf_mc.cpp`, `simulate.py`, `simulate_extras.py`,
+  `simulate_sensitivity_elasticity.py` — deterministic-seed rescaled
+  Wright–Fisher MC (8-haplotype and matched 4-base controls), rate-halving
+  convergence and sensitivity runs.
+- `run.py` — component log-ratio control-variate spline calibration (with 256
+  bootstrap draws), primary prediction table/summary, suppression budget,
+  derivative relation, required population-dependent suppression profile,
+  convergence/sensitivity merges and figures inputs; writes all TSVs/JSON.
+- `checks.py` — symbolic exact generator, exact finite-M chains including
+  weak-selection O(s^2), linkage-off four-base/finite-M controls, exact
+  Kummer/Bessel Stage 2 validation, spline/budget/derivative/sensitivity
+  assertions and deterministic limits.
+- `plot_stage3.R`, `figures/` — two 2×2 R/ggplot2/theme_lewontin figures with
+  component `pi_ch`/`pi_co` panels, distinct labeled colors, MC bands and
+  sensitivity elasticity responses.
+- `stage3_design.json`, `stage3_metrics.json`, `stage3_validation.json`,
+  `clean_checkout_evidence.json`, `lean_build_evidence.json`; historical
+  reviews `adversarial_review_round1*`–`round8*` concern prior versions; current
+  review is `adversarial_review_round9*`.
 
 Run:
 ```sh
@@ -28,6 +33,7 @@ python3 analysis/molecular_origins_stage3/run.py
 python3 analysis/molecular_origins_stage3/checks.py
 Rscript analysis/molecular_origins_stage3/plot_stage3.R
 ```
-Mapping retained: `Ne=0.1Nc`, `M=0.2Nc`. Diagnostic benchmarks are not
-empirical confidence bounds. Intermediate finite-population linked predictions
-and linked elasticity are unresolved; no negative rescue claim is made.
+MC outputs `stage3_simulation_*.tsv` are tracked deterministic fixed-seed
+artifacts; regenerate with the three `simulate*.py` commands documented in
+`stage3_simulation_manifest.json`. Benchmarks `pi_total<=0.01643` and total
+elasticity in `[0,0.1]` are diagnostics, not empirical confidence bounds.

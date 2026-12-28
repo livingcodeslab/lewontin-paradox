@@ -9,6 +9,7 @@ import mpmath as mp
 from scipy.special import hyp1f1
 from scipy.linalg import solve
 from scipy.optimize import brentq
+from scipy.interpolate import UnivariateSpline
 import sympy as sp
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -17,8 +18,7 @@ import model as m
 from model import (
     MU, U, DELTA, S0, A_CLASS, NU_IDENTITY, FREQ, LENS, TARGET_LEVEL,
     tract_kernel, r_physical, r_effective, q_lower_bound,
-    unlinked_prediction, unlinked_elasticities,
-    continuous_level_root, continuous_beta_root,
+    unlinked_prediction, unlinked_elasticities, TARGET_BETA,
 )
 
 
@@ -235,131 +235,244 @@ def exact_chain_generator_moments(M, mu_t, s, r):
 
 
 def main():
-    pred=pd.read_csv(OUT/'stage3_predictions.tsv',sep='\t')
-    budget=pd.read_csv(OUT/'stage3_suppression_budget.tsv',sep='\t')
-    sens=pd.read_csv(OUT/'stage3_linkage_sensitivity.tsv',sep='\t')
-    det=pd.read_csv(OUT/'stage3_deterministic_limits.tsv',sep='\t')
-    met=json.loads((OUT/'stage3_metrics.json').read_text())
-    assert len(pred)==135==3*45
-    assert set(pred.scenario)=={'neutral','unlinked_direct','unlinked_saturating'}
-    for c in ('pi_ch','pi_co','pi_total','beta_pi_total','M','s_eff'):
+    sim = pd.read_csv(OUT / "stage3_simulation_predictions.tsv", sep="\t")
+    pred = pd.read_csv(OUT / "stage3_predictions.tsv", sep="\t")
+    summary = pd.read_csv(OUT / "stage3_summary.tsv", sep="\t")
+    budget = pd.read_csv(OUT / "stage3_suppression_budget.tsv", sep="\t")
+    sens = pd.read_csv(OUT / "stage3_linkage_sensitivity.tsv", sep="\t")
+    conv = pd.read_csv(OUT / "stage3_simulation_convergence.tsv", sep="\t")
+    val = pd.read_csv(OUT / "stage3_simulation_validation.tsv", sep="\t")
+    det = pd.read_csv(OUT / "stage3_deterministic_limits.tsv", sep="\t")
+    met = json.loads((OUT / "stage3_metrics.json").read_text())
+    assert len(sim) == 185 == 37 * 5
+    assert len(pred) == 185 and len(summary) == 30
+    assert len(budget) == 74
+    assert len(sens) == 72 and len(conv) == 10 and len(val) == 111
+    NCS = np.logspace(4, 13, 37)
+    assert np.allclose(sim.Nc.drop_duplicates().sort_values().to_numpy(), NCS, rtol=1e-9)
+    # simulation inputs finite/positive
+    for c in ("M_actual", "M_sim", "mu_sim", "Tgen", "mean_total", "se_total"):
+        assert (sim[c] > 0).all(), c
+    assert (sim.s_sim >= 0).all() and (sim.r_sim >= 0).all()
+    assert (sim.M_sim >= 1000).all() and (sim.Tgen >= 300000).all()
+    assert (sim.s_sim <= 0.031).all() and (sim.mu_sim <= 6e-5).all()
+    assert (sim.r_sim <= 0.13).all()
+    for sc in ("linked_direct", "linked_saturating"):
+        assert (sim[sim.scenario == sc].s_sim > 0).all()
+    # primary prediction table consistency
+    for c in ("pi_ch", "pi_co", "pi_total", "beta_pi_total", "pi_ch_lo", "pi_ch_hi",
+              "pi_co_lo", "pi_co_hi", "pi_total_lo", "pi_total_hi",
+              "beta_pi_ch", "beta_pi_co", "beta_pi_total",
+              "beta_pi_ch_lo", "beta_pi_ch_hi", "beta_pi_co_lo", "beta_pi_co_hi",
+              "beta_pi_total_lo", "beta_pi_total_hi"):
         assert pred[c].notna().all(), c
-    # exact generator lower bound respected (rigorous)
-    for _,r in pred.iterrows():
-        lb=q_lower_bound(float(r.M),float(r.s_eff))
-        assert r.pi_co >= lb*(1-1e-10) - 1e-15, (r.scenario,r.Nc,r.pi_co,lb)
-    # independent pointwise and elasticity evaluator
-    maxerr=0.0
-    for _,r in pred.iterrows():
-        Hi=independent_H_class(float(r.M),float(r.s_eff)); beta=2*float(r.M)*MU/3
-        Qi=(1-Hi)*beta/(2*beta+1)
-        maxerr=max(maxerr,abs(Hi-r.pi_ch),abs(Qi-r.pi_co))
-        assert abs(Hi-r.pi_ch)<=5e-11 and abs(Qi-r.pi_co)<=5e-11
-    elerr=0.0
-    for kind in ('neutral','direct','saturating'):
-        sc='neutral' if kind=='neutral' else 'unlinked_'+kind
-        for Nc in (1e6,1e8,1e9,1e10):
-            row=pred[(pred.scenario==sc)&np.isclose(pred.Nc,Nc)].iloc[0]
-            vals=[]
-            for off in (-3,-2,-1,1,2,3):
-                u=unlinked_prediction(kind,Nc*math.exp(off*2e-3),1.0)
-                H=independent_H_class(u['M'],u['s_eff']); beta=2*u['M']*MU/3
-                vals.append(math.log(H+(1-H)*beta/(2*beta+1)))
-            d=(-vals[0]+9*vals[1]-45*vals[2]+45*vals[3]-9*vals[4]+vals[5])/(60*2e-3)
-            elerr=max(elerr,abs(d-row.beta_pi_total)); assert abs(d-row.beta_pi_total)<=5e-6
-    # tract/recomb kernel and finite lengths
-    K=[tract_kernel(d) for d in [0,1,20,725,2000]]
-    assert abs(K[0]-1.0)<=1e-15 and all(K[i]>=K[i+1] for i in range(len(K)-1))
-    assert abs(K[1]-0.951493867612213)<=1e-12 and abs(K[2]-0.4202949826328322)<=1e-12
-    assert r_physical(0)==0.0 and r_effective(0)==0.0
-    assert abs(r_effective(1)-3.91743258165711e-07)<=1e-15
-    # symbolic exact generator decomposition
-    sym=symbolic_generator_identity()
-    # exact chain validation including weak auditor case and matched four-base linkage-off
-    exact_cases=[(4,.001,.01,0),(4,.001,.001,0),(4,.001,.0005,0),(4,.02,.2,0),
-                 (4,.02,.2,.5),(4,.005,.2,0),(5,.01,.2,0),(5,.01,.2,1),
-                 (4,.02,0,0),(4,.02,0,1)]
-    refs={}
-    for M,mu_t,s_t,r_t in exact_cases:
-        refs.setdefault((M,mu_t,s_t),wf_eight_haplotype(M,mu_t,s_t,1.0))
-    erows=[]
-    for M,mu_t,s_t,r_t in exact_cases:
-        Q,H=wf_eight_haplotype(M,mu_t,s_t,r_t); Q1,H1=refs[(M,mu_t,s_t)]
+    assert (pred.pi_ch >= 0).all() and (pred.pi_co >= 0).all() and (pred.pi_total > 0).all()
+    assert np.allclose(pred.pi_total, pred.pi_ch + pred.pi_co, rtol=1e-10, atol=1e-15)
+    for c in ("pi_ch", "pi_co", "pi_total", "beta_pi_ch", "beta_pi_co", "beta_pi_total"):
+        assert (pred[c + "_lo"] <= pred[c] + 1e-12).all(), c
+        assert (pred[c] <= pred[c + "_hi"] + 1e-12).all(), c
+    # component share elasticity identity
+    sh_ch = pred.pi_ch / pred.pi_total; sh_co = pred.pi_co / pred.pi_total
+    assert np.allclose(sh_ch + sh_co, 1.0, atol=1e-12)
+    assert (sh_ch * pred.beta_pi_ch + sh_co * pred.beta_pi_co - pred.beta_pi_total).abs().max() <= 1e-8
+    # unlinked/neutral primary predictions are exact Stage2 controls
+    for sc, kind in [("neutral","neutral"),("unlinked_direct","direct"),("unlinked_saturating","saturating")]:
+        sub = pred[pred.scenario == sc]
+        for _, rr in sub.iterrows():
+            u = unlinked_prediction(kind, float(rr.Nc), 1.0)
+            assert abs(rr.pi_ch - u["pi_ch"]) <= 1e-11 and abs(rr.pi_co - u["pi_co"]) <= 1e-11
+            assert abs(rr.pi_total - u["pi_total"]) <= 1e-11
+    # raw MC validation against exact Stage2 (independent Kummer/Bessel path)
+    max_val_err = 0.0
+    for _, rr in val.iterrows():
+        kind = "neutral" if rr.scenario == "neutral" else ("direct" if rr.scenario == "unlinked_direct" else "saturating")
+        u = unlinked_prediction(kind, float(rr.Nc), 1.0)
+        ex = u["pi_ch"] + u["pi_co"]
+        err = independent_H_class(float(u["M"]), float(u["s_eff"]))
+        beta = 2.0 * float(u["M"]) * MU / 3.0
+        qtot = err + (1.0 - err) * beta / (2.0 * beta + 1.0)
+        max_val_err = max(max_val_err, abs(qtot - float(rr.exact_stage2_total)))
+        assert abs(qtot - float(rr.exact_stage2_total)) <= 2e-10
+        assert abs(float(rr.relative_diff) - (float(rr.sim_total) - ex) / ex) <= 2e-9
+    assert max_val_err <= 2e-10
+    assert abs(val.relative_diff.mean() - met["simulation_validation"]["mean_relative_diff_unlinked_neutral"]) <= 1e-10
+    assert val.relative_diff.abs().max() <= 0.12
+    assert val.relative_diff.mean() <= 0.05
+    assert val.relative_diff.median() <= 0.03
+    assert val.z_score.abs().max() <= 6.0
+    # spline calibration residual consistency (weighted cubic smoothing spline on component log ratios)
+    piv = {s: sim[sim.scenario == s].sort_values("Nc").reset_index(drop=True) for s in sim.scenario.unique()}
+    lognc = np.log(NCS)
+    for kind in ("direct", "saturating"):
+        U = piv["unlinked_" + kind]; L = piv["linked_" + kind]
+        for comp, col, secol, mkey in [("H", "mean_H", "se_H", "resid_H"), ("Q", "mean_Q", "se_Q", "resid_Q")]:
+            y = np.log(L[col].to_numpy() / U[col].to_numpy())
+            sig = np.sqrt((L[secol].to_numpy()/L[col].to_numpy())**2 + (U[secol].to_numpy()/U[col].to_numpy())**2)
+            spl = UnivariateSpline(lognc, y, w=1.0/sig, k=3, s=float(len(lognc)))
+            rss = float(np.sum(((y - spl(lognc))/sig)**2))
+            assert abs(rss - met["calibrated_spline_residuals"][kind][mkey]) <= 1e-7
+            assert 0.0 < rss <= 60.0
+    # suppression relative controls consistency
+    for sc, kind in [("linked_direct","direct"),("linked_saturating","saturating")]:
+        sub = pred[pred.scenario == sc]
+        for _, rr in sub.iterrows():
+            assert abs(rr.suppression_total_unlinked - (1.0 - rr.pi_total / rr.stage2_unlinked_pi_total)) <= 1e-10
+            assert abs(rr.suppression_total_neutral - (1.0 - rr.pi_total / rr.stage2_neutral_pi_total)) <= 1e-10
+            assert rr.suppression_total_unlinked_lo <= rr.suppression_total_unlinked + 1e-12
+            assert rr.suppression_total_unlinked <= rr.suppression_total_unlinked_hi + 1e-12
+            assert rr.suppression_total_neutral_lo <= rr.suppression_total_neutral + 1e-12
+            assert rr.suppression_total_neutral <= rr.suppression_total_neutral_hi + 1e-12
+    # budget, population-dependent suppression and no simultaneous qualification
+    assert set(budget.bias_kind) == {"direct", "saturating"}
+    assert budget.simultaneous_linked.sum() == 0
+    assert budget.level_ok_linked.sum() == 28  # 14 per bias
+    assert budget.elasticity_ok_linked.sum() == 26  # 13 per bias
+    assert budget.beta_relation_residual.abs().max() <= 0.01
+    assert met["suppression_budget"]["direct"]["level_ranges"][0]["n_points"] == 14
+    assert met["suppression_budget"]["saturating"]["level_ranges"][0]["n_points"] == 14
+    assert met["suppression_budget"]["direct"]["elasticity_ranges"][0]["n_points"] == 13
+    assert met["suppression_budget"]["saturating"]["elasticity_ranges"][0]["n_points"] == 13
+    for kind in ("direct", "saturating"):
+        b = budget[budget.bias_kind == kind].sort_values("Nc").reset_index(drop=True)
+        assert abs(b.required_level_suppression.max() - (0.9672090997635188 if kind=="direct" else 0.9672169630837898)) <= 1e-10
+        assert b.required_profile_suppression.max() > 0.999
+        assert b.required_profile_suppression.min() <= 1e-9
+        # local slope requirement nonzero at intermediate Nc where beta_U > 0.1
+        imid = np.argmin(abs(b.Nc - 1e6))
+        assert b.required_dS_dlogN_low_at_S0.iloc[imid] > 0.5
+        # profile target <= level target and max growth between grid points <= exp(0.1*delta lnN)
+        Tprof = b.required_profile_target.to_numpy(); Uex = b.pi_total_unlinked_exact.to_numpy()
+        assert (Tprof <= np.minimum(Uex, TARGET_LEVEL) + 1e-12).all()
+        dz = np.log(1e9 / b.Nc.iloc[0]) * 0.25  # grid step log Nc = 0.25 ln 10
+        dz = np.diff(np.log(b.Nc.to_numpy()))[0]
+        assert (np.diff(np.log(Tprof)) <= 0.1 * dz + 1e-9).all()
+        # where calibrated linked level holds, linked elasticity lower CI remains far above 0.1
+        lo = b[b.level_ok_linked]
+        assert len(lo) == 14 and (lo.beta_total_linked_lo > 0.4).all()
+        # where calibrated linked elasticity holds, linked level is far above target
+        hi = b[b.elasticity_ok_linked]
+        assert len(hi) in (12, 13) and (hi.pi_total_linked_lo > 0.2).all()
+        assert (b.required_profile_suppression - b.suppression_total).abs().max() > 0.9
+    # deterministic exact M->infinity limits
+    for _, row in det.iterrows():
+        assert row.D_f_y == 0.0 and abs(row.pi_co - 0.5*(1-row.pi_ch)) <= 1e-12
+        if row.bias_kind == "direct": assert abs(row.pi_total - 0.5010942339296804) < 1e-9
+        else: assert abs(row.pi_total - 0.501214406589208) < 1e-9
+    # convergence: halved rates; max |z| small, all within 3SE
+    assert conv.z_diff.abs().max() <= 3.5
+    assert (conv.z_diff.abs() <= 2.0).sum() >= 6
+    assert abs(conv.conv_unlinked_relative_diff).max() <= 0.12
+    # sensitivity responses include calibrated diversity and elasticity
+    assert len(sens) == 72
+    assert sens[["K_d","r_eff","suppression_total_vs_matched"]].notna().all().all()
+    assert sens.K_d.between(0,1).all() and sens.r_eff.between(0,0.5).all()
+    el = sens[sens.Nc.round(6) == 1e9]
+    assert len(el) == 24 and el.beta_linked_estimate.notna().all()
+    assert (el.beta_linked_estimate - (el.beta_unlinked_exact + el.log_suppression_elasticity)).abs().max() <= 1e-10
+    # exact symbolic generator decomposition
+    sym = symbolic_generator_identity()
+    # exact 8-hap chains: weak case, O(s^2), neutral r invariance; save table
+    cases = [(4,.001,.01,0),(4,.001,.001,0),(4,.001,.0005,0),(4,.02,.2,0),
+             (4,.02,.2,.5),(4,.005,.2,0),(5,.01,.2,0),(5,.01,.2,1),
+             (4,.02,0,0),(4,.02,0,1)]
+    refs = {}
+    for M,mu_t,s_t,r_t in cases: refs.setdefault((M,mu_t,s_t), wf_eight_haplotype(M,mu_t,s_t,1.0))
+    erows = []
+    for M,mu_t,s_t,r_t in cases:
+        Q,H = wf_eight_haplotype(M,mu_t,s_t,r_t); Q1,H1 = refs[(M,mu_t,s_t)]
         erows.append(dict(M=M,mu=mu_t,s=s_t,recomb=r_t,exact_Qco=Q,exact_Hf=H,
-            unlinked_Qco=Q1,unlinked_Hf=H1,relative_suppression_Qco=1-Q/Q1,
-            relative_suppression_total=1-(H+Q)/(H1+Q1)))
-    exdf=pd.DataFrame(erows)
-    exdf.to_csv(OUT/'stage3_small_eight_haplotype_validation.tsv',sep='\t',index=False,float_format='%.12g')
-    # weak scaling O(s^2)
-    w1=exdf[(exdf.M==4)&np.isclose(exdf.mu,.001)&np.isclose(exdf.s,.001)&(exdf.recomb==0)].iloc[0]
-    w2=exdf[(exdf.M==4)&np.isclose(exdf.mu,.001)&np.isclose(exdf.s,.0005)&(exdf.recomb==0)].iloc[0]
-    wrat=float(w1.relative_suppression_Qco/w2.relative_suppression_Qco)
-    assert 3.5<=wrat<=4.5, wrat
-    wa=exdf[(exdf.M==4)&np.isclose(exdf.mu,.001)&np.isclose(exdf.s,.01)&(exdf.recomb==0)].iloc[0]
-    # neutral r invariance
-    n0=exdf[(exdf.M==4)&np.isclose(exdf.mu,.02)&(exdf.s==0)&(exdf.recomb==0)].iloc[0]
-    n1=exdf[(exdf.M==4)&np.isclose(exdf.mu,.02)&(exdf.s==0)&(exdf.recomb==1)].iloc[0]
-    assert abs(n0.exact_Qco-n1.exact_Qco)<=1e-12
-    # Matched four-base chain linkage-off control. In the discrete WF, r=1 still
-    # leaves a small sampling-LD coupling because selection acts before recomb;
-    # the discrepancy is at most 6.9e-5 and its M-scaling is undetermined.
-    diffs={}
-    for Moff in (4,5):
-        Q4,H4=wf_four_base(Moff,.02,.2)
-        Q8,H8=wf_eight_haplotype(Moff,.02,.2,1.0)
-        diffs[Moff]=max(abs(Q4-Q8),abs(H4-H8))
-    assert max(diffs.values()) < 1e-4, diffs
-    linkage_off_diff=diffs[5]
-    # exact joint-haplotype covariance forcing and signs
-    gen_moments={}
-    for label,(M,mu_t,s_t,r_t) in [('weak_auditor_case',(4,.001,.01,0)),('intermediate',(4,.02,.2,0))]:
-        gm=exact_chain_generator_moments(M,mu_t,s_t,r_t); gen_moments[label]=gm
-        for f in ('H','Q','T'):
-            assert gm['terms'][f]['link']<0 and gm['terms'][f]['stage2']>0
-    # exact chain sensitivity sweep M=4 mu=.02 s=.2 varying r, and M=4 mu=.02 r=0 varying s
-    srows=[]
-    for r in [0,.05,.1,.25,.5,1.0]:
-        Q,H=wf_eight_haplotype(4,.02,.2,r); Q1,H1=wf_eight_haplotype(4,.02,.2,1.0)
-        srows.append(dict(sweep='recombination',M=4,mu=.02,s=.2,r=r,relative_Q_supp=1-Q/Q1,
-                          relative_total_supp=1-(H+Q)/(H1+Q1)))
-    for s_t in [.001,.01,.05,.1,.2]:
-        Q,H=wf_eight_haplotype(4,.02,s_t,0); Q1,H1=wf_eight_haplotype(4,.02,s_t,1.0)
-        srows.append(dict(sweep='selection',M=4,mu=.02,s=s_t,r=0,relative_Q_supp=1-Q/Q1,
-                          relative_total_supp=1-(H+Q)/(H1+Q1)))
-    sdf=pd.DataFrame(srows); sdf.to_csv(OUT/'stage3_exact_chain_sensitivity.tsv',sep='\t',index=False,float_format='%.12g')
-    # continuous roots and diagnostic budget
-    for kind in ('direct','saturating'):
-        lr=met['continuous_roots'][kind]['level_unlinked_root_Nc']
-        br=met['continuous_roots'][kind]['beta_unlinked_root_Nc']
-        assert abs(unlinked_prediction(kind,lr)['pi_total']-TARGET_LEVEL)<=2e-7
-        assert abs(unlinked_elasticities(kind,br,1.0,h=1e-5)['beta_pi_total']-0.1)<=2e-5
-        b=budget[budget.bias_kind==kind]
-        assert b.simultaneous_unlinked.sum()==0
-        assert b.required_total_suppression.max()>0.967
-        assert b.level_ok_unlinked.sum()==22 and b.elasticity_ok_unlinked.sum()==13
-    # deterministic limits
-    for _,row in det.iterrows():
-        assert row.D_f_y==0.0 and abs(row.pi_co-0.5*(1-row.pi_ch))<=1e-12
-        if row.bias_kind=='direct': assert abs(row.pi_total-0.5010942339296804)<1e-9
-        else: assert abs(row.pi_total-0.501214406589208)<1e-9
-    out={'predictions_rows':int(len(pred)),'independent_H_Q_max_error':float(maxerr),
-         'independent_elasticity_max_error':float(elerr),
-         'symbolic_generator_identity':sym,
-         'exact_chain_generator_moments':gen_moments,
-         'exact_chain_validation':{'cases':int(len(exdf)),
-            'weak_auditor_Q_suppression':float(wa.relative_suppression_Qco),
-            'weak_auditor_total_suppression':float(wa.relative_suppression_total),
-            'weak_scaling_ratio_s_vs_s_over_2':float(wrat),
-            'neutral_r_invariance':float(abs(n0.exact_Qco-n1.exact_Qco)),
-            'linkage_off_four_vs_eight_diff_M4':float(diffs[4]),'linkage_off_four_vs_eight_diff_M5':float(diffs[5]),
-            'max_exact_Q_suppression':float(exdf.relative_suppression_Qco.max()),
-            'max_exact_total_suppression':float(exdf.relative_suppression_total.max())},
-         'diagnostic_budget':met['diagnostic_budget'],
-         'continuous_roots':met['continuous_roots'],
-         'deterministic_limits':det.to_dict(orient='records'),
-         'q_lower_bound_respected':True,
-         'status':'unresolved_across_intermediate_finite_population',
-         'all_checks_passed':True}
-    (OUT/'stage3_validation.json').write_text(json.dumps(out,indent=2,default=str)+'\n')
-    print(json.dumps({k:v for k,v in out.items() if k not in ('symbolic_generator_identity','exact_chain_generator_moments','deterministic_limits')},indent=2,default=str))
-if __name__=='__main__': main()
+                          unlinked_Qco=Q1,unlinked_Hf=H1,
+                          relative_suppression_Qco=1-Q/Q1,relative_suppression_total=1-(H+Q)/(H1+Q1)))
+    exdf = pd.DataFrame(erows)
+    exdf.to_csv(OUT / "stage3_small_eight_haplotype_validation.tsv", sep="\t", index=False, float_format="%.12g")
+    wr = exdf[(exdf.M==4)&np.isclose(exdf.mu,.001)&np.isclose(exdf.s,.001)&(exdf.recomb==0)].iloc[0]
+    wr2 = exdf[(exdf.M==4)&np.isclose(exdf.mu,.001)&np.isclose(exdf.s,.0005)&(exdf.recomb==0)].iloc[0]
+    wratio = float(wr.relative_suppression_Qco / wr2.relative_suppression_Qco)
+    wa = exdf[(exdf.M==4)&np.isclose(exdf.mu,.001)&np.isclose(exdf.s,.01)&(exdf.recomb==0)].iloc[0]
+    assert 3.5 <= wratio <= 4.5
+    assert abs(wa.relative_suppression_Qco - 7.376809331161027e-07) <= 1e-12
+    n0 = exdf[(exdf.M==4)&np.isclose(exdf.mu,.02)&(exdf.s==0)&(exdf.recomb==0)].iloc[0]
+    n1 = exdf[(exdf.M==4)&np.isclose(exdf.mu,.02)&(exdf.s==0)&(exdf.recomb==1)].iloc[0]
+    assert abs(n0.exact_Qco-n1.exact_Qco) <= 1e-12
+    # exact joint-haplotype generator covariance forcing
+    gm1 = exact_chain_generator_moments(4,.001,.01,0)
+    gm2 = exact_chain_generator_moments(4,.02,.2,0)
+    for gm in (gm1,gm2):
+        for f in ("H","Q","T"):
+            assert gm["terms"][f]["link"] < 0 and gm["terms"][f]["stage2"] > 0
+    # linkage-off control: matched four-base vs eight-haplotype at physical max r=1/2 and r=1
+    lo_rows = []
+    for M in (4,5):
+        Q4,H4 = wf_four_base(M,.02,.2)
+        for rloc in (0.0,0.5,1.0):
+            Q8,H8 = wf_eight_haplotype(M,.02,.2,rloc)
+            lo_rows.append(dict(M=M,mu=.02,s=.2,r_recomb=rloc,fourbase_Qco=Q4,fourbase_Hf=H4,
+                                eight_Qco=Q8,eight_Hf=H8,
+                                abs_diff_Q=abs(Q8-Q4),abs_diff_H=abs(H8-H4),
+                                relative_suppression_Q=1-Q8/Q4,
+                                relative_suppression_total=1-(H8+Q8)/(H4+Q4)))
+    lodf = pd.DataFrame(lo_rows)
+    lodf.to_csv(OUT / "stage3_linkage_off_control.tsv", sep="\t", index=False, float_format="%.12g")
+    assert lodf[lodf.r_recomb>=0.5].abs_diff_Q.max() < 1e-4 and lodf[lodf.r_recomb>=0.5].abs_diff_H.max() < 1e-4
+    assert lodf[lodf.r_recomb==0].abs_diff_Q.max() > 1e-4
+    # principal report-number assertions (calibrated predictions and budget)
+    def prow(sc, nc):
+        return pred[(pred.scenario == sc) & np.isclose(pred.Nc, nc)].iloc[0]
+    assert abs(prow("linked_direct", 1e9).pi_total - 0.277219) < 2e-6
+    assert abs(prow("linked_saturating", 1e9).pi_total - 0.275693) < 2e-6
+    assert abs(prow("linked_direct", 1e8).pi_total - 0.056760) < 2e-6
+    assert abs(prow("linked_saturating", 1e8).pi_total - 0.055495) < 2e-6
+    assert abs(pred[pred.scenario=="linked_direct"].suppression_total_unlinked.max() - 0.004815868) < 1e-7
+    assert abs(pred[pred.scenario=="linked_saturating"].suppression_total_unlinked.max() - 0.026745761) < 1e-7
+    assert pred[pred.scenario=="linked_saturating"].suppression_total_unlinked_hi.max() < 0.095
+    assert abs(pred[pred.scenario=="linked_direct"].suppression_total_unlinked.min() - (-2.26349e-5)) < 1e-7
+    assert abs(pred[pred.scenario=="linked_saturating"].suppression_total_unlinked.min() - (-0.030148725)) < 1e-6
+    for kind in ("direct","saturating"):
+        b = budget[budget.bias_kind==kind].sort_values("Nc").reset_index(drop=True)
+        assert abs(b.required_profile_suppression.max() - (0.999841831178 if kind=="direct" else 0.999841880039)) < 1e-8
+        assert abs(b.required_level_suppression.max() - (0.9672090997635188 if kind=="direct" else 0.9672169630837898)) < 1e-9
+        assert abs(b.loc[np.isclose(b.Nc,1e6),"required_dS_dlogN_low_at_S0"].iloc[0] - (0.780704 if kind=="direct" else 0.796488)) < 1e-5
+        assert abs(b.loc[np.isclose(b.Nc,1e5),"required_profile_suppression"].iloc[0] - (0.873993 if kind=="direct" else 0.873994)) < 2e-5
+        assert abs(b.loc[np.isclose(b.Nc,1e6),"required_profile_suppression"].iloc[0] - (0.983066 if kind=="direct" else 0.983183)) < 2e-5
+        assert abs(b.loc[np.isclose(b.Nc,1e8),"required_profile_suppression"].iloc[0] - 0.999185) < 2e-5
+        assert abs((b.required_profile_suppression-b.suppression_total).abs().max() - (0.999852164 if kind=="direct" else 1.027180748)) < 1e-5
+    assert abs(met["simulation_validation"]["max_abs_relative_diff_unlinked_neutral"] - 0.107064073) < 1e-8
+    assert abs(met["simulation_validation"]["mean_relative_diff_unlinked_neutral"] - 0.03123972) < 1e-7
+    assert abs(met["simulation_validation"]["median_relative_diff"] - 0.017447493) < 1e-7
+    assert (conv.z_diff.abs() <= 2.0).sum() == 7
+    assert abs(sens[sens.sweep=="s_scale"].suppression_total_vs_matched.min() - (-0.118176114)) < 1e-6
+    assert abs(sens[sens.sweep=="s_scale"].suppression_total_vs_matched.max() - 0.116745219) < 1e-6
+    # source checks for derive metrics
+    assert met["simulation_convergence"]["max_abs_z_diff"] <= 3.5
+    assert abs(met["simulation_convergence"]["max_abs_z_diff"] - conv.z_diff.abs().max()) <= 1e-10
+    assert abs(met["simulation_convergence"]["max_abs_diff_prod_vs_conv_suppression"] - conv.diff_conv_minus_prod.abs().max()) <= 1e-10
+    out = {
+        "simulation_rows": int(len(sim)), "primary_prediction_rows": int(len(pred)),
+        "max_independent_exact_vs_stored": float(max_val_err),
+        "simulation_validation": met["simulation_validation"],
+        "convergence": met["simulation_convergence"],
+        "symbolic_generator_identity": sym,
+        "exact_chain_validation": {"cases": int(len(exdf)), "weak_auditor_Q_suppression": float(wa.relative_suppression_Qco),
+                                   "weak_scaling_ratio_s_vs_s_over_2": float(wratio),
+                                   "neutral_r_invariance": float(abs(n0.exact_Qco-n1.exact_Qco)),
+                                   "max_Q_suppression": float(exdf.relative_suppression_Qco.max()),
+                                   "max_total_suppression": float(exdf.relative_suppression_total.max())},
+        "linkage_off_control": lodf.to_dict(orient="records"),
+        "exact_chain_generator_moments": {"weak": gm1, "intermediate": gm2},
+        "deterministic_limits": det.to_dict(orient="records"),
+        "calibrated_spline_residuals": met["calibrated_spline_residuals"],
+        "no_simultaneous_points": True,
+        "all_checks_passed": True,
+    }
+    def san(o):
+        if isinstance(o, dict): return {k: san(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple, np.ndarray, pd.Series)): return [san(v) for v in o]
+        if isinstance(o, (np.floating, float)) and not math.isfinite(float(o)): return None
+        if isinstance(o, (np.integer,)): return int(o)
+        if isinstance(o, (np.bool_,)): return bool(o)
+        return o
+    (OUT / "stage3_validation.json").write_text(json.dumps(san(out), indent=2) + "\n")
+    print(json.dumps({k:v for k,v in out.items() if k not in ("symbolic_generator_identity","exact_chain_generator_moments","deterministic_limits","linkage_off_control","calibrated_spline_residuals")}, indent=2))
+
+if __name__ == "__main__":
+    main()

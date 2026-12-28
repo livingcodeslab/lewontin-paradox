@@ -2,29 +2,73 @@
   "stage": 3,
   "run": "d-20261227T124609-d028f4ff",
   "base_commit": "b4889f3",
-  "status": "unresolved_across_intermediate_finite_population",
-  "model": {
-    "joint_haplotypes": "8 haplotypes (b,y): focal b in {A,T,G,C}, neighbor y in {W,S}",
-    "mutation": "focal symmetric Jukes-Cantor mu/3; neighbor symmetric class flip a=2mu/3",
-    "copying": "additive class-only genic drift s_eff p_h[(I_c(b)-p)+(I_y(y)-y)]; no direct within-class preference",
-    "tract_kernel": "K(d) corrected mixture f=(0.99475,0.00525), m=(16.9,724.7) bp",
-    "recombination": "r_phys=min(1/2,1-(1-r_bp)^d); r_eff=min(1/2,1-(1-r_phys)(1-u(1-K))); cap 1/2 acknowledged as linkage-off limitation",
-    "exact_focal_generator": "L_full f(x)=L_Stage2^(s_eff,mu) f(x)+s_eff sum_b d_b partial_b f(x), d_b=p_{b,S}-x_b y_S; unconditional H,Q_co,T; symbolically verified; no class-conditioned identity or scalar exact balance",
-    "rigorous_q_lower_bound": "pi_co >= (2mu/3)/(1/M+8mu/3+4s_eff), from coordinatewise focal drift >= -2 s_eff x_b",
-    "no_envelope": true,
-    "scope": "exact generator/small-M chains/deterministic limits; intermediate-M linked predictions and linked elasticity explicitly unresolved"
+  "status": "controlled_rescaled_WF_simulation_uncertainty_bounded",
+  "primary_grid": {
+    "Nc_min": 10000.0,
+    "Nc_max": 10000000000000.0,
+    "n": 37,
+    "mapping": "Ne=0.1Nc, M=0.2Nc"
   },
-  "calibration": {"mu": 4.608702686559481e-09, "u": 7.87e-06, "delta": 0.178,
-    "s0": 2.8017199999999995e-06, "a_class": 3.072468457706321e-09,
-    "tract_frequencies": [0.99475, 0.00525], "tract_means_bp": [16.9, 724.7],
-    "r_bp_default": 1e-08, "d_default_bp": 1.0},
-  "mapping": {"Ne_over_Nc": 0.1, "M_over_Nc": 0.2, "Nc_grid": {"min": 100.0, "max": 1e13, "n": 45}},
-  "benchmarks": {"pi_total_max": 0.01643, "beta_total_range": [0.0, 0.1], "note": "diagnostic, not empirical confidence bounds"},
-  "diagnostic_budget": "required suppression of matched unlinked total; unlinked level 22 points, elasticity 13 points, zero simultaneous unlinked points; not a linked prediction",
-  "independent_checks": ["symbolic exact focal generator identity", "joint-haplotype covariance terms", "10-case exact finite-M 8-hap WF chains including weak case and O(s^2)", "matched 4-base vs 8-hap limitation", "Kummer/Bessel pointwise and 6-point elasticity", "generator lower bound", "continuous Stage2 roots", "deterministic infinite-pop fixed point"],
-  "lean": {"module": "lean/src/LewontinParadox/Stage3LinkageElasticity.lean",
-    "theorems": ["constant_total_suppression_preserves_elasticity", "elasticity_weighted_average", "neutral_level_forces_steep_elasticity", "level_ceiling_infeasible"],
+  "model": {
+    "joint_haplotypes": 8,
+    "copying": "class-only additive genic drift s_eff p_h[(I_c-p)+(I_y-y)]; no direct within-class preference; F evaluated once",
+    "mutation": "focal symmetric Jukes-Cantor mu/3; neighbor symmetric class flip a=2mu/3",
+    "tract_kernel": "K(d)=sum w_i exp(-q_i d), corrected mixture f=(0.99475,0.00525), m=(16.9,724.7) bp",
+    "recombination": "r_phys=min(1/2,1-(1-r_bp)^d); r_eff=min(1/2,1-(1-r_phys)(1-u(1-K)))",
+    "focal_generator": "L_full f(x)=L_Stage2 f(x)+s_eff sum_b d_b partial_b f(x), symbolically verified",
+    "no_envelope": true,
+    "calibration": {
+      "mu": 4.608702686559481e-09,
+      "u": 7.87e-06,
+      "delta": 0.178,
+      "s0": 2.8017199999999995e-06,
+      "a_class": 3.072468457706321e-09,
+      "d_default_bp": 1.0,
+      "r_bp_default": 1e-08
+    }
+  },
+  "simulation": {
+    "method": "rescaled 8-haplotype/4-base WF preserving M*mu, M*s, M*r; adaptive M_sim; event-driven monomorphic skip only pev<0.01; burn 20%; fixed seeds",
+    "replicates": {
+      "primary": 128,
+      "extras": 64,
+      "bootstrap": 256
+    },
+    "control_variate": "weighted cubic spline fit to simulated linked/unlinked component log-ratios, applied to exact Stage 2 unlinked component baselines; parametric bootstrap 95% bands",
+    "validation": "111 raw unlinked/neutral controls vs independent exact Stage 2 Kummer/Bessel; exact finite-M chains; rate-halved convergence at 5 Nc; exact deterministic M->infinity limits",
+    "convergence": "half-rate (M_sim doubled, per-generation s,mu,r halved, Tgen doubled to preserve scaled diffusion time) at Nc=1e4,1e6,1e8,1e10,1e13"
+  },
+  "benchmarks": {
+    "pi_total_max": 0.01643,
+    "beta_total_range": [
+      0.0,
+      0.1
+    ],
+    "note": "diagnostic, not empirical confidence bounds"
+  },
+  "suppression_budget": "level-only roots, population-dependent derivative relation beta_L=beta_U-dS/dlogNc/(1-S), required profile growth cap 0.1, local required suppression slope, continuous-range/no-simultaneous flags",
+  "independent_checks": [
+    "symbolic exact focal generator",
+    "exact 8-hap/4-base chains including weak O(s^2) and linkage-off controls",
+    "independent Stage 2 Kummer/Bessel comparison",
+    "budget/profile/derivative assertions",
+    "sensitivity elasticity identity",
+    "deterministic limits"
+  ],
+  "lean": {
+    "module": "lean/src/LewontinParadox/Stage3LinkageElasticity.lean",
+    "theorems": [
+      "constant_total_suppression_preserves_elasticity",
+      "elasticity_weighted_average",
+      "neutral_level_forces_steep_elasticity",
+      "level_ceiling_infeasible"
+    ],
     "scope": "diagnostic constant-suppression/neutral results only, not actual linked diffusion",
-    "local_build": "lake build passed 2123 jobs", "fresh_build_attempt": "timed out after 240s at target 1107/2131 compiling Mathlib from source"},
-  "figures": ["analysis/molecular_origins_stage3/figures/fig_stage3_diversity_suppression.pdf", "analysis/molecular_origins_stage3/figures/fig_stage3_budget_linkage.pdf"]
+    "local_build": "lake build passed 2123 jobs",
+    "fresh_build_attempt": "timed out after 240s at target 1107/2131 compiling Mathlib from source"
+  },
+  "figures": [
+    "analysis/molecular_origins_stage3/figures/fig_stage3_diversity_suppression.pdf",
+    "analysis/molecular_origins_stage3/figures/fig_stage3_budget_linkage.pdf"
+  ]
 }

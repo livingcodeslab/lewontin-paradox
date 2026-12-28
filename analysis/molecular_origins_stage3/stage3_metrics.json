@@ -2,22 +2,44 @@
   "stage": 3,
   "run": "d-20261227T124609-d028f4ff",
   "base_commit": "b4889f3",
-  "status": "unresolved_across_intermediate_finite_population",
+  "status": "controlled_rescaled_WF_simulation_uncertainty_bounded",
+  "primary_grid": {
+    "Nc_min": 10000.0,
+    "Nc_max": 10000000000000.0,
+    "n": 37,
+    "mapping": "Ne=0.1Nc, M=0.2Nc",
+    "simulation_replicates": 128,
+    "extra_replicates": 64,
+    "bootstrap_replicates": 256
+  },
+  "simulation": {
+    "method": "rescaled 8-haplotype/4-base WF with products M*mu, M*s, M*r preserved; adaptive M_sim; exact event-driven shortcut only for pev<0.01; burn=20%; fixed seeds",
+    "M_sim_min": 1000.0,
+    "M_sim_max": 186781334.0,
+    "mu_sim_max": 4.93486430775e-05,
+    "s_sim_max": 0.0299999999319,
+    "r_sim_max": 0.00419467245774,
+    "Tgen_min": 300000.0,
+    "Tgen_max": 542452002.228,
+    "control_variate": "component log-ratios linked/unlinked simulated are smoothed (weighted cubic spline, s=n) and applied to exact Stage 2 unlinked component baselines; uncertainty by parametric bootstrap"
+  },
   "model": {
     "joint_haplotypes": 8,
     "copying": "additive class-only genic drift s_eff p_h[(I_c-p)+(I_y-y)]",
     "mutation": "focal symmetric Jukes-Cantor mu/3; neighbor symmetric class flip a=2mu/3",
-    "tract_kernel": "K(d) corrected mixture f=(0.99475,0.00525), m=(16.9,724.7)",
-    "recombination": "r_eff(d) capped 1/2 from r_phys and neighbor conversion u(1-K)",
-    "focal_generator": "L_full f(x)=L_Stage2 f(x)+s_eff sum_b d_b partial_b f(x)",
+    "tract_kernel": "K(d) corrected event-weighted mixture",
+    "recombination": "r_phys; r_eff cap 1/2",
+    "focal_generator": "L_full f(x)=L_Stage2 f(x)+s_eff sum_b d_b partial_b f(x) (exact symbolic identity)",
     "no_envelope": true
   },
-  "mapping": {
-    "Ne_over_Nc": 0.1,
-    "M_over_Nc": 0.2,
-    "Nc_min": 100.0,
-    "Nc_max": 10000000000000.0,
-    "n": 45
+  "calibration": {
+    "mu": 4.608702686559481e-09,
+    "u": 7.87e-06,
+    "delta": 0.178,
+    "s0": 2.8017199999999995e-06,
+    "a_class": 3.072468457706321e-09,
+    "d_default_bp": 1.0,
+    "r_bp_default": 1e-08
   },
   "benchmarks": {
     "pi_total_target": 0.01643,
@@ -25,16 +47,6 @@
       0.0,
       0.1
     ]
-  },
-  "continuous_roots": {
-    "direct": {
-      "level_unlinked_root_Nc": 23909711.135113183,
-      "beta_unlinked_root_Nc": 7283615075.175162
-    },
-    "saturating": {
-      "level_unlinked_root_Nc": 23500546.495302122,
-      "beta_unlinked_root_Nc": 7279288749.966455
-    }
   },
   "deterministic_limits": [
     {
@@ -47,7 +59,7 @@
       "pi_ch": 0.002188467859361048,
       "pi_co": 0.49890576607031945,
       "pi_total": 0.5010942339296804,
-      "note": "product deterministic fixed point; linked=unlinked at M->infinity"
+      "note": "exact deterministic product fixed point M->infinity; linked=unlinked"
     },
     {
       "bias_kind": "saturating",
@@ -59,41 +71,171 @@
       "pi_ch": 0.002428813178415979,
       "pi_co": 0.498785593410792,
       "pi_total": 0.501214406589208,
-      "note": "product deterministic fixed point; linked=unlinked at M->infinity"
+      "note": "exact deterministic product fixed point M->infinity; linked=unlinked"
     }
   ],
-  "scenarios": {
-    "neutral": {
-      "n_rows": 45,
-      "pi_total_last": 0.7499694883162089,
-      "beta_total_last": 4.0682245123583684e-05,
-      "min_q_lower_bound": 6.144935405003025e-08
-    },
-    "unlinked_direct": {
-      "n_rows": 45,
-      "pi_total_last": 0.5010536423675531,
-      "beta_total_last": 8.100581675810996e-05,
-      "min_q_lower_bound": 6.1435584029056e-08
-    },
-    "unlinked_saturating": {
-      "n_rows": 45,
-      "pi_total_last": 0.5011738248043718,
-      "beta_total_last": 8.096688431750525e-05,
-      "min_q_lower_bound": 6.143558415385219e-08
-    }
-  },
-  "diagnostic_budget": {
+  "calibrated_spline_residuals": {
     "direct": {
-      "level_ok_points": 22,
-      "elasticity_ok_points": 13,
-      "simultaneous_unlinked_points": 0,
-      "required_suppression_max": 0.9672090997635188
+      "resid_H": 24.269224244200505,
+      "resid_Q": 28.823523804084562
     },
     "saturating": {
-      "level_ok_points": 22,
+      "resid_H": 29.82679177098718,
+      "resid_Q": 36.998193936150884
+    }
+  },
+  "simulation_validation": {
+    "rows": 111,
+    "max_abs_relative_diff_unlinked_neutral": 0.10706407293981546,
+    "mean_relative_diff_unlinked_neutral": 0.031239719950754967,
+    "max_abs_z_unlinked_neutral": 5.792834860958899,
+    "median_relative_diff": 0.01744749332046889
+  },
+  "simulation_convergence": {
+    "rows": 10,
+    "max_abs_diff_prod_vs_conv_suppression": 0.142930119955,
+    "max_abs_z_diff": 3.05679437117,
+    "rows_within_2se": 7,
+    "convergence_note": "half-rate runs double M_sim and halve per-generation s,mu,r, with Tgen doubled to preserve diffusion time; statistical uncertainty at low/mid Nc is large"
+  },
+  "sensitivity": {
+    "rows": 72,
+    "source": "stage3_simulation_sensitivity.tsv + elasticity",
+    "separation_suppression_min": -0.0338863752519,
+    "separation_suppression_max": 0.0387935909238,
+    "r_bp_suppression_min": -0.0428191752038,
+    "r_bp_suppression_max": 0.0351180896481,
+    "s_scale_suppression_min": -0.118176114106,
+    "s_scale_suppression_max": 0.116745219381,
+    "elasticity_rows": 72,
+    "beta_linked_estimate_min": 0.263503606242,
+    "beta_linked_estimate_max": 0.572953428307
+  },
+  "scenarios": {
+    "linked_direct": {
+      "rows": 37,
+      "pi_total_first": 1.834545220215183e-05,
+      "pi_total_last": 0.5010532209655801,
+      "beta_total_first": 1.0009462830802822,
+      "beta_total_last": 0.00010875288180806493,
+      "suppression_total_unlinked_max": 0.004815868019270031,
+      "suppression_total_unlinked_min": -2.263489704690258e-05,
+      "suppression_total_neutral_max": 0.6221354301594004,
+      "suppression_total_neutral_min": 0.0035223485190367665,
+      "suppression_co_unlinked_max": 0.006707475740268198,
+      "suppression_ch_unlinked_max": 0.003870054260041056,
+      "max_sim_se_relative": 0.03332114492105847
+    },
+    "linked_saturating": {
+      "rows": 37,
+      "pi_total_first": 1.8636829880818656e-05,
+      "pi_total_last": 0.5011718617754065,
+      "beta_total_first": 0.9915026168943581,
+      "beta_total_last": 2.7334432347749998e-05,
+      "suppression_total_unlinked_max": 0.026745760616874614,
+      "suppression_total_unlinked_min": -0.030148725471834226,
+      "suppression_total_neutral_max": 0.6249751085429008,
+      "suppression_total_neutral_min": -0.012140442662784467,
+      "suppression_co_unlinked_max": 0.050545034280668255,
+      "suppression_ch_unlinked_max": 0.0027476705081795894,
+      "max_sim_se_relative": 0.03658968677273714
+    },
+    "neutral": {
+      "rows": 37,
+      "pi_total_first": 1.8434357634378966e-05,
+      "pi_total_last": 0.7499694883162089,
+      "beta_total_first": 0.9999754208571687,
+      "beta_total_last": 4.0682245123583684e-05
+    },
+    "unlinked_direct": {
+      "rows": 37,
+      "pi_total_first": 1.8434229016130512e-05,
+      "pi_total_last": 0.5010536423675531,
+      "beta_total_first": 0.9999614670171593,
+      "beta_total_last": 8.100581675810996e-05
+    },
+    "unlinked_saturating": {
+      "rows": 37,
+      "pi_total_first": 1.843422924826677e-05,
+      "pi_total_last": 0.5011738248043718,
+      "beta_total_first": 0.9999615047372086,
+      "beta_total_last": 8.096688431750525e-05
+    }
+  },
+  "suppression_budget": {
+    "direct": {
+      "level_ok_points": 14,
       "elasticity_ok_points": 13,
-      "simultaneous_unlinked_points": 0,
-      "required_suppression_max": 0.9672169630837898
+      "simultaneous_points": 0,
+      "level_upper95_points": 14,
+      "elasticity_interval_points": 13,
+      "level_ranges": [
+        {
+          "start_Nc": 10000.0,
+          "end_Nc": 17782794.100389227,
+          "start_log10Nc": 4.0,
+          "end_log10Nc": 7.25,
+          "n_points": 14
+        }
+      ],
+      "elasticity_ranges": [
+        {
+          "start_Nc": 10000000000.0,
+          "end_Nc": 10000000000000.0,
+          "start_log10Nc": 10.0,
+          "end_log10Nc": 13.0,
+          "n_points": 13
+        }
+      ],
+      "simultaneous_ranges": [],
+      "required_level_suppression_max": 0.9672090997635188,
+      "required_profile_suppression_max": 0.9998418311781125,
+      "required_profile_suppression_min": 0.0,
+      "required_profile_beta_min": 0.09999999999999834,
+      "required_profile_beta_max": 0.10000000000000278,
+      "actual_suppression_min": -2.263489704690258e-05,
+      "actual_suppression_max": 0.004815868019270031,
+      "max_abs_beta_relation_residual": 5.104484148144017e-06,
+      "max_abs_required_minus_actual_suppression": 0.9998521641540972,
+      "required_dS_low_at_S0_max": 0.8999614670171593,
+      "required_dS_low_at_level_max": 0.8999614670171593
+    },
+    "saturating": {
+      "level_ok_points": 14,
+      "elasticity_ok_points": 13,
+      "simultaneous_points": 0,
+      "level_upper95_points": 14,
+      "elasticity_interval_points": 12,
+      "level_ranges": [
+        {
+          "start_Nc": 10000.0,
+          "end_Nc": 17782794.100389227,
+          "start_log10Nc": 4.0,
+          "end_log10Nc": 7.25,
+          "n_points": 14
+        }
+      ],
+      "elasticity_ranges": [
+        {
+          "start_Nc": 10000000000.0,
+          "end_Nc": 10000000000000.0,
+          "start_log10Nc": 10.0,
+          "end_log10Nc": 13.0,
+          "n_points": 13
+        }
+      ],
+      "simultaneous_ranges": [],
+      "required_level_suppression_max": 0.9672169630837898,
+      "required_profile_suppression_max": 0.999841880039338,
+      "required_profile_suppression_min": 0.0,
+      "required_profile_beta_min": 0.09999999999999834,
+      "required_profile_beta_max": 0.10000000000000508,
+      "actual_suppression_min": -0.030148725471834226,
+      "actual_suppression_max": 0.026745760616874614,
+      "max_abs_beta_relation_residual": 0.005334572051239883,
+      "max_abs_required_minus_actual_suppression": 1.0271807483302768,
+      "required_dS_low_at_S0_max": 0.8999615047372086,
+      "required_dS_low_at_level_max": 0.8999615047372086
     }
   }
 }

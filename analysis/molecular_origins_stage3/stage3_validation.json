@@ -1,15 +1,123 @@
 {
-  "predictions_rows": 135,
-  "independent_H_Q_max_error": 5.120348589571222e-13,
-  "independent_elasticity_max_error": 1.2678746941219288e-12,
+  "simulation_rows": 185,
+  "primary_prediction_rows": 185,
+  "max_independent_exact_vs_stored": 5.193623309196482e-13,
+  "simulation_validation": {
+    "rows": 111,
+    "max_abs_relative_diff_unlinked_neutral": 0.10706407293981546,
+    "mean_relative_diff_unlinked_neutral": 0.031239719950754967,
+    "max_abs_z_unlinked_neutral": 5.792834860958899,
+    "median_relative_diff": 0.01744749332046889
+  },
+  "convergence": {
+    "rows": 10,
+    "max_abs_diff_prod_vs_conv_suppression": 0.142930119955,
+    "max_abs_z_diff": 3.05679437117,
+    "rows_within_2se": 7,
+    "convergence_note": "half-rate runs double M_sim and halve per-generation s,mu,r, with Tgen doubled to preserve diffusion time; statistical uncertainty at low/mid Nc is large"
+  },
   "symbolic_generator_identity": {
     "H": "0",
     "Q": "0",
     "T": "0",
     "class_drift": "0"
   },
+  "exact_chain_validation": {
+    "cases": 10,
+    "weak_auditor_Q_suppression": 7.376809331161027e-07,
+    "weak_scaling_ratio_s_vs_s_over_2": 3.9999847771101167,
+    "neutral_r_invariance": 6.938893903907228e-18,
+    "max_Q_suppression": 0.0033120548914102876,
+    "max_total_suppression": 0.0017493419242893271
+  },
+  "linkage_off_control": [
+    {
+      "M": 4,
+      "mu": 0.02,
+      "s": 0.2,
+      "r_recomb": 0.0,
+      "fourbase_Qco": 0.03425524513522933,
+      "fourbase_Hf": 0.06278293463745116,
+      "eight_Qco": 0.03412502004553326,
+      "eight_Hf": 0.06265315262846902,
+      "abs_diff_Q": 0.00013022508969607466,
+      "abs_diff_H": 0.00012978200898214332,
+      "relative_suppression_Q": 0.003801610211282558,
+      "relative_suppression_total": 0.002679430913557046
+    },
+    {
+      "M": 4,
+      "mu": 0.02,
+      "s": 0.2,
+      "r_recomb": 0.5,
+      "fourbase_Qco": 0.03425524513522933,
+      "fourbase_Hf": 0.06278293463745116,
+      "eight_Qco": 0.034199308003819165,
+      "eight_Hf": 0.06270705694329527,
+      "abs_diff_Q": 5.593713141016643e-05,
+      "abs_diff_H": 7.587769415588752e-05,
+      "relative_suppression_Q": 0.0016329508426912165,
+      "relative_suppression_total": 0.0013583810606798696
+    },
+    {
+      "M": 4,
+      "mu": 0.02,
+      "s": 0.2,
+      "r_recomb": 1.0,
+      "fourbase_Qco": 0.03425524513522933,
+      "fourbase_Hf": 0.06278293463745116,
+      "eight_Qco": 0.03421975245064549,
+      "eight_Hf": 0.06272801501745498,
+      "abs_diff_Q": 3.5492684583839085e-05,
+      "abs_diff_H": 5.491961999617989e-05,
+      "relative_suppression_Q": 0.0010361240867996502,
+      "relative_suppression_total": 0.000931718884173427
+    },
+    {
+      "M": 5,
+      "mu": 0.02,
+      "s": 0.2,
+      "r_recomb": 0.0,
+      "fourbase_Qco": 0.043945370590343445,
+      "fourbase_Hf": 0.07599900793303155,
+      "eight_Qco": 0.04368074724257397,
+      "eight_Hf": 0.07585722283287143,
+      "abs_diff_Q": 0.00026462334776947843,
+      "abs_diff_H": 0.0001417851001601217,
+      "relative_suppression_Q": 0.00602164333158739,
+      "relative_suppression_total": 0.0033883075883410774
+    },
+    {
+      "M": 5,
+      "mu": 0.02,
+      "s": 0.2,
+      "r_recomb": 0.5,
+      "fourbase_Qco": 0.043945370590343445,
+      "fourbase_Hf": 0.07599900793303155,
+      "eight_Qco": 0.043851463465734,
+      "eight_Hf": 0.07590464133209089,
+      "abs_diff_Q": 9.3907124609445e-05,
+      "abs_diff_H": 9.436660094065685e-05,
+      "relative_suppression_Q": 0.0021369059663836065,
+      "relative_suppression_total": 0.00156967527672347
+    },
+    {
+      "M": 5,
+      "mu": 0.02,
+      "s": 0.2,
+      "r_recomb": 1.0,
+      "fourbase_Qco": 0.043945370590343445,
+      "fourbase_Hf": 0.07599900793303155,
+      "eight_Qco": 0.04389186454277896,
+      "eight_Hf": 0.07593062124785276,
+      "abs_diff_Q": 5.350604756448191e-05,
+      "abs_diff_H": 6.838668517879232e-05,
+      "relative_suppression_Q": 0.0012175582284482678,
+      "relative_suppression_total": 0.0010162438143737074
+    }
+  ],
   "exact_chain_generator_moments": {
-    "weak_auditor_case": {
+    "weak": {
       "Qco": 0.0019828147781385556,
       "Hf": 0.0039645097707168495,
       "terms": {
@@ -56,41 +164,6 @@
       }
     }
   },
-  "exact_chain_validation": {
-    "cases": 10,
-    "weak_auditor_Q_suppression": 7.376809331161027e-07,
-    "weak_auditor_total_suppression": 7.366997575308787e-07,
-    "weak_scaling_ratio_s_vs_s_over_2": 3.9999847771101167,
-    "neutral_r_invariance": 6.938893903907228e-18,
-    "linkage_off_four_vs_eight_diff_M4": 5.491961999617989e-05,
-    "linkage_off_four_vs_eight_diff_M5": 6.838668517879232e-05,
-    "max_exact_Q_suppression": 0.0033120548914102876,
-    "max_exact_total_suppression": 0.0017493419242893271
-  },
-  "diagnostic_budget": {
-    "direct": {
-      "level_ok_points": 22,
-      "elasticity_ok_points": 13,
-      "simultaneous_unlinked_points": 0,
-      "required_suppression_max": 0.9672090997635188
-    },
-    "saturating": {
-      "level_ok_points": 22,
-      "elasticity_ok_points": 13,
-      "simultaneous_unlinked_points": 0,
-      "required_suppression_max": 0.9672169630837898
-    }
-  },
-  "continuous_roots": {
-    "direct": {
-      "level_unlinked_root_Nc": 23909711.135113183,
-      "beta_unlinked_root_Nc": 7283615075.175162
-    },
-    "saturating": {
-      "level_unlinked_root_Nc": 23500546.495302122,
-      "beta_unlinked_root_Nc": 7279288749.966455
-    }
-  },
   "deterministic_limits": [
     {
       "bias_kind": "direct",
@@ -102,7 +175,7 @@
       "pi_ch": 0.00218846785936,
       "pi_co": 0.49890576607,
       "pi_total": 0.50109423393,
-      "note": "product deterministic fixed point; linked=unlinked at M->infinity"
+      "note": "exact deterministic product fixed point M->infinity; linked=unlinked"
     },
     {
       "bias_kind": "saturating",
@@ -114,10 +187,19 @@
       "pi_ch": 0.00242881317842,
       "pi_co": 0.498785593411,
       "pi_total": 0.501214406589,
-      "note": "product deterministic fixed point; linked=unlinked at M->infinity"
+      "note": "exact deterministic product fixed point M->infinity; linked=unlinked"
     }
   ],
-  "q_lower_bound_respected": true,
-  "status": "unresolved_across_intermediate_finite_population",
+  "calibrated_spline_residuals": {
+    "direct": {
+      "resid_H": 24.269224244200505,
+      "resid_Q": 28.823523804084562
+    },
+    "saturating": {
+      "resid_H": 29.82679177098718,
+      "resid_Q": 36.998193936150884
+    }
+  },
+  "no_simultaneous_points": true,
   "all_checks_passed": true
 }
