@@ -29,7 +29,12 @@ covered mismatch (`H_focal+cov1*H_n1+cov2*H_n2`) are reported separately;
 all-site absD/D2 and covered-event absD_covered/D2_covered are also separate.
 Per-mask drift B_b^C, C_Q^C, B_p^C and collective increments are provided in
 `model.collective_decomposition` / `stage4_collective_decomposition.tsv`,
-with faithful per-mask definitions and reinforce/cancel/saturate regimes.
+with faithful per-mask definitions and reinforce/cancel/saturate regimes
+for d_F!=0. The central d_F=0 GC-conserving case has zero class drift all
+masks but phase-linked within-class copying: 70%A11/30%T00 gives
+C_Q=-4.693449e-7; swapping frequencies gives +4.693449e-7 (common favoured
+identity loses diversity, rare favoured identity gains it); the A11/G00
+example has C_Q=0 throughout because partner bases are absent.
 Empirical calibration inputs (MU, tract f/m, U, delta) are distinguished
 from exploratory collective-rule/projection/recombination/control choices
 (including exploratory physical crossover scale r_bp=1e-8) in
@@ -60,14 +65,20 @@ sampling LD).
   statistics.
 - `run.py` — component control-variate spline calibration, joint replicate
   bootstrap (H,Q together; total/elasticity per draw), coverage weights table,
-  predictions, mismatch/phase tables, suppression budget, benchmark-only vs
-  conditional anchor-profile thresholds, exact generator and uncompressed
-  deterministic tables, sampling-LD separation (`stage4_sampling_ld.tsv`).
+  predictions, mismatch/phase tables, suppression budget, separate
+  level-versus-anchor amplification table (`stage4_amplification.tsv`),
+  benchmark-only vs conditional anchor-profile thresholds, exact generator
+  and uncompressed deterministic tables, sampling-LD separation
+  (`stage4_sampling_ld.tsv`) with all 111 compressed baselines solved by the
+  60-digit symmetric map solver and `det_success`/`det_residual` retained.
 - `checks.py` — independent ordered-pair event-map implementation, exact small
   chains with correct CLI (including coverage weights), coverage-event
   conservation/nonnegativity/A00-G11/full-mask checks, phase decomposition and
-  product-manifold checks, bounds/threshold/budget assertions, sampling-LD
-  assertions, convergence/duration/recombination, seed audit.
+  product-manifold checks, d_F=0 A11/T00 zero-class-drift sign reversal and
+  A11/G00 C_Q=0 validation, bounds/threshold/budget assertions, sampling-LD
+  all-grid convergence and independent compressed linkage-off Nc1e4 mpmath
+  validation (relative agreement 1.0e-13), separate level-vs-anchor amplification assertions,
+  convergence/duration/recombination, seed audit.
 - Covered-mismatch ratio: adding the second neighbour roughly doubles the
   neighbour contribution, while total covered mismatch increases `1.464-1.514x`;
   all-site and covered-event absD/D2 are separate columns; `r_bp=1e-8` is
@@ -87,4 +98,7 @@ Benchmarks `pi_total<=0.01643` and total elasticity in `[0,0.1]` are diagnostic
 thresholds. The 6.36–6.51× event-rate values apply only to the auxiliary
 control-anchored profile; the benchmark-only threshold is `8.74e-8`
 (`0.0111x U` at delta_max=1/2), and the universal bound alone does not rule out
-the level benchmark or exclude rescue.
+the level benchmark or exclude rescue. Amplification ratios in the report/table
+identify numerator separately: diagnostic level requirement at Nc1e8 multi-site
+is 54.69x local upper-95 suppression, whereas the conditional auxiliary anchor
+is 76.89x local; the stronger anchor is not necessary for a benchmark rescue.

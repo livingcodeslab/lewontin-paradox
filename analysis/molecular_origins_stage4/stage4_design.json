@@ -2,7 +2,7 @@
   "stage": 4,
   "run": "d-20261227T124609-d028f4ff",
   "base_commit": "2497408",
-  "status": "collective_tract_model_exact_coverage_copying_bounded_negative_after_fourth_audit_revision",
+  "status": "collective_tract_model_exact_coverage_copying_bounded_negative_after_fifth_audit_correction",
   "primary_grid": {
     "Nc_min": 10000.0,
     "Nc_max": 10000000000000.0,
@@ -15,16 +15,16 @@
     "score": "S_h=F_b+y1+y2",
     "copying": "exact microscopic coverage-dependent joint copying: masks none/left/right/both with w0=1-2K(d)+K(2d), wL=wR=K(d)-K(2d), wB=K(2d) for kmax=2, (1-K(d),K(d)) for kmax=1; ordered donor/recipient pair replaces recipient covered alleles by donor covered alleles with q=1/2+delta*sgn(S_C(a)-S_C(r)), otherwise recipient unchanged; event map M_C includes unbiased half replacement flux and directional flux; one-generation g=(1-u)p+u sum_C w_C M_C(p), nonnegative for delta<=1/2 without clipping; generator copy term u*(sum_C w_C M_C(p)-p). Calibrated fixed event budget U=7.87e-6, delta=0.178. At d=1 wBoth=0.905843; d=20 0.245724; d=2000 0.000736817.",
     "mutation": "focal JC mu/3; neighbour symmetric flip a=2mu/3",
-    "tract_kernel": "corrected event-weighted mixture f=(0.99475,0.00525), m=(16.9,724.7) bp; K(d), r_phys(d), r_eff(d) min 1/2",
+    "tract_kernel": "corrected event-weighted mixture f=(0.99475,0.00525), m=(16.9,724.7) bp; K(d) coverage kernel and physical crossover r_phys(d)=min(1/2,1-(1-r_bp)^d); Stage3 r_eff retained for reference only and not used in the coverage model",
     "recombination": "physical crossover probability r_phys(d)=min(1/2,1-(1-r_bp)^d) only (default r_bp=1e-8, d=1 r_phys=1.000000005e-8); explicit coverage masks encode tract uncoupling, avoiding double-counted Stage3 tract-mixture uncoupling. Interval-break mixture exploratory; distance sensitivity d=1,20,2000 where both coverage weights and r_phys vary.",
     "scenarios": {
-      "neutral": "kmax=2, delta=0, default tract r_eff",
+      "neutral": "kmax=2, delta=0, default physical recombination r_phys(d; default r_bp=1e-8)",
       "neutral_linkage_off": "kmax=2, delta=0, compressed-M_sim chain with r_sim=0.5, no projection; deterministic phase baseline zero so phase covariance/correlation RMS measures pure finite-population sampling association",
       "unlinked_biased": "kmax=0 focal-only Stage 2 direct exact baseline; removes neighbours and mismatch exposure (not a retained-neighbour linkage-off limit)",
       "single_neighbor": "kmax=1 collective limit",
-      "multi_site": "kmax=2 default tract r_eff",
+      "multi_site": "kmax=2 default physical recombination r_phys(d; default r_bp=1e-8)",
       "phase_independent": "kmax=2 post-sampling product projection; exploratory control eliminating focal-neighbour, neighbour-neighbour and finite-M sampling associations by construction (not a linkage-off limit)",
-      "linkage_off": "kmax=2 with both neighbours retained in mutation and coverage-dependent copying; compressed-M_sim chain with maximal per-generation r_sim=0.5; no post-sampling projection; compression changes copying/recombination ratio and is not claimed as conservative actual-M sampling-LD; sampling separated separately"
+      "linkage_off": "kmax=2 with both neighbours retained in mutation and coverage-dependent copying; compressed-M_sim chain with maximal per-generation r_sim=0.5; no post-sampling projection; compression changes copying/recombination ratio and is not claimed as conservative actual-M sampling-LD; sampling separated separately; all-grid compressed deterministic baselines recomputed with 60-digit hp solver and convergence fields retained in stage4_sampling_ld.tsv"
     },
     "phase_decomposition": "coverage-mixture focal copying drift B_b=u*[(sum_C w_C M_C(f)) focal marginal - x_b]; focal-neighbour independent baseline p0_{b,y}=x_b q_y; B_ind is same event-map focal drift at p0; for fully covered mask this equals 2u*delta*x_b*sum_k Q_k*phi0_{F_b+k} with Q_k neighbour-count marginal and phi0 from phase-independent baseline; phi depends on phase; B_assoc no universal sign; neutral delta=0 decomposition zero",
     "phase_correlation_metric": "Cauchy-Schwarz corr(F,K=y1+y2) with Var(K) including neighbour covariance; signed mean and unsigned mean-square/RMS recorded",
@@ -62,7 +62,8 @@
       ],
       "note": "quantitative collective-transmission results are exploratory model consequences, not empirical confirmation of the collective sign rule; data support calibration of site-level proxy parameters only"
     },
-    "collective_decomposition": "Per-mask (not pre-averaged) B_b^C=u[(M_C(f))_b-x_b]=u*delta*sum_{a,r}p_a p_r sgn(S_C(a)-S_C(r))(1_{base a=b}-1_{base r=b}); C_Q^C=2 sum_b B_b^C partner_b, B_p^C=sum_{b in S}B_b^C, DeltaH_copy^C=2(1-2p)B_p^C; B_b=sum_C w_C B_b^C, C_Q=sum_C w_C C_Q^C; collective increments relative focal-only mask0: B_b^coll=sum_{C!=0}w_C(B_b^C-B_b^0), C_Q^coll=C_Q-C_Q^0, B_p^coll=B_p-B_p^0. Pair score D_C=d_F+d_N,C: reinforcing when sign(D_C)=sign(d_F)!=0, exact cancellation when D_C=0 with d_F!=0, opposition/reversal when sign(D_C)=-sign(d_F), saturation |sgn(D_C)|<=1 and fair-phase attenuation G_k(H). Programmatic validation on 70%A11/30%G00: G drift by mask +5.883612e-7,0,0,-5.883612e-7; weighted total -5.313e-7 vs focal-only +5.884e-7; stage4_collective_decomposition.tsv; identities and C_Q generator verified on200 random states and deterministic fixed point."
+    "collective_decomposition": "per-mask B_b^C=u[(M_C(f))_b-x_b], C_Q^C=2 sum_b B_b^C partner_b, B_p^C=sum_{b in S}B_b^C, Delta H_copy^C=2(1-2p)B_p^C; totals coverage-weighted; collective invariants relative focal-only mask0. For d_F!=0 pairs, sign kernel gives reinforce, exact cancel (D_C=0,d_F!=0), oppose/reverse, and saturation |sgn|<=1 with fair-phase G_k(H). Central d_F=0 GC-conserving case: B_p^C=0 all masks; within-class phase-linked drift B_b^C=-B_{b'}^C and C_Q^C=2B_b^C(x_{b'}-x_b); sign determined by phase-associated identity versus frequency imbalance: common favored identity gives loss C_Q<0, rare favored identity gives gain C_Q>0. Explicit 70%A11/30%T00 (zero class drift, C_Q=-4.693449e-7, swapped frequencies +4.693449e-7) and 70%A11/30%G00 (C_Q=0 because partners absent; G class drift +,0,0,-5.883612e-7) validated in stage4_collective_decomposition.tsv and checks.py.",
+    "amplification_scope": "stage4_amplification.tsv separates numerators over identical local/global upper-95% suppression denominators: diagnostic level requirement S_level=1-0.01643/U_ex (0 at Nc1e6, 71.07% at Nc1e8; multi-site Nc1e8 local ratio54.69x) versus conditional auxiliary anchor profile S_anchor (98.31% at Nc1e6, 99.918% at Nc1e8; multi-site Nc1e8 local ratio76.89x). Stronger anchor thresholds are not implied by diagnostic benchmarks and are not necessary for a benchmark rescue."
   },
   "simulation": {
     "method": "rescaled 16/8/4-state WF with exact coverage-event joint copying; rates preserve M*mu,M*u,M*r for tract-mixture scenarios; M_sim adaptive cap 2*u_sim*delta<=0.03; Tgen=max(3e5,5000/(M_actual*mu),30/mu_sim); 20% burn; GSL binomial; distinct splitmix; exact conditional multinomial monomorphic shortcut; fully time-weighted monomorphic intervals; 7 scenarios x37 Nc x R=128; phase covariance mean and mean square; all-site and covered mismatch recorded",
@@ -207,5 +208,19 @@
     "scope": "coverage-compatible bounded pair-kernel focal drift; microscopic C_Q bound; finite-state stationary expectation theorem with pointwise generator LQ identity and stationary sum pi LQ=0 (correctly handles monomorphic Q=C=0,LQ=2mu/3); universal Q_co lower bound, target-specific threshold, probability-cap corollary and fair-phase factor; pointwise generator identity assumed; necessary only; not full multi-locus diffusion; benchmark-only bound nonbinding",
     "local_build": "lake build passed 2124 jobs after LQ-aware stationary expectation theorem (no sorry/admit)",
     "fresh_non_cached_attempt": "timeout 240s compiling Mathlib from source to target 1831/2132; recorded honestly in lean_build_evidence.json (not theorem failure)"
-  }
+  },
+  "sampling_ld_convergence": {
+    "method": "all 111 non-analytic compressed deterministic baselines computed with deterministic_map_fixed_point_hp (60 dps symmetry); analytic scenarios retain exact zero baseline",
+    "columns_retained": [
+      "det_success",
+      "det_residual",
+      "det_method"
+    ],
+    "all_det_success": true,
+    "max_det_residual_expected": 1.45e-18,
+    "compressed_linkage_off_Nc1e4_det_phase_corr_expected": 8.438614e-09,
+    "independent_full_state_check": "checks.py solves Nc1e4 compressed linkage-off with independent full-state mpmath solver; requires relative difference <1e-12 and independent residual <1e-18 (observed relative 1.0e-13, residual 5.4e-22)",
+    "previous_float_baseline_discarded": "8.70413e-9 (success=False) replaced by hp 8.438614e-9"
+  },
+  "covered_mismatch_ratio": "adding second neighbor roughly doubles the neighbor contribution; total covered mismatch ratio multi/single across grid is 1.464-1.514x (asserted 1.45-1.53 in checks.py); all-site and covered absD/D2 separate"
 }

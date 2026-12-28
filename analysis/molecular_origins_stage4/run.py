@@ -392,6 +392,30 @@ def main():
     bdf = pd.DataFrame(brows)
     bdf.to_csv(OUT / "stage4_suppression_budget.tsv", sep="\t", index=False, float_format="%.12g")
 
+    # Separate level-benchmark amplification from conditional auxiliary anchor-profile amplification.
+    # The numerator is always identified explicitly and denominators are scenario-local or
+    # scenario-global upper-95% realised suppression; anchor numbers are not benchmark requirements.
+    amp_rows = []
+    for sc in LINED:
+        bb = bdf[bdf.scenario == sc].sort_values("Nc").reset_index(drop=True)
+        global_hi = float(bb.suppression_total_hi.max())
+        for target_nc in (1e6, 1e8):
+            rr = bb.iloc[int((bb.Nc - target_nc).abs().argmin())]
+            hi = float(rr.suppression_total_hi)
+            lev = float(rr.required_level_suppression)
+            anc = float(rr.anchor_profile_suppression)
+            amp_rows.append(dict(scenario=sc, Nc=float(rr.Nc),
+                required_level_suppression=lev,
+                anchor_profile_suppression=anc,
+                local_upper95_suppression=hi,
+                global_upper95_suppression=global_hi,
+                level_local_ratio=(lev / hi if hi > 0 else np.nan),
+                level_global_ratio=(lev / global_hi if global_hi > 0 else np.nan),
+                anchor_local_ratio=(anc / hi if hi > 0 else np.nan),
+                anchor_global_ratio=(anc / global_hi if global_hi > 0 else np.nan)))
+    ampdf = pd.DataFrame(amp_rows)
+    ampdf.to_csv(OUT / "stage4_amplification.tsv", sep="\t", index=False, float_format="%.12g")
+
     # Site-density / phase-coherence extension table
     sd = []
     for k in range(0, 21):
@@ -477,15 +501,18 @@ def main():
             Nc = float(rr.Nc); kmax = int(SC_FLAGS[sc][0])
             if sc in ("neutral", "neutral_linkage_off", "unlinked_biased", "phase_independent"):
                 det_cov = 0.0; det_corr = 0.0; det_method = "analytic_product_or_unlinked"
+                det_success = True; det_residual = 0.0
             else:
                 key = (sc, Nc)
                 if key not in det_cache:
-                    wloc = [float(rr.w0), float(rr.wL), float(rr.wR), float(rr.wB)]
-                    dm = m.deterministic_map_fixed_point(kmax, float(rr.mu_sim), float(rr.u_sim),
+                    # Use exact coverage weights (not the 12-digit rounded table columns),
+                    # otherwise weight-sum rounding creates a ~1e-14 map residual floor.
+                    wloc = list(m.coverage_weights(1.0, kmax))
+                    dm = m.deterministic_map_fixed_point_hp(kmax, float(rr.mu_sim), float(rr.u_sim),
                         float(rr.delta), float(rr.r_sim), weights=wloc)
-                    pmdet = m.phase_metrics_from_freq(dm["freqs"], kmax)
-                    det_cache[key] = (pmdet["phase_cov"], pmdet["phase_corr"], dm["residual"])
-                det_cov, det_corr, _ = det_cache[key]; det_method = "deterministic_map_same_scaled_rates"
+                    det_cache[key] = (dm["phase_cov"], dm["phase_corr"], dm["residual"],
+                                      dm["success"], dm["method"])
+                det_cov, det_corr, det_residual, det_success, det_method = det_cache[key]
             meanC = float(rr.mean_phase_cov); meanC2 = float(rr.mean_phase_cov2)
             rmsC = math.sqrt(max(0.0, meanC2))
             samp_rms = math.sqrt(max(0.0, meanC2 - 2.0 * det_cov * meanC + det_cov * det_cov))
@@ -493,6 +520,7 @@ def main():
             samp_rows.append(dict(scenario=sc, Nc=Nc, mean_phase_cov=meanC,
                 mean_phase_cov2=meanC2, rms_phase_cov=rmsC, se_phase_cov=float(rr.se_phase_cov),
                 det_phase_cov=float(det_cov), det_phase_corr=float(det_corr), det_method=det_method,
+                det_success=bool(det_success), det_residual=float(det_residual),
                 sampling_rms_cov=float(samp_rms),
                 sampling_between_rep_se=float(rr.se_phase_cov),
                 mean_phase_corr=float(rr.mean_phase_corr), mean_phase_corr2=float(rr.mean_phase_corr2),
@@ -602,7 +630,16 @@ def main():
             "rms_phase_cov": float(nsh.rms_phase_cov),
             "mean_phase_corr": float(nsh.mean_phase_corr),
             "rms_phase_corr": float(nsh.rms_phase_corr)},
-        "note": "compressed linkage_off deterministic fixed point at scaled rates separates deterministic copy/recombination association from sampling; compressed-M phase correlations are not claimed as actual-M conservative sampling LD"}
+        "note": "compressed linkage_off deterministic fixed point at scaled rates separates deterministic copy/recombination association from sampling; compressed-M phase correlations are not claimed as actual-M conservative sampling LD",
+        "grid_deterministic_convergence": {
+            "rows_solved": int((~sampdf.det_method.astype(str).str.startswith("analytic")).sum()),
+            "all_det_success": bool(sampdf.det_success.all()),
+            "max_det_residual": float(sampdf.det_residual.max()),
+            "linkage_off_Nc1e4_det_phase_corr": float(sampdf[(sampdf.scenario=="linkage_off") & np.isclose(sampdf.Nc,1e4)].iloc[0].det_phase_corr),
+            "linkage_off_Nc1e4_det_success": bool(sampdf[(sampdf.scenario=="linkage_off") & np.isclose(sampdf.Nc,1e4)].iloc[0].det_success),
+            "linkage_off_Nc1e4_det_residual": float(sampdf[(sampdf.scenario=="linkage_off") & np.isclose(sampdf.Nc,1e4)].iloc[0].det_residual)},
+        "amplification_note": "stage4_amplification.tsv reports required levels separately: level_*=required_level_suppression/upper95 versus anchor_*=conditional auxiliary anchor_profile_suppression/upper95; anchor thresholds are not implied by diagnostic benchmarks"}
+    metrics["amplification"] = ampdf.to_dict(orient="records")
     metrics["coverage_weights"] = cwdf.to_dict(orient="records")
     cpath = OUT / "stage4_simulation_convergence.tsv"
     if cpath.exists():

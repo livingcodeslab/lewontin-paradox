@@ -430,7 +430,7 @@
       "phase_corr_lowNc": -3.80471672973e-09,
       "phase_corr_highNc": 0.000982754560592,
       "max_rms_phase_cov": 0.0006265608247792069,
-      "max_sampling_rms_cov": 0.0006265592308343368,
+      "max_sampling_rms_cov": 0.0006265592308343367,
       "max_rms_phase_corr": 0.024398049900944952
     },
     "multi_site": {
@@ -478,9 +478,9 @@
       "mean_phase_cov": 3.37684399131e-08,
       "rms_phase_cov": 7.536053318594554e-08,
       "se_phase_cov": 1.36383696427e-11,
-      "det_phase_cov_compressed": 3.377438007046152e-08,
-      "det_phase_corr_compressed": 4.248527028754271e-05,
-      "sampling_rms_cov": 6.737137718045271e-08,
+      "det_phase_cov_compressed": 3.3774380082803245e-08,
+      "det_phase_corr_compressed": 4.248527030310148e-05,
+      "sampling_rms_cov": 6.73713771804538e-08,
       "mean_phase_corr": 4.24767279854e-05,
       "rms_phase_corr": 9.479505275165999e-05,
       "det_uncompressed_phase_cov": 3.3539914399868522e-12,
@@ -492,8 +492,115 @@
       "mean_phase_corr": -4.8251848605e-09,
       "rms_phase_corr": 8.444500101059861e-05
     },
-    "note": "compressed linkage_off deterministic fixed point at scaled rates separates deterministic copy/recombination association from sampling; compressed-M phase correlations are not claimed as actual-M conservative sampling LD"
+    "note": "compressed linkage_off deterministic fixed point at scaled rates separates deterministic copy/recombination association from sampling; compressed-M phase correlations are not claimed as actual-M conservative sampling LD",
+    "grid_deterministic_convergence": {
+      "rows_solved": 111,
+      "all_det_success": true,
+      "max_det_residual": 1.445224715821215e-18,
+      "linkage_off_Nc1e4_det_phase_corr": 8.438613889190847e-09,
+      "linkage_off_Nc1e4_det_success": true,
+      "linkage_off_Nc1e4_det_residual": 2.69941e-22
+    },
+    "amplification_note": "stage4_amplification.tsv reports required levels separately: level_*=required_level_suppression/upper95 versus anchor_*=conditional auxiliary anchor_profile_suppression/upper95; anchor thresholds are not implied by diagnostic benchmarks"
   },
+  "amplification": [
+    {
+      "scenario": "single_neighbor",
+      "Nc": 1000000.0,
+      "required_level_suppression": 0.0,
+      "anchor_profile_suppression": 0.9830664778725055,
+      "local_upper95_suppression": 0.017398434276842734,
+      "global_upper95_suppression": 0.03751770649750563,
+      "level_local_ratio": 0.0,
+      "level_global_ratio": 0.0,
+      "anchor_local_ratio": 56.503157826159345,
+      "anchor_global_ratio": 26.20273384616047
+    },
+    {
+      "scenario": "single_neighbor",
+      "Nc": 100000000.0,
+      "required_level_suppression": 0.710701436981611,
+      "anchor_profile_suppression": 0.9991846694946396,
+      "local_upper95_suppression": 0.029682214764638615,
+      "global_upper95_suppression": 0.03751770649750563,
+      "level_local_ratio": 23.943679493495637,
+      "level_global_ratio": 18.94309389698067,
+      "anchor_local_ratio": 33.662739705158415,
+      "anchor_global_ratio": 26.632349436420654
+    },
+    {
+      "scenario": "multi_site",
+      "Nc": 1000000.0,
+      "required_level_suppression": 0.0,
+      "anchor_profile_suppression": 0.9830664778725055,
+      "local_upper95_suppression": 0.014222170060301798,
+      "global_upper95_suppression": 0.03928596085681513,
+      "level_local_ratio": 0.0,
+      "level_global_ratio": 0.0,
+      "anchor_local_ratio": 69.12211524010173,
+      "anchor_global_ratio": 25.023353290389693
+    },
+    {
+      "scenario": "multi_site",
+      "Nc": 100000000.0,
+      "required_level_suppression": 0.710701436981611,
+      "anchor_profile_suppression": 0.9991846694946396,
+      "local_upper95_suppression": 0.012995598717382317,
+      "global_upper95_suppression": 0.03928596085681513,
+      "level_local_ratio": 54.687856437965365,
+      "level_global_ratio": 18.09046849005151,
+      "anchor_local_ratio": 76.8863898635294,
+      "anchor_global_ratio": 25.4336319566257
+    },
+    {
+      "scenario": "phase_independent",
+      "Nc": 1000000.0,
+      "required_level_suppression": 0.0,
+      "anchor_profile_suppression": 0.9830664778725055,
+      "local_upper95_suppression": 0.016186479871270865,
+      "global_upper95_suppression": 0.03202325139863604,
+      "level_local_ratio": 0.0,
+      "level_global_ratio": 0.0,
+      "anchor_local_ratio": 60.73380288306756,
+      "anchor_global_ratio": 30.69852169709341
+    },
+    {
+      "scenario": "phase_independent",
+      "Nc": 100000000.0,
+      "required_level_suppression": 0.710701436981611,
+      "anchor_profile_suppression": 0.9991846694946396,
+      "local_upper95_suppression": 0.022805683998776693,
+      "global_upper95_suppression": 0.03202325139863604,
+      "level_local_ratio": 31.16334669110268,
+      "level_global_ratio": 22.19329412040533,
+      "anchor_local_ratio": 43.81296651958504,
+      "anchor_global_ratio": 31.20184946420517
+    },
+    {
+      "scenario": "linkage_off",
+      "Nc": 1000000.0,
+      "required_level_suppression": 0.0,
+      "anchor_profile_suppression": 0.9830664778725055,
+      "local_upper95_suppression": 0.019264741612799896,
+      "global_upper95_suppression": 0.039900172034149084,
+      "level_local_ratio": 0.0,
+      "level_global_ratio": 0.0,
+      "anchor_local_ratio": 51.029310313683915,
+      "anchor_global_ratio": 24.63815136012785
+    },
+    {
+      "scenario": "linkage_off",
+      "Nc": 100000000.0,
+      "required_level_suppression": 0.710701436981611,
+      "anchor_profile_suppression": 0.9991846694946396,
+      "local_upper95_suppression": 0.02886062760629715,
+      "global_upper95_suppression": 0.039900172034149084,
+      "level_local_ratio": 24.625293901319797,
+      "level_global_ratio": 17.811989291007265,
+      "anchor_local_ratio": 34.62103053076454,
+      "anchor_global_ratio": 25.04211432069702
+    }
+  ],
   "coverage_weights": [
     {
       "d_bp": 1.0,

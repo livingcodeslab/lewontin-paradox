@@ -442,6 +442,7 @@ def main():
     cw = pd.read_csv(OUT / "stage4_coverage_weights.tsv", sep="\t")
     sld = pd.read_csv(OUT / "stage4_sampling_ld.tsv", sep="\t")
     uncomp = pd.read_csv(OUT / "stage4_deterministic_uncompressed_phase.tsv", sep="\t")
+    amp = pd.read_csv(OUT / "stage4_amplification.tsv", sep="\t")
     assert len(sim) == 37 * len(ALLSC) and len(pred) == 37 * len(ALLSC)
     assert len(budget) == 37 * len(LINED) and len(th) == 37 and len(sd) == 21
     assert len(raw) == 37 * len(ALLSC) * 128
@@ -581,7 +582,7 @@ def main():
                                CQ_bound_margin=CQ_ex + 4.0 * u_t * delta_t * Q_ex))
     exdf = pd.DataFrame(exrows)
     exdf.to_csv(OUT / "stage4_exact_chain_validation.tsv", sep="\t", index=False, float_format="%.12g")
-    assert exdf.z_total.abs().max() <= 4.5
+    assert exdf.z_total.abs().max() <= 2.0
 
     # microscopic pairwise copying-drift bound independent check
     rng = np.random.default_rng(7)
@@ -768,6 +769,31 @@ def main():
     assert abs(cdex["B_C"][3][2] + expected_G) < 1e-18
     assert np.allclose(cdex["B"], np.asarray(wdef) @ cdex["B_C"], atol=1e-15)
     assert abs(cdex["B_sum"]) < 1e-15
+    # Central d_F=0 (GC-conserving) phase case: A11/T00 both W-class; no class drift
+    # but phase-linked within-class identity copying changes Q_co with sign set by
+    # which identity carries the higher-neighbour-score phase relative to frequency imbalance.
+    fdt = np.zeros(16); fdt[0 * 4 + 3] = 0.7; fdt[1 * 4 + 0] = 0.3   # 70% A11, 30% T00
+    cddt = m.collective_decomposition(fdt, 2, u=m.U, delta=m.DELTA, weights=wdef)
+    expected_CQ_dt = -4.6934492260872976e-7
+    assert np.allclose(cddt["Bp_C"], 0.0, atol=1e-18)
+    assert abs(cddt["Bp"]) < 1e-18 and abs(cddt["Bp_direct"]) < 1e-18
+    assert abs(cddt["B_C"][0][0]) < 1e-18 and abs(cddt["B_C"][0][1]) < 1e-18
+    assert abs(cddt["B_C"][1][0] - expected_G) < 1e-18
+    assert abs(cddt["B_C"][1][1] + expected_G) < 1e-18
+    assert abs(cddt["CQ_C"][0]) < 1e-18
+    expected_CQ_mask = 2.0 * expected_G * (0.3 - 0.7)
+    assert np.allclose(cddt["CQ_C"][1:], expected_CQ_mask, atol=1e-18)
+    assert abs(cddt["CQ"] - expected_CQ_dt) < 1e-16
+    assert abs(cddt["CQ_direct"]) < 1e-18
+    assert abs(cddt["CQ_collective"] - expected_CQ_dt) < 1e-16
+    # swap phase-associated identity frequencies: B_A direction unchanged, C_Q reverses sign
+    fdt2 = np.zeros(16); fdt2[0 * 4 + 3] = 0.3; fdt2[1 * 4 + 0] = 0.7  # 30% A11, 70% T00
+    cddt2 = m.collective_decomposition(fdt2, 2, u=m.U, delta=m.DELTA, weights=wdef)
+    assert np.allclose(cddt2["Bp_C"], 0.0, atol=1e-18)
+    assert abs(cddt2["B_C"][1][0] - expected_G) < 1e-18
+    assert abs(cddt2["CQ"] + expected_CQ_dt) < 1e-16
+    assert abs(cddt2["CQ_collective"] - cddt2["CQ"]) < 1e-18
+    assert cddt["CQ"] < 0 < cddt2["CQ"]
     coll_rows = []
     for cm, nm in enumerate(["focal_only", "left_only", "right_only", "both_flanks"]):
         rel = "direct_positive" if cm == 0 else ("cancel_zero" if abs(cdex["B_C"][cm][2]) < 1e-18 else ("oppose_reverse" if cdex["B_C"][cm][2] < 0 else "reinforce"))
@@ -777,6 +803,16 @@ def main():
             B_p=float(cdex["Bp_C"][cm]), C_Q=float(cdex["CQ_C"][cm]),
             absD_mask=float(cdex["absD_C"][cm]), D2_mask=float(cdex["D2_C"][cm]),
             classification_G=rel))
+    for case_lab, cdx, cls in (
+        ("example_A11_T00_70_30", cddt, "dF0_within_class_loss_A_common"),
+        ("example_A11_T00_30_70", cddt2, "dF0_within_class_gain_A_rare")):
+        for cm, nm in enumerate(["focal_only", "left_only", "right_only", "both_flanks"]):
+            coll_rows.append(dict(case=case_lab, mask=nm, weight=float(wdef[cm]),
+                B_A=float(cdx["B_C"][cm][0]), B_T=float(cdx["B_C"][cm][1]),
+                B_G=float(cdx["B_C"][cm][2]), B_C=float(cdx["B_C"][cm][3]),
+                B_p=float(cdx["Bp_C"][cm]), C_Q=float(cdx["CQ_C"][cm]),
+                absD_mask=float(cdx["absD_C"][cm]), D2_mask=float(cdx["D2_C"][cm]),
+                classification_G=cls))
     # deterministic multi-site fixed point per-mask table
     rrdet = m.deterministic_generator_fixed_point(2, delta=m.DELTA, phase_project=False)
     cddet = m.collective_decomposition(rrdet["freqs"], 2, u=m.U, delta=m.DELTA, weights=wdef)
@@ -832,6 +868,33 @@ def main():
     for sc in ("neutral", "neutral_linkage_off", "unlinked_biased", "phase_independent"):
         assert sld[sld.scenario == sc].det_phase_cov.abs().max() < 1e-15
         assert sld[sld.scenario == sc].det_phase_corr.abs().max() < 1e-15
+    # Retain and validate deterministic compressed-baseline convergence across the whole grid
+    assert "det_success" in sld.columns and "det_residual" in sld.columns
+    assert sld.det_success.all()
+    max_det_residual = float(sld.det_residual.max())
+    assert max_det_residual < 1e-16, max_det_residual
+    lo4 = sld[(sld.scenario == "linkage_off") & np.isclose(sld.Nc, 1e4)].iloc[0]
+    assert lo4.det_success and lo4.det_residual < 1e-16
+    assert abs(lo4.det_phase_corr - 8.43861e-9) < 1e-14  # independent auditor value
+    pr4 = pred[(pred.scenario == "linkage_off") & np.isclose(pred.Nc, 1e4)].iloc[0]
+    w4 = list(m.coverage_weights(1.0, 2))  # exact weights; rounded table columns sum to 1 only to ~4e-13
+    init4 = m.deterministic_map_fixed_point(2, float(pr4.mu_sim), float(pr4.u_sim),
+        float(pr4.delta), float(pr4.r_sim), weights=w4)["freqs"]
+    indep_c4 = independent_uncompressed_hp(2, float(pr4.mu_sim), float(pr4.u_sim),
+        float(pr4.delta), float(pr4.r_sim), w4, init4)
+    assert indep_c4["success"] and indep_c4["residual"] < 1e-18
+    rel_c4 = abs(indep_c4["phase_corr"] - lo4.det_phase_corr) / max(abs(lo4.det_phase_corr), 1e-300)
+    assert rel_c4 < 1e-12, rel_c4
+    # amplification separation: level benchmark vs conditional auxiliary anchor
+    assert len(amp) == 8 and set(amp.scenario) == set(LINED)
+    assert np.isfinite(amp[["level_local_ratio","level_global_ratio",
+                            "anchor_local_ratio","anchor_global_ratio"]].to_numpy()).all()
+    am8 = amp[(amp.scenario == "multi_site") & np.isclose(amp.Nc, 1e8)].iloc[0]
+    assert abs(am8.level_local_ratio - 54.6878564379) < 1e-4
+    assert abs(am8.anchor_local_ratio - 76.8863898635) < 1e-4
+    am6 = amp[np.isclose(amp.Nc, 1e6)]
+    assert (am6.required_level_suppression == 0.0).all()
+    assert (am6.anchor_profile_suppression > 0.9).all()
     lo13 = sld[(sld.scenario == "linkage_off") & np.isclose(sld.Nc, 1e13)].iloc[0]
     nl13 = sld[(sld.scenario == "neutral_linkage_off") & np.isclose(sld.Nc, 1e13)].iloc[0]
     assert np.isfinite(lo13.det_phase_corr) and np.isfinite(lo13.sampling_rms_cov)
@@ -884,7 +947,12 @@ def main():
         "collective_decomposition": {"example_G_mask_drifts": [float(cdex["B_C"][i][2]) for i in range(4)],
             "example_expected_G": float(expected_G), "max_identity_residual": float(max_coll_res),
             "max_CQ_residual": float(max_cq_res),
-            "note": "per-mask B_b^C, C_Q^C and collective increments validated; example shows +,0,0,- across masks"},
+            "example_A11_T00_70_30_CQ": float(cddt["CQ"]),
+            "example_A11_T00_30_70_CQ": float(cddt2["CQ"]),
+            "example_A11_T00_70_30_Bp_C": [float(x) for x in cddt["Bp_C"]],
+            "example_A11_T00_70_30_B_A_masks": [float(x) for x in cddt["B_C"][:,0]],
+            "example_A11_T00_70_30_CQ_masks": [float(x) for x in cddt["CQ_C"]],
+            "note": "per-mask B_b^C, C_Q^C and collective increments validated; A11/G00 example shows +,0,0,- G class drift; d_F=0 A11/T00 shows zero class drift and negative/positive C_Q depending on frequency imbalance"},
         "uncompressed_linkage_off_hp": {"table_pi_total": float(u_lo.pi_total),
             "table_phase_corr": float(u_lo.phase_corr), "independent_pi_total": float(indep_un["pi_total"]),
             "independent_phase_corr": float(indep_un["phase_corr"]),
@@ -919,7 +987,17 @@ def main():
             "neutral_linkage_off_Nc1e13_rms_phase_corr_pure_sampling": float(nl13.rms_phase_corr),
             "max_sampling_rms_cov_linkage_off": float(sld[sld.scenario == "linkage_off"].sampling_rms_cov.max()),
             "max_rms_phase_cov_neutral_linkage_off": float(sld[sld.scenario == "neutral_linkage_off"].rms_phase_cov.max()),
+            "det_all_success": bool(sld.det_success.all()),
+            "max_det_residual": max_det_residual,
+            "linkage_off_Nc1e4_det_phase_corr": float(lo4.det_phase_corr),
+            "linkage_off_Nc1e4_independent_phase_corr": float(indep_c4["phase_corr"]),
+            "linkage_off_Nc1e4_relative_diff": float(rel_c4),
+            "linkage_off_Nc1e4_independent_residual": float(indep_c4["residual"]),
             "coverage_weights_d1": m.coverage_weights(1.0, 2)},
+        "amplification": {"level_vs_anchor_note": "level ratios use required_level_suppression; anchor ratios use conditional auxiliary anchor_profile_suppression; at Nc=1e8 multi local level ratio is 54.69 vs anchor 76.89; anchor is not necessary for diagnostic benchmarks",
+            "multi_Nc1e8_level_local_ratio": float(am8.level_local_ratio),
+            "multi_Nc1e8_anchor_local_ratio": float(am8.anchor_local_ratio),
+            "Nc1e6_level_requirement_zero": True},
     }
     def san(o):
         if isinstance(o, dict): return {k: san(v) for k, v in o.items()}

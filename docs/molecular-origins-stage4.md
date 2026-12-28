@@ -208,10 +208,9 @@ claimed as conservative actual-M sampling LD.
 For each covered mask `C` separately (not an already-averaged mixture), define
 the mask-specific event map `M_C(f)` and focal base drift
 \[
-B_b^C=u\left[(M_C(f))_{base b}-x_b
-ight]
- =u\delta\sum_{a,r}p_a p_r\,\mathrm{sgn}(D_C)igl(\mathbf 1_{base(a)=b}
- -\mathbf 1_{base(r)=b}igr),
+B_b^C=u\left[(M_C(f))_{\mathrm{base}\ b}-x_b\right]
+ =u\delta\sum_{a,r}p_a p_r\,\mathrm{sgn}(D_C)
+ \bigl(\mathbf{1}_{\mathrm{base}(a)=b}-\mathbf{1}_{\mathrm{base}(r)=b}\bigr),
 \]
 where `D_C=S_C(a)-S_C(r)=d_F+d_{N,C}` with `d_F=F_a-F_r in {-1,0,1}` and
 covered-neighbour contrast `d_{N,C}=sum_{j in C}(y_{a,j}-y_{r,j})`.  The
@@ -234,24 +233,19 @@ level, per-mask copying contributes
 \[
 C_Q^C=2\sum_b B_b^C\,\mathrm{partner}_b,\qquad
 B_p^C=\sum_{b\in S}B_b^C,\qquad
-\Delta H_{
-m copy}^C=2(1-2p)B_p^C,
+\Delta H_{\mathrm{copy}}^C=2(1-2p)B_p^C,
 \]
 so `C_Q=sum_C w_C C_Q^C` and `B_p=sum_C w_C B_p^C`; these are exactly the
 copying contributions to `LQ_co` and `LH` (with mutation/sampling terms
 separate).  The **collective cross-site increments** relative to the
 focal-only mask `0` are
 \[
-B_b^{
-m coll}=B_b-B_b^0=\sum_{C
-e0}w_C(B_b^C-B_b^0),\qquad
-C_Q^{
-m coll}=C_Q-C_Q^0,\qquad
-B_p^{
-m coll}=B_p-B_p^0.
+B_b^{\mathrm{coll}}=B_b-B_b^0=\sum_{C\ne 0}w_C(B_b^C-B_b^0),\qquad
+C_Q^{\mathrm{coll}}=C_Q-C_Q^0,\qquad
+B_p^{\mathrm{coll}}=B_p-B_p^0.
 \]
-The sign kernel determines three regimes pair by pair: if `d_F!=0` and
-`sign(D_C)=sign(d_F)`, covered neighbours **reinforce** focal directional
+For pairs with `d_F!=0`, the sign kernel determines three regimes pair by pair:
+if `sign(D_C)=sign(d_F)`, covered neighbours **reinforce** focal directional
 drift; if `D_C=0` with `d_F!=0` the pair contribution is exactly cancelled
 (e.g. one neighbour mismatch opposite to focal); if `sign(D_C)=-sign(d_F)`,
 one or more covered neighbours **oppose/reverse** focal direction (with two
@@ -265,10 +259,36 @@ ties and oppositions.  For the explicit distribution `70% A11, 30% G00`, the G
 drift by mask (focal-only, one left, one right, both) is
 `+5.883612e-7, 0, 0, -5.883612e-7`, so coverage changes reinforcement to exact
 cancellation to reversal; the weighted G drift is `-5.313e-7`, while the
-focal-only baseline is `+5.884e-7`.  These per-mask identities, the example,
-and collective increments are validated programmatically in
-`stage4_collective_decomposition.tsv` and `checks.py`.
+focal-only baseline is `+5.884e-7`.  Because only A and G are present, the
+partner frequency of each is zero (no T or C), so `C_Q^C=0` throughout in this
+cross-class example; it isolates directional class drift and its cancellation,
+not diversity change.
 
+**GC-conserving central case `d_F=0`.**  When donor and recipient focal bases
+belong to the same W/S class (A versus T, or G versus C), every pair has
+`d_F=0`, so `B_p^C=0` for every mask: there is **no copying contribution to
+focal class drift**.  Nevertheless `B_b^C` need not vanish: the pair sign is
+`sign(d_{N,C})`, so covered neighbour mismatches still induce directional
+copying *within* the class, linked to haplotype phase.  Summing over the two
+identities `b,b'` of a class gives `B_{b'}^C=-B_b^C` and
+`C_Q^C=2B_b^C(x_{b'}-x_b)`.  The sign of this within-class diversity change is
+set by phase despite zero focal class drift: if the identity associated with
+the higher covered-neighbour score is currently **common** (`x_b>x_{b'}` and
+`B_b^C>0`), copying moves the class toward that identity and decreases Q_co
+(`C_Q^C<0`, diversity loss); if the phase-favoured identity is currently
+**rare** (`x_b<x_{b'}`), copying moves frequencies toward equality and
+increases Q_co (`C_Q^C>0`, diversity gain).  It vanishes at `x_b=x_{b'}`, when
+covered scores tie (`d_{N,C}=0`), or when phase association is absent/equalized.
+Concretely, for `70% A11 / 30% T00` (both W): `B_p^C=0` for all four masks;
+the focal-only mask ties with `B_A^C=B_T^C=C_Q^C=0`; each nonempty mask favours
+A11 through its covered neighbour ones, giving
+`B_A^C=+5.883612e-7`, `B_T^C=-5.883612e-7`,
+`C_Q^C=2(5.883612e-7)(0.3-0.7)=-4.7068896e-7`, and coverage-weighted
+`C_Q=-4.693449e-7` (loss).  Exchanging frequencies to `30% A11 / 70% T00`
+leaves the phase-driven `B_A^C>0` unchanged but flips the imbalance sign to
+`C_Q=+4.693449e-7` (gain).  The per-mask identities, both examples, the
+swapped-frequency sign reversal, and collective increments are validated
+programmatically in `stage4_collective_decomposition.tsv` and `checks.py`.
 The focal base drift for any coverage mask mixture is bounded by
 `|B_b|<=2u delta_max x_b` (pair-indicator flux with bounded directed kernel),
 hence `|C_Q|<=4u delta_max Q_co`.  The diffusion generator identity is
@@ -355,13 +375,26 @@ phase correlations at biological rates from the 60-digit map solution are
 `1.0135936e-3` single, `1.4312582e-3` multi and `4.219331e-9` linkage-off
 (`r=.5`; `success=True`, residual `1.35e-22`; independent full-state mpmath
 solution agrees relatively to `1.0e-12`).  The per-mask collective decomposition
-example and identities are tabulated in `stage4_collective_decomposition.tsv`
-(G-mask drifts `+5.883612e-7,0,0,-5.883612e-7`; weighted total `-5.313e-7`
-versus focal-only `+5.884e-7`).
+examples and identities are tabulated in `stage4_collective_decomposition.tsv`:
+for `70% A11/30% G00`, G-mask drifts are `+5.883612e-7,0,0,-5.883612e-7`
+(weighted total `-5.313e-7` versus focal-only `+5.884e-7`, with `C_Q=0`
+throughout because the partner bases are absent); for `70% A11/30% T00`
+(`d_F=0`, zero class drift all masks), `B_A^C=+5.883612e-7`,
+`C_Q^C=-4.7068896e-7` on nonempty masks, weighted `C_Q=-4.693449e-7`, and the
+frequency-swapped `30% A11/70% T00` gives `C_Q=+4.693449e-7`.
 
 **Sampling-LD separation.**  `stage4_sampling_ld.tsv` separates signed mean
 from unsigned RMS covariance/correlation and compares with deterministic
-no-sampling fixed points at identical scaled rates/coverage weights.  At
+no-sampling fixed points at identical scaled rates/coverage weights.  All 111
+non-analytic grid baselines are recomputed with the 60-digit symmetric map
+solver; `stage4_sampling_ld.tsv` retains `det_success`, `det_residual` and
+`det_method` for every row.  Every baseline converged (`det_success=True`;
+maximum residual `1.45e-18`), and the compressed linkage-off baseline at
+`Nc=1e4` is `det_phase_corr=8.438614e-9`, validated against an independent
+full-state mpmath solve (`independent_uncompressed_hp`, relative difference
+`1.0e-13`, assertion `<1e-12`, independent residual `<1e-18`).  This replaces the previous
+low-accuracy float-solver baseline (`8.70413e-9`, 3.15% off; solver
+`success=False`), which was discarded rather than propagated.  At
 `Nc=1e13`, compressed linkage-off has mean phase covariance `3.3768e-8`,
 compressed deterministic covariance `3.3774e-8` (deterministic correlation
 `4.2485e-5`, stochastic mean `4.2477e-5`), RMS covariance `7.536e-8`,
@@ -431,11 +464,26 @@ scenario with exact unlinked-biased:
   realised gaps are `1.0004` single, `1.0009` multi, `1.0012` phase, `1.0005`
   linkage-off.  Derivative relation `beta_L=beta_U-dS/dlogNc/(1-S)` max
   residual `1.94e-5`, `2.34e-5`, `2.45e-5`, `2.01e-5`.
-- **Amplification relative to controls:** local upper-95 ratios at `Nc=1e6`
-  are `56.5/69.1/60.7/51.0` single/multi/phase/linkage-off and at `Nc=1e8`
-  `33.7/76.9/43.8/34.6`.  Using each scenario's global maximum upper-95%
-  suppression (`3.75%`, `3.93%`, `3.20%`, `3.99%`), global ratios at `Nc=1e6`
-  are `26.20/25.02/30.70/24.64` and at `Nc=1e8` `26.63/25.43/31.20/25.04`.
+- **Amplification relative to controls (numerator identified separately):**
+  `stage4_amplification.tsv` reports two distinct numerators over the same
+  upper-95% suppression denominators.  The **diagnostic level-benchmark**
+  numerator is `S_level(Nc)=1-0.01643/U_ex(Nc)`; at `Nc=1e6` it is `0` for all
+  scenarios because exact unlinked already lies below the level target, while
+  at `Nc=1e8` it is `71.07%`.  Against each scenario's local upper-95%
+  suppression at `Nc=1e8`, the level-benchmark ratios are
+  `23.94/54.69/31.16/24.63` (single/multi/phase/linkage-off); against each
+  scenario's global maximum upper-95% suppression (`3.75%`, `3.93%`, `3.20%`,
+  `3.99%`) they are `18.94/18.09/22.19/17.81`.  The **conditional auxiliary
+  anchor-profile** numerator is `S_anchor(Nc)` (`98.31%` at `Nc=1e6`, `99.918%`
+  at `Nc=1e8`); its local upper-95% ratios at `Nc=1e6` are
+  `56.50/69.12/60.73/51.03` and at `Nc=1e8` `33.66/76.89/43.81/34.62`; its
+  global ratios are `26.20/25.02/30.70/24.64` at `Nc=1e6` and
+  `26.63/25.43/31.20/25.04` at `Nc=1e8`.  Thus the multi-site `Nc=1e8` local
+  ratio is `54.69x` for the diagnostic level benchmark versus `76.89x` for the
+  auxiliary anchor; the stronger anchor requirement is **not** implied by the
+  level/elasticity benchmarks and is not a necessary condition for any
+  diagnostic-benchmark rescue.  The negative result rests on calibrated
+  simulations and, separately, conditionally on the stronger anchor.
 - **Benchmark-only thresholds:** all 37 points compatible with
   `q_bound<=T<=0.01643`; `q_bound_max_bias` max `1.9505e-4`; max required
   `u*delta_max=4.3678e-8` at `Nc=1e13`, equivalent to `u>=8.7357e-8` at
@@ -451,14 +499,19 @@ scenario with exact unlinked-biased:
   at maximal bias) versus anchor target `2.922e-5`; maximal-bias bound leaves
   at most `91.4%` suppression of unlinked versus `98.3%` required; at `1e13`
   ceiling `99.961%`, with bound exceeding anchor target at 34/37 points.
-  Conditional, necessary not sufficient, not benchmark-only.
+  Conditional, necessary not sufficient, not benchmark-only; these anchor
+  thresholds are a stronger auxiliary diagnostic, not a prerequisite implied
+  by the level/elasticity benchmarks.
 - **Site-density and phase thresholds:** bound independent of finite neighbour
   space, coverage masks and phase coherence; fair-phase `G_k(H)` declines with
-  `k` (`G_20(1)=0.176`) and actual distant coverage lowers exposure.  A rescue
-  within the investigated model would require at least conditional anchor
-  thresholds far beyond calibrated `U=7.87e-6`, `delta=0.178`, or a different
-  mechanism outside bounded class-copying; artificially increasing event rate
-  changes the calibrated budget and is not claimed as a plateau mechanism.
+  `k` (`G_20(1)=0.176`) and actual distant coverage lowers exposure.  Within
+  the investigated model the calibrated simulations fail the diagnostic
+  level/elasticity benchmarks; the benchmark-only bound itself is non-binding
+  and does not exclude a rescue.  Only the conditional auxiliary anchor would
+  require thresholds far beyond calibrated `U=7.87e-6`, `delta=0.178`; a
+  different mechanism outside bounded class-copying remains open.
+  Artificially increasing the tract-event rate changes the calibrated budget
+  and is not claimed as a plateau mechanism.
 
 ## 7. Limitations, ordinary saturation and provenance
 
@@ -499,12 +552,16 @@ correct CLI (multi M2/M3, single M4, linkage-off M2, neutral linkage-off M2;
 minimum transition probability positive; all-site and covered mismatch/absD/D2
 validated); coverage-event identity/conservation/nonnegativity/full-mask limit
 and `A00/G11` positive mosaic check; per-mask collective decomposition
-identities, inclusive example and C_Q generator validation; coverage-mixture
+identities, G00 and d_F=0 A11/T00 examples (zero class drift, phase-set
+negative/positive C_Q sign reversal) and C_Q generator validation; coverage-mixture
 phase decomposition and zero neutral decomposition; phase-product manifold and
 exact-generator residuals; high-precision uncompressed linkage-off equilibrium
 with success/residual and independent full-state mpmath relative-accuracy
-validation; joint-bootstrap prediction bounds; sampling-LD separation
-assertions; threshold/budget range assertions; convergence/duration/
+validation; joint-bootstrap prediction bounds; sampling-LD separation assertions including all-grid deterministic baseline
+convergence (`det_success`, max residual `<1e-16`) and independent
+full-state mpmath validation at compressed linkage-off `Nc=1e4`; separate
+level-versus-anchor amplification assertions (`54.69x` versus `76.89x` at
+`Nc=1e8` multi-site); threshold/budget range assertions; convergence/duration/
 recombination checks; 33,152 primary seed streams and raw replicate count;
 exact-generator limits and independent BDF integration; unit-elasticity
 finite-difference and raw-MC elasticity consistency.  Figures:

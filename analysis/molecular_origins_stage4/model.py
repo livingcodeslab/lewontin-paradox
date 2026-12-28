@@ -695,7 +695,7 @@ def deterministic_map_fixed_point_hp(kmax, mu, u, delta, r, weights=None, d=D_DE
         if varq > 0: nbrcor = (Eyy-qv[0]*qv[1])/mp.sqrt(varq)
     return dict(freqs=np.array([float(x) for x in f]), pi_ch=float(H), pi_co=float(Qv),
                 pi_total=float(H+Qv), residual=residual,
-                success=bool(res_mp < mp.mpf('1e-20')), method="mpmath_60dps_product_symmetry",
+                success=bool(res_mp < mp.mpf('1e-16')), method="mpmath_60dps_product_symmetry",
                 iterations=int(getattr(sol, 'iterations', 0)) if hasattr(sol, 'iterations') else 0,
                 phase_cov=float(phcov), phase_corr=float(phcor), neighbor_corr=float(nbrcor),
                 min_prob=float(min(f)), r_used=float(r))

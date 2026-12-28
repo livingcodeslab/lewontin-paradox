@@ -239,7 +239,27 @@
     "example_expected_G": 5.883611999999998e-07,
     "max_identity_residual": 2.6469779601696886e-23,
     "max_CQ_residual": 1.1580528575742387e-22,
-    "note": "per-mask B_b^C, C_Q^C and collective increments validated; example shows +,0,0,- across masks"
+    "example_A11_T00_70_30_CQ": -4.6934492260872976e-07,
+    "example_A11_T00_30_70_CQ": 4.693449226087303e-07,
+    "example_A11_T00_70_30_Bp_C": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "example_A11_T00_70_30_B_A_masks": [
+      0.0,
+      5.883611999999995e-07,
+      5.883611999999995e-07,
+      5.883612000000003e-07
+    ],
+    "example_A11_T00_70_30_CQ_masks": [
+      0.0,
+      -4.7068896000000013e-07,
+      -4.7068896000000013e-07,
+      -4.706889599999996e-07
+    ],
+    "note": "per-mask B_b^C, C_Q^C and collective increments validated; A11/G00 example shows +,0,0,- G class drift; d_F=0 A11/T00 shows zero class drift and negative/positive C_Q depending on frequency imbalance"
   },
   "uncompressed_linkage_off_hp": {
     "table_pi_total": 0.50109663096,
@@ -372,8 +392,8 @@
   "sampling_ld_validation": {
     "linkage_off_Nc1e13_mean_phase_cov": 3.37684399131e-08,
     "linkage_off_Nc1e13_rms_phase_cov": 7.53605331859e-08,
-    "linkage_off_Nc1e13_det_phase_cov_compressed": 3.37743800705e-08,
-    "linkage_off_Nc1e13_det_phase_corr_compressed": 4.24852702875e-05,
+    "linkage_off_Nc1e13_det_phase_cov_compressed": 3.37743800828e-08,
+    "linkage_off_Nc1e13_det_phase_corr_compressed": 4.24852703031e-05,
     "linkage_off_Nc1e13_sampling_rms_cov": 6.73713771805e-08,
     "linkage_off_Nc1e13_mean_phase_corr": 4.24767279854e-05,
     "linkage_off_Nc1e13_rms_phase_corr": 9.47950527517e-05,
@@ -383,11 +403,23 @@
     "neutral_linkage_off_Nc1e13_rms_phase_corr_pure_sampling": 8.44450010106e-05,
     "max_sampling_rms_cov_linkage_off": 3.03281955349e-05,
     "max_rms_phase_cov_neutral_linkage_off": 0.00115233730762,
+    "det_all_success": true,
+    "max_det_residual": 1.4452247158200002e-18,
+    "linkage_off_Nc1e4_det_phase_corr": 8.43861388919e-09,
+    "linkage_off_Nc1e4_independent_phase_corr": 8.438613889190847e-09,
+    "linkage_off_Nc1e4_relative_diff": 1.0037583877837605e-13,
+    "linkage_off_Nc1e4_independent_residual": 5.39882e-22,
     "coverage_weights_d1": [
       0.0028554682720195457,
       0.04565066411576746,
       0.04565066411576746,
       0.9058432034964455
     ]
+  },
+  "amplification": {
+    "level_vs_anchor_note": "level ratios use required_level_suppression; anchor ratios use conditional auxiliary anchor_profile_suppression; at Nc=1e8 multi local level ratio is 54.69 vs anchor 76.89; anchor is not necessary for diagnostic benchmarks",
+    "multi_Nc1e8_level_local_ratio": 54.687856438,
+    "multi_Nc1e8_anchor_local_ratio": 76.8863898635,
+    "Nc1e6_level_requirement_zero": true
   }
 }
