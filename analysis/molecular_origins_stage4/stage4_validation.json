@@ -42,7 +42,8 @@
       "exact_D2_covered": 0.16568476594626333,
       "sim_D2_covered": 0.165717982436,
       "z_D2_covered": 0.1373048383062377,
-      "min_transition_prob": 1.8518518518518505e-05,
+      "min_transition_prob": 3.4293552812071337e-10,
+      "min_offspring_probability": 1.8518518518518505e-05,
       "n_states": 136,
       "Q_exact_check": 0.02854173886976035,
       "CQ_exact_check": -6.033562920851931e-19,
@@ -85,7 +86,8 @@
       "exact_D2_covered": 0.2972626906535876,
       "sim_D2_covered": 0.297150523101,
       "z_D2_covered": -0.2717357241604049,
-      "min_transition_prob": 1.8518518518518505e-05,
+      "min_transition_prob": 6.3506579281613704e-15,
+      "min_offspring_probability": 1.8518518518518505e-05,
       "n_states": 816,
       "Q_exact_check": 0.05123324111018777,
       "CQ_exact_check": 4.111839712818256e-07,
@@ -128,7 +130,8 @@
       "exact_D2_covered": 0.2716645485250041,
       "sim_D2_covered": 0.271821888757,
       "z_D2_covered": 0.5534601080530824,
-      "min_transition_prob": 0.0005555555555555552,
+      "min_transition_prob": 9.525986892242026e-14,
+      "min_offspring_probability": 0.0005555555555555552,
       "n_states": 330,
       "Q_exact_check": 0.06971807632766086,
       "CQ_exact_check": 4.76132249959772e-06,
@@ -171,7 +174,8 @@
       "exact_D2_covered": 0.1656865855445287,
       "sim_D2_covered": 0.165444283691,
       "z_D2_covered": -1.2175119337663751,
-      "min_transition_prob": 1.851851851851845e-05,
+      "min_transition_prob": 3.4293552812071094e-10,
+      "min_offspring_probability": 1.851851851851845e-05,
       "n_states": 136,
       "Q_exact_check": 0.028541912078713597,
       "CQ_exact_check": -6.086878423663715e-19,
@@ -214,13 +218,92 @@
       "exact_D2_covered": 0.16572174079037066,
       "sim_D2_covered": 0.165406706683,
       "z_D2_covered": -1.5918104396791974,
-      "min_transition_prob": 1.851851851851845e-05,
+      "min_transition_prob": 3.4293552812071094e-10,
+      "min_offspring_probability": 1.851851851851845e-05,
       "n_states": 136,
       "Q_exact_check": 0.02854330708661419,
       "CQ_exact_check": -4.895553360718342e-19,
       "CQ_bound_margin": -4.895553360718342e-19
     }
   ],
+  "exact_chain_min_transition": {
+    "multi_site_M3_min_transition_probability": 6.3506579281613704e-15,
+    "multi_site_M3_min_offspring_probability": 1.8518518518518505e-05,
+    "definition": "min_transition_probability is minimum positive entry of full aggregate Wright-Fisher transition matrix P[i,j] for M=3 multi-site states; min_offspring_probability separately is minimum single-offspring haplotype probability in event map",
+    "all_positive_no_clipping": true
+  },
+  "deterministic_limits_validation": {
+    "max_residual": 2.1995702029399997e-21,
+    "stated_bound": "<=2.20e-21",
+    "all_positive_min_prob": true
+  },
+  "budget_required_formula": {
+    "formula": "required_level_suppression=max(0, 1 - 0.01643/U_ex(Nc))",
+    "Nc1e6_unclipped_values_negative": [
+      -8.522695214463578,
+      -8.522695214463578,
+      -8.522695214463578,
+      -8.522695214463578
+    ],
+    "Nc1e6_required_values_zero": true,
+    "max_abs_formula_residual": 5.155875726359227e-13
+  },
+  "elasticity_interval_containment": {
+    "counts": {
+      "single_neighbor": {
+        "overlap": 13,
+        "contained": 13
+      },
+      "multi_site": {
+        "overlap": 13,
+        "contained": 12
+      },
+      "phase_independent": {
+        "overlap": 13,
+        "contained": 12
+      },
+      "linkage_off": {
+        "overlap": 13,
+        "contained": 12
+      }
+    },
+    "note": "elasticity_ok_interval means interval overlaps [0,0.1]; strict containment is 13 single, 12 multi_site, 12 phase_independent, 12 linkage_off; overlap is not containment"
+  },
+  "elasticity_raw_mc_validation": {
+    "summary": {
+      "single_neighbor": {
+        "max_abs_z_all": 3.03382298787,
+        "max_abs_z_interior": 2.90325151084,
+        "endpoint_first_z": -0.416274927809,
+        "endpoint_last_z": -3.03382298787
+      },
+      "multi_site": {
+        "max_abs_z_all": 2.45532239392,
+        "max_abs_z_interior": 2.45532239392,
+        "endpoint_first_z": -0.783287125126,
+        "endpoint_last_z": 0.481165032956
+      },
+      "phase_independent": {
+        "max_abs_z_all": 1.7397925863,
+        "max_abs_z_interior": 1.7397925863,
+        "endpoint_first_z": 0.0224612979877,
+        "endpoint_last_z": 0.0810408748785
+      },
+      "linkage_off": {
+        "max_abs_z_all": 2.19369573301,
+        "max_abs_z_interior": 2.19369573301,
+        "endpoint_first_z": 1.35152197131,
+        "endpoint_last_z": 0.128686985753
+      }
+    },
+    "single_neighbor_Nc1e13": {
+      "stored": 9.19915151269e-05,
+      "raw": 0.000283423467548,
+      "se": 6.30992490949e-05,
+      "z": -3.03382298787
+    },
+    "note": "raw MC FD elasticity is noisy; single-neighbor Nc1e13 endpoint differs by 3.03 raw SE; explicitly assessed and asserted, not claimed as raw consistency; calibrated FD agreement separate"
+  },
   "microscopic_pair_drift_bound": {
     "max_|CQ|/(4*u*deltaMax*Q)": 0.055966273176921086
   },

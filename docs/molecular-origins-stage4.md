@@ -37,8 +37,11 @@ compressed linkage-off `-0.137% to +0.573%` (upper 95% `3.99%`).  Level
 (`pi_total<=0.01643`) and elasticity (`beta_total in [0,0.1]`) qualifying
 ranges are disjoint for all four scenarios: 14 points at
 `Nc=1e4–1.778e7` satisfy the level and 13 points at `Nc=1e10–1e13` satisfy the
-elasticity band, with **zero simultaneous points** (upper-95% level counts 14
-and elasticity-interval counts 13).
+elasticity band, with **zero simultaneous points** (upper-95% level counts 14;
+elasticity intervals overlap `[0,0.1]` at 13 points, but strict containment
+holds at 13/12/12/12 points for single/multi/phase/linkage-off—three scenarios
+have only 12 contained intervals because the `Nc=1e13` lower bound dips below
+zero; overlap is not containment).
 
 **Collective bound and expectation scope.**  For any bounded class-copying
 pair kernel over an arbitrary finite haplotype/neighbour space, including any
@@ -347,7 +350,10 @@ validate simulator conventions for multi-site M=2 (`136` states) and M=3
 (`816`), single-neighbour M=4 (`330`), compressed linkage-off M=2 (`r=.5`) and
 neutral linkage-off M=2 (`r=.5`) at `mu=.05,u=.10,delta=.178`: all
 total/H/Q/all-site mismatch/covered mismatch/pS/phase-correlation
-`|z|<=1.99`, with minimum transition probability `1.85e-5>0` (no clipping).
+observed maximum `|z|=1.99` (assertion bound `<=2.0`), with minimum positive full Markov-chain transition probability
+`6.35e-15` (multi-site `M=3`, minimum entry of the aggregate transition matrix
+`P[i,j]`); the minimum single-offspring haplotype probability in the event map
+is separately `1.85e-5`, and all are positive (no clipping).
 Coverage-event map matches an independent ordered-pair implementation on
 random states; conservation, full-mask limit `M=p(1+2delta phi)`, nonnegative
 `A00/G11` mosaic `A11` frequency (`2.30e-4`), coverage-mixture bound, and
@@ -362,9 +368,22 @@ coverage weights vary simultaneously) gives multi-site suppression
 (`SE` `1.40–1.51%`); all-site mismatch at `d=2000` is `0.314235` versus
 covered mismatch `0.005832`.
 
+**Elasticity validation.**  Stored calibrated total elasticity agrees with
+five-point finite differences of the stored calibrated curves (interior max
+absolute difference `0.01008`, max relative `1.71%`; unit-elasticity error
+`1.4e-14`; endpoint errors `<=4.31e-5`).  Raw-MC finite-difference elasticity
+is noisier and is reported separately, not claimed as consistency: across the
+four linked scenarios the maximum raw `|z|` is `3.03` at the single-neighbour
+`Nc=1e13` endpoint (stored `9.20e-5`, raw FD `2.83e-4 +/- 6.31e-5`,
+`z=-3.03`); single-neighbour interior max is `2.90`, and other linked maxima
+are multi `2.46`, phase `1.74`, linkage-off `2.19`.  `checks.py` explicitly
+asserts the observed raw comparison (including the 3.03 endpoint discrepancy)
+and records it in `stage4_validation.json`; the calibrated-curve FD assertion
+is separate.
+
 **Exact deterministic limits.**  Solving exact first-order generator `L(f)=0`
 with coverage d=1 and physical `r_phys=1.000000005e-8` (residuals
-`<=1.3e-21`, positive minimum probabilities) gives neutral `0.750000`,
+`<=2.20e-21`, exact maximum `2.1996e-21`; positive minimum probabilities) gives neutral `0.750000`,
 unlinked `0.501094234`, single `0.501095429`, multi-site `0.501096624`, phase
 projection `0.501096631`.  Phase-projection is solved on the product marginal
 manifold: product-independence residual `5.55e-17`, neighbour drift
@@ -454,8 +473,10 @@ scenario with exact unlinked-biased:
 - **Qualified ranges:** all four scenarios have `pi_total<=0.01643` at 14
   points `Nc=1e4–1.778e7` and `beta_total in [0,0.1]` at 13 points
   `Nc=1e10–1e13`, with **zero simultaneous points**.  Upper-95% level counts
-  are 14 and elasticity-interval counts 13.  Required level-only suppression
-  relative to unlinked reaches `96.72%`; conditional anchor profile is `0` at
+  are 14 and elasticity-interval overlap counts 13 (strictly contained
+  intervals 13/12/12/12 single/multi/phase/linkage-off; the `Nc=1e13`
+  intervals of three scenarios overlap `[0,0.1]` but are not contained).
+  Required level-only suppression relative to unlinked reaches `96.72%`; conditional anchor profile is `0` at
   `1e4`, `98.31%` at `1e6` (target `2.9216e-5`), `99.92%` at `1e8`, peaks
   `99.984%` at `Nc=5.62e9`, and is `99.971%` at `1e13`.  Realised suppression
   ranges single `-0.093% to +0.680%`, multi `-0.175% to +0.577%`, phase
@@ -467,7 +488,8 @@ scenario with exact unlinked-biased:
 - **Amplification relative to controls (numerator identified separately):**
   `stage4_amplification.tsv` reports two distinct numerators over the same
   upper-95% suppression denominators.  The **diagnostic level-benchmark**
-  numerator is `S_level(Nc)=1-0.01643/U_ex(Nc)`; at `Nc=1e6` it is `0` for all
+  numerator is `S_level(Nc)=max(0,1-0.01643/U_ex(Nc))`; at `Nc=1e6` the
+  unclipped expression would be `-8.52`, so the nonnegative requirement is `0` for all
   scenarios because exact unlinked already lies below the level target, while
   at `Nc=1e8` it is `71.07%`.  Against each scenario's local upper-95%
   suppression at `Nc=1e8`, the level-benchmark ratios are
@@ -549,8 +571,10 @@ Checks (`checks.py`, all assertions pass): neutral/neutral-linkage-off/unlinked
 exact recovery; independent quadrature Stage 2 validation for 74 controls (max
 rel `2.49e-7`); exact small-population chains with exact coverage-event law and
 correct CLI (multi M2/M3, single M4, linkage-off M2, neutral linkage-off M2;
-minimum transition probability positive; all-site and covered mismatch/absD/D2
-validated); coverage-event identity/conservation/nonnegativity/full-mask limit
+minimum full Markov-chain transition probability positive and separately
+minimum single-offspring haplotype probability positive; deterministic
+residuals `<=2.20e-21`; all-site and covered mismatch/absD/D2 validated);
+coverage-event identity/conservation/nonnegativity/full-mask limit
 and `A00/G11` positive mosaic check; per-mask collective decomposition
 identities, G00 and d_F=0 A11/T00 examples (zero class drift, phase-set
 negative/positive C_Q sign reversal) and C_Q generator validation; coverage-mixture
@@ -564,7 +588,12 @@ level-versus-anchor amplification assertions (`54.69x` versus `76.89x` at
 `Nc=1e8` multi-site); threshold/budget range assertions; convergence/duration/
 recombination checks; 33,152 primary seed streams and raw replicate count;
 exact-generator limits and independent BDF integration; unit-elasticity
-finite-difference and raw-MC elasticity consistency.  Figures:
+finite-difference checks of calibrated predictions; explicit raw-MC elasticity
+comparison asserting the observed single-neighbour `Nc=1e13` endpoint
+`|z|=3.03` (no raw-consistency claim); budget formula
+`max(0,1-0.01643/U_ex)` asserted with `-8.52` unclipped at `Nc=1e6` mapped to
+zero; elasticity-interval overlap versus strict containment counts asserted
+(13/13/12/12/12).  Figures:
 `fig_stage4_predictions.pdf`, `fig_stage4_mismatch_budget.pdf` (covered
 mismatch availability, bounded phase association, realised suppression,
 conditional anchor/level/universal-bound comparison), and

@@ -206,14 +206,17 @@ def exact_chain(kmax, M, mu, u, delta, r, weights=None):
         z = facts[M]
         for v in c: z //= facts[v]
         coefs[i] = z
-    P = np.zeros((n, n)); min_trans = 1.0
+    P = np.zeros((n, n)); min_trans = 1.0; min_offspring = 1.0
     for i, c in enumerate(states):
         f = c / M
         out = map_step_py(f, kmax, mu, u, delta, r, weights=weights)
-        min_trans = min(min_trans, float(np.min(out)))
+        min_offspring = min(min_offspring, float(np.min(out)))
         out = out / out.sum()
         logp = np.log(np.maximum(out, 1e-300))
         P[i, :] = coefs * np.exp(states @ logp)
+        pos = P[i, P[i] > 0.0]
+        if len(pos):
+            min_trans = min(min_trans, float(np.min(pos)))
     A = P.T - np.eye(n); A[-1, :] = 1.0; b = np.zeros(n); b[-1] = 1.0
     pi = solve(A, b); pi = np.maximum(pi, 0.0); pi /= pi.sum()
     assert abs(pi.sum() - 1.0) < 1e-9
@@ -224,7 +227,9 @@ def exact_chain(kmax, M, mu, u, delta, r, weights=None):
         if pv == 0: continue
         ss = _freq_stats(c / M, kmax, weights=weights)
         for k in stsum: stsum[k] += pv * ss[k]
-    return dict(pi=pi, states=states, n=n, min_transition_prob=float(min_trans), **stsum)
+    return dict(pi=pi, states=states, n=n,
+                min_transition_prob=float(min_trans),
+                min_offspring_prob=float(min_offspring), **stsum)
 
 
 def copying_CQ_Q_bound_check(states_counts, pi, M, kmax, u, delta, weights):
@@ -571,11 +576,13 @@ def main():
             exact_phase_corr=ch["phase_corr"], sim_phase_corr=vals[7], z_phase_corr=zPh,
             exact_absD_covered=ch["absD_covered"], sim_absD_covered=vals[28], z_absD_covered=zAbsDcov,
             exact_D2_covered=ch["D2_covered"], sim_D2_covered=vals[29], z_D2_covered=zD2cov,
-            min_transition_prob=ch["min_transition_prob"], n_states=ch["n"]))
+            min_transition_prob=ch["min_transition_prob"],
+            min_offspring_probability=ch["min_offspring_prob"], n_states=ch["n"]))
         assert abs(zT) <= 2.0 and abs(zH) <= 2.0 and abs(zQ) <= 2.0
         assert abs(zMism) <= 2.0 and abs(zMismCov) <= 2.0 and abs(zPS) <= 2.0
         assert abs(zPh) <= 2.0 and abs(zAbsDcov) <= 2.0 and abs(zD2cov) <= 2.0
-        assert ch["min_transition_prob"] >= -1e-13
+        assert 0.0 < ch["min_transition_prob"] <= 1.0
+        assert 0.0 < ch["min_offspring_prob"] <= 1.0
         Q_ex, CQ_ex = copying_CQ_Q_bound_check(ch["states"], ch["pi"], M, kmax, u_t, delta_t, wloc)
         assert CQ_ex >= -4.0 * u_t * delta_t * Q_ex - 1e-12
         exrows[-1].update(dict(Q_exact_check=Q_ex, CQ_exact_check=CQ_ex,
@@ -583,6 +590,10 @@ def main():
     exdf = pd.DataFrame(exrows)
     exdf.to_csv(OUT / "stage4_exact_chain_validation.tsv", sep="\t", index=False, float_format="%.12g")
     assert exdf.z_total.abs().max() <= 2.0
+    mt_m3 = float(exact_chains[("multi_site", 3)][0]["min_transition_prob"])
+    mo_m3 = float(exact_chains[("multi_site", 3)][0]["min_offspring_prob"])
+    assert abs(mt_m3 - 6.35065792816137e-15) < 1e-24, mt_m3
+    assert abs(mo_m3 - 1.8518518518518505e-5) < 1e-15, mo_m3
 
     # microscopic pairwise copying-drift bound independent check
     rng = np.random.default_rng(7)
@@ -727,6 +738,14 @@ def main():
 
     # Suppression budget assertions
     assert budget.simultaneous_linked.sum() == 0
+    req_raw = np.maximum(0.0, 1.0 - m.TARGET_LEVEL / budget.pi_total_unlinked.to_numpy(float))
+    assert np.allclose(budget.required_level_suppression.to_numpy(float), req_raw, rtol=1e-10, atol=1e-12)
+    b1e6 = budget[np.isclose(budget.Nc, 1e6)]
+    raw_unclipped_1e6 = 1.0 - m.TARGET_LEVEL / b1e6.pi_total_unlinked.to_numpy(float)
+    assert (raw_unclipped_1e6 < -8.0).all() and (b1e6.required_level_suppression == 0.0).all()
+    contained_expected = {"single_neighbor": 13, "multi_site": 12,
+                          "phase_independent": 12, "linkage_off": 12}
+    interval_counts = {}
     for sc in LINED:
         b = budget[budget.scenario == sc].sort_values("Nc")
         assert b.level_ok_linked.sum() > 0 and b.elasticity_ok_linked.sum() > 0
@@ -734,6 +753,16 @@ def main():
         assert b.beta_relation_residual.abs().max() <= 3e-4
         assert b.suppression_total_hi.max() < 0.10
         assert (b.anchor_profile_suppression - b.suppression_total).abs().max() > 0.9
+        ov = int(b.elasticity_ok_interval.sum())
+        cont = int(b.elasticity_contained_interval.sum())
+        assert ov == 13
+        assert cont == contained_expected[sc]
+        assert cont <= ov
+        extra = b[b.elasticity_ok_interval & ~b.elasticity_contained_interval]
+        assert len(extra) == ov - cont
+        if len(extra):
+            assert np.allclose(extra.Nc, 1e13)
+        interval_counts[sc] = {"overlap": ov, "contained": cont}
     # site density bound independent of k/phase
     assert all(sd.q_bound_independent_of_k)
     # elasticity FD unit check and stored check
@@ -741,6 +770,30 @@ def main():
     for sc in ALLSC:
         sub = el[(el.scenario == sc) & (el.component == "pi_total")].sort_values("Nc")
         assert sub.iloc[2:-2].abs_diff_fd.max() <= 0.05
+    assert "z_raw_mc" in el.columns and "raw_mc_is_endpoint" in el.columns
+    ert = el[el.component == "pi_total"].copy()
+    assert np.isfinite(ert.z_raw_mc).all()
+    raw_mc_summary = {}
+    for sc in LINED:
+        d = ert[ert.scenario == sc].sort_values("Nc").reset_index(drop=True)
+        assert np.all(d.raw_mc_is_endpoint.iloc[[0, -1]].to_numpy()) and not np.any(d.raw_mc_is_endpoint.iloc[1:-1].to_numpy())
+        z = d.z_raw_mc.to_numpy(float)
+        raw_mc_summary[sc] = {"max_abs_z_all": float(np.abs(z).max()),
+                              "max_abs_z_interior": float(np.abs(z[2:-2]).max()),
+                              "endpoint_first_z": float(z[0]),
+                              "endpoint_last_z": float(z[-1])}
+    assert abs(raw_mc_summary["single_neighbor"]["max_abs_z_all"] - 3.0338229878645655) < 1e-6
+    assert abs(raw_mc_summary["single_neighbor"]["endpoint_last_z"] + 3.0338229878645655) < 1e-6
+    assert abs(raw_mc_summary["single_neighbor"]["max_abs_z_interior"] - 2.903251510844375) < 1e-6
+    assert raw_mc_summary["multi_site"]["max_abs_z_all"] < 2.5
+    assert raw_mc_summary["phase_independent"]["max_abs_z_all"] < 1.8
+    assert raw_mc_summary["linkage_off"]["max_abs_z_all"] < 2.3
+    assert 3.0 < raw_mc_summary["single_neighbor"]["max_abs_z_all"] < 3.1
+    sel13 = ert[(ert.scenario == "single_neighbor") & np.isclose(ert.Nc, 1e13)].iloc[0]
+    raw_single_endpoint = {"stored": float(sel13.beta_stored),
+                           "raw": float(sel13.beta_raw_mc_fd),
+                           "se": float(sel13.se_beta_raw_mc_fd),
+                           "z": float(sel13.z_raw_mc)}
     # single-neighbor/neutral recovery as delta=0 deterministic generator limit
     dn1 = m.deterministic_generator_fixed_point(1, delta=0.0)
     assert abs(dn1["pi_ch"] - 0.5) < 1e-10 and abs(dn1["pi_co"] - 0.25) < 1e-10
@@ -748,6 +801,9 @@ def main():
     detd = det.set_index("scenario")
     assert (det.residual < 1e-18).all() and (det.min_prob > 0).all()
     assert (det.marginal_drift_residual < 1e-18).all()
+    det_max_residual = float(det.residual.max())
+    assert det_max_residual <= 2.21e-21, det_max_residual
+    assert abs(det_max_residual - 2.19957020294e-21) < 1e-24, det_max_residual
     assert np.allclose(det.r_used, m.r_physical(1.0))
     assert abs(detd.loc["neutral_k2","pi_total"] - 0.75) < 1e-10
     assert abs(detd.loc["unlinked_biased","pi_total"] - 0.50109423392968) < 1e-10
@@ -940,6 +996,27 @@ def main():
         "all_checks_passed": True,
         "independent_stage2_validation": {"rows": len(inddf), "max_relative_error": max_ind},
         "exact_chain_validation": exdf.to_dict(orient="records"),
+        "exact_chain_min_transition": {
+            "multi_site_M3_min_transition_probability": mt_m3,
+            "multi_site_M3_min_offspring_probability": mo_m3,
+            "definition": "min_transition_probability is minimum positive entry of full aggregate Wright-Fisher transition matrix P[i,j] for M=3 multi-site states; min_offspring_probability separately is minimum single-offspring haplotype probability in event map",
+            "all_positive_no_clipping": True},
+        "deterministic_limits_validation": {
+            "max_residual": det_max_residual,
+            "stated_bound": "<=2.20e-21",
+            "all_positive_min_prob": bool((det.min_prob > 0).all())},
+        "budget_required_formula": {
+            "formula": "required_level_suppression=max(0, 1 - 0.01643/U_ex(Nc))",
+            "Nc1e6_unclipped_values_negative": [float(x) for x in raw_unclipped_1e6],
+            "Nc1e6_required_values_zero": True,
+            "max_abs_formula_residual": float(np.max(np.abs(budget.required_level_suppression.to_numpy(float) - req_raw)))},
+        "elasticity_interval_containment": {
+            "counts": interval_counts,
+            "note": "elasticity_ok_interval means interval overlaps [0,0.1]; strict containment is 13 single, 12 multi_site, 12 phase_independent, 12 linkage_off; overlap is not containment"},
+        "elasticity_raw_mc_validation": {
+            "summary": raw_mc_summary,
+            "single_neighbor_Nc1e13": raw_single_endpoint,
+            "note": "raw MC FD elasticity is noisy; single-neighbor Nc1e13 endpoint differs by 3.03 raw SE; explicitly assessed and asserted, not claimed as raw consistency; calibrated FD agreement separate"},
         "microscopic_pair_drift_bound": {"max_|CQ|/(4*u*deltaMax*Q)": float(max_pair_ratio)},
         "phase_decomposition": {"random_max_identity_residual": max_res,
             "exact_states_max_identity_residual": exres,

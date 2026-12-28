@@ -108,7 +108,11 @@
   "elasticity_validation": {
     "rows": 777,
     "max_abs_fd_stored_linked_total_interior": 0.010079855619516076,
-    "unit_elasticity_max_error": 1.4210854715202004e-14
+    "unit_elasticity_max_error": 1.4210854715202004e-14,
+    "raw_mc_max_abs_z_linked": 3.0338229878685006,
+    "raw_mc_max_abs_z_single": 3.0338229878685006,
+    "raw_mc_single_Nc1e13_z": -3.0338229878685006,
+    "raw_mc_note": "raw MC finite-difference elasticity is noisy; single-neighbor Nc1e13 endpoint differs from stored by 3.03 raw SE; reported explicitly and asserted in checks.py, not claimed as consistency"
   },
   "deterministic_limits": [
     {
@@ -260,6 +264,8 @@
       "simultaneous_ranges": [],
       "level_upper95_points": 14,
       "elasticity_interval_points": 13,
+      "elasticity_interval_overlap_points": 13,
+      "elasticity_interval_contained_points": 13,
       "suppression_min": -0.0009344669637327829,
       "suppression_max": 0.006800001802102162,
       "suppression_hi_max": 0.03751770649750563,
@@ -296,6 +302,8 @@
       "simultaneous_ranges": [],
       "level_upper95_points": 14,
       "elasticity_interval_points": 13,
+      "elasticity_interval_overlap_points": 13,
+      "elasticity_interval_contained_points": 12,
       "suppression_min": -0.001754741148974892,
       "suppression_max": 0.005770543639645465,
       "suppression_hi_max": 0.03928596085681513,
@@ -332,6 +340,8 @@
       "simultaneous_ranges": [],
       "level_upper95_points": 14,
       "elasticity_interval_points": 13,
+      "elasticity_interval_overlap_points": 13,
+      "elasticity_interval_contained_points": 12,
       "suppression_min": -0.0026679701070160267,
       "suppression_max": -8.308915526722416e-07,
       "suppression_hi_max": 0.03202325139863604,
@@ -368,6 +378,8 @@
       "simultaneous_ranges": [],
       "level_upper95_points": 14,
       "elasticity_interval_points": 13,
+      "elasticity_interval_overlap_points": 13,
+      "elasticity_interval_contained_points": 12,
       "suppression_min": -0.0013744959731050166,
       "suppression_max": 0.005733019533774697,
       "suppression_hi_max": 0.039900172034149084,

@@ -382,6 +382,7 @@ def main():
                 simultaneous_linked=bool(level_ok and elast_ok),
                 level_ok_upper95=bool(Tl_hi[i] <= m.TARGET_LEVEL),
                 elasticity_ok_interval=bool(bL_lo[i] <= 0.1 and bL_hi[i] >= 0.0),
+                elasticity_contained_interval=bool(bL_lo[i] >= 0.0 and bL_hi[i] <= 0.1),
                 q_bound_calibrated=float(thdf.q_bound_calibrated.iloc[i]),
                 q_bound_max_bias=float(thdf.q_bound_max_bias.iloc[i]),
                 max_suppression_of_unlinked_bound_max_bias=float(thdf.max_suppression_of_unlinked_bound_max_bias.iloc[i]),
@@ -437,11 +438,14 @@ def main():
             bfd, _ = log_fd_derivative(sub[comp].to_numpy(), np.zeros(len(sub)), dln)
             braw, sraw = log_fd_derivative(sub[sval].to_numpy(), sub[sse].to_numpy(), dln)
             for i, Nc in enumerate(sub.Nc):
+                zraw = (float(sub[bcol].iloc[i]) - float(braw[i])) / float(sraw[i]) if (comp == "pi_total" and float(sraw[i]) > 0) else np.nan
                 elrows.append(dict(scenario=sc, component=comp, Nc=float(Nc),
                     beta_stored=float(sub[bcol].iloc[i]), beta_fd=float(bfd[i]),
                     abs_diff_fd=float(abs(bfd[i] - sub[bcol].iloc[i])),
                     beta_raw_mc_fd=(float(braw[i]) if comp == "pi_total" else np.nan),
-                    se_beta_raw_mc_fd=(float(sraw[i]) if comp == "pi_total" else np.nan)))
+                    se_beta_raw_mc_fd=(float(sraw[i]) if comp == "pi_total" else np.nan),
+                    z_raw_mc=(float(zraw) if comp == "pi_total" else np.nan),
+                    raw_mc_is_endpoint=(bool(i == 0 or i == len(sub) - 1) if comp == "pi_total" else False)))
     eldf = pd.DataFrame(elrows)
     eldf.to_csv(OUT / "stage4_elasticity_validation.tsv", sep="\t", index=False, float_format="%.12g")
     unit, _ = log_fd_derivative(NCS, np.zeros(len(NCS)), dln)
@@ -554,7 +558,11 @@ def main():
         "calibration_spline_residuals": {sc: {"H": cal[sc]["residH"], "Q": cal[sc]["residQ"]} for sc in CAL},
         "elasticity_validation": {"rows": int(len(eldf)),
             "max_abs_fd_stored_linked_total_interior": float(max(eldf[(eldf.scenario==sc)&(eldf.component=="pi_total")].iloc[2:-2].abs_diff_fd.max() for sc in LINED)),
-            "unit_elasticity_max_error": float(np.max(np.abs(unit-1.0)))},
+            "unit_elasticity_max_error": float(np.max(np.abs(unit-1.0))),
+            "raw_mc_max_abs_z_linked": float(eldf[(eldf.component=="pi_total") & (eldf.scenario.isin(LINED))].z_raw_mc.abs().max()),
+            "raw_mc_max_abs_z_single": float(eldf[(eldf.component=="pi_total") & (eldf.scenario=="single_neighbor")].z_raw_mc.abs().max()),
+            "raw_mc_single_Nc1e13_z": float(eldf[(eldf.component=="pi_total") & (eldf.scenario=="single_neighbor") & np.isclose(eldf.Nc,1e13)].z_raw_mc.iloc[0]),
+            "raw_mc_note": "raw MC finite-difference elasticity is noisy; single-neighbor Nc1e13 endpoint differs from stored by 3.03 raw SE; reported explicitly and asserted in checks.py, not claimed as consistency"},
         "deterministic_limits": detdf.to_dict(orient="records"),
         "threshold_scope": "q_bound and threshold values are necessary conditions for the bounded class-copying generator. Benchmark-level columns use only T<=0.01643 with T>=Q. Anchor-profile columns additionally impose the auxiliary control-anchored profile starting at unlinked Nc=1e4 and never exceeding unlinked with log-slope<=0.1; they are conditional and NOT benchmark-only universal requirements.",
         "thresholds": {"anchor_required_u_delta_max": float(thdf.anchor_required_u_delta.max()),
@@ -582,6 +590,8 @@ def main():
             "simultaneous_ranges": contig(b, "simultaneous_linked"),
             "level_upper95_points": int(b.level_ok_upper95.sum()),
             "elasticity_interval_points": int(b.elasticity_ok_interval.sum()),
+            "elasticity_interval_overlap_points": int(b.elasticity_ok_interval.sum()),
+            "elasticity_interval_contained_points": int(b.elasticity_contained_interval.sum()),
             "suppression_min": float(b.suppression_total.min()),
             "suppression_max": float(b.suppression_total.max()),
             "suppression_hi_max": float(b.suppression_total_hi.max()),

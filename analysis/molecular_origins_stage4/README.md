@@ -95,7 +95,11 @@ Run all from repository root:
 bash analysis/molecular_origins_stage4/reproduce_all.sh
 ```
 Benchmarks `pi_total<=0.01643` and total elasticity in `[0,0.1]` are diagnostic
-thresholds. The 6.36–6.51× event-rate values apply only to the auxiliary
+thresholds. Level requirement uses `max(0, 1-0.01643/U_ex(Nc))`; elasticity
+interval overlap counts (13) are distinguished from strict containment
+(13/12/12/12; `Nc=1e13` overlaps but is not contained in three scenarios).
+Raw-MC elasticity comparison is explicitly assessed: single-neighbour Nc1e13
+endpoint differs by 3.03 raw SE; calibrated FD checks are separate. The 6.36–6.51× event-rate values apply only to the auxiliary
 control-anchored profile; the benchmark-only threshold is `8.74e-8`
 (`0.0111x U` at delta_max=1/2), and the universal bound alone does not rule out
 the level benchmark or exclude rescue. Amplification ratios in the report/table

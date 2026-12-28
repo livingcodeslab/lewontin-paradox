@@ -2,7 +2,7 @@
   "stage": 4,
   "run": "d-20261227T124609-d028f4ff",
   "base_commit": "2497408",
-  "status": "collective_tract_model_exact_coverage_copying_bounded_negative_after_fifth_audit_correction",
+  "status": "collective_tract_model_exact_coverage_copying_bounded_negative_after_sixth_audit_correction",
   "primary_grid": {
     "Nc_min": 10000.0,
     "Nc_max": 10000000000000.0,
@@ -63,7 +63,7 @@
       "note": "quantitative collective-transmission results are exploratory model consequences, not empirical confirmation of the collective sign rule; data support calibration of site-level proxy parameters only"
     },
     "collective_decomposition": "per-mask B_b^C=u[(M_C(f))_b-x_b], C_Q^C=2 sum_b B_b^C partner_b, B_p^C=sum_{b in S}B_b^C, Delta H_copy^C=2(1-2p)B_p^C; totals coverage-weighted; collective invariants relative focal-only mask0. For d_F!=0 pairs, sign kernel gives reinforce, exact cancel (D_C=0,d_F!=0), oppose/reverse, and saturation |sgn|<=1 with fair-phase G_k(H). Central d_F=0 GC-conserving case: B_p^C=0 all masks; within-class phase-linked drift B_b^C=-B_{b'}^C and C_Q^C=2B_b^C(x_{b'}-x_b); sign determined by phase-associated identity versus frequency imbalance: common favored identity gives loss C_Q<0, rare favored identity gives gain C_Q>0. Explicit 70%A11/30%T00 (zero class drift, C_Q=-4.693449e-7, swapped frequencies +4.693449e-7) and 70%A11/30%G00 (C_Q=0 because partners absent; G class drift +,0,0,-5.883612e-7) validated in stage4_collective_decomposition.tsv and checks.py.",
-    "amplification_scope": "stage4_amplification.tsv separates numerators over identical local/global upper-95% suppression denominators: diagnostic level requirement S_level=1-0.01643/U_ex (0 at Nc1e6, 71.07% at Nc1e8; multi-site Nc1e8 local ratio54.69x) versus conditional auxiliary anchor profile S_anchor (98.31% at Nc1e6, 99.918% at Nc1e8; multi-site Nc1e8 local ratio76.89x). Stronger anchor thresholds are not implied by diagnostic benchmarks and are not necessary for a benchmark rescue."
+    "amplification_scope": "stage4_amplification.tsv separates numerators over identical local/global upper-95% suppression denominators: diagnostic level requirement S_level=max(0,1-0.01643/U_ex) (0 at Nc1e6, 71.07% at Nc1e8; multi-site Nc1e8 local ratio54.69x) versus conditional auxiliary anchor profile S_anchor (98.31% at Nc1e6, 99.918% at Nc1e8; multi-site Nc1e8 local ratio76.89x). Stronger anchor thresholds are not implied by diagnostic benchmarks and are not necessary for a benchmark rescue."
   },
   "simulation": {
     "method": "rescaled 16/8/4-state WF with exact coverage-event joint copying; rates preserve M*mu,M*u,M*r for tract-mixture scenarios; M_sim adaptive cap 2*u_sim*delta<=0.03; Tgen=max(3e5,5000/(M_actual*mu),30/mu_sim); 20% burn; GSL binomial; distinct splitmix; exact conditional multinomial monomorphic shortcut; fully time-weighted monomorphic intervals; 7 scenarios x37 Nc x R=128; phase covariance mean and mean square; all-site and covered mismatch recorded",
@@ -74,9 +74,9 @@
     },
     "control_variate": "component linked/unlinked simulation log-ratio weighted cubic spline (k=3,s=n) applied to exact Stage2 direct baseline",
     "uncertainty": "joint replicate bootstrap: same resampled indices for H,Q within Nc/scenario, both splines refit, total T=H+Q and component/total elasticities recomputed from each resampled curve; percentile intervals widened only to include point",
-    "validation": "raw neutral2.30/2.98/2.92% total/H/Q max|z|2.88; neutral_linkage_off1.42/2.09/3.99% max|z|2.40; unlinked2.00/2.76/2.85% max total/Q|z|1.56, H max|z|7.05 tiny SE; independent Stage2 quadrature74 controls max rel2.49e-7; exact chains multi M2/M3(136/816 states), single M4(330), linkage_off M2 r=.5, neutral_linkage_off M2 r=.5 all total/H/Q/mismatch/mismatch_covered/absD_cov/D2_cov/pS/phase-corr |z|<=2.0, min transition probability1.852e-5>0 (no clipping); coverage-mixture event map vs independent ordered-pair implementation, conservation, full-mask limit, coverage bound, A00/G11 nonnegative A11; half-rate convergence35 comparisons max|z_total|2.08 (34/35 within2SE), max|z_suppression|2.01, max supp diff.0514; duration max|z|1.087 max rel1.80%; distance/recombination d=1/20/2000 multi +2.73/+2.77/-1.41%, phase -0.53/-1.04/+1.42% (SE1.40-1.51); mismatch d2000 multi all .314235 vs covered .005832; absD/D2 all-site vs covered multi at Nc1e9 .006796/.006573 and .006824/.006600, d2000 .289201/.005806 and .314236/.005832; mean_absD/D2 all-site full-score contrasts separated from covered-event contrasts",
+    "validation": "raw neutral2.30/2.98/2.92% total/H/Q max|z|2.88; neutral_linkage_off1.42/2.09/3.99% max|z|2.40; unlinked2.00/2.76/2.85% max total/Q|z|1.56, H max|z|7.05 tiny SE; independent Stage2 quadrature74 controls max rel2.49e-7; exact chains multi M2/M3(136/816 states), single M4(330), linkage_off M2 r=.5, neutral_linkage_off M2 r=.5 all total/H/Q/mismatch/mismatch_covered/absD_cov/D2_cov/pS/phase-corr |z|<=2.0, min full Markov-chain transition probability6.35066e-15 (multi M3; min positive entry of aggregate P) and separately min single-offspring hap probability1.852e-5 >0 (no clipping), deterministic residuals<=2.20e-21 (max2.1996e-21), elasticity raw MC explicitly assessed (single Nc1e13 z=-3.03; not claimed raw consistency); coverage-mixture event map vs independent ordered-pair implementation, conservation, full-mask limit, coverage bound, A00/G11 nonnegative A11; half-rate convergence35 comparisons max|z_total|2.08 (34/35 within2SE), max|z_suppression|2.01, max supp diff.0514; duration max|z|1.087 max rel1.80%; distance/recombination d=1/20/2000 multi +2.73/+2.77/-1.41%, phase -0.53/-1.04/+1.42% (SE1.40-1.51); mismatch d2000 multi all .314235 vs covered .005832; absD/D2 all-site vs covered multi at Nc1e9 .006796/.006573 and .006824/.006600, d2000 .289201/.005806 and .314236/.005832; mean_absD/D2 all-site full-score contrasts separated from covered-event contrasts",
     "deterministic_limits": {
-      "method": "exact first-order generator L(f)=0 with coverage d=1 and physical recombination r_phys=1.000000005e-8; residuals<=1.3e-21; phase product fixed point on marginal manifold (product independence5.55e-17, neighbour drift8.32e-23, full L off-manifold5.03e-12); independent BDF integration matches multi within1e-10",
+      "method": "exact first-order generator L(f)=0 with coverage d=1 and physical recombination r_phys=1.000000005e-8; residuals<=2.20e-21 (max2.19957020294e-21); phase product fixed point on marginal manifold (product independence5.55e-17, neighbour drift8.32e-23, full L off-manifold5.03e-12); independent BDF integration matches multi within1e-10",
       "neutral": 0.75,
       "unlinked_biased": 0.5010942339296806,
       "single_neighbor": 0.501095428701536,
@@ -121,7 +121,9 @@
       0.0,
       0.1
     ],
-    "note": "diagnostic, not empirical confidence bounds"
+    "note": "diagnostic, not empirical confidence bounds",
+    "level_suppression_formula": "required_level_suppression=max(0, 1 - 0.01643/U_ex(Nc)); unclipped at Nc1e6=-8.522695214 mapped to 0",
+    "elasticity_interval_note": "elasticity_ok_interval is overlap with [0,0.1]; strict containment: single13, multi_site12, phase_independent12, linkage_off12 (Nc1e13 overlaps but is not contained in three scenarios)"
   },
   "suppression_budget": {
     "single_neighbor": {
@@ -134,7 +136,9 @@
       ],
       "upper95_max": 0.0375177064975,
       "anchor_gap_max": 1.00039625791,
-      "beta_relation_residual_max": 1.94207244332e-05
+      "beta_relation_residual_max": 1.94207244332e-05,
+      "elasticity_overlap_points": 13,
+      "elasticity_contained_points": 13
     },
     "multi_site": {
       "level_points": 14,
@@ -146,7 +150,9 @@
       ],
       "upper95_max": 0.0392859608568,
       "anchor_gap_max": 1.00091109541,
-      "beta_relation_residual_max": 2.34030906378e-05
+      "beta_relation_residual_max": 2.34030906378e-05,
+      "elasticity_overlap_points": 13,
+      "elasticity_contained_points": 12
     },
     "phase_independent": {
       "level_points": 14,
@@ -158,7 +164,9 @@
       ],
       "upper95_max": 0.0320232513986,
       "anchor_gap_max": 1.00123383214,
-      "beta_relation_residual_max": 2.45207678718e-05
+      "beta_relation_residual_max": 2.45207678718e-05,
+      "elasticity_overlap_points": 13,
+      "elasticity_contained_points": 12
     },
     "linkage_off": {
       "level_points": 14,
@@ -170,19 +178,22 @@
       ],
       "upper95_max": 0.0399001720341,
       "anchor_gap_max": 1.00050951922,
-      "beta_relation_residual_max": 2.01423299586e-05
+      "beta_relation_residual_max": 2.01423299586e-05,
+      "elasticity_overlap_points": 13,
+      "elasticity_contained_points": 12
     }
   },
   "independent_checks": [
-    "coverage-event map M_C (including unbiased half flux) identity/conservation/nonnegativity vs independent ordered-pair implementation; A00/G11 positive A11; min transition probability positive across exact states; physical r_phys only",
+    "coverage-event map M_C (including unbiased half flux) identity/conservation/nonnegativity vs independent ordered-pair implementation; A00/G11 positive A11; min full Markov-chain transition probability positive across exact states (multi M3=6.35066e-15) with min single-offspring hap probability1.852e-5 separately positive; physical r_phys only",
     "exact small-population Markov chains with correct print_raw/coverage args including coverage event law, linkage_off r=.5 and neutral_linkage_off; exact C_Q bound on stationary states",
     "independent Stage2 logit-coordinate quadrature for all74 neutral/unlinked controls",
     "coverage-mixture phase decomposition vs independent implementation on200 random and all1554 exact states; neutral decomposition zero",
     "phase-product marginal-manifold fixed point; exact-generator roots with LQ-aware stationary expectation theorem and independent BDF generator integration",
     "sampling-LD separation signed mean vs unsigned RMS, compressed deterministic baselines, uncompressed deterministic values",
-    "half-rate convergence, duration and distance/recombination sensitivity;33152 seed streams; joint replicate bootstrap and FD elasticity validation",
+    "half-rate convergence, duration and distance/recombination sensitivity;33152 seed streams; joint replicate bootstrap and calibrated FD elasticity validation; explicit raw-MC elasticity comparison asserts observed single Nc1e13 endpoint z=-3.03 (not claimed consistent)",
     "per-mask collective decomposition B_b^C, C_Q^C, B_p^C and collective increments with 70%A11/30%G00 example (+5.883612e-7,0,0,-5.883612e-7) and C_Q generator validation",
-    "high-precision 60-digit uncompressed linkage-off equilibrium (success True, residual1.35e-22, phase_corr4.219331e-9) and independent full-state mpmath solver relative accuracy1e-12"
+    "high-precision 60-digit uncompressed linkage-off equilibrium (success True, residual1.35e-22, phase_corr4.219331e-9) and independent full-state mpmath solver relative accuracy1e-12",
+    "budget level requirement max(0,1-0.01643/U_ex) asserted (unclipped Nc1e6=-8.5227 maps to zero); elasticity interval overlap13 each vs strict containment13/12/12/12; deterministic max residual2.1996e-21<=2.20e-21"
   ],
   "figures": [
     "analysis/molecular_origins_stage4/figures/fig_stage4_predictions.pdf",
@@ -222,5 +233,20 @@
     "independent_full_state_check": "checks.py solves Nc1e4 compressed linkage-off with independent full-state mpmath solver; requires relative difference <1e-12 and independent residual <1e-18 (observed relative 1.0e-13, residual 5.4e-22)",
     "previous_float_baseline_discarded": "8.70413e-9 (success=False) replaced by hp 8.438614e-9"
   },
-  "covered_mismatch_ratio": "adding second neighbor roughly doubles the neighbor contribution; total covered mismatch ratio multi/single across grid is 1.464-1.514x (asserted 1.45-1.53 in checks.py); all-site and covered absD/D2 separate"
+  "covered_mismatch_ratio": "adding second neighbor roughly doubles the neighbor contribution; total covered mismatch ratio multi/single across grid is 1.464-1.514x (asserted 1.45-1.53 in checks.py); all-site and covered absD/D2 separate",
+  "exact_chain_validation": {
+    "min_transition_probability_definition": "minimum positive entry of full aggregate Wright-Fisher transition matrix P[i,j] across all states (not single-offspring haplotype probability)",
+    "multi_site_M3_min_transition_probability": 6.35065792816137e-15,
+    "multi_site_M3_min_offspring_haplotype_probability": 1.8518518518518505e-05,
+    "multi_site_M2_min_transition_probability": 3.4293552812071337e-10,
+    "single_neighbor_M4_min_transition_probability": 9.525986892242026e-14,
+    "linkage_off_M2_min_transition_probability": 3.4293552812071094e-10,
+    "neutral_linkage_off_M2_min_transition_probability": 3.4293552812071094e-10,
+    "note": "all positive; no clipping; min_offspring_probability retained separately in stage4_exact_chain_validation.tsv"
+  },
+  "elasticity_validation": {
+    "calibrated_fd": "stored calibrated curve vs 5-point FD: interior max abs diff0.01008, max rel1.71%, unit elasticity error1.4e-14, endpoint errors<=4.31e-5",
+    "raw_mc_fd": "explicit raw MC FD comparison: max|z|=3.0338 at single_neighbor Nc1e13 endpoint (stored9.199e-5, raw2.834e-4, se6.310e-5, z=-3.0338); single interior max2.903; multi2.456; phase1.740; linkage2.194; asserted and recorded in stage4_validation.json; raw consistency NOT claimed",
+    "interval_counts": "overlap [0,0.1]: 13 each; strict containment single13, multi12, phase12, linkage12"
+  }
 }
