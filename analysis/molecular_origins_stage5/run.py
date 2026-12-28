@@ -359,6 +359,92 @@ def _beta_at_cross(T, beta, level, logn, direction="up"):
     return float(np.interp(x, logn, beta))
 
 
+def derivative_range_validation():
+    """Validate coarse 5-point elasticity discretization and range-estimator noise floor."""
+    logn = np.log10(NCS)
+    B = 256
+    gam = m.DELTA
+    Tred = np.array([T1d(Nc, gam) for Nc in NCS])
+    beta_cont = np.array([beta1d_cont(Nc, gam) for Nc in NCS])
+    beta_grid = log_beta(Tred)
+    idx1e7 = int(np.argmin(np.abs(NCS - 1e7)))
+    # crossing beta=0.1: continuous root vs coarse-grid interpolation
+    def bcont(Nc):
+        return beta1d_cont(float(Nc), gam)
+    cont_cross = float(brentq(lambda x: bcont(x) - 0.1, 1e5, 1e9, xtol=1e-12, rtol=1e-12))
+    grid_cross_log = _cross_down(beta_grid, 0.1, logn)
+    grid_cross = 10.0 ** grid_cross_log if np.isfinite(grid_cross_log) else np.nan
+    # Noise injection into the known reduced gamma=.178 curve using actual relative MC
+    # deviations from single_S primary replicates.
+    ncs, arr = load_raw_matrix(OUT / "stage5_primary_replicates.tsv", "single_S")
+    vals = arr["mean_total"]
+    mean = vals.mean(axis=1)
+    dev = vals / mean[:, None] - 1.0
+    rng = np.random.default_rng(8801)
+    R = vals.shape[1]
+    idx = rng.integers(0, R, size=(B, R))
+    Tn = Tred[None, :] * (1.0 + dev[:, idx].mean(axis=2).T)
+    bn = log_beta(Tn)
+    def longest(mask):
+        best = 0.0; i = 0; n = len(mask)
+        while i < n:
+            if not mask[i]: i += 1; continue
+            j = i
+            while j + 1 < n and mask[j + 1]: j += 1
+            best = max(best, float(logn[j] - logn[i])); i = j + 1
+        return best
+    spans = np.array([longest((Tn[k] <= TARGET) & (bn[k] >= 0.0) & (bn[k] <= 0.1)) for k in range(B)])
+    ep = np.mean((Tn[:, -1] <= TARGET) & (bn[:, -1] >= 0.0) & (bn[:, -1] <= 0.1))
+    rows = [
+      dict(diagnostic="reduced_gamma0178_beta_Nc1e7", value_continuous=float(beta_cont[idx1e7]),
+           value_grid5=float(beta_grid[idx1e7]), difference=float(beta_grid[idx1e7]-beta_cont[idx1e7]),
+           note="coarse 37-point 5-point stencil vs continuous analytic derivative"),
+      dict(diagnostic="reduced_gamma0178_beta01_crossing_Nc", value_continuous=float(cont_cross),
+           value_grid5=float(grid_cross), difference=float(grid_cross-cont_cross),
+           note="crossing location from continuous analytic vs coarse-grid 5-point derivative"),
+      dict(diagnostic="noise_injected_reduced_gamma0178_span", value_continuous=6.25,
+           value_grid5=float(np.median(spans)), difference=float(np.percentile(spans,97.5)),
+           note=f"true noise-free reduced span 6.25; injected-MC relative noise longest-span median {np.median(spans):.3f}, q025 {np.percentile(spans,2.5):.3f}, q975 {np.percentile(spans,97.5):.3f}, endpoint prob {ep:.3f}; demonstrates fragmentation noise floor"),
+    ]
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / "stage5_derivative_validation.tsv", sep="\t", index=False, float_format="%.12g")
+    return df
+
+
+def level_threshold_validation():
+    """Separate level-only endpoint thresholds from simultaneous qualification; quantify rescaling shift."""
+    Nc = 1e13
+    M_actual = 0.2 * Nc
+    bmax = max(m.DELTA, abs(0.0), abs(0.014))
+    M_sim = max(1000, int(math.ceil(M_actual * 2.0 * m.U * m.DELTA / 0.03)))
+    mu_sim = M_actual * m.MU / M_sim
+    u_sim = M_actual * m.U / M_sim
+    def rescaled_total(gamma):
+        B = m.bias_matrix(0.0, gamma, m.DELTA)
+        x = np.array([0.25, 0.25, 0.25, 0.25])
+        for _ in range(200000):
+            ev = m.copy_event_map(x, B)
+            y = (1.0 - u_sim) * x + u_sim * ev
+            y = (1.0 - 4.0 * mu_sim / 3.0) * y + mu_sim / 3.0
+            y = y / y.sum()
+            if np.max(np.abs(y - x)) < 1e-14:
+                x = y; break
+            x = y
+        p = x[2] + x[3]
+        return 2.0 * p * (1.0 - p) + 2.0 * (x[0] * x[1] + x[2] * x[3])
+    cont_root = brentq(lambda g: m.deterministic_fixed_point(0.0, g)["total"] - TARGET,
+                       0.013, 0.014, xtol=1e-12, rtol=1e-12)
+    resc_root = brentq(lambda g: rescaled_total(g) - TARGET,
+                       0.013, 0.014, xtol=1e-12, rtol=1e-12)
+    shift = float(resc_root - cont_root)
+    return dict(
+        level_only_continuous_deterministic_root=float(cont_root),
+        level_only_rescaled_deterministic_root=float(resc_root),
+        level_only_rescaling_systematic_shift=shift,
+        level_only_rescaled_M_sim=int(M_sim), level_only_mu_sim=float(mu_sim), level_only_u_sim=float(u_sim),
+        note="level-only endpoint threshold from T(endpoint)=0.01643; rescaling deterministic map equilibrium shifts root by ~1.03e-6, larger than analytic weighted fit SE 5.65e-7; simultaneous endpoint qualification also requires 0<=beta<=0.1 and is assessed separately via endpoint beta bootstrap probabilities/uncertainty, not by this level-only root")
+
+
 def range_uncertainty(root_global):
     """Full-model bootstrap uncertainty for crossing positions, durations and endpoint qualification."""
     logn = np.log10(NCS)
@@ -415,6 +501,13 @@ def range_uncertainty(root_global):
                     float(np.percentile(v, 97.5)) if len(v) else np.nan)
         lc_q = q(bdf.level_cross); b01_q = q(bdf.beta01_cross); b0_q = q(bdf.beta0_cross)
         epb_q = q(bdf.endpoint_beta); sp_q = q(bdf.span); st_q = q(bdf.start); en_q = q(bdf.end)
+        endpoint_ok = ((Tb[:, -1] <= TARGET) & (bb[:, -1] >= 0.0) & (bb[:, -1] <= 0.1))
+        # Conservative pointwise 95%-band supported classification: entire bootstrap
+        # band must be within level cap and [0,0.1] elasticity.
+        beta_lo = np.percentile(bb, 2.5, axis=0); beta_hi = np.percentile(bb, 97.5, axis=0)
+        T_hi = np.percentile(Tb, 97.5, axis=0)
+        mask95 = (T_hi <= TARGET) & (beta_lo >= 0.0) & (beta_hi <= 0.1)
+        sp95, st95, en95, en95p, any95 = longest(mask95)
         gkey = round(gamma, 6)
         rows.append(dict(scenario=name, alpha=alpha, gamma=gamma, replicates=int(arr["mean_total"].shape[1]), B=B,
             Nc_points=len(NCS),
@@ -431,7 +524,9 @@ def range_uncertainty(root_global):
             endpoint_beta_point=float(beta[-1]), endpoint_beta_q025=epb_q[0],
             endpoint_beta_median=epb_q[1], endpoint_beta_q975=epb_q[2],
             endpoint_level_ok_fraction=float(bdf.endpoint_level.mean()),
-            endpoint_qual_prob=float(bdf.endpoint.mean()),
+            endpoint_qual_prob=float(endpoint_ok.mean()),
+            selected_longest_ends_at_endpoint_fraction=float(bdf.endpoint.mean()),
+            endpoint_beta_nonneg_fraction=float((bb[:, -1] >= 0.0).mean()),
             nonempty_prob=float(bdf.nonempty.mean()),
             longest_span_point=float(span_pt),
             longest_span_q025=sp_q[0], longest_span_median=sp_q[1], longest_span_q975=sp_q[2],
@@ -440,8 +535,12 @@ def range_uncertainty(root_global):
             point_end_log10Nc=float(end_pt) if np.isfinite(end_pt) else np.nan,
             start_log10Nc_q025=st_q[0], start_log10Nc_median=st_q[1], start_log10Nc_q975=st_q[2],
             end_log10Nc_q025=en_q[0], end_log10Nc_median=en_q[1], end_log10Nc_q975=en_q[2],
+            supported95_n_points=int(mask95.sum()),
+            supported95_span=float(sp95), supported95_endpoint=bool(en95p),
+            supported95_start_log10Nc=float(st95) if np.isfinite(st95) else np.nan,
+            supported95_end_log10Nc=float(en95) if np.isfinite(en95) else np.nan,
             reduced_longest_span_provisional=red_ranges.get(gkey, np.nan),
-            scope="full four-state MC bootstrap; point curves and 256 resamples; ranges use 5-point log elasticity"))
+            scope="full four-state MC bootstrap; point curves and 256 resamples; raw spans use coarse 5-point log elasticity and are noise-fragmented; supported95 uses full pointwise 95% bands"))
     rdf = pd.DataFrame(rows)
     rdf.to_csv(OUT / "stage5_range_uncertainty.tsv", sep="\t", index=False, float_format="%.12g")
 
@@ -502,6 +601,7 @@ def range_uncertainty(root_global):
     a, b = coef; end_root = float((TARGET - a) / b)
     grad = np.array([-1.0 / b, -(TARGET - a) / b ** 2])
     end_se_corrected = float(math.sqrt(grad @ cov @ grad))
+    lev = level_threshold_validation()
     th_json = dict(
         gamma_any_reduced=float(root_global["gamma_any_min"]),
         gamma_any_mc_bootstrap_median=float(np.median(ga_roots)) if len(ga_roots) else None,
@@ -515,7 +615,9 @@ def range_uncertainty(root_global):
         gamma_endpoint_analytic_weighted_root=end_root,
         gamma_endpoint_analytic_weighted_se=end_se_corrected,
         gradient_used="[-(1/b), -((TARGET-a)/b^2)]",
-        note="full-model MC bootstrap uncertainty includes both T level and elasticity crossing noise; reduced-model values are analytic p=1 approximation; endpoint analytic SE uses corrected root gradient sign")
+        level_only_threshold=lev,
+        simultaneous_endpoint_qualification="full-model endpoint qualification requires both T<=0.01643 and 0<=beta<=0.1; beta sign near endpoint is not statistically resolved by R256 MC, so no supported simultaneous endpoint threshold is claimed; reduced p=1 model predicts beta tiny positive and same root as level-only",
+        note="level-only endpoint threshold uses T(endpoint)=0.01643; rescaling systematic shift 1.03e-6 separated from analytic fit SE 5.65e-7; gamma_any MC bootstrap includes elasticity-crossing noise")
     (OUT / "stage5_threshold_uncertainty.json").write_text(json.dumps(th_json, indent=2) + "\n")
     return rdf, th_json
 
@@ -556,6 +658,7 @@ def main():
     scan = region_scan_summary(roots)
     lim = large_limits()
     anchor = anchor_separation()
+    der_unc = derivative_range_validation()
     range_unc, th_unc = range_uncertainty(roots)
     metrics = {
         "stage": 5, "run": "d-20261227T124609-d028f4ff", "base_commit": "bb827f8",
@@ -594,6 +697,7 @@ def main():
         "threshold_scope": "reduced p=1 S-class exact diffusion plus exact autonomous class H; full-model MC validation and finite-p corrections assessed separately; benchmark-only attempts separated from stronger conditional anchors",
         "threshold_uncertainty": th_unc,
         "range_uncertainty": range_unc.replace([np.inf, -np.inf], np.nan).where(pd.notnull(range_unc), None).to_dict(orient="records"),
+        "derivative_validation": der_unc.to_dict(orient="records"),
         "conditional_anchor": {
             "definition": "auxiliary Stage-4-style profile starting at matched W/S-only Nc=1e4 diversity, log-slope<=0.1, never above matched W/S-only baseline or cap",
             "Nc1e6_anchor_target": float(anchor[np.isclose(anchor.Nc,1e6)].iloc[0].anchor_target),

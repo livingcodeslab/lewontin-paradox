@@ -100,7 +100,17 @@
     "gamma_endpoint_analytic_weighted_root": 0.01351167501740853,
     "gamma_endpoint_analytic_weighted_se": 5.653721368901757e-07,
     "gradient_used": "[-(1/b), -((TARGET-a)/b^2)]",
-    "note": "full-model MC bootstrap uncertainty includes both T level and elasticity crossing noise; reduced-model values are analytic p=1 approximation; endpoint analytic SE uses corrected root gradient sign"
+    "level_only_threshold": {
+      "level_only_continuous_deterministic_root": 0.013510013192933561,
+      "level_only_rescaled_deterministic_root": 0.013511040570527858,
+      "level_only_rescaling_systematic_shift": 1.0273775942967744e-06,
+      "level_only_rescaled_M_sim": 186781334,
+      "level_only_mu_sim": 4.934864301332681e-05,
+      "level_only_u_sim": 0.08426966262057,
+      "note": "level-only endpoint threshold from T(endpoint)=0.01643; rescaling deterministic map equilibrium shifts root by ~1.03e-6, larger than analytic weighted fit SE 5.65e-7; simultaneous endpoint qualification also requires 0<=beta<=0.1 and is assessed separately via endpoint beta bootstrap probabilities/uncertainty, not by this level-only root"
+    },
+    "simultaneous_endpoint_qualification": "full-model endpoint qualification requires both T<=0.01643 and 0<=beta<=0.1; beta sign near endpoint is not statistically resolved by R256 MC, so no supported simultaneous endpoint threshold is claimed; reduced p=1 model predicts beta tiny positive and same root as level-only",
+    "note": "level-only endpoint threshold uses T(endpoint)=0.01643; rescaling systematic shift 1.03e-6 separated from analytic fit SE 5.65e-7; gamma_any MC bootstrap includes elasticity-crossing noise"
   },
   "range_uncertainty": [
     {
@@ -131,7 +141,9 @@
       "endpoint_beta_median": -8.309451519927243e-05,
       "endpoint_beta_q975": 5.817313617227598e-05,
       "endpoint_level_ok_fraction": 1.0,
-      "endpoint_qual_prob": 0.03515625,
+      "endpoint_qual_prob": 0.12890625,
+      "selected_longest_ends_at_endpoint_fraction": 0.03515625,
+      "endpoint_beta_nonneg_fraction": 0.12890625,
       "nonempty_prob": 1.0,
       "longest_span_point": 0.25,
       "longest_span_q025": 0.25,
@@ -146,8 +158,13 @@
       "end_log10Nc_q025": 7.25,
       "end_log10Nc_median": 8.0,
       "end_log10Nc_q975": 13.0,
+      "supported95_n_points": 0,
+      "supported95_span": 0.0,
+      "supported95_endpoint": false,
+      "supported95_start_log10Nc": null,
+      "supported95_end_log10Nc": null,
       "reduced_longest_span_provisional": 6.25,
-      "scope": "full four-state MC bootstrap; point curves and 256 resamples; ranges use 5-point log elasticity"
+      "scope": "full four-state MC bootstrap; point curves and 256 resamples; raw spans use coarse 5-point log elasticity and are noise-fragmented; supported95 uses full pointwise 95% bands"
     },
     {
       "scenario": "dual_ref",
@@ -177,7 +194,9 @@
       "endpoint_beta_median": -0.00017062116283636484,
       "endpoint_beta_q975": -3.407108224830553e-05,
       "endpoint_level_ok_fraction": 1.0,
-      "endpoint_qual_prob": 0.0,
+      "endpoint_qual_prob": 0.00390625,
+      "selected_longest_ends_at_endpoint_fraction": 0.0,
+      "endpoint_beta_nonneg_fraction": 0.00390625,
       "nonempty_prob": 1.0,
       "longest_span_point": 0.25,
       "longest_span_q025": 0.25,
@@ -192,8 +211,13 @@
       "end_log10Nc_q025": 7.0,
       "end_log10Nc_median": 9.0,
       "end_log10Nc_q975": 12.0,
+      "supported95_n_points": 2,
+      "supported95_span": 0.0,
+      "supported95_endpoint": false,
+      "supported95_start_log10Nc": 10.0,
+      "supported95_end_log10Nc": 10.0,
       "reduced_longest_span_provisional": 6.25,
-      "scope": "full four-state MC bootstrap; point curves and 256 resamples; ranges use 5-point log elasticity"
+      "scope": "full four-state MC bootstrap; point curves and 256 resamples; raw spans use coarse 5-point log elasticity and are noise-fragmented; supported95 uses full pointwise 95% bands"
     },
     {
       "scenario": "gamma_0135",
@@ -224,6 +248,8 @@
       "endpoint_beta_q975": 0.001848904365338469,
       "endpoint_level_ok_fraction": 0.0,
       "endpoint_qual_prob": 0.0,
+      "selected_longest_ends_at_endpoint_fraction": 0.0,
+      "endpoint_beta_nonneg_fraction": 0.99609375,
       "nonempty_prob": 0.98046875,
       "longest_span_point": 0.0,
       "longest_span_q025": 0.0,
@@ -238,8 +264,13 @@
       "end_log10Nc_q025": 7.75,
       "end_log10Nc_median": 9.0,
       "end_log10Nc_q975": 9.75,
+      "supported95_n_points": 0,
+      "supported95_span": 0.0,
+      "supported95_endpoint": false,
+      "supported95_start_log10Nc": null,
+      "supported95_end_log10Nc": null,
       "reduced_longest_span_provisional": 0.5,
-      "scope": "full four-state MC bootstrap; point curves and 256 resamples; ranges use 5-point log elasticity"
+      "scope": "full four-state MC bootstrap; point curves and 256 resamples; raw spans use coarse 5-point log elasticity and are noise-fragmented; supported95 uses full pointwise 95% bands"
     },
     {
       "scenario": "gamma_0140",
@@ -269,7 +300,9 @@
       "endpoint_beta_median": 5.4372489829703234e-05,
       "endpoint_beta_q975": 0.0008184557094356038,
       "endpoint_level_ok_fraction": 1.0,
-      "endpoint_qual_prob": 0.00390625,
+      "endpoint_qual_prob": 0.55078125,
+      "selected_longest_ends_at_endpoint_fraction": 0.00390625,
+      "endpoint_beta_nonneg_fraction": 0.55078125,
       "nonempty_prob": 1.0,
       "longest_span_point": 0.5,
       "longest_span_q025": 0.25,
@@ -284,8 +317,13 @@
       "end_log10Nc_q025": 8.0,
       "end_log10Nc_median": 9.75,
       "end_log10Nc_q975": 12.25,
+      "supported95_n_points": 0,
+      "supported95_span": 0.0,
+      "supported95_endpoint": false,
+      "supported95_start_log10Nc": null,
+      "supported95_end_log10Nc": null,
       "reduced_longest_span_provisional": 5.25,
-      "scope": "full four-state MC bootstrap; point curves and 256 resamples; ranges use 5-point log elasticity"
+      "scope": "full four-state MC bootstrap; point curves and 256 resamples; raw spans use coarse 5-point log elasticity and are noise-fragmented; supported95 uses full pointwise 95% bands"
     },
     {
       "scenario": "gamma_0200",
@@ -315,7 +353,9 @@
       "endpoint_beta_median": 8.795404224976042e-05,
       "endpoint_beta_q975": 0.0006427628580316643,
       "endpoint_level_ok_fraction": 1.0,
-      "endpoint_qual_prob": 0.22265625,
+      "endpoint_qual_prob": 0.58984375,
+      "selected_longest_ends_at_endpoint_fraction": 0.22265625,
+      "endpoint_beta_nonneg_fraction": 0.58984375,
       "nonempty_prob": 1.0,
       "longest_span_point": 0.5,
       "longest_span_q025": 0.25,
@@ -330,8 +370,13 @@
       "end_log10Nc_q025": 8.5,
       "end_log10Nc_median": 10.75,
       "end_log10Nc_q975": 13.0,
+      "supported95_n_points": 0,
+      "supported95_span": 0.0,
+      "supported95_endpoint": false,
+      "supported95_start_log10Nc": null,
+      "supported95_end_log10Nc": null,
       "reduced_longest_span_provisional": 5.25,
-      "scope": "full four-state MC bootstrap; point curves and 256 resamples; ranges use 5-point log elasticity"
+      "scope": "full four-state MC bootstrap; point curves and 256 resamples; raw spans use coarse 5-point log elasticity and are noise-fragmented; supported95 uses full pointwise 95% bands"
     },
     {
       "scenario": "gamma_0500",
@@ -361,7 +406,9 @@
       "endpoint_beta_median": 0.00016120171273086015,
       "endpoint_beta_q975": 0.00048312562358567154,
       "endpoint_level_ok_fraction": 1.0,
-      "endpoint_qual_prob": 0.0234375,
+      "endpoint_qual_prob": 0.8359375,
+      "selected_longest_ends_at_endpoint_fraction": 0.0234375,
+      "endpoint_beta_nonneg_fraction": 0.8359375,
       "nonempty_prob": 1.0,
       "longest_span_point": 0.25,
       "longest_span_q025": 0.25,
@@ -376,8 +423,36 @@
       "end_log10Nc_q025": 7.5,
       "end_log10Nc_median": 9.0,
       "end_log10Nc_q975": 12.75,
+      "supported95_n_points": 1,
+      "supported95_span": 0.0,
+      "supported95_endpoint": false,
+      "supported95_start_log10Nc": 7.25,
+      "supported95_end_log10Nc": 7.25,
       "reduced_longest_span_provisional": 5.75,
-      "scope": "full four-state MC bootstrap; point curves and 256 resamples; ranges use 5-point log elasticity"
+      "scope": "full four-state MC bootstrap; point curves and 256 resamples; raw spans use coarse 5-point log elasticity and are noise-fragmented; supported95 uses full pointwise 95% bands"
+    }
+  ],
+  "derivative_validation": [
+    {
+      "diagnostic": "reduced_gamma0178_beta_Nc1e7",
+      "value_continuous": 0.0005771255273678833,
+      "value_grid5": -0.003811118667252752,
+      "difference": -0.004388244194620635,
+      "note": "coarse 37-point 5-point stencil vs continuous analytic derivative"
+    },
+    {
+      "diagnostic": "reduced_gamma0178_beta01_crossing_Nc",
+      "value_continuous": 4023484.764902009,
+      "value_grid5": 4508487.723961209,
+      "difference": 485002.9590591998,
+      "note": "crossing location from continuous analytic vs coarse-grid 5-point derivative"
+    },
+    {
+      "diagnostic": "noise_injected_reduced_gamma0178_span",
+      "value_continuous": 6.25,
+      "value_grid5": 0.5,
+      "difference": 1.15625,
+      "note": "true noise-free reduced span 6.25; injected-MC relative noise longest-span median 0.500, q025 0.250, q975 1.156, endpoint prob 0.488; demonstrates fragmentation noise floor"
     }
   ],
   "conditional_anchor": {

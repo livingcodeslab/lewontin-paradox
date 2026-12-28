@@ -11,5 +11,15 @@
   "gamma_endpoint_analytic_weighted_root": 0.01351167501740853,
   "gamma_endpoint_analytic_weighted_se": 5.653721368901757e-07,
   "gradient_used": "[-(1/b), -((TARGET-a)/b^2)]",
-  "note": "full-model MC bootstrap uncertainty includes both T level and elasticity crossing noise; reduced-model values are analytic p=1 approximation; endpoint analytic SE uses corrected root gradient sign"
+  "level_only_threshold": {
+    "level_only_continuous_deterministic_root": 0.013510013192933561,
+    "level_only_rescaled_deterministic_root": 0.013511040570527858,
+    "level_only_rescaling_systematic_shift": 1.0273775942967744e-06,
+    "level_only_rescaled_M_sim": 186781334,
+    "level_only_mu_sim": 4.934864301332681e-05,
+    "level_only_u_sim": 0.08426966262057,
+    "note": "level-only endpoint threshold from T(endpoint)=0.01643; rescaling deterministic map equilibrium shifts root by ~1.03e-6, larger than analytic weighted fit SE 5.65e-7; simultaneous endpoint qualification also requires 0<=beta<=0.1 and is assessed separately via endpoint beta bootstrap probabilities/uncertainty, not by this level-only root"
+  },
+  "simultaneous_endpoint_qualification": "full-model endpoint qualification requires both T<=0.01643 and 0<=beta<=0.1; beta sign near endpoint is not statistically resolved by R256 MC, so no supported simultaneous endpoint threshold is claimed; reduced p=1 model predicts beta tiny positive and same root as level-only",
+  "note": "level-only endpoint threshold uses T(endpoint)=0.01643; rescaling systematic shift 1.03e-6 separated from analytic fit SE 5.65e-7; gamma_any MC bootstrap includes elasticity-crossing noise"
 }

@@ -119,6 +119,7 @@ def main():
     anch = pd.read_csv(OUT / "stage5_anchor_separation.tsv", sep="\t")
     ru = pd.read_csv(OUT / "stage5_range_uncertainty.tsv", sep="\t")
     thu = json.loads((OUT / "stage5_threshold_uncertainty.json").read_text())
+    dv = pd.read_csv(OUT / "stage5_derivative_validation.tsv", sep="\t").set_index("diagnostic")
     ev = pd.read_csv(OUT / "stage5_evidence_matrix.tsv", sep="\t").fillna("")
     evc = pd.read_csv(OUT / "stage5_evidence_comparison.tsv", sep="\t")
 
@@ -288,17 +289,39 @@ def main():
     assert len(ru) == 6
     assert abs(float(r_s.loc["single_S_ref", "longest_span_median"]) - 0.5) < 1e-9
     assert abs(float(r_s.loc["single_S_ref", "longest_span_q975"]) - 1.0) < 1e-9
-    assert abs(float(r_s.loc["single_S_ref", "endpoint_qual_prob"]) - 0.03515625) < 1e-9
-    assert abs(float(r_s.loc["dual_ref", "endpoint_qual_prob"]) - 0.0) < 1e-9
+    # Corrected endpoint qualification: fraction of draws where endpoint itself qualifies
+    expected_ep = {"single_S_ref": 0.12890625, "dual_ref": 0.00390625,
+                   "gamma_0135": 0.0, "gamma_0140": 0.55078125,
+                   "gamma_0200": 0.58984375, "gamma_0500": 0.8359375}
+    for k, v in expected_ep.items():
+        assert abs(float(r_s.loc[k, "endpoint_qual_prob"]) - v) < 1e-9
     assert abs(float(r_s.loc["single_S_ref", "reduced_longest_span_provisional"]) - 6.25) < 1e-9
     assert abs(float(r_s.loc["single_S_ref", "beta01_cross_median"]) - 6.61079042124) < 1e-6
     assert abs(float(r_s.loc["gamma_0135", "level_cross_median"]) - 7.89337005414) < 1e-6
     assert float(r_s.loc["gamma_0135", "level_cross_q975"]) > 8.5
     assert float(r_s.loc["gamma_0135", "longest_span_median"]) == 0.0
-    assert float(r_s.loc["gamma_0200", "endpoint_qual_prob"]) > 0.15
-    assert float(r_s.loc["gamma_0500", "endpoint_qual_prob"]) < 0.05
     assert float(ru.longest_span_q975.max()) <= 1.2
     assert (ru.longest_span_median <= 0.5 + 1e-12).all()
+    # Full 95% band-supported contiguous spans are zero (isolated points only)
+    assert (ru.supported95_span == 0.0).all()
+    assert (ru.supported95_endpoint == False).all()
+    assert int(r_s.loc["dual_ref", "supported95_n_points"]) == 2
+    assert int(r_s.loc["gamma_0500", "supported95_n_points"]) == 1
+    # derivative discretization and noise-injection calibration
+    assert abs(float(dv.loc["reduced_gamma0178_beta_Nc1e7", "value_continuous"]) - 0.000577125527368) < 1e-12
+    assert abs(float(dv.loc["reduced_gamma0178_beta_Nc1e7", "value_grid5"]) + 0.00381111866725) < 1e-11
+    assert abs(float(dv.loc["reduced_gamma0178_beta01_crossing_Nc", "value_continuous"]) - 4023484.7649) < 1e-3
+    assert abs(float(dv.loc["reduced_gamma0178_beta01_crossing_Nc", "value_grid5"]) - 4508487.72396) < 1e-2
+    assert abs(float(dv.loc["noise_injected_reduced_gamma0178_span", "value_continuous"]) - 6.25) < 1e-12
+    assert abs(float(dv.loc["noise_injected_reduced_gamma0178_span", "value_grid5"]) - 0.5) < 1e-12
+    assert "q025 0.250" in dv.loc["noise_injected_reduced_gamma0178_span", "note"]
+    assert "endpoint prob 0.488" in dv.loc["noise_injected_reduced_gamma0178_span", "note"]
+    # level-only endpoint threshold and rescaling systematic
+    lvl = thu["level_only_threshold"]
+    assert abs(lvl["level_only_continuous_deterministic_root"] - 0.013510013192933561) < 1e-12
+    assert abs(lvl["level_only_rescaled_deterministic_root"] - 0.013511040570527858) < 1e-12
+    assert abs(lvl["level_only_rescaling_systematic_shift"] - 1.0273775942967744e-6) < 1e-15
+    assert lvl["level_only_rescaling_systematic_shift"] > 5.653721368901757e-7
     # boundary spot full-vs-reduced offset and gamma_any uncertainty
     bdiffs = []
     for _, r in bpred[bpred.alpha == 0].iterrows():
@@ -374,7 +397,8 @@ def main():
         "thresholds": th,
         "conditional_anchor": met["conditional_anchor"],
         "threshold_uncertainty": thu,
-        "range_uncertainty_summary": ru[["scenario","gamma","beta01_cross_median","beta01_cross_q025","beta01_cross_q975","beta0_cross_median","endpoint_qual_prob","longest_span_median","longest_span_q025","longest_span_q975","reduced_longest_span_provisional"]].to_dict(orient="records"),
+        "range_uncertainty_summary": ru[["scenario","gamma","beta01_cross_median","beta01_cross_q025","beta01_cross_q975","beta0_cross_median","endpoint_qual_prob","supported95_n_points","supported95_span","longest_span_median","longest_span_q025","longest_span_q975","reduced_longest_span_provisional"]].to_dict(orient="records"),
+        "derivative_validation": dv.reset_index().to_dict(orient="records"),
         "threshold_mc_validation": {
             "endpoint_mc_leftroot": end_root, "endpoint_mc_leftroot_se": end_se,
             "boundary_full_minus_reduced_mean": bmean,

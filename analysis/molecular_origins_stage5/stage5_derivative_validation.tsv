@@ -1,0 +1,4 @@
+diagnostic	value_continuous	value_grid5	difference	note
+reduced_gamma0178_beta_Nc1e7	0.000577125527368	-0.00381111866725	-0.00438824419462	coarse 37-point 5-point stencil vs continuous analytic derivative
+reduced_gamma0178_beta01_crossing_Nc	4023484.7649	4508487.72396	485002.959059	crossing location from continuous analytic vs coarse-grid 5-point derivative
+noise_injected_reduced_gamma0178_span	6.25	0.5	1.15625	true noise-free reduced span 6.25; injected-MC relative noise longest-span median 0.500, q025 0.250, q975 1.156, endpoint prob 0.488; demonstrates fragmentation noise floor

@@ -24,8 +24,10 @@ Two conclusions must be kept separate:
   **not** validate a contiguous positive-elasticity range of 6.25 decades:
   longest contiguous qualifying spans have median `0.5` dex (95% interval up
   to about `1.0`–`1.2` dex) and high-census endpoint qualification
-  probabilities are low (`0.035` single-S, `0.000` dual, `0.004` at
-  `gamma=0.014`, `0.223` at `gamma=0.020`, `0.023` at `gamma=0.05`).  The
+  probabilities (fraction of draws where endpoint itself qualifies) are
+  `0.129` single-S, `0.004` dual, `0.551` at `gamma=0.014`, `0.590` at
+  `gamma=0.020`, `0.836` at `gamma=0.05`, and `0` at `gamma=0.0135` (level
+  always below cap there; endpoint level_ok fraction 0).  The
   formal nonnegative-elasticity benchmark over a long high-census span is
   therefore **uncertainty-bounded and not established by full-model MC**; only
   the static low-diversity ceiling and the elasticity-crossing location
@@ -304,10 +306,13 @@ the cap with only 0.39% of bootstrap draws crossing.  The beta-zero crossing is 
 tiny slope near the plateau.  Consequently the full-model longest contiguous
 qualifying span is far shorter than the reduced 5.25–6.25 dex claims: median
 `0.5` dex (2.5–97.5% `0.25–1.0` dex, max `1.25` dex) for single-S, and median
-`0.5` (max `1.25`) for dual (global bootstrap maximum across tested gamma is `1.75` dex at `gamma=0.020`, still far below the reduced spans); endpoint qualification probabilities are
-`0.035` single-S, `0.000` dual, `0.004` `gamma=0.014`, `0.223`
-`gamma=0.020`, `0.023` `gamma=0.050`, and `0` `gamma=0.0135` (with
-`nonempty_prob=0.98` for the latter).  These results resolve the earlier
+`0.5` (max `1.25`) for dual (global bootstrap maximum across tested gamma is `1.75` dex at `gamma=0.020`, still far below the reduced spans); corrected
+endpoint qualification probabilities (fraction of draws where the endpoint
+itself satisfies both criteria) are `0.129` single-S, `0.004` dual, `0.551`
+`gamma=0.014`, `0.590` `gamma=0.020`, `0.836` `gamma=0.050`, and `0`
+`gamma=0.0135` (with `nonempty_prob=0.98` for the latter).  The previous
+selected-longest-range endpoint fractions (`0.035/0/0.004/0.223/0.023`) were
+incorrect and are replaced by these direct endpoint evaluations.  These results resolve the earlier
 pointwise bootstrap discrepancy honestly: the negative single-S plateau-start
 elasticity point estimate and the dual endpoint bootstrap interval (which
 excludes zero on the negative side in the primary R=256 table) reflect
@@ -316,6 +321,36 @@ establish a positive endpoint slope.  The reduced 6.25-decade span is therefore
 withdrawn as a supported claim; the preference-region map
 (`stage5_preference_region.tsv`) remains a provisional reduced-model landscape,
 symmetric under sign changes and admissible for `max(|b_AT|,|b_GC|)<=0.5`.
+
+**Derivative-discretization and range-estimator validation.**  On the known
+reduced `gamma=0.178` curve, the coarse 37-point five-point stencil returns
+`beta=-0.003811` at `Nc=1e7` versus the continuous analytic derivative
+`+0.000577` (crossing `beta=0.1` at `Nc=4.5085e6` vs continuous
+`4.0235e6`), so the coarse stencil is invalid for resolving the flat plateau
+slope.  Injecting the actual relative MC deviations from the single-S primary
+replicates into that same known reduced curve turns its true 6.25-dex
+qualifying span into a bootstrap median of `0.5` dex (2.5–97.5%
+`0.25–1.156`, endpoint probability `0.488`) — reproducing the fragmentation
+seen in the full-model spans.  Therefore the raw bootstrap span estimates are
+a noise-fragmentation diagnostic, not estimates of an underlying duration.
+Applying a conservative joint 95% pointwise band (`T_hi<=cap`,
+`beta_lo>=0`, `beta_hi<=0.1`) gives zero supported contiguous span in every
+tested scenario (`supported95_span=0`; only isolated points occur: two for
+dual, one at `gamma=0.050`), and no supported endpoint qualification.  The
+reduced p=1 5.25–6.25-dex ranges remain provisional analytic predictions only.
+
+**Endpoint level-only threshold versus simultaneous qualification and
+rescaling error.**  The analytic weighted level-only fit gives
+`0.013511675 +/- 5.6537e-7`; an independent deterministic-map calculation of
+the rescaled simulation equilibrium at `Nc=1e13` gives a level-only root
+`0.013511041` versus the continuous deterministic root `0.013510013`, a
+rescaling systematic shift of `+1.0274e-6` — larger than the fit SE.  The
+level-only threshold uncertainty must therefore include this systematic; full
+MC bootstrap endpoint root `0.01351189` [0.01351093,0.01351297] is consistent
+with the rescaled deterministic root.  Simultaneous endpoint qualification
+also requires `0<=beta<=0.1`; because the endpoint beta sign is not resolved
+by R256 MC, no supported simultaneous endpoint threshold is claimed (the
+reduced model predicts a tiny positive slope with the same level root).
 
 **Benchmark-only versus conditional anchor.**  The benchmark-only result uses
 only `pi_total<=0.01643` and `0<=beta<=0.1`; no universal biological threshold
@@ -401,7 +436,7 @@ transmission:
   2015, *eLife* 4:e04637; Halldorsson et al. 2016, *Nat Genet* 48:1377–1384;
   the 58–78% CI gives sensitivity `delta≈0.08–0.28`).  The companion coverage
   midpoint `u=7.875e-6` (rounded to `7.87e-6`) is between Halldorsson et al.'s
-  `7.0e-6` conversions per Mb per generation and Narasimhan et al.'s (2017,
+  `7.0` conversions per Mb per generation (`7.0e-6` per base per generation) and Narasimhan et al.'s (2017,
   *Nat Commun* 8:303) `8.75e-6` from autozygous exome segments.  These are
   marker-level calibration proxies, not tract-event bias.  Smeds et al.
   (2016, *PLoS Genet* 12:e1006044, doi:10.1371/journal.pgen.1006044) report
@@ -459,8 +494,9 @@ needed for an earlier or wider plateau are less plausible.  The calibrated W/S
   (`stage5_range_uncertainty.tsv`) shows that the elasticity=0.1 crossing is
   well localized but the beta=0 crossing and long contiguous spans are
   unstable, so the reduced 5.25–6.25 dex spans are not claimed as supported.
-  Full-model endpoint qualification probabilities, crossing intervals,
-  duration quantiles and every-bootstrap longest span are reported explicitly;
+  Full-model corrected endpoint qualification probabilities, crossing
+  intervals, derivative-discretization/noise-injection calibration, level-only
+  rescaling systematic, and joint-95%-supported spans are reported explicitly;
   the audit-flagged negative pointwise single-S plateau-start and dual endpoint
   intervals are explained as finite-sample noise plus unresolved tiny slope,
   not as evidence that the low static ceiling disappears.

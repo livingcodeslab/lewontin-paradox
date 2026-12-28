@@ -56,11 +56,17 @@
     "gamma_endpoint_mc_bootstrap_median": 0.013511887987661108,
     "gamma_endpoint_mc_bootstrap_q025": 0.013510932141017557,
     "gamma_endpoint_mc_bootstrap_q975": 0.013512967832728685,
-    "mc_endpoint_root_se_note": "corrected derivative sign [-1/b, -(TARGET-a)/b^2]; previous 8.88e-5 erroneous"
+    "mc_endpoint_root_se_note": "corrected derivative sign [-1/b, -(TARGET-a)/b^2]; previous 8.88e-5 erroneous",
+    "level_only_threshold": {
+      "continuous_deterministic_root": 0.013510013192933561,
+      "rescaled_deterministic_root": 0.013511040570527858,
+      "rescaling_systematic_shift": 1.0273775942967744e-06,
+      "note": "larger than analytic weighted fit SE5.6537e-7; simultaneous endpoint requires 0<=beta<=0.1 and is unresolved/not claimed as supported"
+    }
   },
   "qualifying_ranges": {
     "status": "reduced p=1 provisional only; 6.25-decade supported-span claim withdrawn",
-    "full_model_bootstrap": "stage5_range_uncertainty.tsv; beta=0.1 crossings localized but beta=0 noisy; longest contiguous span median0.5 dex 95% up to~1.0-1.2 dex max1.25; endpoint qualification probabilities single-S0.035 dual0 gamma.0140.004 gamma.020.223 gamma.050.023 gamma.01350",
+    "full_model_bootstrap": "corrected endpoint qualification probabilities .129 single-S/.004 dual/.551 gamma.014/.590 gamma.020/.836 gamma.05/0 gamma.0135; supported95_span=0 everywhere (isolated points only); raw spans noise-fragmented (coarse 5-point beta at Nc1e7 -0.003811 vs continuous +0.000577; noise injection into reduced 6.25-dex curve median0.5)",
     "reduced_provisional_span": "gamma .0136-.020 5.25 dex; .05 5.75; .1 6.0; .178-.5 6.25; all provisional analytic p=1",
     "note": "full-model range accounting includes level crossing, beta=0.1/0 crossing, beta=0 crossing, duration quantiles and endpoint qualification probabilities"
   },
@@ -118,5 +124,6 @@
     "fresh_target_reached": "1853/2133",
     "no_sorry_admit": true
   },
-  "clean_reproduction": "see clean_checkout_evidence.json"
+  "clean_reproduction": "see clean_checkout_evidence.json",
+  "derivative_range_validation": "stage5_derivative_validation.tsv: coarse 5-point derivative reduced gamma.178 at Nc1e7 -0.003811 vs continuous +0.000577; crossing Nc4.5085e6 vs continuous4.0235e6; injected MC noise into reduced curve 6.25 dex span -> median0.5 (q0250.25,q9751.156, endpoint prob0.488); raw full-model spans are noise-fragmentation diagnostic only"
 }

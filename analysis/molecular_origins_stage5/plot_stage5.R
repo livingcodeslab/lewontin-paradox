@@ -78,16 +78,16 @@ rg$qual_class <- factor(region_class(rg$gamma), levels=c("High-census endpoint q
 rg_abs <- rg %>% transmute(abs_alpha, abs_gamma, qual_class) %>% distinct()
 rg_abs$qual_class <- factor(as.character(rg_abs$qual_class),
   levels=c("High-census endpoint qualified","Intermediate-only simultaneous","No simultaneous"))
-pG <- ggplot(rg_abs, aes(abs_alpha, abs_gamma, fill=qual_class)) +
-  geom_point(shape=22, size=3.2, colour="grey20") +
+rg_zoom <- rg_abs %>% filter(abs_gamma <= 0.025)
+pG <- ggplot(rg_zoom, aes(abs_alpha, abs_gamma, fill=qual_class)) +
+  geom_point(shape=22, size=3.4, colour="grey20") +
   geom_hline(yintercept=c(0.013090296021360763,0.013509870033523323), linetype=2, colour="grey20", linewidth=0.3) +
-  annotate("text", x=0.36, y=0.055, label="dashed: 0.0131 (any) / 0.0135 (endpoint)", size=2.1, colour="grey20") +
   scale_fill_manual(values=c("High-census endpoint qualified"="#1B9E77","Intermediate-only simultaneous"="#FDAE61","No simultaneous"="#D8D8D8"), guide="none") +
   scale_x_continuous(limits=c(0,0.52), breaks=c(0,0.1,0.2,0.3,0.4,0.5)) +
-  scale_y_continuous(limits=c(0,0.52), breaks=c(0,0.1,0.2,0.3,0.4,0.5)) +
+  scale_y_continuous(limits=c(0,0.025), breaks=c(0,0.005,0.01,0.02,0.025)) +
   labs(x=expression("|"*b[AT]*"|"), y=expression("|"*b[GC]*"|")) +
-  ggtitle("C  Preference-region map", subtitle="Green endpoint; orange intermediate; grey none") +
-  coord_equal() + theme_lewontin()
+  ggtitle("C  Preference map (threshold zoom)", subtitle="Zoom; dashed thresholds 0.0131/0.0135; full admissible 0-0.5") +
+  theme_lewontin()
 seg <- do.call(rbind, lapply(seq_len(nrow(r)), function(i) {
   js <- fromJSON(r$ranges_json[i]); if (length(js)==0) return(NULL)
   data.frame(gamma=r$gamma[i], start=js$start_Nc, end=js$end_Nc,
@@ -102,27 +102,28 @@ if (!is.null(seg)) {
     scale_x_log10(labels=fmt_nc) + scale_y_log10(breaks=c(0.0135,0.02,0.05,0.1,0.178,0.5)) +
     scale_colour_manual(values=c("Reaches high-census endpoint"="#1B9E77","Does not reach endpoint"="#D95F02"), guide="none") +
     labs(x=expression(N[c]), y=expression(gamma==b[GC])) +
-    ggtitle("D  Reduced qualifying ranges", subtitle="Green endpoint; orange intermediate only (provisional p=1)") +
+    ggtitle("D  Reduced qualifying ranges", subtitle="Green endpoint, orange intermediate (provisional p=1)") +
     theme_lewontin()
 } else pH <- ggplot() + theme_lewontin()
 ru <- read.delim("analysis/molecular_origins_stage5/stage5_range_uncertainty.tsv", sep="\t", stringsAsFactors=FALSE)
-pU <- ggplot(ru, aes(gamma, longest_span_median)) +
+ru$scenario <- factor(ru$scenario,
+  levels=c("single_S_ref","dual_ref","gamma_0135","gamma_0140","gamma_0200","gamma_0500"),
+  labels=c("Single-S\n.178","Dual\n.178","gamma\n.0135","gamma\n.014","gamma\n.02","gamma\n.05"))
+pU <- ggplot(ru, aes(scenario, longest_span_median)) +
   geom_hline(yintercept=0, colour="grey45", linewidth=0.3) +
-  geom_errorbar(aes(ymin=longest_span_q025, ymax=longest_span_q975), width=0.004, colour="#3288BD", linewidth=0.4) +
-  geom_point(aes(size=endpoint_qual_prob), colour="#3288BD") +
-  geom_point(aes(y=reduced_longest_span_provisional), shape=1, size=2, colour="#D7191C") +
-  scale_x_log10(breaks=c(0.0135,0.014,0.02,0.05,0.178)) +
-  scale_size_continuous(range=c(1.5,4), guide="none") +
-  labs(x=expression(gamma), y="Longest contiguous span (log10 Nc)") +
-  ggtitle("E  Full-model span uncertainty", subtitle="Blue median/95% bootstrap; red open reduced span") +
-  theme_lewontin()
-pV <- ggplot(ru, aes(gamma, endpoint_qual_prob)) +
-  geom_col(width=0.004, fill="#1B9E77") + geom_point(colour="#1B9E77", size=1.5) +
-  scale_x_log10(breaks=c(0.0135,0.014,0.02,0.05,0.178)) +
+  geom_errorbar(aes(ymin=longest_span_q025, ymax=longest_span_q975), width=0.15, colour="#3288BD", linewidth=0.4) +
+  geom_point(colour="#3288BD", size=2) +
+  geom_point(aes(y=reduced_longest_span_provisional), shape=1, size=2.2, colour="#D7191C") +
+  scale_y_continuous(limits=c(0,7)) +
+  labs(x=NULL, y="Longest contiguous span (log10 Nc)") +
+  ggtitle("E  Full-model span uncertainty", subtitle="Blue median/95% raw bootstrap; red open reduced provisional span") +
+  theme_lewontin() + theme(axis.text.x=element_text(angle=20, hjust=1))
+pV <- ggplot(ru, aes(scenario, endpoint_qual_prob)) +
+  geom_col(width=0.55, fill="#1B9E77") + geom_point(colour="#1B9E77", size=1.5) +
   scale_y_continuous(limits=c(0,1)) +
-  labs(x=expression(gamma), y="P(endpoint qualifies)") +
-  ggtitle("F  Endpoint qualification probability", subtitle="Bootstrap fraction with level and 0<=beta<=0.1 at endpoint") +
-  theme_lewontin()
+  labs(x=NULL, y="P(endpoint qualifies)") +
+  ggtitle("F  Endpoint qualification probability", subtitle="Direct endpoint evaluation; level and 0<=beta<=0.1") +
+  theme_lewontin() + theme(axis.text.x=element_text(angle=20, hjust=1))
 fig2 <- ((pE | pF) / (pG | pH) / (pU | pV)) + plot_layout(guides="collect") &
   theme(legend.position="bottom", legend.box="vertical", legend.text=element_text(size=7), legend.key.size=unit(3,"mm"))
 save_fig(fig2, "analysis/molecular_origins_stage5/figures/fig_stage5_threshold_region.pdf", width_mm=180, height_mm=330)
@@ -172,7 +173,7 @@ pEvC <- ggplot(dispar_long, aes(dataset, ratio, fill=class)) + geom_col(position
   geom_hline(yintercept=1, linetype=2, colour="grey30", linewidth=0.3) +
   scale_fill_manual(values=c("Full conversion (6:2 / 2:6)"="#3288BD","Half conversion (5:3 / 3:5)"="#FDAE61")) +
   labs(x=NULL, y="Conversion ratio", fill=NULL) +
-  ggtitle("C  Yeast HIS4 conversion disparity", subtitle="Stahl 2016 Table 1/4: DSB and MMR components oppose; not persistent copying bias") +
+  ggtitle("C  Yeast HIS4 conversion disparity", subtitle="Stahl 2016 Tables 1/4: DSB and MMR can oppose") +
   theme_lewontin() + theme(legend.position="bottom", axis.text.x=element_text(angle=15, hjust=1))
 figEv <- wrap_plots(pEvA, pEvB, pEvC, ncol=1) + plot_layout(heights=c(1.3,1,1), guides="keep") &
   theme(legend.position="bottom", legend.text=element_text(size=7), legend.key.size=unit(3,"mm"))

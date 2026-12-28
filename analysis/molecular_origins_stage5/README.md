@@ -63,9 +63,8 @@ R=64 gamma scan gives gamma_any median `0.01325697` [0.01287692,0.01334431]
 supported:** `stage5_range_uncertainty.tsv` localizes beta=0.1 crossings
 (log10Nc 6.611 single-S, 6.623 dual, 7.787 gamma .0135, 7.726 gamma .014) but
 beta=0 crossings are noisy; full-model longest contiguous spans have median
-`0.5` dex (95% up to ~`1.0`–`1.2`, per-strong-bias max `1.25`, global tested max `1.75` at gamma .02), and endpoint qualification
-probabilities are `0.035` single-S, `0.000` dual, `0.004` gamma .014, `0.223`
-gamma .020, `0.023` gamma .05, `0` gamma .0135. The reduced 5.25–6.25-dex spans
+`0.5` dex (95% up to ~`1.0`–`1.2`, per-strong-bias max `1.25`, global tested max `1.75` at gamma .02), and corrected endpoint qualification probabilities are `0.129` single-S, `0.004` dual, `0.551` gamma .014, `0.590`
+gamma .020, `0.836` gamma .05, `0` gamma .0135 (fraction of draws where endpoint itself qualifies). Joint 95%-band supported span is 0 everywhere (only isolated points). Probe derivative validation shows coarse 5-point beta at Nc1e7 is -0.003811 vs continuous +0.000577 and injected MC noise turns reduced 6.25 dex into median0.5 dex; raw spans are noise-fragmentation diagnostics, not duration estimates. Level-only endpoint threshold has rescaling systematic +1.0274e-6 (rescaled deterministic root0.013511041 vs continuous0.013510013), larger than fit SE5.65e-7; simultaneous endpoint qualification requires 0<=beta<=0.1 and is not statistically resolved (no supported endpoint threshold claimed). The reduced 5.25–6.25-dex spans
 in `stage5_qualifying_ranges.tsv` are labeled provisional analytic predictions
 and the 6.25-dex supported-span claim is withdrawn. The conditional anchor is
 infeasible at 36/37 points because `target<H_exact` (`Nc=1e6`: `2.92e-5` vs
