@@ -283,6 +283,13 @@ def main():
         req_dS_high_level = (1.0 - req_level) * Bex
         req_dS_low_S0_monotone = np.maximum(0.0, req_dS_low_S0)
         req_dS_low_level_monotone = np.maximum(0.0, req_dS_low_level)
+        # Necessary mechanistic threshold from rigorous coordinatewise π_co bound
+        # π_co >= (2μ/3)/(1/M + 8μ/3 + 4 s_eff), and T = π_ch + π_co >= π_co.
+        # Requiring T <= T_target gives a necessary lower bound on s_eff.
+        cA = 2.0 * MU / 3.0; cB = 8.0 * MU / 3.0
+        Mact = L.M_actual.to_numpy()
+        s_thresh_profile = np.maximum(0.0, (cA / Tprof - 1.0 / Mact - cB) / 4.0)
+        s_thresh_level = np.maximum(0.0, (cA / TARGET_LEVEL - 1.0 / Mact - cB) / 4.0)
         for i, Nc in enumerate(NCS):
             level_ok = bool(Tl[i] <= TARGET_LEVEL)
             elasticity_ok = bool(0.0 <= bL[i] <= 0.1)
@@ -303,6 +310,10 @@ def main():
                 required_dS_dlogN_high_at_level=float(req_dS_high_level[i]),
                 required_dS_dlogN_low_at_S0_monotone=float(req_dS_low_S0_monotone[i]),
                 required_dS_dlogN_low_at_level_monotone=float(req_dS_low_level_monotone[i]),
+                necessary_s_eff_pi_co_bound_profile=float(s_thresh_profile[i]),
+                necessary_s_eff_pi_co_bound_level=float(s_thresh_level[i]),
+                necessary_s_eff_pi_co_bound_profile_ratio_direct=float(s_thresh_profile[i] / S0_PARAM),
+                necessary_s_eff_pi_co_bound_level_ratio_direct=float(s_thresh_level[i] / S0_PARAM),
                 level_ok_linked=level_ok, elasticity_ok_linked=elasticity_ok,
                 simultaneous_linked=bool(level_ok and elasticity_ok),
                 level_ok_upper95=bool(Tl_hi[i] <= TARGET_LEVEL),
@@ -570,7 +581,15 @@ def main():
             "first_level_active_required_suppression": float(b[b.required_level_suppression>0].iloc[0].required_level_suppression),
             "max_upper95_suppression": float(b.suppression_total_hi.max()),
             "necessary_factor_first_active_vs_max_upper95": float(b[b.required_level_suppression>0].iloc[0].required_level_suppression / max(b.suppression_total_hi.max(),1e-300)),
-            "necessary_factor_Nc1e8_vs_upper95": float(b[np.isclose(b.Nc,1e8)].required_level_suppression.iloc[0] / max(b[np.isclose(b.Nc,1e8)].suppression_total_hi.iloc[0],1e-300)),
+            "necessary_factor_Nc1e8_vs_local_upper95": float(b[np.isclose(b.Nc,1e8)].required_level_suppression.iloc[0] / max(b[np.isclose(b.Nc,1e8)].suppression_total_hi.iloc[0],1e-300)),
+            "necessary_factor_Nc1e8_vs_max_upper95": float(b[np.isclose(b.Nc,1e8)].required_level_suppression.iloc[0] / max(b.suppression_total_hi.max(),1e-300)),
+            "necessary_s_eff_profile_max": float(b.necessary_s_eff_pi_co_bound_profile.max()),
+            "necessary_s_eff_profile_max_Nc": float(b.loc[b.necessary_s_eff_pi_co_bound_profile.idxmax(), "Nc"]),
+            "necessary_s_eff_profile_at_Nc1e6": float(b.loc[np.isclose(b.Nc,1e6), "necessary_s_eff_pi_co_bound_profile"].iloc[0]),
+            "necessary_s_eff_profile_max_over_S0": float(b.necessary_s_eff_pi_co_bound_profile.max() / S0_PARAM),
+            "necessary_s_eff_profile_at_Nc1e6_over_S0": float(b.loc[np.isclose(b.Nc,1e6), "necessary_s_eff_pi_co_bound_profile"].iloc[0] / S0_PARAM),
+            "necessary_s_eff_level_at_Nc1e6": float(b.loc[np.isclose(b.Nc,1e6), "necessary_s_eff_pi_co_bound_level"].iloc[0]),
+            "necessary_threshold_note": "necessary lower bound on s_eff from rigorous pi_co bound and T>=pi_co for the suppression profile; not sufficient and not a bound for mechanisms outside this additive class-transfer generator",
             "required_level_Nc1e8": float(b[np.isclose(b.Nc,1e8)].required_level_suppression.iloc[0]),
             "required_profile_Nc1e8": float(b[np.isclose(b.Nc,1e8)].required_profile_suppression.iloc[0]),
             "required_dS_at_level_Nc1e13": float(b.iloc[-1].required_dS_dlogN_low_at_level),

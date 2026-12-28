@@ -264,13 +264,25 @@ calibrated linked total/elasticity and bootstrap intervals, and both diagnostics
 - **Necessary thresholds and shortfalls:** first level-active grid point
   `Nc=3.16e7` requires `21.2%` direct / `22.1%` saturating; at `Nc=1e8`
   `71.1%`/`71.2%`; maximum `96.72%`. Relative to the largest realised upper
-  95% suppression (`4.72%`/`4.04%`), the necessary effect is at least
-  `4.49`/`5.47`-fold larger at the first active point and `62.9`/`17.6`-fold
-  larger at `Nc=1e8`. The local slope threshold at `Nc=1e6` is `0.781`/`0.796`
-  at `S=0`, while realised suppression lies mostly near zero or negative. In
-  this minimal model no calibrated parameter value within the examined sweeps
-  reaches these thresholds; an additional mechanism or far stronger
-  neighbor-coupled transmission than calibrated would be required. High-census
+  95% suppression over the whole grid (`4.72%`/`4.04%`), the necessary effect
+  is at least `4.49`/`5.47`-fold larger at the first active point and
+  `15.06`/`17.64`-fold larger at `Nc=1e8`. Relative to the **local** upper 95%
+  suppression at `Nc=1e8` (`1.13%`/`4.04%`), the corresponding factors are
+  `62.90`/`17.64`; these two comparisons use different denominators and are
+  reported separately. The local slope threshold at `Nc=1e6` is `0.781`/`0.796`
+  at `S=0`, while realised suppression lies mostly near zero or negative.
+- **Necessary mechanistic transmission threshold (not sufficient):** using the
+  rigorous coordinatewise lower bound
+  `pi_co >= (2mu/3)/(1/M+8mu/3+4s_eff)` and `T=pi_ch+pi_co >= pi_co`, any model
+  in this additive class-transfer generator class attaining the full-grid
+  suppression profile at `Nc=1e6` must have
+  `s_eff >= 2.5038e-5` (`8.94` times calibrated direct `S0=2.8017e-6`); the
+  maximum threshold across the grid is `2.5623e-5` at `Nc=5.623e5` (`9.15`
+  times `S0`). This is a necessary condition from the `pi_co` bound alone, not
+  a sufficient condition, and it does not bound mechanisms outside this
+  additive class-transfer generator. It is also distinct from the pointwise
+  level benchmark: at `Nc=1e6` the level target alone implies a threshold of
+  `0` (the bound at `s_eff=0` is only `~6e-4`, below `0.01643`). High-census
   totals approach exact unlinked saturation (`0.501052`/`0.501174` at
   `Nc=1e13`; exact `M->infinity` limits `0.501094`/`0.501214`).
 

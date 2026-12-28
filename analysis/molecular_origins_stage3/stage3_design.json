@@ -51,7 +51,9 @@
       0.1
     ],
     "note": "diagnostic, not empirical confidence bounds",
-    "derivative_interval_note": "exact admissible dS/dlogNc interval [(1-S)(beta_U-0.1),(1-S)beta_U] retained including negative lower endpoints; monotone-clipped variants separate columns; at Nc1e13 direct at S_level [-0.003276,2.66e-6]"
+    "derivative_interval_note": "exact admissible dS/dlogNc interval [(1-S)(beta_U-0.1),(1-S)beta_U] retained including negative lower endpoints; monotone-clipped variants separate columns; at Nc1e13 direct at S_level [-0.003276,2.66e-6]",
+    "necessary_thresholds": "from rigorous pi_co bound + T>=pi_co: full-grid profile at Nc1e6 requires s_eff>=2.5038e-5 (8.94x calibrated direct S0); max grid threshold 2.5623e-5 at Nc5.623e5 (9.15x S0); pointwise level target alone at Nc1e6 threshold0; necessary not sufficient and restricted to additive class-transfer generator",
+    "shortfall_denominators": "at Nc1e8 direct required/global-max-upper95=0.7107/0.04719=15.06, required/local-upper95=0.7107/0.01130=62.90; saturating 17.64 both (local equals global max); first active vs global max 4.49/5.47"
   },
   "suppression_budget": "level-only roots, population-dependent derivative relation beta_L=beta_U-dS/dlogNc/(1-S), required profile growth cap 0.1, local required suppression slope, continuous-range/no-simultaneous flags",
   "independent_checks": [

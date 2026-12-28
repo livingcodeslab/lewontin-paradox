@@ -587,6 +587,14 @@ def main():
         assert abs(b.iloc[-1].required_dS_dlogN_low_at_level - (-0.00327643376999 if kind=="direct" else -0.00327564935126)) < 1e-9
         assert b.iloc[-1].required_dS_dlogN_low_at_level_monotone == 0.0
         assert abs(b.required_dS_dlogN_low_at_S0.min() - (-0.0999189941832 if kind=="direct" else -0.0999190331157)) < 1e-9
+        # necessary mechanistic s_eff threshold from rigorous pi_co lower bound
+        assert abs(b.loc[np.isclose(b.Nc,1e6),"necessary_s_eff_pi_co_bound_profile"].iloc[0] - 2.50376465e-05) < 1e-10
+        assert abs(b.necessary_s_eff_pi_co_bound_profile.max() - 2.56226203e-05) < 1e-10
+        assert abs(b.loc[np.isclose(b.Nc,1e6),"necessary_s_eff_pi_co_bound_level"].iloc[0]) < 1e-12
+        assert abs(met["suppression_budget"][kind]["necessary_s_eff_profile_at_Nc1e6_over_S0"] - 8.936527) < 1e-5
+        assert abs(met["suppression_budget"][kind]["necessary_s_eff_profile_max_over_S0"] - 9.145318) < 1e-5
+        assert abs(met["suppression_budget"][kind]["necessary_factor_Nc1e8_vs_local_upper95"] - (62.895901 if kind=="direct" else 17.6400488)) < 1e-5
+        assert abs(met["suppression_budget"][kind]["necessary_factor_Nc1e8_vs_max_upper95"] - (15.0617552 if kind=="direct" else 17.6400488)) < 1e-5
     assert abs(met["simulation_validation"]["max_abs_relative_diff_unlinked_neutral"] - 0.0354445694337) < 1e-10
     assert abs(met["simulation_validation"]["mean_relative_diff_unlinked_neutral"] - (-0.000106076107483)) < 1e-11
     assert abs(met["simulation_validation"]["median_relative_diff"] - 1.94235993e-05) < 1e-9

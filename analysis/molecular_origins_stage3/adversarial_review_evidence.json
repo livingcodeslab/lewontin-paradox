@@ -607,9 +607,29 @@
         "endpoint max is across all endpoints"
       ],
       "post_review_changes": "simulate.py docstring and report \u00a76 wording corrected; full-simulation clean reproduction follows."
+    },
+    {
+      "label": "round-14 confirmation of necessary s_eff thresholds and corrected shortfall denominators",
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-28T13:54:14Z",
+      "timestamp_end_utc": "2026-12-28T13:55:08Z",
+      "command": "timeout 300 pi --provider lunaroute --model glm-5.3 --thinking low --print --no-session --tools read -- \"$(cat /tmp/stage3_review_prompt14.md)\"",
+      "prompt_file_hash_sha256": "10c6b7ee92197f78a6e8ddcb0566ee1752e7b1e9d883945178ebe1e1c25a1a72",
+      "output_file": "analysis/molecular_origins_stage3/adversarial_review_round14_raw.md",
+      "output_sha256": "a9ffc612f9442cda81053178f08fece97f3c4ffb80fa698e8013bb16ebcc6015",
+      "verdict": "APPROVE",
+      "blockers": [],
+      "verified": [
+        "Nc1e6 profile s_eff threshold 2.50376465e-5 (8.9365x S0); max2.56226203e-5 at Nc5.623e5 (9.1453x); level-only threshold 0; necessary not sufficient and generator-class restricted",
+        "shortfall factors: first active vs global max upper95 4.49/5.47; Nc1e8 vs global max 15.06/17.64; vs local upper95 62.90/17.64; denominators explicitly distinguished",
+        "report/run.py/metrics/TSV/checks/discovery consistent; no new contradiction"
+      ]
     }
   ],
-  "latest_reviewed_state": "third-audit fixes revision, round-13 APPROVE; full-simulation clean reproduction next",
+  "latest_reviewed_state": "fourth-audit two-issue fixes, round-14 APPROVE",
   "independent_recomputations": [
     "GSL binomial simulator matches exact neutral discrete WF and five exact M=4,5 stationary chains max |z|1.15 max rel 7.5e-4",
     "raw neutral/unlinked controls vs independent Stage 2 Kummer/Bessel: mean -0.38%, median -0.005%, max abs rel 9.50%, max |z|3.15 over 111 controls",
@@ -946,15 +966,15 @@
   "final_inspected_file_hashes": [
     {
       "file": "docs/molecular-origins-stage3.md",
-      "sha256": "76d4e79ae9f6f24105adaad4fb134eaf6066383a7393dee93194bba8afb134bf"
+      "sha256": "4c4805748af197222435234274601d4ff94aba66749ffb2236a71cbd33463d51"
     },
     {
       "file": "analysis/molecular_origins_stage3/run.py",
-      "sha256": "4281fe124a226aeeb83bad94256e7439c71c675330a888a6c681491648779139"
+      "sha256": "3246efd72663426caca64da325cd971cbf5a1e6d66738c9d5cc7837c4ed00536"
     },
     {
       "file": "analysis/molecular_origins_stage3/checks.py",
-      "sha256": "2a1abaa8af1eb57aa7c29fd7f4b5880dd4264ec38f11b185ee4e89561093a70a"
+      "sha256": "24b866eadd83a9f4879ddeb9f7ceef875d38ba5d52950329c5fd21d57276a9eb"
     },
     {
       "file": "analysis/molecular_origins_stage3/simulate.py",
@@ -990,11 +1010,11 @@
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_design.json",
-      "sha256": "b6c52ba317a0c5cbbceb831098e794080e99a4139b2830a167f5957358444e56"
+      "sha256": "1ecf7ecc27723276dbfa8d1e368e304e756a2a28d843310547d23c93c116f8a7"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_metrics.json",
-      "sha256": "7753c698f626369655368d464991602e827b3229b6016e55aa230f10ee548ab0"
+      "sha256": "8357520f42ba8661d1fc1328d3d835b00a04e9b548e00403630599c8f57d1cbf"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_validation.json",
@@ -1010,7 +1030,7 @@
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_suppression_budget.tsv",
-      "sha256": "4821dbb6ecec97befd1326837617b8f377237608a9c4f20aaeb4b674d8c67a57"
+      "sha256": "0e61c5c126944ead4965267aeb0399fa5dc203e04b1263a253c70bd2ea248456"
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_linkage_sensitivity.tsv",
@@ -1082,7 +1102,7 @@
     },
     {
       "file": "analysis/molecular_origins_stage3/stage3_simulation_manifest.json",
-      "sha256": "acaab061d708df51438aebe8f9099d87c7ca32c78ba42758e1a2ea97b58f2275"
+      "sha256": "3fd480c05838871217799eb507571492fcd8af79ea359d3b7d0752f3e649e603"
     },
     {
       "file": "analysis/molecular_origins_stage3/lean_build_evidence.json",
@@ -1094,7 +1114,7 @@
     },
     {
       "file": ".pi/dialectic/runs/d-20261227T124609-d028f4ff/discoveries/stage-3.md",
-      "sha256": "913638bb96b90c996f59aa7d75f540c8e813a5f6d13c51631ec7eadcd04a19d5"
+      "sha256": "c68039b1356e441c397a98dea389b759fa29b1d6fef241924370261f57bb6180"
     }
   ],
   "post_review_note": "Round 11 APPROVE. After round 11, run.py convergence summary metrics were rounded to 12 significant digits so fresh-archive reproduction hashes exactly match the workspace JSON; no scientific value or claim changed. Full-simulation clean-checkout reproduction follows."
