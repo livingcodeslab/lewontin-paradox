@@ -12,6 +12,36 @@ using namespace std;
 // phi_s = P(score<s) - P(score>s).  Recombination/uncoupling uses interval
 // break probabilities from corrected tract mixture; mutation: focal JC mu/3,
 // neighbor symmetric S/W flip a=2mu/3.
+static void copy_drift_mask(const array<double,16>& f, int kmax, int cmask, array<double,16>& D){
+    int NB=1<<kmax, K=4*NB, ns=kmax+2;
+    cmask = cmask & (NB-1); int umask = (NB-1)^cmask;
+    double Xcov[16]={0}; double cond[4][5]={{0}};
+    for(int b=0;b<4;b++) for(int m=0;m<NB;m++){
+        double pr=f[b*NB+m]; int ukey=b*NB+(m&cmask); int v=m&umask;
+        int sc=(b>=2?1:0)+__builtin_popcount((unsigned)(m&cmask));
+        Xcov[ukey]+=pr; cond[v][sc]+=pr;
+    }
+    double tot[5]={0};
+    for(int v=0;v<NB;v++) for(int s=0;s<ns;s++) tot[s]+=cond[v][s];
+    double phi[5]={0};
+    for(int s=0;s<ns;s++){
+        double below=0,above=0;
+        for(int t=0;t<s;t++) below+=tot[t];
+        for(int t=s+1;t<ns;t++) above+=tot[t];
+        phi[s]=below-above;
+    }
+    D.fill(0.0);
+    for(int b=0;b<4;b++) for(int m=0;m<NB;m++){
+        int h=b*NB+m; int ukey=b*NB+(m&cmask); int v=m&umask;
+        int sc=(b>=2?1:0)+__builtin_popcount((unsigned)(m&cmask));
+        double Q=0;
+        for(int s0=0;s0<ns;s0++){
+            if(sc>s0) Q+=cond[v][s0]; else if(sc<s0) Q-=cond[v][s0];
+        }
+        D[h]=Xcov[ukey]*Q + f[h]*phi[sc];
+    }
+}
+
 int main(int argc,char**argv){
     int kmax=atoi(argv[1]); // 0,1,2
     int phase_project=atoi(argv[2]);
@@ -21,6 +51,8 @@ int main(int argc,char**argv){
     double burnfrac=argc>11?atof(argv[11]):0.2;
     bool allow_skip=(argc>12?atoi(argv[12]):1)!=0;
     bool print_raw=(argc>13?atoi(argv[13]):0)!=0;
+    double wmask[4]={1.0,0.0,0.0,0.0};
+    if(argc>17){ wmask[0]=atof(argv[14]); wmask[1]=atof(argv[15]); wmask[2]=atof(argv[16]); wmask[3]=atof(argv[17]); }
     int nbits=kmax; int NB=1<<nbits; int K=4*NB; int ns=kmax+2;
     const double a=2.0*mu/3.0;
     auto idx=[&](int b,int mask){return b*NB+mask;};
@@ -50,21 +82,19 @@ int main(int argc,char**argv){
     };
     auto map_step=[&](const array<double,16>& f, array<double,16>& out){
         array<double,16> g{},g2{},g3{};
-        // copying event selection
-        double Cs[5]={0,0,0,0,0};
-        for(int h=0;h<K;h++) Cs[score_of(h)] += f[h];
-        double phi[5]={0,0,0,0,0};
-        for(int s=0;s<ns;s++){
-            double below=0,above=0;
-            for(int t=0;t<s;t++) below+=Cs[t];
-            for(int t=s+1;t<ns;t++) above+=Cs[t];
-            phi[s]=below-above;
+        // coverage-dependent joint copying drift: f + u*delta*sum_C w_C D_C(f)
+        array<double,16> Dtot{},Dtmp{};
+        Dtot.fill(0.0);
+        for(int cmask=0;cmask<NB;cmask++){
+            double wc=wmask[cmask]; if(wc==0.0) continue;
+            copy_drift_mask(f,kmax,cmask,Dtmp);
+            for(int hh=0;hh<K;hh++) Dtot[hh]+=wc*Dtmp[hh];
         }
         double tot=0;
         for(int h=0;h<K;h++){
-            double w=1.0+2.0*u*delta*phi[score_of(h)];
-            if(w<0) w=0;
-            g[h]=f[h]*w; tot+=g[h];
+            double val=f[h]+u*delta*Dtot[h];
+            if(val<0) val=0;
+            g[h]=val; tot+=g[h];
         }
         for(int h=0;h<K;h++) g[h]/=max(tot,1e-300);
         // focal JC mutation
@@ -147,7 +177,7 @@ int main(int argc,char**argv){
         double z=0; for(int h=0;h<K;h++) z+=f_eq[h];
         for(int h=0;h<K;h++) f_eq[h]/=z;
     }
-    vector<double> rT(R),rH(R),rQ(R),rMism(R),rAbsD(R),rD2(R),rPhCov(R),rPhCor(R),rNbrCor(R),rQn(R),rPS(R);
+    vector<double> rT(R),rH(R),rQ(R),rMism(R),rAbsD(R),rD2(R),rPhCov(R),rPhCor(R),rPhCov2(R),rPhCor2(R),rNbrCor(R),rQn(R),rPS(R);
     #pragma omp parallel for schedule(dynamic)
     for(int rep=0;rep<R;rep++){
         gsl_rng* rng=gsl_rng_alloc(gsl_rng_mt19937);
@@ -166,7 +196,7 @@ int main(int argc,char**argv){
         for(int h=0;h<K;h++) f[h]=(double)cnt[h]/M;
         if(phase_project) project_phase(f,f);
         double t=0, burn=burnfrac*Tgen, tacc=0;
-        double accT=0,accH=0,accQ=0,accMism=0,accAbsD=0,accD2=0,accPhCov=0,accPhCor=0,accNbrCor=0,accQn=0,accPS=0;
+        double accT=0,accH=0,accQ=0,accMism=0,accAbsD=0,accD2=0,accPhCov=0,accPhCor=0,accPhCov2=0,accPhCor2=0,accNbrCor=0,accQn=0,accPS=0;
         // Accumulate one population-frequency state over a time weight wt.
         // Proper normalisation includes monomorphic waiting intervals; phase
         // correlation is the Cauchy-Schwarz bounded corr(F, K=sum_j y_j), so
@@ -222,6 +252,7 @@ int main(int argc,char**argv){
             tacc += wt;
             accT+=wt*(H+Q); accH+=wt*H; accQ+=wt*Q; accMism+=wt*mism;
             accAbsD+=wt*absD; accD2+=wt*D2; accPhCov+=wt*phcov; accPhCor+=wt*phcor;
+            accPhCov2+=wt*phcov*phcov; accPhCor2+=wt*phcor*phcor;
             accNbrCor+=wt*nbrcor; accQn+=wt*qmean; accPS+=wt*p;
         };
         while(t<Tgen-1e-9){
@@ -278,17 +309,19 @@ int main(int argc,char**argv){
         double denom=max(tacc,1.0);
         rT[rep]=accT/denom; rH[rep]=accH/denom; rQ[rep]=accQ/denom;
         rMism[rep]=accMism/denom; rAbsD[rep]=accAbsD/denom; rD2[rep]=accD2/denom;
-        rPhCov[rep]=accPhCov/denom; rPhCor[rep]=accPhCor/denom; rNbrCor[rep]=accNbrCor/denom;
-        rQn[rep]=accQn/denom; rPS[rep]=accPS/denom;
+        rPhCov[rep]=accPhCov/denom; rPhCor[rep]=accPhCor/denom;
+        rPhCov2[rep]=accPhCov2/denom; rPhCor2[rep]=accPhCor2/denom;
+        rNbrCor[rep]=accNbrCor/denom; rQn[rep]=accQn/denom; rPS[rep]=accPS/denom;
         gsl_rng_free(rng);
     }
     auto avg=[&](const vector<double>& v){ double s=0; for(double z:v) s+=z; return s/R; };
     auto se=[&](const vector<double>& v,double m){ double s=0; for(double z:v) s+=(z-m)*(z-m); return sqrt(s/((double)R*(R-1))); };
-    double mT=avg(rT),mH=avg(rH),mQ=avg(rQ),mMism=avg(rMism),mAbsD=avg(rAbsD),mD2=avg(rD2),mPhCov=avg(rPhCov),mPhCor=avg(rPhCor),mNbrCor=avg(rNbrCor),mQn=avg(rQn),mPS=avg(rPS);
-    printf("%.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g\n",
-        mT,mH,mQ,mMism,mAbsD,mD2,mPhCov,mPhCor,mNbrCor,mQn,mPS,
+    double mT=avg(rT),mH=avg(rH),mQ=avg(rQ),mMism=avg(rMism),mAbsD=avg(rAbsD),mD2=avg(rD2),mPhCov=avg(rPhCov),mPhCor=avg(rPhCor),mPhCov2=avg(rPhCov2),mPhCor2=avg(rPhCor2),mNbrCor=avg(rNbrCor),mQn=avg(rQn),mPS=avg(rPS);
+    printf("%.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g %.12g\n",
+        mT,mH,mQ,mMism,mAbsD,mD2,mPhCov,mPhCor,mNbrCor,mQn,mPS,mPhCov2,mPhCor2,
         se(rT,mT),se(rH,mH),se(rQ,mQ),se(rMism,mMism),se(rAbsD,mAbsD),se(rD2,mD2),
-        se(rPhCov,mPhCov),se(rPhCor,mPhCor),se(rNbrCor,mNbrCor),se(rQn,mQn),se(rPS,mPS));
+        se(rPhCov,mPhCov),se(rPhCor,mPhCor),se(rNbrCor,mNbrCor),se(rQn,mQn),se(rPS,mPS),
+        se(rPhCov2,mPhCov2),se(rPhCor2,mPhCor2));
     if(print_raw){
         for(int rep=0;rep<R;rep++)
             printf("RAW %d %.12g %.12g %.12g\n",rep,rT[rep],rH[rep],rQ[rep]);

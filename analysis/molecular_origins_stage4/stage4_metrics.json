@@ -12,18 +12,24 @@
   "model": {
     "focal_bases": 4,
     "neighbors_kmax": 2,
-    "copy_rule": "pairwise tract sign(D) 1/2+delta*sgn(F+sum y)",
+    "copy_rule": "coverage-dependent joint copying: mixture over covered-neighbour masks (none, left, right, both) with weights w0=1-2K(d)+K(2d), wL=wR=K(d)-K(2d), wB=K(2d); within each mask recipient covered alleles replaced by donor covered alleles with 1/2+delta*sgn(covered score difference); kmax=1 uses (1-K(d),K(d))",
+    "coverage_weights_default_d1": [
+      0.0028554682720195457,
+      0.04565066411576746,
+      0.04565066411576746,
+      0.9058432034964455
+    ],
     "u": 7.87e-06,
     "delta": 0.178,
     "S0": 2.8017199999999995e-06,
     "delta_max_probability": 0.5,
     "tract_recomb_eff": 3.91743258165711e-07,
-    "tract_event_budget": "fixed u=7.87e-6 and delta=0.178 across k=0,1,2 and phase controls",
-    "linkage_off": "kmax=2 neighbors retained in mutation and copying score; conservative compressed-M_sim chain with maximal per-generation physical r_sim=0.5, no post-sampling projection, finite-M sampling associations retained (M_sim<=M_actual); exact small-M chain validation",
+    "tract_event_budget": "fixed u=7.87e-6 and delta=0.178 across k=0,1,2, coverage masks, distances and phase controls",
+    "linkage_off": "kmax=2 with both neighbours retained in mutation and coverage-dependent copying score; compressed-M_sim chain with maximal per-generation r_sim=0.5, no post-sampling projection; compression changes dimensionless copying/recombination strength so phase correlations are not claimed as conservative actual-M sampling LD; exact small-M chains and separate sampling-LD decomposition provided",
     "phase_independent_control": "post-sampling product projection removes focal-neighbour and neighbour-neighbour association including finite-M sampling associations by construction; exploratory control, not a linkage-off limit"
   },
   "simulation": {
-    "method": "rescaled 16/8/4-state WF; rates preserve M*mu, M*u, M*r for tract-mixture scenarios; Tgen=max(3e5,5000/(M_actual*mu),30/mu_sim); GSL binomial; distinct splitmix streams; proper monomorphic waiting-time accumulation",
+    "method": "rescaled 16/8/4-state WF with coverage-dependent joint copying; rates preserve M*mu, M*u, M*r for tract-mixture scenarios; Tgen=max(3e5,5000/(M_actual*mu),30/mu_sim); GSL binomial; distinct splitmix streams; proper monomorphic waiting-time accumulation; phase covariance mean and mean square recorded",
     "replicates_primary": 128,
     "M_sim_min": 1000.0,
     "M_sim_max": 186781334.0,
@@ -66,42 +72,42 @@
       "max_abs_z": 2.0784209718282027
     },
     "unlinked_biased_total": {
-      "max_abs_rel": 0.020200779075033072,
-      "mean_rel": 0.0005932092820884322,
-      "max_abs_z": 1.5426695169313576
+      "max_abs_rel": 0.020202044289158245,
+      "mean_rel": 0.0006289841310808861,
+      "max_abs_z": 1.5427485328968171
     },
     "unlinked_biased_H": {
       "max_abs_rel": 0.027647816938003753,
-      "mean_rel": 0.003016862567683594,
+      "mean_rel": 0.00299501657355097,
       "max_abs_z": 7.051227552207959
     },
     "unlinked_biased_Q": {
-      "max_abs_rel": 0.027444984848122075,
-      "mean_rel": -0.0014830283139595796,
-      "max_abs_z": 1.542576427511175
+      "max_abs_rel": 0.02853285588886278,
+      "mean_rel": -0.001410840381030814,
+      "max_abs_z": 1.5617166809924918
     }
   },
   "calibration_spline_residuals": {
     "single_neighbor": {
-      "H": 35.1497984289242,
-      "Q": 31.31740860211072
+      "H": 36.92259890068361,
+      "Q": 20.97112166416348
     },
     "multi_site": {
-      "H": 24.75651840631524,
-      "Q": 30.414820991868233
+      "H": 37.00351850714404,
+      "Q": 14.565516696365973
     },
     "phase_independent": {
-      "H": 24.40821578290134,
-      "Q": 25.306315319275235
+      "H": 27.699908215676956,
+      "Q": 24.003073586099543
     },
     "linkage_off": {
-      "H": 28.1737347839662,
-      "Q": 36.9909181388193
+      "H": 37.00865128481989,
+      "Q": 34.15512773285011
     }
   },
   "elasticity_validation": {
     "rows": 777,
-    "max_abs_fd_stored_linked_total_interior": 0.010085995066839937,
+    "max_abs_fd_stored_linked_total_interior": 0.01008047372904275,
     "unit_elasticity_max_error": 1.4210854715202004e-14
   },
   "deterministic_limits": [
@@ -112,8 +118,14 @@
       "pi_total": 0.75,
       "r_used": 3.91743258165711e-07,
       "residual": 0.0,
+      "marginal_drift_residual": 0.0,
+      "product_independence_residual": null,
+      "full_L_residual": 0.0,
+      "neighbor_drift_residual": null,
       "min_prob": 0.0625,
-      "iterations": 17
+      "iterations": 17,
+      "phase_cov": 0.0,
+      "phase_corr": 0.0
     },
     {
       "scenario": "unlinked_biased",
@@ -121,39 +133,63 @@
       "pi_co": 0.4989057660703195,
       "pi_total": 0.5010942339296806,
       "r_used": 3.91743258165711e-07,
-      "residual": 2.0679515313825692e-25,
+      "residual": 4.1359030627651384e-25,
+      "marginal_drift_residual": 4.1359030627651384e-25,
+      "product_independence_residual": null,
+      "full_L_residual": 4.1359030627651384e-25,
+      "neighbor_drift_residual": null,
       "min_prob": 0.0005477169525604761,
-      "iterations": 6
+      "iterations": 5,
+      "phase_cov": 0.0,
+      "phase_corr": 0.0
     },
     {
       "scenario": "single_neighbor",
-      "pi_ch": 0.0021908579520066637,
-      "pi_co": 0.49890457102399666,
-      "pi_total": 0.5010954289760033,
+      "pi_ch": 0.002190857698795569,
+      "pi_co": 0.4989045711506021,
+      "pi_total": 0.5010954288493977,
       "r_used": 3.91743258165711e-07,
-      "residual": 8.624887644932718e-24,
-      "min_prob": 1.1245184041549552e-06,
-      "iterations": 11
+      "residual": 1.3027211123496338e-23,
+      "marginal_drift_residual": 1.3027211123496338e-23,
+      "product_independence_residual": null,
+      "full_L_residual": 1.3027211123496338e-23,
+      "neighbor_drift_residual": null,
+      "min_prob": 1.1664027142913332e-06,
+      "iterations": 14,
+      "phase_cov": 1.0689682712339277e-06,
+      "phase_corr": 0.0009519363626845774
     },
     {
       "scenario": "multi_site",
-      "pi_ch": 0.002193248694957946,
-      "pi_co": 0.49890337565252113,
-      "pi_total": 0.501096624347479,
+      "pi_ch": 0.002193248313038754,
+      "pi_co": 0.49890337584348066,
+      "pi_total": 0.5010966241565195,
       "r_used": 3.91743258165711e-07,
-      "residual": 1.605206986557372e-23,
-      "min_prob": 3.0997982892887984e-09,
-      "iterations": 41
+      "residual": 2.6738976807881745e-23,
+      "marginal_drift_residual": 2.6738976807881745e-23,
+      "product_independence_residual": null,
+      "full_L_residual": 2.6738976807881745e-23,
+      "neighbor_drift_residual": null,
+      "min_prob": 3.3379749697869594e-09,
+      "iterations": 22,
+      "phase_cov": 1.0690112206557245e-06,
+      "phase_corr": 0.0013442620575148815
     },
     {
       "scenario": "phase_independent",
-      "pi_ch": 0.0021932624490484257,
-      "pi_co": 0.4989033687754703,
-      "pi_total": 0.5010966312245188,
+      "pi_ch": 0.0021932619069115747,
+      "pi_co": 0.49890336904654425,
+      "pi_total": 0.5010966309534558,
       "r_used": 3.91743258165711e-07,
-      "residual": 1.509927735336048e-23,
-      "min_prob": 2.320301150473106e-10,
-      "iterations": 64
+      "residual": 1.2542731883010492e-22,
+      "marginal_drift_residual": 1.2542731883010492e-22,
+      "product_independence_residual": 1.0842021724855044e-19,
+      "full_L_residual": 5.0277919735956705e-12,
+      "neighbor_drift_residual": 1.2542731883010492e-22,
+      "min_prob": 7.306721779352188e-10,
+      "iterations": 18,
+      "phase_cov": 1.1102230246251565e-16,
+      "phase_corr": 2.79332773825333e-13
     }
   ],
   "threshold_scope": "q_bound and threshold values are necessary conditions for the bounded class-copying generator. Benchmark-level columns use only T<=0.01643 with T>=Q. Anchor-profile columns additionally impose the auxiliary control-anchored profile starting at unlinked Nc=1e4 and never exceeding unlinked with log-slope<=0.1; they are conditional and NOT benchmark-only universal requirements.",
@@ -224,13 +260,13 @@
       "simultaneous_ranges": [],
       "level_upper95_points": 14,
       "elasticity_interval_points": 13,
-      "suppression_min": -0.0005377378761866058,
-      "suppression_max": 0.00992425905892691,
-      "suppression_hi_max": 0.040769259499469634,
+      "suppression_min": -5.306423280093675e-05,
+      "suppression_max": 0.009072915372937973,
+      "suppression_hi_max": 0.03691547484742508,
       "required_level_suppression_max": 0.9672090997635188,
       "anchor_profile_suppression_max": 0.9998418311781125,
-      "max_abs_beta_relation_residual": 1.9775702664648342e-05,
-      "max_abs_anchor_gap": 1.0002578653240801,
+      "max_abs_beta_relation_residual": 1.8804871207867002e-05,
+      "max_abs_anchor_gap": 0.9998485735157223,
       "q_bound_calibrated_max": 0.0005471182291842132,
       "min_q_bound_max_bias": 5.957256066585652e-06,
       "max_suppression_of_unlinked_bound_max_bias": 0.999610722322389
@@ -260,13 +296,13 @@
       "simultaneous_ranges": [],
       "level_upper95_points": 14,
       "elasticity_interval_points": 13,
-      "suppression_min": -0.0016220931350940937,
-      "suppression_max": 1.4945722204395828e-05,
-      "suppression_hi_max": 0.04593337711866108,
+      "suppression_min": -0.0010555715946609645,
+      "suppression_max": 0.010790378879761753,
+      "suppression_hi_max": 0.0459732037521795,
       "required_level_suppression_max": 0.9672090997635188,
       "anchor_profile_suppression_max": 0.9998418311781125,
-      "max_abs_beta_relation_residual": 1.3297363712472254e-05,
-      "max_abs_anchor_gap": 1.0002763554435212,
+      "max_abs_beta_relation_residual": 2.6678210823138926e-05,
+      "max_abs_anchor_gap": 1.0003951942015958,
       "q_bound_calibrated_max": 0.0005471182291842132,
       "min_q_bound_max_bias": 5.957256066585652e-06,
       "max_suppression_of_unlinked_bound_max_bias": 0.999610722322389
@@ -296,13 +332,13 @@
       "simultaneous_ranges": [],
       "level_upper95_points": 14,
       "elasticity_interval_points": 13,
-      "suppression_min": -0.0036421176025907,
-      "suppression_max": 0.0032516258569785794,
-      "suppression_hi_max": 0.03355100316442228,
+      "suppression_min": -0.0018151738134142281,
+      "suppression_max": 0.0014021340496521706,
+      "suppression_hi_max": 0.033246336937788556,
       "required_level_suppression_max": 0.9672090997635188,
       "anchor_profile_suppression_max": 0.9998418311781125,
-      "max_abs_beta_relation_residual": 4.196767120434597e-05,
-      "max_abs_anchor_gap": 1.0020534799675025,
+      "max_abs_beta_relation_residual": 1.9348450287060004e-05,
+      "max_abs_anchor_gap": 1.0005429439877112,
       "q_bound_calibrated_max": 0.0005471182291842132,
       "min_q_bound_max_bias": 5.957256066585652e-06,
       "max_suppression_of_unlinked_bound_max_bias": 0.999610722322389
@@ -332,13 +368,13 @@
       "simultaneous_ranges": [],
       "level_upper95_points": 14,
       "elasticity_interval_points": 13,
-      "suppression_min": -0.008386828136869307,
-      "suppression_max": 0.009605081404105875,
-      "suppression_hi_max": 0.04248707413589814,
+      "suppression_min": -0.0016411210023601353,
+      "suppression_max": 0.007524526948226695,
+      "suppression_hi_max": 0.04218131655791979,
       "required_level_suppression_max": 0.9672090997635188,
       "anchor_profile_suppression_max": 0.9998418311781125,
-      "max_abs_beta_relation_residual": 0.00010525766182856167,
-      "max_abs_anchor_gap": 1.003925763470572,
+      "max_abs_beta_relation_residual": 5.0579240663095604e-05,
+      "max_abs_anchor_gap": 1.00068258183546,
       "q_bound_calibrated_max": 0.0005471182291842132,
       "min_q_bound_max_bias": 5.957256066585652e-06,
       "max_suppression_of_unlinked_bound_max_bias": 0.999610722322389
@@ -351,7 +387,10 @@
       "max_abs_phase_corr": 0.000345097312444,
       "max_abs_neighbor_corr": 0.000170422565286,
       "phase_corr_lowNc": -3.40732769505e-10,
-      "phase_corr_highNc": -1.92478948555e-07
+      "phase_corr_highNc": -1.92478948555e-07,
+      "max_rms_phase_cov": 0.010586178814473143,
+      "max_sampling_rms_cov": 0.010586178814473143,
+      "max_rms_phase_corr": 0.11573494333864773
     },
     "neutral_linkage_off": {
       "mismatch_min": 3.6868715268757926e-05,
@@ -359,7 +398,10 @@
       "max_abs_phase_corr": 4.581444506e-06,
       "max_abs_neighbor_corr": 3.27251608964e-06,
       "phase_corr_lowNc": -1.12220306098e-11,
-      "phase_corr_highNc": 1.8141596703e-09
+      "phase_corr_highNc": 1.8141596703e-09,
+      "max_rms_phase_cov": 0.0011590878849768037,
+      "max_sampling_rms_cov": 0.0011590878849768037,
+      "max_rms_phase_corr": 0.019106175092519172
     },
     "unlinked_biased": {
       "mismatch_min": 1.2289443137213844e-05,
@@ -367,124 +409,261 @@
       "max_abs_phase_corr": 0.0,
       "max_abs_neighbor_corr": 0.0,
       "phase_corr_lowNc": 0.0,
-      "phase_corr_highNc": 0.0
+      "phase_corr_highNc": 0.0,
+      "max_rms_phase_cov": 0.0,
+      "max_sampling_rms_cov": 0.0,
+      "max_rms_phase_corr": 0.0
     },
     "single_neighbor": {
-      "mismatch_min": 2.4611478938e-05,
-      "mismatch_max": 0.00441896428953,
-      "max_abs_phase_corr": 0.000926634948604,
+      "mismatch_min": 2.46176787538e-05,
+      "mismatch_max": 0.0045137979318,
+      "max_abs_phase_corr": 0.000930787725606,
       "max_abs_neighbor_corr": 0.0,
-      "phase_corr_lowNc": -3.8007637242e-09,
-      "phase_corr_highNc": 0.000925774720311
+      "phase_corr_lowNc": -3.80212323875e-09,
+      "phase_corr_highNc": 0.000922578874779,
+      "max_rms_phase_cov": 0.0007998147994548488,
+      "max_sampling_rms_cov": 0.0007998128255545092,
+      "max_rms_phase_corr": 0.023752665984705802
     },
     "multi_site": {
-      "mismatch_min": 3.67029347532e-05,
-      "mismatch_max": 0.00662953092194,
-      "max_abs_phase_corr": 0.00130833779517,
-      "max_abs_neighbor_corr": 0.000823588448983,
-      "phase_corr_lowNc": 8.367473968810001e-12,
-      "phase_corr_highNc": 0.00130738683245
+      "mismatch_min": 3.67789454301e-05,
+      "mismatch_max": 0.00681937356181,
+      "max_abs_phase_corr": 0.00131624094257,
+      "max_abs_neighbor_corr": 0.000839593569023,
+      "phase_corr_lowNc": 7.92134778578e-11,
+      "phase_corr_highNc": 0.00130323180472,
+      "max_rms_phase_cov": 0.0004434648721815517,
+      "max_sampling_rms_cov": 0.00044346420805381975,
+      "max_rms_phase_corr": 0.027737721593797136
     },
     "phase_independent": {
-      "mismatch_min": 3.65843210832e-05,
-      "mismatch_max": 0.00660594153925,
-      "max_abs_phase_corr": 2.5570139201599998e-14,
-      "max_abs_neighbor_corr": 1.2479981295699999e-14,
-      "phase_corr_lowNc": 1.0347004181500001e-23,
-      "phase_corr_highNc": 1.5525616849800002e-17
+      "mismatch_min": 3.64716218666e-05,
+      "mismatch_max": 0.00680839797244,
+      "max_abs_phase_corr": 2.5118687332099997e-14,
+      "max_abs_neighbor_corr": 1.2430492551e-14,
+      "phase_corr_lowNc": 1.05952584841e-23,
+      "phase_corr_highNc": -3.9074630269700004e-17,
+      "max_rms_phase_cov": 9.607219233232891e-17,
+      "max_sampling_rms_cov": 9.607219233232891e-17,
+      "max_rms_phase_corr": 3.081708498979097e-13
     },
     "linkage_off": {
-      "mismatch_min": 3.66084651788e-05,
-      "mismatch_max": 0.00661135114411,
-      "max_abs_phase_corr": 4.38859426716e-05,
-      "max_abs_neighbor_corr": 1.12107890772e-05,
-      "phase_corr_lowNc": 1.19227943704e-11,
-      "phase_corr_highNc": 4.36103595108e-05
+      "mismatch_min": 3.66214340474e-05,
+      "mismatch_max": 0.00682958764849,
+      "max_abs_phase_corr": 4.39813243061e-05,
+      "max_abs_neighbor_corr": 1.06015152042e-05,
+      "phase_corr_lowNc": 1.19296987268e-11,
+      "phase_corr_highNc": 4.25642641863e-05,
+      "max_rms_phase_cov": 3.0250082379788653e-05,
+      "max_sampling_rms_cov": 3.0250081152917038e-05,
+      "max_rms_phase_corr": 0.011353579837302417
     }
   },
+  "sampling_ld_separation": {
+    "linkage_off_Nc1e13": {
+      "mean_phase_cov": 3.38377504576e-08,
+      "rms_phase_cov": 7.542757835294727e-08,
+      "se_phase_cov": 1.39311954145e-11,
+      "det_phase_cov_compressed": 3.3841427993230866e-08,
+      "det_phase_corr_compressed": 4.256961056149085e-05,
+      "sampling_rms_cov": 6.741161794292924e-08,
+      "mean_phase_corr": 4.25642641863e-05,
+      "rms_phase_corr": 9.488042273572563e-05,
+      "det_uncompressed_phase_cov": 3.458844322068444e-12,
+      "det_uncompressed_phase_corr": 4.350877696150248e-09
+    },
+    "neutral_linkage_off_Nc1e13_pure_sampling": {
+      "mean_phase_cov": 3.20728835623e-10,
+      "rms_phase_cov": 1.493684958667657e-05,
+      "mean_phase_corr": 1.8141596703e-09,
+      "rms_phase_corr": 8.449905323729965e-05
+    },
+    "note": "compressed linkage_off deterministic fixed point at scaled rates separates deterministic copy/recombination association from sampling; compressed-M phase correlations are not claimed as actual-M conservative sampling LD"
+  },
+  "coverage_weights": [
+    {
+      "d_bp": 1.0,
+      "K_d": 0.951493867612213,
+      "K_2d": 0.9058432034964455,
+      "w0_k2": 0.0028554682720195457,
+      "wL_k2": 0.04565066411576746,
+      "wR_k2": 0.04565066411576746,
+      "wBoth_k2": 0.9058432034964455,
+      "w0_k1": 0.048506132387787004,
+      "wOne_k1": 0.951493867612213
+    },
+    {
+      "d_bp": 2.0,
+      "K_d": 0.9058432034964455,
+      "K_2d": 0.8224425073921375,
+      "w0_k2": 0.01075610039924646,
+      "wL_k2": 0.083400696104308,
+      "wR_k2": 0.083400696104308,
+      "wBoth_k2": 0.8224425073921375,
+      "w0_k1": 0.09415679650355446,
+      "wOne_k1": 0.9058432034964455
+    },
+    {
+      "d_bp": 5.0,
+      "K_d": 0.7843839889430739,
+      "K_2d": 0.6251189941943336,
+      "w0_k2": 0.05635101630818573,
+      "wL_k2": 0.15926499474874034,
+      "wR_k2": 0.15926499474874034,
+      "wBoth_k2": 0.6251189941943336,
+      "w0_k1": 0.21561601105692607,
+      "wOne_k1": 0.7843839889430739
+    },
+    {
+      "d_bp": 10.0,
+      "K_d": 0.6251189941943336,
+      "K_2d": 0.4202949826328322,
+      "w0_k2": 0.17005699424416504,
+      "wL_k2": 0.20482401156150137,
+      "wR_k2": 0.20482401156150137,
+      "wBoth_k2": 0.4202949826328322,
+      "w0_k1": 0.3748810058056664,
+      "wOne_k1": 0.6251189941943336
+    },
+    {
+      "d_bp": 20.0,
+      "K_d": 0.4202949826328322,
+      "K_2d": 0.2457240532034043,
+      "w0_k2": 0.40513408793773986,
+      "wL_k2": 0.17457092942942792,
+      "wR_k2": 0.17457092942942792,
+      "wBoth_k2": 0.2457240532034043,
+      "w0_k1": 0.5797050173671678,
+      "wOne_k1": 0.4202949826328322
+    },
+    {
+      "d_bp": 50.0,
+      "K_d": 0.21086774757197568,
+      "K_2d": 0.16257786323391488,
+      "w0_k2": 0.7408423680899635,
+      "wL_k2": 0.04828988433806081,
+      "wR_k2": 0.04828988433806081,
+      "wBoth_k2": 0.16257786323391488,
+      "w0_k1": 0.7891322524280243,
+      "wOne_k1": 0.21086774757197568
+    },
+    {
+      "d_bp": 100.0,
+      "K_d": 0.16257786323391488,
+      "K_2d": 0.14001972214035768,
+      "w0_k2": 0.8148639956725279,
+      "wL_k2": 0.022558141093557194,
+      "wR_k2": 0.022558141093557194,
+      "wBoth_k2": 0.14001972214035768,
+      "w0_k1": 0.8374221367660851,
+      "wOne_k1": 0.16257786323391488
+    },
+    {
+      "d_bp": 500.0,
+      "K_d": 0.09252729509478681,
+      "K_2d": 0.04639012259756662,
+      "w0_k2": 0.861335532407993,
+      "wL_k2": 0.04613717249722019,
+      "wR_k2": 0.04613717249722019,
+      "wBoth_k2": 0.04639012259756662,
+      "w0_k1": 0.9074727049052131,
+      "wOne_k1": 0.09252729509478681
+    },
+    {
+      "d_bp": 2000.0,
+      "K_d": 0.011661027727870508,
+      "K_2d": 0.000736816671097987,
+      "w0_k2": 0.977414761215357,
+      "wL_k2": 0.01092421105677252,
+      "wR_k2": 0.01092421105677252,
+      "wBoth_k2": 0.000736816671097987,
+      "w0_k1": 0.9883389722721295,
+      "wOne_k1": 0.011661027727870508
+    }
+  ],
   "simulation_convergence": {
     "rows": 35,
-    "max_abs_z_total": 2.60780585012,
-    "rows_total_within_2se": 32,
+    "max_abs_z_total": 2.16793206441,
+    "rows_total_within_2se": 33,
     "n_total_comparisons": 35,
-    "max_abs_z_suppression": 2.68965388014,
-    "max_abs_diff_suppression": 0.0959243748664,
+    "max_abs_z_suppression": 2.17080174815,
+    "max_abs_diff_suppression": 0.0683857763924,
     "note": "half-rate runs double M_sim, halve mu/u/r, double Tgen to preserve scaled diffusion parameters"
   },
   "duration_validation": {
     "rows": 5,
-    "max_abs_z": 0.71478380676,
-    "max_abs_rel_change": 0.0119592307628,
+    "max_abs_z": 0.896559297657,
+    "max_abs_rel_change": 0.017075267533,
     "values": [
       {
         "scenario": "unlinked_biased",
         "Nc": 1000000000,
         "Tgen_base": 607947.656978,
         "Tgen_long": 1215895.31396,
-        "total_short": 0.277767224593,
-        "se_short": 0.00424344636839,
-        "total_long": 0.279752807981,
-        "se_long": 0.00286653239238,
-        "diff_long_minus_short": 0.001985583388,
-        "se_diff": 0.00512092228392,
-        "z_diff": 0.387739410581,
-        "rel_change": 0.00714837177392
+        "total_short": 0.277481404836,
+        "se_short": 0.00436258034217,
+        "total_long": 0.279630431375,
+        "se_long": 0.00284298693723,
+        "diff_long_minus_short": 0.002149026539,
+        "se_diff": 0.00520717600693,
+        "z_diff": 0.412704801247,
+        "rel_change": 0.00774475875337
       },
       {
         "scenario": "single_neighbor",
         "Nc": 1000000000,
         "Tgen_base": 607947.656978,
         "Tgen_long": 1215895.31396,
-        "total_short": 0.27537535699,
-        "se_short": 0.0044788020528,
-        "total_long": 0.278597922146,
-        "se_long": 0.00248998242444,
-        "diff_long_minus_short": 0.003222565156,
-        "se_diff": 0.00512441999666,
-        "z_diff": 0.628864370621,
-        "rel_change": 0.0117024456771
+        "total_short": 0.273037616836,
+        "se_short": 0.00427329666827,
+        "total_long": 0.276416036855,
+        "se_long": 0.00296824111069,
+        "diff_long_minus_short": 0.003378420019,
+        "se_diff": 0.00520302985829,
+        "z_diff": 0.649317822695,
+        "rel_change": 0.0123734599582
       },
       {
         "scenario": "multi_site",
         "Nc": 1000000000,
         "Tgen_base": 607947.656978,
         "Tgen_long": 1215895.31396,
-        "total_short": 0.280470630387,
-        "se_short": 0.00383694729029,
-        "total_long": 0.277116417396,
-        "se_long": 0.00270158715417,
-        "diff_long_minus_short": -0.003354212991,
-        "se_diff": 0.00469262588111,
-        "z_diff": -0.71478380676,
-        "rel_change": -0.0119592307628
+        "total_short": 0.274970901915,
+        "se_short": 0.00421384951084,
+        "total_long": 0.270275700201,
+        "se_long": 0.00310945567025,
+        "diff_long_minus_short": -0.004695201714,
+        "se_diff": 0.00523691151971,
+        "z_diff": -0.896559297657,
+        "rel_change": -0.017075267533
       },
       {
         "scenario": "phase_independent",
         "Nc": 1000000000,
         "Tgen_base": 607947.656978,
         "Tgen_long": 1215895.31396,
-        "total_short": 0.279822281895,
-        "se_short": 0.00339304987231,
-        "total_long": 0.282447289292,
-        "se_long": 0.00258126137096,
-        "diff_long_minus_short": 0.002625007397,
-        "se_diff": 0.00426329657673,
-        "z_diff": 0.615722446176,
-        "rel_change": 0.00938098059677
+        "total_short": 0.274759205841,
+        "se_short": 0.00420766815969,
+        "total_long": 0.2761174824,
+        "se_long": 0.0026767629846,
+        "diff_long_minus_short": 0.001358276559,
+        "se_diff": 0.00498693607517,
+        "z_diff": 0.272366948067,
+        "rel_change": 0.00494351610474
       },
       {
         "scenario": "linkage_off",
         "Nc": 1000000000,
         "Tgen_base": 607947.656978,
         "Tgen_long": 1215895.31396,
-        "total_short": 0.275001721609,
-        "se_short": 0.00345760846135,
-        "total_long": 0.274535395758,
-        "se_long": 0.00232194505951,
-        "diff_long_minus_short": -0.000466325851,
-        "se_diff": 0.00416491117929,
-        "z_diff": -0.111965377153,
-        "rel_change": -0.00169571975139
+        "total_short": 0.272436635688,
+        "se_short": 0.00415755896325,
+        "total_long": 0.269890226,
+        "se_long": 0.00258329753129,
+        "diff_long_minus_short": -0.002546409688,
+        "se_diff": 0.00489476482255,
+        "z_diff": -0.520231263465,
+        "rel_change": -0.00934679611488
       }
     ]
   },
@@ -497,15 +676,15 @@
     ],
     "r_eff_min": 3.91743258166e-07,
     "r_eff_max": 2.77778722502e-05,
-    "suppression_min": -0.00437532875626,
-    "suppression_max": 0.0148464083667,
-    "mean_phase_corr_max": 0.000983907775365,
-    "note": "corrected tract mixture changes population recombination only; every copying decision still scores both neighbours"
+    "suppression_min": -0.00584331612352,
+    "suppression_max": 0.0300346757346,
+    "mean_phase_corr_max": 0.000932749789852,
+    "note": "d=1,20,2000 coverage-dependent joint copying changes both covered-flank weights and recombination; all masking classes retained"
   },
   "site_density_extension": {
     "rows": 21,
     "phase_factor_declines_with_k": true,
     "q_bound_independent_of_k_and_phase": true,
-    "note": "universal Q_co bound uses only |h(D)|<=delta_max and fixed event budget u; no finite k or phase coherence escapes it"
+    "note": "Q_co bound uses |h(D)|<=delta_max and fixed event budget u for any finite neighbour space/phase/coverage mixture; necessary only and benchmark-only bound is non-binding"
   }
 }

@@ -12,9 +12,15 @@ moment balance
   Q_co * (1/M + 8*mu/3) = 2*mu/3 + C_Q
 to obtain the universal lower bound and target-specific necessary thresholds.
 The bound is independent of the number and nature of neighbouring sites and
-of phase coherence.  It is necessary only, not sufficient, does not cover
-direct within-class transmission discrimination, and does not formalize the
-full multi-locus diffusion or numerical simulation.
+of phase coherence.  A second theorem averages the pointwise moment balance
+and pointwise copying bound over a finite stationary distribution (sum of
+probability weights equal to one), so Q on the left is the stationary
+expectation E[Q_co], not an arbitrary single frequency vector.  The pointwise
+diffusion generator moment identity itself is stated as a hypothesis; the
+module does not formalize the full multi-locus diffusion or numerical
+simulation.  The result is necessary only, not sufficient, does not cover
+direct within-class transmission discrimination, and the benchmark-only
+threshold obtained from it is non-binding.
 -/
 
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -211,6 +217,135 @@ theorem copying_CQ_bound_of_base_bounds
           mul_le_mul_of_nonneg_left hsum (by norm_num)
     _ = 4 * u * δ * (2 * (x0 * x1 + x2 * x3)) := by ring
 
+/-- Coverage-compatible focal-base drift from a bounded directed pair kernel
+`hdir(a,r)`.  Any convex mixture of covered-site score comparisons gives this
+form for focal base drift with `|hdir(a,r)|<=deltaMax` independent of how many
+neighbours are covered. -/
+noncomputable def pairFocalDrift {H : Type*} [Fintype H]
+    (base : H → Base) (p : H → ℝ) (hdir : H → H → ℝ) (u : ℝ) (b : Base) : ℝ :=
+  u * ∑ a : H, ∑ r : H, p a * p r * hdir a r *
+    ((if base a = b then (1 : ℝ) else 0) - (if base r = b then (1 : ℝ) else 0))
+
+/-- Coverage-compatible microscopic focal-drift bound: for any finite
+haplotype space, base assignment, probability vector, and bounded pair kernel
+`|hdir|<=delta`, the focal base drift is at most `2 u delta x_b`. -/
+lemma abs_pairFocalDrift_le {H : Type*} [Fintype H]
+    (base : H → Base) (p : H → ℝ) (hdir : H → H → ℝ) (u : ℝ) {δ : ℝ}
+    (hu : 0 ≤ u) (hδ : 0 ≤ δ)
+    (hp_nonneg : ∀ h, 0 ≤ p h) (hp_sum : ∑ h, p h = 1)
+    (hh : ∀ a r, |hdir a r| ≤ δ) (b : Base) :
+    |pairFocalDrift base p hdir u b| ≤
+      2 * u * δ * (∑ h : H, if base h = b then p h else 0) := by
+  classical
+  let I : H → ℝ := fun h => if base h = b then (1 : ℝ) else 0
+  let xb : ℝ := ∑ h : H, I h * p h
+  have hI_nonneg : ∀ h : H, 0 ≤ I h := by
+    intro h; unfold I; split_ifs <;> norm_num
+  have hxbf : (∑ h : H, if base h = b then p h else 0) = xb := by
+    unfold xb I
+    refine Finset.sum_congr rfl (fun h _ => ?_)
+    split_ifs <;> ring
+  have hIdiff : ∀ a r : H, |I a - I r| ≤ I a + I r := by
+    intro a r; unfold I; split_ifs <;> norm_num
+  have hfirst : (∑ a : H, ∑ r : H, p a * p r * I a) = xb := by
+    have hinner : ∀ a : H, (∑ r : H, p a * p r * I a) = p a * I a := by
+      intro a
+      calc
+        ∑ r : H, p a * p r * I a
+            = (p a * I a) * ∑ r : H, p r := by
+                rw [Finset.mul_sum]
+                refine Finset.sum_congr rfl (fun r _ => ?_); ring
+        _ = p a * I a := by rw [hp_sum, mul_one]
+    calc
+      ∑ a : H, ∑ r : H, p a * p r * I a
+          = ∑ a : H, p a * I a := Finset.sum_congr rfl (fun a _ => hinner a)
+      _ = xb := by
+            unfold xb
+            refine Finset.sum_congr rfl (fun h _ => ?_); ring
+  have hsecond : (∑ a : H, ∑ r : H, p a * p r * I r) = xb := by
+    rw [Finset.sum_comm]
+    calc
+      ∑ r : H, ∑ a : H, p a * p r * I r
+          = ∑ r : H, p r * I r := by
+              refine Finset.sum_congr rfl (fun r _ => ?_)
+              calc
+                ∑ a : H, p a * p r * I r
+                    = (p r * I r) * ∑ a : H, p a := by
+                        rw [Finset.mul_sum]
+                        refine Finset.sum_congr rfl (fun a _ => ?_); ring
+                _ = p r * I r := by rw [hp_sum, mul_one]
+      _ = xb := by
+            unfold xb
+            refine Finset.sum_congr rfl (fun h _ => ?_); ring
+  have hsum_ind : (∑ a : H, ∑ r : H, p a * p r * (I a + I r)) = 2 * xb := by
+    calc
+      ∑ a : H, ∑ r : H, p a * p r * (I a + I r)
+          = ∑ a : H, ∑ r : H, (p a * p r * I a + p a * p r * I r) := by
+              refine Finset.sum_congr rfl (fun a _ => Finset.sum_congr rfl (fun r _ => ?_)); ring
+      _ = (∑ a : H, ∑ r : H, p a * p r * I a)
+            + (∑ a : H, ∑ r : H, p a * p r * I r) := by
+              rw [← Finset.sum_add_distrib]
+              refine Finset.sum_congr rfl (fun a _ => ?_)
+              rw [Finset.sum_add_distrib]
+      _ = 2 * xb := by rw [hfirst, hsecond]; ring
+  have hterm : ∀ a r : H,
+      |p a * p r * hdir a r * (I a - I r)|
+        ≤ δ * (p a * p r * (I a + I r)) := by
+    intro a r
+    have hpa : 0 ≤ p a := hp_nonneg a
+    have hpr : 0 ≤ p r := hp_nonneg r
+    have hpp : 0 ≤ p a * p r := mul_nonneg hpa hpr
+    have habs : |p a * p r * hdir a r * (I a - I r)|
+        = (p a * p r) * |hdir a r| * |I a - I r| := by
+      rw [abs_mul, abs_mul, abs_mul]
+      rw [abs_of_nonneg hpa, abs_of_nonneg hpr]
+    rw [habs]
+    have hstep1 : (p a * p r) * |hdir a r| ≤ (p a * p r) * δ :=
+      mul_le_mul_of_nonneg_left (hh a r) hpp
+    have hstep2 : ((p a * p r) * |hdir a r|) * |I a - I r|
+        ≤ ((p a * p r) * δ) * (I a + I r) :=
+      mul_le_mul hstep1 (hIdiff a r) (abs_nonneg _) (mul_nonneg hpp hδ)
+    nlinarith [hstep2]
+  have hinner_sum : ∀ a : H,
+      |∑ r : H, p a * p r * hdir a r * (I a - I r)|
+        ≤ δ * (p a * ∑ r : H, p r * (I a + I r)) := by
+    intro a
+    calc
+      |∑ r : H, p a * p r * hdir a r * (I a - I r)|
+          ≤ ∑ r : H, |p a * p r * hdir a r * (I a - I r)| :=
+            Finset.abs_sum_le_sum_abs (fun r => p a * p r * hdir a r * (I a - I r)) Finset.univ
+      _ ≤ ∑ r : H, δ * (p a * p r * (I a + I r)) :=
+            Finset.sum_le_sum (fun r _ => hterm a r)
+      _ = δ * (p a * ∑ r : H, p r * (I a + I r)) := by
+            rw [Finset.mul_sum]
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl (fun r _ => ?_); ring
+  have houter : |∑ a : H, ∑ r : H, p a * p r * hdir a r * (I a - I r)|
+      ≤ δ * (∑ a : H, p a * ∑ r : H, p r * (I a + I r)) := by
+    calc
+      |∑ a : H, ∑ r : H, p a * p r * hdir a r * (I a - I r)|
+          ≤ ∑ a : H, |∑ r : H, p a * p r * hdir a r * (I a - I r)| :=
+            Finset.abs_sum_le_sum_abs
+              (fun a => ∑ r : H, p a * p r * hdir a r * (I a - I r)) Finset.univ
+      _ ≤ ∑ a : H, δ * (p a * ∑ r : H, p r * (I a + I r)) :=
+            Finset.sum_le_sum (fun a _ => hinner_sum a)
+      _ = δ * (∑ a : H, p a * ∑ r : H, p r * (I a + I r)) := by
+            rw [Finset.mul_sum]
+  have hsum_pull : (∑ a : H, p a * ∑ r : H, p r * (I a + I r))
+      = ∑ a : H, ∑ r : H, p a * p r * (I a + I r) := by
+    refine Finset.sum_congr rfl (fun a _ => ?_)
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun r _ => ?_); ring
+  unfold pairFocalDrift
+  rw [abs_mul, abs_of_nonneg hu]
+  calc
+    u * |∑ a : H, ∑ r : H, p a * p r * hdir a r * (I a - I r)|
+        ≤ u * (δ * (∑ a : H, p a * ∑ r : H, p r * (I a + I r))) :=
+          mul_le_mul_of_nonneg_left houter hu
+    _ = u * (δ * (2 * xb)) := by rw [hsum_pull, hsum_ind]
+    _ = 2 * u * δ * xb := by ring
+    _ = 2 * u * δ * (∑ h : H, if base h = b then p h else 0) := by rw [hxbf]
+
 /-- `Q_co` is nonnegative for nonnegative focal frequencies. -/
 lemma Qco_nonneg {x : Base → ℝ} (hx : ∀ b, 0 ≤ x b) : 0 ≤ Qco x := by
   unfold Qco
@@ -324,6 +459,60 @@ theorem necessary_event_rate_at_max_bias {Y : Type*} [Fintype Y]
     hp_nonneg hp_sum hq hbalance hQT
   have hmul : u * δ ≤ u * (1 / 2) := mul_le_mul_of_nonneg_left hdeltaCap hu
   linarith
+
+/-- Finite-state stationary expectation of `Q_co` and `C_Q` when the
+pointwise generator balance and pointwise copying-drift bound hold.  The
+stationary moment balance is obtained by averaging the pointwise balance over
+the stationary distribution (`∑ π = 1`), not by assuming the balance holds at
+one arbitrary frequency vector; `Q` here is the stationary expectation of the
+GC-conserving component. -/
+theorem stationary_expectation_q_lower_bound {Ω : Type*} [Fintype Ω]
+    (π Q C : Ω → ℝ) {M u δ mu : ℝ}
+    (hM : 0 < M) (hmu : 0 < mu) (hu : 0 ≤ u) (hδ : 0 ≤ δ)
+    (hπ0 : ∀ ω, 0 ≤ π ω) (hπ1 : ∑ ω, π ω = 1)
+    (hQ0 : ∀ ω, 0 ≤ Q ω)
+    (hbalance : ∀ ω, Q ω * (1 / M + 8 * mu / 3) = 2 * mu / 3 + C ω)
+    (hbound : ∀ ω, -4 * u * δ * Q ω ≤ C ω) :
+    (2 * mu / 3) / (1 / M + 8 * mu / 3 + 4 * u * δ) ≤ ∑ ω, π ω * Q ω := by
+  classical
+  let EQ : ℝ := ∑ ω, π ω * Q ω
+  let EC : ℝ := ∑ ω, π ω * C ω
+  have hEQ_nonneg : 0 ≤ EQ := by
+    refine Finset.sum_nonneg (fun ω _ => mul_nonneg (hπ0 ω) (hQ0 ω))
+  have hstep : (∑ ω, π ω * (2 * mu / 3)) = (2 * mu / 3) * (∑ ω, π ω) := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun ω _ => by ring)
+  have hbal_sum : EQ * (1 / M + 8 * mu / 3) = 2 * mu / 3 + EC := by
+    calc
+      EQ * (1 / M + 8 * mu / 3)
+          = ∑ ω, π ω * (Q ω * (1 / M + 8 * mu / 3)) := by
+              unfold EQ
+              rw [Finset.sum_mul]
+              refine Finset.sum_congr rfl (fun ω _ => ?_); ring
+      _ = ∑ ω, (π ω * (2 * mu / 3) + π ω * C ω) := by
+              refine Finset.sum_congr rfl (fun ω _ => ?_)
+              rw [hbalance ω]; ring
+      _ = (∑ ω, π ω * (2 * mu / 3)) + EC := by
+              rw [Finset.sum_add_distrib]
+      _ = (2 * mu / 3) * (∑ ω, π ω) + EC := by rw [hstep]
+      _ = 2 * mu / 3 + EC := by rw [hπ1]; ring
+  have hbound_sum : -4 * u * δ * EQ ≤ EC := by
+    have hle : ∑ ω, (-4 * u * δ) * (π ω * Q ω) ≤ ∑ ω, π ω * C ω := by
+      refine Finset.sum_le_sum (fun ω _ => ?_)
+      have h1 : -4 * u * δ * (π ω * Q ω) = π ω * (-4 * u * δ * Q ω) := by ring
+      rw [h1]
+      exact mul_le_mul_of_nonneg_left (hbound ω) (hπ0 ω)
+    calc
+      -4 * u * δ * EQ = ∑ ω, (-4 * u * δ) * (π ω * Q ω) := by
+          unfold EQ; rw [Finset.mul_sum]
+      _ ≤ EC := hle
+  have hden : 0 < 1 / M + 8 * mu / 3 + 4 * u * δ := by positivity
+  have hmain : (2 * mu / 3) / (1 / M + 8 * mu / 3 + 4 * u * δ) ≤ EQ := by
+    rw [div_le_iff₀ hden]
+    have hprod : EQ * (1 / M + 8 * mu / 3 + 4 * u * δ)
+        = EQ * (1 / M + 8 * mu / 3) + 4 * u * δ * EQ := by ring
+    nlinarith [hbal_sum, hbound_sum, hprod]
+  simpa [EQ] using hmain
 
 /-- Under independent fair phase with neighbour mismatch probability `H`, two
 neighbours give the marginal focal bias attenuation `G_2(H)=1-H+H^2/2`. -/

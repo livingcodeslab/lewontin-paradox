@@ -4,19 +4,19 @@
     "exit_code": 0,
     "jobs_completed": 2124,
     "log": "analysis/molecular_origins_stage4/lean_build_stage4.log",
-    "log_sha256": "43950cf715701503f459183ab8ac59b27072f60823ef9e5988647c69ad90f5ee",
-    "lean_source_sha256": "9f598a1157d225ba7437d5a22b5e44a443b62e83c43b5c0588175ad69c987419",
-    "note": "cached Mathlib oleans; revised Stage4CollectiveBound module builds successfully (microscopic copying-drift bound, universal Q_co lower bound, target-specific thresholds, probability-cap corollary, arbitrary finite neighbour space, fair-phase factor; no sorry/admit)"
+    "log_sha256": "c4df004f93ffed912afda4371c694bd6510402090b29b0a2efcd65e959989795",
+    "lean_source_sha256": "0833015034299ce4ef50b9fa466069b811d944a6d59a34c7aedc10a678fe1bbb",
+    "note": "cached Mathlib oleans; revised Stage4CollectiveBound module builds successfully (stationary expectation averaging, coverage-compatible pairFocalDrift bound, microscopic C_Q bound, target-specific thresholds, probability-cap corollary, arbitrary finite neighbour space, fair-phase factor; no sorry/admit)"
   },
   "fresh_non_cached_attempt": {
-    "timestamp_start_utc": "2026-12-28T16:18:59Z",
-    "timestamp_end_utc": "2026-12-28T16:22:59Z",
-    "command": "rm -rf /tmp/lean_stage4_fresh_final && mkdir -p /tmp/lean_stage4_fresh_final && tar --exclude=.lake -cf - -C lean . | tar -xf - -C /tmp/lean_stage4_fresh_final && cd /tmp/lean_stage4_fresh_final && timeout 240 lake build",
+    "timestamp_start_utc": "2026-12-28T17:21:46Z",
+    "timestamp_end_utc": "2026-12-28T17:25:46Z",
+    "command": "rm -rf /tmp/lean_stage4_fresh_final2 && mkdir -p /tmp/lean_stage4_fresh_final2 && tar --exclude=.lake -cf - -C lean . | tar -xf - -C /tmp/lean_stage4_fresh_final2 && cd /tmp/lean_stage4_fresh_final2 && timeout 240 lake build",
     "exit_code": 124,
-    "target_reached": "1812/2132",
+    "target_reached": "1789/2132",
     "blocker": "fresh checkout has no prebuilt Mathlib oleans; Lake compiled Mathlib from source and reached the recorded target before the 240 s timeout (not a theorem failure)",
     "log": "analysis/molecular_origins_stage4/lean_fresh_build_attempt.log",
-    "log_sha256": "74ff85b5992487ca33297a91b342570cad96e216a13cc584dfee005310a87051"
+    "log_sha256": "569fcb5105a9ea1c0bb28557ca20e371c2af190b1881ed327e439e5a49e1a501"
   },
-  "scope": "derives |B_b|<=2u delta_max x_b and |C_Q|<=4u delta_max Q_co from an arbitrary finite haplotype distribution and bounded microscopic directed copying kernel over any finite neighbour space; combines with stationary class-copying moment balance to formalize the universal Q_co lower bound, target-specific necessary threshold, probability-cap event-rate corollary and two-neighbour fair-phase factor bounds. Necessary only; does not formalize full multi-locus diffusion or simulations."
+  "scope": "pointwise microscopic copying drift bound over arbitrary finite haplotype/neighbour space (coverage-compatible pairFocalDrift), microscopic C_Q bound, finite-state stationary expectation averaging of pointwise generator balance (stationary_expectation_q_lower_bound), universal Q_co lower bound, target-specific necessary threshold, probability-cap corollary and fair-phase factor bounds. Pointwise diffusion generator identity is assumed; full multi-locus diffusion/simulations not formalized; necessary only; benchmark-only bound non-binding."
 }

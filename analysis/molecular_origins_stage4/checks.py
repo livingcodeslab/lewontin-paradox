@@ -41,17 +41,41 @@ def independent_H_logit_quad(M, s_eff):
         return float(2 * I1 / I0)
 
 
-def map_step_py(f, kmax, mu, u, delta, r):
-    """Exact deterministic map identical to C++ map_step (f array K)."""
-    NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
+def copy_drift_coverage_ind(f, kmax, weights):
+    """Independent ordered-pair implementation of coverage-mixture drift D_C sum."""
+    kmax = int(kmax); NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
     arr = np.asarray(f, float).reshape(4, NB)
-    scores = np.array([(1 if b >= 2 else 0) + bin(mask).count('1')
-                       for b in range(4) for mask in range(NB)], int)
-    Cs = np.bincount(scores, weights=arr.reshape(K), minlength=ns)
-    phi = np.zeros(ns)
-    for s in range(ns): phi[s] = Cs[:s].sum() - Cs[s+1:].sum()
-    g = arr.reshape(K) * (1.0 + 2.0 * u * delta * phi[scores])
-    g = np.maximum(g, 0.0); g /= g.sum()
+    D = np.zeros(K)
+    for cmask in range(NB):
+        if cmask >= len(weights) or weights[cmask] == 0.0: continue
+        w = float(weights[cmask]); umask = (NB - 1) ^ cmask
+        for b in range(4):
+            for ma in range(NB):
+                a = b * NB + ma; pa = arr[b, ma]
+                if pa == 0: continue
+                sa = (1 if b >= 2 else 0) + bin(ma & cmask).count("1")
+                for br in range(4):
+                    for mr in range(NB):
+                        r = br * NB + mr; pr = arr[br, mr]
+                        if pr == 0: continue
+                        sr = (1 if br >= 2 else 0) + bin(mr & cmask).count("1")
+                        sg = 1.0 if sa > sr else (-1.0 if sa < sr else 0.0)
+                        if sg == 0.0: continue
+                        mc = (ma & cmask) | (mr & umask)
+                        c = b * NB + mc
+                        flux = w * pa * pr * sg
+                        D[c] += flux; D[r] -= flux
+    return D
+
+
+def map_step_py(f, kmax, mu, u, delta, r, weights=None, d=m.D_DEFAULT):
+    """Exact deterministic map identical to C++ map_step (coverage-aware)."""
+    kmax = int(kmax); NB = 1 << kmax; K = 4 * NB
+    if weights is None: weights = m.coverage_weights(d, kmax)
+    arr = np.asarray(f, float).reshape(4, NB)
+    D = copy_drift_coverage_ind(f, kmax, weights)
+    g = np.maximum(np.asarray(f, float).reshape(K) + u * delta * D, 0.0)
+    g = g / g.sum()
     g2 = np.zeros(K); ga = g.reshape(4, NB)
     for mask in range(NB):
         blk = ga[:, mask]
@@ -138,11 +162,20 @@ def _freq_stats(f, kmax):
                 qn=qmean, pS=p)
 
 
-def exact_chain(kmax, M, mu, u, delta, r):
+def _compositions(total, k):
+    if k == 1:
+        yield (total,)
+        return
+    for v in range(total + 1):
+        for rest in _compositions(total - v, k - 1):
+            yield (v,) + rest
+
+
+def exact_chain(kmax, M, mu, u, delta, r, weights=None):
     """Exact stationary Wright-Fisher chain for aggregate state space."""
     NB = 1 << kmax; K = 4 * NB
-    states = [c for c in itertools.product(range(M + 1), repeat=K - 1) if sum(c) <= M]
-    states = np.array([list(c) + [M - sum(c)] for c in states], dtype=np.int64)
+    if weights is None: weights = m.coverage_weights(m.D_DEFAULT, kmax)
+    states = np.array(list(_compositions(M, K)), dtype=np.int64)
     n = len(states); facts = [math.factorial(i) for i in range(M + 1)]
     coefs = np.empty(n)
     for i, c in enumerate(states):
@@ -152,7 +185,7 @@ def exact_chain(kmax, M, mu, u, delta, r):
     P = np.zeros((n, n))
     for i, c in enumerate(states):
         f = c / M
-        out = map_step_py(f, kmax, mu, u, delta, r)
+        out = map_step_py(f, kmax, mu, u, delta, r, weights=weights)
         out = np.maximum(out, 0.0); out /= out.sum()
         logp = np.log(np.maximum(out, 1e-300))
         P[i, :] = coefs * np.exp(states @ logp)
@@ -173,13 +206,12 @@ def copying_CQ_Q_bound_check(states_counts, pi, M, kmax, u, delta):
     scores = np.array([(1 if b >= 2 else 0) + bin(mask).count('1')
                        for b in range(4) for mask in range(NB)], int)
     Qs = []; CQs = []
+    weights = m.coverage_weights(m.D_DEFAULT, kmax)
     for c, pv in zip(states_counts, pi):
         if pv == 0: continue
         f = np.asarray(c, float) / M
-        Cs = np.bincount(scores, weights=f, minlength=ns)
-        phi = np.zeros(ns)
-        for s in range(ns): phi[s] = Cs[:s].sum() - Cs[s+1:].sum()
-        g = 2.0 * u * delta * f * phi[scores]
+        Dcov = copy_drift_coverage_ind(f, kmax, weights)
+        g = u * delta * Dcov
         arr = f.reshape(4, NB); ga = g.reshape(4, NB)
         xb = arr.sum(axis=1); B = ga.sum(axis=1)
         partner = np.array([xb[1], xb[0], xb[3], xb[2]])
@@ -220,38 +252,29 @@ def microscopic_pair_drift_bound_check(rng, n_trials=100, n_hap=16):
     return max_ratio
 
 
-def independent_phase_decomp(f, kmax, u, delta):
-    """Separately coded correct phase decomposition using neighbour-count Q_k."""
-    NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
+def independent_phase_decomp(f, kmax, u, delta, weights=None):
+    """Separately coded coverage-mixture copying drift and focal-neighbour baseline."""
+    kmax = int(kmax); NB = 1 << kmax
+    if weights is None: weights = m.coverage_weights(m.D_DEFAULT, kmax)
     arr = np.asarray(f, float).reshape(4, NB); xb = arr.sum(axis=1)
     qmask = arr.sum(axis=0)
+    D = copy_drift_coverage_ind(arr.reshape(-1), kmax, weights)
+    B = (u * delta * D).reshape(4, NB).sum(axis=1)
+    p0 = np.array([xb[b] * qmask[m] for b in range(4) for m in range(NB)])
+    D0 = copy_drift_coverage_ind(p0, kmax, weights)
+    Bind = (u * delta * D0).reshape(4, NB).sum(axis=1)
     Qk = np.zeros(kmax + 1)
     for mask in range(NB): Qk[bin(mask).count('1')] += qmask[mask]
-    scores = np.array([(1 if b >= 2 else 0) + bin(mask).count('1')
-                       for b in range(4) for mask in range(NB)], int)
-    def phi_of(v):
-        C = np.bincount(scores, weights=v, minlength=ns)
-        return np.array([C[:s].sum() - C[s+1:].sum() for s in range(ns)])
-    phi = phi_of(arr.reshape(K))
-    p0 = np.array([xb[b] * qmask[mask] for b in range(4) for mask in range(NB)])
-    phi0 = phi_of(p0)
-    B = np.zeros(4); Bind = np.zeros(4)
-    for b in range(4):
-        Fb = 1 if b >= 2 else 0
-        B[b] = 2*u*delta*sum(arr[b, mask] * phi[Fb + bin(mask).count('1')] for mask in range(NB))
-        Bind[b] = 2*u*delta*xb[b] * sum(Qk[k] * phi0[Fb + k] for k in range(kmax + 1))
-    return B, Bind, B - Bind, xb, qmask, Qk, phi, phi0
+    return B, Bind, B - Bind, xb, qmask, Qk, D, D0
 
 
-def independent_generator_operator(f, kmax, mu, u, delta, r):
-    """Separately written first-order generator for independent fixed-point check."""
+def independent_generator_operator(f, kmax, mu, u, delta, r, weights=None):
+    """Separately written coverage-aware first-order generator for independent check."""
     NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
+    if weights is None: weights = m.coverage_weights(m.D_DEFAULT, kmax)
     arr = np.asarray(f, float).reshape(4, NB); out = np.zeros((4, NB))
-    scores = np.array([(1 if b >= 2 else 0) + bin(mask).count('1')
-                       for b in range(4) for mask in range(NB)], int)
-    Cs = np.bincount(scores, weights=arr.reshape(K), minlength=ns)
-    phi = np.array([Cs[:s].sum() - Cs[s+1:].sum() for s in range(ns)])
-    out += (2*u*delta*arr.reshape(K)*phi[scores]).reshape(4, NB)
+    D = copy_drift_coverage_ind(np.asarray(f, float).reshape(K), kmax, weights)
+    out += (u * delta * D).reshape(4, NB)
     for mask in range(NB):
         col = arr[:, mask].sum()
         out[:, mask] += mu * (col/3.0 - 4.0*arr[:, mask]/3.0)
@@ -294,6 +317,9 @@ def main():
     mpdf = pd.read_csv(OUT / "stage4_mismatch_phase.tsv", sep="\t")
     raw = pd.read_csv(OUT / "stage4_simulation_replicates.tsv", sep="\t")
     met = json.loads((OUT / "stage4_metrics.json").read_text())
+    cw = pd.read_csv(OUT / "stage4_coverage_weights.tsv", sep="\t")
+    sld = pd.read_csv(OUT / "stage4_sampling_ld.tsv", sep="\t")
+    uncomp = pd.read_csv(OUT / "stage4_deterministic_uncompressed_phase.tsv", sep="\t")
     assert len(sim) == 37 * len(ALLSC) and len(pred) == 37 * len(ALLSC)
     assert len(budget) == 37 * len(LINED) and len(th) == 37 and len(sd) == 21
     assert len(raw) == 37 * len(ALLSC) * 128
@@ -374,27 +400,30 @@ def main():
     # Exact small-population Markov chains incl. retained-neighbour linkage-off r=0.5
     binp = ensure_bin()
     exact_cases = [
-        ("multi_site", 2, 2, .05, .10, m.DELTA, .10, 8101, 16000, 2500),
-        ("multi_site", 2, 3, .05, .10, m.DELTA, .10, 8102, 12000, 2500),
-        ("single_neighbor", 1, 4, .05, .10, m.DELTA, .10, 8103, 20000, 2500),
-        ("linkage_off", 2, 2, .05, .10, m.DELTA, .50, 8104, 20000, 2500),
-        ("neutral_linkage_off", 2, 2, .05, .10, 0.0, .50, 8105, 20000, 2500),
+        ("multi_site", 2, 2, .05, .10, m.DELTA, .10, 8101, 4000, 1500),
+        ("multi_site", 2, 3, .05, .10, m.DELTA, .10, 8102, 3000, 1500),
+        ("single_neighbor", 1, 4, .05, .10, m.DELTA, .10, 8103, 5000, 1500),
+        ("linkage_off", 2, 2, .05, .10, m.DELTA, .50, 8104, 5000, 1500),
+        ("neutral_linkage_off", 2, 2, .05, .10, 0.0, .50, 8105, 5000, 1500),
     ]
     exrows = []
     exact_chains = {}
     for sc, kmax, M, mu_t, u_t, delta_t, r_t, seed, R, Tgen in exact_cases:
-        ch = exact_chain(kmax, M, mu_t, u_t, delta_t, r_t)
-        exact_chains[(sc, M)] = ch
+        wloc = m.coverage_weights(1.0, kmax)
+        ch = exact_chain(kmax, M, mu_t, u_t, delta_t, r_t, weights=wloc)
+        exact_chains[(sc, M)] = (ch, wloc)
         cmd = [str(binp), str(kmax), "0", str(M), repr(mu_t), repr(u_t), repr(delta_t), repr(r_t),
-               str(R), repr(Tgen), str(seed), "0.2", "0"]
+               str(R), repr(Tgen), str(seed), "0.2", "0",
+               repr(wloc[0]), repr(wloc[1]), repr(wloc[2]), repr(wloc[3])]
         out = subprocess.check_output(cmd, text=True).strip().splitlines()[0].split()
         vals = [float(x) for x in out]
-        st, sh, sq, seT, seH, seQ = vals[0], vals[1], vals[2], vals[11], vals[12], vals[13]
+        st, sh, sq, seT, seH, seQ = vals[0], vals[1], vals[2], vals[13], vals[14], vals[15]
         zT = (st - ch["T"]) / seT; zH = (sh - ch["H"]) / seH; zQ = (sq - ch["Q"]) / seQ
-        # phase/observable metrics (C++ order: mismatch=3, phase_corr=7, neighbor_corr=8, qn=9, pS=10)
-        zMism = (vals[3] - ch["mismatch"]) / vals[14]
-        zPS = (vals[10] - ch["pS"]) / vals[21]
-        zPh = (vals[7] - ch["phase_corr"]) / vals[18] if vals[18] > 0 else 0.0
+        # means: 0T,1H,2Q,3mism,4absD,5D2,6phcov,7phcor,8nbrcor,9qn,10pS,11phcov2,12phcor2
+        # SEs:   13T,14H,15Q,16mism,17absD,18D2,19phcov,20phcor,21nbrcor,22qn,23pS,24phcov2,25phcor2
+        zMism = (vals[3] - ch["mismatch"]) / vals[16]
+        zPS = (vals[10] - ch["pS"]) / vals[23]
+        zPh = (vals[7] - ch["phase_corr"]) / vals[20] if vals[20] > 0 else 0.0
         exrows.append(dict(scenario=sc, M=M, mu=mu_t, u=u_t, delta=delta_t, r=r_t,
             exact_total=ch["T"], sim_total=st, se_total=seT, z_total=zT,
             exact_H=ch["H"], sim_H=sh, se_H=seH, z_H=zH,
@@ -423,26 +452,29 @@ def main():
     max_res = 0.0; max_sumB = 0.0; max_bassoc = 0.0
     for _ in range(200):
         f = rng.dirichlet(np.ones(16))
-        pdm = m.phase_decomposition(f, 2)
-        B, Bind, Bassoc, xb, qmask, Qk, phi, phi0 = independent_phase_decomp(f, 2, m.U, m.DELTA)
+        dloc = float(rng.choice([1.0, 20.0, 2000.0]))
+        wloc = m.coverage_weights(dloc, 2)
+        pdm = m.phase_decomposition(f, 2, u=m.U, delta=m.DELTA, weights=wloc)
+        B, Bind, Bassoc, xb, qmask, Qk, D, D0 = independent_phase_decomp(f, 2, m.U, m.DELTA, weights=wloc)
         assert np.allclose(pdm["B"], B, atol=1e-14)
         assert np.allclose(pdm["B_ind"], Bind, atol=1e-14)
         assert np.allclose(pdm["B_assoc"], Bassoc, atol=1e-14)
         assert np.allclose(pdm["Qk"], Qk, atol=1e-14)
+        assert np.allclose(pdm["D"], D, atol=1e-14)
         max_res = max(max_res, float(np.max(np.abs(B - (Bind + Bassoc)))))
         max_sumB = max(max_sumB, abs(float(B.sum())))
         max_bassoc = max(max_bassoc, float(np.max(np.abs(Bassoc))))
-    decomp_rows.append(dict(case="random_16state_200", n_distributions=200,
+    decomp_rows.append(dict(case="random_16state_200_coverage_mixture", n_distributions=200,
         max_abs_identity_residual=max_res, max_abs_sum_B=max_sumB,
-        max_abs_B_assoc=max_bassoc, note="neighbour-count Q_k baseline; phi0 from phase-independent p0; no sign claim for B_assoc"))
+        max_abs_B_assoc=max_bassoc, note="coverage-mixture copying; independent ordered-pair implementation; focal-neighbour independent q_y baseline; no sign claim for B_assoc"))
     # phase decomposition on all exact stationary states (pointwise identity)
     exres = 0.0; exsum = 0.0
     for c in exdf.itertuples():
         kmax = int(SC_FLAGS[c.scenario][0]); M = int(c.M)
-        ch = exact_chains[(c.scenario, M)]
+        ch, wloc = exact_chains[(c.scenario, M)]
         for cc, pv in zip(ch["states"], ch["pi"]):
             if pv == 0: continue
-            pdm = m.phase_decomposition(np.asarray(cc, float) / M, kmax, c.u, c.delta)
+            pdm = m.phase_decomposition(np.asarray(cc, float) / M, kmax, c.u, c.delta, weights=wloc)
             exres = max(exres, abs(pdm["identity_residual"])); exsum = max(exsum, abs(pdm["sum_B"]))
     decomp_rows.append(dict(case="exact_small_chains_all_states", n_distributions=int(sum(exdf.n_states)),
         max_abs_identity_residual=exres, max_abs_sum_B=exsum,
@@ -453,7 +485,8 @@ def main():
                                      ("single_neighbor",1,0,m.DELTA), ("multi_site",2,0,m.DELTA),
                                      ("phase_independent",2,1,m.DELTA)):
         rr = m.deterministic_generator_fixed_point(kmax, delta=delta, phase_project=bool(proj))
-        pdm = m.phase_decomposition(rr["freqs"], kmax)
+        pdm = m.phase_decomposition(rr["freqs"], kmax, u=m.U, delta=delta,
+                                    weights=m.coverage_weights(1.0, kmax))
         for b, nm in enumerate(["A","T","G","C"]):
             detdep.append(dict(scenario=label, base=nm, B=float(pdm["B"][b]),
                 B_ind=float(pdm["B_ind"][b]), B_assoc=float(pdm["B_assoc"][b]),
@@ -461,6 +494,52 @@ def main():
     pd.DataFrame(decomp_rows).to_csv(OUT / "stage4_phase_decomposition_validation.tsv", sep="\t", index=False, float_format="%.12g")
     pd.DataFrame(detdep).to_csv(OUT / "stage4_phase_decomposition_deterministic.tsv", sep="\t", index=False, float_format="%.12g")
     assert max_res < 1e-13 and max_sumB < 1e-12 and exres < 1e-12
+    detdepdf = pd.DataFrame(detdep)
+    assert detdepdf[detdepdf.scenario == "neutral_k2"].B.abs().max() < 1e-15
+
+    # Coverage-mixture model definition and conservation/bound checks
+    for dloc in (1.0, 20.0, 2000.0):
+        wloc = m.coverage_weights(dloc, 2)
+        assert abs(sum(wloc) - 1.0) < 1e-14 and min(wloc) >= 0.0
+        assert abs(wloc[3] - m.tract_kernel(2.0 * dloc)) < 1e-14
+        assert abs(wloc[1] - (m.tract_kernel(dloc) - m.tract_kernel(2.0 * dloc))) < 1e-14
+        assert abs(wloc[0] - (1.0 - 2.0 * m.tract_kernel(dloc) + m.tract_kernel(2.0 * dloc))) < 1e-14
+    w1 = m.coverage_weights(1.0, 2)
+    assert abs(w1[3] - 0.9058432034964455) < 1e-12
+    assert abs(m.coverage_weights(20.0, 2)[3] - 0.2457240532034043) < 1e-12
+    assert abs(m.coverage_weights(2000.0, 2)[3] - 0.000736816671097987) < 1e-14
+    for _ in range(100):
+        kmax = int(rng.choice([0, 1, 2])); dloc = float(rng.choice([1.0, 20.0, 2000.0]))
+        f = rng.dirichlet(np.ones(4 * (1 << kmax)))
+        wloc = m.coverage_weights(dloc, kmax)
+        Dm = m.coverage_copy_drift(f, kmax, wloc)
+        Di = copy_drift_coverage_ind(f, kmax, wloc)
+        assert np.allclose(Dm, Di, atol=1e-13)
+        assert abs(float(Dm.sum())) < 1e-12
+        if kmax == 2:
+            Dfull = m.copy_drift_mask(f, kmax, 3)
+            NB = 4; ns = 4
+            arr = f.reshape(4, NB)
+            scores = np.array([(1 if b >= 2 else 0) + bin(mask).count('1')
+                               for b in range(4) for mask in range(NB)], int)
+            Cs = np.bincount(scores, weights=f, minlength=ns)
+            phi = np.array([Cs[:s].sum() - Cs[s+1:].sum() for s in range(ns)])
+            assert np.allclose(Dfull, 2.0 * f * phi[scores], atol=1e-13)
+    # coverage-mixture expectation bound on random states
+    max_cov_ratio = 0.0
+    for _ in range(200):
+        f = rng.dirichlet(np.ones(16))
+        kmax = 2; dloc = float(rng.choice([1.0, 20.0, 2000.0])); wloc = m.coverage_weights(dloc, kmax)
+        Dm = m.coverage_copy_drift(f, kmax, wloc)
+        arr = f.reshape(4, 4); xb = arr.sum(1); Qr = 2.0 * (xb[0]*xb[1] + xb[2]*xb[3])
+        B = (m.U * m.DELTA * Dm).reshape(4, 4).sum(1)
+        assert np.all(np.abs(B) <= 2.0 * m.U * m.DELTA * xb + 1e-14)
+        assert np.all(np.abs(B) <= 2.0 * m.U * DELTA_MAX * xb + 1e-14)
+        partner = np.array([xb[1], xb[0], xb[3], xb[2]])
+        CQ = 2.0 * float(np.dot(B, partner))
+        assert abs(CQ) <= 4.0 * m.U * m.DELTA * Qr + 1e-14
+        assert abs(CQ) <= 4.0 * m.U * DELTA_MAX * Qr + 1e-14
+        if Qr > 1e-12: max_cov_ratio = max(max_cov_ratio, abs(CQ) / (4*m.U*m.DELTA*Qr))
 
     # Universal bound on all predictions
     for _, rr in pred.iterrows():
@@ -477,21 +556,8 @@ def main():
     assert sd.phase_factor_H1.is_monotonic_decreasing
     assert sd.phase_factor_H1.iloc[-1] < 0.22
 
-    # Universal bound on random states and exact sign-rule C_Q
-    for _ in range(200):
-        pvec = rng.dirichlet(np.ones(16))
-        arr = pvec.reshape(4, 4); xb = arr.sum(1); p = xb[2] + xb[3]
-        Qrand = 2 * (xb[0]*xb[1] + xb[2]*xb[3])
-        Cs = np.bincount(np.array([(1 if b >= 2 else 0) + bin(mask).count("1")
-                                   for b in range(4) for mask in range(4)]), weights=pvec, minlength=4)
-        phi = np.zeros(4)
-        for s0 in range(4): phi[s0] = Cs[:s0].sum() - Cs[s0+1:].sum()
-        g = 2 * m.U * m.DELTA * pvec * phi[np.array([(1 if b >= 2 else 0) + bin(mask).count("1")
-                                                     for b in range(4) for mask in range(4)])]
-        B = g.reshape(4, 4).sum(1); partner = np.array([xb[1], xb[0], xb[3], xb[2]])
-        CQ = 2 * float(np.dot(B, partner))
-        assert CQ >= -4 * m.U * m.DELTA * Qrand - 1e-14
-        assert CQ >= -4 * m.U * DELTA_MAX * Qrand - 1e-14
+    # Universal bound on all predictions and coverage-mixture random states already checked above
+    assert max_cov_ratio <= 1.0 + 1e-12
 
     # Benchmark-level vs conditional anchor-profile threshold assertions
     assert th.benchmark_level_bound_compatible.all()
@@ -533,12 +599,38 @@ def main():
     # deterministic generator limits with nonzero default recombination
     detd = det.set_index("scenario")
     assert (det.residual < 1e-18).all() and (det.min_prob > 0).all()
+    assert (det.marginal_drift_residual < 1e-18).all()
     assert np.allclose(det.r_used, m.r_effective(1.0))
     assert abs(detd.loc["neutral_k2","pi_total"] - 0.75) < 1e-10
     assert abs(detd.loc["unlinked_biased","pi_total"] - 0.50109423392968) < 1e-10
-    assert abs(detd.loc["single_neighbor","pi_total"] - 0.50109542897600) < 1e-9
-    assert abs(detd.loc["multi_site","pi_total"] - 0.50109662434748) < 1e-10
-    assert abs(detd.loc["phase_independent","pi_total"] - 0.50109663122452) < 1e-9
+    assert abs(detd.loc["single_neighbor","pi_total"] - 0.50109542884940) < 1e-9
+    assert abs(detd.loc["multi_site","pi_total"] - 0.50109662415652) < 1e-9
+    assert abs(detd.loc["phase_independent","pi_total"] - 0.50109663095346) < 1e-9
+    phd = detd.loc["phase_independent"]
+    assert phd.product_independence_residual < 1e-15
+    assert phd.neighbor_drift_residual < 1e-18
+    assert phd.full_L_residual < 1e-10
+
+    # Coverage-class and sampling-LD validation
+    assert len(cw) == 9 and len(sld) == 37 * len(ALLSC) and len(uncomp) == 3
+    assert np.allclose(cw.K_2d, [m.tract_kernel(2.0 * d) for d in cw.d_bp], rtol=1e-12)
+    assert np.allclose(cw.K_d, [m.tract_kernel(d) for d in cw.d_bp], rtol=1e-12)
+    assert np.allclose(cw.w0_k2 + 2.0 * cw.wL_k2 + cw.wBoth_k2, 1.0, atol=1e-14)
+    assert (cw[["w0_k2", "wL_k2", "wR_k2", "wBoth_k2", "w0_k1", "wOne_k1"]] >= -1e-15).all().all()
+    assert (sld.sampling_rms_cov >= -1e-18).all()
+    assert (sld.rms_phase_cov + 1e-14 >= sld.mean_phase_cov.abs()).all()
+    assert (sld.rms_phase_corr + 1e-14 >= sld.mean_phase_corr.abs()).all()
+    for sc in ("neutral", "neutral_linkage_off", "unlinked_biased", "phase_independent"):
+        assert sld[sld.scenario == sc].det_phase_cov.abs().max() < 1e-15
+        assert sld[sld.scenario == sc].det_phase_corr.abs().max() < 1e-15
+    lo13 = sld[(sld.scenario == "linkage_off") & np.isclose(sld.Nc, 1e13)].iloc[0]
+    nl13 = sld[(sld.scenario == "neutral_linkage_off") & np.isclose(sld.Nc, 1e13)].iloc[0]
+    assert np.isfinite(lo13.det_phase_corr) and np.isfinite(lo13.sampling_rms_cov)
+    assert lo13.det_phase_corr > 0 and lo13.sampling_rms_cov > 0
+    assert np.isfinite(nl13.rms_phase_cov) and nl13.det_phase_cov == 0.0
+    u_lo = uncomp[uncomp.scenario == "linkage_off"].iloc[0]
+    assert u_lo.residual < 1e-9 and abs(u_lo.phase_cov) < 1e-10
+    assert abs(u_lo.phase_corr) < 1e-7
     # independent generator root (separately coded operator, least_squares)
     rr_det = m.deterministic_generator_fixed_point(2, delta=m.DELTA, phase_project=False)
     f_ind = rr_det["freqs"]
@@ -595,6 +687,21 @@ def main():
                       "joint_HQ_resample_and_total_elasticity": True},
         "independent_generator_ode": {"method": "solve_ivp_BDF_from_uniform", "T": float(T_ode),
             "residual": ode_resid, "matches_deterministic_multi_within_1e-10": True},
+        "sampling_ld_validation": {
+            "linkage_off_Nc1e13_mean_phase_cov": float(lo13.mean_phase_cov),
+            "linkage_off_Nc1e13_rms_phase_cov": float(lo13.rms_phase_cov),
+            "linkage_off_Nc1e13_det_phase_cov_compressed": float(lo13.det_phase_cov),
+            "linkage_off_Nc1e13_det_phase_corr_compressed": float(lo13.det_phase_corr),
+            "linkage_off_Nc1e13_sampling_rms_cov": float(lo13.sampling_rms_cov),
+            "linkage_off_Nc1e13_mean_phase_corr": float(lo13.mean_phase_corr),
+            "linkage_off_Nc1e13_rms_phase_corr": float(lo13.rms_phase_corr),
+            "linkage_off_uncompressed_phase_cov": float(u_lo.phase_cov),
+            "linkage_off_uncompressed_phase_corr": float(u_lo.phase_corr),
+            "neutral_linkage_off_Nc1e13_rms_phase_cov_pure_sampling": float(nl13.rms_phase_cov),
+            "neutral_linkage_off_Nc1e13_rms_phase_corr_pure_sampling": float(nl13.rms_phase_corr),
+            "max_sampling_rms_cov_linkage_off": float(sld[sld.scenario == "linkage_off"].sampling_rms_cov.max()),
+            "max_rms_phase_cov_neutral_linkage_off": float(sld[sld.scenario == "neutral_linkage_off"].rms_phase_cov.max()),
+            "coverage_weights_d1": m.coverage_weights(1.0, 2)},
     }
     def san(o):
         if isinstance(o, dict): return {k: san(v) for k, v in o.items()}

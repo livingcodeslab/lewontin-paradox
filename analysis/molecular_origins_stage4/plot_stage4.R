@@ -7,6 +7,7 @@ th <- read.delim("analysis/molecular_origins_stage4/stage4_thresholds.tsv", sep=
 sd <- read.delim("analysis/molecular_origins_stage4/stage4_site_density_bounds.tsv", sep="\t", stringsAsFactors=FALSE)
 sg <- read.delim("analysis/molecular_origins_stage4/stage4_recombination_sensitivity.tsv", sep="\t", stringsAsFactors=FALSE)
 mp <- read.delim("analysis/molecular_origins_stage4/stage4_mismatch_phase.tsv", sep="\t", stringsAsFactors=FALSE)
+cw <- read.delim("analysis/molecular_origins_stage4/stage4_coverage_weights.tsv", sep="\t", stringsAsFactors=FALSE)
 
 scen_levels <- c("neutral","neutral_linkage_off","unlinked_biased","single_neighbor","multi_site","phase_independent","linkage_off")
 scen_labels <- c("Neutral","Neutral, linkage-off (r=0.5)","Focal-only unlinked biased","Single neighbor","Multi-site (2 neighbors)","Phase-independent projection","Linkage-off (2 neighbors, r=0.5)")
@@ -82,7 +83,7 @@ pG <- ggplot(b, aes(Nc, suppression_total, colour=scenario_lab, fill=scenario_la
   geom_line(linewidth=0.7, show.legend=FALSE) + scale_x_log10(labels=fmt_nc) + scale_y_continuous(labels=percent_format(accuracy=1)) +
   scale_colour_manual(values=bcols, breaks=unname(b_lab)) + scale_fill_manual(values=bcols, guide="none") +
   labs(x=expression(N[c]), y="Suppression vs unlinked biased", colour=NULL) +
-  ggtitle("C  Realised suppression", subtitle="Multi-site joint 95% bootstrap band; point suppression within ±1%") +
+  ggtitle("C  Realised suppression", subtitle="Multi-site joint 95% bootstrap band; point suppression within ±1.1%") +
   theme_lewontin()
 pD2 <- ggplot(th, aes(Nc)) +
   geom_line(aes(y=anchor_profile_suppression, linetype="Conditional anchor-profile requirement"), colour="#D95F02", linewidth=0.7) +
@@ -119,7 +120,19 @@ pJ <- ggplot(sg, aes(d_bp, 100*suppression_vs_exact_unlinked, colour=scenario_la
   scale_x_continuous(trans="pseudo_log", breaks=c(1,20,2000)) +
   scale_colour_manual(values=c("Multi-site"="#3288BD","Phase-independent"="#984EA3")) +
   labs(x="Neighbour separation d (bp)", y="Suppression vs exact unlinked (%)", colour=NULL) +
-  ggtitle("B  Recombination sensitivity (Nc = 1e9)", subtitle="Tract r_eff alters recombination only; copying still scores both") +
+  ggtitle("B  Recombination/distance sensitivity (Nc = 1e9)", subtitle="Coverage weights and tract r_eff both vary with d; MC ±1 SE") +
   theme_lewontin() + theme(legend.position="bottom")
-fig3 <- (pI | pJ)
-save_fig(fig3, "analysis/molecular_origins_stage4/figures/fig_stage4_density_recombination.pdf", width_mm=180, height_mm=105)
+cw_long <- bind_rows(
+  data.frame(d=cw$d_bp, class="Neither flank covered", prob=cw$w0_k2),
+  data.frame(d=cw$d_bp, class="One flank covered (each side)", prob=cw$wL_k2),
+  data.frame(d=cw$d_bp, class="Both flanks covered", prob=cw$wBoth_k2))
+cw_long$class <- factor(cw_long$class, levels=c("Neither flank covered","One flank covered (each side)","Both flanks covered"))
+pK <- ggplot(cw_long, aes(d, prob, colour=class)) +
+  geom_line(linewidth=0.7) + geom_point(size=1.2) +
+  scale_x_log10(breaks=c(1,20,2000)) + scale_y_continuous(limits=c(0,1)) +
+  scale_colour_manual(values=c("Neither flank covered"="#D95F02","One flank covered (each side)"="#1B9E77","Both flanks covered"="#3288BD")) +
+  labs(x="Neighbour separation d (bp)", y="Conditional coverage probability", colour=NULL) +
+  ggtitle("C  Coverage-dependent joint copying weights", subtitle="kmax=2: w0=1-2K(d)+K(2d), wL=wR=K(d)-K(2d), wB=K(2d)") +
+  theme_lewontin() + theme(legend.position="bottom")
+fig3 <- (pI | pJ) / pK + plot_layout(heights=c(1.25,1))
+save_fig(fig3, "analysis/molecular_origins_stage4/figures/fig_stage4_density_recombination.pdf", width_mm=180, height_mm=155)

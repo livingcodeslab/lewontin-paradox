@@ -46,6 +46,117 @@ def r_effective(d, r_bp=R_BP_DEFAULT, u=U):
     return s3.r_effective(d, r_bp, u)
 
 
+def coverage_weights(d=D_DEFAULT, kmax=2):
+    """Coverage-class probabilities conditional on a tract event covering focal.
+
+    K(d)=P(tract reaches site at distance d); conditional on focal covered:
+      kmax=0: [1,0,0,0]
+      kmax=1: [1-K(d), K(d), 0, 0]  (one flank at distance d)
+      kmax=2: both flanks +-d covered with probability K(2d);
+              exactly one covered with probability K(d)-K(2d) each;
+              focal only with probability 1-2K(d)+K(2d).
+    Returns [w_none, w_left(bit0 only), w_right(bit1 only), w_both].
+    """
+    d = float(d); kmax = int(kmax)
+    kd = tract_kernel(d)
+    if kmax == 0:
+        return [1.0, 0.0, 0.0, 0.0]
+    if kmax == 1:
+        return [1.0 - kd, kd, 0.0, 0.0]
+    k2 = tract_kernel(2.0 * d)
+    w0 = 1.0 - 2.0 * kd + k2
+    w1 = kd - k2
+    # numerical guards only (mixture exponential identity keeps these nonneg)
+    if w0 < 0 and w0 > -1e-14: w0 = 0.0
+    if w1 < 0 and w1 > -1e-14: w1 = 0.0
+    if min(w0, w1, k2) < -1e-12:
+        raise ValueError(f"negative coverage weight d={d}: {w0},{w1},{k2}")
+    ws = [max(0.0, w0), max(0.0, w1), max(0.0, w1), max(0.0, k2)]
+    z = sum(ws)
+    return [u / z for u in ws]
+
+
+def copy_drift_mask(freqs, kmax, cmask):
+    """Exact haplotype drift numerator D_C for a fixed covered-neighbour mask.
+
+    cmask marks which neighbour bits (0..kmax-1) are included in the tract.
+    With probabilities p_h and pairwise signed score comparison over covered
+    sites, recipient haplotype h has covered alleles replaced by donor covered
+    alleles.  The drift of focal base b is bounded by 2u*delta_max*x_b and the
+    full-coverage mask reduces to 2*p_h*phi(S_h).
+    """
+    kmax = int(kmax); NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
+    f = np.asarray(freqs, float).reshape(-1)
+    cmask = int(cmask) & (NB - 1); umask = (NB - 1) ^ cmask
+    Xcov = np.zeros(K); cond = np.zeros((NB, ns))
+    for b in range(4):
+        Fb = 1 if b >= 2 else 0
+        for m in range(NB):
+            h = b * NB + m; pr = f[h]
+            ukey = b * NB + (m & cmask); v = m & umask
+            sc = Fb + bin(m & cmask).count("1")
+            Xcov[ukey] += pr; cond[v, sc] += pr
+    tot = cond.sum(axis=0)
+    phi = np.array([tot[:s].sum() - tot[s + 1:].sum() for s in range(ns)])
+    D = np.zeros(K)
+    for b in range(4):
+        Fb = 1 if b >= 2 else 0
+        for m in range(NB):
+            h = b * NB + m; pr = f[h]
+            ukey = b * NB + (m & cmask); v = m & umask
+            sc = Fb + bin(m & cmask).count("1")
+            Q = 0.0
+            for s0 in range(ns):
+                if sc > s0: Q += cond[v, s0]
+                elif sc < s0: Q -= cond[v, s0]
+            D[h] = Xcov[ukey] * Q + pr * phi[sc]
+    return D
+
+
+def coverage_copy_drift(freqs, kmax, weights=None, d=D_DEFAULT):
+    """Coverage-mixture haplotype drift numerator sum_C w_C D_C(f)."""
+    kmax = int(kmax)
+    if weights is None:
+        weights = coverage_weights(d, kmax)
+    NB = 1 << kmax
+    f = np.asarray(freqs, float).reshape(-1)
+    out = np.zeros_like(f)
+    for cmask in range(NB):
+        if cmask < len(weights) and weights[cmask] != 0.0:
+            out += float(weights[cmask]) * copy_drift_mask(f, kmax, cmask)
+    return out
+
+
+def phase_decomposition(freqs, kmax, u=U, delta=DELTA, weights=None, d=D_DEFAULT):
+    """Exact coverage-mixture copying drift and focal-neighbour baseline split.
+
+    Actual B_b = u*delta*(coverage_copy_drift(f) summed over neighbour masks).
+    The focal-neighbour independent baseline keeps focal marginal x_b and
+    joint neighbour marginal q_y: p0_{b,y}=x_b*q_y; B_ind is the same coverage
+    mixture evaluated at p0.  Equivalently, for the fully covered mask this is
+    2u*delta*x_b*sum_k Q_k*phi0_{F_b+k} with Q_k the neighbour-count marginal
+    and phi0 evaluated from the phase-independent baseline (phi itself depends
+    on phase).  B_assoc = B - B_ind has no universal sign.
+    """
+    kmax = int(kmax); NB = 1 << kmax
+    if weights is None: weights = coverage_weights(d, kmax)
+    f = np.asarray(freqs, float).reshape(-1); s = f.sum()
+    if s <= 0: raise ValueError("nonpositive total mass")
+    f = f / s
+    arr = f.reshape(4, NB); xb = arr.sum(axis=1); qmask = arr.sum(axis=0)
+    D = coverage_copy_drift(f, kmax, weights)
+    B = (u * delta * D).reshape(4, NB).sum(axis=1)
+    p0 = np.array([xb[b] * qmask[m] for b in range(4) for m in range(NB)])
+    D0 = coverage_copy_drift(p0, kmax, weights)
+    B_ind = (u * delta * D0).reshape(4, NB).sum(axis=1)
+    B_assoc = B - B_ind
+    Qk = np.zeros(kmax + 1)
+    for m in range(NB): Qk[bin(m).count("1")] += qmask[m]
+    return dict(xb=xb, qmask=qmask, Qk=Qk, weights=np.asarray(weights, float),
+                D=D, D0=D0, B=B, B_ind=B_ind, B_assoc=B_assoc,
+                sum_B=float(B.sum()), identity_residual=float(np.max(np.abs(B - (B_ind + B_assoc)))))
+
+
 def stage2_baseline(kind, Nc):
     """Exact Stage 2/3 unlinked-biased or neutral focal predictions."""
     if kind not in ("neutral", "direct"):
@@ -141,67 +252,22 @@ def project_product(freqs, kmax):
     return out.reshape(-1)
 
 
-def phase_decomposition(freqs, kmax, u=U, delta=DELTA):
-    """Exact focal copying-drift decomposition into neighbour-count baseline + association.
+def generator_operator(freqs, kmax, mu=MU, u=U, delta=DELTA, r=0.0, weights=None, d=D_DEFAULT):
+    """First-order diffusion-limit generator L f with coverage-dependent copying.
 
-    Actual B_b = 2*u*delta*sum_y p_{b,y} phi_{F_b + S_y}, with phi evaluated at
-    the actual score distribution.  The focal-neighbour independent baseline
-    keeps focal marginal x_b and joint neighbour distribution q_y,
-    p0_{b,y} = x_b*q_y, and evaluates phi0 from p0 (phi depends on phase).
-    Then B_ind_b = 2*u*delta*x_b*sum_k Q_k*phi0_{F_b+k}, where
-    Q_k = sum_{y:|y|=k} q_y is the neighbour-count distribution, and
-    B_assoc_b = B_b - B_ind_b.  B_assoc is not sign-definite in general.
+    Copying contribution is u*delta*sum_C w_C D_C(f); focal JC mutation,
+    neighbour flips, and first-order interval-break recombination are added.
+    Used for exact deterministic fixed points.
     """
     kmax = int(kmax); NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
-    f = np.asarray(freqs, float).reshape(-1); s = f.sum()
-    if s <= 0: raise ValueError("nonpositive total mass")
-    f = f / s
-    arr = f.reshape(4, NB); xb = arr.sum(axis=1); qmask = arr.sum(axis=0)
-    Qk = np.zeros(kmax + 1)
-    for m in range(NB):
-        Qk[bin(m).count("1")] += qmask[m]
-    scores = np.array([(1 if b >= 2 else 0) + bin(m).count("1")
-                       for b in range(4) for m in range(NB)], int)
-    def phi_of(vec):
-        Cs = np.bincount(scores, weights=vec, minlength=ns)
-        return np.array([Cs[:t].sum() - Cs[t+1:].sum() for t in range(ns)])
-    phi = phi_of(f)
-    p0 = np.array([xb[b] * qmask[m] for b in range(4) for m in range(NB)])
-    phi0 = phi_of(p0)
-    B = np.zeros(4); B_ind = np.zeros(4)
-    scale = 2.0 * u * delta
-    for b in range(4):
-        Fb = 1 if b >= 2 else 0
-        B[b] = scale * sum(f[b * NB + m] * phi[Fb + bin(m).count("1")] for m in range(NB))
-        B_ind[b] = scale * xb[b] * sum(Qk[k] * phi0[Fb + k] for k in range(kmax + 1))
-    B_assoc = B - B_ind
-    return dict(xb=xb, qmask=qmask, Qk=Qk, phi=phi, phi0=phi0,
-                B=B, B_ind=B_ind, B_assoc=B_assoc,
-                sum_B=float(B.sum()), identity_residual=float(np.max(np.abs(B - (B_ind + B_assoc)))))
-
-
-def generator_operator(freqs, kmax, mu=MU, u=U, delta=DELTA, r=0.0):
-    """First-order diffusion-limit generator L f for the 16/8/4-state model.
-
-    Derived as lim_{eps->0} (map_step(eps*mu, eps*u, eps*r)(f)-f)/eps:
-    copying 2*u*delta*p_h*phi_score, focal JC, neighbour flips, and first-order
-    interval-break recombination.  Used for exact deterministic fixed points.
-    """
-    kmax = int(kmax); NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
+    if weights is None: weights = coverage_weights(d, kmax)
     f = np.asarray(freqs, float).reshape(-1)
     arr = f.reshape(4, NB)
-    out = np.zeros(K)
-    scores = np.array([(1 if b >= 2 else 0) + bin(m).count("1")
-                       for b in range(4) for m in range(NB)], int)
-    Cs = np.bincount(scores, weights=f, minlength=ns)
-    phi = np.array([Cs[:t].sum() - Cs[t+1:].sum() for t in range(ns)])
-    out += 2.0 * u * delta * f * phi[scores]
+    out = u * delta * coverage_copy_drift(f, kmax, weights)
     o = out.reshape(4, NB)
-    # focal JC mutation: mu*((1/3)*column_sum - (4/3)*x_b)
     for m in range(NB):
         col = arr[:, m].sum()
         o[:, m] += mu * ((1.0 / 3.0) * col - (4.0 / 3.0) * arr[:, m])
-    # neighbour symmetric flips each at rate 2*mu/3
     a = 2.0 * mu / 3.0
     for b in range(4):
         for m in range(NB):
@@ -209,10 +275,8 @@ def generator_operator(freqs, kmax, mu=MU, u=U, delta=DELTA, r=0.0):
             for j in range(kmax):
                 val += a * (arr[b, m ^ (1 << j)] - arr[b, m])
             o[b, m] += val
-    # recombination first-order in interval-break rate r
     if r > 0 and kmax == 1:
-        xb = arr.sum(axis=1)
-        q1 = sum(arr[:, m].sum() for m in range(2) if m & 1)
+        xb = arr.sum(axis=1); q1 = sum(arr[:, m].sum() for m in range(2) if m & 1)
         for b in range(4):
             for m in range(2):
                 prod = xb[b] * (q1 if (m & 1) else (1.0 - q1))
@@ -234,134 +298,275 @@ def generator_operator(freqs, kmax, mu=MU, u=U, delta=DELTA, r=0.0):
     return out
 
 
-def _initial_guess_map(kmax, mu=MU, u=U, delta=DELTA, r=0.0, phase_project=False,
-                       tol=1e-14, max_iter=50000, rate_scale=100):
-    """Private Euler-map initial guess for the exact generator root.
-
-    This accelerated nonlinear discrete map is NOT used as an asymptotic result;
-    production deterministic limits solve generator_operator(f)=0 directly.
-    """
-    mu = float(mu) * rate_scale; u = float(u) * rate_scale; r = float(r) * rate_scale
-    kmax = int(kmax); NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
+def map_step_cov(freqs, kmax, mu=MU, u=U, delta=DELTA, r=0.0, weights=None,
+                 d=D_DEFAULT, phase_project=False):
+    """Exact deterministic one-generation coverage-aware map (no WF sampling)."""
+    kmax = int(kmax); NB = 1 << kmax; K = 4 * NB
+    if weights is None: weights = coverage_weights(d, kmax)
+    f = np.asarray(freqs, float).reshape(-1); arr = f.reshape(4, NB)
+    D = coverage_copy_drift(f, kmax, weights)
+    g = np.maximum(f + u * delta * D, 0.0)
+    sg = g.sum(); g = g / sg if sg > 0 else np.ones(K) / K
+    ga = g.reshape(4, NB); g2 = np.zeros(K)
+    c4 = 1.0 - 4.0 * mu / 3.0; mm = mu / 3.0
+    for m in range(NB):
+        col = ga[:, m].sum()
+        for b in range(4):
+            g2[b * NB + m] = c4 * ga[b, m] + mm * col
     a = 2.0 * mu / 3.0
     Tn = np.zeros((NB, NB))
     for m in range(NB):
         for mp in range(NB):
             diff = bin(m ^ mp).count("1")
-            Tn[m, mp] = (a ** diff) * ((1.0 - a) ** (kmax - diff))
-    f = np.ones(K) / K
-    def idx(b, m): return b * NB + m
-    def score(h):
-        b = h // NB; m = h % NB
-        return (1 if b >= 2 else 0) + bin(m).count("1")
-    scores = np.array([score(h) for h in range(K)], int)
-    def project(v):
-        arr = v.reshape(4, NB)
-        xb = arr.sum(axis=1); q = np.zeros(kmax)
-        for j in range(kmax):
-            for m in range(NB):
-                if m & (1 << j):
-                    q[j] += arr[:, m].sum()
-        out = np.zeros((4, NB))
+            Tn[m, mp] = a ** diff * (1.0 - a) ** (kmax - diff)
+    g3 = np.zeros(K)
+    for b in range(4):
+        for mp in range(NB):
+            g3[b * NB + mp] = sum(g2[b * NB + m] * Tn[m, mp] for m in range(NB))
+    arr3 = g3.reshape(4, NB); xb = arr3.sum(axis=1); q = np.zeros(kmax)
+    for j in range(kmax):
+        q[j] = sum(arr3[:, m].sum() for m in range(NB) if m & (1 << j))
+    if kmax == 0 or r <= 0.0:
+        out = g3
+    elif kmax == 1:
+        q1 = q[0]; out = np.zeros(K)
         for b in range(4):
-            for m in range(NB):
-                p = 1.0
-                for j in range(kmax):
-                    p *= q[j] if (m & (1 << j)) else (1.0 - q[j])
-                out[b, m] = xb[b] * p
-        return out.reshape(K)
-    for it in range(max_iter):
-        Cs = np.bincount(scores, weights=f, minlength=ns)
-        phi = np.zeros(ns)
-        for s in range(ns):
-            phi[s] = Cs[:s].sum() - Cs[s+1:].sum()
-        g = f * (1.0 + 2.0 * u * delta * phi[scores])
-        g = np.maximum(g, 0.0); g /= g.sum()
-        # focal JC
-        g2 = np.zeros_like(g)
+            for m in range(2):
+                prod = xb[b] * (q1 if (m & 1) else (1.0 - q1))
+                out[b * NB + m] = (1.0 - r) * g3[b * NB + m] + r * prod
+    else:
+        q1, q2 = q
+        out = (1.0 - r) ** 2 * g3.copy()
+        for b in range(4):
+            for y2 in range(2):
+                joint = sum(g3[b * NB + (y1 | (y2 << 1))] for y1 in range(2))
+                for y1 in range(2):
+                    out[b * NB + (y1 | (y2 << 1))] += r * (1 - r) * (q1 if y1 else 1 - q1) * joint
+            for y1 in range(2):
+                joint = sum(g3[b * NB + (y1 | (y2 << 1))] for y2 in range(2))
+                for y2 in range(2):
+                    out[b * NB + (y1 | (y2 << 1))] += r * (1 - r) * (q2 if y2 else 1 - q2) * joint
+            for y1 in range(2):
+                for y2 in range(2):
+                    out[b * NB + (y1 | (y2 << 1))] += r * r * xb[b] * (q1 if y1 else 1 - q1) * (q2 if y2 else 1 - q2)
+    out = np.maximum(out, 0.0)
+    if phase_project:
+        out = project_product(out, kmax)
+    return out / out.sum()
+
+
+def _analytic_product_initial(kmax, mu=MU, u=U, delta=DELTA):
+    """Analytic mutation-selection product initial guess (no iterative map).
+
+    Two-class mutation-selection balance a(1-2p)+s p(1-p)=0 with a=2mu/3 and
+    s=2u*delta supplies the near-boundary initial class frequency p; bases split
+    evenly within classes and neighbour bits are independent Bernoulli(p).
+    """
+    kmax = int(kmax); NB = 1 << kmax
+    a = 2.0 * float(mu) / 3.0; sel = 2.0 * float(u) * float(delta)
+    if sel <= 0.0:
+        p = 0.5
+    else:
+        disc = max(0.0, (2.0 * a + sel) ** 2 - 4.0 * sel * a)
+        q = ((2.0 * a + sel) - math.sqrt(disc)) / (2.0 * sel)
+        p = max(0.0, min(1.0, 1.0 - q))
+    xb = np.array([(1.0 - p) / 2.0, (1.0 - p) / 2.0, p / 2.0, p / 2.0])
+    arr = np.zeros((4, NB))
+    for b in range(4):
         for m in range(NB):
-            blk = g.reshape(4, NB)[:, m]
-            for b in range(4):
-                g2[idx(b, m)] = (1.0 - 4.0 * mu / 3.0) * blk[b] + (mu / 3.0) * blk.sum()
-        # neighbor mutation
-        g3 = np.zeros_like(g)
-        for b in range(4):
-            for mp in range(NB):
-                g3[idx(b, mp)] = sum(g2[idx(b, m)] * Tn[m, mp] for m in range(NB))
-        if kmax == 0 or r <= 0.0:
-            out = g3
-        else:
-            arr = g3.reshape(4, NB); xb = arr.sum(axis=1); q = np.zeros(kmax)
+            pr = xb[b]
             for j in range(kmax):
-                q[j] = sum(arr[:, m].sum() for m in range(NB) if m & (1 << j))
-            if kmax == 1:
-                q1 = q[0]; out = np.zeros(K)
-                for b in range(4):
-                    for m in range(2):
-                        prod = xb[b] * (q1 if (m & 1) else 1.0 - q1)
-                        out[idx(b, m)] = (1.0 - r) * g3[idx(b, m)] + r * prod
-            else:
-                out = (1.0 - r) ** 2 * g3
-                for b in range(4):
-                    for y2 in range(2):
-                        joint = sum(g3[idx(b, y1 | (y2 << 1))] for y1 in range(2))
-                        for y1 in range(2):
-                            out[idx(b, y1 | (y2 << 1))] += r * (1.0 - r) * (q[0] if y1 else 1.0 - q[0]) * joint
-                    for y1 in range(2):
-                        joint = sum(g3[idx(b, y1 | (y2 << 1))] for y2 in range(2))
-                        for y2 in range(2):
-                            out[idx(b, y1 | (y2 << 1))] += r * (1.0 - r) * (q[1] if y2 else 1.0 - q[1]) * joint
-                    for y1 in range(2):
-                        for y2 in range(2):
-                            out[idx(b, y1 | (y2 << 1))] += r * r * xb[b] * (q[0] if y1 else 1.0 - q[0]) * (q[1] if y2 else 1.0 - q[1])
-        if phase_project:
-            out = project(out)
-        if np.max(np.abs(out - f)) < tol:
-            f = out; break
-        f = out
+                pr *= p if (m & (1 << j)) else (1.0 - p)
+            arr[b, m] = pr
+    return arr.reshape(-1)
+
+
+def deterministic_generator_fixed_point(kmax, mu=MU, u=U, delta=DELTA, r=None,
+                                        phase_project=False, weights=None, d=D_DEFAULT):
+    """Solve the exact first-order generator stationary state.
+
+    For phase_project=False solves full L(f)=0 with nonzero default r_eff.
+    For phase_project=True solves the projected marginal dynamics on the product
+    manifold f_prod(x,q)=x_b*prod_j Bern(q_j) by finding x,q where the focal
+    and neighbour marginal components of L(f_prod) vanish; this avoids applying
+    the nonlinear product projection to a drift vector.
+    """
+    from scipy.optimize import root
+    kmax = int(kmax); NB = 1 << kmax; K = 4 * NB
+    if r is None: r = r_effective(D_DEFAULT, R_BP_DEFAULT)
+    r = float(r)
+    if weights is None: weights = coverage_weights(d, kmax)
+    if phase_project:
+        # variables: x0,x1,x2 (x3=1-sum), q_j for j=0..kmax-1
+        init_full = _analytic_product_initial(kmax, mu=mu, u=u, delta=delta)
+        arr0 = init_full.reshape(4, NB)
+        x0 = arr0.sum(axis=1); q0 = np.zeros(kmax)
+        for j in range(kmax):
+            q0[j] = sum(arr0[:, m].sum() for m in range(NB) if m & (1 << j))
+        def reconstruct(z):
+            x = np.zeros(4); x[:3] = z[:3]; x[3] = 1.0 - x[:3].sum()
+            q = np.clip(z[3:], 1e-14, 1 - 1e-14)
+            arr = np.zeros((4, NB))
+            for b in range(4):
+                for m in range(NB):
+                    p = 1.0
+                    for j in range(kmax):
+                        p *= q[j] if (m & (1 << j)) else (1.0 - q[j])
+                    arr[b, m] = x[b] * p
+            return arr.reshape(-1), x, q
+        def marg_fun(z):
+            f, x, q = reconstruct(z)
+            Larr = generator_operator(f, kmax, mu=mu, u=u, delta=delta, r=r,
+                                      weights=weights).reshape(4, NB)
+            dx = Larr.sum(axis=1)
+            dq = np.array([sum(Larr[:, m].sum() for m in range(NB) if m & (1 << j))
+                           for j in range(kmax)])
+            return np.concatenate([dx[:3], dq])
+        z0 = np.concatenate([x0[:3], q0])
+        res = root(marg_fun, z0, method="hybr", options={"xtol": 1e-13})
+        if not res.success:
+            raise RuntimeError(f"product-manifold generator root failed: {res.message}")
+        f, x, q = reconstruct(res.x)
+        if float(np.min(f)) < -1e-12 or float(np.min(x)) < -1e-12:
+            raise RuntimeError(f"negative product stationary probability {np.min(f)},{np.min(x)}")
+        L = generator_operator(f, kmax, mu=mu, u=u, delta=delta, r=r, weights=weights)
+        Larr = L.reshape(4, NB)
+        dx = Larr.sum(axis=1)
+        dq = np.array([sum(Larr[:, m].sum() for m in range(NB) if m & (1 << j)) for j in range(kmax)])
+        marginal_res = float(max(np.max(np.abs(dx)), np.max(np.abs(dq)) if kmax > 0 else 0.0))
+        prod_res = float(np.max(np.abs(f - project_product(f, kmax))))
+        # Check that the full generator has no neighbour drift residual
+        nbr_drift = float(np.max(np.abs(dq))) if kmax > 0 else 0.0
+        residual = marginal_res
+        full_L_residual = float(np.max(np.abs(L)))
+    else:
+        init = _analytic_product_initial(kmax, mu=mu, u=u, delta=delta)
+        def fun(x):
+            f = np.append(x, 1.0 - np.sum(x))
+            L = generator_operator(f, kmax, mu=mu, u=u, delta=delta, r=r, weights=weights)
+            return L[:-1]
+        res = root(fun, init[:-1], method="hybr", options={"xtol": 1e-13})
+        if not res.success:
+            raise RuntimeError(f"generator fixed-point root failed: {res.message}")
+        f = np.append(res.x, 1.0 - np.sum(res.x))
+        if float(np.min(f)) < -1e-12:
+            raise RuntimeError(f"negative stationary probability {np.min(f)}")
+        L = generator_operator(f, kmax, mu=mu, u=u, delta=delta, r=r, weights=weights)
+        residual = float(np.max(np.abs(L)))
+        marginal_res = residual
+        prod_res = float(np.max(np.abs(f - project_product(f, kmax)))) if phase_project else float("nan")
+        nbr_drift = float("nan")
+        full_L_residual = residual
     arr = f.reshape(4, NB)
     xb = arr.sum(axis=1); p = xb[2] + xb[3]
     H = 2 * p * (1 - p); Q = 2 * (xb[0] * xb[1] + xb[2] * xb[3])
     return dict(freqs=f, pi_ch=float(H), pi_co=float(Q), pi_total=float(H + Q),
-                iterations=it + 1)
+                residual=float(residual), marginal_drift_residual=float(marginal_res),
+                product_independence_residual=float(prod_res),
+                full_L_residual=float(full_L_residual), neighbor_drift_residual=float(nbr_drift),
+                min_prob=float(np.min(f)), iterations=int(res.nfev),
+                r_used=r, phase_project=bool(phase_project), weights=np.asarray(weights, float))
 
 
-def deterministic_generator_fixed_point(kmax, mu=MU, u=U, delta=DELTA, r=None,
-                                        phase_project=False):
-    """Solve the exact first-order generator stationary state L(f)=0.
+def phase_metrics_from_freq(freqs, kmax):
+    """Deterministic phase covariance/correlation and marginal diagnostics."""
+    kmax = int(kmax); NB = 1 << kmax
+    arr = np.asarray(freqs, float).reshape(4, NB)
+    xb = arr.sum(axis=1); p = xb[2] + xb[3]
+    q = np.zeros(kmax)
+    for j in range(kmax):
+        q[j] = sum(arr[:, m].sum() for m in range(NB) if m & (1 << j))
+    phcov = 0.0
+    for j in range(kmax):
+        EFy = sum(arr[b, m] for b in range(2, 4) for m in range(NB) if m & (1 << j))
+        phcov += EFy - p * q[j]
+    if kmax > 0: phcov /= kmax
+    EK = EK2 = EFK = 0.0
+    for b in range(4):
+        for m in range(NB):
+            kk = bin(m).count('1'); w = arr[b, m]
+            EK += kk * w; EK2 += kk * kk * w
+            if b >= 2: EFK += kk * w
+    varF = p * (1 - p); varK = EK2 - EK * EK
+    phcor = 0.0
+    if varF > 1e-14 and varK > 1e-14:
+        phcor = max(-1.0, min(1.0, (EFK - p * EK) / math.sqrt(varF * varK)))
+    nbrcor = 0.0
+    if kmax == 2:
+        Eyy = sum(arr[b, 3] for b in range(4))
+        varq = q[0] * (1 - q[0]) * q[1] * (1 - q[1])
+        if varq > 1e-14:
+            nbrcor = max(-1.0, min(1.0, (Eyy - q[0] * q[1]) / math.sqrt(varq)))
+    qmean = float(q.mean()) if kmax > 0 else 0.0
+    return dict(phase_cov=float(phcov), phase_corr=float(phcor), neighbor_corr=float(nbrcor),
+                mean_pS=float(p), mean_qn=float(qmean))
 
-    Recombination defaults to the corrected tract-mixture value at d=1 (never
-    forced to zero for the default model).  For phase_project the generator
-    output is projected to the product manifold, matching the post-generation
-    projection convention.  Returns the root residual and minimum probability.
+
+def deterministic_map_fixed_point(kmax, mu, u, delta, r, weights=None, d=D_DEFAULT,
+                                  phase_project=False):
+    """Solve deterministic one-generation coverage map fixed point (no sampling).
+
+    Uses the exact generator fixed point at the same coverage weights/rates as
+    initial guess, then solves the discrete map fixed point with rate-scaled
+    residuals for numerical stability at small scaled rates.
     """
     from scipy.optimize import root
-    kmax = int(kmax)
-    if r is None:
-        r = r_effective(D_DEFAULT, R_BP_DEFAULT)
-    r = float(r)
-    K = 4 * (1 << kmax)
-    init = _initial_guess_map(kmax, mu=mu, u=u, delta=delta, r=r,
-                              phase_project=phase_project, max_iter=200000)["freqs"]
-    def fun(x):
-        f = np.append(x, 1.0 - np.sum(x))
-        L = generator_operator(f, kmax, mu=mu, u=u, delta=delta, r=r)
-        if phase_project:
-            L = project_product(L, kmax)
-        return L[:-1]
-    res = root(fun, init[:-1], method="hybr", options={"xtol": 1e-13})
-    f = np.append(res.x, 1.0 - np.sum(res.x))
-    if not res.success:
-        raise RuntimeError(f"generator fixed-point root failed: {res.message}")
-    if float(np.min(f)) < -1e-12:
-        raise RuntimeError(f"negative stationary probability {np.min(f)}")
-    L = generator_operator(f, kmax, mu=mu, u=u, delta=delta, r=r)
+    kmax = int(kmax); NB = 1 << kmax
+    if weights is None: weights = coverage_weights(d, kmax)
+    try:
+        dg = deterministic_generator_fixed_point(kmax, mu=mu, u=u, delta=delta, r=r,
+                                                phase_project=phase_project, weights=weights)
+        init_full = dg["freqs"]
+    except Exception:
+        init_full = _analytic_product_initial(kmax, mu=mu, u=u, delta=delta)
+    rscale = max(abs(float(mu)), abs(float(u)), abs(float(r)), 1e-300)
     if phase_project:
-        L = project_product(L, kmax)
-    residual = float(np.max(np.abs(L)))
-    arr = f.reshape(4, 1 << kmax)
-    xb = arr.sum(axis=1); p = xb[2] + xb[3]
+        arr0 = init_full.reshape(4, NB); x0 = arr0.sum(axis=1); q0 = np.zeros(kmax)
+        for j in range(kmax):
+            q0[j] = sum(arr0[:, m].sum() for m in range(NB) if m & (1 << j))
+        def reconstruct(z):
+            x = np.zeros(4); x[:3] = z[:3]; x[3] = 1 - x[:3].sum()
+            q = np.clip(z[3:], 1e-14, 1 - 1e-14)
+            arr = np.zeros((4, NB))
+            for b in range(4):
+                for m in range(NB):
+                    p = 1.0
+                    for j in range(kmax):
+                        p *= q[j] if (m & (1 << j)) else (1 - q[j])
+                    arr[b, m] = x[b] * p
+            return arr.reshape(-1)
+        def fun(z):
+            f = reconstruct(z)
+            out = map_step_cov(f, kmax, mu=mu, u=u, delta=delta, r=r, weights=weights, phase_project=True)
+            arr = out.reshape(4, NB); x = arr.sum(axis=1)
+            q = np.array([sum(arr[:, m].sum() for m in range(NB) if m & (1 << j)) for j in range(kmax)])
+            f0 = reconstruct(z); arrf = f0.reshape(4, NB); xf = arrf.sum(axis=1)
+            return (np.concatenate([x[:3] - xf[:3], q - z[3:]]) / rscale)
+        res = root(fun, np.concatenate([x0[:3], q0]), method="hybr", options={"xtol": 1e-12, "maxfev": 5000})
+        f = reconstruct(res.x)
+    else:
+        def fun(x):
+            f = np.append(x, 1 - np.sum(x))
+            out = map_step_cov(f, kmax, mu=mu, u=u, delta=delta, r=r, weights=weights)
+            return (out[:-1] - f[:-1]) / rscale
+        res = root(fun, init_full[:-1], method="hybr", options={"xtol": 1e-12, "maxfev": 5000})
+        f = np.append(res.x, 1 - np.sum(res.x))
+        out_try = map_step_cov(f, kmax, mu=mu, u=u, delta=delta, r=r, weights=weights)
+        if (not res.success) or float(np.max(np.abs(out_try - f))) > 1e-10 or float(np.min(f)) < -1e-10:
+            from scipy.optimize import least_squares
+            def resid_ls(x):
+                ff = np.append(x, 1 - np.sum(x))
+                oo = map_step_cov(ff, kmax, mu=mu, u=u, delta=delta, r=r, weights=weights)
+                return (oo[:-1] - ff[:-1]) / rscale
+            ls = least_squares(resid_ls, init_full[:-1], xtol=1e-14, ftol=1e-14,
+                               gtol=1e-14, max_nfev=5000)
+            f = np.append(ls.x, 1 - np.sum(ls.x))
+            if not ls.success:
+                raise RuntimeError(f"deterministic map least_squares failed: {ls.message}")
+    f = project_product(f, kmax) if phase_project else f
+    out = map_step_cov(f, kmax, mu=mu, u=u, delta=delta, r=r, weights=weights, phase_project=phase_project)
+    arr = f.reshape(4, NB); xb = arr.sum(axis=1); p = xb[2] + xb[3]
     H = 2 * p * (1 - p); Q = 2 * (xb[0] * xb[1] + xb[2] * xb[3])
     return dict(freqs=f, pi_ch=float(H), pi_co=float(Q), pi_total=float(H + Q),
-                residual=residual, min_prob=float(np.min(f)), iterations=int(res.nfev),
-                r_used=r, phase_project=bool(phase_project))
+                residual=float(np.max(np.abs(out - f))), success=bool(res.success),
+                iterations=int(res.nfev))

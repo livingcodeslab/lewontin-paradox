@@ -28,8 +28,10 @@ SC_FLAGS = {
 }
 COLS = ["mean_total", "mean_H", "mean_Q", "mean_mismatch", "mean_absD", "mean_D2",
         "mean_phase_cov", "mean_phase_corr", "mean_neighbor_corr", "mean_qn", "mean_pS",
+        "mean_phase_cov2", "mean_phase_corr2",
         "se_total", "se_H", "se_Q", "se_mismatch", "se_absD", "se_D2",
-        "se_phase_cov", "se_phase_corr", "se_neighbor_corr", "se_qn", "se_pS"]
+        "se_phase_cov", "se_phase_corr", "se_neighbor_corr", "se_qn", "se_pS",
+        "se_phase_cov2", "se_phase_corr2"]
 
 
 def splitmix64(x):
@@ -67,6 +69,7 @@ def params_for_scenario(Nc, scenario, d=m.D_DEFAULT, r_bp=m.R_BP_DEFAULT):
         p["r_eff"] = float(r_fixed)
         p["r_sim"] = float(r_fixed)
         p["r_mode"] = "max_physical_0.5_compressed_M"
+    p["coverage_weights"] = m.coverage_weights(d, kmax)
     return p
 
 
@@ -79,14 +82,17 @@ def run_job(args):
     else:
         delta_run = float(delta)
     env = os.environ.copy(); env["OMP_NUM_THREADS"] = str(int(threads))
+    w0, wL, wR, wB = p["coverage_weights"]
     cmd = [str(binp), str(kmax), str(proj), str(p["M_sim"]), repr(p["mu_sim"]), repr(p["u_sim"]),
-           repr(delta_run), repr(p["r_sim"]), str(R), repr(p["Tgen"]), str(seed), "0.2", "1", "1"]
+           repr(delta_run), repr(p["r_sim"]), str(R), repr(p["Tgen"]), str(seed), "0.2", "1", "1",
+           repr(w0), repr(wL), repr(wR), repr(wB)]
     out = subprocess.check_output(cmd, env=env, text=True).strip().splitlines()
     vals = [float(x) for x in out[0].split()]
     assert len(vals) == len(COLS), (len(vals), len(COLS), out[0])
     row = dict(scenario=scenario, Nc=p["Nc"], M_actual=p["M_actual"], M_sim=p["M_sim"],
                mu_sim=p["mu_sim"], u_sim=p["u_sim"], delta=delta_run, r_eff=p["r_eff"],
-               r_sim=p["r_sim"], r_mode=p["r_mode"], Tgen=p["Tgen"], d_bp=d, r_bp=r_bp, replicates=R)
+               r_sim=p["r_sim"], r_mode=p["r_mode"], Tgen=p["Tgen"], d_bp=d, r_bp=r_bp,
+               w0=w0, wL=wL, wR=wR, wB=wB, replicates=R)
     row.update(dict(zip(COLS, vals)))
     raw = []
     for line in out[1:]:

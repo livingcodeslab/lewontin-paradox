@@ -11,12 +11,16 @@ from simulate import ensure_bin, params_for, params_for_scenario, SCENARIOS, SC_
 OUT = Path(__file__).resolve().parent
 
 
-def run_one(Nc, scenario, R, Tgen, M_sim, mu_sim, u_sim, r_sim, seed, threads, d=m.D_DEFAULT, r_bp=m.R_BP_DEFAULT):
+def run_one(Nc, scenario, R, Tgen, M_sim, mu_sim, u_sim, r_sim, seed, threads, d=m.D_DEFAULT,
+            r_bp=m.R_BP_DEFAULT, weights=None):
     kmax, proj, delta, _, _ = SC_FLAGS[scenario]
     if scenario in ("neutral", "neutral_linkage_off"): delta = 0.0
+    if weights is None: weights = m.coverage_weights(d, kmax)
+    w0, wL, wR, wB = weights
     env = os.environ.copy(); env["OMP_NUM_THREADS"] = str(int(threads))
     cmd = [str(ensure_bin()), str(kmax), str(proj), str(int(M_sim)), repr(mu_sim), repr(u_sim),
-           repr(delta), repr(r_sim), str(R), repr(Tgen), str(seed), "0.2", "1"]
+           repr(delta), repr(r_sim), str(R), repr(Tgen), str(seed), "0.2", "1", "0",
+           repr(w0), repr(wL), repr(wR), repr(wB)]
     out = subprocess.check_output(cmd, env=env, text=True).strip().split()
     vals = [float(x) for x in out]
     return dict(zip(COLS, vals))
@@ -42,7 +46,8 @@ def main():
             seed = splitmix64(8000001 + 7919 * tag); tag += 1
             jobs.append(dict(kind="conv", Nc=Nc, scenario=sc, M_sim=M2, mu=p["mu_sim"] * p["M_sim"] / M2,
                              u=p["u_sim"] * p["M_sim"] / M2, r=p["r_sim"] * p["M_sim"] / M2,
-                             Tgen=p["Tgen"] * M2 / p["M_sim"], seed=seed, d=p["d"], r_bp=p["r_bp"]))
+                             Tgen=p["Tgen"] * M2 / p["M_sim"], seed=seed, d=p["d"], r_bp=p["r_bp"],
+                             weights=p["coverage_weights"]))
     # ---------------- duration validation ----------------
     duration_scenarios = ["unlinked_biased", "single_neighbor", "multi_site", "phase_independent", "linkage_off"]
     for sc in duration_scenarios:
@@ -51,19 +56,21 @@ def main():
             seed = splitmix64(9000001 + 7919 * tag); tag += 1
             jobs.append(dict(kind="duration", Nc=1e9, scenario=sc, M_sim=p["M_sim"], mu=p["mu_sim"],
                              u=p["u_sim"], r=p["r_sim"], Tgen=p["Tgen"] * mult, seed=seed,
-                             d=p["d"], r_bp=p["r_bp"], duration=mult))
+                             d=p["d"], r_bp=p["r_bp"], duration=mult,
+                             weights=p["coverage_weights"]))
     # ---------------- recombination sensitivity ----------------
     for d in [1.0, 20.0, 2000.0]:
-        p = params_for(1e9, d=d)
         for sc in ["multi_site", "phase_independent"]:
+            p = params_for_scenario(1e9, sc, d=d)
             seed = splitmix64(11000001 + 7919 * tag); tag += 1
             jobs.append(dict(kind="recomb", Nc=1e9, scenario=sc, M_sim=p["M_sim"], mu=p["mu_sim"],
                              u=p["u_sim"], r=p["r_sim"], r_eff=p["r_eff"], r_sim=p["r_sim"],
-                             Tgen=p["Tgen"], seed=seed, d=d, r_bp=p["r_bp"]))
+                             Tgen=p["Tgen"], seed=seed, d=d, r_bp=p["r_bp"],
+                             weights=p["coverage_weights"]))
 
     def do(j):
         res = run_one(j["Nc"], j["scenario"], args.replicates, j["Tgen"], j["M_sim"], j["mu"], j["u"], j["r"],
-                      j["seed"], args.threads, j["d"], j["r_bp"])
+                      j["seed"], args.threads, j["d"], j["r_bp"], j.get("weights"))
         row = dict(j, **res)
         row["d_bp"] = j["d"]
         return row
