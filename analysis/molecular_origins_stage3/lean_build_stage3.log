@@ -1,4 +1,4 @@
-⚠ [1010/1087] Replayed LewontinParadox.Heterozygosity
+⚠ [1007/1087] Replayed LewontinParadox.Heterozygosity
 warning: src/LewontinParadox/Heterozygosity.lean:36:29: Variable name `h0` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
@@ -9,31 +9,31 @@ warning: src/LewontinParadox/Heterozygosity.lean:36:42: Variable name `h1` is no
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1011/1087] Replayed LewontinParadox.ObservableFraction
+⚠ [1008/1087] Replayed LewontinParadox.ObservableFraction
 warning: src/LewontinParadox/ObservableFraction.lean:63:32: Variable name `h0` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1012/1087] Replayed LewontinParadox.Transmission
+⚠ [1009/1087] Replayed LewontinParadox.Transmission
 warning: src/LewontinParadox/Transmission.lean:91:40: Variable name `p` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1014/1087] Replayed LewontinParadox.Coalescent
+⚠ [1011/1087] Replayed LewontinParadox.Coalescent
 warning: src/LewontinParadox/Coalescent.lean:67:36: Variable name `c` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1928/1958] Replayed LewontinParadox.GenomeMix
+⚠ [1929/1958] Replayed LewontinParadox.GenomeMix
 warning: src/LewontinParadox/GenomeMix.lean:91:45: Variable name `Nₑ` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1932/1958] Replayed LewontinParadox.WrightFisherMoments
+⚠ [1933/1958] Replayed LewontinParadox.WrightFisherMoments
 warning: src/LewontinParadox/WrightFisherMoments.lean:81:17: Variable name `hw1` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
@@ -109,7 +109,7 @@ warning: src/LewontinParadox/StationaryMean.lean:260:29: Variable name `hP1` is 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [2101/2123] Replayed LewontinParadox.TractKernel
+⚠ [2104/2123] Replayed LewontinParadox.TractKernel
 warning: src/LewontinParadox/TractKernel.lean:71:45: Variable name `hd` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
@@ -127,7 +127,7 @@ Hint: Omit it from the simp argument list.
   simp ̵[̵F̵i̵n̵.̵s̵u̵m̵_̵u̵n̵i̵v̵_̵o̵n̵e̵]̵
 
 Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
-⚠ [2102/2123] Replayed LewontinParadox.TractChoice
+⚠ [2105/2123] Replayed LewontinParadox.TractChoice
 warning: src/LewontinParadox/TractChoice.lean:131:22: Variable name `i` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
@@ -150,7 +150,7 @@ warning: src/LewontinParadox/TractChoice.lean:230:40: Variable name `h` is not e
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [2103/2123] Replayed LewontinParadox.LineageConcentration
+⚠ [2106/2123] Replayed LewontinParadox.LineageConcentration
 warning: src/LewontinParadox/LineageConcentration.lean:112:48: Variable name `hB` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
@@ -199,5 +199,5 @@ The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
 ✔ [2121/2123] Built LewontinParadox.Stage3LinkageElasticity (13s)
-✔ [2122/2123] Built LewontinParadox (17s)
+✔ [2122/2123] Built LewontinParadox (13s)
 Build completed successfully (2123 jobs).

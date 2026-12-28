@@ -3,14 +3,16 @@
   "run": "d-20261227T124609-d028f4ff",
   "base_commit": "b4889f3",
   "model": {
-    "focal_site": "four-nucleotide focal site; class factor (1-pi_ch) from Stage 2 exact conditional-Dirichlet law, conditional GC-conserving identity factor modeled as neutral two-state marker linked to one neighbor",
-    "neighbor": "one W/S polymorphism with symmetric class mutation a=2*mu/3 and genic copying bias s_eff=2*u*delta*F(pi_ch) from Stage 2 (F applied once; K(d) not multiplied into s_eff)",
-    "focal_identity": "neutral two-state marker mutation nu=mu/3; exact focal balance Q_id*(1/M+4*nu)=2*nu+2*s_eff*C_link with C_link=E[(1-2q)D]",
+    "joint_haplotypes": "8 haplotypes (b,y): focal base b in {A,T,G,C}, neighbor class y in {W,S}",
+    "mutation": "focal symmetric Jukes-Cantor mu/3 to each other base (class flip a=2mu/3, within-class nu=mu/3); neighbor symmetric class flip a=2mu/3",
+    "copying": "additive genic class selection s_eff at both W/S indicators: drift s_eff p_h[(I_c(b)-p_f)+(I_y(y)-p_y)]; no direct within-class preference; matched discrete map linear genic selection",
     "tract_kernel": "K(d)=sum_i w_i exp(-q_i d), w_i=f_i*m_i/sum f*m, q_i=-log(1-1/m_i), corrected Stage 1 mixture f=(0.99475,0.00525), m=(16.9,724.7) bp",
-    "recombination": "r_phys(d)=min(1/2, 1-(1-r_bp)^d); r_eff(d)=min(1/2, 1-(1-r_phys)*(1-u*(1-K(d)))); r_bp default 1e-8 per bp exploratory typical vertebrate rate",
-    "background_selection_closure": "B=exp[-a/(s_eff+r_eff)] for s_eff>0 else 1; M_eff=B*M; Q_id=B*beta/(2*B*beta+1), beta=2*M*mu/3; pi_co=(1-pi_ch)*Q_id",
-    "stage2_connection": "at B=1 the linked formula reduces exactly to Stage 2 unlinked conditional-Dirichlet pi_co; Stage 2 association bounds are not reused; s_eff=0 gives B=1 and neutral recovery; r_eff->1/2 gives linkage-off recovery",
-    "scope": "controlled two-level linked approximation for one selected neighbor; BGS closure assumes s_eff>>a and weak/diffuse selection; not an exact full 8-haplotype linked generator and not a bound for arbitrary linkage/context mechanisms"
+    "recombination": "r_phys(d)=min(1/2, 1-(1-r_bp)^d); r_eff(d)=min(1/2, 1-(1-r_phys)*(1-u*(1-K(d)))); r_bp default 1e-8 per bp exploratory; reassortment p_h -> (1-r_eff)p_h + r_eff p_b p_y",
+    "identity_balance": "Q_id*(1/M+4*nu)=2*nu+2*s_eff*C_link with C_link=E[(1-2q)D]; covariance bound |C_link|<=Q_id/2 verified",
+    "finite_N_linkage_closure": "g(Ms)= (Ms)^2/(8+(Ms)^2); B_N=exp[-(a/(s_eff+r_eff))*g(Ms)] for s_eff>0 else 1; M_eff=B_N*M; H=pi_ch(M_eff,s_eff), beta_eff=2*M_eff*mu/3, Q_id=beta_eff/(2*beta_eff+1), pi_co=(1-H)*Q_id",
+    "stage2_connection": "B_N=1 and s_eff>0 recovers Stage 2 unlinked conditional-Dirichlet exactly; s_eff=0 gives neutral recovery; r_eff->1/2 gives B_N->1 within checked tolerance; Stage 2 association bounds are not reused",
+    "no_double_counting": "F(pi_ch) evaluated once enters s_eff only; K(d) enters r_eff only; no second saturation/coverage factor",
+    "scope": "controlled joint closure for one selected neighbor, additive marginal copying and symmetric mutation; not an exact full 8-haplotype diffusion; mechanisms changing the generator are out of scope"
   },
   "calibration": {
     "mu": 4.608702686559481e-09,
@@ -23,13 +25,26 @@
     "tract_means_bp": [16.9, 724.7],
     "r_bp_default": 1e-08,
     "d_default_bp": 1.0,
-    "r_bp_note": "exploratory typical vertebrate rate; sensitivity swept from 0 to 1e-5; tract,u,delta,mu are Stage 1-2 documented proxies"
+    "r_bp_note": "exploratory typical vertebrate rate; sensitivity swept 0 to 1e-5; tract, u, delta, mu are Stage 1-2 documented proxies"
   },
   "mapping": {"Ne_over_Nc": 0.1, "M_over_Nc": 0.2, "Nc_grid": {"min": 100.0, "max": 1e13, "n": 45}},
   "scenarios": ["neutral", "unlinked_direct", "unlinked_saturating", "linked_direct", "linked_saturating"],
   "benchmarks": {"pi_total_max": 0.01643, "beta_total_range": [0.0, 0.1], "note": "diagnostic, not empirical confidence bounds"},
-  "suppression_budget": "required B for level from inversion of Q_id=B*beta/(2B*beta+1); required B for simultaneous level+elasticity by scanning constant B and analytic beta_total",
-  "independent_checks": ["neutral/unlinked exact recovery", "linkage-off recovery", "independent scipy/mpmath Kummer + mpmath Bessel evaluator + 7-point derivative", "exact covariance recursion", "exact finite-M 4-haplotype WF chain with matched genic selection map", "high-M limits", "required-B inversion and constant-B sweep"],
-  "lean": {"module": "lean/src/LewontinParadox/Stage3LinkageElasticity.lean", "theorems": ["log_scale_cancels", "constant_linkage_scale_invariance", "level_ceiling_infeasible"], "local_build": "lake build passed 2123 jobs", "fresh_build_attempt": "timed out after 240s compiling Mathlib from source"},
+  "suppression_budget": "continuous brentq level-only roots; full nonlinear B trajectory on dense log-B grid with continuous bracket refinement; constant-B sweep; structural no-simultaneous finding",
+  "independent_checks": [
+    "independent scipy/mpmath Kummer + mpmath Bessel pointwise evaluator (max err 5.13e-13)",
+    "independent 6-point elasticity (max err 3.48e-12)",
+    "exact covariance balance and probability bound (max |C|/(Q/2)=1.86e-4)",
+    "exact finite-M 8-haplotype WF chains at matched genic selection conventions",
+    "neutral/unlinked/linkage-off/high-M recoveries",
+    "no-double-counting and continuous level-root assertions",
+    "structural zero-simultaneous assertions"
+  ],
+  "lean": {
+    "module": "lean/src/LewontinParadox/Stage3LinkageElasticity.lean",
+    "theorems": ["elasticity_level_relation", "level_mono", "elasticity_antitone", "level_le_threshold_iff", "low_level_forces_high_elasticity", "level_ceiling_infeasible"],
+    "local_build": "lake build passed 2123 jobs",
+    "fresh_build_attempt": "fresh non-cached copy of lean/ timed out after 240s compiling Mathlib from source (recorded with log/exit code)"
+  },
   "figures": ["analysis/molecular_origins_stage3/figures/fig_stage3_diversity_suppression.pdf", "analysis/molecular_origins_stage3/figures/fig_stage3_budget_linkage.pdf"]
 }

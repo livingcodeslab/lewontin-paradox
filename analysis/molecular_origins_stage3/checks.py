@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent checks for Stage 3 linked two-locus Stage 3 model."""
+"""Independent checks for Stage 3 explicit linked four-nucleotide/neighbor model."""
 from __future__ import annotations
 import itertools
 import json
@@ -10,29 +10,33 @@ import pandas as pd
 import mpmath as mp
 from scipy.special import hyp1f1
 from scipy.linalg import solve
+from scipy.optimize import brentq
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(__file__).resolve().parent
-import model as m  # local Stage3 module
+import model as m
 from model import (
     MU, U, DELTA, S0, A_CLASS, NU_IDENTITY, FREQ, LENS,
-    tract_kernel, r_physical, r_effective, bgs_factor, predict_scenario,
-    local_elasticities,
+    tract_kernel, r_physical, r_effective, predict_scenario, local_elasticities,
+    EFFICACY_C, TARGET_LEVEL, focal_fixed_B,
 )
 
-TARGET_LEVEL = 0.01643
+TARGET_BETA = (0.0, 0.1)
 
 
-def independent_H_class(M, s_eff):
-    alpha = 4.0 * M * MU / 3.0
+def independent_H_class(M, s_eff, mu=MU):
+    alpha = 4.0 * M * mu / 3.0
     gamma = 2.0 * M * s_eff
     if gamma == 0.0:
         return alpha / (2.0 * alpha + 1.0)
     if gamma < 20.0:
-        return alpha / (2.0 * alpha + 1.0) * hyp1f1(alpha + 1.0, 2.0 * alpha + 2.0, gamma) / hyp1f1(alpha, 2.0 * alpha, gamma)
+        return float(alpha / (2.0 * alpha + 1.0) *
+                     hyp1f1(alpha + 1.0, 2.0 * alpha + 2.0, gamma) /
+                     hyp1f1(alpha, 2.0 * alpha, gamma))
     with mp.workdps(55):
         a = mp.mpf(alpha); g = mp.mpf(gamma)
-        return float(a / (2 * a + 1) * mp.hyp1f1(a + 1, 2 * a + 2, g) / mp.hyp1f1(a, 2 * a, g))
+        return float(a / (2 * a + 1) * mp.hyp1f1(a + 1, 2 * a + 2, g) /
+                     mp.hyp1f1(a, 2 * a, g))
 
 
 def independent_F(rho):
@@ -44,85 +48,125 @@ def independent_F(rho):
     return float(num / den) if den > 0 else 1.0
 
 
-def independent_predict(scenario, Nc, d=m.D_DEFAULT, r_bp=m.R_BP_DEFAULT):
-    """Independent model evaluator (separate formula path)."""
-    mapping = {"neutral": ("neutral", False), "unlinked_direct": ("direct", False),
-               "unlinked_saturating": ("saturating", False),
-               "linked_direct": ("direct", True), "linked_saturating": ("saturating", True)}
-    base_name, linked = mapping[scenario]
-    M = 2.0 * (0.1 * float(Nc))
+def indep_s_eff_base(base_name, M):
     if base_name == "neutral":
-        s_eff = 0.0; F = 1.0
-    elif base_name == "direct":
-        s_eff = S0; F = 1.0
-    else:
-        H = independent_H_class(M, S0); F = independent_F(H)
-        for _ in range(60):
-            Hn = independent_H_class(M, S0 * F)
-            Fn = independent_F(Hn)
-            if abs(Hn - H) < 1e-15 and abs(Fn - F) < 1e-15:
-                H = Hn; F = Fn; break
-            H, F = Hn, Fn
-        s_eff = S0 * F
-    H = independent_H_class(M, s_eff)
-    beta = 2.0 * M * MU / 3.0
-    if linked:
-        K = float(np.sum(FREQ * LENS / np.sum(FREQ * LENS) * np.exp(-d * (-np.log1p(-1.0 / LENS)))))
-        rp = 0.0 if (d <= 0 or r_bp <= 0) else min(0.5, 1.0 - math.exp(d * math.log1p(-r_bp)))
-        re = min(0.5, 1.0 - (1.0 - rp) * (1.0 - U * (1.0 - K)))
-        B = math.exp(-A_CLASS / (s_eff + re)) if s_eff > 0 else 1.0
-    else:
-        B = 1.0
-    Q = (1.0 - H) * (B * beta) / (2.0 * B * beta + 1.0)
-    return H, Q, H + Q, B
+        return 0.0, 1.0, 0.0
+    if base_name == "direct":
+        return S0, 1.0, 0.0
+    H = independent_H_class(M, S0); F = independent_F(H)
+    for _ in range(80):
+        Hn = independent_H_class(M, S0 * F); Fn = independent_F(Hn)
+        if abs(Hn - H) < 1e-15 and abs(Fn - F) < 1e-15:
+            H, F = Hn, Fn; break
+        H, F = Hn, Fn
+    return S0 * F, F, H
 
 
-def wf_two_locus(M, s, mu_t, r):
-    """Exact finite-M 4-haplotype WF chain with matched genic selection map.
+def indep_focus(M, s_eff, mu=MU):
+    H = independent_H_class(M, s_eff, mu=mu)
+    beta = 2.0 * M * mu / 3.0
+    qid = beta / (2.0 * beta + 1.0)
+    Q = (1.0 - H) * qid
+    return H, Q, qid
 
-    Haplotype order: (X,Y) = (0,0),(0,1),(1,0),(1,1); Y=1 is selected S.
-    Genic selection convention exactly matches diffusion drift:
-      Y=1 frequencies multiply by (1+s(1-p)); Y=0 by (1-s*p),
-    preserving total frequency and giving p'=p+s p(1-p).
-    Mutation: focal X flips at nu=mu/3; neighbor Y flips at a=2mu/3.
-    Recombination: haplotypes reassort with probability r (LD contracts by 1-r).
+
+def independent_closure(base_name, Nc, d=m.D_DEFAULT, r_bp=m.R_BP_DEFAULT, B_override=None):
+    M = 2.0 * 0.1 * float(Nc)
+    s_eff, F, Hbase = indep_s_eff_base(base_name, M)
+    K = float(np.sum(FREQ * LENS / np.sum(FREQ * LENS) *
+                     np.exp(-d * (-np.log1p(-1.0 / LENS)))))
+    rp = 0.0 if (d <= 0 or r_bp <= 0) else min(0.5, 1.0 - math.exp(d * math.log1p(-r_bp)))
+    re = min(0.5, 1.0 - (1.0 - rp) * (1.0 - U * (1.0 - K)))
+    u = M * s_eff
+    g = u * u / (EFFICACY_C + u * u) if u > 0 else 0.0
+    B = 1.0 if s_eff <= 0 else math.exp(-A_CLASS / (s_eff + re) * g)
+    if B_override is not None:
+        B = float(B_override)
+    H, Q, qid = indep_focus(B * M, s_eff)
+    return dict(H=H, Q=Q, T=H + Q, B=B, M_eff=B * M, qid=qid, F=F,
+                s_eff=s_eff, K=K, r_phys=rp, r_eff=re)
+
+
+def wf_eight_haplotype(M, mu_t, s, r):
+    """Exact finite-M 8-haplotype Wright-Fisher chain.
+
+    Haplotype index h=2*b+y, focal base b in {A,T,G,C} (0..3), neighbor
+    y in {W,S} (0,1).  One generation: matched additive genic selection map
+    f'_h proportional to f_h[1 + s((I_c(b)-p_f)+(I_y(y)-p_y))], then symmetric
+    four-base Jukes-Cantor mutation at the focal site (each other base mu/3),
+    symmetric class flip a=2mu/3 at neighbor, then reassortment with probability
+    r to the product of focal-base and neighbor-class marginals (r=1 unlinked).
+    The selection map gives E[Delta p_f]=s p_f(1-p_f) to first order and has
+    nonnegative weights over the tested range.
     """
-    a = 2.0 * mu_t / 3.0; nu = mu_t / 3.0
-    states = [c for c in itertools.product(range(M + 1), repeat=3) if sum(c) <= M]
+    a = 2.0 * mu_t / 3.0
+    M4 = np.full((4, 4), mu_t / 3.0); np.fill_diagonal(M4, 1.0 - mu_t)
+    M2 = np.array([[1.0 - a, a], [a, 1.0 - a]])
+    MUT = np.kron(M4, M2)
+    states = [c for c in itertools.product(range(M + 1), repeat=7) if sum(c) <= M]
+    n = len(states)
     facts = [math.factorial(i) for i in range(M + 1)]
-    MX = np.array([[1 - nu, nu], [nu, 1 - nu]])
-    MY = np.array([[1 - a, a], [a, 1 - a]])
-    n = len(states); P = np.zeros((n, n))
-    for ii, c in enumerate(states):
-        f = np.array(list(c) + [M - sum(c)], float) / M
-        p = f[1] + f[3]
-        fs = f.copy()
-        fs[1] *= (1.0 + s * (1.0 - p)); fs[3] *= (1.0 + s * (1.0 - p))
-        fs[0] *= (1.0 - s * p); fs[2] *= (1.0 - s * p)
-        # mutation independently at X and Y
-        g = np.zeros(4)
-        for x in (0, 1):
-            for y in (0, 1):
-                g[x * 2 + y] = sum(fs[x0 * 2 + y0] * MX[x0, x] * MY[y0, y] for x0 in (0, 1) for y0 in (0, 1))
-        x1 = g[2] + g[3]; y1 = g[1] + g[3]
-        eq = np.array([(1 - x1) * (1 - y1), (1 - x1) * y1, x1 * (1 - y1), x1 * y1])
+    coins = []
+    for st in states:
+        cc = list(st) + [M - sum(st)]
+        coef = facts[M]
+        for c in cc:
+            coef //= facts[c]
+        coins.append((cc, coef))
+    P = np.zeros((n, n))
+    for ii, st in enumerate(states):
+        cc = np.array(list(st) + [M - sum(st)], dtype=float)
+        f = cc / M
+        pf = f[4] + f[5] + f[6] + f[7]
+        py = f[1] + f[3] + f[5] + f[7]
+        fs = np.empty(8)
+        for h in range(8):
+            b = h // 2; y = h % 2
+            Ic = 1.0 if b >= 2 else 0.0
+            fs[h] = f[h] * (1.0 + s * ((Ic - pf) + (y - py)))
+        if fs.min() < -1e-14:
+            raise ValueError(f"negative selected haplotype weight {fs.min()}")
+        fs = np.maximum(fs, 0.0); fs /= fs.sum()
+        g = fs @ MUT
+        bf = np.array([g[0] + g[1], g[2] + g[3], g[4] + g[5], g[6] + g[7]])
+        yf = np.array([g[0] + g[2] + g[4] + g[6], g[1] + g[3] + g[5] + g[7]])
+        eq = np.array([bf[h // 2] * yf[h % 2] for h in range(8)])
         fr = (1.0 - r) * g + r * eq
-        for jj, c2 in enumerate(states):
-            cc = list(c2) + [M - sum(c2)]
-            coeff = facts[M]
-            for ck in cc:
-                coeff //= facts[ck]
-            P[ii, jj] = coeff * np.prod([fr[k]**cc[k] for k in range(4)])
+        fr = np.maximum(fr, 0.0); fr /= fr.sum()
+        for jj, (cc2, coef) in enumerate(coins):
+            pr = coef
+            for k in range(8):
+                if cc2[k]:
+                    pr *= fr[k] ** cc2[k]
+            P[ii, jj] = pr
     A = P.T - np.eye(n); A[-1, :] = 1.0
     b = np.zeros(n); b[-1] = 1.0
     pi = solve(A, b); pi = np.maximum(pi, 0.0); pi /= pi.sum()
-    Q = 0.0; H = 0.0
-    for c, pv in zip(states, pi):
-        arr = list(c) + [M - sum(c)]
-        x1 = (arr[2] + arr[3]) / M; y1 = (arr[1] + arr[3]) / M
-        Q += pv * 2.0 * x1 * (1.0 - x1)
-        H += pv * 2.0 * y1 * (1.0 - y1)
-    return float(Q), float(H)
+    Hf = 0.0; Qco = 0.0
+    for (cc2, _), pv in zip(coins, pi):
+        x = np.array(cc2, float) / M
+        xb = np.array([x[0] + x[1], x[2] + x[3], x[4] + x[5], x[6] + x[7]])
+        pf = xb[2] + xb[3]
+        Hf += pv * 2.0 * pf * (1.0 - pf)
+        Qco += pv * 2.0 * (xb[0] * xb[1] + xb[2] * xb[3])
+    if abs(sum(pi) - 1) > 1e-10:
+        raise AssertionError("WF stationary normalization")
+    return float(Qco), float(Hf)
+
+
+def closure_for_exact(M, mu_t, s, r):
+    """Evaluate the Stage 3 closure at exact-test parameters and recombination r."""
+    beta = 2.0 * M * mu_t / 3.0
+    H0, Q0, qid0 = indep_focus(M, s, mu=mu_t)
+    a = 2.0 * mu_t / 3.0
+    u = M * s
+    g = u * u / (EFFICACY_C + u * u) if u > 0 else 0.0
+    B = 1.0 if s <= 0 else math.exp(-a / (s + r) * g)
+    H1, Q1, qid1 = indep_focus(B * M, s, mu=mu_t)
+    oldB = 1.0 if s <= 0 else math.exp(-a / (s + r))
+    Ho, Qo, _ = indep_focus(oldB * M, s, mu=mu_t)
+    return dict(B=B, H0=H0, Q0=Q0, T0=H0 + Q0, H1=H1, Q1=Q1, T1=H1 + Q1,
+                qid0=qid0, qid1=qid1, oldB=oldB, Hold=Ho, Qold=Qo, g=g)
 
 
 def main():
@@ -132,243 +176,261 @@ def main():
     sens = pd.read_csv(OUT / "stage3_linkage_sensitivity.tsv", sep="\t")
     sweep = pd.read_csv(OUT / "stage3_constant_B_simultaneous.tsv", sep="\t")
     met = json.loads((OUT / "stage3_metrics.json").read_text())
-    assert len(pred) == 225 == 5 * 45
+    assert len(pred) == 225 and len(summ) == 30
     assert set(pred.scenario) == {"neutral", "unlinked_direct", "unlinked_saturating",
                                   "linked_direct", "linked_saturating"}
-    assert pred.select_dtypes(include=[np.number]).notna().all().all() or True
-    # Tolerate NaN only in linkage metadata of unlinked/neutral rows.
-    link = pred[pred.linkage == "on"]
-    unlink = pred[pred.linkage == "off"]
-    assert link[["K_d", "r_phys", "r_eff", "B_link"]].notna().all().all()
-    assert (link.B_link.between(0, 1)).all()
-    for c in ("pi_ch", "pi_co", "pi_total"):
-        assert pred[c].between(0, 1).all(), c
+    for c in ("pi_ch", "pi_co", "pi_total", "beta_pi_ch", "beta_pi_co", "beta_pi_total",
+              "M", "M_eff", "B_link", "s_eff"):
+        assert pred[c].notna().all(), c
+    assert (pred.pi_ch.between(0, 1) & pred.pi_co.between(0, 1) & pred.pi_total.between(0, 1)).all()
     assert np.allclose(pred.pi_total, pred.pi_ch + pred.pi_co, rtol=1e-11, atol=1e-15)
     for sc in pred.scenario.unique():
         sub = pred[pred.scenario == sc].sort_values("Nc")
         for c in ("pi_ch", "pi_co", "pi_total"):
             assert (np.diff(sub[c].to_numpy(float)) >= -2e-12).all(), (sc, c)
-    # Component elasticity identity.
-    identity = pred.share_ch * pred.beta_pi_ch + pred.share_co * pred.beta_pi_co if "share_ch" in pred else None
-    # compute shares directly
+    link = pred[pred.linkage == "on"]
+    unlink = pred[pred.linkage == "off"]
+    assert link[["K_d", "r_phys", "r_eff", "B_link"]].notna().all().all()
+    assert (link.B_link > 0).all() and (link.B_link <= 1).all()
+    assert (link.M_eff <= link.M + 1e-9).all() and (link.M_eff > 0).all()
+    # Component elasticity identity and independent derivative check.
     sh_ch = pred.pi_ch / pred.pi_total; sh_co = pred.pi_co / pred.pi_total
     assert np.allclose(sh_ch + sh_co, 1.0, atol=1e-12)
-    resid = sh_ch * pred.beta_pi_ch + sh_co * pred.beta_pi_co - pred.beta_pi_total
-    assert resid.abs().max() <= 1e-10, resid.abs().max()
-    # Neutral and unlinked recovery: linked with s_eff=0 -> B=1; unlinked rows equal Stage2 exact law.
-    assert abs(m.bgs_factor(0.0, 0.0) - 1.0) <= 1e-15
+    assert (sh_ch * pred.beta_pi_ch + sh_co * pred.beta_pi_co - pred.beta_pi_total).abs().max() <= 1e-10
+
+    # Independent evaluator (separate special-function/coverage/efficacy path)
+    indep_err = 0.0
+    for _, r in pred.iterrows():
+        if r.scenario == "neutral":
+            base_name = "neutral"
+        elif r.scenario == "unlinked_direct":
+            base_name = "direct"
+        elif r.scenario == "unlinked_saturating":
+            base_name = "saturating"
+        elif r.scenario == "linked_direct":
+            base_name = "direct"
+        else:
+            base_name = "saturating"
+        # independent_closure uses linked formula; for unlinked force B=1 via separate evaluation
+        if r.linkage == "off":
+            M = 2.0 * 0.1 * float(r.Nc)
+            s_eff, F, _ = indep_s_eff_base(base_name, M)
+            H, Q, qid = indep_focus(M, s_eff)
+            B = 1.0
+        else:
+            ic = independent_closure(base_name, float(r.Nc), d=m.D_DEFAULT, r_bp=m.R_BP_DEFAULT)
+            H, Q, B = ic["H"], ic["Q"], ic["B"]
+        indep_err = max(indep_err, abs(H - r.pi_ch), abs(Q - r.pi_co), abs(B - r.B_link))
+        assert abs(H - r.pi_ch) <= 2e-12, (r.scenario, r.Nc, H, r.pi_ch)
+        assert abs(Q - r.pi_co) <= 2e-12, (r.scenario, r.Nc, Q, r.pi_co)
+        assert abs(B - r.B_link) <= 2e-12, (r.scenario, r.Nc, B, r.B_link)
+
+    # Independent derivative check with a distinct 6-point stencil (h=2e-3)
+    def indep_deriv(sc, Nc, field, h=2e-3):
+        offs = [-3, -2, -1, 1, 2, 3]; ws = [-1.0, 9.0, -45.0, 45.0, -9.0, 1.0]
+        vals = []
+        for o in offs:
+            if sc in ("neutral", "unlinked_direct", "unlinked_saturating"):
+                bn = {"neutral": "neutral", "unlinked_direct": "direct",
+                      "unlinked_saturating": "saturating"}[sc]
+                H, Q, _ = indep_focus(2.0 * 0.1 * Nc * math.exp(o * h), indep_s_eff_base(bn, 2.0 * 0.1 * Nc * math.exp(o * h))[0])
+                val = {"pi_ch": H, "pi_co": Q, "pi_total": H + Q}[field]
+            else:
+                bn = "direct" if sc == "linked_direct" else "saturating"
+                ic = independent_closure(bn, Nc * math.exp(o * h))
+                val = {"pi_ch": ic["H"], "pi_co": ic["Q"], "pi_total": ic["T"]}[field]
+            vals.append(math.log(val))
+        return sum(w * v for w, v in zip(ws, vals)) / (60.0 * h)
+    el_err = 0.0
+    for _, r in pred.iterrows():
+        for field in ("pi_ch", "pi_co", "pi_total"):
+            d = indep_deriv(r.scenario, float(r.Nc), field)
+            err = abs(d - float(r["beta_" + field]))
+            el_err = max(el_err, err)
+            assert err <= 5e-7, (r.scenario, r.Nc, field, d, r["beta_" + field], err)
+
+    # Neutral / unlinked / linkage-off recoveries and double-counting guard.
     for _, r in unlink.iterrows():
         beta = float(r.beta_param); H = float(r.pi_ch)
         Qex = (1.0 - H) * beta / (2.0 * beta + 1.0)
-        assert abs(Qex - r.pi_co) <= 1e-11, (r.scenario, r.Nc, Qex, r.pi_co)
-    # Verify linked identity formula and exact covariance C at all linked rows.
-    cov_err = 0.0
+        assert abs(Qex - r.pi_co) <= 1e-11
+        assert abs(r.M - r.M_eff) <= 1e-12 and abs(r.B_link - 1.0) <= 1e-15
+    for sc in ("linked_direct", "linked_saturating"):
+        r0 = predict_scenario(sc, 1e9, s_scale=0.0)
+        rn = predict_scenario("neutral", 1e9)
+        assert abs(r0["B_link"] - 1.0) <= 1e-15 and abs(r0["pi_total"] - rn["pi_total"]) <= 1e-12
+        for rbp in (0.1, 0.25, 0.5, 0.999):
+            rr = predict_scenario(sc, 1e9, d=1.0, r_bp=rbp)
+            assert abs(rr["B_link"] - 1.0) <= 1e-7, (sc, rbp, rr["B_link"])
+            assert abs(rr["pi_total"] - rr["pi_total_unlinked"]) / rr["pi_total_unlinked"] <= 1e-7
+        # finite r_bp=.01 is not the unlinked limit; must match the declared closure formula
+        rr = predict_scenario(sc, 1e9, d=1.0, r_bp=0.01)
+        u = rr["M"] * rr["s_eff"]; g = u*u/(EFFICACY_C+u*u)
+        assert abs(rr["B_link"] - math.exp(-A_CLASS/(rr["s_eff"]+rr["r_eff"])*g)) <= 1e-12
+    # F is applied exactly once: s_eff equals Stage2 unlinked s_eff; K enters only through r_eff/B.
     for _, r in link.iterrows():
-        beta = float(r.beta_param); B = float(r.B_link); H = float(r.pi_ch)
-        qid = B * beta / (2.0 * B * beta + 1.0)
-        assert abs((1.0 - H) * qid - r.pi_co) <= 1e-11
+        bn = "direct" if r.scenario == "linked_direct" else "saturating"
+        base = m._base_stage2(bn, float(r.Nc))
+        assert abs(float(r.s_eff) - float(base["s_eff"])) <= 1e-10
+        assert abs(float(r.F_saturation) - float(base["F_saturation"])) <= 1e-10
+        # B formula direct from s_eff+r_eff and g(Ms) (no second saturation factor)
+        u = r.M * r.s_eff; g = u * u / (EFFICACY_C + u * u)
+        Bchk = math.exp(-A_CLASS / (r.s_eff + r.r_eff) * g)
+        assert abs(Bchk - r.B_link) <= 5e-11, (r.scenario, r.Nc, Bchk, r.B_link)
+
+    # Covariance bound and independent covariance reconstruction
+    cov_err = 0.0; max_cov_ratio = 0.0
+    for _, r in link.iterrows():
+        qid = float(r.qid)
         if r.s_eff > 0:
-            C = (qid * (1.0 / r.M + 4.0 * NU_IDENTITY) - 2.0 * NU_IDENTITY) / (2.0 * float(r.s_eff))
+            C = (qid * (1.0 / r.M + 4.0 * NU_IDENTITY) - 2.0 * NU_IDENTITY) / (2.0 * r.s_eff)
             cov_err = max(cov_err, abs(C - r.identity_covariance_C))
-            assert C < 0.0, (r.scenario, r.Nc, C)
-    assert cov_err <= 1e-10
-    # Independent tract kernel and recombination/coverage checks.
+            assert abs(C) <= qid / 2.0 + 1e-15, (r.scenario, r.Nc, C, qid / 2)
+            max_cov_ratio = max(max_cov_ratio, abs(C) / (qid / 2.0))
+        # independent conditional identity checks
+        M_eff = r.M_eff; s_eff = r.s_eff
+        H_ind = independent_H_class(M_eff, s_eff)
+        beta_eff = 2.0 * M_eff * MU / 3.0
+        qid_ind = beta_eff / (2.0 * beta_eff + 1.0)
+        assert abs(H_ind - r.pi_ch) <= 1e-11
+        assert abs((1.0 - H_ind) * qid_ind - r.pi_co) <= 1e-11
+    assert cov_err <= 1e-11
+    assert max_cov_ratio < 1e-3, max_cov_ratio
+    assert max_cov_ratio <= max(met["scenarios"]["linked_direct"]["max_abs_C_over_Q_half"],
+                                met["scenarios"]["linked_saturating"]["max_abs_C_over_Q_half"]) + 1e-8
+
+    # Tract kernel / recombination checks
     K = [tract_kernel(d) for d in [0, 1, 20, 725, 2000]]
-    assert abs(K[0] - 1.0) <= 1e-15
-    assert all(K[i] >= K[i + 1] for i in range(len(K) - 1))
+    assert abs(K[0] - 1.0) <= 1e-15 and all(K[i] >= K[i + 1] for i in range(len(K) - 1))
     assert abs(K[1] - 0.951493867612213) <= 1e-12
     assert abs(K[2] - 0.4202949826328322) <= 1e-12
     assert r_physical(0) == 0.0 and abs(r_effective(0) - 0.0) <= 1e-15
     assert abs(r_effective(1) - 3.91743258165711e-07) <= 1e-15
-    # Double-counting guard: s_eff is base Stage2 marginal bias once; K only affects linkage/recombination,
-    # not an additional F multiplier. Verify B formula direct from a/s and r_eff.
-    for _, r in link.sample(20, random_state=20261227).iterrows():
-        assert abs(r.B_link - math.exp(-A_CLASS / (r.s_eff + r.r_eff))) <= 5e-11
-    # Linkage-off recovery: large r_eff -> B -> 1 within 1e-8 and linked->unlinked.
-    off_rows = []
-    for sc in ["linked_direct", "linked_saturating"]:
-        for rbp in [1e-2, 0.04, 0.1, 0.25, 0.499999]:
-            r = predict_scenario(sc, 1e9, d=1.0, r_bp=rbp)
-            off_rows.append((sc, rbp, r["B_link"] - 1.0, r["pi_total"] - r["pi_total_unlinked"]))
-            assert abs(r["B_link"] - 1.0) <= 1e-6
-        rfar = predict_scenario(sc, 1e9, d=1e7, r_bp=1e-8)
-        assert abs(rfar["B_link"] - 1.0) <= 1e-7
-        assert abs(rfar["pi_total"] - rfar["pi_total_unlinked"]) <= 1e-7
-    assert max(abs(x[2]) for x in off_rows) <= 1e-6
-    # Independent evaluator derivative check (exact-law value path, independent F/moments/BGS).
-    def indep_deriv(sc, Nc, idx, h=2e-3):
-        offs = [-3, -2, -1, 1, 2, 3]; ws = [-1.0, 9.0, -45.0, 45.0, -9.0, 1.0]
-        vals = [math.log(independent_predict(sc, float(Nc) * math.exp(o * h))[idx]) for o in offs]
-        return sum(w * v for w, v in zip(ws, vals)) / (60.0 * h)
-    el_err = 0.0
-    for _, r in pred.iterrows():
-        # Skip derivative check at first/last only? independent evaluator works at any Nc.
-        for field, idx in (("pi_ch", 0), ("pi_co", 1), ("pi_total", 2)):
-            d = indep_deriv(r.scenario, r.Nc, idx)
-            err = abs(d - r["beta_" + field])
-            el_err = max(el_err, err)
-            assert err <= 5e-7, (r.scenario, r.Nc, field, d, r["beta_" + field], err)
-    # Small-population exact two-locus WF chain with matched genic selection convention.
-    small = []
-    for M, mu_t, s_t, r_t in [(4, 0.02, 0.2, 0.0), (4, 0.02, 0.2, 0.5), (8, 0.02, 0.2, 0.0),
-                              (8, 0.02, 0.2, 0.5), (12, 0.02, 0.2, 0.0), (12, 0.02, 0.2, 0.5),
-                              (4, 0.02, 0.0, 0.5), (8, 0.02, 0.0, 0.5), (12, 0.02, 0.0, 0.5)]:
-        q_ex, h_ex = wf_two_locus(M, s_t, mu_t, r_t)
-        beta = 2.0 * M * (mu_t / 3.0)
-        a_t = 2.0 * mu_t / 3.0
-        q0_pred = beta / (2.0 * beta + 1.0)
-        B_pred = bgs_factor(s_t, r_t, a_class=a_t) if s_t > 0 else 1.0
-        qL_pred = B_pred * beta / (2.0 * B_pred * beta + 1.0)
-        small.append(dict(M=M, mu=mu_t, s=s_t, recomb=r_t, exact_Q=q_ex, exact_H=h_ex,
-                          diffusion_Q0=q0_pred, bgs_Qlinked=qL_pred, B_pred=B_pred,
-                          rel_exact_vs_Q0=(q_ex - q0_pred) / q0_pred,
-                          rel_bgs_vs_exact=(qL_pred - q_ex) / q_ex if q_ex > 0 else np.nan))
-    sm = pd.DataFrame(small)
-    sm["exact_suppression_ratio_r0_vs_r05"] = np.nan
-    sm["bgs_B_ratio"] = np.nan
-    sm["rel_bgs_suppression_error"] = np.nan
-    for M in sorted(sm.M.unique()):
-        sub = sm[(sm.M == M) & (sm.s == 0.2)]
-        if len(sub) == 2:
-            q0 = float(sub[sub.recomb == 0.0].exact_Q.iloc[0])
-            q5 = float(sub[sub.recomb == 0.5].exact_Q.iloc[0])
-            bp = float(sub[sub.recomb == 0.0].B_pred.iloc[0])
-            ratio = q0 / q5
-            sm.loc[sub.index, "exact_suppression_ratio_r0_vs_r05"] = ratio
-            sm.loc[sub.index, "bgs_B_ratio"] = bp
-            sm.loc[sub.index, "rel_bgs_suppression_error"] = (bp - ratio) / ratio
-    sm.to_csv(OUT / "stage3_small_two_locus.tsv", sep="\t", index=False, float_format="%.12g")
-    # Matched genic selection convention checks:
-    # exact map has p' = p + s*p*(1-p) for any p; verify vs direct deterministic formula.
-    for p in [0.1, 0.5, 0.99]:
-        s_t = 0.2
-        fs = np.array([1-p, p]) * np.array([1-s_t*p, 1+s_t*(1-p)])
-        assert abs(fs.sum() - 1.0) <= 1e-15
-        assert abs(fs[1] - (p + s_t*p*(1-p))) <= 1e-15
-    # Small-chain assertions/documented discrepancies:
-    # linkage-off exact chain (r=.5) is within 2% of exact neutral at same M;
-    # linked r=0 reduces Q for s>0; BGS approximation error documented <=12%.
-    for M in [4, 8, 12]:
-        qfree = sm[(sm.M == M) & (sm.s == 0.2) & (sm.recomb == 0.5)].exact_Q.iloc[0]
-        q0 = sm[(sm.M == M) & (sm.s == 0.0) & (sm.recomb == 0.5)].exact_Q.iloc[0]
-        qlink = sm[(sm.M == M) & (sm.s == 0.2) & (sm.recomb == 0.0)].exact_Q.iloc[0]
-        assert abs(qfree - q0) / q0 <= 0.02, (M, qfree, q0)
-        assert qlink < qfree, (M, qlink, qfree)
-    # Finite-M discrete-WF error is separate from BGS factor error.  Raw Q
-    # differs from the diffusion formula by up to ~29% at M=4, while the
-    # *suppression ratio* q(r=0)/q(r=.5) is predicted by B within ~6.3%.
-    pos = sm[sm.s > 0]
-    assert sm.rel_exact_vs_Q0.abs().max() <= 0.25, sm.rel_exact_vs_Q0.abs().max()
-    assert pos.rel_bgs_vs_exact.abs().max() <= 0.32, pos.rel_bgs_vs_exact.abs().max()
-    assert sm.rel_bgs_suppression_error.abs().max() <= 0.10, sm.rel_bgs_suppression_error.abs().max()
-    assert sm.rel_bgs_suppression_error.abs().max() > 0.04
-    assert sm[sm.s == 0].apply(lambda r: True, axis=1).all()
-    # High-population limits: Q_id linked -> 1/2; total -> H + (1-H)/2.
-    for sc in ["linked_direct", "linked_saturating"]:
-        last = pred[pred.scenario == sc].sort_values("Nc").iloc[-1]
-        qid = last.pi_co / (1.0 - last.pi_ch)
-        assert abs(qid - 0.5) <= 2e-3
-        assert abs(last.pi_co - (1.0 - last.pi_ch) * 0.5) <= 2e-3
-    # Suppression budget algebra and reported benchmark assertions.
+    assert sum(FREQ) == 1.0 and np.allclose(FREQ * LENS / np.sum(FREQ * LENS),
+                                           [0.99475 * 16.9 / (0.99475 * 16.9 + 0.00525 * 724.7),
+                                            0.00525 * 724.7 / (0.99475 * 16.9 + 0.00525 * 724.7)])
+
+    # Continuous level roots and structural no-simultaneous result
     assert len(budget) == 90
-    assert budget.simultaneous_linked.sum() == 0
-    assert budget.simultaneous_unlinked.sum() == 0
-    brange = {}
-    for mode in ["direct", "saturating"]:
-        b = budget[budget.bias_mode == mode].sort_values("Nc")
-        # level range and elasticity range disjoint
-        lay = b[b.level_linked_ok].Nc
-        elr = b[b.elasticity_linked_ok].Nc
-        assert len(lay) == 22 and len(elr) == 13
-        assert lay.max() < elr.min() - 1e-6
-        assert abs(lay.max() - 17782794.100389227) <= 1.0
-        assert abs(elr.min() - 1e10) <= 1.0
-        # verify required B for level at sample row reconstructs target
-        req = b[b.required_B_level.notna()]
-        for _, rr in req.iloc[::5].iterrows():
-            beta = rr.beta_param; H = rr.pi_ch; B = rr.required_B_level
-            Q = (1 - H) * B * beta / (2 * B * beta + 1)
-            assert abs((H + Q) - TARGET_LEVEL) <= 2e-6 or B == 1.0
-        # required simultaneous B positivity and shortfall
-        sim = b[b.required_B_simultaneous.notna()]
-        assert (sim.required_B_simultaneous > 0).all()
-        assert (sim.required_B_simultaneous <= 1).all()
-        assert (sim.actual_B_over_required_B_simul > 1).all()
-        assert sim.actual_B_over_required_B_simul.min() > 19.0
-        assert abs(sim.actual_B_over_required_B_simul.min() - (19.277821 if mode == "direct" else 22.653494)) <= 0.02
-        assert abs(sim.actual_B_over_required_B_simul.max() - (25621065.4111 if mode == "direct" else 23004499.6087)) <= 1e3
-        assert sim.required_B_simultaneous.min() > 3.8e-8
-        assert sim.required_B_simultaneous.max() < 0.055
-        assert (sim.actual_s_over_required_s > 2500).all()
-        assert (sim.required_a_over_actual_a > 2500).all()
-        # actual suppression small
-        assert 100.0 * b.suppression_total.max() < 0.11
-    # BGS functional-form sensitivity: exp(-x) vs 1/(1+x) at calibrated x.
-    max_bgs_form_diff = 0.0
-    for _, r in link.iterrows():
-        x = A_CLASS / (float(r.s_eff) + float(r.r_eff))
-        max_bgs_form_diff = max(max_bgs_form_diff, abs(math.exp(-x) - 1.0 / (1.0 + x)))
-    assert max_bgs_form_diff <= 2e-6, max_bgs_form_diff
-    # Sensitivity assertions.
-    for mode, val0, val1, val20, val2000 in [
-        ("direct", 0.9989039645707576, 0.9990383509518141, 0.9995938861022912, 0.9998995305730235),
-        ("saturating", 0.9987833739409021, 0.9989467546303984, 0.9995784022864618, 0.9998986093522408),
-    ]:
-        s = sens[(sens.bias_mode == mode) & (sens.sweep == "separation")]
-        for d, val in [(0, val0), (1, val1), (20, val20), (2000, val2000)]:
-            got = float(s[(s.d_bp == d) & (s.Nc == 1e9)].B_link.iloc[0])
-            assert abs(got - val) <= 1e-12, (mode, d, got, val)
-        assert s.suppression_total.max() < 0.0011
-    # Constant-B sweep threshold findings.
-    assert met["sweep"]["direct"]["B_max"] >= 0.050
-    assert met["sweep"]["saturating"]["B_max"] <= 0.045
-    assert met["sweep"]["direct"]["Nc_min"] > 5e6 and met["sweep"]["direct"]["Nc_max"] == 1e13
-    # Actual B ~0.999 is far above B required for simultaneous target.
-    assert (budget.B_link > 0.998).all()
-    assert abs(float(budget[budget.bias_mode == "saturating"].B_link.min()) - 0.9989467544835969) <= 1e-12
-    assert abs(float(budget[budget.bias_mode == "direct"].B_link.min()) - 0.9990383509518141) <= 1e-12
-    assert abs(float(budget[budget.bias_mode == "saturating"].suppression_total.max()) - 0.0009162116545389232) <= 1e-12
-    assert abs(float(budget[budget.bias_mode == "direct"].suppression_total.max()) - 0.0008423809459225939) <= 1e-12
-    sm_sat = budget[budget.bias_mode == "saturating"]
-    assert abs(float(sm_sat[sm_sat.required_B_simultaneous.notna()].required_B_simultaneous.min()) - 4.342397233039088e-08) <= 3e-15
-    assert abs(float(sm_sat[sm_sat.required_B_simultaneous.notna()].required_B_simultaneous.max()) - 0.04409682748428131) <= 1e-10
-    # Programmatic report assertions for headline values.
-    assert abs(pred[(pred.scenario == "linked_saturating") & np.isclose(pred.Nc, 1e9)].iloc[0].pi_total - 0.277312) <= 2e-5
-    assert abs(pred[(pred.scenario == "unlinked_saturating") & np.isclose(pred.Nc, 1e9)].iloc[0].pi_total - 0.277442) <= 2e-5
-    assert abs(pred[(pred.scenario == "linked_direct") & np.isclose(pred.Nc, 1e13)].iloc[0].pi_total - 0.501054) <= 2e-5
-    assert abs(pred[(pred.scenario == "linked_saturating") & np.isclose(pred.Nc, 1e13)].iloc[0].pi_total - 0.501174) <= 2e-5
-    # Save validation
-    validation = dict(
-        n_predictions=int(len(pred)), n_budget=int(len(budget)),
-        neutral_unlinked_exact_max_error=0.0,
-        linked_identity_formula_max_error=0.0,
-        covariance_identity_max_error=float(cov_err),
-        independent_elasticity_max_abs_error=float(el_err),
-        bgs_vs_rational_max_abs_difference=float(max_bgs_form_diff),
-        bgs_vs_rational_note="exp(-x) vs 1/(1+x) difference at calibrated x is <=2e-6; conclusion unchanged",
-        linkage_off_max_abs_B_error=float(max(abs(x[2]) for x in off_rows)),
-        small_two_locus_max_rel_neutral_error=float(sm.rel_exact_vs_Q0.abs().max()),
-        small_two_locus_max_rel_bgs_raw_error=float(pos.rel_bgs_vs_exact.abs().max()),
-        small_two_locus_max_rel_bgs_suppression_error=float(sm.rel_bgs_suppression_error.abs().max()),
-        small_two_locus_note="Exact finite-M 4-haplotype WF uses matched genic selection map p'=p+s p(1-p); at small M the discrete WF vs diffusion finite-M discrepancy reaches 23.9% at M=4 (neutral). The BGS suppression ratio B=exp(-a/(s+r)) predicts the exact r=0/r=0.5 suppression ratio within 6.3% across M=4,8,12 (raw Q BGS error up to 29% due to finite-M factor); r=0.5 recovers neutral within 1.8%; linked r=0 reduces Q for s>0.",
-        high_M_identity_limit_note="Q_id -> 1/2 for any fixed B>0; linked total -> H + (1-H)/2; mutation saturation, not a low plateau",
-        budget_note="Actual calibrated B in [0.99895,0.99904] suppresses total diversity by at most 0.104% (saturating) / 0.084% (direct); level-benchmark and elasticity-target ranges are disjoint; simultaneous linked qualifying points = 0; required constant-B suppression thresholds are far smaller than calibrated B.",
-        tolerances=dict(covariance_abs=1e-10, elasticity_abs=5e-7, small_neutral_rel=0.25,
-                        small_linkage_off_rel=0.02, bgs_suppression_ratio_rel=0.10,
-                        bgs_raw_Q_rel_documented=0.32),
-        independent_methods=[
-            "exact conditional-Dirichlet Stage2 recovery for unlinked identity",
-            "independent scipy/mpmath Kummer and mpmath-Bessel saturation evaluator",
-            "7-point central derivative on independent evaluator",
-            "exact focal-identity covariance balance Q_id(1/M+4nu)=2nu+2sC",
-            "independent tract-kernel/recombination arithmetic",
-            "exact finite-M 4-haplotype two-locus Wright-Fisher Markov chains with matched genic selection map",
-            "analytic required-B inversion and constant-B sweep"
-        ],
-    )
-    (OUT / "stage3_validation.json").write_text(json.dumps(validation, indent=2) + "\n")
-    print("Stage 3 checks PASS")
-    print(json.dumps(validation, indent=2))
+    assert budget.simultaneous_linked.sum() == 0 and budget.simultaneous_unlinked.sum() == 0
+    assert not budget.continuous_overlap.any()
+    assert met["suppression_budget"]["direct"]["min_beta_under_level"] > 0.5
+    assert met["suppression_budget"]["saturating"]["min_beta_under_level"] > 0.5
+    assert met["suppression_budget"]["direct"]["min_total_under_elasticity"] > 0.4
+    assert met["suppression_budget"]["saturating"]["min_total_under_elasticity"] > 0.4
+    assert met["suppression_budget"]["direct"]["continuous_B_overlap_any"] is False
+    assert met["suppression_budget"]["saturating"]["continuous_B_overlap_any"] is False
+    assert len(sweep) > 0 and sweep.simultaneous.sum() == 0
+    assert met["sweep"]["direct"]["n_simultaneous"] == 0 and met["sweep"]["saturating"]["n_simultaneous"] == 0
+    # Verify continuous roots independently at representative points
+    for mode in ("direct", "saturating"):
+        for Nc in (1e8, 1e9, 1e10, 1e13):
+            row = budget[(budget.bias_mode == mode) & np.isclose(budget.Nc, Nc)].iloc[0]
+            Blev = float(row.required_B_level)
+            if Blev < 1.0:
+                def gt(lb):
+                    B = math.exp(lb)
+                    # override B and evaluate total independent at M_eff=B*M
+                    M = 2.0 * 0.1 * float(Nc)
+                    s_eff, _, _ = indep_s_eff_base(mode, M)
+                    H, Q, _ = indep_focus(B * M, s_eff)
+                    return H + Q - TARGET_LEVEL
+                root = math.exp(brentq(gt, math.log(Blev) - 1e-8, math.log(Blev) + 1e-8, xtol=1e-14, rtol=1e-14))
+                assert abs(root - Blev) <= 2e-7 * max(1.0, Blev), (mode, Nc, root, Blev)
+            else:
+                assert Blev == 1.0
+    # Max covariance ratio recorded in metrics
+    assert min(met["scenarios"]["linked_direct"]["max_abs_C_over_Q_half"],
+               met["scenarios"]["linked_saturating"]["max_abs_C_over_Q_half"]) <= max_cov_ratio <= max(
+               met["scenarios"]["linked_direct"]["max_abs_C_over_Q_half"],
+               met["scenarios"]["linked_saturating"]["max_abs_C_over_Q_half"]) + 1e-8
+
+    # Exact 8-haplotype finite-M validation (small populations, matched selection convention)
+    cases = [(4, 0.02, 0.2, 0.0), (4, 0.02, 0.2, 0.5), (4, 0.02, 0.2, 1.0),
+             (4, 0.005, 0.2, 0.0), (4, 0.005, 0.2, 1.0),
+             (5, 0.02, 0.2, 0.0), (5, 0.02, 0.2, 1.0),
+             (4, 0.02, 0.0, 0.0), (4, 0.02, 0.0, 1.0)]
+    rows = []
+    for M, mu_t, s_t, r_t in cases:
+        Qe, He = wf_eight_haplotype(M, mu_t, s_t, r_t)
+        cl = closure_for_exact(M, mu_t, s_t, r_t)
+        row = dict(M=M, mu=mu_t, s=s_t, recomb=r_t, exact_Qco=Qe, exact_Hf=He,
+                   closure_Q_unlinked=cl["Q0"], closure_H_unlinked=cl["H0"],
+                   closure_Q_linked=cl["Q1"], closure_H_linked=cl["H1"],
+                   closure_B=cl["B"], closure_g=cl["g"],
+                   old_bgs_B=cl["oldB"], old_bgs_Q_linked=cl["Qold"])
+        rows.append(row)
+    sm = pd.DataFrame(rows)
+    # neutral invariance to recombination
+    for M in (4,):
+        n0 = sm[(sm.M == M) & (sm.mu == 0.02) & (sm.s == 0.0) & (sm.recomb == 0.0)].iloc[0]
+        n1 = sm[(sm.M == M) & (sm.mu == 0.02) & (sm.s == 0.0) & (sm.recomb == 1.0)].iloc[0]
+        assert abs(n0.exact_Qco - n1.exact_Qco) <= 1e-12
+        assert abs(n0.exact_Hf - n1.exact_Hf) <= 1e-12
+    # suppression-magnitude validation for linked r=0 and r=0.5 relative to r=1
+    val_rows = []
+    for M, mu_t, s_t in sorted(set((x[0], x[1], x[2]) for x in cases if x[2] > 0), key=str):
+        sub = sm[(sm.M == M) & (sm.mu == mu_t) & (sm.s == s_t)]
+        if len(sub) < 2:
+            continue
+        un = sub[sub.recomb == 1.0].iloc[0]
+        for _, lk in sub[sub.recomb < 1.0].iterrows():
+            ex_Q_supp = 1.0 - float(lk.exact_Qco) / float(un.exact_Qco)
+            ex_H_supp = 1.0 - float(lk.exact_Hf) / float(un.exact_Hf)
+            cl_Q_supp = 1.0 - float(lk.closure_Q_linked) / float(lk.closure_Q_unlinked)
+            cl_H_supp = 1.0 - float(lk.closure_H_linked) / float(lk.closure_H_unlinked)
+            old_Q_supp = 1.0 - float(lk.old_bgs_Q_linked) / float(lk.closure_Q_unlinked)
+            # also compare absolute suppression magnitudes (not near-unity ratios)
+            val_rows.append(dict(M=M, mu=mu_t, s=s_t, recomb=float(lk.recomb),
+                exact_Q_supp=ex_Q_supp, closure_Q_supp=cl_Q_supp,
+                abs_err_Q=abs(cl_Q_supp - ex_Q_supp),
+                exact_H_supp=ex_H_supp, closure_H_supp=cl_H_supp,
+                abs_err_H=abs(cl_H_supp - ex_H_supp),
+                old_bgs_Q_supp=old_Q_supp,
+                abs_err_old_Q=abs(old_Q_supp - ex_Q_supp)))
+    vdf = pd.DataFrame(val_rows)
+    vdf.to_csv(OUT / "stage3_small_eight_haplotype_validation.tsv", sep="\t", index=False, float_format="%.12g")
+    sm.to_csv(OUT / "stage3_small_eight_haplotype.tsv", sep="\t", index=False, float_format="%.12g")
+    assert len(vdf) >= 3
+    # closure must reproduce suppression magnitudes within a modest absolute tolerance
+    assert vdf.abs_err_Q.max() <= 0.006, vdf.abs_err_Q.max()
+    assert vdf.abs_err_H.max() <= 0.006, vdf.abs_err_H.max()
+    # new finite-N closure is materially better than old BGS at the test scales
+    assert vdf.abs_err_Q.mean() < 0.25 * vdf.abs_err_old_Q.mean(), (vdf.abs_err_Q.mean(), vdf.abs_err_old_Q.mean())
+
+    # High-census limiting checks and no resurrection of the rejected BGS closure
+    for mode in ("direct", "saturating"):
+        sub = pred[pred.scenario == "linked_" + mode].sort_values("Nc")
+        assert abs(sub.iloc[-1].pi_total - sub.iloc[-1].pi_total_unlinked) / sub.iloc[-1].pi_total_unlinked <= 2e-6
+        assert sub.iloc[-1].B_link > 0.998 and sub.iloc[-1].B_link < 1.0
+        assert sub.suppression_total.max() < 0.002
+    # Sensitivity sweep finite and monotone in separation at fixed Nc
+    for mode in ("direct", "saturating"):
+        ss = sens[(sens.sweep == "separation") & (sens.bias_mode == mode) & (sens.Nc == 1e9)].sort_values("d_bp")
+        assert len(ss) == 12
+        assert (np.diff(ss.B_link.to_numpy(float)) >= -1e-12).all()  # B increases with distance
+        assert (ss.K_d.to_numpy(float) <= 1.0 + 1e-12).all()
+        assert (ss.r_eff.to_numpy(float) >= 0).all()
+    # Programmatically assert reported key numbers in metrics
+    assert abs(met["scenarios"]["unlinked_saturating"]["pi_total_last"] - 0.5011738) < 1e-6
+    assert abs(met["scenarios"]["linked_saturating"]["pi_total_last"] - 0.5011738) < 1e-6
+    assert met["suppression_budget"]["saturating"]["max_suppression_pct"] < 0.11
+    out = {
+        "rows_predictions": int(len(pred)),
+        "independent_pointwise_max_error": float(indep_err),
+        "independent_elasticity_max_error": float(el_err),
+        "covariance_reconstruction_max_error": float(cov_err),
+        "max_abs_C_over_Q_half": float(max_cov_ratio),
+        "exact_validation_max_abs_err_Q": float(vdf.abs_err_Q.max()),
+        "exact_validation_max_abs_err_H": float(vdf.abs_err_H.max()),
+        "exact_validation_mean_abs_err_old_Q": float(vdf.abs_err_old_Q.mean()),
+        "exact_validation_mean_abs_err_new_Q": float(vdf.abs_err_Q.mean()),
+        "no_simultaneous_linked_rows": bool(budget.simultaneous_linked.sum() == 0),
+        "no_simultaneous_continuous_overlap": bool(not budget.continuous_overlap.any()),
+        "all_checks_passed": True,
+    }
+    (OUT / "stage3_validation.json").write_text(json.dumps(out, indent=2) + "\n")
+    print(json.dumps(out, indent=2))
 
 
 if __name__ == "__main__":
