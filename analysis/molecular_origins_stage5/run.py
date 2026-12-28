@@ -445,6 +445,134 @@ def level_threshold_validation():
         note="level-only endpoint threshold from T(endpoint)=0.01643; rescaling deterministic map equilibrium shifts root by ~1.03e-6, larger than analytic weighted fit SE 5.65e-7; simultaneous endpoint qualification also requires 0<=beta<=0.1 and is assessed separately via endpoint beta bootstrap probabilities/uncertainty, not by this level-only root")
 
 
+def supported95_all_scenarios():
+    """Pointwise 95%-band qualification map across all 43 preference-scan scenarios."""
+    raw = pd.read_csv(OUT / "stage5_threshold_replicates.tsv", sep="\t")
+    rows = []
+    for idx, sc in enumerate(sorted(raw.scenario.unique())):
+        d = raw[raw.scenario == sc]
+        ncs = np.sort(d.Nc.unique())
+        T = d.pivot(index="Nc", columns="replicate", values="mean_total").loc[ncs].to_numpy(float)
+        mean = T.mean(axis=1); R = T.shape[1]
+        Tb = boot_curve(T, 128, 8200 + idx)
+        bb = log_beta(Tb)
+        lo = np.percentile(bb, 2.5, axis=0); hi = np.percentile(bb, 97.5, axis=0)
+        thi = np.percentile(Tb, 97.5, axis=0)
+        mask = (thi <= TARGET) & (lo >= 0.0) & (hi <= 0.1)
+        logn = np.log10(ncs)
+        idxs = np.where(mask)[0]
+        adj_pairs = int(np.sum(np.diff(idxs) == 1)) if len(idxs) > 1 else 0
+        spans = []
+        i = 0
+        while i < len(idxs):
+            j = i
+            while j + 1 < len(idxs) and idxs[j + 1] == idxs[j] + 1: j += 1
+            spans.append(float(logn[idxs[j]] - logn[idxs[i]])); i = j + 1
+        rows.append(dict(scenario=sc,
+            alpha=float(d.alpha.iloc[0]), gamma=float(d.gamma.iloc[0]),
+            n_points=int(mask.sum()), n_adjacent_pairs=adj_pairs,
+            longest_span=float(max(spans)) if spans else 0.0,
+            endpoint_supported=bool(mask[-1]),
+            log10_points_json=json.dumps([float(x) for x in logn[mask]], separators=(",",":"))))
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / "stage5_supported95_all.tsv", sep="\t", index=False, float_format="%.12g")
+    return df
+
+
+def _local_cross_down(beta, logn, level=0.1):
+    for i in range(len(beta) - 1):
+        y1 = beta[i] - level; y2 = beta[i + 1] - level
+        if y1 > 0.0 and y2 <= 0.0:
+            return float(logn[i] + (logn[i + 1] - logn[i]) * (-y1) / (y2 - y1))
+    return np.nan
+
+
+def _local_fd_matrix(n, dln):
+    W = np.zeros((n, n))
+    for i in range(n):
+        if 2 <= i <= n - 3: idx = np.arange(i - 2, i + 3)
+        elif i < 2: idx = np.arange(0, 5)
+        else: idx = np.arange(n - 5, n)
+        W[i, idx] = fd_weights(idx - i) / dln
+    return W
+
+
+def crossing_calibration(range_unc=None):
+    """Calibrated beta=0.1 crossing from local 0.1-dex fine-grid simulations."""
+    rawpath = OUT / "stage5_crossing_validation_replicates.tsv"
+    if not rawpath.exists():
+        return pd.DataFrame()
+    raw = pd.read_csv(rawpath, sep="\t")
+    gammas = {"single_S_ref": m.DELTA, "dual_ref": m.DELTA, "gamma_0135": 0.0135,
+              "gamma_0140": 0.014, "gamma_0200": 0.020, "gamma_0500": 0.050}
+    rows = []
+    for idx, sc in enumerate(["single_S_ref", "dual_ref", "gamma_0135",
+                               "gamma_0140", "gamma_0200", "gamma_0500"]):
+        d = raw[raw.scenario == sc]
+        ncs = np.sort(d.Nc.unique())
+        logn = np.log10(ncs); log10 = logn
+        dln = (log10[1] - log10[0]) * math.log(10.0)
+        W = _local_fd_matrix(len(ncs), dln)
+        vals = d.pivot(index="Nc", columns="replicate", values="mean_total").loc[ncs].to_numpy(float)
+        R = vals.shape[1]; mean = vals.mean(axis=1)
+        beta = np.log(mean) @ W.T
+        B = 256
+        Tb = boot_curve(vals, B, 9000 + idx); bb = np.log(Tb) @ W.T
+        cross = _local_cross_down(beta, log10)
+        cs = np.array([_local_cross_down(bb[k], log10) for k in range(B)])
+        gamma = gammas[sc]
+        red_cross = brentq(lambda z: beta1d_cont(z, gamma) - 0.1, 1e5, 1e9,
+                           xtol=1e-12, rtol=1e-12)
+        red_log = math.log10(red_cross)
+        Tred = np.array([T1d(x, gamma) for x in ncs])
+        bred = np.log(Tred) @ W.T
+        red_local = _local_cross_down(bred, log10)
+        disc = float(abs(red_local - red_log))
+        # noise injection: observed relative MC deviations around reduced local curve
+        dev = vals / mean[:, None] - 1.0
+        rng = np.random.default_rng(9300 + idx)
+        jj = rng.integers(0, R, size=(B, R))
+        Tn = Tred[None, :] * (1.0 + dev[:, jj].mean(axis=2).T)
+        bn = np.log(Tn) @ W.T
+        cin = np.array([_local_cross_down(bn[k], log10) for k in range(B)])
+        q_mc = [float(x) for x in np.nanpercentile(cs, [2.5, 50, 97.5])]
+        q_in = [float(x) for x in np.nanpercentile(cin, [2.5, 50, 97.5])]
+        inj_cover = bool(q_in[0] <= red_log <= q_in[2])
+        lo = min(q_mc[0], red_log - disc, q_in[0])
+        hi = max(q_mc[2], red_log + disc, q_in[2])
+        # conditional upper span if level remains below cap or up to level crossing
+        level_always = True; lvl_hi = np.nan
+        if range_unc is not None:
+            rr = range_unc[range_unc.scenario == sc]
+            if len(rr):
+                level_always = bool(rr.iloc[0].level_always_below_point)
+                if not level_always:
+                    lvl_hi = float(rr.iloc[0].level_cross_q975)
+        if level_always:
+            upper_span = float(13.0 - lo)
+        elif np.isfinite(lvl_hi):
+            upper_span = float(max(0.0, lvl_hi - lo))
+        else:
+            upper_span = np.nan
+        rows.append(dict(scenario=sc, gamma=gamma, local_spacing_dex=float(log10[1]-log10[0]),
+            crossing_point_log10Nc=float(cross),
+            boot_q025=q_mc[0], boot_median=q_mc[1], boot_q975=q_mc[2],
+            reduced_continuous_log10Nc=float(red_log),
+            reduced_local_grid_log10Nc=float(red_local),
+            discretization_error_dex=disc,
+            local_minus_reduced_dex=float(cross-red_log),
+            noise_injection_q025=q_in[0], noise_injection_median=q_in[1], noise_injection_q975=q_in[2],
+            noise_injection_bias_dex=float(q_in[1]-red_log),
+            noise_injection_covers_reduced=inj_cover,
+            calibrated_bound_low=float(lo), calibrated_bound_high=float(hi),
+            conditional_span_lower_bound=0.0,
+            conditional_span_upper_bound=upper_span,
+            conditional_span_note="upper assumes beta remains in [0,0.1] from calibrated crossing to endpoint/level crossing; lower=0 because plateau sign unresolved"))
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / "stage5_crossing_calibration.tsv", sep="\t", index=False, float_format="%.12g")
+    return df
+
+
 def range_uncertainty(root_global):
     """Full-model bootstrap uncertainty for crossing positions, durations and endpoint qualification."""
     logn = np.log10(NCS)
@@ -536,7 +664,7 @@ def range_uncertainty(root_global):
             start_log10Nc_q025=st_q[0], start_log10Nc_median=st_q[1], start_log10Nc_q975=st_q[2],
             end_log10Nc_q025=en_q[0], end_log10Nc_median=en_q[1], end_log10Nc_q975=en_q[2],
             supported95_n_points=int(mask95.sum()),
-            supported95_span=float(sp95), supported95_endpoint=bool(en95p),
+            supported95_span=float(sp95), supported95_endpoint=bool(mask95[-1]),
             supported95_start_log10Nc=float(st95) if np.isfinite(st95) else np.nan,
             supported95_end_log10Nc=float(en95) if np.isfinite(en95) else np.nan,
             reduced_longest_span_provisional=red_ranges.get(gkey, np.nan),
@@ -660,6 +788,8 @@ def main():
     anchor = anchor_separation()
     der_unc = derivative_range_validation()
     range_unc, th_unc = range_uncertainty(roots)
+    sup95all = supported95_all_scenarios()
+    ccal = crossing_calibration(range_unc)
     metrics = {
         "stage": 5, "run": "d-20261227T124609-d028f4ff", "base_commit": "bb827f8",
         "status": "within_class_discrimination_model_bounded_region",
@@ -698,6 +828,8 @@ def main():
         "threshold_uncertainty": th_unc,
         "range_uncertainty": range_unc.replace([np.inf, -np.inf], np.nan).where(pd.notnull(range_unc), None).to_dict(orient="records"),
         "derivative_validation": der_unc.to_dict(orient="records"),
+        "supported95_all": sup95all.to_dict(orient="records"),
+        "crossing_calibration": ccal.replace([np.inf, -np.inf], np.nan).where(pd.notnull(ccal), None).to_dict(orient="records"),
         "conditional_anchor": {
             "definition": "auxiliary Stage-4-style profile starting at matched W/S-only Nc=1e4 diversity, log-slope<=0.1, never above matched W/S-only baseline or cap",
             "Nc1e6_anchor_target": float(anchor[np.isclose(anchor.Nc,1e6)].iloc[0].anchor_target),

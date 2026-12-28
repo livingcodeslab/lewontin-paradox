@@ -109,20 +109,23 @@ ru <- read.delim("analysis/molecular_origins_stage5/stage5_range_uncertainty.tsv
 ru$scenario <- factor(ru$scenario,
   levels=c("single_S_ref","dual_ref","gamma_0135","gamma_0140","gamma_0200","gamma_0500"),
   labels=c("Single-S\n.178","Dual\n.178","gamma\n.0135","gamma\n.014","gamma\n.02","gamma\n.05"))
-pU <- ggplot(ru, aes(scenario, longest_span_median)) +
-  geom_hline(yintercept=0, colour="grey45", linewidth=0.3) +
-  geom_errorbar(aes(ymin=longest_span_q025, ymax=longest_span_q975), width=0.15, colour="#3288BD", linewidth=0.4) +
+cc <- read.delim("analysis/molecular_origins_stage5/stage5_crossing_calibration.tsv", sep="\t", stringsAsFactors=FALSE)
+cc$scenario <- factor(cc$scenario,
+  levels=c("single_S_ref","dual_ref","gamma_0135","gamma_0140","gamma_0200","gamma_0500"),
+  labels=c("Single-S\n.178","Dual\n.178","gamma\n.0135","gamma\n.014","gamma\n.02","gamma\n.05"))
+pU <- ggplot(cc, aes(scenario, crossing_point_log10Nc)) +
+  geom_errorbar(aes(ymin=boot_q025, ymax=boot_q975), width=0.18, colour="#3288BD", linewidth=0.5) +
   geom_point(colour="#3288BD", size=2) +
-  geom_point(aes(y=reduced_longest_span_provisional), shape=1, size=2.2, colour="#D7191C") +
-  scale_y_continuous(limits=c(0,7)) +
-  labs(x=NULL, y="Longest contiguous span (log10 Nc)") +
-  ggtitle("E  Full-model span uncertainty", subtitle="Blue median/95% raw bootstrap; red open reduced provisional span") +
+  geom_point(aes(y=reduced_continuous_log10Nc), shape=23, size=2.1, fill="#D7191C", colour="#D7191C") +
+  scale_y_continuous(limits=c(6.4,8.0)) +
+  labs(x=NULL, y="beta=0.1 crossing (log10 Nc)") +
+  ggtitle("E  Calibrated beta=0.1 crossing", subtitle="Local 0.1-dex grid MC 95% (blue) vs reduced analytic (red diamond)") +
   theme_lewontin() + theme(axis.text.x=element_text(angle=20, hjust=1))
 pV <- ggplot(ru, aes(scenario, endpoint_qual_prob)) +
   geom_col(width=0.55, fill="#1B9E77") + geom_point(colour="#1B9E77", size=1.5) +
   scale_y_continuous(limits=c(0,1)) +
   labs(x=NULL, y="P(endpoint qualifies)") +
-  ggtitle("F  Endpoint qualification probability", subtitle="Direct endpoint evaluation; level and 0<=beta<=0.1") +
+  ggtitle("F  Endpoint qualification probability", subtitle="Corrected direct endpoint evaluation") +
   theme_lewontin() + theme(axis.text.x=element_text(angle=20, hjust=1))
 fig2 <- ((pE | pF) / (pG | pH) / (pU | pV)) + plot_layout(guides="collect") &
   theme(legend.position="bottom", legend.box="vertical", legend.text=element_text(size=7), legend.key.size=unit(3,"mm"))

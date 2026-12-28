@@ -120,6 +120,8 @@ def main():
     ru = pd.read_csv(OUT / "stage5_range_uncertainty.tsv", sep="\t")
     thu = json.loads((OUT / "stage5_threshold_uncertainty.json").read_text())
     dv = pd.read_csv(OUT / "stage5_derivative_validation.tsv", sep="\t").set_index("diagnostic")
+    cc = pd.read_csv(OUT / "stage5_crossing_calibration.tsv", sep="\t").set_index("scenario")
+    s95 = pd.read_csv(OUT / "stage5_supported95_all.tsv", sep="\t")
     ev = pd.read_csv(OUT / "stage5_evidence_matrix.tsv", sep="\t").fillna("")
     evc = pd.read_csv(OUT / "stage5_evidence_comparison.tsv", sep="\t")
 
@@ -302,11 +304,34 @@ def main():
     assert float(r_s.loc["gamma_0135", "longest_span_median"]) == 0.0
     assert float(ru.longest_span_q975.max()) <= 1.2
     assert (ru.longest_span_median <= 0.5 + 1e-12).all()
-    # Full 95% band-supported contiguous spans are zero (isolated points only)
+    # Full 95% band-supported spans in the six range scenarios are zero (isolated points only);
+    # supported95_endpoint must use mask95[-1], not selected-longest-range endpoint
     assert (ru.supported95_span == 0.0).all()
     assert (ru.supported95_endpoint == False).all()
     assert int(r_s.loc["dual_ref", "supported95_n_points"]) == 2
     assert int(r_s.loc["gamma_0500", "supported95_n_points"]) == 1
+    # All-43-scenario pointwise map: 10 scenarios have >=1 point; a0_g0.0160 has two adjacent points
+    pos = s95[s95.n_points > 0]
+    assert len(pos) == 10
+    r016 = s95[s95.scenario == "a0_g0.0160"].iloc[0]
+    assert int(r016.n_points) == 2 and int(r016.n_adjacent_pairs) == 1
+    assert abs(float(r016.longest_span) - 0.25) < 1e-12
+    assert "11.0" in str(r016.log10_points_json) and "11.25" in str(r016.log10_points_json)
+    assert not bool(r016.endpoint_supported)
+    assert (s95.endpoint_supported == False).all()
+    # Local fine-grid calibrated crossing validation and defensible bounds
+    assert abs(float(cc.loc["single_S_ref", "crossing_point_log10Nc"]) - 6.56303250273) < 1e-8
+    assert abs(float(cc.loc["single_S_ref", "reduced_continuous_log10Nc"]) - 6.60460236119) < 1e-8
+    assert abs(float(cc.loc["single_S_ref", "discretization_error_dex"]) - 0.00152537477947) < 1e-10
+    assert abs(float(cc.loc["single_S_ref", "noise_injection_median"]) - 6.607087267) < 1e-5
+    assert bool(cc.loc["single_S_ref", "noise_injection_covers_reduced"])
+    assert (cc["noise_injection_covers_reduced"].astype(bool)).all()
+    assert abs(float(cc.loc["single_S_ref", "calibrated_bound_low"]) - 6.54123604012) < 1e-6
+    assert abs(float(cc.loc["single_S_ref", "calibrated_bound_high"]) - 6.64451216917) < 1e-6
+    assert abs(float(cc.loc["single_S_ref", "conditional_span_lower_bound"]) - 0.0) < 1e-15
+    assert abs(float(cc.loc["single_S_ref", "conditional_span_upper_bound"]) - 6.45876395988) < 1e-5
+    assert abs(float(cc.loc["gamma_0135", "conditional_span_upper_bound"]) - 1.22690101968) < 1e-5
+    assert (cc["discretization_error_dex"] < 0.006).all()
     # derivative discretization and noise-injection calibration
     assert abs(float(dv.loc["reduced_gamma0178_beta_Nc1e7", "value_continuous"]) - 0.000577125527368) < 1e-12
     assert abs(float(dv.loc["reduced_gamma0178_beta_Nc1e7", "value_grid5"]) + 0.00381111866725) < 1e-11
@@ -399,6 +424,11 @@ def main():
         "threshold_uncertainty": thu,
         "range_uncertainty_summary": ru[["scenario","gamma","beta01_cross_median","beta01_cross_q025","beta01_cross_q975","beta0_cross_median","endpoint_qual_prob","supported95_n_points","supported95_span","longest_span_median","longest_span_q025","longest_span_q975","reduced_longest_span_provisional"]].to_dict(orient="records"),
         "derivative_validation": dv.reset_index().to_dict(orient="records"),
+        "crossing_calibration": cc.reset_index().to_dict(orient="records"),
+        "supported95_all_summary": {"n_scenarios_with_points": int(len(pos)),
+            "max_adjacent_span": float(s95.longest_span.max()),
+            "a0_g0.0160_points": str(r016.log10_points_json),
+            "note": "pointwise 95% bands (128 resamples) across 43 preference-scan scenarios; not simultaneous across searched grid"},
         "threshold_mc_validation": {
             "endpoint_mc_leftroot": end_root, "endpoint_mc_leftroot_se": end_se,
             "boundary_full_minus_reduced_mean": bmean,

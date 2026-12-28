@@ -22,16 +22,18 @@ Two conclusions must be kept separate:
   analytical thresholds `|b_GC| >= 0.013090` (first simultaneous point) and
   `|b_GC| >= 0.013510` (endpoint), but the full four-state MC bootstrap does
   **not** validate a contiguous positive-elasticity range of 6.25 decades:
-  longest contiguous qualifying spans have median `0.5` dex (95% interval up
-  to about `1.0`–`1.2` dex) and high-census endpoint qualification
-  probabilities (fraction of draws where endpoint itself qualifies) are
-  `0.129` single-S, `0.004` dual, `0.551` at `gamma=0.014`, `0.590` at
-  `gamma=0.020`, `0.836` at `gamma=0.05`, and `0` at `gamma=0.0135` (level
-  always below cap there; endpoint level_ok fraction 0).  The
-  formal nonnegative-elasticity benchmark over a long high-census span is
-  therefore **uncertainty-bounded and not established by full-model MC**; only
-  the static low-diversity ceiling and the elasticity-crossing location
-  (~`10^7.7`–`10^7.8` for near-threshold biases) are well resolved.
+  raw coarse-grid bootstrap spans are noise-fragmented (noise injection into
+  the known reduced 6.25-dex curve gives median `0.5` dex) and are not
+  interpreted as durations; calibrated local 0.1-dex fine-grid crossing bounds
+  and direct endpoint probabilities are reported instead.  Defensible span
+  bounds are lower `0` and conditional upper `6.459` single-S, `6.483` dual,
+  `5.376` gamma .014, `5.508` gamma .02, `5.965` gamma .05, and `1.227`
+  intermediate-only gamma .0135 (whose endpoint total `0.016442` exceeds the
+  `0.01643` cap).  Corrected direct endpoint qualification probabilities are
+  `0.129` single-S, `0.004` dual, `0.551` at gamma .014, `0.590` at gamma .02,
+  `0.836` at gamma .05, and `0` at gamma .0135.  The formal nonnegative-
+  elasticity benchmark over a long high-census span remains uncertainty-bounded
+  and not established by full-model MC.
 * **Biological plausibility.** Independent experiments establish that mismatch
   repair can depend on base identity and context, including inefficient repair
   of C/C relative to G/G mismatches in yeast meiosis and differing correction
@@ -291,36 +293,56 @@ ranges**.  They are analytic predictions, not full-model-validated spans:
 | 0.178 | 26 | 1 | 6.25 | yes |
 | 0.300–0.500 | 26 | 1 | 6.25 | yes |
 
-**Full-model range uncertainty (`stage5_range_uncertainty.tsv`, 256 bootstrap
-resamples of fixed-parameter full-chromosome MC curves).**  The elasticity
-`beta=0.1` crossing is tightly localized in log10 `Nc`: single-S `6.6108`
-[6.5881,6.6300], dual `6.6225` [6.5968,6.6475], `gamma=0.0135`
-`7.7875` [7.7331,7.8320], `gamma=0.014` `7.7261` [7.6982,7.7658],
-`gamma=0.020` `7.6147` [7.5812,7.6562], `gamma=0.050` `7.1431`
-[7.0908,7.2058].  The level-cap crossing is absent for strong biases where
-`T<0.01643` at all `Nc`; for `gamma=0.0135` it is `7.893` with a wide interval
-[7.732,8.895] (all bootstrap curves cross, but the shallow curve makes the
-crossing location broad), and at `gamma=0.014` the point curve is always below
-the cap with only 0.39% of bootstrap draws crossing.  The beta-zero crossing is much less stable (e.g. single-S median
-`6.728` [6.704,6.749], dual `7.004` [6.742,7.505]), reflecting the unresolved
-tiny slope near the plateau.  Consequently the full-model longest contiguous
-qualifying span is far shorter than the reduced 5.25–6.25 dex claims: median
-`0.5` dex (2.5–97.5% `0.25–1.0` dex, max `1.25` dex) for single-S, and median
-`0.5` (max `1.25`) for dual (global bootstrap maximum across tested gamma is `1.75` dex at `gamma=0.020`, still far below the reduced spans); corrected
-endpoint qualification probabilities (fraction of draws where the endpoint
-itself satisfies both criteria) are `0.129` single-S, `0.004` dual, `0.551`
-`gamma=0.014`, `0.590` `gamma=0.020`, `0.836` `gamma=0.050`, and `0`
-`gamma=0.0135` (with `nonempty_prob=0.98` for the latter).  The previous
-selected-longest-range endpoint fractions (`0.035/0/0.004/0.223/0.023`) were
-incorrect and are replaced by these direct endpoint evaluations.  These results resolve the earlier
-pointwise bootstrap discrepancy honestly: the negative single-S plateau-start
-elasticity point estimate and the dual endpoint bootstrap interval (which
-excludes zero on the negative side in the primary R=256 table) reflect
-finite-sample noise plus an algebraically tiny true slope; full MC does not
-establish a positive endpoint slope.  The reduced 6.25-decade span is therefore
-withdrawn as a supported claim; the preference-region map
-(`stage5_preference_region.tsv`) remains a provisional reduced-model landscape,
-symmetric under sign changes and admissible for `max(|b_AT|,|b_GC|)<=0.5`.
+**Full-model range and calibrated crossing uncertainty.**  `stage5_range_uncertainty.tsv`
+(256 bootstrap resamples of R256 full four-state MC curves) records raw
+five-point-stencil crossings and endpoint qualification.  Raw `beta=0.1`
+crossings (single-S 6.6108, dual 6.6225, gamma .0135 7.7875, gamma .014
+7.7261, gamma .020 7.6147, gamma .05 7.1431) use the coarse 37-point stencil
+and are superseded by the calibrated local 0.1-dex fine-grid results
+(`stage5_crossing_calibration.tsv`) below.  Corrected direct endpoint
+qualification probabilities (endpoint itself satisfies T<=0.01643 and
+0<=beta<=0.1) are `0.129` single-S, `0.004` dual, `0.551` gamma .014, `0.590`
+gamma .020, `0.836` gamma .05, and `0` gamma .0135 (endpoint total 0.016442,
+so level fails there; `nonempty_prob=0.98`).  The previous selected-longest-
+range endpoint fractions (`0.035/0/0.004/0.223/0.023`) were incorrect and
+replaced by these direct endpoint evaluations.
+
+Raw longest contiguous spans are **not** durations: their median 0.5-dex
+fragmentation (95% up to ~1.0-1.2, max 1.25 for strong biases, global max 1.75
+at gamma .02) is reproduced by injecting observed MC noise into the known
+reduced 6.25-dex curve.  The calibrated alternative (`stage5_crossing_
+calibration.tsv`: local 0.1-dex grid, R1024, same five-point estimator,
+analytic reduced continuous crossing, local discretization error, and
+actual-MC-relative-noise injection) gives:
+
+| scenario | local point | bootstrap 95% | reduced continuous | calibrated bound | conditional span upper |
+|---|---:|---:|---:|---:|---:|
+| single-S .178 | 6.5630 | [6.541,6.585] | 6.6046 | [6.541,6.645] | 6.459 |
+| dual .178 | 6.5575 | [6.517,6.587] | 6.6046 | [6.517,6.642] | 6.483 |
+| gamma .0135 | 7.7578 | [7.722,7.804] | 7.7111 | [7.668,7.804] | 1.227 (level fail) |
+| gamma .014 | 7.6781 | [7.624,7.732] | 7.6944 | [7.624,7.754] | 5.376 |
+| gamma .020 | 7.5272 | [7.495,7.554] | 7.5298 | [7.492,7.592] | 5.508 |
+| gamma .050 | 7.0777 | [7.035,7.114] | 7.0936 | [7.035,7.149] | 5.965 |
+
+Local discretization error is 0.0015-0.0054 dex, and noise injection covers the
+true reduced crossing in all six cases (single-S injected CI [6.578,6.645],
+median 6.607).  Defensible span bounds are `[0, conditional upper]`: lower 0
+because the high-census beta sign is unresolved; upper conditional on beta
+remaining in `[0,0.1]` from the calibrated crossing to endpoint (or level
+crossing for gamma .0135).  Reduced 5.25-6.25-dex spans remain provisional
+analytic predictions only.
+
+**Pointwise 95%-band map (descriptive, not simultaneous).**  In the six range
+scenarios the pointwise band criterion gives `supported95_span=0` (isolated
+points dual 2, gamma .05 1) and no supported endpoint.  Across all 43
+preference-scan scenarios (`stage5_supported95_all.tsv`, pointwise 95% bands,
+128 resamples, not simultaneous across searched grid), 10 scenarios have at
+least one point: `a0_g0.0160` has two adjacent points at log10 `Nc=11` and 11.25
+(span 0.25 dex), `ag_g0.5000` has three points with one adjacent span 0.25
+dex, and no scenario supports endpoint.  The criterion itself fails
+calibration on the known reduced+noise curve (one isolated point, zero span
+despite known 6.25-dex grid span), so these pointwise counts are descriptive
+diagnostics, not proof of plateau.
 
 **Derivative-discretization and range-estimator validation.**  On the known
 reduced `gamma=0.178` curve, the coarse 37-point five-point stencil returns
@@ -333,11 +355,14 @@ qualifying span into a bootstrap median of `0.5` dex (2.5–97.5%
 `0.25–1.156`, endpoint probability `0.488`) — reproducing the fragmentation
 seen in the full-model spans.  Therefore the raw bootstrap span estimates are
 a noise-fragmentation diagnostic, not estimates of an underlying duration.
-Applying a conservative joint 95% pointwise band (`T_hi<=cap`,
-`beta_lo>=0`, `beta_hi<=0.1`) gives zero supported contiguous span in every
-tested scenario (`supported95_span=0`; only isolated points occur: two for
-dual, one at `gamma=0.050`), and no supported endpoint qualification.  The
-reduced p=1 5.25–6.25-dex ranges remain provisional analytic predictions only.
+Applying the pointwise 95% band (`T_hi<=cap`, `beta_lo>=0`, `beta_hi<=0.1`)
+gives zero contiguous span in the six range scenarios (isolated points only),
+but across all 43 preference-scan scenarios ten scenarios have at least one
+point (a0_g0.0160 has two adjacent points at log10 `Nc=11` and 11.25, span
+0.25 dex; no scenario supports endpoint).  Bands are pointwise, not
+simultaneous, and the criterion fails calibration on the known reduced+noise
+curve; it is descriptive only.  Reduced p=1 5.25–6.25-dex ranges remain
+provisional analytic predictions only.
 
 **Endpoint level-only threshold versus simultaneous qualification and
 rescaling error.**  The analytic weighted level-only fit gives
@@ -527,9 +552,11 @@ diversity ceiling (`0.501094` -> `0.003284` at `gamma=0.178`).  The reduced
 `p=1` model gives provisional threshold estimates (`|b_GC|~0.01309` for a
 simultaneous point and `~0.01351` for the endpoint), but full-model MC
 bootstrap shows that long positive-elasticity contiguous spans are not
-statistically resolved: the longest contiguous span has median `0.5` dex and
-endpoint qualification probabilities are low, with the reduced 6.25-decade
-span withdrawn.  Event-wise reverse-complement orientation averaging cancels
+statistically resolved: raw coarse-grid span estimates are noise-fragmented
+(noise injection into the known reduced curve gives median 0.5 dex) and not
+interpreted as durations; calibrated local fine-grid crossing bounds and
+direct endpoint probabilities are reported, span bounds are `[0, conditional
+upper]`, and the reduced 6.25-decade span is withdrawn as a supported claim.  Event-wise reverse-complement orientation averaging cancels
 within-class preferences, whereas opposite-sign persistent heterogeneity must
 be averaged within sites rather than pooled.  Biologically, independent
 evidence supports identity-dependent mismatch processing/context effects but

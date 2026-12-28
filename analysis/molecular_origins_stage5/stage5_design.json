@@ -66,9 +66,18 @@
   },
   "qualifying_ranges": {
     "status": "reduced p=1 provisional only; 6.25-decade supported-span claim withdrawn",
-    "full_model_bootstrap": "corrected endpoint qualification probabilities .129 single-S/.004 dual/.551 gamma.014/.590 gamma.020/.836 gamma.05/0 gamma.0135; supported95_span=0 everywhere (isolated points only); raw spans noise-fragmented (coarse 5-point beta at Nc1e7 -0.003811 vs continuous +0.000577; noise injection into reduced 6.25-dex curve median0.5)",
+    "full_model_bootstrap": "corrected endpoint qualification probabilities .129 single-S/.004 dual/.551 gamma.014/.590 gamma.020/.836 gamma.05/0 gamma.0135; six range scenarios supported95_span=0, but across all43 preference-scan scenarios 10 have pointwise95 points (a0_g0.0160 two adjacent log10Nc11/11.25 span0.25; ag_g0.5000 three points with adjacent span0.25; no endpoint supported); bands pointwise not simultaneous; criterion fails calibration on reduced+noise curve",
     "reduced_provisional_span": "gamma .0136-.020 5.25 dex; .05 5.75; .1 6.0; .178-.5 6.25; all provisional analytic p=1",
-    "note": "full-model range accounting includes level crossing, beta=0.1/0 crossing, beta=0 crossing, duration quantiles and endpoint qualification probabilities"
+    "note": "full-model range accounting includes level crossing, beta=0.1/0 crossing, beta=0 crossing, duration quantiles and endpoint qualification probabilities",
+    "defensible_span_bounds": {
+      "single_S": "[0,6.459]",
+      "dual": "[0,6.483]",
+      "gamma_0135": "[0,1.227] (level fails endpoint 0.016442>0.01643)",
+      "gamma_014": "[0,5.376]",
+      "gamma_020": "[0,5.508]",
+      "gamma_050": "[0,5.965]",
+      "note": "lower 0 because endpoint beta sign unresolved; upper conditional on beta remaining in [0,0.1] from calibrated crossing to endpoint/level crossing"
+    }
   },
   "orientation": {
     "Nc1e13": {
@@ -125,5 +134,6 @@
     "no_sorry_admit": true
   },
   "clean_reproduction": "see clean_checkout_evidence.json",
-  "derivative_range_validation": "stage5_derivative_validation.tsv: coarse 5-point derivative reduced gamma.178 at Nc1e7 -0.003811 vs continuous +0.000577; crossing Nc4.5085e6 vs continuous4.0235e6; injected MC noise into reduced curve 6.25 dex span -> median0.5 (q0250.25,q9751.156, endpoint prob0.488); raw full-model spans are noise-fragmentation diagnostic only"
+  "derivative_range_validation": "stage5_derivative_validation.tsv: coarse 5-point derivative reduced gamma.178 at Nc1e7 -0.003811 vs continuous +0.000577; crossing Nc4.5085e6 vs continuous4.0235e6; injected MC noise into reduced curve 6.25 dex span -> median0.5 (q0250.25,q9751.156, endpoint prob0.488); raw full-model spans are noise-fragmentation diagnostic only",
+  "crossing_calibration": "stage5_crossing_calibration.tsv local 0.1-dex R1024 grid; local point/bootstrap and reduced continuous crossings; discretization error .0015-.0054 dex; noise-injection covers reduced crossing all six (singleS CI[6.578,6.645], med6.607); calibrated bounds singleS[6.541,6.645], dual[6.517,6.642], gamma.0135[7.668,7.804], .014[7.624,7.754], .020[7.492,7.592], .050[7.035,7.149]"
 }

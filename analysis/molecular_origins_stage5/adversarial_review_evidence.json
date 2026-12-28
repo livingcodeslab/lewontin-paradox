@@ -95,6 +95,29 @@
         "conv/dur single-row indexing noted",
         "clean-checkout reproduction pending after final commit"
       ]
+    },
+    {
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-28T23:10:14Z",
+      "timestamp_end_utc": "2026-12-28T23:12:27Z",
+      "prompt_file_hash_sha256": "dd276878292a26dc0e97b00496931cf6622ed2af32bf72313b2d17eed4b98495",
+      "output_file": "analysis/molecular_origins_stage5/adversarial_review_round5_raw.md",
+      "output_sha256": "513f1b5557e293d07eaba16391140ea5324443b312b663bc0ef919ed27bbe2eb",
+      "verdict": "APPROVE",
+      "verified_after_third_audit_revision": [
+        "calibrated local 0.1-dex R1024 crossing validation and noise injection covers reduced crossing all six; defensible crossing/span bounds; raw spans explicitly not durations",
+        "supported95_endpoint uses mask95[-1]; supported95_all 43 scenarios 10 with points, a0_g0.0160 adjacent11/11.25 span0.25; pointwise/non-simultaneous/calibration caveats consistent",
+        "report gamma.0135 endpoint level fail0.016442>cap, per-base conversion provenance fixed, figure E calibrated crossing, panel C threshold zoom, panel F corrected endpoint probabilities, evidence figure retained"
+      ],
+      "non_blocking_notes": [
+        "gamma.0135 conditional span tolerance harmless",
+        "grid-endpoint-dependent conditional upper noted",
+        "all-43 summary highlights two scenarios but TSV complete",
+        "clean-checkout pending after final commit"
+      ]
     }
   ]
 }
