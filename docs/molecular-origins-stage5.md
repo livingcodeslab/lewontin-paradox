@@ -27,9 +27,9 @@ Two conclusions must be kept separate:
   interpreted as durations; calibrated local 0.1-dex fine-grid crossing bounds
   and direct endpoint probabilities are reported instead.  Defensible span
   bounds are lower `0` and conditional upper `6.459` single-S, `6.483` dual,
-  `5.376` gamma .014, `5.508` gamma .02, `5.965` gamma .05, and `1.227`
+  `5.376` gamma .014, `5.508` gamma .02, `5.965` gamma .05, and `3.247`
   intermediate-only gamma .0135 (whose endpoint total `0.016442` exceeds the
-  `0.01643` cap).  Corrected direct endpoint qualification probabilities are
+  `0.01643` cap; simultaneous-band upper bound).  Corrected direct endpoint qualification probabilities are
   `0.129` single-S, `0.004` dual, `0.551` at gamma .014, `0.590` at gamma .02,
   `0.836` at gamma .05, and `0` at gamma .0135.  The formal nonnegative-
   elasticity benchmark over a long high-census span remains uncertainty-bounded
@@ -303,9 +303,8 @@ and are superseded by the calibrated local 0.1-dex fine-grid results
 qualification probabilities (endpoint itself satisfies T<=0.01643 and
 0<=beta<=0.1) are `0.129` single-S, `0.004` dual, `0.551` gamma .014, `0.590`
 gamma .020, `0.836` gamma .05, and `0` gamma .0135 (endpoint total 0.016442,
-so level fails there; `nonempty_prob=0.98`).  The previous selected-longest-
-range endpoint fractions (`0.035/0/0.004/0.223/0.023`) were incorrect and
-replaced by these direct endpoint evaluations.
+so level fails there; `nonempty_prob=0.98`).  The previous selected-longest-range endpoint fractions were incorrect and
+are replaced by these direct endpoint evaluations.
 
 Raw longest contiguous spans are **not** durations: their median 0.5-dex
 fragmentation (95% up to ~1.0-1.2, max 1.25 for strong biases, global max 1.75
@@ -319,10 +318,35 @@ actual-MC-relative-noise injection) gives:
 |---|---:|---:|---:|---:|---:|
 | single-S .178 | 6.5630 | [6.541,6.585] | 6.6046 | [6.541,6.645] | 6.459 |
 | dual .178 | 6.5575 | [6.517,6.587] | 6.6046 | [6.517,6.642] | 6.483 |
-| gamma .0135 | 7.7578 | [7.722,7.804] | 7.7111 | [7.668,7.804] | 1.227 (level fail) |
+| gamma .0135 | 7.7578 | [7.722,7.804] | 7.7111 | [7.668,7.804] | 3.247 (level fail) |
 | gamma .014 | 7.6781 | [7.624,7.732] | 7.6944 | [7.624,7.754] | 5.376 |
 | gamma .020 | 7.5272 | [7.495,7.554] | 7.5298 | [7.492,7.592] | 5.508 |
 | gamma .050 | 7.0777 | [7.035,7.114] | 7.0936 | [7.035,7.149] | 5.965 |
+
+**Calibrated level-crossing/duration validation.**  For `gamma=0.0135` the
+percentile level-crossing interval is replaced by a simultaneous Bonferroni
+normal band (`z=3.2048` over 37 `Nc` points): crossing upper band `U=T+z*SE`
+gives lower crossing bound `7.7032`, crossing lower band `L=T-z*SE` upper bound
+`10.9152`.  The true reduced interval is `7.7111-8.4172` (span `0.70617`);
+the calibrated interval covers it in `500/500` committed-deviation noise
+injections, and the conditional duration upper bound (`10.9152-7.6681=3.2471`,
+lower 0) covers the true span in `500/500` injections (`stage5_uncertainty_
+calibration.tsv`).  This resolves the previous percentile-coverage shortfall
+(level target coverage `0.786`, duration exclusion `16.8%`) with empirically
+validated `1.000` coverage for both.
+
+**R1024 fine-grid pointwise evidence.**  Applying the pointwise 95% criterion
+to the R1024 local 0.1-dex fine grids (`stage5_supported95_finegrid.tsv`,
+2048 bootstraps, pointwise not simultaneous) yields qualifying points for
+`gamma=.05` at log10 `Nc=7.1436` and `7.2436`, with elasticity intervals
+`[0.01893,0.09117]` and `[0.00343,0.06817]` and joint qualification
+probability `0.9756` (independent auditor replay `247/256=0.9648`), plus
+single points for single-S (`6.6099`, beta `[0.01361,0.07837]`), dual
+(`6.6224`, `[0.02120,0.08563]`) and `gamma=.014` (`7.9274`,
+`[0.00040,0.07795]`); no endpoint is supported.  Together with the 10
+coarse-scan scenarios, this contradicts any blanket zero-support claim; the
+criterion remains pointwise/not simultaneous, fails calibration on the known
+reduced+noise curve, and is descriptive only.
 
 Local discretization error is 0.0015-0.0054 dex, and noise injection covers the
 true reduced crossing in all six cases (single-S injected CI [6.578,6.645],
@@ -332,9 +356,11 @@ remaining in `[0,0.1]` from the calibrated crossing to endpoint (or level
 crossing for gamma .0135).  Reduced 5.25-6.25-dex spans remain provisional
 analytic predictions only.
 
-**Pointwise 95%-band map (descriptive, not simultaneous).**  In the six range
-scenarios the pointwise band criterion gives `supported95_span=0` (isolated
-points dual 2, gamma .05 1) and no supported endpoint.  Across all 43
+**Pointwise 95%-band map (descriptive, not simultaneous).**  In the six
+coarse range scenarios the pointwise band criterion gives
+`supported95_span=0` (isolated coarse points only) and no endpoint support;
+the R1024 fine-grid evidence above reveals additional adjacent points at
+`gamma=.05`, so this is not a blanket zero claim.  Across all 43
 preference-scan scenarios (`stage5_supported95_all.tsv`, pointwise 95% bands,
 128 resamples, not simultaneous across searched grid), 10 scenarios have at
 least one point: `a0_g0.0160` has two adjacent points at log10 `Nc=11` and 11.25
@@ -364,18 +390,7 @@ simultaneous, and the criterion fails calibration on the known reduced+noise
 curve; it is descriptive only.  Reduced p=1 5.25–6.25-dex ranges remain
 provisional analytic predictions only.
 
-**Endpoint level-only threshold versus simultaneous qualification and
-rescaling error.**  The analytic weighted level-only fit gives
-`0.013511675 +/- 5.6537e-7`; an independent deterministic-map calculation of
-the rescaled simulation equilibrium at `Nc=1e13` gives a level-only root
-`0.013511041` versus the continuous deterministic root `0.013510013`, a
-rescaling systematic shift of `+1.0274e-6` — larger than the fit SE.  The
-level-only threshold uncertainty must therefore include this systematic; full
-MC bootstrap endpoint root `0.01351189` [0.01351093,0.01351297] is consistent
-with the rescaled deterministic root.  Simultaneous endpoint qualification
-also requires `0<=beta<=0.1`; because the endpoint beta sign is not resolved
-by R256 MC, no supported simultaneous endpoint threshold is claimed (the
-reduced model predicts a tiny positive slope with the same level root).
+**Endpoint level-only threshold versus simultaneous qualification, interpolation bias and calibrated coverage.**  The deterministic rescaled endpoint map (unweighted linear interpolation over gamma .0132/.0134/.0135/.0136) gives level-only root `0.013511686` versus the exact rescaled deterministic root `0.013511041`, an interpolation bias `+6.4548e-7`; the previous weighted-fit SE `5.6537e-7` therefore omits consequential interpolation bias.  The actual MC unweighted root is `0.013511882`; subtracting the bias gives `0.013511237`.  In 1000 noise-injection experiments using committed replicate deviations and 256 inner bootstrap draws, the raw percentile interval covered the true root only `0.801`, bias-corrected percentile `0.947`, while the calibrated normal interval `corrected point +/- 2.2*bootstrap_sd` (`sd=5.9009e-7`, interval `[0.0135099384,0.0135125348]`) achieved empirical coverage `0.973` and contains the true rescaled root (`stage5_uncertainty_calibration.tsv`, `stage5_threshold_uncertainty.json` endpoint_calibration).  The deterministic-map rescaling systematic `+1.0274e-6` (continuous root `0.013510013` vs rescaled `0.013511041`) is separate and exceeds the old weighted fit SE.  Endpoint level-only uncertainty is reported with the calibrated interval; simultaneous endpoint qualification also requires `0<=beta<=0.1`, whose endpoint beta sign is unresolved by R256 MC, so no supported simultaneous endpoint threshold is claimed.
 
 **Benchmark-only versus conditional anchor.**  The benchmark-only result uses
 only `pi_total<=0.01643` and `0<=beta<=0.1`; no universal biological threshold
@@ -554,9 +569,11 @@ simultaneous point and `~0.01351` for the endpoint), but full-model MC
 bootstrap shows that long positive-elasticity contiguous spans are not
 statistically resolved: raw coarse-grid span estimates are noise-fragmented
 (noise injection into the known reduced curve gives median 0.5 dex) and not
-interpreted as durations; calibrated local fine-grid crossing bounds and
-direct endpoint probabilities are reported, span bounds are `[0, conditional
-upper]`, and the reduced 6.25-decade span is withdrawn as a supported claim.  Event-wise reverse-complement orientation averaging cancels
+interpreted as durations; calibrated local fine-grid crossing bounds, simultaneous-band level/duration
+bounds with empirical coverage validation, fine-grid pointwise evidence
+(including adjacent gamma=.05 points) and direct endpoint probabilities are
+reported; span bounds are `[0, conditional upper]`, and the reduced 6.25-decade
+span is withdrawn as a supported claim.  Event-wise reverse-complement orientation averaging cancels
 within-class preferences, whereas opposite-sign persistent heterogeneity must
 be averaged within sites rather than pooled.  Biologically, independent
 evidence supports identity-dependent mismatch processing/context effects but

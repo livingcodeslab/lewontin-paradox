@@ -110,7 +110,34 @@
       "note": "level-only endpoint threshold from T(endpoint)=0.01643; rescaling deterministic map equilibrium shifts root by ~1.03e-6, larger than analytic weighted fit SE 5.65e-7; simultaneous endpoint qualification also requires 0<=beta<=0.1 and is assessed separately via endpoint beta bootstrap probabilities/uncertainty, not by this level-only root"
     },
     "simultaneous_endpoint_qualification": "full-model endpoint qualification requires both T<=0.01643 and 0<=beta<=0.1; beta sign near endpoint is not statistically resolved by R256 MC, so no supported simultaneous endpoint threshold is claimed; reduced p=1 model predicts beta tiny positive and same root as level-only",
-    "note": "level-only endpoint threshold uses T(endpoint)=0.01643; rescaling systematic shift 1.03e-6 separated from analytic fit SE 5.65e-7; gamma_any MC bootstrap includes elasticity-crossing noise"
+    "note": "level-only endpoint threshold uses T(endpoint)=0.01643; rescaling systematic shift 1.03e-6 separated from analytic fit SE 5.65e-7; gamma_any MC bootstrap includes elasticity-crossing noise",
+    "endpoint_calibration": {
+      "unweighted_linear_root_deterministic": 0.013511686053456519,
+      "actual_rescaled_root": 0.013511040570527858,
+      "interpolation_bias": 6.454829286611091e-07,
+      "mc_point_root_raw": 0.013511882101664105,
+      "mc_point_root_corrected": 0.013511236618735444,
+      "bootstrap_sd": 5.900896121067792e-07,
+      "multiplier": 2.2,
+      "calibrated_interval": [
+        0.01350993842158881,
+        0.013512534815882079
+      ],
+      "bias_corrected_percentile_interval": [
+        0.01350991874266708,
+        0.013512106558170978
+      ],
+      "raw_percentile_interval": [
+        0.013510564225595741,
+        0.013512752041099639
+      ],
+      "noise_injection_experiments": 1000,
+      "inner_bootstrap": 256,
+      "coverage_raw_percentile": 0.801,
+      "coverage_bias_corrected_percentile": 0.947,
+      "coverage_calibrated_normal": 0.973,
+      "calibration_note": "level-only endpoint threshold; rescaling systematic root0.013511041; simultaneous endpoint qualification requires beta in[0,.1] and remains unresolved"
+    }
   },
   "range_uncertainty": [
     {
@@ -126,6 +153,9 @@
       "level_cross_q975": null,
       "level_cross_finite_fraction": 0.0,
       "level_always_below_point": true,
+      "level_cross_cal_lower": null,
+      "level_cross_cal_upper": null,
+      "level_cross_sim_z": 3.2048452050105642,
       "beta01_cross_point": 6.609916969706424,
       "beta01_cross_q025": 6.588122955550348,
       "beta01_cross_median": 6.610790421238422,
@@ -179,6 +209,9 @@
       "level_cross_q975": null,
       "level_cross_finite_fraction": 0.0,
       "level_always_below_point": true,
+      "level_cross_cal_lower": null,
+      "level_cross_cal_upper": null,
+      "level_cross_sim_z": 3.2048452050105642,
       "beta01_cross_point": 6.622396198374131,
       "beta01_cross_q025": 6.596814742178736,
       "beta01_cross_median": 6.6225050155425285,
@@ -232,6 +265,9 @@
       "level_cross_q975": 8.89500104969705,
       "level_cross_finite_fraction": 1.0,
       "level_always_below_point": false,
+      "level_cross_cal_lower": 7.703205435915361,
+      "level_cross_cal_upper": 10.915162174392117,
+      "level_cross_sim_z": 3.2048452050105642,
       "beta01_cross_point": 7.78651418389037,
       "beta01_cross_q025": 7.7331339750911985,
       "beta01_cross_median": 7.787458294164624,
@@ -285,6 +321,9 @@
       "level_cross_q975": 7.9780478362833644,
       "level_cross_finite_fraction": 0.00390625,
       "level_always_below_point": true,
+      "level_cross_cal_lower": 7.7388541421680355,
+      "level_cross_cal_upper": null,
+      "level_cross_sim_z": 3.2048452050105642,
       "beta01_cross_point": 7.727420368689218,
       "beta01_cross_q025": 7.69824505873026,
       "beta01_cross_median": 7.726065078438877,
@@ -338,6 +377,9 @@
       "level_cross_q975": null,
       "level_cross_finite_fraction": 0.0,
       "level_always_below_point": true,
+      "level_cross_cal_lower": null,
+      "level_cross_cal_upper": null,
+      "level_cross_sim_z": 3.2048452050105642,
       "beta01_cross_point": 7.614729392715237,
       "beta01_cross_q025": 7.581246880535185,
       "beta01_cross_median": 7.614691733875898,
@@ -391,6 +433,9 @@
       "level_cross_q975": null,
       "level_cross_finite_fraction": 0.0,
       "level_always_below_point": true,
+      "level_cross_cal_lower": null,
+      "level_cross_cal_upper": null,
+      "level_cross_sim_z": 3.2048452050105642,
       "beta01_cross_point": 7.143647557942157,
       "beta01_cross_q025": 7.090832742398225,
       "beta01_cross_median": 7.143093238334414,
@@ -887,6 +932,129 @@
       "log10_points_json": "[]"
     }
   ],
+  "supported95_finegrid": [
+    {
+      "scenario": "single_S_ref",
+      "gamma": 0.178,
+      "n_points": 1,
+      "n_adjacent_pairs": 0,
+      "longest_adjacent_span": 0.0,
+      "endpoint_supported": false,
+      "joint_qual_prob": null,
+      "points_json": "[{\"log10Nc\":6.609899999999741,\"beta_lo\":0.013605094290490005,\"beta_hi\":0.07836652878088117}]"
+    },
+    {
+      "scenario": "dual_ref",
+      "gamma": 0.178,
+      "n_points": 1,
+      "n_adjacent_pairs": 0,
+      "longest_adjacent_span": 0.0,
+      "endpoint_supported": false,
+      "joint_qual_prob": null,
+      "points_json": "[{\"log10Nc\":6.622400000000452,\"beta_lo\":0.021201696137178944,\"beta_hi\":0.08562710433861251}]"
+    },
+    {
+      "scenario": "gamma_0135",
+      "gamma": 0.0135,
+      "n_points": 0,
+      "n_adjacent_pairs": 0,
+      "longest_adjacent_span": 0.0,
+      "endpoint_supported": false,
+      "joint_qual_prob": null,
+      "points_json": "[]"
+    },
+    {
+      "scenario": "gamma_0140",
+      "gamma": 0.014,
+      "n_points": 1,
+      "n_adjacent_pairs": 0,
+      "longest_adjacent_span": 0.0,
+      "endpoint_supported": false,
+      "joint_qual_prob": null,
+      "points_json": "[{\"log10Nc\":7.927399999999852,\"beta_lo\":0.000398289721540271,\"beta_hi\":0.07795045914974319}]"
+    },
+    {
+      "scenario": "gamma_0200",
+      "gamma": 0.02,
+      "n_points": 0,
+      "n_adjacent_pairs": 0,
+      "longest_adjacent_span": 0.0,
+      "endpoint_supported": false,
+      "joint_qual_prob": null,
+      "points_json": "[]"
+    },
+    {
+      "scenario": "gamma_0500",
+      "gamma": 0.05,
+      "n_points": 2,
+      "n_adjacent_pairs": 1,
+      "longest_adjacent_span": 0.1000000000008443,
+      "endpoint_supported": false,
+      "joint_qual_prob": 0.9755859375,
+      "points_json": "[{\"log10Nc\":7.1436000000002196,\"beta_lo\":0.018931232718008898,\"beta_hi\":0.09116888756620724},{\"log10Nc\":7.243600000001064,\"beta_lo\":0.0034340300387574064,\"beta_hi\":0.06817408792622039}]"
+    }
+  ],
+  "level_duration_calibration": {
+    "true_start": 7.711052372749692,
+    "true_end": 8.417219020502728,
+    "true_span": 0.7061666477530357,
+    "z_sim": 3.2048452050105642,
+    "level_bounds": [
+      7.703205435915361,
+      10.915162174392117
+    ],
+    "duration_upper": 3.2470631186381835,
+    "level_coverage": 1.0,
+    "duration_coverage": 1.0,
+    "experiments": 500,
+    "table": [
+      {
+        "calibration_target": "level_crossing_gamma0135",
+        "true_value": 8.417219020502728,
+        "interval_low": 7.703205435915361,
+        "interval_high": 10.915162174392117,
+        "empirical_coverage": 1.0,
+        "n_experiments": 500,
+        "method": "simultaneous Bonferroni normal band z=norm.ppf(1-0.025/37), crossing of U/L bands"
+      },
+      {
+        "calibration_target": "duration_gamma0135_upper",
+        "true_value": 0.7061666477530357,
+        "interval_low": 0.0,
+        "interval_high": 3.2470631186381835,
+        "empirical_coverage": 1.0,
+        "n_experiments": 500,
+        "method": "conditional span upper = simultaneous-band level crossing upper - calibrated crossing lower; lower=0"
+      }
+    ]
+  },
+  "endpoint_calibration": {
+    "unweighted_linear_root_deterministic": 0.013511686053456519,
+    "actual_rescaled_root": 0.013511040570527858,
+    "interpolation_bias": 6.454829286611091e-07,
+    "mc_point_root_raw": 0.013511882101664105,
+    "mc_point_root_corrected": 0.013511236618735444,
+    "bootstrap_sd": 5.900896121067792e-07,
+    "multiplier": 2.2,
+    "calibrated_interval": [
+      0.01350993842158881,
+      0.013512534815882079
+    ],
+    "bias_corrected_percentile_interval": [
+      0.01350991874266708,
+      0.013512106558170978
+    ],
+    "raw_percentile_interval": [
+      0.013510564225595741,
+      0.013512752041099639
+    ],
+    "noise_injection_experiments": 1000,
+    "inner_bootstrap": 256,
+    "coverage_raw_percentile": 0.801,
+    "coverage_bias_corrected_percentile": 0.947,
+    "coverage_calibrated_normal": 0.973,
+    "calibration_note": "level-only endpoint threshold; rescaling systematic root0.013511041; simultaneous endpoint qualification requires beta in[0,.1] and remains unresolved"
+  },
   "crossing_calibration": [
     {
       "scenario": "single_S_ref",
@@ -954,7 +1122,7 @@
       "calibrated_bound_low": 7.668099055753934,
       "calibrated_bound_high": 7.803862070145993,
       "conditional_span_lower_bound": 0.0,
-      "conditional_span_upper_bound": 1.226901993943117,
+      "conditional_span_upper_bound": 3.2470631186381835,
       "conditional_span_note": "upper assumes beta remains in [0,0.1] from calibrated crossing to endpoint/level crossing; lower=0 because plateau sign unresolved"
     },
     {

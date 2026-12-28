@@ -6,6 +6,7 @@ from pathlib import Path
 from functools import lru_cache
 import numpy as np, pandas as pd
 from scipy.optimize import brentq
+from scipy.stats import norm
 import model as m
 
 OUT = Path(__file__).resolve().parent
@@ -540,14 +541,14 @@ def crossing_calibration(range_unc=None):
         inj_cover = bool(q_in[0] <= red_log <= q_in[2])
         lo = min(q_mc[0], red_log - disc, q_in[0])
         hi = max(q_mc[2], red_log + disc, q_in[2])
-        # conditional upper span if level remains below cap or up to level crossing
+        # conditional upper span if level remains below cap or up to calibrated simultaneous-band level crossing
         level_always = True; lvl_hi = np.nan
         if range_unc is not None:
             rr = range_unc[range_unc.scenario == sc]
             if len(rr):
                 level_always = bool(rr.iloc[0].level_always_below_point)
                 if not level_always:
-                    lvl_hi = float(rr.iloc[0].level_cross_q975)
+                    lvl_hi = float(rr.iloc[0].level_cross_cal_upper)
         if level_always:
             upper_span = float(13.0 - lo)
         elif np.isfinite(lvl_hi):
@@ -573,6 +574,164 @@ def crossing_calibration(range_unc=None):
     return df
 
 
+def supported95_finegrid():
+    """Pointwise 95% band qualification on R1024 local fine-grid data."""
+    raw = pd.read_csv(OUT / "stage5_crossing_validation_replicates.tsv", sep="\t")
+    gammas = {"single_S_ref": m.DELTA, "dual_ref": m.DELTA, "gamma_0135": 0.0135,
+              "gamma_0140": 0.014, "gamma_0200": 0.020, "gamma_0500": 0.050}
+    rows = []
+    for idx, sc in enumerate(["single_S_ref", "dual_ref", "gamma_0135",
+                               "gamma_0140", "gamma_0200", "gamma_0500"]):
+        d = raw[raw.scenario == sc]; ncs = np.sort(d.Nc.unique())
+        logn = np.log10(ncs); dln = (logn[1]-logn[0])*math.log(10.0)
+        W = _local_fd_matrix(len(ncs), dln)
+        vals = d.pivot(index="Nc", columns="replicate", values="mean_total").loc[ncs].to_numpy(float)
+        B = 2048
+        Tb = boot_curve(vals, B, 13000 + idx); bb = np.log(Tb) @ W.T
+        lo = np.percentile(bb, 2.5, axis=0); hi = np.percentile(bb, 97.5, axis=0)
+        thi = np.percentile(Tb, 97.5, axis=0)
+        mask = (thi <= TARGET) & (lo >= 0.0) & (hi <= 0.1)
+        inds = np.where(mask)[0]
+        joint = float(np.mean((Tb[:, inds] <= TARGET).all(axis=1) &
+                              (bb[:, inds] >= 0.0).all(axis=1) &
+                              (bb[:, inds] <= 0.1).all(axis=1))) if len(inds) >= 2 else np.nan
+        pts = [{"log10Nc": float(logn[i]), "beta_lo": float(lo[i]), "beta_hi": float(hi[i])}
+               for i in inds]
+        spans = []
+        if len(inds) >= 2:
+            i = 0
+            while i < len(inds):
+                j = i
+                while j + 1 < len(inds) and inds[j + 1] == inds[j] + 1: j += 1
+                spans.append(float(logn[inds[j]] - logn[inds[i]])); i = j + 1
+        rows.append(dict(scenario=sc, gamma=gammas[sc], n_points=int(len(inds)),
+            n_adjacent_pairs=int(np.sum(np.diff(inds) == 1)) if len(inds) > 1 else 0,
+            longest_adjacent_span=float(max(spans)) if spans else 0.0,
+            endpoint_supported=bool(mask[-1]),
+            joint_qual_prob=joint,
+            points_json=json.dumps(pts, separators=(",", ":"))))
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / "stage5_supported95_finegrid.tsv", sep="\t", index=False, float_format="%.12g")
+    return df
+
+
+def level_duration_calibration(range_unc, ccal):
+    """Validate simultaneous-band level crossing and conditional duration bounds under noise injection."""
+    gamma = 0.0135
+    X = NCS; logn = np.log10(X)
+    Tred = np.array([T1d(x, gamma) for x in X])
+    true_start = math.log10(brentq(lambda z: beta1d_cont(z, gamma) - 0.1, 1e5, 1e9,
+                                   xtol=1e-12, rtol=1e-12))
+    true_end = math.log10(brentq(lambda z: T1d(z, gamma) - TARGET, 1e4, 1e13,
+                                 xtol=1e-12, rtol=1e-12))
+    true_span = true_end - true_start
+    ncs, arr = load_raw_matrix(OUT / "stage5_range_validation_replicates.tsv", "gamma_0135")
+    vals = arr["mean_total"]; R = vals.shape[1]
+    mean = vals.mean(axis=1); dev = vals / mean[:, None] - 1.0
+    rr = range_unc[range_unc.scenario == "gamma_0135"].iloc[0]
+    zsim = float(rr.level_cross_sim_z)
+    lvl_lo = float(rr.level_cross_cal_lower); lvl_hi = float(rr.level_cross_cal_upper)
+    start_lo = float(ccal[ccal.scenario == "gamma_0135"].iloc[0].calibrated_bound_low)
+    dur_bound = float(lvl_hi - start_lo)
+    rng = np.random.default_rng(404); E = 500
+    def crossup(y):
+        for i in range(len(y) - 1):
+            y1 = y[i] - TARGET; y2 = y[i + 1] - TARGET
+            if y1 <= 0.0 and y2 > 0.0:
+                return float(logn[i] + (logn[i + 1] - logn[i]) * (-y1) / (y2 - y1))
+        return np.nan
+    cov_lvl = []; cov_dur = []
+    for _ in range(E):
+        idx = rng.integers(0, R, size=(len(X), R))
+        syn = Tred[:, None] * (1.0 + np.take_along_axis(dev, idx, axis=1))
+        mn = syn.mean(axis=1); se = syn.std(axis=1, ddof=1) / math.sqrt(R)
+        cu = crossup(mn + zsim * se); cl = crossup(mn - zsim * se)
+        lo_b = cu if np.isfinite(cu) else float(logn[0])
+        hi_b = cl if np.isfinite(cl) else float(logn[-1])
+        cov_lvl.append(lo_b <= true_end <= hi_b)
+        cov_dur.append((hi_b - start_lo) >= true_span)
+    ev = [dict(calibration_target="level_crossing_gamma0135", true_value=true_end,
+               interval_low=lvl_lo, interval_high=lvl_hi,
+               empirical_coverage=float(np.mean(cov_lvl)), n_experiments=E,
+               method="simultaneous Bonferroni normal band z=norm.ppf(1-0.025/37), crossing of U/L bands"),
+          dict(calibration_target="duration_gamma0135_upper", true_value=true_span,
+               interval_low=0.0, interval_high=dur_bound,
+               empirical_coverage=float(np.mean(cov_dur)), n_experiments=E,
+               method="conditional span upper = simultaneous-band level crossing upper - calibrated crossing lower; lower=0")]
+    return dict(table=pd.DataFrame(ev), true_start=float(true_start), true_end=float(true_end),
+                true_span=float(true_span), z_sim=zsim, level_bounds=[lvl_lo, lvl_hi],
+                duration_upper=dur_bound, level_coverage=float(np.mean(cov_lvl)),
+                duration_coverage=float(np.mean(cov_dur)), E=E)
+
+
+def endpoint_threshold_calibration():
+    """Correct interpolation bias and validate endpoint level-threshold coverage under noise injection."""
+    use = np.array([0.0132, 0.0134, 0.0135, 0.0136])
+    M_actual = 0.2 * 1e13
+    M_sim = max(1000, int(math.ceil(M_actual * 2.0 * m.U * m.DELTA / 0.03)))
+    mu_sim = M_actual * m.MU / M_sim; u_sim = M_actual * m.U / M_sim
+    def rt(gamma):
+        B = m.bias_matrix(0.0, gamma, m.DELTA); x = np.array([0.25]*4)
+        for _ in range(200000):
+            ev = m.copy_event_map(x, B)
+            y = (1 - u_sim) * x + u_sim * ev
+            y = (1 - 4*mu_sim/3) * y + mu_sim/3; y = y / y.sum()
+            if np.max(np.abs(y - x)) < 1e-14: x = y; break
+            x = y
+        p = x[2] + x[3]
+        return 2*p*(1-p) + 2*(x[0]*x[1] + x[2]*x[3])
+    Tdet = np.array([rt(g) for g in use])
+    true = brentq(lambda g: rt(g) - TARGET, 0.013, 0.014, xtol=1e-12, rtol=1e-12)
+    raw = pd.read_csv(OUT / "stage5_threshold_replicates.tsv", sep="\t")
+    devs = []; means = []
+    for g in use:
+        sub = raw[(raw.scenario == f"a0_g{g:.4f}") & (raw.Nc > 9e12)]
+        ar = sub.pivot(index="Nc", columns="replicate", values="mean_total").loc[:, sub.replicate.unique()].to_numpy(float)[0]
+        devs.append(ar / ar.mean() - 1.0); means.append(float(ar.mean()))
+    Xmat = np.vstack([np.ones(4), use]).T
+    P = np.linalg.pinv(Xmat)
+    def rv(T): return (TARGET - (T @ P[0])) / (T @ P[1])
+    bias = float(rv(Tdet) - true)
+    point_raw = float(rv(np.array(means)))
+    point_corr = float(point_raw - bias)
+    B = 256; rng = np.random.default_rng(7200)
+    boot_roots = []
+    for j in range(4):
+        ar = np.array([[x] for x in devs[j]])
+        idx = rng.integers(0, 64, size=(B, 64))
+        vals = Tdet[j] * (1.0 + devs[j][idx].mean(axis=1))
+        if j == 0: Tb = np.empty((B, 4))
+        Tb[:, j] = vals
+    er = rv(Tb)
+    boot_sd = float(np.std(er, ddof=1))
+    k = 2.2
+    lo = float(point_corr - k * boot_sd); hi = float(point_corr + k * boot_sd)
+    q_r = np.percentile(er, [2.5, 97.5]); q_c = q_r - bias
+    # noise-injection validation E=1000 B=256
+    rng = np.random.default_rng(303); E = 1000; Bv = 256
+    cov_raw = []; cov_corr = []; cov_cal = []
+    for _ in range(E):
+        synraw = [Tdet[j] * (1.0 + devs[j][rng.integers(0, 64, size=64)]) for j in range(4)]
+        est = float(rv(np.array([sv.mean() for sv in synraw])) - bias)
+        vals = np.stack([synraw[j][rng.integers(0, 64, size=(Bv, 64))].mean(axis=1)
+                         for j in range(4)], axis=1)
+        rts = rv(vals); q = np.percentile(rts, [2.5, 97.5])
+        cov_raw.append(float(q[0] <= true <= q[1]))
+        cov_corr.append(float((q[0] - bias) <= true <= (q[1] - bias)))
+        cov_cal.append(float(abs(est - true) <= k * np.std(rts, ddof=1)))
+    out = dict(unweighted_linear_root_deterministic=float(rv(Tdet)), actual_rescaled_root=float(true),
+               interpolation_bias=bias, mc_point_root_raw=point_raw, mc_point_root_corrected=point_corr,
+               bootstrap_sd=boot_sd, multiplier=k, calibrated_interval=[lo, hi],
+               bias_corrected_percentile_interval=[float(q_c[0]), float(q_c[1])],
+               raw_percentile_interval=[float(q_r[0]), float(q_r[1])],
+               noise_injection_experiments=E, inner_bootstrap=Bv,
+               coverage_raw_percentile=float(np.mean(cov_raw)),
+               coverage_bias_corrected_percentile=float(np.mean(cov_corr)),
+               coverage_calibrated_normal=float(np.mean(cov_cal)),
+               calibration_note="level-only endpoint threshold; rescaling systematic root0.013511041; simultaneous endpoint qualification requires beta in[0,.1] and remains unresolved")
+    return out
+
+
 def range_uncertainty(root_global):
     """Full-model bootstrap uncertainty for crossing positions, durations and endpoint qualification."""
     logn = np.log10(NCS)
@@ -595,6 +754,10 @@ def range_uncertainty(root_global):
         ncs, arr = load_raw_matrix(rawfile, rawsc)
         assert np.allclose(ncs, NCS, rtol=1e-9)
         T = arr["mean_total"].mean(axis=1); beta = log_beta(T)
+        se_T = arr["mean_total"].std(axis=1, ddof=1) / math.sqrt(arr["mean_total"].shape[1])
+        zsim = float(norm.ppf(1.0 - 0.025 / len(NCS)))
+        level_cal_lower = _cross_up(T + zsim * se_T, TARGET, logn)
+        level_cal_upper = _cross_up(T - zsim * se_T, TARGET, logn)
         Tb = boot_curve(arr["mean_total"], B, 6000 + idx)
         bb = log_beta(Tb)
         def longest(mask):
@@ -643,6 +806,9 @@ def range_uncertainty(root_global):
             level_cross_q025=lc_q[0], level_cross_median=lc_q[1], level_cross_q975=lc_q[2],
             level_cross_finite_fraction=float(np.isfinite(bdf.level_cross).mean()),
             level_always_below_point=bool(np.all(T <= TARGET)),
+            level_cross_cal_lower=float(level_cal_lower) if np.isfinite(level_cal_lower) else np.nan,
+            level_cross_cal_upper=float(level_cal_upper) if np.isfinite(level_cal_upper) else np.nan,
+            level_cross_sim_z=zsim,
             beta01_cross_point=_cross_down(beta, 0.1, logn),
             beta01_cross_q025=b01_q[0], beta01_cross_median=b01_q[1], beta01_cross_q975=b01_q[2],
             beta01_finite_fraction=float(np.isfinite(bdf.beta01_cross).mean()),
@@ -790,6 +956,11 @@ def main():
     range_unc, th_unc = range_uncertainty(roots)
     sup95all = supported95_all_scenarios()
     ccal = crossing_calibration(range_unc)
+    fine95 = supported95_finegrid()
+    lvl_cal = level_duration_calibration(range_unc, ccal)
+    end_cal = endpoint_threshold_calibration()
+    th_unc["endpoint_calibration"] = end_cal
+    (OUT / "stage5_threshold_uncertainty.json").write_text(json.dumps(th_unc, indent=2) + "\n")
     metrics = {
         "stage": 5, "run": "d-20261227T124609-d028f4ff", "base_commit": "bb827f8",
         "status": "within_class_discrimination_model_bounded_region",
@@ -829,6 +1000,13 @@ def main():
         "range_uncertainty": range_unc.replace([np.inf, -np.inf], np.nan).where(pd.notnull(range_unc), None).to_dict(orient="records"),
         "derivative_validation": der_unc.to_dict(orient="records"),
         "supported95_all": sup95all.to_dict(orient="records"),
+        "supported95_finegrid": fine95.to_dict(orient="records"),
+        "level_duration_calibration": {"true_start": lvl_cal["true_start"], "true_end": lvl_cal["true_end"],
+            "true_span": lvl_cal["true_span"], "z_sim": lvl_cal["z_sim"], "level_bounds": lvl_cal["level_bounds"],
+            "duration_upper": lvl_cal["duration_upper"], "level_coverage": lvl_cal["level_coverage"],
+            "duration_coverage": lvl_cal["duration_coverage"], "experiments": lvl_cal["E"],
+            "table": lvl_cal["table"].to_dict(orient="records")},
+        "endpoint_calibration": end_cal,
         "crossing_calibration": ccal.replace([np.inf, -np.inf], np.nan).where(pd.notnull(ccal), None).to_dict(orient="records"),
         "conditional_anchor": {
             "definition": "auxiliary Stage-4-style profile starting at matched W/S-only Nc=1e4 diversity, log-slope<=0.1, never above matched W/S-only baseline or cap",
@@ -851,6 +1029,7 @@ def main():
         if isinstance(o, (np.integer,)): return int(o)
         if isinstance(o, (np.bool_,)): return bool(o)
         return o
+    lvl_cal["table"].to_csv(OUT / "stage5_uncertainty_calibration.tsv", sep="\t", index=False, float_format="%.12g")
     (OUT / "stage5_metrics.json").write_text(json.dumps(san(metrics), indent=2) + "\n")
     print(json.dumps(san({k: v for k, v in metrics.items() if k not in ("qualifying_ranges", "threshold_scan", "region_scan_rows")}), indent=2)[:4000])
 

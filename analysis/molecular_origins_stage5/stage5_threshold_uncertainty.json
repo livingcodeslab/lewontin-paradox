@@ -21,5 +21,32 @@
     "note": "level-only endpoint threshold from T(endpoint)=0.01643; rescaling deterministic map equilibrium shifts root by ~1.03e-6, larger than analytic weighted fit SE 5.65e-7; simultaneous endpoint qualification also requires 0<=beta<=0.1 and is assessed separately via endpoint beta bootstrap probabilities/uncertainty, not by this level-only root"
   },
   "simultaneous_endpoint_qualification": "full-model endpoint qualification requires both T<=0.01643 and 0<=beta<=0.1; beta sign near endpoint is not statistically resolved by R256 MC, so no supported simultaneous endpoint threshold is claimed; reduced p=1 model predicts beta tiny positive and same root as level-only",
-  "note": "level-only endpoint threshold uses T(endpoint)=0.01643; rescaling systematic shift 1.03e-6 separated from analytic fit SE 5.65e-7; gamma_any MC bootstrap includes elasticity-crossing noise"
+  "note": "level-only endpoint threshold uses T(endpoint)=0.01643; rescaling systematic shift 1.03e-6 separated from analytic fit SE 5.65e-7; gamma_any MC bootstrap includes elasticity-crossing noise",
+  "endpoint_calibration": {
+    "unweighted_linear_root_deterministic": 0.013511686053456519,
+    "actual_rescaled_root": 0.013511040570527858,
+    "interpolation_bias": 6.454829286611091e-07,
+    "mc_point_root_raw": 0.013511882101664105,
+    "mc_point_root_corrected": 0.013511236618735444,
+    "bootstrap_sd": 5.900896121067792e-07,
+    "multiplier": 2.2,
+    "calibrated_interval": [
+      0.01350993842158881,
+      0.013512534815882079
+    ],
+    "bias_corrected_percentile_interval": [
+      0.01350991874266708,
+      0.013512106558170978
+    ],
+    "raw_percentile_interval": [
+      0.013510564225595741,
+      0.013512752041099639
+    ],
+    "noise_injection_experiments": 1000,
+    "inner_bootstrap": 256,
+    "coverage_raw_percentile": 0.801,
+    "coverage_bias_corrected_percentile": 0.947,
+    "coverage_calibrated_normal": 0.973,
+    "calibration_note": "level-only endpoint threshold; rescaling systematic root0.013511041; simultaneous endpoint qualification requires beta in[0,.1] and remains unresolved"
+  }
 }

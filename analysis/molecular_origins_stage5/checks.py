@@ -122,6 +122,9 @@ def main():
     dv = pd.read_csv(OUT / "stage5_derivative_validation.tsv", sep="\t").set_index("diagnostic")
     cc = pd.read_csv(OUT / "stage5_crossing_calibration.tsv", sep="\t").set_index("scenario")
     s95 = pd.read_csv(OUT / "stage5_supported95_all.tsv", sep="\t")
+    s95f = pd.read_csv(OUT / "stage5_supported95_finegrid.tsv", sep="\t")
+    ucal = pd.read_csv(OUT / "stage5_uncertainty_calibration.tsv", sep="\t").set_index("calibration_target")
+    ecal = thu["endpoint_calibration"]
     ev = pd.read_csv(OUT / "stage5_evidence_matrix.tsv", sep="\t").fillna("")
     evc = pd.read_csv(OUT / "stage5_evidence_comparison.tsv", sep="\t")
 
@@ -330,8 +333,44 @@ def main():
     assert abs(float(cc.loc["single_S_ref", "calibrated_bound_high"]) - 6.64451216917) < 1e-6
     assert abs(float(cc.loc["single_S_ref", "conditional_span_lower_bound"]) - 0.0) < 1e-15
     assert abs(float(cc.loc["single_S_ref", "conditional_span_upper_bound"]) - 6.45876395988) < 1e-5
-    assert abs(float(cc.loc["gamma_0135", "conditional_span_upper_bound"]) - 1.22690101968) < 1e-5
+    assert abs(float(cc.loc["gamma_0135", "conditional_span_upper_bound"]) - 3.24706298552) < 1e-5
     assert (cc["discretization_error_dex"] < 0.006).all()
+    # Fine-grid R1024 pointwise95 evidence (gamma=.05 two adjacent points)
+    fg = s95f.set_index("scenario")
+    assert int(fg.loc["gamma_0500", "n_points"]) == 2
+    assert int(fg.loc["gamma_0500", "n_adjacent_pairs"]) == 1
+    assert abs(float(fg.loc["gamma_0500", "longest_adjacent_span"]) - 0.1) < 1e-12
+    assert float(fg.loc["gamma_0500", "joint_qual_prob"]) > 0.95
+    pts = json.loads(fg.loc["gamma_0500", "points_json"])
+    assert len(pts) == 2
+    assert abs(pts[0]["log10Nc"] - 7.1436) < 1e-9 and abs(pts[1]["log10Nc"] - 7.2436) < 1e-9
+    assert pts[0]["beta_lo"] > 0 and pts[0]["beta_hi"] < 0.1
+    assert pts[1]["beta_lo"] > 0 and pts[1]["beta_hi"] < 0.1
+    assert int(fg.loc["single_S_ref", "n_points"]) == 1
+    assert int(fg.loc["dual_ref", "n_points"]) == 1
+    assert int(fg.loc["gamma_0140", "n_points"]) == 1
+    assert int(fg.loc["gamma_0135", "n_points"]) == 0
+    assert (s95f.endpoint_supported == False).all()
+    # Level-crossing simultaneous-band calibration and duration coverage validation
+    assert abs(float(ucal.loc["level_crossing_gamma0135", "true_value"]) - 8.4172190205) < 1e-9
+    assert abs(float(ucal.loc["level_crossing_gamma0135", "interval_low"]) - 7.7032054359) < 1e-8
+    assert abs(float(ucal.loc["level_crossing_gamma0135", "interval_high"]) - 10.9151621744) < 1e-8
+    assert abs(float(ucal.loc["level_crossing_gamma0135", "empirical_coverage"]) - 1.0) < 1e-12
+    assert abs(float(ucal.loc["duration_gamma0135_upper", "true_value"]) - 0.70616664775) < 1e-9
+    assert abs(float(ucal.loc["duration_gamma0135_upper", "interval_high"]) - 3.24706298552) < 1e-5
+    assert abs(float(ucal.loc["duration_gamma0135_upper", "empirical_coverage"]) - 1.0) < 1e-12
+    assert int(ucal.loc["level_crossing_gamma0135", "n_experiments"]) == 500
+    # Endpoint interpolation bias and calibrated coverage validation
+    assert abs(ecal["interpolation_bias"] - 6.454829286611091e-7) < 1e-15
+    assert abs(ecal["actual_rescaled_root"] - 0.013511040570527858) < 1e-12
+    assert abs(ecal["unweighted_linear_root_deterministic"] - 0.013511686053456519) < 1e-12
+    assert abs(ecal["coverage_raw_percentile"] - 0.801) < 1e-9
+    assert abs(ecal["coverage_bias_corrected_percentile"] - 0.947) < 1e-9
+    assert abs(ecal["coverage_calibrated_normal"] - 0.973) < 1e-9
+    assert ecal["coverage_calibrated_normal"] >= 0.95
+    assert ecal["calibrated_interval"][0] <= ecal["actual_rescaled_root"] <= ecal["calibrated_interval"][1]
+    assert ecal["noise_injection_experiments"] == 1000 and ecal["inner_bootstrap"] == 256
+    assert abs(ecal["multiplier"] - 2.2) < 1e-12
     # derivative discretization and noise-injection calibration
     assert abs(float(dv.loc["reduced_gamma0178_beta_Nc1e7", "value_continuous"]) - 0.000577125527368) < 1e-12
     assert abs(float(dv.loc["reduced_gamma0178_beta_Nc1e7", "value_grid5"]) + 0.00381111866725) < 1e-11
@@ -425,6 +464,9 @@ def main():
         "range_uncertainty_summary": ru[["scenario","gamma","beta01_cross_median","beta01_cross_q025","beta01_cross_q975","beta0_cross_median","endpoint_qual_prob","supported95_n_points","supported95_span","longest_span_median","longest_span_q025","longest_span_q975","reduced_longest_span_provisional"]].to_dict(orient="records"),
         "derivative_validation": dv.reset_index().to_dict(orient="records"),
         "crossing_calibration": cc.reset_index().to_dict(orient="records"),
+        "uncertainty_calibration": ucal.reset_index().to_dict(orient="records"),
+        "supported95_finegrid": s95f.to_dict(orient="records"),
+        "endpoint_calibration": ecal,
         "supported95_all_summary": {"n_scenarios_with_points": int(len(pos)),
             "max_adjacent_span": float(s95.longest_span.max()),
             "a0_g0.0160_points": str(r016.log10_points_json),

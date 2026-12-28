@@ -56,19 +56,36 @@ frequencies.
 `|gamma|>=0.013090296` (first simultaneous point at `Nc=5.3111e7`) and
 `|gamma|>=0.013509870` (reduced endpoint). Full-model MC bootstrap across the
 R=64 gamma scan gives gamma_any median `0.01325697` [0.01287692,0.01334431]
-(including level and elasticity-crossing noise); endpoint bootstrap is
-`0.01351189` [0.01351093,0.01351297]; corrected analytic weighted root is
-`0.013511675 +/- 5.6537e-7` (gradient `[-1/b, -(TARGET-a)/b^2]`; the earlier
-`8.88e-5` used a wrong sign). **Long reduced spans are not full-model
-supported:** `stage5_range_uncertainty.tsv` localizes beta=0.1 crossings
-(log10Nc 6.611 single-S, 6.623 dual, 7.787 gamma .0135, 7.726 gamma .014) but
-beta=0 crossings are noisy; full-model longest contiguous spans have median
-`0.5` dex (95% up to ~`1.0`–`1.2`, per-strong-bias max `1.25`, global tested max `1.75` at gamma .02), and corrected endpoint qualification probabilities are `0.129` single-S, `0.004` dual, `0.551` gamma .014, `0.590`
-gamma .020, `0.836` gamma .05, `0` gamma .0135 (fraction of draws where endpoint itself qualifies). In the six range scenarios joint 95%-band supported span is 0 (isolated points only), but across all 43 preference-scan scenarios 10 have at least one pointwise point (a0_g0.0160 has two adjacent points at log10 Nc11/11.25, span0.25); bands are pointwise, not simultaneous, and this criterion fails calibration on the known reduced+noise curve. Probe derivative validation shows coarse 5-point beta at Nc1e7 is -0.003811 vs continuous +0.000577 and injected MC noise turns reduced 6.25 dex into median0.5 dex; raw spans are noise-fragmentation diagnostics, not duration estimates. Calibrated local 0.1-dex fine-grid crossings and noise-injection validation are in stage5_crossing_calibration.tsv: single-S bound[6.541,6.645] vs reduced6.6046, dual[6.517,6.642], gamma .0135[7.668,7.804], .014[7.624,7.754], .020[7.492,7.592], .050[7.035,7.149]; noise injection covers reduced crossing in all six; discretization 0.0015-0.0054 dex; defensible span bounds [0,6.459/6.483/1.227/5.376/5.508/5.965], lower 0 due unresolved endpoint beta sign. Level-only endpoint threshold has rescaling systematic +1.0274e-6 (rescaled deterministic root0.013511041 vs continuous0.013510013), larger than fit SE5.65e-7; simultaneous endpoint qualification requires 0<=beta<=0.1 and is not statistically resolved (no supported endpoint threshold claimed). The reduced 5.25–6.25-dex spans
-in `stage5_qualifying_ranges.tsv` are labeled provisional analytic predictions
-and the 6.25-dex supported-span claim is withdrawn. The conditional anchor is
-infeasible at 36/37 points because `target<H_exact` (`Nc=1e6`: `2.92e-5` vs
-`0.001112`); benchmark-only and conditional anchor stay separate.
+(including level and elasticity-crossing noise). Endpoint interpolation is
+corrected explicitly: deterministic unweighted linear root `0.013511686` vs
+exact rescaled root `0.013511041` (bias `+6.4548e-7`); MC raw root
+`0.013511882`, bias-corrected `0.013511237`. In 1000 noise injections (256
+inner bootstraps), raw percentile coverage is `0.801`, bias-corrected
+percentile `0.947`, and calibrated normal `corrected +/- 2.2*bootstrap_sd`
+(`sd=5.9009e-7`, interval `[0.0135099384,0.0135125348]`) coverage `0.973`;
+the weighted analytic root `0.013511675 +/- 5.6537e-7` omits this bias and is
+diagnostic only. Reduced span bounds `[0,6.459/6.483/3.247/5.376/5.508/5.965]`
+(gamma .0135 level fails endpoint `0.016442>0.01643`); calibrated local
+0.1-dex fine-grid crossings are in `stage5_crossing_calibration.tsv`,
+discretization `0.0015-0.0054` dex. For gamma .0135 a simultaneous
+Bonferroni band (`z=3.2048`) gives level crossing bounds `[7.7032,10.9152]`
+and conditional duration upper `3.2471` (lower 0); both cover truth in
+`500/500` noise injections, resolving the prior percentile coverage failure.
+Fine-grid R1024 pointwise 95% bands (`stage5_supported95_finegrid.tsv`, 2048
+bootstraps, pointwise not simultaneous) give gamma .05 adjacent points at
+log10 `Nc=7.1436` and `7.2436` with beta intervals `[0.01893,0.09117]` and
+`[0.00343,0.06817]`, joint qualification `0.9756` (auditor `247/256`), plus
+single points for single-S `6.6099`, dual `6.6224`, gamma .014 `7.9274`; no
+endpoint supported. Across all 43 coarse preference-scan scenarios 10 have
+>=1 pointwise point (`a0_g0.0160` two adjacent log10Nc 11/11.25 span 0.25);
+criterion remains descriptive and fails calibration on reduced+noise. Raw
+full-model spans are noise-fragmentation diagnostics only; reduced
+5.25-6.25-dex spans are provisional analytic predictions and the 6.25-dex
+supported-span claim is withdrawn. Simultaneous endpoint qualification
+requires `0<=beta<=0.1` and is unresolved; no supported endpoint threshold is
+claimed. Conditional anchor is infeasible at 36/37 points because
+`target<H_exact` (`Nc=1e6`: `2.92e-5` vs `0.001112`); benchmark-only and
+conditional anchor stay separate.
 
 **Validation.** All checks pass (`stage5_validation.json`): exact chain max
 `|z|=2.32`; neutral/W-S-only recovery max total relative errors `2.13%/2.17%`

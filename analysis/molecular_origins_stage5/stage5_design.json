@@ -2,7 +2,7 @@
   "stage": 5,
   "run": "d-20261227T124609-d028f4ff",
   "base_commit": "bb827f8",
-  "status": "four_nucleotide_within_class_discrimination_uncertainty_bounded_after_audit_revision",
+  "status": "four_nucleotide_within_class_discrimination_uncertainty_bounded_after_fourth_audit_revision",
   "model": {
     "alleles": [
       "A",
@@ -61,18 +61,53 @@
       "continuous_deterministic_root": 0.013510013192933561,
       "rescaled_deterministic_root": 0.013511040570527858,
       "rescaling_systematic_shift": 1.0273775942967744e-06,
-      "note": "larger than analytic weighted fit SE5.6537e-7; simultaneous endpoint requires 0<=beta<=0.1 and is unresolved/not claimed as supported"
+      "note": "calibrated interval corrects interpolation bias and validates 0.973 coverage; simultaneous endpoint still requires beta in[0,.1] and is unresolved",
+      "unweighted_linear_root_deterministic": 0.013511686053456519,
+      "interpolation_bias": 6.454829286611091e-07,
+      "calibrated_level_only_interval": [
+        0.01350993842158881,
+        0.013512534815882079
+      ],
+      "calibrated_coverage": 0.973
+    },
+    "mc_endpoint_root_note": "raw unweighted MC root 0.013511882; interpolation bias +6.454829e-7; bias-corrected 0.013511237; calibrated normal [0.0135099384,0.0135125348]",
+    "endpoint_calibration": {
+      "deterministic_unweighted_linear_root": 0.013511686053456519,
+      "actual_rescaled_deterministic_root": 0.013511040570527858,
+      "interpolation_bias": 6.454829286611091e-07,
+      "mc_point_root_raw": 0.013511882101664105,
+      "mc_point_root_corrected": 0.013511236618735444,
+      "bootstrap_sd": 5.900896121067792e-07,
+      "multiplier": 2.2,
+      "calibrated_interval": [
+        0.01350993842158881,
+        0.013512534815882079
+      ],
+      "raw_percentile_interval": [
+        0.013510564225595741,
+        0.013512752041099639
+      ],
+      "bias_corrected_percentile_interval": [
+        0.01350991874266708,
+        0.013512106558170978
+      ],
+      "coverage_raw_percentile": 0.801,
+      "coverage_bias_corrected_percentile": 0.947,
+      "coverage_calibrated_normal": 0.973,
+      "noise_injection_experiments": 1000,
+      "inner_bootstrap": 256,
+      "scope": "level-only; simultaneous endpoint qualification requires 0<=beta<=0.1 and remains unresolved"
     }
   },
   "qualifying_ranges": {
     "status": "reduced p=1 provisional only; 6.25-decade supported-span claim withdrawn",
-    "full_model_bootstrap": "corrected endpoint qualification probabilities .129 single-S/.004 dual/.551 gamma.014/.590 gamma.020/.836 gamma.05/0 gamma.0135; six range scenarios supported95_span=0, but across all43 preference-scan scenarios 10 have pointwise95 points (a0_g0.0160 two adjacent log10Nc11/11.25 span0.25; ag_g0.5000 three points with adjacent span0.25; no endpoint supported); bands pointwise not simultaneous; criterion fails calibration on reduced+noise curve",
+    "full_model_bootstrap": "corrected endpoint qualification probabilities .129 single-S/.004 dual/.551 gamma.014/.590 gamma.020/.836 gamma.05/0 gamma.0135; coarse six range scenarios supported95_span=0; R1024 fine-grid pointwise supports gamma.05 adjacent log10Nc7.1436/7.2436 beta[.01893,.09117]/[.00343,.06817] joint.9756 plus single points singleS6.6099 dual6.6224 gamma.0147.9274; no endpoint, but across all43 preference-scan scenarios 10 have pointwise95 points (a0_g0.0160 two adjacent log10Nc11/11.25 span0.25; ag_g0.5000 three points with adjacent span0.25; no endpoint supported); bands pointwise not simultaneous; criterion fails calibration on reduced+noise curve",
     "reduced_provisional_span": "gamma .0136-.020 5.25 dex; .05 5.75; .1 6.0; .178-.5 6.25; all provisional analytic p=1",
     "note": "full-model range accounting includes level crossing, beta=0.1/0 crossing, beta=0 crossing, duration quantiles and endpoint qualification probabilities",
     "defensible_span_bounds": {
       "single_S": "[0,6.459]",
       "dual": "[0,6.483]",
-      "gamma_0135": "[0,1.227] (level fails endpoint 0.016442>0.01643)",
+      "gamma_0135": "[0,3.247063] (simultaneous-band conditional upper; level crossing [7.7032,10.9152] validated 1.000 in 500 noise injections; endpoint level fails 0.016442>0.01643)",
       "gamma_014": "[0,5.376]",
       "gamma_020": "[0,5.508]",
       "gamma_050": "[0,5.965]",
@@ -135,5 +170,58 @@
   },
   "clean_reproduction": "see clean_checkout_evidence.json",
   "derivative_range_validation": "stage5_derivative_validation.tsv: coarse 5-point derivative reduced gamma.178 at Nc1e7 -0.003811 vs continuous +0.000577; crossing Nc4.5085e6 vs continuous4.0235e6; injected MC noise into reduced curve 6.25 dex span -> median0.5 (q0250.25,q9751.156, endpoint prob0.488); raw full-model spans are noise-fragmentation diagnostic only",
-  "crossing_calibration": "stage5_crossing_calibration.tsv local 0.1-dex R1024 grid; local point/bootstrap and reduced continuous crossings; discretization error .0015-.0054 dex; noise-injection covers reduced crossing all six (singleS CI[6.578,6.645], med6.607); calibrated bounds singleS[6.541,6.645], dual[6.517,6.642], gamma.0135[7.668,7.804], .014[7.624,7.754], .020[7.492,7.592], .050[7.035,7.149]"
+  "crossing_calibration": "stage5_crossing_calibration.tsv local 0.1-dex R1024 grid; local point/bootstrap and reduced continuous crossings; discretization error .0015-.0054 dex; noise-injection covers reduced crossing all six (singleS CI[6.578,6.645], med6.607); calibrated bounds singleS[6.541,6.645], dual[6.517,6.642], gamma.0135[7.668,7.804], .014[7.624,7.754], .020[7.492,7.592], .050[7.035,7.149]; gamma.0135 simultaneous-band level bounds[7.7032,10.9152], duration upper3.2471, validated coverage1.000/1.000 in 500 noise injections",
+  "level_duration_calibration": {
+    "gamma": 0.0135,
+    "true_start_log10Nc": 7.71105236772,
+    "true_end_log10Nc": 8.41721901975,
+    "true_span_dex": 0.70616664775,
+    "simultaneous_band_z": 3.204845,
+    "level_cross_bounds": [
+      7.7032054359,
+      10.9151621744
+    ],
+    "duration_upper_bound": 3.24706298552,
+    "level_coverage": 1.0,
+    "duration_coverage": 1.0,
+    "experiments": 500,
+    "method": "Bonferroni z=norm.ppf(1-0.025/37), crossing of U/L bands; conditional duration upper=level upper-crossing lower; lower 0"
+  },
+  "supported95_finegrid": {
+    "file": "stage5_supported95_finegrid.tsv",
+    "bootstraps": 2048,
+    "pointwise_not_simultaneous": true,
+    "gamma_0500_points": [
+      [
+        7.1436,
+        0.018931232718008898,
+        0.09116888756620724
+      ],
+      [
+        7.2436,
+        0.0034340300387574064,
+        0.06817408792622039
+      ]
+    ],
+    "gamma_0500_joint_qual_prob": 0.975586,
+    "single_S_ref": [
+      6.6099,
+      0.013605094290490005,
+      0.07836652878088117
+    ],
+    "dual_ref": [
+      6.6224,
+      0.021201696137178944,
+      0.08562710433861251
+    ],
+    "gamma_0140": [
+      7.9274,
+      0.000398289721540271,
+      0.07795045914974319
+    ],
+    "gamma_0135_points": 0,
+    "gamma_0200_points": 0,
+    "endpoint_supported": false,
+    "qualification": "R1024 local 0.1-dex grid; pointwise 95% band T_hi<=cap and beta interval inside[0,0.1]; descriptive, fails calibration on reduced+noise curve"
+  }
 }

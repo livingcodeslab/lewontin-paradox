@@ -118,6 +118,27 @@
         "all-43 summary highlights two scenarios but TSV complete",
         "clean-checkout pending after final commit"
       ]
+    },
+    {
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-28T23:48:08Z",
+      "timestamp_end_utc": "2026-12-28T23:49:48Z",
+      "prompt_file_hash_sha256": "42419d1049edacba6e95f41816bef0ffc3ae3bb7c605c6d31b7435297a803030",
+      "output_file": "analysis/molecular_origins_stage5/adversarial_review_round6_raw.md",
+      "output_sha256": "bcfc02df292ec92fdbefd7f76fde9f0267f3cb610cdd3f34532e46a36a213125",
+      "verdict": "APPROVE",
+      "verified_after_fixes": [
+        "simultaneous Bonferroni z=3.204845 level crossing [7.703205,10.915162] and duration upper 3.247063 with 500/500 coverage; old percentile failure documented",
+        "R1024 fine-grid pointwise evidence gamma=.05 adjacent 7.1436/7.2436 beta intervals [0.01893,0.09117]/[0.00343,0.06817] joint0.975586 (auditor247/256); singleS/dual/gamma014 points; none endpoint; not simultaneous",
+        "endpoint interpolation bias +6.454829e-7; raw/corrected/calibrated coverage0.801/0.947/0.973; calibrated interval[0.0135099384,0.0135125348] includes true rescaled root; level-only vs simultaneous separated",
+        "checks pass, figures/Lean/claim boundaries maintained"
+      ],
+      "non_blocking_notes": [
+        "clean-checkout reproduction regenerated after final commit"
+      ]
     }
   ]
 }

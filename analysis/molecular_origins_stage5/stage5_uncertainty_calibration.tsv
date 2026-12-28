@@ -1,0 +1,3 @@
+calibration_target	true_value	interval_low	interval_high	empirical_coverage	n_experiments	method
+level_crossing_gamma0135	8.4172190205	7.70320543592	10.9151621744	1	500	simultaneous Bonferroni normal band z=norm.ppf(1-0.025/37), crossing of U/L bands
+duration_gamma0135_upper	0.706166647753	0	3.24706311864	1	500	conditional span upper = simultaneous-band level crossing upper - calibrated crossing lower; lower=0
