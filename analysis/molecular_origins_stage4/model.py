@@ -68,7 +68,12 @@ def q_collective_lower_bound(M, u=U, delta_max=DELTA):
 
 
 def collective_thresholds(M, T_target, u=U, delta_max=DELTA):
-    """Necessary thresholds implied by Q_co lower bound and T >= Q_co."""
+    """Target-specific necessary thresholds from the Q_co lower bound and T>=Q_co.
+
+    The target ``T_target`` must be supplied explicitly.  Applying this to the
+    diagnostic level 0.01643 or to an auxiliary control-anchored target profile
+    is a conditional necessary condition, not a universal rescue requirement.
+    """
     M = float(M); T_target = float(T_target)
     if T_target <= 0:
         return dict(required_u_delta=float("inf"), required_delta_fixed_u=float("inf"),
@@ -119,13 +124,122 @@ def phase_factor_all_mismatch(k):
     return _m.comb(k, (k + 1) // 2) / (2 ** k)
 
 
-def deterministic_map(kmax, mu=MU, u=U, delta=DELTA, r=0.0, phase_project=False,
-                      tol=1e-14, max_iter=50000, rate_scale=1e4):
-    """Deterministic M->infinity equilibrium of the same 16/8/4-state map.
+def project_product(freqs, kmax):
+    """Project haplotype frequencies to focal x independent neighbour marginals."""
+    kmax = int(kmax); NB = 1 << kmax
+    arr = np.asarray(freqs, float).reshape(4, NB)
+    xb = arr.sum(axis=1); q = np.zeros(kmax)
+    for j in range(kmax):
+        q[j] = sum(arr[:, m].sum() for m in range(NB) if m & (1 << j))
+    out = np.zeros((4, NB))
+    for b in range(4):
+        for m in range(NB):
+            p = 1.0
+            for j in range(kmax):
+                p *= q[j] if (m & (1 << j)) else (1.0 - q[j])
+            out[b, m] = xb[b] * p
+    return out.reshape(-1)
 
-    All per-generation rates are multiplied by a common rate_scale to accelerate
-    convergence; copying drift, mutation and recombination are linear in rates
-    and fixed points depend only on their ratios.
+
+def phase_decomposition(freqs, kmax, u=U, delta=DELTA):
+    """Exact focal copying-drift decomposition into neighbour-count baseline + association.
+
+    Actual B_b = 2*u*delta*sum_y p_{b,y} phi_{F_b + S_y}, with phi evaluated at
+    the actual score distribution.  The focal-neighbour independent baseline
+    keeps focal marginal x_b and joint neighbour distribution q_y,
+    p0_{b,y} = x_b*q_y, and evaluates phi0 from p0 (phi depends on phase).
+    Then B_ind_b = 2*u*delta*x_b*sum_k Q_k*phi0_{F_b+k}, where
+    Q_k = sum_{y:|y|=k} q_y is the neighbour-count distribution, and
+    B_assoc_b = B_b - B_ind_b.  B_assoc is not sign-definite in general.
+    """
+    kmax = int(kmax); NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
+    f = np.asarray(freqs, float).reshape(-1); s = f.sum()
+    if s <= 0: raise ValueError("nonpositive total mass")
+    f = f / s
+    arr = f.reshape(4, NB); xb = arr.sum(axis=1); qmask = arr.sum(axis=0)
+    Qk = np.zeros(kmax + 1)
+    for m in range(NB):
+        Qk[bin(m).count("1")] += qmask[m]
+    scores = np.array([(1 if b >= 2 else 0) + bin(m).count("1")
+                       for b in range(4) for m in range(NB)], int)
+    def phi_of(vec):
+        Cs = np.bincount(scores, weights=vec, minlength=ns)
+        return np.array([Cs[:t].sum() - Cs[t+1:].sum() for t in range(ns)])
+    phi = phi_of(f)
+    p0 = np.array([xb[b] * qmask[m] for b in range(4) for m in range(NB)])
+    phi0 = phi_of(p0)
+    B = np.zeros(4); B_ind = np.zeros(4)
+    scale = 2.0 * u * delta
+    for b in range(4):
+        Fb = 1 if b >= 2 else 0
+        B[b] = scale * sum(f[b * NB + m] * phi[Fb + bin(m).count("1")] for m in range(NB))
+        B_ind[b] = scale * xb[b] * sum(Qk[k] * phi0[Fb + k] for k in range(kmax + 1))
+    B_assoc = B - B_ind
+    return dict(xb=xb, qmask=qmask, Qk=Qk, phi=phi, phi0=phi0,
+                B=B, B_ind=B_ind, B_assoc=B_assoc,
+                sum_B=float(B.sum()), identity_residual=float(np.max(np.abs(B - (B_ind + B_assoc)))))
+
+
+def generator_operator(freqs, kmax, mu=MU, u=U, delta=DELTA, r=0.0):
+    """First-order diffusion-limit generator L f for the 16/8/4-state model.
+
+    Derived as lim_{eps->0} (map_step(eps*mu, eps*u, eps*r)(f)-f)/eps:
+    copying 2*u*delta*p_h*phi_score, focal JC, neighbour flips, and first-order
+    interval-break recombination.  Used for exact deterministic fixed points.
+    """
+    kmax = int(kmax); NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
+    f = np.asarray(freqs, float).reshape(-1)
+    arr = f.reshape(4, NB)
+    out = np.zeros(K)
+    scores = np.array([(1 if b >= 2 else 0) + bin(m).count("1")
+                       for b in range(4) for m in range(NB)], int)
+    Cs = np.bincount(scores, weights=f, minlength=ns)
+    phi = np.array([Cs[:t].sum() - Cs[t+1:].sum() for t in range(ns)])
+    out += 2.0 * u * delta * f * phi[scores]
+    o = out.reshape(4, NB)
+    # focal JC mutation: mu*((1/3)*column_sum - (4/3)*x_b)
+    for m in range(NB):
+        col = arr[:, m].sum()
+        o[:, m] += mu * ((1.0 / 3.0) * col - (4.0 / 3.0) * arr[:, m])
+    # neighbour symmetric flips each at rate 2*mu/3
+    a = 2.0 * mu / 3.0
+    for b in range(4):
+        for m in range(NB):
+            val = 0.0
+            for j in range(kmax):
+                val += a * (arr[b, m ^ (1 << j)] - arr[b, m])
+            o[b, m] += val
+    # recombination first-order in interval-break rate r
+    if r > 0 and kmax == 1:
+        xb = arr.sum(axis=1)
+        q1 = sum(arr[:, m].sum() for m in range(2) if m & 1)
+        for b in range(4):
+            for m in range(2):
+                prod = xb[b] * (q1 if (m & 1) else (1.0 - q1))
+                o[b, m] += r * (prod - arr[b, m])
+    elif r > 0 and kmax == 2:
+        xb = arr.sum(axis=1)
+        q = np.array([sum(arr[:, m].sum() for m in range(4) if m & (1 << j)) for j in range(2)])
+        br1 = np.zeros((4, NB)); br2 = np.zeros((4, NB))
+        for b in range(4):
+            for y2 in range(2):
+                joint = sum(arr[b, y1 | (y2 << 1)] for y1 in range(2))
+                for y1 in range(2):
+                    br1[b, y1 | (y2 << 1)] += (q[0] if y1 else 1.0 - q[0]) * joint
+            for y1 in range(2):
+                joint = sum(arr[b, y1 | (y2 << 1)] for y2 in range(2))
+                for y2 in range(2):
+                    br2[b, y1 | (y2 << 1)] += (q[1] if y2 else 1.0 - q[1]) * joint
+        o += r * (br1 + br2 - 2.0 * arr)
+    return out
+
+
+def _initial_guess_map(kmax, mu=MU, u=U, delta=DELTA, r=0.0, phase_project=False,
+                       tol=1e-14, max_iter=50000, rate_scale=100):
+    """Private Euler-map initial guess for the exact generator root.
+
+    This accelerated nonlinear discrete map is NOT used as an asymptotic result;
+    production deterministic limits solve generator_operator(f)=0 directly.
     """
     mu = float(mu) * rate_scale; u = float(u) * rate_scale; r = float(r) * rate_scale
     kmax = int(kmax); NB = 1 << kmax; K = 4 * NB; ns = kmax + 2
@@ -210,3 +324,44 @@ def deterministic_map(kmax, mu=MU, u=U, delta=DELTA, r=0.0, phase_project=False,
     H = 2 * p * (1 - p); Q = 2 * (xb[0] * xb[1] + xb[2] * xb[3])
     return dict(freqs=f, pi_ch=float(H), pi_co=float(Q), pi_total=float(H + Q),
                 iterations=it + 1)
+
+
+def deterministic_generator_fixed_point(kmax, mu=MU, u=U, delta=DELTA, r=None,
+                                        phase_project=False):
+    """Solve the exact first-order generator stationary state L(f)=0.
+
+    Recombination defaults to the corrected tract-mixture value at d=1 (never
+    forced to zero for the default model).  For phase_project the generator
+    output is projected to the product manifold, matching the post-generation
+    projection convention.  Returns the root residual and minimum probability.
+    """
+    from scipy.optimize import root
+    kmax = int(kmax)
+    if r is None:
+        r = r_effective(D_DEFAULT, R_BP_DEFAULT)
+    r = float(r)
+    K = 4 * (1 << kmax)
+    init = _initial_guess_map(kmax, mu=mu, u=u, delta=delta, r=r,
+                              phase_project=phase_project, max_iter=200000)["freqs"]
+    def fun(x):
+        f = np.append(x, 1.0 - np.sum(x))
+        L = generator_operator(f, kmax, mu=mu, u=u, delta=delta, r=r)
+        if phase_project:
+            L = project_product(L, kmax)
+        return L[:-1]
+    res = root(fun, init[:-1], method="hybr", options={"xtol": 1e-13})
+    f = np.append(res.x, 1.0 - np.sum(res.x))
+    if not res.success:
+        raise RuntimeError(f"generator fixed-point root failed: {res.message}")
+    if float(np.min(f)) < -1e-12:
+        raise RuntimeError(f"negative stationary probability {np.min(f)}")
+    L = generator_operator(f, kmax, mu=mu, u=u, delta=delta, r=r)
+    if phase_project:
+        L = project_product(L, kmax)
+    residual = float(np.max(np.abs(L)))
+    arr = f.reshape(4, 1 << kmax)
+    xb = arr.sum(axis=1); p = xb[2] + xb[3]
+    H = 2 * p * (1 - p); Q = 2 * (xb[0] * xb[1] + xb[2] * xb[3])
+    return dict(freqs=f, pi_ch=float(H), pi_co=float(Q), pi_total=float(H + Q),
+                residual=residual, min_prob=float(np.min(f)), iterations=int(res.nfev),
+                r_used=r, phase_project=bool(phase_project))

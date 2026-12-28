@@ -6,14 +6,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import numpy as np, pandas as pd
 import model as m
-from simulate import ensure_bin, params_for, SC_FLAGS, COLS, splitmix64
+from simulate import ensure_bin, params_for, params_for_scenario, SCENARIOS, SC_FLAGS, COLS, splitmix64
 
 OUT = Path(__file__).resolve().parent
 
 
 def run_one(Nc, scenario, R, Tgen, M_sim, mu_sim, u_sim, r_sim, seed, threads, d=m.D_DEFAULT, r_bp=m.R_BP_DEFAULT):
-    kmax, proj, delta, _ = SC_FLAGS[scenario]
-    if scenario == "neutral": delta = 0.0
+    kmax, proj, delta, _, _ = SC_FLAGS[scenario]
+    if scenario in ("neutral", "neutral_linkage_off"): delta = 0.0
     env = os.environ.copy(); env["OMP_NUM_THREADS"] = str(int(threads))
     cmd = [str(ensure_bin()), str(kmax), str(proj), str(int(M_sim)), repr(mu_sim), repr(u_sim),
            repr(delta), repr(r_sim), str(R), repr(Tgen), str(seed), "0.2", "1"]
@@ -32,20 +32,21 @@ def main():
     prod = pd.read_csv(OUT / "stage4_simulation_predictions.tsv", sep="\t")
     # ---------------- half-rate convergence ----------------
     Ncs_conv = [1e4, 1e6, 1e8, 1e10, 1e13]
-    scenarios = ["neutral", "unlinked_biased", "single_neighbor", "multi_site", "phase_independent"]
+    scenarios = list(SCENARIOS)
     jobs = []
     tag = 0
     for Nc in Ncs_conv:
-        p = params_for(Nc)
-        M2 = max(2000, int(round(2 * p["M_sim"])))
         for sc in scenarios:
+            p = params_for_scenario(Nc, sc)
+            M2 = max(2000, int(round(2 * p["M_sim"])))
             seed = splitmix64(8000001 + 7919 * tag); tag += 1
             jobs.append(dict(kind="conv", Nc=Nc, scenario=sc, M_sim=M2, mu=p["mu_sim"] * p["M_sim"] / M2,
                              u=p["u_sim"] * p["M_sim"] / M2, r=p["r_sim"] * p["M_sim"] / M2,
                              Tgen=p["Tgen"] * M2 / p["M_sim"], seed=seed, d=p["d"], r_bp=p["r_bp"]))
     # ---------------- duration validation ----------------
-    for sc in ["unlinked_biased", "single_neighbor", "multi_site", "phase_independent"]:
-        p = params_for(1e9)
+    duration_scenarios = ["unlinked_biased", "single_neighbor", "multi_site", "phase_independent", "linkage_off"]
+    for sc in duration_scenarios:
+        p = params_for_scenario(1e9, sc)
         for mult in (1.0, 2.0):
             seed = splitmix64(9000001 + 7919 * tag); tag += 1
             jobs.append(dict(kind="duration", Nc=1e9, scenario=sc, M_sim=p["M_sim"], mu=p["mu_sim"],
@@ -93,7 +94,7 @@ def main():
     for Nc in Ncs_conv:
         cu = df[(df.kind == "conv") & np.isclose(df.Nc, Nc) & (df.scenario == "unlinked_biased")].iloc[0]
         pu = prod[(prod.scenario == "unlinked_biased") & np.isclose(prod.Nc, Nc)].iloc[0]
-        for sc in ["single_neighbor", "multi_site", "phase_independent"]:
+        for sc in ["single_neighbor", "multi_site", "phase_independent", "linkage_off"]:
             cl = df[(df.kind == "conv") & np.isclose(df.Nc, Nc) & (df.scenario == sc)].iloc[0]
             pl = prod[(prod.scenario == sc) & np.isclose(prod.Nc, Nc)].iloc[0]
             def sup_ratio(L, U):
@@ -113,7 +114,7 @@ def main():
 
     # duration summary
     drows = []
-    for sc in ["unlinked_biased", "single_neighbor", "multi_site", "phase_independent"]:
+    for sc in duration_scenarios:
         base = df[(df.kind == "duration") & (df.scenario == sc) & np.isclose(df.duration, 1.0)].iloc[0]
         lng = df[(df.kind == "duration") & (df.scenario == sc) & np.isclose(df.duration, 2.0)].iloc[0]
         diff = float(lng.mean_total - base.mean_total)

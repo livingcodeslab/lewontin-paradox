@@ -9,14 +9,22 @@ import model as m
 
 OUT = Path(__file__).resolve().parent
 SRC = OUT / "wf_mc4.cpp"; BIN = OUT / "wf_mc4_bin"
-SCENARIOS = ["neutral", "unlinked_biased", "single_neighbor", "multi_site", "phase_independent"]
-# (kmax, phase_project, delta, u)
+SCENARIOS = ["neutral", "neutral_linkage_off", "unlinked_biased", "single_neighbor",
+             "multi_site", "phase_independent", "linkage_off"]
+# (kmax, phase_project, delta, u, r_fixed_or_None)
+# neutral/unlinked/single/multi/phase use the corrected tract-mixture r_eff.
+# linkage_off and neutral_linkage_off retain both neighbors in mutation and the
+# copying score but use the maximum physical per-generation recombination
+# probability r_sim=0.5 in the conservative compressed-M_sim (M_sim <= M_actual)
+# finite-population chain; no post-sampling product projection is applied.
 SC_FLAGS = {
-    "neutral": (2, 0, 0.0, m.U),
-    "unlinked_biased": (0, 0, m.DELTA, m.U),
-    "single_neighbor": (1, 0, m.DELTA, m.U),
-    "multi_site": (2, 0, m.DELTA, m.U),
-    "phase_independent": (2, 1, m.DELTA, m.U),
+    "neutral": (2, 0, 0.0, m.U, None),
+    "neutral_linkage_off": (2, 0, 0.0, m.U, 0.5),
+    "unlinked_biased": (0, 0, m.DELTA, m.U, None),
+    "single_neighbor": (1, 0, m.DELTA, m.U, None),
+    "multi_site": (2, 0, m.DELTA, m.U, None),
+    "phase_independent": (2, 1, m.DELTA, m.U, None),
+    "linkage_off": (2, 0, m.DELTA, m.U, 0.5),
 }
 COLS = ["mean_total", "mean_H", "mean_Q", "mean_mismatch", "mean_absD", "mean_D2",
         "mean_phase_cov", "mean_phase_corr", "mean_neighbor_corr", "mean_qn", "mean_pS",
@@ -49,25 +57,46 @@ def params_for(Nc, d=m.D_DEFAULT, r_bp=m.R_BP_DEFAULT):
                 delta=m.DELTA, r_eff=r_eff, r_sim=r_sim, Tgen=Tgen, d=d, r_bp=r_bp)
 
 
+def params_for_scenario(Nc, scenario, d=m.D_DEFAULT, r_bp=m.R_BP_DEFAULT):
+    """Parameter set for a scenario; linkage_off uses a fixed max-recomb r=0.5."""
+    p = params_for(Nc, d, r_bp)
+    kmax, proj, delta, u, r_fixed = SC_FLAGS[scenario]
+    if r_fixed is None:
+        p["r_mode"] = "tract_mixture"
+    else:
+        p["r_eff"] = float(r_fixed)
+        p["r_sim"] = float(r_fixed)
+        p["r_mode"] = "max_physical_0.5_compressed_M"
+    return p
+
+
 def run_job(args):
     binp, Nc, scenario, R, d, r_bp, seed, threads = args
-    p = params_for(Nc, d, r_bp)
-    kmax, proj, delta, _ = SC_FLAGS[scenario]
-    if scenario == "neutral":
+    p = params_for_scenario(Nc, scenario, d, r_bp)
+    kmax, proj, delta, _, _ = SC_FLAGS[scenario]
+    if scenario in ("neutral", "neutral_linkage_off"):
         delta_run = 0.0
     else:
         delta_run = float(delta)
     env = os.environ.copy(); env["OMP_NUM_THREADS"] = str(int(threads))
     cmd = [str(binp), str(kmax), str(proj), str(p["M_sim"]), repr(p["mu_sim"]), repr(p["u_sim"]),
-           repr(delta_run), repr(p["r_sim"]), str(R), repr(p["Tgen"]), str(seed), "0.2", "1"]
-    out = subprocess.check_output(cmd, env=env, text=True).strip().split()
-    vals = [float(x) for x in out]
-    assert len(vals) == len(COLS), (len(vals), len(COLS), out)
+           repr(delta_run), repr(p["r_sim"]), str(R), repr(p["Tgen"]), str(seed), "0.2", "1", "1"]
+    out = subprocess.check_output(cmd, env=env, text=True).strip().splitlines()
+    vals = [float(x) for x in out[0].split()]
+    assert len(vals) == len(COLS), (len(vals), len(COLS), out[0])
     row = dict(scenario=scenario, Nc=p["Nc"], M_actual=p["M_actual"], M_sim=p["M_sim"],
                mu_sim=p["mu_sim"], u_sim=p["u_sim"], delta=delta_run, r_eff=p["r_eff"],
-               r_sim=p["r_sim"], Tgen=p["Tgen"], d_bp=d, r_bp=r_bp, replicates=R)
+               r_sim=p["r_sim"], r_mode=p["r_mode"], Tgen=p["Tgen"], d_bp=d, r_bp=r_bp, replicates=R)
     row.update(dict(zip(COLS, vals)))
-    return row
+    raw = []
+    for line in out[1:]:
+        toks = line.split()
+        if not toks or toks[0] != "RAW": continue
+        assert len(toks) == 5, toks
+        raw.append(dict(scenario=scenario, Nc=p["Nc"], replicate=int(toks[1]),
+                        mean_total=float(toks[2]), mean_H=float(toks[3]), mean_Q=float(toks[4])))
+    assert len(raw) == R, (scenario, Nc, len(raw), R)
+    return row, raw
 
 
 def main():
@@ -77,6 +106,7 @@ def main():
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--n-grid", type=int, default=37)
     ap.add_argument("--out", default="stage4_simulation_predictions.tsv")
+    ap.add_argument("--raw-out", default="stage4_simulation_replicates.tsv")
     ap.add_argument("--d", type=float, default=m.D_DEFAULT)
     ap.add_argument("--r-bp", type=float, default=m.R_BP_DEFAULT)
     args = ap.parse_args()
@@ -87,14 +117,17 @@ def main():
         for j, sc in enumerate(SCENARIOS):
             seed = splitmix64(1000003 * (1000 * i + j + 1) + 17)
             jobs.append((binp, float(Nc), sc, args.replicates, args.d, args.r_bp, seed, args.threads))
-    rows = []
+    rows = []; raw_rows = []
     t0 = time.time()
     with ThreadPoolExecutor(max_workers=args.workers) as ex:
         futs = [ex.submit(run_job, j) for j in jobs]
-        for f in as_completed(futs): rows.append(f.result())
+        for f in as_completed(futs):
+            row, raw = f.result(); rows.append(row); raw_rows.extend(raw)
     df = pd.DataFrame(rows).sort_values(["Nc", "scenario"])
     df.to_csv(OUT / args.out, sep="\t", index=False, float_format="%.12g")
-    print("wrote", OUT / args.out, "rows", len(df), "seconds", round(time.time() - t0, 1))
+    rdf = pd.DataFrame(raw_rows).sort_values(["Nc", "scenario", "replicate"])
+    rdf.to_csv(OUT / args.raw_out, sep="\t", index=False, float_format="%.12g")
+    print("wrote", OUT / args.out, "rows", len(df), "raw", len(rdf), "seconds", round(time.time() - t0, 1))
 
 
 if __name__ == "__main__":

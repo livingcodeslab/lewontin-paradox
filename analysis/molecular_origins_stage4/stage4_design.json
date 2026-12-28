@@ -2,45 +2,141 @@
   "stage": 4,
   "run": "d-20261227T124609-d028f4ff",
   "base_commit": "2497408",
-  "status": "collective_tract_model_bounded_negative",
-  "primary_grid": {"Nc_min": 10000.0, "Nc_max": 1e13, "n": 37, "mapping": "Ne=0.1Nc, M=0.2Nc"},
+  "status": "collective_tract_model_bounded_negative_after_audit_revision",
+  "primary_grid": {
+    "Nc_min": 10000.0,
+    "Nc_max": 10000000000000.0,
+    "n": 37,
+    "mapping": "Ne=0.1Nc, M=0.2Nc"
+  },
   "model": {
     "focal_bases": 4,
-    "neighbors": "two flanking W/S polymorphisms at distance d=1 bp (kmax=2; single-neighbor kmax=1; unlinked kmax=0)",
+    "neighbors": "two flanking W/S polymorphisms at distance d=1 bp (kmax=2; single-neighbour kmax=1; focal-only unlinked kmax=0)",
     "score": "S_h=F_b+y1+y2",
-    "copying": "pairwise whole-tract P(h|h,h')=1/2+delta*sgn(S_h-S_h'); expected drift 2*u*delta*p_h*phi_S; fixed tract-event budget U=7.87e-6, delta=0.178",
-    "mutation": "focal JC mu/3; neighbor symmetric flip a=2mu/3",
+    "copying": "bounded directed microscopic replacement kernel q(a,b), sign rule q=1/2+delta*sgn(S_a-S_b); expected drift 2*u*delta*p_h*phi_score; fixed tract-event budget U=7.87e-6, delta=0.178",
+    "mutation": "focal JC mu/3; neighbour symmetric flip a=2mu/3",
     "tract_kernel": "corrected event-weighted mixture f=(0.99475,0.00525), m=(16.9,724.7) bp; K(d), r_phys(d), r_eff(d) min 1/2",
-    "recombination": "default d=1 r_eff=3.91743258165711e-7; explicit independent interval-break mixture for 2 flanking intervals; sensitivity d=1,20,2000 bp",
-    "phase_independent_limit": "project 16-state distribution to x_b * product_j Bernoulli(q_j) after each generation; preserves marginals/mismatch exposure and removes phase association",
-    "linkage_off_limit": "kmax=0 reduces exactly to Stage 2 direct with s_eff=2*U*delta=S0=2.80172e-6",
-    "universal_bound": "Q_co >= (2*mu/3)/(1/M + 8*mu/3 + 4*u*delta_max), independent of neighbor count and phase coherence",
-    "calibration": {"mu": 4.608702686559481e-09, "U": 7.87e-06, "delta": 0.178,
-                    "S0": 2.8017199999999995e-06, "delta_max_probability": 0.5}
+    "recombination": "default d=1 r_eff=3.91743258165711e-7; explicit independent interval-break mixture for 2 flanking intervals; sensitivity d=1,20,2000 bp (population recombination only; copying still scores both neighbours)",
+    "scenarios": {
+      "neutral": "kmax=2, delta=0, default tract r_eff",
+      "neutral_linkage_off": "kmax=2, delta=0, conservative compressed-M_sim chain with r_sim=0.5, no projection; sampling-association baseline",
+      "unlinked_biased": "kmax=0 focal-only Stage 2 direct exact baseline; removes neighbours and mismatch exposure (not a retained-neighbour linkage-off limit)",
+      "single_neighbor": "kmax=1 collective limit",
+      "multi_site": "kmax=2 default tract r_eff",
+      "phase_independent": "kmax=2 post-sampling product projection; exploratory control eliminating focal-neighbour, neighbour-neighbour and finite-M sampling associations by construction (not a linkage-off limit)",
+      "linkage_off": "kmax=2 with both neighbours retained in mutation and copying score; conservative compressed-M_sim (M_sim<=M_actual) chain with maximal physical per-generation r_sim=0.5; no post-sampling projection; finite-M sampling associations retained"
+    },
+    "phase_decomposition": "Corrected: x_b focal marginal, q_y joint neighbour marginal, Q_k=sum_{|y|=k}q_y neighbour-count distribution, p0_{b,y}=x_b q_y, phi0 evaluated from C0_t=sum_{F_b+S_y=t} x_b q_y; B_ind=2u delta x_b sum_k Q_k phi0_{F_b+k}, B_assoc=B-B_ind (no sign claim); phi depends on phase",
+    "phase_correlation_metric": "Cauchy-Schwarz bounded corr(F,K=y1+y2), K variance includes neighbour covariance; checked |rho|<=1 and zero projection residual",
+    "universal_bound": "Q_co >= (2*mu/3)/(1/M + 8*mu/3 + 4*u*delta_max), independent of neighbour space, phase coherence and recombination; derived in Lean from bounded microscopic copying kernel",
+    "threshold_scope": "q_bound is universal for bounded class-copying generator; benchmark-only implication T<=0.01643 gives q_bound<=0.01643 and only weak u*delta_max>=4.3678e-8 at Nc1e13 (u>=8.7357e-8 at delta_max=1/2 =0.0111x U; delta>=0.00555 at U); conditional auxiliary control-anchored profile (starts at unlinked Nc=1e4, never exceeds unlinked, slope<=0.1, cap0.01643) gives at Nc1e6 u*delta_max>=2.5038e-5, delta>=3.1814 (17.9x delta) or u>=5.0075e-5 (6.36x U), grid max u>=5.1245e-5 (6.51x U) and delta>=3.2557 (18.3x delta). Conditional, necessary not sufficient, not benchmark-only.",
+    "calibration": {
+      "mu": 4.608702686559481e-09,
+      "U": 7.87e-06,
+      "delta": 0.178,
+      "S0": 2.8017199999999995e-06,
+      "delta_max_probability": 0.5
+    }
   },
   "simulation": {
-    "method": "rescaled 16/8/4-state WF preserving M*mu, M*u, M*r; M_sim adaptive with cap 2*u_sim*delta<=0.03; Tgen=max(3e5,5000/(M_actual*mu),30/mu_sim); 20% burn; GSL binomial; distinct splitmix streams; exact conditional multinomial monomorphic shortcut when event<0.01",
-    "replicates": {"primary": 128, "extras": 64, "bootstrap": 256},
-    "control_variate": "component linked/unlinked simulation log-ratio spline applied to exact Stage 2 direct baseline; bootstrap 95% bands widened to include point",
-    "validation": "raw neutral/unlinked controls reported (totals max abs rel3.58%, components H1.40%/Q5.62%, max |z| 6.34 H tiny SE); independent logit quadrature Stage2 check 74 controls max rel2.49e-7; exact chains M2/M3 multi (136/816 states) and M4 single (330 states) |z|<=1.75; half-rate convergence max |z|2.35 (23/25 within2SE); duration max |z|2.39; recombination sensitivity d=1/20/2000 bp suppression -1.64..+2.26% (SE1.3-1.5%)",
-    "deterministic_limits": {"neutral": 0.75, "unlinked_biased": 0.501094301, "single_neighbor": 0.501095496, "multi_site": 0.501096691, "phase_independent": 0.501096699}
+    "method": "rescaled 16/8/4-state WF; rates preserve M*mu, M*u, M*r for tract-mixture scenarios; M_sim adaptive with cap 2*u_sim*delta<=0.03; Tgen=max(3e5,5000/(M_actual*mu),30/mu_sim); 20% burn; GSL binomial; distinct splitmix streams; exact conditional multinomial monomorphic shortcut; monomorphic waiting intervals accumulated with full time weight in numerator and denominator; 7 scenarios x 37 Nc x R=128",
+    "replicates": {
+      "primary": 128,
+      "extras": 64,
+      "conditional_bootstrap_draws": 256
+    },
+    "control_variate": "component linked/unlinked simulation log-ratio weighted cubic spline (k=3, s=n) applied to exact Stage 2 direct baseline",
+    "uncertainty": "joint replicate bootstrap: same resampled replicate indices for H and Q within Nc/scenario, both splines refitted, total T=H+Q and component/total elasticities recomputed from same resampled curve; percentile intervals widened only to include point",
+    "validation": "raw neutral 1.73/2.63/2.43% total/H/Q (max|z|2.99); neutral_linkage_off 1.56/2.23/3.20% (max|z|2.22); unlinked_biased 2.02/2.76/2.74% (max total/Q |z|1.54; H max|z|7.05 at tiny SE); independent logit quadrature Stage2 74 controls max rel2.49e-7; exact chains multi M2/M3 (136/816 states), single M4 (330), linkage_off M2 r=0.5, neutral_linkage_off M2 r=0.5; exact microscopic pairwise kernel bound; phase decomposition verified on 200 random distributions and all exact stationary states; half-rate convergence max|z_total|2.61 (32/35 within2SE), max|z_suppression|2.69, max supp diff0.096; duration five linked scenarios at Nc1e9 max|z|0.715 max rel1.20%; recombination sensitivity d=1/20/2000 r_eff3.92e-7/4.76e-6/2.78e-5 suppression multi +1.48/-0.44/+1.44%, phase -0.28/-0.23/-0.16% (SE1.25-1.48%)",
+    "deterministic_limits": {
+      "method": "exact first-order generator L(f)=0 solved by nonlinear root with nonzero default r_eff=3.9174e-7; residual<1.7e-23; independent BDF integration of separately coded generator matches multi-site within1e-10",
+      "neutral": 0.75,
+      "unlinked_biased": 0.5010942339296806,
+      "single_neighbor": 0.5010954289760033,
+      "multi_site": 0.501096624347479,
+      "phase_independent": 0.5010966312245188
+    }
   },
-  "benchmarks": {"pi_total_max": 0.01643, "beta_total_range": [0.0, 0.1], "note": "diagnostic, not empirical confidence bounds"},
-  "necessary_thresholds": "from universal Q bound + T>=Q: at Nc1e6 u*delta_max>=2.5038e-5; max grid2.5623e-5 at Nc5.623e5; with delta_max<=1/2 need u>=5.0075e-5 at Nc1e6 (6.36x U), max5.1245e-5 (6.51x); at U need delta_max>=3.18 (grid max3.256), impossible; pointwise level target alone threshold0 at Nc1e6. Bound independent of site density/phase coherence. Necessary only, restricted to bounded class-copying generator.",
+  "benchmarks": {
+    "pi_total_max": 0.01643,
+    "beta_total_range": [
+      0.0,
+      0.1
+    ],
+    "note": "diagnostic, not empirical confidence bounds"
+  },
+  "suppression_budget": {
+    "single_neighbor": {
+      "level_points": 14,
+      "elasticity_points": 13,
+      "simultaneous": 0,
+      "suppression_range": [
+        -0.000537737876187,
+        0.00992425905893
+      ],
+      "upper95_max": 0.0407692594995
+    },
+    "multi_site": {
+      "level_points": 14,
+      "elasticity_points": 13,
+      "simultaneous": 0,
+      "suppression_range": [
+        -0.00162209313509,
+        1.49457222044e-05
+      ],
+      "upper95_max": 0.0459333771187
+    },
+    "phase_independent": {
+      "level_points": 14,
+      "elasticity_points": 13,
+      "simultaneous": 0,
+      "suppression_range": [
+        -0.00364211760259,
+        0.00325162585698
+      ],
+      "upper95_max": 0.0335510031644
+    },
+    "linkage_off": {
+      "level_points": 14,
+      "elasticity_points": 13,
+      "simultaneous": 0,
+      "suppression_range": [
+        -0.00838682813687,
+        0.00960508140411
+      ],
+      "upper95_max": 0.0424870741359
+    }
+  },
   "independent_checks": [
-    "symbolic/algebraic focal copying drift and Q bound; 200 random-state checks",
-    "exact small-population M2/M3 multi-site and M4 single-neighbor Markov chains vs simulator; exact C_Q bound on stationary chains",
-    "independent Stage 2 logit-coordinate quadrature for all 74 neutral/unlinked controls",
-    "neutral and unlinked exact recovery; linkage-off kmax=0; phase-independent projection zero association; deterministic M->infinity limits",
-    "half-rate convergence, duration and recombination sensitivity; 23,680 primary seed uniqueness audit",
-    "finite-difference elasticity validation and raw-MC elasticity consistency; budget derivative identity"
+    "microscopic pairwise kernel bound |B_b|<=2u delta_max x_b and |C_Q|<=4u delta_max Q_co (100 random kernels plus 200 state checks)",
+    "exact small-population Markov chains including retained-neighbour linkage-off and neutral linkage-off vs simulator; exact C_Q bound on stationary chains",
+    "independent Stage 2 logit-coordinate quadrature for 74 neutral/unlinked controls",
+    "correct phase decomposition vs independent Q_k implementation; identity on 200 random and all exact stationary states",
+    "exact-generator deterministic fixed points plus independent BDF generator integration",
+    "convergence, duration and recombination sensitivity with 33,152 primary seed uniqueness audit and raw replicate count",
+    "joint replicate bootstrap intervals and finite-difference elasticity validation"
   ],
-  "figures": ["analysis/molecular_origins_stage4/figures/fig_stage4_predictions.pdf",
-              "analysis/molecular_origins_stage4/figures/fig_stage4_mismatch_budget.pdf",
-              "analysis/molecular_origins_stage4/figures/fig_stage4_density_recombination.pdf"],
-  "lean": {"module": "lean/src/LewontinParadox/Stage4CollectiveBound.lean",
-           "theorems": ["collective_q_lower_bound", "necessary_u_delta_threshold", "necessary_event_rate_at_max_bias", "collective_bound_uniform_in_site_count", "two_neighbor_phase_factor_bounds", "two_neighbor_phase_factor_declines"],
-           "scope": "algebraic stationary-moment suppression bound under bounded class-copying drift; necessary not sufficient; not full multi-locus diffusion",
-           "local_build": "lake build passed 2124 jobs",
-           "fresh_non_cached_attempt": "timeout 240s after compiling Mathlib from source to target 1759/2132"}
+  "figures": [
+    "analysis/molecular_origins_stage4/figures/fig_stage4_predictions.pdf",
+    "analysis/molecular_origins_stage4/figures/fig_stage4_mismatch_budget.pdf",
+    "analysis/molecular_origins_stage4/figures/fig_stage4_density_recombination.pdf"
+  ],
+  "lean": {
+    "module": "lean/src/LewontinParadox/Stage4CollectiveBound.lean",
+    "theorems": [
+      "abs_sum_q_sub_half",
+      "abs_copyingDrift_le",
+      "abs_baseCopyingDrift_le",
+      "copying_CQ_bound_of_base_bounds",
+      "microscopic_copying_cq_bound",
+      "microscopic_necessary_u_delta_threshold",
+      "collective_bound_uniform_in_neighbor_space",
+      "necessary_event_rate_at_max_bias",
+      "two_neighbor_phase_factor_bounds",
+      "two_neighbor_phase_factor_declines"
+    ],
+    "scope": "derives microscopic haplotype/base copying-drift bounds and universal C_Q/Q_co suppression bound for any finite neighbour space; necessary not sufficient; not full multi-locus diffusion",
+    "local_build": "lake build passed 2124 jobs; revised microscopic theorem file built successfully (no sorry/admit)",
+    "fresh_non_cached_attempt": "timeout 240s after compiling Mathlib from source to target 1812/2132; recorded honestly in lean_build_evidence.json (not a theorem failure)"
+  }
 }

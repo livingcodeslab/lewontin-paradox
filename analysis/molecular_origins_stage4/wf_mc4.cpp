@@ -20,6 +20,7 @@ int main(int argc,char**argv){
     int R=atoi(argv[8]); double Tgen=atof(argv[9]); unsigned long long seed=strtoull(argv[10],nullptr,10);
     double burnfrac=argc>11?atof(argv[11]):0.2;
     bool allow_skip=(argc>12?atoi(argv[12]):1)!=0;
+    bool print_raw=(argc>13?atoi(argv[13]):0)!=0;
     int nbits=kmax; int NB=1<<nbits; int K=4*NB; int ns=kmax+2;
     const double a=2.0*mu/3.0;
     auto idx=[&](int b,int mask){return b*NB+mask;};
@@ -166,6 +167,63 @@ int main(int argc,char**argv){
         if(phase_project) project_phase(f,f);
         double t=0, burn=burnfrac*Tgen, tacc=0;
         double accT=0,accH=0,accQ=0,accMism=0,accAbsD=0,accD2=0,accPhCov=0,accPhCor=0,accNbrCor=0,accQn=0,accPS=0;
+        // Accumulate one population-frequency state over a time weight wt.
+        // Proper normalisation includes monomorphic waiting intervals; phase
+        // correlation is the Cauchy-Schwarz bounded corr(F, K=sum_j y_j), so
+        // its denominator Var(K) includes neighbour-neighbour covariance.
+        auto observe=[&](const array<double,16>& ff, double wt){
+            if(wt<=0.0) return;
+            double xb[4]={0,0,0,0}, q[2]={0,0};
+            for(int b=0;b<4;b++) for(int m=0;m<NB;m++) xb[b]+=ff[idx(b,m)];
+            for(int j=0;j<nbits;j++) for(int b=0;b<4;b++) for(int m=0;m<NB;m++) if(m&(1<<j)) q[j]+=ff[idx(b,m)];
+            double p=xb[2]+xb[3];
+            double H=2*p*(1-p);
+            double Q=2*(xb[0]*xb[1]+xb[2]*xb[3]);
+            double Cs[5]={0,0,0,0,0};
+            for(int b=0;b<4;b++) for(int m=0;m<NB;m++) Cs[(b>=2?1:0)+__builtin_popcount((unsigned)m)] += ff[idx(b,m)];
+            double absD=0,D2=0;
+            for(int s=0;s<ns;s++) for(int t2=0;t2<ns;t2++){
+                double pr=Cs[s]*Cs[t2]; absD+=pr*abs(s-t2); D2+=pr*(s-t2)*(s-t2);
+            }
+            double Hn=0; for(int j=0;j<nbits;j++) Hn += 2*q[j]*(1-q[j]);
+            double mism=H+Hn;
+            double qmean=0; for(int j=0;j<nbits;j++) qmean+=q[j]; if(nbits>0) qmean/=nbits;
+            double phcov=0;
+            for(int j=0;j<nbits;j++){
+                double EFy=0;
+                for(int b=0;b<4;b++) for(int m=0;m<NB;m++) if((b>=2)&&(m&(1<<j))) EFy+=ff[idx(b,m)];
+                phcov += EFy-p*q[j];
+            }
+            if(nbits>0) phcov/=nbits;
+            // Corr(F, K) with K=sum_j y_j; Cauchy-Schwarz gives |rho|<=1,
+            // and Var(K) includes neighbour-neighbour covariance.
+            double EK=0,EK2=0,EFK=0;
+            for(int b=0;b<4;b++) for(int m=0;m<NB;m++){
+                int kk=__builtin_popcount((unsigned)m); double w=ff[idx(b,m)];
+                EK += kk*w; EK2 += (double)kk*kk*w; if(b>=2) EFK += kk*w;
+            }
+            double covFK=EFK-p*EK;
+            double varF=p*(1-p);
+            double varK=EK2-EK*EK;
+            double phcor=0.0;
+            if(varF>1e-14 && varK>1e-14){
+                phcor = covFK/sqrt(varF*varK);
+                if(phcor>1.0) phcor=1.0; if(phcor<-1.0) phcor=-1.0;
+            }
+            double nbrcor=0.0;
+            if(kmax==2){
+                double Eyy=0; for(int b=0;b<4;b++) Eyy+=ff[idx(b,3)];
+                double varq=q[0]*(1-q[0])*q[1]*(1-q[1]);
+                if(varq>1e-14){
+                    nbrcor=(Eyy-q[0]*q[1])/sqrt(varq);
+                    if(nbrcor>1.0) nbrcor=1.0; if(nbrcor<-1.0) nbrcor=-1.0;
+                }
+            }
+            tacc += wt;
+            accT+=wt*(H+Q); accH+=wt*H; accQ+=wt*Q; accMism+=wt*mism;
+            accAbsD+=wt*absD; accD2+=wt*D2; accPhCov+=wt*phcov; accPhCor+=wt*phcor;
+            accNbrCor+=wt*nbrcor; accQn+=wt*qmean; accPS+=wt*p;
+        };
         while(t<Tgen-1e-9){
             int mono=-1; bool ismono=true;
             for(int h=0;h<K;h++) if(cnt[h]>0){ if(mono==-1) mono=h; else {ismono=false;break;} }
@@ -182,7 +240,10 @@ int main(int argc,char**argv){
                     double fail=floor(log(U)/log(max(pall,1e-300)));
                     if(fail<0) fail=0;
                     double event_time=fail+1.0; double tnext=t+event_time;
-                    if(tnext>burn) tacc += (tnext-max(t,burn));
+                    double tseg=min(tnext,Tgen);
+                    double wseg=max(0.0,tseg-max(t,burn));
+                    observe(f,wseg);
+                    if(tnext>=Tgen-1e-9){ t=Tgen; break; }
                     t=tnext;
                     double logP1=log((double)M)+log(qnon)+(double)(M-1)*log1p(-qnon)-log(pev);
                     double P=min(1.0,exp(logP1)), CDF=P, uK=ud();
@@ -200,50 +261,19 @@ int main(int argc,char**argv){
                         cnt[mut]++;
                     }
                     for(int h=0;h<K;h++) f[h]=(double)cnt[h]/M;
+                    if(phase_project) project_phase(f,f);
                     didskip=true;
                 }
             }
-            if(!didskip){
-                map_step(f,out); sample_counts(rng,out,cnt);
-                for(int h=0;h<K;h++) f[h]=(double)cnt[h]/M;
-                t+=1.0; if(t>burn) tacc+=1.0;
-            }
+            if(didskip) continue;
+            // observe the state resident on [t, min(t+1,Tgen))
+            double tseg=min(t+1.0,Tgen);
+            double wseg=max(0.0,tseg-max(t,burn));
+            observe(f,wseg);
+            map_step(f,out); sample_counts(rng,out,cnt);
+            for(int h=0;h<K;h++) f[h]=(double)cnt[h]/M;
             if(phase_project) project_phase(f,f);
-            if(t>burn){
-                double xb[4]={0,0,0,0}, q[2]={0,0};
-                for(int b=0;b<4;b++) for(int m=0;m<NB;m++) xb[b]+=f[idx(b,m)];
-                for(int j=0;j<nbits;j++) for(int b=0;b<4;b++) for(int m=0;m<NB;m++) if(m&(1<<j)) q[j]+=f[idx(b,m)];
-                double p=xb[2]+xb[3];
-                double H=2*p*(1-p);
-                double Q=2*(xb[0]*xb[1]+xb[2]*xb[3]);
-                double Cs[5]={0,0,0,0,0};
-                for(int b=0;b<4;b++) for(int m=0;m<NB;m++) Cs[(b>=2?1:0)+__builtin_popcount((unsigned)m)] += f[idx(b,m)];
-                double absD=0,D2=0;
-                for(int s=0;s<ns;s++) for(int t2=0;t2<ns;t2++){
-                    double pr=Cs[s]*Cs[t2]; absD+=pr*abs(s-t2); D2+=pr*(s-t2)*(s-t2);
-                }
-                double Hn=0; for(int j=0;j<nbits;j++) Hn += 2*q[j]*(1-q[j]);
-                double mism=H+Hn;
-                double qmean=0; for(int j=0;j<nbits;j++) qmean+=q[j]; if(nbits>0) qmean/=nbits;
-                double phcov=0, phcor=0;
-                double varF=p*(1-p), covsum=0, varqsum=0;
-                for(int j=0;j<nbits;j++){
-                    double EFy=0; for(int b=0;b<4;b++) for(int m=0;m<NB;m++) if((b>=2)&&(m&(1<<j))) EFy+=f[idx(b,m)];
-                    double cov=EFy-p*q[j]; phcov+=cov; covsum+=cov;
-                    varqsum += q[j]*(1-q[j]);
-                }
-                if(nbits>0) phcov/=nbits;
-                if(varF>1e-12 && varqsum>1e-12) phcor = covsum/sqrt(varF*varqsum);
-                else phcor = 0.0;
-                double nbrcor=0;
-                if(kmax==2){
-                    double Eyy=0; for(int b=0;b<4;b++) Eyy+=f[idx(b,3)];
-                    double varq=q[0]*(1-q[0])*q[1]*(1-q[1]);
-                    if(varq>1e-12) nbrcor=(Eyy-q[0]*q[1])/sqrt(varq);
-                }
-                accT+=H+Q; accH+=H; accQ+=Q; accMism+=mism; accAbsD+=absD; accD2+=D2;
-                accPhCov+=phcov; accPhCor+=phcor; accNbrCor+=nbrcor; accQn+=qmean; accPS+=p;
-            }
+            t+=1.0;
         }
         double denom=max(tacc,1.0);
         rT[rep]=accT/denom; rH[rep]=accH/denom; rQ[rep]=accQ/denom;
@@ -259,4 +289,8 @@ int main(int argc,char**argv){
         mT,mH,mQ,mMism,mAbsD,mD2,mPhCov,mPhCor,mNbrCor,mQn,mPS,
         se(rT,mT),se(rH,mH),se(rQ,mQ),se(rMism,mMism),se(rAbsD,mAbsD),se(rD2,mD2),
         se(rPhCov,mPhCov),se(rPhCor,mPhCor),se(rNbrCor,mNbrCor),se(rQn,mQn),se(rPS,mPS));
+    if(print_raw){
+        for(int rep=0;rep<R;rep++)
+            printf("RAW %d %.12g %.12g %.12g\n",rep,rT[rep],rH[rep],rQ[rep]);
+    }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 4 analysis: control-variate calibration, predictions, budgets, bounds."""
+"""Stage 4 analysis: joint control-variate calibration, predictions, budgets, bounds."""
 from __future__ import annotations
 import json, math
 from pathlib import Path
@@ -10,8 +10,15 @@ import model as m
 OUT = Path(__file__).resolve().parent
 NCS = np.logspace(4, 13, 37)
 LOGNC = np.log(NCS)
-LINED = ["single_neighbor", "multi_site", "phase_independent"]
-ALLSC = ["neutral", "unlinked_biased", "single_neighbor", "multi_site", "phase_independent"]
+ALLSC = ["neutral", "neutral_linkage_off", "unlinked_biased", "single_neighbor",
+         "multi_site", "phase_independent", "linkage_off"]
+# Linked scenarios calibrated by component log-ratio control variate against
+# the matched exact unlinked-biased baseline. neutral and unlinked_biased are
+# exact Stage 2 baselines; neutral_linkage_off has exact neutral focal
+# marginals (its raw mismatch/phase metrics assess finite-M sampling LD).
+LINED = ["single_neighbor", "multi_site", "phase_independent", "linkage_off"]
+CAL = LINED
+EXACT_SCEN = ["neutral", "neutral_linkage_off", "unlinked_biased"]
 B_BOOT = 256
 
 
@@ -67,21 +74,57 @@ def contig(sub, col):
     return out
 
 
+def spline_component(Lvals, Uvals, weights, base, base_beta):
+    """Fit weighted cubic spline to log(L/U) and map to exact baseline."""
+    y = np.log(np.maximum(Lvals, 1e-300) / np.maximum(Uvals, 1e-300))
+    spl = UnivariateSpline(LOGNC, y, w=weights, k=3, s=float(len(LOGNC)))
+    return base * np.exp(spl(LOGNC)), base_beta + spl.derivative()(LOGNC), spl, y
+
+
+def band(boot, point):
+    lo = np.minimum(np.percentile(boot, 2.5, axis=0), point)
+    hi = np.maximum(np.percentile(boot, 97.5, axis=0), point)
+    return lo, hi
+
+
 def main():
     sim = pd.read_csv(OUT / "stage4_simulation_predictions.tsv", sep="\t")
     sim = sim.sort_values(["Nc", "scenario"]).reset_index(drop=True)
-    assert len(sim) == 37 * 5, len(sim)
+    assert len(sim) == 37 * len(ALLSC), (len(sim), 37 * len(ALLSC))
     piv = {s: sim[sim.scenario == s].sort_values("Nc").reset_index(drop=True) for s in ALLSC}
     for s, sub in piv.items(): assert np.allclose(sub.Nc.to_numpy(), NCS, rtol=1e-9)
+    Rrep = int(sim.replicates.iloc[0])
+    raw = pd.read_csv(OUT / "stage4_simulation_replicates.tsv", sep="\t")
+    assert len(raw) == 37 * len(ALLSC) * Rrep, len(raw)
+    assert set(raw.scenario) == set(ALLSC)
+    rawH = {}; rawQ = {}; rawT = {}
+    for sc in ALLSC:
+        sub = raw[raw.scenario == sc]
+        ah = np.empty((len(NCS), Rrep)); aq = np.empty((len(NCS), Rrep)); at = np.empty((len(NCS), Rrep))
+        for i, Nc in enumerate(NCS):
+            ss = sub[np.isclose(sub.Nc, Nc, rtol=1e-9)].sort_values("replicate")
+            assert len(ss) == Rrep, (sc, Nc, len(ss))
+            ah[i] = ss.mean_H.to_numpy(); aq[i] = ss.mean_Q.to_numpy(); at[i] = ss.mean_total.to_numpy()
+        rawH[sc] = ah; rawQ[sc] = aq; rawT[sc] = at
+        assert np.allclose(ah.mean(axis=1), piv[sc].mean_H.to_numpy(), rtol=1e-9, atol=1e-14)
+        assert np.allclose(aq.mean(axis=1), piv[sc].mean_Q.to_numpy(), rtol=1e-9, atol=1e-14)
+        assert np.allclose(at.mean(axis=1), piv[sc].mean_total.to_numpy(), rtol=1e-9, atol=1e-14)
+
     # Exact Stage 2 baselines
     ex_neut = []; ex_unl = []
     for Nc in NCS:
         pn, en = m.stage2_baseline("neutral", Nc)
         pu, eu = m.stage2_baseline("direct", Nc)
         ex_neut.append((pn, en)); ex_unl.append((pu, eu))
-    # Raw validation of neutral and unlinked simulation controls
+    baseH = np.array([ex_unl[i][0]["pi_ch"] for i in range(len(NCS))])
+    baseQ = np.array([ex_unl[i][0]["pi_co"] for i in range(len(NCS))])
+    baseBH = np.array([ex_unl[i][1]["beta_pi_ch"] for i in range(len(NCS))])
+    baseBQ = np.array([ex_unl[i][1]["beta_pi_co"] for i in range(len(NCS))])
+
+    # Raw validation of neutral, neutral_linkage_off and unlinked-biased controls
     val_rows = []
-    for sc, kind in (("neutral", "neutral"), ("unlinked_biased", "direct")):
+    for sc, kind in (("neutral", "neutral"), ("neutral_linkage_off", "neutral"),
+                     ("unlinked_biased", "direct")):
         sub = piv[sc]
         for i, rr in sub.iterrows():
             ex = ex_neut[i][0] if kind == "neutral" else ex_unl[i][0]
@@ -97,63 +140,73 @@ def main():
         "max_abs_rel": float(vdf[(vdf.scenario == sc) & (vdf.component == comp)].relative_diff.abs().max()),
         "mean_rel": float(vdf[(vdf.scenario == sc) & (vdf.component == comp)].relative_diff.mean()),
         "max_abs_z": float(vdf[(vdf.scenario == sc) & (vdf.component == comp)].z.abs().max()),
-    } for sc in ("neutral", "unlinked_biased") for comp in ("total", "H", "Q")}
+    } for sc in ("neutral", "neutral_linkage_off", "unlinked_biased") for comp in ("total", "H", "Q")}
 
-    rng = np.random.default_rng(20261228)
-    # Control-variate spline calibration: linked/unlinked simulation component log ratios
-    # applied to exact Stage 2 direct baseline.
+    # Point calibration and joint replicate bootstrap (H,Q resampled together).
     U = piv["unlinked_biased"]
     cal = {}
-    for sc in LINED:
+    weights = {sc: {} for sc in CAL}
+    for sc in CAL:
         L = piv[sc]
-        res = {}
-        for comp, col, secol, basekey, bcol in (
-                ("H", "mean_H", "se_H", "pi_ch", "beta_pi_ch"),
-                ("Q", "mean_Q", "se_Q", "pi_co", "beta_pi_co")):
-            y = np.log(L[col].to_numpy() / U[col].to_numpy())
-            sig = np.sqrt((L[secol].to_numpy() / L[col].to_numpy()) ** 2 +
-                          (U[secol].to_numpy() / U[col].to_numpy()) ** 2)
-            spl = UnivariateSpline(LOGNC, y, w=1.0 / np.maximum(sig, 1e-12), k=3, s=float(len(LOGNC)))
-            resid = float(np.sum(((y - spl(LOGNC)) / sig) ** 2))
-            base = np.array([(ex_unl[i][0][basekey]) for i in range(len(NCS))])
-            base_beta = np.array([(ex_unl[i][1][bcol]) for i in range(len(NCS))])
-            val = base * np.exp(spl(LOGNC)); bet = base_beta + spl.derivative()(LOGNC)
-            boot_v = []; boot_b = []
-            for _ in range(B_BOOT):
-                Ls = rng.normal(L[col].to_numpy(), L[secol].to_numpy())
-                Us = rng.normal(U[col].to_numpy(), U[secol].to_numpy())
-                Ls = np.maximum(Ls, 1e-300); Us = np.maximum(Us, 1e-300)
-                yb = np.log(Ls / Us)
-                sigb = np.sqrt((L[secol].to_numpy() / Ls) ** 2 + (U[secol].to_numpy() / Us) ** 2)
-                spb = UnivariateSpline(LOGNC, yb, w=1.0 / np.maximum(sigb, 1e-12), k=3, s=float(len(LOGNC)))
-                boot_v.append(base * np.exp(spb(LOGNC)))
-                boot_b.append(base_beta + spb.derivative()(LOGNC))
-            bv = np.array(boot_v); bb = np.array(boot_b)
-            lo = np.minimum(np.percentile(bv, 2.5, axis=0), val)
-            hi = np.maximum(np.percentile(bv, 97.5, axis=0), val)
-            blo = np.minimum(np.percentile(bb, 2.5, axis=0), bet)
-            bhi = np.maximum(np.percentile(bb, 97.5, axis=0), bet)
-            res[comp] = dict(val=val, vlo=lo, vhi=hi, beta=bet, blo=blo, bhi=bhi, resid=resid,
-                             spline=spl, base_beta=base_beta)
-        H = res["H"]["val"]; Q = res["Q"]["val"]; T = H + Q
-        bH = res["H"]["beta"]; bQ = res["Q"]["beta"]; bT = (H * bH + Q * bQ) / T
-        def ciboot(key, comp="H"):
-            pass
-        res["total"] = dict(val=T,
-            vlo=np.minimum(res["H"]["vlo"] + res["Q"]["vlo"], T),
-            vhi=np.maximum(res["H"]["vhi"] + res["Q"]["vhi"], T),
-            beta=bT, blo=np.minimum((H * res["H"]["blo"] + Q * res["Q"]["blo"]) / T, bT),
-            bhi=np.maximum((H * res["H"]["bhi"] + Q * res["Q"]["bhi"]) / T, bT))
-        cal[sc] = res
+        for comp, col, secol, base, base_beta in (
+                ("H", "mean_H", "se_H", baseH, baseBH),
+                ("Q", "mean_Q", "se_Q", baseQ, baseBQ)):
+            Lv = L[col].to_numpy(); Uv = U[col].to_numpy()
+            sig = np.sqrt((L[secol].to_numpy() / Lv) ** 2 + (U[secol].to_numpy() / Uv) ** 2)
+            weights[sc][comp] = 1.0 / np.maximum(sig, 1e-12)
+        LH0 = L.mean_H.to_numpy(); LQ0 = L.mean_Q.to_numpy()
+        UH0 = U.mean_H.to_numpy(); UQ0 = U.mean_Q.to_numpy()
+        H0, bH0, splH, _ = spline_component(LH0, UH0, weights[sc]["H"], baseH, baseBH)
+        Q0, bQ0, splQ, _ = spline_component(LQ0, UQ0, weights[sc]["Q"], baseQ, baseBQ)
+        yH = np.log(np.maximum(LH0, 1e-300) / np.maximum(UH0, 1e-300))
+        yQ = np.log(np.maximum(LQ0, 1e-300) / np.maximum(UQ0, 1e-300))
+        residH = float(np.sum(((yH - splH(LOGNC)) * weights[sc]["H"]) ** 2))
+        residQ = float(np.sum(((yQ - splQ(LOGNC)) * weights[sc]["Q"]) ** 2))
+        T0 = H0 + Q0; bT0 = (H0 * bH0 + Q0 * bQ0) / T0
+        cal[sc] = dict(H=H0, Q=Q0, T=T0, betaH=bH0, betaQ=bQ0, betaT=bT0,
+                       residH=residH, residQ=residQ)
 
-    # Build prediction rows
+    # Joint bootstrap: resample the same replicate indices for H and Q within
+    # each Nc (preserving their within-Nc covariance), then refit both splines
+    # and recompute total T_b=H_b+Q_b and total elasticity from the SAME draw.
+    rng = np.random.default_rng(20261228)
+    boot = {sc: {k: np.empty((B_BOOT, len(NCS))) for k in
+                 ("H", "Q", "T", "betaH", "betaQ", "betaT")} for sc in CAL}
+    for b in range(B_BOOT):
+        idxU = rng.integers(0, Rrep, size=(len(NCS), Rrep))
+        UHb = np.take_along_axis(rawH["unlinked_biased"], idxU, axis=1).mean(axis=1)
+        UQb = np.take_along_axis(rawQ["unlinked_biased"], idxU, axis=1).mean(axis=1)
+        for sc in CAL:
+            idxL = rng.integers(0, Rrep, size=(len(NCS), Rrep))
+            LHb = np.take_along_axis(rawH[sc], idxL, axis=1).mean(axis=1)
+            LQb = np.take_along_axis(rawQ[sc], idxL, axis=1).mean(axis=1)
+            Hb, bHb, _, _ = spline_component(LHb, UHb, weights[sc]["H"], baseH, baseBH)
+            Qb, bQb, _, _ = spline_component(LQb, UQb, weights[sc]["Q"], baseQ, baseBQ)
+            Tb = Hb + Qb
+            bTb = (Hb * bHb + Qb * bQb) / Tb
+            for k, v in (("H", Hb), ("Q", Qb), ("T", Tb),
+                         ("betaH", bHb), ("betaQ", bQb), ("betaT", bTb)):
+                boot[sc][k][b] = v
+    for sc in CAL:
+        for k in ("H", "Q", "T", "betaH", "betaQ", "betaT"):
+            assert np.all(np.isfinite(boot[sc][k]))
+            assert np.all(boot[sc][k] > 0 if k in ("H", "Q", "T") else True)
+        c = cal[sc]
+        c["H_lo"], c["H_hi"] = band(boot[sc]["H"], c["H"])
+        c["Q_lo"], c["Q_hi"] = band(boot[sc]["Q"], c["Q"])
+        c["T_lo"], c["T_hi"] = band(boot[sc]["T"], c["T"])
+        c["bH_lo"], c["bH_hi"] = band(boot[sc]["betaH"], c["betaH"])
+        c["bQ_lo"], c["bQ_hi"] = band(boot[sc]["betaQ"], c["betaQ"])
+        c["bT_lo"], c["bT_hi"] = band(boot[sc]["betaT"], c["betaT"])
+
+    # Build prediction rows; exact Stage 2 rows for neutral controls, joint
+    # control-variate predictions for single/multi/phase/linkage-off.
     rows = []
     for i, Nc in enumerate(NCS):
         pn, en = ex_neut[i]; pu, eu = ex_unl[i]
-        # neutral and unlinked exact focal predictions
         for sc in ALLSC:
             simr = piv[sc].iloc[i]
-            if sc == "neutral":
+            if sc in ("neutral", "neutral_linkage_off"):
                 base = dict(pi_ch=pn["pi_ch"], pi_co=pn["pi_co"], pi_total=pn["pi_total"],
                     pi_ch_lo=pn["pi_ch"], pi_ch_hi=pn["pi_ch"], pi_co_lo=pn["pi_co"], pi_co_hi=pn["pi_co"],
                     pi_total_lo=pn["pi_total"], pi_total_hi=pn["pi_total"],
@@ -171,19 +224,19 @@ def main():
                     beta_pi_total_lo=eu["beta_pi_total"], beta_pi_total_hi=eu["beta_pi_total"])
             else:
                 c = cal[sc]
-                base = dict(pi_ch=float(c["H"]["val"][i]), pi_co=float(c["Q"]["val"][i]),
-                    pi_total=float(c["total"]["val"][i]),
-                    pi_ch_lo=float(c["H"]["vlo"][i]), pi_ch_hi=float(c["H"]["vhi"][i]),
-                    pi_co_lo=float(c["Q"]["vlo"][i]), pi_co_hi=float(c["Q"]["vhi"][i]),
-                    pi_total_lo=float(c["total"]["vlo"][i]), pi_total_hi=float(c["total"]["vhi"][i]),
-                    beta_pi_ch=float(c["H"]["beta"][i]), beta_pi_co=float(c["Q"]["beta"][i]),
-                    beta_pi_total=float(c["total"]["beta"][i]),
-                    beta_pi_ch_lo=float(c["H"]["blo"][i]), beta_pi_ch_hi=float(c["H"]["bhi"][i]),
-                    beta_pi_co_lo=float(c["Q"]["blo"][i]), beta_pi_co_hi=float(c["Q"]["bhi"][i]),
-                    beta_pi_total_lo=float(c["total"]["blo"][i]), beta_pi_total_hi=float(c["total"]["bhi"][i]))
+                base = dict(pi_ch=float(c["H"][i]), pi_co=float(c["Q"][i]),
+                    pi_total=float(c["T"][i]),
+                    pi_ch_lo=float(c["H_lo"][i]), pi_ch_hi=float(c["H_hi"][i]),
+                    pi_co_lo=float(c["Q_lo"][i]), pi_co_hi=float(c["Q_hi"][i]),
+                    pi_total_lo=float(c["T_lo"][i]), pi_total_hi=float(c["T_hi"][i]),
+                    beta_pi_ch=float(c["betaH"][i]), beta_pi_co=float(c["betaQ"][i]),
+                    beta_pi_total=float(c["betaT"][i]),
+                    beta_pi_ch_lo=float(c["bH_lo"][i]), beta_pi_ch_hi=float(c["bH_hi"][i]),
+                    beta_pi_co_lo=float(c["bQ_lo"][i]), beta_pi_co_hi=float(c["bQ_hi"][i]),
+                    beta_pi_total_lo=float(c["bT_lo"][i]), beta_pi_total_hi=float(c["bT_hi"][i]))
             row = dict(scenario=sc, Nc=float(Nc), M_actual=float(simr.M_actual), M_sim=float(simr.M_sim),
                 mu_sim=float(simr.mu_sim), u_sim=float(simr.u_sim), delta=float(simr.delta),
-                r_eff=float(simr.r_eff), r_sim=float(simr.r_sim), Tgen=float(simr.Tgen),
+                r_eff=float(simr.r_eff), r_sim=float(simr.r_sim), r_mode=str(simr.r_mode), Tgen=float(simr.Tgen),
                 stage2_neutral_pi_ch=float(pn["pi_ch"]), stage2_neutral_pi_co=float(pn["pi_co"]),
                 stage2_neutral_pi_total=float(pn["pi_total"]),
                 stage2_unlinked_pi_ch=float(pu["pi_ch"]), stage2_unlinked_pi_co=float(pu["pi_co"]),
@@ -196,8 +249,7 @@ def main():
                 "mean_absD","mean_D2","mean_phase_cov","mean_phase_corr","mean_neighbor_corr","mean_qn","mean_pS",
                 "se_total","se_H","se_Q","se_mismatch","se_absD","se_D2","se_phase_cov","se_phase_corr",
                 "se_neighbor_corr","se_qn","se_pS"]})
-            # exact mismatch metrics for neutral/unlinked where defined
-            if sc == "neutral":
+            if sc in ("neutral", "neutral_linkage_off"):
                 row["mismatch_density"] = float(3.0 * pn["pi_ch"])
                 row["se_mismatch_density"] = 0.0
             elif sc == "unlinked_biased":
@@ -209,7 +261,6 @@ def main():
             row["suppression_total_unlinked"] = float(1.0 - row["pi_total"] / row["stage2_unlinked_pi_total"])
             row["suppression_total_neutral"] = float(1.0 - row["pi_total"] / row["stage2_neutral_pi_total"])
             if sc in LINED:
-                # suppression CI from calibrated total bounds
                 row["suppression_total_unlinked_lo"] = float(1.0 - row["pi_total_hi"] / row["stage2_unlinked_pi_total"])
                 row["suppression_total_unlinked_hi"] = float(1.0 - row["pi_total_lo"] / row["stage2_unlinked_pi_total"])
             else:
@@ -218,13 +269,12 @@ def main():
             rows.append(row)
     pred = pd.DataFrame(rows).sort_values(["Nc", "scenario"]).reset_index(drop=True)
     pred.to_csv(OUT / "stage4_predictions.tsv", sep="\t", index=False, float_format="%.12g")
-    # Mismatch/phase table
     mp = pred[["scenario","Nc","mismatch_density","se_mismatch_density","mean_absD","se_absD",
                "mean_D2","se_D2","mean_phase_cov","se_phase_cov","mean_phase_corr","se_phase_corr",
                "mean_neighbor_corr","se_neighbor_corr","mean_qn","se_qn","mean_pS","se_pS"]].copy()
     mp.to_csv(OUT / "stage4_mismatch_phase.tsv", sep="\t", index=False, float_format="%.12g")
 
-    # Summmary selected points
+    # Summary selected points
     srows = []
     for sc in ALLSC:
         sub = pred[pred.scenario == sc]
@@ -238,36 +288,52 @@ def main():
                 mean_phase_corr=float(rr.mean_phase_corr), mean_absD=float(rr.mean_absD)))
     pd.DataFrame(srows).to_csv(OUT / "stage4_summary.tsv", sep="\t", index=False, float_format="%.12g")
 
-    # Suppression budgets and universal collective thresholds
+    # Suppression budget for linked scenarios and target-specific bounds.
     Uex = np.array([ex_unl[i][0]["pi_total"] for i in range(len(NCS))])
     Bex = np.array([ex_unl[i][1]["beta_pi_total"] for i in range(len(NCS))])
     dz = np.diff(LOGNC)
-    Tprof = np.empty_like(Uex); Tprof[0] = Uex[0]
+    # Auxiliary control-anchored target profile: starts at matched unlinked
+    # diversity at Nc=1e4, never exceeds the matched unlinked curve, and grows
+    # at most at log-log slope 0.1 up to the diagnostic level cap 0.01643.
+    # These are additional auxiliary restrictions, NOT consequences of the two
+    # diagnostic benchmarks alone.
+    Tanch = np.empty_like(Uex); Tanch[0] = Uex[0]
     for i in range(1, len(NCS)):
-        Tprof[i] = min(Uex[i], m.TARGET_LEVEL, Tprof[i-1] * math.exp(0.1 * dz[i-1]))
-    Sprof = 1.0 - Tprof / Uex
+        Tanch[i] = min(Uex[i], m.TARGET_LEVEL, Tanch[i-1] * math.exp(0.1 * dz[i-1]))
+    Sanch = 1.0 - Tanch / Uex
     req_level = np.maximum(0.0, 1.0 - m.TARGET_LEVEL / Uex)
     th_rows = []
     for i, Nc in enumerate(NCS):
         M = 0.2 * float(Nc)
-        th = m.collective_thresholds(M, Tprof[i], m.U, m.DELTA_MAX_PROB)
+        th_anchor = m.collective_thresholds(M, Tanch[i], m.U, m.DELTA_MAX_PROB)
         th_level = m.collective_thresholds(M, m.TARGET_LEVEL, m.U, m.DELTA_MAX_PROB)
-        th_cal = m.collective_thresholds(M, Tprof[i], m.U, m.DELTA)
+        qb_cal = m.q_collective_lower_bound(M, m.U, m.DELTA)
+        qb_max = m.q_collective_lower_bound(M, m.U, m.DELTA_MAX_PROB)
         th_rows.append(dict(Nc=float(Nc), M_actual=M, unlinked_total=float(Uex[i]),
-            unlinked_beta_total=float(Bex[i]), required_level_suppression=float(req_level[i]),
-            required_profile_target=float(Tprof[i]), required_profile_suppression=float(Sprof[i]),
-            q_bound_calibrated=float(m.q_collective_lower_bound(M, m.U, m.DELTA)),
-            q_bound_max_bias=float(th["q_bound_max_amplitude"]),
-            max_total_suppression_bound_max_bias=float(max(0.0, 1.0 - th["q_bound_max_amplitude"] / Uex[i])),
-            necessary_u_delta_profile=float(th["required_u_delta"]),
-            necessary_delta_fixed_u_profile=float(th["required_delta_fixed_u"]),
-            necessary_u_fixed_max_delta_profile=float(th["required_u_fixed_delta"]),
-            necessary_u_fixed_max_delta_over_calibrated=float(th["required_u_fixed_delta"] / m.U),
-            necessary_delta_fixed_u_over_calibrated=float(th["required_delta_fixed_u"] / m.DELTA),
-            necessary_delta_fixed_u_within_max_bias=bool(th["required_delta_fixed_u"] <= m.DELTA_MAX_PROB),
-            necessary_u_fixed_max_delta_level_target=float(th_level["required_u_fixed_delta"]),
-            necessary_delta_fixed_u_level_target=float(th_level["required_delta_fixed_u"]),
-            necessary_u_delta_profile_calibrated=float(th_cal["required_u_delta"])))
+            unlinked_beta_total=float(Bex[i]),
+            required_level_suppression=float(req_level[i]),
+            anchor_profile_target=float(Tanch[i]),
+            anchor_profile_suppression=float(Sanch[i]),
+            q_bound_calibrated=float(qb_cal),
+            q_bound_max_bias=float(qb_max),
+            max_suppression_of_unlinked_bound_max_bias=float(max(0.0, 1.0 - qb_max / Uex[i])),
+            # Conditional auxiliary anchor-profile thresholds (NOT benchmark-only)
+            anchor_required_u_delta=float(th_anchor["required_u_delta"]),
+            anchor_required_delta_fixed_u=float(th_anchor["required_delta_fixed_u"]),
+            anchor_required_u_fixed_max_delta=float(th_anchor["required_u_fixed_delta"]),
+            anchor_required_u_fixed_max_delta_over_calibrated=float(th_anchor["required_u_fixed_delta"] / m.U),
+            anchor_required_delta_fixed_u_over_calibrated=float(th_anchor["required_delta_fixed_u"] / m.DELTA),
+            anchor_required_delta_within_max_bias=bool(th_anchor["required_delta_fixed_u"] <= m.DELTA_MAX_PROB),
+            # Benchmark-level-only necessary thresholds from T>=Q and Q>=q_bound
+            benchmark_level_target=float(m.TARGET_LEVEL),
+            benchmark_level_required_u_delta=float(th_level["required_u_delta"]),
+            benchmark_level_required_delta_fixed_u=float(th_level["required_delta_fixed_u"]),
+            benchmark_level_required_u_fixed_max_delta=float(th_level["required_u_fixed_delta"]),
+            benchmark_level_required_u_fixed_max_delta_over_calibrated=float(th_level["required_u_fixed_delta"] / m.U),
+            benchmark_level_required_delta_fixed_u_over_calibrated=float(th_level["required_delta_fixed_u"] / m.DELTA),
+            benchmark_level_required_delta_within_max_bias=bool(th_level["required_delta_fixed_u"] <= m.DELTA_MAX_PROB),
+            benchmark_level_bound_compatible=bool(qb_max <= m.TARGET_LEVEL),
+            anchor_profile_bound_compatible=bool(qb_max <= Tanch[i])))
     thdf = pd.DataFrame(th_rows)
     thdf.to_csv(OUT / "stage4_thresholds.tsv", sep="\t", index=False, float_format="%.12g")
 
@@ -277,7 +343,6 @@ def main():
         Tl = L.pi_total.to_numpy(); Tl_lo = L.pi_total_lo.to_numpy(); Tl_hi = L.pi_total_hi.to_numpy()
         bL = L.beta_pi_total.to_numpy(); bL_lo = L.beta_pi_total_lo.to_numpy(); bL_hi = L.beta_pi_total_hi.to_numpy()
         S = 1.0 - Tl / Uex; S_lo = 1.0 - Tl_hi / Uex; S_hi = 1.0 - Tl_lo / Uex
-        # independent finite-difference derivative of the suppression curve S(log N)
         Sder_fd = fd_derivative_values(S, dz[0])
         beta_rel = Bex - Sder_fd / np.maximum(1.0 - S, 1e-300)
         for i, Nc in enumerate(NCS):
@@ -290,19 +355,21 @@ def main():
                 suppression_total=float(S[i]), suppression_total_lo=float(S_lo[i]), suppression_total_hi=float(S_hi[i]),
                 dS_dlogN=float(Sder_fd[i]), beta_total_from_relation=float(beta_rel[i]),
                 beta_relation_residual=float(beta_rel[i] - bL[i]),
-                required_level_suppression=float(req_level[i]), required_profile_suppression=float(Sprof[i]),
-                required_profile_target=float(Tprof[i]),
+                required_level_suppression=float(req_level[i]),
+                anchor_profile_suppression=float(Sanch[i]),
+                anchor_profile_target=float(Tanch[i]),
+                anchor_gap=float(Sanch[i] - S[i]),
                 level_ok_linked=level_ok, elasticity_ok_linked=elast_ok,
                 simultaneous_linked=bool(level_ok and elast_ok),
                 level_ok_upper95=bool(Tl_hi[i] <= m.TARGET_LEVEL),
                 elasticity_ok_interval=bool(bL_lo[i] <= 0.1 and bL_hi[i] >= 0.0),
                 q_bound_calibrated=float(thdf.q_bound_calibrated.iloc[i]),
                 q_bound_max_bias=float(thdf.q_bound_max_bias.iloc[i]),
-                max_suppression_bound_max_bias=float(thdf.max_total_suppression_bound_max_bias.iloc[i]),
-                necessary_u_delta_profile=float(thdf.necessary_u_delta_profile.iloc[i]),
-                necessary_delta_fixed_u_profile=float(thdf.necessary_delta_fixed_u_profile.iloc[i]),
-                necessary_u_fixed_max_delta_profile=float(thdf.necessary_u_fixed_max_delta_profile.iloc[i]),
-                necessary_u_fixed_max_delta_over_calibrated=float(thdf.necessary_u_fixed_max_delta_over_calibrated.iloc[i])))
+                max_suppression_of_unlinked_bound_max_bias=float(thdf.max_suppression_of_unlinked_bound_max_bias.iloc[i]),
+                anchor_required_u_delta=float(thdf.anchor_required_u_delta.iloc[i]),
+                anchor_required_delta_fixed_u=float(thdf.anchor_required_delta_fixed_u.iloc[i]),
+                anchor_required_u_fixed_max_delta=float(thdf.anchor_required_u_fixed_max_delta.iloc[i]),
+                anchor_required_u_fixed_max_delta_over_calibrated=float(thdf.anchor_required_u_fixed_max_delta_over_calibrated.iloc[i])))
     bdf = pd.DataFrame(brows)
     bdf.to_csv(OUT / "stage4_suppression_budget.tsv", sep="\t", index=False, float_format="%.12g")
 
@@ -337,14 +404,17 @@ def main():
     unit, _ = log_fd_derivative(NCS, np.zeros(len(NCS)), dln)
     assert np.allclose(unit, 1.0, atol=1e-11)
 
-    # Deterministic high-population limits
+    # Exact deterministic generator fixed points (nonzero default r_eff)
     det_rows = []
     for label, kmax, proj, delta in (("neutral_k2",2,0,0.0), ("unlinked_biased",0,0,m.DELTA),
                                      ("single_neighbor",1,0,m.DELTA), ("multi_site",2,0,m.DELTA),
                                      ("phase_independent",2,1,m.DELTA)):
-        rdet = m.deterministic_map(kmax, mu=m.MU, u=m.U, delta=delta, r=0.0, phase_project=bool(proj))
+        rdet = m.deterministic_generator_fixed_point(kmax, mu=m.MU, u=m.U, delta=delta,
+                                                    phase_project=bool(proj))
         det_rows.append(dict(scenario=label, pi_ch=rdet["pi_ch"], pi_co=rdet["pi_co"],
-                             pi_total=rdet["pi_total"], iterations=rdet["iterations"]))
+                             pi_total=rdet["pi_total"], r_used=rdet["r_used"],
+                             residual=rdet["residual"], min_prob=rdet["min_prob"],
+                             iterations=rdet["iterations"]))
     detdf = pd.DataFrame(det_rows); detdf.to_csv(OUT / "stage4_deterministic_limits.tsv", sep="\t", index=False, float_format="%.12g")
 
     # Metrics
@@ -354,31 +424,35 @@ def main():
         "model": {"focal_bases": 4, "neighbors_kmax": 2, "copy_rule": "pairwise tract sign(D) 1/2+delta*sgn(F+sum y)",
             "u": m.U, "delta": m.DELTA, "S0": m.S0, "delta_max_probability": m.DELTA_MAX_PROB,
             "tract_recomb_eff": float(m.r_effective(1.0, m.R_BP_DEFAULT)),
-            "tract_event_budget": "fixed u=7.87e-6 and delta=0.178 across k=0,1,2 and phase controls"},
-        "simulation": {"method": "rescaled 16/8/4-state WF; rates preserve M*mu, M*u, M*r; Tgen=max(3e5,5000/(M_actual*mu),30/mu_sim); GSL binomial; distinct splitmix streams",
-            "replicates_primary": int(sim.replicates.iloc[0]),
+            "tract_event_budget": "fixed u=7.87e-6 and delta=0.178 across k=0,1,2 and phase controls",
+            "linkage_off": "kmax=2 neighbors retained in mutation and copying score; conservative compressed-M_sim chain with maximal per-generation physical r_sim=0.5, no post-sampling projection, finite-M sampling associations retained (M_sim<=M_actual); exact small-M chain validation",
+            "phase_independent_control": "post-sampling product projection removes focal-neighbour and neighbour-neighbour association including finite-M sampling associations by construction; exploratory control, not a linkage-off limit"},
+        "simulation": {"method": "rescaled 16/8/4-state WF; rates preserve M*mu, M*u, M*r for tract-mixture scenarios; Tgen=max(3e5,5000/(M_actual*mu),30/mu_sim); GSL binomial; distinct splitmix streams; proper monomorphic waiting-time accumulation",
+            "replicates_primary": Rrep,
             "M_sim_min": float(sim.M_sim.min()), "M_sim_max": float(sim.M_sim.max()),
             "mu_sim_max": float(sim.mu_sim.max()), "u_sim_max": float(sim.u_sim.max()),
             "r_sim_max": float(sim.r_sim.max()), "Tgen_min": float(sim.Tgen.min()), "Tgen_max": float(sim.Tgen.max()),
-            "control_variate": "component linked/unlinked simulation log-ratio spline applied to exact Stage 2 direct baseline; 256 bootstrap"},
+            "control_variate": "component linked/unlinked simulation log-ratio spline applied to exact Stage 2 direct baseline; 256-draw joint replicate bootstrap with H,Q resampled together and total/elasticity recomputed from each resampled curve"},
         "simulation_validation": val_metrics,
-        "calibration_spline_residuals": {sc: {"H": cal[sc]["H"]["resid"], "Q": cal[sc]["Q"]["resid"]} for sc in LINED},
+        "calibration_spline_residuals": {sc: {"H": cal[sc]["residH"], "Q": cal[sc]["residQ"]} for sc in CAL},
         "elasticity_validation": {"rows": int(len(eldf)),
-            "max_abs_fd_stored_linked_total_interior": float(eldf[(eldf.scenario.isin(LINED))&(eldf.component=="pi_total")].iloc[2:-2].abs_diff_fd.max()) if False else
-                float(max(eldf[(eldf.scenario==sc)&(eldf.component=="pi_total")].iloc[2:-2].abs_diff_fd.max() for sc in LINED)),
+            "max_abs_fd_stored_linked_total_interior": float(max(eldf[(eldf.scenario==sc)&(eldf.component=="pi_total")].iloc[2:-2].abs_diff_fd.max() for sc in LINED)),
             "unit_elasticity_max_error": float(np.max(np.abs(unit-1.0)))},
         "deterministic_limits": detdf.to_dict(orient="records"),
-        "thresholds": {"Nc": float(thdf.loc[thdf.necessary_u_fixed_max_delta_profile.idxmax(), "Nc"]),
-            "max_required_u_delta_profile": float(thdf.necessary_u_delta_profile.max()),
-            "max_required_delta_fixed_u": float(thdf.necessary_delta_fixed_u_profile.max()),
-            "max_required_u_fixed_max_delta": float(thdf.necessary_u_fixed_max_delta_profile.max()),
-            "max_required_u_fixed_max_delta_over_calibrated": float(thdf.necessary_u_fixed_max_delta_profile.max() / m.U),
-            "max_required_delta_fixed_u_over_calibrated_delta": float(thdf.necessary_delta_fixed_u_profile.max() / m.DELTA),
-            "at_Nc1e6": thdf.loc[np.isclose(thdf.Nc, 1e6)].to_dict(orient="records")[0],
+        "threshold_scope": "q_bound and threshold values are necessary conditions for the bounded class-copying generator. Benchmark-level columns use only T<=0.01643 with T>=Q. Anchor-profile columns additionally impose the auxiliary control-anchored profile starting at unlinked Nc=1e4 and never exceeding unlinked with log-slope<=0.1; they are conditional and NOT benchmark-only universal requirements.",
+        "thresholds": {"anchor_required_u_delta_max": float(thdf.anchor_required_u_delta.max()),
+            "anchor_required_delta_fixed_u_max": float(thdf.anchor_required_delta_fixed_u.max()),
+            "anchor_required_u_fixed_max_delta_max": float(thdf.anchor_required_u_fixed_max_delta.max()),
+            "anchor_required_u_fixed_max_delta_over_calibrated_max": float(thdf.anchor_required_u_fixed_max_delta_over_calibrated.max()),
+            "anchor_required_delta_fixed_u_over_calibrated_max": float(thdf.anchor_required_delta_fixed_u_over_calibrated.max()),
+            "anchor_at_Nc1e6": thdf.loc[np.isclose(thdf.Nc, 1e6)].to_dict(orient="records")[0],
+            "benchmark_level_required_u_delta_max": float(thdf.benchmark_level_required_u_delta.max()),
+            "benchmark_level_required_delta_fixed_u_max": float(thdf.benchmark_level_required_delta_fixed_u.max()),
+            "benchmark_level_required_u_fixed_max_delta_max": float(thdf.benchmark_level_required_u_fixed_max_delta.max()),
+            "benchmark_level_required_u_fixed_max_delta_over_calibrated_max": float(thdf.benchmark_level_required_u_fixed_max_delta_over_calibrated.max()),
+            "benchmark_level_bound_compatible_all": bool(thdf.benchmark_level_bound_compatible.all()),
             "q_bound_max_bias_max": float(thdf.q_bound_max_bias.max()),
-            "max_suppression_bound_max_bias_max": float(thdf.max_total_suppression_bound_max_bias.max()),
-            "pointwise_level_required_delta_max_Nc": float(thdf.necessary_delta_fixed_u_level_target.max()),
-            "pointwise_level_required_u_fixed_delta_max_over_calibrated": float((thdf.necessary_u_fixed_max_delta_level_target / m.U).max())},
+            "max_suppression_of_unlinked_bound_max_bias_max": float(thdf.max_suppression_of_unlinked_bound_max_bias.max())},
         "suppression_budget": {}}
     for sc in LINED:
         b = bdf[bdf.scenario == sc].sort_values("Nc").reset_index(drop=True)
@@ -395,14 +469,33 @@ def main():
             "suppression_max": float(b.suppression_total.max()),
             "suppression_hi_max": float(b.suppression_total_hi.max()),
             "required_level_suppression_max": float(b.required_level_suppression.max()),
-            "required_profile_suppression_max": float(b.required_profile_suppression.max()),
+            "anchor_profile_suppression_max": float(b.anchor_profile_suppression.max()),
             "max_abs_beta_relation_residual": float(b.beta_relation_residual.abs().max()),
-            "max_abs_profile_minus_actual": float((b.required_profile_suppression - b.suppression_total).abs().max()),
+            "max_abs_anchor_gap": float(b.anchor_gap.abs().max()),
             "q_bound_calibrated_max": float(b.q_bound_calibrated.max()),
             "min_q_bound_max_bias": float(b.q_bound_max_bias.min()),
-            "max_suppression_bound_max_bias": float(b.max_suppression_bound_max_bias.max()),
+            "max_suppression_of_unlinked_bound_max_bias": float(b.max_suppression_of_unlinked_bound_max_bias.max()),
         }
-    # convergence/duration/recombination sensitivity summaries
+    # sampling-association summary by scenario
+    samp = {}
+    for sc in ALLSC:
+        mps = mp[mp.scenario == sc].sort_values("Nc")
+        if sc in LINED:
+            pr = pred[pred.scenario == sc].sort_values("Nc")
+            samp[sc] = {"mismatch_min": float(mps.mismatch_density.min()),
+                        "mismatch_max": float(mps.mismatch_density.max()),
+                        "max_abs_phase_corr": float(mps.mean_phase_corr.abs().max()),
+                        "max_abs_neighbor_corr": float(mps.mean_neighbor_corr.abs().max()),
+                        "phase_corr_lowNc": float(mps.mean_phase_corr.iloc[0]),
+                        "phase_corr_highNc": float(mps.mean_phase_corr.iloc[-1])}
+        else:
+            samp[sc] = {"mismatch_min": float(mps.mismatch_density.min()),
+                        "mismatch_max": float(mps.mismatch_density.max()),
+                        "max_abs_phase_corr": float(mps.mean_phase_corr.abs().max()),
+                        "max_abs_neighbor_corr": float(mps.mean_neighbor_corr.abs().max()),
+                        "phase_corr_lowNc": float(mps.mean_phase_corr.iloc[0]),
+                        "phase_corr_highNc": float(mps.mean_phase_corr.iloc[-1])}
+    metrics["sampling_associations"] = samp
     cpath = OUT / "stage4_simulation_convergence.tsv"
     if cpath.exists():
         cv = pd.read_csv(cpath, sep="\t")
@@ -413,7 +506,7 @@ def main():
             "n_total_comparisons": int(cv.z_diff.notna().sum()),
             "max_abs_z_suppression": float(cv[cv.z_diff_suppression.notna()].z_diff_suppression.abs().max()),
             "max_abs_diff_suppression": float(cv[cv.diff_suppression_conv_minus_prod.notna()].diff_suppression_conv_minus_prod.abs().max()),
-            "note": "half-rate runs double M_sim, halve mu/u/r, double Tgen to preserve scaled time"}
+            "note": "half-rate runs double M_sim, halve mu/u/r, double Tgen to preserve scaled diffusion parameters"}
     dpath = OUT / "stage4_duration_validation.tsv"
     if dpath.exists():
         dd = pd.read_csv(dpath, sep="\t")
@@ -428,7 +521,8 @@ def main():
             "r_eff_min": float(rv.r_eff.min()), "r_eff_max": float(rv.r_eff.max()),
             "suppression_min": float(rv.suppression_vs_exact_unlinked.min()),
             "suppression_max": float(rv.suppression_vs_exact_unlinked.max()),
-            "mean_phase_corr_max": float(rv.mean_phase_corr.max())}
+            "mean_phase_corr_max": float(rv.mean_phase_corr.abs().max()),
+            "note": "corrected tract mixture changes population recombination only; every copying decision still scores both neighbours"}
     metrics["site_density_extension"] = {"rows": int(len(sd)),
         "phase_factor_declines_with_k": bool(all(sd[i]["phase_factor_H1"] >= sd[i+1]["phase_factor_H1"] for i in range(len(sd)-1))),
         "q_bound_independent_of_k_and_phase": True,

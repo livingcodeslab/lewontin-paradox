@@ -3,25 +3,58 @@
   "thinking_level": "low",
   "session": "ephemeral",
   "tools": "read",
-  "timestamp_start_utc": "2026-12-28T15:20:51Z",
-  "timestamp_end_utc": "2026-12-28T15:22:55Z",
-  "prompt_file_hash_sha256": "01cb5eebce386fc0fb16e255bed08244846a05ad2f791dcd675462c7b32f17f4",
-  "output_file": "analysis/molecular_origins_stage4/adversarial_review_round1_raw.md",
-  "output_sha256": "0cf50753eb4c96efdbfd495edfe9dce8ea1fae988119c608842cf5530cd6f5d4",
-  "verdict": "APPROVE",
-  "blockers": [],
-  "verified": [
-    "valid minimal tract collective phase model and limits",
-    "focal copying-drift derivation and universal Q bound/threshold arithmetic (u\u03b4\u22652.5038e-5 at Nc1e6; u\u22655.0075e-5 at \u03b4max=1/2=6.36\u00d7U; max6.51\u00d7; required \u03b43.18/3.256>1/2)",
-    "calibration/control variate/raw validation/independent quadrature/exact small chains/convergence/duration/recombination/seed audit",
-    "suppression budget ranges (14 level,13 elasticity,zero simultaneous), required profile, amplification factors, necessary thresholds, ordinary saturation vs plateau",
-    "figures readable/labeled/colored with \u03c0_ch/\u03c0_co panels and clean legends",
-    "Lean theorem scope/non-vacuous/no sorry; local build2124 jobs and recorded fresh240s timeout",
-    "model-relative uncertainty-bounded conclusion"
-  ],
-  "non_blocking_notes": [
-    "clean-checkout evidence pending (now generated)",
-    "dead code removed after review",
-    "phase-independent exact-chain optional; multi-site and single-neighbor exact chains validated"
+  "rounds": [
+    {
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-28T15:20:51Z",
+      "timestamp_end_utc": "2026-12-28T15:22:55Z",
+      "prompt_file_hash_sha256": "01cb5eebce386fc0fb16e255bed08244846a05ad2f791dcd675462c7b32f17f4",
+      "output_file": "analysis/molecular_origins_stage4/adversarial_review_round1_raw.md",
+      "output_sha256": "0cf50753eb4c96efdbfd495edfe9dce8ea1fae988119c608842cf5530cd6f5d4",
+      "verdict": "APPROVE",
+      "blockers": [],
+      "verified": [
+        "valid minimal tract collective phase model and limits",
+        "focal copying-drift derivation and universal Q bound/threshold arithmetic (u\u03b4\u22652.5038e-5 at Nc1e6; u\u22655.0075e-5 at \u03b4max=1/2=6.36\u00d7U; max6.51\u00d7; required \u03b43.18/3.256>1/2)",
+        "calibration/control variate/raw validation/independent quadrature/exact small chains/convergence/duration/recombination/seed audit",
+        "suppression budget ranges (14 level,13 elasticity,zero simultaneous), required profile, amplification factors, necessary thresholds, ordinary saturation vs plateau",
+        "figures readable/labeled/colored with \u03c0_ch/\u03c0_co panels and clean legends",
+        "Lean theorem scope/non-vacuous/no sorry; local build2124 jobs and recorded fresh240s timeout",
+        "model-relative uncertainty-bounded conclusion"
+      ],
+      "non_blocking_notes": [
+        "clean-checkout evidence pending (now generated)",
+        "dead code removed after review",
+        "phase-independent exact-chain optional; multi-site and single-neighbor exact chains validated"
+      ]
+    },
+    {
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-28T16:24:45Z",
+      "timestamp_end_utc": "2026-12-28T16:26:31Z",
+      "prompt_file_hash_sha256": "ed67bfb34fc89cd38d1d12b35d15e22f55664354443c605fce1fe9a55b95503e",
+      "output_file": "analysis/molecular_origins_stage4/adversarial_review_round2_raw.md",
+      "output_sha256": "673e58ed96f7e30b898421395625d9e63143914b60900b9d34e89c7823ef8a47",
+      "verdict": "APPROVE",
+      "verified_after_completion_audit": [
+        "phase decomposition corrected to Q_k baseline and phi0; no sign claim; independent200/all1554 exact states",
+        "monomorphic waiting-time accumulation and bounded Cauchy-Schwarz phase corr fixed; no denominator bug",
+        "linkage_off retained-neighbour conservative compressed-M r_sim=0.5 and neutral_linkage_off; sampling associations assessed; phase projection labelled not linkage-off; exact small chains",
+        "benchmark-only vs conditional anchor thresholds separated; no universal6.5x claim",
+        "joint replicate bootstrap H/Q and total/elasticity; exact generator nonzero r matches .50109662434748; independent BDF check",
+        "Lean microscopic copying-drift derivation and arbitrary finite neighbour space, no unused k"
+      ],
+      "non_blocking_notes": [
+        "clean-checkout evidence must materialize before completion audit",
+        "checks symmetry tolerance tightened to0.04 after review (data max0.021/0.017)",
+        "linkage_off compressed M_sim caveat honestly scoped; actual-M midrange spot run optional future work"
+      ]
+    }
   ]
 }

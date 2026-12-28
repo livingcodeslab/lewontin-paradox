@@ -4,18 +4,19 @@
     "exit_code": 0,
     "jobs_completed": 2124,
     "log": "analysis/molecular_origins_stage4/lean_build_stage4.log",
-    "log_sha256": "1befb4ce53156a0ec8b68673e64fb9117466f54443cad8cce2c4e2287036b384",
-    "lean_source_sha256": "7914c98741e65aabe5260fe8c4593ea6bb8c33f6d41123073867f0f68e6b19ba",
-    "note": "cached Mathlib oleans; new Stage4CollectiveBound module built successfully (no sorry/admit)"
+    "log_sha256": "43950cf715701503f459183ab8ac59b27072f60823ef9e5988647c69ad90f5ee",
+    "lean_source_sha256": "9f598a1157d225ba7437d5a22b5e44a443b62e83c43b5c0588175ad69c987419",
+    "note": "cached Mathlib oleans; revised Stage4CollectiveBound module builds successfully (microscopic copying-drift bound, universal Q_co lower bound, target-specific thresholds, probability-cap corollary, arbitrary finite neighbour space, fair-phase factor; no sorry/admit)"
   },
   "fresh_non_cached_attempt": {
-    "timestamp_start_utc": "2026-12-28T15:12:05Z",
-    "timestamp_end_utc": "2026-12-28T15:16:05Z",
-    "command": "rm -rf /tmp/lean_fresh_stage4 && mkdir -p /tmp/lean_fresh_stage4 && tar --exclude=./.lake -cf - -C lean . | tar -xf - -C /tmp/lean_fresh_stage4 && cd /tmp/lean_fresh_stage4 && timeout 240 lake build",
+    "timestamp_start_utc": "2026-12-28T16:18:59Z",
+    "timestamp_end_utc": "2026-12-28T16:22:59Z",
+    "command": "rm -rf /tmp/lean_stage4_fresh_final && mkdir -p /tmp/lean_stage4_fresh_final && tar --exclude=.lake -cf - -C lean . | tar -xf - -C /tmp/lean_stage4_fresh_final && cd /tmp/lean_stage4_fresh_final && timeout 240 lake build",
     "exit_code": 124,
-    "blocker": "fresh checkout has no prebuilt Mathlib oleans; Lake compiled Mathlib from source and reached target 1759/2132 before the 240 s timeout",
+    "target_reached": "1812/2132",
+    "blocker": "fresh checkout has no prebuilt Mathlib oleans; Lake compiled Mathlib from source and reached the recorded target before the 240 s timeout (not a theorem failure)",
     "log": "analysis/molecular_origins_stage4/lean_fresh_build_attempt.log",
-    "log_sha256": "883a2b1611ece77ef2d7eb72d134fcd8a1f833404a9024ee90cb1867aad216fa"
+    "log_sha256": "74ff85b5992487ca33297a91b342570cad96e216a13cc584dfee005310a87051"
   },
-  "scope": "algebraic stationary-moment suppression bound derived from the Stage 4 generator balance and bounded copying drift; uniform in neighbor count and phase coherence; necessary condition only, not full multi-locus diffusion"
+  "scope": "derives |B_b|<=2u delta_max x_b and |C_Q|<=4u delta_max Q_co from an arbitrary finite haplotype distribution and bounded microscopic directed copying kernel over any finite neighbour space; combines with stationary class-copying moment balance to formalize the universal Q_co lower bound, target-specific necessary threshold, probability-cap event-rate corollary and two-neighbour fair-phase factor bounds. Necessary only; does not formalize full multi-locus diffusion or simulations."
 }
