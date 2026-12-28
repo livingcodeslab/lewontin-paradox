@@ -3,16 +3,16 @@
   "run": "d-20261227T124609-d028f4ff",
   "base_commit": "b4889f3",
   "model": {
-    "joint_haplotypes": "8 haplotypes (b,y): focal base b in {A,T,G,C}, neighbor class y in {W,S}",
+    "joint_haplotypes": "8 haplotypes (b,y): focal b in {A,T,G,C}, neighbor y in {W,S}",
     "mutation": "focal symmetric Jukes-Cantor mu/3 to each other base (class flip a=2mu/3, within-class nu=mu/3); neighbor symmetric class flip a=2mu/3",
-    "copying": "additive genic class selection s_eff at both W/S indicators: drift s_eff p_h[(I_c(b)-p_f)+(I_y(y)-p_y)]; no direct within-class preference; matched discrete map linear genic selection",
-    "tract_kernel": "K(d)=sum_i w_i exp(-q_i d), w_i=f_i*m_i/sum f*m, q_i=-log(1-1/m_i), corrected Stage 1 mixture f=(0.99475,0.00525), m=(16.9,724.7) bp",
-    "recombination": "r_phys(d)=min(1/2, 1-(1-r_bp)^d); r_eff(d)=min(1/2, 1-(1-r_phys)*(1-u*(1-K(d)))); r_bp default 1e-8 per bp exploratory; reassortment p_h -> (1-r_eff)p_h + r_eff p_b p_y",
-    "identity_balance": "Q_id*(1/M+4*nu)=2*nu+2*s_eff*C_link with C_link=E[(1-2q)D]; covariance bound |C_link|<=Q_id/2 verified",
-    "finite_N_linkage_closure": "g(Ms)= (Ms)^2/(8+(Ms)^2); B_N=exp[-(a/(s_eff+r_eff))*g(Ms)] for s_eff>0 else 1; M_eff=B_N*M; H=pi_ch(M_eff,s_eff), beta_eff=2*M_eff*mu/3, Q_id=beta_eff/(2*beta_eff+1), pi_co=(1-H)*Q_id",
-    "stage2_connection": "B_N=1 and s_eff>0 recovers Stage 2 unlinked conditional-Dirichlet exactly; s_eff=0 gives neutral recovery; r_eff->1/2 gives B_N->1 within checked tolerance; Stage 2 association bounds are not reused",
-    "no_double_counting": "F(pi_ch) evaluated once enters s_eff only; K(d) enters r_eff only; no second saturation/coverage factor",
-    "scope": "controlled joint closure for one selected neighbor, additive marginal copying and symmetric mutation; not an exact full 8-haplotype diffusion; mechanisms changing the generator are out of scope"
+    "copying": "additive class-only genic drift s_eff p_h[(I_c(b)-p)+(I_y(y)-y)]; matched discrete map for exact chains; no direct within-class preference",
+    "tract_kernel": "K(d)=sum_i w_i exp(-q_i d), w_i=f_i m_i/sum f m, q_i=-log(1-1/m_i); corrected mixture f=(0.99475,0.00525), m=(16.9,724.7) bp",
+    "recombination": "r_phys=min(1/2,1-(1-r_bp)^d); r_eff=min(1/2,1-(1-r_phys)(1-u(1-K))); reassortment p_h -> (1-r_eff)p_h + r_eff p_b y_y",
+    "exact_focal_generator": "for focal-only f(x), L_full f(x)=L_Stage2^(s_eff,mu) f(x)+s_eff sum_b d_b partial_b f(x), d_b=p_{b,S}-x_b y_S; unconditional H, Q_co, T used (no class-conditioned identity, no false scalar balance); class drift L_full p=s_eff[p(1-p)+D_fy]+a(1-2p)",
+    "linked_uncertainty_envelope": "S_base=1-exp(-2a/(s_eff+r_eff)) for s_eff>0 else 0; S_nominal=S_base; S_env=min(0.25,100*S_base); linked bounds [(1-S_env)X_unlinked, X_unlinked]; conservative decision envelope, not exact diffusion solution; no imposed M_eff closure",
+    "stage2_connection": "linkage term zero or s_eff=0 recovers Stage 2 four-allele generator; matched unlinked-biased predictions are Stage 2 conditional-Dirichlet with same s_eff; Stage 2 association bounds not reused",
+    "no_double_counting": "F(pi_ch) evaluated once in s_eff only; K(d) enters r_eff only",
+    "scope": "one selected neighbor, additive class copying, symmetric mutation; exact deterministic infinite-pop product fixed point; envelope validated by exact finite-M chains and symbolic generator identity; mechanisms changing generator excluded"
   },
   "calibration": {
     "mu": 4.608702686559481e-09,
@@ -25,26 +25,26 @@
     "tract_means_bp": [16.9, 724.7],
     "r_bp_default": 1e-08,
     "d_default_bp": 1.0,
-    "r_bp_note": "exploratory typical vertebrate rate; sensitivity swept 0 to 1e-5; tract, u, delta, mu are Stage 1-2 documented proxies"
+    "r_bp_note": "exploratory typical vertebrate rate; sensitivity swept 0 to 1e-5"
   },
   "mapping": {"Ne_over_Nc": 0.1, "M_over_Nc": 0.2, "Nc_grid": {"min": 100.0, "max": 1e13, "n": 45}},
   "scenarios": ["neutral", "unlinked_direct", "unlinked_saturating", "linked_direct", "linked_saturating"],
   "benchmarks": {"pi_total_max": 0.01643, "beta_total_range": [0.0, 0.1], "note": "diagnostic, not empirical confidence bounds"},
-  "suppression_budget": "continuous brentq level-only roots; full nonlinear B trajectory on dense log-B grid with continuous bracket refinement; constant-B sweep; structural no-simultaneous finding",
+  "suppression_budget": "required total suppression S_req=max(0,1-target/T_unlinked); shortfall vs S_env; continuous brentq roots for level upper/lower envelope and elasticity unlinked/nominal/lower; constant total suppression preserves elasticity",
   "independent_checks": [
-    "independent scipy/mpmath Kummer + mpmath Bessel pointwise evaluator (max err 5.13e-13)",
-    "independent 6-point elasticity (max err 3.48e-12)",
-    "exact covariance balance and probability bound (max |C|/(Q/2)=1.86e-4)",
-    "exact finite-M 8-haplotype WF chains at matched genic selection conventions",
-    "neutral/unlinked/linkage-off/high-M recoveries",
-    "no-double-counting and continuous level-root assertions",
-    "structural zero-simultaneous assertions"
+    "symbolic exact focal generator identity for H, Q_co, T and class drift (residual exactly 0)",
+    "exact joint-haplotype linkage covariance terms from finite-M 8-haplotype chains",
+    "10-case exact finite-M 8-haplotype WF validation including weak auditor case M=4 mu=.001 s=.01 r=0 and O(s^2) scaling",
+    "neutral/recombination invariance, s_eff=0 neutral recovery, r_eff=1 linkage-off boundary",
+    "independent Kummer/Bessel pointwise and 6-point elasticity checks",
+    "continuous level and elasticity roots; exact deterministic infinite-pop fixed point; matched sensitivity denominator check"
   ],
   "lean": {
     "module": "lean/src/LewontinParadox/Stage3LinkageElasticity.lean",
-    "theorems": ["elasticity_level_relation", "level_mono", "elasticity_antitone", "level_le_threshold_iff", "low_level_forces_high_elasticity", "level_ceiling_infeasible"],
+    "scope": "valid for declared diagnostic constant total suppression and weighted component elasticities; not claimed for actual M-dependent linked closure",
+    "theorems": ["elasticity_weighted_average", "constant_total_suppression_preserves_elasticity", "neutral_level_forces_steep_elasticity", "level_ceiling_infeasible"],
     "local_build": "lake build passed 2123 jobs",
-    "fresh_build_attempt": "fresh non-cached copy of lean/ timed out after 240s compiling Mathlib from source (recorded with log/exit code)"
+    "fresh_build_attempt": "fresh non-cached copy of lean/ timed out after 240s compiling Mathlib from source (log/exit code recorded)"
   },
   "figures": ["analysis/molecular_origins_stage3/figures/fig_stage3_diversity_suppression.pdf", "analysis/molecular_origins_stage3/figures/fig_stage3_budget_linkage.pdf"]
 }

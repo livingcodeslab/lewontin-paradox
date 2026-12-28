@@ -4,16 +4,16 @@
     "exit_code": 0,
     "jobs_completed": 2123,
     "log": "analysis/molecular_origins_stage3/lean_build_stage3.log",
-    "log_sha256": "bb47ba749460941dd9bbf53c7088607162b377272658a6a5e29512c51f7f6c3d",
-    "note": "local build used prebuilt/replayed Mathlib jobs; revised Stage3LinkageElasticity built successfully"
+    "log_sha256": "9fd632ca1444078e9a76978f7d1152d6e6f81e4f828855515acf6a09f3cbd4d5",
+    "note": "local build used prebuilt/replayed Mathlib jobs; revised Stage3LinkageElasticity with diagnostic elasticity/level theorems built successfully"
   },
   "fresh_non_cached_attempt": {
-    "timestamp_start_utc": "2026-12-27T23:55:54Z",
-    "timestamp_end_utc": "2026-12-27T23:59:54Z",
-    "command": "rm -rf /tmp/lean_fresh_stage3_new && mkdir -p /tmp/lean_fresh_stage3_new && tar --exclude=./.lake -cf - -C lean . | tar -xf - -C /tmp/lean_fresh_stage3_new && cd /tmp/lean_fresh_stage3_new && timeout 240 lake build",
+    "timestamp_start_utc": "2026-12-28T00:46:57Z",
+    "timestamp_end_utc": "2026-12-28T00:50:57Z",
+    "command": "rm -rf /tmp/lean_fresh_stage3_v2 && mkdir -p /tmp/lean_fresh_stage3_v2 && tar --exclude=./.lake -cf - -C lean . | tar -xf - -C /tmp/lean_fresh_stage3_v2 && cd /tmp/lean_fresh_stage3_v2 && timeout 240 lake build",
     "exit_code": 124,
-    "blocker": "fresh checkout had no prebuilt Mathlib oleans; lake compiled Mathlib from source and reached target 1001/2131 before the 240s timeout",
+    "blocker": "fresh checkout had no prebuilt Mathlib oleans; lake compiled Mathlib from source and reached target 1107/2131 before the 240s timeout",
     "log": "analysis/molecular_origins_stage3/lean_fresh_build_attempt.log",
-    "log_sha256": "c90a4260de04cc4cdb99c75f898f6eef2907bf0f13c55be240cc78c23df1eb7c"
+    "log_sha256": "49336c95367a7d6f7d6a2686009e5919ae540850561a3b944ef68831bb04a033"
   }
 }

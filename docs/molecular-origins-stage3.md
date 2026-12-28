@@ -6,337 +6,321 @@ Dialectic run `d-20261227T124609-d028f4ff`, Stage 3, on
 
 ## 1. Question and supported conclusion
 
-Can linkage to an explicit neighboring W/S polymorphism and shared tract
-transmission rescue a low-diversity molecular plateau without direct
-within-class preference or a population-size-dependent imposed reduction of
-effective size?
+Can linkage to a neighboring W/S polymorphism and shared tract transmission
+rescue a low-diversity molecular plateau without direct within-class preference
+or an imposed population-size-dependent reduction of effective size?
 
-**Supported conclusion: no under the calibrated joint linked model investigated.**
-A single adjacent neighbor (`d=1 bp`, exploratory vertebrate recombination
-`r_bp=1e-8` per bp) gives a finite-N linkage factor `B_N=0.998947` in the
-tract-saturating model (`0.999038` direct). Total diversity is suppressed by at
-most `0.0907%` (saturating) / `0.0836%` (direct) across the 45-point census grid.
-The level benchmark `pi_total<=0.01643` holds only for `Nc<=1.778e7` (22 points)
-and the elasticity benchmark `beta_total in [0,0.1]` holds only for
-`Nc>=1e10` (13 points); these ranges are disjoint and there are **zero
-simultaneous qualifying points**. More strongly, in the calibrated nonlinear
-effective-size closure **no constant linkage factor `B in [0,1]` satisfies both
-benchmarks at any of the 45 census points**: imposing enough suppression to meet
-the level target drives the conditional-identity (and total) elasticity upward
-towards 1 because reducing `M_eff=B M` also reduces the efficacy of focal class
-selection. The minimum total elasticity attainable under the level constraint
-is `0.5769` (saturating; `0.5772` direct), while the minimum total diversity
-attainable under the elasticity constraint is `0.4511` (saturating; `0.4510`
-direct). Linkage is therefore not merely a quantitatively insufficient
-parameter choice: within this generator and closure, constant effective-size
-suppression is structurally incompatible with simultaneous low level and low
-slope.
+**Supported uncertainty-bounded conclusion: no under the calibrated joint model,
+even granting a deliberately conservative linkage-suppression envelope.** We
+build the explicit eight-haplotype model and derive the exact focal generator
+identity (below). Because no closed-form stationary solution exists across
+`Nc=1e2–1e13`, we do not impose an unsupported effective-size closure. Instead
+we bracket linked predictions between matched unlinked Stage 2 values and a
+conservative uncertainty envelope: a two-W/S-site background-selection baseline
+`S_base=1-exp[-2a/(s_eff+r_eff)]`, amplified by an explicit **100-fold safety
+guard** and capped at `25%` (`S_env=min(0.25,100 S_base)`). Across exact
+finite-`M` eight-haplotype chains the largest exact total suppression relative
+to `S_base` is `0.0242` (a >40-fold margin before the additional 100-fold
+guard), and the exact deterministic infinite-population fixed point has zero
+linkage suppression.
 
-## 2. Explicit joint four-nucleotide/neighbor model
+At default `d=1 bp`, `r_bp=1e-8` per bp, the calibrated baseline is
+`S_base=0.002105` saturating (`0.001922` direct); the nominal linked total at
+`Nc=1e9` is `0.276858` saturating versus unlinked `0.277442`, and the full
+uncertainty envelope is `[0.219030, 0.277442]`. Even at the envelope's maximum
+suppression (`21.05%` saturating / `19.22%` direct), the level benchmark
+`pi_total<=0.01643` is met only for `Nc<=3.114e7` on the continuous lower
+envelope (22 grid points through `Nc=1.778e7`), while the elasticity band
+`beta_total in [0,0.1]` begins only near `Nc=7.28e9` (13 grid points from
+`1e10` to `1e13`); there are **zero simultaneous qualifying points** for
+upper, nominal, or lower envelope curves. At `Nc=1e9` the required total
+suppression for the level benchmark is `94.1%`; at high census it reaches
+`96.72%` (`required/envelope` shortfall up to `4.59x` saturating / `5.03x`
+direct). The minimum total elasticity attainable anywhere the lower-envelope
+level holds is `0.5997` saturating (`0.5876` direct), far above `0.1`, and the
+minimum lower-envelope total where elasticity is in band is `0.3661` (`0.3744`
+direct), far above `0.01643`.
 
-### 2.1 Haplotypes, copying, mutation, recombination and tract coverage
+## 2. Explicit eight-haplotype joint model
 
-The minimal explicit model has joint haplotypes `(b,y)`, with focal base
-`b in {A,T,G,C}` (`A,T` in W; `G,C` in S) and neighbor class `y in {W,S}`.
-Thus the state is eight haplotypes. Let `p_b` be the focal-base marginal,
-`p_y` the neighbor-class marginal, `p_f` the focal W/S class frequency, and
-`p_h` haplotype frequencies. The joint diffusion generator has three specified
-parts:
+### 2.1 State, copying, mutation, recombination and tract coverage
 
-1. **Copying/selection (no direct within-class preference).** The class-only
-   genic drift is the additive marginal form calibrated in Stage 2, acting on
-   both W/S indicators with the same single marginal coefficient
-   `s_eff=2 u delta F(pi_ch)` (direct-bias controls use `F=1`):
+State is the eight haplotypes `(b,y)`, focal base `b in {A,T,G,C}` with
+`F=I_c(b)` (S for G,C) and neighbor W/S class `y in {W,S}` with `Y=I_y(y)`.
+Let `p_h` be haplotype frequencies, `x_b=sum_y p_{b,y}`, focal class
+`p=x_G+x_C`, neighbor class `y_S=sum_b p_{b,S}`, and
+`d_b=p_{b,S}-x_b y_S`. The joint diffusion generator has:
+
+1. **Copying/transmission drift (class-only, no within-class preference):**
    \[
-   \dot p_h\big|_{\rm sel}
-   = s_{\rm eff}p_h\left[(I_c(b)-p_f)+(I_y(y)-p_y)\right].
+   b_h^{\rm sel}=s_{\rm eff}p_h[(F_h-p)+(Y_h-y_S)],
+   \qquad s_{\rm eff}=2u\delta F(\pi_{\rm ch})
    \]
-   The first-order discrete map used in exact finite-`M` checks is
+   with `F` evaluated once in the Stage 2 saturation fixed point. The exact
+   finite-`M` chain uses the matched linear genic map
+   `p_h -> p_h[1+s_eff((F_h-p)+(Y_h-y_S))]`.
+2. **Mutation:** focal symmetric Jukes-Cantor mutation (each other base
+   `mu/3`; class flip `a=2mu/3`, within-class `nu=mu/3`) and neighbor
+   symmetric class flip `a=2mu/3`.
+3. **Shared-tract recombination/uncoupling:** with corrected event-weighted
+   mixture `f=(0.99475,0.00525)`, means `m=(16.9,724.7) bp`, covered-base
+   weights `w_i=f_i m_i/sum f m`, `q_i=-log(1-1/m_i)`,
    \[
-   p_h^\ast = \frac{p_h[1+s_{\rm eff}((I_c(b)-p_f)+(I_y(y)-p_y))]}{Z},
+   K(d)=\sum_i w_i e^{-q_i d},\quad
+   r_{\rm phys}(d)=\min(1/2,1-(1-r_{\rm bp})^d),
    \]
-   whose focal and neighbor class changes are `s_eff p_f(1-p_f)` and
-   `s_eff p_y(1-p_y)` to first order. There is no term distinguishing `A`
-   from `T` or `G` from `C`.
-2. **Mutation.** Symmetric four-base Jukes–Cantor mutation at the focal site
-   sends each base to each of the other three at rate `mu/3`, giving focal
-   class-flip rate `a=2mu/3` and within-class mutation `nu=mu/3`; the neighbor
-   class flips symmetrically at rate `a=2mu/3`. Thus focal mutation is
-   class-symmetric and has no direct within-class preference.
-3. **Recombination/shared-tract uncoupling.** Using the corrected
-   event-weighted tract mixture `f=(0.99475,0.00525)`, means
-   `m=(16.9,724.7) bp`, and covered-base weights
-   `w_i=f_i m_i / sum_j f_j m_j` (length bias retained once in the spatial
-   kernel), the co-coverage kernel is
    \[
-   K(d)=\sum_i w_i e^{-q_i d},\qquad q_i=-\log(1-1/m_i).
+   r_{\rm eff}(d)=\min(1/2,\ 1-(1-r_{\rm phys}(d))(1-u[1-K(d)])).
    \]
-   Physical recombination at separation `d` is
-   `r_phys(d)=min(1/2,1-(1-r_bp)^d)`, and neighbor-only conversion events
-   uncouple the pair with probability `u(1-K(d))`:
-   \[
-   r_{\rm eff}(d)=\min\!\left(1/2,\ 1-(1-r_{\rm phys}(d))(1-u[1-K(d)])\right).
-   \]
-   Reassortment acts on haplotypes as `p_h -> (1-r_eff)p_h + r_eff p_b p_y`;
-   the continuous generator has LD flux `-r_eff D`. At `d=1 bp`,
-   `K=0.951494` and `r_eff=3.9174e-7`; at `d=20 bp`, `K=0.420295` and
-   `r_eff=4.762e-6`.
+   Reassortment drift is `-r_eff(p_h-x_b y_y)` with target product
+   `x_b y_y` (neighbor W/S marginals); `r_eff` is in `[0,1/2]`.
+   Default `d=1 bp`, `r_bp=1e-8` (exploratory vertebrate rate, swept
+   0–1e-5); at `d=1`, `K=0.951494`, `r_eff=3.9174e-7`.
 
-The default `d=1 bp` is the adjacent-neighbor case; separation is swept from
-0 to 2000 bp. `r_bp=1e-8` per bp per generation is an exploratory typical
-vertebrate recombination rate (swept from 0 to `1e-5`). The tract mixture,
-`u=7.87e-6`, `delta=0.178`, `mu=4.608702686559481e-9`, and `s0=2.80172e-6`
-are Stage 1–2 documented inputs.
+### 2.2 Valid focal identity recursion/generator
 
-### 2.2 Focal identity recursion, linkage contribution and covariance bound
-
-Let `q` be a focal identity/class indicator frequency and `D=E[q b]-E[q]E[b]`
-the linkage disequilibrium between focal identity and the neighbor W/S class
-(`b=I_y`). The exact two-locus identity/class balance derived from the
-generator above is
+For any focal-only observable `f(x)` (where `x=(x_A,x_T,x_G,x_C)`), the full
+joint generator reduces **exactly** to the Stage 2 four-allele operator plus a
+linkage covariance term:
 \[
- Q_{\rm id}\left(\frac{1}{M}+4\nu\right)=2\nu+2s_{\rm eff}C_{\rm link},
- \qquad C_{\rm link}=E[(1-2q)D],
+ L_{\rm full} f(x)
+ = L_{\rm Stage2}^{(s_{\rm eff},\mu)} f(x)
+ + s_{\rm eff}\sum_{b} d_b\,\frac{\partial f}{\partial x_b}.
 \]
-where `Q_id=2E[q(1-q)]` is the focal conditional same-class heterozygosity.
-Linkage changes focal identity only through `C_link`; `C_link<0` is the
-suppression condition. Since `|D|<=b(1-b)`, any admissible covariance satisfies
+The single-site operator `L_Stage2` contains focal symmetric mutation, genetic
+drift with coefficient `1/(2M)`, and focal class selection
+`s_eff x_b(F_b-p)`. The extra term is the only linkage contribution. This avoids
+the rejected scalar exact-balance claim and avoids conditioning identity on a
+class: we use unconditional observables
 \[
- |C_{\rm link}| \le Q_{\rm id}/2.
+ H=2p(1-p),\qquad Q_{\rm co}=2(x_Ax_T+x_Gx_C),\qquad T=H+Q_{\rm co}.
 \]
-All 90 linked rows satisfy this bound directly (independent reconstruction
-error `2.8e-15`); the maximum observed ratio `|C|/(Q_id/2)` is `1.86e-4`, and
-`C_link` is negative throughout. It is therefore not reconstructed from an
-unverified closure outside the probability bounds.
-
-### 2.3 Finite-N linkage closure and connection to Stage 2
-
-For a neutral focal identity factor linked to one selected W/S class with
-mutation `a=2mu/3` and uncoupling `r_eff`, the asymptotic BGS factor
-`exp[-a/(s_eff+r_eff)]` overstates suppression at small populations. We use
-the finite-N selection-efficacy closure
+For example, the exact stationary identity for `Q_co` is
 \[
- g(Ms_{\rm eff})=\frac{(Ms_{\rm eff})^2}{8+(Ms_{\rm eff})^2},\qquad
- B_N=\exp\!\left[-\frac{a}{s_{\rm eff}+r_{\rm eff}}g(Ms_{\rm eff})\right]
- \quad(s_{\rm eff}>0;\ B_N=1\text{ if }s_{\rm eff}=0),
+ E[L_{\rm Stage2}Q_{\rm co}] + 2s_{\rm eff} E[d_Ax_T+d_Tx_A+d_Gx_C+d_Cx_G]=0,
 \]
-and evaluate the focal four-allele conditional-Dirichlet law at
+and for the focal class `p`, the exact class drift is
 \[
- M_{\rm eff}=B_N M.
+ L_{\rm full} p = s_{\rm eff}[p(1-p)+D_{f,y}] + a(1-2p),
+ \qquad D_{f,y}=d_G+d_C.
 \]
-The rationale is: (i) for `Ms_eff << 1`, expansion in selection variance gives
-the second-order weak-selection limit `g ~ (Ms_eff)^2/8`, so linkage
-suppression vanishes as selection becomes ineffective under drift; (ii) for
-`Ms_eff >> 1`, `g -> 1`, recovering the standard BGS diffusional limit; and
-(iii) the resulting nonlinear conditional law is
+`checks.py` verifies the decomposition symbolically for `H`, `Q_co`, `T` and
+class drift (`symbolic_generator_identity`, all residuals exactly zero), and
+evaluates the linkage covariance term directly from joint stationary haplotype
+ensembles of exact eight-haplotype chains, not by inverting an assumed scalar
+balance. At `M=4, mu=.001, s=.01, r=0` the joint-haplotype linkage forcing is
+`-2.987e-10` for `Q_co` and `-5.968e-10` for `H`; at
+`M=4, mu=.02, s=.2, r=0` it is `-2.342e-5` (`Q_co`) and `-3.327e-5` (`H`),
+opposite in sign to the positive Stage 2 mutation/drift terms. The exact
+discrete-WF stationary law has residual `O(mu,s,r)` relative to the continuous
+generator (e.g. `1.66e-4` at the weak test), which is why the exact identity is
+verified at generator level symbolically and the joint covariance term is
+measured directly rather than asserted to cancel in the discrete chain.
+
+**No double-counting.** `F(pi_ch)` is evaluated once and enters only `s_eff`;
+`K(d)` enters only `r_eff`; there is no second saturation/coverage factor.
+**Connection to Stage 2.** Dropping the linkage term (or `s_eff=0`) recovers
+the Stage 2 four-allele generator exactly; the matched unlinked-biased
+predictions are the audited Stage 2 conditional-Dirichlet model with the same
+`s_eff`. Stage 2 association bounds are not reused.
+
+### 2.3 Conservative linkage uncertainty envelope (replaces M_eff closure)
+
+No population-size-dependent effective-size reduction is imposed as an exact
+prediction. To make the negative decision controlled, we use the classical
+two-W/S-site background-selection baseline and an explicit safety envelope:
 \[
- H=\pi_{\rm ch}(M_{\rm eff},s_{\rm eff}),\qquad
- Q_{\rm id}=\frac{\beta_{\rm eff}}{2\beta_{\rm eff}+1},\quad
- \beta_{\rm eff}=\frac{2M_{\rm eff}\mu}{3},\qquad
- \pi_{\rm co}=(1-H)Q_{\rm id}.
+ S_{\rm base}(M,d)=\begin{cases}
+ 1-\exp[-2a/(s_{\rm eff}+r_{\rm eff})],& s_{\rm eff}>0\\
+ 0,& s_{\rm eff}=0,
+ \end{cases}
+ \quad S_{\rm nominal}=S_{\rm base},\quad
+ S_{\rm env}=\min(0.25,\ 100\,S_{\rm base}).
 \]
-`M_eff` is applied to the focal four-allele law, so linkage suppresses both the
-focal class heterozygosity (through reduced selection efficacy when
-`Ms_eff` is moderate) and the conditional identity component consistently.
-When `B_N=1` and `s_eff>0`, this is **exactly** the matched Stage 2 unlinked
-conditional-Dirichlet model. No Stage 2 association bound is reused: the linked
-covariance `C_link` is obtained from the derived balance and checked against
-both the balance and its probability bound. When `s_eff=0`, `B_N=1` and neutral
-recovery is exact. As `r_eff` increases toward its maximal physical value
-`1/2`, `B_N` approaches 1 (within `3.1e-7` at `r_bp=0.01`, and within `1e-7`
-for `r_bp>=0.1` in the recovery checks).
+The factor `2a` accounts for both selected W/S classes (focal and neighbor);
+`S_base->0` as `r_eff->1` or `s_eff->0`; `S_env` is deliberately constant in
+`M` (conservative, since the exact deterministic `M->infinity` limit has zero
+suppression). Linked predictions are reported as intervals
+\[
+ [(1-S_{\rm env})X_{\rm unlinked},\ X_{\rm unlinked}]
+\]
+for `X in {pi_ch,pi_co,pi_total}`, with nominal `(1-S_nominal)X_unlinked`.
+This is a **bounded decision envelope, not an exact solution** of the joint
+diffusion. It is controlled by: (i) exact finite-`M` eight-haplotype chains
+(ten cases, weak to strong selection; maximum exact total suppression is
+`0.0242 S_base`, and all exact suppressions lie below `S_env`); (ii) exact
+symbolic focal generator identity; (iii) exact deterministic infinite-population
+fixed point (below); and (iv) independent Kummer/Bessel pointwise and
+elasticity checks (max errors `4.95e-13`, `1.27e-12`). The envelope is the
+explicit uncertainty statement; the calibrated mechanism is not claimed to
+predict exact linked diversity beyond this envelope.
 
-**No double-counting.** `F(pi_ch)` is evaluated once in Stage 2 and enters only
-`s_eff`; `K(d)` enters only `r_eff` in `B_N`. No extra `F` or coverage factor is
-multiplied into the focal law. Checks assert that every linked row has the
-same `s_eff` and `F_saturation` as its matched Stage 2 baseline and that
-`B_N=exp[-a/(s_eff+r_eff)g(Ms_eff)]` with no second saturation factor.
+## 3. Matched predictions and limiting regimes
 
-**Scope and validation.** This is a controlled joint closure, not an exact
-8-haplotype diffusion solution. It assumes one selected neighbor, additive
-marginal class copying, symmetric mutation, and the tract/recombination map
-above; mechanisms that change the generator (asymmetric mutation, direct
-within-class preference, context/identity-dependent repair, multi-site linked
-selection or imposed population-size-dependent `Ne`) are outside its scope.
-Independent exact finite-`M` 8-haplotype Wright–Fisher chains with the matched
-genic selection convention (`checks.py`; `stage3_small_eight_haplotype*.tsv`)
-compare suppression magnitudes directly:
-- Across 4 linked test cases (`M=4,5`, `mu=0.005–0.02`, `s=0.2`, `r=0–0.5`),
-  the maximum absolute suppression-fraction error is `0.00145` for `Q_co`
-  (`0.145` percentage points) and `0.00267` for focal class heterozygosity
-  (`0.267` pp), versus mean error `0.0332` (3.32 pp) for the rejected
-  asymptotic BGS closure (new mean error `0.000885`, 37.5-fold smaller).
-- Neutral exact chains recover `Q_co` and `H_f` exactly independent of `r`
-  (asserted `<=1e-12`); small-`M` finite-allele differences from the diffusion
-  limit remain documented.
-- The independent pointwise evaluator agrees with all 225 predictions to
-  `5.1e-13`; independent 6-point elasticity agrees to `3.5e-12`.
+Full 225-row table: `stage3_predictions.tsv` (neutral and unlinked-biased
+Stage 2 curves plus linked nominal/envelope for direct and saturating; 45
+census points `Nc=1e2–1e13`, `Ne=0.1Nc`, `M=0.2Nc`; five-point log-`Nc`
+elasticities). Selected rows (`stage3_summary.tsv`):
 
-## 3. Matched predictions across `Nc=1e2–1e13`
-
-Selected rows from `stage3_summary.tsv` (full 225 rows in
-`stage3_predictions.tsv`; 5 scenarios × 45 census points, `Ne=0.1Nc`,
-`M=0.2Nc`; elasticities are converged five-point log-`Nc` derivatives).
-`direct` uses `F=1`; `saturating` uses the Stage 2 event-frequency fixed-point
-`F`.
-
-| scenario | Nc | pi_ch | pi_co | pi_total | beta_total | B |
+| scenario | Nc | pi_ch | pi_co | pi_total | beta_total | total lower–upper |
 |---|---:|---:|---:|---:|---:|---:|
-| neutral | 1e2 | 1.229e-7 | 6.145e-8 | 1.843e-7 | 1.000 | 1 |
-| neutral | 1e9 | 0.355407 | 0.177703 | 0.533110 | 0.289 | 1 |
-| neutral | 1e13 | 0.499980 | 0.249990 | 0.749969 | 4.07e-5 | 1 |
-| unlinked direct | 1e8 | 0.002188 | 0.054604 | 0.056793 | 0.8562 | 1 |
-| unlinked saturating | 1e8 | 0.002429 | 0.054591 | 0.057020 | 0.8526 | 1 |
-| linked direct | 1e8 | 0.002188 | 0.054557 | 0.056746 | 0.8563 | 0.999041 |
-| linked saturating | 1e8 | 0.002429 | 0.054540 | 0.056969 | 0.8527 | 0.998950 |
-| unlinked direct | 1e9 | 0.002188 | 0.275080 | 0.277268 | 0.4451 | 1 |
-| unlinked saturating | 1e9 | 0.002429 | 0.275013 | 0.277442 | 0.4447 | 1 |
-| linked direct | 1e9 | 0.002188 | 0.274961 | 0.277149 | 0.4453 | 0.999038 |
-| linked saturating | 1e9 | 0.002429 | 0.274883 | 0.277312 | 0.4450 | 0.998947 |
-| unlinked saturating | 1e13 | 0.002429 | 0.498745 | 0.501174 | 8.10e-5 | 1 |
-| linked saturating | 1e13 | 0.002429 | 0.498745 | 0.501174 | 8.11e-5 | 0.998947 |
+| neutral | 1e9 | 0.355407 | 0.177703 | 0.533110 | 0.28919 | exact |
+| unlinked direct | 1e9 | 0.002188 | 0.275080 | 0.277268 | 0.44509 | exact |
+| linked direct nominal | 1e9 | 0.002184 | 0.274551 | 0.276735 | 0.44509 | 0.223967–0.277268 |
+| unlinked saturating | 1e9 | 0.002429 | 0.275013 | 0.277442 | 0.44471 | exact |
+| linked saturating nominal | 1e9 | 0.002424 | 0.274434 | 0.276858 | 0.44471 | 0.219030–0.277442 |
+| unlinked saturating | 1e13 | 0.002429 | 0.498745 | 0.501174 | 8.10e-5 | exact |
+| linked saturating nominal | 1e13 | 0.002424 | 0.497695 | 0.500119 | 8.10e-5 | 0.395658–0.501174 |
 
-At `Nc=1e9`, linked total is `0.277312` (saturating) versus unlinked
-`0.277442` (relative difference `4.7e-4`); maximum suppression over the default
-grid is `0.0907%` saturating and `0.0836%` direct. At high census, linked and
-unlinked coincide to `<1e-6` relative because ordinary four-allele mutation
-saturation (`pi_total -> 0.501174` saturating, `0.501054` direct; neutral
-`0.75`) dominates and becomes insensitive to a small effective-size reduction.
-Figures: `analysis/molecular_origins_stage3/figures/fig_stage3_diversity_suppression.pdf`
-and `fig_stage3_budget_linkage.pdf`.
+**Exact limiting regimes (distinct from finite-grid endpoints).**
+(i) `M->0`/weak selection: relative suppression is `O(s^2)`; exact chains at
+`M=4, mu=.001, r=0` give ratio `3.99998` for `s=.001` vs `s=.0005`.
+(ii) `s_eff=0` neutral recovery: `S_base=S_env=0`, linked interval collapses to
+neutral (`checks` exact).
+(iii) `r_eff->1` linkage-off recovery: `S_base` vanishes; at maximal physical
+`r_bp=.5`, `r_eff=.5000008`, `S_env=1.2e-6` and the envelope collapses within
+`2e-6` relative.
+(iv) **Exact infinite-population deterministic limit** (`M->infinity` at fixed
+`s_eff,mu,r>0`): the unique product fixed point
+`p_{b,y}=x_b^* y_y^*` with `D_{f,y}=0` satisfies the full deterministic
+8-haplotype ODE for both linked and unlinked models, giving
+`pi_ch=0.002188468`, `pi_co=0.498905766`, `pi_total=0.501094234` direct and
+`pi_ch=0.002428813`, `pi_co=0.498785593`, `pi_total=0.501214407` saturating
+(`stage3_deterministic_limits.tsv`). Finite-grid `Nc=1e13` totals
+`0.501054`/`0.501174` are distinct from these exact limits; no finite endpoint
+is reported as the infinite limit.
+(v) **Saturation:** finite-M linked totals at high `Nc` approach ordinary
+four-allele mutation saturation (neutral `0.75`, biased about `0.501`), not a
+low plateau.
 
-**Limiting regimes.** At `s_eff=0`, `B_N=1` and neutral recovery is exact; at
-`M->infinity` with `B_N>0`, `Q_id->1/2` and total tends to the ordinary
-four-allele saturation value (not a low plateau); as `r_eff` increases toward
-`1/2`, `B_N->1` within the stated tolerance. Conversely, in the hypothetical
-constant-`B` family, letting `B->0` sends `M_eff->0`: both class and identity
-diversity fall linearly with `M_eff`, and the total elasticity tends to `1`
-rather than to a shallow plateau. This tradeoff is the source of the structural
-incompatibility in §4.
+## 4. Suppression budget and continuous threshold ranges
 
-## 4. Suppression budget for simultaneous level and elasticity benchmarks
+Benchmarks `pi_total<=0.01643` and total elasticity in `[0,0.1]` are diagnostic,
+not empirical confidence bounds. `stage3_suppression_budget.tsv` reports, for
+all 90 mode×census rows, required total suppression
+`S_req=max(0,1-0.01643/pi_total_unlinked)`, shortfall
+`S_req/S_env`, and upper/nominal/lower level and elasticity flags. Continuous
+roots (`brentq` on continuous models, not grid quantization):
 
-The benchmarks `pi_total<=0.01643` and `beta_total in [0,0.1]` are diagnostic,
-not empirical confidence bounds. For each of the 45 census points and both
-direct/saturating calibrations we solved continuously (brentq, not grid
-rounding) for the level-only maximum `B` (`required_B_level`) and evaluated the
-full nonlinear `B` trajectory over a dense log-`B` grid (`B in [1e-18,1]`) with
-continuous bracket refinement. Full table: `stage3_suppression_budget.tsv`.
+| quantity (continuous root Nc) | direct | saturating |
+|---|---:|---:|
+| level upper root (`T_unlinked=0.01643`) | 2.390971e7 | 2.350055e7 |
+| level lower-envelope root (`T_lower=0.01643`) | 3.072201e7 | 3.113609e7 |
+| elasticity unlinked root (`beta=0.1`) | 7.283615e9 | 7.279289e9 |
+| elasticity nominal root | 7.283615e9 | 7.279288e9 |
+| elasticity lower-envelope root | 7.283616e9 | 7.279288e9 |
 
-| bias | Nc | pi_total unlinked / linked | beta_total unlinked / linked | B actual | B_level (level only) |
-|---|---:|---:|---:|---:|---:|
-| saturating | 1e8 | 0.057020 / 0.056969 | 0.85262 / 0.85268 | 0.998950 | 0.2350 |
-| saturating | 1e9 | 0.277442 / 0.277312 | 0.44471 / 0.44496 | 0.998947 | 0.02350 |
-| saturating | 1e10 | 0.463683 / 0.463647 | 0.07485 / 0.07492 | 0.998947 | 0.002350 |
-| saturating | 1e13 | 0.501174 / 0.501174 | 8.10e-5 / 8.11e-5 | 0.998947 | 2.350e-6 |
-| direct | 1e8 | 0.056793 / 0.056746 | 0.85624 / 0.85629 | 0.999041 | 0.2391 |
-| direct | 1e9 | 0.277268 / 0.277149 | 0.44509 / 0.44533 | 0.999038 | 0.02391 |
-| direct | 1e10 | 0.463554 / 0.463521 | 0.07489 / 0.07496 | 0.999038 | 0.002391 |
-| direct | 1e13 | 0.501054 / 0.501054 | 8.10e-5 / 8.11e-5 | 0.999038 | 2.391e-6 |
+Key ranges and gaps:
+- **Level-only qualifying range:** 22 grid points `Nc=100–1.778e7` for both
+  upper and lower envelope; lower-envelope continuous boundary extends only to
+  `3.07–3.11e7`.
+- **Elasticity-only qualifying range:** 13 grid points `Nc=1e10–1e13` for all
+  curves; continuous boundary near `7.28e9`.
+- **Disjoint gap:** from `~3.1e7` to `~7.28e9`; **zero simultaneous qualifying
+  points** for unlinked, nominal, and lower-envelope curves. Minimum total
+  elasticity where the lower-envelope level holds is `0.5997` saturating
+  (`0.5876` direct); minimum lower-envelope total where elasticity is in band
+  is `0.3661` saturating (`0.3744` direct).
+- **Required vs envelope:** maximum `S_req=0.967217` saturating
+  (`0.967209` direct); maximum `S_env=0.210538` saturating (`0.192237`
+  direct); minimum positive `S_req/S_env=1.049` (`1.103` direct), maximum
+  ratio `4.594` (`5.031` direct). Level alone fails by these factors; even the
+  most optimistic constant-suppression envelope cannot make total diversity
+  shallow enough to satisfy elasticity simultaneously.
+- **Constant total suppression diagnostic:** for any constant positive factor
+  `lambda` multiplying total diversity, log-log elasticity is unchanged
+  (checks/Lean); thus at `Nc` where unlinked `beta_total>0.1`, no constant
+  suppression can satisfy the elasticity benchmark, and where
+  `beta_total<=0.1`, level requires `lambda<=0.01643/pi_total`, i.e. at least
+  `96.3%` suppression at the elasticity crossover and `96.72%` at `Nc=1e13`.
+  The calibrated baseline supplies only `0.21%`, and the safety envelope at
+  most `21.1%`.
+- **Necessary parameter threshold under the uncapped envelope formula:** the
+  declared `S_env` is capped at `25%`, so within the declared envelope no
+  parameter choice reaches the required `96.7%` level. Ignoring the cap, making
+  `100*S_base>=.967` would require
+  `s_eff+r_eff <= 2a/(-ln(1-.967/100)) = 6.32e-7`, about 5.0-fold smaller than
+  calibrated `s_eff+r_eff=3.19e-6`; this is a formal envelope inversion (and
+  would push selection into a weak regime where the envelope is conservative),
+  not a proposed biological mechanism.
 
-Key findings:
-- **Level-only qualifying range:** `Nc=100–1.778e7` (22 grid points).
-- **Elasticity-only qualifying range:** `Nc=1e10–1e13` (13 grid points).
-- **Disjoint gap:** `1.778e7 < Nc < 1e10`; **simultaneous linked points = 0**
-  and **simultaneous unlinked points = 0**; there is no contiguous qualifying
-  range.
-- **No constant `B` works anywhere.** Continuous overlap tests at all 90
-  mode × census rows find zero overlap between the level-feasible region
-  (`B<=B_level`) and the elasticity-feasible region. The constant-`B` sweep
-  (`stage3_constant_B_simultaneous.tsv`; 2,403 level-eligible checks over
-  `B in [1e-12,1]` and 45 census points) finds **zero** simultaneous points for
-  both calibrations. The minimum elasticity attainable while satisfying the
-  level target is `0.5769` saturating (`0.5772` direct), far above `0.1`; the
-  minimum total diversity attainable while satisfying the elasticity band is
-  `0.4511` saturating (`0.4510` direct), far above `0.01643`. (At low census
-  where `pi_total<=0.01643` already holds at `B=1`, the elasticity is near 1
-  and no `B` can move it into `[0,0.1]` while keeping level low.)
-- **Structural tradeoff, not a parameter-tuning shortfall.** The nonlinear
-  conditional law gives the exact single-component relation
-  `elasticity_id = 1 - 2 Q_id` (Lean theorem
-  `elasticity_level_relation`). Reducing `B` suppresses `Q_id` but pushes its
-  elasticity toward 1; monotonicity (`level_mono`, `elasticity_antitone`)
-  formalizes the opposing directions. Thus lowering `B` enough to reach the
-  low level benchmark cannot also lower the total elasticity to the shallow
-  `[0,0.1]` band. The earlier quantitative 'required `B=4e-8–0.044`' and
-  'required selection ~1e-10' statements came from a rejected identity-only
-  BGS closure that violated covariance bounds and did not scale focal class
-  selection; they are superseded and not used.
-- **Actual calibrated suppression** is far weaker than the level-only
-  requirement (`B_actual/B_level` from ~4.2 at `Nc=1e8` to ~4.3e5 at
-  `Nc=1e13` saturating), and even if the level-only requirement were imposed,
-  the resulting elasticity would remain >0.57. This reinforces that no
-  self-consistent selection/mutation parameter choice inside this model
-  rescues both benchmarks. Forcing a lower `B_level` by making selection
-  weaker/background mutation larger would leave the elasticity failure intact
-  and move outside the closure's regime.
+## 5. Linkage sensitivity (matched controls)
 
-## 5. Linkage sensitivity
+`stage3_linkage_sensitivity.tsv` uses the **same scaled `s_eff`** in the
+unlinked denominator for every row (fixing the prior unscaled-denominator bug).
+At `Nc=1e9`:
 
-From `stage3_linkage_sensitivity.tsv` (default `Nc=1e9` unless stated):
+- **Separation** (`d=0..2000 bp`, `r_bp=1e-8`): saturating nominal
+  `S_base/S_nominal` = `0.002432` at `d=0`, `0.002105` at `d=1`,
+  `0.000843` at `d=20`, `0.000203` at `d=2000`; maximum envelope across
+  separation sweep `0.2432` (saturating; cap approached only at `d=0` where
+  `k` and `r_eff` are smallest). Direct analogous (`0.002191, 0.001922,
+  0.000812, 0.000201`; envelope max `0.2191`).
+- **Recombination rate** (`r_bp=0,1e-8,1e-5` at `d=1`): saturating nominal
+  `0.002113, 0.002105, 0.000476`; direct `0.001928, 0.001922, 0.000466`.
+  Shared-tract conversion keeps `r_eff` non-negligible even at `r_bp=0`.
+- **Selection scale** (`s_scale=0.01,0.1,0.3,1,3,10`, `Nc=1e9`, saturating):
+  matched unlinked total `0.504066, 0.298401, 0.282119, 0.277442, 0.276237,
+  0.275841`; nominal `S_base` `0.015256, 0.010515, 0.005689, 0.002105,
+  0.000730, 0.000220`; nominal linked total `0.496376, 0.295263, 0.280514,
+  0.276736, 0.276019, 0.275782`. At `s_scale=0.01` the matched nominal
+  suppression is `1.526%` (not the erroneous `-47.7%` from the old unscaled
+  denominator; the matched envelope lower bound is `0.378049` at
+  `Nc=1e9` and cap `25%`), and all sensitivity rows are positive and bounded.
 
-- **Separation** (`d=0,1,2,5,10,20,37,50,100,300,725,2000 bp`): saturating
-  `B_N=0.998783` at `d=0`, `0.998947` at `d=1`, `0.999578` at `d=20`,
-  `0.999899` at `d=2000`; suppression falls from `0.054%` at `d=0` to
-  `0.0188%` at `d=20` and `0.0045%` at `d=2000`. Direct behaves similarly
-  (`B_N=0.998904` at `d=0` to `0.999900` at `d=2000`). Thus taking strictly
-  adjacent and fully co-covered loci (`d=0`) still gives only `~0.1%`
-  suppression at the grid maximum (`0.1034%` saturating sensitivity maximum).
-- **Recombination rate** (`r_bp=0` to `1e-5` per bp at `d=1 bp`, `Nc=1e9`):
-  saturating `B_N` moves only from `0.998943` (`r_bp=0`) to `0.998947`
-  (`r_bp=1e-8`) and `0.999762` (`r_bp=1e-5`); total suppression changes from
-  `0.0470%` to `0.0469%` to `0.0106%`. The shared-tract conversion kernel
-  dominates `r_eff` at adjacent sites; even at `r_bp=0` the residual
-  tract-uncoupling term leaves `r_eff~3.8e-7`.
-- **Selection scale** (`s_eff` scaled by `0.01–10` at `Nc=1e9`): even the
-  strongest tested suppression (`s_scale=0.01`) gives `B_N=0.9944` saturating
-  (`0.9942` direct) and only `0.249%` total suppression; scaling selection up
-  to `10x` gives `B_N=0.99988` and `0.0053%`. All of these remain far from the
-  level-only requirement and cannot satisfy the elasticity band.
+## 6. Exact small-population validation and high-population control
 
-## 6. Interpretation and claim boundaries
+`checks.py` runs exact finite-`M` eight-haplotype Wright–Fisher chains with the
+matched additive genic selection convention and sym-JC/class mutation and
+reassortment (`stage3_small_eight_haplotype.tsv` and
+`stage3_small_eight_haplotype_validation.tsv`). Ten cases cover weak,
+intermediate and strong selection, `M=4,5`, `mu=0.0005–0.02`, `s=0–0.2`,
+`r=0–1`:
+- The auditor's weak-selection case `M=4, mu=.001, s=.01, r=0` has exact
+  relative `Q_co` suppression `7.3768e-7` and total suppression `7.3670e-7`;
+  the envelope there is `0.25`. There is no near-unity ratio comparison: both
+  exact suppression magnitudes are reported, and weak-selection scaling is
+  verified as `O(s^2)` (`ratio=3.99998` for `s` vs `s/2`).
+- Maximum exact total suppression / `S_base` over the validation grid is
+  `0.02417`; all exact cases lie below `S_env`; neutral chains are invariant
+  to `r` to `6.9e-18`.
+- Maximum absolute suppression error is not claimed to be zero; exact chains
+  are discrete-WF stationary solutions, and their `O(mu,s,r)` residual against
+  the continuous generator is reported (`checks.py` exact-chain generator
+  moments). The envelope is deliberately wider than these errors.
 
-Within the explicit joint model, linkage to a single W/S neighbor and shared
-tract transmission **cannot** rescue the molecular plateau without direct
-within-class preference or an imposed population-size-dependent reduction of
-effective size. At calibrated parameters the effect is `<0.11%` in total
-diversity, and in the nonlinear effective-size closure any constant linkage
-suppression strong enough to hit the level benchmark makes the total elasticity
-steep (`>=0.577`), failing the shallow-slope benchmark. These results are
-model-relative and diagnostic: the benchmarks are not empirical confidence
-bounds; `r_bp`, one-neighbor truncation, additive marginal copying, and the
-exact closure form are specified assumptions; finite-`M` exact chains show
-bounded closure error rather than exact identity. Multi-site linked selection,
-asymmetric mutation, identity-dependent repair or direct within-class
-preference change the generator and are not covered by these bounds. No
-mechanism-level claim beyond this minimal model is made.
+**High-population control.** The exact deterministic 8-haplotype ODE product
+fixed point is solved independently (`stage3_deterministic_limits.tsv`):
+`D_{f,y}=0`, focal and neighbor S frequencies equal, total matching the Stage 2
+unlinked algebraic limits above; linkage suppression is exactly zero in this
+`M->infinity` limit. This is not a closure repeat and avoids conflating finite
+`Nc=1e13` totals with the infinite-population limits. The finite-`M` envelope
+is intentionally conservative and does not shrink at high `M`; this is stated
+as a limitation of the uncertainty model, not an exact prediction.
 
-## 7. Reproducibility and validation
+## 7. Interpretation, scope and reproducibility
 
-Artifacts in `analysis/molecular_origins_stage3/`:
-- Code/data: `model.py`, `run.py`, `checks.py`, `plot_stage3.R`, `README.md`,
-  `stage3_design.json`; outputs `stage3_predictions.tsv` (225 rows),
-  `stage3_summary.tsv`, `stage3_suppression_budget.tsv`,
-  `stage3_linkage_sensitivity.tsv`, `stage3_constant_B_simultaneous.tsv`,
-  `stage3_metrics.json`, `stage3_small_eight_haplotype.tsv`,
-  `stage3_small_eight_haplotype_validation.tsv`, `stage3_validation.json`,
-  figures `fig_stage3_diversity_suppression.{pdf,png}` and
-  `fig_stage3_budget_linkage.{pdf,png}`.
-- Checks (`checks.py`, all assertions pass): independent pointwise evaluator
-  (separate mpmath/scipy/Bessel path) max error `5.13e-13`; independent
-  6-point elasticity max error `3.48e-12`; covariance reconstruction max error
-  `2.79e-15` and max `|C|/(Q/2)=1.86e-4`; neutral/unlinked/linkage-off
-  recovery; no-double-counting `s_eff`/`F` identity; continuous level-root
-  verification; zero-simultaneous structural assertions; exact finite-`M`
-  8-haplotype chains and matched selection conventions. Lean module
-  `lean/src/LewontinParadox/Stage3LinkageElasticity.lean` proves
-  `elasticity_level_relation`, `level_mono`, `elasticity_antitone`,
-  `level_le_threshold_iff`, `low_level_forces_high_elasticity`, and
-  `level_ceiling_infeasible`; local `lake build` succeeded (2,123 jobs) and a
-  fresh non-cached build attempt is recorded in `lean_build_evidence.json`.
-- Independent adversarial review artifacts are recorded under
-  `analysis/molecular_origins_stage3/adversarial_review*.md`: rounds 1–2 are
-  historical reviews of the superseded first model attempt; round 3 approved
-  the revised joint model, round 4 flagged one stale sentence value, and round
-  5 approved the corrected final files. Packaging clean-checkout evidence is
-  regenerated after the final revision commit.
+Within this explicit joint model and its conservative envelope, linkage to one
+neighboring W/S polymorphism and shared tract transmission **cannot** rescue the
+molecular plateau without direct within-class preference or a population-size-
+dependent reduction of effective size. Exact focal-generator identities show
+linkage forcing is negative (suppressive) but far too small under calibrated
+parameters; even an explicit 100× safety envelope leaves required suppression
+short by `1.05–5.03×` where the level benchmark is active, and the level and
+elasticity ranges are disjoint by orders of magnitude. Mechanisms changing the
+generator (direct within-class preference, asymmetric/context mutation,
+identity-dependent repair, multi-site linked selection or imposed Ne-dependent
+reduction) are outside these bounds and not ruled out. Claims are model-relative
+and diagnostic; the envelope is not an exact diffusion solution.
+
+Artifacts: `analysis/molecular_origins_stage3/` contains `model.py`, `run.py`,
+`checks.py`, `plot_stage3.R`, `README.md`, `stage3_design.json`,
+`stage3_predictions.tsv`, `stage3_summary.tsv`,
+`stage3_suppression_budget.tsv`, `stage3_linkage_sensitivity.tsv`,
+`stage3_metrics.json`, `stage3_validation.json`,
+`stage3_small_eight_haplotype*.tsv`, `stage3_deterministic_limits.tsv`,
+figures `fig_stage3_diversity_suppression.{pdf,png}` and
+`fig_stage3_budget_linkage.{pdf,png}`, exact-chain/generator evidence, Lean
+build evidence and adversarial reviews. Local Lean build succeeded (2,123 jobs);
+fresh non-cached build attempt is recorded honestly with log hash. Clean-archive
+reproducibility evidence is regenerated after the final packaging commit.

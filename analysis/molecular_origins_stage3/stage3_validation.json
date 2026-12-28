@@ -1,14 +1,123 @@
 {
-  "rows_predictions": 225,
-  "independent_pointwise_max_error": 5.127565039231285e-13,
-  "independent_elasticity_max_error": 3.478883847662928e-12,
-  "covariance_reconstruction_max_error": 2.79039701631597e-15,
-  "max_abs_C_over_Q_half": 0.00018625393052998075,
-  "exact_validation_max_abs_err_Q": 0.0014453973386147068,
-  "exact_validation_max_abs_err_H": 0.0026677592880545165,
-  "exact_validation_mean_abs_err_old_Q": 0.03319500758846225,
-  "exact_validation_mean_abs_err_new_Q": 0.000884697403706447,
-  "no_simultaneous_linked_rows": true,
-  "no_simultaneous_continuous_overlap": true,
+  "predictions_rows": 225,
+  "independent_H_Q_max_error": 4.950484466803573e-13,
+  "independent_elasticity_max_error": 1.2678746941219288e-12,
+  "symbolic_generator_identity": {
+    "H": "0",
+    "Q": "0",
+    "T": "0",
+    "class_drift": "0"
+  },
+  "exact_chain_generator_moments": {
+    "weak_auditor_case": {
+      "Qco": 0.0019828147781385556,
+      "Hf": 0.0039645097707168495,
+      "terms": {
+        "H": {
+          "stage2": 0.00033133993765286393,
+          "link": -5.968248874789e-10
+        },
+        "Q": {
+          "stage2": 0.00016567601589749016,
+          "link": -2.9871314721813894e-10
+        },
+        "T": {
+          "stage2": 0.0004970159535503552,
+          "link": -8.955380346970538e-10
+        }
+      },
+      "residuals": {
+        "H": 0.00033133934082797646,
+        "Q": 0.00016567571718434295,
+        "T": 0.0004970150580123205
+      }
+    },
+    "intermediate": {
+      "Qco": 0.03412502004553326,
+      "Hf": 0.06265315262846902,
+      "terms": {
+        "H": {
+          "stage2": 0.00600667780076397,
+          "link": -3.32675935338923e-05
+        },
+        "Q": {
+          "stage2": 0.003039249841479504,
+          "link": -2.3424770217114064e-05
+        },
+        "T": {
+          "stage2": 0.009045927642243498,
+          "link": -5.669236375100643e-05
+        }
+      },
+      "residuals": {
+        "H": 0.005973410207230078,
+        "Q": 0.00301582507126239,
+        "T": 0.008989235278492491
+      }
+    }
+  },
+  "exact_chain_validation": {
+    "cases": 10,
+    "envelope_all_covered": true,
+    "max_exact_over_S_base": 0.024169843517170962,
+    "weak_auditor_case_exact_Q_suppression": 7.376809331161027e-07,
+    "weak_auditor_case_exact_total_suppression": 7.366997575308787e-07,
+    "weak_auditor_case_S_envelope_test": 0.25,
+    "weak_scaling_s001_exact_Q_suppression": 7.380605349105451e-09,
+    "weak_scaling_ratio_s_vs_s_over_2": 3.9999847771101167,
+    "neutral_r_invariance_abs": 6.938893903907228e-18
+  },
+  "matched_sensitivity_s_scale_001": [
+    {
+      "S_base": 0.0152555381691,
+      "S_nominal": 0.0152555381691,
+      "S_envelope": 0.25,
+      "pi_total_unlinked": 0.504065820137,
+      "pi_total_nominal": 0.496376024778
+    }
+  ],
+  "continuous_roots": {
+    "direct": {
+      "level_upper_root_Nc": 23909711.135113183,
+      "level_lower_root_Nc": 30722012.529465742,
+      "beta_unlinked_root_Nc": 7283615075.175162,
+      "beta_nominal_root_Nc": 7283615075.656001,
+      "beta_lower_root_Nc": 7283615077.462576
+    },
+    "saturating": {
+      "level_upper_root_Nc": 23500546.495302122,
+      "level_lower_root_Nc": 31136087.270082355,
+      "beta_unlinked_root_Nc": 7279288749.966455,
+      "beta_nominal_root_Nc": 7279288746.347461,
+      "beta_lower_root_Nc": 7279288361.62117
+    }
+  },
+  "deterministic_limits": [
+    {
+      "bias_kind": "direct",
+      "s_eff": 2.80172e-06,
+      "F_saturation": 1.0,
+      "focal_S_frequency": 0.998904566095,
+      "neighbor_S_frequency": 0.998904566095,
+      "D_f_y": 0,
+      "pi_ch": 0.00218846785936,
+      "pi_co": 0.49890576607,
+      "pi_total": 0.50109423393,
+      "note": "unique product deterministic fixed point; linked=unlinked"
+    },
+    {
+      "bias_kind": "saturating",
+      "s_eff": 2.52386387602e-06,
+      "F_saturation": 0.900826590814,
+      "focal_S_frequency": 0.998784115035,
+      "neighbor_S_frequency": 0.998784115035,
+      "D_f_y": 0,
+      "pi_ch": 0.00242881317842,
+      "pi_co": 0.498785593411,
+      "pi_total": 0.501214406589,
+      "note": "unique product deterministic fixed point; linked=unlinked"
+    }
+  ],
+  "no_simultaneous_points_envelope": true,
   "all_checks_passed": true
 }
