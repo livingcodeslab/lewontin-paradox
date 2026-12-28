@@ -33,3 +33,5 @@ import LewontinParadox.PassengerCM
 import LewontinParadox.Stage2ComponentElasticity
 
 import LewontinParadox.Stage3LinkageElasticity
+
+import LewontinParadox.Stage4CollectiveBound

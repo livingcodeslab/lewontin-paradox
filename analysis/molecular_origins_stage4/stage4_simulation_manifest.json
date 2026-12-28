@@ -1,0 +1,48 @@
+{
+  "compiler": "g++ -O3 -fopenmp -o analysis/molecular_origins_stage4/wf_mc4_bin analysis/molecular_origins_stage4/wf_mc4.cpp -lgsl -lgslcblas",
+  "commands": [
+    "bash analysis/molecular_origins_stage4/reproduce_all.sh"
+  ],
+  "detailed_commands": [
+    "g++ -O3 -fopenmp -o analysis/molecular_origins_stage4/wf_mc4_bin analysis/molecular_origins_stage4/wf_mc4.cpp -lgsl -lgslcblas",
+    "python3 analysis/molecular_origins_stage4/simulate.py --replicates 128 --workers 48 --threads 4 --n-grid 37 --out stage4_simulation_predictions.tsv",
+    "python3 analysis/molecular_origins_stage4/simulate_extras4.py --replicates 64 --workers 16 --threads 8",
+    "python3 analysis/molecular_origins_stage4/run.py",
+    "python3 analysis/molecular_origins_stage4/checks.py",
+    "Rscript analysis/molecular_origins_stage4/plot_stage4.R"
+  ],
+  "files": {
+    "wf_mc4.cpp": "cb06c47d529d9c0a4df39e3f7c0027c0624d14c2ced395fa2651c01cdaadef2d",
+    "model.py": "b4230bf9e1116e0db894271dfe56a94ad8b70b458bfb2a3bf01ba5c295745480",
+    "simulate.py": "845211c51ed8588e6c04e02076fa6981d12d9e8a426ffce07424657c7f11f829",
+    "simulate_extras4.py": "daebc19e5d75e520e510463e72fa6b8a6b5f53f35ecda9cb09aebd6eb82ec519",
+    "run.py": "0627c99469e7d64a0516265e4cc102be5fcac94f514c55ed4ef0562b05c83668",
+    "checks.py": "cc0b16bae92d20c5305b1e3b603b3ccf606e1f9c335359dfd25d5394d2397fc1",
+    "plot_stage4.R": "bf0d7753008d7dffbfaf75aa259eaede19e3c9e93c28c329a62c45ce6ce4cbb2",
+    "reproduce_all.sh": "db9310219c52880e26cd072bcf45e2eb98922863e4f26aca612e7c68b60640c4",
+    "stage4_simulation_predictions.tsv": "b41bc2d95e498788aa4ee2647422d309b0ec2813bdfeafc2330f4f39dccb6c04",
+    "stage4_simulation_validation.tsv": "cbea91ba88076d80d50c948eebc62b1ab49a6cca2e5f10c82d29a116d5d32162",
+    "stage4_simulation_convergence.tsv": "d5e94eb9cafa9d15fed8b6a8502fde31b76f57ce7ec74e38f444095758d1483e",
+    "stage4_duration_validation.tsv": "502c72c69ee04738c946483e29597c2c123d62995771c00297b89b50f9218967",
+    "stage4_recombination_sensitivity.tsv": "8605a86fd282ec6c59a71b1a601bcaad5bcc6e075b72470a51fae3c1b993eaef",
+    "stage4_predictions.tsv": "f71a04e155dfe68762c15aa793d2366e5a8535a714d56195db7ad7444251b701",
+    "stage4_summary.tsv": "49828954f62fe468e337f42c213dcaea4f9dc4ea5791bc39fd05982b90be08e6",
+    "stage4_mismatch_phase.tsv": "810536730a2d5afdd9eb59b96acb3040156c5753c42891d8b4d605eb7427b4e1",
+    "stage4_suppression_budget.tsv": "17d75372ff5c3e085848970f69032a00ca6c2c8052227ee3a6906ec95f2ec386",
+    "stage4_thresholds.tsv": "973f19abfb45d2e062389277114ee74d7fd42faeff5c3c6fd25a837fe235416d",
+    "stage4_site_density_bounds.tsv": "f04aa832dc08409c99f0a6c2f7bafb5374f281f4e5b0129ec754589c4a126e1b",
+    "stage4_elasticity_validation.tsv": "57258013edf274007f39a7c27ceb66be3b5861576532c911ed0f77abaf44ad10",
+    "stage4_deterministic_limits.tsv": "cdb9f441245aa433f92a815a3231a3875e7f022d64c0b9f7be3e83ae723f447d",
+    "stage4_exact_chain_validation.tsv": "cd1af73dc70835911850ec5b7650fe859c6caa4dc8007e4fd7e98213414fc89d",
+    "stage4_independent_stage2_validation.tsv": "99264ec8ec7ad5e6ac4dce87ea511fc38d89c7958a82ac6eaa10c99b0140661c",
+    "stage4_metrics.json": "e51b5ab48fd44608426b9ecb55304001f05bec447272b70a2263b89ce7a0f154",
+    "stage4_validation.json": "1abc5bcd922dbd1b22f4b2aced7b877f7565879a5685958383dfaf1e74c15be4",
+    "stage4_design.json": "a420f5561178690b80ee7e13acf82577263a40721c361269d78019b6dc55515e",
+    "lean_build_evidence.json": "a8079f7e93bf6257e0ed09eea9883308929f8a32a9a1bbc9f446508f56dad1eb",
+    "lean_build_stage4.log": "1befb4ce53156a0ec8b68673e64fb9117466f54443cad8cce2c4e2287036b384",
+    "lean_fresh_build_attempt.log": "883a2b1611ece77ef2d7eb72d134fcd8a1f833404a9024ee90cb1867aad216fa",
+    "adversarial_review.md": "6d5cf62ef6a4ed6153dce716251e3de363e85832df6a3b557e114f83a7a9e54f",
+    "adversarial_review_evidence.json": "37445fd98d709b38d3fb5a0cfa94ac2940a618f1493dc5b56290a8e2d366481b",
+    "adversarial_review_round1_raw.md": "0cf50753eb4c96efdbfd495edfe9dce8ea1fae988119c608842cf5530cd6f5d4"
+  }
+}

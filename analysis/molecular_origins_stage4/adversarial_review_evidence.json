@@ -1,0 +1,27 @@
+{
+  "reviewer_model": "lunaroute/glm-5.3",
+  "thinking_level": "low",
+  "session": "ephemeral",
+  "tools": "read",
+  "timestamp_start_utc": "2026-12-28T15:20:51Z",
+  "timestamp_end_utc": "2026-12-28T15:22:55Z",
+  "prompt_file_hash_sha256": "01cb5eebce386fc0fb16e255bed08244846a05ad2f791dcd675462c7b32f17f4",
+  "output_file": "analysis/molecular_origins_stage4/adversarial_review_round1_raw.md",
+  "output_sha256": "0cf50753eb4c96efdbfd495edfe9dce8ea1fae988119c608842cf5530cd6f5d4",
+  "verdict": "APPROVE",
+  "blockers": [],
+  "verified": [
+    "valid minimal tract collective phase model and limits",
+    "focal copying-drift derivation and universal Q bound/threshold arithmetic (u\u03b4\u22652.5038e-5 at Nc1e6; u\u22655.0075e-5 at \u03b4max=1/2=6.36\u00d7U; max6.51\u00d7; required \u03b43.18/3.256>1/2)",
+    "calibration/control variate/raw validation/independent quadrature/exact small chains/convergence/duration/recombination/seed audit",
+    "suppression budget ranges (14 level,13 elasticity,zero simultaneous), required profile, amplification factors, necessary thresholds, ordinary saturation vs plateau",
+    "figures readable/labeled/colored with \u03c0_ch/\u03c0_co panels and clean legends",
+    "Lean theorem scope/non-vacuous/no sorry; local build2124 jobs and recorded fresh240s timeout",
+    "model-relative uncertainty-bounded conclusion"
+  ],
+  "non_blocking_notes": [
+    "clean-checkout evidence pending (now generated)",
+    "dead code removed after review",
+    "phase-independent exact-chain optional; multi-site and single-neighbor exact chains validated"
+  ]
+}
