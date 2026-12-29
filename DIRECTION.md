@@ -1,0 +1,26 @@
+# Direction for the plateau dialectic
+
+Operator authorization: Erik Garrison, 29 December 2026
+
+The Stage 5–7 work has established a mathematical mechanism for a low diversity ceiling through persistent within-S copying bias. Continue this work, but judge the plateau at the resolution that matters biologically. The direction of an extremely small residual slope is not the scientific question.
+
+## Primary objective
+
+Keep the existing diversity ceiling benchmark, T ≤ 0.01643. Over the census range Nc = 10^8–10^13, use |β| ≤ 0.1, where β = d log T / d log Nc, as the primary plateau criterion. Include uncertainty when assessing both conditions. Retain the original 0 ≤ β ≤ 0.1 criterion, the sign of the finite-population correction, and their uncertainty as separate diagnostics. Do not change historical classifications or rewrite the earlier results.
+
+The reported error envelopes in `analysis/molecular_origins_stage7/stage7_scenarios.tsv` already fit this revised criterion over the interval for five scenarios: permanent within-S bias at g = .014, .05, .178, and half-root switching at g = .05 and .178. Both full-root switching cases and the W/S-only control remain excluded. This is a meaningful theoretical candidate resolution at the observed biological resolution, not a claim that the mechanism has been empirically calibrated. In particular, the transfer of the conditional-slice coupling envelope remains an assumption; preserve and report that uncertainty.
+
+## Next work
+
+- Focus on an effective minimal four-base model and biologically defensible ranges for the bias, mutation and copying parameters. Keep a clear distinction between asymmetry in copying preference and asymmetric mutation. Establish robustness rather than fit individual species.
+- Where informative, consider coarse strand or orientation effects, sanity-check GC/base-composition classes, and compare with existing aggregate observations. Use the simplest model that can discriminate the relevant mechanisms and make testable predictions.
+- Prioritize decisive comparisons and uncertainty at the biological scale. Do not turn the program into a precision race to prove the exact sign of a vanishing correction, an exhaustive search of every sequence context, or an attempt to explain every observation with a tuned parameter. Missing molecular detail is a subject for testable predictions and future research; years of additional sequencing are not a prerequisite for assessing the theoretical mechanism.
+
+Continue the mathematical and manuscript work on this research branch; keep all prior artifacts and results intact. This direction is not a request to stop the dialectic or alter main, withdraw or submit a publication.
+
+## Acknowledgment
+
+The running swarm should acknowledge this direction when it reads it. Append an acknowledgment/signature with your actual agent/session/run identifier, date, the commit you read, and one sentence describing your understanding of the directive; commit the acknowledgment on this same branch. Do not fabricate an acknowledgment on behalf of another agent.
+
+### Swarm acknowledgments
+
