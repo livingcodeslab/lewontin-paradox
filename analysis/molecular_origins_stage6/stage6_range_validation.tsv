@@ -4,14 +4,14 @@ true_longest_contiguous_span_dex	5.29875	1 contiguous true range(s)
 noiseless_grid_beta_min	1.449513504657557e-08	CubicSpline derivative on exact 37-point reduced curve; corrected units /ln10; no false negative sign
 noiseless_grid_beta_false_negative_count	0	grid CubicSpline derivative negative where continuous beta positive
 interpolation_T_max_rel_error	0.005296052065773285	intervalwise max over static reduced and two dense switching curves after 15% safety
-interpolation_beta_max_abs_error	0.06922509358158094	corrected units; intervalwise max over static and switching dense curves after 15% safety
+interpolation_beta_max_abs_error	0.06924983026365376	corrected units; intervalwise max over static and switching dense curves after 15% safety
 simultaneous_T_dense_coverage_all	1.0	prediction-grid dense points; z=4.5890 includes interpolation margins only; E=300
 simultaneous_beta_dense_coverage_all	1.0	marginal beta coverage
 simultaneous_joint_dense_coverage_all	1.0	JOINT T and beta coverage over all prediction-grid dense points; calibration target >=.95
 simultaneous_joint_dense_coverage_five_decade	1.0	JOINT T and beta coverage over Nc=1e8-1e13 dense points
 simultaneous_T_dense_coverage_five_decade	1.0	marginal T coverage over Nc=1e8-1e13 dense points
 simultaneous_beta_dense_coverage_five_decade	1.0	marginal beta coverage over Nc=1e8-1e13 dense points
-min_beta_interpolation_margin	1.3507805961042521e-05	smallest per-interval beta margin; must be <0.05 to allow inner containment
+min_beta_interpolation_margin	0.00011499999999999999	smallest per-interval beta margin; must be <0.05 to allow inner containment
 n_intervals_beta_margin_lt_005	35	number of 36 log10Nc intervals with beta margin <0.05
 inner_no_false_positive_fraction	1.0	conservative inner subset of true dense qualifying set
 outer_contains_true_fraction	1.0	true dense qualifying set contained in outer possible band
@@ -26,7 +26,21 @@ outer_endpoint_possible_fraction	1.0	outer range reaches true high-census endpoi
 legacy_five_point_beta_max_abs_error	0.01072669905025414	old 5-point derivative in corrected units; false negative sign near steep transition; replaced by CubicSpline
 finiteM_relative_allowance	0.04244450563400417	max(1.05*neutral analytic relative bias,1.2*max relative 2|diff|+2se) over paired convergence runs; relative level allowance applied to every T band
 finiteM_beta_allowance	0.022720013505715432	empirical derivative allowance from six-point Nc convergence ladder: 1.25*max(|quadratic finite-M bias beta|+2.5*bootstrap se) over five scenarios and x=8..13
-finiteM_beta_allowance_sensitivity_neutral_scaled	0.060963064801649196	separate sensitivity assumption only: 1.5*(A_rel/neutral_rel_max)*max|d neutral relative bias/dlog10Nc|/ln10; not used in primary bands
+finiteM_beta_allowance_sensitivity_neutral_scaled	0.060963064801649196	separate neutral-scaled sensitivity only; not used in primary bands
+finiteM_beta_allowance_cubic_sensitivity	0.05197386677278724	separate cubic-polynomial derivative-model sensitivity; exceeds half [0,0.1] width so inner qualification becomes vacuous
+cubic_sensitivity_makes_inner_vacuous	True	cubic derivative allowance sensitivity cannot support inner simultaneous qualification
+powerlaw_exact005_inner_qualifying_points_cubic_sensitivity	0	noiseless exact-beta=.05 inner points under cubic derivative sensitivity
+reduced_g014_five_decade_points	446	noiseless reduced g=.014 reference dense points in five decades
+reduced_g014_five_decade_central_points	446	central pointwise qualification without simultaneous containment
+reduced_g014_five_decade_inner_points	0	simultaneous containment count; demonstrates central != supported
+reduced_g014_five_decade_outer_points	446	outer possible count
+p1_switch_half_x688_rel_T_err	0.0006216516261367217	exact reduced p=1 switching reference error at g=.05 x=6.88, half lambda_max
+p1_switch_half_x688_margin	0.0007183126008823516	updated intervalwise interpolation margin covers exact p=1 error
+p1_switch_half_x688_covered	True	auditor point covered
+p1_switch_full_x688_rel_T_err	0.0006246196529411754	exact reduced p=1 switching reference error at g=.05 x=6.88, full lambda_max
+p1_switch_full_x688_margin	0.0007183126008823516	updated intervalwise interpolation margin covers exact p=1 error
+p1_switch_full_x688_covered	True	auditor point covered
+p1_switch_ref_margins_covered	True	all exact p=1 reference dense errors x<=9.5 within intervals
 finiteM_convergence_allowance_endpoint	0.0006973632275666885	A_rel*TARGET scale for reporting
 powerlaw_exact005_five_decade_points	446	dense log10Nc 8..13 evaluation points for noiseless exact-beta=0.05 below-cap power law
 powerlaw_exact005_inner_qualifying_points	446	inner simultaneous qualification points (non-vacuous calibration check)

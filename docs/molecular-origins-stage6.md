@@ -130,39 +130,43 @@ derivative `2.2048e-3` per `log10 Nc`.  The primary relative level allowance is
 `A_rel=max(1.05×9.9999e-4, 1.2×.0353704)=.0424445`, applied as `±A_rel·T` in
 every simultaneous band; per-row `sys_level=A_rel·T(1e13)` is recorded
 (`A_rel×target=.00069736`).  This still covers the permanent g=.178 inspection:
-at `Nc=1e13` base `.0032847159`, double `.0032846094`
-(`diff −1.0646e-7±1.25e-8`), and the published interval includes the Jensen
+at `Nc=1e13` base `.0032847168`, double `.0032845895`
+(`diff −1.27315e-7±1.25188e-8`), and the published interval includes the Jensen
 upper target `.00328450007`.
 
-**Empirical derivative convergence (primary) and separate sensitivity.**
-The six-point ladder is also used to measure derivative/elasticity convergence
-directly.  For each of the five scenarios, a quadratic least-squares smooth
-finite-M bias curve `E(x)=2(T_base−T_double)` and base level `T_base(x)` are
-fitted across `x=log10Nc=8..13`; the smooth elasticity bias is the exact
-difference between `β_base` and `β` of the corrected curve `T_base−E`.
-Paired bootstrap resampling of the 1024 replicates (`B=256`) gives a standard
-error at each point; the table is `stage6_derivative_convergence.tsv`.  The
-largest absolute smooth bias is `.0062133`; the largest component
-`|bias|+2.5 SE` is `.0181760` at `sw_g005_lam1, x=8`; multiplying by the 1.25
-safety factor gives the primary empirical allowance
-`B_beta=.0227200`, applied in every primary `β` band.  This is independent of
-the neutral scaling.  The formerly used neutral-scaled assumption
-`B_sens=1.5(A_rel/9.9999e-4)(2.2048e-3/ln10)=.0609631` is retained only as an
-explicit sensitivity analysis, recorded in separately labelled sensitivity
-columns and statuses (`sensitivity_*`); it is not used in primary bands.  Under
-that sensitivity assumption the three perturb rows would be `possible_overlap`
-instead of primary `unresolved_first_order_systematic`, and outer upper bounds
-widen (for example `sw_g005_lam05` sensitivity outer `5.74875` versus primary
-`5.715`).  The primary empirical allowance also satisfies the non-vacuous
-noiseless calibration test: a below-cap power law with exact `β=.05` qualifies
-at all `446/446` five-decade dense points (`inner_qualifying_fraction=1.0`;
-zero false negatives), whereas the prior `B_beta>.05` made inner qualification
-mathematically impossible.  Primary `sw_g005_lam05` outer span is `5.70375`
-(upper bracket `5.715`), still covering the earlier smooth correction
-`5.69175`; central span `1.1925` has upper bracket `1.215`.  Infinite-census
-linearization (`2.83e-7/1.13e-6/4.51e-6`) and neutral-rescaling sensitivity
-remain diagnostic columns only; perturb rows are primary-unresolved because
-finite-M linearization is unbounded.
+**Derivative convergence: conditional allowance and cubic sensitivity.**
+The six-point ladder at `x=log10Nc=8..13` is used to fit an approximate smooth
+finite-M bias `E(x)=2(T_base−T_double)` and base level `T_base(x)` for each of
+the five scenarios; the elasticity bias is the difference between `β_base` and
+`β` of the corrected curve `T_base−E`; paired bootstrap resampling of the 1024
+replicates (`B=256`) gives SE (`stage6_derivative_convergence.tsv`).  The
+quadratic fit is visibly imperfect: weighted goodness-of-fit for the two
+switching curves is `84.6` and `459.0` on 3 degrees of freedom (cubic fits
+reduce these to `15.7` and `74.1` but overfit six points).  Under the quadratic
+model, the largest smooth bias is `.0062133`, the largest component
+`|bias|+2.5SE` is `.0181760` at `sw_g005_lam1, x=8`, and the 1.25-safety
+allowance is `B_beta=.0227200`, used in the primary conditional `β` bands.
+This is **not an unconditional derivative bound**.  Repeating the identical
+bootstrap with cubic fits gives `B_cubic=.0519739`, exceeding half the allowed
+`[0,0.1]` interval; inner simultaneous qualification then becomes vacuous
+(`0` qualifying points for the noiseless exact-β=.05 power law).  The cubic
+sensitivity expands `sw_g0178_lam05` outer span to `5.67` (upper bracket
+`5.68125`), beyond the quadratic-conditional published upper bound `5.52375`.
+The neutral-scaled assumption `B_sens=.0609631` is a third, separate
+sensitivity (`sensitivity_*` columns).  Consequently all primary five-decade
+statuses and spans are explicitly **conditional on the quadratic finite-M bias
+model**, and no unconditional simultaneous qualification or exclusion is
+claimed.  Derivative convergence calibration also starts at `log10 Nc=8`;
+outer-range crossings below `10^8` are outside that calibration and are labelled
+conditional/interpolation-only.  Under the quadratic model the noiseless
+below-cap exact-β=.05 power law still qualifies inner at `446/446` five-decade
+dense points (central/outer `446/446`, false negatives `0`); the noiseless
+reduced `g=.014` reference qualifies `446/446` central points but `0/446`
+inner points, and central pointwise qualification is labelled
+`central_pointwise_only` rather than supported.  Infinite-census linearization
+(`2.83e-7/1.13e-6/4.51e-6`) and neutral-rescaling sensitivity remain
+diagnostic columns only; perturb rows are primary-unresolved because finite-M
+linearization is unbounded.
 Cancellation controls: event-wise averaging = W/S-only; permanent opposite-sign
 mixture = static `Q(g)`; temporal finite-`λ` switching differs from both.
 
@@ -184,21 +188,32 @@ central `1.1925` has upper bracket `1.215`, covering the 36,001-point
 re-evaluation and the earlier derivative-sensitivity counterexample
 (`5.69175`); neutral-scaled sensitivity outer upper bound is `5.74875`.
 
-No scenario supports simultaneous level (`π_total≤0.01643`) and elasticity
-(`0≤β≤0.1`) over `Nc=10^8–10^13` at central or inner spans.  `five_decade_status`
-is `excluded_band_only` for neutral, W/S-only, `sw_g0014_lam10`,
-`sw_g005_lam2`, `sw_g0178_lam2`; `possible_overlap` for all three permanent
-rows and `sw_g005_lam05/1`, `sw_g0178_lam05/1`; and
-`unresolved_first_order_systematic` for all `perturb_g014_*`.  Endpoints are
-excluded only for the five `excluded_band_only` rows, unresolved for all other
-rows, and none supported.  `endpoint_qual_prob` is evaluated against the
+Under the **quadratic-conditional** derivative model (and for Nc≥1e8 where
+its calibration applies), no scenario supports simultaneous level
+(`π_total≤0.01643`) and elasticity (`0≤β≤0.1`) over `Nc=10^8–10^13` at central
+or inner spans.  Conditional `five_decade_status` is `excluded_band_only` for
+neutral, W/S-only, `sw_g0014_lam10`, `sw_g005_lam2`, `sw_g0178_lam2`;
+`possible_overlap` for all three permanent rows and `sw_g005_lam05/1`,
+`sw_g0178_lam05/1`; and `unresolved_first_order_systematic` for all
+`perturb_g014_*`.  Under the cubic sensitivity the inner test is vacuous
+(`B_cubic=.052`) and outer upper bounds widen (for example
+`sw_g0178_lam05` `5.68125` vs conditional primary `5.52375`); neutral-scaled
+sensitivity gives `5.70375`.  No unconditional exclusion or support is
+claimed; spans whose crossings lie below `10^8` are conditional on
+interpolation/MC only because derivative convergence starts at `10^8`.
+Endpoints are excluded only for the five `excluded_band_only` rows,
+unresolved for all other rows, and none supported.  `endpoint_qual_prob` is evaluated against the
 requested benchmark `π_total≤0.01643` with `0≤β≤0.1`; a separate worst-case
 statistic `endpoint_qual_prob_worst_case` additionally requires
 `(1+A_rel)T≤0.01643` (for example permanent g=.014 is `0.640625` benchmark
 versus `0` worst-case; several low-diversity rows remain unchanged).  Inner simultaneous spans are `0` for these simulated scenarios under the
-primary bands because sampling plus level/MC uncertainty remain too wide
-(min β margin `1.35e-5`; 35/36 intervals `<0.05`); the noiseless power-law test
-demonstrates the procedure itself is not vacuous (`446/446` inner points).
+quadratic-conditional primary bands because sampling plus level/MC uncertainty
+remain too wide (min β margin `1.15e-4`; 35/36 intervals `<0.05`); the noiseless
+power-law test shows the quadratic-conditional procedure is not vacuous
+(`446/446` inner points), while the reduced g=.014 test shows central-only
+classification is not support (`446` central vs `0` inner) and cubic
+sensitivity makes the inner test vacuous.  `perturbation_validation` now stores
+nonnegative `abs_diff` plus signed `signed_diff`.
 Central contiguous spans are `0–1.19` dex; outer possible spans are
 `0.02–6.51` dex (upper brackets add up to `0.0225`).
 
@@ -212,18 +227,23 @@ known g=.05 noiseless benchmark exposes the grid-resolution limit: at
 (covered=True) and simultaneous bands.  Smooth weighted-binned monotone PCHIP
 switching references (`sw_g005_lam1`, `sw_g0178_lam1`) are evaluated and
 published at all 802 points (`stage6_switching_reference_curves.tsv`).
-Combined margins (static + switching + exact W/S-only and reduced permanent
-g=.178 reference curves, 15% safety) are max T `.005296`, β `.069225`.  The
-known-curve checks resolve the auditor's cases: W/S-only `log10 Nc=8.545`
-β error `.00070833` lies inside the final β margin `.00081458`, and at
-`8.62375` relative T error `.00013235` lies inside the T margin `.00015220`;
-all 802-point W/S-only errors (β max `.060188`) and permanent g=.178 reduced
-errors (β max `.060155`) lie inside intervalwise margins.  Static 300 noise
-injections give joint T+β dense coverage `1.000` all/five-decade; switching
-150 each give joint coverage `1.000/1.000` all and five-decade; inner false
-positives `0`; outer contains truth `1.000`; central longest-span bias `−4.705`,
-RMSE `4.709` dex (mean 8.27 ranges), replacing the erroneous first-to-last
-`0.350` statistic.
+Combined margins (static + switching + exact W/S-only + reduced permanent
+g=.178 + exact reduced p=1 switching references, 15% safety) are max T `.005296`,
+β `.069250`, with a `2.3e-5` T / `1.15e-4` β floor for the smooth high-census
+p=1 plateau above `x=9.5`.  Exact p=1 switching references (g=.05 at half and
+full `λ_max`, Jacobi-moment solution validated against the Stage 5 static
+slow-lambda limit) reproduce the auditor's `x=6.88` relative T errors
+`.00062165` and `.00062462`, covered by the updated interval margin `.00071831`;
+all exact p=1 dense errors through `x=9.5` lie inside intervalwise margins.
+The known-curve checks retain W/S-only `x=8.545` β error `.00070833` < margin
+`.00081458`, `x=8.62375` relative T error `.00013235` < margin `.00015220`,
+and all 802-point W/S-only/perm178 errors covered.  Static 300 noise injections
+give joint T+β dense coverage `1.000` all/five-decade; switching 150 each give
+joint coverage `1.000/1.000` all and five-decade; inner false positives `0`;
+outer contains truth `1.000`; central longest-span bias `−4.705`, RMSE `4.709`
+dex (mean 8.27 ranges).  The noiseless reduced g=.014 reference also gives
+446 central-point five-decade points but 0 inner containment points, confirming
+that central pointwise classification is not simultaneous support.
 
 **Stream audit.**  Effective low-32-bit GSL keys: Stage 5 reserved `274,521`
 (including convergence seeds 7003/8003); Stage 6 `144,128` job keys (661 jobs

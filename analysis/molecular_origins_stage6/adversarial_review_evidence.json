@@ -177,6 +177,30 @@
       "non_blocking_notes": [
         "Lean fresh-build timeout documented environment limit"
       ]
+    },
+    {
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-29T04:04:52Z",
+      "timestamp_end_utc": "2026-12-29T04:05:46Z",
+      "prompt_file_hash_sha256": "1a558bc6b81fcc8ae24781b071d3eb94edc75b2f5c8b246a0218660a0b6a3cdf",
+      "output_file": "analysis/molecular_origins_stage6/adversarial_review_round8_raw.md",
+      "output_sha256": "dd0dd5109f259ee4c4cc4b2bd7743c97ee138fc0690928ee337478948144adfd",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "derivative allowance explicitly conditional on quadratic finite-M bias model; cubic sensitivity B_cubic>.05 vacuous inner and expands sw_g0178_lam05 upper to5.68125; below1e8 conditional; no unconditional claim",
+        "exact p=1 switching refs cover x6.88 errors .0006216516/.0006246197 with margin .0007183126 and all dense x<=9.5; combined margins min beta1.15e-4/coverage1.0",
+        "central_pointwise_only label; reduced g014 446 central/0 inner; powerlaw 446/446 only under quadratic conditional",
+        "convergence diff -1.2731496e-7 updated; perturb abs_diff nonnegative + signed_diff; endpoint/boundary/transient/biological/stream checks pass"
+      ],
+      "non_blocking_notes": [
+        "quadratic/cubic GOF stats nonzero prose/design only",
+        "sw_g0014_lam10 sensitivity outer .0225 benign grid-step artifact",
+        "Lean fresh timeout documented"
+      ]
     }
   ]
 }

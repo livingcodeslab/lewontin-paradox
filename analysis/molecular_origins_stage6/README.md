@@ -21,19 +21,25 @@ Key results:
   R2000).  Transient bin mean_Q normalized (max.2446≤.5; integrated bins match
   mean_intQ).
 - Empirical finite-M level/derivative uncertainty: paired M_sim vs2M_sim
-  convergence ladder now five scenarios×six Nc (1e8–1e13), R1024; max absolute
+  convergence ladder five scenarios×six Nc (1e8–1e13), R1024; max absolute
   2|diff|+2SE=5.852e-4, max relative .0353704; neutral relative bias max
-  9.9999e-4, derivative2.2048e-3/dex.  Primary level allowance
-  `A_rel=.0424445` applied as ±A_rel·T (`sys_level` per row=A_rel·T_endpoint;
-  target scale .00069736).  Primary derivative allowance `B_beta=.0227200`
-  from six-point convergence ladder quadratic finite-M bias fit + paired
-  bootstrap B256, max component .0181760, safety1.25; applied to all primary
-  beta bands.  Neutral-scaled `B_sens=.0609631` is separate sensitivity only
-  (`sensitivity_*` columns/statuses).  Permanent g=.178 Nc1e13 interval covers
-  Jensen .00328450007; diff −1.0646e-7±1.25e-8; infinite-census
-  linearization/neutral sensitivity remain diagnostics; perturb rows
-  primary-unresolved.  Non-vacuous noiseless exact-beta=.05 power law qualifies
-  inner at 446/446 five-decade points (0 false negatives).
+  9.9999e-4, derivative2.2048e-3/dex.  Level allowance `A_rel=.0424445`
+  applied as ±A_rel·T (`sys_level` per row=A_rel·T_endpoint; target scale
+  .00069736).  Derivative allowance is **conditional on the quadratic finite-M
+  bias model**: `B_beta=.0227200` (paired bootstrap B256, max component
+  .0181760, safety1.25); quadratic fits are imperfect (weighted GOF 84.6/459.0
+  on 3 df for the switching curves).  Cubic sensitivity gives
+  `B_cubic=.0519739` (>0.05, inner test vacuous; sw_g0178_lam05 outer upper
+  bound 5.68125 vs conditional primary 5.52375); neutral-scaled sensitivity
+  `B_sens=.0609631` is separate.  All primary simultaneous claims are
+  explicitly conditional on the quadratic model, and outer crossings below
+  log10Nc=8 are outside derivative calibration.  Permanent g=.178 Nc1e13
+  interval covers Jensen .00328450007; current diff −1.27315e-7±1.25188e-8;
+  infinite-census linearization/neutral sensitivity remain diagnostics;
+  perturb rows primary-unresolved.  Quadratic-conditional noiseless
+  exact-beta=.05 power law qualifies inner 446/446 five-decade points;
+  noiseless reduced g=.014 gives 446 central but 0 inner and is labelled
+  central_pointwise_only, not supported.
 - Paired bootstrap preserves H/Q covariance (permanent g178 Nc1.78e8 Q width
   .019483 vs independent .051964 ratio2.67); component identity residual9.2e-12.
   Perturb combined z: direct7.319→combined1.725 at max diff (Nc5.62e7); max
@@ -42,12 +48,13 @@ Key results:
   binned monotone PCHIP switching refs at802; grid span brackets .0225):
   static joint dense coverage1.0 all/five; switching joint coverage1.0/1.0 all
   and five; inner false positives0; outer contains truth1.0; min beta margin
-  1.35e-5 (35/36 intervals<.05); combined margins T .005296/β .069225
-  (including exact W/S-only + reduced permanent g=.178 refs: all 802 errors
-  covered; x=8.545 β err .0007083<margin .0008146; x=8.62375 relT err
-  .0001324<margin .0001522); true span5.29875 dex/473 pts; central contiguous
-  RMSE4.709.  g=.05 noiseless derivative false negative at Nc1e8 (−8.20e-6 vs
-  +9.85e-5) covered by margin .010695.
+  1.15e-4 (35/36 intervals<.05); combined margins T .005296/β .069250 including
+  exact W/S-only + reduced permanent g=.178 + exact reduced p=1 switching
+  references (15% safety; p=1 refs reproduce auditor x6.88 errors
+  .00062165/.00062462 < updated interval margin .00071831; all exact p=1 dense
+  errors x≤9.5 covered; W/S and perm178 checks preserved); true span5.29875
+  dex/473 pts; central contiguous RMSE4.709; g=.05 derivative benchmark error
+  covered by margin .010695.
 - No scenario supports simultaneous level+elasticity over Nc1e8–1e13 at
   central/inner spans.  Statuses: excluded_band_only neutral/ws_only/
   sw_g0014_lam10/sw_g005_lam2/sw_g0178_lam2; possible_overlap permanent3 +

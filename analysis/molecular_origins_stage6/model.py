@@ -32,6 +32,8 @@ from __future__ import annotations
 import math, functools, importlib.util, warnings
 from pathlib import Path
 import numpy as np
+from scipy.special import roots_jacobi, eval_jacobi
+from scipy.linalg import solve as dense_solve
 from scipy.optimize import brentq, minimize_scalar
 from scipy.integrate import quad, IntegrationWarning
 import mpmath as mp
@@ -250,6 +252,55 @@ def large_census_limit(g, lam, n=512, return_parts=False):
         T=_large_census_total(g,lam,n=int(n))
     if return_parts: return dict(total=float(T),p=float(p),H=float(H),QW=float(QW))
     return float(T)
+
+
+@functools.lru_cache(maxsize=4096)
+def reduced_p1_switching_Q(Nc, g, lam):
+    """Stationary reduced p=1 two-state switching diffusion Q_S=2E[v(1-v)].
+
+    Independent spectral reference for fixed p=1: Jacobi-polynomial moments
+    of the coupled telegraph Fokker-Planck generator with neutral mutation
+    c=MU/3, selection drift 2*U*g*sigma*v(1-v), diffusion v(1-v)/(2M),
+    M=0.2*Nc, and switching lam.  Validated against Stage5 q_s_exact_1d in
+    the slow-lambda limit and against the auditor's g=.05 x=6.88 points.
+    Stable/converged for log10Nc <= 9.5; N increased by x region.
+    """
+    Nc=float(Nc); g=float(g); lam=float(lam)
+    x=math.log10(Nc)
+    if x<=8.501: N=32
+    elif x<=9.001: N=64
+    elif x<=9.501: N=128
+    else:
+        raise ValueError("reduced_p1_switching_Q only calibrated for log10Nc<=9.5")
+    M=0.2*Nc; beta=2.0*M*MU/3.0; a=beta-1.0; A=2.0*U*g
+    Nq=max(2*N+10,50)
+    xx,w=roots_jacobi(Nq,a,a)
+    P=np.empty((N+2,Nq)); P[0]=1.0
+    for n in range(1,N+2): P[n]=eval_jacobi(n,a,a,xx)
+    dPdx=np.zeros((N+2,Nq))
+    for n in range(1,N+2):
+        dPdx[n]=(n+2.0*a+1.0)/2.0*eval_jacobi(n-1,a+1.0,a+1.0,xx)
+    norms=np.array([np.sum(w*P[n]*P[n]) for n in range(N+2)])
+    L1=A*(1.0-xx*xx)/2.0*dPdx[:N+1]
+    C1=(P*w)@L1.T/norms[:,None]
+    C0=np.zeros((N+2,N+1))
+    for n in range(N+1): C0[n,n]=-n*(n-1.0+2.0*beta)/(2.0*M)
+    K=N+1
+    L=np.zeros((2*K,2*K)); b=np.zeros(2*K); L[0,0]=1.0; b[0]=1.0
+    for n in range(1,N+1):
+        L[n,:K]=C0[:K,n]; L[n,K:]=C1[:K,n]
+    for n in range(K):
+        row=K+n; L[row,:K]=C1[:K,n]; L[row,K:]=C0[:K,n]; L[row,K+n]-=2.0*lam
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        sol=dense_solve(L,b,assume_a="gen")
+    xm=sol[:K]; f=(1.0-xx*xx)/4.0
+    cf=(P[:3]*w)@f/norms[:3]
+    return float(2.0*(cf@xm[:3]))
+
+
+def reduced_p1_switching_total(Nc, g, lam):
+    return float(class_H_exact(float(Nc)) + reduced_p1_switching_Q(float(Nc),float(g),float(lam)))
 
 
 def large_census_dloglam(g, lam, h=1e-3, n=128):

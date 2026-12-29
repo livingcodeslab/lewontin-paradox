@@ -417,12 +417,17 @@ def main():
     assert float(met["neutral_rescaling_sensitivity_abs_diagnostic"])>7.8e-5
     Arel=float(met["finiteM_relative_allowance"]); Bbeta=float(met["finiteM_beta_allowance"])
     Bsens=float(met["finiteM_beta_allowance_sensitivity_neutral_scaled"])
+    Bcubic=float(met["finiteM_beta_allowance_cubic_sensitivity"])
     assert 0.03<Arel<0.06
     assert 0.015<Bbeta<0.05  # empirical allowance must leave half the [0,0.1] interval open
-    assert Bsens>Bbeta
-    assert "empirical derivative allowance b_beta" in met["systematic_scope"].lower()
-    assert "neutral-scaled derivative b_sens" in met["systematic_scope"].lower()
-    assert "primary-unresolved" in met["systematic_scope"].lower()
+    assert Bsens>Bbeta and Bcubic>Bbeta
+    assert Bcubic>0.05  # cubic derivative-model sensitivity makes inner test vacuous
+    scope=met["systematic_scope"].lower()
+    assert "conditional finite-m uncertainty" in scope
+    assert "cubic-polynomial sensitivity" in scope and "vacuous" in scope
+    assert "below log10nc=8" in scope
+    assert "primary-unresolved" in scope
+    assert "conditional quadratic" in met["derivative_model_scope"].lower()
     assert len(met["convergence_tests"])==30
     convtab=pd.read_csv(OUT/"stage6_convergence.tsv",sep="\t")
     assert len(convtab)==30 and (convtab["allowance_component"]>0).all()
@@ -435,10 +440,15 @@ def main():
     assert abs(Bsens-1.5*(Arel/nrel)*drel/math.log(10.0))<1e-12
     ddf=pd.read_csv(OUT/"stage6_derivative_convergence.tsv",sep="\t")
     assert len(ddf)==30 and ddf.scenario.nunique()==5 and ddf.groupby("scenario").size().eq(6).all()
-    assert (ddf["beta_bias_allowance_component"]>0).all()
-    assert abs(Bbeta-1.25*float(ddf["beta_bias_allowance_component"].max()))<1e-12
-    assert float(ddf["beta_bias_estimate"].abs().max())<Bbeta
-    assert float(ddf["beta_bias_boot_se"].max())>0
+    assert (ddf["beta_bias_allowance_component_quadratic"]>0).all()
+    assert abs(Bbeta-1.25*float(ddf["beta_bias_allowance_component_quadratic"].max()))<1e-12
+    assert abs(Bcubic-1.25*float(ddf["beta_bias_allowance_component_cubic"].max()))<1e-12
+    assert float(ddf["beta_bias_estimate_quadratic"].abs().max())<Bbeta
+    assert float(ddf["beta_bias_boot_se_quadratic"].max())>0
+    assert float(ddf["beta_bias_boot_se_cubic"].max())>0
+    Nc_p1=10**6.88
+    Qslow=m.reduced_p1_switching_Q(Nc_p1,0.05,1e-15)
+    assert abs(Qslow/m.s5.q_s_exact_1d(0.2*Nc_p1,0.05)-1.0)<1e-5
     # Jensen upper bound for permanent g=.178 at Nc=1e13 must lie inside the simultaneous interval
     jrow=pred[(pred.scenario=="permanent_g178")&np.isclose(pred.Nc,1e13)].iloc[0]
     assert float(jrow["pi_total_sim_lo"]) <= 0.00328450007 <= float(jrow["pi_total_sim_hi"])
@@ -456,6 +466,9 @@ def main():
     assert abs(float(row1["finiteM_relative_allowance"])-Arel)<1e-12
     assert abs(float(row1["finiteM_beta_allowance"])-Bbeta)<1e-12
     assert abs(float(row1["finiteM_beta_allowance_sensitivity_neutral_scaled"])-Bsens)<1e-12
+    assert abs(float(row1["finiteM_beta_allowance_cubic_sensitivity"])-Bcubic)<1e-12
+    assert bool(row1["five_decade_status_is_conditional"])
+    assert row1["five_decade_status"]!="supported"
     assert 4.0e-4<float(row1["sys_level"])<1.0e-3
     assert row1["endpoint_status"]=="unresolved"
     # endpoint qualification uses requested benchmark; worst-case sensitivity is separate
@@ -478,7 +491,17 @@ def main():
     assert np.allclose(rngdf["finiteM_beta_allowance_sensitivity_neutral_scaled"],Bsens)
     assert (pred["beta_sim_lo_sensitivity"]<=pred["beta_sim_lo"]+1e-12).all()
     assert (pred["beta_sim_hi_sensitivity"]>=pred["beta_sim_hi"]-1e-12).all()
-    assert set(rngdf["sensitivity_five_decade_status"]).issubset({"supported","inner_supported","excluded_band_only","possible_overlap","unresolved"})
+    allowed_status={"excluded_band_only","possible_overlap","unresolved","unresolved_first_order_systematic","central_pointwise_only",
+                    "inner_supported_conditional_quadratic_primary","inner_supported_conditional_neutral_sensitivity","inner_supported_conditional_cubic_sensitivity"}
+    assert set(rngdf["sensitivity_five_decade_status"]).issubset(allowed_status)
+    assert set(rngdf["cubic_sensitivity_five_decade_status"]).issubset(allowed_status)
+    assert "supported" not in set(rngdf["five_decade_status"])
+    assert r6.five_decade_label(False,True,False,True)=="central_pointwise_only"
+    assert not r6.five_decade_label(False,True,False,True).startswith("supported")
+    assert np.allclose(rngdf["finiteM_beta_allowance_cubic_sensitivity"],Bcubic)
+    assert (pred["beta_sim_lo_cubic_sensitivity"]<=pred["beta_sim_lo"]+1e-12).all()
+    assert (pred["beta_sim_hi_cubic_sensitivity"]>=pred["beta_sim_hi"]-1e-12).all()
+    assert float(rgi.loc["sw_g0178_lam05","cubic_sensitivity_outer_longest_span_upper_bound"])>float(rgi.loc["sw_g0178_lam05","outer_longest_span_upper_bound"])
     # central flags must agree with tabulated values directly
     central_calc=(pred.pi_total<=m.TARGET_LEVEL)&(pred.beta_pi_total>=-1e-12)&(pred.beta_pi_total<=0.1)
     assert (pred.central_qualifies==central_calc).all()
@@ -502,6 +525,7 @@ def main():
     assert pv["rel_diff"].abs().max()<0.06
     assert abs(pv[pv.Nc==1e13].rel_diff.iloc[0])<0.01
     assert pv["abs_diff"].max()<0.001
+    assert (pv["abs_diff"]>=0).all() and np.allclose(pv["abs_diff"],pv["signed_diff"].abs())
     assert "se_perturb_pred" in pv.columns and (pv["se_perturb_pred"]>0).all()
     assert pv["z_diff_direct_only"].abs().max()>5.0
     assert pv["z_diff"].abs().max()<3.5
@@ -542,7 +566,19 @@ def main():
     assert abs(float(rv.loc["finiteM_relative_allowance","value"])-Arel)<1e-12
     assert abs(float(rv.loc["finiteM_beta_allowance","value"])-Bbeta)<1e-12
     assert abs(float(rv.loc["finiteM_beta_allowance_sensitivity_neutral_scaled","value"])-Bsens)<1e-12
+    assert abs(float(rv.loc["finiteM_beta_allowance_cubic_sensitivity","value"])-Bcubic)<1e-12
+    assert bool(rv.loc["cubic_sensitivity_makes_inner_vacuous","value"])
     assert abs(float(rv.loc["finiteM_convergence_allowance_endpoint","value"])-Arel*m.TARGET_LEVEL)<1e-12
+    assert int(float(rv.loc["reduced_g014_five_decade_points","value"]))==446
+    assert int(float(rv.loc["reduced_g014_five_decade_central_points","value"]))==446
+    assert int(float(rv.loc["reduced_g014_five_decade_inner_points","value"]))==0
+    assert int(float(rv.loc["powerlaw_exact005_inner_qualifying_points_cubic_sensitivity","value"]))==0
+    assert abs(float(rv.loc["p1_switch_half_x688_rel_T_err","value"])-0.000621651626)<1e-8
+    assert abs(float(rv.loc["p1_switch_full_x688_rel_T_err","value"])-0.000624619653)<1e-8
+    assert bool(rv.loc["p1_switch_half_x688_covered","value"]) and bool(rv.loc["p1_switch_full_x688_covered","value"])
+    assert bool(rv.loc["p1_switch_ref_margins_covered","value"])
+    assert float(rv.loc["p1_switch_half_x688_margin","value"])>0.000621651626
+    assert float(rv.loc["p1_switch_full_x688_margin","value"])>0.000624619653
     # non-vacuous noiseless power-law calibration: exact beta=.05 qualifies throughout five decades
     assert int(float(rv.loc["powerlaw_exact005_five_decade_points","value"]))==446
     assert int(float(rv.loc["powerlaw_exact005_inner_qualifying_points","value"]))==446
