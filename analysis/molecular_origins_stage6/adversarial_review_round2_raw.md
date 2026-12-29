@@ -1,0 +1,17 @@
+## Verdict: APPROVE
+
+All five groups of auditor objections have been verified as resolved through independent inspection of the workspace:
+
+**Objection 1 (Range validation): Resolved.** `run.py` implements the actual contiguous-range statistic on dense CubicSpline masks, and `stage6_validation.json`/`stage6_metrics.json` report the corrected values: central longest-contiguous-span bias −4.730/RMSE 4.733 (8.435 fragmented ranges), noiseless false negative count 0 (min β 3.34e-8), dense simultaneous coverage 0.9575 (T)/0.970 (β), inner false positives 0, outer contains truth 0.9875, per-interval interpolation margins included (`stage6_interpolation_margins.tsv`), and the 0.350 RMSE is explicitly labelled a legacy erroneous statistic, not a current result. `checks.py` asserts all these diagnostics.
+
+**Objection 2 (Endpoint exclusions): Resolved.** Perturb rows use combined bootstrap SE; `sys_level` incorporates the Stage5 rescaling systematic (9.949e-7) and exact reduced linearization margins (2.827e-7, 1.131e-6, 4.514e-6 at 0.5/1/2 λ_max) into the simultaneous level bounds. `perturb_g014_lam1` is now `unresolved` with endpoint lower margin below cap 1.7346e-6; five-decade status lists are consistent and asserted in `checks.py`.
+
+**Objection 3 (Fast switching): Resolved.** `model.py` uses the small-ε endpoint split only for ε≤0.05 and direct adaptive flux-balance quadrature otherwise; no NaN through 1e6 λ_max; g=0.178 at 1000 λ_max gives 0.220851049590 matching the independent 50-digit mpmath quadrature; at 1e6 λ_max, 0.49376865 approaches the 0.50109423 limit; the fast-switching check is re-enabled and asserted; the flip probability is corrected to (1−exp(−2λ))/2 in `model.py`, `wf_mc6.cpp`, and the exact M=4 chain (max |z|=2.216).
+
+**Objection 4 (Stream disjointness): Resolved.** Disjointness is enforced at the effective low-32-bit GSL seed level (`gsl_seed_key` in `simulate.py`); the audit reports 273,497 Stage5 reserved keys, 45,568 Stage6 job keys + 12,000 validation keys = 57,568 unique Stage6 keys, zero overlaps/duplicates, with the digest recorded; validation seeds are allocated collision-free via `allocate_seed`, fixing the previously unchecked `static_like` replicate 2941 vs Stage5 `gamma_0500` replicate 142 collision class.
+
+**Objection 5 (Reporting): Resolved.** Component elasticities β_H/β_Q with bands are present in `stage6_predictions.tsv` and asserted in `checks.py`, identity residual 1.73e-11; metrics JSON preserves positive tiny λ_max (5.86e-11 etc.); direct prediction rows have per-Nc `lam_sim` and `checks.py` verifies `lam_sim=lam*M_actual/M_sim`; figures are regenerated with shared legends, non-overlapping titles, adequate panels, and the range figure shows inner/central/outer contiguous bounds; no dead/disabled checks found; Lean local build (2126 jobs) and fresh-attempt timeout are documented in `lean_build_evidence.json`.
+
+**Claim-boundary check:** The slow/fast/large-census limits are correctly derived and distinguished; benchmark-only vs conditional anchor is explicit; biological plausibility is stated as unsupported; the g=0.014 first-order perturbation caveat at 0.5/1/2 λ_max is honest and quantified.
+
+**Non-blocking notes:** The discovery note was not located at the paths I tried (the substance is fully captured in `stage6_design.json` and the manuscript), and clean-checkout reproduction remains pending the final commit (as stated).

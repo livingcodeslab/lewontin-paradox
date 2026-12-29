@@ -1,14 +1,20 @@
 diagnostic	value	note
-beta_max_abs_grid_minus_exact	0.0107266990503	5-point log-log derivative on 37-point grid vs continuous central difference
-beta_rmse_grid_minus_exact	0.00302036622356	all 37 grid points
-true_gamma014_n_qualifying_points	22	true grid span 5.25 dex
-simultaneous_T_band_coverage_all_grid	0.9525	Bonferroni z=3.3993; E=400 R=128 noise injections
-simultaneous_beta_band_coverage_all_grid	0.93	simultaneous normal beta bands using bootstrap SD; E=400
-inner_no_false_positive_fraction	1	inner simultaneous band subset of true qualifying grid
-outer_contains_true_fraction	0.98	true qualifying grid contained in outer possible grid
-central_exact_mask_match_fraction	0	pointwise central classification equals truth
-mean_inner_false_positives	0	count over 37 grid points
-mean_true_points_contained_in_outer	21.98	count of true points included in outer
-central_span_bias	-0.224375	synthetic central span minus true grid span
-central_span_rmse	0.350223143153	noise-induced span error
-endpoint_central_qualifies_fraction	0.4725	known curve reaches high-census endpoint
+true_dense_qualifying_points	85	dense grid 145 points log10 step 0.0625
+true_longest_contiguous_span_dex	5.25	1 contiguous true range(s)
+noiseless_grid_beta_min	3.33762818792e-08	CubicSpline derivative on exact 37-point reduced curve; no false negative sign
+noiseless_grid_beta_false_negative_count	0	grid CubicSpline derivative negative where continuous beta positive
+interpolation_T_max_rel_error	0.00444366663985	CubicSpline through 37 exact grid points vs dense true curve
+interpolation_beta_max_abs_error	1.44115334182	CubicSpline derivative vs dense true central-difference derivative; per-interval margins used in bands
+simultaneous_T_dense_coverage_all	0.9575	395 Bonferroni z=3.7392 plus interpolation/rescaling systematic margins; E=400
+simultaneous_beta_dense_coverage_all	0.97	CubicSpline bootstrap SD simultaneous band plus per-interval interpolation margin; all dense points
+inner_no_false_positive_fraction	1	conservative inner simultaneous band subset of true dense qualifying set
+outer_contains_true_fraction	0.9875	true dense qualifying set contained in outer possible band
+central_exact_mask_match_fraction	0	raw pointwise central classification equals true dense mask
+mean_inner_false_positives_dense	0	dense point count
+mean_true_points_contained_outer_dense	84.98	dense point count
+central_longest_span_bias_dex	-4.72984375	longest contiguous central range minus true longest contiguous span
+central_longest_span_rmse_dex	4.73294120203	actual contiguous-range estimator; central pointwise noise fragments ranges
+central_mean_n_ranges	8.435	number of contiguous central ranges
+inner_endpoint_supported_fraction	0	inner range reaches true high-census endpoint
+outer_endpoint_possible_fraction	1	outer range reaches true high-census endpoint
+legacy_five_point_beta_max_abs_error	0.0107266990503	old 5-point grid derivative; can produce false sign reversal near steep transition; replaced by PCHIP derivative

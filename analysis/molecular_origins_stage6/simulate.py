@@ -21,6 +21,80 @@ def splitmix64(x):
     return (x ^ (x >> 31)) & 0xFFFFFFFFFFFFFFFF
 
 
+A_SPLIT = 0x9e3779b97f4a7c15
+MASK64 = (1 << 64) - 1
+
+
+def effective_seed(base_seed, rep):
+    """Effective 64-bit seed passed to GSL for replicate index rep (0-based)."""
+    return splitmix64(int(base_seed) ^ ((A_SPLIT * (int(rep) + 1)) & MASK64))
+
+
+def gsl_seed_key(base_seed, rep):
+    """GSL mt19937 uses the low 32 bits of the supplied unsigned-long seed.
+
+    Disjointness of random streams therefore requires disjoint low-32-bit
+    effective seeds, not merely distinct 64-bit values.
+    """
+    return effective_seed(base_seed, rep) & 0xFFFFFFFF
+
+
+def job_seed_keys(base_seed, R):
+    return [gsl_seed_key(base_seed, r) for r in range(int(R))]
+
+
+def stage5_reserved_seed_keys():
+    """Low-32 effective seed keys of all audited Stage 5 scans we can reconstruct."""
+    keys = set()
+    def add(base, R):
+        keys.update(job_seed_keys(base, R))
+    sc6 = ['neutral','ws_only','single_W','single_S','dual','dual_negative']
+    for i in range(37):
+        for j in range(6):
+            add(splitmix64(17 + 1000003 * (1000*i + j + 1)), 256)
+    sc4 = ['gamma_0135','gamma_0140','gamma_0200','gamma_0500']
+    for i in range(37):
+        for j in range(4):
+            add(splitmix64(5501 + 1000003 * (1000*i + j + 1)), 256)
+    gammas = [0.0,0.002,0.005,0.008,0.010,0.012,0.013,0.0132,0.0134,
+              0.0135,0.0136,0.014,0.016,0.020,0.050,0.100,0.178,0.300,0.500]
+    nsc = len(gammas) + 12 + 9 + 3
+    for i in range(37):
+        for j in range(nsc):
+            add(splitmix64(17 + 1000003 * (1000*i + j + 1)), 64)
+    for i in range(6):
+        for j in range(9):
+            add(splitmix64(300001 + 1000003 * (1000*i + j + 1) + 551), 1024)
+    for i in range(3):
+        for j in range(9):
+            add(splitmix64(1701 + 1000003 * (1000*i + j + 1)), 512)
+    for idx in range(5):
+        add(splitmix64(9000 + idx), 4000)
+    for v in (7001,7002,8001,8002,9001,9002):
+        add(splitmix64(v), 512)
+    return keys
+
+
+def allocate_disjoint_jobs(jobs, reserved_keys, transient=False):
+    """Return new job list with base seeds whose low-32 effective keys are disjoint."""
+    used = set(reserved_keys)
+    out = []
+    for job in list(jobs):
+        job = list(job)
+        si = 5 if transient else 7
+        R = int(job[4] if transient else job[6])
+        cand = int(job[si])
+        while True:
+            keys = job_seed_keys(cand, R)
+            if len(set(keys)) == len(keys) and not any(k in used for k in keys):
+                break
+            cand = splitmix64(cand + 1)
+        used.update(keys)
+        job[si] = cand
+        out.append(tuple(job))
+    return out
+
+
 def ensure_bin():
     if not BIN.exists() or BIN.stat().st_mtime < SRC.stat().st_mtime:
         subprocess.run(["g++","-O3","-fopenmp","-o",str(BIN),str(SRC),
@@ -141,6 +215,7 @@ def main():
     args=ap.parse_args()
     Ncs=[float(x) for x in np.logspace(4,13,args.n_grid)]
     binp=ensure_bin()
+    reserved=stage5_reserved_seed_keys() if args.part in ("all","direct","transient","spots") else set()
     if args.part in ("all","direct"):
         jobs=[]; idx=0
         for name,g,lam,mode,R0 in switching_scenarios():
@@ -149,22 +224,15 @@ def main():
                 idx+=1
                 seed=splitmix64(810000 + 1000003*(idx) + 97)
                 jobs.append((binp,Nc,name,g,lam,mode,R,seed,args.threads,None))
+        jobs=allocate_disjoint_jobs(jobs,reserved)
         run_batch(jobs,"stage6_direct",workers=args.workers,threads=args.threads)
-    if args.part in ("all","redraw"):
-        jobs=[]; idx=0
-        for gi,g in enumerate(G_LIST):
-            for i,Nc in enumerate(Ncs):
-                idx+=1
-                seed=splitmix64(920000 + 1000003*idx + 131)
-                jobs.append((binp,Nc,f"redraw_g{g:g}".replace('.',''),g,0.0,"redraw",
-                             args.replicates or 64,seed,args.threads,None))
-        run_batch(jobs,"stage6_redraw",workers=args.workers,threads=args.threads)
     if args.part in ("all","transient"):
         jobs=[]; idx=0
         for i,Nc in enumerate(Ncs):
             idx+=1
             seed=splitmix64(730000 + 1000003*idx + 211)
             jobs.append((binp,Nc,"transient_g014",0.014,args.replicates or 128,seed,args.threads))
+        jobs=allocate_disjoint_jobs(jobs,reserved,transient=True)
         run_batch(jobs,"stage6_transient_g014",transient=True,workers=args.workers,threads=args.threads)
     if args.part in ("all","spots"):
         # spot static validation against Stage5 R256 at selected Nc
@@ -175,6 +243,7 @@ def main():
                     seed=splitmix64(640000 + 1000003*(gi*100+i+1))
                     jobs.append((binp,float(Nc),f"static_spot_g{g:g}".replace('.',''),g,0.0,mode,
                                  512,seed,args.threads,None))
+        jobs=allocate_disjoint_jobs(jobs,reserved)
         run_batch(jobs,"stage6_static_spots",workers=args.workers,threads=args.threads)
 
 if __name__=="__main__":

@@ -159,7 +159,7 @@ int main(int argc,char**argv){
     double mu=atof(argv[2]), u=atof(argv[3]), delta=atof(argv[4]), g=atof(argv[5]), lam=atof(argv[6]);
     int R=atoi(argv[7]); double Tgen=atof(argv[8]); unsigned long long seed=strtoull(argv[9],nullptr,10);
     double burnfrac=atof(argv[10]); int print_raw=atoi(argv[11]); string mode=argv[12];
-    double pf=1.0-exp(-max(0.0,lam));
+    double pf=0.5*(1.0-exp(-2.0*max(0.0,lam)));
     vector<double> rT(R),rH(R),rQ(R),rQW(R),rQS(R),rP(R);
     #pragma omp parallel for schedule(dynamic)
     for(int rep=0;rep<R;rep++){

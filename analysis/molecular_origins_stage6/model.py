@@ -29,10 +29,11 @@ points is obtained by quadrature of the two-state flux-balance solution
 (see large_census_limit); this gives the limiting boundary lambda_max(g).
 """
 from __future__ import annotations
-import math, functools, importlib.util
+import math, functools, importlib.util, warnings
 from pathlib import Path
 import numpy as np
-from scipy.optimize import brentq
+from scipy.optimize import brentq, minimize_scalar
+from scipy.integrate import quad, IntegrationWarning
 from numpy.polynomial.legendre import leggauss
 
 STAGE5 = Path(__file__).resolve().parents[1] / "molecular_origins_stage5"
@@ -53,8 +54,12 @@ def sign_value(s):
 
 
 def flip_prob(lam):
-    """Per-generation flip probability of a continuous-time rate-lambda telegraph."""
-    return 1.0 - math.exp(-float(lam))
+    """One-generation flip probability of symmetric two-state CTMC rate lambda.
+
+    For dP_+/dt=-lam P_+ + lam P_-, P_+(t)=(1+e^{-2 lam t})/2, hence
+    P(flip over one generation)=(1-e^{-2 lam})/2.  This is NOT 1-e^{-lam}.
+    """
+    return 0.5 * (1.0 - math.exp(-2.0 * float(lam)))
 
 
 def bias_matrix(g, sign=1, delta=DELTA):
@@ -138,10 +143,68 @@ def _reduced_setup(g):
                 s1=s1, s2=s2, G0=G0, A=A, Gp=Gp, Gm=Gm)
 
 
+def _large_census_direct(g, lam):
+    """Independent direct quadrature of the exact two-state flux-balance density.
+
+    Used when eps=lambda/(a(r2-r1)) is not small (split-endpoint quadrature is
+    ill-conditioned then).  Integrates the exact positive density
+    rho(v) ~ exp(-lambda(G(v)-G(.5))) (1/F_+(v)-1/F_-(v)).
+    """
+    g=float(g); lam=float(lam); p=pstar()
+    H=2.0*p*(1.0-p); QW=0.5*(1.0-p)**2
+    if g<=0.0 or lam<=0.0:
+        if g<=0.0: return H+QW+0.5*p*p
+        st=static_fixed_point(g); return H+QW+2.0*p*p*st['v']*(1-st['v'])
+    st=_reduced_setup(g); a=st['a']; c=st['c']; vlo=st['vlo']; vhi=st['vhi']
+    Gp=st['Gp']; Gm=st['Gm']; G0=st['G0']
+    def Fp(v): return a*v*(1.0-v)+c*(1.0-2.0*v)
+    def Fm(v): return -a*v*(1.0-v)+c*(1.0-2.0*v)
+    def logrho(v):
+        d=1.0/Fp(v)-1.0/Fm(v)
+        if not np.isfinite(d) or d<=0: return -1e300
+        return -lam*(Gp(v)+Gm(v)-G0)+math.log(d)
+    # Chebyshev-clustered probe grid plus centre
+    uu=np.linspace(0.0,1.0,4001); uu=(1.0-np.cos(np.pi*uu))/2.0
+    vg=vlo+(vhi-vlo)*uu[1:-1]
+    lr=np.array([logrho(float(x)) for x in vg])
+    im=int(np.argmax(lr)); mx=float(lr[im]); vmax=float(vg[im])
+    # refine around global probe max; also check centre explicitly
+    if logrho(0.5)>mx: mx=logrho(0.5); vmax=0.5
+    try:
+        span=max(0.02,0.1*(vhi-vlo))
+        lo=max(vlo+1e-14,vmax-span); hi=min(vhi-1e-14,vmax+span)
+        if hi>lo:
+            res=minimize_scalar(lambda v:-logrho(float(v)),bounds=(lo,hi),method='bounded',
+                                options={'xatol':1e-12})
+            if -res.fun>mx: mx=float(-res.fun); vmax=float(res.x)
+    except Exception:
+        pass
+    def rho(v):
+        try:
+            val=logrho(float(v))-mx
+        except (ValueError, ZeroDivisionError, OverflowError):
+            return 0.0
+        return math.exp(val) if val>-745.0 else 0.0
+    pts=sorted(set([vlo,vhi,0.5,max(vlo+1e-13,min(vhi-1e-13,vmax))]))
+    Z=0.0; N=0.0
+    for l,r0 in zip(pts[:-1],pts[1:]):
+        if r0<=l: continue
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", IntegrationWarning)
+            I,_=quad(rho,l,r0,epsabs=1e-13,epsrel=1e-9,limit=500)
+            J,_=quad(lambda v:rho(v)*2.0*p*p*v*(1.0-v),l,r0,epsabs=1e-13,epsrel=1e-9,limit=500)
+        Z+=I; N+=J
+    return H+QW+N/Z
+
+
 def large_census_limit(g, lam, n=128, return_parts=False):
     """Exact M->infinity stationary total diversity for reduced p* telegraph ODE."""
     g = float(g); lam = float(lam); p = pstar()
     H = 2.0 * p * (1.0 - p); QW = 0.5 * (1.0 - p) ** 2
+    if g > 0.0 and lam > 0.0:
+        _st = _reduced_setup(g)
+        if lam / _st['ap'] > 0.05:
+            return _large_census_direct(g, lam)
     if g <= 0.0 or lam <= 0.0:
         if g <= 0.0:
             return (H + QW + 0.5 * p * p) if return_parts else H + QW + 0.5 * p * p
