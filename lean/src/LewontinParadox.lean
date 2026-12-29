@@ -38,3 +38,4 @@ import LewontinParadox.Stage4CollectiveBound
 
 import LewontinParadox.Stage5WithinClassBias
 import LewontinParadox.Stage6Switching
+import LewontinParadox.Stage7StationarySensitivity

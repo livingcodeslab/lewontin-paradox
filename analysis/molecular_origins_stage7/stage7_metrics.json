@@ -1,0 +1,18 @@
+{
+  "all_checks_passed": true,
+  "n_rows": 360,
+  "principal_status": {
+    "permanent_g0.014": "supported",
+    "permanent_g0.05": "supported",
+    "permanent_g0.178": "supported",
+    "sw_g0.05_half": "unresolved",
+    "sw_g0.05_full": "excluded",
+    "sw_g0.178_half": "unresolved",
+    "sw_g0.178_full": "excluded",
+    "ws_only": "excluded"
+  },
+  "exact_chain_min_switch_static": 0.004083873076170641,
+  "reduced_p1_max_abs_error": 1.574057829287212e-07,
+  "full_joint_max_abs_diff": 2.1963076632e-06,
+  "max_abs_Tminuslimit_at_1e8": 0.444301694663
+}
