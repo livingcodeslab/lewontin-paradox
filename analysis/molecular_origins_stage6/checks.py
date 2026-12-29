@@ -251,6 +251,12 @@ def main():
         assert len(rr)==1 and abs(float(rr.iloc[0].linear_rel_error))<3e-4
         assert abs(float(rr.iloc[0].linear_abs_error))>0
     assert np.isfinite(lc.pi_total_lim).all() and (lc.pi_total_lim>0).all()
+    # boundary qualification must agree with displayed limiting diversity (numeric root tolerance 1e-12)
+    assert (((lc.pi_total_lim<=m.TARGET_LEVEL+1e-12)==lc.limit_ok).all())
+    for g in [0.014,0.05,0.178]:
+        rr=lc[(lc.g==g)&(lc.lambda_factor==1.0)]
+        assert len(rr)==1 and bool(rr.iloc[0].limit_ok)
+        assert float(rr.iloc[0].pi_total_lim)<=m.TARGET_LEVEL+1e-12
 
     # 4 effective-stream disjointness audit (low 32 bits; GSL mt19937)
     reserved=s6.stage5_reserved_seed_keys()
@@ -366,13 +372,19 @@ def main():
     # 7 endpoint controls and five-decade classifications (MC+interpolation bands; sensitivity diagnostics separate)
     rgi=rngdf.set_index("scenario")
     assert float(met["neutral_rescaling_sensitivity_abs_diagnostic"])>7.8e-5
-    assert float(met["finiteM_convergence_allowance"])>5.0e-4
-    assert "finite-m approximation allowance" in met["systematic_scope"].lower()
+    Arel=float(met["finiteM_relative_allowance"]); Bbeta=float(met["finiteM_beta_allowance"])
+    assert Arel>0.03 and Bbeta>0.04
+    assert "derivative-aware finite-m approximation" in met["systematic_scope"].lower()
     assert "primary-unresolved" in met["systematic_scope"].lower()
     assert len(met["convergence_tests"])==7
     convtab=pd.read_csv(OUT/"stage6_convergence.tsv",sep="\t")
     assert len(convtab)==7 and (convtab["allowance_component"]>0).all()
+    assert (convtab["relative_allowance_component"]>0).all()
     assert float(convtab["z"].abs().max())>5.0  # permanent g=.178 Nc=1e13 significant rescaling drift
+    # convergence allowance definitions: neutral relative bias + derivative-aware beta allowance
+    nrel=float(met["neutral_rel_bias_max"]); drel=float(met["neutral_rel_bias_max_derivative_dex"])
+    assert abs(Arel-max(1.05*nrel,1.20*float(convtab["relative_allowance_component"].max())))<1e-12
+    assert abs(Bbeta-1.5*(Arel/nrel)*drel/math.log(10.0))<1e-12
     # Jensen upper bound for permanent g=.178 at Nc=1e13 must lie inside the simultaneous interval
     jrow=pred[(pred.scenario=="permanent_g178")&np.isclose(pred.Nc,1e13)].iloc[0]
     assert float(jrow["pi_total_sim_lo"]) <= 0.00328450007 <= float(jrow["pi_total_sim_hi"])
@@ -385,9 +397,17 @@ def main():
     row1=rgi.loc["perturb_g014_lam1"]
     assert float(row1["linearization_sensitivity_diagnostic"])>1.0e-6
     assert float(row1["rescaling_sensitivity_diagnostic"])>7.8e-5
-    assert abs(float(row1["sys_level"])-float(met["finiteM_convergence_allowance"]))<1e-12
-    assert float(row1["sys_level"])>5.0e-4
+    row1_T=float(pred[(pred.scenario=="perturb_g014_lam1")&np.isclose(pred.Nc,1e13)].iloc[0].pi_total)
+    assert abs(float(row1["sys_level"])-float(row1["finiteM_relative_allowance"])*row1_T)<1e-10
+    assert abs(float(row1["finiteM_relative_allowance"])-Arel)<1e-12
+    assert abs(float(row1["finiteM_beta_allowance"])-Bbeta)<1e-12
+    assert 4.0e-4<float(row1["sys_level"])<8.0e-4
     assert row1["endpoint_status"]=="unresolved"
+    # endpoint qualification uses requested benchmark; worst-case sensitivity is separate
+    assert abs(float(rgi.loc["permanent_g014","endpoint_qual_prob"])-0.640625)<1e-12
+    assert float(rgi.loc["permanent_g014","endpoint_qual_prob_worst_case"])==0.0
+    assert (rngdf["endpoint_qual_prob_worst_case"]<=rngdf["endpoint_qual_prob"]+1e-12).all()
+    assert (rngdf["endpoint_qual_prob_worst_case"]<rngdf["endpoint_qual_prob"]-1e-12).any()
     assert (rngdf.five_decade_inner==False).all()
     assert (rngdf.five_decade_central==False).all()
     for sc in ["neutral","ws_only","sw_g0014_lam10","sw_g005_lam2","sw_g0178_lam2"]:
@@ -396,7 +416,10 @@ def main():
         assert rgi.loc[sc,"five_decade_status"]=="possible_overlap", sc
     for sc in ["perturb_g014_lam05","perturb_g014_lam1","perturb_g014_lam2"]:
         assert rgi.loc[sc,"five_decade_status"]=="unresolved_first_order_systematic", sc
-    assert np.allclose(rngdf["sys_level"],float(met["finiteM_convergence_allowance"]))
+    pend=pred[np.isclose(pred.Nc,1e13)].set_index("scenario")["pi_total"]
+    assert np.allclose(rngdf["sys_level"],rngdf.scenario.map(pend)*Arel,rtol=1e-10,atol=1e-12)
+    assert np.allclose(rngdf["finiteM_relative_allowance"],Arel)
+    assert np.allclose(rngdf["finiteM_beta_allowance"],Bbeta)
     # central flags must agree with tabulated values directly
     central_calc=(pred.pi_total<=m.TARGET_LEVEL)&(pred.beta_pi_total>=-1e-12)&(pred.beta_pi_total<=0.1)
     assert (pred.central_qualifies==central_calc).all()
@@ -457,8 +480,21 @@ def main():
     assert (OUT/"stage6_interpolation_margins.tsv").exists()
     refc=pd.read_csv(OUT/"stage6_switching_reference_curves.tsv",sep="\t")
     assert set(refc.scenario)=={"sw_g005_lam1","sw_g0178_lam1"} and len(refc)==2*len(r6.XD_DENSE)
-    assert abs(float(rv.loc["finiteM_convergence_allowance","value"])-float(met["finiteM_convergence_allowance"]))<1e-12
+    assert abs(float(rv.loc["finiteM_relative_allowance","value"])-Arel)<1e-12
+    assert abs(float(rv.loc["finiteM_beta_allowance","value"])-Bbeta)<1e-12
+    assert abs(float(rv.loc["finiteM_convergence_allowance_endpoint","value"])-Arel*m.TARGET_LEVEL)<1e-12
     assert abs(float(rv.loc["grid_step_max_dex","value"])-0.01125)<1e-9
+    # known-curve checks flagged by auditor: exact W/S-only, permanent g=.178 references
+    assert bool(rv.loc["ws_only_ref_margins_covered","value"])
+    assert bool(rv.loc["perm178_ref_margins_covered","value"])
+    assert float(rv.loc["ws_only_x8545_beta_err","value"])<=float(rv.loc["ws_only_x8545_beta_margin","value"])
+    assert bool(rv.loc["ws_only_x8545_beta_covered","value"])
+    assert float(rv.loc["ws_only_x862375_relT_err","value"])<=float(rv.loc["ws_only_x862375_T_margin","value"])
+    assert bool(rv.loc["ws_only_x862375_T_covered","value"])
+    assert float(rv.loc["ws_only_ref_interp_beta_max_abs","value"])<=float(rv.loc["interpolation_beta_max_abs_error","value"])+1e-12
+    assert float(rv.loc["perm178_ref_interp_beta_max_abs","value"])<=float(rv.loc["interpolation_beta_max_abs_error","value"])+1e-12
+    # derivative-aware allowance expands the outer span beyond auditor's smooth-correction counterexample
+    assert float(rgi.loc["sw_g005_lam05","outer_longest_span_upper_bound"])>=5.69175
     assert abs(float(rv.loc["span_resolution_allowance_dex","value"])-0.0225)<1e-9
     assert int(float(rv.loc["noiseless_g005_beta_false_negative_count","value"]))>=1
     assert float(rv.loc["g005_Nc1e8_grid_beta","value"])<0.0

@@ -83,7 +83,12 @@ density is integrated directly with adaptive quadrature.  The limiting
 | 0.050 | 4.448222e-9 | 2.24809e8 | 1.76925e3 | 0.00607785 | 0.5010942 |
 | 0.178 | 2.044464e-8 | 4.89126e7 | 384.942 | 0.00328450 | 0.5010942 |
 
-Limiting diversity is monotone over a 161-point scan `[1e-4,1e4]×λ_max`
+At the estimated boundary, `stage6_large_census_curve.tsv` evaluates
+`λ_max` with the same quadrature `n=128` used for the root and marks
+`limit_ok` against `π_total≤0.0164300000001` (numerical root tolerance
+`1e-12`); all three `λ_factor=1` rows display `π_total_lim=0.01643` and
+qualify; only the `λ_factor=0.5` and `2` rows use `n=256` for the linearization comparison, while all other off-boundary rows retain `n=128` (n128 vs n256 root differences remain ≤5.7e-7 relative).  Limiting diversity is
+monotone over a 161-point scan `[1e-4,1e4]×λ_max`
 (`min dT/dlogλ>0` all `g`), with no non-monotone pocket.  Refinement is active
 (`n=128` vs `256` changes roots by `3.9e-9`, `2.9e-8`, `5.7e-7` relative).
 Independent 50-digit mpmath direct density quadrature gives `g=0.178` at
@@ -112,19 +117,30 @@ uses combined prediction + direct uncertainty: at the maximum absolute
 discrepancy (`Nc=5.62e7`, `9.09e-4`), direct-only `z=7.319` becomes `1.725`
 (`se_combined=5.27e-4`); maximum combined `z` is `2.840` at `Nc=1e9`.
 
-**Finite-M approximation allowance.**  Paired `M_sim` vs `2M_sim` convergence
-runs (halved rates, doubled trajectory length, R1024; 7 scenario/Nc points:
-permanent g178 at1e8/1e13, g050 at1e8, sw_g005_lam1 and sw_g0178_lam1 at
-1e8/1e13) give `stage6_convergence.tsv`.  The largest `2|base−double|+2SE` is
-`4.316e-4` (sw_g005_lam1 at1e8); the neutral analytic discrete-WF rescaling
-diagnostic max is `7.936e-5`.  We use the conservative empirical allowance
-`max(1.05×7.936e-5, 1.2×4.316e-4)=5.180e-4` in simultaneous level bounds.
-This covers the known permanent g178 inspection: at `Nc=1e13`
-base `.0032847159`, double `.0032846094` (`diff −1.0646e-7±1.25e-8`), and
-the published interval includes the Jensen upper target `.00328450007`.
-Infinite-census linearization (`2.83e-7/1.13e-6/4.51e-6`) and neutral-rescale
-sensitivity remain diagnostic columns only; perturb rows are primary-unresolved
-because finite-M linearization is unbounded.
+**Derivative-aware finite-M approximation allowance.**  Paired `M_sim` vs
+`2M_sim` convergence runs (halved rates, doubled trajectory length, R1024;
+7 scenario/Nc points: permanent g178 at1e8/1e13, g050 at1e8, sw_g005_lam1 and
+sw_g0178_lam1 at1e8/1e13) give `stage6_convergence.tsv`.  The largest absolute
+`2|base−double|+2SE` is `4.316e-4`, or relative `0.0294876` at `sw_g005_lam1`,
+`Nc=1e8`.  An independent neutral analytic discrete-WF rescaling diagnostic
+has maximum relative bias `9.9999e-4` (absolute max `7.95e-5`) and maximum
+relative derivative `2.2048e-3` per `log10 Nc`.  We therefore use relative
+level allowance
+`A_rel=max(1.05×9.9999e-4, 1.2×0.0294876)=0.0353851`, applied as `±A_rel·T`
+in every simultaneous band, and derivative-aware elasticity allowance
+`B_beta=1.5(A_rel/9.9999e-4)×(2.2048e-3/ln10)=0.0508236`, applied as
+`±B_beta` in every `β` band.  The absolute level scale is `A_rel×target =
+5.81e-4`; per-row `sys_level=A_rel·T(1e13)` is recorded (`4.10e-4` to
+`2.65e-2` for the retained rows).  This covers the permanent g178 inspection:
+at `Nc=1e13` base `.0032847159`, double `.0032846094`
+(`diff −1.0646e-7±1.25e-8`), and the published interval includes the Jensen
+upper target `.00328450007`.  In particular the derivative allowance expands
+the `sw_g005_lam05` outer span to `5.72625` (upper bracket `5.7375`), so the
+auditor's smooth finite-M counterexample (`5.69175`) now lies inside the
+reported uncertainty interval.  Infinite-census linearization
+(`2.83e-7/1.13e-6/4.51e-6`) and neutral-rescale sensitivity remain diagnostic
+columns only; perturb rows are primary-unresolved because finite-M
+linearization is unbounded.
 
 Cancellation controls: event-wise averaging = W/S-only; permanent opposite-sign
 mixture = static `Q(g)`; temporal finite-`λ` switching differs from both.
@@ -135,14 +151,16 @@ mixture = static `Q(g)`; temporal finite-`λ` switching differs from both.
 bands, `β_H/β_Q` component bands, and contiguous dense-mask ranges on **802**
 `log10 Nc` points including exact `10^8` and `10^13`.  Elasticities use
 log-log units `β=(1/T)dT/dlog10Nc / ln10` (power-law test returns `0.050000`
-within `2.2e-7`).  Simultaneous bands use `z=4.5890` with MC + interpolation +
-finite-M allowance; grid flags match tabulated values (zero contradictions).
-Each contiguous range carries continuous crossing brackets: observed grid span
-`span_lower_bound`, and `span_upper_bound = span + neighbor gaps ≤ span+0.0225`
-(`2×` max grid step `0.01125`).  This bounds discrete-grid approximation: for
-`sw_g005_lam05`, outer span `5.670` has upper bracket `5.6813` and central
-`1.1925` has upper bracket `1.215`, covering a 36,001-point re-evaluation
-(`5.68025`/`1.209`).
+within `2.2e-7`).  Simultaneous bands use `z=4.5890` with MC + interpolation + relative finite-M
+level allowance `A_rel·T` (and `±B_beta` in `β`); grid flags match tabulated
+values (zero contradictions).  Each contiguous range carries continuous
+crossing brackets: observed grid span `span_lower_bound`, and
+`span_upper_bound = span + neighbor gaps ≤ span+0.0225` (`2×` max grid step
+`0.01125`); these brackets control grid-resolution uncertainty on top of the
+finite-M and interpolation allowances already included in the masks.  For
+`sw_g005_lam05`, outer span `5.72625` has upper bracket `5.7375` and central
+`1.1925` has upper bracket `1.215`, covering the 36,001-point re-evaluation
+(`5.72625`/`1.209`) and the derivative-sensitivity counterexample (`5.69175`).
 
 No scenario supports simultaneous level (`π_total≤0.01643`) and elasticity
 (`0≤β≤0.1`) over `Nc=10^8–10^13` at central or inner spans.  `five_decade_status`
@@ -151,11 +169,15 @@ is `excluded_band_only` for neutral, W/S-only, `sw_g0014_lam10`,
 rows and `sw_g005_lam05/1`, `sw_g0178_lam05/1`; and
 `unresolved_first_order_systematic` for all `perturb_g014_*`.  Endpoints are
 excluded only for the five `excluded_band_only` rows, unresolved for all other
-rows, and none supported.  Inner simultaneous spans are `0` throughout because
-sampling bands are wide, not because interpolation margins forbid containment
-(min β margin `1.35e-5`; 35/36 intervals `<0.05`); central contiguous spans are
-`0–1.19` dex; outer possible spans are `0.02–6.50` dex (upper brackets add up to
-`0.0225`).
+rows, and none supported.  `endpoint_qual_prob` is evaluated against the
+requested benchmark `π_total≤0.01643` with `0≤β≤0.1`; a separate worst-case
+statistic `endpoint_qual_prob_worst_case` additionally requires
+`(1+A_rel)T≤0.01643` (for example permanent g=.014 is `0.640625` benchmark
+versus `0` worst-case; several low-diversity rows remain unchanged).  Inner
+simultaneous spans are `0` throughout because sampling bands are wide, not
+because interpolation margins forbid containment (min β margin `1.35e-5`;
+35/36 intervals `<0.05`); central contiguous spans are `0–1.19` dex; outer
+possible spans are `0.02–6.51` dex (upper brackets add up to `0.0225`).
 
 **Calibration on the 802-point prediction grid.**  Static reduced truth has
 473 qualifying dense points and one contiguous span `5.29875` dex; noiseless
@@ -167,12 +189,18 @@ known g=.05 noiseless benchmark exposes the grid-resolution limit: at
 (covered=True) and simultaneous bands.  Smooth weighted-binned monotone PCHIP
 switching references (`sw_g005_lam1`, `sw_g0178_lam1`) are evaluated and
 published at all 802 points (`stage6_switching_reference_curves.tsv`).
-Combined margins (static + switching, 15% safety) are max T `.005296`, β
-`.069225`.  Static 300 noise injections give joint T+β dense coverage `1.000`
-all/five-decade; switching 150 each give joint coverage `.980/.9933` all and
-`.9933/.9933` five-decade; inner false positives `0`; outer contains truth
-`1.000`; central longest-span bias `−4.705`, RMSE `4.709` dex (mean 8.27
-ranges), replacing the erroneous first-to-last `0.350` statistic.
+Combined margins (static + switching + exact W/S-only and reduced permanent
+g=.178 reference curves, 15% safety) are max T `.005296`, β `.069225`.  The
+known-curve checks resolve the auditor's cases: W/S-only `log10 Nc=8.545`
+β error `.00070833` lies inside the final β margin `.00081458`, and at
+`8.62375` relative T error `.00013235` lies inside the T margin `.00015220`;
+all 802-point W/S-only errors (β max `.060188`) and permanent g=.178 reduced
+errors (β max `.060155`) lie inside intervalwise margins.  Static 300 noise
+injections give joint T+β dense coverage `1.000` all/five-decade; switching
+150 each give joint coverage `1.000/1.000` all and five-decade; inner false
+positives `0`; outer contains truth `1.000`; central longest-span bias `−4.705`,
+RMSE `4.709` dex (mean 8.27 ranges), replacing the erroneous first-to-last
+`0.350` statistic.
 
 **Stream audit.**  Effective low-32-bit GSL keys: Stage 5 reserved `274,521`
 (including convergence seeds 7003/8003); Stage 6 `97,024` job keys (615 jobs

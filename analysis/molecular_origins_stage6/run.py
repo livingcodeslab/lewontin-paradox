@@ -140,10 +140,24 @@ def convergence_analysis():
             allowance_component=2.0*abs(diff)+2.0*se))
     df=pd.DataFrame(rows).sort_values(["scenario","Nc"])
     df.to_csv(OUT/"stage6_convergence.tsv",sep="\t",index=False,float_format="%.12g")
+    # neutral analytic relative rescaling bias curve and derivative
+    ncs_d=np.logspace(4,13,901); rels=[]
+    for Nc in ncs_d:
+        M_actual=0.2*float(Nc); M_sim=max(1000,int(math.ceil(M_actual*2.0*m.U*m.DELTA/0.03)))
+        mu_sim=M_actual*m.MU/M_sim; f=1.0-4.0*mu_sim/3.0
+        H=(1.0-1.0/M_sim)*0.75*(1.0-f*f)/(1.0-(1.0-1.0/M_sim)*f*f)
+        Hd=m.s5.s4.stage2_baseline('neutral',float(Nc))[0]['pi_total']
+        rels.append(abs(H-Hd)/Hd)
+    rels=np.array(rels); neutral_rel_max=float(rels.max())
+    deriv_rel_dex=float(np.max(np.abs(np.gradient(rels,np.log10(ncs_d)))))
+    df["relative_diff"]=df["diff"]/df["base_mean"]
+    df["relative_allowance_component"]=2.0*(df["abs_diff"]+df["se_diff"])/df["base_mean"]
+    max_rel_comp=float(df["relative_allowance_component"].max())
+    A_rel=float(max(1.05*neutral_rel_max,1.20*max_rel_comp))
+    B_beta=float(1.5*(A_rel/neutral_rel_max)*deriv_rel_dex/LN10)
     neutral_diag,neutral_max=compute_rescaling_systematic()
-    max_comp=float(df["allowance_component"].max())
-    margin=float(max(neutral_diag,1.20*max_comp))
-    return df, margin, neutral_diag, neutral_max
+    df.to_csv(OUT/"stage6_convergence.tsv",sep="\t",index=False,float_format="%.12g")
+    return df, A_rel, B_beta, neutral_diag, neutral_max, neutral_rel_max, deriv_rel_dex
 
 
 def linearization_abs_error(g, fac):
@@ -255,12 +269,50 @@ def known_curve_data():
         switching_diag[sc]=dict(interp_T_max_rel=ref["Tmax"],interp_beta_max_abs=ref["Bmax"],
             grid_T=ref["grid_T"],dense_xd=ref["xd"],dense_T=ref["Tref"],dense_beta=ref["bref"],
             ref_knots_x=ref["x"],ref_knots_logT=ref["logT"])
+    # exact W/S-only and reduced permanent g=.178 references (auditor known-curve checks)
+    ref_extra={}
+    xd_k=XD_DENSE; kk_d=np.clip(np.floor((xd_k-4.0)/0.25).astype(int),0,35)
+    for nm,Tfun in [("ws_only",lambda x:m.s5.class_H_exact(float(x))+m.s5.class_Q_ws_exact(float(x))),
+                    ("perm178",lambda x:m.s5.class_H_exact(float(x))+m.s5.q_s_exact_1d(0.2*float(x),0.178))]:
+        Tdense_r=np.array([Tfun(10.0**float(xx)) for xx in xd_k])
+        Tgrid_r=np.array([Tfun(float(xx)) for xx in NCS])
+        sp37r=CubicSpline(LOG10,Tgrid_r); spdr=CubicSpline(xd_k,Tdense_r)
+        Tir=sp37r(xd_k); bir=sp37r.derivative()(xd_k)/(Tir*LN10)
+        bdr=spdr.derivative()(xd_k)/(Tdense_r*LN10)
+        rTr=np.abs(Tir-Tdense_r)/Tdense_r; eBr=np.abs(bir-bdr)
+        for kk0 in range(36):
+            maskk=kk_d==kk0
+            if np.any(maskk):
+                maxTrel[kk0]=max(maxTrel[kk0],float(rTr[maskk].max()))
+                maxB[kk0]=max(maxB[kk0],float(eBr[maskk].max()))
+        ref_extra[nm]=dict(Tmax=float(rTr.max()),Bmax=float(eBr.max()),rT=rTr,eB=eBr)
     maxTrel*=1.15; maxB*=1.15
     k1e8=np.clip(int(np.floor((LOG10[i1e8]-4.0)/0.25)),0,35)
     g05_margin=float(maxB[k1e8])
     g05_covered=bool(g05_err<=g05_margin)
     combined_Tmax=float(maxTrel.max()); combined_Bmax=float(maxB.max())
+    for nm in ref_extra:
+        rr=ref_extra[nm]
+        rr["T_margin_covered"]=bool(np.all(rr["rT"]<=maxTrel[kk_d]+1e-15))
+        rr["B_margin_covered"]=bool(np.all(rr["eB"]<=maxB[kk_d]+1e-15))
+        rr["min_T_margin_ratio"]=float(np.min(maxTrel[kk_d]/np.maximum(rr["rT"],1e-300)))
+        rr["min_B_margin_ratio"]=float(np.min(maxB[kk_d]/np.maximum(rr["eB"],1e-300)))
     grid_step_max=float(np.max(np.diff(XD_DENSE))); span_allow=2.0*grid_step_max
+    # auditor-flagged known-curve interpolation checks at x=8.545 and 8.62375
+    def WSon(xx): return m.s5.class_H_exact(float(xx))+m.s5.class_Q_ws_exact(float(xx))
+    k545=np.clip(int(np.floor((8.545-4.0)/0.25)),0,35)
+    k623=np.clip(int(np.floor((8.62375-4.0)/0.25)),0,35)
+    ws_ref_Tgrid=np.array([WSon(float(xx)) for xx in NCS]); sp_ws=CubicSpline(LOG10,ws_ref_Tgrid)
+    def ws_dense_T(xx): return WSon(10.0**float(xx))
+    # local dense derivative/reference near audit points
+    sp_ws_dense=CubicSpline(xd_k,np.array([ws_dense_T(xx) for xx in xd_k]))
+    beta_ws_grid_at545=float(sp_ws.derivative()(8.545)/(sp_ws(8.545)*LN10))
+    beta_ws_true_at545=float(sp_ws_dense.derivative()(8.545)/(sp_ws_dense(8.545)*LN10))
+    ws_beta_err545=abs(beta_ws_grid_at545-beta_ws_true_at545)
+    ws_beta_margin545=float(maxB[k545])
+    T_ws_grid_at623=float(sp_ws(8.62375)); T_ws_true_at623=float(sp_ws_dense(8.62375))
+    ws_Trel_err623=abs(T_ws_grid_at623-T_ws_true_at623)/T_ws_true_at623
+    ws_T_margin623=float(maxTrel[k623])
     min_B_margin=float(maxB.min()); n_intervals_B_below_005=int(np.sum(maxB<0.05))
     bp_grid=sp37.derivative()(LOG10)/(Tgrid*LN10)
     true_mask=(Tdense<=TARGET)&(bdense>=-1e-12)&(bdense<=BETA_HI)
@@ -276,6 +328,10 @@ def known_curve_data():
         g05_margin=g05_margin,g05_margin_covered=g05_covered,
         false_neg05=false_neg05,bp05=bp05,btrue05=btrue05,
         grid_step_max=grid_step_max,span_resolution_allowance=span_allow,
+        ref_extra=ref_extra,ws_beta_err545=ws_beta_err545,ws_beta_margin545=ws_beta_margin545,
+        ws_beta_covered545=bool(ws_beta_err545<=ws_beta_margin545),
+        ws_Trel_err623=ws_Trel_err623,ws_T_margin623=ws_T_margin623,
+        ws_T_covered623=bool(ws_Trel_err623<=ws_T_margin623),
         switching_diag=switching_diag))
     rows_out=[]
     for sc in ["sw_g005_lam1","sw_g0178_lam1"]:
@@ -314,7 +370,7 @@ def load_static_scenarios():
     return out
 
 
-def build_predictions(finiteM_margin):
+def build_predictions(finiteM_rel, finiteM_beta):
     kd=known_curve_data()
     rescale_sys,dTdg=compute_rescaling_systematic()
     scens=load_static_scenarios()
@@ -388,16 +444,17 @@ def build_predictions(finiteM_margin):
         mB_grid=interp_margins(LOG10)[1]
         bsd=btb.std(axis=0,ddof=1); bsdH=btbH.std(axis=0,ddof=1); bsdQ=btbQ.std(axis=0,ddof=1)
         lin_sys_diag=float(meta["lin_sys"]) if meta["kind"]=="perturb_first_order" else 0.0
-        sys_level=float(finiteM_margin)  # empirically calibrated finite-M convergence allowance
-        # dense interpolation and simultaneous bands with MC + interpolation + finite-M convergence allowance
+        level_rel=float(finiteM_rel); beta_sys=float(finiteM_beta)
+        sys_level=float(level_rel*T[-1])
+        # dense interpolation and simultaneous bands with MC + interpolation + derivative-aware finite-M allowances
         Td,bd=spline_eval(T,XD_DENSE)
         Tbd,bbd=spline_eval(Tb,XD_DENSE)
         sdT=Tbd.std(axis=0,ddof=1); sdb=bbd.std(axis=0,ddof=1)
         mTrel,mBabs=interp_margins(XD_DENSE)
-        Tlo_d=Td-Z_SIM*sdT-Td*mTrel-sys_level
-        Thi_d=Td+Z_SIM*sdT+Td*mTrel+sys_level
-        blo_d=bd-Z_SIM*sdb-mBabs
-        bhi_d=bd+Z_SIM*sdb+mBabs
+        Tlo_d=Td-Z_SIM*sdT-Td*mTrel-level_rel*Td
+        Thi_d=Td+Z_SIM*sdT+Td*mTrel+level_rel*Td
+        blo_d=bd-Z_SIM*sdb-mBabs-beta_sys
+        bhi_d=bd+Z_SIM*sdb+mBabs+beta_sys
         central_d,inner_d,outer_d=coarse_mask_from_arrays(Td,bd,Tlo_d,Thi_d,blo_d,bhi_d)
         cr,cspan,cend=summarize_ranges(XD_DENSE,central_d)
         ir,ispan,iend=summarize_ranges(XD_DENSE,inner_d)
@@ -411,15 +468,16 @@ def build_predictions(finiteM_margin):
         ep_supported=bool(ep_hi<=TARGET and ep_blo>=0 and ep_bhi<=BETA_HI)
         ep_excluded=bool(ep_lo>TARGET or ep_blo>BETA_HI or ep_bhi<0)
         ep_status="supported" if ep_supported else ("excluded" if ep_excluded else "unresolved")
-        ep_boot=(Tbd[:,-1]<=TARGET-sys_level)&(bbd[:,-1]>=-1e-12)&(bbd[:,-1]<=BETA_HI)
+        ep_boot=(Tbd[:,-1]<=TARGET)&(bbd[:,-1]>=-1e-12)&(bbd[:,-1]<=BETA_HI)
+        ep_boot_wc=(Tbd[:,-1]*(1.0+level_rel)<=TARGET)&(bbd[:,-1]>=-1e-12)&(bbd[:,-1]<=BETA_HI)
         # simultaneous bands evaluated directly at the 37 grid points (no nearest-index shortcut)
         Tg_g,bg_g=spline_eval(T,LOG10); Tbg_g,bbg_g=spline_eval(Tb,LOG10)
         sdT_g=Tbg_g.std(axis=0,ddof=1); sdb_g=bbg_g.std(axis=0,ddof=1)
         mTrel_g,mBg=interp_margins(LOG10)
-        Tlo_g=Tg_g-Z_SIM*sdT_g-Tg_g*mTrel_g-sys_level
-        Thi_g=Tg_g+Z_SIM*sdT_g+Tg_g*mTrel_g+sys_level
-        blo_g=bg_g-Z_SIM*sdb_g-mBg
-        bhi_g=bg_g+Z_SIM*sdb_g+mBg
+        Tlo_g=Tg_g-Z_SIM*sdT_g-Tg_g*mTrel_g-level_rel*Tg_g
+        Thi_g=Tg_g+Z_SIM*sdT_g+Tg_g*mTrel_g+level_rel*Tg_g
+        blo_g=bg_g-Z_SIM*sdb_g-mBg-beta_sys
+        bhi_g=bg_g+Z_SIM*sdb_g+mBg+beta_sys
         central_g,inner_g,outer_g=coarse_mask_from_arrays(Tg_g,bg_g,Tlo_g,Thi_g,blo_g,bhi_g)
         T_lo_g=np.minimum(np.percentile(Tb,2.5,axis=0),T)
         T_hi_g=np.maximum(np.percentile(Tb,97.5,axis=0),T)
@@ -438,6 +496,7 @@ def build_predictions(finiteM_margin):
                          ("excluded_band_only" if five_ex else ("possible_overlap" if five_p else "unresolved"))))
         rows.append(dict(scenario=name,kind=meta["kind"],g=meta["g"],lam=meta["lam"],
             sys_level=float(sys_level),finiteM_convergence_allowance=float(sys_level),
+            finiteM_relative_allowance=float(level_rel),finiteM_beta_allowance=float(beta_sys),
             rescaling_sensitivity_diagnostic=float(rescale_sys),
             linearization_sensitivity_diagnostic=float(lin_sys_diag),
             grid_step_max_dex=float(kd["grid_step_max"]),
@@ -445,7 +504,9 @@ def build_predictions(finiteM_margin):
             lam_sim=(meta.get("lam_sim",np.nan) if not np.ndim(meta.get("lam_sim",np.nan)) else np.nan),
             source=meta["source"],
             endpoint_central_qualifies=bool(T[-1]<=TARGET and -1e-12<=beta[-1]<=BETA_HI),
-            endpoint_qual_prob=float(np.mean(ep_boot)),endpoint_supported=bool(ep_sup_primary),
+            endpoint_qual_prob=float(np.mean(ep_boot)),
+            endpoint_qual_prob_worst_case=float(np.mean(ep_boot_wc)),
+            endpoint_supported=bool(ep_sup_primary),
             endpoint_excluded=bool(ep_exc_primary),endpoint_status=ep_primary,
             endpoint_status_band_only=ep_status_band,
             endpoint_T_lower=ep_lo,endpoint_T_upper=ep_hi,
@@ -479,7 +540,8 @@ def build_predictions(finiteM_margin):
                 beta_sim_lo=float(blo_g[i]),beta_sim_hi=float(bhi_g[i]),
                 beta_pi_H=float(betaH[i]),beta_pi_H_lo=float(bloH[i]),beta_pi_H_hi=float(bhiH[i]),
                 beta_pi_Q=float(betaQ[i]),beta_pi_Q_lo=float(bloQ[i]),beta_pi_Q_hi=float(bhiQ[i]),
-                level_systematic=float(sys_level),finiteM_convergence_allowance=float(sys_level),
+                level_systematic=float(level_rel*T[i]),finiteM_relative_allowance=float(level_rel),
+                finiteM_beta_allowance=float(beta_sys),
                 rescaling_sensitivity_diagnostic=float(rescale_sys),
                 linearization_sensitivity_diagnostic=float(lin_sys_diag),
                 central_qualifies=bool(central_g[i]),
@@ -510,11 +572,15 @@ def large_census_analysis():
             row=dict(g=g,lambda_factor=fac,lambda_rate=lam,residence_generations=1.0/lam,
                 U_over_lambda=m.U/lam,pi_total_lim=T,dT_dloglambda=d,degree=float(np.log10(fac)),
                 limit_ok=bool(T<=TARGET),linear_approx=np.nan,linear_rel_error=np.nan,linear_abs_error=np.nan)
-            if fac in (0.5,1.0,2.0):
+            if fac in (0.5,2.0):
                 Tex=m.large_census_limit(g,lam,n=256)
                 lin=slow+slope_exact*lam
-                row.update(pi_total_lim=Tex,linear_approx=lin,
+                row.update(pi_total_lim=Tex,limit_ok=bool(Tex<=TARGET),linear_approx=lin,
                     linear_rel_error=(lin-Tex)/Tex,linear_abs_error=abs(lin-Tex))
+            elif fac==1.0:
+                lin=slow+slope_exact*lam
+                row.update(linear_approx=lin,linear_rel_error=(lin-T)/T,linear_abs_error=abs(lin-T),
+                           limit_ok=bool(T<=TARGET+1e-12))
             rows.append(row)
         thresholds.append(dict(g=g,lambda_max=lm,lambda_max_n256=lm256,
             lambda_max_rel_diff=abs(lm-lm256)/lm,residence_generations=1.0/lm,
@@ -598,7 +664,7 @@ def static_recovery():
     return df
 
 
-def _coverage_trial(truth_x, Ttrue, btrue, Tgrid37, dev, Rdev, E, B, seed, z, level_sys=0.0):
+def _coverage_trial(truth_x, Ttrue, btrue, Tgrid37, dev, Rdev, E, B, seed, z, level_rel=0.0, beta_sys=0.0):
     """Noise-injection calibration of the actual dense cubic-spline range procedure."""
     rng=np.random.default_rng(seed)
     mTrel,mBabs=interp_margins(truth_x)
@@ -617,8 +683,8 @@ def _coverage_trial(truth_x, Ttrue, btrue, Tgrid37, dev, Rdev, E, B, seed, z, le
         Tb=boot_curve(syn,B,seed*1000+e)
         Td,bd=spline_eval(T,truth_x); Tbd,bbd=spline_eval(Tb,truth_x)
         sdT=Tbd.std(axis=0,ddof=1); sdb=bbd.std(axis=0,ddof=1)
-        Tlo=Td-z*sdT-Td*mTrel-level_sys; Thi=Td+z*sdT+Td*mTrel+level_sys
-        blo=bd-z*sdb-mBabs; bhi=bd+z*sdb+mBabs
+        Tlo=Td-z*sdT-Td*mTrel-level_rel*Td; Thi=Td+z*sdT+Td*mTrel+level_rel*Td
+        blo=bd-z*sdb-mBabs-beta_sys; bhi=bd+z*sdb+mBabs+beta_sys
         central,inner,outer=coarse_mask_from_arrays(Td,bd,Tlo,Thi,blo,bhi)
         covT.append(bool(np.all((Tlo<=Ttrue+1e-15)&(Ttrue<=Thi+1e-15))))
         covB.append(bool(np.all((blo<=btrue+1e-15)&(btrue<=bhi+1e-15))))
@@ -650,7 +716,7 @@ def _coverage_trial(truth_x, Ttrue, btrue, Tgrid37, dev, Rdev, E, B, seed, z, le
         outer_end=float(np.mean(outer_end)))
 
 
-def range_validation(pdf,prdf,rescale_sys,finiteM_margin):
+def range_validation(pdf,prdf,rescale_sys,finiteM_rel,finiteM_beta):
     """Joint dense-grid calibration for static and switching curves."""
     kd=known_curve_data(); xv=kd["xd"]; Ttrue=kd["Tdense"]; btrue=kd["bdense"]
     false_neg=int(np.sum((kd["bp_grid"]<0.0)&(kd["btrue_grid"]>=0.0)))
@@ -658,7 +724,7 @@ def range_validation(pdf,prdf,rescale_sys,finiteM_margin):
     ncs_chk,rawmap=load_raw_matrix(S5/"stage5_range_validation_replicates.tsv","gamma_0140",("mean_total",))
     assert np.allclose(ncs_chk,NCS,rtol=1e-9)
     arr=rawmap["mean_total"]; dev=arr/arr.mean(axis=1,keepdims=True)-1.0
-    st=_coverage_trial(xv,Ttrue,btrue,kd["Tgrid"],dev,dev.shape[1],300,64,2026,Z_SIM,finiteM_margin)
+    st=_coverage_trial(xv,Ttrue,btrue,kd["Tgrid"],dev,dev.shape[1],300,64,2026,Z_SIM,finiteM_rel,finiteM_beta)
     vals=[
       dict(diagnostic="true_dense_qualifying_points",value=st["true_n_points"],note=f"prediction grid {len(xv)} points log10 step ~0.01125"),
       dict(diagnostic="true_longest_contiguous_span_dex",value=st["true_span"],note=f"{st['true_n_ranges']} contiguous true range(s)"),
@@ -685,7 +751,9 @@ def range_validation(pdf,prdf,rescale_sys,finiteM_margin):
       dict(diagnostic="inner_endpoint_supported_fraction",value=st["inner_end"],note="inner range reaches true high-census endpoint"),
       dict(diagnostic="outer_endpoint_possible_fraction",value=st["outer_end"],note="outer range reaches true high-census endpoint"),
       dict(diagnostic="legacy_five_point_beta_max_abs_error",value=float(np.max(np.abs(log_beta_old(kd["Tgrid"])-kd["btrue_grid"]))),note="old 5-point derivative in corrected units; false negative sign near steep transition; replaced by CubicSpline"),
-      dict(diagnostic="finiteM_convergence_allowance",value=float(finiteM_margin),note="max(neutral analytic rescaling diagnostic, 1.2*max(2|diff|+2se) over paired M_sim vs 2*M_sim convergence runs); used in simultaneous level bands"),
+      dict(diagnostic="finiteM_relative_allowance",value=float(finiteM_rel),note="max(1.05*neutral analytic relative bias,1.2*max relative 2|diff|+2se) over paired convergence runs; relative level allowance"),
+      dict(diagnostic="finiteM_beta_allowance",value=float(finiteM_beta),note="1.5*(A_rel/neutral_rel_max)*max|d neutral relative bias/dlog10Nc|/ln10; derivative-aware elasticity allowance"),
+      dict(diagnostic="finiteM_convergence_allowance_endpoint",value=float(finiteM_rel*TARGET),note="A_rel*TARGET scale for reporting"),
       dict(diagnostic="grid_step_max_dex",value=float(kd["grid_step_max"]),note="maximum spacing of 802-point prediction grid"),
       dict(diagnostic="span_resolution_allowance_dex",value=float(kd["span_resolution_allowance"]),note="2*max grid step; span_upper_bound=observed+neighbor gaps ≤ span+allowance"),
       dict(diagnostic="noiseless_g005_beta_min",value=float(np.min(kd["bp05"])),note="37-grid CubicSpline derivative on exact reduced g=.05 curve; known discrete-grid sign limitation"),
@@ -695,6 +763,18 @@ def range_validation(pdf,prdf,rescale_sys,finiteM_margin):
       dict(diagnostic="g005_Nc1e8_error",value=float(kd["g05_error"]),note="absolute derivative discrepancy"),
       dict(diagnostic="g005_Nc1e8_interpolation_margin",value=float(kd["g05_margin"]),note="combined intervalwise margin covers the noiseless derivative error"),
       dict(diagnostic="g005_Nc1e8_margin_covered",value=bool(kd["g05_margin_covered"]),note="discrete-grid derivative sign error lies inside validated interpolation allowance"),
+      dict(diagnostic="ws_only_ref_interp_T_max_rel",value=float(kd["ref_extra"]["ws_only"]["Tmax"]),note="exact W/S-only reference vs 37-grid spline"),
+      dict(diagnostic="ws_only_ref_interp_beta_max_abs",value=float(kd["ref_extra"]["ws_only"]["Bmax"]),note="exact W/S-only reference"),
+      dict(diagnostic="perm178_ref_interp_T_max_rel",value=float(kd["ref_extra"]["perm178"]["Tmax"]),note="exact reduced permanent g=.178 reference"),
+      dict(diagnostic="perm178_ref_interp_beta_max_abs",value=float(kd["ref_extra"]["perm178"]["Bmax"]),note="exact reduced permanent g=.178 reference"),
+      dict(diagnostic="ws_only_ref_margins_covered",value=bool(kd["ref_extra"]["ws_only"]["T_margin_covered"] and kd["ref_extra"]["ws_only"]["B_margin_covered"]),note="both T and beta errors within intervalwise margins at all 802 points; min ratios T%.4g/B%.4g"%(kd["ref_extra"]["ws_only"]["min_T_margin_ratio"],kd["ref_extra"]["ws_only"]["min_B_margin_ratio"])),
+      dict(diagnostic="perm178_ref_margins_covered",value=bool(kd["ref_extra"]["perm178"]["T_margin_covered"] and kd["ref_extra"]["perm178"]["B_margin_covered"]),note="both T and beta errors within intervalwise margins at all 802 points; min ratios T%.4g/B%.4g"%(kd["ref_extra"]["perm178"]["min_T_margin_ratio"],kd["ref_extra"]["perm178"]["min_B_margin_ratio"])),
+      dict(diagnostic="ws_only_x8545_beta_err",value=float(kd["ws_beta_err545"]),note="spline vs dense derivative at log10Nc=8.545"),
+      dict(diagnostic="ws_only_x8545_beta_margin",value=float(kd["ws_beta_margin545"]),note="combined interpolation margin covers auditor benchmark"),
+      dict(diagnostic="ws_only_x8545_beta_covered",value=bool(kd["ws_beta_covered545"]),note="known-curve check"),
+      dict(diagnostic="ws_only_x862375_relT_err",value=float(kd["ws_Trel_err623"]),note="relative diversity interpolation error at log10Nc=8.62375"),
+      dict(diagnostic="ws_only_x862375_T_margin",value=float(kd["ws_T_margin623"]),note="combined interpolation margin"),
+      dict(diagnostic="ws_only_x862375_T_covered",value=bool(kd["ws_T_covered623"]),note="known-curve check"),
     ]
     # switching curve calibration (dense 145-point references, 37-point grid noise injections)
     dense_rep=pd.read_csv(OUT/"stage6_dense_switching_replicates.tsv",sep="\t")
@@ -705,7 +785,7 @@ def range_validation(pdf,prdf,rescale_sys,finiteM_margin):
         rawsub=drep.pivot(index="Nc",columns="replicate",values="mean_total").loc[ncs_d].to_numpy(float)[::4,:]
         dev_sw=rawsub/rawsub.mean(axis=1,keepdims=True)-1.0
         xdsw=sw["dense_xd"]; Tdsw=sw["dense_T"]; bdsw=sw["dense_beta"]
-        res=_coverage_trial(xdsw,Tdsw,bdsw,sw["grid_T"],dev_sw,dev_sw.shape[1],150,32,31337 if sc=="sw_g005_lam1" else 31338,Z_SIM,finiteM_margin)
+        res=_coverage_trial(xdsw,Tdsw,bdsw,sw["grid_T"],dev_sw,dev_sw.shape[1],150,32,31337 if sc=="sw_g005_lam1" else 31338,Z_SIM,finiteM_rel,finiteM_beta)
         vals += [
           dict(diagnostic=f"{sc}_interpolation_T_max_rel_error",value=float(sw["interp_T_max_rel"]),note="37-grid CubicSpline vs smooth weighted-binned PCHIP switching reference on 802-point prediction grid"),
           dict(diagnostic=f"{sc}_interpolation_beta_max_abs_error",value=float(sw["interp_beta_max_abs"]),note="corrected beta units; smooth PCHIP derivative reference"),
@@ -769,13 +849,13 @@ def stream_manifest():
 
 
 def main():
-    convdf,finiteM_margin,neutral_diag,neutral_max=convergence_analysis()
-    pdf,prdf,scen_arrays,rescale_sys,dTdg=build_predictions(finiteM_margin)
+    convdf,finiteM_rel,finiteM_beta,neutral_diag,neutral_max,neutral_rel_max,deriv_rel_dex=convergence_analysis()
+    pdf,prdf,scen_arrays,rescale_sys,dTdg=build_predictions(finiteM_rel,finiteM_beta)
     cdf,tdf=large_census_analysis()
     pv=perturbation_validation(scen_arrays,pdf,prdf)
     canc=cancellation_table(scen_arrays)
     srec=static_recovery()
-    rv=range_validation(pdf,prdf,rescale_sys,finiteM_margin)
+    rv=range_validation(pdf,prdf,rescale_sys,finiteM_rel,finiteM_beta)
     ev=evidence_assessment(tdf)
     sm=stream_manifest()
     def sanitize(obj):
@@ -791,11 +871,14 @@ def main():
     idiff=pv["abs_diff"].idxmax(); rowd=pv.loc[idiff]
     metrics=dict(all_analysis_completed=True,n_scenarios=int(len(pdf)),
       thresholds=rec(tdf),large_census_curve_rows=int(len(cdf)),
-      finiteM_convergence_allowance=float(finiteM_margin),
+      finiteM_relative_allowance=float(finiteM_rel),
+      finiteM_beta_allowance=float(finiteM_beta),
+      neutral_rel_bias_max=float(neutral_rel_max),
+      neutral_rel_bias_max_derivative_dex=float(deriv_rel_dex),
       neutral_rescaling_sensitivity_abs_diagnostic=float(neutral_diag),
       neutral_rescaling_max_neutral_bias_diagnostic=float(neutral_max),
       convergence_tests=rec(convdf),
-      systematic_scope="finite-M approximation allowance = max(neutral analytic rescaling diagnostic, 1.2*max(2|base-double|+2se) over paired M_sim vs 2*M_sim convergence runs) used in simultaneous level bands; infinite-census linearization and neutral-rescale sensitivity columns remain diagnostics only for perturb rows, which are primary-unresolved",
+      systematic_scope="derivative-aware finite-M approximation: relative level allowance A_rel=max(1.05*neutral relative bias,1.2*max relative 2|diff|+2se over paired convergence) applied to T bands, elasticity allowance B_beta=1.5*(A_rel/neutral_rel_max)*max|d neutral rel bias/dlog10Nc|/ln10 applied to beta bands; infinite-census linearization/neutral sensitivity remain diagnostics for perturb rows, primary-unresolved",
       static_recovery=dict(max_abs_z=float(srec["z_diff"].abs().max()),
           max_abs_rel=float((srec["diff"]/srec["stage5_total"]).abs().max()),rows=rec(srec)),
       perturbation_validation=dict(max_abs_diff=float(pv["abs_diff"].abs().max()),

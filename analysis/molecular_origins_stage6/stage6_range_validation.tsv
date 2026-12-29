@@ -24,7 +24,9 @@ central_mean_n_ranges	8.273333333333333	number of contiguous central ranges
 inner_endpoint_supported_fraction	0.0	inner range reaches true high-census endpoint
 outer_endpoint_possible_fraction	1.0	outer range reaches true high-census endpoint
 legacy_five_point_beta_max_abs_error	0.01072669905025414	old 5-point derivative in corrected units; false negative sign near steep transition; replaced by CubicSpline
-finiteM_convergence_allowance	0.0005179742821645985	max(neutral analytic rescaling diagnostic, 1.2*max(2|diff|+2se) over paired M_sim vs 2*M_sim convergence runs); used in simultaneous level bands
+finiteM_relative_allowance	0.03538510031703546	max(1.05*neutral analytic relative bias,1.2*max relative 2|diff|+2se) over paired convergence runs; relative level allowance
+finiteM_beta_allowance	0.0508236373923525	1.5*(A_rel/neutral_rel_max)*max|d neutral relative bias/dlog10Nc|/ln10; derivative-aware elasticity allowance
+finiteM_convergence_allowance_endpoint	0.0005813771982088927	A_rel*TARGET scale for reporting
 grid_step_max_dex	0.011250000000000426	maximum spacing of 802-point prediction grid
 span_resolution_allowance_dex	0.022500000000000853	2*max grid step; span_upper_bound=observed+neighbor gaps ≤ span+allowance
 noiseless_g005_beta_min	-0.0006897825330344659	37-grid CubicSpline derivative on exact reduced g=.05 curve; known discrete-grid sign limitation
@@ -34,25 +36,37 @@ g005_Nc1e8_true_beta	9.849462578870315e-05	continuous central-difference derivat
 g005_Nc1e8_error	0.000106692660515357	absolute derivative discrepancy
 g005_Nc1e8_interpolation_margin	0.010695019154802176	combined intervalwise margin covers the noiseless derivative error
 g005_Nc1e8_margin_covered	True	discrete-grid derivative sign error lies inside validated interpolation allowance
+ws_only_ref_interp_T_max_rel	0.004604667366065488	exact W/S-only reference vs 37-grid spline
+ws_only_ref_interp_beta_max_abs	0.06018818086735145	exact W/S-only reference
+perm178_ref_interp_T_max_rel	0.004602161078602337	exact reduced permanent g=.178 reference
+perm178_ref_interp_beta_max_abs	0.06015497448195628	exact reduced permanent g=.178 reference
+ws_only_ref_margins_covered	True	both T and beta errors within intervalwise margins at all 802 points; min ratios T1.15/B1.15
+perm178_ref_margins_covered	True	both T and beta errors within intervalwise margins at all 802 points; min ratios T1.15/B1.15
+ws_only_x8545_beta_err	0.0007083267107390601	spline vs dense derivative at log10Nc=8.545
+ws_only_x8545_beta_margin	0.000814575717349919	combined interpolation margin covers auditor benchmark
+ws_only_x8545_beta_covered	True	known-curve check
+ws_only_x862375_relT_err	0.00013235086666937702	relative diversity interpolation error at log10Nc=8.62375
+ws_only_x862375_T_margin	0.00015220349666978316	combined interpolation margin
+ws_only_x862375_T_covered	True	known-curve check
 sw_g005_lam1_interpolation_T_max_rel_error	0.004285136029185237	37-grid CubicSpline vs smooth weighted-binned PCHIP switching reference on 802-point prediction grid
 sw_g005_lam1_interpolation_beta_max_abs_error	0.056758299326785666	corrected beta units; smooth PCHIP derivative reference
-sw_g005_lam1_simultaneous_joint_dense_coverage_all	0.98	JOINT T and beta dense coverage on switching reference over full 802-point prediction grid; E=150 B=32
-sw_g005_lam1_simultaneous_joint_dense_coverage_five_decade	0.9933333333333333	JOINT T and beta dense coverage over Nc=1e8-1e13 on switching reference
+sw_g005_lam1_simultaneous_joint_dense_coverage_all	1.0	JOINT T and beta dense coverage on switching reference over full 802-point prediction grid; E=150 B=32
+sw_g005_lam1_simultaneous_joint_dense_coverage_five_decade	1.0	JOINT T and beta dense coverage over Nc=1e8-1e13 on switching reference
 sw_g005_lam1_simultaneous_T_dense_coverage_five_decade	1.0	marginal T coverage over five decades
-sw_g005_lam1_simultaneous_beta_dense_coverage_five_decade	0.9933333333333333	marginal beta coverage over five decades
+sw_g005_lam1_simultaneous_beta_dense_coverage_five_decade	1.0	marginal beta coverage over five decades
 sw_g005_lam1_simultaneous_T_dense_coverage_all	1.0	marginal T dense coverage
-sw_g005_lam1_simultaneous_beta_dense_coverage_all	0.98	marginal beta dense coverage
+sw_g005_lam1_simultaneous_beta_dense_coverage_all	1.0	marginal beta dense coverage
 sw_g005_lam1_inner_no_false_positive_fraction	1.0	inner subset of true dense set
 sw_g005_lam1_outer_contains_true_fraction	1.0	outer contains true dense set
 sw_g005_lam1_central_longest_span_rmse_dex	4.2717239091788235	actual contiguous central span RMSE
 sw_g0178_lam1_interpolation_T_max_rel_error	0.004146217366326573	37-grid CubicSpline vs smooth weighted-binned PCHIP switching reference on 802-point prediction grid
 sw_g0178_lam1_interpolation_beta_max_abs_error	0.05507537867733858	corrected beta units; smooth PCHIP derivative reference
-sw_g0178_lam1_simultaneous_joint_dense_coverage_all	0.9933333333333333	JOINT T and beta dense coverage on switching reference over full 802-point prediction grid; E=150 B=32
-sw_g0178_lam1_simultaneous_joint_dense_coverage_five_decade	0.9933333333333333	JOINT T and beta dense coverage over Nc=1e8-1e13 on switching reference
+sw_g0178_lam1_simultaneous_joint_dense_coverage_all	1.0	JOINT T and beta dense coverage on switching reference over full 802-point prediction grid; E=150 B=32
+sw_g0178_lam1_simultaneous_joint_dense_coverage_five_decade	1.0	JOINT T and beta dense coverage over Nc=1e8-1e13 on switching reference
 sw_g0178_lam1_simultaneous_T_dense_coverage_five_decade	1.0	marginal T coverage over five decades
-sw_g0178_lam1_simultaneous_beta_dense_coverage_five_decade	0.9933333333333333	marginal beta coverage over five decades
+sw_g0178_lam1_simultaneous_beta_dense_coverage_five_decade	1.0	marginal beta coverage over five decades
 sw_g0178_lam1_simultaneous_T_dense_coverage_all	1.0	marginal T dense coverage
-sw_g0178_lam1_simultaneous_beta_dense_coverage_all	0.9933333333333333	marginal beta dense coverage
+sw_g0178_lam1_simultaneous_beta_dense_coverage_all	1.0	marginal beta dense coverage
 sw_g0178_lam1_inner_no_false_positive_fraction	1.0	inner subset of true dense set
 sw_g0178_lam1_outer_contains_true_fraction	1.0	outer contains true dense set
 sw_g0178_lam1_central_longest_span_rmse_dex	3.3111639145095184	actual contiguous central span RMSE
