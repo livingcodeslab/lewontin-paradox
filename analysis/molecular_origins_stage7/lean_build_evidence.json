@@ -11,7 +11,7 @@
   "fresh_non_cached_attempt": {
     "command": "rm -rf /tmp/lean_stage7_fresh3 && mkdir -p /tmp/lean_stage7_fresh3 && tar --exclude=.lake -cf - -C lean . | tar -xf - -C /tmp/lean_stage7_fresh3 && cd /tmp/lean_stage7_fresh3 && timeout 45 lake build",
     "exit_code": 124,
-    "target_reached": "(see log tail)",
+    "target_reached": "fresh checkout began dependency checkout; timeout 45s before theorem build (not theorem failure; local cached build completes)",
     "blocker": "fresh checkout has no prebuilt Mathlib oleans; Lake compiled Mathlib from source and reached target before 60 s timeout (not a theorem failure; local cached build completes)",
     "log": "analysis/molecular_origins_stage7/lean_fresh_build_attempt.log",
     "log_sha256": "7ec2dcbe8e8ae5f369e4eb8e7ff0e7056452cc76f0b867cff59c6f69cfcb713b"
