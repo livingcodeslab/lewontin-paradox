@@ -2,6 +2,7 @@ import numpy as np, math, time
 import mpmath as mp
 from scipy.special import betaincinv, betainc, gammaincinv, gammainc, gammaln
 import importlib.util as _ilu, os as _os
+import os
 _sp=_ilu.spec_from_file_location('s6fullval', _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),'molecular_origins_stage6','model.py'))
 m=_ilu.module_from_spec(_sp); _sp.loader.exec_module(m)
 
@@ -17,7 +18,7 @@ def solve2d(Nc,g,lam,pN=8,vN=60,dps=40):
         prob=1.0-x
         if prob<=0: y=0.0
         else: y=float(gammaincinv(betap,prob))
-        p=1.0-if0 if False else 1.0-y/c_p
+        p=1.0-y/c_p
         if p<0: p=0.0
         # log f_gamma(y)
         if y<=0:
@@ -207,9 +208,6 @@ def solve2d(Nc,g,lam,pN=8,vN=60,dps=40):
                 Ew+=mass*w0; Ew2+=mass*w0*w0; Ev+=mass*pv*pv*vc*(1-vc)
     H=2*(Ew-Ew2)
     return dict(H=float(H),Ew=float(Ew),Ew2=float(Ew2),EQ=float(2*Ev),T=float(H+2*Ev),pN=pN,vN=vN)
-if __name__=='__main__':
-    t=time.time(); print(solve2d(1e8,.05,.5*m.lambda_max(.05),pN=6,vN=40,dps=35)); print('time',time.time()-t)
-
 
 def validate_points():
     import numpy as np, json
@@ -223,14 +221,21 @@ def validate_points():
             r=solve2d(Nc,.05,lam,pN=8,vN=vN,dps=36)
             vals[vN]=r["EQ"]
         V=np.array([60,80,100],float);Y=np.array([vals[60],vals[80],vals[100]])
-        def f(N,c,a,q): return c+a*N**(-q)
-        popt,_=curve_fit(f,V,Y,p0=[Y[-1],Y[0]-Y[-1],2.0],maxfev=200000)
+        from scipy.optimize import minimize_scalar
+        def sse(q):
+            X=np.column_stack([np.ones_like(V), V**(-q)])
+            coef=np.linalg.lstsq(X, Y, rcond=None)[0]
+            r=X@coef-Y
+            return float(np.dot(r, r)), coef
+        res=minimize_scalar(lambda q: sse(q)[0], bounds=(0.2,5.0),
+                            method="bounded", options={"xatol":1e-12})
+        _, coef = sse(float(res.x))
         cond=s7.conditional_slice(Nc,.05,lam)
         row=dict(Nc=float(Nc),lambda_rate=float(lam),pN=8,vN60=float(vals[60]),
                  vN80=float(vals[80]),vN100=float(vals[100]),
-                 full_joint_extrap_EQ=float(popt[0]),v_extrap_q=float(popt[2]),
+                 full_joint_extrap_EQ=float(coef[0]),v_extrap_q=float(res.x),
                  conditional_slice_QS=float(cond["QS"]),
-                 conditional_minus_full=float(cond["QS"]-popt[0]))
+                 conditional_minus_full=float(cond["QS"]-coef[0]))
         out.append(row)
     return out
 

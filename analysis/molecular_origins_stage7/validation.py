@@ -59,8 +59,10 @@ def main():
         vals = []
         for lam in (1e-5, 1e-4, 1e-3, 1e-2):
             vals.append(float(m.s6.large_census_limit(g, lam, n=512) - fast))
+        assert all(vals[i+1] > vals[i] for i in range(len(vals)-1)), vals
+        assert all(abs(vals[i+1]) < abs(vals[i]) for i in range(len(vals)-1)), vals
         rows.append(dict(check="fast_switching_limit_monotone", scenario=f"g{g}",
-                         value=json.dumps(vals), reference=fast, error=abs(vals[-1] - vals[-2])))
+                         value=json.dumps(vals), reference=fast, error=abs(vals[-1] - fast)))
     # reduced p=1 Jacobi reference vs independent finite-volume stationary solve
     g = 0.05; root = m.lambda_roots(g)["central"]; lam = 0.5 * root
     for Nc in (1e9,):
@@ -96,7 +98,8 @@ def main():
                exact_chain_max_abs_sign_mean=max(abs(json.loads(x)["sign_mean"]) for x in vdf[vdf.check == "exact_small_population_chain"]["value"]),
                reduced_p1_max_abs_error=float(vdf[vdf.check == "reduced_p1_jacobi_vs_fv"]["error"].abs().max()),
                full_joint_max_abs_diff=max_diff,
-               full_joint_envelope=3.0e-6)
+               full_joint_envelope=3.0e-6,
+               fast_switching_monotone_check=True)
     assert out["exact_chain_max_abs_sign_mean"] < 1e-8
     assert out["exact_chain_min_switch_static"] > 0.002
     assert out["reduced_p1_max_abs_error"] < 5e-7

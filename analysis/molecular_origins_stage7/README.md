@@ -34,9 +34,10 @@ nucleotide switching copying model.  No random simulations are used.
   high census because the coupling-slope budget crosses beta=0; switching
   full-root scenarios are excluded by controlled beta>0.1 at low census;
   W/S-only is excluded by T≫0.01643.
-* Exact permanent/small-population/p=1/static/fast validations and full-joint
-  envelope are recorded in `stage7_validation.tsv` and
-  `stage7_validation_summary.json`.
+* Exact permanent/small-population (M=4 semantics-level inflated-rate)/p=1/static/fast
+  validations and the full-joint envelope (measured at sw_g0.05_half Nc=1e8,1e9;
+  transferred to other switching scenarios as an explicit assumption) are recorded
+  in `stage7_validation.tsv` and `stage7_validation_summary.json`.
 
 ## Reproduce
 

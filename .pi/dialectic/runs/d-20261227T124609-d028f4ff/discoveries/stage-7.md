@@ -14,6 +14,8 @@
   - switching g=.178 full-root: **excluded**, supported span `[8.1825,10.7]`, controlled violation `[8.0,8.18125]`; high endpoint unresolved.
   - W/S-only: **excluded** on `[8.0,13.0]` (`T` up to `.501054`, `beta` up to `.856`).
 - Stage 6 labels were all `possible_overlap` for the switching/permanent rows (and `excluded_band_only` for W/S-only); Stage 7 changes are `possible_overlap→supported` (three permanent controls), `possible_overlap→unresolved` (two half-root switching), `possible_overlap→excluded` (two full-root switching), and `excluded_band_only→excluded` (W/S-only). Stage 6 quadratic/cubic simulation-bias allowances are not used.
+- Exact M=4 chain validation is semantics-level at inflated rates mu=.05,u=.5 (not the calibrated regime). Low-Nc spectral rows report trunc=0 by construction; order convergence N=64..200 and the FV cross-check 1.57e-7 justify this and are subsumed by the 3e-6 coupling envelope.
+- The 3e-6 coupling envelope and 1e-6/dex slope budget are validated at sw_g0.05_half Nc=1e8,1e9; transfer across g and lambda is an explicit assumption and enters the unresolved-precision ledger.
 - Lean `Stage7StationarySensitivity.lean` locally builds (2127 jobs; cached Mathlib) with convex p-mixture, stationary linear response, positive central sensitivity, additive error envelope and simultaneous point-band lemmas; fresh non-cached attempt timed out at 120 s at target 985/2135 (documented, non-blocking).
 
 ## Surprises

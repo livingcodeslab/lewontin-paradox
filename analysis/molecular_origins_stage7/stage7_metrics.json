@@ -13,6 +13,6 @@
   },
   "exact_chain_min_switch_static": 0.004083873076170641,
   "reduced_p1_max_abs_error": 1.574057829287212e-07,
-  "full_joint_max_abs_diff": 2.1963076632e-06,
+  "full_joint_max_abs_diff": 2.1963093299e-06,
   "max_abs_Tminuslimit_at_1e8": 0.444301694663
 }

@@ -27,7 +27,7 @@ their quadrature uncertainty propagated:
 
 The root uncertainty half-range is the difference between n=128 and n=512
 extremes divided by two; it is propagated through
-`|dT/dlog lambda| * relative half-range` (at most ~1e-9 in T near the cap).
+`|dT/dlog lambda| * relative half-range` (at most 4.21e-9 in T for sw_g0.178_full).
 
 ## Reduced stationary generator and autonomous W/S coordinate
 
@@ -125,14 +125,23 @@ All quantities are tabulated per row in `stage7_stationary.tsv` and summarized
 in `stage7_design.json`:
 
 * **Truncation**: maximum residual and fit spread of the five-grid
-  extrapolation (floor 2e-8 in Q); reported per row as `trunc_err`.
+  extrapolation (floor 2e-8 in Q); reported per row as `trunc_err`. For
+  Nc≤10^9.5 switching rows the converged N=160 Jacobi spectral solve reports
+  zero truncation by construction; order convergence N=64/96/128/160/200 and
+  the independent FV cross-check (difference 1.57e-7, subsumed by the 3e-6
+  coupling envelope on switching rows) justify this, while exact permanent and
+  W/S-only controls use exact/closed-form stationary distributions.
 * **p-marginal quadrature**: n=4 versus n=12 agreement <1e-16 at low Nc and
   exact H; floor 1e-9.
 * **Root uncertainty**: propagated n=128–512 half-range through the limiting
   dT/d log lambda slope; max ~1e-9.
 * **Conditional-slice coupling approximation**: constant 3.0e-6 in T and
   1.0e-6/dex in sensitivity for switching scenarios only, validated by the
-  2D full-joint calculation.
+  2D full-joint calculation at sw_g0.05_half Nc=1e8,1e9. Transfer of this
+  constant envelope across g and lambda is an explicit assumption, not an
+  independent per-scenario 2D measurement; controlled sign/classification
+  conclusions have margins ≫ envelope, but this transfer belongs in the
+  unresolved-precision ledger.
 * **Interpolation**: 3e-8 in T (1e-8 exact controls), with sensitivity
   interpolation and step-size differences charged separately per row.
 
@@ -147,8 +156,10 @@ stationary solves and exact chains, so stream-disjointness is vacuous here.
   <6e-12 for g=.05/.178;
 * reduced p=1 switching reference versus independent finite-volume solve at
   Nc=1e9: |difference|=1.57e-7 (truncation 7.5e-8);
-* exact small-population four-allele chain at M=4 for three switching cases:
-  sign mean <4e-16, minimum switching-minus-static difference 0.00408;
+* exact small-population four-allele chain at M=4 for three switching cases
+  (semantics-level check using inflated rates mu=.05,u=.5, not the calibrated
+  parameter regime): sign mean <4e-16, minimum switching-minus-static
+  difference 0.00408;
 * fast-switching monotone approach to the W/S-only limit 0.5010942339
   (lambda=1e-5 to 1e-2);
 * full-joint 2D validation discrepancy ≤2.196e-6 (envelope 3e-6).
@@ -205,9 +216,9 @@ left explicitly unresolved.
 
 * To resolve the high-census finite-M correction sign for switching scenarios
   requires reducing the full-joint coupling envelope from 3e-6 to below the
-  observed ~1e-8–1e-7 correction (about a factor 30–300 improvement), e.g. by
-  solving the full joint (p,v) stationary problem at all grid points with
-  converged p/v discretizations rather than only at two validation points.
+  observed ~1e-8–1e-7 correction (about a factor 30–300 improvement), and
+  replacing the g/lambda-transfer assumption by converged full 2D (p,v)
+  stationary solves at all grid points rather than only two validation points.
 * To resolve the high-census sensitivity `beta` sign (currently lower bounds
   −3.9e-5 to −6.5e-5) requires reducing the coupling-slope budget from
   1e-6/dex to below ~1e-8/dex.
@@ -226,8 +237,8 @@ left explicitly unresolved.
 finite p-mixture convexity lemma, scalar stationary linear-response identity,
 positive central-difference elasticity sign, additive error-envelope bounds,
 and the pointwise simultaneous plateau interval lemma. Local cached-Mathlib
-build succeeds (`lake build LewontinParadox.Stage7StationarySensitivity`, 979
-jobs); a fresh non-cached build attempt is documented in
+build succeeds (full `lake build`, 2127 jobs; the Stage7 target itself is 979
+incremental jobs); a fresh non-cached build attempt is documented in
 `lean_fresh_build_attempt.log`. Scope is algebraic/convexity/interval
 arithmetic, not PDE convergence or empirical error estimation.
 

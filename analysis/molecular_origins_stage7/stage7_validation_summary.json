@@ -4,6 +4,7 @@
   "exact_chain_min_switch_static": 0.004083873076170641,
   "exact_chain_max_abs_sign_mean": 3.885780586188048e-16,
   "reduced_p1_max_abs_error": 1.574057829287212e-07,
-  "full_joint_max_abs_diff": 2.1963076632e-06,
-  "full_joint_envelope": 3e-06
+  "full_joint_max_abs_diff": 2.1963093299e-06,
+  "full_joint_envelope": 3e-06,
+  "fast_switching_monotone_check": true
 }
