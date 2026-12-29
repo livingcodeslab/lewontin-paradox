@@ -134,21 +134,38 @@ def main():
     assert float(power["required_site_generations_95_zero_switch"].max()) > 1e10
     assert float(power["required_site_generations_95_zero_switch"].min()) > 1.1e8
     p1pow = pd.read_csv(os.path.join(OUT, "stage1_p1_power.tsv"), sep="\t")
-    p1map = dict(zip(p1pow.n_balanced, p1pow.one_sided_95_upper_b))
+    p1map = dict(zip(p1pow.n_balanced, p1pow.one_sided_95_upper_b_at_balance))
     assert abs(p1map[30] - 0.16110733839) < 1e-9
     assert abs(p1map[300] - 0.0489912452912) < 1e-10
     assert p1map[3778] <= float(cm["g_static_cap_baseline"])
     assert "pilot" in p1.sampling_matching_rule.lower() and "3778" in p1.sampling_matching_rule
-    p2_inv = pd.read_csv(os.path.join(OUT, "stage1_p2_inversion_validation.tsv"), sep="\t")
+    assert "not an adequately powered design" in p1.sampling_matching_rule
+    assert "1.30%" in p1.decision_threshold and "11738" in p1.decision_threshold
+    p1pow_map = p1pow.set_index("n_balanced")
+    assert abs(float(p1pow_map.loc[3778,"power_at_true_b_zero"]) - 0.012980169) < 1e-6
+    assert float(p1pow_map.loc[11738,"power_at_true_b_zero"]) >= 0.8
+    assert int(p1pow_map.loc[11738,"max_abs_imbalance_accepted"]) == 69
+    assert float(p1pow_map.loc[14858,"power_at_true_b_zero"]) >= 0.9
+    p2_inv = pd.read_csv(os.path.join(OUT, "stage1_p2_static_monotonicity.tsv"), sep="\t")
     assert float(p2_inv.rel_error.max()) < 1e-10
+    assert set(p2_inv.check_scope.unique()) == {"structural_monotonicity_only_not_joint_inference_validation"}
     p4 = pred.set_index("id").loc["P4_within_class_parameter_threshold"]
     assert "1.15e8" in p4.sampling_matching_rule and "1.54e10" in p4.sampling_matching_rule
     assert "3.0e-4" in p4.sampling_matching_rule
     assert "EXCEEDS lambda_max" in p4.decision_threshold
     assert "supports switching compatibility, not exclusion" in p4.decision_threshold
+    assert "excludes compatibility with the proposed low-plateau mechanism" in p4.decision_threshold
+    assert "excludes excessive switching" not in p4.decision_threshold
+    p4q = plan_q.loc["P4_persistence_exposure", "note"]
+    assert "excludes compatibility with the proposed low-plateau mechanism" in p4q
+    assert "excludes excessive switching" not in p4q
     p2 = pred.set_index("id").loc["P2_copying_vs_mutation_asymmetry"]
     assert "joint profile likelihood" in p2.operational_estimand.lower() or "joint likelihood profile" in p2.operational_estimand.lower()
     assert "no slope-to-transmission ratio conversion" in p2.decision_threshold.lower()
+    assert "TWO SEPARATE mutation-only nulls" in p2.operational_estimand
+    assert "null A" in p2.decision_threshold and "null B" in p2.decision_threshold
+    assert "not joint-inference validation" in p2.decision_threshold
+    assert "not joint-inference validation" in p2.uncertainty_procedure
     assert "g_eq" not in p2.operational_estimand and "beta_model" not in p2.decision_threshold
     p5 = pred.set_index("id").loc["P5_gc_conserving_component"]
     assert "0.0005" in p5.decision_threshold and "0.003448" in p5.decision_threshold
@@ -185,7 +202,10 @@ def main():
         p1_n300_upper_b=float(p1map[300]),
         p1_required_balanced_n=3778,
         p1_required_balanced_upper_b=float(p1map[3778]),
-        p2_inversion_max_rel_error=float(p2_inv.rel_error.max()),
+        p1_power_at_true_zero_b_3778=float(p1pow_map.loc[3778,"power_at_true_b_zero"]),
+        p1_power80_n=int(p1pow_map.index[p1pow_map.power_at_true_b_zero.ge(0.8)][0]),
+        p1_power90_n=int(p1pow_map.index[p1pow_map.power_at_true_b_zero.ge(0.9)][0]),
+        p2_static_monotonicity_max_rel_error=float(p2_inv.rel_error.max()),
         p4_min_required_exposures=float(power["required_site_generations_95_zero_switch"].min()),
         p4_max_required_exposures=float(power["required_site_generations_95_zero_switch"].max()),
         p5_threshold=float(cm["p5_deficit_threshold"]),

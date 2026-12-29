@@ -40,3 +40,14 @@ defects, verifying P2 matched joint-likelihood/profile inversion, P1 exact
 Clopper-Pearson pilot/informative power (n=30 0.1611, n=300 0.0490, n=3778
 0.0135093), and P4 directional decision grammar. Clean evidence timing will
 be regenerated post-review. Raw response is `adversarial_review_round4_raw.md`.
+
+## Round 5 (fourth post-audit correction)
+
+Reviewer `lunaroute/glm-5.3` reviewed the corrected workspace on
+2026-12-29T14:07:37Z–14:08:52Z and returned **APPROVE** with no blocking
+defects, verifying separate P2 mutation-only nulls (symmetric eta=0 p=0.5;
+matched-p eta=0.997809 T=0.5011>cap) and structural-only static monotonicity
+check, P1 minimum-precision vs power distinction (n=3778 power 1.30%; 50/80/90%
+designs n=7430/11738/14858 with halfwidths 29/69/100), and harmonized P4
+directional rules across all surfaces. Raw response is
+`adversarial_review_round5_raw.md`.

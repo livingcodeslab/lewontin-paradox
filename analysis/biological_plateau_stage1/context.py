@@ -4,7 +4,7 @@ from __future__ import annotations
 import os, json, hashlib, math, sys
 import numpy as np, pandas as pd
 from scipy.optimize import brentq
-from scipy.stats import beta as beta_dist
+from scipy.stats import beta as beta_dist, binom as binom_dist
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path: sys.path.insert(0, HERE)
 from model import GeneralModel, TARGET as MODEL_TARGET
@@ -69,28 +69,57 @@ def main():
     def pico(m, g):
         p = m.pstar; v = m._static_v(g)
         return 0.5*(1-p)**2 + 2*p*p*v*(1-v)
-    # P1 balanced exact one-sided binomial upper bound (Clopper-Pearson)
-    p1_power_rows = []
-    for n_bal in (30, 300, 3778):
-        xg = n_bal // 2; xc = n_bal - xg
-        pu = float(beta_dist.ppf(0.95, xg + 1, xc))
-        p1_power_rows.append(dict(n_balanced=n_bal, n_G=xg, n_C=xc,
-                                  one_sided_95_upper_b=pu - 0.5,
-                                  threshold_b=g_cap,
-                                  can_exclude_threshold=bool((pu - 0.5) <= g_cap)))
+    # P1 balanced exact one-sided binomial upper bound and power under true b=0
+    def p1_abs_upper(x, n):
+        pu = float(beta_dist.ppf(0.95, x + 1, n - x)) - 0.5
+        pl = 0.5 - float(beta_dist.ppf(0.05, x, n - x + 1))
+        return max(pu, pl)
+    def p1_design(n):
+        c = n // 2
+        if p1_abs_upper(c, n) > g_cap:
+            return 0.0, -1, p1_abs_upper(c, n)
+        lo, hi = 0, n // 2
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if p1_abs_upper(c + mid, n) <= g_cap: lo = mid
+            else: hi = mid - 1
+        m = lo
+        pw = float(binom_dist.cdf(c + m, n, 0.5) - binom_dist.cdf(c - m - 1, n, 0.5))
+        return pw, m, p1_abs_upper(c, n)
+    def p1_find_n(target):
+        for n_bal in range(100, 30000, 2):
+            pw, m, b0 = p1_design(n_bal)
+            if pw >= target:
+                return n_bal, m, pw, b0
+        raise RuntimeError("no P1 power sample size found")
+    p1_n_50, p1_m_50, p1_pw_50, _ = p1_find_n(0.5)
+    p1_n_80, p1_m_80, p1_pw_80, _ = p1_find_n(0.8)
+    p1_n_90, p1_m_90, p1_pw_90, _ = p1_find_n(0.9)
+    # minimum feasible balanced count conditional on exact 1,889/1,889 balance
     p1_n_required = None; p1_b_required = None
     for n_bal in range(2, 10000, 2):
-        xg = n_bal // 2; xc = n_bal - xg
-        bup = float(beta_dist.ppf(0.95, xg + 1, xc)) - 0.5
+        bup = p1_abs_upper(n_bal // 2, n_bal)
         if bup <= g_cap:
             p1_n_required = n_bal; p1_b_required = bup; break
-    p1_power_df = pd.DataFrame(p1_power_rows)
+    assert p1_n_required == 3778 and p1_b_required is not None and p1_b_required <= g_cap
+    p1_rows = []
+    for label, n_bal in [("pilot_30", 30), ("pilot_300", 300),
+                         ("min_precision_3778", 3778), ("power50", p1_n_50),
+                         ("power80", p1_n_80), ("power90", p1_n_90)]:
+        c = n_bal // 2
+        pw, m, b0 = p1_design(n_bal)
+        p1_rows.append(dict(design_label=label, n_balanced=n_bal, n_G=c, n_C=n_bal-c,
+                            one_sided_95_upper_b_at_balance=b0, max_abs_imbalance_accepted=m,
+                            power_at_true_b_zero=pw, threshold_b=g_cap,
+                            can_exclude_at_balance=bool(b0 <= g_cap)))
+    p1_power_df = pd.DataFrame(p1_rows)
     p1_power_df.to_csv(os.path.join(OUT, "stage1_p1_power.tsv"), sep="\t",
                        index=False, float_format="%.12g")
-    assert p1_n_required == 3778 and p1_b_required is not None and p1_b_required <= g_cap
-    assert float(p1_power_df.loc[p1_power_df.n_balanced == 30, "one_sided_95_upper_b"].iloc[0]) > 0.16
-    assert float(p1_power_df.loc[p1_power_df.n_balanced == 300, "one_sided_95_upper_b"].iloc[0]) > 0.048
-    # P2 nonlinear? Use matched joint-likelihood profile/inversion validation on static model map:
+    assert p1_n_required == 3778
+    assert abs(float(p1_power_df.loc[p1_power_df.n_balanced == 3778, "power_at_true_b_zero"].iloc[0]) - 0.012980169) < 1e-6
+    assert p1_n_80 == 11738 and p1_n_90 == 14858 and p1_n_50 == 7430
+    assert p1_m_80 == 69 and p1_m_90 == 100
+    # P2 structural monotonicity check only on static model map (NOT joint-inference validation):
     p2_inv_rows = []
     for g_true in (0.0135100131929, 0.014, 0.05, 0.178):
         val = pico(base_m, g_true)
@@ -98,9 +127,10 @@ def main():
                              xtol=1e-14, rtol=1e-13))
         p2_inv_rows.append(dict(g_true=g_true, pico_static=val, g_recovered=g_rec,
                                 rel_error=abs(g_rec-g_true)/g_true,
-                                monotone_inversion=bool(g_rec < 0.5)))
+                                monotone_inversion=bool(g_rec < 0.5),
+                                check_scope='structural_monotonicity_only_not_joint_inference_validation'))
     p2_inv_df = pd.DataFrame(p2_inv_rows)
-    p2_inv_df.to_csv(os.path.join(OUT, "stage1_p2_inversion_validation.tsv"), sep="\t",
+    p2_inv_df.to_csv(os.path.join(OUT, "stage1_p2_static_monotonicity.tsv"), sep="\t",
                      index=False, float_format="%.12g")
     p2_inversion_max_rel = float(p2_inv_df.rel_error.max())
     assert p2_inversion_max_rel < 1e-10
@@ -141,17 +171,17 @@ def main():
              threshold=g_cap, note=f"baseline static cap threshold g_cap={g_cap:.12g}; g=0.0131 gives static T={T_at_0131:.12g} > cap"),
         dict(id="P1_power_balanced", quantity="balanced_transmissions_required_for_95_upper_bound",
              formula="BetaInv(0.95;n/2+1,n/2)-1/2 <= g_cap", threshold=float(p1_n_required),
-             note=f"pilot n=30 upper bound {float(p1_power_df.loc[p1_power_df.n_balanced==30,'one_sided_95_upper_b'].iloc[0]):.6g} pilot-only; n=300 bound {float(p1_power_df.loc[p1_power_df.n_balanced==300,'one_sided_95_upper_b'].iloc[0]):.6g}; n={p1_n_required} bound {p1_b_required:.6g} <= g_cap"),
+             note=f"pilot n=30 upper bound 0.161107 (pilot-only); n=300 bound 0.048991; n=3778 min feasible count at exact balance has bound {p1_b_required:.6g} <= g_cap but power at true b=0 is only {float(p1_power_df.loc[p1_power_df.n_balanced==3778,'power_at_true_b_zero'].iloc[0]):.6g} (1.30%), so it is not adequately powered; 50% power requires n={p1_n_50} (max |imbalance| {p1_m_50}), 80% power requires n={p1_n_80} (max |imbalance| {p1_m_80}), 90% power requires n={p1_n_90} (max |imbalance| {p1_m_90}); each orientation/stratum requires its own power allocation"),
         dict(id="P2_matched_joint_likelihood", quantity="profile_likelihood_g",
              formula="argmax_g L_joint(p,GC,T,pi_co | matched covariates)", threshold=g_cap,
-             note=f"no elasticity-ratio conversion; beta_obs descriptive only; static-map nonlinear inversion max rel error {p2_inversion_max_rel:.3g}; require synthetic recovery calibration before empirical use"),
+             note=f"two separate nulls: symmetric mutation (p=0.5) and matched-p mutation asymmetry (eta=2p*-1; T=0.5011>cap); no elasticity-ratio conversion; beta_obs descriptive only; static-map monotonicity check max rel error {p2_inversion_max_rel:.3g} is structural only, NOT validation of joint inference; require synthetic joint-likelihood recovery calibration before empirical use"),
         dict(id="P3_composition_eta_grid", quantity="required_eta_observed_gc_mid",
              formula="2*p_mid-1-(3*U*delta/mu)*p_mid*(1-p_mid)",
              threshold=-1.0,
              note=f"grid range [{eta_grid_min:.12g}, {eta_grid_max:.12g}] all < -1"),
         dict(id="P4_persistence_exposure", quantity="required_site_generation_exposures_95_zero_switch",
              formula="-ln(0.05)/lambda", threshold=float(max(r['lambda_rate'] for r in power_rows)),
-             note=f"largest required exposure {max(r['required_site_generations_95_zero_switch'] for r in power_rows):.6g} for smallest grid lambda_max; 3-gen/1e4 exposures has zero-switch upper bound {z95/1e4:.3g} and cannot test lambda ~1e-8. Decision direction: lower 95% bound lambda > lambda_max excludes excessive-switching scenario; upper 95% bound < lambda_max is compatible support, not an exclusion; CI covering or insufficient exposure is unresolved; g rejection requires upper bound |g|<g_cap, support requires lower bound >=g_cap."),
+             note=f"largest required exposure {max(r['required_site_generations_95_zero_switch'] for r in power_rows):.6g} for smallest grid lambda_max; 3-gen/1e4 exposures has zero-switch upper bound {z95/1e4:.3g} and cannot test lambda ~1e-8. Decision direction: lower 95% bound lambda > lambda_max establishes excessive switching and excludes compatibility with the proposed low-plateau mechanism (not an exclusion of excessive switching); upper 95% bound < lambda_max supports switching compatibility, not exclusion; CI covering or insufficient exposure is unresolved; g rejection requires upper bound |g|<g_cap, support requires lower bound >=g_cap."),
         dict(id="P5_sample_scale_deficit", quantity="max_possible_mean_conditional_deficit",
              formula="mean(pi_total-pi_co)", threshold=p5_threshold,
              note=f"sample means pi_total={mean_total:.6g}, pi_co={mean_co:.6g}, pi_ch={mean_ch:.6g}, max_possible_mean_deficit={max_possible_mean_deficit:.6g}; threshold {p5_threshold} is feasible")
@@ -169,18 +199,18 @@ def main():
              prediction="A low total-diversity plateau from within-S copying bias requires persistent same-sign orientation/site preference; event-wise reverse-complement averaging collapses to W/S-only high-census diversity ~0.501 > 0.01643.",
              discriminating_observation="Within-class transmission excess across reciprocal reverse-complement orientations and multiple sites, with sign persistence across generations.",
              operational_estimand="Site-level transmission-excess estimate b_site = (n_G - n_C)/(2 n_total) at informative G/C conversion or repair events, so that P(G transmitted)=1/2+b_site (no factor-of-two error), estimated separately in both reverse-complement orientations and across generations; secondary estimand is cross-orientation sign concordance.",
-             sampling_matching_rule=f"Assay reciprocal reverse-complement constructs or matched strand orientations across >=10 independent sites and at least two genetic backgrounds. The 30-event (15 G/15 C) per-site minimum is pilot-only: one-sided 95% exact upper bound on b_site is 0.1611, far above {g_cap:.6f}; even 300 balanced transmissions give bound 0.0490. An informative single-stratum design requires {p1_n_required} balanced independent transmissions (95% upper bound {p1_b_required:.6f} <= {g_cap:.6f}) before threshold exclusion; stratified/heterogeneous designs require hierarchical beta-binomial power calculation targeting the same per-stratum bound.",
-             uncertainty_procedure="Site-stratified exact Clopper-Pearson / beta-binomial hierarchical model with site and orientation random effects; 95% CI by site-block bootstrap; require synthetic power/coverage validation of the hierarchical design before threshold claims.",
-             decision_threshold=f"Use baseline static high-census cap threshold b_ref={g_cap:.6f} (not historical any-point 0.0131; g=0.0131 gives static T={T_at_0131:.6g} > cap). A balanced one-sided 95% exact upper bound <= {g_cap:.6f} requires n>={p1_n_required}; if n is smaller (pilot), report upper bound and classify threshold discrimination as unresolved/pilot-only. Reject persistent within-class copying when upper bound on |b_site| < {g_cap:.6f} with adequate n; empirically compatible only if same-sign lower 95% bound exceeds {g_cap:.6f} and sign persists.",
+             sampling_matching_rule=f"Assay reciprocal reverse-complement constructs or matched strand orientations across >=10 independent sites and at least two genetic backgrounds. The 30-event (15 G/15 C) per-site minimum is pilot-only (one-sided 95% exact upper bound 0.161107). n=300 gives bound 0.048991; n={p1_n_80} balanced transmissions are required for 80% power under true b=0 (acceptance |imbalance|<={p1_m_80}, 95% upper bound <= {g_cap:.6f}); n={p1_n_90} for 90% power (acceptance |imbalance|<={p1_m_90}). n=3778 is only the minimum feasible count conditional on exact 1,889/1,889 balance (power 1.30% at b=0) and is not an adequately powered design; each orientation/stratum needs its own power allocation and hierarchical beta-binomial simulation.",
+             uncertainty_procedure="Site-stratified exact Clopper-Pearson / beta-binomial hierarchical model with site and orientation random effects; 95% CI by site-block bootstrap; require synthetic power/coverage validation of the hierarchical design before threshold claims; report both the achieved upper bound and the design power for the true-b=0 absolute-bias exclusion rule.",
+             decision_threshold=f"Use baseline static high-census cap threshold b_ref={g_cap:.6f} (not historical any-point 0.0131; g=0.0131 gives static T={T_at_0131:.6g} > cap). Minimum attainable precision requires exact balance at n=3778, but power at true b=0 is 1.30%; an adequately powered single-stratum design uses n={p1_n_80} (80% power; acceptance |imbalance|<={p1_m_80}) or n={p1_n_90} (90% power; |imbalance|<={p1_m_90}). Reject persistent within-class copying only when upper bound |b_site|<{g_cap:.6f} with an adequately powered design; n<{p1_n_80} or unpowered designs are pilot/insufficient-power and threshold exclusion is unresolved. Empirically compatible only if same-sign lower 95% bound exceeds {g_cap:.6f} and sign persists.",
              current_evidence_status="Strand transfer asymmetry exists in yeast; direct persistent within-class b_GC/b_AT transmission is not established.",
              falsification_condition="If reverse-complement orientations are sampled symmetrically with a sign-flipping rule, the model predicts no low plateau; observing a low plateau with fully orientation-averaged copying would falsify this mechanism."),
         dict(id="P2_copying_vs_mutation_asymmetry",
              prediction="Asymmetric class mutation alone cannot generate the low plateau: matching baseline class frequency p*=.9989 requires eta~0.998 (W->S rate near double, S->W near zero) and still gives high-census T~0.5011 > cap; mutation can shift p but not suppress neutral within-class diversity.",
              discriminating_observation="Matched mutation-spectrum asymmetry estimates contrasted with segregation/conversion transmission bias, and conditional GC-conserving diversity vs copying opportunity.",
-             operational_estimand="Matched joint likelihood over (class frequency p, GC composition, total diversity T, GC-conserving pi_co) conditioned on census, core mask, recombination/conversion opportunity and mutation-spectrum covariates, comparing the copying model at within-class bias g with a matched mutation-only model (eta). Estimate g and eta by joint likelihood profile; do not convert a diversity-opportunity slope into transmission bias by an elasticity ratio (beta_obs is descriptive only).",
-             sampling_matching_rule="Matched mutation-only null uses the same mutational spectrum, class frequency p and covariate distribution as the copying model, with no within-class copying bias; empirical comparison samples climate/clade-matched species with matched core masks, recombination, GC and mutation-spectrum proxies, split into discovery and held-out species sets; use matched simulation-based covariate distributions when computing model-predicted profiles.",
-             uncertainty_procedure="Block bootstrap by species and phylogenetic GLS with clade random effects; joint profile likelihood over eta and g; 95% profile CIs calibrated by synthetic recovery/coverage simulations matched to the covariate distribution; sensitivity to clade composition and mask definitions.",
-             decision_threshold=f"Mutation-only model is rejected for a joint plateau explanation if no eta in [-1,1] jointly attains T<=0.01643, |beta|<=0.1 and observed GC at 95% confidence. Copying-specific observational support requires the matched copying model to improve held-out joint predictive likelihood/BIC over the matched mutation-only null, the profile 95% CI for g to exclude zero and have lower bound >= {g_cap:.6f}, and the inversion to pass pre-specified synthetic coverage calibration; if calibration fails or CI covers threshold, mark unresolved. No slope-to-transmission ratio conversion is used.",
+             operational_estimand="Joint profile likelihood inference over (class frequency p, GC composition, total diversity T, GC-conserving pi_co) conditioned on census, core mask, recombination/conversion opportunity and mutation-spectrum covariates, comparing the copying model at g against TWO SEPARATE mutation-only nulls: (A) symmetric-mutation-only null (eta=0, p=0.5, total T=0.75 at high census), which cannot match baseline p*=0.998905 or observed GC; and (B) matched-class-frequency mutation-asymmetry null (eta=2p*-1=0.997809 at baseline; grid range -551.06 to -35.17 for observed GC), which matches p* only by near-unidirectional W->S mutation and still has T=0.501094>cap. Do not demand one null preserve symmetric mutation spectrum and match p* simultaneously. beta_obs diversity-opportunity slope is descriptive only; no elasticity-ratio conversion.",
+             sampling_matching_rule="Empirical comparison samples climate/clade-matched species with matched core masks, recombination, GC and mutation-spectrum covariates, split into discovery and held-out species sets; compare copying model separately to null A (same symmetric mutation spectrum, p=0.5) and null B (matched p with adjusted eta), plus matched simulation-based covariate distributions. Use both nulls separately rather than requiring one matched null to satisfy incompatible constraints.",
+             uncertainty_procedure="Block bootstrap by species and phylogenetic GLS with clade random effects; joint profile likelihood over eta and g for each null separately; 95% profile CIs calibrated by synthetic joint-likelihood recovery/coverage simulations matched to the covariate distribution (the static-map monotonicity check alone is not joint-inference validation); sensitivity to clade composition and mask definitions.",
+             decision_threshold=f"Mutation-only null A is rejected by GC/composition and null B by high-census T>cap; a joint plateau explanation is rejected if neither admissible eta in [-1,1] attains T<=0.01643, |beta|<=0.1 and observed GC at 95% confidence. Copying-specific observational support requires the matched copying model to improve held-out joint predictive likelihood/BIC over both nulls separately, the profile 95% CI for g to exclude zero with lower bound >= {g_cap:.6f}, and the joint-likelihood inversion to pass pre-specified synthetic coverage calibration; if calibration fails or CI covers threshold, mark unresolved. No slope-to-transmission ratio conversion is used; the static map monotonicity check is structural only, not joint-inference validation.",
              current_evidence_status="Mutation spectra are strand/context asymmetric, but direct persistent copying preference is separate and unmeasured.",
              falsification_condition="An admissible mutation-only stationary model simultaneously matching T<=0.01643, |beta|<=0.1 and observed GC composition would falsify the claimed distinction."),
         dict(id="P3_gc_composition_joint_constraint",
@@ -198,7 +228,7 @@ def main():
              operational_estimand="Persistent within-class transmission excess |g| from longitudinal/resegregation or experimental-evolution data, and separately shared sign-flip rate lambda. Short three-generation observations can test persistence of g but cannot resolve lambda~1e-10-1e-8 per generation; the minimum exposure is calculated from zero-event binomial/Poisson bound lambda_95=-ln(0.05)/N_exposures.",
              sampling_matching_rule="Longitudinal pedigrees or experimental populations with reciprocal orientations and matched sites, replicating across at least two genetic backgrounds and >=3 generations for g. For lambda, require independent site-generation exposures N >= -ln(0.05)/lambda_max: ~1.15e8 for the largest grid lambda_max 2.61e-8, ~6.73e8 for the baseline g=.05 root, and ~1.54e10 for the smallest grid 1.94e-10; explicit table stage1_persistence_power.tsv. A 3-generation 1e4-exposure study has zero-switch upper bound 3.0e-4 and cannot test lambda~1e-8; report it as uninformative for lambda.",
              uncertainty_procedure="Hierarchical beta-binomial model for g and Markov sign-switch model with exact/binomial bounds for lambda; 95% CIs by site/generation block bootstrap; for zero observed switches report lambda_upper_95=-ln(.05)/N_exposures, and bound lambda from below/above using likelihood profile only with sufficient exposures.",
-             decision_threshold=f"Use baseline static cap threshold g_ref={g_cap:.6f}. For g: reject baseline plateau if 95% upper bound persistent |g|<{g_cap:.6f}; compatible if lower bound >= {g_cap:.6f}; unresolved if CI covers threshold. For switching lambda with cap lambda_max(g) (grid 1.94e-10 to 2.61e-8): evidence that switching is too fast excludes the low-plateau switching scenario only if the 95% lower bound on lambda EXCEEDS lambda_max(g); an upper 95% bound BELOW lambda_max(g) supports switching compatibility, not exclusion; if the CI covers lambda_max(g) or exposures N<-ln(.05)/lambda_max cannot establish an upper bound below lambda_max, the switching rate is unresolved. Requires N>=-ln(.05)/lambda_max for any zero-switch upper-bound claim.",
+             decision_threshold=f"Use baseline static cap threshold g_ref={g_cap:.6f}. For g: reject baseline plateau if 95% upper bound persistent |g|<{g_cap:.6f}; compatible if lower bound >= {g_cap:.6f}; unresolved if CI covers threshold. For switching lambda with cap lambda_max(g) (grid 1.94e-10 to 2.61e-8): if the 95% lower bound on lambda EXCEEDS lambda_max(g), that establishes excessive switching and thereby excludes compatibility with the proposed low-plateau mechanism (not an exclusion of excessive switching); an upper 95% bound BELOW lambda_max(g) supports switching compatibility, not exclusion; if the CI covers lambda_max(g) or exposures N<-ln(.05)/lambda_max cannot establish an upper bound below lambda_max, the switching rate is unresolved. Requires N>=-ln(.05)/lambda_max for any zero-switch upper-bound claim.",
              current_evidence_status="Required magnitudes ~0.013-0.0135 at baseline are exploratory/unsupported by direct within-class transmission; thermodynamic and repair assays show identity effects but opposing components.",
              falsification_condition="If direct persistent within-class bias is bounded below the required g threshold or switching exceeds the cap across biologically relevant taxa, the copy-bias plateau mechanism is excluded."),
         dict(id="P5_gc_conserving_component",
@@ -223,11 +253,15 @@ def main():
         g_static_cap_baseline=float(g_cap),
         T_static_at_0_0131=float(T_at_0131),
         p1_pilot_n=30,
-        p1_pilot_upper_b=float(p1_power_df.loc[p1_power_df.n_balanced==30,'one_sided_95_upper_b'].iloc[0]),
-        p1_n300_upper_b=float(p1_power_df.loc[p1_power_df.n_balanced==300,'one_sided_95_upper_b'].iloc[0]),
+        p1_pilot_upper_b=float(p1_power_df.loc[p1_power_df.n_balanced==30,'one_sided_95_upper_b_at_balance'].iloc[0]),
+        p1_n300_upper_b=float(p1_power_df.loc[p1_power_df.n_balanced==300,'one_sided_95_upper_b_at_balance'].iloc[0]),
         p1_required_balanced_n=int(p1_n_required),
         p1_required_balanced_upper_b=float(p1_b_required),
-        p2_inversion_max_rel_error=p2_inversion_max_rel,
+        p1_power_at_true_zero_b_3778=float(p1_power_df.loc[p1_power_df.n_balanced==3778,'power_at_true_b_zero'].iloc[0]),
+        p1_power50_n=int(p1_n_50), p1_power50_max_imbalance=int(p1_m_50), p1_power50=float(p1_pw_50),
+        p1_power80_n=int(p1_n_80), p1_power80_max_imbalance=int(p1_m_80), p1_power80=float(p1_pw_80),
+        p1_power90_n=int(p1_n_90), p1_power90_max_imbalance=int(p1_m_90), p1_power90=float(p1_pw_90),
+        p2_static_monotonicity_max_rel_error=p2_inversion_max_rel,
         mean_pi_total=mean_total,
         mean_pi_co=mean_co,
         max_possible_mean_deficit=max_possible_mean_deficit,

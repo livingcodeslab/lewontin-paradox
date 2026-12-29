@@ -196,31 +196,40 @@ feasibility calculations are in `stage1_plan_quantitative_checks.tsv` and
   any-point 0.0131; evaluating g=0.0131 gives static `T=0.016869 > 0.01643`).
   The 30-event-per-site minimum is explicitly **pilot-only**: with 15 G and 15
   C transmissions its one-sided 95% exact upper bound is 0.1611 (n=300 gives
-  0.0490), far above 0.013510.  An informative single-stratum design requires
-  **3,778 balanced independent transmissions** (95% upper bound 0.013509303
-  <=0.013510) before threshold exclusion; stratified/heterogeneous designs
-  require hierarchical beta-binomial power simulation targeting that
-  per-stratum bound.  With adequate n, reject persistent within-class copying
+  0.0490), far above 0.013510.  **3,778 balanced independent transmissions**
+  is only the minimum feasible count conditional on an exact 1,889/1,889
+  split, giving a 95% upper bound 0.013509303 <=0.013510; it is not an
+  adequately powered design because under true `b=0` the probability of
+  satisfying that absolute-bias upper-bound rule at n=3,778 is only 1.30%.
+  With the same rule, 50% power requires n=7,430 (acceptance
+  `|imbalance|<=29`), 80% power n=11,738 (`|imbalance|<=69`) and 90% power
+  n=14,858 (`|imbalance|<=100`); stratified/two-orientation designs require
+  hierarchical beta-binomial power simulation and allocation to each stratum.
+  With an adequately powered design, reject persistent within-class copying
   if upper bound `|b_site|<0.013510` in both orientations or opposite
-  orientations have opposite signs with orientation-averaged `|b_site|<0.005`;
-  compatibility requires same-sign lower 95% bound above 0.013510 and
-  persistence across generations.
-* **P2 copying versus mutation asymmetry.**  Mutation-only model rejection is
-  based on joint likelihood/95% predictive compatibility with
-  `T<=cap, |beta|<=0.1` and observed GC.  For copying-specific inference, fit
-  a matched joint likelihood over (class frequency p, GC composition, total
-  diversity T, GC-conserving pi_co) conditioned on census, core mask,
-  recombination/conversion opportunity and mutation-spectrum covariates, and
-  estimate `g` by joint profile likelihood relative to the matched
-  mutation-only model (eta).  No elasticity-ratio conversion of a diversity
-  slope to transmission bias is used; `beta_obs=d log(pi_co)/d log(O)` is
-  descriptive only.  Copying-specific support requires the matched copying
-  model to improve held-out joint predictive likelihood/BIC and the profile
-  95% CI for `g` to exclude zero with lower bound >=0.013510, after passing
-  pre-specified synthetic recovery/coverage calibration; static-map
-  nonlinear inversion is checked (`rel error ~2e-14`) but empirical recovery
-  calibration remains required before use; if calibration fails or the CI
-  covers the threshold, mark unresolved.
+  orientations have opposite signs with orientation-averaged
+  `|b_site|<0.005`; compatibility requires same-sign lower 95% bound above
+  0.013510 and persistence across generations.
+* **P2 copying versus mutation asymmetry.**  Mutation-only alternatives are
+  evaluated against two **separate** nulls, because no single mutation-only
+  null can both preserve the symmetric mutation spectrum and match the
+  copying model's equilibrium class frequency.  Null A (symmetric mutation,
+  eta=0) predicts p=0.5 and high-census T=0.75 and fails both baseline
+  p*=0.998905 and observed GC.  Null B (matched class frequency, eta=2p*−1,
+  0.997809 at baseline) matches p* only by near-unidirectional W->S mutation
+  and still gives T=0.501094>cap.  Joint likelihood/profile inference over
+  (p, GC composition, T, GC-conserving pi_co) conditioned on census, core
+  mask, recombination/conversion opportunity and mutation-spectrum covariates
+  compares copying against null A and null B separately.  No elasticity-ratio
+  conversion of a diversity slope to transmission bias is used;
+  `beta_obs=d log(pi_co)/d log(O)` is descriptive only.  Copying-specific
+  support requires the copying model to improve held-out joint predictive
+  likelihood/BIC over both nulls separately and the profile 95% CI for `g`
+  to exclude zero with lower bound >=0.013510, after passing pre-specified
+  synthetic joint-likelihood recovery/coverage calibration.  The static-map
+  monotonicity check (`rel error ~2e-14`) is structural only and is **not**
+  validation of joint inference; if calibration fails or the CI covers the
+  threshold, mark unresolved.
 * **P3 joint GC composition.**  Predictive intervals for genome-wide GC,
   total diversity and `pi_co` are compared across clade/recombination strata.
   The bare genome-wide equilibrium model is rejected when the 95% predictive
@@ -240,9 +249,11 @@ feasibility calculations are in `stage1_plan_quantitative_checks.tsv` and
   and **1.5447e10** for the smallest grid `1.94e-10`; a 1e4-exposure study
   has zero-switch upper bound 3.0e-4 and is explicitly uninformative for
   `lambda~1e-8`.  Decision direction matters: an upper 95% bound **below**
-  `lambda_max(g)` supports switching compatibility, not exclusion; exclusion
-  of the excessive-switching/low-plateau scenario requires a 95% **lower**
-  bound that **exceeds** `lambda_max(g)`.  If the CI covers `lambda_max(g)` or
+  `lambda_max(g)` supports switching compatibility, not exclusion; a 95%
+  **lower** bound that **exceeds** `lambda_max(g)` establishes excessive
+  switching and thereby excludes compatibility with the proposed low-plateau
+  mechanism (it does not exclude excessive switching).  If the CI covers
+  `lambda_max(g)` or
   the exposure is insufficient to place an upper bound below `lambda_max`,
   the switching rate is unresolved.  For `|g|`, upper bound below `g_cap`
   rejects the baseline mechanism, lower bound above `g_cap` supports it, and
@@ -273,11 +284,11 @@ changes at 1000×; all 90 parameter combinations and matched alternatives
 (including per-grid eta formula and range); benchmark-compatible aggregate
 counts 192/192 and 33/33 with source hash; orientation checks; quantitative
 plan relationships (P1 b_site formula, g_cap/0.0131 check, and exact power
-n=30/300/3778; P2 matched joint-likelihood profile with nonlinear-inversion
-check and no elasticity-ratio conversion; P4 exposure formula, minimum
-exposures and directional decision rule; P5 feasible threshold against sample
-maximum deficit); R script sample-size guard; and prediction
-completeness/operational-plan columns.  `stage1_metrics.json` records the
+n=30/300/3778/7430/11738/14858 including 1.30% power at n=3778; P2 separate
+nulls, structural-only static monotonicity check and no elasticity-ratio
+conversion; P4 exposure formula, minimum exposures and directional decision
+rule; P5 feasible threshold against sample maximum deficit); R script
+sample-size guard; and prediction completeness/operational-plan columns.  `stage1_metrics.json` records the
 principal numeric summary.
 
 The Lean file `lean/src/LewontinParadox/BiologicalPlateauStage1.lean` formalizes
