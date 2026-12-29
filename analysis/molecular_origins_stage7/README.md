@@ -22,22 +22,22 @@ nucleotide switching copying model.  No random simulations are used.
 * `plot_stage7.R` — correction-sign, sensitivity, cap and bounds figures.
 * `reproduce_all.sh` — full deterministic reproduction from repository root.
 
-## Key outcomes
+## Key outcomes (post-audit revision)
 
-* Finite-M stationary corrections are controlled **below** the large-census
-  limit in the low/mid-census controlled region (no controlled above-limit
-  point).  High-census nominal corrections turn to ~1e-8–1e-7 positive but
-  are inside the conservative 3e-6 conditional-slice vs full-joint envelope,
-  so their sign is unresolved.
-* Permanent g=.014, .05 and .178 controls are supported over the full five
-  decades [1e8, 1e13]; switching half-root scenarios are unresolved only at
-  high census because the coupling-slope budget crosses beta=0; switching
-  full-root scenarios are excluded by controlled beta>0.1 at low census;
-  W/S-only is excluded by T≫0.01643.
-* Exact permanent/small-population (M=4 semantics-level inflated-rate)/p=1/static/fast
-  validations and the full-joint envelope (measured at sw_g0.05_half Nc=1e8,1e9;
-  transferred to other switching scenarios as an explicit assumption) are recorded
-  in `stage7_validation.tsv` and `stage7_validation_summary.json`.
+* All non-W/S scenarios are now **unresolved** or **excluded**; the three
+  earlier permanent support claims are withdrawn because the conservative
+  3e-6 coupling envelope and 1e-6/dex slope budget are charged to permanent
+  controls too.
+* Permanent g=.014/.05/.178 and switching half-root g=.05/.178 are unresolved
+  (high-census coupling/sensitivity unresolved); switching full-root g=.05 and
+  g=.178 are excluded by controlled low-census beta>0.1, confirmed by full-joint
+  Galerkin beta 0.1213 and 0.1454 at Nc=1e8; W/S-only is excluded.
+* Controlled finite-M correction sign is below the large-census limit; high
+  census nominal positive corrections are inside the 3e-6 envelope and
+  unresolved.
+* Galerkin p-mode full-joint low-Nc validation, synthetic derivative-sign
+  recovery, small-chain sensitivity and direct interpolation audit (x=8.025,
+  T error 2.74e-8, beta error 7.79e-6) are included and asserted.
 
 ## Reproduce
 

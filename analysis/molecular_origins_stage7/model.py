@@ -279,7 +279,7 @@ def fit_fixed_p_cheb(Nc, g, lam, sorted_levels=(512, 1024, 2048, 4096, 8192)):
                 qmin=float(min(qmins)), Ns=list(sorted_levels))
 
 
-def reduced_p1_switching_Q_fixed(Nc, g, lam, N=160):
+def reduced_p1_switching_Q_fixed(Nc, g, lam, N=None):
     """Converged Jacobi-spectral reduced p=1 switching reference.
 
     Same operator as Stage 6 reduced_p1_switching_Q but with a fixed,
@@ -287,7 +287,11 @@ def reduced_p1_switching_Q_fixed(Nc, g, lam, N=160):
     order-switch kinks in stationary sensitivities.  Validated against
     Stage 6 reference at converged points and against independent FV solves.
     """
-    Nc = float(Nc); g = float(g); lam = float(lam); N = int(N)
+    Nc = float(Nc); g = float(g); lam = float(lam)
+    if N is None:
+        x = math.log10(Nc)
+        N = 64 if x <= 8.75 else (128 if x <= 9.25 else 160)
+    N = int(N)
     M = 0.2 * Nc; beta = 2.0 * M * MU / 3.0; a = beta - 1.0; A = 2.0 * U * g
     Nq = max(2 * N + 10, 50)
     xx, w = roots_jacobi(Nq, a, a)
@@ -375,8 +379,9 @@ def lambda_roots(g):
     vals = {}
     for n in (128, 256, 512):
         vals[n] = float(s6.lambda_max(g, n=n))
-    central = vals[512]
-    halfrange = 0.5 * (max(vals.values()) - min(vals.values()))
+    lo = min(vals.values()); hi = max(vals.values())
+    central = 0.5 * (lo + hi)
+    halfrange = 0.5 * (hi - lo)
     return dict(stage6_n128=vals[128], n256=vals[256], n512=vals[512],
                 central=central, halfrange=halfrange,
                 rel_halfrange=halfrange / central)

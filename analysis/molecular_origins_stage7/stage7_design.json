@@ -12,25 +12,25 @@
       "stage6_n128": 4.4482224271417564e-09,
       "n256": 4.448222298008457e-09,
       "n512": 4.4482222664736295e-09,
-      "central": 4.4482222664736295e-09,
+      "central": 4.448222346807693e-09,
       "halfrange": 8.033406345060808e-17,
-      "rel_halfrange": 1.8059813255306074e-08
+      "rel_halfrange": 1.8059812929149222e-08
     },
     "0.178": {
       "stage6_n128": 2.044463781502534e-08,
       "n256": 2.0444626250104903e-08,
       "n512": 2.0444623418312473e-08,
-      "central": 2.0444623418312473e-08,
+      "central": 2.0444630616668907e-08,
       "halfrange": 7.19835643412268e-15,
-      "rel_halfrange": 3.5209043897942544e-07
+      "rel_halfrange": 3.5209031501179187e-07
     }
   },
   "error_budget": {
     "truncation": "Chebyshev/FV grid extrapolation c+a*N^-q over Nseg 512..8192; max residual and fit spread; low-Nc switching uses converged Jacobi spectral N=160",
     "p_quadrature": "p-marginal quadrature n=4 (validated against n=12 to <1e-16 at low Nc); H exact via Stage 2 class_H_exact; QW from exact p moments",
     "root_uncertainty": "|dT/dloglambda| * relative root half-range from n=128..512",
-    "coupling": "constant 3e-6 conditional-slice vs full-joint envelope from full2d validation at Nc=1e8,1e9; slope budget 1e-6 per decade; high-census correction sign unresolved below this envelope",
-    "interpolation": "spline derivative cross-checked by local polynomial and exact stationary central differences; floor 3e-8 in T (1e-8 exact controls)"
+    "coupling": "conservative 3e-6 conditional-slice vs full-joint envelope charged to all non-W/S rows (including permanent controls); slope budget 1e-6 per decade; high-census correction sign and full-interval containment unresolved; Galerkin low-Nc full-joint validation differs by <=3.2e-7",
+    "interpolation": "conservative T floor 2e-7 and beta floor 2e-5 for non-W/S rows, audited directly at permanent g=.014 x=8.025 (T error 2.74e-8, beta error 7.79e-6); W/S exact controls 1e-8 T"
   },
   "streaming": "no random simulations in Stage 7; deterministic stationary solves and exact chains",
   "boundary": "Nc=1e8..1e13, 45-point nonuniform grid (0.05 dex to 1e9.5, 0.25 dex above) plus 4001-point dense spline classification checks",

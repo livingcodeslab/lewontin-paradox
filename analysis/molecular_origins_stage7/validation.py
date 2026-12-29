@@ -89,6 +89,47 @@ def main():
                      Nc=float(fj.Nc.iloc[-1]),
                      value=float(max_diff), reference=3.0e-6,
                      error=float(max_diff - 3.0e-6)))
+    
+    # interpolation audit at the auditor-checked point permanent g=.014 x=8.025
+    import math as _math
+    from scipy.interpolate import CubicSpline as _CS
+    stat = pd.read_csv(os.path.join(HERE, "stage7_stationary.tsv"), sep="\t")
+    d = stat[stat.scenario == "permanent_g0.014"].sort_values("log10Nc")
+    _x = d.log10Nc.to_numpy(float); _logN = _x * _math.log(10.0)
+    _T = d["T"].to_numpy(float); _beta = d["beta"].to_numpy(float)
+    _spT = _CS(_logN, _T, bc_type="not-a-knot")
+    _spB = _CS(_logN, _beta, bc_type="not-a-knot")
+    _x0 = 8.025; _l0 = _x0 * _math.log(10.0)
+    def _Tdirect(_x):
+        _Nc = 10.0 ** _x; _g = 0.014
+        _pm = m.p_moments(_Nc); _pq = m.p_quadrature(_Nc, n_low=4, n_high=4)
+        _QS = 0.0
+        for _pp, _ww in zip(_pq["p"], _pq["w"]):
+            _QS += _ww * _pp * _pp * float(m.s5.q_s_exact_1d(0.2 * _Nc, _g * _pp * _pp))
+        return _pm["H"] + _pm["QW"] + _QS
+    def _betadirect(_x):
+        _h = 1.0e-3
+        return ((_Tdirect(_x + _h) - _Tdirect(_x - _h)) /
+                (2.0 * _h * _math.log(10.0))) / _Tdirect(_x)
+    _Terr = abs(float(_spT(_l0) - _Tdirect(_x0)))
+    _Berr = abs(float(_spB(_l0) - _betadirect(_x0)))
+    rows.append(dict(check="interpolation_direct_audit", scenario="permanent_g0.014",
+                     Nc=10.0**_x0, value=_Terr, reference=2.0e-7, error=_Berr))
+    # Galerkin full-joint low-Nc validation and sensitivity tests
+    gv = pd.read_csv(os.path.join(HERE, "stage7_galerkin_validation.tsv"), sep="\t")
+    low = gv[gv.Nc == 1e8]
+    max_gal_diff = float(low.conditional_minus_galerkin.abs().max())
+    gfull = gv[gv.galerkin_beta.notna()] if "galerkin_beta" in gv.columns else pd.DataFrame()
+    min_full_beta = float(gfull.galerkin_beta.min()) if len(gfull) else float("nan")
+    rows.append(dict(check="galerkin_full_joint_lowNc", scenario="switching",
+                     Nc=1e8, value=max_gal_diff, reference=5.0e-7,
+                     error=min_full_beta))
+    st = pd.read_csv(os.path.join(HERE, "stage7_sensitivity_tests.tsv"), sep="\t")
+    rows.append(dict(check="synthetic_sign_and_small_chain", scenario="sensitivity",
+                     Nc=float("nan"), value=float(st.err.max()),
+                     reference="all sign_ok; chain err<1e-6",
+                     error=float(st[st.test == "small_chain_sensitivity"].err.iloc[0])))
+
     vdf = pd.DataFrame(rows)
     vdf.to_csv(os.path.join(HERE, "stage7_validation.tsv"), sep="\t", index=False,
                float_format="%.12g")
@@ -99,11 +140,24 @@ def main():
                reduced_p1_max_abs_error=float(vdf[vdf.check == "reduced_p1_jacobi_vs_fv"]["error"].abs().max()),
                full_joint_max_abs_diff=max_diff,
                full_joint_envelope=3.0e-6,
-               fast_switching_monotone_check=True)
+               fast_switching_monotone_check=True,
+               interpolation_audit_T_error=_Terr,
+               interpolation_audit_beta_error=_Berr,
+               interpolation_allowances=[2.0e-7,2.0e-5],
+               galerkin_lowNc_max_abs_diff=max_gal_diff,
+               galerkin_full_root_min_beta=min_full_beta,
+               sensitivity_tests_all_sign_ok=bool(st.sign_ok.all()),
+               small_chain_sensitivity_max_err=float(st[st.test=="small_chain_sensitivity"].err.iloc[0]))
     assert out["exact_chain_max_abs_sign_mean"] < 1e-8
     assert out["exact_chain_min_switch_static"] > 0.002
     assert out["reduced_p1_max_abs_error"] < 5e-7
     assert max_diff <= 3.0e-6
+    assert _Terr < 2.0e-7, _Terr
+    assert _Berr < 2.0e-5, _Berr
+    assert max_gal_diff < 5.0e-7, max_gal_diff
+    assert min_full_beta > 0.1, min_full_beta
+    assert bool(st.sign_ok.all())
+    assert float(st[st.test=="small_chain_sensitivity"].err.iloc[0]) < 1e-6
     json.dump(out, open(os.path.join(HERE, "stage7_validation_summary.json"), "w"), indent=2)
     print(json.dumps(out, indent=2))
 

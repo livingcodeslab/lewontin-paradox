@@ -52,6 +52,19 @@ def main():
     assert val["exact_chain_max_abs_sign_mean"] < 1e-8
     assert val["reduced_p1_max_abs_error"] < 5e-7
     assert val["static_limit_max_abs_error"] < 1e-9
+    assert val["interpolation_audit_T_error"] < 2.0e-7
+    assert val["interpolation_audit_beta_error"] < 2.0e-5
+    assert val["galerkin_lowNc_max_abs_diff"] < 5.0e-7
+    assert val["galerkin_full_root_min_beta"] > 0.1
+    assert val["sensitivity_tests_all_sign_ok"] is True
+    assert val["small_chain_sensitivity_max_err"] < 1e-6
+    # root interval covers all n=128,256,512 estimates
+    for gv in ("0.05","0.178"):
+        r=design["roots"][gv]
+        vals=[r["stage6_n128"],r["n256"],r["n512"]]
+        assert abs((r["central"]-0.5*(max(vals)+min(vals))))<1e-22
+        assert r["central"]-r["halfrange"] <= min(vals)+1e-22
+        assert r["central"]+r["halfrange"] >= max(vals)-1e-22
     # stationary sensitivity method validation: sign agreement and x=10 closeness
     pstar = float(m.PSTAR)
     for x in [10.0, 11.0, 12.0]:
@@ -63,9 +76,9 @@ def main():
             assert abs(beta_imp - float(d.beta)) / beta_imp < 0.06, (beta_imp, d.beta)
     # classifications of principal findings
     status = dict(zip(sc.scenario, sc.status))
-    assert status["permanent_g0.014"] == "supported"
-    assert status["permanent_g0.05"] == "supported"
-    assert status["permanent_g0.178"] == "supported"
+    assert status["permanent_g0.014"] == "unresolved"
+    assert status["permanent_g0.05"] == "unresolved"
+    assert status["permanent_g0.178"] == "unresolved"
     assert status["sw_g0.05_half"] == "unresolved"
     assert status["sw_g0.05_full"] == "excluded"
     assert status["sw_g0.178_half"] == "unresolved"
@@ -73,7 +86,7 @@ def main():
     assert status["ws_only"] == "excluded"
     # endpoint statuses
     ep = {r.scenario: (r.endpoint_low_status, r.endpoint_high_status) for _, r in sc.iterrows()}
-    assert ep["permanent_g0.014"] == ("supported", "supported")
+    assert ep["permanent_g0.014"] == ("supported", "unresolved")
     assert ep["sw_g0.05_half"][0] == "supported" and ep["sw_g0.05_half"][1] == "unresolved"
     assert ep["sw_g0.05_full"][0] == "excluded" and ep["sw_g0.05_full"][1] == "unresolved"
     assert ep["sw_g0.178_full"][0] == "excluded" and ep["sw_g0.178_full"][1] == "unresolved"
@@ -85,9 +98,8 @@ def main():
     # supported spacing and five-decade status changes
     for name in ("permanent_g0.014", "permanent_g0.05", "permanent_g0.178"):
         row = sc[sc.scenario == name].iloc[0]
-        assert json.loads(row.supported_spans_json) == [[8.0, 13.0]]
-        assert row.T_max_hi <= TARGET
-    assert "possible_overlap->supported" in set(sc.stage6_change)
+        assert row.status == "unresolved"
+    assert "possible_overlap->unresolved" in set(sc.stage6_change)
     assert "possible_overlap->excluded" in set(sc.stage6_change)
     # finite-population correction sign at controlled low census and near-zero high census
     for name in ("sw_g0.05_half", "sw_g0.05_full", "sw_g0.178_half", "sw_g0.178_full"):

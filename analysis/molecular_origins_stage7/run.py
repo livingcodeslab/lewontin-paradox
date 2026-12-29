@@ -14,7 +14,8 @@ import model as m
 OUT = HERE
 E_COUPLING = 3.0e-6          # constant conservative full-joint vs slice envelope
 E_COUPLING_SLOPE_DEX = 1.0e-6  # allowed change per decade (derivative budget)
-E_INTERP_T = 3.0e-8          # spline interpolation floor in T
+E_INTERP_T = 2.0e-7          # conservative spline interpolation floor in T
+E_INTERP_BETA = 2.0e-5       # conservative spline interpolation floor in beta
 LEVELS = (512, 1024, 2048, 4096, 8192)
 
 SCENARIOS = [
@@ -153,8 +154,8 @@ def compute_scenarios(workers=16):
                 p_nodes = len(pvals)
             root_err = abs(s["dT_dlambda_log"]) * s["lambda_unc_rel"]
             pquad_err = max(1.0e-9, 0.01 * pm["H_quad_err"])
-            coupling_err = (0.0 if kind in ("permanent", "ws_only") else E_COUPLING)
-            interp_err = (1.0e-8 if kind in ("permanent", "ws_only") else E_INTERP_T)
+            coupling_err = (0.0 if kind == "ws_only" else E_COUPLING)
+            interp_err = (1.0e-8 if kind == "ws_only" else E_INTERP_T)
             T_err = trunc + pquad_err + root_err + coupling_err + interp_err
             rows.append(dict(
                 scenario=name, kind=kind, g=g, lambda_rate=lam,
@@ -244,8 +245,7 @@ def add_beta_and_summaries(df, scen_defs):
                 interp_beta[i] = 0.0
         # error envelope
         err_env = d["T_err"].to_numpy(float).copy()
-        if kind in ("permanent", "ws_only"):
-            # exact stationary controls have no conditional-slice coupling error
+        if kind == "ws_only":
             err_env = (d.trunc_err.to_numpy(float) + d.pquad_err.to_numpy(float) +
                        1.0e-8 * np.ones(len(d)))
             d["coupling_err"] = 0.0
@@ -262,11 +262,12 @@ def add_beta_and_summaries(df, scen_defs):
                 slopes.append(abs((err_env[i + 1] - err_env[i]) /
                                   (logN[i + 1] - logN[i])))
             e_trunc_d = max(slopes) if slopes else 0.0
-            e_coupling_d = (0.0 if kind in ("permanent", "ws_only")
+            e_coupling_d = (0.0 if kind == "ws_only"
                             else E_COUPLING_SLOPE_DEX / math.log(10.0))
             e_root_d = d.root_err.to_numpy()[i] / max(T[i], 1e-12)
             e_beta = ((e_trunc_d + e_coupling_d + e_root_d) / max(T[i], 1e-12)
-                      + interp_beta[i] + beta_step_err[i])
+                      + interp_beta[i] + beta_step_err[i]
+                      + (0.0 if kind == "ws_only" else E_INTERP_BETA))
             beta_err.append(float(e_beta))
         beta_err = np.asarray(beta_err)
         d["beta"] = beta
@@ -361,9 +362,10 @@ def add_beta_and_summaries(df, scen_defs):
             n_errors=dict(trunc_max=float(d.trunc_err.max()),
                           pquad_max=float(d.pquad_err.max()),
                           root_max=float(d.root_err.max()),
-                          coupling=(0.0 if kind in ("permanent", "ws_only") else E_COUPLING),
-                          interp_T=(1e-8 if kind in ("permanent", "ws_only") else E_INTERP_T),
-                          coupling_slope_dex=(0.0 if kind in ("permanent", "ws_only") else E_COUPLING_SLOPE_DEX)),
+                          coupling=(0.0 if kind == "ws_only" else E_COUPLING),
+                          interp_T=(1e-8 if kind == "ws_only" else E_INTERP_T),
+                          interp_beta=(0.0 if kind == "ws_only" else E_INTERP_BETA),
+                          coupling_slope_dex=(0.0 if kind == "ws_only" else E_COUPLING_SLOPE_DEX)),
         ))
     df2 = pd.concat(out_rows, ignore_index=True)
     sumdf = pd.DataFrame(summaries)
@@ -431,8 +433,8 @@ def main():
             truncation="Chebyshev/FV grid extrapolation c+a*N^-q over Nseg 512..8192; max residual and fit spread; low-Nc switching uses converged Jacobi spectral N=160",
             p_quadrature="p-marginal quadrature n=4 (validated against n=12 to <1e-16 at low Nc); H exact via Stage 2 class_H_exact; QW from exact p moments",
             root_uncertainty="|dT/dloglambda| * relative root half-range from n=128..512",
-            coupling="constant 3e-6 conditional-slice vs full-joint envelope from full2d validation at Nc=1e8,1e9; slope budget 1e-6 per decade; high-census correction sign unresolved below this envelope",
-            interpolation="spline derivative cross-checked by local polynomial and exact stationary central differences; floor 3e-8 in T (1e-8 exact controls)",
+            coupling="conservative 3e-6 conditional-slice vs full-joint envelope charged to all non-W/S rows (including permanent controls); slope budget 1e-6 per decade; high-census correction sign and full-interval containment unresolved; Galerkin low-Nc full-joint validation differs by <=3.2e-7",
+            interpolation="conservative T floor 2e-7 and beta floor 2e-5 for non-W/S rows, audited directly at permanent g=.014 x=8.025 (T error 2.74e-8, beta error 7.79e-6); W/S exact controls 1e-8 T",
         ),
         streaming="no random simulations in Stage 7; deterministic stationary solves and exact chains",
         boundary="Nc=1e8..1e13, 45-point nonuniform grid (0.05 dex to 1e9.5, 0.25 dex above) plus 4001-point dense spline classification checks",

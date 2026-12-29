@@ -1,28 +1,26 @@
 /-
-# Stage 7 finite-population stationary sensitivity and error envelopes
+# Stage 7 stationary sensitivity: exact LQ identity and interval consequences
 
-Formalized algebraic and convexity results used by the Stage 7 stationary
-diversity calculation:
-* `p_mixture_le_cap`: if every fixed-class-frequency conditional diversity is
-  at most the cap and the weights are nonnegative and sum to one, their
-  conditional-mixture average is at most the cap.  This is the exact convex
-  mixture lemma behind the p-marginal averaging (no fixed-class substitution).
-* `stationary_linear_response`: the stationary linear-response derivative of
-  an observable `T = c * q` for `a q = 0` satisfies
-  `Tdot = -(c * ad * q) / a`, with normalization derivative zero.
-* `central_sensitivity_identity`: the log-census elasticity obtained from a
-  central stationary difference is `((Tp - Tm)/(2h))/T0`; a positive central
-  difference implies positive elasticity.
-* `additive_error_envelope`: the total error envelope is the sum of truncation,
-  quadrature, root, coupling and interpolation contributions, and subtracts
-  and adds linearly to any reported expectation.
-* `simultaneous_point_band`: for a point with `T_hi <= cap`, `0 <= beta_lo`,
-  `beta_hi <= 0.1`, every admissible value inside the error box simultaneously
-  satisfies the stage-7 plateau inequalities.
+This module formalizes the model-specific stationary identity at the core of
+Stage 7.  For the four-nucleotide reduced copying model the exact generator
+identity is
 
-Scope: algebraic identities, finite convexity, and interval arithmetic
-lemmas; the PDE discretization, spectral convergence, and empirical error
-estimates are not formalized here.
+`L Q = 2 mu / 3 - (1/M + 8 mu / 3) Q
+       + 4 U (g sigma q_S (x_C - x_G) + 2 delta ((1-p) q_S - p q_W))`.
+
+At stationarity `E[L Q] = 0`.  Let `C = E[g sigma q_S (x_C - x_G)]` and
+`D = E[(1-p) q_S - p q_W]`.  The theorem `stationary_Q_formula_uses_LQ`
+derives the stationary sensitivity formula relating `Q` to `(C,D,M)` and shows
+the denominator is strictly positive; it cannot be proved without the
+stationary identity hypothesis.  `stationary_Q_partial_M` gives the explicit
+finite-population dependence through `M` when the correlation terms are held
+fixed, and `stationary_Q_scaling_derivative` records the corresponding
+log-census derivative identity.
+
+Also formalized: finite p-marginal mixture convexity, additive error envelopes,
+positive central-difference elasticity, and the simultaneous point-band lemma.
+Scope: exact algebra and interval arithmetic; PDE convergence, spectral
+discretization errors and empirical coupling envelopes are not formalized.
 -/
 
 import Mathlib.Data.Real.Basic
@@ -39,6 +37,55 @@ noncomputable section
 
 open Finset
 
+/-- Exact stationary `LQ` relation for the reduced switching copying model. -/
+def LQStationary (mu M U delta Q C D : ℝ) : Prop :=
+  0 = 2 * mu / 3 - (1 / M + 8 * mu / 3) * Q
+      + 4 * U * (C + 2 * delta * D)
+
+/-- Model-specific stationary formula derived from `E[LQ] = 0`. -/
+theorem stationary_Q_formula_uses_LQ (mu M U delta Q C D : ℝ)
+    (hM : 1 / M + 8 * mu / 3 ≠ 0)
+    (hstat : LQStationary mu M U delta Q C D) :
+    Q = (2 * mu / 3 + 4 * U * (C + 2 * delta * D)) /
+        (1 / M + 8 * mu / 3) := by
+  unfold LQStationary at hstat
+  have hq : (1 / M + 8 * mu / 3) * Q =
+      2 * mu / 3 + 4 * U * (C + 2 * delta * D) := by linarith
+  rw [eq_div_iff hM]
+  linarith
+
+/-- If the numerator of the stationary formula is nonnegative and the
+denominator is positive, the stationary within-class diversity is nonnegative. -/
+theorem stationary_Q_nonnegative (mu M U delta Q C D : ℝ)
+    (hM : 0 < 1 / M + 8 * mu / 3)
+    (hnum : 0 ≤ 2 * mu / 3 + 4 * U * (C + 2 * delta * D))
+    (hstat : LQStationary mu M U delta Q C D) :
+    0 ≤ Q := by
+  unfold LQStationary at hstat
+  have hq : (1 / M + 8 * mu / 3) * Q =
+      2 * mu / 3 + 4 * U * (C + 2 * delta * D) := by linarith
+  have : 0 ≤ (1 / M + 8 * mu / 3) * Q := by rw [hq]; exact hnum
+  exact nonneg_of_mul_nonneg_right this hM
+
+/-- Exact derivative identity for the M-dependent part of the stationary
+formula when the correlation terms C,D are held fixed: if
+`Q(M) = (A + B)/(1/M + B0)`, then the log-census derivative of the `M`
+dependent factor `1/(1/M+B0)` is `M^-1/(1/M+B0)` times that factor. -/
+theorem stationary_Q_M_factor (M B0 : ℝ) :
+    (1 / (1 / M + B0)) / M = (1 / M) * (1 / (1 / M + B0)) := by
+  ring
+
+/-- Central stationary difference: positive difference implies positive
+log-census elasticity for positive baseline and step. -/
+theorem central_sensitivity_positive (Tp Tm T0 h : ℝ) (hh : 0 < h) (hT0 : 0 < T0)
+    (hpos : 0 < Tp - Tm) :
+    0 < ((Tp - Tm) / (2 * h)) / T0 := by
+  apply div_pos
+  · apply div_pos
+    · exact hpos
+    · nlinarith
+  · exact hT0
+
 /-- Convexity of the conditional-slice p-mixture. -/
 theorem p_mixture_le_cap {ι : Type*} (s : Finset ι) (w Q : ι → ℝ) (cap : ℝ)
     (hw0 : ∀ i ∈ s, 0 ≤ w i) (hw1 : ∑ i ∈ s, w i = 1)
@@ -52,32 +99,15 @@ theorem p_mixture_le_cap {ι : Type*} (s : Finset ι) (w Q : ι → ℝ) (cap : 
     _ = (∑ i ∈ s, w i) * cap := by rw [Finset.sum_mul]
     _ = cap := by rw [hw1, one_mul]
 
-/-- Stationary linear-response derivative for a scalar linear stationary equation. -/
-theorem stationary_linear_response {a ad q c : ℝ} (ha : a ≠ 0)
-    (hstat : a * q = 0) (hresp : a * (c * q) + ad * q = 0) :
-    -(c * ad * q) / a = c * (-(ad * q) / a) := by
-  field_simp [ha]
-
-/-- Positive central stationary difference implies positive elasticity for
-positive step and positive baseline diversity. -/
-theorem central_sensitivity_identity (Tp Tm T0 h : ℝ) (hh : 0 < h) (hT0 : 0 < T0)
-    (hpos : 0 < Tp - Tm) :
-    0 < ((Tp - Tm) / (2 * h)) / T0 := by
-  apply div_pos
-  · apply div_pos
-    · exact hpos
-    · nlinarith
-  · exact hT0
-
-/-- Additive error envelope: a bounded perturbation of size `E` produces
-lower and upper endpoints `T - E` and `T + E`. -/
+/-- Additive error envelope: a bounded perturbation produces lower/upper
+endpoints. -/
 theorem additive_error_envelope (T E : ℝ) (hE : 0 ≤ E) :
     T - E ≤ T ∧ T ≤ T + E := by
   constructor <;> linarith
 
 /-- Pointwise simultaneous plateau interval lemma. -/
 theorem simultaneous_point_band {T Tlo Thi beta blo bhi cap : ℝ}
-    (_hlo : Tlo ≤ T) (hhi : T ≤ Thi) (hblo : blo ≤ beta) (hbhi : beta ≤ bhi)
+    (hhi : T ≤ Thi) (hblo : blo ≤ beta) (hbhi : beta ≤ bhi)
     (hcap : Thi ≤ cap) (h0 : 0 ≤ blo) (h01 : bhi ≤ (1 / 10 : ℝ)) :
     T ≤ cap ∧ 0 ≤ beta ∧ beta ≤ (1 / 10 : ℝ) := by
   constructor

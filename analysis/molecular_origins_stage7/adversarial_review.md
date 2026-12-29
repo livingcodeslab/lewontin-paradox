@@ -24,3 +24,13 @@ Reviewer: `lunaroute/glm-5.3` (thinking low, ephemeral session, read-only tools)
   minor root JSON key schema; Lean evidence path expectation; 2D validation at
   two census points/one scenario already disclosed as an envelope transfer
   assumption.
+
+## Post-completion-audit rework
+
+After the independent completion audit rejected the first package, the revised
+workspace: withdraws permanent support labels, charges coupling uncertainty to
+permanent controls, fixes root interval centering, widens/audits interpolation
+allowances, adds Galerkin full-joint low-Nc validation, synthetic derivative
+sign recovery and small-chain sensitivity tests, and replaces the Lean lemma
+with a model-specific LQ stationary identity theorem.  All revised claims are
+unresolved/uncontrolled or controlled exclusions; see report and tables.

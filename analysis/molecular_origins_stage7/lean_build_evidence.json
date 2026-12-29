@@ -4,17 +4,17 @@
     "exit_code": 0,
     "jobs_completed": 2127,
     "log": "analysis/molecular_origins_stage7/lean_build_stage7.log",
-    "log_sha256": "79853e5cad070b7bbc1ac0123d99a0990b0d44ccffdfab1a61856407e85cf7b7",
-    "lean_source_sha256": "d18c3fa7687890aabff7b33323c29fff9e4ebe864cee5f8ee87363b1c2c5cee4",
-    "note": "cached Mathlib oleans; Stage7StationarySensitivity builds convex p-mixture, stationary linear response, central sensitivity sign, additive error envelope and simultaneous point band; no sorry/admit"
+    "log_sha256": "cb3462f720cfc79f10578d4f58d02ba4393110638f19acf5d1dd722453e4a5f6",
+    "lean_source_sha256": "39d6e2995a1f57226963aaac698d88320cbf60b469ed784a4a29045f842beaf7",
+    "note": "cached Mathlib oleans; Stage7StationarySensitivity builds model-specific LQ stationary identity -> Q formula, nonnegativity, M-factor identity, p-mixture convexity, error envelopes and simultaneous point band; no sorry/admit"
   },
   "fresh_non_cached_attempt": {
-    "command": "rm -rf /tmp/lean_stage7_fresh && mkdir -p /tmp/lean_stage7_fresh && tar --exclude=.lake -cf - -C lean . | tar -xf - -C /tmp/lean_stage7_fresh && cd /tmp/lean_stage7_fresh && timeout 120 lake build",
+    "command": "rm -rf /tmp/lean_stage7_fresh2 && mkdir -p /tmp/lean_stage7_fresh2 && tar --exclude=.lake -cf - -C lean . | tar -xf - -C /tmp/lean_stage7_fresh2 && cd /tmp/lean_stage7_fresh2 && timeout 60 lake build",
     "exit_code": 124,
-    "target_reached": "985/2135",
-    "blocker": "fresh checkout has no prebuilt Mathlib oleans; Lake compiled Mathlib from source and reached target before 120 s timeout (not a theorem failure; local cached build completes)",
+    "target_reached": "475/2135",
+    "blocker": "fresh checkout has no prebuilt Mathlib oleans; Lake compiled Mathlib from source and reached target before 60 s timeout (not a theorem failure; local cached build completes)",
     "log": "analysis/molecular_origins_stage7/lean_fresh_build_attempt.log",
-    "log_sha256": "41dc35f4c9155d4e05f799bc41235ad43f71f64b009b8e0f7c37f650e0dab0a7"
+    "log_sha256": "9a133de87f2195e4dc64a1fc7893efad1564436bf5acd327f22d7ed95444df01"
   },
   "scope": "Stage 7 algebraic/convexity/interval-arithmetic results; PDE convergence, spectral error bounds and empirical error budgets are not formalized."
 }

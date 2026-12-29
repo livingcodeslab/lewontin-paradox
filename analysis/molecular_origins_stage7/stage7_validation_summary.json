@@ -3,8 +3,18 @@
   "static_limit_max_abs_error": 2.1889999882174216e-10,
   "exact_chain_min_switch_static": 0.004083873076170641,
   "exact_chain_max_abs_sign_mean": 3.885780586188048e-16,
-  "reduced_p1_max_abs_error": 1.574057829287212e-07,
+  "reduced_p1_max_abs_error": 1.5736716357274416e-07,
   "full_joint_max_abs_diff": 2.1963093299e-06,
   "full_joint_envelope": 3e-06,
-  "fast_switching_monotone_check": true
+  "fast_switching_monotone_check": true,
+  "interpolation_audit_T_error": 2.7399211913192723e-08,
+  "interpolation_audit_beta_error": 7.785512564446352e-06,
+  "interpolation_allowances": [
+    2e-07,
+    2e-05
+  ],
+  "galerkin_lowNc_max_abs_diff": 3.17334334671e-07,
+  "galerkin_full_root_min_beta": 0.121278187518,
+  "sensitivity_tests_all_sign_ok": true,
+  "small_chain_sensitivity_max_err": 5.0409121321600004e-12
 }
