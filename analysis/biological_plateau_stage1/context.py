@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Coarse orientation, GC-composition, benchmark-compatible aggregate context and testable plan."""
 from __future__ import annotations
-import os, json, hashlib
+import os, json, hashlib, math, sys
 import numpy as np, pandas as pd
+from scipy.optimize import brentq
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path: sys.path.insert(0, HERE)
+from model import GeneralModel, TARGET as MODEL_TARGET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -55,24 +59,94 @@ def main():
     adf.to_csv(os.path.join(OUT, "stage1_aggregate_observations.tsv"), sep="\t",
                index=False, float_format="%.12g")
 
+
+    # Quantitative plan conversions / feasibility calculations
+    base_m = GeneralModel(4.608702686559481e-9, 7.87e-6, 0.178)
+    g_cap = float(brentq(lambda gg: base_m.static_total(gg)-TARGET, 0.0, 0.5,
+                         xtol=1e-14, rtol=1e-13))
+    T_at_0131 = float(base_m.static_total(0.0131))
+    def pico(m, g):
+        p = m.pstar; v = m._static_v(g)
+        return 0.5*(1-p)**2 + 2*p*p*v*(1-v)
+    eps = 1e-3
+    mU = GeneralModel(base_m.mu, base_m.U*math.exp(eps), base_m.delta)
+    mUm = GeneralModel(base_m.mu, base_m.U*math.exp(-eps), base_m.delta)
+    beta_model_pico_U = (math.log(pico(mU, g_cap)) - math.log(pico(mUm, g_cap))) / (2*eps)
+    mean_total = float(pd.to_numeric(screened["pi_total"], errors="coerce").mean())
+    mean_co = float(pd.to_numeric(screened["pi_co"], errors="coerce").mean())
+    mean_ch = float(pd.to_numeric(screened["pi_ch"], errors="coerce").mean())
+    max_possible_mean_deficit = float((pd.to_numeric(screened["pi_total"], errors="coerce") -
+                                       pd.to_numeric(screened["pi_co"], errors="coerce")).mean())
+    p5_threshold = 0.0005
+    # Persistence power: zero-event 95% upper bound lambda_upper = -ln(0.05)/N_exposures
+    z95 = -math.log(0.05)
+    grid_df = pd.read_csv(os.path.join(OUT, "stage1_parameter_grid.tsv"), sep="\t")
+    rate_specs = [
+        ("baseline_g0.05_root", float(base_m.lambda_max(0.05, n=128))),
+        ("baseline_g0.178_root", float(base_m.lambda_max(0.178, n=128))),
+        ("grid_g0.05_min", float(grid_df["lambda_max_g0.05"].min())),
+        ("grid_g0.05_max", float(grid_df["lambda_max_g0.05"].max())),
+        ("grid_g0.178_min", float(grid_df["lambda_max_g0.178"].min())),
+        ("grid_g0.178_max", float(grid_df["lambda_max_g0.178"].max())),
+    ]
+    power_rows = []
+    for label, rate in rate_specs:
+        req = z95 / rate
+        power_rows.append(dict(label=label, lambda_rate=rate,
+                               required_site_generations_95_zero_switch=req,
+                               log10_required=math.log10(req),
+                               three_gen_1e4_exposures_upper_bound=z95/1e4,
+                               cannot_resolve_with_3gen_1e4=(req > 1e4)))
+    pd.DataFrame(power_rows).to_csv(os.path.join(OUT, "stage1_persistence_power.tsv"),
+                                    sep="\t", index=False, float_format="%.12g")
+    eta_grid_vals = [GeneralModel(mu, U, delta).mutation_asymmetry_eta_for_p(0.5*(0.386+0.457))
+                     for delta in [0.08,0.09,0.176,0.178,0.18,0.28]
+                     for mu in [3.2532279809856056e-9,4.608702686559481e-9,5.91050439148e-9,7.97e-9,1.17e-8]
+                     for U in [7e-6,7.87e-6,8.75e-6]]
+    eta_grid_min = float(min(eta_grid_vals)); eta_grid_max = float(max(eta_grid_vals))
+    plan_q = pd.DataFrame([
+        dict(id="P1_transmission_estimand", quantity="b_site", formula="(n_G-n_C)/(2*n_total)",
+             threshold=g_cap, note=f"baseline static cap threshold g_cap={g_cap:.12g}; g=0.0131 gives static T={T_at_0131:.12g} > cap"),
+        dict(id="P2_diversity_opportunity_conversion", quantity="beta_model=dlog(pi_co)/dlog(U)",
+             formula="g_eq = g_cap * beta_obs/beta_model", threshold=g_cap,
+             note=f"baseline static beta_model={beta_model_pico_U:.12g}; compare g_eq not slope directly to probability"),
+        dict(id="P3_composition_eta_grid", quantity="required_eta_observed_gc_mid",
+             formula="2*p_mid-1-(3*U*delta/mu)*p_mid*(1-p_mid)",
+             threshold=-1.0,
+             note=f"grid range [{eta_grid_min:.12g}, {eta_grid_max:.12g}] all < -1"),
+        dict(id="P4_persistence_exposure", quantity="required_site_generation_exposures_95_zero_switch",
+             formula="-ln(0.05)/lambda", threshold=float(max(r['lambda_rate'] for r in power_rows)),
+             note=f"largest required exposure {max(r['required_site_generations_95_zero_switch'] for r in power_rows):.6g} for smallest grid lambda_max; 3-gen/1e4 exposures has zero-switch upper bound {z95/1e4:.3g} and cannot test lambda ~1e-8"),
+        dict(id="P5_sample_scale_deficit", quantity="max_possible_mean_conditional_deficit",
+             formula="mean(pi_total-pi_co)", threshold=p5_threshold,
+             note=f"sample means pi_total={mean_total:.6g}, pi_co={mean_co:.6g}, pi_ch={mean_ch:.6g}, max_possible_mean_deficit={max_possible_mean_deficit:.6g}; threshold {p5_threshold} is feasible")
+    ])
+    plan_q.to_csv(os.path.join(OUT, "stage1_plan_quantitative_checks.tsv"),
+                  sep="\t", index=False, float_format="%.12g")
+    assert g_cap > 0.013 and T_at_0131 > TARGET
+    assert beta_model_pico_U < 0
+    assert max_possible_mean_deficit < 0.01 and p5_threshold < max_possible_mean_deficit
+    assert max(r['required_site_generations_95_zero_switch'] for r in power_rows) > 1e8
+    assert z95/1e4 > 1e-4
+
     # 3. Testable predictions with operational estimands, sampling/matching, uncertainty and thresholds
     preds = [
         dict(id="P1_orientation_persistence",
              prediction="A low total-diversity plateau from within-S copying bias requires persistent same-sign orientation/site preference; event-wise reverse-complement averaging collapses to W/S-only high-census diversity ~0.501 > 0.01643.",
              discriminating_observation="Within-class transmission excess across reciprocal reverse-complement orientations and multiple sites, with sign persistence across generations.",
-             operational_estimand="Site-level within-class transmission excess b_site = (n_G - n_C)/n_total at informative G/C conversion or repair events, estimated separately in both reverse-complement orientations and across generations; secondary estimand is cross-orientation sign concordance of b_site.",
+             operational_estimand="Site-level transmission-excess estimate b_site = (n_G - n_C)/(2 n_total) at informative G/C conversion or repair events, so that P(G transmitted)=1/2+b_site (no factor-of-two error), estimated separately in both reverse-complement orientations and across generations; secondary estimand is cross-orientation sign concordance.",
              sampling_matching_rule="Assay reciprocal reverse-complement constructs or matched strand orientations at >=10 independent sites with >=30 informative meioses/events per site, matched for mismatch type, GC context, transcription/DSB background and read depth; include both orientations and at least two genetic backgrounds.",
              uncertainty_procedure="Site-stratified exact binomial / beta-binomial hierarchical model with site and orientation random effects; 95% CI by site-block bootstrap; pre-specify family-wise coverage across the two orientations.",
-             decision_threshold="Reject persistent within-class copying as a plateau mechanism if the one-sided 95% upper confidence bound on |b_site| is below the minimum baseline threshold 0.0131 in both orientations or if opposite orientations have opposite signs with |b_site| < 0.005 after orientation averaging; empirically compatible only if same-sign 95% lower bound exceeds 0.0131 and sign persists across generations.",
+             decision_threshold=f"Use baseline static high-census cap threshold b_ref={g_cap:.6f} (not the historical any-point 0.0131; g=0.0131 gives static T={T_at_0131:.6g} > cap). Reject persistent within-class copying if the one-sided 95% upper confidence bound on |b_site| is below {g_cap:.6f} in both orientations, or opposite orientations have opposite signs with |b_site|<0.005 after orientation averaging; empirically compatible only if same-sign 95% lower bound exceeds {g_cap:.6f} and sign persists.",
              current_evidence_status="Strand transfer asymmetry exists in yeast; direct persistent within-class b_GC/b_AT transmission is not established.",
              falsification_condition="If reverse-complement orientations are sampled symmetrically with a sign-flipping rule, the model predicts no low plateau; observing a low plateau with fully orientation-averaged copying would falsify this mechanism."),
         dict(id="P2_copying_vs_mutation_asymmetry",
              prediction="Asymmetric class mutation alone cannot generate the low plateau: matching baseline class frequency p*=.9989 requires eta~0.998 (W->S rate near double, S->W near zero) and still gives high-census T~0.5011 > cap; mutation can shift p but not suppress neutral within-class diversity.",
              discriminating_observation="Matched mutation-spectrum asymmetry estimates contrasted with segregation/conversion transmission bias, and conditional GC-conserving diversity vs copying opportunity.",
-             operational_estimand="Contrast (i) class mutation asymmetry eta inferred from mutation-accumulation/trio substitution spectra with (ii) transmission bias b from segregation/conversion events; test whether residual GC-conserving diversity pi_co (or slope d log pi_co / d log Nc) covaries with copying opportunity after conditioning on class frequency p, mutation spectrum and mask/opportunity covariates.",
+             operational_estimand="Contrast (i) class mutation asymmetry eta inferred from mutation-accumulation/trio substitution spectra with (ii) transmission bias b from segregation/conversion events; convert the observational conditional slope beta_obs = d log(pi_co)/d log(O) (O = copying/recombination-conversion opportunity proxy, conditioned on class p, mutation spectrum, GC and mask) into equivalent transmission bias via the model conversion g_eq = g_cap * (beta_obs / beta_model), where beta_model = d log(pi_co)/d log(U) at baseline static g_cap.",
              sampling_matching_rule="Matched mutation-only null uses the same mutational spectrum and class frequency p as the copying model, with no within-class copying bias; empirical comparison samples climate/clade-matched species with matched core masks, recombination, GC and mutation-spectrum proxies, split into discovery and held-out species sets.",
-             uncertainty_procedure="Block bootstrap by species and phylogenetic GLS with clade random effects; profile likelihood over eta, b and g; simultaneous 95% CIs across components and sensitivity to clade composition and mask definitions.",
-             decision_threshold="Mutation-only model is rejected for a joint plateau explanation if no eta in [-1,1] jointly attains T<=0.01643, |beta|<=0.1 and observed GC at 95% confidence; copying-specific signal requires the 95% CI of the conditional copying-opportunity association with pi_co to exclude zero and magnitude at least the baseline within-class threshold g>=0.0131.",
+             uncertainty_procedure="Block bootstrap by species and phylogenetic GLS with clade random effects; profile likelihood over eta, b and g; simultaneous 95% CIs across components and sensitivity to clade composition and mask definitions; delta-method/bootstrap conversion g_eq uncertainty.",
+             decision_threshold=f"Mutation-only model is rejected for a joint plateau explanation if no eta in [-1,1] jointly attains T<=0.01643, |beta|<=0.1 and observed GC at 95% confidence. Copying-specific observational support requires the 95% CI of g_eq=g_cap*(beta_obs/beta_model) to exclude zero, have the predicted negative slope sign (beta_obs<0 with beta_model={beta_model_pico_U:.6f}), and lower bound g_eq >= {g_cap:.6f}; do not compare beta_obs directly to a transmission probability.",
              current_evidence_status="Mutation spectra are strand/context asymmetric, but direct persistent copying preference is separate and unmeasured.",
              falsification_condition="An admissible mutation-only stationary model simultaneously matching T<=0.01643, |beta|<=0.1 and observed GC composition would falsify the claimed distinction."),
         dict(id="P3_gc_composition_joint_constraint",
@@ -87,19 +161,19 @@ def main():
         dict(id="P4_within_class_parameter_threshold",
              prediction="At calibrated parameters the static high-census cap requires persistent within-S magnitude g above a threshold (0.00785-0.208 across the parameter grid; baseline ~0.014-0.05) and switching lambda below a finite cap (~1.9e-10-2.6e-8 depending on g/parameters).",
              discriminating_observation="Longitudinal/resegregation estimates of persistent within-class transmission excess |g| and sign-flip rate lambda across generations, orientations and genetic backgrounds.",
-             operational_estimand="Persistent within-class transmission excess |g| and shared sign-flip rate lambda estimated from longitudinal/resegregation or experimental evolution data; secondary threshold is persistence lifetime relative to 1/lambda_max and sign concordance across generations.",
-             sampling_matching_rule="Longitudinal pedigrees or experimental populations with reciprocal orientations, >=3 generations/serial transfers, matched sites, and replication across at least two genetic backgrounds; sample >=20 informative events per site-generation and record sign changes.",
-             uncertainty_procedure="Hierarchical Bayesian beta-binomial / Markov sign-switch model with site, orientation and generation effects; phylogenetic or block bootstrap for species-level series; posterior 95% intervals on |g| and lambda.",
-             decision_threshold="Reject the baseline plateau mechanism if the 95% upper bound on persistent |g| is below 0.0131 for baseline parameters (or below 0.00785 across the full grid), or if the 95% lower bound on lambda exceeds the cap lambda_max(g) (range 1.94e-10-2.61e-8); compatibility requires lower 95% bound |g|>=0.0131 and upper 95% bound lambda<lambda_max(g).",
+             operational_estimand="Persistent within-class transmission excess |g| from longitudinal/resegregation or experimental-evolution data, and separately shared sign-flip rate lambda. Short three-generation observations can test persistence of g but cannot resolve lambda~1e-10-1e-8 per generation; the minimum exposure is calculated from zero-event binomial/Poisson bound lambda_95=-ln(0.05)/N_exposures.",
+             sampling_matching_rule="Longitudinal pedigrees or experimental populations with reciprocal orientations and matched sites, replicating across at least two genetic backgrounds and >=3 generations for g. For lambda, require independent site-generation exposures N >= -ln(0.05)/lambda_max: ~1.15e8 for the largest grid lambda_max 2.61e-8, ~6.73e8 for the baseline g=.05 root, and ~1.54e10 for the smallest grid 1.94e-10; explicit table stage1_persistence_power.tsv. A 3-generation 1e4-exposure study has zero-switch upper bound 3.0e-4 and cannot test lambda~1e-8; report it as uninformative for lambda.",
+             uncertainty_procedure="Hierarchical beta-binomial model for g and Markov sign-switch model with exact/binomial upper bounds for lambda; 95% CIs by site/generation block bootstrap; for zero observed switches report lambda_95=-ln(.05)/N_exposures; only claim lambda exclusion if lambda_95 < lambda_max(g).",
+             decision_threshold=f"Use baseline static cap threshold g_ref={g_cap:.6f}. Reject baseline plateau if 95% upper bound persistent |g|<{g_cap:.6f} (or below grid min 0.00785 across broad parameter range). For switching, exclude only if a sufficiently exposed experiment gives 95% upper bound lambda < lambda_max(g) (grid range 1.94e-10 to 2.61e-8) with N>=-ln(.05)/lambda_max; otherwise mark switching rate unresolved and do not claim a persistence test. Compatibility requires lower 95% bound |g|>={g_cap:.6f} and a valid exposure-qualified upper bound on lambda.",
              current_evidence_status="Required magnitudes ~0.013-0.0135 at baseline are exploratory/unsupported by direct within-class transmission; thermodynamic and repair assays show identity effects but opposing components.",
              falsification_condition="If direct persistent within-class bias is bounded below the required g threshold or switching exceeds the cap across biologically relevant taxa, the copy-bias plateau mechanism is excluded."),
         dict(id="P5_gc_conserving_component",
              prediction="The plateau is a reduction of GC-conserving within-class diversity Q_S; W/S class heterozygosity alone is tiny (~0.0022), so models or observations that suppress only W/S heterozygosity cannot produce the observed total plateau.",
              discriminating_observation="Component-resolved GC-conserving diversity and census elasticity conditional on total diversity, class frequency, recombination/conversion opportunity, GC and mask against genealogy-conditioned neutral null.",
-             operational_estimand="Component-specific pi_co and its census elasticity beta_co = d log pi_co / d log Nc conditional on total pi, class frequency p, recombination/conversion opportunity, GC and mask; test residual deficit relative to the genealogy-conditioned neutral null.",
-             sampling_matching_rule="Use the 192 screened census-bearing species (and independent held-out clades) with matched core masks and sufficient local-neighbour/recombination coverage; compare total, W/S and GC-conserving components at matched census and opportunity bins; include linked-selection/demography competitor models.",
+             operational_estimand="Component-specific pi_co and its census elasticity beta_co = d log pi_co / d log Nc conditional on total pi, class frequency p, recombination/conversion opportunity, GC and mask; test residual conditional deficit relative to the genealogy-conditioned neutral null at matched total diversity.",
+             sampling_matching_rule="Use the 192 screened census-bearing species (and independent held-out clades) with matched core masks and sufficient local-neighbour/recombination coverage; compare total, W/S and GC-conserving components at matched census and opportunity bins; include linked-selection/demography competitor models; report observed mean pi_total=0.004237, mean pi_co=0.000789 and maximum possible mean conditional deficit mean(pi_total-pi_co)=0.003448.",
              uncertainty_procedure="Species-block and clade bootstrap; phylogenetic GLS/PGLS with measurement-error covariances; simultaneous 95% confidence bands over Nc and sensitivity to mask and pair construction; pre-register primary species set.",
-             decision_threshold="Support an empirical GC-conserving suppression signal only if the 95% CI of the conditional pi_co deficit excludes zero and its absolute reduction is at least 0.01 (the model plateau requires an order-of-magnitude reduction from neutral saturation); fail to find a deficit if the 95% CI includes 0, and reject copying-bias attribution if the deficit is fully explained by the matched linked-selection/demographic null.",
+             decision_threshold="Support an empirical GC-conserving suppression signal only if the 95% CI of the conditional pi_co deficit excludes zero and its absolute reduction is at least 0.0005 at matched total diversity (feasible: below the sample maximum possible mean deficit 0.003448 and comparable to mean observed pi_co 0.000789; the earlier 0.01 threshold was infeasible); fail to find a deficit if the 95% CI includes 0, and reject copying-bias attribution if the matched linked-selection/demographic null explains it.",
              current_evidence_status="Prior dialectic found persistent conditional GC-conserving undercoverage; this is an empirical test target, not established as copying.",
              falsification_condition="If total diversity is reduced while GC-conserving identity diversity remains at neutral high-census saturation, within-class copying bias cannot be the explanation."),
     ]
@@ -112,6 +186,15 @@ def main():
         benchmark_screened_below_cap=int((pd.to_numeric(screened["pi_total"], errors="coerce").dropna() <= TARGET).sum()),
         benchmark_target_range_n=int(len(target_range)),
         benchmark_target_range_below_cap=int((pd.to_numeric(target_range["pi_total"], errors="coerce").dropna() <= TARGET).sum()),
+        g_static_cap_baseline=float(g_cap),
+        T_static_at_0_0131=float(T_at_0131),
+        beta_model_pico_vs_U=float(beta_model_pico_U),
+        mean_pi_total=mean_total,
+        mean_pi_co=mean_co,
+        max_possible_mean_deficit=max_possible_mean_deficit,
+        p5_deficit_threshold=float(p5_threshold),
+        min_required_persistence_exposures=float(min(r['required_site_generations_95_zero_switch'] for r in power_rows)),
+        max_required_persistence_exposures=float(max(r['required_site_generations_95_zero_switch'] for r in power_rows)),
     )
     json.dump(summary, open(os.path.join(OUT, "stage1_context_metrics.json"), "w"), indent=2)
     print(odf.to_string(index=False))

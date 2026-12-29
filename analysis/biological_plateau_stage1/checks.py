@@ -117,6 +117,36 @@ def main():
     assert bm["statuses_unchanged_at_scale_100"] is True
     assert bm["n_status_changes_at_scale_1000"] == 5
     assert "not proof of independence" in bm["coupling_assumption"]
+    # quantitative analysis-plan feasibility checks (not merely column presence)
+    plan_q = pd.read_csv(os.path.join(OUT, "stage1_plan_quantitative_checks.tsv"), sep="\t").set_index("id")
+    power = pd.read_csv(os.path.join(OUT, "stage1_persistence_power.tsv"), sep="\t")
+    cm = json.load(open(os.path.join(OUT, "stage1_context_metrics.json")))
+    p1 = pred.set_index("id").loc["P1_orientation_persistence"]
+    assert "(n_G - n_C)/(2 n_total)" in p1.operational_estimand
+    assert "not the historical any-point 0.0131" in p1.decision_threshold
+    assert abs(float(plan_q.loc["P1_transmission_estimand", "threshold"]) - 0.0135100131929) < 1e-10
+    assert float(plan_q.loc["P1_transmission_estimand", "threshold"]) > 0.0131
+    assert float(cm["T_static_at_0_0131"]) > TARGET
+    import math as _math
+    assert np.allclose(power["required_site_generations_95_zero_switch"],
+                       -_math.log(0.05)/power["lambda_rate"], rtol=1e-10)
+    assert bool(power["cannot_resolve_with_3gen_1e4"].all())
+    assert float(power["required_site_generations_95_zero_switch"].max()) > 1e10
+    assert float(power["required_site_generations_95_zero_switch"].min()) > 1.1e8
+    p4 = pred.set_index("id").loc["P4_within_class_parameter_threshold"]
+    assert "1.15e8" in p4.sampling_matching_rule and "1.54e10" in p4.sampling_matching_rule
+    assert "3.0e-4" in p4.sampling_matching_rule
+    p2 = pred.set_index("id").loc["P2_copying_vs_mutation_asymmetry"]
+    assert "g_eq" in p2.operational_estimand and "beta_model" in p2.decision_threshold
+    assert abs(float(cm["beta_model_pico_vs_U"]) + 0.9855320967) < 1e-7
+    p5 = pred.set_index("id").loc["P5_gc_conserving_component"]
+    assert "0.0005" in p5.decision_threshold and "0.003448" in p5.decision_threshold
+    assert "at least 0.01" not in p5.decision_threshold
+    assert float(cm["p5_deficit_threshold"]) < float(cm["max_possible_mean_deficit"]) < 0.01
+    assert abs(float(cm["max_possible_mean_deficit"]) - 0.003447836345) < 1e-8
+    rtxt = open(os.path.join(OUT, "plot_stage1.R")).read()
+    assert 'tolower(trimws(as.character(obs$has_census))) == "true"' in rtxt
+    assert "stopifnot(nrow(obs) == 192)" in rtxt
     # report numbers will be drawn programmatically from these tables; record metrics
     metrics = dict(
         all_checks_passed=True,
@@ -138,6 +168,13 @@ def main():
         main_empirical_fraction_le_cap=float(agg_by.loc["screened_census_species","fraction_le_cap"]),
         main_empirical_target_range_n=int(agg_by.loc["screened_target_census_range","n_pi_total"]),
         main_empirical_target_range_fraction_le_cap=float(agg_by.loc["screened_target_census_range","fraction_le_cap"]),
+        p1_g_cap_baseline=float(cm["g_static_cap_baseline"]),
+        p1_static_T_at_0_0131=float(cm["T_static_at_0_0131"]),
+        p2_beta_model_dlogpico_dlogU=float(cm["beta_model_pico_vs_U"]),
+        p4_min_required_exposures=float(power["required_site_generations_95_zero_switch"].min()),
+        p4_max_required_exposures=float(power["required_site_generations_95_zero_switch"].max()),
+        p5_threshold=float(cm["p5_deficit_threshold"]),
+        p5_max_possible_mean_deficit=float(cm["max_possible_mean_deficit"]),
     )
     json.dump(metrics, open(os.path.join(OUT, "stage1_metrics.json"), "w"), indent=2)
     print(json.dumps(metrics, indent=2))

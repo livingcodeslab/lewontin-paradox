@@ -23,7 +23,7 @@
 - Which genomic subsets/spatial contexts or opposing mutation/W-conversion forces reconcile the model's p*≈0.999 with observed GC 0.386–0.457? Is the W/S class coordinate intended only for focal polymorphic/recombining sites rather than whole-genome base composition?
 - What direct experimental measurement bounds persistent within-class transmission bias g at or above the required ~0.013–0.014 threshold, with sign stability across strand/orientation and repair backgrounds?
 - Can the next stages implement full finite-population simulations over the biologically defensible parameter grid (rather than the high-census necessary-condition screen) and compare matched copying-vs-mutation and orientation-persistence models against component-resolved empirical observations?
-- Stage 1 deliberately does not resolve these; P1–P5 in `stage1_testable_predictions.tsv` now carry concrete operational estimands, sampling/matching rules, uncertainty procedures, decision thresholds and falsification conditions. They are proposed decision rules, not executed results; no finite-interval plateau robustness across the 90-point parameter grid is claimed.
+- Stage 1 deliberately does not resolve these; P1–P5 in `stage1_testable_predictions.tsv` and `stage1_plan_quantitative_checks.tsv` now carry concrete operational estimands, sampling/matching rules, uncertainty procedures, decision thresholds and falsification conditions. P1 uses b_site=(n_G-n_C)/(2*n_total) and baseline threshold g_cap=0.013510013 (g=0.0131 gives static T=0.016869 > cap); P2 converts beta_obs via beta_model=dlog(pi_co)/dlogU=-0.985532 to g_eq; P4 requires >=1.1475e8 site-generation exposures for the largest lambda_max (1.5447e10 for smallest; 1e4 exposures gives only 3.0e-4 zero-switch bound); P5 uses feasible absolute threshold 0.0005 below sample max possible mean deficit 0.003448. They are proposed rules, not executed results; no finite-interval plateau robustness across the 90-point grid is claimed.
 
 ## Post-audit corrections
 
@@ -32,3 +32,11 @@
 - Corrected coupling reporting: statuses unchanged 0-100x, five changes at 1000x; zero coupling diagnoses zero approximation error only.
 - Added operational estimand/sampling/uncertainty/decision-threshold columns to P1-P5; clarified high-census level screen does not establish finite-interval robustness.
 - Regenerated figures with readable ticks/titles and benchmark-compatible species panel.
+
+## Second post-audit correction
+
+- Fixed R context-panel filter (`as.character(has_census)=="true" & flag==0`) and added stopifnot(nrow(obs)==192) / length(obsv)==192 assertions; panel B now plots all 192 benchmark-compatible species.
+- Corrected P1 transmission estimand to b_site=(n_G-n_C)/(2*n_total) and threshold to baseline static cap g_cap=0.013510013; verified g=0.0131 yields static T=0.016869 > cap.
+- Added P2 model conversion g_eq=g_cap*beta_obs/beta_model with beta_model=-0.985532, avoiding direct slope-to-probability comparison.
+- Replaced infeasible P4 persistence design with explicit zero-switch exposure calculation: >=1.1475e8 site-generation exposures for largest grid lambda_max 2.61e-8, 1.5447e10 for smallest 1.94e-10; 3-generation/1e4 exposure studies explicitly uninformative for lambda~1e-8.
+- Replaced infeasible P5 absolute deficit threshold 0.01 with feasible 0.0005, below sample maximum possible mean conditional deficit mean(pi_total-pi_co)=0.003448 (mean pi_total=0.004237, mean pi_co=0.000789).

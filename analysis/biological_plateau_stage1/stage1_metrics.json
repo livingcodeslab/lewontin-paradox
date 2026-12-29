@@ -30,5 +30,12 @@
   "main_empirical_n": 192,
   "main_empirical_fraction_le_cap": 1.0,
   "main_empirical_target_range_n": 33,
-  "main_empirical_target_range_fraction_le_cap": 1.0
+  "main_empirical_target_range_fraction_le_cap": 1.0,
+  "p1_g_cap_baseline": 0.013510013192933611,
+  "p1_static_T_at_0_0131": 0.016869068902423515,
+  "p2_beta_model_dlogpico_dlogU": -0.985532096709818,
+  "p4_min_required_exposures": 114751773.231,
+  "p4_max_required_exposures": 15447011024.2,
+  "p5_threshold": 0.0005,
+  "p5_max_possible_mean_deficit": 0.003447836345216297
 }

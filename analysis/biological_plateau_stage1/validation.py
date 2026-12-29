@@ -3,6 +3,7 @@
 from __future__ import annotations
 import os, sys, json, math, importlib.util, hashlib
 import numpy as np, pandas as pd
+from scipy.optimize import brentq
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -151,6 +152,52 @@ def main():
     assert "not" in pred.loc[pred.id == "P1_orientation_persistence", "current_evidence_status"].iloc[0].lower()
     p3 = pred.loc[pred.id == "P3_gc_composition_joint_constraint"].iloc[0]
     assert ("W->S" in p3.prediction or "W→S" in p3.prediction) and "negative S->W" not in p3.prediction
+    # quantitative analysis-plan relationships (not just column presence/text)
+    plan_q = pd.read_csv(os.path.join(OUT, "stage1_plan_quantitative_checks.tsv"), sep="\t").set_index("id")
+    power = pd.read_csv(os.path.join(OUT, "stage1_persistence_power.tsv"), sep="\t")
+    cm = json.load(open(os.path.join(OUT, "stage1_context_metrics.json")))
+    g_cap = float(plan_q.loc["P1_transmission_estimand", "threshold"])
+    base_m = gm.GeneralModel(4.608702686559481e-9, 7.87e-6, 0.178)
+    assert abs(g_cap - brentq(lambda gg: base_m.static_total(gg)-TARGET, 0.0, 0.5,
+                              xtol=1e-14, rtol=1e-13)) < 1e-10
+    assert abs(g_cap - cm["g_static_cap_baseline"]) < 1e-12
+    assert base_m.static_total(0.0131) > TARGET
+    assert abs(base_m.static_total(0.0131) - cm["T_static_at_0_0131"]) < 1e-12
+    assert "(n_G-n_C)/(2*n_total)" in plan_q.loc["P1_transmission_estimand", "formula"]
+    p1_text = pred.loc[pred.id == "P1_orientation_persistence"].iloc[0]
+    assert "(n_G - n_C)/(2 n_total)" in p1_text.operational_estimand
+    assert f"{g_cap:.6f}" in p1_text.decision_threshold
+    # P4 exposure feasibility: N >= -ln(0.05)/lambda; largest required > 1e8
+    import math as _math
+    for r in power.itertuples():
+        assert abs(r.required_site_generations_95_zero_switch - (-_math.log(0.05)/r.lambda_rate)) < 1e-3 * r.required_site_generations_95_zero_switch
+        assert bool(r.cannot_resolve_with_3gen_1e4) is True
+    assert power.required_site_generations_95_zero_switch.max() > 1e10
+    assert power[power.label == "grid_g0.178_max"].required_site_generations_95_zero_switch.iloc[0] > 1.14e8
+    p4_text = pred.loc[pred.id == "P4_within_class_parameter_threshold"].iloc[0]
+    assert "1.15e8" in p4_text.sampling_matching_rule and "1.54e10" in p4_text.sampling_matching_rule
+    assert "3.0e-4" in p4_text.sampling_matching_rule
+    # P2 conversion consistency
+    bmodel = float(plan_q.loc["P2_diversity_opportunity_conversion", "note"].split("=")[-1].split(";")[0]) if False else cm["beta_model_pico_vs_U"]
+    assert bmodel < -0.9 and bmodel > -1.1
+    p2_text = pred.loc[pred.id == "P2_copying_vs_mutation_asymmetry"].iloc[0]
+    assert "g_eq" in p2_text.decision_threshold and "beta_model" in p2_text.decision_threshold
+    assert "do not compare beta_obs directly" in p2_text.decision_threshold
+    # P5 feasible threshold against sample max possible deficit
+    p5 = pred.loc[pred.id == "P5_gc_conserving_component"].iloc[0]
+    assert "0.0005" in p5.decision_threshold and "0.003448" in p5.decision_threshold
+    assert "at least 0.01" not in p5.decision_threshold
+    tser = pd.read_csv(os.path.join(OUT, "stage1_aggregate_observations.tsv"), sep="\t")
+    scr = pd.read_csv(os.path.join(REPO, "results/vgp500/v1/swdef_audit/figure_data_species.tsv"), sep="\t")
+    scr = scr[(scr["has_census"] == True) & (scr["flag"] == 0)]  # noqa: E712
+    maxdef = float((pd.to_numeric(scr["pi_total"], errors="coerce") - pd.to_numeric(scr["pi_co"], errors="coerce")).mean())
+    assert abs(maxdef - cm["max_possible_mean_deficit"]) < 1e-12 if "max_possible_mean_deficit" in cm else abs(maxdef - cm["max_possible_mean_deficit"]) < 1e-12
+    assert cm["p5_deficit_threshold"] < maxdef and cm["p5_deficit_threshold"] == 0.0005
+    # R figure data filter guard and context figure non-trivial size
+    rtxt = open(os.path.join(OUT, "plot_stage1.R")).read()
+    assert 'tolower(trimws(as.character(obs$has_census))) == "true"' in rtxt
+    assert "stopifnot(nrow(obs) == 192)" in rtxt and "stopifnot(length(obsv) == 192)" in rtxt
+    assert os.path.getsize(os.path.join(OUT, "figures", "fig_stage1_context.png")) > 100000
     # coupling summary consistency
     bm = json.load(open(os.path.join(OUT, "stage1_baseline_metrics.json")))
     assert bm["statuses_unchanged_at_scale_100"] is True
@@ -174,6 +221,13 @@ def main():
         eta_grid_min=float(comp.required_eta_to_hold_observed_mid.min()),
         eta_grid_max=float(comp.required_eta_to_hold_observed_mid.max()),
         prediction_count=int(len(pred)),
+        p1_g_cap_baseline=float(g_cap),
+        p1_static_T_at_0_0131=float(base_m.static_total(0.0131)),
+        p2_beta_model_dlogpico_dlogU=float(bmodel),
+        p4_min_required_exposures=float(power.required_site_generations_95_zero_switch.min()),
+        p4_max_required_exposures=float(power.required_site_generations_95_zero_switch.max()),
+        p5_threshold=float(cm["p5_deficit_threshold"]),
+        p5_max_possible_mean_deficit=float(maxdef),
     )
     json.dump(out, open(os.path.join(OUT, "stage1_validation.json"), "w"), indent=2)
     print(json.dumps(out, indent=2))

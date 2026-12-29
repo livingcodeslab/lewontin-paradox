@@ -22,3 +22,12 @@ defects, verifying correction of the five auditor defects (benchmark-compatible
 192/192 and 33/33 context, per-grid eta range and W→S direction, corrected
 coupling-scale statement, concrete P1–P5 operational plan, and repaired
 figures/ticks/labels). Raw response is `adversarial_review_round2_raw.md`.
+
+## Round 3 (second post-audit correction)
+
+Reviewer `lunaroute/glm-5.3` reviewed the corrected workspace on
+2026-12-29T13:30:51Z–13:31:55Z and returned **APPROVE** with no blocking
+defects, verifying the context histogram filter/192-species sample, P1
+estimand factor and g_cap threshold, P4 exposure/power calculation, P2
+g_eq conversion and P5 feasible deficit threshold. Raw response is
+`adversarial_review_round3_raw.md`.

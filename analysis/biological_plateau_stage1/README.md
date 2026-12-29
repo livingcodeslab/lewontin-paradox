@@ -22,8 +22,9 @@ and testable predictions.
   limits, lambda thresholds, mutation-asymmetry matching and composition checks.
 * `robustness.py` — 90-combination grid over evidence-grounded `delta`, `mu`, `U`
   ranges, parameter elasticities, matched alternatives and GC check.
-* `context.py` — orientation persistence check, VGP aggregate summary and five
-  testable predictions.
+* `context.py` — orientation persistence check, benchmark-compatible aggregate
+  summary, five concrete testable predictions, quantitative plan checks and
+  persistence-exposure power table.
 * `validation.py`, `checks.py` — independent numerical/analytic validation and
   executable assertions.
 * `plot_stage1.R` — three vector PDF/PNG figures: classification and coupling

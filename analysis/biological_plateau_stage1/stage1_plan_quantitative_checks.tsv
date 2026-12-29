@@ -1,0 +1,6 @@
+id	quantity	formula	threshold	note
+P1_transmission_estimand	b_site	(n_G-n_C)/(2*n_total)	0.0135100131929	baseline static cap threshold g_cap=0.0135100131929; g=0.0131 gives static T=0.0168690689024 > cap
+P2_diversity_opportunity_conversion	beta_model=dlog(pi_co)/dlog(U)	g_eq = g_cap * beta_obs/beta_model	0.0135100131929	baseline static beta_model=-0.98553209671; compare g_eq not slope directly to probability
+P3_composition_eta_grid	required_eta_observed_gc_mid	2*p_mid-1-(3*U*delta/mu)*p_mid*(1-p_mid)	-1	grid range [-551.05828112, -35.1696] all < -1
+P4_persistence_exposure	required_site_generation_exposures_95_zero_switch	-ln(0.05)/lambda	2.6106195915e-08	largest required exposure 1.5447e+10 for smallest grid lambda_max; 3-gen/1e4 exposures has zero-switch upper bound 0.0003 and cannot test lambda ~1e-8
+P5_sample_scale_deficit	max_possible_mean_conditional_deficit	mean(pi_total-pi_co)	0.0005	sample means pi_total=0.00423723, pi_co=0.000789398, pi_ch=0.00344784, max_possible_mean_deficit=0.00344784; threshold 0.0005 is feasible

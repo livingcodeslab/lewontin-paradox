@@ -124,8 +124,10 @@ p3A <- ggplot(ori, aes(x=Nc_f, y=total_diversity, fill=mode)) +
   labs(x="Census size Nc", y="Total diversity", title="A  Orientation persistence") + theme_lewontin()
 
 obs <- read.delim("results/vgp500/v1/swdef_audit/figure_data_species.tsv", stringsAsFactors=FALSE)
-obs <- obs[obs$has_census == TRUE & obs$flag == 0, ]
+obs <- obs[tolower(trimws(as.character(obs$has_census))) == "true" & as.integer(obs$flag) == 0, ]
+stopifnot(nrow(obs) == 192)
 obsv <- suppressWarnings(as.numeric(obs$pi_total)); obsv <- obsv[is.finite(obsv)]
+stopifnot(length(obsv) == 192)
 p3B <- ggplot(data.frame(pi_total=obsv), aes(x=pi_total)) +
   geom_histogram(bins=32, fill="#3288BD", colour="white", linewidth=.15) +
   geom_vline(xintercept=cap, colour="#cc3333", linetype="dotted", linewidth=.5) +

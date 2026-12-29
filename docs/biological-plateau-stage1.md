@@ -184,31 +184,62 @@ are independently validated in `validation.py` and `stage1_validation.json`.
 
 Five decisive tests are recorded in `stage1_testable_predictions.tsv`, each
 with an operational estimand, sampling/matching rule, uncertainty procedure
-and pre-specified decision threshold:
-P1 orientation persistence requires site-level within-class transmission
-excess in both reverse-complement orientations (>=10 sites, >=30 informative
-events/site; hierarchical beta-binomial 95% CIs; reject if upper bound
-|b|<0.0131 in both orientations or opposite signs with orientation-averaged
-|b|<0.005; compatibility only if lower 95% bound exceeds 0.0131 and sign
-persists).  P2 copying versus mutation asymmetry contrasts matched
-mutation-spectrum and transmission estimates (species/clade block bootstrap
-and phylogenetic GLS; reject mutation-only if no eta in [-1,1] jointly gives
-T<=cap, |beta|<=0.1 and observed GC at 95% confidence; copying signal requires
-a conditional copying-opportunity association with pi_co whose 95% CI excludes
-0 and magnitude reaches g>=0.0131).  P3 joint GC composition requires
-predictive intervals for genome-wide GC, total diversity and pi_co across
-clade/recombination strata; reject the bare genome-wide equilibrium model when
-the 95% predictive interval excludes observed GC (all 90 grid combinations do;
-required eta -551.06 to -35.17).  P4 within-class threshold requires
-longitudinal/resegregation estimates of persistent |g| and sign-flip lambda
-(>=3 generations, >=20 informative events/site-generation; hierarchical
-Markov/beta-binomial 95% intervals; reject below 0.00785-0.0131 or above
-lambda_max 1.94e-10-2.61e-8 depending on g/parameters).  P5 GC-conserving
-component test contrasts conditional pi_co and its census elasticity against
-the genealogy-conditioned neutral null in the 192 screened species plus held-out
-clades (species/clade bootstrap and PGLS; support only if 95% CI of the
-conditional deficit excludes 0 and absolute reduction >=0.01; reject copying
-attribution if the matched linked-selection/demographic null explains it).
+and pre-specified decision threshold.  Quantitative conversions and
+feasibility calculations are in `stage1_plan_quantitative_checks.tsv` and
+`stage1_persistence_power.tsv`:
+
+* **P1 orientation persistence.**  The site-level transmission-excess estimand
+  is `b_site = (n_G - n_C)/(2 n_total)` so that `P(G transmitted)=1/2+b_site`
+  (no factor-of-two error), estimated separately in both reverse-complement
+  orientations and across generations.  The reference threshold is the
+  baseline static high-census cap `g_cap=0.013510013` (not the historical
+  any-point 0.0131; evaluating g=0.0131 gives static `T=0.016869 > 0.01643`).
+  Assay >=10 sites and >=30 informative events/site with hierarchical
+  beta-binomial 95% CIs; reject if the one-sided upper bound `|b_site|` is
+  below 0.013510 in both orientations or opposite orientations have opposite
+  signs with orientation-averaged `|b_site|<0.005`; compatibility requires
+  same-sign lower 95% bound above 0.013510 and persistence across generations.
+* **P2 copying versus mutation asymmetry.**  Mutation-only model rejection is
+  based on joint likelihood/95% predictive compatibility with
+  `T<=cap, |beta|<=0.1` and observed GC.  For observational copying-opportunity
+  association, the conditional slope `beta_obs=d log(pi_co)/d log(O)` is
+  converted dimensionally through the baseline model elasticity
+  `beta_model=d log(pi_co)/d log(U)=-0.985532` at `g=g_cap`:
+  `g_eq = g_cap * (beta_obs/beta_model)`.  Copying-specific support requires
+  the 95% CI of `g_eq` to exclude zero, have the predicted negative-slope sign,
+  and lower bound `g_eq >= 0.013510`; `beta_obs` is not compared directly to a
+  transmission probability.
+* **P3 joint GC composition.**  Predictive intervals for genome-wide GC,
+  total diversity and `pi_co` are compared across clade/recombination strata.
+  The bare genome-wide equilibrium model is rejected when the 95% predictive
+  interval excludes observed GC: all 90 grid combinations exceed the observed
+  0.386–0.457 range and require eta in **−551.06 to −35.17** (all <−1,
+  inadmissible).  Rescue requires focal/spatial restriction, nonequilibrium
+  dynamics or admissible opposing mutation/conversion with an estimated
+  restriction fraction.
+* **P4 within-class magnitude and switching.**  Longitudinal assays (>=10
+  sites, >=30 informative events/site, replicated across two backgrounds) can
+  test persistent `|g|`; the baseline cap threshold is `g_cap=0.013510`
+  (grid range 0.00785–0.2081).  Short three-generation observations cannot
+  resolve sign-flip rates 1e-10–1e-8 per generation: with zero observed
+  switches the exact 95% upper bound is `lambda_95=-ln(0.05)/N_exposures`.
+  Required independent site-generation exposures are **1.1475e8** for the
+  largest grid `lambda_max=2.61e-8`, **6.7347e8** for the baseline g=.05 root,
+  and **1.5447e10** for the smallest grid `1.94e-10`; a 1e4-exposure study
+  has zero-switch upper bound 3.0e-4 and is explicitly uninformative for
+  `lambda~1e-8`.  Switching exclusion requires an exposure-qualified upper
+  bound below `lambda_max(g)`; otherwise it is unresolved.
+* **P5 GC-conserving component.**  Compare conditional `pi_co` and its census
+  elasticity to the genealogy-conditioned neutral null at matched total
+  diversity over the 192 screened species and held-out clades (species/clade
+  block bootstrap and PGLS).  Support requires the 95% CI of the conditional
+  deficit to exclude zero and absolute reduction **>=0.0005** (feasible and
+  below the sample's maximum possible mean conditional deficit
+  `mean(pi_total-pi_co)=0.003448`; sample means `pi_total=0.004237`,
+  `pi_co=0.000789`; the earlier 0.01 threshold was infeasible).  Reject
+  copying attribution if the matched linked-selection/demographic null
+  explains it.
+
 These rules are proposed and not yet applied; they prioritize direct
 persistent transmission assays, matched copying-vs-mutation contrasts and
 joint GC/diversity predictions rather than further precision on the sign of
@@ -222,7 +253,10 @@ cubic classification agreement; all five supported critical scales verified
 just below/above threshold; coupling statuses unchanged 0–100× and five
 changes at 1000×; all 90 parameter combinations and matched alternatives
 (including per-grid eta formula and range); benchmark-compatible aggregate
-counts 192/192 and 33/33 with source hash; orientation checks; and prediction
+counts 192/192 and 33/33 with source hash; orientation checks; quantitative
+plan relationships (P1 b_site formula and g_cap/0.0131 check, P2 g_eq
+conversion, P4 exposure formula and minimum exposures, P5 feasible threshold
+against sample maximum deficit); R script sample-size guard; and prediction
 completeness/operational-plan columns.  `stage1_metrics.json` records the
 principal numeric summary.
 

@@ -10,5 +10,14 @@
   "benchmark_screened_n": 192,
   "benchmark_screened_below_cap": 192,
   "benchmark_target_range_n": 33,
-  "benchmark_target_range_below_cap": 33
+  "benchmark_target_range_below_cap": 33,
+  "g_static_cap_baseline": 0.013510013192933611,
+  "T_static_at_0_0131": 0.016869068902423515,
+  "beta_model_pico_vs_U": -0.985532096709818,
+  "mean_pi_total": 0.004237233872124844,
+  "mean_pi_co": 0.0007893975269085469,
+  "max_possible_mean_deficit": 0.003447836345216297,
+  "p5_deficit_threshold": 0.0005,
+  "min_required_persistence_exposures": 114751773.2306879,
+  "max_required_persistence_exposures": 15447011024.158594
 }
