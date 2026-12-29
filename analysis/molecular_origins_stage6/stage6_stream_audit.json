@@ -1,12 +1,12 @@
 {
   "stage5_reserved_low32_keys": 274521,
-  "stage6_job_effective_keys": 82688,
+  "stage6_job_effective_keys": 97024,
   "validation_effective_keys": 12000,
-  "stage6_jobs": 601,
-  "total_stage6_keys": 94688,
-  "unique_stage6_keys": 94688,
+  "stage6_jobs": 615,
+  "total_stage6_keys": 109024,
+  "unique_stage6_keys": 109024,
   "overlaps_with_stage5": 0,
   "internal_duplicates": 0,
-  "sorted_key_sha256": "e03c4be2bb696cb8c55b0026a1b9e29cfcec1bf0f1cc8c13f27c3dc31d014eeb",
+  "sorted_key_sha256": "ba4e0b10459bdcba0ddabc45a052c3fa9b1cc85b0ea44360e259438957dc09f5",
   "n_replicates_validation": 4000
 }

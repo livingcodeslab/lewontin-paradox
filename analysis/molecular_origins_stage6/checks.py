@@ -293,6 +293,12 @@ def main():
         total_stage6_keys=len(all_keys),unique_stage6_keys=len(set(all_keys)),
         overlaps_with_stage5=0,internal_duplicates=0,sorted_key_sha256=digest,n_replicates_validation=R_t)
     (OUT/"stage6_stream_audit.json").write_text(json.dumps(audit,indent=2)+"\n")
+    assert audit["stage5_reserved_low32_keys"]==274521
+    assert audit["stage6_job_effective_keys"]==97024
+    assert audit["validation_effective_keys"]==12000
+    assert audit["total_stage6_keys"]==109024 and audit["unique_stage6_keys"]==109024
+    assert audit["stage6_jobs"]==615 and audit["overlaps_with_stage5"]==0 and audit["internal_duplicates"]==0
+    assert audit["sorted_key_sha256"]=="ba4e0b10459bdcba0ddabc45a052c3fa9b1cc85b0ea44360e259438957dc09f5"
 
     # 5 static recovery / W-S controls
     assert srec["z_diff"].abs().max()<3.0
@@ -360,7 +366,16 @@ def main():
     # 7 endpoint controls and five-decade classifications (MC+interpolation bands; sensitivity diagnostics separate)
     rgi=rngdf.set_index("scenario")
     assert float(met["neutral_rescaling_sensitivity_abs_diagnostic"])>7.8e-5
-    assert "not used as finite-m bounds" in met["systematic_scope"].lower()
+    assert float(met["finiteM_convergence_allowance"])>5.0e-4
+    assert "finite-m approximation allowance" in met["systematic_scope"].lower()
+    assert "primary-unresolved" in met["systematic_scope"].lower()
+    assert len(met["convergence_tests"])==7
+    convtab=pd.read_csv(OUT/"stage6_convergence.tsv",sep="\t")
+    assert len(convtab)==7 and (convtab["allowance_component"]>0).all()
+    assert float(convtab["z"].abs().max())>5.0  # permanent g=.178 Nc=1e13 significant rescaling drift
+    # Jensen upper bound for permanent g=.178 at Nc=1e13 must lie inside the simultaneous interval
+    jrow=pred[(pred.scenario=="permanent_g178")&np.isclose(pred.Nc,1e13)].iloc[0]
+    assert float(jrow["pi_total_sim_lo"]) <= 0.00328450007 <= float(jrow["pi_total_sim_hi"])
     for sc in ["ws_only","neutral","sw_g0014_lam10","sw_g005_lam2","sw_g0178_lam2"]:
         assert rgi.loc[sc,"endpoint_status"]=="excluded", (sc,rgi.loc[sc,"endpoint_status"])
     for sc in ["permanent_g014","permanent_g050","permanent_g178","perturb_g014_lam05",
@@ -370,7 +385,8 @@ def main():
     row1=rgi.loc["perturb_g014_lam1"]
     assert float(row1["linearization_sensitivity_diagnostic"])>1.0e-6
     assert float(row1["rescaling_sensitivity_diagnostic"])>7.8e-5
-    assert float(row1["sys_level"])==0.0
+    assert abs(float(row1["sys_level"])-float(met["finiteM_convergence_allowance"]))<1e-12
+    assert float(row1["sys_level"])>5.0e-4
     assert row1["endpoint_status"]=="unresolved"
     assert (rngdf.five_decade_inner==False).all()
     assert (rngdf.five_decade_central==False).all()
@@ -380,7 +396,7 @@ def main():
         assert rgi.loc[sc,"five_decade_status"]=="possible_overlap", sc
     for sc in ["perturb_g014_lam05","perturb_g014_lam1","perturb_g014_lam2"]:
         assert rgi.loc[sc,"five_decade_status"]=="unresolved_first_order_systematic", sc
-    assert (rngdf["sys_level"]==0).all()
+    assert np.allclose(rngdf["sys_level"],float(met["finiteM_convergence_allowance"]))
     # central flags must agree with tabulated values directly
     central_calc=(pred.pi_total<=m.TARGET_LEVEL)&(pred.beta_pi_total>=-1e-12)&(pred.beta_pi_total<=0.1)
     assert (pred.central_qualifies==central_calc).all()
@@ -441,6 +457,20 @@ def main():
     assert (OUT/"stage6_interpolation_margins.tsv").exists()
     refc=pd.read_csv(OUT/"stage6_switching_reference_curves.tsv",sep="\t")
     assert set(refc.scenario)=={"sw_g005_lam1","sw_g0178_lam1"} and len(refc)==2*len(r6.XD_DENSE)
+    assert abs(float(rv.loc["finiteM_convergence_allowance","value"])-float(met["finiteM_convergence_allowance"]))<1e-12
+    assert abs(float(rv.loc["grid_step_max_dex","value"])-0.01125)<1e-9
+    assert abs(float(rv.loc["span_resolution_allowance_dex","value"])-0.0225)<1e-9
+    assert int(float(rv.loc["noiseless_g005_beta_false_negative_count","value"]))>=1
+    assert float(rv.loc["g005_Nc1e8_grid_beta","value"])<0.0
+    assert float(rv.loc["g005_Nc1e8_true_beta","value"])>0.0
+    assert float(rv.loc["g005_Nc1e8_error","value"])<=float(rv.loc["g005_Nc1e8_interpolation_margin","value"])
+    assert bool(rv.loc["g005_Nc1e8_margin_covered","value"])
+    for _,r in rngdf.iterrows():
+        for base in ("central","inner","outer"):
+            assert float(r[f"{base}_longest_span_upper_bound"]) >= float(r[f"{base}_longest_span"])-1e-12
+            assert float(r[f"{base}_longest_span_upper_bound"]) <= float(r[f"{base}_longest_span"])+float(r["span_resolution_allowance_dex"])+1e-9
+    assert float(rgi.loc["sw_g005_lam05","outer_longest_span_upper_bound"])>=5.68025
+    assert float(rgi.loc["sw_g005_lam05","central_longest_span_upper_bound"])>=1.209
 
     # validate full precision of stage6_validation.json ranges (tiny positive rate preserved)
     # 11 evidence & deliverables

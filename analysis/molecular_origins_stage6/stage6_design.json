@@ -2,7 +2,7 @@
   "stage": 6,
   "run": "d-20261227T124609-d028f4ff",
   "base_commit": "7d29bab",
-  "status": "stage6_temporal_switching_after_fifth_audit_revision",
+  "status": "stage6_temporal_switching_after_sixth_audit_revision",
   "model": {
     "state": "four nucleotide frequencies x=(A,T,G,C), joint with shared sign sigma in {+1,-1}",
     "copying": "q(a,r)=1/2+b_ar antisymmetric; b[S,W]=+0.178; b_AT=0; b_GC=g*sigma; |b|<=1/2",
@@ -29,17 +29,16 @@
     "excluded_control": "independent per-generation redraw not used as fast limit due rescaled discrete-time noise non-invariance; eventwise cancellation control is W/S-only exact"
   },
   "validation": {
-    "exact_chain": "M=4 70-state joint chain pflip=(1-e^{-2lambda})/2 matches C++ 3 cases max|z|=2.2157 at low32-disjoint validation seeds",
-    "static_recovery": "R512 spots vs Stage5 max|z|=1.6066",
+    "exact_chain": "M=4 70-state joint chain pflip=(1-e^{-2lambda})/2 matches C++ 3 cases max|z|=2.2157",
+    "static_recovery": "R512 spots vs Stage5 max|z|=1.6066; finite-M convergence allowance covers Jensen g178 Nc1e13 target .00328450007",
     "symbolic_LQ_residual": "0",
-    "fast_limit": "small-epsilon endpoint GL n configurable (n128 vs n256 roots differ 3.9e-9/2.9e-8/5.7e-7); high rates match independent mpmath quadrature, no NaN; epsilon boundaries smooth positive derivative",
-    "paired_covariance": "T/H/Q use paired bootstrap same indices; permanent_g178 Nc1.78e8 Q elasticity width .019483 vs independent .051964 (ratio2.667); component identity residual9.2e-12",
-    "perturbation": "g=.014 10 lambda_max first-order vs direct: max abs diff .0009086 at Nc5.623e7; direct z7.3189 -> combined prediction+direct z1.7247 (se_combined=.000527); max combined z2.840 at Nc1e9; perturb primary rows unresolved for finite-M systematic",
-    "systematics": "infinite-census linearization (2.827e-7,1.131e-6,4.514e-6) and neutral rescaling sensitivity8.333e-5 (1.05*7.936e-5) are diagnostic only; sys_level=0, not used as finite-M bounds",
-    "range_procedure": "802-pt prediction grid incl exact10^8; static 300 injections joint coverage all1/five1; smooth weighted-binned monotone PCHIP switching refs stored; switching 150 injections each joint .960/.973 all and .980/.980 five-decade; inner false positives0; outer contains truth1.000/.9867/1.000; margins max T.005296,beta.069225; min beta margin1.35e-5,35/36 intervals<.05; true span5.29875 dex/473 pts; contiguous central span bias -4.705/RMSE4.709 (8.27 ranges); noiseless beta min1.45e-8 false-sign0",
-    "endpoint_five_decade": "endpoint excluded only neutral/ws_only/sw_g0014_lam10/sw_g005_lam2/sw_g0178_lam2; all other unresolved; five_decade excluded_band_only same five; possible_overlap permanent3+sw_g005_lam05/1+sw_g0178_lam05/1; perturb rows unresolved_first_order_systematic; no central/inner five-decade supports",
-    "streams": "low32 effective keys Stage5 reserved274521 incl7003/8003; Stage6 job82688+validation12000=94688 unique zero overlap/duplicates; digest e03c4be2bb696cb8c55b0026a1b9e29cfcec1bf0f1cc8c13f27c3dc31d014eeb",
-    "reporting": "figure legend/titles/range bars fixed; direct lam_sim verified per Nc; metrics/validation full precision preserve positive tiny lambda; component beta_H/Q and paired bands included",
+    "fast_limit": "small-epsilon endpoint GL n propagated; direct scaled-density adaptive quadrature eps>1; independent mpmath matches g.178 1000/1e4/1e6 lambda_max=.22085105/.33394672/.49376865, g.05 1e6=.49833878, fast=.50109423; smooth eps boundaries; n128 vs n256 root diffs3.9e-9/2.9e-8/5.7e-7",
+    "finiteM_allowance": "paired M_sim vs2M_sim convergence 7 points R1024 max 2|diff|+2SE=4.316e-4, safety1.2 =>5.180e-4 combined with neutral analytic7.936e-5; used in simultaneous level bands; permanent g178 Nc1e13 base .0032847159 double .0032846094 diff -1.0646e-7+-1.25e-8; interval covers Jensen .00328450007",
+    "paired_covariance": "T/H/Q paired bootstrap same indices; permanent g178 Nc1.78e8 Q width .019483 vs independent .051964 ratio2.667; component identity9.2e-12",
+    "perturbation": "g.014 10lambda_max first-order vs direct max abs diff .0009086 at Nc5.623e7; direct z7.3189->combined1.7247; max combined2.840 at Nc1e9; perturb primary-unresolved; linearization sensitivity2.827e-7/1.1307e-6/4.514e-6 diagnostic only",
+    "range_procedure": "802-pt grid incl10^8; smooth weighted-binned monotone PCHIP switching refs stored; 300 static injections joint dense coverage1.0 all/five; 150 each switching joint .980/.9933 all and .9933/.9933 five; inner noFP0; outer contains truth1.0; combined margins T.005296,beta.069225; min beta margin1.35e-5 and35/36 intervals<.05; true span5.29875 dex/473; central contiguous span bias -4.705 RMSE4.709 (8.27 ranges); g.05 noiseless derivative Nc1e8 -8.198e-6 vs true9.849e-5 error1.067e-4 covered by margin.010695; grid step.01125 span allowance.0225; sw_g005_lam05 outer5.670->upper5.6813, central1.1925->1.215",
+    "streams": "Stage5 reserved274521 incl7003/8003; Stage6 job97024+validation12000=109024 unique, 615 jobs, zero overlap/duplicate; digest ba4e0b10459bdcba0ddabc45a052c3fa9b1cc85b0ea44360e259438957dc09f5",
+    "reporting": "figures regenerate; boundary derivations/class mutation drift/stationary flux solution added to report; discovery corrected (no stale high-rate 0.50104771); full-precision JSON",
     "checks": "stage6_validation.json all_checks_passed=true"
   },
   "outputs": [

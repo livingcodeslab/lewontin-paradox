@@ -1,193 +1,201 @@
 # Stage 6 — Temporal switching of within-S discrimination and persistence bounds
 
-## Scope and model
+## Model and exact generator
 
-Stage 6 extends the audited Stage 5 four-nucleotide focal copying model on
-`research/plateau-dialectic-2026-12` without changing the calibrated
-copying-event budget `U=7.87e-6`, mutation `μ=4.608702686559481e-9`,
-`Ne=0.1Nc` or `M=0.2Nc`.  Ordered donor/recipient copying has antisymmetric
-`q(a,r)=1/2+b_ar`, `b[S,W]=0.178`, `b_AT=0`, and `b_GC=gσ(t)`.  All copies
-at a site share a symmetric two-state Markov sign `σ(t)∈{+1,−1}` flipping at
-rate `λ` per generation without relabelling alleles; `g` and `λ` are
-independent of `Nc`.
+Stage 6 extends the audited Stage 5 focal four-nucleotide model on
+`research/plateau-dialectic-2026-12` without changing `U=7.87e-6`,
+`μ=4.608702686559481e-9`, `Ne=0.1Nc` or `M=0.2Nc`.  Ordered donor/recipient
+copying has antisymmetric `q(a,r)=1/2+b_ar`, `b[S,W]=0.178`, `b_AT=0`, and
+`b_GC=gσ(t)`, where all copies at a site share a symmetric two-state Markov
+sign flipping at rate `λ` per generation without relabelling alleles; `g,λ`
+are independent of `Nc`.
 
-The exact joint diffusion generator on `(x,σ)` is
+The exact joint diffusion generator on frequencies `x=(x_A,x_T,x_G,x_C)` and
+sign `σ∈{+1,−1}` is
 
 \[
 L_\sigma f=\sum_i\left[u(M_i(x,\sigma)-x_i)+\frac{\mu}{3}(1-4x_i)\right]\partial_i f
 +\frac{1}{2M}\sum_{ij}x_i(\delta_{ij}-x_j)\partial_{ij}f
 +\lambda[f(x,-\sigma)-f(x,\sigma)],
+\quad M_i=x_i(1+2(B_σx)_i).
 \]
 
-with `M_i=x_i(1+2(B_σx)_i)`.  The S-class `p=x_G+x_C` has autonomous drift
-`2Uδp(1−p)` independent of `g,λ`; hence `π_ch` is identical to Stage 4/5
-W/S-only for every `g,λ`.  For `Q=2(x_Ax_T+x_Gx_C)` the exact separation is
+The S-class `p=x_G+x_C` is autonomous: its drift is
+`2Uδp(1−p)+(2μ/3)(1−2p)` (copying plus mutation) with variance `p(1−p)/M`;
+hence `π_ch` is identical to Stage 4/5 W/S-only for every `g,λ`.  For
+`Q=2(x_Ax_T+x_Gx_C)` the exact generator separates as
 
 \[
 LQ=\frac{2\mu}{3}-\left(\frac1M+\frac{8\mu}{3}\right)Q
 +4U\left[g\sigma q_S(x_C-x_G)+2\delta((1-p)q_S-pq_W)\right].
 \]
 
-Switching cancels identically on sign-independent `Q`; the sign enters only
-through `E[σq_S(x_C−x_G)]`.  Thus stationarity gives
+The switching term cancels on sign-independent `Q`; the sign enters only
+through `E[σq_S(x_C−x_G)]`.  Stationarity therefore gives
 
 \[
 \left(\frac1M+\frac{8\mu}{3}\right)E[Q]
 =\frac{2\mu}{3}+4U\left[gE[\sigma q_S(x_C-x_G)]
-+2\delta E[(1-p)q_S-pq_W]\right],
++2\delta E((1-p)q_S-pq_W)\right],
 \]
 
-without assuming averaging preference commutes with population dynamics.
+without assuming that averaging preference commutes with population dynamics.
 Formal identities and a symmetric-marginal correlation witness are in
 `lean/src/LewontinParadox/Stage6Switching.lean`.
 
-## Limits and persistence boundary
+## Slow/fast limits and stationary flux solution
 
-**Slow and fast limits.** `λ→0` recovers the Stage 5 permanent `single_S`
-diversity (`0.01593855`, `0.00607785`, `0.00328450` for `g=.014,.05,.178`);
-`λ→∞` approaches the W/S-only limit `0.50109423` with `O(1/λ)` corrections.
-Event-wise reverse-complement averaging sets within-class bias to zero and
-equals W/S-only exactly; permanent opposite-sign site mixtures preserve
-within-site static `Q(g)`.  Neither is identical to finite-`λ` switching.
+Let the sign-dependent within-class drift term be written as `L_λ=L_WS+σB+λT`,
+where `T f(σ)=f(−σ)−f(σ)` has odd eigenvalue `−2λ`.  **Slow limit `λ→0`:**
+the joint process has two invariant branches; symmetry `G↔C` maps the `σ=+1`
+stationary law to `σ=−1`, and `Q` is `G↔C` invariant, so equal-weight slow
+stationarity recovers Stage 5 static `single_S` (`0.01593855`, `0.00607785`,
+`0.00328450` for `g=.014,.05,.178`).  **Fast limit `λ→∞`:** writing a smooth
+sign-independent test function as `u=g_0(x)+σh(x)` and choosing
+`h=B g_0/(2λ)+O(λ^{-2})` yields the homogenized generator
+`L_eff=L_WS+(2λ)^{-1}B^2+O(λ^{-2})`; hence the leading fast limit is the
+W/S-only generator `L_WS` (total limit `0.50109423`), with explicit `O(1/λ)`
+non-averaging corrections.  Event-wise reverse-complement averaging sets the
+within-class copying map to zero exactly; permanent opposite-sign site
+mixtures preserve within-site static `Q(g)`.  Neither equals finite-`λ`
+switching.
 
-**Large-census limit (`M→∞`).**  Here `p→p*=0.9989045661` and the within-S
-frequency `v` obeys the telegraph-driven ODE
-`dv/dt=2Ugσ p*v(1−v)+(μ/(3p*))(1−2v)`.  The exact two-state zero-flux density
-is integrated with endpoint-factored Gauss-Legendre quadrature for
-`ε=λ/(a(r2−r1))≤1` and with direct scaled-density adaptive quadrature for
-`ε>1`; `n` is propagated rather than hardcoded.  The limiting boundary
-`π_total^lim=0.01643` is:
+**Large-census limit (`M→∞`).**  Here `p→p*=0.9989045661`, `v=x_G/p` obeys
+`dv/dt=F_σ(v)=2Ugσp*v(1−v)+(μ/(3p*))(1−2v)` (`a=2Ugp*`, `c=μ/(3p*)`).
+Write `F_+(v)=av(1−v)+c(1−2v)`, `F_−(v)=−av(1−v)+c(1−2v)`; `F_+` has roots
+`r_1<0<r_2<1`, the support is `[1−r_2,r_2]`.  The two-state forward equations
+give zero total flux at the endpoints, so with `y=F_+ρ_+=−F_−ρ_−`,
 
-| g | λ_max (gen⁻¹) | residence 1/λ_max (generations) | U/λ_max (copying units) | slow limit | fast limit |
+\[
+y'=-\lambda\left(\frac1{F_+}+\frac1{F_-}\right)y,\qquad
+y=C\exp\!\left[-\lambda\int\!\left(\frac1{F_+}+\frac1{F_-}\right)dv\right],
+\quad \rho=\rho_++\rho_-=y\left(\frac1{F_+}-\frac1{F_-}\right).
+\]
+
+For `ε=λ/(a(r_2−r_1))≤1` the endpoint-factored density is integrated with
+Gauss-Legendre quadrature (`n` propagated, default 512); for `ε>1` the scaled
+density is integrated directly with adaptive quadrature.  The limiting
+`π_total^lim=0.01643` boundary is:
+
+| g | λ_max (gen⁻¹) | residence 1/λ_max (gen) | U/λ_max | slow limit | fast limit |
 |---:|---:|---:|---:|---:|---:|
 | 0.014 | 5.864614e-11 | 1.70514e10 | 1.34195e5 | 0.0159385 | 0.5010942 |
 | 0.050 | 4.448222e-9 | 2.24809e8 | 1.76925e3 | 0.00607785 | 0.5010942 |
 | 0.178 | 2.044464e-8 | 4.89126e7 | 384.942 | 0.00328450 | 0.5010942 |
 
-Limiting diversity is monotone increasing across a 161-point scan
-`[10⁻⁴,10⁴]×λ_max` (`min dT/dlogλ > 0` for all `g`); no non-monotone pocket
-was found.  Advertised quadrature refinement is active: `n=128` vs `n=256`
-changes the roots by `3.9e-9`, `2.9e-8`, `5.7e-7` relative.  High-rate
-validation matches independent 50-digit mpmath direct-density quadrature:
-`g=0.178` at `1000,10⁴,10⁶ λ_max` gives `0.22085105`, `0.33394672`,
-`0.49376865`; `g=0.05` at `10⁶ λ_max` gives `0.49833878`; at `10 λ_max`
-values `0.07396909` (`g=.05`) and `0.07625555` (`g=.178`) agree with
-independent integration to `<2e-7`.  No discontinuity remains at the
-`ε=.05`/`ε=1` method boundaries (positive smooth derivative).  The continuous-time
-two-state flip probability is `(1−e^{−2λ})/2`, not `1−e^{−λ}`.
+Limiting diversity is monotone over a 161-point scan `[1e-4,1e4]×λ_max`
+(`min dT/dlogλ>0` all `g`), with no non-monotone pocket.  Refinement is active
+(`n=128` vs `256` changes roots by `3.9e-9`, `2.9e-8`, `5.7e-7` relative).
+Independent 50-digit mpmath direct density quadrature gives `g=0.178` at
+`1000,10^4,10^6 λ_max` = `0.22085105, 0.33394672, 0.49376865`; `g=0.05` at
+`10^6 λ_max` = `0.49833878`; at `10 λ_max` `0.07396909`/`0.07625555` agree
+with independent integration to `<2e-7`; the fast limit is `0.50109423`.
+Method boundaries at `ε=.05` and `ε=1` are smooth and positive.  Continuous-time
+two-state flip probability is `(1−e^{−2λ})/2`.
 
-## Finite-population predictions and controls
+## Finite-population predictions and uncertainty
 
-Static/permanent controls reuse the audited Stage 5 R256 replicate tables;
-Stage 6 R512 spot runs recover them (`max|z|=1.61`).  Stage 6 full
-four-state WF runs cover direct switching at `0.5,1,2×λ_max` for
-`g=.05,.178` and `10×λ_max` for `g=.014` (R128, ≥20 flips), plus first-order
-transient perturbation for `g=.014` at `0.5,1,2×λ_max` (R128 transient +
-paired static bootstrap).  Dense 145-point switching references for
-`sw_g005_lam1` and `sw_g0178_lam1` are additionally used only to calibrate
-interpolation/range uncertainty.
+Static/permanent controls reuse audited Stage 5 R256 tables; Stage 6 R512 spots
+recover them (`max|z|=1.61`).  Direct four-state WF runs (R128) cover
+`λ=0.5,1,2×λ_max` for `g=.05,.178` and `10×λ_max` for `g=.014` (≥20 flips);
+`g=.014` brackets use first-order transient perturbation (R128) with paired
+static bootstrap.  At `10×λ_max` for `g=.014`, first-order vs direct discrepancy
+is `4.98%` at `Nc=5.62e7` (`0.6%` at `1e13`); those brackets are explicitly
+first-order and primary-unresolved for finite-M linearization systematic.
 
-At `10×λ_max` for `g=.014`, first-order vs direct discrepancy is
-`max|rel diff|=4.98%` at `Nc=5.62e7` (`0.6%` at `1e13`).  Direct brackets for
-`g=.014` at `0.5–2×λ_max` are not run (would need 10–50× longer trajectories),
-so those rows are explicitly first-order and marked unresolved for finite-M
-linearization systematic.  Bootstrap resampling is paired: total, H and Q use
-the same replicate indices, preserving covariance.  For permanent `g=.178`
-at `Nc≈1.78e8`, the published Q-elasticity interval width is `0.01948`,
-matching a direct paired-bootstrap recomputation and 2.67× narrower than an
-independent-H bootstrap width `0.05196`.  Component elasticities obey
-`β_T=(π_H/π_T)β_H+(π_Q/π_T)β_Q` to `9.2e-12`.
+**Paired covariance and combined perturb z.**  Total, H and Q use the same
+paired bootstrap indices.  For permanent `g=.178` at `Nc≈1.78e8`, the published
+Q-elasticity interval width is `0.019483` (matching paired recomputation and
+2.67× narrower than an independent-H bootstrap `0.051964`); component identity
+`β_T=(π_H/π_T)β_H+(π_Q/π_T)β_Q` holds to `9.2e-12`.  Perturbation validation
+uses combined prediction + direct uncertainty: at the maximum absolute
+discrepancy (`Nc=5.62e7`, `9.09e-4`), direct-only `z=7.319` becomes `1.725`
+(`se_combined=5.27e-4`); maximum combined `z` is `2.840` at `Nc=1e9`.
 
-Perturbation validation now uses combined uncertainty: at the maximum
-absolute discrepancy (`Nc=5.62e7`, `abs diff=9.09e-4`), the direct-only
-z-statistic `7.32` becomes `1.72` with perturb-prediction + direct MC
-uncertainty (`se_combined=5.27e-4`); the maximum combined uncertainty z over
-the grid is `2.84` (at `Nc=1e9`).  Infinite-census linearization error and
-neutral discrete-WF rescaling bias are reported only as diagnostic
-sensitivities (`linearization` 2.83e-7/1.13e-6/4.51e-6; neutral rescaling
-sensitivity `8.333e-5` =1.05×7.936e-5) and are **not** used as finite-M
-bounds in simultaneous bands or primary exclusions.  Perturb rows are
-therefore primary-`unresolved`; raw band-only status is retained separately.
+**Finite-M approximation allowance.**  Paired `M_sim` vs `2M_sim` convergence
+runs (halved rates, doubled trajectory length, R1024; 7 scenario/Nc points:
+permanent g178 at1e8/1e13, g050 at1e8, sw_g005_lam1 and sw_g0178_lam1 at
+1e8/1e13) give `stage6_convergence.tsv`.  The largest `2|base−double|+2SE` is
+`4.316e-4` (sw_g005_lam1 at1e8); the neutral analytic discrete-WF rescaling
+diagnostic max is `7.936e-5`.  We use the conservative empirical allowance
+`max(1.05×7.936e-5, 1.2×4.316e-4)=5.180e-4` in simultaneous level bounds.
+This covers the known permanent g178 inspection: at `Nc=1e13`
+base `.0032847159`, double `.0032846094` (`diff −1.0646e-7±1.25e-8`), and
+the published interval includes the Jensen upper target `.00328450007`.
+Infinite-census linearization (`2.83e-7/1.13e-6/4.51e-6`) and neutral-rescale
+sensitivity remain diagnostic columns only; perturb rows are primary-unresolved
+because finite-M linearization is unbounded.
 
-Cancellation controls remain distinct: event-wise averaging = W/S-only;
-permanent opposite-sign mixture = static `Q(g)`; temporal switching differs
-from both.
+Cancellation controls: event-wise averaging = W/S-only; permanent opposite-sign
+mixture = static `Q(g)`; temporal finite-`λ` switching differs from both.
 
-## Qualifying ranges and five-decade test
+## Qualifying ranges, continuous-grid allowances and calibration
 
-`stage6_predictions.tsv` and `stage6_qualifying_ranges.tsv` report curves,
-paired-bootstrap bands, component `β_H/β_Q` bands, and contiguous dense-mask
-classifications on **802** `log10 Nc` points including exact `10^8` and
-`10^13`.  Elasticities use correct log-log units
-`β=(1/T)dT/dlog10Nc / ln10` (power-law `T=Nc^0.05` test returns `0.050000`
-within `2.2e-7`).  Simultaneous bands use `z=4.5890` (1.35× 37-point
-two-parameter Bonferroni) with only MC and interpolation margins; grid flags
-are computed directly at tabulated points (zero contradictions).
+`stage6_predictions.tsv`/`stage6_qualifying_ranges.tsv` report paired-bootstrap
+bands, `β_H/β_Q` component bands, and contiguous dense-mask ranges on **802**
+`log10 Nc` points including exact `10^8` and `10^13`.  Elasticities use
+log-log units `β=(1/T)dT/dlog10Nc / ln10` (power-law test returns `0.050000`
+within `2.2e-7`).  Simultaneous bands use `z=4.5890` with MC + interpolation +
+finite-M allowance; grid flags match tabulated values (zero contradictions).
+Each contiguous range carries continuous crossing brackets: observed grid span
+`span_lower_bound`, and `span_upper_bound = span + neighbor gaps ≤ span+0.0225`
+(`2×` max grid step `0.01125`).  This bounds discrete-grid approximation: for
+`sw_g005_lam05`, outer span `5.670` has upper bracket `5.6813` and central
+`1.1925` has upper bracket `1.215`, covering a 36,001-point re-evaluation
+(`5.68025`/`1.209`).
 
-No scenario satisfies simultaneous level (`π_total≤0.01643`) and elasticity
-(`0≤β≤0.1`) throughout `Nc=10^8–10^13` at central point estimates or
-simultaneous-inner spans (`five_decade_central=False`,
-`five_decade_inner=False` for all 15).  `five_decade_status` distinguishes:
-* `excluded_band_only`: neutral, W/S-only, `sw_g0014_lam10`,
-  `sw_g005_lam2`, `sw_g0178_lam2`;
-* `possible_overlap`: all three permanent rows, `sw_g005_lam05/lam1`,
-  `sw_g0178_lam05/lam1`;
-* `unresolved_first_order_systematic`: all `perturb_g014_*` rows (raw
-  band-only status cannot establish finite-M exclusion).
+No scenario supports simultaneous level (`π_total≤0.01643`) and elasticity
+(`0≤β≤0.1`) over `Nc=10^8–10^13` at central or inner spans.  `five_decade_status`
+is `excluded_band_only` for neutral, W/S-only, `sw_g0014_lam10`,
+`sw_g005_lam2`, `sw_g0178_lam2`; `possible_overlap` for all three permanent
+rows and `sw_g005_lam05/1`, `sw_g0178_lam05/1`; and
+`unresolved_first_order_systematic` for all `perturb_g014_*`.  Endpoints are
+excluded only for the five `excluded_band_only` rows, unresolved for all other
+rows, and none supported.  Inner simultaneous spans are `0` throughout because
+sampling bands are wide, not because interpolation margins forbid containment
+(min β margin `1.35e-5`; 35/36 intervals `<0.05`); central contiguous spans are
+`0–1.19` dex; outer possible spans are `0.02–6.50` dex (upper brackets add up to
+`0.0225`).
 
-Endpoint statuses: excluded for neutral, W/S-only, `sw_g0014_lam10`,
-`sw_g005_lam2`, `sw_g0178_lam2`; unresolved for all permanent and remaining
-switching/perturb rows; none supported.  Central longest contiguous spans are
-`0–1.19` dex; inner simultaneous spans are `0` (sampling uncertainty; not
-forced by the interpolation margins); outer possible spans are `0.02–6.49`
-dex.
+**Calibration on the 802-point prediction grid.**  Static reduced truth has
+473 qualifying dense points and one contiguous span `5.29875` dex; noiseless
+g=.014 CubicSpline has `min β=1.45e-8` and zero false sign reversals.  The
+known g=.05 noiseless benchmark exposes the grid-resolution limit: at
+`Nc=1e8` the 37-grid spline derivative is `−8.20e-6` vs analytic `+9.85e-5`
+(two false-negative grid points, min `−6.9e-4`), but the absolute error
+`1.07e-4` is well within the intervalwise interpolation margin `0.010695`
+(covered=True) and simultaneous bands.  Smooth weighted-binned monotone PCHIP
+switching references (`sw_g005_lam1`, `sw_g0178_lam1`) are evaluated and
+published at all 802 points (`stage6_switching_reference_curves.tsv`).
+Combined margins (static + switching, 15% safety) are max T `.005296`, β
+`.069225`.  Static 300 noise injections give joint T+β dense coverage `1.000`
+all/five-decade; switching 150 each give joint coverage `.980/.9933` all and
+`.9933/.9933` five-decade; inner false positives `0`; outer contains truth
+`1.000`; central longest-span bias `−4.705`, RMSE `4.709` dex (mean 8.27
+ranges), replacing the erroneous first-to-last `0.350` statistic.
 
-**Range calibration on the actual 802-point prediction grid.**  Static
-reduced truth has 473 qualifying dense points and one contiguous span of
-`5.29875` dex.  Noiseless 37-point CubicSpline has `min β=1.45e-8` and zero
-false negative derivative signs.  Switching references are smooth weighted
-binned monotone PCHIP fits to dense 145-point simulations, evaluated on all
-802 points and published in `stage6_switching_reference_curves.tsv`.
-Intervalwise margins (15% safety) over static + two switching references have
-combined maxima T `0.53%` and β `0.0692`; the smallest β margin is
-`1.35e-5` and 35/36 intervals have margin `<0.05`, so inner containment is
-not mathematically excluded.  With 300 static noise injections (R128, B64),
-joint T+β dense coverage is `1.000` all and five-decade; 150 injections each
-on the switching references give joint dense coverage `0.960`/`0.973` all
-and `0.980`/`0.980` over five decades; inner false positives are `0`; outer
-contains truth `1.000` static and `0.987`/`1.000` switching.  Actual longest
-contiguous central-span bias is `−4.705` dex and RMSE `4.709` dex (mean 8.27
-fragmented ranges), replacing the erroneous first-to-last `0.350` statistic.
-Switching interpolation errors are T `0.43%/0.41%`, β `0.0568/0.0551` for
-`sw_g005_lam1`/`sw_g0178_lam1`.
-
-**Stream audit.**  Effective low-32-bit GSL keys: 274,521 Stage 5 reserved
-keys (now including convergence seeds 7003 and 8003), 82,688 Stage 6 job keys
-(601 jobs including dense scanning) + 12,000 exact-validation keys = 94,688
-unique Stage 6 keys, zero overlaps/duplicates; digest
-`e03c4be2bb696cb8c55b0026a1b9e29cfcec1bf0f1cc8c13f27c3dc31d014eeb` in
+**Stream audit.**  Effective low-32-bit GSL keys: Stage 5 reserved `274,521`
+(including convergence seeds 7003/8003); Stage 6 `97,024` job keys (615 jobs
+including dense and convergence scans) + `12,000` exact-validation keys =
+`109,024` unique keys, zero overlaps/duplicates; digest
+`ba4e0b10459bdcba0ddabc45a052c3fa9b1cc85b0ea44360e259438957dc09f5` in
 `stage6_stream_audit.json`.
 
 ## Validation, evidence and limitations
 
-* Exact M=4 70-state joint chains match C++ for three `(g,λ)` cases
-  (`max|z|=2.216`, disjoint validation seeds); stationary sign mean zero;
-  symbolic `LQ` residual 0; model continuity/high-rate independent checks pass.
-* Main predictions satisfy `π=H+Q`, band/monotonicity checks, full-precision
-  JSON (positive tiny `λ` preserved), direct per-`Nc` `lam_sim` identity, and
-  component identity.  `stage6_validation.json` records
-  `all_checks_passed=true`.
-* Lean `Stage6Switching` builds locally (2126 jobs); fresh non-cached attempt
-  timed out at 240 s target `1899/2134` documented (environment limit, not a
-  theorem failure).
+* Exact M=4 70-state chains vs C++: `max|z|=2.216`; stationary sign mean zero;
+  exact symbolic `LQ` residual 0.  High-rate/slow limits and boundary
+  continuity are asserted; checks pass with `all_checks_passed=true`.
+* Lean `Stage6Switching` builds locally (2126 jobs); fresh non-cached 240 s
+  attempt timed out at target `1899/2134` (documented environment limit).
 * **Evidence assessment.**  Preference magnitudes `g=.014,.05,.178` are
-  exploratory: Stage 5 found moderate mismatch-identity/context repair
-  differences and opposing DSB/MMR directions (Stahl et al. 2016), but no
+  exploratory: Stage 5 evidence shows moderate mismatch-identity/context repair
+  differences and opposing DSB/MMR effects (Stahl et al. 2016), but no
   directional within-class transmission estimate of the required persistence;
-  only W/S `δ=.178` marker-level calibration is evidence-supported.  No
-  empirical estimate exists for an autonomous site-wide sign-flip rate `λ`;
-  required residence `4.9e7–1.7e10` generations (`U/λ≈385–1.34e5` copying
-  units) is biologically unsupported.  Temporal switching is exploratory;
-  static low-ceiling and monotone limiting boundary are model results; long
-  contiguous positive-elasticity spans are not established, and benchmark-only
-  requirements remain separate from the conditional anchor.
+  only W/S `δ=.178` marker-level calibration is evidence-supported.  No empirical
+  estimate of `λ` exists; required residence `4.9e7–1.7e10` generations
+  (`U/λ≈385–1.34e5` copying units) is biologically unsupported.  Temporal
+  switching is exploratory; static low-ceiling and monotone large-census
+  boundary are model results; long contiguous positive-elasticity spans remain
+  unestablished; benchmark-only requirements remain separate from conditional
+  anchors.

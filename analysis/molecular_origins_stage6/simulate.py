@@ -215,7 +215,7 @@ def main():
     args=ap.parse_args()
     Ncs=[float(x) for x in np.logspace(4,13,args.n_grid)]
     binp=ensure_bin()
-    reserved=stage5_reserved_seed_keys() if args.part in ("all","direct","transient","spots","dense") else set()
+    reserved=stage5_reserved_seed_keys() if args.part in ("all","direct","transient","spots","dense","convergence") else set()
     if args.part in ("all","direct"):
         jobs=[]; idx=0
         for name,g,lam,mode,R0 in switching_scenarios():
@@ -254,6 +254,44 @@ def main():
                 jobs.append((binp,Nc,name,g,lam,mode,R0,seed,args.threads,None))
         jobs=allocate_disjoint_jobs(jobs,used)
         run_batch(jobs,"stage6_dense_switching",workers=args.workers,threads=args.threads)
+    if args.part in ("all","convergence"):
+        # paired M_sim vs 2*M_sim convergence checks at selected Nc/scenarios
+        conv_specs = [
+            ("permanent_g178",0.178,0.0,"static",1e8),
+            ("permanent_g178",0.178,0.0,"static",1e13),
+            ("permanent_g050",0.05,0.0,"static",1e8),
+            ("sw_g005_lam1",0.05,float(m.lambda_max(0.05)),"switch",1e8),
+            ("sw_g005_lam1",0.05,float(m.lambda_max(0.05)),"switch",1e13),
+            ("sw_g0178_lam1",0.178,float(m.lambda_max(0.178)),"switch",1e8),
+            ("sw_g0178_lam1",0.178,float(m.lambda_max(0.178)),"switch",1e13),
+        ]
+        used=set(reserved)
+        for path in [OUT/"stage6_direct_predictions.tsv",OUT/"stage6_transient_g014_predictions.tsv",
+                     OUT/"stage6_static_spots_predictions.tsv",OUT/"stage6_dense_switching_predictions.tsv"]:
+            if path.exists():
+                d=pd.read_csv(path,sep="\t")
+                for _,r in d.iterrows():
+                    used.update(job_seed_keys(int(r["seed"]),int(r["replicates"])))
+        jobs=[]; idx=0
+        for name,g,lam,mode,Nc in conv_specs:
+            p=params_for(float(Nc),g,lam,mode)
+            for variant in ("base","double"):
+                if variant=="base":
+                    pv=dict(p)
+                else:
+                    pv=dict(p)
+                    pv["M_sim"]=2*p["M_sim"]
+                    pv["mu_sim"]=p["mu_sim"]/2.0
+                    pv["u_sim"]=p["u_sim"]/2.0
+                    pv["lam_sim"]=p["lam_sim"]/2.0
+                    pv["c"]=p["c"]/2.0
+                    pv["Tgen"]=max(2.0*p["Tgen"],300000.0)
+                pv["variant"]=variant
+                idx+=1
+                seed=splitmix64(770000 + 1000003*idx + 197)
+                jobs.append((binp,float(Nc),name,g,lam,mode,args.replicates or 1024,seed,args.threads,pv))
+        jobs=allocate_disjoint_jobs(jobs,used)
+        run_batch(jobs,"stage6_convergence",workers=args.workers,threads=args.threads)
     if args.part in ("all","spots"):
         # spot static validation against Stage5 R256 at selected Nc
         Ns=[1e4,1e6,1e8,1e10,1e13]; jobs=[]
