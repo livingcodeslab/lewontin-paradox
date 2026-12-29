@@ -1,0 +1,7 @@
+Nc	mode	total_diversity	T_le_cap	below_cap_margin
+100000000	within_site_persistent	0.00327869514069	True	0.0131513048593
+100000000	eventwise_orientation_average	0.0567925392666	False	-0.0403625392666
+100000000	pooled_frequency	0.501104813344	False	-0.484674813344
+1e+13	within_site_persistent	0.00328456815471	True	0.0131454318453
+1e+13	eventwise_orientation_average	0.501053642368	False	-0.484623642368
+1e+13	pooled_frequency	0.501094309475	False	-0.484664309475

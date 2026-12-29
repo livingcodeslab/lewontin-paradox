@@ -1,0 +1,20 @@
+{
+  "local_build": {
+    "command": "cd lean && lake build",
+    "exit_code": 0,
+    "jobs_completed": 2128,
+    "log": "analysis/biological_plateau_stage1/lean_build_stage1.log",
+    "log_sha256": "ff9d78eb9adda81fcaa70274a99d7e3a67a0e0b31533e9c430dda95e13cb23d8",
+    "lean_source_sha256": "c4e0e176e768c35f2ac7445cbfe460878a7ffbc3d36c3110a620454699fdfdd1",
+    "note": "cached Mathlib oleans; BiologicalPlateauStage1 builds two-sided criterion implication, class-drift positivity below/at 1/2, equilibrium >1/2, mutation-only high-census lower bound > cap, and coupling-envelope monotonicity; no sorry/admit"
+  },
+  "fresh_non_cached_attempt": {
+    "command": "rm -rf /tmp/lean_stage1_fresh && mkdir -p /tmp/lean_stage1_fresh && tar --exclude=.lake -cf - -C lean . | tar -xf - -C /tmp/lean_stage1_fresh && cd /tmp/lean_stage1_fresh && timeout 60 lake build",
+    "exit_code": 124,
+    "target_reached": "295/600 (dependency build; theorem target not reached before timeout)",
+    "blocker": "fresh checkout has no prebuilt Mathlib oleans; Lake compiles dependencies from source and exceeds 60 s timeout before theorem build (documented blocker; local cached build completes)",
+    "log": "analysis/biological_plateau_stage1/lean_fresh_build_attempt.log",
+    "log_sha256": "e6121ba5db4ebe083e265f70c930c30ebe7977b7d29e8e53b8a1ffbf6ff7a86b"
+  },
+  "scope": "algebraic and interval lemmas only; finite-population numerical envelopes, aggregate observations and empirical mechanism claims are not formalized"
+}

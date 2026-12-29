@@ -1,0 +1,15 @@
+{
+  "all_validations_passed": true,
+  "max_generalized_vs_stage6_diff": 7.62552255418353e-12,
+  "max_class_drift_equilibrium_residual": 1.883163932031592e-18,
+  "linear_interp_status_matches_cubic": true,
+  "critical_scale_checks": 5,
+  "parameter_grid_combinations": 90,
+  "pstar_min": 0.993084213209,
+  "pstar_max": 0.999557579857,
+  "composition_all_above_observed_gc": true,
+  "matched_alternative_checks": true,
+  "orientation_checks": true,
+  "aggregate_source_hashes_verified": true,
+  "prediction_count": 5
+}

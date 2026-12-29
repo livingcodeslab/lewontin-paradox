@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Independent checks for Stage 1 baseline, generalized model and robustness tables."""
+from __future__ import annotations
+import os, sys, json, math, importlib.util, hashlib
+import numpy as np, pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+sys.path.insert(0, HERE)
+import model as gm
+import baseline as bl
+
+OUT = HERE
+TARGET = 0.01643
+
+def load_mod(name, rel):
+    p = os.path.join(REPO, rel)
+    spec = importlib.util.spec_from_file_location(name, p)
+    mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+    return mod
+
+
+def main():
+    # 1. Generalized model must reproduce audited Stage 6 baseline exactly at calibrated parameters.
+    s6 = load_mod("stage6_val", "analysis/molecular_origins_stage6/model.py")
+    m = gm.GeneralModel(s6.MU, s6.U, s6.DELTA)
+    diffs = {"pstar": abs(m.pstar - s6.pstar())}
+    for g in (0.014, 0.05, 0.178):
+        diffs[f"static_{g}"] = abs(m.static_total(g) - float(s6.static_fixed_point(g)["total"]))
+        lm = s6.lambda_max(g, n=128)
+        diffs[f"large_half_{g}"] = abs(m.large_census(g, 0.5*lm, n=128) -
+                                        s6.large_census_limit(g, 0.5*lm, n=128))
+        diffs[f"large_full_{g}"] = abs(m.large_census(g, lm, n=128) -
+                                        s6.large_census_limit(g, lm, n=128))
+        lmg = m.lambda_max(g, n=128)
+        diffs[f"root_{g}"] = abs(lmg - lm) / lm
+    max_model_diff = max(diffs.values())
+    assert max_model_diff < 1e-10, diffs
+
+    # 2. Independent linear-interpolation classification agrees with cubic-spline baseline.
+    stat, scen = bl.load_tables()
+    linear_status = {}
+    for name in sorted(stat.scenario.unique()):
+        d = stat[stat.scenario == name].sort_values("log10Nc")
+        x = d.log10Nc.to_numpy(float)
+        xd = np.linspace(8.0, 13.0, 4001)
+        T = np.interp(xd, x, d["T"].to_numpy(float))
+        b = np.interp(xd, x, d.beta.to_numpy(float))
+        eT = np.interp(xd, x, d["T_err"].to_numpy(float))
+        eB = np.interp(xd, x, d.beta_err.to_numpy(float))
+        sup = (T + eT <= TARGET) & (b - eB >= -0.1) & (b + eB <= 0.1)
+        exc = (T - eT > TARGET) | (b - eB > 0.1) | (b + eB < -0.1)
+        linear_status[name] = "supported" if sup.all() else ("excluded" if exc.any() else "unresolved")
+    pc = pd.read_csv(os.path.join(OUT, "stage1_primary_classification.tsv"), sep="\t")
+    cubic_status = dict(zip(pc.scenario, pc.primary_status_abs_beta))
+    assert linear_status == cubic_status, (linear_status, cubic_status)
+
+    # 3. Coupling critical-scale independent verification (supported rows).
+    crit = pd.read_csv(os.path.join(OUT, "stage1_coupling_critical_scale.tsv"), sep="\t")
+    crit_checks = []
+    for r in crit.itertuples():
+        d = stat[stat.scenario == r.scenario]
+        if r.baseline_status == "supported":
+            s = float(r.critical_scale)
+            low = bl.classify(bl.dense_arrays(d, max(0.0, s*0.999)), "two_sided")["status"]
+            high = bl.classify(bl.dense_arrays(d, s*1.001), "two_sided")["status"]
+            assert low == "supported", (r.scenario, s, low)
+            assert high != "supported", (r.scenario, s, high)
+            crit_checks.append(dict(scenario=r.scenario, critical_scale=s,
+                                    status_below=low, status_above=high,
+                                    constraint=r.critical_constraint))
+        else:
+            # excluded baseline must remain excluded without coupling transfer (scale 0)
+            st0 = bl.classify(bl.dense_arrays(d, 0.0), "two_sided")["status"]
+            assert st0 == r.baseline_status, (r.scenario, st0, r.baseline_status)
+    pd.DataFrame(crit_checks).to_csv(os.path.join(OUT, "stage1_coupling_critical_validation.tsv"),
+                                     sep="\t", index=False, float_format="%.12g")
+
+    # 4. Robustness / matched-alternative independent formulas.
+    grid = pd.read_csv(os.path.join(OUT, "stage1_parameter_grid.tsv"), sep="\t")
+    assert len(grid) == 90
+    # p* must solve the class-drift equilibrium equation independently
+    drift_resid = []
+    for r in grid.itertuples():
+        p = r.pstar
+        a = 2.0*r.mu/3.0; s = 2.0*r.U*r.delta
+        drift_resid.append(abs(s*p*(1-p) + a*(1-2*p)))
+    max_drift_resid = max(drift_resid)
+    assert max_drift_resid < 1e-12
+    assert grid.pstar.min() > 0.99
+    comp = pd.read_csv(os.path.join(OUT, "stage1_composition_check.tsv"), sep="\t")
+    assert (comp.pstar_gc_prediction > comp.observed_gc_high).all()
+    assert np.all(~comp.required_eta_admissible)
+    alt = pd.read_csv(os.path.join(OUT, "stage1_matched_alternatives.tsv"), sep="\t")
+    alt_by = alt.set_index("alternative")
+    assert bool(alt_by.loc["copying_only_baseline_pstar", "T_le_cap"]) is True
+    for key in ["mutation_only_matching_baseline_p", "mutation_only_observed_gc_mid",
+                "eventwise_orientation_averaged", "neutral_no_bias"]:
+        assert bool(alt_by.loc[key, "T_le_cap"]) is False
+        assert bool(alt_by.loc[key, "admissible"]) is True
+    assert bool(alt_by.loc["copying_plus_opposing_mutation_observed_gc", "admissible"]) is False
+    assert abs(float(alt_by.loc["mutation_only_matching_baseline_p", "mutation_eta"]) -
+               (2*m.pstar - 1)) < 1e-12
+    # analytic mutation-only high-M total formula T=1/2+p(1-p)>=1/2
+    p_test = np.linspace(0,1,101)
+    T_mut = 0.5 + p_test*(1-p_test)
+    assert T_mut.min() >= 0.5 - 1e-15
+
+    # 5. Orientation and aggregate tables independently rechecked.
+    ori = pd.read_csv(os.path.join(OUT, "stage1_orientation_check.tsv"), sep="\t")
+    for nc in sorted(ori.Nc.unique()):
+        sub = ori[ori.Nc == nc].set_index("mode")
+        assert sub.loc["within_site_persistent", "total_diversity"] <= TARGET
+        assert sub.loc["eventwise_orientation_average", "total_diversity"] > TARGET
+        assert sub.loc["pooled_frequency", "total_diversity"] > TARGET
+    agg = pd.read_csv(os.path.join(OUT, "stage1_aggregate_observations.tsv"), sep="\t")
+    for r in agg.itertuples():
+        d = pd.read_csv(os.path.join(REPO, r.source_path), sep="\t")
+        v = pd.to_numeric(d["pi_total"], errors="coerce").dropna()
+        assert r.n_rows == len(d) and r.n_pi_total == len(v)
+        assert abs(r.pi_total_median - float(v.median())) < 1e-10
+        assert abs(r.fraction_le_cap - float((v <= TARGET).mean())) < 1e-10
+        assert hashlib.sha256(open(os.path.join(REPO, r.source_path), "rb").read()).hexdigest() == r.source_sha256
+
+    # 6. Prediction table presence and biological caveat strings.
+    pred = pd.read_csv(os.path.join(OUT, "stage1_testable_predictions.tsv"), sep="\t")
+    assert len(pred) == 5 and {"prediction", "discriminating_observation", "falsification_condition"}.issubset(pred.columns)
+    assert "not" in pred.loc[pred.id == "P1_orientation_persistence", "current_evidence_status"].iloc[0].lower()
+
+    out = dict(
+        all_validations_passed=True,
+        max_generalized_vs_stage6_diff=max_model_diff,
+        max_class_drift_equilibrium_residual=max_drift_resid,
+        linear_interp_status_matches_cubic=True,
+        critical_scale_checks=len(crit_checks),
+        parameter_grid_combinations=int(len(grid)),
+        pstar_min=float(grid.pstar.min()), pstar_max=float(grid.pstar.max()),
+        composition_all_above_observed_gc=True,
+        matched_alternative_checks=True,
+        orientation_checks=True,
+        aggregate_source_hashes_verified=True,
+        prediction_count=int(len(pred)),
+    )
+    json.dump(out, open(os.path.join(OUT, "stage1_validation.json"), "w"), indent=2)
+    print(json.dumps(out, indent=2))
+
+if __name__ == "__main__":
+    main()

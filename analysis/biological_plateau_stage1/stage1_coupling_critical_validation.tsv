@@ -1,0 +1,6 @@
+scenario	critical_scale	status_below	status_above	constraint
+permanent_g0.014	157.1508933	supported	unresolved	T_upper
+permanent_g0.05	1397.28922148	supported	unresolved	beta_upper
+permanent_g0.178	755.793685549	supported	unresolved	beta_upper
+sw_g0.05_half	927.133731484	supported	unresolved	beta_upper
+sw_g0.178_half	544.729896502	supported	unresolved	beta_upper

@@ -1,0 +1,47 @@
+{
+  "n_parameter_combinations": 90,
+  "parameter_sets": {
+    "delta": [
+      0.08,
+      0.09,
+      0.176,
+      0.178,
+      0.18,
+      0.28
+    ],
+    "mu": [
+      3.2532279809856056e-09,
+      4.608702686559481e-09,
+      5.91050439148e-09,
+      7.97e-09,
+      1.17e-08
+    ],
+    "U": [
+      7e-06,
+      7.87e-06,
+      8.75e-06
+    ]
+  },
+  "pstar_min": 0.9930842132090789,
+  "pstar_max": 0.9995575798570961,
+  "observed_gc_range": [
+    0.386,
+    0.457
+  ],
+  "frac_combinations_pstar_above_observed": 1.0,
+  "static_le_cap_fractions": {
+    "g0.014": 0.3,
+    "g0.05": 0.8888888888888888,
+    "g0.178": 0.9888888888888889
+  },
+  "lambda_max_g0.05_finite": true,
+  "lambda_max_g0.178_finite": true,
+  "eta_match_baseline": 0.9978091321897582,
+  "high_M_T_mutation_only_baseline": 0.5010942339296804,
+  "eta_required_observed_gc_mid": -222.50756611126317,
+  "admissible_eta_observed": false,
+  "baseline_roots": {
+    "lambda_max_g0.05": 4.448222427166408e-09,
+    "lambda_max_g0.178": 2.0444637815026033e-08
+  }
+}

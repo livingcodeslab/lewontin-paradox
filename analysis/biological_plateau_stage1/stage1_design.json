@@ -1,0 +1,34 @@
+{
+  "stage": 1,
+  "dialectic_run": "d-20261229T121003-2056f532",
+  "direction_commit": "78a7d98",
+  "direction_file": "DIRECTION.md",
+  "primary_criterion": "T <= 0.01643 and |beta| <= 0.1 over Nc=1e8..1e13 including uncertainty",
+  "retained_diagnostics": [
+    "original one-sided 0 <= beta <= 0.1 classification",
+    "finite-population correction sign status",
+    "Stage 7 historical classification and envelopes unchanged",
+    "conditional-slice coupling envelope transfer as an explicit assumption"
+  ],
+  "source_tables": {
+    "stage7_stationary": "analysis/molecular_origins_stage7/stage7_stationary.tsv",
+    "stage7_scenarios": "analysis/molecular_origins_stage7/stage7_scenarios.tsv",
+    "stage5_orientation": "analysis/molecular_origins_stage5/stage5_orientation.tsv"
+  },
+  "methods": {
+    "baseline": "Cubic-spline dense classification over 4001 log10Nc points matching Stage 7; old one-sided masks recomputed and asserted equal to historical Stage 7 labels; linear-interpolation independent status check.",
+    "coupling_scale": "Scale coupling T envelope and beta slope contribution linearly around baseline; test scales 0,0.25,0.5,1,2,4,10,100,1000; analytic critical support-loss scale from dense constraint ratios.",
+    "parameter_grid": "90 combinations of delta in {0.08,0.09,0.176,0.178,0.18,0.28}, mu in {fish 3.253e-9, baseline 4.609e-9, birds 5.910e-9, mammals 7.97e-9, reptiles 1.17e-8}, U in {7.0e-6,7.87e-6,8.75e-6}; generalized high-census reduced model.",
+    "matched_alternatives": "copying-only baseline; mutation-only matched p*; mutation-only observed GC mid; copying plus opposing mutation bias; event-wise orientation averaging; neutral.",
+    "validation": "generalized model vs audited Stage 6 baseline <8e-12; linear vs cubic statuses; critical scales; drift residuals; orientation, aggregate hashes and prediction checks."
+  },
+  "biological_ranges": "Evidence support and caveats are in stage1_parameter_ranges.tsv: delta and U are cross-class human marker-level proxies; mu is a clade calibration range; g and lambda are exploratory with no direct persistent germline measurement.",
+  "limitations": [
+    "Robustness grid uses high-census reduced stationary limits as a necessary-condition screen, not a replacement for full finite-population simulations at every parameter combination.",
+    "Conditional-slice coupling envelope was measured at selected Stage 7 validation points and transferred to other scenarios; dependence on that assumption is explicitly quantified.",
+    "Equilibrium G+C prediction p*>0.993 conflicts with observed vertebrate GC 0.386-0.457; bare genome-wide equilibrium model cannot jointly match composition without spatial restriction, opposing W-biased mutation/conversion, or nonequilibrium dynamics.",
+    "No new empirical estimate of persistent within-class transmission bias was found; b_AT/b_GC remain exploratory.",
+    "No manuscript, supplement, release tag or archival deposit is changed in this stage."
+  ],
+  "streaming": "No random simulations in Stage 1; deterministic numerical integration, analytic reduced model and existing audited tables."
+}

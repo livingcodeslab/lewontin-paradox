@@ -1,0 +1,30 @@
+{
+  "all_checks_passed": true,
+  "n_scenarios": 8,
+  "revised_statuses": {
+    "permanent_g0.014": "supported",
+    "permanent_g0.05": "supported",
+    "permanent_g0.178": "supported",
+    "sw_g0.05_full": "excluded",
+    "sw_g0.05_half": "supported",
+    "sw_g0.178_full": "excluded",
+    "sw_g0.178_half": "supported",
+    "ws_only": "excluded"
+  },
+  "coupling_scale_0_100_unchanged": true,
+  "min_supported_critical_scale": 157.1508933,
+  "parameter_combinations": 90,
+  "pstar_min": 0.993084213209,
+  "pstar_max": 0.999557579857,
+  "static_cap_fractions": {
+    "static_le_cap_g0.014": 0.3,
+    "static_le_cap_g0.05": 0.8888888888888888,
+    "static_le_cap_g0.178": 0.9888888888888889
+  },
+  "mutation_eta_baseline_matched": 0.99780913219,
+  "mutation_eta_observed_gc_mid": -222.507566111,
+  "orientation_eventwise_highNc": 0.501053642368,
+  "orientation_persistent_highNc": 0.00328456815471,
+  "main_empirical_n": 463,
+  "main_empirical_fraction_le_cap": 0.712742980562
+}

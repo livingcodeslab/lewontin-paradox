@@ -1,0 +1,49 @@
+{
+  "baseline_two_sided_status": {
+    "permanent_g0.014": "supported",
+    "permanent_g0.05": "supported",
+    "permanent_g0.178": "supported",
+    "sw_g0.05_full": "excluded",
+    "sw_g0.05_half": "supported",
+    "sw_g0.178_full": "excluded",
+    "sw_g0.178_half": "supported",
+    "ws_only": "excluded"
+  },
+  "zero_coupling_status": {
+    "permanent_g0.014": "supported",
+    "permanent_g0.05": "supported",
+    "permanent_g0.178": "supported",
+    "sw_g0.05_full": "excluded",
+    "sw_g0.05_half": "supported",
+    "sw_g0.178_full": "excluded",
+    "sw_g0.178_half": "supported",
+    "ws_only": "excluded"
+  },
+  "historical_one_sided_status_preserved": {
+    "permanent_g0.014": "unresolved",
+    "permanent_g0.05": "unresolved",
+    "permanent_g0.178": "unresolved",
+    "sw_g0.05_full": "excluded",
+    "sw_g0.05_half": "unresolved",
+    "sw_g0.178_full": "excluded",
+    "sw_g0.178_half": "unresolved",
+    "ws_only": "excluded"
+  },
+  "all_historical_classifications_match_stage7": true,
+  "coupling_scaling_range_checked": [
+    0.0,
+    1000.0
+  ],
+  "critical_scale": {
+    "permanent_g0.014": 157.15089330000123,
+    "permanent_g0.05": 1397.2892214790968,
+    "permanent_g0.178": 755.7936855492277,
+    "sw_g0.05_full": 1000.0,
+    "sw_g0.05_half": 927.1337314837219,
+    "sw_g0.178_full": 10000.0,
+    "sw_g0.178_half": 544.7298965017847,
+    "ws_only": null
+  },
+  "coupling_assumption": "reported Stage 7 coupling envelope transfer is conservative and explicitly retained; statuses are tested with coupling scale 0..1000 and are unchanged over that range",
+  "primary_criterion": "T <= 0.01643 and |beta| <= 0.1 over Nc=1e8..1e13 including uncertainty"
+}

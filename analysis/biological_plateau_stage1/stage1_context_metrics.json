@@ -1,0 +1,10 @@
+{
+  "orientation_rows": 6,
+  "aggregate_rows": 2,
+  "predictions": 5,
+  "orientation_modes": [
+    "within_site_persistent",
+    "eventwise_orientation_average",
+    "pooled_frequency"
+  ]
+}

@@ -1,0 +1,67 @@
+# Stage 1 — biologically resolved plateau baseline and minimal-model plan
+
+This directory implements the first stage of the operator-directed dialectic
+(`DIRECTION.md`, origin commit `78a7d98`; dialectic run
+`d-20261229T121003-2056f532`).  It does not rewrite or replace the Stage 5–7
+archives; it reads their audited tables and supplies the revised primary
+classification, coupling-envelope dependence analysis, parameter-range
+robustness screen, matched mutation/orientation alternatives, context checks
+and testable predictions.
+
+## Files
+
+* `baseline.py` — reads `analysis/molecular_origins_stage7/stage7_stationary.tsv`
+  and `stage7_scenarios.tsv`; computes the revised primary criterion
+  (`T <= 0.01643` and `|beta| <= 0.1` with uncertainty) over the 4001-point
+  dense spline grid, preserves the historical one-sided classifications as
+  diagnostics, extracts correction-sign spans, and scales the coupling
+  envelope to quantify reliance on its transfer assumption.
+* `model.py` — generalized minimal four-base copying/mutation model with
+  explicit `mu`, `U`, `delta`, `g`, `lambda`, `Ne/Nc=0.1`; reproduces the
+  audited Stage 6 baseline to <1e-11 and provides high-census static/switching
+  limits, lambda thresholds, mutation-asymmetry matching and composition checks.
+* `robustness.py` — 90-combination grid over evidence-grounded `delta`, `mu`, `U`
+  ranges, parameter elasticities, matched alternatives and GC check.
+* `context.py` — orientation persistence check, VGP aggregate summary and five
+  testable predictions.
+* `validation.py`, `checks.py` — independent numerical/analytic validation and
+  executable assertions.
+* `plot_stage1.R` — three vector PDF/PNG figures: classification and coupling
+  dependence, parameter robustness/matched alternatives, and context checks.
+* `reproduce_all.sh` — deterministic full reproduction from repository root.
+
+## Key results
+
+* Revised primary criterion (`T <= 0.01643`, `|beta| <= 0.1` with uncertainty)
+  supports the five scenarios named in `DIRECTION.md`: permanent g=.014/.05/.178
+  and half-root switching g=.05/.178, each over the full dense interval
+  `[8, 13]` and both endpoints. Both full-root switching scenarios and
+  W/S-only remain excluded. Old one-sided Stage 7 classifications
+  (`unresolved`/`excluded`) are preserved unchanged as diagnostics.
+* The support classification is unchanged from coupling-envelope scale 0 to
+  100×; minimum critical loss scale among supported scenarios is 157.15
+  (permanent g=.014, T ceiling); the other four exceed 544×.
+* Correction-sign diagnostics remain preserved: controlled below-limit
+  approach spans Nc≤10^8.05 (permanent g=.014), Nc≤10.0 (half-root switching),
+  Nc≤10.5 (full-root switching), and all Nc for W/S-only; high-census sign
+  is unresolved inside the conservative envelope.
+* Across 90 biologically defensible `(delta, mu, U)` combinations, equilibrium
+  G+C frequency `p*` is 0.99308–0.99956—far above observed vertebrate GC
+  0.386–0.457; holding observed mid GC under calibrated copying requires an
+  inadmissible mutation-asymmetry parameter `eta=-222.5`. Mutation asymmetry
+  alone cannot cap diversity (high-census T≈0.501–0.744); event-wise
+  orientation averaging returns to W/S-only T≈0.501; persistent within-site
+  orientation retains T≈0.003285.
+* Five testable predictions and decisive falsification conditions are recorded
+  in `stage1_testable_predictions.tsv`; aggregate VGP context uses 463 primary
+  windows (median `pi_total=0.011989`, 71.27% ≤ cap).
+
+## Reproduce
+
+```bash
+cd /moosefs/erikg/lewontin-paradox
+bash analysis/biological_plateau_stage1/reproduce_all.sh
+```
+
+No random simulations are used in Stage 1; all outputs are deterministic.
+PDFs are Cairo-rendered and excluded from hash comparisons.
