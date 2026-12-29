@@ -146,7 +146,7 @@
     "claims_reproduced": {
       "genome_gc_min": 0.38631,
       "genome_gc_max": 0.457133,
-      "census_orders_of_magnitude": 7.209178354656618,
+      "census_orders_of_magnitude": 7.209178354660001,
       "n_primary_463": 82,
       "n_figure_458": 82,
       "n_with_reported_clade": 82,
@@ -159,7 +159,24 @@
         "patagioenas_fasciata",
         "saccopteryx_leptura"
       ],
-      "n_in_screened_192": 51
+      "n_in_screened_192": 51,
+      "census_nc_range": [
+        100.0,
+        1618744682.0
+      ],
+      "note_census_span": "actual frozen 89-species subset spans 7.209 orders, not eleven as stated in manuscript wording",
+      "gc_fasta_source_counts": {
+        "asm_alt": 72,
+        "asm_ncbi": 17
+      },
+      "gc_fasta_gz_total_bytes": 54464769129,
+      "genome_fasta_bases_min": 311325839,
+      "genome_fasta_bases_max": 8945609516,
+      "aligned_core_target_cols_min": 149798962,
+      "aligned_core_target_cols_max": 6556200298,
+      "aligned_core_over_genome_min": 0.4811645653350347,
+      "aligned_core_over_genome_median": 0.7157199231277185,
+      "aligned_core_over_genome_max": 0.9999259405247558
     }
   }
 }

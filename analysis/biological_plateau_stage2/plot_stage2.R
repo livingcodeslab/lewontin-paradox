@@ -1,6 +1,7 @@
 #!/usr/bin/env Rscript
 suppressPackageStartupMessages({library(ggplot2);library(dplyr);library(patchwork);library(tidyr)})
 source("analysis/theme_lewontin.R")
+set.seed(20261229)
 out <- "analysis/biological_plateau_stage2"
 cap <- 0.01643
 status_cols <- c(supported="#1b9e77", excluded="#d95f02", unresolved="#7570b3")
