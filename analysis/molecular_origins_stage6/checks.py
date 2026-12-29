@@ -69,6 +69,29 @@ def exact_chain6(M,mu,u,delta,g,lam):
     return dict(H=float(H),Q=float(Q),T=float(H+Q),sign_mean=float(signmean),n=2*n)
 
 
+def exact_chain6_static(M,mu,u,delta,g):
+    states=np.array(list(compositions(M,4)),dtype=np.int64); n=len(states)
+    facts=[math.factorial(i) for i in range(M+1)]; coef=np.empty(n)
+    for i,c in enumerate(states):
+        z=facts[M]
+        for v in c: z//=facts[v]
+        coef[i]=z
+    P=np.zeros((n,n))
+    for i,c in enumerate(states):
+        x=c/M
+        ev=m.copy_event_map(x,g,1.0,delta)
+        gg=(1-u)*x+u*ev; pp=(1-4*mu/3)*gg+mu/3; pp=np.maximum(pp,0); pp/=pp.sum()
+        mult=coef*np.exp(states@np.log(np.maximum(pp,1e-300)))
+        P[i]=mult
+    A=P.T-np.eye(n); A[-1]=1.0; b=np.zeros(n); b[-1]=1.0
+    pi=solve(A,b); pi=np.maximum(pi,0); pi/=pi.sum()
+    H=Q=0.0
+    for c,pv in zip(states,pi):
+        x=c/M; p=x[2]+x[3]; qw=2*x[0]*x[1]; qs=2*x[2]*x[3]
+        H+=pv*2*p*(1-p); Q+=pv*(qw+qs)
+    return dict(H=float(H),Q=float(Q),T=float(H+Q),n=n)
+
+
 def run_switch_sim(M,mu,u,delta,g,lam,R,Tgen,seed,mode="switch"):
     binp=s6.ensure_bin()
     cmd=[str(binp),str(M),repr(mu),repr(u),repr(delta),repr(g),repr(lam),
@@ -269,26 +292,45 @@ def main():
         assert not (set(ks)&used)
         used.update(ks); stage6_keys.extend(ks)
     assert len(set(stage6_keys))==len(stage6_keys)
-    # exact small-population joint chains vs C++
+    # exact small-population joint chains vs C++; explicitly require detectable switching
     exrows=[]; val_keys=[]
-    mu_t=0.05; u_t=0.10; M_t=4; R_t=4000; Tgen_t=1200
-    for idx,(name,g,lam) in enumerate([("switch_low",0.06,0.15),("switch_mid",0.08,0.5),("static_like",0.10,1e-8)]):
+    mu_t=0.05; u_t=0.50; M_t=4; R_t=2000; Tgen_t=1200
+    cases=[("switch_fast_g05",0.5,2.0),("switch_slow_g05",0.5,0.2),("switch_g04",0.4,1.0)]
+    for idx,(name,g,lam) in enumerate(cases):
         base,ks=allocate_seed(s6.splitmix64(0xC0FFEE00+idx),R_t,used)
-        val_keys.extend(ks)
+        base_static,ks2=allocate_seed(s6.splitmix64(0xC0FFEE80+idx),R_t,used)
+        val_keys.extend(ks); val_keys.extend(ks2)
         ch=exact_chain6(M_t,mu_t,u_t,m.DELTA,g,lam)
+        chs=exact_chain6_static(M_t,mu_t,u_t,m.DELTA,g)
         sm=run_switch_sim(M_t,mu_t,u_t,m.DELTA,g,lam,R_t,Tgen_t,base,"switch")
+        sms=run_switch_sim(M_t,mu_t,u_t,m.DELTA,g,0.0,R_t,Tgen_t,base_static,"static")
         zT=(sm["mean_total"]-ch["T"])/sm["se_total"]; zH=(sm["mean_H"]-ch["H"])/sm["se_H"]
         zQ=(sm["mean_Q"]-ch["Q"])/sm["se_Q"]
+        zTs=(sms["mean_total"]-chs["T"])/sms["se_total"]; zHs=(sms["mean_H"]-chs["H"])/sms["se_H"]
+        zQs=(sms["mean_Q"]-chs["Q"])/sms["se_Q"]
+        se_ss=math.sqrt(sm["se_total"]**2+sms["se_total"]**2)
+        z_switch_static=(sm["mean_total"]-sms["mean_total"])/se_ss
         exrows.append(dict(scenario=name,g=g,lam=lam,M=M_t,mu=mu_t,u=u_t,R=R_t,
-            seed_base=base,exact_H=ch["H"],exact_Q=ch["Q"],exact_T=ch["T"],
-            exact_sign_mean=ch["sign_mean"],sim_H=sm["mean_H"],sim_Q=sm["mean_Q"],
-            sim_T=sm["mean_total"],se_H=sm["se_H"],se_Q=sm["se_Q"],se_total=sm["se_total"],
-            z_H=zH,z_Q=zQ,z_total=zT,state_count=ch["n"]))
+            seed_base=base,seed_base_static=base_static,
+            exact_H=ch["H"],exact_Q=ch["Q"],exact_T=ch["T"],exact_sign_mean=ch["sign_mean"],
+            sim_H=sm["mean_H"],sim_Q=sm["mean_Q"],sim_T=sm["mean_total"],
+            se_H=sm["se_H"],se_Q=sm["se_Q"],se_total=sm["se_total"],
+            z_H=zH,z_Q=zQ,z_total=zT,state_count=ch["n"],
+            exact_static_H=chs["H"],exact_static_Q=chs["Q"],exact_static_T=chs["T"],
+            sim_static_H=sms["mean_H"],sim_static_Q=sms["mean_Q"],sim_static_T=sms["mean_total"],
+            se_static_H=sms["se_H"],se_static_Q=sms["se_Q"],se_static_total=sms["se_total"],
+            z_static_H=zHs,z_static_Q=zQs,z_static_total=zTs,
+            switch_minus_static_exact=ch["T"]-chs["T"],
+            switch_minus_static_sim=sm["mean_total"]-sms["mean_total"],
+            z_switch_vs_static=z_switch_static))
         assert abs(ch["sign_mean"])<1e-8
+        assert abs(ch["T"]-chs["T"])>0.002
+        assert abs(z_switch_static)>5.0, (name,z_switch_static)
     exdf=pd.DataFrame(exrows)
     exdf.to_csv(OUT/"stage6_exact_chain_validation.tsv",sep="\t",index=False,float_format="%.12g")
-    max_ex_z=float(exdf[["z_H","z_Q","z_total"]].abs().to_numpy().max())
+    max_ex_z=float(exdf[["z_H","z_Q","z_total","z_static_H","z_static_Q","z_static_total"]].abs().to_numpy().max())
     assert max_ex_z<3.5, max_ex_z
+    assert float(exdf["z_switch_vs_static"].abs().min())>5.0
     assert not (set(val_keys)&set(stage6_keys))
     assert not (set(val_keys)&reserved)
     all_keys=stage6_keys+val_keys
@@ -300,11 +342,12 @@ def main():
         overlaps_with_stage5=0,internal_duplicates=0,sorted_key_sha256=digest,n_replicates_validation=R_t)
     (OUT/"stage6_stream_audit.json").write_text(json.dumps(audit,indent=2)+"\n")
     assert audit["stage5_reserved_low32_keys"]==274521
-    assert audit["stage6_job_effective_keys"]==97024
+    assert audit["stage6_job_effective_keys"]==144128
     assert audit["validation_effective_keys"]==12000
-    assert audit["total_stage6_keys"]==109024 and audit["unique_stage6_keys"]==109024
-    assert audit["stage6_jobs"]==615 and audit["overlaps_with_stage5"]==0 and audit["internal_duplicates"]==0
-    assert audit["sorted_key_sha256"]=="ba4e0b10459bdcba0ddabc45a052c3fa9b1cc85b0ea44360e259438957dc09f5"
+    assert audit["stage6_jobs"]==661
+    assert audit["total_stage6_keys"]==156128 and audit["unique_stage6_keys"]==156128
+    assert audit["overlaps_with_stage5"]==0 and audit["internal_duplicates"]==0
+    assert audit["sorted_key_sha256"]=="2ca6e0bfddbd539144697a0fab76a2daa838ba10397e50c881d73ed10ef8b411"
 
     # 5 static recovery / W-S controls
     assert srec["z_diff"].abs().max()<3.0
@@ -373,18 +416,29 @@ def main():
     rgi=rngdf.set_index("scenario")
     assert float(met["neutral_rescaling_sensitivity_abs_diagnostic"])>7.8e-5
     Arel=float(met["finiteM_relative_allowance"]); Bbeta=float(met["finiteM_beta_allowance"])
-    assert Arel>0.03 and Bbeta>0.04
-    assert "derivative-aware finite-m approximation" in met["systematic_scope"].lower()
+    Bsens=float(met["finiteM_beta_allowance_sensitivity_neutral_scaled"])
+    assert 0.03<Arel<0.06
+    assert 0.015<Bbeta<0.05  # empirical allowance must leave half the [0,0.1] interval open
+    assert Bsens>Bbeta
+    assert "empirical derivative allowance b_beta" in met["systematic_scope"].lower()
+    assert "neutral-scaled derivative b_sens" in met["systematic_scope"].lower()
     assert "primary-unresolved" in met["systematic_scope"].lower()
-    assert len(met["convergence_tests"])==7
+    assert len(met["convergence_tests"])==30
     convtab=pd.read_csv(OUT/"stage6_convergence.tsv",sep="\t")
-    assert len(convtab)==7 and (convtab["allowance_component"]>0).all()
+    assert len(convtab)==30 and (convtab["allowance_component"]>0).all()
     assert (convtab["relative_allowance_component"]>0).all()
+    assert convtab.scenario.nunique()==5 and convtab.groupby("scenario").size().eq(6).all()
     assert float(convtab["z"].abs().max())>5.0  # permanent g=.178 Nc=1e13 significant rescaling drift
-    # convergence allowance definitions: neutral relative bias + derivative-aware beta allowance
+    # level allowance definition and separate empirical derivative allowance
     nrel=float(met["neutral_rel_bias_max"]); drel=float(met["neutral_rel_bias_max_derivative_dex"])
     assert abs(Arel-max(1.05*nrel,1.20*float(convtab["relative_allowance_component"].max())))<1e-12
-    assert abs(Bbeta-1.5*(Arel/nrel)*drel/math.log(10.0))<1e-12
+    assert abs(Bsens-1.5*(Arel/nrel)*drel/math.log(10.0))<1e-12
+    ddf=pd.read_csv(OUT/"stage6_derivative_convergence.tsv",sep="\t")
+    assert len(ddf)==30 and ddf.scenario.nunique()==5 and ddf.groupby("scenario").size().eq(6).all()
+    assert (ddf["beta_bias_allowance_component"]>0).all()
+    assert abs(Bbeta-1.25*float(ddf["beta_bias_allowance_component"].max()))<1e-12
+    assert float(ddf["beta_bias_estimate"].abs().max())<Bbeta
+    assert float(ddf["beta_bias_boot_se"].max())>0
     # Jensen upper bound for permanent g=.178 at Nc=1e13 must lie inside the simultaneous interval
     jrow=pred[(pred.scenario=="permanent_g178")&np.isclose(pred.Nc,1e13)].iloc[0]
     assert float(jrow["pi_total_sim_lo"]) <= 0.00328450007 <= float(jrow["pi_total_sim_hi"])
@@ -401,7 +455,8 @@ def main():
     assert abs(float(row1["sys_level"])-float(row1["finiteM_relative_allowance"])*row1_T)<1e-10
     assert abs(float(row1["finiteM_relative_allowance"])-Arel)<1e-12
     assert abs(float(row1["finiteM_beta_allowance"])-Bbeta)<1e-12
-    assert 4.0e-4<float(row1["sys_level"])<8.0e-4
+    assert abs(float(row1["finiteM_beta_allowance_sensitivity_neutral_scaled"])-Bsens)<1e-12
+    assert 4.0e-4<float(row1["sys_level"])<1.0e-3
     assert row1["endpoint_status"]=="unresolved"
     # endpoint qualification uses requested benchmark; worst-case sensitivity is separate
     assert abs(float(rgi.loc["permanent_g014","endpoint_qual_prob"])-0.640625)<1e-12
@@ -420,6 +475,10 @@ def main():
     assert np.allclose(rngdf["sys_level"],rngdf.scenario.map(pend)*Arel,rtol=1e-10,atol=1e-12)
     assert np.allclose(rngdf["finiteM_relative_allowance"],Arel)
     assert np.allclose(rngdf["finiteM_beta_allowance"],Bbeta)
+    assert np.allclose(rngdf["finiteM_beta_allowance_sensitivity_neutral_scaled"],Bsens)
+    assert (pred["beta_sim_lo_sensitivity"]<=pred["beta_sim_lo"]+1e-12).all()
+    assert (pred["beta_sim_hi_sensitivity"]>=pred["beta_sim_hi"]-1e-12).all()
+    assert set(rngdf["sensitivity_five_decade_status"]).issubset({"supported","inner_supported","excluded_band_only","possible_overlap","unresolved"})
     # central flags must agree with tabulated values directly
     central_calc=(pred.pi_total<=m.TARGET_LEVEL)&(pred.beta_pi_total>=-1e-12)&(pred.beta_pi_total<=0.1)
     assert (pred.central_qualifies==central_calc).all()
@@ -482,7 +541,13 @@ def main():
     assert set(refc.scenario)=={"sw_g005_lam1","sw_g0178_lam1"} and len(refc)==2*len(r6.XD_DENSE)
     assert abs(float(rv.loc["finiteM_relative_allowance","value"])-Arel)<1e-12
     assert abs(float(rv.loc["finiteM_beta_allowance","value"])-Bbeta)<1e-12
+    assert abs(float(rv.loc["finiteM_beta_allowance_sensitivity_neutral_scaled","value"])-Bsens)<1e-12
     assert abs(float(rv.loc["finiteM_convergence_allowance_endpoint","value"])-Arel*m.TARGET_LEVEL)<1e-12
+    # non-vacuous noiseless power-law calibration: exact beta=.05 qualifies throughout five decades
+    assert int(float(rv.loc["powerlaw_exact005_five_decade_points","value"]))==446
+    assert int(float(rv.loc["powerlaw_exact005_inner_qualifying_points","value"]))==446
+    assert float(rv.loc["powerlaw_exact005_inner_qualifying_fraction","value"])==1.0
+    assert int(float(rv.loc["powerlaw_exact005_inner_false_negative_count","value"]))==0
     assert abs(float(rv.loc["grid_step_max_dex","value"])-0.01125)<1e-9
     # known-curve checks flagged by auditor: exact W/S-only, permanent g=.178 references
     assert bool(rv.loc["ws_only_ref_margins_covered","value"])
@@ -509,6 +574,16 @@ def main():
     assert float(rgi.loc["sw_g005_lam05","central_longest_span_upper_bound"])>=1.209
 
     # validate full precision of stage6_validation.json ranges (tiny positive rate preserved)
+    # transient-bin normalization and biological timescale comparisons
+    bins=pd.read_csv(OUT/"stage6_transient_g014_bins.tsv",sep="\t")
+    assert len(bins)==3700 and bins.mean_Q.between(0.0,0.5).all()
+    trp=pd.read_csv(OUT/"stage6_transient_g014_predictions.tsv",sep="\t")
+    for _,r in trp.iterrows():
+        bb=bins[bins.Nc==r.Nc]; dt=float(r.Ttrans)/100.0
+        assert abs(float(bb.mean_Q.sum()*dt)-float(r.mean_intQ))<1e-6
+    bio=evdf[evdf.topic=="biological plausibility"].iloc[0].astype(str).str.cat(sep=" ")
+    assert "1/mu" in bio or "mutation timescale" in bio
+    assert "0.225" in bio and "78.6" in bio and "not all exceed" in bio
     # 11 evidence & deliverables
     assert len(evdf)>=6
     assert any("residence" in str(x) for x in evdf.topic)

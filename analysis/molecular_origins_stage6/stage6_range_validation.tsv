@@ -24,9 +24,16 @@ central_mean_n_ranges	8.273333333333333	number of contiguous central ranges
 inner_endpoint_supported_fraction	0.0	inner range reaches true high-census endpoint
 outer_endpoint_possible_fraction	1.0	outer range reaches true high-census endpoint
 legacy_five_point_beta_max_abs_error	0.01072669905025414	old 5-point derivative in corrected units; false negative sign near steep transition; replaced by CubicSpline
-finiteM_relative_allowance	0.03538510031703546	max(1.05*neutral analytic relative bias,1.2*max relative 2|diff|+2se) over paired convergence runs; relative level allowance
-finiteM_beta_allowance	0.0508236373923525	1.5*(A_rel/neutral_rel_max)*max|d neutral relative bias/dlog10Nc|/ln10; derivative-aware elasticity allowance
-finiteM_convergence_allowance_endpoint	0.0005813771982088927	A_rel*TARGET scale for reporting
+finiteM_relative_allowance	0.04244450563400417	max(1.05*neutral analytic relative bias,1.2*max relative 2|diff|+2se) over paired convergence runs; relative level allowance applied to every T band
+finiteM_beta_allowance	0.022720013505715432	empirical derivative allowance from six-point Nc convergence ladder: 1.25*max(|quadratic finite-M bias beta|+2.5*bootstrap se) over five scenarios and x=8..13
+finiteM_beta_allowance_sensitivity_neutral_scaled	0.060963064801649196	separate sensitivity assumption only: 1.5*(A_rel/neutral_rel_max)*max|d neutral relative bias/dlog10Nc|/ln10; not used in primary bands
+finiteM_convergence_allowance_endpoint	0.0006973632275666885	A_rel*TARGET scale for reporting
+powerlaw_exact005_five_decade_points	446	dense log10Nc 8..13 evaluation points for noiseless exact-beta=0.05 below-cap power law
+powerlaw_exact005_inner_qualifying_points	446	inner simultaneous qualification points (non-vacuous calibration check)
+powerlaw_exact005_inner_qualifying_fraction	1.0	must be 1.0 for non-vacuous procedure
+powerlaw_exact005_central_qualifying_points	446	central qualification points
+powerlaw_exact005_outer_qualifying_points	446	outer possible points
+powerlaw_exact005_inner_false_negative_count	0	noiseless exact-beta=0.05 points failing inner qualification
 grid_step_max_dex	0.011250000000000426	maximum spacing of 802-point prediction grid
 span_resolution_allowance_dex	0.022500000000000853	2*max grid step; span_upper_bound=observed+neighbor gaps ≤ span+allowance
 noiseless_g005_beta_min	-0.0006897825330344659	37-grid CubicSpline derivative on exact reduced g=.05 curve; known discrete-grid sign limitation

@@ -16,16 +16,24 @@ Key results:
   `1.342e5, 1.769e3, 384.9`.  Monotone 161-point scan.  High-rate model matches
   independent mpmath direct integration: g=.178 1000/1e4/1e6 λmax =
   `.22085105/.33394672/.49376865`; g=.05 1e6 `.49833878`; no NaN; flip prob
-  `(1−e^{−2λ})/2`; exact M=4 chain max|z|=2.216.
-- Derivative-aware finite-M allowance: paired M_sim vs 2M_sim convergence
-  (7 points, R1024; max absolute 2|diff|+2SE=4.316e-4, max relative
-  .0294876; neutral relative bias max9.9999e-4, derivative2.2048e-3/dex).
-  Relative level allowance `A_rel=.0353851` applied as ±A_rel·T and elasticity
-  allowance `B_beta=.0508236` applied as ±B_beta in all bands (`sys_level` per
-  row=A_rel·T_endpoint; absolute scale .000581 at target).  Permanent g=.178
-  Nc1e13 interval covers Jensen target .00328450007; convergence diff
-  −1.0646e-7±1.25e-8.  Infinite-census linearization/neutral sensitivity are
-  diagnostics only; perturb rows primary-unresolved.
+  `(1−e^{−2λ})/2`; exact M=4 switching and static chains vs C++ max|z|=1.663,
+  with switching-vs-static total detection z=7.10–10.95 (three strong cases,
+  R2000).  Transient bin mean_Q normalized (max.2446≤.5; integrated bins match
+  mean_intQ).
+- Empirical finite-M level/derivative uncertainty: paired M_sim vs2M_sim
+  convergence ladder now five scenarios×six Nc (1e8–1e13), R1024; max absolute
+  2|diff|+2SE=5.852e-4, max relative .0353704; neutral relative bias max
+  9.9999e-4, derivative2.2048e-3/dex.  Primary level allowance
+  `A_rel=.0424445` applied as ±A_rel·T (`sys_level` per row=A_rel·T_endpoint;
+  target scale .00069736).  Primary derivative allowance `B_beta=.0227200`
+  from six-point convergence ladder quadratic finite-M bias fit + paired
+  bootstrap B256, max component .0181760, safety1.25; applied to all primary
+  beta bands.  Neutral-scaled `B_sens=.0609631` is separate sensitivity only
+  (`sensitivity_*` columns/statuses).  Permanent g=.178 Nc1e13 interval covers
+  Jensen .00328450007; diff −1.0646e-7±1.25e-8; infinite-census
+  linearization/neutral sensitivity remain diagnostics; perturb rows
+  primary-unresolved.  Non-vacuous noiseless exact-beta=.05 power law qualifies
+  inner at 446/446 five-decade points (0 false negatives).
 - Paired bootstrap preserves H/Q covariance (permanent g178 Nc1.78e8 Q width
   .019483 vs independent .051964 ratio2.67); component identity residual9.2e-12.
   Perturb combined z: direct7.319→combined1.725 at max diff (Nc5.62e7); max
@@ -47,16 +55,20 @@ Key results:
   unresolved_first_order_systematic.  Endpoints excluded only five above; all
   others unresolved; none supported.  `endpoint_qual_prob` is requested-benchmark
   (permanent g=.014 .640625); separate `endpoint_qual_prob_worst_case` uses
-  (1+A_rel)T≤cap (0 there).  Span brackets for sw_g005_lam05: outer
-  5.72625→5.7375 (includes auditor's5.69175 finite-M counterexample), central
-  1.1925→1.215, covering 36,001-point re-eval.  Large-census boundary rows use
-  same n=128 as root with1e-12 tolerance; all factor1 rows .01643 and qualify.
-- Low32 stream audit: Stage5 reserved274,521; Stage6 97,024 job +12,000
-  validation =109,024 unique keys, 615 jobs, zero overlap/duplicates; digest
-  ba4e0b10...; figures regenerate from tables.
-- Evidence: preference magnitudes exploratory; no empirical λ; residence
-  biologically unsupported; temporal switching exploratory; benchmark-only vs
-  conditional anchor kept separate.
+  (1+A_rel)T≤cap (0 there).  Span brackets for sw_g005_lam05: primary outer
+  5.70375→5.715 (sensitivity outer 5.74875; includes earlier5.69175
+  counterexample), central1.1925→1.215, covering 36,001-point re-eval.  Under
+  separate neutral-scaled sensitivity the three perturb rows would be
+  possible_overlap, versus primary unresolved_first_order_systematic.
+  Large-census boundary rows use same n=128 as root with1e-12 tolerance; all
+  factor1 rows .01643 and qualify.
+- Low32 stream audit: Stage5 reserved274,521; Stage6 144,128 job +12,000
+  validation =156,128 unique keys, 661 jobs, zero overlap/duplicates; digest
+  2ca6e0bf...; figures regenerate from tables.
+- Evidence: preference magnitudes exploratory; no empirical λ; residences
+  4.891e7/2.248e8/1.705e10 gen are .225×/1.036×/78.6× 1/μ=2.17e8, so not all
+  exceed mutation timescale, but biologically unsupported; temporal switching
+  exploratory; benchmark-only vs conditional anchor kept separate.
 
 `reproduce_all.sh` builds simulator, runs spots/direct/transient/dense/
 convergence simulations, run.py, checks.py, plot_stage6.R.  Lean local build

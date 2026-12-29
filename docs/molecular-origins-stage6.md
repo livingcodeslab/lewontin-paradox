@@ -117,31 +117,52 @@ uses combined prediction + direct uncertainty: at the maximum absolute
 discrepancy (`Nc=5.62e7`, `9.09e-4`), direct-only `z=7.319` becomes `1.725`
 (`se_combined=5.27e-4`); maximum combined `z` is `2.840` at `Nc=1e9`.
 
-**Derivative-aware finite-M approximation allowance.**  Paired `M_sim` vs
-`2M_sim` convergence runs (halved rates, doubled trajectory length, R1024;
-7 scenario/Nc points: permanent g178 at1e8/1e13, g050 at1e8, sw_g005_lam1 and
-sw_g0178_lam1 at1e8/1e13) give `stage6_convergence.tsv`.  The largest absolute
-`2|base−double|+2SE` is `4.316e-4`, or relative `0.0294876` at `sw_g005_lam1`,
-`Nc=1e8`.  An independent neutral analytic discrete-WF rescaling diagnostic
-has maximum relative bias `9.9999e-4` (absolute max `7.95e-5`) and maximum
-relative derivative `2.2048e-3` per `log10 Nc`.  We therefore use relative
-level allowance
-`A_rel=max(1.05×9.9999e-4, 1.2×0.0294876)=0.0353851`, applied as `±A_rel·T`
-in every simultaneous band, and derivative-aware elasticity allowance
-`B_beta=1.5(A_rel/9.9999e-4)×(2.2048e-3/ln10)=0.0508236`, applied as
-`±B_beta` in every `β` band.  The absolute level scale is `A_rel×target =
-5.81e-4`; per-row `sys_level=A_rel·T(1e13)` is recorded (`4.10e-4` to
-`2.65e-2` for the retained rows).  This covers the permanent g178 inspection:
+**Empirical finite-M level and derivative allowances.**  Paired `M_sim` vs
+`2M_sim` convergence runs (halved rates, doubled trajectory length, R1024) now
+form a six-point `log10 Nc=8,9,10,11,12,13` ladder for five scenarios
+(`permanent_g014`, `permanent_g050`, `permanent_g178`, `sw_g005_lam1`,
+`sw_g0178_lam1`), giving 30 paired level comparisons in
+`stage6_convergence.tsv`.  The largest absolute `2|base−double|+2SE` is
+`5.852e-4`, and the largest relative component is `.0353704` at `sw_g005_lam1`,
+`Nc=1e11`.  The neutral analytic discrete-WF rescaling diagnostic has maximum
+relative bias `9.9999e-4` (absolute max `7.95e-5`) and maximum relative
+derivative `2.2048e-3` per `log10 Nc`.  The primary relative level allowance is
+`A_rel=max(1.05×9.9999e-4, 1.2×.0353704)=.0424445`, applied as `±A_rel·T` in
+every simultaneous band; per-row `sys_level=A_rel·T(1e13)` is recorded
+(`A_rel×target=.00069736`).  This still covers the permanent g=.178 inspection:
 at `Nc=1e13` base `.0032847159`, double `.0032846094`
 (`diff −1.0646e-7±1.25e-8`), and the published interval includes the Jensen
-upper target `.00328450007`.  In particular the derivative allowance expands
-the `sw_g005_lam05` outer span to `5.72625` (upper bracket `5.7375`), so the
-auditor's smooth finite-M counterexample (`5.69175`) now lies inside the
-reported uncertainty interval.  Infinite-census linearization
-(`2.83e-7/1.13e-6/4.51e-6`) and neutral-rescale sensitivity remain diagnostic
-columns only; perturb rows are primary-unresolved because finite-M
-linearization is unbounded.
+upper target `.00328450007`.
 
+**Empirical derivative convergence (primary) and separate sensitivity.**
+The six-point ladder is also used to measure derivative/elasticity convergence
+directly.  For each of the five scenarios, a quadratic least-squares smooth
+finite-M bias curve `E(x)=2(T_base−T_double)` and base level `T_base(x)` are
+fitted across `x=log10Nc=8..13`; the smooth elasticity bias is the exact
+difference between `β_base` and `β` of the corrected curve `T_base−E`.
+Paired bootstrap resampling of the 1024 replicates (`B=256`) gives a standard
+error at each point; the table is `stage6_derivative_convergence.tsv`.  The
+largest absolute smooth bias is `.0062133`; the largest component
+`|bias|+2.5 SE` is `.0181760` at `sw_g005_lam1, x=8`; multiplying by the 1.25
+safety factor gives the primary empirical allowance
+`B_beta=.0227200`, applied in every primary `β` band.  This is independent of
+the neutral scaling.  The formerly used neutral-scaled assumption
+`B_sens=1.5(A_rel/9.9999e-4)(2.2048e-3/ln10)=.0609631` is retained only as an
+explicit sensitivity analysis, recorded in separately labelled sensitivity
+columns and statuses (`sensitivity_*`); it is not used in primary bands.  Under
+that sensitivity assumption the three perturb rows would be `possible_overlap`
+instead of primary `unresolved_first_order_systematic`, and outer upper bounds
+widen (for example `sw_g005_lam05` sensitivity outer `5.74875` versus primary
+`5.715`).  The primary empirical allowance also satisfies the non-vacuous
+noiseless calibration test: a below-cap power law with exact `β=.05` qualifies
+at all `446/446` five-decade dense points (`inner_qualifying_fraction=1.0`;
+zero false negatives), whereas the prior `B_beta>.05` made inner qualification
+mathematically impossible.  Primary `sw_g005_lam05` outer span is `5.70375`
+(upper bracket `5.715`), still covering the earlier smooth correction
+`5.69175`; central span `1.1925` has upper bracket `1.215`.  Infinite-census
+linearization (`2.83e-7/1.13e-6/4.51e-6`) and neutral-rescaling sensitivity
+remain diagnostic columns only; perturb rows are primary-unresolved because
+finite-M linearization is unbounded.
 Cancellation controls: event-wise averaging = W/S-only; permanent opposite-sign
 mixture = static `Q(g)`; temporal finite-`λ` switching differs from both.
 
@@ -151,16 +172,17 @@ mixture = static `Q(g)`; temporal finite-`λ` switching differs from both.
 bands, `β_H/β_Q` component bands, and contiguous dense-mask ranges on **802**
 `log10 Nc` points including exact `10^8` and `10^13`.  Elasticities use
 log-log units `β=(1/T)dT/dlog10Nc / ln10` (power-law test returns `0.050000`
-within `2.2e-7`).  Simultaneous bands use `z=4.5890` with MC + interpolation + relative finite-M
-level allowance `A_rel·T` (and `±B_beta` in `β`); grid flags match tabulated
-values (zero contradictions).  Each contiguous range carries continuous
-crossing brackets: observed grid span `span_lower_bound`, and
+within `2.2e-7`).  Simultaneous bands use `z=4.5890` with MC + interpolation + relative level
+allowance `A_rel·T` (and empirical `±B_beta` in `β`); grid flags match
+tabulated values (zero contradictions).  Each contiguous range carries
+continuous crossing brackets: observed grid span `span_lower_bound`, and
 `span_upper_bound = span + neighbor gaps ≤ span+0.0225` (`2×` max grid step
-`0.01125`); these brackets control grid-resolution uncertainty on top of the
-finite-M and interpolation allowances already included in the masks.  For
-`sw_g005_lam05`, outer span `5.72625` has upper bracket `5.7375` and central
-`1.1925` has upper bracket `1.215`, covering the 36,001-point re-evaluation
-(`5.72625`/`1.209`) and the derivative-sensitivity counterexample (`5.69175`).
+`0.01125`); these brackets control grid resolution on top of finite-M and
+interpolation allowances already included in the masks.  For
+`sw_g005_lam05`, primary outer span `5.70375` has upper bracket `5.715` and
+central `1.1925` has upper bracket `1.215`, covering the 36,001-point
+re-evaluation and the earlier derivative-sensitivity counterexample
+(`5.69175`); neutral-scaled sensitivity outer upper bound is `5.74875`.
 
 No scenario supports simultaneous level (`π_total≤0.01643`) and elasticity
 (`0≤β≤0.1`) over `Nc=10^8–10^13` at central or inner spans.  `five_decade_status`
@@ -173,11 +195,12 @@ rows, and none supported.  `endpoint_qual_prob` is evaluated against the
 requested benchmark `π_total≤0.01643` with `0≤β≤0.1`; a separate worst-case
 statistic `endpoint_qual_prob_worst_case` additionally requires
 `(1+A_rel)T≤0.01643` (for example permanent g=.014 is `0.640625` benchmark
-versus `0` worst-case; several low-diversity rows remain unchanged).  Inner
-simultaneous spans are `0` throughout because sampling bands are wide, not
-because interpolation margins forbid containment (min β margin `1.35e-5`;
-35/36 intervals `<0.05`); central contiguous spans are `0–1.19` dex; outer
-possible spans are `0.02–6.51` dex (upper brackets add up to `0.0225`).
+versus `0` worst-case; several low-diversity rows remain unchanged).  Inner simultaneous spans are `0` for these simulated scenarios under the
+primary bands because sampling plus level/MC uncertainty remain too wide
+(min β margin `1.35e-5`; 35/36 intervals `<0.05`); the noiseless power-law test
+demonstrates the procedure itself is not vacuous (`446/446` inner points).
+Central contiguous spans are `0–1.19` dex; outer possible spans are
+`0.02–6.51` dex (upper brackets add up to `0.0225`).
 
 **Calibration on the 802-point prediction grid.**  Static reduced truth has
 473 qualifying dense points and one contiguous span `5.29875` dex; noiseless
@@ -203,17 +226,23 @@ RMSE `4.709` dex (mean 8.27 ranges), replacing the erroneous first-to-last
 `0.350` statistic.
 
 **Stream audit.**  Effective low-32-bit GSL keys: Stage 5 reserved `274,521`
-(including convergence seeds 7003/8003); Stage 6 `97,024` job keys (615 jobs
-including dense and convergence scans) + `12,000` exact-validation keys =
-`109,024` unique keys, zero overlaps/duplicates; digest
-`ba4e0b10459bdcba0ddabc45a052c3fa9b1cc85b0ea44360e259438957dc09f5` in
+(including convergence seeds 7003/8003); Stage 6 `144,128` job keys (661 jobs
+including the larger convergence ladder and dense scans) + `12,000`
+exact-validation keys = `156,128` unique keys, zero overlaps/duplicates;
+digest `2ca6e0bfddbd539144697a0fab76a2daa838ba10397e50c881d73ed10ef8b411` in
 `stage6_stream_audit.json`.
 
 ## Validation, evidence and limitations
 
-* Exact M=4 70-state chains vs C++: `max|z|=2.216`; stationary sign mean zero;
-  exact symbolic `LQ` residual 0.  High-rate/slow limits and boundary
-  continuity are asserted; checks pass with `all_checks_passed=true`.
+* Exact M=4 70-state chains vs C++: three strong-switching cases with
+  `g=.5,.5,.4` and `λ=2,.2,1`, plus matched static simulations (`R=2000`).
+  Exact switching-vs-static total differences are `.00408–.00571` and the
+  simulator detects them at `z_switch_vs_static=7.10–10.95`; all joint-chain
+  comparisons to exact have `max|z|=1.663`; stationary sign mean zero, exact
+  symbolic `LQ` residual 0.  Transient time-bin `mean_Q` is now the normalized
+  bin average (max `.2446≤.5`; integrated bins match `mean_intQ`).  High-rate/
+  slow limits and boundary continuity are asserted; checks pass with
+  `all_checks_passed=true`.
 * Lean `Stage6Switching` builds locally (2126 jobs); fresh non-cached 240 s
   attempt timed out at target `1899/2134` (documented environment limit).
 * **Evidence assessment.**  Preference magnitudes `g=.014,.05,.178` are
@@ -221,9 +250,13 @@ including dense and convergence scans) + `12,000` exact-validation keys =
   differences and opposing DSB/MMR effects (Stahl et al. 2016), but no
   directional within-class transmission estimate of the required persistence;
   only W/S `δ=.178` marker-level calibration is evidence-supported.  No empirical
-  estimate of `λ` exists; required residence `4.9e7–1.7e10` generations
-  (`U/λ≈385–1.34e5` copying units) is biologically unsupported.  Temporal
-  switching is exploratory; static low-ceiling and monotone large-census
-  boundary are model results; long contiguous positive-elasticity spans remain
-  unestablished; benchmark-only requirements remain separate from conditional
-  anchors.
+  estimate of `λ` exists; required residence is `4.891e7`, `2.248e8` and
+  `1.705e10` generations for g=.178,.05,.014 (`U/λ≈385, 1.77e3, 1.34e5`).
+  With `1/μ=2.17e8` generations these are `0.225×`, `1.036×` and `78.6×` the
+  mutation timescale, so **not all exceed `1/μ`**; even the shortest requires
+  tens of millions of generations of coordinated site-wide persistence and no
+  known mechanism establishes autonomous shared sign flips, so biological
+  plausibility remains unsupported.  Temporal switching is exploratory; static
+  low-ceiling and monotone large-census boundary are model results; long
+  contiguous positive-elasticity spans remain unestablished; benchmark-only
+  requirements remain separate from conditional anchors.

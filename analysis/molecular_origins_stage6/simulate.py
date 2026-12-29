@@ -135,10 +135,12 @@ def run_job_normal(args):
     for line in out[1:]:
         toks=line.split()
         if not toks or toks[0]!="RAW": continue
-        raw.append(dict(scenario=name,Nc=p["Nc"],replicate=int(toks[1]),
-                        mean_total=float(toks[2]),mean_H=float(toks[3]),
-                        mean_Q=float(toks[4]),mean_QW=float(toks[5]),
-                        mean_QS=float(toks[6]),mean_p=float(toks[7])))
+        rr=dict(scenario=name,Nc=p["Nc"],replicate=int(toks[1]),
+                mean_total=float(toks[2]),mean_H=float(toks[3]),
+                mean_Q=float(toks[4]),mean_QW=float(toks[5]),
+                mean_QS=float(toks[6]),mean_p=float(toks[7]))
+        if "variant" in p: rr["variant"]=p["variant"]
+        raw.append(rr)
     assert len(raw)==R,(name,Nc,len(raw),R)
     return row,raw
 
@@ -256,15 +258,17 @@ def main():
         run_batch(jobs,"stage6_dense_switching",workers=args.workers,threads=args.threads)
     if args.part in ("all","convergence"):
         # paired M_sim vs 2*M_sim convergence checks at selected Nc/scenarios
-        conv_specs = [
-            ("permanent_g178",0.178,0.0,"static",1e8),
-            ("permanent_g178",0.178,0.0,"static",1e13),
-            ("permanent_g050",0.05,0.0,"static",1e8),
-            ("sw_g005_lam1",0.05,float(m.lambda_max(0.05)),"switch",1e8),
-            ("sw_g005_lam1",0.05,float(m.lambda_max(0.05)),"switch",1e13),
-            ("sw_g0178_lam1",0.178,float(m.lambda_max(0.178)),"switch",1e8),
-            ("sw_g0178_lam1",0.178,float(m.lambda_max(0.178)),"switch",1e13),
-        ]
+        conv_specs = []
+        conv_ncs = [1e8,1e9,1e10,1e11,1e12,1e13]
+        for nm,g,lam,mode in [
+            ("permanent_g014",0.014,0.0,"static"),
+            ("permanent_g050",0.050,0.0,"static"),
+            ("permanent_g178",0.178,0.0,"static"),
+            ("sw_g005_lam1",0.050,float(m.lambda_max(0.05)),"switch"),
+            ("sw_g0178_lam1",0.178,float(m.lambda_max(0.178)),"switch"),
+        ]:
+            for Nc in conv_ncs:
+                conv_specs.append((nm,g,lam,mode,Nc))
         used=set(reserved)
         for path in [OUT/"stage6_direct_predictions.tsv",OUT/"stage6_transient_g014_predictions.tsv",
                      OUT/"stage6_static_spots_predictions.tsv",OUT/"stage6_dense_switching_predictions.tsv"]:

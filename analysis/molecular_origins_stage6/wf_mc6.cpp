@@ -148,7 +148,7 @@ int main(int argc,char**argv){
         for(int b=0;b<NB;b++){
             double s=0; for(int rep=0;rep<R;rep++) s+=bins[rep][b];
             double dt=Ttrans/NB;
-            printf("BIN %d %.12g %.12g\n",b,(double)b*dt,s/(double)R);
+            printf("BIN %d %.12g %.12g\n",b,(double)b*dt,s/(double)R/dt);
         }
         return 0;
     }
