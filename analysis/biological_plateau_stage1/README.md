@@ -59,7 +59,18 @@ and testable predictions.
   high-census level screen only, not finite-interval robustness.
 * Five testable predictions with operational estimands, sampling/matching,
   uncertainty procedures and decision thresholds are in
-  `stage1_testable_predictions.tsv`.  Benchmark-compatible
+  `stage1_testable_predictions.tsv`, with quantitative feasibility checks in
+  `stage1_plan_quantitative_checks.tsv`, `stage1_p1_power.tsv` and
+  `stage1_persistence_power.tsv`: P1 b_site=(n_G-n_C)/(2*n_total) uses
+  g_cap=0.013510, pilot n=30 upper bound 0.1611 (pilot-only), n=300 0.0490,
+  n=3778 balanced transmissions required for 0.0135093; P2 uses matched joint
+  likelihood/profile inversion over (p,GC,T,pi_co), with static-map nonlinear
+  inversion checked (rel error 2.15e-14) and no elasticity-ratio conversion;
+  P4 exposure boundary -ln(.05)/lambda requires >=1.1475e8 exposures for
+  largest lambda_max and 1.5447e10 for smallest, with directional decisions
+  (lower>lambda_max excludes excessive switching; upper<lambda_max supports
+  compatibility; CI/exposure unresolved); P5 threshold 0.0005 is feasible
+  below sample max possible mean deficit 0.003448.  Benchmark-compatible
   `swdef_audit/figure_data_species.tsv` context: 192/192 screened
   census-bearing species below cap (median `pi_total=0.003202`), including
   33/33 in the target census range (median 0.006114); not a model fit.

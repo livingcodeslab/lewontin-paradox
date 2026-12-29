@@ -31,3 +31,12 @@ defects, verifying the context histogram filter/192-species sample, P1
 estimand factor and g_cap threshold, P4 exposure/power calculation, P2
 g_eq conversion and P5 feasible deficit threshold. Raw response is
 `adversarial_review_round3_raw.md`.
+
+## Round 4 (third post-audit correction)
+
+Reviewer `lunaroute/glm-5.3` reviewed the corrected workspace on
+2026-12-29T13:41:19Z–13:42:55Z and returned **APPROVE** with no blocking
+defects, verifying P2 matched joint-likelihood/profile inversion, P1 exact
+Clopper-Pearson pilot/informative power (n=30 0.1611, n=300 0.0490, n=3778
+0.0135093), and P4 directional decision grammar. Clean evidence timing will
+be regenerated post-review. Raw response is `adversarial_review_round4_raw.md`.

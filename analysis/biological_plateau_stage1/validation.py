@@ -167,6 +167,14 @@ def main():
     p1_text = pred.loc[pred.id == "P1_orientation_persistence"].iloc[0]
     assert "(n_G - n_C)/(2 n_total)" in p1_text.operational_estimand
     assert f"{g_cap:.6f}" in p1_text.decision_threshold
+    # P1 power feasibility: exact balanced one-sided Clopper-Pearson bounds
+    p1pow = pd.read_csv(os.path.join(OUT, "stage1_p1_power.tsv"), sep="\t")
+    p1map = dict(zip(p1pow.n_balanced, p1pow.one_sided_95_upper_b))
+    assert abs(p1map[30] - 0.16110733839) < 1e-9
+    assert abs(p1map[300] - 0.0489912452912) < 1e-10
+    assert p1map[3778] <= g_cap and p1map[300] > 0.048
+    assert "pilot" in p1_text.sampling_matching_rule.lower() and "3778" in p1_text.sampling_matching_rule
+    assert "0.1611" in p1_text.sampling_matching_rule
     # P4 exposure feasibility: N >= -ln(0.05)/lambda; largest required > 1e8
     import math as _math
     for r in power.itertuples():
@@ -177,12 +185,18 @@ def main():
     p4_text = pred.loc[pred.id == "P4_within_class_parameter_threshold"].iloc[0]
     assert "1.15e8" in p4_text.sampling_matching_rule and "1.54e10" in p4_text.sampling_matching_rule
     assert "3.0e-4" in p4_text.sampling_matching_rule
-    # P2 conversion consistency
-    bmodel = float(plan_q.loc["P2_diversity_opportunity_conversion", "note"].split("=")[-1].split(";")[0]) if False else cm["beta_model_pico_vs_U"]
-    assert bmodel < -0.9 and bmodel > -1.1
+    assert "EXCEEDS lambda_max" in p4_text.decision_threshold
+    assert "supports switching compatibility, not exclusion" in p4_text.decision_threshold
+    assert "unresolved" in p4_text.decision_threshold.lower()
+    # P2 matched joint-likelihood profile (no elasticity-ratio conversion)
+    p2_inv = pd.read_csv(os.path.join(OUT, "stage1_p2_inversion_validation.tsv"), sep="\t")
+    assert float(p2_inv.rel_error.max()) < 1e-10
+    assert "P2_matched_joint_likelihood" in plan_q.index
+    assert "P2_diversity_opportunity_conversion" not in plan_q.index
     p2_text = pred.loc[pred.id == "P2_copying_vs_mutation_asymmetry"].iloc[0]
-    assert "g_eq" in p2_text.decision_threshold and "beta_model" in p2_text.decision_threshold
-    assert "do not compare beta_obs directly" in p2_text.decision_threshold
+    assert "joint profile likelihood" in p2_text.operational_estimand.lower() or "joint likelihood profile" in p2_text.operational_estimand.lower()
+    assert "no slope-to-transmission ratio conversion" in p2_text.decision_threshold.lower()
+    assert "g_eq" not in p2_text.operational_estimand and "beta_model" not in p2_text.decision_threshold
     # P5 feasible threshold against sample max possible deficit
     p5 = pred.loc[pred.id == "P5_gc_conserving_component"].iloc[0]
     assert "0.0005" in p5.decision_threshold and "0.003448" in p5.decision_threshold
@@ -223,7 +237,11 @@ def main():
         prediction_count=int(len(pred)),
         p1_g_cap_baseline=float(g_cap),
         p1_static_T_at_0_0131=float(base_m.static_total(0.0131)),
-        p2_beta_model_dlogpico_dlogU=float(bmodel),
+        p1_pilot_upper_b=float(p1map[30]),
+        p1_n300_upper_b=float(p1map[300]),
+        p1_required_balanced_n=3778,
+        p1_required_balanced_upper_b=float(p1map[3778]),
+        p2_inversion_max_rel_error=float(p2_inv.rel_error.max()),
         p4_min_required_exposures=float(power.required_site_generations_95_zero_switch.min()),
         p4_max_required_exposures=float(power.required_site_generations_95_zero_switch.max()),
         p5_threshold=float(cm["p5_deficit_threshold"]),

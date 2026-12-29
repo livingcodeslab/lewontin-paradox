@@ -123,7 +123,7 @@ def main():
     cm = json.load(open(os.path.join(OUT, "stage1_context_metrics.json")))
     p1 = pred.set_index("id").loc["P1_orientation_persistence"]
     assert "(n_G - n_C)/(2 n_total)" in p1.operational_estimand
-    assert "not the historical any-point 0.0131" in p1.decision_threshold
+    assert "not historical any-point 0.0131" in p1.decision_threshold
     assert abs(float(plan_q.loc["P1_transmission_estimand", "threshold"]) - 0.0135100131929) < 1e-10
     assert float(plan_q.loc["P1_transmission_estimand", "threshold"]) > 0.0131
     assert float(cm["T_static_at_0_0131"]) > TARGET
@@ -133,12 +133,23 @@ def main():
     assert bool(power["cannot_resolve_with_3gen_1e4"].all())
     assert float(power["required_site_generations_95_zero_switch"].max()) > 1e10
     assert float(power["required_site_generations_95_zero_switch"].min()) > 1.1e8
+    p1pow = pd.read_csv(os.path.join(OUT, "stage1_p1_power.tsv"), sep="\t")
+    p1map = dict(zip(p1pow.n_balanced, p1pow.one_sided_95_upper_b))
+    assert abs(p1map[30] - 0.16110733839) < 1e-9
+    assert abs(p1map[300] - 0.0489912452912) < 1e-10
+    assert p1map[3778] <= float(cm["g_static_cap_baseline"])
+    assert "pilot" in p1.sampling_matching_rule.lower() and "3778" in p1.sampling_matching_rule
+    p2_inv = pd.read_csv(os.path.join(OUT, "stage1_p2_inversion_validation.tsv"), sep="\t")
+    assert float(p2_inv.rel_error.max()) < 1e-10
     p4 = pred.set_index("id").loc["P4_within_class_parameter_threshold"]
     assert "1.15e8" in p4.sampling_matching_rule and "1.54e10" in p4.sampling_matching_rule
     assert "3.0e-4" in p4.sampling_matching_rule
+    assert "EXCEEDS lambda_max" in p4.decision_threshold
+    assert "supports switching compatibility, not exclusion" in p4.decision_threshold
     p2 = pred.set_index("id").loc["P2_copying_vs_mutation_asymmetry"]
-    assert "g_eq" in p2.operational_estimand and "beta_model" in p2.decision_threshold
-    assert abs(float(cm["beta_model_pico_vs_U"]) + 0.9855320967) < 1e-7
+    assert "joint profile likelihood" in p2.operational_estimand.lower() or "joint likelihood profile" in p2.operational_estimand.lower()
+    assert "no slope-to-transmission ratio conversion" in p2.decision_threshold.lower()
+    assert "g_eq" not in p2.operational_estimand and "beta_model" not in p2.decision_threshold
     p5 = pred.set_index("id").loc["P5_gc_conserving_component"]
     assert "0.0005" in p5.decision_threshold and "0.003448" in p5.decision_threshold
     assert "at least 0.01" not in p5.decision_threshold
@@ -170,7 +181,11 @@ def main():
         main_empirical_target_range_fraction_le_cap=float(agg_by.loc["screened_target_census_range","fraction_le_cap"]),
         p1_g_cap_baseline=float(cm["g_static_cap_baseline"]),
         p1_static_T_at_0_0131=float(cm["T_static_at_0_0131"]),
-        p2_beta_model_dlogpico_dlogU=float(cm["beta_model_pico_vs_U"]),
+        p1_pilot_upper_b=float(p1map[30]),
+        p1_n300_upper_b=float(p1map[300]),
+        p1_required_balanced_n=3778,
+        p1_required_balanced_upper_b=float(p1map[3778]),
+        p2_inversion_max_rel_error=float(p2_inv.rel_error.max()),
         p4_min_required_exposures=float(power["required_site_generations_95_zero_switch"].min()),
         p4_max_required_exposures=float(power["required_site_generations_95_zero_switch"].max()),
         p5_threshold=float(cm["p5_deficit_threshold"]),
