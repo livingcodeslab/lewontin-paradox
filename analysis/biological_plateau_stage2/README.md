@@ -28,7 +28,7 @@ simulations are used.
   bounds, full composition-permitted fraction-interval constant-background
   and scaled-neutral-background feasibility, high-census asymptotic
   separation and high-census comparison table.
-* `validation.py` — 77 independent numerical/analytic checks and mixture
+* `validation.py` — 78 independent numerical/analytic checks and mixture
   algebra checks; writes `stage2_validation.tsv` and `stage2_validation.json`.
 * `checks.py` — executable assertions for principal quantitative claims;
   writes `stage2_checks.json`.

@@ -60,7 +60,7 @@
       "blocking_defects": [],
       "verified": [
         "all five prior auditor issues resolved: empirical denominator audit, full interval background feasibility, coherent denominator-aware coupling, finite p_mean/asymptotic separation, explicit asymmetric mutation validation",
-        "77 validation checks, full checks.py assertions, report/README/discovery revised consistently",
+        "78 validation checks after final denominator assertion, full checks.py assertions, report/README/discovery revised consistently",
         "no manuscript/main/release changes; clean reproduction to be regenerated after commit including new empirical files"
       ],
       "non_blocking_notes": [
@@ -71,5 +71,10 @@
         "201-point f-grid is a discretization not exact bracket; smoothness adequate"
       ]
     }
+  ],
+  "post_review_fixes": [
+    "Corrected denominator audit baseline_pstar metadata to baseline model pstar; added 78th validation and checks assertion",
+    "Regenerated clean-checkout evidence after final commit to include all new empirical and mixture artifacts",
+    "Updated counts/prose to 78 validation checks"
   ]
 }

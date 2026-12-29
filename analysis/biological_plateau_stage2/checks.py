@@ -46,7 +46,7 @@ def main():
     assert bool(ref.primary_matches_stage1.all())
     assert bool(ref.old_one_sided_matches_stage1.all())
     assert val["all_validations_passed"] is True
-    assert int(val["n_checks"]) == 77
+    assert int(val["n_checks"]) == 78
     assert int(val["max_linear_status_disagreement"]) == 0
     assert int(val["baseline_coupling_mismatches"]) == 0
     assert val["max_T_vs_stage7"] < 1e-8
@@ -249,6 +249,8 @@ def main():
     assert not bool(dassump[dassump.assumption == "genome_wide_GC_vs_aligned_core_diversity"].iloc[0].comparable)
     assert not bool(dassump[dassump.assumption == "audited_empirical_gc_vs_diversity"].iloc[0].comparable)
     assert denom.note.str.len().min() > 10
+    base_pstar = float(mix[(mix.combo_idx == 49) & (mix.scenario == "permanent_g0.014")].pstar.iloc[0])
+    assert (abs(denom.baseline_pstar - base_pstar) < 1e-12).all()
     assert not bool(denom[abs(denom.p_bg - 0.5) < 1e-12].iloc[0].composition_feasible)
 
     assert runm["defined_cases"] == 608

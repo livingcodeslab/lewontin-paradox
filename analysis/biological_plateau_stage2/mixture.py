@@ -427,6 +427,8 @@ def main():
     base_rows = stat[(stat.combo_idx == base_idx)]
     d0 = base_rows[base_rows.scenario == "permanent_g0.014"].sort_values("log10Nc")
     pc_lo = float(d0.p_mean.min()); pc_hi = float(d0.p_mean.max())
+    bgrid = grid.iloc[base_idx]
+    base_gm = sm.GeneralModel(float(bgrid.mu), float(bgrid.U), float(bgrid.delta))
     da = []
     for pb in [0.0, 0.1, 0.2, 0.3, 0.386, 0.4215, 0.457, 0.5]:
         if pb <= GC_HI:
@@ -440,7 +442,7 @@ def main():
         else:
             fl = np.nan; fh = np.nan; feasible = False
             note = "background GC above observed GC_high; no nonnegative copying fraction"
-        da.append(dict(baseline_p_c_min=pc_lo, baseline_p_c_max=pc_hi, baseline_pstar=float(gm.pstar),
+        da.append(dict(baseline_p_c_min=pc_lo, baseline_p_c_max=pc_hi, baseline_pstar=float(base_gm.pstar),
                        p_bg=pb, f_min=fl, f_max=fh,
                        composition_feasible=feasible, note=note))
     pd.DataFrame(da).to_csv(os.path.join(OUT, "stage2_denominator_audit.tsv"),

@@ -415,6 +415,10 @@ def main():
     add("denominator_assumptions", f"{bool(da_match.comparable)}/{bool(da_mismatch.comparable)}/{bool(da_emp.comparable)}",
         "True/False/False", "matched/mismatch/empirical",
         bool(da_match.comparable) and not bool(da_mismatch.comparable) and not bool(da_emp.comparable))
+    base_pstar_v = float(mix[(mix.combo_idx == 49) & (mix.scenario == "permanent_g0.014")].pstar.iloc[0])
+    add("denominator_baseline_pstar", float(denom.baseline_pstar.iloc[0]), base_pstar_v,
+        float(np.max(np.abs(denom.baseline_pstar - base_pstar_v))),
+        bool((abs(denom.baseline_pstar - base_pstar_v) < 1e-12).all()))
     row05 = denom[abs(denom.p_bg - 0.5) < 1e-12]
     add("denominator_symmetric_pbg_infeasible", bool(len(row05) and not bool(row05.iloc[0].composition_feasible)),
         "infeasible", row05.iloc[0].composition_feasible if len(row05) else "missing",

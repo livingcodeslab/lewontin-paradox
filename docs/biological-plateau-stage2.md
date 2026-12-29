@@ -306,7 +306,7 @@ audit finding recorded here without altering the manuscript.
 
 ## Validation, Lean and reproducibility
 
-`validation.py` passes 77 independent checks, including generalized model vs
+`validation.py` passes 78 independent checks, including generalized model vs
 Stage 7 baseline `T` (`2.49e-11` max), p-marginal moments vs mpmath
 integration (`5.46e-17` combined in the validation sample), explicit
 asymmetric mutation drift (`8.27e-25`), full Dirichlet total identity

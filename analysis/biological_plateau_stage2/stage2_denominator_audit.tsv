@@ -1,9 +1,9 @@
 baseline_p_c_min	baseline_p_c_max	baseline_pstar	p_bg	f_min	f_max	composition_feasible	note
-0.998894623207	0.998904565997	0.998410697203	0	0.386427147601	0.45750116233	True	composition-permitted; ordinary neutral background still fails diversity
-0.998894623207	0.998904565997	0.998410697203	0.1	0.318168551259	0.397150057419	True	composition-permitted; ordinary neutral background still fails diversity
-0.998894623207	0.998904565997	0.998410697203	0.2	0.232821694623	0.321690488374	True	composition-permitted; ordinary neutral background still fails diversity
-0.998894623207	0.998904565997	0.998410697203	0.3	0.123051454603	0.224637250403	True	composition-permitted; ordinary neutral background still fails diversity
-0.998894623207	0.998904565997	0.998410697203	0.386	0	0.11584185196	True	composition-permitted; ordinary neutral background still fails diversity
-0.998894623207	0.998904565997	0.998410697203	0.4215	0	0.0614820216025	True	composition-permitted; ordinary neutral background still fails diversity
-0.998894623207	0.998904565997	0.998410697203	0.457	0	0	True	composition-permitted; ordinary neutral background still fails diversity
-0.998894623207	0.998904565997	0.998410697203	0.5			False	background GC above observed GC_high; no nonnegative copying fraction
+0.998894623207	0.998904565997	0.998904566095	0	0.386427147601	0.45750116233	True	composition-permitted; ordinary neutral background still fails diversity
+0.998894623207	0.998904565997	0.998904566095	0.1	0.318168551259	0.397150057419	True	composition-permitted; ordinary neutral background still fails diversity
+0.998894623207	0.998904565997	0.998904566095	0.2	0.232821694623	0.321690488374	True	composition-permitted; ordinary neutral background still fails diversity
+0.998894623207	0.998904565997	0.998904566095	0.3	0.123051454603	0.224637250403	True	composition-permitted; ordinary neutral background still fails diversity
+0.998894623207	0.998904565997	0.998904566095	0.386	0	0.11584185196	True	composition-permitted; ordinary neutral background still fails diversity
+0.998894623207	0.998904565997	0.998904566095	0.4215	0	0.0614820216025	True	composition-permitted; ordinary neutral background still fails diversity
+0.998894623207	0.998904565997	0.998904566095	0.457	0	0	True	composition-permitted; ordinary neutral background still fails diversity
+0.998894623207	0.998904565997	0.998904566095	0.5			False	background GC above observed GC_high; no nonnegative copying fraction

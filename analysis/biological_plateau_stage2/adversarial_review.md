@@ -41,3 +41,9 @@ validation. Non-blocking notes concern the small conservative shift in the
 combo49 beta bound, clean-evidence coverage to be refreshed after commit, and
 sampling/grid discretization disclosure. Raw response:
 `adversarial_review_round3_raw.md`.
+
+Post-review implementation note: a denominator-table metadata bug (`baseline_pstar`
+used the last grid model instead of the baseline combination) was corrected, a
+78th validation check was added for it, and the clean-checkout evidence was
+regenerated after committing these changes to cover all new empirical and
+mixture files.  The reviewer's substantive findings and approval are unaffected.

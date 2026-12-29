@@ -69,6 +69,7 @@ empirical_primary_table_overlap	82	82	0	True
 empirical_pgls_reproduced	0.0007944667877224	0.0007944668	1.227760005207551e-11	True
 empirical_census_span_orders	7.209178354660001	7.209178 (not 11)	8.881784197001252e-16	True
 denominator_assumptions	True/False/False	True/False/False	matched/mismatch/empirical	True
+denominator_baseline_pstar	0.998904566095	0.998904566095	0.0	True
 denominator_symmetric_pbg_infeasible	True	infeasible	False	True
 denominator_audit_notes_present	True	True	69.0	True
 baseline_coupling_status_crosscheck	0 mismatches	0 at baseline scale 1	0	True

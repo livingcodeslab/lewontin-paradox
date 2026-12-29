@@ -1,6 +1,6 @@
 {
   "all_validations_passed": true,
-  "n_checks": 77,
+  "n_checks": 78,
   "max_T_vs_stage7": 2.490000046428964e-11,
   "max_linear_status_disagreement": 0,
   "max_pquad_err": 1e-09,
