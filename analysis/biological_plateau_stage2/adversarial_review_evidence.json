@@ -70,11 +70,33 @@
         "background pointwise monotonicity in p_bg checked by 13-point sampling not analytic proof; large margin 0.0401 vs cap 0.0164",
         "201-point f-grid is a discretization not exact bracket; smoothness adequate"
       ]
+    },
+    {
+      "round": 4,
+      "timestamp_start_utc": "2026-12-29T19:17:56Z",
+      "timestamp_end_utc": "2026-12-29T19:19:08Z",
+      "prompt_sha256": "c82e1a32cb7d5ff435ae0f26ad8509d3b07d00a292cfb47351e56ec405c26f6a",
+      "output_file": "analysis/biological_plateau_stage2/adversarial_review_round4_raw.md",
+      "output_sha256": "c68748aa9c6afaa6c41cfe883c2a40d018ba68176a63bd1d7dfd4dd5c926a1be",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "core-masked denominator reconstructed and matched to two_compartment_1mb.tsv, Aegotheles core denominators exact, 82/82 outside directional pi_snv range",
+        "Nseg=16384 error floor 1e-6 covers independent counterexample; 88 validation checks pass; corrected correction-sign totals propagated",
+        "uniform f=.10 p_bg=.35 c=.005 example feasible all608 with auditor metrics; zero-copying flag semantics corrected"
+      ],
+      "non_blocking_notes": [
+        "combo49 conservative beta_hi 0.081552 vs quoted 0.0814; below cap",
+        "previous clean evidence list stale; regenerate after commit",
+        "interpolation beta margins thin",
+        "1e-6 floor conservative envelope not per-row certificate"
+      ]
     }
   ],
   "post_review_fixes": [
     "Corrected denominator audit baseline_pstar metadata to baseline model pstar; added 78th validation and checks assertion",
     "Regenerated clean-checkout evidence after final commit to include all new empirical and mixture artifacts",
-    "Updated counts/prose to 78 validation checks"
+    "Updated counts/prose to 78 validation checks",
+    "Round 4 audit rework: core-masked empirical denominators, Nseg=16384 high-census solver with 1e-6 floor, uniform nondegenerate mixture example, corrected docs/checks"
   ]
 }

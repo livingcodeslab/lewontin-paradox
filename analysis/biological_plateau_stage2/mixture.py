@@ -327,6 +327,7 @@ def case_mixture(d, gm, profile_out=None):
                             background_model="scaled_neutral_retain_elasticity_pbg0",
                             f=0.45, p_bg=0.0, constant_T_bg=np.nan,
                             scaled_neutral_s=0.01, **ev))
+    ev_uniform = _eval_constant_example(a, 0.10, 0.005, p_bg=0.35, b_bg=0.0)
     row = dict(
         combo_idx=ci, delta=float(d.delta.iloc[0]), mu=float(d.mu.iloc[0]),
         U=float(d.U.iloc[0]), scenario=a["scenario"], kind=a["kind"],
@@ -388,6 +389,14 @@ def case_mixture(d, gm, profile_out=None):
         T_c_large_census=Tcinf,
         T_c_large_census_minus_target=float(Tcinf - TARGET),
         root_err_at_high_census=float(d.root_err.iloc[0]),
+        uniform_example_f=0.10, uniform_example_pbg=0.35,
+        uniform_example_constant_T_bg=0.005,
+        uniform_example_composition_min=ev_uniform["composition_min"],
+        uniform_example_composition_max=ev_uniform["composition_max"],
+        uniform_example_T_agg_hi_max=ev_uniform["T_agg_hi_max"],
+        uniform_example_beta_lo=ev_uniform["beta_agg_lo"],
+        uniform_example_beta_hi=ev_uniform["beta_agg_hi"],
+        uniform_example_joint_feasible=ev_uniform["jointly_feasible"],
         same_f_across_interval=True,
     )
     return row, ex_rows
@@ -482,9 +491,9 @@ def main():
     assumptions = [
         dict(assumption="audited_empirical_gc_vs_diversity",
              composition_denominator="whole primary-assembly FASTA bases of one selected haplotype (including ambiguous bases; see stage2_empirical_denominator_summary.json)",
-             diversity_denominator="aligned one-to-one core columns (target_cols, matches+unmasked mismatches+deletions) from paired assemblies",
+             diversity_denominator="core-masked aligned denominator from the two_compartment.R window classification (not raw variant_classes target_cols)",
              comparable=False,
-             consequence="the empirical 89-species genome-wide GC range is descriptive and cannot supply the mixture site weights f or p_agg; matched-denominator mixtures require focal GC and focal diversity on the same site set"),
+             consequence="the empirical 89-species genome-wide GC range is descriptive and cannot supply the mixture site weights f or p_agg; the plateau benchmark core-masked denominator is itself a different site set from whole-assembly GC, and matched-denominator mixtures require focal GC and focal diversity on the same site set"),
         dict(assumption="matched_denominators",
              composition_denominator="same site set as diversity, copying fraction f",
              diversity_denominator="same site set, copying fraction f",

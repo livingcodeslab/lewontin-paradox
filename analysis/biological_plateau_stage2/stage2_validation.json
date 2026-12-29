@@ -1,7 +1,7 @@
 {
   "all_validations_passed": true,
-  "n_checks": 78,
-  "max_T_vs_stage7": 2.490000046428964e-11,
+  "n_checks": 88,
+  "max_T_vs_stage7": 2.815146999991802e-07,
   "max_linear_status_disagreement": 0,
   "max_pquad_err": 1e-09,
   "max_background_error": 1.1102230246251565e-16,
@@ -10,8 +10,8 @@
   "max_spectral_vs_FV": 1.7946523864463548e-06,
   "interpolation_T_error": 2.7399211895845488e-08,
   "interpolation_beta_error": 7.785515464460782e-06,
-  "interpolation_switching_T_error": 4.601268636938993e-10,
-  "interpolation_switching_beta_error": 3.145777430633458e-06,
+  "interpolation_switching_T_error": 1.5248716352112002e-09,
+  "interpolation_switching_beta_error": 1.3765918266658134e-05,
   "baseline_coupling_mismatches": 0,
   "coherent_1000x_supported_count": 111,
   "coherent_1000x_baseline_g005_beta_hi": 0.14234543746379263,
@@ -20,7 +20,8 @@
   "n_unresolved": 97,
   "mixture_all_ordinary_fail": true,
   "empirical_n_species": 89,
-  "empirical_aligned_core_over_genome_min": 0.4811645653350347,
-  "empirical_aligned_core_over_genome_max": 0.9999259405247558,
-  "empirical_census_orders": 7.209178354660001
+  "empirical_core_over_genome_min": 0.1727505801710342,
+  "empirical_core_over_genome_max": 0.9634258181151916,
+  "empirical_census_orders": 7.209178354660001,
+  "empirical_core_directions": 187
 }

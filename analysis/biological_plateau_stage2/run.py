@@ -169,8 +169,8 @@ def scenario_task(args):
             for pp, ww in zip(pq["p"], pq["w"]):
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore")
-                    r = gm.fit_fixed_p_cheb(Nc, g * pp * pp, lam * pp,
-                                            sorted_levels=LEVELS)
+                    r = gm.fixed_p_Q_high(Nc, g * pp * pp, lam * pp,
+                                          Nseg=16384, error_floor=1.0e-6)
                 QS += ww * pp * pp * r["Q"]
                 trunc_sum += ww * pp * pp * r["trunc"]
                 qmin_min = min(qmin_min, r["qmin"])
@@ -509,7 +509,7 @@ def main():
             coupling="coherent conditional-slice coupling perturbation at scale s: |Delta T|<=s*3e-6 and |dDelta T/dlog10Nc|<=s*1e-6 in T, propagated with denominator interval and non-coupling T/beta corner bounds (beta uncertainty is not evaluated at nominal T); scales 0..1000x without treating calibrated",
             interpolation="switching floors T 2e-7, beta 2e-5; exact-control floors T 2e-5, beta 5e-5",
             p_quadrature="primary p moments n=32/24 with n=16/12 diagnostic; QS p quadrature n=4/4",
-            truncation="FV Chebyshev extrapolation Nseg 512..8192 high Nc; fixed N=160 Jacobi spectral at x<=9.5",
+            truncation="high-Nc switching uses FV Nseg=16384 with conservative truncation floor 1e-6 (replacing the biased Chebyshev power-law fit over 512..8192); fixed N=160 Jacobi spectral at x<=9.5",
             root="n=128..2048 root halfrange times |dT/dloglambda|",
         ),
         reference="eight Stage 1 baseline classifications reproduced from the same generalized finite-population calculations",

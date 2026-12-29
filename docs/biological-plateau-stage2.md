@@ -35,9 +35,11 @@ The eight audited Stage 1 reference classifications are reproduced exactly
 from the generalized finite-population calculations:
 `permanent_g0.014/0.05/0.178` and `sw_g0.05_half`/`sw_g0.178_half`
 supported; `sw_g0.05_full`/`sw_g0.178_full` and `ws_only` excluded.  Old
-one-sided statuses also match.  Baseline stationary `T` matches the Stage 7
-table to max absolute difference `2.49e-11`; baseline scale-1 coherent
-coupling statuses match the Stage 1 reference table.  At coupling scales
+one-sided statuses also match.  Baseline stationary `T` matches the Stage 7 table to `2.49e-11` on the
+exact/low-Nc paths and to `2.815e-7` max at high-census switching rows, where
+the Stage 7 biased power-law extrapolation is replaced by the Nseg=16384
+solver; all eight reference classifications still match exactly.  Baseline
+scale-1 coherent coupling statuses match the Stage 1 reference table.  At coupling scales
 above 1, the corrected coherent propagation intentionally differs from the
 Stage 1/7 convention (which evaluated the slope allowance at nominal `T`);
 that difference is quantified below.  Baseline correction-sign counts match
@@ -53,8 +55,12 @@ normalization.  Permanent within-S diversity uses the exact confluent-
 hypergeometric solution (`q_s_exact_1d`) integrated over p nodes.  For
 switching cases the conditional-slice fixed-p telegraph Fokker-Planck
 equation is solved with the converged fixed-order `N=160` Jacobi spectral
-method at `log10 Nc <= 9.5` and a vectorized finite-volume Chebyshev
-extrapolation (`Nseg=512..8192`) above `9.5`.
+method at `log10 Nc <= 9.5` and, above `9.5`, a vectorized finite-volume
+solver at `Nseg=16384` with a conservative truncation floor `1e-6`.  This
+replaces the previous Chebyshev power-law fit over `Nseg=512..8192`, whose
+finest-grid-biased values exceeded the stated error by up to ~5e-7 in
+high-census switching rows; the new floor is propagated through all
+classifications and diagnostics.
 
 The non-coupling uncertainty budget includes truncation/FV extrapolation
 residual and fit spread (floor `2e-8`); p-marginal quadrature error
@@ -99,9 +105,10 @@ calibrated quantity.
 
 The old one-sided criterion gives 440 unresolved, 168 excluded and 0
 supported grid cases (retained separately, not substituted).  Controlled
-correction-sign rows total 11,512 below-controlled, 0 above-controlled and
-15,848 unresolved out of 27,360; 410 cases contain at least one controlled
-below-limit point.
+correction-sign rows total 11,398 below-controlled, 0 above-controlled and
+15,962 unresolved out of 27,360; 410 cases contain at least one controlled
+below-limit point (the corrected high-census solver shifts 114 high-census
+points from below-controlled to unresolved relative to the old extrapolation).
 
 **Finite versus asymptotic separation.**  The 169 full-root switching cases
 are constructed so that their large-census limit equals the target; their
@@ -122,7 +129,7 @@ materially relative to the earlier nominal-denominator calculation:
 
 | scale | supported | excluded | unresolved |
 |---:|---:|---:|---:|
-| 0 | 343 | 173 | 92 |
+| 0 | 343 | 168 | 97 |
 | 0.5 | 343 | 168 | 97 |
 | 1 | 343 | 168 | 97 |
 | 2 | 343 | 168 | 97 |
@@ -223,12 +230,16 @@ slope at a given `c` is a closed interval.  **601/608 cases admit some joint
 constant-background solution** over the full permitted interval; the 7 cases
 without one are all permanent `g=0.014`.  Where joint feasibility exists, the
 maximum compatible constant background diversity is `0.000160–0.028919`
-(median `0.019313`), and the allowed constant background slope interval
+(median `0.0193125`), and the allowed constant background slope interval
 contains zero in every one of the 601 cases (worst interval lower bound
 `-16.74` to `-0.1045`; upper `0.0333` to `14.05`).  Allowing all
 composition-permitted `f` including the pure-background `f=0` boundary makes
-all 608 cases formally feasible only at that degenerate boundary in 243
-cases; those are labelled `const_max_at_zero_copying`.
+the maximizing constant-background ceiling occurs at the pure-background
+boundary in 243 cases (`const_max_at_zero_copying`), but this labels only
+where the maximum is attained, not a feasibility restriction: **all 608
+cases** admit a nondegenerate fixed example with `f=0.10`, `p_bg=0.35` and
+constant background diversity `0.005` (composition `0.414292–0.414956`,
+maximum aggregate diversity `0.009701`, and `|beta|<=0.0523`).
 
 For a neutral `p_bg=0` background scaled by `s` while retaining its original
 census elasticity (`T_bg=s*T_bg0`, `beta_bg=beta_bg0`), 506/608 cases admit
@@ -280,15 +291,24 @@ the alt-query assembly; 72 FASTA files came from the `asm_alt` directory and
 17 from `asm_ncbi` (54.46 GB compressed total).  The frozen GC range is
 `0.386310–0.457133`, rounding to `0.386–0.457`.
 
-The diversity denominators are completely different: paired-assembly
-one-to-one aligned core columns (`target_cols`, matches + unmasked mismatches
-+ deletions), not whole-assembly bases.  Across the 89 species, genome FASTA
-denominators are `311,325,839–8,945,609,516` bases while aligned-core target
-columns in the GC pair span `149,798,962–6,556,200,298`; aligned-core /
-genome-fraction spans `0.4812–0.99993` (median `0.7157`; 87 species below
-0.95, 83 below 0.80).  There is no matched site set available for GC and
-diversity in this sample, so genome-wide GC cannot be substituted for
-`p_agg` in the matched-denominator mixture; the empirical GC range is
+The diversity denominators are completely different: the plateau benchmark
+uses the **core-masked aligned denominator** from the windowed
+two-compartment classification (`analysis/two_compartment.R`), not the raw
+`variant_classes/full.tsv` target columns (`target_cols`) and not whole-assembly
+bases.  Reconstructing the core mask directly from the 187 window files for the
+89 GC species reproduces `two_compartment_1mb.tsv` exactly (max relative
+`pi_core` difference `4.77e-12`; max aligned relative difference `1.77e-15`;
+max `f_core` difference `4.44e-16`).  For *Aegotheles albertisi*, the actual
+core denominators are `991,990,865` and `991,624,786` bases, whereas the raw
+target-column values are `758,306,759` and `760,902,506`.  Across the 89
+species, genome FASTA denominators are `311,325,839–8,945,609,516` bases while
+per-direction core-aligned denominators span `86,002,732–5,906,298,072`;
+core/genome-FASTA fractions span `0.1728–0.9634` (median species minimum
+`0.7935`, median species maximum `0.8160`; 88 species below 0.95).  For all 82
+figure-data species, the benchmark `pi_core` is outside the directional
+`pi_snv` range of the exact GC pair.  There is no matched site set available
+for GC and diversity in this sample, so genome-wide GC cannot be substituted
+for `p_agg` in the matched-denominator mixture; the empirical GC range is
 descriptive context only.
 
 The 89 species are all present in the full 514 survey table and
@@ -306,15 +326,15 @@ audit finding recorded here without altering the manuscript.
 
 ## Validation, Lean and reproducibility
 
-`validation.py` passes 78 independent checks, including generalized model vs
-Stage 7 baseline `T` (`2.49e-11` max), p-marginal moments vs mpmath
+`validation.py` passes 88 independent checks, including generalized model vs
+Stage 7 baseline `T` (`2.815e-7` max; low-Nc exact paths `2.49e-11`), p-marginal moments vs mpmath
 integration (`5.46e-17` combined in the validation sample), explicit
 asymmetric mutation drift (`8.27e-25`), full Dirichlet total identity
 (`3.33e-16`), independent background moment error (`1.11e-16`), coherent
 beta-bound identity on the stationary grid (`9.50e-13`), spectral `N=160` vs
 `N=200` (`2.23e-12` max), spectral vs FV at `Nc=1e9` (`1.79e-6` max),
 direct interpolation audits (`T` `2.74e-8`, `beta` `7.79e-6`; high-Nc
-switching `T` `4.60e-10`, `beta` `3.15e-6`), linear-vs-spline classification
+switching Nseg=16384 `T` `1.52e-9`, `beta` `1.38e-5`), linear-vs-spline classification
 agreement (608/608), full-root high-census residual containment, empirical
 denominator audit reproductions, mixture example checks and the explicit
 1000x coherent-counterexample check (`beta_hi=0.14235`).  `checks.py` passes

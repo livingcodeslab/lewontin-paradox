@@ -14,8 +14,8 @@
   "coupling_status_counts": {
     "0.0": {
       "supported": 343,
-      "excluded": 173,
-      "unresolved": 92
+      "excluded": 168,
+      "unresolved": 97
     },
     "0.5": {
       "supported": 343,
@@ -104,8 +104,8 @@
   ],
   "empirical_n": 89,
   "empirical_census_orders": 7.209178354660001,
-  "empirical_aligned_fraction_range": [
-    0.4811645653350347,
-    0.9999259405247558
+  "empirical_core_fraction_range": [
+    0.1727505801710342,
+    0.9634258181151916
   ]
 }

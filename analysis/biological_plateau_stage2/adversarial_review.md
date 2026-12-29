@@ -47,3 +47,19 @@ used the last grid model instead of the baseline combination) was corrected, a
 78th validation check was added for it, and the clean-checkout evidence was
 regenerated after committing these changes to cover all new empirical and
 mixture files.  The reviewer's substantive findings and approval are unaffected.
+
+## Round 4
+
+Reviewed the Stage 2 rework addressing the independent completion-audit
+rejection on 2026-12-29T19:17:56Z–19:19:08Z. **Verdict: APPROVE** with no
+blocking defects. Independently verified: core-masked denominator
+reconstruction from 187 window files matching two_compartment_1mb.tsv
+(max relative pi_core 4.77e-12), exact Aegotheles denominators and 82/82
+benchmark pi_core outside exact-pair directional pi_snv range; Nseg=16384
+high-census solver with 1e-6 error floor lowering combo24 residual to 1.18e-7
+and passing 88 validation checks; uniform nondegenerate mixture example
+feasible for all 608 cases and corrected zero-copying wording. Non-blocking
+notes: conservative beta margin, clean evidence to be regenerated after
+commit, interpolation-beta margin, and error floor being a conservative
+envelope rather than a per-row certificate. Raw response:
+`adversarial_review_round4_raw.md`.

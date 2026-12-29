@@ -46,10 +46,10 @@ def main():
     assert bool(ref.primary_matches_stage1.all())
     assert bool(ref.old_one_sided_matches_stage1.all())
     assert val["all_validations_passed"] is True
-    assert int(val["n_checks"]) == 78
+    assert int(val["n_checks"]) == 88
     assert int(val["max_linear_status_disagreement"]) == 0
     assert int(val["baseline_coupling_mismatches"]) == 0
-    assert val["max_T_vs_stage7"] < 1e-8
+    assert val["max_T_vs_stage7"] < 1e-6
     assert val["max_spectral_N160_vs_N200"] < 1e-7
     assert val["max_spectral_vs_FV"] < 5e-6
     assert val["interpolation_T_error"] < 2e-5
@@ -69,9 +69,9 @@ def main():
     assert int((sumdf.old_one_sided_status == "unresolved").sum()) == 440
     assert int((sumdf.old_one_sided_status == "excluded").sum()) == 168
     assert int((sumdf.correction_below_controlled_n > 0).sum()) == 410
-    assert int(sumdf.correction_below_controlled_n.sum()) == 11512
+    assert int(sumdf.correction_below_controlled_n.sum()) == 11398
     assert int(sumdf.correction_above_controlled_n.sum()) == 0
-    assert int(sumdf.correction_unresolved_n.sum()) == 15848
+    assert int(sumdf.correction_unresolved_n.sum()) == 15962
     scen_counts = sumdf.groupby(["scenario", "primary_status"]).size().unstack(fill_value=0)
     expected = {
         "permanent_g0.014": (27, 63, 0),
@@ -92,7 +92,7 @@ def main():
     for sc in sorted(sens.coupling_scale.unique()):
         vc = sens[sens.coupling_scale == sc].status.value_counts().to_dict()
         counts[str(sc)] = {k: int(v) for k, v in vc.items()}
-    assert counts["0.0"]["supported"] == 343 and counts["0.0"]["excluded"] == 173 and counts["0.0"]["unresolved"] == 92
+    assert counts["0.0"]["supported"] == 343 and counts["0.0"]["excluded"] == 168 and counts["0.0"]["unresolved"] == 97
     assert counts["0.5"]["supported"] == 343 and counts["1.0"]["supported"] == 343 and counts["2.0"]["supported"] == 343
     assert counts["1.0"]["excluded"] == 168 and counts["1.0"]["unresolved"] == 97
     assert counts["10.0"]["supported"] == 341 and counts["10.0"]["unresolved"] == 99
@@ -149,12 +149,12 @@ def main():
     assert int((~mix.const_joint_feasible_pbg0).sum()) == 7
     assert int(mix.const_endpoint_fmax_feasible.sum()) == 592
     assert abs(float(mix.const_T_bg_joint_max_pbg0.min()) - 0.000159755776706) < 1e-9
-    assert abs(float(mix.const_T_bg_joint_max_pbg0.median()) - 0.0193132917619) < 1e-9
+    assert abs(float(mix.const_T_bg_joint_max_pbg0.median()) - 0.0193124607037) < 1e-9
     assert abs(float(mix.const_T_bg_joint_max_pbg0.max()) - 0.0289186212655) < 1e-9
     assert int(mix.const_beta_bg_zero_feasible_at_joint_max_pbg0.sum()) == 601
     assert abs(float(mix.const_beta_bg_lo_at_joint_max_pbg0.min()) + 16.7428266606) < 1e-6
     assert abs(float(mix.const_beta_bg_lo_at_joint_max_pbg0.max()) + 0.104520967392) < 1e-9
-    assert abs(float(mix.const_beta_bg_hi_at_joint_max_pbg0.min()) - 0.0333239825992) < 1e-9
+    assert abs(float(mix.const_beta_bg_hi_at_joint_max_pbg0.min()) - 0.0333211540303) < 1e-9
     assert abs(float(mix.const_beta_bg_hi_at_joint_max_pbg0.max()) - 14.0473924091) < 1e-6
     # all-composition union including f=0 pure-background boundary
     assert int(mix.const_joint_feasible_all_composition.sum()) == 608
@@ -165,6 +165,11 @@ def main():
     assert int(mix.scaled_neutral_positive_feasible.sum()) == 506
     assert int(mix.scaled_neutral_s1_feasible.sum()) == 0
     assert int(mix.scaled_neutral_s001_feasible.sum()) == 154
+    assert int(mix.uniform_example_joint_feasible.sum()) == 608
+    assert abs(float(mix.uniform_example_composition_min.min()) - 0.4142923622295) < 1e-9
+    assert abs(float(mix.uniform_example_composition_max.max()) - 0.4149557579835) < 1e-9
+    assert abs(float(mix.uniform_example_T_agg_hi_max.max()) - 0.009700528449482118) < 1e-10
+    assert abs(float(np.max(np.maximum(abs(mix.uniform_example_beta_lo),abs(mix.uniform_example_beta_hi)))) - 0.05227072790428805) < 1e-9
     smax_pos = mix.loc[mix.scaled_neutral_positive_feasible, "scaled_neutral_s_max_pbg0"]
     assert abs(float(smax_pos.min()) - 4.15364017118e-05) < 1e-12
     assert abs(float(smax_pos.median()) - 0.007685126488455) < 1e-9
@@ -226,15 +231,21 @@ def main():
     assert abs(emp["census_nc_range"][0] - 100.0) < 1e-9
     assert abs(emp["census_nc_range"][1] - 1618744682.0) < 1e-3
     assert abs(emp["census_orders_of_magnitude"] - 7.209178354660001) < 1e-9
+    bcd=emp["benchmark_core_denominator"]
     assert emp["genome_fasta_bases"]["min"] == 311325839
     assert emp["genome_fasta_bases"]["max"] == 8945609516
-    assert emp["aligned_core_target_cols"]["min"] == 149798962
-    assert emp["aligned_core_target_cols"]["max"] == 6556200298
-    assert abs(emp["aligned_core_over_genome_min"]["min"] - 0.4811645653350347) < 1e-12
-    assert abs(emp["aligned_core_over_genome_min"]["median"] - 0.7157199231277185) < 1e-12
-    assert abs(emp["aligned_core_over_genome_min"]["max"] - 0.9999259405247558) < 1e-12
-    assert emp["n_species_with_aligned_fraction_below_095"] == 87
-    assert emp["n_species_with_aligned_fraction_below_080"] == 83
+    assert bcd["directions"] == 187 and bcd["core_aligned_direction_min"] == 86002732
+    assert bcd["core_aligned_direction_max"] == 5906298072
+    assert abs(bcd["core_over_genome_min"] - 0.1727505801710342) < 1e-12
+    assert abs(bcd["core_over_genome_min_median"] - 0.7935391423150028) < 1e-12
+    assert abs(bcd["core_over_genome_max_median"] - 0.816011815029116) < 1e-12
+    assert abs(bcd["core_over_genome_max"] - 0.9634258181151916) < 1e-12
+    assert bcd["n_species_core_frac_below_095"] == 88
+    assert abs(bcd["max_benchmark_pi_core_rel_diff"]) < 1e-11
+    assert abs(bcd["max_benchmark_aligned_rel_diff"]) < 1e-10
+    assert bcd["aegotheles_core_aligned"] == [991624786, 991990865]
+    assert emp["counts"]["benchmark_core_directions"] == 187
+    assert emp["counts"]["benchmark_pi_core_outside_exact_pair_directional_pisnv_range"] == 82
     assert emp["denominator_comparability"]["comparable"] is False
     assert emp["denominator_comparability"]["matched_site_set_available"] is False
     assert abs(emp["pgls_reproduced"]["all"]["slope"] - 0.0007944668) < 1e-9
@@ -294,8 +305,8 @@ def main():
                                 float(mix.high_census_T_agg_hi_at_fhi_pbg0.max())],
         empirical_n=int(emp["counts"]["gc_comparison_species"]),
         empirical_census_orders=float(emp["census_orders_of_magnitude"]),
-        empirical_aligned_fraction_range=[float(emp["aligned_core_over_genome_min"]["min"]),
-                                          float(emp["aligned_core_over_genome_min"]["max"])],
+        empirical_core_fraction_range=[float(emp["benchmark_core_denominator"]["core_over_genome_min"]),
+                                       float(emp["benchmark_core_denominator"]["core_over_genome_max"])],
     )
     json.dump(out, open(os.path.join(HERE, "stage2_checks.json"), "w"), indent=2)
     print(json.dumps(out, indent=2))

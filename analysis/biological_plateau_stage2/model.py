@@ -508,6 +508,22 @@ class GeneralModel:
             out["dQ_dlogNc_masscheck"] = Zdot
         return out
 
+    def fixed_p_Q_high(self, Nc, g, lam, Nseg=16384, error_floor=1.0e-6):
+        """High-census fixed-p Q from a 16,384-segment FV solve.
+
+        The previous power-law fit over Nseg 512..8192 was not in its
+        asymptotic regime and returned finest-grid-biased values up to ~5e-7
+        above the converged Q.  A single 16,384-segment solve removes most of
+        that bias; an explicit conservative floor accounts for residual
+        convergence and the independent Jacobi moment-recurrence check.
+        """
+        r = self.solve_fixed_p(Nc, g, lam, p=1.0, Nseg=int(Nseg))
+        return dict(Q=float(r["Q"]), Q_16384=float(r["Q"]),
+                    trunc=float(max(error_floor, 2.0e-8)),
+                    qexp=0.0, resid=0.0, qmin=float(r["qmin"]),
+                    Ns=[int(Nseg)])
+
+
     def fit_fixed_p_cheb(self, Nc, g, lam, sorted_levels=(512, 1024, 2048, 4096, 8192)):
         Ns = np.array(sorted_levels, float); ys = []; qmins = []
         for n in sorted_levels:

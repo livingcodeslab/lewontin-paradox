@@ -28,7 +28,7 @@ simulations are used.
   bounds, full composition-permitted fraction-interval constant-background
   and scaled-neutral-background feasibility, high-census asymptotic
   separation and high-census comparison table.
-* `validation.py` — 78 independent numerical/analytic checks and mixture
+* `validation.py` — 88 independent numerical/analytic checks and mixture
   algebra checks; writes `stage2_validation.tsv` and `stage2_validation.json`.
 * `checks.py` — executable assertions for principal quantitative claims;
   writes `stage2_checks.json`.
@@ -53,14 +53,22 @@ simulations are used.
   uncertainty.  Eleven roots are missing (10 at g=.05, 1 at g=.178),
   recorded separately; no switching case is silently dropped.  The eight
   Stage 1 reference classifications are reproduced exactly, including old
-  one-sided statuses.  All 169 full-root high-census limits lie at the target
-  within recorded root uncertainty and are never counted as above or below
-  the cap.
-* Coherent denominator-aware coupling sensitivity gives 343 supported cases
-  at scales 0--2x, 341 at 10x, 338 at 100x and 111 at 1000x; critical
-  support-loss scales range 4.73--1565.19 (median 784.17).  The permitted
+  one-sided statuses.  Corrected correction-sign diagnostics give 11,398
+  below-controlled, 0 above-controlled and 15,962 unresolved rows (410 cases
+  with a below-controlled point).  All 169 full-root high-census limits lie
+  at the target within recorded root uncertainty and are never counted as
+  above or below the cap.  Baseline T matches Stage 7 to 2.815e-7 max; the
+  only differences are high-census switching rows whose Stage 7 solver used
+  the biased power-law extrapolation now replaced by Nseg=16384.
+* Coherent denominator-aware coupling sensitivity gives 343 supported cases at
+  scales 0--2x, 341 at 10x, 338 at 100x and 111 at 1000x; critical scales
+  range 4.73--1565.19 (median 784.17); the permitted
   1000x perturbation gives `beta_hi = 0.14235` at the low endpoint for
   baseline permanent g=0.05, which is therefore unresolved, not supported.
+  High-census switching uses the 16,384-segment FV solver with a
+  conservative truncation floor of `1e-6` (plus the existing `2e-7`
+  interpolation floor), correcting the earlier under-estimated convergence
+  error in 580 high-census switching rows.
 * Every ordinary neutral mutation-only background fails the plateau for all
   608 cases: the universal diversity lower bound
   `(1-f_comp_max) * bg_min` is 0.0401--0.1042 > 0.01643 everywhere (with
@@ -79,20 +87,32 @@ simulations are used.
   `4.15e-5--0.01969` (154 cases reach the `s=0.01` example; none reaches
   `s=1`).  Thus a further background-diversity-suppressing mechanism is
   required, but a slope change is not required in general; this is a
-  conditional necessity statement, not an empirical identification.
+  conditional necessity statement, not an empirical identification.  The
+  zero-copying flag records only where the constant-background maximum is
+  attained, not where feasibility is possible: all 608 cases admit a
+  nondegenerate example with fixed `f=0.10`, `p_bg=0.35`, constant background
+  diversity `0.005` (GC 0.414292--0.414956, maximum diversity 0.009701,
+  `|beta|<=0.0523`).
 * Empirical denominator audit: the 89-species genome-wide GC values came from
-  one haplotype assembly FASTA per species (total FASTA character
+  one haplotype assembly FASTA per species (all FASTA characters in the
   denominator, including ambiguous bases; 52 a-query, 37 alt-query) and range
-  0.38631--0.457133 (rounded 0.386--0.457).  Diversity denominators are
-  aligned one-to-one core columns (`target_cols`) from paired assemblies;
-  aligned-core/genome fractions span 0.4812--0.99993 (median 0.7157).  The
-  frozen 89-species sample spans 7.209 orders of census size (100--1.62e9),
-  not eleven; 89/89 appear in the full 514 survey, 82/89 in the primary 463
-  table and 51/89 in the screened 192.  Published PGLS slopes are reproduced
-  (pooled 0.000794, p=0.0750; mammals 0.000915, p=0.0327; birds slope
-  0.000330, p=0.802).  Genome-wide GC and aligned-core diversity denominators
-  are not comparable, so the matched-denominator mixture does not use the
-  empirical 89-species GC range.
+  0.38631--0.457133 (rounded 0.386--0.457).  The plateau benchmark diversity
+  denominator is the **core-masked aligned denominator** reconstructed from
+  the 187 window files with the `two_compartment.R` core classification and
+  verified exactly against `two_compartment_1mb.tsv` (max relative `pi_core`
+  difference 4.77e-12 for all 89 species; the raw `variant_classes` target
+  columns are 758,306,759 and 760,902,506 for Aegotheles albertisi instead of
+  the true core denominators 991,624,786 and 991,990,865).  Per-direction
+  core-aligned denominators span 86,002,732--5,906,298,072 bases;
+  core/genome FASTA fractions span 0.1728--0.9634 (species median min
+  0.7935, median max 0.8160; 88 species below 0.95).  The frozen sample spans
+  7.209 orders of census size (100--1.62e9), not eleven; 89/89 are in the
+  full survey, 82/89 in primary 463/figure data, 51/89 screened; all 82
+  figure-data species have benchmark `pi_core` outside the exact-GC-pair
+  directional `pi_snv` range.  Published PGLS slopes are reproduced (pooled
+  0.000794, p=0.0750; mammals 0.000915, p=0.0327; birds 0.000330, p=0.802).
+  Genome-wide GC and core-masked diversity denominators are not comparable,
+  so the matched-denominator mixture does not use the empirical GC range.
 
 ## Reproduce
 

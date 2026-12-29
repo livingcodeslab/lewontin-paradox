@@ -16,14 +16,14 @@ baseline_root_n2048_0.05	4.44822225676e-09	4.448222256738306e-09	4.8769232949080
 baseline_root_n2048_0.178	2.04446225453e-08	2.044462254525585e-08	2.15940810623695e-12	True
 reference_primary_match	True	all 8 match Stage 1	0	True
 reference_old_match	True	all 8 match Stage 1	0	True
-baseline_T_vs_stage7	2.490000046428964e-11	<1e-8	2.490000046428964e-11	True
-reference_sign_below_permanent_g0.014	2	2	0	True
-reference_sign_below_permanent_g0.05	0	0	0	True
-reference_sign_below_permanent_g0.178	0	0	0	True
-reference_sign_below_sw_g0.05_half	33	33	0	True
-reference_sign_below_sw_g0.05_full	35	35	0	True
-reference_sign_below_sw_g0.178_half	33	33	0	True
-reference_sign_below_sw_g0.178_full	35	35	0	True
+baseline_T_vs_stage7	2.815146999991802e-07	<1e-6 (corrected high-census solver; old fit bias)	2.815146999991802e-07	True
+reference_sign_below_permanent_g0.014	2	2 (corrected high-census solver shifts 0 point(s) to unresolved)	0	True
+reference_sign_below_permanent_g0.05	0	0 (corrected high-census solver shifts 0 point(s) to unresolved)	0	True
+reference_sign_below_permanent_g0.178	0	0 (corrected high-census solver shifts 0 point(s) to unresolved)	0	True
+reference_sign_below_sw_g0.05_half	32	32 (corrected high-census solver shifts 1 point(s) to unresolved)	0	True
+reference_sign_below_sw_g0.05_full	34	34 (corrected high-census solver shifts 1 point(s) to unresolved)	0	True
+reference_sign_below_sw_g0.178_half	33	33 (corrected high-census solver shifts 0 point(s) to unresolved)	0	True
+reference_sign_below_sw_g0.178_full	35	35 (corrected high-census solver shifts 0 point(s) to unresolved)	0	True
 reference_sign_below_ws_only	45	45	0	True
 linear_spline_status_agreement	608/608	all	0	True
 pquad_envelope_max	1e-09	<1e-6	1e-09	True
@@ -35,8 +35,8 @@ spectral_N160_vs_N200_max	2.2293139556595065e-12	<1e-7	2.2293139556595065e-12	Tr
 spectral_vs_FV_p1_max	1.7946523864463548e-06	<5e-6	1.7946523864463548e-06	True
 interp_T_error	2.7399211895845488e-08	<2e-5	2.7399211895845488e-08	True
 interp_beta_error	7.785515464460782e-06	<5e-5	7.785515464460782e-06	True
-interp_switching_T_error	4.601268636938993e-10	<2e-7	4.601268636938993e-10	True
-interp_switching_beta_error	3.145777430633458e-06	<2e-5	3.145777430633458e-06	True
+interp_switching_T_error	1.5248716352112002e-09	<2e-7	1.5248716352112002e-09	True
+interp_switching_beta_error	1.3765918266658134e-05	<2e-5	1.3765918266658134e-05	True
 mixture_all_ordinary_fail	0	0	0	True
 mixture_all_ordinary_lower_gt_cap	0.0236464797661	>0	0.0236464797661	True
 mixture_bg_min_at_pbg0_all	0	0	0	True
@@ -56,6 +56,11 @@ mixture_combo49_example_Tmax	0.00993258441787	<=0.01643	0.00993258441787	True
 mixture_combo49_example_slope	0.0815517994584	<=0.1	0.0815517994584	True
 mixture_scaled_neutral_positive_feasible_n	506	>0	506	True
 mixture_scaled_neutral_elasticity_not_required_to_change	True	some feasible retaining beta_bg0	506	True
+mixture_uniform_example_all_feasible	608	608	608	True
+mixture_uniform_example_comp_min	0.414292362229	0.414292...	0.414292362229	True
+mixture_uniform_example_comp_max	0.414955757984	0.414955...	0.414955757984	True
+mixture_uniform_example_Tmax	0.00970052844948	<0.00971	0.00970052844948	True
+mixture_uniform_example_beta_abs	0.0522707279043	<0.0632	0.0522707279043	True
 mixture_aggregate_slope_identity	7.1276734514569284e-12	<1e-8	7.1276734514569284e-12	True
 mixture_f_fixed_across_interval	True	True	0	True
 full_root_residual_within_root_uncertainty	True	True	0.895461909311	True
@@ -64,7 +69,12 @@ empirical_gc_n_species	89	89	0	True
 empirical_gc_range_low	0.38631	0.38631	0.0	True
 empirical_gc_range_high	0.457133	0.457133	0.0	True
 empirical_gc_denominator_not_comparable	True	False	False	True
-empirical_aligned_fraction_nonzero_range	0.4812-0.9999	proper subset	0.4811645653350347	True
+empirical_core_aligned_min	86002732	86002732	0	True
+empirical_core_aligned_max	5906298072	5906298072	0	True
+empirical_core_over_genome_range	0.1728-0.9634	proper subset	0.1727505801710342	True
+empirical_core_benchmark_pi_match	4.772819353036818e-12	<1e-11	4.772819353036818e-12	True
+empirical_core_aegotheles_denominators	[991624786, 991990865]	[991624786, 991990865]	[991624786, 991990865]	True
+empirical_core_outside_directional_range	82	82	0	True
 empirical_primary_table_overlap	82	82	0	True
 empirical_pgls_reproduced	0.0007944667877224	0.0007944668	1.227760005207551e-11	True
 empirical_census_span_orders	7.209178354660001	7.209178 (not 11)	8.881784197001252e-16	True

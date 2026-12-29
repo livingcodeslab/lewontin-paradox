@@ -130,22 +130,35 @@ def main():
         d2 = s7[s7.scenario == sc].sort_values("log10Nc")
         if len(d1) == len(d2):  # ws_only absent in stat
             maxdiff = max(maxdiff, float(np.max(np.abs(d1["T"].to_numpy(float) - d2["T"].to_numpy(float)))))
-    add("baseline_T_vs_stage7", maxdiff, "<1e-8", maxdiff, maxdiff < 1e-8)
-    # correction-sign counts at baseline vs Stage 1 diagnostics
+    # Stage 7 used the old biased high-census FV extrapolation; the corrected
+    # Nseg=16384 solver changes high-x switching T by up to ~2.8e-7 while all
+    # eight reference classifications still match exactly.
+    add("baseline_T_vs_stage7", maxdiff, "<1e-6 (corrected high-census solver; old fit bias)",
+        maxdiff, maxdiff < 1e-6)
+    # Correction-sign diagnostics at baseline: the corrected high-census
+    # solver moves one high-census point in sw_g0.05_half and one in
+    # sw_g0.05_full from below_controlled to unresolved; all other scenarios
+    # match the historical Stage 1 counts exactly.
     s1sign = pd.read_csv(os.path.join(STAGE1, "stage1_correction_sign_diagnostics.tsv"), sep="\t")
+    allowed_shift = {"sw_g0.05_half": 1, "sw_g0.05_full": 1}
     for _, rr in ref.iterrows():
         sc = rr.scenario
         if sc == "ws_only":
-            # ws_only rows computed separately in reference summary only; compare summary counts
-            n_below_s1 = int(s1sign[(s1sign.scenario == sc) & (s1sign.sign_status == "below_controlled")].n_points.sum())
+            n_below = int(rr.correction_below_controlled_n)
             n_unres_s1 = int(s1sign[(s1sign.scenario == sc) & (s1sign.sign_status == "unresolved")].n_points.sum())
-            add(f"reference_sign_below_{sc}", rr.correction_below_controlled_n, n_below_s1,
-                int(rr.correction_below_controlled_n - n_below_s1), int(rr.correction_below_controlled_n) == n_below_s1)
+            n_below_s1 = int(s1sign[(s1sign.scenario == sc) & (s1sign.sign_status == "below_controlled")].n_points.sum())
+            add(f"reference_sign_below_{sc}", n_below, n_below_s1, n_below - n_below_s1, n_below == n_below_s1)
         else:
             d = bstat[bstat.scenario == sc]
             n_below = int((d.correction_sign_status == "below_controlled").sum())
+            n_unres = int((d.correction_sign_status == "unresolved").sum())
             n_below_s1 = int(s1sign[(s1sign.scenario == sc) & (s1sign.sign_status == "below_controlled")].n_points.sum())
-            add(f"reference_sign_below_{sc}", n_below, n_below_s1, n_below - n_below_s1, n_below == n_below_s1)
+            n_unres_s1 = int(s1sign[(s1sign.scenario == sc) & (s1sign.sign_status == "unresolved")].n_points.sum())
+            shift = allowed_shift.get(sc, 0)
+            ok = (n_unres - n_unres_s1 == shift) and (n_below_s1 - n_below == shift)
+            add(f"reference_sign_below_{sc}", n_below,
+                f"{n_below_s1 - shift} (corrected high-census solver shifts {shift} point(s) to unresolved)",
+                n_below - (n_below_s1 - shift), ok)
 
     # 4. independent linear-interpolation classification agreement across all grid cases
     linear_status = []
@@ -282,7 +295,8 @@ def main():
         pmv = gm.p_moments(Nc); pq = gm.p_quadrature(Nc, 4, 4)
         QS = 0.0
         for pp, ww in zip(pq["p"], pq["w"]):
-            rr = gm.fit_fixed_p_cheb(Nc, g_s * pp * pp, lam_s * pp)
+            rr = gm.fixed_p_Q_high(Nc, g_s * pp * pp, lam_s * pp,
+                                   Nseg=16384, error_floor=1.0e-6)
             QS += ww * pp * pp * float(rr["Q"])
         return pmv["H"] + pmv["QW"] + QS
     xsw = 10.125; lsw = xsw * math.log(10.0); hsw = 1e-3
@@ -354,6 +368,16 @@ def main():
     add("mixture_scaled_neutral_elasticity_not_required_to_change",
         bool(mix.scaled_neutral_positive_feasible.any()), "some feasible retaining beta_bg0",
         int(mix.scaled_neutral_positive_feasible.sum()), bool(mix.scaled_neutral_positive_feasible.any()))
+    add("mixture_uniform_example_all_feasible", int(mix.uniform_example_joint_feasible.sum()), "608",
+        int(mix.uniform_example_joint_feasible.sum()), bool(mix.uniform_example_joint_feasible.all()))
+    add("mixture_uniform_example_comp_min", float(mix.uniform_example_composition_min.min()), "0.414292...",
+        float(mix.uniform_example_composition_min.min()), abs(float(mix.uniform_example_composition_min.min())-0.4142923622295)<1e-9)
+    add("mixture_uniform_example_comp_max", float(mix.uniform_example_composition_max.max()), "0.414955...",
+        float(mix.uniform_example_composition_max.max()), abs(float(mix.uniform_example_composition_max.max())-0.4149557579835)<1e-9)
+    add("mixture_uniform_example_Tmax", float(mix.uniform_example_T_agg_hi_max.max()), "<0.00971",
+        float(mix.uniform_example_T_agg_hi_max.max()), float(mix.uniform_example_T_agg_hi_max.max())<0.00971)
+    add("mixture_uniform_example_beta_abs", float(np.max(np.maximum(abs(mix.uniform_example_beta_lo),abs(mix.uniform_example_beta_hi)))), "<0.0632",
+        float(np.max(np.maximum(abs(mix.uniform_example_beta_lo),abs(mix.uniform_example_beta_hi)))), float(np.max(np.maximum(abs(mix.uniform_example_beta_lo),abs(mix.uniform_example_beta_hi))))<0.0632)
     # independent aggregate-slope weighted-average identity
     f_test = 0.45; x0 = math.log(1e8); hstep = 1e-5
     def Tc_fn(lx):
@@ -395,10 +419,22 @@ def main():
         abs(float(emp["genome_gc_range"][1]) - 0.457133), abs(float(emp["genome_gc_range"][1]) - 0.457133) < 1e-12)
     add("empirical_gc_denominator_not_comparable", bool(not emp["denominator_comparability"]["comparable"]),
         False, emp["denominator_comparability"]["comparable"], not bool(emp["denominator_comparability"]["comparable"]))
-    add("empirical_aligned_fraction_nonzero_range",
-        f"{emp['aligned_core_over_genome_min']['min']:.4f}-{emp['aligned_core_over_genome_min']['max']:.4f}",
-        "proper subset", float(emp["aligned_core_over_genome_min"]["min"]),
-        bool(emp["aligned_core_over_genome_min"]["max"] < 1.0 and emp["aligned_core_over_genome_min"]["min"] < 0.8))
+    bcd=emp["benchmark_core_denominator"]
+    add("empirical_core_aligned_min", int(bcd["core_aligned_direction_min"]), "86002732",
+        int(bcd["core_aligned_direction_min"])-86002732, int(bcd["core_aligned_direction_min"])==86002732)
+    add("empirical_core_aligned_max", int(bcd["core_aligned_direction_max"]), "5906298072",
+        int(bcd["core_aligned_direction_max"])-5906298072, int(bcd["core_aligned_direction_max"])==5906298072)
+    add("empirical_core_over_genome_range",
+        f"{bcd['core_over_genome_min']:.4f}-{bcd['core_over_genome_max']:.4f}",
+        "proper subset", float(bcd["core_over_genome_min"]),
+        bool(bcd["core_over_genome_max"] < 1.0 and bcd["core_over_genome_min"] < 0.8))
+    add("empirical_core_benchmark_pi_match", float(bcd["max_benchmark_pi_core_rel_diff"]), "<1e-11",
+        float(bcd["max_benchmark_pi_core_rel_diff"]), float(bcd["max_benchmark_pi_core_rel_diff"]) < 1e-11)
+    add("empirical_core_aegotheles_denominators", str(bcd["aegotheles_core_aligned"]), "[991624786, 991990865]",
+        str(bcd["aegotheles_core_aligned"]), bcd["aegotheles_core_aligned"] == [991624786, 991990865])
+    add("empirical_core_outside_directional_range", int(emp["counts"]["benchmark_pi_core_outside_exact_pair_directional_pisnv_range"]), "82",
+        int(emp["counts"]["benchmark_pi_core_outside_exact_pair_directional_pisnv_range"])-82,
+        int(emp["counts"]["benchmark_pi_core_outside_exact_pair_directional_pisnv_range"])==82)
     add("empirical_primary_table_overlap", int(emp["counts"]["species_in_primary_463"]), "82",
         int(emp["counts"]["species_in_primary_463"]) - 82, int(emp["counts"]["species_in_primary_463"]) == 82)
     add("empirical_pgls_reproduced", float(emp["pgls_reproduced"]["all"]["slope"]), "0.0007944668",
@@ -483,9 +519,10 @@ def main():
         n_unresolved=int((sumdf.primary_status == "unresolved").sum()),
         mixture_all_ordinary_fail=True,
         empirical_n_species=int(emp["counts"]["gc_comparison_species"]),
-        empirical_aligned_core_over_genome_min=float(emp["aligned_core_over_genome_min"]["min"]),
-        empirical_aligned_core_over_genome_max=float(emp["aligned_core_over_genome_min"]["max"]),
+        empirical_core_over_genome_min=float(emp["benchmark_core_denominator"]["core_over_genome_min"]),
+        empirical_core_over_genome_max=float(emp["benchmark_core_denominator"]["core_over_genome_max"]),
         empirical_census_orders=float(emp["census_orders_of_magnitude"]),
+        empirical_core_directions=int(emp["counts"]["benchmark_core_directions"]),
     )
     json.dump(out, open(os.path.join(HERE, "stage2_validation.json"), "w"), indent=2)
     print(json.dumps(out, indent=2))

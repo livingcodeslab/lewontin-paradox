@@ -1,9 +1,10 @@
 item	value	comparable	note
 GC species sample	89 species / 88 contrasts		89 tips selected from 162 computed assemblies with census+tree; 7 lack primary-table clade label
 Genome-wide GC denominator	311325839–8945609516 bases	no	full FASTA of one selected haplotype; all characters including ambiguous bases counted
-Diversity denominator	149798962–6556200298 aligned core columns	no	paired-assembly one-to-one core columns target_cols (matches+unmasked mismatches+deletions)
-Aligned core / genome FASTA fraction	0.4812–0.9999 (median 0.7157)	no	minimum direction fraction; species with <0.95: 87, <0.80: 83
-Empirical GC span vs census	GC 0.386310–0.457133; Nc 100–1.61874e+09; span 7.209 orders	audit	actual frozen 89-species subset; the manuscript wording 'eleven orders' is not reproduced by this sample
-Species overlap	full 514: 89; primary 463: 82; figure data: 82; screened 192: 51	audit	7 GC species lack primary-table/census mapping; 89 all have variant_classes full-alignment records
-PGLS reproduction	all slope 0.00079447 (p=0.075016); mammals 0.00091480 (p=0.032746); birds 0.00033047 (p=0.801715)	audit	exact reproduction of published rounded slopes using primary-table clade labels
-Matched-denominator availability	False	no	no paired-assembly aligned-core GC fraction computed; genome-wide GC is not a same-site composition estimate for diversity
+Benchmark core-masked diversity denominator	86002732–5906298072 core aligned bases per direction	no	reconstructed two_compartment.R core mask from 187 window files; matches two_compartment_1mb.tsv pi_core/aligned/f_core to <1e-11 relative for all 89 exact species
+Core / genome FASTA fraction	0.1728–0.9634 (median species min 0.7935, max 0.8160)	no	core-masked aligned denominator divided by assembly FASTA bases; 88 species below 0.95
+Empirical GC span vs census	GC 0.386310–0.457133; Nc 100–1.61874e+09; span 7.209 orders	audit	actual frozen 89-species subset; the manuscript wording 'eleven orders' is not reproduced
+Species overlap	full 514: 89; primary 463: 82; figure data: 82; screened 192: 51	audit	7 GC species lack primary-table/census mapping; all 89 have variant_classes full records
+PGLS reproduction	all slope 0.00079447 (p=0.075016); mammals 0.00091480 (p=0.032746); birds 0.00033047 (p=0.801715)	audit	exact reproduction of published rounded slopes
+Core pi_core vs directional pi_snv	82/82 outside exact-pair directional range	no	for all 82 figure-data species the benchmark pi_core is outside the pi_snv range of the exact GC-pair directions
+Matched-denominator availability	False	no	genome-wide GC is not a same-site composition estimate for core-masked diversity

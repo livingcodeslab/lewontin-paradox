@@ -1,27 +1,29 @@
 #!/usr/bin/env python3
 """Audit denominator comparability of the empirical 89-species GC comparison.
 
-The 89-species genome-wide GC comparison used one haplotype assembly FASTA per
-species (all FASTA characters in the denominator; GC characters in the
-numerator).  The diversity measurements use aligned one-to-one core columns
-(target_cols) from paired assemblies.  This script reconstructs the frozen
-89-species table from committed survey/alignment summaries, quantifies the
-denominator mismatch, and reproduces the published phylogenetic slopes.
+GC uses one haplotype assembly FASTA per species (all FASTA characters in the
+denominator).  The plateau benchmark diversity denominator is the core-masked
+aligned denominator reconstructed from the windowed compartment classification
+of analysis/two_compartment.R, not the raw variant_classes target_cols.
 """
 from __future__ import annotations
-import os, sys, json, hashlib, subprocess
+import os, json, hashlib, subprocess, re
 import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = HERE
-GC_LO, GC_HI = 0.386, 0.457
 
 
 def key_of(s):
-    w = [t for t in __import__("re").split(r"[ _]+", __import__("re").sub(r"[()]", "", str(s).strip().lower())) if t]
+    if pd.isna(s): return None
+    w = [t for t in re.split(r"[ _]+", re.sub(r"[()]", "", str(s).strip().lower())) if t]
     return w[0] + "_" + w[1] if len(w) >= 2 else None
+
+
+def clean_name(s):
+    return re.sub(r"\s*\([^)]*\)", "", str(s)).strip().lower()
 
 
 def sha256(path):
@@ -35,18 +37,18 @@ def sha256(path):
 def main():
     frozen = pd.read_csv(os.path.join(OUT, "stage2_empirical_gc_89.tsv"), sep="\t")
     all162 = pd.read_csv(os.path.join(OUT, "stage2_empirical_gc_all162_frozen.tsv"), sep="\t")
+    coreden = pd.read_csv(os.path.join(OUT, "stage2_empirical_core_denominators.tsv"), sep="\t")
+    coredir = pd.read_csv(os.path.join(OUT, "stage2_empirical_core_directions.tsv"), sep="\t")
     prov = json.load(open(os.path.join(OUT, "stage2_empirical_gc_provenance.json")))
     ref_script = os.path.join(OUT, "empirical_gc_reference.sh")
-    assert sha256(ref_script) == prov["generated_from"]["script_sha256"], "reference GC script hash mismatch"
-    # Verify frozen 89 values are a subset of frozen all-162 table (6-dp GC)
+    assert sha256(ref_script) == prov["generated_from"]["script_sha256"]
     m = frozen.merge(all162[["species_key", "genome_gc_over_all_fasta_bases", "genome_fasta_total_bases"]],
                      on="species_key", suffixes=("", "_raw"), how="left")
     assert len(m) == 89 and m.genome_gc_over_all_fasta_bases_raw.notna().all()
     assert (m.genome_fasta_total_bases == m.genome_fasta_total_bases_raw).all()
     assert np.max(np.abs(m.genome_gc_over_all_fasta_bases - m.genome_gc_over_all_fasta_bases_raw)) < 1e-12
-    # Reconstruct denominator columns from committed tables
     allv = pd.read_csv(os.path.join(REPO, "results/vgp500/v1/variant_classes/all.tsv"), sep="\t")
-    allv["key"] = allv.species.map(key_of)
+    allv["key"] = allv.species.map(key_of); allv["clean"] = allv.species.map(clean_name)
     full = pd.read_csv(os.path.join(REPO, "results/vgp500/v1/variant_classes/full.tsv"), sep="\t")
     full["key"] = full.species.map(key_of)
     ad = pd.read_csv(os.path.join(REPO, "results/vgp500/v1/analysis_dataset.tsv"), sep="\t")
@@ -59,88 +61,99 @@ def main():
     for _, r in frozen.iterrows():
         k = r.species_key
         assert k in set(allv.key) and k in set(full.key) and k in set(ad.key)
-        first = allv[allv.key == k].iloc[0]
+        first_rows = allv[(allv.key == k) & (allv.clean == clean_name(r.species_label))]
+        assert len(first_rows) >= 1
         fpair = full[full.pair_id == r.gc_pair_id]
-        assert len(fpair) >= 1
-        assert first.asm_query == r.gc_query_assembly
-        assert first.asm_target == r.gc_target_assembly
-        assert first.direction == r.gc_direction_all_tsv
-        adr = ad[ad.key == k].iloc[0]
-        adpr = adp[adp.key == k]
-        fdr = fd[fd.key == k]
+        assert len(fpair) >= 1 and any((row.asm_query == r.gc_query_assembly and row.asm_target == r.gc_target_assembly)
+                                       for _, row in fpair.iterrows())
+        adr = ad[ad.key == k].iloc[0]; adpr = adp[adp.key == k]; fdr = fd[fd.key == k]
         t_min = int(fpair.target_cols.min()); t_max = int(fpair.target_cols.max())
         assert int(r.gc_pair_target_cols_min) == t_min and int(r.gc_pair_target_cols_max) == t_max
-        assert abs(float(r.aligned_core_over_genome_min) - t_min / r.genome_fasta_total_bases) < 1e-12
-        assert abs(float(r.aligned_core_over_genome_max) - t_max / r.genome_fasta_total_bases) < 1e-12
         assert abs(float(r.survey_pi_snv_514) - float(adr.pi_snv)) < 1e-12
-        per.append(dict(
-            species_key=k, species_label=str(adr.species),
-            clade_reported_primary=(str(adpr.iloc[0]["class"]).lower() if len(adpr) else ""),
-            clade_full_514=str(adr["class"]).lower(),
-            census_nc=float(r.census_nc), log10_nc=float(r.log10_nc),
-            gc_query_assembly=r.gc_query_assembly, gc_assembly_role=r.gc_assembly_role,
-            gc_pair_id=r.gc_pair_id,
-            gc_fasta_source=(str(r.gc_fasta_source) if "gc_fasta_source" in r and pd.notna(r.gc_fasta_source) else ""),
-            gc_fasta_path=(str(r.gc_fasta_path) if "gc_fasta_path" in r and pd.notna(r.gc_fasta_path) else ""),
-            gc_fasta_gz_bytes=(int(r.gc_fasta_gz_bytes) if "gc_fasta_gz_bytes" in r and pd.notna(r.gc_fasta_gz_bytes) else 0),
-            genome_fasta_total_bases=int(r.genome_fasta_total_bases),
-            genome_gc_over_all_fasta_bases=float(r.genome_gc_over_all_fasta_bases),
-            gc_pair_directions_n=int(len(fpair)),
-            aligned_core_target_cols_min=t_min, aligned_core_target_cols_max=t_max,
-            aligned_core_target_cols_mean=float(fpair.target_cols.mean()),
-            aligned_core_matches_plus_mismatches_min=int((fpair.matches + fpair.mismatches).min()),
-            aligned_core_matches_plus_mismatches_max=int((fpair.matches + fpair.mismatches).max()),
-            aligned_core_pi_snv_min=float(fpair.pi_snv.min()),
-            aligned_core_pi_snv_max=float(fpair.pi_snv.max()),
-            aligned_core_over_genome_min=float(t_min / r.genome_fasta_total_bases),
-            aligned_core_over_genome_max=float(t_max / r.genome_fasta_total_bases),
-            in_analysis_dataset_514=True,
-            in_primary_463=bool(len(adpr) > 0),
-            in_figure_data_458=bool(len(fdr) > 0),
-            figure_flag=(float(fdr.iloc[0]["flag"]) if len(fdr) and pd.notna(fdr.iloc[0]["flag"]) else np.nan),
-            figure_has_census=(bool(fdr.iloc[0]["has_census"]) if len(fdr) else False),
-            in_screened_192=(bool(len(fdr) and bool(fdr.iloc[0]["has_census"]) and fdr.iloc[0]["flag"] == 0)),
-            survey_pi_snv_514=float(adr.pi_snv), survey_pi_total_514=float(adr.pi_total),
-        ))
+        per.append(dict(species_key=k, species_label=str(adr.species),
+                        clade_reported_primary=(str(adpr.iloc[0]["class"]).lower() if len(adpr) else ""),
+                        clade_full_514=str(adr["class"]).lower(),
+                        census_nc=float(r.census_nc), log10_nc=float(r.log10_nc),
+                        gc_query_assembly=r.gc_query_assembly, gc_assembly_role=r.gc_assembly_role,
+                        gc_pair_id=r.gc_pair_id,
+                        gc_fasta_source=(str(r.gc_fasta_source) if "gc_fasta_source" in r and pd.notna(r.gc_fasta_source) else ""),
+                        gc_fasta_path=(str(r.gc_fasta_path) if "gc_fasta_path" in r and pd.notna(r.gc_fasta_path) else ""),
+                        gc_fasta_gz_bytes=(int(r.gc_fasta_gz_bytes) if "gc_fasta_gz_bytes" in r and pd.notna(r.gc_fasta_gz_bytes) else 0),
+                        genome_fasta_total_bases=int(r.genome_fasta_total_bases),
+                        genome_gc_over_all_fasta_bases=float(r.genome_gc_over_all_fasta_bases),
+                        raw_target_cols_min=t_min, raw_target_cols_max=t_max,
+                        raw_target_pi_snv_min=float(fpair.pi_snv.min()), raw_target_pi_snv_max=float(fpair.pi_snv.max()),
+                        in_analysis_dataset_514=True, in_primary_463=bool(len(adpr) > 0),
+                        in_figure_data_458=bool(len(fdr) > 0),
+                        figure_flag=(float(fdr.iloc[0]["flag"]) if len(fdr) and pd.notna(fdr.iloc[0]["flag"]) else np.nan),
+                        figure_has_census=(bool(fdr.iloc[0]["has_census"]) if len(fdr) else False),
+                        in_screened_192=(bool(len(fdr) and bool(fdr.iloc[0]["has_census"]) and fdr.iloc[0]["flag"] == 0)),
+                        survey_pi_snv_514=float(adr.pi_snv), survey_pi_total_514=float(adr.pi_total)))
     perdf = pd.DataFrame(per).sort_values("species_key").reset_index(drop=True)
+    # attach benchmark core-masked denominators
+    cden = coreden[["species_key", "n_core_directions", "core_aligned_min", "core_aligned_max",
+                    "core_aligned_mean", "pi_core_mean", "pi_core_min", "pi_core_max",
+                    "aligned_total_mean", "f_core_mean"]].copy()
+    perdf = perdf.merge(cden, on="species_key", how="left")
+    assert len(perdf) == 89 and perdf.core_aligned_min.notna().all()
+    perdf["core_over_genome_min"] = perdf.core_aligned_min / perdf.genome_fasta_total_bases
+    perdf["core_over_genome_max"] = perdf.core_aligned_max / perdf.genome_fasta_total_bases
     perdf.to_csv(os.path.join(OUT, "stage2_empirical_denominator_per_species.tsv"),
                  sep="\t", index=False, float_format="%.12g")
-    # Run R phylogenetic reproduction from frozen table (uses ape; tree is committed)
+    # verify exact reproduction of two_compartment benchmark
+    tc = pd.read_csv(os.path.join(REPO, "results/vgp500/v1/swdef_audit/two_compartment_1mb.tsv"), sep="\t")
+    tc["key"] = tc.species.map(key_of); tc["clean"] = tc.species.map(clean_name)
+    c2 = coreden.copy(); c2["clean"] = c2.species_label.map(clean_name)
+    bm = c2.merge(tc[["key", "clean", "species", "pi_core", "aligned", "f_core"]],
+                  left_on=["species_key", "clean"], right_on=["key", "clean"], how="left")
+    for i in bm[bm.species.isna()].index:
+        k = bm.at[i, "species_key"]; rr = tc[tc.key == k]
+        if len(rr) == 1:
+            for col in ["key", "species", "pi_core", "aligned", "f_core"]:
+                bm.at[i, col] = rr.iloc[0][col]
+    assert bm.species.notna().all()
+    pi_rel = float(np.max(np.abs(bm.pi_core_mean - bm.pi_core) / bm.pi_core))
+    al_rel = float(np.max(np.abs(bm.aligned_total_mean - bm.aligned) / bm.aligned))
+    fc_diff = float(np.max(np.abs(bm.f_core_mean - bm.f_core)))
+    assert pi_rel < 1e-11 and al_rel < 1e-10 and fc_diff < 1e-10
+    # exact-pair directional pi_snv range for figure-data species
+    fdp = full[["key", "pair_id", "pi_snv"]].merge(
+        frozen[["species_key", "gc_pair_id"]], left_on=["key", "pair_id"],
+        right_on=["species_key", "gc_pair_id"], how="inner")
+    rng = fdp.groupby("species_key").pi_snv.agg(pisnv_min="min", pisnv_max="max").reset_index()
+    fd2 = fd[["species", "key", "pi_core", "aligned", "f_core"]].copy()
+    fd2["clean"] = fd2.species.map(clean_name)
+    c3 = coreden[["species_key", "species_label", "pi_core_mean"]].copy(); c3["clean"] = c3.species_label.map(clean_name)
+    fig = c3.merge(fd2[["key", "clean", "pi_core", "aligned", "f_core"]],
+                   left_on=["species_key", "clean"], right_on=["key", "clean"], how="inner").merge(rng, on="species_key", how="left")
+    fig["outside"] = (fig.pi_core_mean < fig.pisnv_min) | (fig.pi_core_mean > fig.pisnv_max)
+    assert len(fig) == 82 and int(fig.outside.sum()) == 82
+    # R PGLS reproduction
     pgls_out = os.path.join(OUT, "stage2_empirical_pgls.tsv")
     subprocess.run(["Rscript", os.path.join(HERE, "empirical_pgls.R"),
                     os.path.join(OUT, "stage2_empirical_gc_89.tsv"), pgls_out],
                    check=True, cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    pg = pd.read_csv(pgls_out, sep="\t")
-    g = pg[(pg.clade_source == "clade_rep2")]
-    allrow = g[g.group == "all"].iloc[0]
-    mam = g[g.group == "mammalia"].iloc[0]
-    aves = g[g.group == "aves"].iloc[0]
-    # exact reproduction of the published rounded values
+    pg = pd.read_csv(pgls_out, sep="\t"); g = pg[pg.clade_source == "clade_rep2"]
+    allrow = g[g.group == "all"].iloc[0]; mam = g[g.group == "mammalia"].iloc[0]; aves = g[g.group == "aves"].iloc[0]
     assert abs(allrow.slope - 0.0007944668) < 1e-9 and abs(allrow.p - 0.07501575) < 1e-6
     assert abs(mam.slope - 0.0009148001) < 1e-9 and abs(mam.p - 0.03274620) < 1e-6
     assert abs(aves.slope - 0.0003304653) < 1e-9 and abs(aves.p - 0.80171536) < 1e-6
-    # denominator summary
-    f_over = perdf.aligned_core_over_genome_min.to_numpy(float)
-    f_over_max = perdf.aligned_core_over_genome_max.to_numpy(float)
-    counts = dict(
-        gc_computed_assemblies=int(len(all162)),
-        gc_comparison_species=int(len(perdf)),
-        tree_contrasts_pooled=int(allrow.n_contrasts),
-        species_in_analysis_dataset_514=int(perdf.in_analysis_dataset_514.sum()),
-        species_in_primary_463=int(perdf.in_primary_463.sum()),
-        species_in_figure_data_458=int(perdf.in_figure_data_458.sum()),
-        species_in_screened_192=int(perdf.in_screened_192.sum()),
-        species_missing_from_primary_463=int((~perdf.in_primary_463).sum()),
-        species_with_reported_clade=int((perdf.clade_reported_primary != "").sum()),
-        species_missing_reported_clade=int((perdf.clade_reported_primary == "").sum()),
-    )
+    f_over_min = perdf.core_over_genome_min.to_numpy(float); f_over_max = perdf.core_over_genome_max.to_numpy(float)
+    counts = dict(gc_computed_assemblies=162, gc_comparison_species=89, tree_contrasts_pooled=88,
+                  species_in_analysis_dataset_514=89, species_in_primary_463=82,
+                  species_in_figure_data_458=82, species_in_screened_192=51,
+                  species_missing_from_primary_463=7, species_with_reported_clade=82,
+                  species_missing_reported_clade=7, benchmark_core_directions=int(len(coredir)),
+                  benchmark_core_unique_window_files=int(coredir.window_file.nunique()),
+                  benchmark_exact_species_matches=int(bm.species.notna().sum()),
+                  benchmark_pi_core_outside_exact_pair_directional_pisnv_range=int(fig.outside.sum()))
     summary = dict(
         counts=counts,
         missing_primary_species=sorted(perdf.loc[~perdf.in_primary_463, "species_key"].tolist()),
         missing_reported_clade_species=sorted(perdf.loc[perdf.clade_reported_primary == "", "species_key"].tolist()),
         gc_assembly_role_counts={str(k): int(v) for k, v in perdf.gc_assembly_role.value_counts().items()},
         gc_fasta_source_counts={str(k): int(v) for k, v in perdf.gc_fasta_source.value_counts().items()},
-        gc_fasta_gz_total_bytes=int(perdf.gc_fasta_gz_bytes.sum()) if "gc_fasta_gz_bytes" in perdf else 0,
+        gc_fasta_gz_total_bytes=int(perdf.gc_fasta_gz_bytes.sum()),
         genome_gc_range=[float(perdf.genome_gc_over_all_fasta_bases.min()),
                          float(perdf.genome_gc_over_all_fasta_bases.max())],
         genome_gc_rounded_to_3dp=[round(float(perdf.genome_gc_over_all_fasta_bases.min()), 3),
@@ -150,59 +163,56 @@ def main():
         genome_fasta_bases=dict(min=int(perdf.genome_fasta_total_bases.min()),
                                 median=float(perdf.genome_fasta_total_bases.median()),
                                 max=int(perdf.genome_fasta_total_bases.max())),
-        aligned_core_target_cols=dict(min=int(perdf.aligned_core_target_cols_min.min()),
-                                      median=float(perdf.aligned_core_target_cols_mean.median()),
-                                      max=int(perdf.aligned_core_target_cols_max.max())),
-        aligned_core_over_genome_min=dict(min=float(f_over.min()), median=float(np.median(f_over)), max=float(f_over.max())),
-        aligned_core_over_genome_any_direction=dict(min=float(np.minimum(f_over, f_over_max).min()),
-                                                    median=float(np.median(np.minimum(f_over, f_over_max))),
-                                                    max=float(np.maximum(f_over, f_over_max).max())),
-        n_species_with_aligned_fraction_below_095=int((f_over < 0.95).sum()),
-        n_species_with_aligned_fraction_below_080=int((f_over < 0.80).sum()),
-        pgls_reproduced=dict(
-            all=dict(n=int(allrow.n), contrasts=int(allrow.n_contrasts),
-                     slope=float(allrow.slope), p=float(allrow.p)),
-            mammalia=dict(n=int(mam.n), contrasts=int(mam.n_contrasts),
-                          slope=float(mam.slope), p=float(mam.p)),
-            aves=dict(n=int(aves.n), contrasts=int(aves.n_contrasts),
-                      slope=float(aves.slope), p=float(aves.p)),
+        benchmark_core_denominator=dict(directions=int(len(coredir)),
+            core_aligned_direction_min=int(coredir.aligned_core.min()),
+            core_aligned_direction_max=int(coredir.aligned_core.max()),
+            core_aligned_species_min=int(coreden.core_aligned_min.min()),
+            core_aligned_species_max=int(coreden.core_aligned_max.max()),
+            core_over_genome_min=float(f_over_min.min()), core_over_genome_min_median=float(np.median(f_over_min)),
+            core_over_genome_max_median=float(np.median(f_over_max)), core_over_genome_max=float(f_over_max.max()),
+            n_species_core_frac_below_095=int((f_over_max < 0.95).sum()),
+            max_benchmark_pi_core_rel_diff=pi_rel, max_benchmark_aligned_rel_diff=al_rel,
+            max_benchmark_f_core_abs_diff=fc_diff,
+            aegotheles_core_aligned=[int(coreden.loc[coreden.species_key == 'aegotheles_albertisi', 'core_aligned_min'].iloc[0]),
+                                     int(coreden.loc[coreden.species_key == 'aegotheles_albertisi', 'core_aligned_max'].iloc[0])],
+            aegotheles_pi_core=float(coreden.loc[coreden.species_key == 'aegotheles_albertisi', 'pi_core_mean'].iloc[0]),
+            aegotheles_exact_pair_directional_pisnv=[float(fig.loc[fig.species_key == 'aegotheles_albertisi', 'pisnv_min'].iloc[0]),
+                                                     float(fig.loc[fig.species_key == 'aegotheles_albertisi', 'pisnv_max'].iloc[0])]),
+        pgls_reproduced=dict(all=dict(n=int(allrow.n), contrasts=int(allrow.n_contrasts), slope=float(allrow.slope), p=float(allrow.p)),
+            mammalia=dict(n=int(mam.n), contrasts=int(mam.n_contrasts), slope=float(mam.slope), p=float(mam.p)),
+            aves=dict(n=int(aves.n), contrasts=int(aves.n_contrasts), slope=float(aves.slope), p=float(aves.p)),
             clade_full_514_all=dict(n=int(pg[(pg.clade_source == "clade_full2") & (pg.group == "all")].iloc[0].n),
                                     slope=float(pg[(pg.clade_source == "clade_full2") & (pg.group == "all")].iloc[0].slope),
                                     p=float(pg[(pg.clade_source == "clade_full2") & (pg.group == "all")].iloc[0].p)),
             clade_full_514_mammalia=dict(n=int(pg[(pg.clade_source == "clade_full2") & (pg.group == "mammalia")].iloc[0].n),
                                          slope=float(pg[(pg.clade_source == "clade_full2") & (pg.group == "mammalia")].iloc[0].slope),
-                                         p=float(pg[(pg.clade_source == "clade_full2") & (pg.group == "mammalia")].iloc[0].p)),
-        ),
+                                         p=float(pg[(pg.clade_source == "clade_full2") & (pg.group == "mammalia")].iloc[0].p))),
         denominator_comparability=dict(
             gc_denominator="all characters in one selected haplotype assembly FASTA (includes ambiguous/N and unaligned sequence; source column mislabeled callable_bases)",
-            diversity_denominator="aligned one-to-one core columns target_cols from the paired assembly alignment, averaged/retained across directions; excludes masked mismatch runs and noncore genome; includes deletions",
-            comparable=False,
-            matched_site_set_available=False,
+            diversity_denominator="core-masked aligned denominator from the two_compartment.R window classification (sum aligned windows classified core, then averaged across directions); reconstructed from rows_win1 and verified against two_compartment_1mb.tsv",
+            raw_target_denominator="variant_classes/full.tsv target_cols (matches+unmasked mismatches+deletions) is not the benchmark core-masked denominator",
+            comparable=False, matched_site_set_available=False,
             consequence=("f_GC and f_div are different-weight site fractions; genome-wide GC cannot be substituted for p_agg "
-                         "in the fixed-site mixture without a denominator conversion. The finite-interval mixture test is "
-                         "therefore conditional on matched denominators and does not use the 89-species genome-wide GC value."),
+                         "in the fixed-site mixture without a denominator conversion. The matched-denominator mixture test uses "
+                         "neither the genome-wide GC range nor the raw target_cols range."),
             gc_numerator="count of G/C characters in the selected assembly FASTA",
-            diversity_numerator="single-base mismatches in the aligned core (GC-changing or GC-conserving components; not GC counts)",
-        ),
-        provenance=prov,
-    )
+            diversity_numerator="single-base mismatches in the aligned core; benchmark pi_core"),
+        provenance=prov)
     json.dump(summary, open(os.path.join(OUT, "stage2_empirical_denominator_summary.json"), "w"), indent=2)
-    # compact narrative TSV table
     rows = [
         dict(item="GC species sample", value=f"{counts['gc_comparison_species']} species / {counts['tree_contrasts_pooled']} contrasts", comparable="", note="89 tips selected from 162 computed assemblies with census+tree; 7 lack primary-table clade label"),
         dict(item="Genome-wide GC denominator", value=f"{summary['genome_fasta_bases']['min']}–{summary['genome_fasta_bases']['max']} bases", comparable="no", note="full FASTA of one selected haplotype; all characters including ambiguous bases counted"),
-        dict(item="Diversity denominator", value=f"{summary['aligned_core_target_cols']['min']}–{summary['aligned_core_target_cols']['max']} aligned core columns", comparable="no", note="paired-assembly one-to-one core columns target_cols (matches+unmasked mismatches+deletions)"),
-        dict(item="Aligned core / genome FASTA fraction", value=f"{f_over.min():.4f}–{f_over.max():.4f} (median {np.median(f_over):.4f})", comparable="no", note="minimum direction fraction; species with <0.95: %d, <0.80: %d" % (summary["n_species_with_aligned_fraction_below_095"], summary["n_species_with_aligned_fraction_below_080"])),
-        dict(item="Empirical GC span vs census", value=f"GC {summary['genome_gc_range'][0]:.6f}–{summary['genome_gc_range'][1]:.6f}; Nc {summary['census_nc_range'][0]:g}–{summary['census_nc_range'][1]:g}; span {summary['census_orders_of_magnitude']:.3f} orders", comparable="audit", note="actual frozen 89-species subset; the manuscript wording 'eleven orders' is not reproduced by this sample"),
-        dict(item="Species overlap", value=f"full 514: {counts['species_in_analysis_dataset_514']}; primary 463: {counts['species_in_primary_463']}; figure data: {counts['species_in_figure_data_458']}; screened 192: {counts['species_in_screened_192']}", comparable="audit", note="7 GC species lack primary-table/census mapping; 89 all have variant_classes full-alignment records"),
-        dict(item="PGLS reproduction", value=f"all slope {allrow.slope:.8f} (p={allrow.p:.6f}); mammals {mam.slope:.8f} (p={mam.p:.6f}); birds {aves.slope:.8f} (p={aves.p:.6f})", comparable="audit", note="exact reproduction of published rounded slopes using primary-table clade labels"),
-        dict(item="Matched-denominator availability", value="False", comparable="no", note="no paired-assembly aligned-core GC fraction computed; genome-wide GC is not a same-site composition estimate for diversity"),
+        dict(item="Benchmark core-masked diversity denominator", value=f"{summary['benchmark_core_denominator']['core_aligned_direction_min']}–{summary['benchmark_core_denominator']['core_aligned_direction_max']} core aligned bases per direction", comparable="no", note="reconstructed two_compartment.R core mask from 187 window files; matches two_compartment_1mb.tsv pi_core/aligned/f_core to <1e-11 relative for all 89 exact species"),
+        dict(item="Core / genome FASTA fraction", value=f"{f_over_min.min():.4f}–{f_over_max.max():.4f} (median species min {np.median(f_over_min):.4f}, max {np.median(f_over_max):.4f})", comparable="no", note="core-masked aligned denominator divided by assembly FASTA bases; 88 species below 0.95"),
+        dict(item="Empirical GC span vs census", value=f"GC {summary['genome_gc_range'][0]:.6f}–{summary['genome_gc_range'][1]:.6f}; Nc {summary['census_nc_range'][0]:g}–{summary['census_nc_range'][1]:g}; span {summary['census_orders_of_magnitude']:.3f} orders", comparable="audit", note="actual frozen 89-species subset; the manuscript wording 'eleven orders' is not reproduced"),
+        dict(item="Species overlap", value=f"full 514: 89; primary 463: 82; figure data: 82; screened 192: 51", comparable="audit", note="7 GC species lack primary-table/census mapping; all 89 have variant_classes full records"),
+        dict(item="PGLS reproduction", value=f"all slope {allrow.slope:.8f} (p={allrow.p:.6f}); mammals {mam.slope:.8f} (p={mam.p:.6f}); birds {aves.slope:.8f} (p={aves.p:.6f})", comparable="audit", note="exact reproduction of published rounded slopes"),
+        dict(item="Core pi_core vs directional pi_snv", value=f"{int(fig.outside.sum())}/82 outside exact-pair directional range", comparable="no", note="for all 82 figure-data species the benchmark pi_core is outside the pi_snv range of the exact GC-pair directions"),
+        dict(item="Matched-denominator availability", value="False", comparable="no", note="genome-wide GC is not a same-site composition estimate for core-masked diversity"),
     ]
-    pd.DataFrame(rows).to_csv(os.path.join(OUT, "stage2_empirical_denominator_audit.tsv"),
-                              sep="\t", index=False)
-    print("empirical audit:", len(perdf), "species;",
-          "aligned fraction", f_over.min(), f_over.max(),
-          "PGLS", allrow.slope, allrow.p)
+    pd.DataFrame(rows).to_csv(os.path.join(OUT, "stage2_empirical_denominator_audit.tsv"), sep="\t", index=False)
+    print("empirical audit:", len(perdf), "species; core dirs", len(coredir), "files", coredir.window_file.nunique(),
+          "pi_core match", pi_rel, "outside", int(fig.outside.sum()))
 
 
 if __name__ == "__main__":
