@@ -42,7 +42,6 @@
     "stage6_predictions.tsv": "77ca9e0ed489d8a1fa1bfbd0763c4843ea997bc854745545a7652184e0e2c198",
     "stage6_qualifying_ranges.tsv": "24655bf33533c4222cf89e1db6bd53c434975974f5e8063b6490ca73edd34a42",
     "stage6_range_validation.tsv": "2a77a1a0664437393b4017ced55f64a65b3650e93997ed291d245a06673bbfcf",
-    "stage6_simulation_manifest.json": "1ba1951cb35595672f1f563d08812f19541e8b0ce00f86e07bb5c99ed271ccdc",
     "stage6_static_recovery.tsv": "39b842d9a20d05b6ef917694c57de7da88fb01bde2a4adfc4c507c2de4e46c2a",
     "stage6_static_spots_predictions.tsv": "bfbcd85f2bc49442b8eb798816743d816fb6a71272dc83f12c253d1b7dd30c1d",
     "stage6_static_spots_replicates.tsv": "49ebe151a469f23a08a1733a038091a914c6bd476ab38a396ca4991788041357",
