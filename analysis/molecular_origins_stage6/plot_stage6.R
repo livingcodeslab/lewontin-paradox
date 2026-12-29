@@ -8,7 +8,7 @@ th <- theme_bw(base_size=8)+theme(legend.position="bottom",
   legend.text=element_text(size=7), legend.title=element_blank())
 cols <- c("permanent_g014"="#1b9e77","permanent_g050"="#d95f02","permanent_g178"="#7570b3",
           "sw_g005_lam1"="#e7298a","sw_g0178_lam1"="#66a61e","perturb_g014_lam1"="#e6ab02",
-          "ws_only"="#444444","neutral"="#999999")
+          "ws_only"="#333333","neutral"="#999999")
 labs <- c(permanent_g014="Perm g=.014",permanent_g050="Perm g=.05",
           permanent_g178="Perm g=.178",sw_g005_lam1="Switch g=.05",
           sw_g0178_lam1="Switch g=.178",perturb_g014_lam1="Switch g=.014 (1st order)",
@@ -19,22 +19,22 @@ sel <- c("neutral","ws_only","permanent_g014","permanent_g050","permanent_g178",
 d <- p %>% filter(scenario %in% sel) %>% mutate(scenario=factor(scenario,levels=sel))
 cap <- 0.01643
 lty <- c("solid","dashed","dotted","dotdash","longdash","twodash","solid","dashed")
-g1 <- ggplot(d,aes(Nc,pi_total,colour=scenario,linetype=scenario))+
+g1 <- ggplot(d,aes(Nc,pi_total,colour=scenario))+
   geom_hline(yintercept=cap,colour="red",linetype="dotted")+
   geom_line(linewidth=.5)+scale_x_log10()+scale_y_log10(breaks=c(1e-5,1e-4,1e-3,1e-2,.01643,.1,.5))+
-  scale_colour_manual(values=cols,labels=labs,name="Scenario")+scale_linetype_manual(values=lty,labels=labs,name="Scenario")+
+  scale_colour_manual(values=cols,labels=labs,name="Scenario")+
   labs(x="Census size Nc",y=expression(pi[total]),title="A  Diversity across census size")+
   th
-g2 <- ggplot(d %>% filter(Nc>=1e8),aes(Nc,pi_total,colour=scenario,linetype=scenario))+
+g2 <- ggplot(d %>% filter(Nc>=1e8),aes(Nc,pi_total,colour=scenario))+
   geom_hline(yintercept=cap,colour="red",linetype="dotted")+
   geom_line(linewidth=.6)+scale_x_log10()+scale_y_log10()+
-  scale_colour_manual(values=cols,labels=labs,name="Scenario")+scale_linetype_manual(values=lty,labels=labs,name="Scenario")+
+  scale_colour_manual(values=cols,labels=labs,name="Scenario")+
   labs(x="Census size Nc",y=expression(pi[total]),title="B  High-census five-decade zoom")+
   th
-g3 <- ggplot(d,aes(Nc,beta_pi_total,colour=scenario,linetype=scenario))+
+g3 <- ggplot(d,aes(Nc,beta_pi_total,colour=scenario))+
   geom_hline(yintercept=c(0,0.1),colour="red",linetype="dotted")+
   geom_line(linewidth=.5)+scale_x_log10()+
-  scale_colour_manual(values=cols,labels=labs,name="Scenario")+scale_linetype_manual(values=lty,labels=labs,name="Scenario")+
+  scale_colour_manual(values=cols,labels=labs,name="Scenario")+
   coord_cartesian(ylim=c(-.15,.75))+
   labs(x="Census size Nc",y="Elasticity β = d log π / d log Nc",title="C  Local elasticity")+
   th

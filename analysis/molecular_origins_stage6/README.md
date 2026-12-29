@@ -18,30 +18,11 @@ Key results:
   at `.5/1/2 λ_max` uses first-order transient perturbation with explicit
   systematic caveat (direct `10 λ_max` validation max relative diff 4.98%,
   exact reduced nonlinearity ≤2.67e-4 at `2 λ_max`).
-- Exact M=4 joint chain validation `max|z|=2.22`; symbolic `LQ` residual 0;
-  continuous-time flip probability `(1−e^{−2λ})/2`; independent mpmath
-  flux-balance check gives `0.220851049590` at `g=.178, 1000 λ_max` and no
-  NaN through `10^6 λ_max` (`0.49376865`, fast limit `.50109423`).
-- No scenario supports simultaneous level+elasticity throughout
-  `Nc=1e8–1e13` at central or simultaneous-inner bands; outer overlap remains
-  possible for permanent rows, `perturb_g014_lam05/lam1`, `sw_g005_lam05`,
-  `sw_g0178_lam05`; other rows excluded over the five-decade range.
-  `perturb_g014_lam1` endpoint is unresolved after adding combined bootstrap
-  SE + linearization `1.131e-6` + rescaling `9.949e-7` margins (margin below
-  cap `1.735e-6`), fixing the prior uncontrolled exclusion.
-- Range-procedure validation uses the actual dense contiguous-range statistic
-  (400 injections): dense T coverage .9575, beta .97, inner false-positive 0,
-  outer containment .9875, noiseless false-negative derivative signs 0,
-  interpolation margins included; central longest contiguous span RMSE
-  4.733 dex (raw pointwise fragmentation), not the old first-to-last 0.350.
-- Component elasticities `β_H`,`β_Q` are included in `stage6_predictions.tsv`
-  and figure 3; identity residual `1.7e-11`.  Direct `lam_sim` values are
-  per-`Nc` correct, JSON preserves positive tiny `λ_max`, figures use
-  non-overlapping titles and a shared legend, and range bars show contiguous
-  inner/central/outer bounds.
-- Effective low-32-bit GSL stream audit: 57,568 unique Stage 6 keys (45,568
-  job + 12,000 validation), zero overlap with 273,497 reserved Stage 5 keys
-  and zero duplicates (`stage6_stream_audit.json`).
+- Exact M=4 joint chain validation `max|z|=2.216` with corrected continuous-time flip probability `(1−e^{−2λ})/2`; symbolic `LQ` residual 0. Fast quadrature: small-ε split for ε≤1 and 50-digit mpmath t-transform for ε>1; `g=.178` at 1000 λ_max gives `0.220851022079` matching independent mpmath, at `10^6 λ_max` gives `0.50104771` approaching `0.50109423` with no NaN; `10 λ_max` g=.05/.178 match independent mpmath to `<2e-6`.
+- Elasticities corrected to log-log units (`/ln 10`; power-law test returns 0.05); component `β_H`,`β_Q` bands and figure panel with identity residual `1.23e-11`.  Universal rescaling margin is `8.333e-5` (=1.05× analytic neutral discrete-WF max bias 7.936e-5); perturb linearization margins 2.827e-7/1.131e-6/4.514e-6 included.  `perturb_g014_lam1` endpoint unresolved with margin below cap 8.263e-4; `perturb_g014_lam2` also unresolved; endpoint excluded only for neutral, W/S-only, `sw_g0014_lam10`, `sw_g005_lam2`, `sw_g0178_lam2`.
+- No scenario supports simultaneous level+elasticity throughout `Nc=1e8–1e13` at central or inner bands; outer overlap possible for permanent rows, `perturb_g014_lam05/lam1`, `sw_g005_lam05/1`, `sw_g0178_lam05/1`; excluded over five decades for neutral, W/S-only, `sw_g0014_lam10`, `sw_g005_lam2`, `sw_g0178_lam2`, `perturb_g014_lam2`.
+- Prediction-grid joint range calibration (802 points including exact 10^8): static and both dense switching references joint dense coverage 1.000, inner false positives 0, outer containment 1.000; noiseless β min 1.45e-8 with 0 false-sign reversals; interpolation margins combined max T 6.83%, β 0.743; true span 5.29875 dex/473 points; actual contiguous central span bias −4.705/RMSE 4.709 dex (8.27 ranges), replacing wrong first-to-last 0.350.
+- Effective low-32-bit GSL stream audit: Stage5 reserved 274,521 keys including convergence 7003/8003; Stage6 82,688 job + 12,000 validation = 94,688 unique keys; zero overlaps/duplicates; digest in `stage6_stream_audit.json`.  Direct `lam_sim` per Nc correct; metrics JSON full precision preserves positive `λ_max`; figures show shared legend, non-overlapping titles and contiguous range bounds.
 - Cancellation controls: event-wise reverse-complement averaging = W/S-only
   exactly; permanent opposite-sign mixture = static `Q(g)`; temporal
   switching differs from both.

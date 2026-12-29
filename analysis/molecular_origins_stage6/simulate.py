@@ -70,7 +70,7 @@ def stage5_reserved_seed_keys():
             add(splitmix64(1701 + 1000003 * (1000*i + j + 1)), 512)
     for idx in range(5):
         add(splitmix64(9000 + idx), 4000)
-    for v in (7001,7002,8001,8002,9001,9002):
+    for v in (7001,7002,7003,8001,8002,8003,9001,9002):
         add(splitmix64(v), 512)
     return keys
 
@@ -215,7 +215,7 @@ def main():
     args=ap.parse_args()
     Ncs=[float(x) for x in np.logspace(4,13,args.n_grid)]
     binp=ensure_bin()
-    reserved=stage5_reserved_seed_keys() if args.part in ("all","direct","transient","spots") else set()
+    reserved=stage5_reserved_seed_keys() if args.part in ("all","direct","transient","spots","dense") else set()
     if args.part in ("all","direct"):
         jobs=[]; idx=0
         for name,g,lam,mode,R0 in switching_scenarios():
@@ -234,6 +234,26 @@ def main():
             jobs.append((binp,Nc,"transient_g014",0.014,args.replicates or 128,seed,args.threads))
         jobs=allocate_disjoint_jobs(jobs,reserved,transient=True)
         run_batch(jobs,"stage6_transient_g014",transient=True,workers=args.workers,threads=args.threads)
+    if args.part in ("all","dense"):
+        Ndense=[float(x) for x in np.logspace(4,13,145)]
+        dense_sc = [("sw_g005_lam1",0.05,float(m.lambda_max(0.05)),"switch",args.replicates or 128),
+                    ("sw_g0178_lam1",0.178,float(m.lambda_max(0.178)),"switch",args.replicates or 128)]
+        used=set(reserved)
+        # include already-generated Stage 6 scans in the low-32-bit reserved set
+        for path in [OUT/"stage6_direct_predictions.tsv",OUT/"stage6_transient_g014_predictions.tsv",
+                     OUT/"stage6_static_spots_predictions.tsv"]:
+            if path.exists():
+                d=pd.read_csv(path,sep="\t")
+                for _,r in d.iterrows():
+                    used.update(job_seed_keys(int(r["seed"]),int(r["replicates"])))
+        jobs=[]; idx=0
+        for name,g,lam,mode,R0 in dense_sc:
+            for Nc in Ndense:
+                idx+=1
+                seed=splitmix64(660000 + 1000003*idx + 173)
+                jobs.append((binp,Nc,name,g,lam,mode,R0,seed,args.threads,None))
+        jobs=allocate_disjoint_jobs(jobs,used)
+        run_batch(jobs,"stage6_dense_switching",workers=args.workers,threads=args.threads)
     if args.part in ("all","spots"):
         # spot static validation against Stage5 R256 at selected Nc
         Ns=[1e4,1e6,1e8,1e10,1e13]; jobs=[]

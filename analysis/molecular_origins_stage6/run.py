@@ -14,9 +14,10 @@ S5 = OUT.parent / "molecular_origins_stage5"
 NCS = np.logspace(4, 13, 37)
 LOGN = np.log(NCS); LOG10 = np.log10(NCS); DLN = float(LOGN[1]-LOGN[0])
 TARGET = float(m.TARGET_LEVEL); BETA_HI = 0.1
-Z_SIM = float(1.10 * norm.ppf(1.0 - 0.025/(2.0*len(NCS))))
-XD_DENSE = np.linspace(4.0, 13.0, 801)     # prediction range interpolation grid
-XD_VAL = np.linspace(4.0, 13.0, 145)       # calibration validation grid
+LN10 = math.log(10.0)
+Z_SIM = float(1.25 * norm.ppf(1.0 - 0.025/(2.0*len(NCS))))  # conservative; validated for joint dense coverage
+XD_DENSE = np.unique(np.concatenate([np.linspace(4.0, 13.0, 801), [8.0, 13.0]]))
+XD_VAL = np.linspace(4.0, 13.0, 145)
 
 
 def log_beta_old(vals):
@@ -46,7 +47,7 @@ def spline_eval(Tmat, xd):
     sp = CubicSpline(LOG10, arr.T, axis=0)
     val = sp(xd).T
     slope = sp.derivative()(xd).T
-    beta = slope / np.maximum(val, 1e-300)
+    beta = slope / (np.maximum(val, 1e-300) * LN10)
     if np.asarray(Tmat).ndim == 1:
         return val[0], beta[0]
     return val, beta
@@ -96,18 +97,28 @@ def slow_total(g):
 
 
 def compute_rescaling_systematic():
-    """Stage 5 deterministic level-only rescaling shift mapped to total diversity.
+    """Analytic neutral discrete-WF rescaling bias over the census grid.
 
-    Stage 5 continuous vs rescaled deterministic gamma roots differ by
-    1.0273775942967744e-6. Convert this gamma shift to a total-diversity
-    absolute margin using |dT_slow/dg| at g=0.014. This conservative margin is
-    added to simultaneous level bounds for all scenarios.
+    The rescaled simulator has M_sim smaller than M_actual and mu_sim scaled
+    so M_sim*mu_sim=M_actual*mu.  For neutral symmetric four-allele WF the exact
+    discrete stationary heterozygosity is
+      H=(1-1/M)*3/4*(1-f^2)/(1-(1-1/M)*f^2), f=1-4 mu_sim/3,
+    while the diffusion law uses the Stage2 neutral baseline.  The maximum
+    absolute difference over Nc=1e4..1e13 is ~7.94e-5, far larger than the
+    gamma-root rescaling shift.  We add the maximum with 5% safety to all
+    simultaneous level bounds as a conservative universal rescaling margin.
     """
-    dg = 1e-5
-    dTdg = abs((slow_total(0.014+dg)-slow_total(0.014-dg))/(2*dg))
-    return float(dTdg * 1.0273775942967744e-6), float(dTdg)
-
-
+    ncs=np.logspace(4,13,601); diffs=[]
+    for Nc in ncs:
+        M_actual=0.2*float(Nc)
+        M_sim=max(1000,int(math.ceil(M_actual*2.0*m.U*m.DELTA/0.03)))
+        mu_sim=M_actual*m.MU/M_sim
+        f=1.0-4.0*mu_sim/3.0
+        H=(1.0-1.0/M_sim)*0.75*(1.0-f*f)/(1.0-(1.0-1.0/M_sim)*f*f)
+        Hdiff=m.s5.s4.stage2_baseline('neutral',float(Nc))[0]['pi_total']
+        diffs.append(abs(H-Hdiff))
+    mx=float(max(diffs))
+    return float(1.05*mx), mx
 def linearization_abs_error(g, fac):
     """Exact reduced M->infinity absolute deviation from first-order lambda approximation."""
     lm = float(m.lambda_max(g)); slow = slow_total(g)
@@ -121,39 +132,68 @@ def linearization_abs_error(g, fac):
 
 _def_cache = {}
 def known_curve_data():
-    """Known Stage 5 reduced gamma=.014 curve, dense truth, and interpolation margins."""
+    """Known curves for interpolation margins and range calibration.
+
+    Static reference: Stage 5 exact reduced p=1 gamma=.014 curve.
+    Switching references: dense 145-point full-WF simulations of sw_g005_lam1
+    and sw_g0178_lam1 (both on the 37-point grid subset).  Margins are the
+    intervalwise maximum over all three references (plus 10% safety).
+    """
     if _def_cache: return _def_cache
-    g = 0.014
-    def Tex(x): return m.s5.class_H_exact(float(x))+m.s5.q_s_exact_1d(0.2*float(x), g)
-    Tgrid = np.array([Tex(x) for x in NCS])
+    g=0.014
+    def Tex(x): return m.s5.class_H_exact(float(x))+m.s5.q_s_exact_1d(0.2*float(x),g)
+    Tgrid=np.array([Tex(x) for x in NCS])
+    xd=XD_DENSE
+    Tdense=np.array([Tex(10.0**float(xx)) for xx in xd])
+    sp_true=CubicSpline(xd,Tdense)
+    bdense=sp_true.derivative()(xd)/(Tdense*LN10)
+    sp37=CubicSpline(LOG10,Tgrid)
+    Tinterp=sp37(xd); binterp=sp37.derivative()(xd)/(Tinterp*LN10)
+    relT=np.abs(Tinterp-Tdense)/Tdense; errB=np.abs(binterp-bdense)
+    kk=np.clip(np.floor((xd-4.0)/0.25).astype(int),0,35)
+    maxTrel=np.array([float(relT[kk==k].max()) if np.any(kk==k) else 0.0 for k in range(36)])
+    maxB=np.array([float(errB[kk==k].max()) if np.any(kk==k) else 0.0 for k in range(36)])
+    # true beta at grid for noiseless false-sign diagnostic
     def beta_exact(x):
-        h = 1e-4
-        vp = [math.log(Tex(x*math.exp(o*h))) for o in (-2,-1,1,2)]
+        h=1e-4
+        vp=[math.log(Tex(x*math.exp(o*h))) for o in (-2,-1,1,2)]
         return float((vp[0]-8*vp[1]+8*vp[2]-vp[3])/(12*h))
-    xd = XD_VAL
-    Tdense = np.array([Tex(10.0**xx) for xx in xd])
-    bdense = np.array([beta_exact(10.0**xx) for xx in xd])
-    sp = CubicSpline(LOG10, Tgrid)
-    Tinterp = sp(xd); binterp = sp.derivative()(xd)/np.maximum(Tinterp, 1e-300)
-    relT = np.abs(Tinterp-Tdense)/Tdense
-    errB = np.abs(binterp-bdense)
-    kk = np.clip(np.floor((xd-4.0)/0.25).astype(int), 0, 35)
-    maxTrel = np.array([float(relT[kk==k].max()) if np.any(kk==k) else 0.0 for k in range(36)])
-    maxB = np.array([float(errB[kk==k].max()) if np.any(kk==k) else 0.0 for k in range(36)])
-    # small safety factor 1.10 on interpolation margins
-    maxTrel *= 1.10; maxB *= 1.10
-    bp_grid = sp.derivative()(LOG10)/np.maximum(Tgrid, 1e-300)
-    btrue_grid = np.array([beta_exact(x) for x in NCS])
-    true_mask = (Tdense<=TARGET) & (bdense>=-1e-12) & (bdense<=BETA_HI)
-    tranges, tspanlong, tend = summarize_ranges(xd, true_mask)
-    _def_cache.update(dict(Tgrid=Tgrid, Tdense=Tdense, bdense=bdense, xd=xd,
-        maxTrel=maxTrel, maxB=maxB, Tgrid_rel_err=float(relT.max()), Bgrid_abs_err=float(errB.max()),
-        binterp_dense=binterp, bp_grid=bp_grid, btrue_grid=btrue_grid,
-        true_mask=true_mask, true_ranges=tranges, true_longest_span=tspanlong,
-        true_extends_high=tend, true_n_points=int(true_mask.sum())))
+    btrue_grid=np.array([beta_exact(float(x)) for x in NCS])
+    switching_diag={}
+    dense=pd.read_csv(OUT/"stage6_dense_switching_predictions.tsv",sep="\t")
+    for sc in ["sw_g005_lam1","sw_g0178_lam1"]:
+        d=dense[dense.scenario==sc].sort_values("Nc")
+        xdsw=np.log10(d.Nc.to_numpy(float)); Tsw=d.mean_total.to_numpy(float)
+        assert len(xdsw)==145
+        idx=np.arange(0,145,4); Tswgrid=Tsw[idx]
+        assert np.allclose(10.0**xdsw[idx],NCS,rtol=1e-9)
+        sp_sw37=CubicSpline(LOG10,Tswgrid)
+        sp_sw_dense=CubicSpline(xdsw,Tsw)
+        Ti=sp_sw37(xdsw); bi=sp_sw37.derivative()(xdsw)/(Ti*LN10)
+        bden=sp_sw_dense.derivative()(xdsw)/(Tsw*LN10)
+        rT=np.abs(Ti-Tsw)/Tsw; eB=np.abs(bi-bden)
+        ks=np.clip(np.floor((xdsw-4.0)/0.25).astype(int),0,35)
+        for k in range(36):
+            maskk=ks==k
+            if np.any(maskk):
+                maxTrel[k]=max(maxTrel[k],float(rT[maskk].max()))
+                maxB[k]=max(maxB[k],float(eB[maskk].max()))
+        switching_diag[sc]=dict(interp_T_max_rel=float(rT.max()),interp_beta_max_abs=float(eB.max()),
+                               grid_T=Tswgrid,grid_xd=xdsw[idx],dense_xd=xdsw,dense_T=Tsw,dense_beta=bden,
+                               grid_index=idx)
+    maxTrel*=1.10; maxB*=1.10
+    combined_Tmax=float(maxTrel.max()); combined_Bmax=float(maxB.max())
+    bp_grid=sp37.derivative()(LOG10)/(Tgrid*LN10)
+    true_mask=(Tdense<=TARGET)&(bdense>=-1e-12)&(bdense<=BETA_HI)
+    tranges,tspanlong,tend=summarize_ranges(xd,true_mask)
+    _def_cache.update(dict(Tgrid=Tgrid,Tdense=Tdense,bdense=bdense,xd=xd,
+        maxTrel=maxTrel,maxB=maxB,Tgrid_rel_err=combined_Tmax,Bgrid_abs_err=combined_Bmax,
+        static_T_rel_error=float(relT.max()),static_beta_abs_error=float(errB.max()),
+        binterp_dense=binterp,bp_grid=bp_grid,btrue_grid=btrue_grid,
+        true_mask=true_mask,true_ranges=tranges,true_longest_span=tspanlong,
+        true_extends_high=tend,true_n_points=int(true_mask.sum()),
+        switching_diag=switching_diag))
     return _def_cache
-
-
 def interp_margins(xd):
     kd = known_curve_data()
     k = np.clip(np.floor((np.asarray(xd)-4.0)/0.25).astype(int), 0, 35)
@@ -281,15 +321,15 @@ def build_predictions():
         ep_excluded=bool(ep_lo>TARGET or ep_blo>BETA_HI or ep_bhi<0)
         ep_status="supported" if ep_supported else ("excluded" if ep_excluded else "unresolved")
         ep_boot=(Tbd[:,-1]<=TARGET-sys_level)&(bbd[:,-1]>=-1e-12)&(bbd[:,-1]<=BETA_HI)
-        # grid simultaneous bands at grid points (use dense spline SD)
-        Tsim_lo_g=T-Z_SIM*seT-T*mTrel[np.searchsorted(XD_DENSE,LOG10).clip(0,len(XD_DENSE)-1)] if False else T-Z_SIM*seT-sys_level
-        Tsim_hi_g=T+Z_SIM*seT+sys_level
-        # evaluate dense bands at each grid LOG10 by nearest dense index
-        ng=np.abs(LOG10[:,None]-XD_DENSE[None,:]).argmin(axis=1)
-        Tlo_g=Td[ng]-Z_SIM*sdT[ng]-Td[ng]*mTrel[ng]-sys_level
-        Thi_g=Td[ng]+Z_SIM*sdT[ng]+Td[ng]*mTrel[ng]+sys_level
-        blo_g=bd[ng]-Z_SIM*sdb[ng]-mBabs[ng]
-        bhi_g=bd[ng]+Z_SIM*sdb[ng]+mBabs[ng]
+        # simultaneous bands evaluated directly at the 37 grid points (no nearest-index shortcut)
+        Tg_g,bg_g=spline_eval(T,LOG10); Tbg_g,bbg_g=spline_eval(Tb,LOG10)
+        sdT_g=Tbg_g.std(axis=0,ddof=1); sdb_g=bbg_g.std(axis=0,ddof=1)
+        mTrel_g,mBg=interp_margins(LOG10)
+        Tlo_g=Tg_g-Z_SIM*sdT_g-Tg_g*mTrel_g-sys_level
+        Thi_g=Tg_g+Z_SIM*sdT_g+Tg_g*mTrel_g+sys_level
+        blo_g=bg_g-Z_SIM*sdb_g-mBg
+        bhi_g=bg_g+Z_SIM*sdb_g+mBg
+        central_g,inner_g,outer_g=coarse_mask_from_arrays(Tg_g,bg_g,Tlo_g,Thi_g,blo_g,bhi_g)
         T_lo_g=np.minimum(np.percentile(Tb,2.5,axis=0),T)
         T_hi_g=np.maximum(np.percentile(Tb,97.5,axis=0),T)
         meta2=dict(meta); meta2.update(dict(lam_sim_scalar=meta.get("lam_sim",np.nan)))
@@ -332,8 +372,8 @@ def build_predictions():
                 beta_pi_H=float(betaH[i]),beta_pi_H_lo=float(bloH[i]),beta_pi_H_hi=float(bhiH[i]),
                 beta_pi_Q=float(betaQ[i]),beta_pi_Q_lo=float(bloQ[i]),beta_pi_Q_hi=float(bhiQ[i]),
                 level_systematic=float(sys_level),
-                central_qualifies=bool(central_d[ng[i]]),
-                inner_qualifies=bool(inner_d[ng[i]]),outer_possible=bool(outer_d[ng[i]])))
+                central_qualifies=bool(central_g[i]),
+                inner_qualifies=bool(inner_g[i]),outer_possible=bool(outer_g[i])))
     pdf=pd.DataFrame(rows).sort_values("scenario")
     prdf=pd.DataFrame(rngrows).sort_values(["scenario","Nc"])
     pdf.to_csv(OUT/"stage6_qualifying_ranges.tsv",sep="\t",index=False,float_format="%.12g")
@@ -435,75 +475,109 @@ def static_recovery():
     return df
 
 
-def range_validation(pdf,prdf,rescale_sys):
-    """Calibrate the full contiguous-range procedure on the known reduced gamma=.014 curve."""
-    kd=known_curve_data(); xv=kd["xd"]; Ttrue=kd["Tdense"]; btrue=kd["bdense"]
-    true_mask=kd["true_mask"]; true_span=kd["true_longest_span"]; true_ranges=kd["true_ranges"]
-    # noiseless grid reconstruction check
-    bgrid=kd["bp_grid"]; btrue_grid=kd["btrue_grid"]
-    false_neg=int(np.sum((bgrid<0.0) & (btrue_grid>=0.0)))
-    # committed relative deviations from Stage 5 gamma_0140 R256
-    ncs_chk,rawmap=load_raw_matrix(S5/"stage5_range_validation_replicates.tsv","gamma_0140",("mean_total",))
-    assert np.allclose(ncs_chk,NCS,rtol=1e-9)
-    arr=rawmap["mean_total"]; dev=arr/arr.mean(axis=1,keepdims=True)-1.0; Rdev=dev.shape[1]
-    E=400; R=128; B=64; z=Z_SIM; rng=np.random.default_rng(2026)
-    cov_T=[]; cov_b=[]; inner_sub=[]; outer_sup=[]; central_eq=[]; fp_inner=[]; fn_outer=[]
-    cspan_err=[]; inner_end_cov=[]; outer_end_cov=[]; cen_nranges=[]
-    mTrel,mBabs=interp_margins(xv)
+def _coverage_trial(truth_x, Ttrue, btrue, Tgrid37, dev, Rdev, E, B, rescale_sys, seed, z):
+    """Noise-injection calibration of the actual dense cubic-spline range procedure."""
+    rng=np.random.default_rng(seed)
+    mTrel,mBabs=interp_margins(truth_x)
+    true_mask=(Ttrue<=TARGET)&(btrue>=-1e-12)&(btrue<=BETA_HI)
+    true_span,true_ranges=longest_contiguous_span(truth_x,true_mask)
+    covT=[]; covB=[]; covJ=[]; inner_sub=[]; outer_sup=[]; central_eq=[]
+    fp_inner=[]; tp_outer=[]; cspan_err=[]; cn_ranges=[]; inner_end=[]; outer_end=[]
     for e in range(E):
-        idx=rng.integers(0,Rdev,size=R)
-        Tg=kd["Tgrid"]
-        syn=Tg[:,None]*(1.0+dev[:,idx])
+        idx=rng.integers(0,Rdev,size=Rdev)
+        # synthetic raw at 37 grid points (R=number of replicates)
+        # dev has shape (37,Rdev); resample Rdev columns
+        syn=Tgrid37[:,None]*(1.0+dev[:,idx])
         T=syn.mean(axis=1)
-        Tb=boot_curve(syn,B,50000+e)
-        Td,bd=spline_eval(T,xv); Tbd,bbd=spline_eval(Tb,xv)
+        Tb=boot_curve(syn,B,seed*1000+e)
+        Td,bd=spline_eval(T,truth_x); Tbd,bbd=spline_eval(Tb,truth_x)
         sdT=Tbd.std(axis=0,ddof=1); sdb=bbd.std(axis=0,ddof=1)
         Tlo=Td-z*sdT-Td*mTrel-rescale_sys; Thi=Td+z*sdT+Td*mTrel+rescale_sys
         blo=bd-z*sdb-mBabs; bhi=bd+z*sdb+mBabs
         central,inner,outer=coarse_mask_from_arrays(Td,bd,Tlo,Thi,blo,bhi)
-        cov_T.append(bool(np.all((Tlo<=Ttrue)&(Ttrue<=Thi))))
-        cov_b.append(bool(np.all((blo<=btrue)&(btrue<=bhi))))
+        covT.append(bool(np.all((Tlo<=Ttrue+1e-15)&(Ttrue<=Thi+1e-15))))
+        covB.append(bool(np.all((blo<=btrue+1e-15)&(btrue<=bhi+1e-15))))
+        covJ.append(bool(np.all((Tlo<=Ttrue+1e-15)&(Ttrue<=Thi+1e-15)
+                                &(blo<=btrue+1e-15)&(btrue<=bhi+1e-15))))
         inner_sub.append(bool(np.all(~inner | true_mask)))
         outer_sup.append(bool(np.all(~true_mask | outer)))
         central_eq.append(bool(np.all(central==true_mask)))
-        fp_inner.append(int(np.sum(inner & ~true_mask))); fn_outer.append(int(np.sum(outer & true_mask)))
-        cspan,cranges=longest_contiguous_span(xv,central)
-        cspan_err.append(cspan-true_span); cen_nranges.append(len(cranges))
-        _,iranges=longest_contiguous_span(xv,inner); _,orranges=longest_contiguous_span(xv,outer)
-        inner_end_cov.append(any(r["end_log10Nc"]>=true_ranges[-1]["end_log10Nc"]-1e-12 for r in iranges) if true_ranges else True)
-        outer_end_cov.append(any(r["end_log10Nc"]>=true_ranges[-1]["end_log10Nc"]-1e-12 for r in orranges) if true_ranges else True)
+        fp_inner.append(int(np.sum(inner & ~true_mask)))
+        tp_outer.append(int(np.sum(outer & true_mask)))
+        cspan,cranges=longest_contiguous_span(truth_x,central)
+        cspan_err.append(cspan-true_span); cn_ranges.append(len(cranges))
+        _,iranges=longest_contiguous_span(truth_x,inner); _,orranges=longest_contiguous_span(truth_x,outer)
+        inner_end.append(any(r["end_log10Nc"]>=true_ranges[-1]["end_log10Nc"]-1e-12 for r in iranges) if true_ranges else True)
+        outer_end.append(any(r["end_log10Nc"]>=true_ranges[-1]["end_log10Nc"]-1e-12 for r in orranges) if true_ranges else True)
+    return dict(
+        true_n_points=int(true_mask.sum()),true_n_ranges=len(true_ranges),true_span=float(true_span),
+        covT=float(np.mean(covT)),covB=float(np.mean(covB)),covJ=float(np.mean(covJ)),
+        inner_no_fp=float(np.mean(inner_sub)),outer_contains=float(np.mean(outer_sup)),
+        central_match=float(np.mean(central_eq)),mean_inner_fp=float(np.mean(fp_inner)),
+        mean_true_in_outer=float(np.mean(tp_outer)),
+        cspan_bias=float(np.mean(cspan_err)),cspan_rmse=float(np.sqrt(np.mean(np.array(cspan_err)**2))),
+        mean_cranges=float(np.mean(cn_ranges)),inner_end=float(np.mean(inner_end)),
+        outer_end=float(np.mean(outer_end)))
+
+
+def range_validation(pdf,prdf,rescale_sys):
+    """Joint dense-grid calibration for static and switching curves."""
+    kd=known_curve_data(); xv=kd["xd"]; Ttrue=kd["Tdense"]; btrue=kd["bdense"]
+    false_neg=int(np.sum((kd["bp_grid"]<0.0)&(kd["btrue_grid"]>=0.0)))
+    # static known curve calibration
+    ncs_chk,rawmap=load_raw_matrix(S5/"stage5_range_validation_replicates.tsv","gamma_0140",("mean_total",))
+    assert np.allclose(ncs_chk,NCS,rtol=1e-9)
+    arr=rawmap["mean_total"]; dev=arr/arr.mean(axis=1,keepdims=True)-1.0
+    st=_coverage_trial(xv,Ttrue,btrue,kd["Tgrid"],dev,dev.shape[1],300,64,rescale_sys,2026,Z_SIM)
     vals=[
-      dict(diagnostic="true_dense_qualifying_points",value=int(true_mask.sum()),note=f"dense grid {len(xv)} points log10 step {xv[1]-xv[0]:.4f}"),
-      dict(diagnostic="true_longest_contiguous_span_dex",value=float(true_span),note=f"{len(true_ranges)} contiguous true range(s)"),
-      dict(diagnostic="noiseless_grid_beta_min",value=float(np.min(bgrid)),note="CubicSpline derivative on exact 37-point reduced curve; no false negative sign"),
-      dict(diagnostic="noiseless_grid_beta_false_negative_count",value=int(false_neg),note="grid CubicSpline derivative negative where continuous beta positive"),
-      dict(diagnostic="interpolation_T_max_rel_error",value=float(kd["Tgrid_rel_err"]),note="CubicSpline through 37 exact grid points vs dense true curve"),
-      dict(diagnostic="interpolation_beta_max_abs_error",value=float(kd["Bgrid_abs_err"]),note="CubicSpline derivative vs dense true central-difference derivative; per-interval margins used in bands"),
-      dict(diagnostic="simultaneous_T_dense_coverage_all",value=float(np.mean(cov_T)),note=f"395 Bonferroni z={z:.4f} plus interpolation/rescaling systematic margins; E={E}"),
-      dict(diagnostic="simultaneous_beta_dense_coverage_all",value=float(np.mean(cov_b)),note="CubicSpline bootstrap SD simultaneous band plus per-interval interpolation margin; all dense points"),
-      dict(diagnostic="inner_no_false_positive_fraction",value=float(np.mean(inner_sub)),note="conservative inner simultaneous band subset of true dense qualifying set"),
-      dict(diagnostic="outer_contains_true_fraction",value=float(np.mean(outer_sup)),note="true dense qualifying set contained in outer possible band"),
-      dict(diagnostic="central_exact_mask_match_fraction",value=float(np.mean(central_eq)),note="raw pointwise central classification equals true dense mask"),
-      dict(diagnostic="mean_inner_false_positives_dense",value=float(np.mean(fp_inner)),note="dense point count"),
-      dict(diagnostic="mean_true_points_contained_outer_dense",value=float(np.mean(fn_outer)),note="dense point count"),
-      dict(diagnostic="central_longest_span_bias_dex",value=float(np.mean(cspan_err)),note="longest contiguous central range minus true longest contiguous span"),
-      dict(diagnostic="central_longest_span_rmse_dex",value=float(np.sqrt(np.mean(np.array(cspan_err)**2))),note="actual contiguous-range estimator; central pointwise noise fragments ranges"),
-      dict(diagnostic="central_mean_n_ranges",value=float(np.mean(cen_nranges)),note="number of contiguous central ranges"),
-      dict(diagnostic="inner_endpoint_supported_fraction",value=float(np.mean(inner_end_cov)),note="inner range reaches true high-census endpoint"),
-      dict(diagnostic="outer_endpoint_possible_fraction",value=float(np.mean(outer_end_cov)),note="outer range reaches true high-census endpoint"),
+      dict(diagnostic="true_dense_qualifying_points",value=st["true_n_points"],note=f"prediction grid {len(xv)} points log10 step ~0.01125"),
+      dict(diagnostic="true_longest_contiguous_span_dex",value=st["true_span"],note=f"{st['true_n_ranges']} contiguous true range(s)"),
+      dict(diagnostic="noiseless_grid_beta_min",value=float(np.min(kd["bp_grid"])),note="CubicSpline derivative on exact 37-point reduced curve; corrected units /ln10; no false negative sign"),
+      dict(diagnostic="noiseless_grid_beta_false_negative_count",value=false_neg,note="grid CubicSpline derivative negative where continuous beta positive"),
+      dict(diagnostic="interpolation_T_max_rel_error",value=float(kd["Tgrid_rel_err"]),note="intervalwise max over static reduced and two dense switching curves after 10% safety"),
+      dict(diagnostic="interpolation_beta_max_abs_error",value=float(kd["Bgrid_abs_err"]),note="corrected units; intervalwise max over static and switching dense curves after 10% safety"),
+      dict(diagnostic="simultaneous_T_dense_coverage_all",value=st["covT"],note=f"prediction-grid dense points; z={Z_SIM:.4f} includes interpolation/rescaling margins; E=300"),
+      dict(diagnostic="simultaneous_beta_dense_coverage_all",value=st["covB"],note="marginal beta coverage"),
+      dict(diagnostic="simultaneous_joint_dense_coverage_all",value=st["covJ"],note="JOINT T and beta coverage over all prediction-grid dense points; calibration target >=.95"),
+      dict(diagnostic="inner_no_false_positive_fraction",value=st["inner_no_fp"],note="conservative inner subset of true dense qualifying set"),
+      dict(diagnostic="outer_contains_true_fraction",value=st["outer_contains"],note="true dense qualifying set contained in outer possible band"),
+      dict(diagnostic="central_exact_mask_match_fraction",value=st["central_match"],note="pointwise central classification equals true dense mask"),
+      dict(diagnostic="mean_inner_false_positives_dense",value=st["mean_inner_fp"],note="dense point count"),
+      dict(diagnostic="mean_true_points_contained_outer_dense",value=st["mean_true_in_outer"],note="dense point count"),
+      dict(diagnostic="central_longest_span_bias_dex",value=st["cspan_bias"],note="actual longest contiguous central span minus true contiguous span"),
+      dict(diagnostic="central_longest_span_rmse_dex",value=st["cspan_rmse"],note="actual contiguous-range statistic on prediction grid; raw pointwise central fragmentation"),
+      dict(diagnostic="central_mean_n_ranges",value=st["mean_cranges"],note="number of contiguous central ranges"),
+      dict(diagnostic="inner_endpoint_supported_fraction",value=st["inner_end"],note="inner range reaches true high-census endpoint"),
+      dict(diagnostic="outer_endpoint_possible_fraction",value=st["outer_end"],note="outer range reaches true high-census endpoint"),
+      dict(diagnostic="legacy_five_point_beta_max_abs_error",value=float(np.max(np.abs(log_beta_old(kd["Tgrid"])-kd["btrue_grid"]))),note="old 5-point derivative in corrected units; false negative sign near steep transition; replaced by CubicSpline"),
     ]
-    # derivative discretization old diagnostic retained
-    Wd=log_beta_old(kd["Tgrid"])-btrue_grid
-    vals.append(dict(diagnostic="legacy_five_point_beta_max_abs_error",value=float(np.max(np.abs(Wd))),note="old 5-point grid derivative; can produce false sign reversal near steep transition; replaced by PCHIP derivative"))
+    # switching curve calibration (dense 145-point references, 37-point grid noise injections)
+    dense_rep=pd.read_csv(OUT/"stage6_dense_switching_replicates.tsv",sep="\t")
+    for sc in ["sw_g005_lam1","sw_g0178_lam1"]:
+        sw=kd["switching_diag"][sc]
+        drep=dense_rep[dense_rep.scenario==sc]
+        ncs_d=np.sort(drep.Nc.unique())
+        rawsub=drep.pivot(index="Nc",columns="replicate",values="mean_total").loc[ncs_d].to_numpy(float)[::4,:]
+        dev_sw=rawsub/rawsub.mean(axis=1,keepdims=True)-1.0
+        xdsw=sw["dense_xd"]; Tdsw=sw["dense_T"]; bdsw=sw["dense_beta"]
+        res=_coverage_trial(xdsw,Tdsw,bdsw,sw["grid_T"],dev_sw,dev_sw.shape[1],150,32,rescale_sys,31337 if sc=="sw_g005_lam1" else 31338,Z_SIM)
+        vals += [
+          dict(diagnostic=f"{sc}_interpolation_T_max_rel_error",value=float(sw["interp_T_max_rel"]),note="37-grid CubicSpline vs dense 145-point switching curve"),
+          dict(diagnostic=f"{sc}_interpolation_beta_max_abs_error",value=float(sw["interp_beta_max_abs"]),note="corrected beta units; dense spline derivative reference"),
+          dict(diagnostic=f"{sc}_simultaneous_joint_dense_coverage_all",value=res["covJ"],note="JOINT T and beta dense coverage on switching curve; E=150 B=32"),
+          dict(diagnostic=f"{sc}_simultaneous_T_dense_coverage_all",value=res["covT"],note="marginal T dense coverage"),
+          dict(diagnostic=f"{sc}_simultaneous_beta_dense_coverage_all",value=res["covB"],note="marginal beta dense coverage"),
+          dict(diagnostic=f"{sc}_inner_no_false_positive_fraction",value=res["inner_no_fp"],note="inner subset of true dense set"),
+          dict(diagnostic=f"{sc}_outer_contains_true_fraction",value=res["outer_contains"],note="outer contains true dense set"),
+          dict(diagnostic=f"{sc}_central_longest_span_rmse_dex",value=res["cspan_rmse"],note="actual contiguous central span RMSE"),
+        ]
     df=pd.DataFrame(vals); df.to_csv(OUT/"stage6_range_validation.tsv",sep="\t",index=False,float_format="%.12g")
-    # save interpolation margin profile
     mdf=pd.DataFrame({"interval_index":np.arange(36),"log10_lo":4.0+0.25*np.arange(36),
         "log10_hi":4.0+0.25*(np.arange(36)+1),"max_T_rel_error":kd["maxTrel"],
         "max_beta_abs_error":kd["maxB"]})
     mdf.to_csv(OUT/"stage6_interpolation_margins.tsv",sep="\t",index=False,float_format="%.12g")
     return df
 
-def syn_dim_ok(a,b): return a==b
 
 
 def evidence_assessment(tdf):
@@ -536,7 +610,8 @@ def stream_manifest():
     parts=[]
     for part,path in [("direct",OUT/"stage6_direct_predictions.tsv"),
                       ("transient",OUT/"stage6_transient_g014_predictions.tsv"),
-                      ("spots",OUT/"stage6_static_spots_predictions.tsv")]:
+                      ("spots",OUT/"stage6_static_spots_predictions.tsv"),
+                      ("dense",OUT/"stage6_dense_switching_predictions.tsv")]:
         d=pd.read_csv(path,sep="\t"); d=d[["scenario","Nc","seed","replicates"]].copy(); d["part"]=part
         parts.append(d)
     df=pd.concat(parts,ignore_index=True)
@@ -564,7 +639,7 @@ def main():
     def rec(df): return sanitize(df.to_dict(orient="records"))
     metrics=dict(all_analysis_completed=True,n_scenarios=int(len(pdf)),
       thresholds=rec(tdf),large_census_curve_rows=int(len(cdf)),
-      rescaling_systematic_abs=float(rescale_sys),rescaling_dT_dgamma=float(dTdg),
+      rescaling_systematic_abs=float(rescale_sys),rescaling_neutral_max_bias=float(dTdg),
       static_recovery=dict(max_abs_z=float(srec["z_diff"].abs().max()),
           max_abs_rel=float((srec["diff"]/srec["stage5_total"]).abs().max()),rows=rec(srec)),
       perturbation_validation=dict(max_abs_diff=float(pv["abs_diff"].abs().max()),

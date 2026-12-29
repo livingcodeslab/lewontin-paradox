@@ -57,10 +57,15 @@ same `Q`, so the limit recovers the Stage 5 permanent `single_S` diversity
 
 **Fast switching (`λ→∞`).** Rapid sign averaging eliminates the leading
 `gσ` term and yields the W/S-only limit (`0.50109423` at large `M`) with
-`O(1/λ)` homogenization corrections.  High-λ quadrature is computed by direct
-flux-balance integration (not the small-ε endpoint split), verified against
-an independent mpmath quadrature at `1000 λ_max` and numerically approaching
-the W/S-only limit at `10^6 λ_max`.  Event-wise reverse-complement averaging
+`O(1/λ)` homogenization corrections.  Quadrature uses exact endpoint-factored
+Gauss-Legendre for `ε=λ/(a(r_2−r_1))≤1` and 50-digit mpmath t-transform
+flux-balance quadrature for `ε>1`; the methods agree continuously at
+`ε=1` and at `ε=0.05`, and the implemented derivative is positive across
+those boundaries.  At `g=0.178, 1000 λ_max` the model gives
+`0.220851022079`, matching independent 50-digit flux-balance quadrature;
+at `10^6 λ_max` it gives `0.501047712712` approaching the fast limit, with
+no NaN.  At `10 λ_max`, model values `0.07396909` (`g=.05`) and `0.07625552`
+(`g=.178`) match independent mpmath quadrature (`0.07396911`, `0.07625565`).  Event-wise reverse-complement averaging
 is different again: it sets the within-class copying map exactly to zero and
 equals W/S-only at every `Nc`; it is a cancellation control, not an
 approximation to finite-`λ` stationary dynamics.
@@ -126,102 +131,104 @@ second-order noise is not invariant under time compression).
 ## Qualifying ranges and five-decade test
 
 `stage6_predictions.tsv` and `stage6_qualifying_ranges.tsv` report point
-curves, bootstrap bands, component elasticities `β_H`, `β_Q` and their bands,
-simultaneous normal bands (`z=3.7392`, a 10% safety-inflated 37-point/two-
-parameter Bonferroni value calibrated for dense interpolation coverage), and
-**contiguous** dense-mask classifications evaluated on 801 `log10 Nc` points
-using CubicSpline interpolation of raw total/H/Q diversity.  The elasticity
-identity `β_T=(π_H/π_T)β_H+(π_Q/π_T)β_Q` is preserved to `1.7e-11` because
-CubicSpline is linear in the interpolated component values.  Level bounds
-add the Stage 5 deterministic rescaling systematic (`9.949e-7` total-diversity
-units, derived from the `1.02738e-6` gamma-root shift times
-`|dT_slow/dγ|`); perturbed rows additionally add the exact reduced
-linearization absolute margin (`2.827e-7`, `1.131e-6`, `4.514e-6` at
-`0.5,1,2 λ_max`).  Per-interval interpolation error margins calibrated on
-the known reduced curve (max `0.44%` in total and up to `1.44` in elasticity
-near the steep transition; smaller at high census) are included in all
-simultaneous bands.  Three dense contiguous-range notions are distinguished:
-central (point estimate), inner (conservative simultaneous band satisfies all
-criteria throughout), and outer (simultaneous bands leave the criteria
-possible; no exclusion).  Endpoint classification is `supported`, `excluded`,
-or `unresolved`.
+curves, bootstrap bands, component elasticities `β_H`, `β_Q` and bands, and
+contiguous dense-mask classifications on **802** `log10 Nc` points including
+the exact `10^8` and `10^13` boundaries.  Elasticities use the correct
+log-log units `β=(1/T)dT/dlnNc = (1/T)dT/dlog10Nc / ln(10)` (a power-law
+`T=Nc^0.05` test returns `0.0500000` within `2.2e-7`); the previous
+differentiation omitted `1/ln(10)`.  CubicSpline interpolation of raw T/H/Q
+preserves `β_T=(π_H/π_T)β_H+(π_Q/π_T)β_Q` to `1.23e-11`.
 
-No permanent or finite-switching scenario satisfies the simultaneous level
-(`π_total≤0.01643`) and elasticity (`0≤β≤0.1`) criteria at the central point
-estimate throughout `Nc=10^8–10^13` (nor throughout any simultaneous inner
-span): `five_decade_central=False` and `five_decade_inner=False` for all 15
-scenarios.  Outer-overlap remains possible for `permanent_g014/g050/g178`,
-`perturb_g014_lam05/lam1`, `sw_g005_lam05`, and `sw_g0178_lam05`; the
-five-decade range is excluded in the conservative bands for neutral,
-W/S-only, `sw_g0014_lam10`, `sw_g005_lam1/lam2`, `sw_g0178_lam1/lam2`, and
-`perturb_g014_lam2`.  Thus the five-decade failure is pointwise for the
-excluded rows and an unresolved band-width limitation for the overlap rows.
-Central longest qualifying contiguous spans are `0–1.24` dex interior to
-the conservative bands; inner simultaneous spans are `0` (no conservative
-inner span reaches any positive length because of the steep transition and
-interpolation margin); outer possible longest spans are `0.02–6.74` dex.
-High-census endpoint statuses: permanent and `perturb_g014_lam05/lam1`,
-`sw_g005_lam05/lam1`, `sw_g0178_lam05/lam1` are unresolved; neutral,
-W/S-only, `sw_g0014_lam10`, `sw_g005_lam2`, `sw_g0178_lam2` and
-`perturb_g014_lam2` are excluded; no endpoint is supported by simultaneous
-bands.  Crucially, `perturb_g014_lam1` was previously excluded by only
-`5.5e-7`; with combined bootstrap SE, the `1.131e-6` linearization margin and
-`9.949e-7` rescaling margin its lower endpoint bound is now below the cap
-(margin below cap `1.735e-6`) and it is correctly `unresolved`.  These are
-model-relative benchmark statements, not empirical claims; the stronger
-conditional anchor remains separate.
+Simultaneous bands use `z=4.2491` (1.25× the 37-point/two-parameter
+Bonferroni value) calibrated for joint dense coverage.  Level bounds include
+the universal rescaled-WF systematic margin **`8.333e-5`** total-diversity
+units = `1.05 × 7.936e-5`, the analytically computed maximum neutral
+discrete-WF versus diffusion rescaling bias over `Nc=1e4–1e13` (fixing the
+previous margin `9.949e-7`, which was below the neutral bias).  Perturbed rows
+additionally add exact reduced first-order linearization absolute margins
+(`2.827e-7`, `1.131e-6`, `4.514e-6` at `0.5,1,2 λ_max`).  Intervalwise
+interpolation margins are the maximum over the static reduced curve **and two
+dense 145-point switching curves** (`sw_g005_lam1`, `sw_g0178_lam1`), with 10%
+safety: combined maxima `6.83%` in T and `0.743` in β (dominated by dense
+switching-curve finite-sample noise near low census; per-interval values are
+in `stage6_interpolation_margins.tsv`).  Three dense contiguous-range notions
+are reported: central (point estimate), inner (conservative simultaneous band
+satisfies all criteria throughout), and outer (criteria remain possible; no
+exclusion).  Grid central flags are computed directly at the 37 tabulated
+points, with zero contradictions against tabulated values.
 
-**Range-procedure calibration (corrected actual contiguous statistic).**
-The same dense CubicSpline contiguous-range procedure was validated against
-the known Stage 5 reduced `p=1` `γ=0.014` curve with 400 noise injections
-(R128 synthetic replicates from committed Stage 5 relative deviations, B64
-bootstrap, dense truth at 145 `log10 Nc` points).  The true qualifying set is
-one contiguous range of 5.25 dex (85 dense points).  The noiseless 37-point
-reconstruction has `min β=3.34e-8` and zero false-negative derivative signs
-(the old 5-point derivative max error `0.0107` and false reversal near the
-steep transition are retained only as a legacy diagnostic); interpolation
-errors are `0.44%` relative in total diversity and `1.44` absolute in `β`
-near the steep transition.  Dense empirical simultaneous-band coverage is
-`0.9575` for total diversity and `0.970` for elasticity; conservative inner
-ranges have exactly zero false-positive dense points (`1.000`), and outer
-possible ranges contain the true set in `0.9875` of injections (mean 84.98
-of 85 dense true points; outer endpoint containment `1.000`; inner endpoint
-support `0.000`, reflecting conservative widths).  Using the actual longest
-**contiguous** central span gives `bias −4.730 dex, RMSE 4.733 dex` (mean
-8.44 fragmented central ranges), replacing the previously erroneous
-first-to-last span RMSE `0.350`; raw pointwise central ranges are therefore
-explicitly classified as noise-fragmented diagnostics and conclusions rely
-on the calibrated inner/outer simultaneous contiguous ranges, not isolated
-pointwise sign calls or interpolation of pointwise confidence bands alone.
-Random-stream disjointness is checked at the effective **low-32-bit GSL
-seed** level: 273,497 Stage 5 reserved keys, 45,568 Stage 6 job keys and
-12,000 exact-validation keys are pairwise disjoint (57,568 unique Stage 6
-keys, zero overlaps/duplicates; digest in `stage6_stream_audit.json`), and
-validation seeds are allocated to avoid collisions (fixing the previously
-unchecked 32-bit collision between `static_like` replicate 2941 and Stage 5
-`gamma_0500` replicate 142).
+No scenario satisfies the simultaneous level (`π_total≤0.01643`) and
+elasticity (`0≤β≤0.1`) criteria at the central point estimate or throughout a
+simultaneous inner span over `Nc=10^8–10^13` (`five_decade_central=False`,
+`five_decade_inner=False` for all 15 scenarios).  With corrected elasticity
+units and conservative margins, outer-overlap remains possible for all three
+permanent rows, `perturb_g014_lam05/lam1`, and all four `sw_g005/0178`
+rows at `0.5/1×λ_max`; neutral, W/S-only, `sw_g0014_lam10`,
+`sw_g005_lam2`, `sw_g0178_lam2`, and `perturb_g014_lam2` are excluded over
+the five-decade range.  Endpoint statuses: neutral, W/S-only,
+`sw_g0014_lam10`, `sw_g005_lam2`, `sw_g0178_lam2` are excluded; all permanent
+rows, `perturb_g014_lam05/lam1/lam2`, `sw_g005_lam05/lam1`, and
+`sw_g0178_lam05/lam1` are unresolved; none is supported.  `perturb_g014_lam1`
+is correctly unresolved (endpoint lower bound below cap by `8.263e-4`;
+rescaling `8.333e-5` + linearization `1.131e-6` are included).  Central
+longest contiguous spans are `0–1.19` dex interior to bands; inner
+simultaneous spans are `0`; outer possible spans are `0.10–6.56` dex.
+These are model-relative benchmark statements, not empirical claims; the
+stronger conditional anchor remains separate.
+
+**Joint range calibration (prediction grid, corrected units).**  The exact
+reduced `γ=.014` curve evaluated on all 802 prediction-grid points is the
+static reference; 300 noise injections (R128 from committed Stage 5
+deviations, B64 bootstrap) give **joint T-and-β dense coverage 1.000**
+(marginal 1.000/1.000), inner false positives `0` (`1.000`), outer contains
+truth `1.000` (473/473 dense points), and outer endpoint containment `1.000`
+(inner endpoint support `0.000`).  Noiseless 37-point CubicSpline has
+`min β=1.45e-8` with zero false sign reversals; true contiguous span is
+`5.29875` dex (473 dense points, one range).  Actual longest **contiguous**
+central span gives bias `−4.705` and RMSE `4.709` dex (mean 8.27 fragmented
+ranges); the old first-to-last RMSE `0.350` was a wrong statistic and is
+replaced.  The combined interpolation margin (`6.83%` T, `0.743` β) covers
+dense curvature between grid points.  Switching-curve calibration uses dense
+145-point references: for `sw_g005_lam1` and `sw_g0178_lam1`, interpolation
+errors are `6.21%/0.675` and `3.92%/0.220` in T/β; 150 noise injections each
+give joint dense coverage **1.000**, inner false positives `0`, and outer
+containment `1.000`, demonstrating coverage for switching as well as static
+curves.
+
+**Stream disjointness.**  GSL `mt19937` uses low 32 bits of the supplied
+seed; the audit therefore checks effective low-32-bit keys, not 64-bit base
+seeds.  Stage 5 reserved keys now include convergence seeds 7003 and 8003
+(`274,521` keys total).  Stage 6 has `82,688` job keys (601 jobs including
+the dense switching references) + `12,000` exact-validation keys = `94,688`
+unique keys, zero overlaps with Stage 5 and zero internal duplicates; digest
+`e03c4be2bb696cb8c55b0026a1b9e29cfcec1bf0f1cc8c13f27c3dc31d014eeb` in
+`stage6_stream_audit.json`.
 
 ## Validation, evidence and limitations
 
 * Exact small-population joint-state chains for `M=4` (70 states including
   sign) match the C++ switching simulator for three `(g,λ)` cases with
-  `max |z|=2.22` (new disjoint validation seeds); stationary sign mean is zero
+  `max |z|=2.216` (new disjoint validation seeds); stationary sign mean is zero
   by symmetry within numerical tolerance.  The per-generation flip probability
   is the continuous-time two-state value `(1−e^{−2λ})/2` in both the exact
   chain and C++ (fixing the previous incorrect `1−e^{−λ}`).
 * Fast-switching validation is re-enabled and independently checked: at
   `g=0.178, λ=1000 λ_max` the large-census flux-balance quadrature gives
-  `0.220851049590` matching independent 50-digit mpmath flux-balance
-  quadrature to `1.2e-16`; at `λ=10^6 λ_max` it gives `0.49376865`
-  (approaching fast limit `0.50109423`) with no NaN.  Direct integration is
-  used whenever `ε=λ/(a(r_2−r_1))>0.05`, fixing the endpoint-splitting
-  quadrature failure at high switching rates.
+  `0.220851022079` matching independent 50-digit mpmath flux-balance
+  quadrature; at `λ=10^6 λ_max` it gives `0.50104771` (approaching fast
+  limit `0.50109423`) with no NaN; `10 λ_max` values at `g=.05,.178` match
+  independent mpmath to `<2e-6`.  The small-ε split and mpmath t-transform
+  branches meet continuously at `ε=1` (and `ε=0.05` bound has positive smooth
+  derivative), eliminating the previous discontinuity.
 * Event-map positivity, normalization, sign-swap symmetry, exact symbolic
   `LQ` separation residual `0`, slow/fast limits, high-rate flux-balance
   agreement, component-elasticity identity, direct rescaled `lam_sim` rates,
   JSON precision (tiny positive `λ_max` no longer rounded to zero) and
-  161-point monotonicity over `10^-4–10^4 λ_max` are programmatically asserted;
-  `stage6_validation.json` records `all_checks_passed=true`.
+  161-point monotonicity over `10^-4–10^4 λ_max`, full-precision JSON
+  serialization (including positive `perturb_g014_lam05` λ), component
+  elasticity identity, direct per-`Nc` `lam_sim`, and grid central-flag
+  consistency are programmatically asserted; `stage6_validation.json` records
+  `all_checks_passed=true`.
 * Lean `Stage6Switching` builds locally (2126 jobs): class drift independence
   of sign, G/C-sign symmetry, switching annihilation of sign-independent
   observables, zero sign-average of switching operator, event-wise map

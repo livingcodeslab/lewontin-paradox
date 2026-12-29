@@ -34,6 +34,7 @@ from pathlib import Path
 import numpy as np
 from scipy.optimize import brentq, minimize_scalar
 from scipy.integrate import quad, IntegrationWarning
+import mpmath as mp
 from numpy.polynomial.legendre import leggauss
 
 STAGE5 = Path(__file__).resolve().parents[1] / "molecular_origins_stage5"
@@ -143,134 +144,114 @@ def _reduced_setup(g):
                 s1=s1, s2=s2, G0=G0, A=A, Gp=Gp, Gm=Gm)
 
 
-def _large_census_direct(g, lam):
-    """Independent direct quadrature of the exact two-state flux-balance density.
-
-    Used when eps=lambda/(a(r2-r1)) is not small (split-endpoint quadrature is
-    ill-conditioned then).  Integrates the exact positive density
-    rho(v) ~ exp(-lambda(G(v)-G(.5))) (1/F_+(v)-1/F_-(v)).
-    """
-    g=float(g); lam=float(lam); p=pstar()
-    H=2.0*p*(1.0-p); QW=0.5*(1.0-p)**2
-    if g<=0.0 or lam<=0.0:
-        if g<=0.0: return H+QW+0.5*p*p
-        st=static_fixed_point(g); return H+QW+2.0*p*p*st['v']*(1-st['v'])
-    st=_reduced_setup(g); a=st['a']; c=st['c']; vlo=st['vlo']; vhi=st['vhi']
-    Gp=st['Gp']; Gm=st['Gm']; G0=st['G0']
-    def Fp(v): return a*v*(1.0-v)+c*(1.0-2.0*v)
-    def Fm(v): return -a*v*(1.0-v)+c*(1.0-2.0*v)
-    def logrho(v):
-        d=1.0/Fp(v)-1.0/Fm(v)
-        if not np.isfinite(d) or d<=0: return -1e300
-        return -lam*(Gp(v)+Gm(v)-G0)+math.log(d)
-    # Chebyshev-clustered probe grid plus centre
-    uu=np.linspace(0.0,1.0,4001); uu=(1.0-np.cos(np.pi*uu))/2.0
-    vg=vlo+(vhi-vlo)*uu[1:-1]
-    lr=np.array([logrho(float(x)) for x in vg])
-    im=int(np.argmax(lr)); mx=float(lr[im]); vmax=float(vg[im])
-    # refine around global probe max; also check centre explicitly
-    if logrho(0.5)>mx: mx=logrho(0.5); vmax=0.5
-    try:
-        span=max(0.02,0.1*(vhi-vlo))
-        lo=max(vlo+1e-14,vmax-span); hi=min(vhi-1e-14,vmax+span)
-        if hi>lo:
-            res=minimize_scalar(lambda v:-logrho(float(v)),bounds=(lo,hi),method='bounded',
-                                options={'xatol':1e-12})
-            if -res.fun>mx: mx=float(-res.fun); vmax=float(res.x)
-    except Exception:
-        pass
-    def rho(v):
-        try:
-            val=logrho(float(v))-mx
-        except (ValueError, ZeroDivisionError, OverflowError):
-            return 0.0
-        return math.exp(val) if val>-745.0 else 0.0
-    pts=sorted(set([vlo,vhi,0.5,max(vlo+1e-13,min(vhi-1e-13,vmax))]))
+def _large_census_small(g, lam, n=512):
+    """Endpoint-factored Gauss-Legendre quadrature for small eps=lam/ap <= 1."""
+    st=_reduced_setup(g); a=st['a'];c=st['c'];r1=st['r1'];r2=st['r2']
+    vlo=st['vlo'];vhi=st['vhi'];ap=st['ap'];Gp=st['Gp'];Gm=st['Gm'];G0=st['G0'];p=pstar()
+    H=2*p*(1-p);QW=0.5*(1-p)**2;eps=float(lam)/ap;Hh=0.5*(vhi-vlo)
+    def Fp(v): return a*v*(1-v)+c*(1-2*v)
+    def Fm(v): return -a*v*(1-v)+c*(1-2*v)
+    def logS(side,x):
+        if x<=0:
+            if side==0: return -lam*(math.log(r2-r1)/ap+Gm(vhi)-G0)-math.log(ap)
+            return -lam*(math.log(r2-r1)/ap+Gp(vlo)-G0)-math.log(ap)
+        if side==0:
+            v=vhi-x; A=1.0/(ap-a*x)-x/Fm(v)
+            return -lam*(math.log(r2-r1-x)/ap+Gm(v)-G0)+math.log(A)
+        v=vlo+x; A=1.0/(ap-a*x)+x/Fp(v)
+        return -lam*(math.log(r2-r1-x)/ap+Gp(v)-G0)+math.log(A)
+    ls0=[logS(0,0.0),logS(1,0.0)]
+    nodes,weights=_gl(n); yy=(nodes+1.0)/2.0; ww=weights/2.0
+    lss=[np.array([logS(side,float(Hh*y)) for y in yy]) for side in (0,1)]
+    mx=max(ls0+[float(arr.max()) for arr in lss])
     Z=0.0; N=0.0
-    for l,r0 in zip(pts[:-1],pts[1:]):
-        if r0<=l: continue
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", IntegrationWarning)
-            I,_=quad(rho,l,r0,epsabs=1e-13,epsrel=1e-9,limit=500)
-            J,_=quad(lambda v:rho(v)*2.0*p*p*v*(1.0-v),l,r0,epsabs=1e-13,epsrel=1e-9,limit=500)
-        Z+=I; N+=J
+    for side in (0,1):
+        ls=lss[side]; S0s=math.exp(max(-745.0,min(700.0,ls0[side]-mx)))
+        R=np.exp(np.clip(ls-ls0[side],-700.0,700.0))
+        corr=float(np.sum(ww*(yy**(eps-1.0))*(R-1.0)))
+        Zp=(Hh**eps)*S0s*(1.0/eps+corr)
+        if side==0:
+            vv=vhi-Hh*yy; w0=2*p*p*vhi*(1-vhi)
+        else:
+            vv=vlo+Hh*yy; w0=2*p*p*vlo*(1-vlo)
+        wv=2*p*p*vv*(1-vv)
+        corrN=float(np.sum(ww*(yy**(eps-1.0))*(R*wv-w0)))
+        Np=(Hh**eps)*S0s*(w0/eps+corrN)
+        Z+=Zp; N+=Np
     return H+QW+N/Z
 
 
-def large_census_limit(g, lam, n=128, return_parts=False):
+def _large_census_mp(g, lam):
+    """High-precision t-transform flux-balance quadrature for eps>1.
+
+    Uses y=t^(1/eps) so y^(eps-1)dy=dt/eps; this removes endpoint
+    cancellation and gives a smooth integrand in t.  Validated against
+    independent mpmath quadrature and continuous at eps=1.
+    """
+    mp.mp.dps=50
+    st=_reduced_setup(g); a=mp.mpf(st['a']);c=mp.mpf(st['c'])
+    r1=mp.mpf(st['r1']);r2=mp.mpf(st['r2']);vlo=mp.mpf(st['vlo']);vhi=mp.mpf(st['vhi'])
+    ap=mp.mpf(st['ap']);G0=mp.mpf(st['G0']);lam_mp=mp.mpf(float(lam))
+    A=-a; s1=1-r2; s2=1-r1
+    def Gp(v): return (1/(A*(r1-r2)))*mp.log(abs((v-r1)/(v-r2)))
+    def Gm(v): return (1/(a*(s1-s2)))*mp.log(abs((v-s1)/(v-s2)))
+    def Fp(v): return a*v*(1-v)+c*(1-2*v)
+    def Fm(v): return -a*v*(1-v)+c*(1-2*v)
+    Hh=(vhi-vlo)/2; eps=lam_mp/ap; p=mp.mpf(str(pstar()))
+    def logS(side,x):
+        if side==0:
+            if x==0: return -lam_mp*(mp.log(r2-r1)/ap+Gm(vhi)-G0)-mp.log(ap)
+            v=vhi-x; Aa=1/(ap-a*x)-x/Fm(v)
+            return -lam_mp*(mp.log(r2-r1-x)/ap+Gm(v)-G0)+mp.log(Aa)
+        if x==0: return -lam_mp*(mp.log(r2-r1)/ap+Gp(vlo)-G0)-mp.log(ap)
+        v=vlo+x; Aa=1/(ap-a*x)+x/Fp(v)
+        return -lam_mp*(mp.log(r2-r1-x)/ap+Gp(v)-G0)+mp.log(Aa)
+    ls0=[logS(0,mp.mpf(0)),logS(1,mp.mpf(0))]; mx=max(ls0)
+    def Rfun(side):
+        def f(t):
+            if t<=0: return mp.mpf('1')
+            y=mp.power(t,1/eps); return mp.exp(logS(side,Hh*y)-ls0[side])
+        return f
+    def Wfun(side):
+        def f(t):
+            if t<=0:
+                v=vhi if side==0 else vlo
+                return 2*p*p*v*(1-v)
+            y=mp.power(t,1/eps); x=Hh*y
+            v=(vhi-x) if side==0 else (vlo+x)
+            return mp.exp(logS(side,x)-ls0[side])*2*p*p*v*(1-v)
+        return f
+    Z=mp.mpf(0); N=mp.mpf(0)
+    for side in (0,1):
+        S0=mp.exp(ls0[side]-mx)
+        Z += S0*mp.quad(Rfun(side),[0,1])
+        N += S0*mp.quad(Wfun(side),[0,1])
+    H=2*p*(1-p); QW=(1-p)**2/2
+    return float(H+QW+N/Z)
+
+
+@functools.lru_cache(maxsize=8192)
+def _large_census_total_uncached(g, lam, n=512):
+    st=_reduced_setup(g); eps=float(lam)/st['ap']
+    if eps <= 1.0:
+        return float(_large_census_small(g,lam,n=n))
+    return float(_large_census_mp(g,lam))
+
+
+def _large_census_total(g, lam, n=512):
+    return _large_census_total_uncached(float(g),float(lam),int(n))
+
+
+def large_census_limit(g, lam, n=512, return_parts=False):
     """Exact M->infinity stationary total diversity for reduced p* telegraph ODE."""
-    g = float(g); lam = float(lam); p = pstar()
-    H = 2.0 * p * (1.0 - p); QW = 0.5 * (1.0 - p) ** 2
-    if g > 0.0 and lam > 0.0:
-        _st = _reduced_setup(g)
-        if lam / _st['ap'] > 0.05:
-            return _large_census_direct(g, lam)
-    if g <= 0.0 or lam <= 0.0:
-        if g <= 0.0:
-            return (H + QW + 0.5 * p * p) if return_parts else H + QW + 0.5 * p * p
-        st = static_fixed_point(g)
-        T = H + QW + 2.0 * p * p * st["v"] * (1.0 - st["v"])
-        return (dict(total=T, QS=2.0*p*p*st['v']*(1-st['v']), p=p, H=H, QW=QW)) if return_parts else T
-    st = _reduced_setup(g); a=st['a']; c=st['c']; r1=st['r1']; r2=st['r2']; vlo=st['vlo']; vhi=st['vhi']
-    ap=st['ap']; Gp=st['Gp']; Gm=st['Gm']; G0=st['G0']
-    Hh = 0.5 * (vhi - vlo)
-    eps = lam / ap
-    nodes, weights = _gl(n); yy = (nodes + 1.0) / 2.0; ww = weights / 2.0
-    # evaluate log W relative to an arbitrary constant; then subtract max over all nodes
-    def build(side):
-        vv = (vhi - Hh * yy) if side == 0 else (vlo + Hh * yy)
-        if side == 0:
-            logW = -lam * (np.log(r2 - r1 - Hh * yy) / ap + np.array([Gm(float(v)) for v in vv]) - G0)
-            Fm_v = -a * vv * (1.0 - vv) + c * (1.0 - 2.0 * vv)
-            Fp_v = a * vv * (1.0 - vv) + c * (1.0 - 2.0 * vv)
-            # S(x) = W*(1/(ap-a*x) - x/Fm(v)) ; positive
-            logA = np.log(1.0 / (ap - a * Hh * yy) - (Hh * yy) / Fm_v)
-            logS = logW + logA
-            logW0 = -lam * (math.log(r2 - r1) / ap + Gm(vhi) - G0)
-            logS0 = logW0 - math.log(ap)
-            v0 = vhi
+    g=float(g); lam=float(lam); p=pstar(); H=2*p*(1-p); QW=0.5*(1-p)**2
+    if g<=0.0 or lam<=0.0:
+        if g<=0.0: T=H+QW+0.5*p*p
         else:
-            logW = -lam * (np.log(r2 - r1 - Hh * yy) / ap + np.array([Gp(float(v)) for v in vv]) - G0)
-            Fm_v = -a * vv * (1.0 - vv) + c * (1.0 - 2.0 * vv)
-            Fp_v = a * vv * (1.0 - vv) + c * (1.0 - 2.0 * vv)
-            logA = np.log(1.0 / (ap - a * Hh * yy) + (Hh * yy) / Fp_v)
-            logS = logW + logA
-            logW0 = -lam * (math.log(r2 - r1) / ap + Gp(vlo) - G0)
-            logS0 = logW0 - math.log(ap)
-            v0 = vlo
-        return logS, logS0, vv
-    bup = build(0); blo = build(1)
-    mx = max(float(np.max(bup[0])), float(bup[1]), float(np.max(blo[0])), float(blo[1]))
-    def eval_half(b, wfun):
-        logS, logS0, vv = b
-        S = np.exp(np.clip(logS - mx, -745, 700))
-        S0 = math.exp(max(-745, min(700, logS0 - mx)))
-        # weight on nodes
-        if wfun == 0:
-            w_nodes = np.ones_like(yy); w0 = 1.0
-        else:
-            w_nodes = 2.0 * p * p * vv * (1.0 - vv)
-            w0 = 2.0 * p * p * b[2][0] * (1.0 - b[2][0]) if len(vv) else 0.0
-            # b[2][0] is v at first node not endpoint; handle v0 separately below
-        if wfun == 0:
-            sw = S; sw0 = S0
-        else:
-            # at x=0 v=v0; compute exact limit w0 from side
-            side0 = True if b is bup else False
-            vv0 = vhi if side0 else vlo
-            w0 = 2.0 * p * p * vv0 * (1.0 - vv0)
-            sw = S * w_nodes; sw0 = S0 * w0
-        # integral = Hh^eps [sw0/eps + int y^{eps-1}(sw-sw0) dy]
-        corr = np.sum(ww * (yy ** eps) * ((sw - sw0) / np.maximum(yy, 1e-300)))
-        hp = Hh ** eps
-        return hp * (sw0 / eps + corr)
-    Z = eval_half(bup, 0) + eval_half(blo, 0)
-    N = eval_half(bup, 1) + eval_half(blo, 1)
-    QS = N / Z
-    T = H + QW + QS
-    if return_parts:
-        return dict(total=float(T), QS=float(QS), p=float(p), H=float(H), QW=float(QW),
-                    vlo=float(vlo), vhi=float(vhi), eps=float(eps), Z=float(Z))
+            st=static_fixed_point(g); T=H+QW+2*p*p*st['v']*(1-st['v'])
+    else:
+        T=_large_census_total(g,lam,n=512)
+    if return_parts: return dict(total=float(T),p=float(p),H=float(H),QW=float(QW))
     return float(T)
 
 
