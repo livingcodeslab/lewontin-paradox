@@ -18,6 +18,8 @@
   "prediction_count": 5,
   "p1_g_cap_baseline": 0.0135100131929,
   "p1_static_T_at_0_0131": 0.016869068902423515,
+  "p1_static_T_at_0_01": 0.021331061087363292,
+  "p1_static_T_at_0": 0.5010942339296804,
   "p1_pilot_upper_b": 0.16110733839,
   "p1_n300_upper_b": 0.0489912452912,
   "p1_required_balanced_n": 3778,

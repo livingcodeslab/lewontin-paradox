@@ -223,10 +223,12 @@ feasibility calculations are in `stage1_plan_quantitative_checks.tsv` and
   mechanism, and require site-stratified modelling rather than a pooled
   average (there is no arbitrary pooled-average 0.005 rejection threshold).
   Event-wise cancellation is the separate null `b_event=(b_+ + b_-)/2=0` at
-  the same event/site; if an adequately powered 95% upper bound on
-  `|b_event|<0.013510`, effective single-site bias is insufficient and that
-  event/site class cannot produce the plateau (it predicts high-census
-  T~0.501094).
+  the same event/site: exact zero bias gives W/S-only high-census T=0.501094.
+  An adequately powered 95% upper bound on `|b_event|<0.013510` excludes the
+  baseline threshold magnitude because subthreshold bias still yields
+  T>0.01643 (e.g. g=0.01 gives T=0.021331), but **does not establish exact
+  cancellation** or T~0.501094; supporting cancellation requires a bound
+  demonstrating negligible effective bias/consistency with zero.
 * **P2 copying versus mutation asymmetry.**  Mutation-only alternatives are
   evaluated against two **separate** nulls, because no single mutation-only
   null can both preserve the symmetric mutation spectrum and match the
@@ -241,7 +243,13 @@ feasibility calculations are in `stage1_plan_quantitative_checks.tsv` and
   nulls.  Joint likelihood/profile inference over
   (p, GC composition, T, GC-conserving pi_co) conditioned on census, core
   mask, recombination/conversion opportunity and mutation-spectrum covariates
-  compares copying against null A and null B separately.  No elasticity-ratio
+  compares copying against null A and null B separately.  Parameter roles are
+  model-specific (`stage1_p2_parameter_roles.tsv`): null A fixes eta=0 and
+  g=0 (no free eta or g; no profiling); null B fixes g=0 and estimates/profiles
+  eta only via eta=2p-1; the copying alternative frees g (profile likelihood
+  and 95% CI) with eta fixed at the mutation-spectrum estimate when available,
+  or profiles (g, eta) jointly only when both are identifiable with
+  independent mutation-asymmetry information.  No elasticity-ratio
   conversion of a diversity slope to transmission bias is used;
   `beta_obs=d log(pi_co)/d log(O)` is descriptive only.  Copying-specific
   support requires the copying model to improve held-out joint predictive

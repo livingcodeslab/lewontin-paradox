@@ -154,6 +154,14 @@ def main():
     assert "persistent site/orientation heterogeneity" in p1.decision_threshold
     assert "0.005" not in p1.decision_threshold
     assert "opposite orientations have opposite signs with orientation-averaged" not in p1.decision_threshold
+    assert "0.021331" in p1.decision_threshold and "0.501094" in p1.decision_threshold
+    assert "does NOT establish exact cancellation" in p1.decision_threshold
+    assert "predicts high-census T~0.501094" not in p1.decision_threshold
+    assert abs(float(cm["T_static_at_0_01"]) - 0.021331061087363292) < 1e-10
+    assert abs(float(cm["T_static_at_0"]) - 0.5010942339296804) < 1e-10
+    assert "P1_subthreshold_vs_cancellation" in plan_q.index
+    p1sub = plan_q.loc["P1_subthreshold_vs_cancellation", "note"]
+    assert "T_inf(g=0.01)" in p1sub and "does NOT establish exact cancellation" in p1sub
     p1pow_map = p1pow.set_index("n_balanced")
     assert abs(float(p1pow_map.loc[3778,"power_at_true_b_zero"]) - 0.012980169) < 1e-6
     assert float(p1pow_map.loc[11738,"power_at_true_b_zero"]) >= 0.8
@@ -189,6 +197,21 @@ def main():
     assert "-551.06 to -35.17" in p2.operational_estimand
     assert "not joint-inference validation" in p2.decision_threshold
     assert "not joint-inference validation" in p2.uncertainty_procedure
+    assert "joint profile likelihood over eta and g for each null separately" not in p2.uncertainty_procedure
+    assert "fixed/free parameters are model-specific" in p2.uncertainty_procedure
+    assert "null A symmetric mutation-only fixes eta=0 and g=0" in p2.uncertainty_procedure
+    assert "null B mutation-only matched-class-frequency null fixes g=0" in p2.uncertainty_procedure
+    assert "estimates/profiles eta only" in p2.uncertainty_procedure
+    assert "copying alternative has g free" in p2.uncertainty_procedure
+    assert "only when both are identifiable" in p2.uncertainty_procedure
+    roles = pd.read_csv(os.path.join(OUT, "stage1_p2_parameter_roles.tsv"), sep="	").set_index("alternative")
+    assert len(roles) == 3
+    assert roles.loc["null_A_symmetric_mutation_only","fixed_parameters"] == "eta=0; g=0 (no copying)"
+    assert roles.loc["null_A_symmetric_mutation_only","free_parameters"] == "none"
+    assert roles.loc["null_B_mutation_only_matched_class_frequency","fixed_parameters"] == "g=0 (no copying)"
+    assert "eta only" in roles.loc["null_B_mutation_only_matched_class_frequency","free_parameters"]
+    assert "g (profile likelihood and 95% CI)" in roles.loc["copying_alternative","free_parameters"]
+    assert "jointly profiled only if identifiable" in roles.loc["copying_alternative","free_parameters"]
     assert "g_eq" not in p2.operational_estimand and "beta_model" not in p2.decision_threshold
     p5 = pred.set_index("id").loc["P5_gc_conserving_component"]
     assert "0.0005" in p5.decision_threshold and "0.003448" in p5.decision_threshold
@@ -198,6 +221,13 @@ def main():
     rtxt = open(os.path.join(OUT, "plot_stage1.R")).read()
     assert 'tolower(trimws(as.character(obs$has_census))) == "true"' in rtxt
     assert "stopifnot(nrow(obs) == 192)" in rtxt
+    assert 'mutation_only_observed_gc_low="Mutation-only (obs GC low)"' in rtxt
+    assert 'mutation_only_observed_gc_high="Mutation-only (obs GC high)"' in rtxt
+    assert "stopifnot(nrow(altx) == 7" in rtxt
+    assert "!anyNA(altx$alt_short)" in rtxt
+    assert "all(table(altx$alt_short) > 0)" in rtxt
+    assert "any(abs(altx$high_census_T - 0.737004) < 1e-5)" in rtxt
+    assert "any(abs(altx$high_census_T - 0.748151) < 1e-5)" in rtxt
     # report numbers will be drawn programmatically from these tables; record metrics
     metrics = dict(
         all_checks_passed=True,
@@ -221,6 +251,8 @@ def main():
         main_empirical_target_range_fraction_le_cap=float(agg_by.loc["screened_target_census_range","fraction_le_cap"]),
         p1_g_cap_baseline=float(cm["g_static_cap_baseline"]),
         p1_static_T_at_0_0131=float(cm["T_static_at_0_0131"]),
+        p1_static_T_at_0_01=float(cm["T_static_at_0_01"]),
+        p1_static_T_at_0=float(cm["T_static_at_0"]),
         p1_pilot_upper_b=float(p1map[30]),
         p1_n300_upper_b=float(p1map[300]),
         p1_required_balanced_n=3778,

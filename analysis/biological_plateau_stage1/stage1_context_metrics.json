@@ -13,6 +13,8 @@
   "benchmark_target_range_below_cap": 33,
   "g_static_cap_baseline": 0.013510013192933611,
   "T_static_at_0_0131": 0.016869068902423515,
+  "T_static_at_0_01": 0.021331061087363292,
+  "T_static_at_0": 0.5010942339296804,
   "p1_pilot_n": 30,
   "p1_pilot_upper_b": 0.16110733839048497,
   "p1_n300_upper_b": 0.048991245291206464,

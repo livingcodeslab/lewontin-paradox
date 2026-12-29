@@ -64,3 +64,14 @@ cancellation, and conditional P4 exposure logic (one confirmed switch at
 N=1e4 gives Poisson lower bound 5.129e-6 > largest cap 196x, excluding
 compatibility regardless of zero-switch exposure minimum). Raw response is
 `adversarial_review_round6_raw.md`.
+
+## Round 7 (sixth post-audit correction)
+
+Reviewer `lunaroute/glm-5.3` reviewed the corrected workspace on
+2026-12-29T14:38:44Z–14:40:24Z and returned **APPROVE** with no blocking
+defects, verifying P1 subthreshold-vs-exact-cancellation wording and values
+(g=0.01 gives T=0.021331; exact zero gives 0.501094), complete labels/guards
+for all seven finite matched alternatives including observed-GC low/mid/high
+endpoints, and model-specific P2 parameter roles (null A eta=0,g=0 fixed;
+null B g=0 fixed and eta only; copying g free, eta fixed or identifiable
+joint). Raw response is `adversarial_review_round7_raw.md`.

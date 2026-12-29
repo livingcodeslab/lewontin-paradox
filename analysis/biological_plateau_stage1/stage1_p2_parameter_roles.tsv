@@ -1,0 +1,4 @@
+alternative	free_parameters	fixed_parameters	estimand
+null_A_symmetric_mutation_only	none	eta=0; g=0 (no copying)	fixed p=0.5 and high-census T=0.75; no profiling of eta or g
+null_B_mutation_only_matched_class_frequency	eta only (eta=2p-1 to match class frequency or mutation spectrum)	g=0 (no copying)	T=0.5+p(1-p)>0.7; profiles eta only, never g; at p*=0.998905 eta=0.997809 T=0.501094>cap; at observed GC 0.386-0.457 eta=-0.228..-0.086 T=0.737-0.748>cap
+copying_alternative	g (profile likelihood and 95% CI); eta jointly profiled only if identifiable with independent mutation-asymmetry data	eta fixed at mutation-spectrum estimate when available; otherwise identifiability/ridge test required before joint profiling	p*, total T, GC-conserving pi_co; copying support requires profile lower 95% CI for g>=g_cap and held-out likelihood/BIC improvement over both nulls separately

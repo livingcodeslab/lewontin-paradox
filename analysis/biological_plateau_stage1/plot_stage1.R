@@ -83,11 +83,18 @@ altx <- alt %>% filter(is.finite(high_census_T)) %>%
   mutate(cap_class=factor(ifelse(T_le_cap,'below or equal cap','above cap'), levels=c('below or equal cap','above cap')),
          alt_short=recode(alternative,
            copying_only_baseline_pstar="Copying baseline",
-           mutation_only_observed_gc_mid="Mutation-only (obs GC)",
+           mutation_only_observed_gc_low="Mutation-only (obs GC low)",
+           mutation_only_observed_gc_mid="Mutation-only (obs GC mid)",
+           mutation_only_observed_gc_high="Mutation-only (obs GC high)",
            mutation_only_matching_baseline_p="Mutation-only (match p*)",
            eventwise_orientation_averaged="Event-wise orientation",
            neutral_no_bias="Neutral")) %>%
-  mutate(alt_short=factor(alt_short, levels=rev(c("Copying baseline","Mutation-only (match p*)","Mutation-only (obs GC)","Event-wise orientation","Neutral"))))
+  mutate(alt_short=factor(alt_short, levels=rev(c("Copying baseline","Mutation-only (match p*)","Mutation-only (obs GC low)","Mutation-only (obs GC mid)","Mutation-only (obs GC high)","Event-wise orientation","Neutral"))))
+stopifnot(nrow(altx) == 7,
+          !anyNA(altx$alt_short),
+          all(table(altx$alt_short) > 0),
+          any(abs(altx$high_census_T - 0.737004) < 1e-5),
+          any(abs(altx$high_census_T - 0.748151) < 1e-5))
 p2C <- ggplot(altx, aes(x=high_census_T, y=alt_short, fill=cap_class)) +
   geom_col(width=.62) +
   geom_vline(xintercept=cap, colour="#cc3333", linetype="dotted", linewidth=.4) +

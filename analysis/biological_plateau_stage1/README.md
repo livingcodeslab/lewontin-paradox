@@ -71,17 +71,22 @@ and testable predictions.
   (acceptance |imbalance|<=69), 90% needs n=14858 (<=100), 50% n=7430 (<=29);
   P1 distinguishes persistent site/orientation heterogeneity (opposite signs
   across strata with supported magnitude; site-stratified model) from
-  event-wise cancellation (within-event average b_event; adequately powered
-  upper bound |b_event|<g_cap predicts high-census T~0.501094), with no
-  arbitrary pooled 0.005 threshold.  P2 compares copying separately to two
-  mutation-only nulls: symmetric mutation (eta=0, p=0.5, T=0.75) fails
-  composition and p*, while matched-p mutation asymmetry (eta=0.997809
-  baseline, T=0.5011>cap; observed GC 0.386-0.457 eta=-0.228..-0.086,
-  T=0.737-0.748>cap) fails diversity; the copy-required eta grid
-  -551.06..-35.17 is P3 only, not mutation-only.  Static-map monotonicity
-  check (rel error 2.15e-14) is structural only, not joint-inference
-  validation; synthetic joint-likelihood recovery/coverage calibration is
-  required; no elasticity-ratio conversion is used.  P4 zero-switch
+  event-wise cancellation (within-event average b_event; exact zero gives
+  T=0.501094; adequately powered upper bound |b_event|<g_cap excludes the
+  baseline threshold magnitude but does not establish exact cancellation or
+  T~0.501094, since g=0.01<g_cap gives T=0.021331), with no arbitrary pooled
+  0.005 threshold.  P2 compares copying separately to two mutation-only nulls:
+  symmetric mutation (eta=0, p=0.5, T=0.75) fails composition and p*, while
+  matched-p mutation asymmetry (eta=0.997809 baseline, T=0.5011>cap; observed
+  GC 0.386-0.457 eta=-0.228..-0.086, T=0.737-0.748>cap) fails diversity; the
+  copy-required eta grid -551.06..-35.17 is P3 only, not mutation-only.
+  Parameter roles in `stage1_p2_parameter_roles.tsv`: null A fixes eta=0 and
+  g=0 (no free eta or g); null B fixes g=0 and profiles eta only; copying
+  alternative frees g (profile CI) with eta fixed when available or jointly
+  profiled only if both identifiable.  Static-map monotonicity check (rel
+  error 2.15e-14) is structural only, not joint-inference validation;
+  synthetic joint-likelihood recovery/coverage calibration is required; no
+  elasticity-ratio conversion is used.  P4 zero-switch
   exposure boundary -ln(.05)/lambda requires >=1.1475e8 exposures for largest
   lambda_max and 1.5447e10 for smallest; one confirmed switch in N=1e4 gives
   one-sided 95% Poisson lower bound 5.129e-6 > largest cap by 196x, so
