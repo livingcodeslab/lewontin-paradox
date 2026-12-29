@@ -12,21 +12,21 @@ combo_idx	scenario	coupling_scale	status
 0	permanent_g0.05	2	supported
 0	permanent_g0.05	10	supported
 0	permanent_g0.05	100	supported
-0	permanent_g0.05	1000	supported
+0	permanent_g0.05	1000	unresolved
 0	permanent_g0.178	0	supported
 0	permanent_g0.178	0.5	supported
 0	permanent_g0.178	1	supported
 0	permanent_g0.178	2	supported
 0	permanent_g0.178	10	supported
 0	permanent_g0.178	100	supported
-0	permanent_g0.178	1000	supported
+0	permanent_g0.178	1000	unresolved
 0	sw_g0.05_full	0	excluded
 0	sw_g0.05_full	0.5	excluded
 0	sw_g0.05_full	1	excluded
 0	sw_g0.05_full	2	excluded
 0	sw_g0.05_full	10	excluded
 0	sw_g0.05_full	100	excluded
-0	sw_g0.05_full	1000	excluded
+0	sw_g0.05_full	1000	unresolved
 0	sw_g0.05_half	0	supported
 0	sw_g0.05_half	0.5	supported
 0	sw_g0.05_half	1	supported
@@ -61,7 +61,7 @@ combo_idx	scenario	coupling_scale	status
 1	permanent_g0.05	2	supported
 1	permanent_g0.05	10	supported
 1	permanent_g0.05	100	supported
-1	permanent_g0.05	1000	supported
+1	permanent_g0.05	1000	unresolved
 1	permanent_g0.178	0	supported
 1	permanent_g0.178	0.5	supported
 1	permanent_g0.178	1	supported
@@ -75,7 +75,7 @@ combo_idx	scenario	coupling_scale	status
 1	sw_g0.05_full	2	excluded
 1	sw_g0.05_full	10	excluded
 1	sw_g0.05_full	100	excluded
-1	sw_g0.05_full	1000	excluded
+1	sw_g0.05_full	1000	unresolved
 1	sw_g0.05_half	0	supported
 1	sw_g0.05_half	0.5	supported
 1	sw_g0.05_half	1	supported
@@ -110,7 +110,7 @@ combo_idx	scenario	coupling_scale	status
 2	permanent_g0.05	2	supported
 2	permanent_g0.05	10	supported
 2	permanent_g0.05	100	supported
-2	permanent_g0.05	1000	supported
+2	permanent_g0.05	1000	unresolved
 2	permanent_g0.178	0	supported
 2	permanent_g0.178	0.5	supported
 2	permanent_g0.178	1	supported
@@ -166,7 +166,7 @@ combo_idx	scenario	coupling_scale	status
 3	permanent_g0.178	2	supported
 3	permanent_g0.178	10	supported
 3	permanent_g0.178	100	supported
-3	permanent_g0.178	1000	supported
+3	permanent_g0.178	1000	unresolved
 3	sw_g0.05_full	0	unresolved
 3	sw_g0.05_full	0.5	unresolved
 3	sw_g0.05_full	1	unresolved
@@ -194,7 +194,7 @@ combo_idx	scenario	coupling_scale	status
 3	sw_g0.178_half	2	supported
 3	sw_g0.178_half	10	supported
 3	sw_g0.178_half	100	supported
-3	sw_g0.178_half	1000	supported
+3	sw_g0.178_half	1000	unresolved
 4	permanent_g0.014	0	excluded
 4	permanent_g0.014	0.5	excluded
 4	permanent_g0.014	1	excluded
@@ -215,7 +215,7 @@ combo_idx	scenario	coupling_scale	status
 4	permanent_g0.178	2	supported
 4	permanent_g0.178	10	supported
 4	permanent_g0.178	100	supported
-4	permanent_g0.178	1000	supported
+4	permanent_g0.178	1000	unresolved
 4	sw_g0.05_full	0	unresolved
 4	sw_g0.05_full	0.5	unresolved
 4	sw_g0.05_full	1	unresolved
@@ -243,7 +243,7 @@ combo_idx	scenario	coupling_scale	status
 4	sw_g0.178_half	2	supported
 4	sw_g0.178_half	10	supported
 4	sw_g0.178_half	100	supported
-4	sw_g0.178_half	1000	supported
+4	sw_g0.178_half	1000	unresolved
 5	permanent_g0.014	0	excluded
 5	permanent_g0.014	0.5	excluded
 5	permanent_g0.014	1	excluded
@@ -264,7 +264,7 @@ combo_idx	scenario	coupling_scale	status
 5	permanent_g0.178	2	supported
 5	permanent_g0.178	10	supported
 5	permanent_g0.178	100	supported
-5	permanent_g0.178	1000	supported
+5	permanent_g0.178	1000	unresolved
 5	sw_g0.05_full	0	unresolved
 5	sw_g0.05_full	0.5	unresolved
 5	sw_g0.05_full	1	unresolved
@@ -278,7 +278,7 @@ combo_idx	scenario	coupling_scale	status
 5	sw_g0.05_half	2	supported
 5	sw_g0.05_half	10	supported
 5	sw_g0.05_half	100	supported
-5	sw_g0.05_half	1000	supported
+5	sw_g0.05_half	1000	unresolved
 5	sw_g0.178_full	0	excluded
 5	sw_g0.178_full	0.5	excluded
 5	sw_g0.178_full	1	excluded
@@ -292,7 +292,7 @@ combo_idx	scenario	coupling_scale	status
 5	sw_g0.178_half	2	supported
 5	sw_g0.178_half	10	supported
 5	sw_g0.178_half	100	supported
-5	sw_g0.178_half	1000	supported
+5	sw_g0.178_half	1000	unresolved
 6	permanent_g0.014	0	excluded
 6	permanent_g0.014	0.5	excluded
 6	permanent_g0.014	1	excluded
@@ -411,7 +411,7 @@ combo_idx	scenario	coupling_scale	status
 8	permanent_g0.178	2	supported
 8	permanent_g0.178	10	supported
 8	permanent_g0.178	100	supported
-8	permanent_g0.178	1000	supported
+8	permanent_g0.178	1000	unresolved
 8	sw_g0.05_full	0	unresolved
 8	sw_g0.05_full	0.5	unresolved
 8	sw_g0.05_full	1	unresolved
@@ -677,7 +677,7 @@ combo_idx	scenario	coupling_scale	status
 15	permanent_g0.05	2	supported
 15	permanent_g0.05	10	supported
 15	permanent_g0.05	100	supported
-15	permanent_g0.05	1000	supported
+15	permanent_g0.05	1000	unresolved
 15	permanent_g0.178	0	supported
 15	permanent_g0.178	0.5	supported
 15	permanent_g0.178	1	supported
@@ -691,7 +691,7 @@ combo_idx	scenario	coupling_scale	status
 15	sw_g0.05_full	2	excluded
 15	sw_g0.05_full	10	excluded
 15	sw_g0.05_full	100	excluded
-15	sw_g0.05_full	1000	excluded
+15	sw_g0.05_full	1000	unresolved
 15	sw_g0.05_half	0	supported
 15	sw_g0.05_half	0.5	supported
 15	sw_g0.05_half	1	supported
@@ -726,7 +726,7 @@ combo_idx	scenario	coupling_scale	status
 16	permanent_g0.05	2	supported
 16	permanent_g0.05	10	supported
 16	permanent_g0.05	100	supported
-16	permanent_g0.05	1000	supported
+16	permanent_g0.05	1000	unresolved
 16	permanent_g0.178	0	supported
 16	permanent_g0.178	0.5	supported
 16	permanent_g0.178	1	supported
@@ -775,7 +775,7 @@ combo_idx	scenario	coupling_scale	status
 17	permanent_g0.05	2	supported
 17	permanent_g0.05	10	supported
 17	permanent_g0.05	100	supported
-17	permanent_g0.05	1000	supported
+17	permanent_g0.05	1000	unresolved
 17	permanent_g0.178	0	supported
 17	permanent_g0.178	0.5	supported
 17	permanent_g0.178	1	supported
@@ -809,7 +809,7 @@ combo_idx	scenario	coupling_scale	status
 17	sw_g0.178_half	1	supported
 17	sw_g0.178_half	2	supported
 17	sw_g0.178_half	10	supported
-17	sw_g0.178_half	100	supported
+17	sw_g0.178_half	100	unresolved
 17	sw_g0.178_half	1000	unresolved
 18	permanent_g0.014	0	excluded
 18	permanent_g0.014	0.5	excluded
@@ -831,7 +831,7 @@ combo_idx	scenario	coupling_scale	status
 18	permanent_g0.178	2	supported
 18	permanent_g0.178	10	supported
 18	permanent_g0.178	100	supported
-18	permanent_g0.178	1000	supported
+18	permanent_g0.178	1000	unresolved
 18	sw_g0.05_full	0	unresolved
 18	sw_g0.05_full	0.5	unresolved
 18	sw_g0.05_full	1	unresolved
@@ -859,7 +859,7 @@ combo_idx	scenario	coupling_scale	status
 18	sw_g0.178_half	2	supported
 18	sw_g0.178_half	10	supported
 18	sw_g0.178_half	100	supported
-18	sw_g0.178_half	1000	supported
+18	sw_g0.178_half	1000	unresolved
 19	permanent_g0.014	0	excluded
 19	permanent_g0.014	0.5	excluded
 19	permanent_g0.014	1	excluded
@@ -880,7 +880,7 @@ combo_idx	scenario	coupling_scale	status
 19	permanent_g0.178	2	supported
 19	permanent_g0.178	10	supported
 19	permanent_g0.178	100	supported
-19	permanent_g0.178	1000	supported
+19	permanent_g0.178	1000	unresolved
 19	sw_g0.05_full	0	unresolved
 19	sw_g0.05_full	0.5	unresolved
 19	sw_g0.05_full	1	unresolved
@@ -894,7 +894,7 @@ combo_idx	scenario	coupling_scale	status
 19	sw_g0.05_half	2	supported
 19	sw_g0.05_half	10	supported
 19	sw_g0.05_half	100	supported
-19	sw_g0.05_half	1000	supported
+19	sw_g0.05_half	1000	unresolved
 19	sw_g0.178_full	0	excluded
 19	sw_g0.178_full	0.5	excluded
 19	sw_g0.178_full	1	excluded
@@ -908,7 +908,7 @@ combo_idx	scenario	coupling_scale	status
 19	sw_g0.178_half	2	supported
 19	sw_g0.178_half	10	supported
 19	sw_g0.178_half	100	supported
-19	sw_g0.178_half	1000	supported
+19	sw_g0.178_half	1000	unresolved
 20	permanent_g0.014	0	supported
 20	permanent_g0.014	0.5	supported
 20	permanent_g0.014	1	supported
@@ -929,7 +929,7 @@ combo_idx	scenario	coupling_scale	status
 20	permanent_g0.178	2	supported
 20	permanent_g0.178	10	supported
 20	permanent_g0.178	100	supported
-20	permanent_g0.178	1000	supported
+20	permanent_g0.178	1000	unresolved
 20	sw_g0.05_full	0	unresolved
 20	sw_g0.05_full	0.5	unresolved
 20	sw_g0.05_full	1	unresolved
@@ -943,7 +943,7 @@ combo_idx	scenario	coupling_scale	status
 20	sw_g0.05_half	2	supported
 20	sw_g0.05_half	10	supported
 20	sw_g0.05_half	100	supported
-20	sw_g0.05_half	1000	supported
+20	sw_g0.05_half	1000	unresolved
 20	sw_g0.178_full	0	excluded
 20	sw_g0.178_full	0.5	excluded
 20	sw_g0.178_full	1	excluded
@@ -957,7 +957,7 @@ combo_idx	scenario	coupling_scale	status
 20	sw_g0.178_half	2	supported
 20	sw_g0.178_half	10	supported
 20	sw_g0.178_half	100	supported
-20	sw_g0.178_half	1000	supported
+20	sw_g0.178_half	1000	unresolved
 21	permanent_g0.014	0	excluded
 21	permanent_g0.014	0.5	excluded
 21	permanent_g0.014	1	excluded
@@ -1027,7 +1027,7 @@ combo_idx	scenario	coupling_scale	status
 22	permanent_g0.178	2	supported
 22	permanent_g0.178	10	supported
 22	permanent_g0.178	100	supported
-22	permanent_g0.178	1000	supported
+22	permanent_g0.178	1000	unresolved
 22	sw_g0.05_full	0	unresolved
 22	sw_g0.05_full	0.5	unresolved
 22	sw_g0.05_full	1	unresolved
@@ -1076,7 +1076,7 @@ combo_idx	scenario	coupling_scale	status
 23	permanent_g0.178	2	supported
 23	permanent_g0.178	10	supported
 23	permanent_g0.178	100	supported
-23	permanent_g0.178	1000	supported
+23	permanent_g0.178	1000	unresolved
 23	sw_g0.05_full	0	unresolved
 23	sw_g0.05_full	0.5	unresolved
 23	sw_g0.05_full	1	unresolved
@@ -1370,7 +1370,7 @@ combo_idx	scenario	coupling_scale	status
 30	permanent_g0.05	2	supported
 30	permanent_g0.05	10	supported
 30	permanent_g0.05	100	supported
-30	permanent_g0.05	1000	supported
+30	permanent_g0.05	1000	unresolved
 30	permanent_g0.178	0	supported
 30	permanent_g0.178	0.5	supported
 30	permanent_g0.178	1	supported
@@ -1389,7 +1389,7 @@ combo_idx	scenario	coupling_scale	status
 30	sw_g0.05_half	0.5	supported
 30	sw_g0.05_half	1	supported
 30	sw_g0.05_half	2	supported
-30	sw_g0.05_half	10	supported
+30	sw_g0.05_half	10	unresolved
 30	sw_g0.05_half	100	unresolved
 30	sw_g0.05_half	1000	unresolved
 30	sw_g0.178_full	0	excluded
@@ -1439,7 +1439,7 @@ combo_idx	scenario	coupling_scale	status
 31	sw_g0.05_half	1	excluded
 31	sw_g0.05_half	2	excluded
 31	sw_g0.05_half	10	excluded
-31	sw_g0.05_half	100	excluded
+31	sw_g0.05_half	100	unresolved
 31	sw_g0.05_half	1000	unresolved
 31	sw_g0.178_full	0	excluded
 31	sw_g0.178_full	0.5	excluded
@@ -1517,7 +1517,7 @@ combo_idx	scenario	coupling_scale	status
 33	permanent_g0.05	2	supported
 33	permanent_g0.05	10	supported
 33	permanent_g0.05	100	supported
-33	permanent_g0.05	1000	supported
+33	permanent_g0.05	1000	unresolved
 33	permanent_g0.178	0	supported
 33	permanent_g0.178	0.5	supported
 33	permanent_g0.178	1	supported
@@ -1538,14 +1538,14 @@ combo_idx	scenario	coupling_scale	status
 33	sw_g0.05_half	2	supported
 33	sw_g0.05_half	10	supported
 33	sw_g0.05_half	100	supported
-33	sw_g0.05_half	1000	supported
+33	sw_g0.05_half	1000	unresolved
 33	sw_g0.178_full	0	excluded
 33	sw_g0.178_full	0.5	excluded
 33	sw_g0.178_full	1	excluded
 33	sw_g0.178_full	2	excluded
 33	sw_g0.178_full	10	excluded
 33	sw_g0.178_full	100	excluded
-33	sw_g0.178_full	1000	excluded
+33	sw_g0.178_full	1000	unresolved
 33	sw_g0.178_half	0	supported
 33	sw_g0.178_half	0.5	supported
 33	sw_g0.178_half	1	supported
@@ -1566,7 +1566,7 @@ combo_idx	scenario	coupling_scale	status
 34	permanent_g0.05	2	supported
 34	permanent_g0.05	10	supported
 34	permanent_g0.05	100	supported
-34	permanent_g0.05	1000	supported
+34	permanent_g0.05	1000	unresolved
 34	permanent_g0.178	0	supported
 34	permanent_g0.178	0.5	supported
 34	permanent_g0.178	1	supported
@@ -1594,7 +1594,7 @@ combo_idx	scenario	coupling_scale	status
 34	sw_g0.178_full	2	excluded
 34	sw_g0.178_full	10	excluded
 34	sw_g0.178_full	100	excluded
-34	sw_g0.178_full	1000	excluded
+34	sw_g0.178_full	1000	unresolved
 34	sw_g0.178_half	0	supported
 34	sw_g0.178_half	0.5	supported
 34	sw_g0.178_half	1	supported
@@ -1615,7 +1615,7 @@ combo_idx	scenario	coupling_scale	status
 35	permanent_g0.05	2	supported
 35	permanent_g0.05	10	supported
 35	permanent_g0.05	100	supported
-35	permanent_g0.05	1000	supported
+35	permanent_g0.05	1000	unresolved
 35	permanent_g0.178	0	supported
 35	permanent_g0.178	0.5	supported
 35	permanent_g0.178	1	supported
@@ -1643,7 +1643,7 @@ combo_idx	scenario	coupling_scale	status
 35	sw_g0.178_full	2	excluded
 35	sw_g0.178_full	10	excluded
 35	sw_g0.178_full	100	excluded
-35	sw_g0.178_full	1000	excluded
+35	sw_g0.178_full	1000	unresolved
 35	sw_g0.178_half	0	supported
 35	sw_g0.178_half	0.5	supported
 35	sw_g0.178_half	1	supported
@@ -1671,7 +1671,7 @@ combo_idx	scenario	coupling_scale	status
 36	permanent_g0.178	2	supported
 36	permanent_g0.178	10	supported
 36	permanent_g0.178	100	supported
-36	permanent_g0.178	1000	supported
+36	permanent_g0.178	1000	unresolved
 36	sw_g0.05_full	0	unresolved
 36	sw_g0.05_full	0.5	unresolved
 36	sw_g0.05_full	1	unresolved
@@ -1699,7 +1699,7 @@ combo_idx	scenario	coupling_scale	status
 36	sw_g0.178_half	2	supported
 36	sw_g0.178_half	10	supported
 36	sw_g0.178_half	100	supported
-36	sw_g0.178_half	1000	supported
+36	sw_g0.178_half	1000	unresolved
 37	permanent_g0.014	0	excluded
 37	permanent_g0.014	0.5	excluded
 37	permanent_g0.014	1	excluded
@@ -1734,13 +1734,13 @@ combo_idx	scenario	coupling_scale	status
 37	sw_g0.05_half	2	supported
 37	sw_g0.05_half	10	supported
 37	sw_g0.05_half	100	supported
-37	sw_g0.05_half	1000	supported
+37	sw_g0.05_half	1000	unresolved
 37	sw_g0.178_full	0	excluded
 37	sw_g0.178_full	0.5	excluded
 37	sw_g0.178_full	1	excluded
 37	sw_g0.178_full	2	excluded
 37	sw_g0.178_full	10	excluded
-37	sw_g0.178_full	100	excluded
+37	sw_g0.178_full	100	unresolved
 37	sw_g0.178_full	1000	unresolved
 37	sw_g0.178_half	0	supported
 37	sw_g0.178_half	0.5	supported
@@ -1748,7 +1748,7 @@ combo_idx	scenario	coupling_scale	status
 37	sw_g0.178_half	2	supported
 37	sw_g0.178_half	10	supported
 37	sw_g0.178_half	100	supported
-37	sw_g0.178_half	1000	supported
+37	sw_g0.178_half	1000	unresolved
 38	permanent_g0.014	0	excluded
 38	permanent_g0.014	0.5	excluded
 38	permanent_g0.014	1	excluded
@@ -1762,7 +1762,7 @@ combo_idx	scenario	coupling_scale	status
 38	permanent_g0.05	2	supported
 38	permanent_g0.05	10	supported
 38	permanent_g0.05	100	supported
-38	permanent_g0.05	1000	supported
+38	permanent_g0.05	1000	unresolved
 38	permanent_g0.178	0	supported
 38	permanent_g0.178	0.5	supported
 38	permanent_g0.178	1	supported
@@ -1783,7 +1783,7 @@ combo_idx	scenario	coupling_scale	status
 38	sw_g0.05_half	2	supported
 38	sw_g0.05_half	10	supported
 38	sw_g0.05_half	100	supported
-38	sw_g0.05_half	1000	supported
+38	sw_g0.05_half	1000	unresolved
 38	sw_g0.178_full	0	excluded
 38	sw_g0.178_full	0.5	excluded
 38	sw_g0.178_full	1	excluded
@@ -1797,7 +1797,7 @@ combo_idx	scenario	coupling_scale	status
 38	sw_g0.178_half	2	supported
 38	sw_g0.178_half	10	supported
 38	sw_g0.178_half	100	supported
-38	sw_g0.178_half	1000	supported
+38	sw_g0.178_half	1000	unresolved
 39	permanent_g0.014	0	excluded
 39	permanent_g0.014	0.5	excluded
 39	permanent_g0.014	1	excluded
@@ -1818,7 +1818,7 @@ combo_idx	scenario	coupling_scale	status
 39	permanent_g0.178	2	supported
 39	permanent_g0.178	10	supported
 39	permanent_g0.178	100	supported
-39	permanent_g0.178	1000	supported
+39	permanent_g0.178	1000	unresolved
 39	sw_g0.05_full	0	unresolved
 39	sw_g0.05_full	0.5	unresolved
 39	sw_g0.05_full	1	unresolved
@@ -1867,7 +1867,7 @@ combo_idx	scenario	coupling_scale	status
 40	permanent_g0.178	2	supported
 40	permanent_g0.178	10	supported
 40	permanent_g0.178	100	supported
-40	permanent_g0.178	1000	supported
+40	permanent_g0.178	1000	unresolved
 40	sw_g0.05_full	0	unresolved
 40	sw_g0.05_full	0.5	unresolved
 40	sw_g0.05_full	1	unresolved
@@ -1916,7 +1916,7 @@ combo_idx	scenario	coupling_scale	status
 41	permanent_g0.178	2	supported
 41	permanent_g0.178	10	supported
 41	permanent_g0.178	100	supported
-41	permanent_g0.178	1000	supported
+41	permanent_g0.178	1000	unresolved
 41	sw_g0.05_full	0	unresolved
 41	sw_g0.05_full	0.5	unresolved
 41	sw_g0.05_full	1	unresolved
@@ -1944,7 +1944,7 @@ combo_idx	scenario	coupling_scale	status
 41	sw_g0.178_half	2	supported
 41	sw_g0.178_half	10	supported
 41	sw_g0.178_half	100	supported
-41	sw_g0.178_half	1000	supported
+41	sw_g0.178_half	1000	unresolved
 42	permanent_g0.014	0	excluded
 42	permanent_g0.014	0.5	excluded
 42	permanent_g0.014	1	excluded
@@ -2091,7 +2091,7 @@ combo_idx	scenario	coupling_scale	status
 45	permanent_g0.05	2	supported
 45	permanent_g0.05	10	supported
 45	permanent_g0.05	100	supported
-45	permanent_g0.05	1000	supported
+45	permanent_g0.05	1000	unresolved
 45	permanent_g0.178	0	supported
 45	permanent_g0.178	0.5	supported
 45	permanent_g0.178	1	supported
@@ -2160,7 +2160,7 @@ combo_idx	scenario	coupling_scale	status
 46	sw_g0.05_half	1	excluded
 46	sw_g0.05_half	2	excluded
 46	sw_g0.05_half	10	excluded
-46	sw_g0.05_half	100	excluded
+46	sw_g0.05_half	100	unresolved
 46	sw_g0.05_half	1000	unresolved
 46	sw_g0.178_full	0	excluded
 46	sw_g0.178_full	0.5	excluded
@@ -2238,7 +2238,7 @@ combo_idx	scenario	coupling_scale	status
 48	permanent_g0.05	2	supported
 48	permanent_g0.05	10	supported
 48	permanent_g0.05	100	supported
-48	permanent_g0.05	1000	supported
+48	permanent_g0.05	1000	unresolved
 48	permanent_g0.178	0	supported
 48	permanent_g0.178	0.5	supported
 48	permanent_g0.178	1	supported
@@ -2259,14 +2259,14 @@ combo_idx	scenario	coupling_scale	status
 48	sw_g0.05_half	2	supported
 48	sw_g0.05_half	10	supported
 48	sw_g0.05_half	100	supported
-48	sw_g0.05_half	1000	supported
+48	sw_g0.05_half	1000	unresolved
 48	sw_g0.178_full	0	excluded
 48	sw_g0.178_full	0.5	excluded
 48	sw_g0.178_full	1	excluded
 48	sw_g0.178_full	2	excluded
 48	sw_g0.178_full	10	excluded
 48	sw_g0.178_full	100	excluded
-48	sw_g0.178_full	1000	excluded
+48	sw_g0.178_full	1000	unresolved
 48	sw_g0.178_half	0	supported
 48	sw_g0.178_half	0.5	supported
 48	sw_g0.178_half	1	supported
@@ -2287,7 +2287,7 @@ combo_idx	scenario	coupling_scale	status
 49	permanent_g0.05	2	supported
 49	permanent_g0.05	10	supported
 49	permanent_g0.05	100	supported
-49	permanent_g0.05	1000	supported
+49	permanent_g0.05	1000	unresolved
 49	permanent_g0.178	0	supported
 49	permanent_g0.178	0.5	supported
 49	permanent_g0.178	1	supported
@@ -2315,7 +2315,7 @@ combo_idx	scenario	coupling_scale	status
 49	sw_g0.178_full	2	excluded
 49	sw_g0.178_full	10	excluded
 49	sw_g0.178_full	100	excluded
-49	sw_g0.178_full	1000	excluded
+49	sw_g0.178_full	1000	unresolved
 49	sw_g0.178_half	0	supported
 49	sw_g0.178_half	0.5	supported
 49	sw_g0.178_half	1	supported
@@ -2336,7 +2336,7 @@ combo_idx	scenario	coupling_scale	status
 50	permanent_g0.05	2	supported
 50	permanent_g0.05	10	supported
 50	permanent_g0.05	100	supported
-50	permanent_g0.05	1000	supported
+50	permanent_g0.05	1000	unresolved
 50	permanent_g0.178	0	supported
 50	permanent_g0.178	0.5	supported
 50	permanent_g0.178	1	supported
@@ -2364,7 +2364,7 @@ combo_idx	scenario	coupling_scale	status
 50	sw_g0.178_full	2	excluded
 50	sw_g0.178_full	10	excluded
 50	sw_g0.178_full	100	excluded
-50	sw_g0.178_full	1000	excluded
+50	sw_g0.178_full	1000	unresolved
 50	sw_g0.178_half	0	supported
 50	sw_g0.178_half	0.5	supported
 50	sw_g0.178_half	1	supported
@@ -2392,7 +2392,7 @@ combo_idx	scenario	coupling_scale	status
 51	permanent_g0.178	2	supported
 51	permanent_g0.178	10	supported
 51	permanent_g0.178	100	supported
-51	permanent_g0.178	1000	supported
+51	permanent_g0.178	1000	unresolved
 51	sw_g0.05_full	0	unresolved
 51	sw_g0.05_full	0.5	unresolved
 51	sw_g0.05_full	1	unresolved
@@ -2420,7 +2420,7 @@ combo_idx	scenario	coupling_scale	status
 51	sw_g0.178_half	2	supported
 51	sw_g0.178_half	10	supported
 51	sw_g0.178_half	100	supported
-51	sw_g0.178_half	1000	supported
+51	sw_g0.178_half	1000	unresolved
 52	permanent_g0.014	0	excluded
 52	permanent_g0.014	0.5	excluded
 52	permanent_g0.014	1	excluded
@@ -2455,13 +2455,13 @@ combo_idx	scenario	coupling_scale	status
 52	sw_g0.05_half	2	supported
 52	sw_g0.05_half	10	supported
 52	sw_g0.05_half	100	supported
-52	sw_g0.05_half	1000	supported
+52	sw_g0.05_half	1000	unresolved
 52	sw_g0.178_full	0	excluded
 52	sw_g0.178_full	0.5	excluded
 52	sw_g0.178_full	1	excluded
 52	sw_g0.178_full	2	excluded
 52	sw_g0.178_full	10	excluded
-52	sw_g0.178_full	100	excluded
+52	sw_g0.178_full	100	unresolved
 52	sw_g0.178_full	1000	unresolved
 52	sw_g0.178_half	0	supported
 52	sw_g0.178_half	0.5	supported
@@ -2469,7 +2469,7 @@ combo_idx	scenario	coupling_scale	status
 52	sw_g0.178_half	2	supported
 52	sw_g0.178_half	10	supported
 52	sw_g0.178_half	100	supported
-52	sw_g0.178_half	1000	supported
+52	sw_g0.178_half	1000	unresolved
 53	permanent_g0.014	0	excluded
 53	permanent_g0.014	0.5	excluded
 53	permanent_g0.014	1	excluded
@@ -2483,7 +2483,7 @@ combo_idx	scenario	coupling_scale	status
 53	permanent_g0.05	2	supported
 53	permanent_g0.05	10	supported
 53	permanent_g0.05	100	supported
-53	permanent_g0.05	1000	supported
+53	permanent_g0.05	1000	unresolved
 53	permanent_g0.178	0	supported
 53	permanent_g0.178	0.5	supported
 53	permanent_g0.178	1	supported
@@ -2504,7 +2504,7 @@ combo_idx	scenario	coupling_scale	status
 53	sw_g0.05_half	2	supported
 53	sw_g0.05_half	10	supported
 53	sw_g0.05_half	100	supported
-53	sw_g0.05_half	1000	supported
+53	sw_g0.05_half	1000	unresolved
 53	sw_g0.178_full	0	excluded
 53	sw_g0.178_full	0.5	excluded
 53	sw_g0.178_full	1	excluded
@@ -2518,7 +2518,7 @@ combo_idx	scenario	coupling_scale	status
 53	sw_g0.178_half	2	supported
 53	sw_g0.178_half	10	supported
 53	sw_g0.178_half	100	supported
-53	sw_g0.178_half	1000	supported
+53	sw_g0.178_half	1000	unresolved
 54	permanent_g0.014	0	excluded
 54	permanent_g0.014	0.5	excluded
 54	permanent_g0.014	1	excluded
@@ -2539,7 +2539,7 @@ combo_idx	scenario	coupling_scale	status
 54	permanent_g0.178	2	supported
 54	permanent_g0.178	10	supported
 54	permanent_g0.178	100	supported
-54	permanent_g0.178	1000	supported
+54	permanent_g0.178	1000	unresolved
 54	sw_g0.05_full	0	unresolved
 54	sw_g0.05_full	0.5	unresolved
 54	sw_g0.05_full	1	unresolved
@@ -2588,7 +2588,7 @@ combo_idx	scenario	coupling_scale	status
 55	permanent_g0.178	2	supported
 55	permanent_g0.178	10	supported
 55	permanent_g0.178	100	supported
-55	permanent_g0.178	1000	supported
+55	permanent_g0.178	1000	unresolved
 55	sw_g0.05_full	0	unresolved
 55	sw_g0.05_full	0.5	unresolved
 55	sw_g0.05_full	1	unresolved
@@ -2637,7 +2637,7 @@ combo_idx	scenario	coupling_scale	status
 56	permanent_g0.178	2	supported
 56	permanent_g0.178	10	supported
 56	permanent_g0.178	100	supported
-56	permanent_g0.178	1000	supported
+56	permanent_g0.178	1000	unresolved
 56	sw_g0.05_full	0	unresolved
 56	sw_g0.05_full	0.5	unresolved
 56	sw_g0.05_full	1	unresolved
@@ -2665,7 +2665,7 @@ combo_idx	scenario	coupling_scale	status
 56	sw_g0.178_half	2	supported
 56	sw_g0.178_half	10	supported
 56	sw_g0.178_half	100	supported
-56	sw_g0.178_half	1000	supported
+56	sw_g0.178_half	1000	unresolved
 57	permanent_g0.014	0	excluded
 57	permanent_g0.014	0.5	excluded
 57	permanent_g0.014	1	excluded
@@ -2812,7 +2812,7 @@ combo_idx	scenario	coupling_scale	status
 60	permanent_g0.05	2	supported
 60	permanent_g0.05	10	supported
 60	permanent_g0.05	100	supported
-60	permanent_g0.05	1000	supported
+60	permanent_g0.05	1000	unresolved
 60	permanent_g0.178	0	supported
 60	permanent_g0.178	0.5	supported
 60	permanent_g0.178	1	supported
@@ -2881,7 +2881,7 @@ combo_idx	scenario	coupling_scale	status
 61	sw_g0.05_half	1	excluded
 61	sw_g0.05_half	2	excluded
 61	sw_g0.05_half	10	excluded
-61	sw_g0.05_half	100	excluded
+61	sw_g0.05_half	100	unresolved
 61	sw_g0.05_half	1000	unresolved
 61	sw_g0.178_full	0	excluded
 61	sw_g0.178_full	0.5	excluded
@@ -2959,7 +2959,7 @@ combo_idx	scenario	coupling_scale	status
 63	permanent_g0.05	2	supported
 63	permanent_g0.05	10	supported
 63	permanent_g0.05	100	supported
-63	permanent_g0.05	1000	supported
+63	permanent_g0.05	1000	unresolved
 63	permanent_g0.178	0	supported
 63	permanent_g0.178	0.5	supported
 63	permanent_g0.178	1	supported
@@ -2980,14 +2980,14 @@ combo_idx	scenario	coupling_scale	status
 63	sw_g0.05_half	2	supported
 63	sw_g0.05_half	10	supported
 63	sw_g0.05_half	100	supported
-63	sw_g0.05_half	1000	supported
+63	sw_g0.05_half	1000	unresolved
 63	sw_g0.178_full	0	excluded
 63	sw_g0.178_full	0.5	excluded
 63	sw_g0.178_full	1	excluded
 63	sw_g0.178_full	2	excluded
 63	sw_g0.178_full	10	excluded
 63	sw_g0.178_full	100	excluded
-63	sw_g0.178_full	1000	excluded
+63	sw_g0.178_full	1000	unresolved
 63	sw_g0.178_half	0	supported
 63	sw_g0.178_half	0.5	supported
 63	sw_g0.178_half	1	supported
@@ -3008,7 +3008,7 @@ combo_idx	scenario	coupling_scale	status
 64	permanent_g0.05	2	supported
 64	permanent_g0.05	10	supported
 64	permanent_g0.05	100	supported
-64	permanent_g0.05	1000	supported
+64	permanent_g0.05	1000	unresolved
 64	permanent_g0.178	0	supported
 64	permanent_g0.178	0.5	supported
 64	permanent_g0.178	1	supported
@@ -3036,7 +3036,7 @@ combo_idx	scenario	coupling_scale	status
 64	sw_g0.178_full	2	excluded
 64	sw_g0.178_full	10	excluded
 64	sw_g0.178_full	100	excluded
-64	sw_g0.178_full	1000	excluded
+64	sw_g0.178_full	1000	unresolved
 64	sw_g0.178_half	0	supported
 64	sw_g0.178_half	0.5	supported
 64	sw_g0.178_half	1	supported
@@ -3057,7 +3057,7 @@ combo_idx	scenario	coupling_scale	status
 65	permanent_g0.05	2	supported
 65	permanent_g0.05	10	supported
 65	permanent_g0.05	100	supported
-65	permanent_g0.05	1000	supported
+65	permanent_g0.05	1000	unresolved
 65	permanent_g0.178	0	supported
 65	permanent_g0.178	0.5	supported
 65	permanent_g0.178	1	supported
@@ -3085,7 +3085,7 @@ combo_idx	scenario	coupling_scale	status
 65	sw_g0.178_full	2	excluded
 65	sw_g0.178_full	10	excluded
 65	sw_g0.178_full	100	excluded
-65	sw_g0.178_full	1000	excluded
+65	sw_g0.178_full	1000	unresolved
 65	sw_g0.178_half	0	supported
 65	sw_g0.178_half	0.5	supported
 65	sw_g0.178_half	1	supported
@@ -3113,7 +3113,7 @@ combo_idx	scenario	coupling_scale	status
 66	permanent_g0.178	2	supported
 66	permanent_g0.178	10	supported
 66	permanent_g0.178	100	supported
-66	permanent_g0.178	1000	supported
+66	permanent_g0.178	1000	unresolved
 66	sw_g0.05_full	0	unresolved
 66	sw_g0.05_full	0.5	unresolved
 66	sw_g0.05_full	1	unresolved
@@ -3141,7 +3141,7 @@ combo_idx	scenario	coupling_scale	status
 66	sw_g0.178_half	2	supported
 66	sw_g0.178_half	10	supported
 66	sw_g0.178_half	100	supported
-66	sw_g0.178_half	1000	supported
+66	sw_g0.178_half	1000	unresolved
 67	permanent_g0.014	0	excluded
 67	permanent_g0.014	0.5	excluded
 67	permanent_g0.014	1	excluded
@@ -3176,7 +3176,7 @@ combo_idx	scenario	coupling_scale	status
 67	sw_g0.05_half	2	supported
 67	sw_g0.05_half	10	supported
 67	sw_g0.05_half	100	supported
-67	sw_g0.05_half	1000	supported
+67	sw_g0.05_half	1000	unresolved
 67	sw_g0.178_full	0	excluded
 67	sw_g0.178_full	0.5	excluded
 67	sw_g0.178_full	1	excluded
@@ -3190,7 +3190,7 @@ combo_idx	scenario	coupling_scale	status
 67	sw_g0.178_half	2	supported
 67	sw_g0.178_half	10	supported
 67	sw_g0.178_half	100	supported
-67	sw_g0.178_half	1000	supported
+67	sw_g0.178_half	1000	unresolved
 68	permanent_g0.014	0	excluded
 68	permanent_g0.014	0.5	excluded
 68	permanent_g0.014	1	excluded
@@ -3204,7 +3204,7 @@ combo_idx	scenario	coupling_scale	status
 68	permanent_g0.05	2	supported
 68	permanent_g0.05	10	supported
 68	permanent_g0.05	100	supported
-68	permanent_g0.05	1000	supported
+68	permanent_g0.05	1000	unresolved
 68	permanent_g0.178	0	supported
 68	permanent_g0.178	0.5	supported
 68	permanent_g0.178	1	supported
@@ -3225,7 +3225,7 @@ combo_idx	scenario	coupling_scale	status
 68	sw_g0.05_half	2	supported
 68	sw_g0.05_half	10	supported
 68	sw_g0.05_half	100	supported
-68	sw_g0.05_half	1000	supported
+68	sw_g0.05_half	1000	unresolved
 68	sw_g0.178_full	0	excluded
 68	sw_g0.178_full	0.5	excluded
 68	sw_g0.178_full	1	excluded
@@ -3239,7 +3239,7 @@ combo_idx	scenario	coupling_scale	status
 68	sw_g0.178_half	2	supported
 68	sw_g0.178_half	10	supported
 68	sw_g0.178_half	100	supported
-68	sw_g0.178_half	1000	supported
+68	sw_g0.178_half	1000	unresolved
 69	permanent_g0.014	0	excluded
 69	permanent_g0.014	0.5	excluded
 69	permanent_g0.014	1	excluded
@@ -3260,7 +3260,7 @@ combo_idx	scenario	coupling_scale	status
 69	permanent_g0.178	2	supported
 69	permanent_g0.178	10	supported
 69	permanent_g0.178	100	supported
-69	permanent_g0.178	1000	supported
+69	permanent_g0.178	1000	unresolved
 69	sw_g0.05_full	0	unresolved
 69	sw_g0.05_full	0.5	unresolved
 69	sw_g0.05_full	1	unresolved
@@ -3309,7 +3309,7 @@ combo_idx	scenario	coupling_scale	status
 70	permanent_g0.178	2	supported
 70	permanent_g0.178	10	supported
 70	permanent_g0.178	100	supported
-70	permanent_g0.178	1000	supported
+70	permanent_g0.178	1000	unresolved
 70	sw_g0.05_full	0	unresolved
 70	sw_g0.05_full	0.5	unresolved
 70	sw_g0.05_full	1	unresolved
@@ -3358,7 +3358,7 @@ combo_idx	scenario	coupling_scale	status
 71	permanent_g0.178	2	supported
 71	permanent_g0.178	10	supported
 71	permanent_g0.178	100	supported
-71	permanent_g0.178	1000	supported
+71	permanent_g0.178	1000	unresolved
 71	sw_g0.05_full	0	unresolved
 71	sw_g0.05_full	0.5	unresolved
 71	sw_g0.05_full	1	unresolved
@@ -3386,7 +3386,7 @@ combo_idx	scenario	coupling_scale	status
 71	sw_g0.178_half	2	supported
 71	sw_g0.178_half	10	supported
 71	sw_g0.178_half	100	supported
-71	sw_g0.178_half	1000	supported
+71	sw_g0.178_half	1000	unresolved
 72	permanent_g0.014	0	excluded
 72	permanent_g0.014	0.5	excluded
 72	permanent_g0.014	1	excluded
@@ -3680,7 +3680,7 @@ combo_idx	scenario	coupling_scale	status
 78	permanent_g0.05	2	supported
 78	permanent_g0.05	10	supported
 78	permanent_g0.05	100	supported
-78	permanent_g0.05	1000	supported
+78	permanent_g0.05	1000	unresolved
 78	permanent_g0.178	0	supported
 78	permanent_g0.178	0.5	supported
 78	permanent_g0.178	1	supported
@@ -3729,7 +3729,7 @@ combo_idx	scenario	coupling_scale	status
 79	permanent_g0.05	2	supported
 79	permanent_g0.05	10	supported
 79	permanent_g0.05	100	supported
-79	permanent_g0.05	1000	supported
+79	permanent_g0.05	1000	unresolved
 79	permanent_g0.178	0	supported
 79	permanent_g0.178	0.5	supported
 79	permanent_g0.178	1	supported
@@ -3743,7 +3743,7 @@ combo_idx	scenario	coupling_scale	status
 79	sw_g0.05_full	2	excluded
 79	sw_g0.05_full	10	excluded
 79	sw_g0.05_full	100	excluded
-79	sw_g0.05_full	1000	excluded
+79	sw_g0.05_full	1000	unresolved
 79	sw_g0.05_half	0	supported
 79	sw_g0.05_half	0.5	supported
 79	sw_g0.05_half	1	supported
@@ -3778,7 +3778,7 @@ combo_idx	scenario	coupling_scale	status
 80	permanent_g0.05	2	supported
 80	permanent_g0.05	10	supported
 80	permanent_g0.05	100	supported
-80	permanent_g0.05	1000	supported
+80	permanent_g0.05	1000	unresolved
 80	permanent_g0.178	0	supported
 80	permanent_g0.178	0.5	supported
 80	permanent_g0.178	1	supported
@@ -3792,7 +3792,7 @@ combo_idx	scenario	coupling_scale	status
 80	sw_g0.05_full	2	excluded
 80	sw_g0.05_full	10	excluded
 80	sw_g0.05_full	100	excluded
-80	sw_g0.05_full	1000	excluded
+80	sw_g0.05_full	1000	unresolved
 80	sw_g0.05_half	0	supported
 80	sw_g0.05_half	0.5	supported
 80	sw_g0.05_half	1	supported
@@ -3848,7 +3848,7 @@ combo_idx	scenario	coupling_scale	status
 81	sw_g0.05_half	2	supported
 81	sw_g0.05_half	10	supported
 81	sw_g0.05_half	100	supported
-81	sw_g0.05_half	1000	supported
+81	sw_g0.05_half	1000	unresolved
 81	sw_g0.178_full	0	excluded
 81	sw_g0.178_full	0.5	excluded
 81	sw_g0.178_full	1	excluded
@@ -3876,7 +3876,7 @@ combo_idx	scenario	coupling_scale	status
 82	permanent_g0.05	2	supported
 82	permanent_g0.05	10	supported
 82	permanent_g0.05	100	supported
-82	permanent_g0.05	1000	supported
+82	permanent_g0.05	1000	unresolved
 82	permanent_g0.178	0	supported
 82	permanent_g0.178	0.5	supported
 82	permanent_g0.178	1	supported
@@ -3897,7 +3897,7 @@ combo_idx	scenario	coupling_scale	status
 82	sw_g0.05_half	2	supported
 82	sw_g0.05_half	10	supported
 82	sw_g0.05_half	100	supported
-82	sw_g0.05_half	1000	supported
+82	sw_g0.05_half	1000	unresolved
 82	sw_g0.178_full	0	excluded
 82	sw_g0.178_full	0.5	excluded
 82	sw_g0.178_full	1	excluded
@@ -3925,7 +3925,7 @@ combo_idx	scenario	coupling_scale	status
 83	permanent_g0.05	2	supported
 83	permanent_g0.05	10	supported
 83	permanent_g0.05	100	supported
-83	permanent_g0.05	1000	supported
+83	permanent_g0.05	1000	unresolved
 83	permanent_g0.178	0	supported
 83	permanent_g0.178	0.5	supported
 83	permanent_g0.178	1	supported
@@ -3946,7 +3946,7 @@ combo_idx	scenario	coupling_scale	status
 83	sw_g0.05_half	2	supported
 83	sw_g0.05_half	10	supported
 83	sw_g0.05_half	100	supported
-83	sw_g0.05_half	1000	supported
+83	sw_g0.05_half	1000	unresolved
 83	sw_g0.178_full	0	excluded
 83	sw_g0.178_full	0.5	excluded
 83	sw_g0.178_full	1	excluded
@@ -3981,7 +3981,7 @@ combo_idx	scenario	coupling_scale	status
 84	permanent_g0.178	2	supported
 84	permanent_g0.178	10	supported
 84	permanent_g0.178	100	supported
-84	permanent_g0.178	1000	supported
+84	permanent_g0.178	1000	unresolved
 84	sw_g0.05_full	0	unresolved
 84	sw_g0.05_full	0.5	unresolved
 84	sw_g0.05_full	1	unresolved
@@ -4009,7 +4009,7 @@ combo_idx	scenario	coupling_scale	status
 84	sw_g0.178_half	2	supported
 84	sw_g0.178_half	10	supported
 84	sw_g0.178_half	100	supported
-84	sw_g0.178_half	1000	supported
+84	sw_g0.178_half	1000	unresolved
 85	permanent_g0.014	0	excluded
 85	permanent_g0.014	0.5	excluded
 85	permanent_g0.014	1	excluded
@@ -4058,7 +4058,7 @@ combo_idx	scenario	coupling_scale	status
 85	sw_g0.178_half	2	supported
 85	sw_g0.178_half	10	supported
 85	sw_g0.178_half	100	supported
-85	sw_g0.178_half	1000	supported
+85	sw_g0.178_half	1000	unresolved
 86	permanent_g0.014	0	excluded
 86	permanent_g0.014	0.5	excluded
 86	permanent_g0.014	1	excluded
@@ -4107,7 +4107,7 @@ combo_idx	scenario	coupling_scale	status
 86	sw_g0.178_half	2	supported
 86	sw_g0.178_half	10	supported
 86	sw_g0.178_half	100	supported
-86	sw_g0.178_half	1000	supported
+86	sw_g0.178_half	1000	unresolved
 87	permanent_g0.014	0	excluded
 87	permanent_g0.014	0.5	excluded
 87	permanent_g0.014	1	excluded
@@ -4128,7 +4128,7 @@ combo_idx	scenario	coupling_scale	status
 87	permanent_g0.178	2	supported
 87	permanent_g0.178	10	supported
 87	permanent_g0.178	100	supported
-87	permanent_g0.178	1000	supported
+87	permanent_g0.178	1000	unresolved
 87	sw_g0.05_full	0	excluded
 87	sw_g0.05_full	0.5	unresolved
 87	sw_g0.05_full	1	unresolved
@@ -4177,7 +4177,7 @@ combo_idx	scenario	coupling_scale	status
 88	permanent_g0.178	2	supported
 88	permanent_g0.178	10	supported
 88	permanent_g0.178	100	supported
-88	permanent_g0.178	1000	supported
+88	permanent_g0.178	1000	unresolved
 88	sw_g0.05_full	0	unresolved
 88	sw_g0.05_full	0.5	unresolved
 88	sw_g0.05_full	1	unresolved
@@ -4226,7 +4226,7 @@ combo_idx	scenario	coupling_scale	status
 89	permanent_g0.178	2	supported
 89	permanent_g0.178	10	supported
 89	permanent_g0.178	100	supported
-89	permanent_g0.178	1000	supported
+89	permanent_g0.178	1000	unresolved
 89	sw_g0.05_full	0	unresolved
 89	sw_g0.05_full	0.5	unresolved
 89	sw_g0.05_full	1	unresolved

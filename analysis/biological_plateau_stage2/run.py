@@ -193,7 +193,7 @@ def scenario_task(args):
                    root_err=float(root_err), coupling_err=float(coupling_err),
                    interp_T=float(interp_T), T_err_base=float(T_err_base),
                    T_err=float(T_err), qmin=float(qmin), qexp=float(qexp),
-                   p_nodes=int(len(pq["p"])))
+                   p_mean=float(pm["p_mean"]), p_nodes=int(len(pq["p"])))
         if kind in ("permanent", "ws_only") or (kind == "switching" and x <= LOW_X + 1e-12):
             bex, bstep = _beta_fast(gm, Nc, g, kind, lam)
             row["beta_exact_flag"] = True
@@ -207,16 +207,20 @@ def scenario_task(args):
     return rows
 
 
-def _dense_status(Td, bd, errT, errB):
-    Tlo = Td - errT; Thi = Td + errT
-    Blo = bd - errB; Bhi = bd + errB
+def _dense_status_coherent(Td, bd, errT_base_d, errB_base_d, scale,
+                          coupling=sm.E_COUPLING,
+                          coupling_slope_dex=sm.E_COUPLING_SLOPE_DEX):
+    cb = sm.coherent_bounds(Td, bd, errT_base_d, errB_base_d, scale,
+                            coupling=coupling, coupling_slope_dex=coupling_slope_dex)
+    Tlo = cb["Tlo"]; Thi = cb["Thi"]
+    Blo = cb["beta_lo"]; Bhi = cb["beta_hi"]
     sup = (Thi <= TARGET) & (Blo >= -BETA_CAP) & (Bhi <= BETA_CAP)
     exc = (Tlo > TARGET) | (Blo > BETA_CAP) | (Bhi < -BETA_CAP)
     if np.all(sup): status = "supported"
     elif np.any(exc): status = "excluded"
     else: status = "unresolved"
     old_sup = (Thi <= TARGET) & (Blo >= 0.0) & (Bhi <= BETA_CAP)
-    old_exc = (Tlo > TARGET) | (Bhi < 0.0) | (Blo > BETA_CAP)
+    old_exc = (Tlo > TARGET) | (Blo > BETA_CAP) | (Bhi < 0.0)
     if np.all(old_sup): old_status = "supported"
     elif np.any(old_exc): old_status = "excluded"
     else: old_status = "unresolved"
@@ -234,7 +238,8 @@ def _dense_status(Td, bd, errT, errB):
         return out
     return dict(status=status, old_status=old_status,
                 supported_spans=spans(sup), excluded_spans=spans(exc),
-                Tlo=Tlo, Thi=Thi, Blo=Blo, Bhi=Bhi)
+                Tlo=Tlo, Thi=Thi, Blo=Blo, Bhi=Bhi, cb=cb,
+                supported=bool(np.all(sup)))
 
 
 def summarize_case(d):
@@ -286,8 +291,7 @@ def summarize_case(d):
             be.append(float((e_trunc_d + e_coupling_d + e_root_d) / max(T[i], 1e-12)
                             + interp_beta[i] + beta_step[i] + interp_b))
         return np.asarray(be)
-    be_base = beta_err_at(0.0); be_one = beta_err_at(1.0)
-    be_extra = be_one - be_base
+    be_base = beta_err_at(0.0)
     xd = np.linspace(8.0, 13.0, 4001)
     logNd = xd * math.log(10.0)
     Td = splT(logNd); bsp = CubicSpline(logN, beta, bc_type="not-a-knot")
@@ -295,29 +299,49 @@ def summarize_case(d):
     errT_base_d = np.interp(xd, x, T_err_base)
     errT_coup_d = np.interp(xd, x, coupling)
     errB_base_d = np.interp(xd, x, be_base)
-    errB_extra_d = np.interp(xd, x, be_extra)
+    coup_const = float(coupling[0])
+    slope_const = E_COUPLING_SLOPE_DEX if coup_const > 0.0 else 0.0
     res = {}
     for sc in SCALES:
-        c = _dense_status(Td, betad, errT_base_d + sc * errT_coup_d,
-                          errB_base_d + sc * errB_extra_d)
+        c = _dense_status_coherent(Td, betad, errT_base_d, errB_base_d, sc,
+                                   coupling=coup_const, coupling_slope_dex=slope_const)
         res[sc] = c
     base = res[1.0]
-    # analytic support-loss critical scale for supported baseline cases
+    # coherent support-loss critical scale for supported baseline cases
     crit_scale = None; crit_kind = None
     if base["status"] == "supported":
-        cand = []
-        for num, den, lab in [
-            (TARGET - Td - errT_base_d, errT_coup_d, "T_upper"),
-            (BETA_CAP - betad - errB_base_d, errB_extra_d, "beta_upper"),
-            (betad - errB_base_d + BETA_CAP, errB_extra_d, "beta_lower"),
-        ]:
-            ok = den > 1e-30
-            if np.any(ok):
-                vals = num[ok] / den[ok]
-                j = int(np.argmin(vals))
-                cand.append((float(vals[j]), lab))
-        if cand:
-            crit_scale, crit_kind = min(cand)
+        def supported_at(sc):
+            cb = sm.coherent_bounds(Td, betad, errT_base_d, errB_base_d, sc,
+                                    coupling=coup_const, coupling_slope_dex=slope_const)
+            sup = (cb["Thi"] <= TARGET) & (cb["beta_lo"] >= -BETA_CAP) & (cb["beta_hi"] <= BETA_CAP)
+            return bool(np.all(sup))
+        if supported_at(0.0):
+            hi = 1.0
+            for _ in range(60):
+                if not supported_at(hi):
+                    break
+                hi *= 2.0
+            if supported_at(hi):
+                crit_scale = float("inf"); crit_kind = "not_lost"
+            else:
+                lo = 0.0
+                for _ in range(48):
+                    mid = 0.5 * (lo + hi)
+                    if supported_at(mid): lo = mid
+                    else: hi = mid
+                crit_scale = float(0.5 * (lo + hi))
+                # identify binding condition at slightly above boundary
+                cb = sm.coherent_bounds(Td, betad, errT_base_d, errB_base_d, hi,
+                                        coupling=coup_const, coupling_slope_dex=slope_const)
+                if np.any(cb["Thi"] > TARGET): crit_kind = "T_upper"
+                elif np.any(cb["beta_lo"] < -BETA_CAP): crit_kind = "beta_lower"
+                elif np.any(cb["beta_hi"] > BETA_CAP): crit_kind = "beta_upper"
+                else: crit_kind = "other"
+        else:
+            crit_scale = float("nan"); crit_kind = "not_supported_at_0"
+    # coherent envelopes on the 45-point stationary grid at baseline scale 1
+    cb_grid = sm.coherent_bounds(T, beta, T_err_base, be_base, 1.0,
+                                 coupling=coup_const, coupling_slope_dex=slope_const)
     ep_lo = res[1.0]["Tlo"][0]; ep_hi = res[1.0]["Thi"][0]
     blo0 = res[1.0]["Blo"][0]; bhi0 = res[1.0]["Bhi"][0]
     ep_lo_hi = res[1.0]["Tlo"][-1]; ep_hi_hi = res[1.0]["Thi"][-1]
@@ -348,9 +372,10 @@ def summarize_case(d):
     d = d.copy()
     d["beta"] = beta; d["beta_spline"] = beta_spline; d["beta_local"] = beta_loc
     d["interp_beta_err"] = interp_beta; d["beta_step_err"] = beta_step
-    d["beta_err_base"] = be_base; d["beta_err_extra"] = be_extra
-    d["beta_err"] = be_one
-    d["beta_lo"] = beta - be_one; d["beta_hi"] = beta + be_one
+    d["beta_err_base"] = be_base
+    d["beta_lo"] = cb_grid["beta_lo"]; d["beta_hi"] = cb_grid["beta_hi"]
+    with np.errstate(invalid="ignore"):
+        d["beta_err"] = np.maximum(beta - cb_grid["beta_lo"], cb_grid["beta_hi"] - beta)
     d["T_lo"] = T - T_err; d["T_hi"] = T + T_err
     d["T_err"] = T_err; d["coupling_err"] = coupling
     d["correction_sign_status"] = sign_status
@@ -384,7 +409,7 @@ def summarize_case(d):
         root_max=float(root.max()), coupling=float(coupling[0]),
         interp_T=float(interp_T[0]), interp_beta_max=float(interp_beta.max()),
         beta_step_max=float(beta_step.max()),
-        beta_coupling_extra_max=float(np.max(be_extra)),
+        beta_err_max=float(np.nanmax(d["beta_err"])),
         critical_support_loss_scale=(crit_scale if crit_scale is not None else np.nan),
         critical_support_loss_kind=(crit_kind if crit_kind is not None else ""),
     )
@@ -479,9 +504,9 @@ def main():
         nc_grid="45 points: 0.05 dex 1e8..1e9.5 plus 0.25 dex 1e9.75..1e13",
         scenarios="permanent g=0.014/.05/.178; half/full switching at g=.05/.178 where row-specific roots exist; missing roots recorded separately",
         roots="lambda_max(g) from generalized large-census limit; central midpoint of n=128,256,512,2048 extremes; rel halfrange propagates |dT/dloglambda|",
-        classification="two-sided T<=0.01643 and |beta|<=0.1 with uncertainty across dense 4001-point spline interval; old one-sided 0<=beta<=0.1 retained separately; correction sign retained separately",
+        classification="two-sided T<=0.01643 and |beta|<=0.1 with coherent uncertainty across dense 4001-point spline interval; old one-sided 0<=beta<=0.1 retained separately; correction sign retained separately",
         error_budget=dict(
-            coupling="conditional-slice vs full-joint envelope 3e-6 charged to all copying cases; beta slope allowance 1e-6 per decade in T converted to beta 1e-6/(T ln10); sensitivity scaled 0..1000x without treating calibrated; beta error follows Stage 1/7 envelope accounting convention (not a formal worst-case proof)",
+            coupling="coherent conditional-slice coupling perturbation at scale s: |Delta T|<=s*3e-6 and |dDelta T/dlog10Nc|<=s*1e-6 in T, propagated with denominator interval and non-coupling T/beta corner bounds (beta uncertainty is not evaluated at nominal T); scales 0..1000x without treating calibrated",
             interpolation="switching floors T 2e-7, beta 2e-5; exact-control floors T 2e-5, beta 5e-5",
             p_quadrature="primary p moments n=32/24 with n=16/12 diagnostic; QS p quadrature n=4/4",
             truncation="FV Chebyshev extrapolation Nseg 512..8192 high Nc; fixed N=160 Jacobi spectral at x<=9.5",

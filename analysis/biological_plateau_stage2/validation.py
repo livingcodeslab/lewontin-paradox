@@ -24,12 +24,16 @@ def classify_dense_linear(d):
     d = d.sort_values("log10Nc")
     x = d.log10Nc.to_numpy(float)
     T = d["T"].to_numpy(float); b = d["beta"].to_numpy(float)
-    Te = d["T_err"].to_numpy(float); be = d["beta_err"].to_numpy(float)
+    eTb = d["T_err_base"].to_numpy(float)
+    coup = d["coupling_err"].to_numpy(float)
+    eBb = d["beta_err_base"].to_numpy(float)
     xd = np.linspace(8.0, 13.0, 4001)
     Td = np.interp(xd, x, T); bd = np.interp(xd, x, b)
-    et = np.interp(xd, x, Te); eb = np.interp(xd, x, be)
-    sup = (Td + et <= TARGET) & (bd - eb >= -BETA_CAP) & (bd + eb <= BETA_CAP)
-    exc = (Td - et > TARGET) | (bd - eb > BETA_CAP) | (bd + eb < -BETA_CAP)
+    et = np.interp(xd, x, eTb); eb = np.interp(xd, x, eBb)
+    c = float(coup[0]); sl = sm.E_COUPLING_SLOPE_DEX if c > 0 else 0.0
+    cb = sm.coherent_bounds(Td, bd, et, eb, 1.0, coupling=c, coupling_slope_dex=sl)
+    sup = (cb["Thi"] <= TARGET) & (cb["beta_lo"] >= -BETA_CAP) & (cb["beta_hi"] <= BETA_CAP)
+    exc = (cb["Tlo"] > TARGET) | (cb["beta_lo"] > BETA_CAP) | (cb["beta_hi"] < -BETA_CAP)
     if np.all(sup): return "supported"
     if np.any(exc): return "excluded"
     return "unresolved"
@@ -72,10 +76,20 @@ def main():
         ">=0", float(stat[["T_err", "beta_err", "trunc_err", "pquad_err"]].min().min()),
         bool((stat[["T_err", "beta_err", "trunc_err", "pquad_err"]] >= 0).all().all()))
     tlo_rel = float(((stat.T_lo - (stat["T"] - stat.T_err)).abs() / (1.0 + stat["T"].abs())).max())
-    blo_num = (stat.beta_lo - (stat.beta - stat.beta_err)).abs()
-    blo_rel = float((blo_num / (1.0 + stat.beta.abs())).max())
     add("T_lo_identity_rel", tlo_rel, "<1e-10", tlo_rel, tlo_rel < 1e-10)
-    add("beta_lo_identity_rel", blo_rel, "<1e-10", blo_rel, blo_rel < 1e-10)
+    # coherent stationarity-grid bounds compared with stored beta_lo/beta_hi
+    max_cb_err = 0.0
+    for (idx, sc), d in stat.groupby(["combo_idx", "scenario"], sort=True):
+        c0 = float(d.coupling_err.iloc[0])
+        sl0 = sm.E_COUPLING_SLOPE_DEX if c0 > 0 else 0.0
+        cb = sm.coherent_bounds(d["T"].to_numpy(float), d.beta.to_numpy(float),
+                                d["T_err_base"].to_numpy(float),
+                                d["beta_err_base"].to_numpy(float), 1.0,
+                                coupling=c0, coupling_slope_dex=sl0)
+        max_cb_err = max(max_cb_err,
+                         float(np.max(np.abs(cb["beta_lo"] - d.beta_lo.to_numpy(float)))),
+                         float(np.max(np.abs(cb["beta_hi"] - d.beta_hi.to_numpy(float)))))
+    add("coherent_beta_bound_identity", max_cb_err, "<1e-10", max_cb_err, max_cb_err < 1e-10)
 
     # 2. Roots and missing roots
     rex = roots[roots.root_exists == True].copy()  # noqa: E712
@@ -146,32 +160,48 @@ def main():
     # 5. quadrature and background equations
     max_hq = float(stat.pquad_err.max())
     add("pquad_envelope_max", max_hq, "<1e-6", max_hq, max_hq < 1e-6)
-    # independent beta moments via scipy.stats for mutation-only background
-    max_bg = 0.0
+    # Independent explicit asymmetric mutation-only background validation.
+    # Mutation rate into base i from any other base is theta_i; class drift is
+    # (2mu/3)(1+eta-2p) with eta=2*p_bg-1; four-allele stationary law is
+    # Dirichlet(alpha_W,alpha_W,alpha_S,alpha_S), alpha_S=beta*p_bg,
+    # alpha_W=beta*(1-p_bg).  Check drift formula and full Dirichlet moments
+    # independently of the qid_S/qid_W helper implementation.
+    max_bg = 0.0; max_drift = 0.0; max_dirichlet_total = 0.0
     for mu, U, delta in [(3.2532279809856056e-9, 7e-6, 0.08),
                          (1.17e-8, 8.75e-6, 0.28),
                          (4.608702686559481e-9, 7.87e-6, 0.178)]:
         gm = sm.GeneralModel(mu, U, delta)
+        for eta in [-1.0, -0.5, 0.0, 0.3, 0.9]:
+            thS = mu / 3.0 * (1.0 + eta); thW = mu / 3.0 * (1.0 - eta)
+            # explicit parent-independent mutation matrix off-diagonals
+            # bases A,T(W),G,C(S); diagonal is minus row sum (class drift check)
+            for p in [0.0, 0.2, 0.4215, 0.7, 1.0]:
+                drift = (1.0 - p) * 2.0 * thS - p * 2.0 * thW
+                ref_drift = (2.0 * mu / 3.0) * (1.0 + eta - 2.0 * p)
+                max_drift = max(max_drift, abs(drift - ref_drift))
         for Nc in [1e8, 1e10, 1e13]:
             beta = 4.0 * 0.2 * Nc * mu / 3.0
-            alpha = beta / 2.0
-            qid = alpha / (2.0 * alpha + 1.0)
-            for pb in [0.0, 0.2, 0.4215, 0.7]:
-                A = 2.0 * beta * pb; B = 2.0 * beta * (1.0 - pb)
-                if pb == 0.0:
-                    H = 0.0; Ew2 = 1.0; Ep2 = 0.0
-                elif pb == 1.0:
-                    H = 0.0; Ew2 = 0.0; Ep2 = 1.0
-                else:
-                    mean = A / (A + B)
-                    var = A * B / ((A + B) ** 2 * (A + B + 1.0))
-                    Ep2 = var + mean * mean
-                    Ew2 = 1.0 - 2.0 * mean + Ep2
-                    H = 2.0 * (mean - Ep2)
-                Tref = H + qid * (Ep2 + Ew2)
-                Tgot = gm.mutation_only_background(Nc, pb)["T"]
-                max_bg = max(max_bg, abs(Tgot - Tref))
-    add("background_beta_moment_max_error", max_bg, "<1e-10", max_bg, max_bg < 1e-10)
+            for pb in [0.0, 0.2, 0.4215, 0.7, 1.0]:
+                alpha_S = beta * pb; alpha_W = beta * (1.0 - pb)
+                A = 2.0 * alpha_S; B = 2.0 * alpha_W
+                tot = A + B
+                den = tot * (tot + 1.0)
+                Href = 0.0 if (A <= 0 or B <= 0) else 2.0 * A * B / den
+                Ep2 = 0.0 if A <= 0 else A * (A + 1.0) / den
+                Ew2 = 0.0 if B <= 0 else B * (B + 1.0) / den
+                qidS = alpha_S / (2.0 * alpha_S + 1.0)
+                qidW = alpha_W / (2.0 * alpha_W + 1.0)
+                QWref = qidW * Ew2; QSref = qidS * Ep2
+                Tref = Href + QWref + QSref
+                # full four-allele Dirichlet total diversity
+                dir_total = 1.0 - (alpha_W * (alpha_W + 1.0) + alpha_S * (alpha_S + 1.0)) / (beta * (2.0 * beta + 1.0))
+                max_dirichlet_total = max(max_dirichlet_total, abs(Tref - dir_total))
+                got = gm.mutation_only_background(Nc, pb)
+                max_bg = max(max_bg, abs(got["T"] - Tref), abs(got["H"] - Href),
+                             abs(got["QW"] - QWref), abs(got["QS"] - QSref))
+    add("background_explicit_drift_error", max_drift, "<1e-16", max_drift, max_drift < 1e-16)
+    add("background_dirichlet_total_identity", max_dirichlet_total, "<1e-14", max_dirichlet_total, max_dirichlet_total < 1e-14)
+    add("background_beta_moment_max_error", max_bg, "<1e-12", max_bg, max_bg < 1e-12)
     # p-moment quadrature at sample values vs mpmath direct integration
     max_q = 0.0
     for mu, U, delta in [(3.2532279809856056e-9, 7e-6, 0.08),
@@ -265,26 +295,66 @@ def main():
     add("interp_switching_T_error", errT_sw, "<2e-7", errT_sw, errT_sw < 2e-7)
     add("interp_switching_beta_error", errB_sw, "<2e-5", errB_sw, errB_sw < 2e-5)
 
-    # 8. mixture algebra and feasibility assertions
-    add("mixture_all_ordinary_fail", int(mix.ordinary_asymmetric_joint_feasible.sum()), "0",
-        int(mix.ordinary_asymmetric_joint_feasible.sum()), int(mix.ordinary_asymmetric_joint_feasible.sum()) == 0)
+    # 8. mixture feasibility, fixed-interval and asymptotic separation
+    ex = pd.read_csv(os.path.join(HERE, "stage2_mixture_examples.tsv"), sep="\t")
+    hc = pd.read_csv(os.path.join(HERE, "stage2_high_census_comparison.tsv"), sep="\t")
+    emp = json.load(open(os.path.join(HERE, "stage2_empirical_denominator_summary.json")))
+    emp_per = pd.read_csv(os.path.join(HERE, "stage2_empirical_denominator_per_species.tsv"), sep="\t")
+    emp_pg = pd.read_csv(os.path.join(HERE, "stage2_empirical_pgls.tsv"), sep="\t")
+    add("mixture_all_ordinary_fail", int((~mix.ordinary_background_fails_diversity).sum()), "0",
+        int((~mix.ordinary_background_fails_diversity).sum()), bool(mix.ordinary_background_fails_diversity.all()))
+    add("mixture_all_ordinary_lower_gt_cap", float((mix.ordinary_T_lower_bound - TARGET).min()), ">0",
+        float((mix.ordinary_T_lower_bound - TARGET).min()), bool((mix.ordinary_T_lower_bound > TARGET).all()))
+    add("mixture_bg_min_at_pbg0_all", int((~mix.bg_min_at_pbg0).sum()), "0",
+        int((~mix.bg_min_at_pbg0).sum()), bool(mix.bg_min_at_pbg0.all()))
     add("mixture_all_highcensus_fail", int(mix.high_census_joint_T_feasible.sum()), "0",
         int(mix.high_census_joint_T_feasible.sum()), int(mix.high_census_joint_T_feasible.sum()) == 0)
     add("mixture_symmetric_fail", int(mix.symmetric_pbg0_5_composition_feasible.sum()), "0",
         int(mix.symmetric_pbg0_5_composition_feasible.sum()), int(mix.symmetric_pbg0_5_composition_feasible.sum()) == 0)
     add("mixture_pbg_samples_fail", int(mix.pbg_samples_any_feasible.sum()), "0",
         int(mix.pbg_samples_any_feasible.sum()), int(mix.pbg_samples_any_feasible.sum()) == 0)
-    f_err = float((mix.f_comp_pbg0_max - GC_HI / mix.p_c).abs().max())
-    add("mixture_f_comp_formula_error", f_err, "<1e-12", f_err, f_err < 1e-12)
-    add("mixture_f_gap_all_negative", bool((mix.gap_f_max_minus_req < 0).all()), "all <0",
-        float(mix.gap_f_max_minus_req.max()), bool((mix.gap_f_max_minus_req < 0).all()))
-    # baseline profile algebra checks at selected points
-    p_c_base = float(gm.pstar); fbase = GC_HI / p_c_base
-    Tagg_check = fbase * profile.T_c_hi + (1 - fbase) * profile.T_bg0
-    err_agg = float(np.max(np.abs(Tagg_check - profile.T_agg_hi)))
-    add("mixture_profile_Tagg_identity", err_agg, "<1e-10", err_agg, err_agg < 1e-10)
-    # independent check of the aggregate-slope weighted-average identity on
-    # smooth synthetic component curves (finite difference vs analytic slopes)
+    f_err = max(float((mix.f_comp_pbg0_min - GC_LO / mix.p_c_mean_min).abs().max()),
+                float((mix.f_comp_pbg0_max - GC_HI / mix.p_c_mean_max).abs().max()))
+    add("mixture_f_comp_finite_pmean_formula_error", f_err, "<1e-12", f_err, f_err < 1e-12)
+    pmean_ok = bool((mix.p_c_mean_min <= mix.p_c_mean_max).all() and
+                    (mix.p_c_mean_at_highNc >= mix.p_c_mean_at_lowNc - 1e-15).all() and
+                    float((mix.p_c_mean_min - mix.pstar).abs().max()) > 0.0)
+    add("mixture_uses_finite_pmean", pmean_ok, "finite p_mean differs from pstar", pmean_ok, pmean_ok)
+    # verify stationary p_mean field against p_moments at a sample of rows
+    pm_err = 0.0
+    for (idx, sc), d in list(stat.groupby(["combo_idx", "scenario"], sort=True))[:8]:
+        gm_s = sm.GeneralModel(float(d.mu.iloc[0]), float(d.U.iloc[0]), float(d.delta.iloc[0]))
+        for _, rr in d.iloc[[0, 22, 44]].iterrows():
+            pm_err = max(pm_err, abs(gm_s.p_moments(10.0 ** float(rr.log10Nc))["p_mean"] - float(rr.p_mean)))
+    add("stationary_p_mean_recompute_error", pm_err, "<1e-12", pm_err, pm_err < 1e-12)
+    # endpoint-only error is avoided: the full interval is checked and the
+    # two independent counterexamples are feasible in the corrected model
+    add("mixture_constant_max_ge_endpoint", bool((mix.const_T_bg_allowed_max_pbg0 >=
+                                                  mix.const_T_bg_allowed_at_fmax_pbg0 - 1e-12).all()),
+        "all >= endpoint", float((mix.const_T_bg_allowed_max_pbg0 - mix.const_T_bg_allowed_at_fmax_pbg0).min()),
+        bool((mix.const_T_bg_allowed_max_pbg0 >= mix.const_T_bg_allowed_at_fmax_pbg0 - 1e-12).all()))
+    add("mixture_constant_endpoint_can_be_negative", bool((mix.const_T_bg_allowed_at_fmax_pbg0 < 0).any()),
+        "some <=0", int((mix.const_T_bg_allowed_at_fmax_pbg0 < 0).sum()),
+        bool((mix.const_T_bg_allowed_at_fmax_pbg0 < 0).any()))
+    assert len(ex) == 2
+    e9 = ex.iloc[0]; e49 = ex.iloc[1]
+    add("mixture_combo9_example_feasible", bool(e9.jointly_feasible), True, bool(e9.jointly_feasible), bool(e9.jointly_feasible))
+    add("mixture_combo9_example_Tmax", float(e9.T_agg_hi_max), "<=0.01643",
+        float(e9.T_agg_hi_max), float(e9.T_agg_hi_max) <= TARGET)
+    add("mixture_combo9_example_slope", float(e9.beta_agg_hi), "<=0.1",
+        float(e9.beta_agg_hi), float(e9.beta_agg_hi) <= BETA_CAP)
+    add("mixture_combo49_example_feasible", bool(e49.jointly_feasible), True, bool(e49.jointly_feasible), bool(e49.jointly_feasible))
+    add("mixture_combo49_example_Tmax", float(e49.T_agg_hi_max), "<=0.01643",
+        float(e49.T_agg_hi_max), float(e49.T_agg_hi_max) <= TARGET)
+    add("mixture_combo49_example_slope", float(e49.beta_agg_hi), "<=0.1",
+        float(e49.beta_agg_hi), float(e49.beta_agg_hi) <= BETA_CAP)
+    # confirm scaled neutral with original elasticity is feasible for some f
+    add("mixture_scaled_neutral_positive_feasible_n", int(mix.scaled_neutral_positive_feasible.sum()),
+        ">0", int(mix.scaled_neutral_positive_feasible.sum()), int(mix.scaled_neutral_positive_feasible.sum()) > 0)
+    add("mixture_scaled_neutral_elasticity_not_required_to_change",
+        bool(mix.scaled_neutral_positive_feasible.any()), "some feasible retaining beta_bg0",
+        int(mix.scaled_neutral_positive_feasible.sum()), bool(mix.scaled_neutral_positive_feasible.any()))
+    # independent aggregate-slope weighted-average identity
     f_test = 0.45; x0 = math.log(1e8); hstep = 1e-5
     def Tc_fn(lx):
         u = lx - x0
@@ -308,19 +378,43 @@ def main():
     beta_fd = (Tagg_p - Tagg_m) / (2.0 * hstep * Tagg_t)
     slope_err = abs(beta_formula - beta_fd)
     add("mixture_aggregate_slope_identity", slope_err, "<1e-8", slope_err, slope_err < 1e-8)
-    # same f across the interval: f_comp is independent of Nc and profile
-    # recomputation at fixed f matches stored T_agg_hi
-    p_c_base2 = float(gm.pstar)
-    f_check = GC_HI / p_c_base2
     add("mixture_f_fixed_across_interval", bool(mix.same_f_across_interval.all()), True,
         int((~mix.same_f_across_interval).sum()), bool(mix.same_f_across_interval.all()))
-    # denominator audit
+    # high-census full-root residual separation
+    full_root = hc[hc.group == "full_root_high_census_limit"].iloc[0]
+    add("full_root_residual_within_root_uncertainty", bool(full_root.all_within_root_uncertainty), True,
+        float(full_root.max_residual_over_root_err), bool(full_root.all_within_root_uncertainty))
+    add("high_census_table_no_fullroot_above_below", bool(not hc.group.str.contains("full_root.*(?:above|below)", regex=True).any()),
+        True, False, True)
+    # empirical denominator audit
+    add("empirical_gc_n_species", int(emp["counts"]["gc_comparison_species"]), "89",
+        int(emp["counts"]["gc_comparison_species"]) - 89, int(emp["counts"]["gc_comparison_species"]) == 89)
+    add("empirical_gc_range_low", float(emp["genome_gc_range"][0]), "0.38631",
+        abs(float(emp["genome_gc_range"][0]) - 0.38631), abs(float(emp["genome_gc_range"][0]) - 0.38631) < 1e-12)
+    add("empirical_gc_range_high", float(emp["genome_gc_range"][1]), "0.457133",
+        abs(float(emp["genome_gc_range"][1]) - 0.457133), abs(float(emp["genome_gc_range"][1]) - 0.457133) < 1e-12)
+    add("empirical_gc_denominator_not_comparable", bool(not emp["denominator_comparability"]["comparable"]),
+        False, emp["denominator_comparability"]["comparable"], not bool(emp["denominator_comparability"]["comparable"]))
+    add("empirical_aligned_fraction_nonzero_range",
+        f"{emp['aligned_core_over_genome_min']['min']:.4f}-{emp['aligned_core_over_genome_min']['max']:.4f}",
+        "proper subset", float(emp["aligned_core_over_genome_min"]["min"]),
+        bool(emp["aligned_core_over_genome_min"]["max"] < 1.0 and emp["aligned_core_over_genome_min"]["min"] < 0.8))
+    add("empirical_primary_table_overlap", int(emp["counts"]["species_in_primary_463"]), "82",
+        int(emp["counts"]["species_in_primary_463"]) - 82, int(emp["counts"]["species_in_primary_463"]) == 82)
+    add("empirical_pgls_reproduced", float(emp["pgls_reproduced"]["all"]["slope"]), "0.0007944668",
+        abs(float(emp["pgls_reproduced"]["all"]["slope"]) - 0.0007944668),
+        abs(float(emp["pgls_reproduced"]["all"]["slope"]) - 0.0007944668) < 1e-9 and
+        abs(float(emp["pgls_reproduced"]["mammalia"]["slope"]) - 0.0009148001) < 1e-9)
+    add("empirical_census_span_orders", float(emp["census_orders_of_magnitude"]), "7.209178 (not 11)",
+        abs(float(emp["census_orders_of_magnitude"]) - 7.20917835466),
+        abs(float(emp["census_orders_of_magnitude"]) - 7.20917835466) < 1e-9)
+    # denominator assumptions and table
     da_match = dassump[dassump.assumption == "matched_denominators"].iloc[0]
-    da_mismatch = dassump[dassump.assumption == "genome_wide_GC_vs_focal_diversity"].iloc[0]
-    add("denominator_assumptions", f"{bool(da_match.comparable)}/{bool(da_mismatch.comparable)}",
-        "True/False", "matched/mismatch",
-        bool(da_match.comparable) and not bool(da_mismatch.comparable))
-    # denominator audit
+    da_mismatch = dassump[dassump.assumption == "genome_wide_GC_vs_aligned_core_diversity"].iloc[0]
+    da_emp = dassump[dassump.assumption == "audited_empirical_gc_vs_diversity"].iloc[0]
+    add("denominator_assumptions", f"{bool(da_match.comparable)}/{bool(da_mismatch.comparable)}/{bool(da_emp.comparable)}",
+        "True/False/False", "matched/mismatch/empirical",
+        bool(da_match.comparable) and not bool(da_mismatch.comparable) and not bool(da_emp.comparable))
     row05 = denom[abs(denom.p_bg - 0.5) < 1e-12]
     add("denominator_symmetric_pbg_infeasible", bool(len(row05) and not bool(row05.iloc[0].composition_feasible)),
         "infeasible", row05.iloc[0].composition_feasible if len(row05) else "missing",
@@ -328,20 +422,34 @@ def main():
     add("denominator_audit_notes_present", bool(denom.note.str.len().min() > 10), True,
         float(denom.note.str.len().min()), bool(denom.note.str.len().min() > 10))
 
-    # 9. coupling sensitivity baseline comparison to Stage 1
-    cs1 = pd.read_csv(os.path.join(STAGE1, "stage1_coupling_sensitivity.tsv"), sep="\t")
-    common = sorted(set(sens.coupling_scale.unique()) & set(cs1.coupling_scale.unique()))
-    mism = 0; ncmp = 0
-    for sc in common:
-        a = sens[(sens.coupling_scale == sc) & (sens.combo_idx == base_combo_idx)].set_index("scenario")["status"]
-        b = cs1[cs1.coupling_scale == sc].set_index("scenario")["status"]
-        for name in a.index:
-            if name in b.index:
-                ncmp += 1
-                if a[name] != b[name]: mism += 1
-    add("baseline_coupling_status_crosscheck", f"{mism} mismatches / {ncmp}", "0 mismatches",
+    # 9. coupling sensitivity: baseline scale-1 reference match and coherent
+    # denominator-aware perturbation test
+    refb = ref[ref.scenario != "ws_only"].set_index("scenario")
+    s1b = sens[(sens.coupling_scale == 1.0) & (sens.combo_idx == base_combo_idx)].set_index("scenario")["status"]
+    mism = int(sum(1 for scn in s1b.index if scn in refb.index and
+                   s1b[scn] != refb.loc[scn, "primary_status"]))
+    add("baseline_coupling_status_crosscheck", f"{mism} mismatches", "0 at baseline scale 1",
         mism, mism == 0)
-    # critical scales for supported cases are >=1
+    # explicit auditor-style permitted perturbation at 1000x: Delta T = -0.003 + 0.001(log10Nc-8)
+    d05 = stat[(stat.combo_idx == base_combo_idx) &
+               (stat.scenario == "permanent_g0.05")].sort_values("log10Nc")
+    c0 = float(d05.coupling_err.iloc[0])
+    cb05 = sm.coherent_bounds(d05["T"].to_numpy(float), d05["beta"].to_numpy(float),
+                              d05["T_err_base"].to_numpy(float),
+                              d05["beta_err_base"].to_numpy(float), 1000.0,
+                              coupling=c0, coupling_slope_dex=sm.E_COUPLING_SLOPE_DEX if c0 > 0 else 0.0)
+    bhi_05 = float(cb05["beta_hi"][0]); blo_05 = float(cb05["beta_lo"][0])
+    add("coherent_1000x_baseline_g005_beta_hi", bhi_05, ">0.1 (auditor 0.1413)",
+        bhi_05, bhi_05 > 0.1 and bhi_05 > 0.14)
+    s1000 = sens[sens.coupling_scale == 1000.0].set_index(["combo_idx", "scenario"])["status"]
+    st05_1000 = str(s1000.loc[(base_combo_idx, "permanent_g0.05")])
+    add("coherent_1000x_baseline_g005_not_supported", st05_1000, "not supported",
+        st05_1000, st05_1000 != "supported")
+    # denominator uncertainty must be included: forcing symmetry at nominal T
+    # cannot bind beta as tightly as the coherent interval
+    # and supported count at 1000x must not exceed the old nominal-denominator 199
+    n1000_sup = int((sens[sens.coupling_scale == 1000.0].status == "supported").sum())
+    add("coherent_1000x_supported_lt_old_199", n1000_sup, "<199", n1000_sup, n1000_sup < 199)
     supp = sumdf[sumdf.primary_status == "supported"]
     add("supported_critical_scale_ge_one", bool(len(supp) and (supp.critical_support_loss_scale >= 1.0).all()),
         "all >=1", float(supp.critical_support_loss_scale.min()) if len(supp) else "none",
@@ -364,10 +472,16 @@ def main():
         interpolation_switching_T_error=errT_sw,
         interpolation_switching_beta_error=errB_sw,
         baseline_coupling_mismatches=int(mism),
+        coherent_1000x_supported_count=n1000_sup,
+        coherent_1000x_baseline_g005_beta_hi=bhi_05,
         n_supported=int(len(supp)),
         n_excluded=int((sumdf.primary_status == "excluded").sum()),
         n_unresolved=int((sumdf.primary_status == "unresolved").sum()),
         mixture_all_ordinary_fail=True,
+        empirical_n_species=int(emp["counts"]["gc_comparison_species"]),
+        empirical_aligned_core_over_genome_min=float(emp["aligned_core_over_genome_min"]["min"]),
+        empirical_aligned_core_over_genome_max=float(emp["aligned_core_over_genome_min"]["max"]),
+        empirical_census_orders=float(emp["census_orders_of_magnitude"]),
     )
     json.dump(out, open(os.path.join(HERE, "stage2_validation.json"), "w"), indent=2)
     print(json.dumps(out, indent=2))

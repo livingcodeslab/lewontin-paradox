@@ -33,40 +33,79 @@
       "unresolved": 97
     },
     "10.0": {
-      "supported": 342,
+      "supported": 341,
       "excluded": 168,
-      "unresolved": 98
+      "unresolved": 99
     },
     "100.0": {
-      "supported": 339,
-      "excluded": 167,
-      "unresolved": 102
+      "supported": 338,
+      "excluded": 162,
+      "unresolved": 108
     },
     "1000.0": {
-      "unresolved": 303,
-      "supported": 199,
-      "excluded": 106
+      "unresolved": 405,
+      "supported": 111,
+      "excluded": 92
     }
   },
   "n_supported": 343,
   "n_excluded": 168,
   "n_unresolved": 97,
-  "mix_max_gap": -0.513045516431,
-  "mix_min_bg_suppression_at_1e13": 17.287904807,
-  "mix_median_bg_suppression_at_1e13": 26.1638042085,
-  "mix_min_T_bg_allowed_ceiling": -0.0138971475144,
-  "mix_max_T_bg_allowed_ceiling": 0.028918621265,
-  "mix_f_comp_range": [
-    0.457202275496,
-    0.460182524222
+  "critical_support_loss_scale": [
+    4.73119079129,
+    784.167753467,
+    1565.19124887
   ],
-  "mix_f_div_req_range": [
-    0.970247791927,
-    1.5242913572
+  "ordinary_T_lower_bound": [
+    0.0400764797661,
+    0.104180437263
   ],
-  "mix_beta_agg_hi_range": [
-    0.559901958125,
-    0.89090498336
+  "f_comp_pbg0_min_range": [
+    0.386171730478,
+    0.388750948545
   ],
-  "mix_bg_violation_count": 587
+  "f_comp_pbg0_max_range": [
+    0.457202275506,
+    0.460182524933
+  ],
+  "f_div_req_range": [
+    0.970249512016,
+    1.25096581422
+  ],
+  "gap_f_max": -0.51304723651,
+  "const_T_bg_endpoint_range": [
+    -0.0138971476011,
+    0.0289186212655
+  ],
+  "const_T_bg_over_interval_range": [
+    -0.00619568025129,
+    0.0289186212655
+  ],
+  "const_endpoint_negative_n": 16,
+  "const_max_above_endpoint_n": 243,
+  "const_joint_feasible_n": 601,
+  "const_joint_max_range": [
+    0.000159755776706,
+    0.0289186212655
+  ],
+  "scaled_neutral_positive_feasible_n": 506,
+  "scaled_neutral_smax_range": [
+    4.15364017118e-05,
+    0.019694809137
+  ],
+  "scaled_neutral_s001_feasible_n": 154,
+  "scaled_neutral_suppression_range": [
+    50.7748002554,
+    24075.2679286
+  ],
+  "high_census_Tagg_range": [
+    0.272121384324,
+    0.293830077747
+  ],
+  "empirical_n": 89,
+  "empirical_census_orders": 7.209178354660001,
+  "empirical_aligned_fraction_range": [
+    0.4811645653350347,
+    0.9999259405247558
+  ]
 }

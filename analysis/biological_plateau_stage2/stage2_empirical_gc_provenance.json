@@ -1,0 +1,67 @@
+{
+  "generated_from": {
+    "script": "/tmp/compute_genome_gc.sh",
+    "script_sha256": "ed451d78d6ae0c92b57e72f16aa6c184cc2cf383d866ae4eeb99a48c8e8d5192",
+    "raw_gc_table": "/tmp/genome_gc_full.tsv",
+    "raw_gc_table_sha256": "19a597eb9e5eee8cc2fefbc42d173388fb154fb50c674723e1bff7c122bdb3d6",
+    "assembly_directory": "/moosefs/erikg/vgp/pri_alt/asm_ncbi or /moosefs/erikg/vgp/pri_alt/asm_alt",
+    "assembly_policy": "first asm_query occurrence per species in variant_classes/all.tsv; one haplotype assembly per species, either a-as-query (52) or alt-as-query (37) in the audited 89; zcat full FASTA, count G/C characters divided by all base characters (ambiguous Ns included). The source column named callable_bases is the full FASTA character count, not a callable ACGT count.",
+    "census_source": "/moosefs/erikg/vgp/pri_alt/census/nc_master.tsv",
+    "census_source_sha256": "89e89a9d7d1363e443772d890d113158b630cde54ada95200e7daa8b99108d2d",
+    "repo_nc_master_path": "results/vgp500/v1/nc_master.tsv",
+    "repo_nc_master_sha256": "1bdd00c7bbab90db1cc6dacaf929b91de64f453a72c9c2c30d277ce4148e18be",
+    "note_repo_nc_master": "delimiter differs (space-separated vs tab-separated in session source); species and nc values identical",
+    "tree_path": "results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk",
+    "tree_sha256": "cca09dd30e1c33e3867a08dc6d83487bf930337b9cb7387c90fe34736aa27412",
+    "variant_classes_all": "results/vgp500/v1/variant_classes/all.tsv",
+    "variant_classes_all_sha256": "9f4907b9142bd2cb3e1fc43e8d2e50af4ffe8924f2b2476aad2593b3f41f2c54",
+    "variant_classes_full": "results/vgp500/v1/variant_classes/full.tsv",
+    "variant_classes_full_sha256": "691ed3a0c4725eddc7eda3b1e1efa77f1a30435bfbe8f28606a8bd9f0cd436b5",
+    "analysis_dataset": "results/vgp500/v1/analysis_dataset.tsv",
+    "analysis_dataset_sha256": "eff6ceabcf416f9279d04238ea0749b126089ef0f23af649ce527171a35ea302",
+    "analysis_dataset_primary": "results/vgp500/v1/analysis_dataset_primary.tsv",
+    "analysis_dataset_primary_sha256": "4d3c666db52fba2d632e5c89d9f497f6af781e3b1343f286eb7af4adf00d6e86",
+    "figure_data": "results/vgp500/v1/swdef_audit/figure_data_species.tsv",
+    "figure_data_sha256": "4e6f87b67f4539672c1785ab9a60872f18727f2bc94188ba013325a5a80e65e5",
+    "n_species_gc_table": 162,
+    "n_species_gc_census_tree": 89,
+    "selection": "intersection of 162 computed assemblies with nc_master census and unique VGP tree tip match, deduplicated by tip (89)",
+    "script_committed_copy": "analysis/biological_plateau_stage2/empirical_gc_reference.sh",
+    "script_committed_copy_note": "exact byte copy of session script /tmp/compute_genome_gc.sh (same SHA-256)"
+  },
+  "claims_reproduced": {
+    "genome_gc_min": 0.38631,
+    "genome_gc_max": 0.457133,
+    "census_orders_of_magnitude": 7.209178354660001,
+    "n_primary_463": 82,
+    "n_figure_458": 82,
+    "n_with_reported_clade": 82,
+    "n_missing_reported_clade": [
+      "latimeria_chalumnae",
+      "macrochelys_suwanniensis",
+      "megaderma_spasma",
+      "mustela_lutreola",
+      "notamacropus_eugenii",
+      "patagioenas_fasciata",
+      "saccopteryx_leptura"
+    ],
+    "n_in_screened_192": 51,
+    "census_nc_range": [
+      100.0,
+      1618744682.0
+    ],
+    "note_census_span": "actual frozen 89-species subset spans 7.209 orders, not eleven as stated in manuscript wording",
+    "gc_fasta_source_counts": {
+      "asm_alt": 72,
+      "asm_ncbi": 17
+    },
+    "gc_fasta_gz_total_bytes": 54464769129,
+    "genome_fasta_bases_min": 311325839,
+    "genome_fasta_bases_max": 8945609516,
+    "aligned_core_target_cols_min": 149798962,
+    "aligned_core_target_cols_max": 6556200298,
+    "aligned_core_over_genome_min": 0.4811645653350347,
+    "aligned_core_over_genome_median": 0.7157199231277185,
+    "aligned_core_over_genome_max": 0.9999259405247558
+  }
+}

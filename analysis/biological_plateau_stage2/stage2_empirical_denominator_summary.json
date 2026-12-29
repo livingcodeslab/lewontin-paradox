@@ -1,0 +1,165 @@
+{
+  "counts": {
+    "gc_computed_assemblies": 162,
+    "gc_comparison_species": 89,
+    "tree_contrasts_pooled": 88,
+    "species_in_analysis_dataset_514": 89,
+    "species_in_primary_463": 82,
+    "species_in_figure_data_458": 82,
+    "species_in_screened_192": 51,
+    "species_missing_from_primary_463": 7,
+    "species_with_reported_clade": 82,
+    "species_missing_reported_clade": 7
+  },
+  "missing_primary_species": [
+    "latimeria_chalumnae",
+    "macrochelys_suwanniensis",
+    "megaderma_spasma",
+    "mustela_lutreola",
+    "notamacropus_eugenii",
+    "patagioenas_fasciata",
+    "saccopteryx_leptura"
+  ],
+  "missing_reported_clade_species": [
+    "latimeria_chalumnae",
+    "macrochelys_suwanniensis",
+    "megaderma_spasma",
+    "mustela_lutreola",
+    "notamacropus_eugenii",
+    "patagioenas_fasciata",
+    "saccopteryx_leptura"
+  ],
+  "gc_assembly_role_counts": {
+    "assembly_a_query": 52,
+    "assembly_alt_query": 37
+  },
+  "gc_fasta_source_counts": {
+    "asm_alt": 72,
+    "asm_ncbi": 17
+  },
+  "gc_fasta_gz_total_bytes": 54464769129,
+  "genome_gc_range": [
+    0.38631,
+    0.457133
+  ],
+  "genome_gc_rounded_to_3dp": [
+    0.386,
+    0.457
+  ],
+  "census_nc_range": [
+    100.0,
+    1618744682.0
+  ],
+  "census_orders_of_magnitude": 7.209178354660001,
+  "genome_fasta_bases": {
+    "min": 311325839,
+    "median": 1837738679.0,
+    "max": 8945609516
+  },
+  "aligned_core_target_cols": {
+    "min": 149798962,
+    "median": 1409689313.5,
+    "max": 6556200298
+  },
+  "aligned_core_over_genome_min": {
+    "min": 0.4811645653350347,
+    "median": 0.7157199231277185,
+    "max": 0.9999259405247558
+  },
+  "aligned_core_over_genome_any_direction": {
+    "min": 0.4811645653350347,
+    "median": 0.7157199231277185,
+    "max": 0.9999259405247558
+  },
+  "n_species_with_aligned_fraction_below_095": 87,
+  "n_species_with_aligned_fraction_below_080": 83,
+  "pgls_reproduced": {
+    "all": {
+      "n": 89,
+      "contrasts": 88,
+      "slope": 0.0007944667877224,
+      "p": 0.075015754523392
+    },
+    "mammalia": {
+      "n": 36,
+      "contrasts": 35,
+      "slope": 0.0009148001456923,
+      "p": 0.0327461962070163
+    },
+    "aves": {
+      "n": 33,
+      "contrasts": 32,
+      "slope": 0.0003304652572085,
+      "p": 0.801715361776654
+    },
+    "clade_full_514_all": {
+      "n": 89,
+      "slope": 0.0007944667877224,
+      "p": 0.075015754523392
+    },
+    "clade_full_514_mammalia": {
+      "n": 40,
+      "slope": 0.0009192313722113,
+      "p": 0.029487529262625
+    }
+  },
+  "denominator_comparability": {
+    "gc_denominator": "all characters in one selected haplotype assembly FASTA (includes ambiguous/N and unaligned sequence; source column mislabeled callable_bases)",
+    "diversity_denominator": "aligned one-to-one core columns target_cols from the paired assembly alignment, averaged/retained across directions; excludes masked mismatch runs and noncore genome; includes deletions",
+    "comparable": false,
+    "matched_site_set_available": false,
+    "consequence": "f_GC and f_div are different-weight site fractions; genome-wide GC cannot be substituted for p_agg in the fixed-site mixture without a denominator conversion. The finite-interval mixture test is therefore conditional on matched denominators and does not use the 89-species genome-wide GC value.",
+    "gc_numerator": "count of G/C characters in the selected assembly FASTA",
+    "diversity_numerator": "single-base mismatches in the aligned core (GC-changing or GC-conserving components; not GC counts)"
+  },
+  "provenance": {
+    "generated_from": {
+      "script": "/tmp/compute_genome_gc.sh",
+      "script_sha256": "ed451d78d6ae0c92b57e72f16aa6c184cc2cf383d866ae4eeb99a48c8e8d5192",
+      "raw_gc_table": "/tmp/genome_gc_full.tsv",
+      "raw_gc_table_sha256": "19a597eb9e5eee8cc2fefbc42d173388fb154fb50c674723e1bff7c122bdb3d6",
+      "assembly_directory": "/moosefs/erikg/vgp/pri_alt/asm_ncbi or /moosefs/erikg/vgp/pri_alt/asm_alt",
+      "assembly_policy": "first asm_query occurrence per species in variant_classes/all.tsv; one haplotype assembly per species, either a-as-query (52) or alt-as-query (37) in the audited 89; zcat full FASTA, count G/C characters divided by all base characters (ambiguous Ns included). The source column named callable_bases is the full FASTA character count, not a callable ACGT count.",
+      "census_source": "/moosefs/erikg/vgp/pri_alt/census/nc_master.tsv",
+      "census_source_sha256": "89e89a9d7d1363e443772d890d113158b630cde54ada95200e7daa8b99108d2d",
+      "repo_nc_master_path": "results/vgp500/v1/nc_master.tsv",
+      "repo_nc_master_sha256": "1bdd00c7bbab90db1cc6dacaf929b91de64f453a72c9c2c30d277ce4148e18be",
+      "note_repo_nc_master": "delimiter differs (space-separated vs tab-separated in session source); species and nc values identical",
+      "tree_path": "results/vgp500/v1/pgls/vgp_official_pruned_ours.nwk",
+      "tree_sha256": "cca09dd30e1c33e3867a08dc6d83487bf930337b9cb7387c90fe34736aa27412",
+      "variant_classes_all": "results/vgp500/v1/variant_classes/all.tsv",
+      "variant_classes_all_sha256": "9f4907b9142bd2cb3e1fc43e8d2e50af4ffe8924f2b2476aad2593b3f41f2c54",
+      "variant_classes_full": "results/vgp500/v1/variant_classes/full.tsv",
+      "variant_classes_full_sha256": "691ed3a0c4725eddc7eda3b1e1efa77f1a30435bfbe8f28606a8bd9f0cd436b5",
+      "analysis_dataset": "results/vgp500/v1/analysis_dataset.tsv",
+      "analysis_dataset_sha256": "eff6ceabcf416f9279d04238ea0749b126089ef0f23af649ce527171a35ea302",
+      "analysis_dataset_primary": "results/vgp500/v1/analysis_dataset_primary.tsv",
+      "analysis_dataset_primary_sha256": "4d3c666db52fba2d632e5c89d9f497f6af781e3b1343f286eb7af4adf00d6e86",
+      "figure_data": "results/vgp500/v1/swdef_audit/figure_data_species.tsv",
+      "figure_data_sha256": "4e6f87b67f4539672c1785ab9a60872f18727f2bc94188ba013325a5a80e65e5",
+      "n_species_gc_table": 162,
+      "n_species_gc_census_tree": 89,
+      "selection": "intersection of 162 computed assemblies with nc_master census and unique VGP tree tip match, deduplicated by tip (89)",
+      "script_committed_copy": "analysis/biological_plateau_stage2/empirical_gc_reference.sh",
+      "script_committed_copy_note": "exact byte copy of session script /tmp/compute_genome_gc.sh (same SHA-256)"
+    },
+    "claims_reproduced": {
+      "genome_gc_min": 0.38631,
+      "genome_gc_max": 0.457133,
+      "census_orders_of_magnitude": 7.209178354656618,
+      "n_primary_463": 82,
+      "n_figure_458": 82,
+      "n_with_reported_clade": 82,
+      "n_missing_reported_clade": [
+        "latimeria_chalumnae",
+        "macrochelys_suwanniensis",
+        "megaderma_spasma",
+        "mustela_lutreola",
+        "notamacropus_eugenii",
+        "patagioenas_fasciata",
+        "saccopteryx_leptura"
+      ],
+      "n_in_screened_192": 51
+    }
+  }
+}

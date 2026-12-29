@@ -265,29 +265,46 @@ class GeneralModel:
     def mutation_only_background(self, Nc, p_bg):
         """Exact finite-pop mutation-only background at class frequency p_bg.
 
-        Class p follows a Wright-Fisher diffusion with mutation bias
-        eta=2 p_bg-1 and stationary Beta(2 beta p_bg, 2 beta(1-p_bg)) with
-        beta=4 M mu/3.  Within-class diversity is neutral with factor
-        qid=alpha/(2 alpha+1), alpha=2 M mu/3.
+        Explicit parent-independent asymmetric mutation process: for target
+        bases i, the mutation rate into i from any other base is
+            theta_S = 2 mu/3 * p_bg      (for G and C),
+            theta_W = 2 mu/3 * (1-p_bg)  (for A and T).
+        Thus total target mutation rate is 4mu/3 and the class drift is
+            (2mu/3)(1 + eta - 2p), eta = 2 p_bg - 1,
+        whose zero is p_bg.  With M=0.2 Nc the four-allele diffusion has
+        stationary Dirichlet(alpha_W,alpha_W,alpha_S,alpha_S), where
+            alpha_S = 2 M theta_S = (4 M mu/3) p_bg,
+            alpha_W = 2 M theta_W = (4 M mu/3)(1-p_bg).
+        Hence class frequency p=x_G+x_C is Beta(2 alpha_S,2 alpha_W) and,
+        conditional on p, each within-class two-allele frequency is
+        Beta(alpha_class,alpha_class).  The within-S and within-W neutral
+        diversity factors therefore differ when p_bg != 1/2:
+            qid_S = alpha_S/(2 alpha_S + 1),
+            qid_W = alpha_W/(2 alpha_W + 1).
         """
         Nc = float(Nc); p_bg = float(p_bg)
         if not (0.0 <= p_bg <= 1.0):
             raise ValueError("p_bg must be in [0,1]")
         M = 0.2 * Nc
         beta = 4.0 * M * self.mu / 3.0
-        A = 2.0 * beta * p_bg
-        B = 2.0 * beta * (1.0 - p_bg)
+        alpha_S = beta * p_bg
+        alpha_W = beta * (1.0 - p_bg)
+        A = 2.0 * alpha_S
+        B = 2.0 * alpha_W
         denom = (A + B) * (A + B + 1.0)
         H = 0.0 if (A <= 0.0 or B <= 0.0) else 2.0 * A * B / denom
-        alpha = beta / 2.0
-        qid = alpha / (2.0 * alpha + 1.0)
+        qid_S = alpha_S / (2.0 * alpha_S + 1.0)
+        qid_W = alpha_W / (2.0 * alpha_W + 1.0)
         E_p2 = 0.0 if A <= 0.0 else A * (A + 1.0) / denom
         E_w2 = 0.0 if B <= 0.0 else B * (B + 1.0) / denom
-        QW = qid * E_w2
-        QS = qid * E_p2
+        QW = qid_W * E_w2
+        QS = qid_S * E_p2
         T = H + QS + QW
         return dict(T=float(T), H=float(H), QW=float(QW), QS=float(QS),
-                    qid=float(qid), beta_param=float(beta), eta=float(2.0 * p_bg - 1.0))
+                    qid_S=float(qid_S), qid_W=float(qid_W),
+                    qid=float(0.5 * (qid_S + qid_W)),
+                    beta_param=float(beta), eta=float(2.0 * p_bg - 1.0),
+                    alpha_S=float(alpha_S), alpha_W=float(alpha_W))
 
     def mutation_only_background_beta(self, Nc, p_bg):
         """Central finite-difference stationary beta for mutation-only background."""
@@ -305,15 +322,17 @@ class GeneralModel:
         """Vectorized exact finite-pop mutation-only background."""
         Nc = np.asarray(Nc, float); p = float(p_bg)
         beta = 4.0 * (0.2 * Nc) * self.mu / 3.0
-        A = 2.0 * beta * p; B = 2.0 * beta * (1.0 - p)
+        alpha_S = beta * p; alpha_W = beta * (1.0 - p)
+        A = 2.0 * alpha_S; B = 2.0 * alpha_W
         denom = (A + B) * (A + B + 1.0)
         H = np.where((A <= 0.0) | (B <= 0.0), 0.0, 2.0 * A * B / denom)
-        alpha = beta / 2.0; qid = alpha / (2.0 * alpha + 1.0)
+        qid_S = alpha_S / (2.0 * alpha_S + 1.0)
+        qid_W = alpha_W / (2.0 * alpha_W + 1.0)
         E_p2 = np.where(A <= 0.0, 0.0, A * (A + 1.0) / denom)
         E_w2 = np.where(B <= 0.0, 0.0, B * (B + 1.0) / denom)
-        QW = qid * E_w2; QS = qid * E_p2
+        QW = qid_W * E_w2; QS = qid_S * E_p2
         return dict(T=H + QW + QS, H=H, QW=QW, QS=QS,
-                    qid=qid, beta_param=beta)
+                    qid_S=qid_S, qid_W=qid_W, beta_param=beta)
 
     def mutation_only_background_beta_vec(self, Nc, p_bg, h=5.0e-4):
         """Vectorized central log-census sensitivity of background T."""
@@ -620,3 +639,67 @@ class GeneralModel:
         """High-census total with no within-class copying bias, at class freq p."""
         H=2*p*(1-p); QW=0.5*(1-p)**2; QS=0.5*p*p
         return H+QW+QS
+
+
+# ----------------------------------------------------------------------
+# Coherent conditional-slice coupling-envelope propagation
+# ----------------------------------------------------------------------
+E_COUPLING = 3.0e-6
+E_COUPLING_SLOPE_DEX = 1.0e-6
+
+
+def coherent_bounds(T, beta, eT_base, e_beta_base, scale,
+                    coupling=E_COUPLING, coupling_slope_dex=E_COUPLING_SLOPE_DEX):
+    """Conservative T and beta bounds under a coherent coupling perturbation.
+
+    The conditional-slice transfer allows both a value perturbation
+        |Delta T(x)| <= scale * coupling
+    and a log10-census slope perturbation
+        |d Delta T / d log10 Nc| <= scale * coupling_slope_dex.
+    Non-coupling value and beta half-widths are ``eT_base`` and
+    ``e_beta_base``.  Beta is bounded by propagating T in the denominator
+    as an interval, not by evaluating its uncertainty at nominal T.  All
+    non-coupling numerator corners are combined conservatively, then the
+    coupling derivative allowance is added in natural-log units
+    (coupling_slope_dex / ln 10).  This is a conservative interval
+    propagation, not a calibrated confidence bound.
+    """
+    T = np.asarray(T, float); beta = np.asarray(beta, float)
+    eT = np.asarray(eT_base, float); eB = np.asarray(e_beta_base, float)
+    A = float(scale) * float(coupling)
+    D = float(scale) * float(coupling_slope_dex) / math.log(10.0)
+    T0_lo = T - eT; T0_hi = T + eT
+    B0_lo = beta - eB; B0_hi = beta + eB
+    prod_lo = np.minimum.reduce([T0_lo * B0_lo, T0_lo * B0_hi,
+                                 T0_hi * B0_lo, T0_hi * B0_hi])
+    prod_hi = np.maximum.reduce([T0_lo * B0_lo, T0_lo * B0_hi,
+                                 T0_hi * B0_lo, T0_hi * B0_hi])
+    Nlo = prod_lo - D; Nhi = prod_hi + D
+    Tlo = T0_lo - A; Thi = T0_hi + A
+    rlo = np.full_like(T, -np.inf, dtype=float)
+    rhi = np.full_like(T, np.inf, dtype=float)
+    pos = Tlo > 0.0
+    if np.any(pos):
+        vals = np.vstack([Nlo[pos] / Tlo[pos], Nlo[pos] / Thi[pos],
+                          Nhi[pos] / Tlo[pos], Nhi[pos] / Thi[pos]])
+        rlo[pos] = np.min(vals, axis=0)
+        rhi[pos] = np.max(vals, axis=0)
+    neg = ~pos
+    if np.any(neg):
+        nlo = Nlo[neg]; nhi = Nhi[neg]; thi = Thi[neg]
+        # On T -> 0+, N/T is unbounded unless N is exactly zero on one side.
+        pos_n = nlo > 0.0
+        neg_n = nhi < 0.0
+        zero_n = ~(pos_n | neg_n)
+        lo = np.full_like(nlo, -np.inf); hi = np.full_like(nlo, np.inf)
+        if np.any(pos_n):
+            lo[pos_n] = nlo[pos_n] / thi[pos_n]
+            hi[pos_n] = np.inf
+        if np.any(neg_n):
+            lo[neg_n] = -np.inf
+            hi[neg_n] = nhi[neg_n] / thi[neg_n]
+        if np.any(zero_n):
+            lo[zero_n] = -np.inf; hi[zero_n] = np.inf
+        rlo[neg] = lo; rhi[neg] = hi
+    return dict(Tlo=Tlo, Thi=Thi, beta_lo=rlo, beta_hi=rhi,
+                A=A, D=D)

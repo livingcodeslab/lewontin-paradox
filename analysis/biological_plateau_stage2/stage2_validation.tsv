@@ -8,7 +8,7 @@ sensitivity_rows	4256	4256	0	True
 components_identity	1.3129775044973258e-13	<1e-12	1.3129775044973258e-13	True
 envelope_nonnegative	0.0	>=0	0.0	True
 T_lo_identity_rel	9.817215156849289e-14	<1e-10	9.817215156849289e-14	True
-beta_lo_identity_rel	8.265358090706167e-13	<1e-10	8.265358090706167e-13	True
+coherent_beta_bound_identity	9.49684775264359e-13	<1e-10	9.49684775264359e-13	True
 root_central_midpoint_rel	5.0001412910539984e-20	<1e-10	5.0001412910539984e-20	True
 root_halfrange_covers	True	all roots	all roots	True
 missing_roots_reason	True	all static_total_ge_target	all	True
@@ -27,7 +27,9 @@ reference_sign_below_sw_g0.178_full	35	35	0	True
 reference_sign_below_ws_only	45	45	0	True
 linear_spline_status_agreement	608/608	all	0	True
 pquad_envelope_max	1e-09	<1e-6	1e-09	True
-background_beta_moment_max_error	2.220446049250313e-16	<1e-10	2.220446049250313e-16	True
+background_explicit_drift_error	8.271806125530277e-25	<1e-16	8.271806125530277e-25	True
+background_dirichlet_total_identity	3.3306690738754696e-16	<1e-14	3.3306690738754696e-16	True
+background_beta_moment_max_error	1.1102230246251565e-16	<1e-12	1.1102230246251565e-16	True
 p_marginal_mpmath_max_error	5.4643789493269423e-17	<1e-8	5.4643789493269423e-17	True
 spectral_N160_vs_N200_max	2.2293139556595065e-12	<1e-7	2.2293139556595065e-12	True
 spectral_vs_FV_p1_max	1.7946523864463548e-06	<5e-6	1.7946523864463548e-06	True
@@ -36,16 +38,41 @@ interp_beta_error	7.785515464460782e-06	<5e-5	7.785515464460782e-06	True
 interp_switching_T_error	4.601268636938993e-10	<2e-7	4.601268636938993e-10	True
 interp_switching_beta_error	3.145777430633458e-06	<2e-5	3.145777430633458e-06	True
 mixture_all_ordinary_fail	0	0	0	True
+mixture_all_ordinary_lower_gt_cap	0.0236464797661	>0	0.0236464797661	True
+mixture_bg_min_at_pbg0_all	0	0	0	True
 mixture_all_highcensus_fail	0	0	0	True
 mixture_symmetric_fail	0	0	0	True
 mixture_pbg_samples_fail	0	0	0	True
-mixture_f_comp_formula_error	6.132316876517052e-13	<1e-12	6.132316876517052e-13	True
-mixture_f_gap_all_negative	True	all <0	-0.513045516431	True
-mixture_profile_Tagg_identity	7.799871859504037e-13	<1e-10	7.799871859504037e-13	True
+mixture_f_comp_finite_pmean_formula_error	4.976574707882264e-13	<1e-12	4.976574707882264e-13	True
+mixture_uses_finite_pmean	True	finite p_mean differs from pstar	True	True
+stationary_p_mean_recompute_error	3.4794389591752406e-13	<1e-12	3.4794389591752406e-13	True
+mixture_constant_max_ge_endpoint	True	all >= endpoint	0.0	True
+mixture_constant_endpoint_can_be_negative	True	some <=0	16	True
+mixture_combo9_example_feasible	True	True	True	True
+mixture_combo9_example_Tmax	0.0164058061733	<=0.01643	0.0164058061733	True
+mixture_combo9_example_slope	0.00907067821088	<=0.1	0.00907067821088	True
+mixture_combo49_example_feasible	True	True	True	True
+mixture_combo49_example_Tmax	0.00993258441787	<=0.01643	0.00993258441787	True
+mixture_combo49_example_slope	0.0815517994584	<=0.1	0.0815517994584	True
+mixture_scaled_neutral_positive_feasible_n	506	>0	506	True
+mixture_scaled_neutral_elasticity_not_required_to_change	True	some feasible retaining beta_bg0	506	True
 mixture_aggregate_slope_identity	7.1276734514569284e-12	<1e-8	7.1276734514569284e-12	True
 mixture_f_fixed_across_interval	True	True	0	True
-denominator_assumptions	True/False	True/False	matched/mismatch	True
+full_root_residual_within_root_uncertainty	True	True	0.895461909311	True
+high_census_table_no_fullroot_above_below	True	True	False	True
+empirical_gc_n_species	89	89	0	True
+empirical_gc_range_low	0.38631	0.38631	0.0	True
+empirical_gc_range_high	0.457133	0.457133	0.0	True
+empirical_gc_denominator_not_comparable	True	False	False	True
+empirical_aligned_fraction_nonzero_range	0.4812-0.9999	proper subset	0.4811645653350347	True
+empirical_primary_table_overlap	82	82	0	True
+empirical_pgls_reproduced	0.0007944667877224	0.0007944668	1.227760005207551e-11	True
+empirical_census_span_orders	7.209178354660001	7.209178 (not 11)	8.881784197001252e-16	True
+denominator_assumptions	True/False/False	True/False/False	matched/mismatch/empirical	True
 denominator_symmetric_pbg_infeasible	True	infeasible	False	True
-denominator_audit_notes_present	True	True	44.0	True
-baseline_coupling_status_crosscheck	0 mismatches / 49	0 mismatches	0	True
-supported_critical_scale_ge_one	True	all >=1	8.09193022381	True
+denominator_audit_notes_present	True	True	69.0	True
+baseline_coupling_status_crosscheck	0 mismatches	0 at baseline scale 1	0	True
+coherent_1000x_baseline_g005_beta_hi	0.14234543746379263	>0.1 (auditor 0.1413)	0.14234543746379263	True
+coherent_1000x_baseline_g005_not_supported	unresolved	not supported	unresolved	True
+coherent_1000x_supported_lt_old_199	111	<199	111	True
+supported_critical_scale_ge_one	True	all >=1	4.73119079129	True

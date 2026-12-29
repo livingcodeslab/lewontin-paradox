@@ -1,0 +1,3 @@
+combo_idx	scenario	background_model	f	p_bg	constant_T_bg	scaled_neutral_s	composition_min	composition_max	composition_feasible	T_agg_hi_max	T_feasible	beta_agg_lo	beta_agg_hi	slope_feasible	jointly_feasible
+9	permanent_g0.014	constant_pbg0	0.39	0	0.004		0.388115737978	0.388158598157	True	0.0164058061733	True	-5.29879551659e-05	0.00907067821088	True	True
+49	permanent_g0.014	scaled_neutral_retain_elasticity_pbg0	0.45	0		0.01	0.449502580443	0.449507054699	True	0.00993258441787	True	-4.480803995e-05	0.0815517994584	True	True

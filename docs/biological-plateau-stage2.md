@@ -3,79 +3,86 @@
 This report accompanies the Stage 2 code in
 `analysis/biological_plateau_stage2/`.  It extends the Stage 1 90-combination
 high-census screen to finite-population stationary calculations over
-`Nc=10^8–10^13`, and tests whether a fixed-site mixture of copying-affected
-and mutation-only background sites can jointly explain observed moderate GC
-composition and the diversity plateau.  It makes no manuscript, supplement,
-release or archival changes.
+`Nc=10^8–10^13`, and tests whether a matched-denominator fixed-site mixture
+of copying-affected and mutation-only background sites can jointly explain
+moderate GC composition and the diversity plateau.  It makes no manuscript,
+supplement, release or archival changes.
 
 ## Scope and reference reproduction
 
 The model retains the four-base copying/plateau structure read from
 `DIRECTION.md` and `docs/molecular-origins-dialectic-charter.md`: symmetric
-mutation `mu`, copying-event budget `U`, antisymmetric copying preference with
-`b[S,W]=delta`, within-S bias `g` with shared symmetric sign flips `lambda`,
-`Ne=0.1 Nc` (`M=0.2 Nc`) and the biologically resolved plateau criterion
-`T <= 0.01643`, `|beta| <= 0.1`, `beta=d log T/d log Nc`, over
-`Nc=10^8–10^13` including numerical/approximation uncertainty.  The 90
+mutation `mu`, copying-event budget `U`, antisymmetric copying preference
+with `b[S,W]=delta`, within-S bias `g` with shared symmetric sign flips
+`lambda`, `Ne=0.1 Nc` (`M=0.2 Nc`) and the biologically resolved plateau
+criterion `T <= 0.01643`, `|beta| <= 0.1`, `beta=d log T/d log Nc`, over
+`Nc=10^8–10^13` including numerical and approximation uncertainty.  The 90
 combinations use the Stage 1 grid: `delta` in `{0.08, 0.09, 0.176, 0.178,
 0.18, 0.28}`, `mu` in `{3.2532279809856056e-9, 4.608702686559481e-9,
 5.91050439148e-9, 7.97e-9, 1.17e-8}`, and `U` in `{7.0e-6, 7.87e-6,
 8.75e-6}`.
 
-For each combination the defined cases are permanent `g=0.014, 0.05, 0.178`
-and half-root/full-root switching at the two switching-grid magnitudes
-`g=0.05, 0.178`.  Switching roots are row-specific large-census roots over
-`n=128, 256, 512, 2048`; **11 roots are missing** (10 at g=.05 and 1 at
-g=.178, all because the static high-census total is already at or above the
-cap), so 22 switching scenario-combinations are explicitly listed in
-`stage2_missing_scenarios.tsv` rather than silently dropped.  This leaves **608 defined cases** (270 permanent and 338
-switching), each evaluated on the 45-point `Nc` grid (27,360 stationary rows).
+Each combination defines permanent `g=0.014, 0.05, 0.178` and half-root/full-root
+switching cases at `g=0.05, 0.178`.  Switching roots are row-specific
+large-census roots over `n=128, 256, 512, 2048`; **11 roots are missing**
+(10 at g=.05 and 1 at g=.178, all because the static high-census total is
+already at or above the cap), so 22 switching scenario-combinations are
+listed in `stage2_missing_scenarios.tsv`.  This leaves **608 defined cases**
+(270 permanent and 338 switching), each evaluated on the 45-point `Nc` grid
+(27,360 stationary rows).
 
-The eight audited Stage 1 reference classifications are reproduced from the
-same generalized finite-population code:
-`permanent_g0.014/0.05/0.178` and `sw_g0.05_half`/`sw_g0.178_half` supported,
-`sw_g0.05_full`/`sw_g0.178_full` and `ws_only` excluded; old one-sided
-statuses match as well.  Baseline stationary `T` matches the Stage 7 table to
-max absolute difference `2.49e-11`; baseline coupling statuses match the Stage
-1 coupling table at all overlapping scales, and baseline correction-sign
-counts match the Stage 1 diagnostics.
+The eight audited Stage 1 reference classifications are reproduced exactly
+from the generalized finite-population calculations:
+`permanent_g0.014/0.05/0.178` and `sw_g0.05_half`/`sw_g0.178_half`
+supported; `sw_g0.05_full`/`sw_g0.178_full` and `ws_only` excluded.  Old
+one-sided statuses also match.  Baseline stationary `T` matches the Stage 7
+table to max absolute difference `2.49e-11`; baseline scale-1 coherent
+coupling statuses match the Stage 1 reference table.  At coupling scales
+above 1, the corrected coherent propagation intentionally differs from the
+Stage 1/7 convention (which evaluated the slope allowance at nominal `T`);
+that difference is quantified below.  Baseline correction-sign counts match
+the Stage 1 diagnostics.
 
-## Finite-population method and error budget
+## Finite-population method and coherent uncertainty
 
 The autonomous W/S class frequency `p=x_G+x_C` has stationary density
 `p^(beta-1)(1-p)^(beta-1) exp(c p)` with `beta=4M mu/3` and `c=4M U delta`.
-Its moments are integrated with generalized Gauss-Laguerre (beta <= 100) or
-Gauss-Hermite (beta > 100) quadrature; the support is masked before log-weight
-normalization.  The permanent within-S diversity uses the exact confluent-
-hypergeometric solution (`q_s_exact_1d`) integrated over the p nodes.  For
-switching cases the conditional-slice fixed-p telegraph Fokker–Planck
+Its moments are integrated with generalized Gauss-Laguerre (`beta <= 100`) or
+Gauss-Hermite (`beta > 100`) quadrature after support masking and log-weight
+normalization.  Permanent within-S diversity uses the exact confluent-
+hypergeometric solution (`q_s_exact_1d`) integrated over p nodes.  For
+switching cases the conditional-slice fixed-p telegraph Fokker-Planck
 equation is solved with the converged fixed-order `N=160` Jacobi spectral
 method at `log10 Nc <= 9.5` and a vectorized finite-volume Chebyshev
 extrapolation (`Nseg=512..8192`) above `9.5`.
 
-The uncertainty budget charges all non-W/S copying cases with:
+The non-coupling uncertainty budget includes truncation/FV extrapolation
+residual and fit spread (floor `2e-8`); p-marginal quadrature error
+`max(1e-9, 0.01*H_quad_err + QW_quad_err)`; propagated root half-range times
+`|dT/dlog lambda|`; and interpolation floors `2e-7/2e-5` in `T`/`beta` for
+switching cases and `2e-5/5e-5` for exact controls.  Stationary central
+derivatives use central finite differences where the spectral/exact solvers
+apply, with spline plus local-polynomial diagnostics otherwise.
 
-* truncation/FV extrapolation residual and fit spread (floor `2e-8`);
-* p-marginal quadrature error `max(1e-9, 0.01*H_quad_err + QW_quad_err)`;
-* propagated root half-range times `|dT/dlog lambda|`;
-* the transferred conditional-slice coupling envelope `3e-6` in `T` charged
-  to all copying cases (permanent included), plus the diversity-slope
-  allowance `1e-6` per decade in `T`, converted to a beta allowance
-  `1e-6/(T ln 10)` (the same conversion as Stage 1);
-* interpolation floors `2e-7/2e-5` in `T`/`beta` for switching cases and
-  `2e-5/5e-5` for exact controls; stationary central derivatives use central
-  finite differences where the spectral/exact solvers apply, and spline plus
-  local-polynomial diagnostics otherwise.
+The transferred conditional-slice coupling envelope is treated as a coherent
+perturbation of `T` and its denominator uncertainty.  At scale `s` a
+permitted perturbation obeys
 
-Two-sided classifications use dense 4001-point cubic-spline `T`/`beta`
-envelopes over `[8,13]`; an independent linear-interpolation classification
-agrees on all 608 cases.  The `beta` envelope follows the Stage 1/7
-conservative accounting convention (slope of the `T`-error envelope plus the
-slope allowance and interpolation floors), not a proved worst-case
-derivation.  The old one-sided criterion `0 <= beta <= 0.1` and
-the controlled finite-M correction sign (`T(Nc) - T_inf`) are retained as
-separate diagnostics; the coupling-envelope transfer is an assumption, not
-an empirically calibrated quantity.
+`|Delta T(x)| <= s*3e-6`,  `|d Delta T / d log10 Nc| <= s*1e-6` (in `T` units).
+
+For each dense point the non-coupling `T` interval is `T ± e_T`;
+the non-coupling beta interval is `beta ± e_beta`; all four `T*beta` corner
+products are combined, the coupling derivative bound
+`D = s*1e-6/ln(10)` is added to the numerator interval, and beta is bounded
+by dividing numerator corners by the perturbed denominator interval
+`[T-e_T-s*3e-6, T+e_T+s*3e-6]`.  It is **not** evaluated at nominal `T`.
+This is a conservative interval propagation, not a calibrated confidence
+bound.  Two-sided classifications use dense 4001-point cubic-spline `T` and
+`beta` envelopes; an independent linear-interpolation classification agrees
+on all 608 cases.  The old one-sided `0 <= beta <= 0.1` criterion and the
+controlled finite-M correction sign (`T(Nc)-T_inf`) are retained separately.
+The coupling-envelope transfer remains an assumption, not an empirically
+calibrated quantity.
 
 ## Finite-population robustness map
 
@@ -91,111 +98,241 @@ an empirically calibrated quantity.
 | **all defined cases** | **343** | **168** | **97** | **608** |
 
 The old one-sided criterion gives 440 unresolved, 168 excluded and 0
-supported grid cases (retained separately, not substituted for the revised
-classification).  Controlled correction-sign rows total 11,512
-below-controlled, 0 above-controlled and 15,848 unresolved out of 27,360
-stationary rows; 410 cases contain at least one controlled below-limit point.
-The high-census level screen is not the finite-interval answer: among the 343
-finite-population supported cases all satisfy the high-census level bound,
-but 21 excluded and 49 unresolved cases also have high-census `T_inf <= cap`,
-while 147 excluded and 48 unresolved cases have high-census `T_inf > cap`.
+supported grid cases (retained separately, not substituted).  Controlled
+correction-sign rows total 11,512 below-controlled, 0 above-controlled and
+15,848 unresolved out of 27,360; 410 cases contain at least one controlled
+below-limit point.
 
-Coupling-envelope scaling gives 343 supported at scales 0, 0.5, 1 and 2; 342
-at 10; 339 at 100; and 199 at 1000 (with 303 unresolved at 1000).  Critical
-support-loss scales among supported cases range `8.09–2193.27` (median
-`1137.71`).  These quantify leverage of the conditional-slice transfer
-assumption; no independence from it is claimed.
+**Finite versus asymptotic separation.**  The 169 full-root switching cases
+are constructed so that their large-census limit equals the target; their
+residuals have max absolute value `9.93e-9` and max residual/root-error ratio
+`0.895`, all within recorded root uncertainty.  They are therefore recorded
+as `full_root_high_census_limit` and are **not** counted as above or below
+the cap.  Among the 439 non-full-root cases, all 343 supported cases have
+`T_inf <= cap`; of the 95 excluded non-full-root cases, 21 have `T_inf <= cap`
+and 74 have `T_inf > cap`; the single unresolved non-full-root case has
+`T_inf <= cap`.  These high-census level counts are reported in
+`stage2_high_census_comparison.tsv` and are not the finite-interval
+classification.
 
-## Focal copying and fixed-site mixture feasibility
+## Coupling-envelope sensitivity
+
+Coherent denominator-aware propagation changes the sensitivity counts
+materially relative to the earlier nominal-denominator calculation:
+
+| scale | supported | excluded | unresolved |
+|---:|---:|---:|---:|
+| 0 | 343 | 173 | 92 |
+| 0.5 | 343 | 168 | 97 |
+| 1 | 343 | 168 | 97 |
+| 2 | 343 | 168 | 97 |
+| 10 | 341 | 168 | 99 |
+| 100 | 338 | 162 | 108 |
+| 1000 | 111 | 92 | 405 |
+
+Critical support-loss scales among the 343 baseline supported cases span
+`4.731–1565.191` (median `784.168`).  At 1000x the permitted perturbation
+`Delta T = -0.003 + 0.001(log10 Nc - 8)` gives a conservative beta upper
+bound of `0.14235` at the low endpoint for baseline permanent `g=0.05`, so
+that case is unresolved rather than supported.  The earlier nominal-T
+calculation reported 199 supported cases at 1000x; the coherent propagation
+reduces that to 111.  No independence from the coupling-transfer assumption
+is claimed.
+
+## Fixed-site mixture: equations, mutation-only background and finite composition
 
 Let a copying-affected fraction `f` of sites have copying-model class
-frequency `p_c` and finite-population total `T_c(Nc)`, and let the remaining
-`1-f` background sites be mutation-only with class frequency `p_bg` and
-finite-population total `T_bg(Nc,p_bg)`.  Using the same site weights for
-composition, diversity and slope:
+frequency `p_c(Nc)` and finite-population total `T_c(Nc)`, and let the
+remaining `1-f` background sites be mutation-only with class frequency
+`p_bg` and total `T_bg(Nc,p_bg)`.  With matched site weights for composition,
+diversity and slope:
 
-`p_agg = f p_c + (1-f) p_bg`,
+`p_agg(Nc) = f p_c(Nc) + (1-f) p_bg`,
 
 `T_agg(Nc) = f T_c(Nc) + (1-f) T_bg(Nc,p_bg)`,
 
 `beta_agg(Nc) = [f T_c beta_c + (1-f) T_bg beta_bg] / T_agg`.
 
-Mutation-only backgrounds have `eta=2p_bg-1` admissible only in `[-1,1]`
-(`p_bg` in `[0,1]`); symmetric mutation fixes `p_bg=0.5`, while admissibly
-asymmetric backgrounds allow lower class frequencies.  Background class
-moments are exact Beta moments with parameters `(2 beta_p p_bg,
-2 beta_p(1-p_bg))`, `beta_p=4M mu/3`, and neutral within-class factor
-`qid=(2M mu/3)/(4M mu/3+1)`.
+The same `f` and parameter choices are required over the full census
+interval; all finite-interval composition calculations use the available
+finite-population mean `p_c(Nc) = p_mean`, not the high-census `pstar`
+(`p_mean` range across the 90 models is `0.9929236–0.9995576`; stationary
+`p_mean` is stored and recomputed against `p_moments` to `<3.5e-13`).
 
-For observed GC `GC in [0.386,0.457]` and `p_c>0.9`, the composition upper
-bound is `f <= GC_high/p_c` when `p_bg >= 0`, attained at `p_bg=0` (the best
-case for both composition and diversity/slope feasibility); the symmetric
-`p_bg=0.5` background is infeasible for composition for every case.  In the
-best case `p_bg=0`, composition permits `f` in `[GC_lo/p_c, GC_hi/p_c]`, whose upper endpoint
-across cases is `0.45720–0.46018` (lower endpoint `0.38617–0.38869`); the
-diversity requirement `f >= (T_bg-TARGET)/(T_bg-T_c)`
-has maximum `0.97025–1.52429` across the interval, so every case has a
-negative composition/diversity intersection (maximum gap `-0.51305`; all
-608 fail).  Direct sample backgrounds over `p_bg in {0,0.1,0.2,0.3,0.386,
-0.4215,0.457}` also fail all cases.
+**Corrected asymmetric mutation-only control.**  The mutation process is
+explicit parent-independent mutation with target rates
+`theta_S = (2mu/3) p_bg` for G and C and
+`theta_W = (2mu/3)(1-p_bg)` for A and T.  Its total target mutation rate is
+`4mu/3`, its class drift is `(2mu/3)(1+eta-2p)` with `eta=2p_bg-1`, and the
+stationary four-allele diffusion law is
+Dirichlet(`alpha_W,alpha_W,alpha_S,alpha_S`) with
+`alpha_S = beta_p p_bg`, `alpha_W = beta_p(1-p_bg)`,
+`beta_p = 4M mu/3`.  Conditional on class frequency, the within-S and
+within-W neutral diversity factors are distinct:
 
-At the composition maximum `f=GC_high/p_c`, the maximum background diversity
-allowed by the cap over the interval is `-0.01390` to `0.02892` (16 cases
-allow no positive background diversity).  The actual minimum neutral
-mutation-only background diversity over the interval is `0.03991–0.11890`,
-increasing to `0.49994–0.49998` at `Nc=1e13`; the required suppression factor
-at `Nc=1e13` is at least `17.29x` (median `25.82x`, maximum finite `31849x`,
-plus 16 infinite cases).  The aggregate slope upper envelope at
-`f_comp_max` is `0.560–0.891 > 0.1` in all cases; where a positive background
-diversity ceiling exists (594 cases), the background slope required to keep
-`|beta_agg|<=0.1` at that ceiling spans worst-case lower bounds `-38.61` to
-`-0.1046` and upper bounds `0.0249` to `34.13`, while the neutral
-mutation-only background slope reaches `0.920` (positive violation in 587
-cases).  In the high-census limit, `T_agg(f_comp_max)` is `0.272–0.294 > cap`
-for all cases (high-census background diversity ceiling `-0.01388` to
-`0.02894`), separating analytical high-census impossibility from the
-finite-interval classification.  A further mechanism that suppresses
-background diversity by roughly one to two orders of magnitude and changes
-its census slope is therefore required; this is a conditional necessity
-result, not an empirical identification of such a mechanism.
+`qid_S = alpha_S/(2 alpha_S+1)`,  `qid_W = alpha_W/(2 alpha_W+1)`.
 
-**Denominator audit.**  The mixture equations require GC composition and
-diversity to share the same site weights (the same copying fraction `f`).
-The audit table `stage2_denominator_assumptions.tsv` records matched,
-genome-wide-vs-focal and focal-only cases.  If empirical GC includes
-nonfocal bases while diversity is focal-marker only (or vice versa), a single
-`f` is not identified without the denominator conversion and the matched-
-denominator impossibility test does not apply directly; the focal-only
-estimand is the direct copying-site branch and cannot be represented as a
-mixture.  All numerical mixture results above use the matched-denominator
-estimand and fix the same `f` and parameters over the full census interval.
+The vectorised implementation was independently checked against the full
+Dirichlet total `1 - [alpha_W(alpha_W+1)+alpha_S(alpha_S+1)] /
+[beta_p(2beta_p+1)]` (max error `3.3e-16`), against explicit drift
+(`8.3e-25`), and against independent moment reconstruction (`1.1e-16`).
+The old common-qid reuse was incorrect for `p_bg != 1/2`.
+
+For observed `GC in [0.386,0.457]`, at `p_bg=0` finite composition permits
+`f` from `0.38617–0.38875` to `0.45720–0.46018` across cases.  Any positive
+`p_bg` raises the aggregate composition and reduces the permitted upper `f`;
+the symmetric `p_bg=0.5` control is infeasible for composition in every case
+because `0.5 > GC_high` and `p_c>0.99`.  The ordinary neutral background at
+`p_bg=0` gives finite diversity-required `f >= 0.97025–1.25097`; the gap
+`f_comp_max - f_required` is negative in all 608 cases (maximum gap
+`-0.51305`).
+
+**Ordinary neutral backgrounds fail robustly over the full interval.**  The
+mutation-only background is pointwise non-decreasing in `p_bg` over
+`[0,GC_high]` in every case (`bg_min` attained at `p_bg=0`, minimum
+`0.07393–0.19212`).  Since composition permits `f <= f_comp_max` for every
+`p_bg>=0`, any ordinary neutral background satisfies
+
+`T_agg_hi >= (1-f_comp_max) * bg_min`,
+
+which is `0.04008–0.10418 > 0.01643` in all 608 cases.  Thus all ordinary
+asymmetric backgrounds fail the diversity cap regardless of the chosen
+`p_bg` and `f`; direct sampled backgrounds also fail all cases.  This proof
+does not rely on evaluating only the composition endpoint.
+
+## Full-interval background constraints and the corrected feasibility conclusion
+
+The earlier endpoint-only background ceiling was misleading.  Over the
+*full* permitted `p_bg=0` fraction interval `[f_min,f_max]`, the
+constant-background diversity ceiling is
+`c(f) = min_x (TARGET - f*T_c_hi(x))/(1-f)`.  Its maximum over the interval
+ranges `-0.00620–0.02892`; at the endpoint `f_max` it ranges
+`-0.01390–0.02892`, with 16 negative endpoints and 9 cases where a negative
+endpoint coexists with a positive interior maximum.  In 243/608 cases the
+full-interval maximum exceeds the endpoint value.
+
+For a constant background diversity `c` and constant background slope
+`beta_bg`, the exact bound from all `(T_c,beta_c)` corners and all `x` is
+
+`c >= c_slope_min(f) = max(0, f*(L_lo-U_hi)/(0.2*(1-f)))`,
+`c <= c_T_max(f)`,
+
+where `L_lo=max[-T_c*(beta_c+0.1)]` and
+`U_hi=min[T_c*(0.1-beta_c)]` over corners and `x`.  The allowed background
+slope at a given `c` is a closed interval.  **601/608 cases admit some joint
+constant-background solution** over the full permitted interval; the 7 cases
+without one are all permanent `g=0.014`.  Where joint feasibility exists, the
+maximum compatible constant background diversity is `0.000160–0.028919`
+(median `0.019313`), and the allowed constant background slope interval
+contains zero in every one of the 601 cases (worst interval lower bound
+`-16.74` to `-0.1045`; upper `0.0333` to `14.05`).  Allowing all
+composition-permitted `f` including the pure-background `f=0` boundary makes
+all 608 cases formally feasible only at that degenerate boundary in 243
+cases; those are labelled `const_max_at_zero_copying`.
+
+For a neutral `p_bg=0` background scaled by `s` while retaining its original
+census elasticity (`T_bg=s*T_bg0`, `beta_bg=beta_bg0`), 506/608 cases admit
+some positive `s`, with `s_max = 4.15e-5–0.01969` (median among positive
+`0.00769`); 154 cases reach the `s=0.01` example and none reaches `s=1`.
+The implied suppression factor `1/s_max` among feasible cases is
+`50.77–24075` (median `130.12`).  Thus a further mechanism suppressing
+background diversity is conditionally required for the copying mixture to
+survive; **a change in background elasticity/slope is not required in
+general**, because constant zero-slope backgrounds and scaled neutral
+backgrounds retaining the original elasticity can both satisfy the joint
+conditions.  This is a conditional necessity statement under matched
+denominators, not an empirical identification of a mechanism.
+
+Two explicit audit counterexamples are feasible in the corrected envelopes
+and are recorded in `stage2_mixture_examples.tsv`:
+
+* Combination 9, permanent `g=0.014`, `f=0.39`, `p_bg=0`, constant background
+  diversity `0.004`: aggregate composition `0.388116–0.388159`, max
+  diversity `0.016406`, beta interval `[-5.3e-5, 0.009071]`, jointly
+  feasible.
+* Combination 49, permanent `g=0.014`, `f=0.45`, neutral background scaled by
+  `s=0.01` retaining its original elasticity: aggregate composition
+  `0.449503–0.449507`, max diversity `0.009933`, beta interval
+  `[-4.5e-5, 0.081552]`, jointly feasible.
+
+**High-census asymptotic mixture (separate).**  Using asymptotic `pstar`
+composition and neutral high-census background `T_bg=0.5`, at
+`f_comp_max=GC_high/pstar` the aggregate high-census diversity is
+`0.27212–0.29383 > cap` for all 608 cases (allowed high-census background
+ceiling `-0.01388–0.02894`; suppression factor at high census median `25.82`,
+range `17.28–14227`, 16 infinite).  This analytical high-census failure is
+reported separately and never substituted for the finite-interval
+classification.
+
+## Empirical denominator audit
+
+The actual 89-species genome-wide GC comparison in the manuscript was
+reconstructed from the session artifacts and committed inputs; its
+provenance and per-species mapping are in `stage2_empirical_*` tables and
+`stage2_empirical_gc_provenance.json`.  The GC values were computed from
+**one selected haplotype assembly FASTA per species** (the first
+`asm_query` occurrence in `variant_classes/all.tsv`): the denominator is all
+FASTA characters, including ambiguous bases and unaligned sequence, while
+the numerator is the count of G/C characters.  The source column named
+`callable_bases` is in fact the total FASTA character count, not a callable
+ACGT count.  Of the 89 audited species, 52 use the a-query assembly and 37
+the alt-query assembly; 72 FASTA files came from the `asm_alt` directory and
+17 from `asm_ncbi` (54.46 GB compressed total).  The frozen GC range is
+`0.386310–0.457133`, rounding to `0.386–0.457`.
+
+The diversity denominators are completely different: paired-assembly
+one-to-one aligned core columns (`target_cols`, matches + unmasked mismatches
++ deletions), not whole-assembly bases.  Across the 89 species, genome FASTA
+denominators are `311,325,839–8,945,609,516` bases while aligned-core target
+columns in the GC pair span `149,798,962–6,556,200,298`; aligned-core /
+genome-fraction spans `0.4812–0.99993` (median `0.7157`; 87 species below
+0.95, 83 below 0.80).  There is no matched site set available for GC and
+diversity in this sample, so genome-wide GC cannot be substituted for
+`p_agg` in the matched-denominator mixture; the empirical GC range is
+descriptive context only.
+
+The 89 species are all present in the full 514 survey table and
+`variant_classes/full.tsv`; 82 are in the primary 463 table and figure data,
+and 51 in the screened 192.  Seven species lack primary-table class/census
+mapping (`Latimeria chalumnae`, `Macrochelys suwanniensis`, `Megaderma
+spasma`, `Mustela lutreola`, `Notamacropus eugenii`, `Patagioenas fasciata`,
+`Saccopteryx leptura`); assigning class from the full table changes the
+mammal count from 36 to 40 but not the qualitative slopes.  The pooled PGLS
+slope is reproduced as `0.0007945` (p=0.0750; 88 contrasts), mammalian
+`0.0009148` (p=0.0327, n=36), birds `0.0003305` (p=0.8017, n=33).  The actual
+frozen 89-species subset spans `Nc=100–1.6187e9`, i.e. **7.209 orders of
+magnitude**, not the eleven stated in the manuscript wording; this is an
+audit finding recorded here without altering the manuscript.
 
 ## Validation, Lean and reproducibility
 
-`validation.py` passes 50 independent checks, including: generalized model
-vs Stage 7 baseline `T` (`2.49e-11` max), p-marginal moments vs mpmath
-integration (`5.46e-17` combined in the validation sample),
-mutation-only background moments vs scipy Beta moments (`2.22e-16` max),
-spectral `N=160` vs `N=200` (`2.23e-12` max), spectral vs FV at `Nc=1e9`
-(`1.79e-6` max), direct interpolation audit (`T` error `2.74e-8`, `beta`
-error `7.79e-6`; high-Nc switching off-grid audit `T` error `4.60e-10`,
-`beta` error `3.15e-6`), p-marginal mpmath combined moment error `5.46e-17`,
-linear-vs-spline classification agreement (608/608),
-baseline correction-sign and coupling-status reproduction, and mixture
-algebra/slope/feasibility assertions.  `checks.py` passes all principal
-programmatic assertions on the 608-case results.
+`validation.py` passes 77 independent checks, including generalized model vs
+Stage 7 baseline `T` (`2.49e-11` max), p-marginal moments vs mpmath
+integration (`5.46e-17` combined in the validation sample), explicit
+asymmetric mutation drift (`8.27e-25`), full Dirichlet total identity
+(`3.33e-16`), independent background moment error (`1.11e-16`), coherent
+beta-bound identity on the stationary grid (`9.50e-13`), spectral `N=160` vs
+`N=200` (`2.23e-12` max), spectral vs FV at `Nc=1e9` (`1.79e-6` max),
+direct interpolation audits (`T` `2.74e-8`, `beta` `7.79e-6`; high-Nc
+switching `T` `4.60e-10`, `beta` `3.15e-6`), linear-vs-spline classification
+agreement (608/608), full-root high-census residual containment, empirical
+denominator audit reproductions, mixture example checks and the explicit
+1000x coherent-counterexample check (`beta_hi=0.14235`).  `checks.py` passes
+all report-level assertions.
 
-The Lean file `lean/src/LewontinParadox/BiologicalPlateauStage2.lean` formalizes
-the fixed-site composition upper bound, diversity lower bound,
-mixture-incompatibility theorem, `p_bg=0` composition interval, and the
-`T`-weighted aggregate-slope inequalities; the cached Mathlib build succeeds
-(2,129 jobs).  A fresh non-cached build attempt timed out at 60 s while
-cloning dependencies and is honestly recorded in `lean_build_evidence.json`.
+The Lean file `lean/src/LewontinParadox/BiologicalPlateauStage2.lean`
+formalizes exact fixed-site composition/diversity/slope algebra and the
+incompatibility theorem for matched-denominator constant-component weights;
+it does not formalize the finite-population envelopes, coherent coupling
+propagation, empirical denominator audit or numerical feasibility maps.  The
+cached Mathlib build succeeds (2,129 jobs); the fresh non-cached attempt
+timed out at 60 s while cloning dependencies and is honestly recorded in
+`lean_build_evidence.json`.
 
 The full calculation is deterministic and reproducible with
 `analysis/biological_plateau_stage2/reproduce_all.sh`; clean-checkout
-reproduction evidence is in `clean_checkout_evidence.json`.  The principal
+reproduction evidence is in `clean_checkout_evidence.json`.  Principal
 limitations are the conditional-slice approximation and transferred coupling
-envelope (not empirically calibrated), the fixed-site mixture idealization,
-the need for matched empirical denominators, and the exploratory status of
-within-class copying parameters.
+envelope (not empirically calibrated), the fixed-site matched-denominator
+idealization, the non-comparable empirical GC/diversity denominators, and
+the exploratory status of within-class copying parameters.

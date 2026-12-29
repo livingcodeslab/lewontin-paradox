@@ -1,0 +1,9 @@
+item	value	comparable	note
+GC species sample	89 species / 88 contrasts		89 tips selected from 162 computed assemblies with census+tree; 7 lack primary-table clade label
+Genome-wide GC denominator	311325839–8945609516 bases	no	full FASTA of one selected haplotype; all characters including ambiguous bases counted
+Diversity denominator	149798962–6556200298 aligned core columns	no	paired-assembly one-to-one core columns target_cols (matches+unmasked mismatches+deletions)
+Aligned core / genome FASTA fraction	0.4812–0.9999 (median 0.7157)	no	minimum direction fraction; species with <0.95: 87, <0.80: 83
+Empirical GC span vs census	GC 0.386310–0.457133; Nc 100–1.61874e+09; span 7.209 orders	audit	actual frozen 89-species subset; the manuscript wording 'eleven orders' is not reproduced by this sample
+Species overlap	full 514: 89; primary 463: 82; figure data: 82; screened 192: 51	audit	7 GC species lack primary-table/census mapping; 89 all have variant_classes full-alignment records
+PGLS reproduction	all slope 0.00079447 (p=0.075016); mammals 0.00091480 (p=0.032746); birds 0.00033047 (p=0.801715)	audit	exact reproduction of published rounded slopes using primary-table clade labels
+Matched-denominator availability	False	no	no paired-assembly aligned-core GC fraction computed; genome-wide GC is not a same-site composition estimate for diversity
