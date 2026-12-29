@@ -283,14 +283,13 @@ def reduced_p1_switching_Q_fixed(Nc, g, lam, N=None):
     """Converged Jacobi-spectral reduced p=1 switching reference.
 
     Same operator as Stage 6 reduced_p1_switching_Q but with a fixed,
-    converged polynomial order across all low-Nc grid points, eliminating
-    order-switch kinks in stationary sensitivities.  Validated against
+    fixed converged polynomial order (N=160) across all low-Nc grid points,
+    eliminating order-switch kinks in stationary sensitivities.  Validated against
     Stage 6 reference at converged points and against independent FV solves.
     """
     Nc = float(Nc); g = float(g); lam = float(lam)
     if N is None:
-        x = math.log10(Nc)
-        N = 64 if x <= 8.75 else (128 if x <= 9.25 else 160)
+        N = 160  # fixed converged order across all Nc and p nodes
     N = int(N)
     M = 0.2 * Nc; beta = 2.0 * M * MU / 3.0; a = beta - 1.0; A = 2.0 * U * g
     Nq = max(2 * N + 10, 50)
@@ -377,11 +376,11 @@ def conditional_slice(Nc, g, lam, n_quad=None):
 def lambda_roots(g):
     """Stage-6 limiting-cap roots and root quadrature uncertainty."""
     vals = {}
-    for n in (128, 256, 512):
+    for n in (128, 256, 512, 2048):
         vals[n] = float(s6.lambda_max(g, n=n))
     lo = min(vals.values()); hi = max(vals.values())
     central = 0.5 * (lo + hi)
     halfrange = 0.5 * (hi - lo)
-    return dict(stage6_n128=vals[128], n256=vals[256], n512=vals[512],
+    return dict(stage6_n128=vals[128], n256=vals[256], n512=vals[512], n2048=vals[2048],
                 central=central, halfrange=halfrange,
                 rel_halfrange=halfrange / central)

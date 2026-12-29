@@ -67,13 +67,21 @@ theorem stationary_Q_nonnegative (mu M U delta Q C D : ℝ)
   have : 0 ≤ (1 / M + 8 * mu / 3) * Q := by rw [hq]; exact hnum
   exact nonneg_of_mul_nonneg_right this hM
 
-/-- Exact derivative identity for the M-dependent part of the stationary
-formula when the correlation terms C,D are held fixed: if
-`Q(M) = (A + B)/(1/M + B0)`, then the log-census derivative of the `M`
-dependent factor `1/(1/M+B0)` is `M^-1/(1/M+B0)` times that factor. -/
-theorem stationary_Q_M_factor (M B0 : ℝ) :
-    (1 / (1 / M + B0)) / M = (1 / M) * (1 / (1 / M + B0)) := by
-  ring
+/-- Model-specific finite-population correction sign for the stationary
+formula when the correlation terms C,D are held fixed: if the numerator is
+nonnegative and the denominator at larger M has a smaller `1/M` term, then
+the stationary diversity with larger M is at least as large as with smaller M. -/
+theorem stationary_Q_monotone_in_M (N b M1 M2 : ℝ) (hN : 0 ≤ N) (hb : 0 ≤ b)
+    (hM1 : 0 < M1) (hM2 : 0 < M2) (hle : M1 ≤ M2) :
+    N / (1 / M1 + b) ≤ N / (1 / M2 + b) := by
+  have hd1 : 0 < 1 / M1 + b := by positivity
+  have hd2 : 0 < 1 / M2 + b := by positivity
+  have hinv : 1 / M2 ≤ 1 / M1 := by
+    exact one_div_le_one_div_of_le hM1 hle
+  have hden : 1 / M2 + b ≤ 1 / M1 + b := by linarith
+  have hdiv : N / (1 / M1 + b) ≤ N / (1 / M2 + b) := by
+    exact div_le_div_of_nonneg_left hN hd2 hden
+  exact hdiv
 
 /-- Central stationary difference: positive difference implies positive
 log-census elasticity for positive baseline and step. -/

@@ -164,89 +164,78 @@ stationary solves and exact chains, so stream-disjointness is vacuous here.
   (lambda=1e-5 to 1e-2);
 * full-joint 2D validation discrepancy ≤2.196e-6 (envelope 3e-6).
 
-## Results and classifications (post-audit revision)
+## Results and classifications (second audit rework)
 
-The completion auditor rejected the first Stage 7 package because (i) permanent
-controls had been treated as exact rather than exposing them to the same
-conditional-slice coupling uncertainty, (ii) interpolation error allowances
-did not cover direct stationary checks, (iii) the switching coupling envelope
-and its derivative budget were not independently controlled and the root
-uncertainty interval excluded the n=128 root, (iv) derivative-sign recovery
-and small-chain sensitivity validation were missing, and (v) the Lean theorem
-was vacuous.  This revision withdraws all full-interval support claims,
-charges the conservative 3.0e-6 coupling envelope and 1.0e-6/dex slope budget
-to **all** non-W/S rows including permanent controls, widens and directly
-audits interpolation allowances (T 2e-7, beta 2e-5; direct check at permanent
-g=.014, x=8.025 gives T error 2.74e-8 and beta error 7.79e-6), centers the
-root interval on the midpoint of the n=128/256/512 extremes so it covers all three
-roots, adds synthetic derivative-sign recovery and small-Markov-chain
-sensitivity tests, adds a converged Galerkin p-mode full-joint stationary
-calculation at Nc=1e8/1e9 (K=1; conditional-slice minus Galerkin ≤3.18e-7),
-and replaces the Lean vacuous response lemma with a model-specific theorem
-deriving the stationary-formula identity from `E[LQ]=0`.
+The completion auditor rejected the first rework because (i) spectral order still
+switched 64/128/160 and sensitivity bounds missed direct N160 checks, (ii) W/S
+interpolation allowance was too small, (iii) root uncertainty omitted n=2048,
+(iv) Galerkin sensitivity omitted H+QW and Nv convergence, and (v) the Lean
+derivative lemma was a trivial multiplication identity.  This rework fixes
+those points: all low-census switching solves now use a fixed converged order
+N=160; exact-control interpolation floors are T 2e-5 and beta 5e-5 (covering
+direct midpoint maxima W/S T 1.36e-5/beta 2.76e-5 and permanent g=.014
+x=8.025 T 2.74e-8/beta 7.79e-6); root uncertainty is the midpoint/extreme
+range over n=128,256,512,2048 (n=2048 roots 4.44822225674e-9 and
+2.04446225453e-8); Galerkin validation now includes H+QW+QS and Nv=24/48/64
+convergence (g=.178 full-root beta 0.145415→0.145733, still >0.1); and Lean
+contains the model-specific LQ stationary identity plus the monotone-in-M
+finite-population sign theorem.
 
-The previous three permanent "supported" labels are therefore **withdrawn**:
-all permanent controls are now `unresolved` over the full five-decade interval
-because the high-census conditional-slice coupling error is not independently
-controlled.  The controlled conclusions that remain are: W/S-only excluded;
-both full-root switching scenarios excluded by the controlled low-census
-`beta>0.1` violation (confirmed by full-joint Galerkin beta 0.1213 and 0.1454
-at Nc=1e8); no non-W/S scenario is supported over the full interval.
+All permanent controls and half-root switching scenarios are **unresolved**
+because the conservative 3e-6 coupling envelope and 1e-6/dex slope budget are
+not independently controlled at high census (and are also charged to permanent
+controls).  Full-root switching g=.05 and g=.178 are **excluded** by the
+controlled low-census beta>0.1 violation (full-joint Galerkin beta 0.1213 and
+0.1457 at Nc=1e8); W/S-only is **excluded**.  No scenario is supported over
+the full five-decade interval.
 
 | scenario | status | T min (lower) | T max (upper) | beta min (lower) | beta max (upper) | endpoint low/high | Stage 6 → Stage 7 |
 |---|---|---:|---:|---:|---:|---|---|
-| permanent_g0.014 | unresolved | 0.015901 | 0.015942 | −4.72e-5 | 0.005110 | supported / unresolved | possible_overlap → unresolved |
-| permanent_g0.05 | unresolved | 0.006074 | 0.006081 | −9.15e-5 | 0.000189 | supported / unresolved | possible_overlap → unresolved |
-| permanent_g0.178 | unresolved | 0.003281 | 0.003288 | −1.52e-4 | 0.000166 | unresolved / unresolved | possible_overlap → unresolved |
-| sw_g0.05_half | unresolved | 0.010751 | 0.011415 | −5.88e-5 | 0.062597 | supported / unresolved | possible_overlap → unresolved |
+| permanent_g0.014 | unresolved | 0.015881 | 0.015962 | −7.72e-5 | 0.005140 | supported / unresolved | possible_overlap → unresolved |
+| permanent_g0.05 | unresolved | 0.006054 | 0.006101 | −1.21e-4 | 0.000219 | unresolved / unresolved | possible_overlap → unresolved |
+| permanent_g0.178 | unresolved | 0.003261 | 0.003308 | −1.82e-4 | 0.000196 | unresolved / unresolved | possible_overlap → unresolved |
+| sw_g0.05_half | unresolved | 0.010751 | 0.011415 | −5.88e-5 | 0.062598 | supported / unresolved | possible_overlap → unresolved |
 | sw_g0.05_full | excluded | 0.014581 | 0.016433 | −4.66e-5 | 0.121341 | excluded / unresolved | possible_overlap → excluded |
-| sw_g0.178_half | unresolved | 0.009458 | 0.010172 | −8.45e-5 | 0.075040 | supported / unresolved | possible_overlap → unresolved |
-| sw_g0.178_full | excluded | 0.014197 | 0.016433 | −6.21e-5 | 0.145812 | excluded / unresolved | possible_overlap → excluded |
-| ws_only | excluded | 0.056793 | 0.501054 | 8.10e-5 | 0.856237 | excluded / excluded | excluded_band_only → excluded |
+| sw_g0.178_half | unresolved | 0.009458 | 0.010172 | −8.58e-5 | 0.075042 | supported / unresolved | possible_overlap → unresolved |
+| sw_g0.178_full | excluded | 0.014197 | 0.016433 | −6.30e-5 | 0.145814 | excluded / unresolved | possible_overlap → excluded |
+| ws_only | excluded | 0.056773 | 0.501074 | 3.10e-5 | 0.856287 | excluded / excluded | excluded_band_only → excluded |
 
-Contiguous nominally supported (upper-envelope containment) spans are:
-permanent g=.014 `[8.0, 9.46875]` and g=.05 `[8.0, 8.0225]` and g=.178 none;
-sw_g0.05_half `[8.0, 10.735]`, sw_g0.05_full `[8.0925, 10.55625]` with
-controlled violation `[8.0, 8.09125]`; sw_g0.178_half `[8.0, 10.70375]`,
-sw_g0.178_full `[8.1825, 10.67625]` with controlled violation
-`[8.0, 8.18125]`; W/S-only excluded over `[8.0, 13.0]`.  All high-census
-endpoints are unresolved.
+Contiguous nominally supported (upper-envelope containment) spans: permanent
+g=.014 `[8.0, 9.26]`, g=.05/.178 none; sw_g0.05_half `[8.0, 10.735]`,
+sw_g0.05_full `[8.0925, 10.55625]` with controlled violation
+`[8.0, 8.09125]`; sw_g0.178_half `[8.0, 10.6975]`, sw_g0.178_full
+`[8.1825, 10.67625]` with controlled violation `[8.0, 8.18125]`; W/S-only
+excluded over `[8.0, 13.0]`.  All high-census endpoints are unresolved.
 
-**Correction sign.**  In the controlled sign-bearing region the finite-M
-correction `T(Nc)−T_inf` is **negative (approach from below)** and no point has
-a controlled positive (above-limit) sign.  Controlled negative spans are
-Nc≤10.0 for half-root switching, Nc≤10.5 for full-root switching, and
-Nc≤10^8.8 for permanent g=.014 (permanent g=.05/.178 have no sign-controlled
-points under the conservative envelope).  Nominal high-census corrections turn
-to ~1e-8–1e-7 positive for switching rows but remain far inside the 3e-6
-coupling envelope and are reported unresolved.
+**Correction sign.**  Controlled correction sign is **negative (approach from
+below)** wherever sign-controlled; no controlled above-limit point.  Controlled
+negative spans are Nc≤10.0 for half-root switching, Nc≤10.5 for full-root
+switching, Nc≤10^8.05 for permanent g=.014, and Nc≤10^13 for W/S-only;
+permanent g=.05/.178 have no sign-controlled points under the envelope.
+Nominal high-census corrections turn to ~1e-8–1e-7 positive for switching
+rows but remain unresolved inside the 3e-6 envelope.
 
-## Validation and remaining precision requirements
+## Validations and remaining precision
 
-Independent validations (all asserted in `checks.py`): static limit max error
-2.19e-10; reduced p=1 spectral vs FV 1.57e-7 at Nc=1e9; exact M=4 chains
-(inflated-rate semantics check) sign mean <4e-16 and switching-static minimum
-0.00408; fast-switching monotone check true; full-joint mpmath envelope
-2.196e-6<3e-6; Galerkin p-mode full-joint low-Nc max difference 3.17e-7;
-synthetic curves approaching limits from both directions recover all expected
-signs; small 3-state Markov-chain stationary linear response matches finite
-difference to 5.0e-12; interpolation direct audit covers the auditor's x=8.025
-check with T error 2.74e-8<2e-7 and beta error 7.79e-6<2e-5.
-
-Remaining requirements: (1) controlled full-joint (p,v) stationary solutions
-at Nc≥1e10 for all scenarios to replace the conservative coupling transfer
-assumption and resolve high-census correction sign / beta sign; (2) for
-switching half-root scenarios this requires reducing the high-census coupling
-envelope from 3e-6 to below the ~1e-8–1e-7 nominal correction (factor 30–300)
-and the slope budget from 1e-6/dex to <1e-8/dex; (3) biological plausibility
-remains separate from mathematical stationary support.
+All assertions pass in `checks.py`: static limit max error 2.19e-10; reduced
+p=1 spectral vs FV 1.57e-7; exact M=4 chains (inflated-rate semantics check)
+sign mean <4e-16 and switching-static minimum 0.00408; fast-switching
+monotone check; mpmath full-joint envelope 2.196e-6<3e-6; Galerkin full-joint
+low-Nc max difference 3.17e-7; synthetic above/below-limit sign recovery all
+true; 3-state Markov stationary linear-response error 5.04e-12; direct
+interpolation audit at permanent g=.014 x=8.025 T 2.74e-8<2e-5, beta
+7.79e-6<5e-5.  Remaining precision requirements: converged full-joint (p,v)
+stationary solutions at Nc≥1e10 for all scenarios; reducing the high-census
+coupling envelope from 3e-6 to below ~1e-8–1e-7 (factor 30–300) and slope
+budget from 1e-6/dex to <1e-8/dex for sign resolution; biological plausibility
+remains separate.
 
 ## Lean formalization
 
-`lean/src/LewontinParadox/Stage7StationarySensitivity.lean` now formalizes the
-model-specific exact `LQ` stationary identity and derives the stationary
-formula for `Q` from `E[LQ]=0` (with the denominator nonzero), nonnegativity,
-the M-factor identity, finite p-mixture convexity, additive error envelopes,
-positive central-difference elasticity and the simultaneous interval lemma.
-Local cached build succeeds (2127 jobs); fresh non-cached attempt documented
-in `lean_fresh_build_attempt.log` and `lean_build_evidence.json`.
+`lean/src/LewontinParadox/Stage7StationarySensitivity.lean` formalizes the
+model-specific LQStationary identity deriving the stationary Q formula from
+E[LQ]=0, nonnegativity, the monotone-in-M finite-population sign theorem,
+p-mixture convexity, additive error envelopes, positive central-difference
+elasticity and the simultaneous point-band lemma.  Local cached build
+completes (2127 jobs); fresh non-cached attempt is documented in
+`lean_fresh_build_attempt.log` and `lean_build_evidence.json`.

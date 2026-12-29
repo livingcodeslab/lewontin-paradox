@@ -12,17 +12,19 @@
       "stage6_n128": 4.4482224271417564e-09,
       "n256": 4.448222298008457e-09,
       "n512": 4.4482222664736295e-09,
-      "central": 4.448222346807693e-09,
-      "halfrange": 8.033406345060808e-17,
-      "rel_halfrange": 1.8059812929149222e-08
+      "n2048": 4.448222256738306e-09,
+      "central": 4.448222341940032e-09,
+      "halfrange": 8.520172522482336e-17,
+      "rel_halfrange": 1.91541066689719e-08
     },
     "0.178": {
       "stage6_n128": 2.044463781502534e-08,
       "n256": 2.0444626250104903e-08,
       "n512": 2.0444623418312473e-08,
-      "central": 2.0444630616668907e-08,
-      "halfrange": 7.19835643412268e-15,
-      "rel_halfrange": 3.5209031501179187e-07
+      "n2048": 2.044462254525585e-08,
+      "central": 2.0444630180140598e-08,
+      "halfrange": 7.634884744989781e-15,
+      "rel_halfrange": 3.7344205680013314e-07
     }
   },
   "error_budget": {
@@ -30,7 +32,7 @@
     "p_quadrature": "p-marginal quadrature n=4 (validated against n=12 to <1e-16 at low Nc); H exact via Stage 2 class_H_exact; QW from exact p moments",
     "root_uncertainty": "|dT/dloglambda| * relative root half-range from n=128..512",
     "coupling": "conservative 3e-6 conditional-slice vs full-joint envelope charged to all non-W/S rows (including permanent controls); slope budget 1e-6 per decade; high-census correction sign and full-interval containment unresolved; Galerkin low-Nc full-joint validation differs by <=3.2e-7",
-    "interpolation": "conservative T floor 2e-7 and beta floor 2e-5 for non-W/S rows, audited directly at permanent g=.014 x=8.025 (T error 2.74e-8, beta error 7.79e-6); W/S exact controls 1e-8 T"
+    "interpolation": "switching T floor 2e-7/beta 2e-5; exact-control floors T 2e-5/beta 5e-5 covering midpoint audits (W/S max T 1.36e-5, beta 2.76e-5; permanent g=.014 at x=8.025 T 2.74e-8, beta 7.79e-6); direct audits recorded"
   },
   "streaming": "no random simulations in Stage 7; deterministic stationary solves and exact chains",
   "boundary": "Nc=1e8..1e13, 45-point nonuniform grid (0.05 dex to 1e9.5, 0.25 dex above) plus 4001-point dense spline classification checks",

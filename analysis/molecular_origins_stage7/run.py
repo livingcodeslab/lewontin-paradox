@@ -16,6 +16,8 @@ E_COUPLING = 3.0e-6          # constant conservative full-joint vs slice envelop
 E_COUPLING_SLOPE_DEX = 1.0e-6  # allowed change per decade (derivative budget)
 E_INTERP_T = 2.0e-7          # conservative spline interpolation floor in T
 E_INTERP_BETA = 2.0e-5       # conservative spline interpolation floor in beta
+E_INTERP_T_EXACT = 2.0e-5    # exact-control spline floor (W/S max midpoint 1.36e-5)
+E_INTERP_BETA_EXACT = 5.0e-5 # exact-control spline floor (W/S max midpoint 2.76e-5)
 LEVELS = (512, 1024, 2048, 4096, 8192)
 
 SCENARIOS = [
@@ -155,13 +157,13 @@ def compute_scenarios(workers=16):
             root_err = abs(s["dT_dlambda_log"]) * s["lambda_unc_rel"]
             pquad_err = max(1.0e-9, 0.01 * pm["H_quad_err"])
             coupling_err = (0.0 if kind == "ws_only" else E_COUPLING)
-            interp_err = (1.0e-8 if kind == "ws_only" else E_INTERP_T)
+            interp_err = (E_INTERP_T_EXACT if kind in ("ws_only", "permanent") else E_INTERP_T)
             T_err = trunc + pquad_err + root_err + coupling_err + interp_err
             rows.append(dict(
                 scenario=name, kind=kind, g=g, lambda_rate=lam,
                 lambda_factor=s["factor"], lambda_unc_rel=s["lambda_unc_rel"],
                 root_n128=s.get("lambda_root", {}).get("stage6_n128", np.nan),
-                root_n512=s.get("lambda_root", {}).get("n512", np.nan),
+                root_n512=s.get("lambda_root", {}).get("n2048", np.nan),
                 log10Nc=x, Nc=Nc, T=T, H=H, QW=QW, QS=QS,
                 T_large_census=s["T_inf"], T_minus_limit=T - s["T_inf"],
                 trunc_err=trunc, pquad_err=pquad_err, root_err=root_err,
@@ -247,7 +249,7 @@ def add_beta_and_summaries(df, scen_defs):
         err_env = d["T_err"].to_numpy(float).copy()
         if kind == "ws_only":
             err_env = (d.trunc_err.to_numpy(float) + d.pquad_err.to_numpy(float) +
-                       1.0e-8 * np.ones(len(d)))
+                       E_INTERP_T_EXACT * np.ones(len(d)))
             d["coupling_err"] = 0.0
             d["T_err"] = err_env
             d["T_lo"] = d["T"] - err_env
@@ -267,7 +269,8 @@ def add_beta_and_summaries(df, scen_defs):
             e_root_d = d.root_err.to_numpy()[i] / max(T[i], 1e-12)
             e_beta = ((e_trunc_d + e_coupling_d + e_root_d) / max(T[i], 1e-12)
                       + interp_beta[i] + beta_step_err[i]
-                      + (0.0 if kind == "ws_only" else E_INTERP_BETA))
+                      + (E_INTERP_BETA_EXACT if kind in ("ws_only", "permanent")
+                         else E_INTERP_BETA))
             beta_err.append(float(e_beta))
         beta_err = np.asarray(beta_err)
         d["beta"] = beta
@@ -363,8 +366,8 @@ def add_beta_and_summaries(df, scen_defs):
                           pquad_max=float(d.pquad_err.max()),
                           root_max=float(d.root_err.max()),
                           coupling=(0.0 if kind == "ws_only" else E_COUPLING),
-                          interp_T=(1e-8 if kind == "ws_only" else E_INTERP_T),
-                          interp_beta=(0.0 if kind == "ws_only" else E_INTERP_BETA),
+                          interp_T=(E_INTERP_T_EXACT if kind in ("ws_only", "permanent") else E_INTERP_T),
+                          interp_beta=(E_INTERP_BETA_EXACT if kind in ("ws_only", "permanent") else E_INTERP_BETA),
                           coupling_slope_dex=(0.0 if kind == "ws_only" else E_COUPLING_SLOPE_DEX)),
         ))
     df2 = pd.concat(out_rows, ignore_index=True)
@@ -434,7 +437,7 @@ def main():
             p_quadrature="p-marginal quadrature n=4 (validated against n=12 to <1e-16 at low Nc); H exact via Stage 2 class_H_exact; QW from exact p moments",
             root_uncertainty="|dT/dloglambda| * relative root half-range from n=128..512",
             coupling="conservative 3e-6 conditional-slice vs full-joint envelope charged to all non-W/S rows (including permanent controls); slope budget 1e-6 per decade; high-census correction sign and full-interval containment unresolved; Galerkin low-Nc full-joint validation differs by <=3.2e-7",
-            interpolation="conservative T floor 2e-7 and beta floor 2e-5 for non-W/S rows, audited directly at permanent g=.014 x=8.025 (T error 2.74e-8, beta error 7.79e-6); W/S exact controls 1e-8 T",
+            interpolation="switching T floor 2e-7/beta 2e-5; exact-control floors T 2e-5/beta 5e-5 covering midpoint audits (W/S max T 1.36e-5, beta 2.76e-5; permanent g=.014 at x=8.025 T 2.74e-8, beta 7.79e-6); direct audits recorded",
         ),
         streaming="no random simulations in Stage 7; deterministic stationary solves and exact chains",
         boundary="Nc=1e8..1e13, 45-point nonuniform grid (0.05 dex to 1e9.5, 0.25 dex above) plus 4001-point dense spline classification checks",

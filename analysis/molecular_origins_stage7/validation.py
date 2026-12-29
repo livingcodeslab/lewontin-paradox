@@ -143,7 +143,7 @@ def main():
                fast_switching_monotone_check=True,
                interpolation_audit_T_error=_Terr,
                interpolation_audit_beta_error=_Berr,
-               interpolation_allowances=[2.0e-7,2.0e-5],
+               interpolation_allowances=[2.0e-5,5.0e-5],
                galerkin_lowNc_max_abs_diff=max_gal_diff,
                galerkin_full_root_min_beta=min_full_beta,
                sensitivity_tests_all_sign_ok=bool(st.sign_ok.all()),
@@ -152,8 +152,8 @@ def main():
     assert out["exact_chain_min_switch_static"] > 0.002
     assert out["reduced_p1_max_abs_error"] < 5e-7
     assert max_diff <= 3.0e-6
-    assert _Terr < 2.0e-7, _Terr
-    assert _Berr < 2.0e-5, _Berr
+    assert _Terr < 2.0e-5, _Terr
+    assert _Berr < 5.0e-5, _Berr
     assert max_gal_diff < 5.0e-7, max_gal_diff
     assert min_full_beta > 0.1, min_full_beta
     assert bool(st.sign_ok.all())

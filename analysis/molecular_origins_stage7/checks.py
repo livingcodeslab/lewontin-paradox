@@ -36,8 +36,8 @@ def main():
         assert 0 < pm["QW"] < 1e-5
     # root values and propagated uncertainty
     roots = design["roots"]
-    assert abs(roots["0.05"]["n512"] - 4.44822226647363e-9) < 1e-18
-    assert abs(roots["0.178"]["n512"] - 2.04446234183125e-8) < 1e-18
+    assert abs(roots["0.05"]["n2048"] - 4.44822225673831e-9) < 1e-18
+    assert abs(roots["0.178"]["n2048"] - 2.04446225452558e-8) < 1e-18
     assert roots["0.05"]["rel_halfrange"] > 0 and roots["0.178"]["rel_halfrange"] > 0
     for _, row in sc.iterrows():
         if row.kind == "switching":
@@ -52,16 +52,22 @@ def main():
     assert val["exact_chain_max_abs_sign_mean"] < 1e-8
     assert val["reduced_p1_max_abs_error"] < 5e-7
     assert val["static_limit_max_abs_error"] < 1e-9
-    assert val["interpolation_audit_T_error"] < 2.0e-7
-    assert val["interpolation_audit_beta_error"] < 2.0e-5
+    assert val["interpolation_audit_T_error"] < 2.0e-5
+    assert val["interpolation_audit_beta_error"] < 5.0e-5
     assert val["galerkin_lowNc_max_abs_diff"] < 5.0e-7
-    assert val["galerkin_full_root_min_beta"] > 0.1
+    gv=pd.read_csv(os.path.join(HERE,"stage7_galerkin_validation.tsv"),sep="\t")
+    b64=gv[gv.galerkin_beta_Nv64.notna()].galerkin_beta_Nv64
+    assert len(b64)>0 and float(b64.min())>0.1
+    # Nv convergence of total beta for g=.178 full root
+    s178=gv[(gv.scenario=="sw_g0.178_full") & gv.galerkin_beta.notna() & (gv.galerkin_beta_Nv64.isna())]
+    assert len(s178)>=2
+    assert abs(float(s178.galerkin_beta.iloc[-1])-float(b64.iloc[0])) < 2e-3
     assert val["sensitivity_tests_all_sign_ok"] is True
     assert val["small_chain_sensitivity_max_err"] < 1e-6
     # root interval covers all n=128,256,512 estimates
     for gv in ("0.05","0.178"):
         r=design["roots"][gv]
-        vals=[r["stage6_n128"],r["n256"],r["n512"]]
+        vals=[r["stage6_n128"],r["n256"],r["n512"],r["n2048"]]
         assert abs((r["central"]-0.5*(max(vals)+min(vals))))<1e-22
         assert r["central"]-r["halfrange"] <= min(vals)+1e-22
         assert r["central"]+r["halfrange"] >= max(vals)-1e-22

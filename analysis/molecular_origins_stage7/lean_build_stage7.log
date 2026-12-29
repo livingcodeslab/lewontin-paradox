@@ -1,4 +1,4 @@
-⚠ [973/1065] Replayed LewontinParadox.Heterozygosity
+⚠ [986/1078] Replayed LewontinParadox.Heterozygosity
 warning: src/LewontinParadox/Heterozygosity.lean:36:29: Variable name `h0` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
@@ -9,25 +9,25 @@ warning: src/LewontinParadox/Heterozygosity.lean:36:42: Variable name `h1` is no
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [974/1065] Replayed LewontinParadox.ObservableFraction
+⚠ [987/1078] Replayed LewontinParadox.ObservableFraction
 warning: src/LewontinParadox/ObservableFraction.lean:63:32: Variable name `h0` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [975/1065] Replayed LewontinParadox.Transmission
+⚠ [988/1078] Replayed LewontinParadox.Transmission
 warning: src/LewontinParadox/Transmission.lean:91:40: Variable name `p` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [977/1065] Replayed LewontinParadox.Coalescent
+⚠ [990/1078] Replayed LewontinParadox.Coalescent
 warning: src/LewontinParadox/Coalescent.lean:67:36: Variable name `c` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1932/2013] Replayed LewontinParadox.Selection
+⚠ [1933/2024] Replayed LewontinParadox.Selection
 warning: src/LewontinParadox/Selection.lean:49:50: Variable name `hN` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
@@ -38,13 +38,13 @@ warning: src/LewontinParadox/Selection.lean:70:7: Variable name `Nₑ` is not ex
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1934/2013] Replayed LewontinParadox.Composition
+⚠ [1935/2024] Replayed LewontinParadox.Composition
 warning: src/LewontinParadox/Composition.lean:72:44: Variable name `Nₑ` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1936/2013] Replayed LewontinParadox.Bounds
+⚠ [1937/2024] Replayed LewontinParadox.Bounds
 info: src/LewontinParadox/Bounds.lean:45:73: Try this:
   [apply] ring_nf
   
@@ -59,7 +59,7 @@ warning: src/LewontinParadox/Bounds.lean:49:50: Variable name `hN` is not explic
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1938/2013] Replayed LewontinParadox.MutationSelectionDrift
+⚠ [1938/2024] Replayed LewontinParadox.MutationSelectionDrift
 warning: src/LewontinParadox/MutationSelectionDrift.lean:106:7: Variable name `Nₑ` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
@@ -70,7 +70,7 @@ warning: src/LewontinParadox/MutationSelectionDrift.lean:128:9: Variable name `N
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1939/2013] Replayed LewontinParadox.AsymmetricMutation
+⚠ [1939/2024] Replayed LewontinParadox.AsymmetricMutation
 warning: src/LewontinParadox/AsymmetricMutation.lean:113:5: Variable name `hu` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
@@ -86,25 +86,25 @@ warning: src/LewontinParadox/AsymmetricMutation.lean:138:6: Variable name `Nₑ`
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1942/2013] Replayed LewontinParadox.GenomeMix
+⚠ [1942/2024] Replayed LewontinParadox.GenomeMix
 warning: src/LewontinParadox/GenomeMix.lean:91:45: Variable name `Nₑ` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1947/2013] Replayed LewontinParadox.WrightFisherMoments
-warning: src/LewontinParadox/WrightFisherMoments.lean:81:17: Variable name `hw1` is not explicitly referenced.
-
-The binding can be removed (if unused) or named `_` (if used implicitly).
-
-Note: This linter can be disabled with `set_option linter.unusedVariables false`
-⚠ [1983/2119] Replayed LewontinParadox.StationaryMean
+⚠ [1944/2024] Replayed LewontinParadox.StationaryMean
 warning: src/LewontinParadox/StationaryMean.lean:260:5: Variable name `hP` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
 warning: src/LewontinParadox/StationaryMean.lean:260:29: Variable name `hP1` is not explicitly referenced.
+
+The binding can be removed (if unused) or named `_` (if used implicitly).
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [1948/2024] Replayed LewontinParadox.WrightFisherMoments
+warning: src/LewontinParadox/WrightFisherMoments.lean:81:17: Variable name `hw1` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
@@ -199,7 +199,7 @@ The binding can be removed (if unused) or named `_` (if used implicitly).
 
 Note: This linter can be disabled with `set_option linter.unusedVariables false`
 ⚠ [2125/2127] Replayed LewontinParadox.Stage7StationarySensitivity
-warning: src/LewontinParadox/Stage7StationarySensitivity.lean:109:35: Variable name `Tlo` is not explicitly referenced.
+warning: src/LewontinParadox/Stage7StationarySensitivity.lean:117:35: Variable name `Tlo` is not explicitly referenced.
 
 The binding can be removed (if unused) or named `_` (if used implicitly).
 
