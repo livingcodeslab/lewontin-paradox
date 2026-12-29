@@ -181,61 +181,58 @@ def _large_census_small(g, lam, n=512):
     return H+QW+N/Z
 
 
-def _large_census_mp(g, lam):
-    """High-precision t-transform flux-balance quadrature for eps>1.
+def _large_census_direct(g, lam):
+    """Direct scaled-density quadrature of the zero-flux stationary density.
 
-    Uses y=t^(1/eps) so y^(eps-1)dy=dt/eps; this removes endpoint
-    cancellation and gives a smooth integrand in t.  Validated against
-    independent mpmath quadrature and continuous at eps=1.
+    Used for eps=lambda/ap>1 where the density vanishes at both support
+    endpoints.  Integrates rho(v)=exp(-lambda*(Gp+Gm-G0))*(1/Fp-1/Fm) split
+    at v=.5 and the numerically located mode.  Independent of the endpoint-
+    factored Gauss-Legendre branch used for eps<=1.
     """
-    mp.mp.dps=50
-    st=_reduced_setup(g); a=mp.mpf(st['a']);c=mp.mpf(st['c'])
-    r1=mp.mpf(st['r1']);r2=mp.mpf(st['r2']);vlo=mp.mpf(st['vlo']);vhi=mp.mpf(st['vhi'])
-    ap=mp.mpf(st['ap']);G0=mp.mpf(st['G0']);lam_mp=mp.mpf(float(lam))
-    A=-a; s1=1-r2; s2=1-r1
-    def Gp(v): return (1/(A*(r1-r2)))*mp.log(abs((v-r1)/(v-r2)))
-    def Gm(v): return (1/(a*(s1-s2)))*mp.log(abs((v-s1)/(v-s2)))
+    st=_reduced_setup(g); a=st['a'];c=st['c'];r1=st['r1'];r2=st['r2']
+    vlo=st['vlo'];vhi=st['vhi'];Gp=st['Gp'];Gm=st['Gm'];G0=st['G0'];p=pstar()
+    H=2*p*(1-p);QW=0.5*(1-p)**2
     def Fp(v): return a*v*(1-v)+c*(1-2*v)
     def Fm(v): return -a*v*(1-v)+c*(1-2*v)
-    Hh=(vhi-vlo)/2; eps=lam_mp/ap; p=mp.mpf(str(pstar()))
-    def logS(side,x):
-        if side==0:
-            if x==0: return -lam_mp*(mp.log(r2-r1)/ap+Gm(vhi)-G0)-mp.log(ap)
-            v=vhi-x; Aa=1/(ap-a*x)-x/Fm(v)
-            return -lam_mp*(mp.log(r2-r1-x)/ap+Gm(v)-G0)+mp.log(Aa)
-        if x==0: return -lam_mp*(mp.log(r2-r1)/ap+Gp(vlo)-G0)-mp.log(ap)
-        v=vlo+x; Aa=1/(ap-a*x)+x/Fp(v)
-        return -lam_mp*(mp.log(r2-r1-x)/ap+Gp(v)-G0)+mp.log(Aa)
-    ls0=[logS(0,mp.mpf(0)),logS(1,mp.mpf(0))]; mx=max(ls0)
-    def Rfun(side):
-        def f(t):
-            if t<=0: return mp.mpf('1')
-            y=mp.power(t,1/eps); return mp.exp(logS(side,Hh*y)-ls0[side])
-        return f
-    def Wfun(side):
-        def f(t):
-            if t<=0:
-                v=vhi if side==0 else vlo
-                return 2*p*p*v*(1-v)
-            y=mp.power(t,1/eps); x=Hh*y
-            v=(vhi-x) if side==0 else (vlo+x)
-            return mp.exp(logS(side,x)-ls0[side])*2*p*p*v*(1-v)
-        return f
-    Z=mp.mpf(0); N=mp.mpf(0)
-    for side in (0,1):
-        S0=mp.exp(ls0[side]-mx)
-        Z += S0*mp.quad(Rfun(side),[0,1])
-        N += S0*mp.quad(Wfun(side),[0,1])
-    H=2*p*(1-p); QW=(1-p)**2/2
-    return float(H+QW+N/Z)
-
+    def logrho(v):
+        try:
+            d=1.0/Fp(v)-1.0/Fm(v)
+            if d<=0 or not np.isfinite(d): return -1e300
+            return -lam*(Gp(v)+Gm(v)-G0)+math.log(d)
+        except (ValueError,ZeroDivisionError,OverflowError):
+            return -1e300
+    uu=np.linspace(0.0,1.0,2001); uu=(1.0-np.cos(math.pi*uu))/2.0
+    vg=vlo+(vhi-vlo)*uu[1:-1]
+    lr=np.array([logrho(float(v)) for v in vg])
+    i=int(lr.argmax()); mx=float(lr[i]); vm=float(vg[i])
+    if logrho(0.5)>mx: mx=logrho(0.5); vm=0.5
+    span=0.15*(vhi-vlo); lo=max(vlo+1e-13,vm-span); hi=min(vhi-1e-13,vm+span)
+    try:
+        res=minimize_scalar(lambda v:-logrho(float(v)),bounds=(lo,hi),method='bounded',
+                            options={'xatol':1e-13})
+        if -res.fun>mx: mx=float(-res.fun); vm=float(res.x)
+    except Exception:
+        pass
+    def rho(v):
+        val=logrho(float(v))-mx
+        return math.exp(val) if val>-745.0 else 0.0
+    pts=sorted(set([vlo,vhi,0.5,max(vlo+1e-14,min(vhi-1e-14,vm))]))
+    Z=0.0; N=0.0
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", IntegrationWarning)
+        for l,r0 in zip(pts[:-1],pts[1:]):
+            if r0<=l: continue
+            I,_=quad(rho,l,r0,epsabs=1e-15,epsrel=1e-12,limit=500)
+            J,_=quad(lambda v:rho(v)*2.0*p*p*v*(1.0-v),l,r0,epsabs=1e-15,epsrel=1e-12,limit=500)
+            Z+=I; N+=J
+    return H+QW+N/Z
 
 @functools.lru_cache(maxsize=8192)
 def _large_census_total_uncached(g, lam, n=512):
     st=_reduced_setup(g); eps=float(lam)/st['ap']
     if eps <= 1.0:
-        return float(_large_census_small(g,lam,n=n))
-    return float(_large_census_mp(g,lam))
+        return float(_large_census_small(g,lam,n=int(n)))
+    return float(_large_census_direct(g,lam))
 
 
 def _large_census_total(g, lam, n=512):
@@ -250,7 +247,7 @@ def large_census_limit(g, lam, n=512, return_parts=False):
         else:
             st=static_fixed_point(g); T=H+QW+2*p*p*st['v']*(1-st['v'])
     else:
-        T=_large_census_total(g,lam,n=512)
+        T=_large_census_total(g,lam,n=int(n))
     if return_parts: return dict(total=float(T),p=float(p),H=float(H),QW=float(QW))
     return float(T)
 

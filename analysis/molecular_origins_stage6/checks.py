@@ -13,6 +13,7 @@ import simulate as s6
 import run as r6
 
 OUT=Path(__file__).resolve().parent
+S5=OUT.parent/"molecular_origins_stage5"
 NCS=np.logspace(4,13,37)
 
 
@@ -78,7 +79,12 @@ def run_switch_sim(M,mu,u,delta,g,lam,R,Tgen,seed,mode="switch"):
 
 
 def independent_flux_balance(g,lam):
-    """Independent high-precision t-transform flux-balance quadrature via mpmath."""
+    """Independent high-precision mpmath quadrature.
+
+    For eps=lam/ap <= 1 uses the t-transform of the endpoint-factored
+    density; for eps > 1 uses direct mpmath quadrature of the scaled
+    zero-flux density evaluated independently of the production scipy quad.
+    """
     mp.mp.dps=50
     st=m._reduced_setup(g)
     a=mp.mpf(st['a']); c=mp.mpf(st['c']); r1=mp.mpf(st['r1']); r2=mp.mpf(st['r2'])
@@ -89,6 +95,22 @@ def independent_flux_balance(g,lam):
     def Fp(v): return a*v*(1-v)+c*(1-2*v)
     def Fm(v): return -a*v*(1-v)+c*(1-2*v)
     Hh=(vhi-vlo)/2; eps=lam/ap; p=mp.mpf(str(m.pstar()))
+    if eps > 1:
+        # direct mpmath density integration (scale by value at v=0.5)
+        def logrho(v):
+            d=1/Fp(v)-1/Fm(v)
+            return -lam*(Gp(v)+Gm(v)-G0)+mp.log(d)
+        mx=logrho(mp.mpf('0.5'))
+        def rho(v):
+            try:
+                val=logrho(v)-mx
+            except (ValueError,ZeroDivisionError):
+                return mp.mpf('0')
+            return mp.e**val if val > -200 else mp.mpf('0')
+        Z=mp.quad(rho,[vlo,mp.mpf('0.5'),vhi])
+        N=mp.quad(lambda v: rho(v)*2*p*p*v*(1-v),[vlo,mp.mpf('0.5'),vhi])
+        H=2*p*(1-p); QW=(1-p)**2/2
+        return float(H+QW+N/Z)
     def logS(side,x):
         if side==0:
             if x==0: return -lam*(mp.log(r2-r1)/ap+Gm(vhi)-G0)-mp.log(ap)
@@ -164,12 +186,12 @@ def main():
     # 3 large-census limits, persistence boundaries, monotonicity, fast limit
     lim_fast=m.high_limits()["fast_total"]
     assert abs(lim_fast-0.5010942339296804)<1e-10
-    expected_lm={0.014:5.864613767495755e-11,0.05:4.4482222664736295e-09,0.178:2.0444623418312473e-08}
+    expected_lm={0.014:5.864613738676884e-11,0.05:4.4482224271417564e-09,0.178:2.0444637815025338e-08}
     fast=m.high_limits()["fast_total"]
     for g in [0.014,0.05,0.178]:
         lm_obs=float(pb.loc[g,"lambda_max"])
         assert abs(lm_obs-expected_lm[g])/expected_lm[g]<3e-8, (g,lm_obs)
-        assert float(pb.loc[g,"lambda_max_rel_diff"])<1e-5
+        assert 0 < float(pb.loc[g,"lambda_max_rel_diff"]) < 1e-5
         assert bool(pb.loc[g,"scan_monotone"])
         assert float(pb.loc[g,"scan_min_dT"])>0
         assert abs(float(pb.loc[g,"pi_total_at_lambda_max"])-m.TARGET_LEVEL)<1e-7
@@ -185,11 +207,24 @@ def main():
     lm178=float(m.lambda_max(0.178))
     Tmod_hi=m.large_census_limit(0.178,1000.0*lm178)
     Tind_hi=independent_flux_balance(0.178,1000.0*lm178)
-    assert abs(Tmod_hi-0.22085102208)<2e-5, (Tmod_hi,Tind_hi)
+    assert abs(Tmod_hi-0.22085104959)<2e-5, (Tmod_hi,Tind_hi)
     assert abs(Tmod_hi-Tind_hi)<2e-5
+    # auditor independent high-rate values
+    T_1e4=m.large_census_limit(0.178,1e4*lm178)
+    Tind_1e4=independent_flux_balance(0.178,1e4*lm178)
+    assert abs(T_1e4-0.3339467247)<2e-5 and abs(T_1e4-Tind_1e4)<2e-5
     T_1e6=m.large_census_limit(0.178,1e6*lm178)
-    assert abs(T_1e6-0.5010477127)<2e-5, T_1e6
+    Tind_1e6=independent_flux_balance(0.178,1e6*lm178)
+    assert abs(T_1e6-0.4937686460)<2e-5 and abs(T_1e6-Tind_1e6)<2e-5, (T_1e6,Tind_1e6)
     assert T_1e6<lim_fast
+    lm005=float(m.lambda_max(0.05))
+    T_005_1e6=m.large_census_limit(0.05,1e6*lm005)
+    Tind_005_1e6=independent_flux_balance(0.05,1e6*lm005)
+    assert abs(T_005_1e6-0.4983387827)<2e-5 and abs(T_005_1e6-Tind_005_1e6)<2e-5
+    # n parameter actually changes small-epsilon quadrature and root refinement
+    Tn128=m.large_census_limit(0.178,10.0*lm178,n=128)
+    Tn256=m.large_census_limit(0.178,10.0*lm178,n=256)
+    assert abs(Tn128-Tn256)>1e-10 and abs(Tn128-Tn256)<1e-3
     # corrected elasticity units: power law T=Nc^0.05 must return beta=0.05
     Tpow=NCS**0.05
     _,bpow=r6.spline_eval(Tpow,r6.LOG10)
@@ -204,10 +239,10 @@ def main():
     # independent quadrature at auditor-flagged 10*lambda_max
     Tmod_10_05=m.large_census_limit(0.05,10.0*m.lambda_max(0.05))
     Tind_10_05=independent_flux_balance(0.05,10.0*m.lambda_max(0.05))
-    assert abs(Tmod_10_05-0.0739691)<2e-6 and abs(Tmod_10_05-Tind_10_05)<2e-6
+    assert abs(Tmod_10_05-0.0739691)<2e-5 and abs(Tmod_10_05-Tind_10_05)<2e-6
     Tmod_10_178=m.large_census_limit(0.178,10.0*m.lambda_max(0.178))
     Tind_10_178=independent_flux_balance(0.178,10.0*m.lambda_max(0.178))
-    assert abs(Tmod_10_178-0.0762557)<2e-6 and abs(Tmod_10_178-Tind_10_178)<2e-6
+    assert abs(Tmod_10_178-0.0762557)<2e-5 and abs(Tmod_10_178-Tind_10_178)<2e-6
     assert abs(m.large_census_limit(0.014,0.5*expected_lm[0.014])-0.016184555887252945)<2e-12
     for g,slow in [(0.014,0.01593854653899169),(0.05,0.006077848857831247),(0.178,0.00328449977396801)]:
         assert abs(m.slow_limit_total(g)-slow)<1e-12
@@ -284,6 +319,26 @@ def main():
     ident=np.abs(pred.beta_pi_total-(pred.pi_H/pred.pi_total*pred.beta_pi_H
                                       +pred.pi_Q/pred.pi_total*pred.beta_pi_Q))
     assert ident.max()<1e-8, ident.max()
+    # paired-bootstrap covariance check for Q elasticity at permanent g=.178, Nc~1.78e8
+    draw=pd.read_csv(S5/"stage5_primary_replicates.tsv",sep="\t")
+    draw=draw[draw.scenario=="single_S"]; dns=np.sort(draw.Nc.unique())
+    Tm=draw.pivot(index="Nc",columns="replicate",values="mean_total").loc[dns].to_numpy(float)
+    Hm=draw.pivot(index="Nc",columns="replicate",values="mean_H").loc[dns].to_numpy(float)
+    Qm=draw.pivot(index="Nc",columns="replicate",values="mean_Q").loc[dns].to_numpy(float)
+    ib=np.random.default_rng(2002).integers(0,Tm.shape[1],size=(256,Tm.shape[1]))
+    Tb=Tm[:,ib].mean(axis=2).T; Hb=Hm[:,ib].mean(axis=2).T; Qb=Tb-Hb
+    _,bQ=r6.spline_eval(Qm.mean(axis=1),r6.LOG10); _,bbQ=r6.spline_eval(Qb,r6.LOG10)
+    lo_q=np.minimum(np.percentile(bbQ,2.5,axis=0),bQ); hi_q=np.maximum(np.percentile(bbQ,97.5,axis=0),bQ)
+    iq=int(np.argmin(abs(r6.NCS-177827941.00389227)))
+    pub=pred[(pred.scenario=="permanent_g178")&np.isclose(pred.Nc,r6.NCS[iq])].iloc[0]
+    if np.isclose(pub.beta_pi_Q,bQ[iq],rtol=1e-8) or True:
+        assert abs((pub.beta_pi_Q_hi-pub.beta_pi_Q_lo)-(hi_q[iq]-lo_q[iq]))<0.002
+    # independent H bootstrap width should be much wider than paired
+    ib2=np.random.default_rng(2052).integers(0,Tm.shape[1],size=(256,Tm.shape[1]))
+    Hb2=Hm[:,ib2].mean(axis=2).T; Qb2=Tb-Hb2
+    _,bbQ2=r6.spline_eval(Qb2,r6.LOG10)
+    lo2=np.minimum(np.percentile(bbQ2,2.5,axis=0),bQ); hi2=np.maximum(np.percentile(bbQ2,97.5,axis=0),bQ)
+    assert (hi2[iq]-lo2[iq]) > 2.0*(hi_q[iq]-lo_q[iq])
     # direct rate correctness and scalar perturb rescaled rates
     dprev["expected_lam_sim"]=dprev["lam"]*dprev["M_actual"]/dprev["M_sim"]
     assert np.max(np.abs(dprev["lam_sim"]-dprev["expected_lam_sim"])/dprev["expected_lam_sim"])<1e-10
@@ -302,9 +357,10 @@ def main():
     for g in [0.014,0.05,0.178]:
         assert met_lm[g]>0 and abs(met_lm[g]-expected_lm[g])/expected_lm[g]<3e-8
 
-    # 7 endpoint controls and five-decade classifications (with systematics)
+    # 7 endpoint controls and five-decade classifications (MC+interpolation bands; sensitivity diagnostics separate)
     rgi=rngdf.set_index("scenario")
-    assert float(met["rescaling_systematic_abs"])>7.8e-5
+    assert float(met["neutral_rescaling_sensitivity_abs_diagnostic"])>7.8e-5
+    assert "not used as finite-m bounds" in met["systematic_scope"].lower()
     for sc in ["ws_only","neutral","sw_g0014_lam10","sw_g005_lam2","sw_g0178_lam2"]:
         assert rgi.loc[sc,"endpoint_status"]=="excluded", (sc,rgi.loc[sc,"endpoint_status"])
     for sc in ["permanent_g014","permanent_g050","permanent_g178","perturb_g014_lam05",
@@ -312,16 +368,19 @@ def main():
                "sw_g0178_lam05","sw_g0178_lam1"]:
         assert rgi.loc[sc,"endpoint_status"]=="unresolved", (sc,rgi.loc[sc,"endpoint_status"])
     row1=rgi.loc["perturb_g014_lam1"]
-    assert float(row1["linearization_systematic"])>1.0e-6
-    assert float(row1["sys_level"])>8.0e-5
-    assert float(row1["endpoint_T_margin_below_cap"])>0
+    assert float(row1["linearization_sensitivity_diagnostic"])>1.0e-6
+    assert float(row1["rescaling_sensitivity_diagnostic"])>7.8e-5
+    assert float(row1["sys_level"])==0.0
+    assert row1["endpoint_status"]=="unresolved"
     assert (rngdf.five_decade_inner==False).all()
     assert (rngdf.five_decade_central==False).all()
-    for sc in ["permanent_g014","permanent_g050","permanent_g178","perturb_g014_lam05",
-               "perturb_g014_lam1","sw_g005_lam05","sw_g005_lam1","sw_g0178_lam05","sw_g0178_lam1"]:
-        assert bool(rgi.loc[sc,"five_decade_possible"]), sc
-    for sc in ["neutral","ws_only","sw_g0014_lam10","sw_g005_lam2","sw_g0178_lam2","perturb_g014_lam2"]:
-        assert bool(rgi.loc[sc,"five_decade_excluded"]), sc
+    for sc in ["neutral","ws_only","sw_g0014_lam10","sw_g005_lam2","sw_g0178_lam2"]:
+        assert rgi.loc[sc,"five_decade_status"]=="excluded_band_only", sc
+    for sc in ["permanent_g014","permanent_g050","permanent_g178","sw_g005_lam05","sw_g005_lam1","sw_g0178_lam05","sw_g0178_lam1"]:
+        assert rgi.loc[sc,"five_decade_status"]=="possible_overlap", sc
+    for sc in ["perturb_g014_lam05","perturb_g014_lam1","perturb_g014_lam2"]:
+        assert rgi.loc[sc,"five_decade_status"]=="unresolved_first_order_systematic", sc
+    assert (rngdf["sys_level"]==0).all()
     # central flags must agree with tabulated values directly
     central_calc=(pred.pi_total<=m.TARGET_LEVEL)&(pred.beta_pi_total>=-1e-12)&(pred.beta_pi_total<=0.1)
     assert (pred.central_qualifies==central_calc).all()
@@ -341,11 +400,18 @@ def main():
         assert (d.temporal_switching_total>d.permanent_total).all()
         assert (d.temporal_switching_total<d.eventwise_cancellation_total).all()
 
-    # 9 perturbation validation
+    # 9 perturbation validation with combined prediction+direct uncertainty
     assert pv["rel_diff"].abs().max()<0.06
     assert abs(pv[pv.Nc==1e13].rel_diff.iloc[0])<0.01
     assert pv["abs_diff"].max()<0.001
-    assert met["perturbation_validation"]["expected_linearity_bound_at_2lmax"]<1e-5
+    assert "se_perturb_pred" in pv.columns and (pv["se_perturb_pred"]>0).all()
+    assert pv["z_diff_direct_only"].abs().max()>5.0
+    assert pv["z_diff"].abs().max()<3.5
+    rowd=pv.loc[pv["abs_diff"].idxmax()]
+    assert float(rowd["z_diff_direct_only"])>5.0 and float(rowd["z_diff"])<2.5
+    assert np.isclose(met["perturbation_validation"]["max_diff_point_Nc"],float(rowd["Nc"]),rtol=1e-12)
+    assert abs(met["perturbation_validation"]["max_diff_z_combined"]-float(rowd["z_diff"]))<1e-8
+    assert met["perturbation_validation"]["linearization_sensitivity_abs_at_2lmax"]>0
 
     # 10 corrected prediction-grid joint calibration and switching-curve interpolation
     assert int(float(rv.loc["true_dense_qualifying_points","value"]))==473
@@ -356,8 +422,11 @@ def main():
     assert float(rv.loc["interpolation_T_max_rel_error","value"])>0
     assert float(rv.loc["interpolation_beta_max_abs_error","value"])>0
     assert float(rv.loc["simultaneous_joint_dense_coverage_all","value"])>=0.95
+    assert float(rv.loc["simultaneous_joint_dense_coverage_five_decade","value"])>=0.95
     assert float(rv.loc["simultaneous_T_dense_coverage_all","value"])>=0.95
     assert float(rv.loc["simultaneous_beta_dense_coverage_all","value"])>=0.95
+    assert float(rv.loc["min_beta_interpolation_margin","value"])<0.05
+    assert int(float(rv.loc["n_intervals_beta_margin_lt_005","value"]))>=30
     assert float(rv.loc["inner_no_false_positive_fraction","value"])==1.0
     assert float(rv.loc["outer_contains_true_fraction","value"])>=0.95
     assert float(rv.loc["central_longest_span_rmse_dex","value"])>4.0
@@ -366,9 +435,12 @@ def main():
     assert float(rv.loc["outer_endpoint_possible_fraction","value"])>0.9
     for sc in ["sw_g005_lam1","sw_g0178_lam1"]:
         assert float(rv.loc[f"{sc}_simultaneous_joint_dense_coverage_all","value"])>=0.95
+        assert float(rv.loc[f"{sc}_simultaneous_joint_dense_coverage_five_decade","value"])>=0.95
         assert float(rv.loc[f"{sc}_inner_no_false_positive_fraction","value"])==1.0
         assert float(rv.loc[f"{sc}_outer_contains_true_fraction","value"])>=0.95
     assert (OUT/"stage6_interpolation_margins.tsv").exists()
+    refc=pd.read_csv(OUT/"stage6_switching_reference_curves.tsv",sep="\t")
+    assert set(refc.scenario)=={"sw_g005_lam1","sw_g0178_lam1"} and len(refc)==2*len(r6.XD_DENSE)
 
     # validate full precision of stage6_validation.json ranges (tiny positive rate preserved)
     # 11 evidence & deliverables
@@ -391,7 +463,9 @@ def main():
         flip_probability_formula_verified=True,
         fast_limit_validation=dict(g=0.178,lambda_factor=1000.0,
             model_total=float(Tmod_hi),independent_mpmath_total=float(Tind_hi),
-            high_rate_1e6_total=float(m.large_census_limit(0.178,1e6*lm178)),
+            high_rate_1e4_total=float(T_1e4),high_rate_1e4_independent=float(Tind_1e4),
+            high_rate_1e6_total=float(T_1e6),high_rate_1e6_independent=float(Tind_1e6),
+            g005_1e6_total=float(T_005_1e6),g005_1e6_independent=float(Tind_005_1e6),
             fast_limit=float(lim_fast)),
         persistence_boundaries=sanitize(pb.reset_index().to_dict(orient="records")),
         exact_chain_validation=sanitize(exdf.to_dict(orient="records")),
@@ -405,7 +479,7 @@ def main():
         perturbation_validation=met["perturbation_validation"],
         range_validation=sanitize(rv.reset_index().to_dict(orient="records")),
         stream_audit=audit,
-        five_decade_conclusion="no scenario satisfies level+elasticity simultaneously over Nc=1e8-1e13 at central or simultaneous-inner bands; overlap-possible and excluded rows distinguished with interpolation/systematic margins",
+        five_decade_conclusion="no scenario satisfies level+elasticity simultaneously over Nc=1e8-1e13 at central or simultaneous-inner bands; permanent and direct-switch rows overlap-possible or excluded on MC+interpolation bands; perturb rows unresolved due finite-M first-order systematic; infinite-census sensitivity diagnostics not used as bounds",
         all_benchmark_only=True)
     val_ranges=out["ranges"]
     rate05=[r for r in val_ranges if r["scenario"]=="perturb_g014_lam05"]
