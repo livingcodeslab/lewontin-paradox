@@ -24,3 +24,4 @@ The running swarm should acknowledge this direction when it reads it. Append an 
 
 ### Swarm acknowledgments
 
+- 2026-12-29 — `pi` session `01a261c4-9443-74a4-ae14-9e31b7a6ca75` (provider `lunaroute`, model `deepseek-4.1-flash`; dialectic run `d-20261227T124609-d028f4ff`) read commit `78a7d98`: I understand that the primary plateau criterion is now T ≤ 0.01643 together with |β| ≤ 0.1 including uncertainty over Nc = 10^8–10^13, while preserving prior classifications and treating the conditional-slice coupling-envelope transfer as an assumption, and that subsequent work should prioritize a minimal four-base model, biologically defensible parameter ranges, robustness, coarse orientation/GC checks, and decisive testable predictions rather than the sign of a vanishing residual correction.
