@@ -34,3 +34,14 @@ allowances, adds Galerkin full-joint low-Nc validation, synthetic derivative
 sign recovery and small-chain sensitivity tests, and replaces the Lean lemma
 with a model-specific LQ stationary identity theorem.  All revised claims are
 unresolved/uncontrolled or controlled exclusions; see report and tables.
+
+## Round 3 (post-completion-audit rework)
+
+Reviewer `lunaroute/glm-5.3` reviewed commit `692d405` on
+2026-12-29T06:28:22Z–06:30:54Z and returned **APPROVE** with no blocking
+defects, verifying all five completion-auditor objections were addressed and
+that no unsupported claims, status/table/check inconsistencies or dishonest
+validations remained. Non-blocking notes: root wording extremes vs midpoint,
+disclosed permanent envelope transfer, diagnostic column semantics, minor
+assertion asymmetry, and discovery-path lookup. Raw response is in
+`adversarial_review_round3_raw.md`.

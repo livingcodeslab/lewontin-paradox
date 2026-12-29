@@ -427,7 +427,7 @@ def main():
         model="four-nucleotide antisymmetric copying; b[S,W]=0.178, b_AT=0, b_GC=g*sigma(t)",
         mutation_mu=m.MU, u=m.U, Ne_over_Nc=0.1, M_over_Nc=0.2,
         target_T=m.TARGET,
-        root_definition="lambda_max from Stage 6 large_census_limit at n=512; root uncertainty half-range over n=128,256,512",
+        root_definition="lambda_max from Stage 6 large_census_limit; central is midpoint of extremes over n=128,256,512; half-range covers all three roots",
         roots={str(g): roots[g] for g in roots},
         error_budget=dict(
             truncation="Chebyshev/FV grid extrapolation c+a*N^-q over Nseg 512..8192; max residual and fit spread; low-Nc switching uses converged Jacobi spectral N=160",

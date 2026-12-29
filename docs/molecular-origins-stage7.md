@@ -178,7 +178,7 @@ charges the conservative 3.0e-6 coupling envelope and 1.0e-6/dex slope budget
 to **all** non-W/S rows including permanent controls, widens and directly
 audits interpolation allowances (T 2e-7, beta 2e-5; direct check at permanent
 g=.014, x=8.025 gives T error 2.74e-8 and beta error 7.79e-6), centers the
-root interval on the midpoint of n=128/256/512 values so it covers all three
+root interval on the midpoint of the n=128/256/512 extremes so it covers all three
 roots, adds synthetic derivative-sign recovery and small-Markov-chain
 sensitivity tests, adds a converged Galerkin p-mode full-joint stationary
 calculation at Nc=1e8/1e9 (K=1; conditional-slice minus Galerkin ≤3.18e-7),

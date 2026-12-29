@@ -1,0 +1,29 @@
+## Verdict: APPROVE
+
+### Auditor objections — all addressed
+
+**(i) Permanent controls treated as exact/support claims — resolved.** `run.py` now charges `coupling_err = 3.0e-6` and `interp_err = 2.0e-7` to every non-W/S row, including permanent controls (`coupling_err = 0.0 if kind == "ws_only" else E_COUPLING`); W/S-only also gets its envelope rebuilt without coupling (`add_beta_and_summaries`). Verified in `stage7_stationary.tsv` (permanent_g0.014 rows show `coupling_err 3e-06`, `T_err 3.201e-06`). All three permanent scenarios are `unresolved`; the three prior support claims are explicitly withdrawn in `docs/molecular-origins-stage7.md`, `README.md`, and asserted in `checks.py` (`status["permanent_g0.014"] == "unresolved"` etc.), with Stage 6 changes recorded as `possible_overlap->unresolved` in `stage7_scenarios.tsv`.
+
+**(ii) Interpolation allowance failure at g=.014, x=8.025 — resolved.** Allowances widened to 2e-7 (T) / 2e-5 (beta); `validation.py` performs a *direct* off-grid audit (0.05-dex grid, so 8.025 is genuinely between nodes), recomputing T via the exact chain and comparing to the spline: T error 2.74e-8 < 2e-7, beta error 7.79e-6 < 2e-5, recorded in `stage7_validation_summary.json` and asserted in both `validation.py` and `checks.py`.
+
+**(iii) Coupling envelope/derivative and root half-range — resolved.** A derivative budget `E_COUPLING_SLOPE_DEX = 1e-6` is now charged in `beta_err` for all non-W/S rows. The root interval is recentered: `checks.py` asserts `central == midpoint(extremes)` of the n=128/256/512 values and that `central ± halfrange` covers all three roots; λ used for sw_g0.05_full (4.44822234681e-9) matches the midpoint, and `rel_halfrange` (1.806e-8, 3.521e-7) matches the doc's root table. Propagated `root_err` max 4.21e-9 matches the doc. New independent controls were added: mpmath 2D full-joint (2.196e-6 < 3e-6 envelope) and a new converged Galerkin p-mode full-joint at Nc=1e8/1e9 (max diff 3.17e-7), plus Galerkin full-root beta 0.1213/0.1454 > 0.1 confirming the low-census exclusion independently of the conditional-slice machinery.
+
+**(iv) Derivative-sign recovery and small-chain sensitivity — resolved.** `sensitivity_tests.py` adds synthetic above/below-limit curves with sign recovery (sign convention verified correct: beta>0 ⟺ approach from below) and a 3-state Markov-chain linear-response vs finite-difference test (err 5.0e-11); both asserted in `checks.py` and the summary JSON. These are honestly labeled as method-level/synthetic checks.
+
+**(v) Vacuous Lean response theorem — resolved.** `Stage7StationarySensitivity.lean` replaces it with `LQStationary` (model-specific identity) and `stationary_Q_formula_uses_LQ` deriving the Q formula from `E[LQ]=0`; the hypothesis is genuinely needed. Supporting lemmas (nonnegativity, M-factor identity, p-mixture convexity, additive envelope, simultaneous band) are consistent with the classification rule implemented in `run.py`. Build evidence is honest: cached build 2127 jobs; the fresh-attempt log plainly shows a 60 s timeout at 475/2135 (Mathlib compilation, not a theorem failure), correctly characterized.
+
+### Consistency verification
+- Doc results table matches `stage7_scenarios.tsv` exactly: all 8 statuses, T/beta bounds, endpoint statuses, and every supported/excluded span (`[8.0,9.46875]`, `[8.0,8.0225]`, `[8.0925,10.55625]`, `[8.1825,10.67625]`, controlled violations `[8.0,8.09125]`/`[8.0,8.18125]`, W/S excluded `[8.0,13.0]`).
+- Spot-checked stationary rows: permanent_g0.014 `below_controlled` through x=8.8 then `unresolved` — matches the doc's sign-controlled span claim (Nc≤10^8.8); `status_point` consistent with dense classification.
+- All validation numbers in the doc (2.19e-10 static, 1.57e-7 p1-vs-FV, 0.00408 chain, 3.9e-16 sign mean, 2.196e-6, 3.17e-7, 0.1213, 5.0e-12) match `stage7_validation_summary.json`.
+- `reproduce_all.sh` dependency ordering is correct (full2d → run → sensitivity_tests → galerkin → validation → checks → plots).
+- No random simulations; the approximation-warning and the explicit "transfer belongs in the unresolved-precision ledger" statement are honest — the transferred envelope is used only conservatively (to withdraw/downgrade claims), never to support a claim, and margins at retained pointwise-supported endpoints exceed the envelope by ~2 orders of magnitude.
+
+### Non-blocking notes
+1. **Wording of root recentering:** doc says "midpoint of n=128/256/512 values"; the implementation (and `checks.py` assertion) uses the midpoint of the *extremes*, which is what actually guarantees coverage of all three roots. The implemented version is correct; the prose is loose. Also `stage7_design.json`'s `root_definition` string ("lambda_max ... at n=512") is stale relative to the recentered central actually used.
+2. **Envelope transfer to permanent scenarios:** the 3e-6 envelope was measured only for switching scenarios; permanent rows inherit it by transfer. This is disclosed, conservative, and only the basis of "nominally supported" containment spans (headline statuses remain unresolved), but a Galerkin run on a permanent scenario would close the analogy cheaply.
+3. `validation.py`'s `interpolation_direct_audit` row stores the T allowance in `reference` and the beta error in `error` — slightly odd column semantics; the assertions use the right quantities.
+4. `checks.py` verifies `beta_lo` reconstruction but not `beta_hi` (trivial asymmetry).
+5. I could not locate the discovery note `stage-7.md` from the repository root (tried research/, docs/, notes/ and dialectic-run path variants with read-only tooling); all other artifacts referenced by the review request were found and verified. Recommend confirming its committed path.
+
+No unsupported support-claims, no status/table/check inconsistencies, and no dishonest validations were found.
