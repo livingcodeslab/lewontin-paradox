@@ -51,3 +51,16 @@ check, P1 minimum-precision vs power distinction (n=3778 power 1.30%; 50/80/90%
 designs n=7430/11738/14858 with halfwidths 29/69/100), and harmonized P4
 directional rules across all surfaces. Raw response is
 `adversarial_review_round5_raw.md`.
+
+## Round 6 (fifth post-audit correction)
+
+Reviewer `lunaroute/glm-5.3` reviewed the corrected workspace on
+2026-12-29T14:26:07Z–14:28:04Z and returned **APPROVE** with no blocking
+defects, verifying separation of no-copying mutation-only nulls (observed GC
+eta=-0.228..-0.086, T=0.737-0.748>cap) from the copying-required eta grid
+(-551.06..-35.17, P3 only), removal of the conflicting pooled 0.005 rule with
+persistent site/orientation heterogeneity distinguished from event-wise
+cancellation, and conditional P4 exposure logic (one confirmed switch at
+N=1e4 gives Poisson lower bound 5.129e-6 > largest cap 196x, excluding
+compatibility regardless of zero-switch exposure minimum). Raw response is
+`adversarial_review_round6_raw.md`.

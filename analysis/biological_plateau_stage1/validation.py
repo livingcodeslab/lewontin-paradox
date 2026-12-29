@@ -107,6 +107,12 @@ def main():
         assert bool(alt_by.loc[key, "T_le_cap"]) is False
         assert bool(alt_by.loc[key, "admissible"]) is True
     assert bool(alt_by.loc["copying_plus_opposing_mutation_observed_gc", "admissible"]) is False
+    for key, p_end in [("mutation_only_observed_gc_low", 0.386),
+                       ("mutation_only_observed_gc_high", 0.457)]:
+        assert abs(float(alt_by.loc[key, "mutation_eta"]) - (2*p_end - 1)) < 1e-12
+        assert abs(float(alt_by.loc[key, "high_census_T"]) - (0.5 + p_end*(1-p_end))) < 1e-12
+        assert bool(alt_by.loc[key, "T_le_cap"]) is False
+        assert bool(alt_by.loc[key, "admissible"]) is True
     assert abs(float(alt_by.loc["mutation_only_matching_baseline_p", "mutation_eta"]) -
                (2*m.pstar - 1)) < 1e-12
     # analytic mutation-only high-M total formula T=1/2+p(1-p)>=1/2
@@ -176,6 +182,10 @@ def main():
     assert "pilot" in p1_text.sampling_matching_rule.lower() and "3778" in p1_text.sampling_matching_rule
     assert "0.1611" in p1_text.sampling_matching_rule
     assert "not an adequately powered design" in p1_text.sampling_matching_rule
+    assert "event-wise cancellation" in p1_text.decision_threshold
+    assert "persistent site/orientation heterogeneity" in p1_text.decision_threshold
+    assert "0.005" not in p1_text.decision_threshold
+    assert "opposite orientations have opposite signs with orientation-averaged" not in p1_text.decision_threshold
     ppmap = p1pow.set_index("n_balanced")
     assert abs(float(ppmap.loc[3778,"power_at_true_b_zero"]) - 0.012980169) < 1e-6
     assert float(ppmap.loc[11738,"power_at_true_b_zero"]) >= 0.8
@@ -199,6 +209,19 @@ def main():
     assert "excludes excessive switching" not in plan_q.loc["P4_persistence_exposure", "note"]
     assert "excludes compatibility with the proposed low-plateau mechanism" in plan_q.loc["P4_persistence_exposure", "note"]
     assert "unresolved" in p4_text.decision_threshold.lower()
+    assert "5.129e-6" in p4_text.operational_estimand
+    assert "regardless of N" in p4_text.decision_threshold
+    assert "never to lower-bound exclusion when switches are observed" in p4_text.decision_threshold
+    assert "only to zero-switch" in p4_text.decision_threshold.lower()
+    assert "exposure minimum applies only to zero-switch" in plan_q.loc["P4_persistence_exposure", "note"]
+    assert "regardless of N" in plan_q.loc["P4_persistence_exposure", "note"]
+    from scipy.stats import chi2 as _chi2
+    lam_one = 0.5*float(_chi2.ppf(0.05, 2))/1e4
+    assert abs(lam_one - 5.129329438755053e-06) < 1e-12
+    assert np.allclose(power["single_switch_N1e4_lower95"], lam_one, rtol=1e-12)
+    assert bool(power["single_switch_N1e4_exceeds_cap"].all())
+    assert lam_one > float(power["lambda_rate"].max())
+    assert abs(lam_one/float(power["lambda_rate"].max()) - 196.4793896229) < 1e-6
     # P2 matched joint-likelihood profile (no elasticity-ratio conversion)
     p2_inv = pd.read_csv(os.path.join(OUT, "stage1_p2_static_monotonicity.tsv"), sep="\t")
     assert float(p2_inv.rel_error.max()) < 1e-10
@@ -208,11 +231,35 @@ def main():
     p2_text = pred.loc[pred.id == "P2_copying_vs_mutation_asymmetry"].iloc[0]
     assert "joint profile likelihood" in p2_text.operational_estimand.lower() or "joint likelihood profile" in p2_text.operational_estimand.lower()
     assert "no slope-to-transmission ratio conversion" in p2_text.decision_threshold.lower()
-    assert "TWO SEPARATE mutation-only nulls" in p2_text.operational_estimand
+    assert "TWO SEPARATE mutation-only nulls (no copying)" in p2_text.operational_estimand
     assert "null A" in p2_text.decision_threshold and "null B" in p2_text.decision_threshold
+    assert "at observed GC 0.386-0.457" in p2_text.operational_estimand
+    assert "eta=-0.228 to -0.086" in p2_text.operational_estimand
+    assert "NOT mutation-only" in p2_text.operational_estimand
+    assert "-551.06 to -35.17" in p2_text.operational_estimand
     assert "not joint-inference validation" in p2_text.decision_threshold
     assert "not joint-inference validation" in p2_text.uncertainty_procedure
     assert "g_eq" not in p2_text.operational_estimand and "beta_model" not in p2_text.decision_threshold
+    # Cross-artifact consistency guards against plan-level contradictions.
+    def _flat(txt):
+        return " ".join(txt.split())
+    docs_txt = _flat(open(os.path.join(REPO, "docs/biological-plateau-stage1.md")).read())
+    readme_txt = _flat(open(os.path.join(OUT, "README.md")).read())
+    design_txt = _flat(json.dumps(json.load(open(os.path.join(OUT, "stage1_design.json")))))
+    disc_path = os.path.join(REPO, ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-1.md")
+    disc_txt = _flat(open(disc_path).read())
+    assert "mutation-only model (no copying) requires" in docs_txt
+    assert "0.737–0.748" in docs_txt and "copying-required range" in docs_txt
+    assert "Mutation-only (no copying) at observed GC" in readme_txt
+    assert "observed GC 0.386-0.457 eta=2p-1=-0.228..-0.086" in design_txt
+    assert "requires copying and is NOT mutation-only" in disc_txt
+    assert "persistent site/orientation heterogeneity" in docs_txt.lower()
+    assert "event-wise cancellation" in docs_txt.lower()
+    assert "|b_site|<0.005" not in docs_txt
+    assert "opposite orientations have opposite signs with orientation-averaged" not in (docs_txt + readme_txt + design_txt + disc_txt + p1_text.decision_threshold)
+    assert "5.129e-6" in docs_txt and "5.129e-6" in readme_txt and "5.129e-6" in design_txt and "5.129e-6" in disc_txt
+    assert "zero-switch exposure minimum applies only" in docs_txt
+    assert "never to lower-bound exclusion when switches are observed" in docs_txt
     # P5 feasible threshold against sample max possible deficit
     p5 = pred.loc[pred.id == "P5_gc_conserving_component"].iloc[0]
     assert "0.0005" in p5.decision_threshold and "0.003448" in p5.decision_threshold
@@ -260,6 +307,10 @@ def main():
         p1_power_at_true_zero_b_3778=float(ppmap.loc[3778,"power_at_true_b_zero"]),
         p1_power80_n=11738, p1_power90_n=14858,
         p2_static_monotonicity_max_rel_error=float(p2_inv.rel_error.max()),
+        p2_mutation_only_observed_gc_eta_min=float(cm["mutation_only_observed_gc_eta_min"]),
+        p2_mutation_only_observed_gc_eta_max=float(cm["mutation_only_observed_gc_eta_max"]),
+        p4_single_switch_N1e4_lower95=float(cm["p4_single_switch_N1e4_lower95"]),
+        p4_single_switch_N1e4_ratio_to_max_cap=float(cm["p4_single_switch_N1e4_ratio_to_max_cap"]),
         p4_min_required_exposures=float(power.required_site_generations_95_zero_switch.min()),
         p4_max_required_exposures=float(power.required_site_generations_95_zero_switch.max()),
         p5_threshold=float(cm["p5_deficit_threshold"]),

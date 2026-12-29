@@ -101,6 +101,29 @@
         "P4 threshold column semantics",
         "sentinel -1 for pilot rows"
       ]
+    },
+    {
+      "round": 6,
+      "timestamp_start_utc": "2026-12-29T14:26:07Z",
+      "timestamp_end_utc": "2026-12-29T14:28:04Z",
+      "prompt_sha256": "734ccc72da3cf143b58b81b9ce4d06883f0a26c089e619f05951a2e9442fc35c",
+      "output_file": "analysis/biological_plateau_stage1/adversarial_review_round6_raw.md",
+      "output_sha256": "86592ef15d956b1bbdd22720e91bae00f43bb33d75ab929d7054cc511e73e25f",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "P2 mutation-only nulls no copying; observed GC eta=-0.228..-0.086 T=0.737-0.748; copying-required grid -551.06..-35.17 isolated to P3",
+        "P1 no pooled 0.005 rejection; persistent site/orientation heterogeneity vs event-wise cancellation distinguished",
+        "P4 zero-switch exposure minimum applies only to zero-switch upper bound; one switch N=1e4 Poisson lower 5.129e-6 > largest cap 196x excludes compatibility regardless of N",
+        "cross-artifact consistency assertions pass"
+      ],
+      "non_blocking_notes": [
+        "p1_m_50 assertion missing",
+        "conditional-expression assert style",
+        "log shorthand in README",
+        "rounded exposure minimums in predictions TSV",
+        "-1 sentinel cosmetic"
+      ]
     }
   ]
 }

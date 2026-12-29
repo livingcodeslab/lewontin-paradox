@@ -166,6 +166,15 @@ def main():
                     p_eq=p_obs_mid, mutation_eta=2*p_obs_mid-1,
                     high_census_T=T_mut_obs, T_le_cap=bool(T_mut_obs<=TARGET), admissible=True,
                     distinction="mutation bias can move class frequency but cannot suppress neutral within-class diversity"))
+    for label, p_end in [("mutation_only_observed_gc_low", OBSERVED_GC_RANGE[0]),
+                         ("mutation_only_observed_gc_high", OBSERVED_GC_RANGE[1])]:
+        T_mut_end = base_m.mutation_only_high_M_total(p_end)
+        alt.append(dict(alternative=label,
+                        parameterization=f"no copying bias; class mutation asymmetry eta=2p-1 at observed GC {p_end}",
+                        p_eq=p_end, mutation_eta=2*p_end-1,
+                        high_census_T=T_mut_end, T_le_cap=bool(T_mut_end<=TARGET),
+                        admissible=True,
+                        distinction="mutation-only null at observed GC remains neutral within-class T=0.5+p(1-p)>0.7; no plateau"))
     alt.append(dict(alternative="copying_plus_opposing_mutation_observed_gc", parameterization="delta=.178, U=7.87e-6, mu=4.609e-9, class mutation eta required to hold p=0.4215",
                     p_eq=p_obs_mid, mutation_eta=eta_obs,
                     high_census_T=float('nan'), T_le_cap=False, admissible=bool(-1<=eta_obs<=1),

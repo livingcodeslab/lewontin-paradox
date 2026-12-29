@@ -130,14 +130,20 @@ to +0.64), showing which parameters dominate uncertainty.
   diversity is **0.501094 > cap** because neutral within-class mutation
   saturates; mutation asymmetry shifts class frequency but cannot produce the
   low within-class ceiling.
-* At observed GC mid 0.4215, mutation-only asymmetry gives `eta=-0.157` and
-  high-census total **0.743838 > cap**.
+* At observed GC 0.386–0.457, a mutation-only model (no copying) requires
+  `eta=2p-1 = -0.228 to -0.086` (midpoint p=0.4215 gives `eta=-0.157`) and
+  gives high-census total **0.737–0.748 > cap** (midpoint **0.743838**).
+  These mutation-only `eta` values are admissible in [-1,1]; they still fail
+  the diversity cap because neutral within-class mutation saturates.
 * Holding p=0.4215 while retaining the baseline calibrated copying
   `delta=.178`, `U=7.87e-6`, `mu=4.609e-9` requires `eta=-222.51`, outside
   the physically admissible `eta in [-1,1]` (would require a negative W→S
-  mutation rate).  Across the full 90-combination grid the required `eta`
-  ranges from **−551.06 to −35.17**, and all 90 values are inadmissible; this
-  is computed per grid model rather than using the baseline model.
+  mutation rate).  Across the full 90-combination grid the `eta` required to
+  hold observed mid-GC while retaining copying ranges from **−551.06 to
+  −35.17**, and all 90 values are inadmissible; this is computed per grid
+  model rather than using the baseline model.  This copying-required range is
+  distinct from the mutation-only `eta` range above and must not be assigned
+  to mutation-only nulls.
 * Event-wise reverse-complement orientation averaging cancels persistent
   within-S preference and returns to W/S-only high-census diversity
   **0.501094 > cap**; persistent opposite-sign/site-specific preferences
@@ -155,9 +161,11 @@ are independently validated in `validation.py` and `stage1_validation.json`.
   observed vertebrate genome-wide GC range used in the manuscript is
   **0.386–0.457** (`docs/molecular-origins-dialectic-charter.md`).  Every
   combination is above the observed range; a positive S-over-W bias with
-  symmetric mutation cannot yield `p<0.5`, and holding observed GC requires
-  an inadmissible `eta<-1` (range −551.06 to −35.17 across the grid; baseline
-  −222.51).  The bare genome-wide equilibrium model
+  symmetric mutation cannot yield `p<0.5`, and holding observed GC with
+  copying retained requires an inadmissible `eta<-1` (range −551.06 to
+  −35.17 across the grid; baseline −222.51); mutation-only observed-GC
+  requires admissible eta=−0.228 to −0.086 but gives T=0.737–0.748>cap and
+  therefore fails diversity instead.  The bare genome-wide equilibrium model
   therefore fails this joint composition sanity check: the mechanism must be
   focal/spatially restricted, transient, or opposed by W-biased
   mutation/conversion (or the class coordinate must not be interpreted as
@@ -205,11 +213,20 @@ feasibility calculations are in `stage1_plan_quantitative_checks.tsv` and
   `|imbalance|<=29`), 80% power n=11,738 (`|imbalance|<=69`) and 90% power
   n=14,858 (`|imbalance|<=100`); stratified/two-orientation designs require
   hierarchical beta-binomial power simulation and allocation to each stratum.
-  With an adequately powered design, reject persistent within-class copying
-  if upper bound `|b_site|<0.013510` in both orientations or opposite
-  orientations have opposite signs with orientation-averaged
-  `|b_site|<0.005`; compatibility requires same-sign lower 95% bound above
-  0.013510 and persistence across generations.
+  For a uniform persistent within-class bias, reject only when an adequately
+  powered 95% upper bound on `|b_site|<0.013510` in both orientations/site
+  strata; compatibility requires same-sign lower 95% bound above 0.013510 and
+  persistence across generations.  Persistent site/orientation heterogeneity
+  is distinct from event-wise cancellation: opposite signs across strata with
+  supported magnitude (lower 95% bound >=0.013510 in each stratum) indicate
+  persistent heterogeneity, not cancellation, do not reject the low-plateau
+  mechanism, and require site-stratified modelling rather than a pooled
+  average (there is no arbitrary pooled-average 0.005 rejection threshold).
+  Event-wise cancellation is the separate null `b_event=(b_+ + b_-)/2=0` at
+  the same event/site; if an adequately powered 95% upper bound on
+  `|b_event|<0.013510`, effective single-site bias is insufficient and that
+  event/site class cannot produce the plateau (it predicts high-census
+  T~0.501094).
 * **P2 copying versus mutation asymmetry.**  Mutation-only alternatives are
   evaluated against two **separate** nulls, because no single mutation-only
   null can both preserve the symmetric mutation spectrum and match the
@@ -217,7 +234,11 @@ feasibility calculations are in `stage1_plan_quantitative_checks.tsv` and
   eta=0) predicts p=0.5 and high-census T=0.75 and fails both baseline
   p*=0.998905 and observed GC.  Null B (matched class frequency, eta=2p*−1,
   0.997809 at baseline) matches p* only by near-unidirectional W->S mutation
-  and still gives T=0.501094>cap.  Joint likelihood/profile inference over
+  and still gives T=0.501094>cap; at observed GC 0.386–0.457 the mutation-only
+  null requires admissible eta=−0.228 to −0.086 (midpoint −0.157) and gives
+  T=0.737–0.748>cap.  The copying-required eta grid −551.06 to −35.17 (P3)
+  belongs only to copying-plus-opposing-mutation, never to mutation-only
+  nulls.  Joint likelihood/profile inference over
   (p, GC composition, T, GC-conserving pi_co) conditioned on census, core
   mask, recombination/conversion opportunity and mutation-spectrum covariates
   compares copying against null A and null B separately.  No elasticity-ratio
@@ -243,21 +264,27 @@ feasibility calculations are in `stage1_plan_quantitative_checks.tsv` and
   test persistent `|g|`; the baseline cap threshold is `g_cap=0.013510`
   (grid range 0.00785–0.2081).  Short three-generation observations cannot
   resolve sign-flip rates 1e-10–1e-8 per generation: with zero observed
-  switches the exact 95% upper bound is `lambda_95=-ln(0.05)/N_exposures`.
-  Required independent site-generation exposures are **1.1475e8** for the
-  largest grid `lambda_max=2.61e-8`, **6.7347e8** for the baseline g=.05 root,
-  and **1.5447e10** for the smallest grid `1.94e-10`; a 1e4-exposure study
-  has zero-switch upper bound 3.0e-4 and is explicitly uninformative for
-  `lambda~1e-8`.  Decision direction matters: an upper 95% bound **below**
-  `lambda_max(g)` supports switching compatibility, not exclusion; a 95%
-  **lower** bound that **exceeds** `lambda_max(g)` establishes excessive
-  switching and thereby excludes compatibility with the proposed low-plateau
-  mechanism (it does not exclude excessive switching).  If the CI covers
-  `lambda_max(g)` or
-  the exposure is insufficient to place an upper bound below `lambda_max`,
-  the switching rate is unresolved.  For `|g|`, upper bound below `g_cap`
-  rejects the baseline mechanism, lower bound above `g_cap` supports it, and
-  CI coverage is unresolved.
+  switches the exact 95% upper bound is `lambda_upper_95=-ln(0.05)/N_exposures`.
+  For zero-switch **compatibility** claims, required independent site-generation
+  exposures are **1.1475e8** for the largest grid `lambda_max=2.61e-8`,
+  **6.7347e8** for the baseline g=.05 root, and **1.5447e10** for the smallest
+  grid `1.94e-10`; a 1e4-exposure study with zero switches has upper bound
+  3.0e-4 and is explicitly uninformative for `lambda~1e-8`.  Detection is
+  different: for k>=1 observed switches the exact one-sided 95% Poisson lower
+  bound is `lambda_lower_95=0.5*chi2.ppf(0.05,2k)/N_exposures`; one confirmed
+  switch in N=1e4 gives **5.129e-6**, exceeding the largest modeled cap
+  (2.61e-8) by ~196×.  Thus the zero-switch exposure minimum applies only to
+  zero-switch upper-bound/compatibility claims, never to lower-bound
+  exclusion when switches are observed.  Decision direction matters: an upper
+  95% bound **below** `lambda_max(g)` supports switching compatibility, not
+  exclusion; a 95% **lower** bound that **exceeds** `lambda_max(g)`
+  establishes excessive switching and thereby excludes compatibility with the
+  proposed low-plateau mechanism (it does not exclude excessive switching),
+  regardless of N.  If the CI covers `lambda_max(g)`, or if k=0 and
+  N<-ln(0.05)/lambda_max(g) so no upper bound below `lambda_max` can be
+  established, the switching rate is unresolved.  For `|g|`, upper bound
+  below `g_cap` rejects the baseline mechanism, lower bound above `g_cap`
+  supports it, and CI coverage is unresolved.
 * **P5 GC-conserving component.**  Compare conditional `pi_co` and its census
   elasticity to the genealogy-conditioned neutral null at matched total
   diversity over the 192 screened species and held-out clades (species/clade
@@ -283,12 +310,16 @@ just below/above threshold; coupling statuses unchanged 0–100× and five
 changes at 1000×; all 90 parameter combinations and matched alternatives
 (including per-grid eta formula and range); benchmark-compatible aggregate
 counts 192/192 and 33/33 with source hash; orientation checks; quantitative
-plan relationships (P1 b_site formula, g_cap/0.0131 check, and exact power
-n=30/300/3778/7430/11738/14858 including 1.30% power at n=3778; P2 separate
-nulls, structural-only static monotonicity check and no elasticity-ratio
-conversion; P4 exposure formula, minimum exposures and directional decision
-rule; P5 feasible threshold against sample maximum deficit); R script
-sample-size guard; and prediction completeness/operational-plan columns.  `stage1_metrics.json` records the
+plan relationships (P1 b_site formula, g_cap/0.0131 check, exact power
+n=30/300/3778/7430/11738/14858 including 1.30% power at n=3778, and
+persistent-heterogeneity vs event-wise-cancellation rules; P2 separate
+no-copying nulls including observed-GC eta=-0.228..-0.086 and T=0.737-0.748,
+copy-required eta grid kept in P3, structural-only static monotonicity check
+and no elasticity-ratio conversion; P4 zero-switch exposure formula and
+minimum exposures, exact single-switch Poisson lower bound 5.129e-6 at N=1e4,
+and directional decision rule; P5 feasible threshold against sample maximum
+deficit); R script sample-size guard; and prediction
+completeness/operational-plan columns.  `stage1_metrics.json` records the
 principal numeric summary.
 
 The Lean file `lean/src/LewontinParadox/BiologicalPlateauStage1.lean` formalizes

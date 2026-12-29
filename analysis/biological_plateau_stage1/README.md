@@ -51,12 +51,15 @@ and testable predictions.
 * Across 90 biologically defensible `(delta, mu, U)` combinations, equilibrium
   G+C frequency `p*` is 0.99308–0.99956—far above observed vertebrate GC
   0.386–0.457; holding observed mid GC under calibrated copying requires an
-  inadmissible mutation-asymmetry parameters (baseline `eta=-222.5`; full
-  90-grid range −551.06 to −35.17, all inadmissible; negative W→S mutation).
-  Mutation asymmetry alone cannot cap diversity (high-census T≈0.501–0.744);
-  event-wise orientation averaging returns to W/S-only T≈0.501; persistent
-  within-site orientation retains T≈0.003285.  The 90-combination screen is a
-  high-census level screen only, not finite-interval robustness.
+  inadmissible mutation-asymmetry parameters when copying is retained
+  (baseline `eta=-222.5`; full 90-grid range −551.06 to −35.17, all
+  inadmissible; negative W→S mutation).  Mutation-only (no copying) at
+  observed GC 0.386–0.457 requires admissible `eta=2p-1=-0.228 to -0.086`
+  and still gives high-census T=0.737–0.748>cap; at matched p* it requires
+  `eta=0.997809` and T=0.5011>cap.  Event-wise orientation averaging returns
+  to W/S-only T≈0.501; persistent within-site orientation retains
+  T≈0.003285.  The 90-combination screen is a high-census level screen only,
+  not finite-interval robustness.
 * Five testable predictions with operational estimands, sampling/matching,
   uncertainty procedures and decision thresholds are in
   `stage1_testable_predictions.tsv`, with quantitative feasibility checks in
@@ -65,20 +68,31 @@ and testable predictions.
   g_cap=0.013510; pilot n=30 upper bound 0.1611 (pilot-only); n=300 0.0490;
   n=3778 is only minimum feasible precision conditional on exact balance
   (power 1.30% at true b=0, not adequately powered); 80% power needs n=11738
-  (acceptance |imbalance|<=69), 90% needs n=14858 (<=100), 50% n=7430 (<=29).
-  P2 compares copying separately to two mutation-only nulls: symmetric
-  mutation (eta=0, p=0.5, T=0.75) fails composition and p*, while matched-p
-  mutation asymmetry (eta=0.997809 baseline, T=0.5011>cap) fails diversity;
-  the static-map monotonicity check (rel error 2.15e-14) is structural only,
-  not joint-inference validation, and synthetic joint-likelihood recovery/
-  coverage calibration is required; no elasticity-ratio conversion is used.
-  P4 exposure boundary -ln(.05)/lambda requires >=1.1475e8 exposures for
-  largest lambda_max and 1.5447e10 for smallest; lower 95% bound above
-  lambda_max establishes excessive switching and excludes compatibility with
-  the proposed low-plateau mechanism (not exclusion of excessive switching),
-  upper 95% bound below lambda_max supports compatibility, CI/exposure
-  unresolved; P5 threshold 0.0005 is feasible below sample max possible mean
-  deficit 0.003448.  Benchmark-compatible
+  (acceptance |imbalance|<=69), 90% needs n=14858 (<=100), 50% n=7430 (<=29);
+  P1 distinguishes persistent site/orientation heterogeneity (opposite signs
+  across strata with supported magnitude; site-stratified model) from
+  event-wise cancellation (within-event average b_event; adequately powered
+  upper bound |b_event|<g_cap predicts high-census T~0.501094), with no
+  arbitrary pooled 0.005 threshold.  P2 compares copying separately to two
+  mutation-only nulls: symmetric mutation (eta=0, p=0.5, T=0.75) fails
+  composition and p*, while matched-p mutation asymmetry (eta=0.997809
+  baseline, T=0.5011>cap; observed GC 0.386-0.457 eta=-0.228..-0.086,
+  T=0.737-0.748>cap) fails diversity; the copy-required eta grid
+  -551.06..-35.17 is P3 only, not mutation-only.  Static-map monotonicity
+  check (rel error 2.15e-14) is structural only, not joint-inference
+  validation; synthetic joint-likelihood recovery/coverage calibration is
+  required; no elasticity-ratio conversion is used.  P4 zero-switch
+  exposure boundary -ln(.05)/lambda requires >=1.1475e8 exposures for largest
+  lambda_max and 1.5447e10 for smallest; one confirmed switch in N=1e4 gives
+  one-sided 95% Poisson lower bound 5.129e-6 > largest cap by 196x, so
+  detected switches can establish excessive switching without the zero-switch
+  exposure minimum; lower 95% bound above lambda_max establishes excessive
+  switching and excludes compatibility with the proposed low-plateau
+  mechanism (not exclusion of excessive switching), upper bound below
+  lambda_max supports zero-switch compatibility, and only CI coverage or
+  zero-switch insufficient exposure for the upper bound is unresolved;
+  P5 threshold 0.0005 is feasible below sample max possible mean deficit
+  0.003448.  Benchmark-compatible
   `swdef_audit/figure_data_species.tsv` context: 192/192 screened
   census-bearing species below cap (median `pi_total=0.003202`), including
   33/33 in the target census range (median 0.006114); not a model fit.
