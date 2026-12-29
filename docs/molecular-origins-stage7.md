@@ -251,3 +251,13 @@ All Stage 7 artifacts are under
 `stage7_design.json`, `stage7_metrics.json`, `stage7_validation.tsv`,
 `stage7_validation_summary.json`, `stage7_sensitivity_validation.tsv`,
 `stage7_full2d_validation.tsv`, figures, and review/evidence files.
+
+## Adversarial review
+
+Independent read-only adversarial review by `lunaroute/glm-5.3` returned
+REVISE on round 1 for a script-level reproduction blocker in
+`full2d_validation.py` (missing bare `os` import) and minor doc/validation
+notes; after commit `6624b2d` fixed these, round 2 returned **APPROVE** with no
+blocking defects. Raw prompts/responses and hashes are in
+`adversarial_review_evidence.json`, `adversarial_review_round1_raw.md` and
+`adversarial_review_round2_raw.md`.

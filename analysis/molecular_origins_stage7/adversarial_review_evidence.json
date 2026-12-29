@@ -1,0 +1,65 @@
+{
+  "reviewer_model": "lunaroute/glm-5.3",
+  "thinking_level": "low",
+  "session": "ephemeral",
+  "tools": "read",
+  "rounds": [
+    {
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-29T05:56:25Z",
+      "timestamp_end_utc": "2026-12-29T05:58:00Z",
+      "prompt_file_hash_sha256": "03f3180ecb193536691c0cce3109c97efee92144bcf036f96a98787e02636374",
+      "output_file": "analysis/molecular_origins_stage7/adversarial_review_round1_raw.md",
+      "output_sha256": "bf9635baf69244b9fbb4a1be6b52053fadecf2bae03904cae8ec5dac23c71bec",
+      "verdict": "REVISE",
+      "blocking_defects": [
+        "B1: full2d_validation.py missing bare os import crashed as script and broke reproduce_all first step; doc mismatches root budget/Lean jobs and hygiene notes"
+      ],
+      "verified": [
+        "autonomous W/S reduction",
+        "p-marginal quadrature and no fixed-p substitution",
+        "conditional vs full joint distinction",
+        "classification logic and spans",
+        "root propagation",
+        "Lean scope",
+        "figures consistency"
+      ],
+      "non_blocking_notes": [
+        "coupling envelope transferability",
+        "doc root budget 4.21e-9 vs ~1e-9",
+        "Lean 979 vs 2127 jobs",
+        "spectral trunc=0 justification",
+        "full2d hygiene",
+        "M=4 inflated rates",
+        "fast-limit monotone error statistic"
+      ]
+    },
+    {
+      "reviewer_model": "lunaroute/glm-5.3",
+      "thinking_level": "low",
+      "session": "ephemeral",
+      "tools": "read",
+      "timestamp_start_utc": "2026-12-29T05:59:45Z",
+      "timestamp_end_utc": "2026-12-29T06:00:52Z",
+      "prompt_file_hash_sha256": "c4864c8e2cc9bc08a24f0bfaf153bd03eb2e87b230a01bd8bdab4d182b0cfa30",
+      "output_file": "analysis/molecular_origins_stage7/adversarial_review_round2_raw.md",
+      "output_sha256": "52c1d70c9d835971ae679a114c6a338caa9bdf42805d224bb4dfd54a63d08bd0",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "B1 fixed: os import, clean main, regenerated 2.1963e-6 / 1.7219e-6 TSV, reproduce_all order correct",
+        "notes 2-7 addressed: root 4.21e-9, Lean 2127 jobs, spectral trunc justification, full2d cleanup, M=4 inflated-rate caveat, fast-limit assertions, coupling transfer disclosed",
+        "checks.py substantive assertions and 360 rows, classifications/spans/docs exact match, no remaining blocking defect"
+      ],
+      "non_blocking_notes": [
+        "unused time/curve_fit imports",
+        "root JSON key schema n128 vs stage6_n128",
+        "Lean evidence path nit",
+        "2D validation only two Nc points for one scenario; disclosed assumption"
+      ]
+    }
+  ]
+}
