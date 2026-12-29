@@ -86,3 +86,16 @@ T=0.00328446), separated W/S drift/variance specification without
 partial_p^2, lambda 2Ugp as a model-derived rate scale not an empirical bound,
 and P2's corrected general bound T=0.5+p(1-p)>=0.5 with >0.7 only at observed
 GC. Raw response is `adversarial_review_round8_raw.md`.
+
+## Round 9 (eighth post-audit correction)
+
+Reviewer `lunaroute/glm-5.3` reviewed the corrected workspace on
+2026-12-29T15:03:10Z–15:04:01Z and returned **APPROVE** with no blocking
+defects, verifying exact calculated coupling flip thresholds 714.240×
+(sw_g0.05_full) and 1494.228× (sw_g0.178_full) separated from sampled
+1000×/10000× upper bounds, P1 half-deviation acceptance statistic
+|n_G−n/2|≤d_max (|n_G−n_C|≤138 at n=11,738; count-difference misread gives
+47.58% power), P4 switching-range scope limited to grid g=.05/.178 with
+baseline g=.014 root 5.8646e-11 and ~5.11e10 zero-switch exposures, and
+README correction-sign spans 10^10/10^10.5. Raw response is
+`adversarial_review_round9_raw.md`.

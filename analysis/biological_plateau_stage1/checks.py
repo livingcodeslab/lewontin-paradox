@@ -67,6 +67,18 @@ def main():
     for s, row in crit[crit.baseline_status == "supported"].set_index("scenario").iterrows():
         assert float(row.critical_scale) > 100.0
         assert row.kind == "analytic_support_loss_scale"
+    critmap = crit.set_index("scenario")
+    assert abs(float(critmap.loc["sw_g0.05_full","critical_scale"]) - 714.2400555135) < 1e-5
+    assert abs(float(critmap.loc["sw_g0.178_full","critical_scale"]) - 1494.227842865) < 1e-5
+    assert float(critmap.loc["sw_g0.05_full","sampled_first_status_change_scale"]) == 1000.0
+    assert float(critmap.loc["sw_g0.178_full","sampled_first_status_change_scale"]) == 10000.0
+    assert critmap.loc["sw_g0.05_full","kind"] == "calculated_status_flip_scale"
+    assert critmap.loc["sw_g0.178_full","kind"] == "calculated_status_flip_scale"
+    assert abs(float(bm["critical_scale"]["sw_g0.05_full"]) - 714.2400555135) < 1e-5
+    assert abs(float(bm["critical_scale"]["sw_g0.178_full"]) - 1494.227842865) < 1e-5
+    assert float(bm["sampled_first_status_change_scale"]["sw_g0.05_full"]) == 1000.0
+    assert float(bm["sampled_first_status_change_scale"]["sw_g0.178_full"]) == 10000.0
+    assert "not a threshold" in bm["critical_scale_note"]
     # diagnostics preserved
     assert {"below_controlled","unresolved"}.issubset(set(sign.sign_status))
     for s in ["sw_g0.05_half","sw_g0.05_full","sw_g0.178_half","sw_g0.178_full"]:
@@ -142,6 +154,10 @@ def main():
     assert np.allclose(power["single_switch_N1e4_lower95"], 5.129329438755053e-06, rtol=1e-12)
     assert bool(power["single_switch_N1e4_exceeds_cap"].all())
     assert float(power["single_switch_N1e4_ratio_to_lambda"].max()) > 100.0
+    p014 = power.set_index("label").loc["baseline_g0.014_root"]
+    assert abs(float(p014.lambda_rate) - 5.864613738632164e-11) < 1e-20
+    assert abs(float(p014.required_site_generations_95_zero_switch) - 51081493292.9) < 1e3
+    assert abs(float(cm["p4_baseline_g0_014_required_exposures"]) - 51081493292.9) < 1e3
     p1pow = pd.read_csv(os.path.join(OUT, "stage1_p1_power.tsv"), sep="\t")
     p1map = dict(zip(p1pow.n_balanced, p1pow.one_sided_95_upper_b_at_balance))
     assert abs(p1map[30] - 0.16110733839) < 1e-9
@@ -165,14 +181,27 @@ def main():
     p1pow_map = p1pow.set_index("n_balanced")
     assert abs(float(p1pow_map.loc[3778,"power_at_true_b_zero"]) - 0.012980169) < 1e-6
     assert float(p1pow_map.loc[11738,"power_at_true_b_zero"]) >= 0.8
-    assert int(p1pow_map.loc[11738,"max_abs_imbalance_accepted"]) == 69
+    assert int(p1pow_map.loc[11738,"max_abs_half_deviation_accepted"]) == 69
+    assert int(p1pow_map.loc[11738,"max_abs_count_difference_accepted"]) == 138
     assert float(p1pow_map.loc[14858,"power_at_true_b_zero"]) >= 0.9
+    assert int(p1pow_map.loc[14858,"max_abs_half_deviation_accepted"]) == 100
+    assert int(p1pow_map.loc[14858,"max_abs_count_difference_accepted"]) == 200
+    assert "|n_G-n/2|<=max_abs_half_deviation" in str(p1pow_map.loc[11738,"acceptance_statistic"])
+    assert abs(float(cm["p1_power80_if_countdiff_69_misread"]) - 0.47578991422799355) < 1e-10
+    assert "|n_G-n/2|" in p1.sampling_matching_rule and "|n_G-n_C|<=" in p1.sampling_matching_rule
+    assert "|n_G-n_C|<=138" in p1.sampling_matching_rule.replace(" ","")
+    assert "47.58%" in p1.sampling_matching_rule
     p2_inv = pd.read_csv(os.path.join(OUT, "stage1_p2_static_monotonicity.tsv"), sep="\t")
     assert float(p2_inv.rel_error.max()) < 1e-10
     assert set(p2_inv.check_scope.unique()) == {"structural_monotonicity_only_not_joint_inference_validation"}
     p4 = pred.set_index("id").loc["P4_within_class_parameter_threshold"]
     assert "1.15e8" in p4.sampling_matching_rule and "1.54e10" in p4.sampling_matching_rule
+    assert "5.11e10" in p4.sampling_matching_rule and "5.8646e-11" in p4.sampling_matching_rule
+    assert "only switching-grid magnitudes g=.05 and g=.178" in p4.sampling_matching_rule
     assert "3.0e-4" in p4.sampling_matching_rule
+    assert "5.8646e-11" in p4.prediction and "outside that grid range" in p4.prediction
+    assert "only for the two switching-grid magnitudes" in p4.decision_threshold
+    assert "5.11e10" in p4.decision_threshold
     assert "EXCEEDS lambda_max" in p4.decision_threshold
     assert "supports switching compatibility, not exclusion" in p4.decision_threshold
     assert "excludes compatibility with the proposed low-plateau mechanism" in p4.decision_threshold
@@ -280,6 +309,9 @@ def main():
         p1_power_at_true_zero_b_3778=float(p1pow_map.loc[3778,"power_at_true_b_zero"]),
         p1_power80_n=int(p1pow_map.index[p1pow_map.power_at_true_b_zero.ge(0.8)][0]),
         p1_power90_n=int(p1pow_map.index[p1pow_map.power_at_true_b_zero.ge(0.9)][0]),
+        p1_power80_max_half_deviation=int(p1pow_map.loc[11738,"max_abs_half_deviation_accepted"]),
+        p1_power80_max_count_difference=int(p1pow_map.loc[11738,"max_abs_count_difference_accepted"]),
+        p1_power80_if_countdiff_69_misread=float(cm["p1_power80_if_countdiff_69_misread"]),
         p2_static_monotonicity_max_rel_error=float(p2_inv.rel_error.max()),
         p2_mutation_only_observed_gc_eta_min=float(cm["mutation_only_observed_gc_eta_min"]),
         p2_mutation_only_observed_gc_eta_max=float(cm["mutation_only_observed_gc_eta_max"]),

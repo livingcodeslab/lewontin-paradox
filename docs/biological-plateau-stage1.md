@@ -74,7 +74,13 @@ support-loss critical scales among supported rows are **157.15×** (permanent
 g=.014, T ceiling), **755.79×** (permanent g=.178, beta ceiling), **1397.29×**
 (permanent g=.05, beta ceiling), **927.13×** (sw_g0.05_half, beta ceiling),
 and **544.73×** (sw_g0.178_half, beta ceiling).  These quantify the
-assumption's leverage; they do not remove it.
+assumption's leverage; they do not remove it.  The 1000×/10000× entries are
+merely sampled sensitivity-grid upper bounds, not calculated thresholds: the
+delivered classifier flips from excluded to unresolved at exact calculated
+scales **714.240×** (`sw_g0.05_full`) and **1494.228×** (`sw_g0.178_full`);
+`stage1_baseline_metrics.json` and `stage1_coupling_critical_scale.tsv` report
+these under `critical_scale` and record sampled 1000×/10000× values separately
+under `sampled_first_status_change_scale`.
 
 ## Minimal four-base model and biologically defensible ranges
 
@@ -214,10 +220,14 @@ feasibility calculations are in `stage1_plan_quantitative_checks.tsv` and
   split, giving a 95% upper bound 0.013509303 <=0.013510; it is not an
   adequately powered design because under true `b=0` the probability of
   satisfying that absolute-bias upper-bound rule at n=3,778 is only 1.30%.
-  With the same rule, 50% power requires n=7,430 (acceptance
-  `|imbalance|<=29`), 80% power n=11,738 (`|imbalance|<=69`) and 90% power
-  n=14,858 (`|imbalance|<=100`); stratified/two-orientation designs require
-  hierarchical beta-binomial power simulation and allocation to each stratum.
+  The acceptance statistic is the half-deviation `|n_G-n/2|<=d_max`,
+  equivalently count difference `|n_G-n_C|<=2 d_max`.  With the same rule,
+  50% power requires n=7,430 (`d_max=29`, equivalently `|n_G-n_C|<=58`), 80%
+  power n=11,738 (`d_max=69`, `|n_G-n_C|<=138`) and 90% power n=14,858
+  (`d_max=100`, `|n_G-n_C|<=200`); misreading 69 as a count-difference limit
+  at n=11,738 gives only 47.58% power.  Stratified/two-orientation designs
+  require hierarchical beta-binomial power simulation and allocation to each
+  stratum.
   For a uniform persistent within-class bias, reject only when an adequately
   powered 95% upper bound on `|b_site|<0.013510` in both orientations/site
   strata; compatibility requires same-sign lower 95% bound above 0.013510 and
@@ -284,8 +294,12 @@ feasibility calculations are in `stage1_plan_quantitative_checks.tsv` and
   For zero-switch **compatibility** claims, required independent site-generation
   exposures are **1.1475e8** for the largest grid `lambda_max=2.61e-8`,
   **6.7347e8** for the baseline g=.05 root, and **1.5447e10** for the smallest
-  grid `1.94e-10`; a 1e4-exposure study with zero switches has upper bound
-  3.0e-4 and is explicitly uninformative for `lambda~1e-8`.  Detection is
+  grid `1.94e-10`; this grid range applies only for the two switching-grid
+  magnitudes g=.05 and g=.178.  The baseline model at g=.014 has
+  `lambda_max=5.8646e-11` (consistent with Stage 6), outside that grid range,
+  and requires **5.1081e10** zero-switch exposures (`~5.11e10`).  A
+  1e4-exposure study with zero switches has upper bound 3.0e-4 and is
+  explicitly uninformative for `lambda~1e-8`.  Detection is
   different: for k>=1 observed switches the exact one-sided 95% Poisson lower
   bound is `lambda_lower_95=0.5*chi2.ppf(0.05,2k)/N_exposures`; one confirmed
   switch in N=1e4 gives **5.129e-6**, exceeding the largest modeled cap

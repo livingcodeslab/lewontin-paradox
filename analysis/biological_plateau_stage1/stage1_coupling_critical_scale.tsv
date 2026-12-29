@@ -1,9 +1,9 @@
-scenario	baseline_status	critical_scale	kind	critical_constraint
-permanent_g0.014	supported	157.1508933	analytic_support_loss_scale	T_upper
-permanent_g0.05	supported	1397.28922148	analytic_support_loss_scale	beta_upper
-permanent_g0.178	supported	755.793685549	analytic_support_loss_scale	beta_upper
-sw_g0.05_full	excluded	1000	status_flip_scale_or_none	status changed
-sw_g0.05_half	supported	927.133731484	analytic_support_loss_scale	beta_upper
-sw_g0.178_full	excluded	10000	status_flip_scale_or_none	status changed
-sw_g0.178_half	supported	544.729896502	analytic_support_loss_scale	beta_upper
-ws_only	excluded		status_flip_scale_or_none	not applicable
+scenario	baseline_status	critical_scale	kind	critical_constraint	sampled_first_status_change_scale
+permanent_g0.014	supported	157.1508933	analytic_support_loss_scale	T_upper	1000
+permanent_g0.05	supported	1397.28922148	analytic_support_loss_scale	beta_upper	10000
+permanent_g0.178	supported	755.793685549	analytic_support_loss_scale	beta_upper	1000
+sw_g0.05_full	excluded	714.240055514	calculated_status_flip_scale	beta_lower_above_cap	1000
+sw_g0.05_half	supported	927.133731484	analytic_support_loss_scale	beta_upper	1000
+sw_g0.178_full	excluded	1494.22784287	calculated_status_flip_scale	beta_lower_above_cap	10000
+sw_g0.178_half	supported	544.729896502	analytic_support_loss_scale	beta_upper	1000
+ws_only	excluded		not_flipped_in_checked_range	not applicable	

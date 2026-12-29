@@ -46,10 +46,13 @@ and testable predictions.
   in T plus a 1e-6 per-decade diversity-slope allowance in T, converted to a
   beta allowance `1e-6/(T ln 10)` (1.32e-4 at T=0.00328446).  Minimum critical
   loss scale among supported scenarios is 157.15 (permanent g=.014, T
-  ceiling); the other four exceed 544×.
+  ceiling); the other four exceed 544×.  Sampled 1000×/10000× changes are
+  upper bounds only; exact excluded→unresolved flip scales are 714.240×
+  (sw_g0.05_full) and 1494.228× (sw_g0.178_full), recorded as `critical_scale`
+  with `sampled_first_status_change_scale` kept separate.
 * Correction-sign diagnostics remain preserved: controlled below-limit
-  approach spans Nc≤10^8.05 (permanent g=.014), Nc≤10.0 (half-root switching),
-  Nc≤10.5 (full-root switching), and all Nc for W/S-only; high-census sign
+  approach spans Nc≤10^8.05 (permanent g=.014), Nc≤10^10 (half-root switching),
+  Nc≤10^10.5 (full-root switching), and all Nc for W/S-only; high-census sign
   is unresolved inside the conservative envelope.
 * Across 90 biologically defensible `(delta, mu, U)` combinations, equilibrium
   G+C frequency `p*` is 0.99308–0.99956—far above observed vertebrate GC
@@ -70,8 +73,11 @@ and testable predictions.
   `stage1_persistence_power.tsv`: P1 b_site=(n_G-n_C)/(2*n_total) uses
   g_cap=0.013510; pilot n=30 upper bound 0.1611 (pilot-only); n=300 0.0490;
   n=3778 is only minimum feasible precision conditional on exact balance
-  (power 1.30% at true b=0, not adequately powered); 80% power needs n=11738
-  (acceptance |imbalance|<=69), 90% needs n=14858 (<=100), 50% n=7430 (<=29);
+  (power 1.30% at true b=0, not adequately powered); acceptance statistic is
+  half-deviation |n_G-n/2|<=d_max, equivalently count difference
+  |n_G-n_C|<=2*d_max: 80% power needs n=11738 (d_max=69, |n_G-n_C|<=138),
+  90% needs n=14858 (d_max=100, |n_G-n_C|<=200), 50% n=7430 (d_max=29,
+  |n_G-n_C|<=58); misreading 69 as |n_G-n_C| gives only 47.58% power;
   P1 distinguishes persistent site/orientation heterogeneity (opposite signs
   across strata with supported magnitude; site-stratified model) from
   event-wise cancellation (within-event average b_event; exact zero gives
@@ -93,7 +99,9 @@ and testable predictions.
   synthetic joint-likelihood recovery/coverage calibration is required; no
   elasticity-ratio conversion is used.  P4 zero-switch
   exposure boundary -ln(.05)/lambda requires >=1.1475e8 exposures for largest
-  lambda_max and 1.5447e10 for smallest; one confirmed switch in N=1e4 gives
+  lambda_max and 1.5447e10 for smallest (grid range only for switching-grid
+  magnitudes g=.05 and g=.178); baseline g=.014 root 5.8646e-11 outside that
+  range requires 5.11e10 zero-switch exposures; one confirmed switch in N=1e4 gives
   one-sided 95% Poisson lower bound 5.129e-6 > largest cap by 196x, so
   detected switches can establish excessive switching without the zero-switch
   exposure minimum; lower 95% bound above lambda_max establishes excessive

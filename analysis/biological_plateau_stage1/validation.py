@@ -4,6 +4,7 @@ from __future__ import annotations
 import os, sys, json, math, importlib.util, hashlib
 import numpy as np, pandas as pd
 from scipy.optimize import brentq
+from scipy.stats import binom as binom_dist
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -74,6 +75,13 @@ def main():
             # excluded baseline must remain excluded without coupling transfer (scale 0)
             st0 = bl.classify(bl.dense_arrays(d, 0.0), "two_sided")["status"]
             assert st0 == r.baseline_status, (r.scenario, st0, r.baseline_status)
+            if r.scenario in ("sw_g0.05_full", "sw_g0.178_full"):
+                exp = 714.2400555135089 if r.scenario == "sw_g0.05_full" else 1494.2278428651439
+                assert abs(float(r.critical_scale) - exp) < 1e-5
+                assert r.kind == "calculated_status_flip_scale"
+                assert bl.classify(bl.dense_arrays(d, exp*0.999), "two_sided")["status"] == "excluded"
+                assert bl.classify(bl.dense_arrays(d, exp*1.001), "two_sided")["status"] == "unresolved"
+                assert float(r.sampled_first_status_change_scale) == (1000.0 if r.scenario == "sw_g0.05_full" else 10000.0)
     pd.DataFrame(crit_checks).to_csv(os.path.join(OUT, "stage1_coupling_critical_validation.tsv"),
                                      sep="\t", index=False, float_format="%.12g")
 
@@ -199,9 +207,17 @@ def main():
     ppmap = p1pow.set_index("n_balanced")
     assert abs(float(ppmap.loc[3778,"power_at_true_b_zero"]) - 0.012980169) < 1e-6
     assert float(ppmap.loc[11738,"power_at_true_b_zero"]) >= 0.8
-    assert int(ppmap.loc[11738,"max_abs_imbalance_accepted"]) == 69
+    assert int(ppmap.loc[11738,"max_abs_half_deviation_accepted"]) == 69
+    assert int(ppmap.loc[11738,"max_abs_count_difference_accepted"]) == 138
     assert float(ppmap.loc[14858,"power_at_true_b_zero"]) >= 0.9
-    assert int(ppmap.loc[14858,"max_abs_imbalance_accepted"]) == 100
+    assert int(ppmap.loc[14858,"max_abs_half_deviation_accepted"]) == 100
+    assert int(ppmap.loc[14858,"max_abs_count_difference_accepted"]) == 200
+    c80 = 11738 // 2
+    p_misread = float(binom_dist.cdf(c80 + 34, 11738, 0.5) - binom_dist.cdf(c80 - 34 - 1, 11738, 0.5))
+    assert abs(p_misread - 0.47578991422799355) < 1e-10
+    assert "|n_G-n_C|<=138" in p1_text.sampling_matching_rule.replace(" ","")
+    assert "47.58%" in p1_text.sampling_matching_rule
+    assert "|n_G-n/2|" in p1_text.decision_threshold
     # P4 exposure feasibility: N >= -ln(0.05)/lambda; largest required > 1e8
     import math as _math
     for r in power.itertuples():
@@ -211,7 +227,14 @@ def main():
     assert power[power.label == "grid_g0.178_max"].required_site_generations_95_zero_switch.iloc[0] > 1.14e8
     p4_text = pred.loc[pred.id == "P4_within_class_parameter_threshold"].iloc[0]
     assert "1.15e8" in p4_text.sampling_matching_rule and "1.54e10" in p4_text.sampling_matching_rule
+    assert "5.11e10" in p4_text.sampling_matching_rule and "5.8646e-11" in p4_text.sampling_matching_rule
     assert "3.0e-4" in p4_text.sampling_matching_rule
+    assert "5.8646e-11" in p4_text.prediction and "outside that grid range" in p4_text.prediction
+    assert "only for the two switching-grid magnitudes" in p4_text.decision_threshold
+    p014 = power.set_index("label").loc["baseline_g0.014_root"]
+    assert abs(float(p014.lambda_rate) - 5.864613738632164e-11) < 1e-20
+    assert abs(float(p014.required_site_generations_95_zero_switch) - 51081493292.9) < 1e3
+    assert abs(float(cm["p4_baseline_g0_014_required_exposures"]) - 51081493292.9) < 1e3
     assert "EXCEEDS lambda_max" in p4_text.decision_threshold
     assert "supports switching compatibility, not exclusion" in p4_text.decision_threshold
     assert "excludes compatibility with the proposed low-plateau mechanism" in p4_text.decision_threshold
@@ -322,7 +345,23 @@ def main():
     assert "stage1_p2_parameter_roles.tsv" in docs_txt or "stage1_p2_parameter_roles.tsv" in readme_txt
     assert "null a" in readme_txt.lower() and "eta=0 and g=0" in readme_txt.lower()
     assert "roles" in design_txt.lower() or "free" in design_txt.lower()
-    # P5 feasible threshold against sample max possible deficit
+    assert "714.2400555" in docs_txt or "714.240" in docs_txt
+    assert "1494.2278429" in docs_txt or "1494.228" in docs_txt
+    assert "1000x/10000x" in docs_txt.lower() or "1000×/10000×" in docs_txt
+    assert "|n_G-n_C|<=138" in docs_txt.replace(" ","")
+    assert "47.58%" in docs_txt
+    assert "5.8646e-11" in docs_txt and "5.11e10" in docs_txt
+    assert "only for the two switching-grid magnitudes" in docs_txt
+    assert "Nc≤10^10" in readme_txt and "Nc≤10^10.5" in readme_txt
+    assert "|n_G-n_C|<=138" in readme_txt.replace(" ","")
+    assert "47.58%" in readme_txt
+    assert "714.240" in design_txt and "1494.228" in design_txt
+    assert "5.8646e-11" in design_txt and "5.11e10" in design_txt
+    assert "|n_G-n_C|<=138" in design_txt.replace(" ","")
+    assert "714.240" in disc_txt or "714.24" in disc_txt
+    assert "1494.228" in disc_txt or "1494.23" in disc_txt
+    assert "5.8646e-11" in disc_txt and "5.11e10" in disc_txt
+    assert "|n_G-n_C|<=138" in disc_txt.replace(" ","")
     p5 = pred.loc[pred.id == "P5_gc_conserving_component"].iloc[0]
     assert "0.0005" in p5.decision_threshold and "0.003448" in p5.decision_threshold
     assert "at least 0.01" not in p5.decision_threshold
@@ -377,6 +416,10 @@ def main():
         p1_required_balanced_upper_b=float(p1map[3778]),
         p1_power_at_true_zero_b_3778=float(ppmap.loc[3778,"power_at_true_b_zero"]),
         p1_power80_n=11738, p1_power90_n=14858,
+        p1_power80_max_half_deviation=69, p1_power80_max_count_difference=138,
+        p1_power80_if_countdiff_69_misread=float(p_misread),
+        p4_baseline_g0_014_root_lambda=float(p014.lambda_rate),
+        p4_baseline_g0_014_required_exposures=float(p014.required_site_generations_95_zero_switch),
         p2_static_monotonicity_max_rel_error=float(p2_inv.rel_error.max()),
         p2_mutation_only_observed_gc_eta_min=float(cm["mutation_only_observed_gc_eta_min"]),
         p2_mutation_only_observed_gc_eta_max=float(cm["mutation_only_observed_gc_eta_max"]),

@@ -203,22 +203,45 @@ def main():
     sdf.to_csv(os.path.join(OUT, "stage1_coupling_sensitivity.tsv"), sep="\t",
                index=False, float_format="%.12g")
 
-    # analytic maximum coupling scale preserving baseline support
-    crit = []
+    # analytic maximum coupling scale preserving baseline support, and exact
+    # excluded->unresolved flip scales for baseline-excluded rows; sampled
+    # first status-change scales are stored separately as upper bounds only
+    critical_rows = []
     for name in sorted(stat.scenario.unique()):
         d = stat[stat.scenario == name].sort_values("log10Nc")
         a = dense_arrays(d, 1.0)
         base_status = classify(a, "two_sided")["status"]
+        sampled_flip = None
+        for sc in [0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 10.0, 100.0, 1000.0, 1e4]:
+            st = classify(dense_arrays(d, sc), "two_sided")["status"]
+            if st != base_status:
+                sampled_flip = sc; break
         if base_status != "supported":
-            # test whether excluded/unresolved status changes over broad scales
-            flip = None
-            for sc in [0.0, 0.25, 0.5, 2.0, 4.0, 10.0, 100.0, 1000.0, 1e4]:
-                st = classify(dense_arrays(d, sc), "two_sided")["status"]
-                if st != base_status:
-                    flip = sc; break
-            crit.append(dict(scenario=name, baseline_status=base_status,
-                             critical_scale=flip, kind="status_flip_scale_or_none",
-                             critical_constraint="not applicable" if flip is None else "status changed"))
+            calc_scale = None; calc_label = "not applicable"
+            if base_status == "excluded":
+                a0 = dense_arrays(d, 0.0); a1 = dense_arrays(d, 1.0)
+                Td = a1["Td"]; bd = a1["bd"]
+                eT0 = a0["eT"]; eB0 = a0["eB"]
+                eTc = a1["eT"] - a0["eT"]; eBc = a1["eB"] - a0["eB"]
+                roots = []
+                for label, num, den in [
+                    ("T_lower_above_cap", Td - eT0 - TARGET, eTc),
+                    ("beta_lower_above_cap", bd - eB0 - BETA_CAP, eBc),
+                    ("beta_upper_below_neg_cap", -BETA_CAP - bd - eB0, eBc),
+                ]:
+                    mask = (num > 0) & (den > 1e-30)
+                    if np.any(mask):
+                        vals = num[mask] / den[mask]
+                        j = int(np.argmax(vals))
+                        roots.append((float(vals[j]), label))
+                if roots:
+                    calc_scale, calc_label = max(roots)
+            critical_rows.append(dict(scenario=name, baseline_status=base_status,
+                             critical_scale=calc_scale,
+                             kind=("calculated_status_flip_scale" if calc_scale is not None
+                                   else "not_flipped_in_checked_range"),
+                             critical_constraint=calc_label,
+                             sampled_first_status_change_scale=sampled_flip))
             continue
         x = d.log10Nc.to_numpy(float); ln = x * LN10
         T = d["T"].to_numpy(float); beta = d.beta.to_numpy(float)
@@ -249,10 +272,11 @@ def main():
                 cand.append((float(vals[i]), label))
         smax, lab = min(cand)
         # if outside dense? ensure baseline supported => smax >= 1
-        crit.append(dict(scenario=name, baseline_status=base_status,
+        critical_rows.append(dict(scenario=name, baseline_status=base_status,
                          critical_scale=smax, kind="analytic_support_loss_scale",
-                         critical_constraint=lab))
-    cdf = pd.DataFrame(crit)
+                         critical_constraint=lab,
+                         sampled_first_status_change_scale=sampled_flip))
+    cdf = pd.DataFrame(critical_rows)
     cdf.to_csv(os.path.join(OUT, "stage1_coupling_critical_scale.tsv"), sep="\t",
                index=False, float_format="%.12g")
 
@@ -274,7 +298,11 @@ def main():
         "status_changes_at_scale_1000": changed_1000,
         "n_status_changes_at_scale_1000": int(len(changed_1000)),
         "critical_scale": {r.scenario: (None if pd.isna(r.critical_scale) else float(r.critical_scale)) for r in cdf.itertuples()},
-        "coupling_assumption": "reported Stage 7 coupling envelope transfer is an assumption; primary statuses are unchanged over coupling scale 0..100 (zero coupling is a diagnostic assuming zero approximation error, not proof of independence from transfer), while at 1000x five statuses change as recorded in stage1_coupling_sensitivity.tsv",
+        "critical_scale_kind": {r.scenario: r.kind for r in cdf.itertuples()},
+        "critical_scale_constraint": {r.scenario: r.critical_constraint for r in cdf.itertuples()},
+        "sampled_first_status_change_scale": {r.scenario: (None if pd.isna(r.sampled_first_status_change_scale) else float(r.sampled_first_status_change_scale)) for r in cdf.itertuples()},
+        "critical_scale_note": "critical_scale reports analytic support-loss scales for supported rows and exact calculated excluded->unresolved flip scales for full-root switching rows; sampled_first_status_change_scale is only the first sampled sensitivity-grid scale showing a status change (an upper bound, not a threshold)",
+        "coupling_assumption": "reported Stage 7 coupling envelope transfer is an assumption; primary statuses are unchanged over coupling scale 0..100 (zero coupling is a diagnostic assuming zero approximation error, not proof of independence from transfer), while at 1000x five statuses change as recorded in stage1_coupling_sensitivity.tsv; sampled 1000x/10000x changes are not exact thresholds",
         "primary_criterion": "T <= 0.01643 and |beta| <= 0.1 over Nc=1e8..1e13 including uncertainty",
     }
     json.dump(summary, open(os.path.join(OUT, "stage1_baseline_metrics.json"), "w"), indent=2)
@@ -288,6 +316,11 @@ def main():
     assert summary["all_historical_classifications_match_stage7"]
     assert len(changed_100) == 0
     assert len(changed_1000) == 5
+    cmap = {r.scenario: r for r in cdf.itertuples()}
+    assert abs(float(cmap["sw_g0.05_full"].critical_scale) - 714.2400555135) < 1e-5
+    assert abs(float(cmap["sw_g0.178_full"].critical_scale) - 1494.227842865) < 1e-5
+    assert float(cmap["sw_g0.05_full"].sampled_first_status_change_scale) == 1000.0
+    assert float(cmap["sw_g0.178_full"].sampled_first_status_change_scale) == 10000.0
 
 
 if __name__ == "__main__":
