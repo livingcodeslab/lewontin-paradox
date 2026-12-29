@@ -38,8 +38,11 @@
   "lambda_max_g0.178_finite": true,
   "eta_match_baseline": 0.9978091321897582,
   "high_M_T_mutation_only_baseline": 0.5010942339296804,
-  "eta_required_observed_gc_mid": -222.50756611126317,
-  "admissible_eta_observed": false,
+  "eta_required_observed_gc_mid_baseline": -222.50756611126317,
+  "eta_required_observed_gc_mid_grid_min": -551.0582811198767,
+  "eta_required_observed_gc_mid_grid_max": -35.1696,
+  "admissible_eta_observed_grid": false,
+  "admissible_eta_observed_baseline": false,
   "baseline_roots": {
     "lambda_max_g0.05": 4.448222427166408e-09,
     "lambda_max_g0.178": 2.0444637815026033e-08

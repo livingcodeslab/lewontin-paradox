@@ -11,5 +11,9 @@
   "matched_alternative_checks": true,
   "orientation_checks": true,
   "aggregate_source_hashes_verified": true,
+  "benchmark_screened_below_cap": 192,
+  "benchmark_target_range_below_cap_count": 33,
+  "eta_grid_min": -551.05828112,
+  "eta_grid_max": -35.1696,
   "prediction_count": 5
 }

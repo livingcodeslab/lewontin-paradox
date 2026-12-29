@@ -256,7 +256,13 @@ def main():
     cdf.to_csv(os.path.join(OUT, "stage1_coupling_critical_scale.tsv"), sep="\t",
                index=False, float_format="%.12g")
 
-    # compact list of statuses under baseline and with zero coupling (no transfer assumption)
+    # compact list of statuses under baseline and with zero coupling / scaled coupling
+    changed_1000 = [name for name in sorted(stat.scenario.unique())
+                    if str(sdf[(sdf.coupling_scale == 1000.0) & (sdf.scenario == name)]["status"].iloc[0]) !=
+                       str(out.loc[out.scenario == name, "primary_status_abs_beta"].iloc[0])]
+    changed_100 = [name for name in sorted(stat.scenario.unique())
+                   if str(sdf[(sdf.coupling_scale == 100.0) & (sdf.scenario == name)]["status"].iloc[0]) !=
+                      str(out.loc[out.scenario == name, "primary_status_abs_beta"].iloc[0])]
     summary = {
         "baseline_two_sided_status": {r.scenario: r.primary_status_abs_beta for r in out.itertuples()},
         "zero_coupling_status": {r.scenario: r.status for r in sdf[sdf.coupling_scale == 0.0].itertuples()},
@@ -264,8 +270,11 @@ def main():
         "all_historical_classifications_match_stage7": bool(
             all(out.old_one_sided_status == out.historical_stage7_status)),
         "coupling_scaling_range_checked": [0.0, 1000.0],
+        "statuses_unchanged_at_scale_100": bool(len(changed_100) == 0),
+        "status_changes_at_scale_1000": changed_1000,
+        "n_status_changes_at_scale_1000": int(len(changed_1000)),
         "critical_scale": {r.scenario: (None if pd.isna(r.critical_scale) else float(r.critical_scale)) for r in cdf.itertuples()},
-        "coupling_assumption": "reported Stage 7 coupling envelope transfer is conservative and explicitly retained; statuses are tested with coupling scale 0..1000 and are unchanged over that range",
+        "coupling_assumption": "reported Stage 7 coupling envelope transfer is an assumption; primary statuses are unchanged over coupling scale 0..100 (zero coupling is a diagnostic assuming zero approximation error, not proof of independence from transfer), while at 1000x five statuses change as recorded in stage1_coupling_sensitivity.tsv",
         "primary_criterion": "T <= 0.01643 and |beta| <= 0.1 over Nc=1e8..1e13 including uncertainty",
     }
     json.dump(summary, open(os.path.join(OUT, "stage1_baseline_metrics.json"), "w"), indent=2)
@@ -277,6 +286,8 @@ def main():
     assert out.loc[out.scenario.isin(["permanent_g0.014","permanent_g0.05","permanent_g0.178","sw_g0.05_half","sw_g0.178_half"]), "primary_status_abs_beta"].tolist() == ["supported"]*5
     assert out.loc[out.scenario == "ws_only", "primary_status_abs_beta"].iloc[0] == "excluded"
     assert summary["all_historical_classifications_match_stage7"]
+    assert len(changed_100) == 0
+    assert len(changed_1000) == 5
 
 
 if __name__ == "__main__":

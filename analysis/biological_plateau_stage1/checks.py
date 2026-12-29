@@ -57,6 +57,11 @@ def main():
     for sc in [0.0, 100.0]:
         sub = cs[cs.coupling_scale == sc].set_index("scenario")
         assert all(sub.loc[k, "status"] == base[k] for k in base)
+    sub1000 = cs[cs.coupling_scale == 1000.0].set_index("scenario")
+    assert sum(sub1000.loc[k, "status"] != base[k] for k in base) == 5
+    bm = json.load(open(os.path.join(OUT, "stage1_baseline_metrics.json")))
+    assert bm["statuses_unchanged_at_scale_100"] is True
+    assert bm["n_status_changes_at_scale_1000"] == 5
     supcrit = crit[crit.baseline_status == "supported"].set_index("scenario").critical_scale.astype(float)
     assert len(supcrit) == 5 and float(supcrit.min()) > 100.0
     for s, row in crit[crit.baseline_status == "supported"].set_index("scenario").iterrows():
@@ -94,13 +99,24 @@ def main():
         assert bool(sub.loc["within_site_persistent","T_le_cap"]) is True
         assert bool(sub.loc["eventwise_orientation_average","T_le_cap"]) is False
         assert bool(sub.loc["pooled_frequency","T_le_cap"]) is False
-    assert len(agg) == 2
-    for r in agg.itertuples():
-        assert 0.0 < r.fraction_le_cap < 1.0
-        assert r.pi_total_median <= 0.01643  # median below cap, max above
-        assert r.pi_total_max > TARGET
-    assert len(pred) == 5
-    assert pred.id.is_unique
+    agg_by = agg.set_index("dataset")
+    assert int(agg_by.loc["screened_census_species", "n_pi_total"]) == 192
+    assert float(agg_by.loc["screened_census_species", "fraction_le_cap"]) == 1.0
+    assert float(agg_by.loc["screened_census_species", "pi_total_max"]) <= TARGET
+    assert int(agg_by.loc["screened_target_census_range", "n_pi_total"]) == 33
+    assert float(agg_by.loc["screened_target_census_range", "fraction_le_cap"]) == 1.0
+    assert float(agg_by.loc["screened_target_census_range", "pi_total_max"]) <= TARGET
+    assert "figure_data_species.tsv" in str(agg_by.loc["screened_census_species", "source_path"])
+    assert len(pred) == 5 and pred.id.is_unique
+    for c in ["operational_estimand","sampling_matching_rule","uncertainty_procedure","decision_threshold"]:
+        assert pred[c].astype(str).str.len().min() > 20
+    p3 = pred.set_index("id").loc["P3_gc_composition_joint_constraint"]
+    assert ("W->S" in p3.prediction or "W→S" in p3.prediction) and "negative S->W" not in p3.prediction
+    # coupling summary must not claim 0..1000 invariance
+    bm = json.load(open(os.path.join(OUT, "stage1_baseline_metrics.json")))
+    assert bm["statuses_unchanged_at_scale_100"] is True
+    assert bm["n_status_changes_at_scale_1000"] == 5
+    assert "not proof of independence" in bm["coupling_assumption"]
     # report numbers will be drawn programmatically from these tables; record metrics
     metrics = dict(
         all_checks_passed=True,
@@ -113,11 +129,15 @@ def main():
         static_cap_fractions={c: float(grid[c].mean()) for c in
                               ["static_le_cap_g0.014","static_le_cap_g0.05","static_le_cap_g0.178"]},
         mutation_eta_baseline_matched=float(ab.loc["mutation_only_matching_baseline_p","mutation_eta"]),
-        mutation_eta_observed_gc_mid=float(ab.loc["copying_plus_opposing_mutation_observed_gc","mutation_eta"]),
+        mutation_eta_observed_gc_mid_baseline=float(ab.loc["copying_plus_opposing_mutation_observed_gc","mutation_eta"]),
+        mutation_eta_observed_gc_grid_min=float(comp.required_eta_to_hold_observed_mid.min()),
+        mutation_eta_observed_gc_grid_max=float(comp.required_eta_to_hold_observed_mid.max()),
         orientation_eventwise_highNc=float(ori[(ori.Nc==ori.Nc.max()) & (ori["mode"]=="eventwise_orientation_average")].total_diversity.iloc[0]),
         orientation_persistent_highNc=float(ori[(ori.Nc==ori.Nc.max()) & (ori["mode"]=="within_site_persistent")].total_diversity.iloc[0]),
-        main_empirical_n=int(agg[agg.dataset=="analysis_dataset_primary"].n_pi_total.iloc[0]),
-        main_empirical_fraction_le_cap=float(agg[agg.dataset=="analysis_dataset_primary"].fraction_le_cap.iloc[0]),
+        main_empirical_n=int(agg_by.loc["screened_census_species","n_pi_total"]),
+        main_empirical_fraction_le_cap=float(agg_by.loc["screened_census_species","fraction_le_cap"]),
+        main_empirical_target_range_n=int(agg_by.loc["screened_target_census_range","n_pi_total"]),
+        main_empirical_target_range_fraction_le_cap=float(agg_by.loc["screened_target_census_range","fraction_le_cap"]),
     )
     json.dump(metrics, open(os.path.join(OUT, "stage1_metrics.json"), "w"), indent=2)
     print(json.dumps(metrics, indent=2))

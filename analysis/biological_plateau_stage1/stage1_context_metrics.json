@@ -6,5 +6,9 @@
     "within_site_persistent",
     "eventwise_orientation_average",
     "pooled_frequency"
-  ]
+  ],
+  "benchmark_screened_n": 192,
+  "benchmark_screened_below_cap": 192,
+  "benchmark_target_range_n": 33,
+  "benchmark_target_range_below_cap": 33
 }

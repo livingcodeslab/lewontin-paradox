@@ -34,6 +34,15 @@
     0.0,
     1000.0
   ],
+  "statuses_unchanged_at_scale_100": true,
+  "status_changes_at_scale_1000": [
+    "permanent_g0.014",
+    "permanent_g0.178",
+    "sw_g0.05_full",
+    "sw_g0.05_half",
+    "sw_g0.178_half"
+  ],
+  "n_status_changes_at_scale_1000": 5,
   "critical_scale": {
     "permanent_g0.014": 157.15089330000123,
     "permanent_g0.05": 1397.2892214790968,
@@ -44,6 +53,6 @@
     "sw_g0.178_half": 544.7298965017847,
     "ws_only": null
   },
-  "coupling_assumption": "reported Stage 7 coupling envelope transfer is conservative and explicitly retained; statuses are tested with coupling scale 0..1000 and are unchanged over that range",
+  "coupling_assumption": "reported Stage 7 coupling envelope transfer is an assumption; primary statuses are unchanged over coupling scale 0..100 (zero coupling is a diagnostic assuming zero approximation error, not proof of independence from transfer), while at 1000x five statuses change as recorded in stage1_coupling_sensitivity.tsv",
   "primary_criterion": "T <= 0.01643 and |beta| <= 0.1 over Nc=1e8..1e13 including uncertainty"
 }

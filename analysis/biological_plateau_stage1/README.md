@@ -38,9 +38,11 @@ and testable predictions.
   `[8, 13]` and both endpoints. Both full-root switching scenarios and
   W/S-only remain excluded. Old one-sided Stage 7 classifications
   (`unresolved`/`excluded`) are preserved unchanged as diagnostics.
-* The support classification is unchanged from coupling-envelope scale 0 to
-  100×; minimum critical loss scale among supported scenarios is 157.15
-  (permanent g=.014, T ceiling); the other four exceed 544×.
+* The support classification is unchanged over coupling-envelope scale 0–100×;
+  at 1000× five scenarios change status (the transfer assumption is explicit;
+  zero coupling is a diagnostic assuming zero approximation error, not proof
+  of independence).  Minimum critical loss scale among supported scenarios is
+  157.15 (permanent g=.014, T ceiling); the other four exceed 544×.
 * Correction-sign diagnostics remain preserved: controlled below-limit
   approach spans Nc≤10^8.05 (permanent g=.014), Nc≤10.0 (half-root switching),
   Nc≤10.5 (full-root switching), and all Nc for W/S-only; high-census sign
@@ -48,13 +50,18 @@ and testable predictions.
 * Across 90 biologically defensible `(delta, mu, U)` combinations, equilibrium
   G+C frequency `p*` is 0.99308–0.99956—far above observed vertebrate GC
   0.386–0.457; holding observed mid GC under calibrated copying requires an
-  inadmissible mutation-asymmetry parameter `eta=-222.5`. Mutation asymmetry
-  alone cannot cap diversity (high-census T≈0.501–0.744); event-wise
-  orientation averaging returns to W/S-only T≈0.501; persistent within-site
-  orientation retains T≈0.003285.
-* Five testable predictions and decisive falsification conditions are recorded
-  in `stage1_testable_predictions.tsv`; aggregate VGP context uses 463 primary
-  windows (median `pi_total=0.011989`, 71.27% ≤ cap).
+  inadmissible mutation-asymmetry parameters (baseline `eta=-222.5`; full
+  90-grid range −551.06 to −35.17, all inadmissible; negative W→S mutation).
+  Mutation asymmetry alone cannot cap diversity (high-census T≈0.501–0.744);
+  event-wise orientation averaging returns to W/S-only T≈0.501; persistent
+  within-site orientation retains T≈0.003285.  The 90-combination screen is a
+  high-census level screen only, not finite-interval robustness.
+* Five testable predictions with operational estimands, sampling/matching,
+  uncertainty procedures and decision thresholds are in
+  `stage1_testable_predictions.tsv`.  Benchmark-compatible
+  `swdef_audit/figure_data_species.tsv` context: 192/192 screened
+  census-bearing species below cap (median `pi_total=0.003202`), including
+  33/33 in the target census range (median 0.006114); not a model fit.
 
 ## Reproduce
 

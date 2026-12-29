@@ -22,9 +22,13 @@
     "static_le_cap_g0.178": 0.9888888888888889
   },
   "mutation_eta_baseline_matched": 0.99780913219,
-  "mutation_eta_observed_gc_mid": -222.507566111,
+  "mutation_eta_observed_gc_mid_baseline": -222.507566111,
+  "mutation_eta_observed_gc_grid_min": -551.05828112,
+  "mutation_eta_observed_gc_grid_max": -35.1696,
   "orientation_eventwise_highNc": 0.501053642368,
   "orientation_persistent_highNc": 0.00328456815471,
-  "main_empirical_n": 463,
-  "main_empirical_fraction_le_cap": 0.712742980562
+  "main_empirical_n": 192,
+  "main_empirical_fraction_le_cap": 1.0,
+  "main_empirical_target_range_n": 33,
+  "main_empirical_target_range_fraction_le_cap": 1.0
 }

@@ -62,16 +62,17 @@ plateau classification.
 
 The Stage 7 coupling envelope (3e-6 in T, 1e-6 per decade in beta) was scaled
 from 0 to 1000× and both the T and beta components were propagated linearly.
-All primary statuses are unchanged across scale 0–100×; the same statuses
-hold with the coupling transfer removed entirely (scale 0).  Analytic
-support-loss critical scales are **157.15×** (permanent g=.014, T ceiling),
-**755.79×** (permanent g=.178, beta ceiling), **1397.29×** (permanent g=.05,
-beta ceiling), **927.13×** (sw_g0.05_half, beta ceiling), and **544.73×**
-(sw_g0.178_half, beta ceiling).  Full-root exclusions are controlled by the
-observed beta slope even at zero coupling; they only degrade to unresolved at
-extreme envelope inflation (scale ~1000–10000×).  Thus the coupling transfer
-assumption broadens reported uncertainty but does not drive any primary
-classification under the biological criterion.
+All primary statuses are unchanged over coupling scale 0–100×.  At scale
+1000× **five** scenarios change status (`permanent_g0.014`,
+`permanent_g0.178`, `sw_g0.05_full`, `sw_g0.05_half`, `sw_g0.178_half`), so
+the claim of invariance does not extend to 1000×.  Zero coupling is a
+diagnostic that assumes zero approximation error, not proof that
+classification is independent of the transfer assumption.  Analytic
+support-loss critical scales among supported rows are **157.15×** (permanent
+g=.014, T ceiling), **755.79×** (permanent g=.178, beta ceiling), **1397.29×**
+(permanent g=.05, beta ceiling), **927.13×** (sw_g0.05_half, beta ceiling),
+and **544.73×** (sw_g0.178_half, beta ceiling).  These quantify the
+assumption's leverage; they do not remove it.
 
 ## Minimal four-base model and biologically defensible ranges
 
@@ -102,21 +103,24 @@ otherwise (`stage1_parameter_ranges.tsv`):
 | g (persistent within-S bias) | 0.05 | 0–0.5 | Exploratory: no direct persistent germline/population estimate; required magnitude ~0.013–0.014 at baseline; 0.5 is physical bound. |
 | lambda (shared sign flips) | 2.224e-9 at g=.05 half-root | 0–cap | Exploratory: no direct measurement; mapped through dimensionless `lambda/(U g p*)`. |
 
-**Robustness screen across 90 `(delta, mu, U)` combinations.** The high-census
-reduced model gives `p*` in **0.993084–0.999558**.  Static high-census
-`T<=0.01643` holds for 27/90 combinations at g=.014 (30.0%), 80/90 at g=.05
-(88.9%), and 89/90 at g=.178 (98.9%).  The static cap threshold ranges from
-`g=0.00785` to `g=0.2081` (median 0.0196).  Finite switching roots exist for
-80/90 combinations at g=.05 (`lambda_max` 1.94e-10–6.33e-9; dimensionless
-`rho=lambda_max/(U g p*)` 5.56e-4–1.45e-2) and 89/90 at g=.178
-(`lambda_max` 1.37e-9–2.61e-8; rho 1.11e-3–1.68e-2).  Hence the plateau
-candidate is robust to the broad biological ranges at g=.178, moderately
-robust at g=.05, and strongly parameter-sensitive at g=.014; the broadest
-ranges do not support every baseline scenario.  Baseline high-census
-elasticities (table `stage1_parameter_elasticities.tsv`) are modest for
-delta (e.g. −0.14 to −0.67 static; −0.19 to −0.21 switching) and larger in
-magnitude for mu (+0.32 to +1.00), U (−0.96 to −1.00), g (−0.33 to −0.85) and
-lambda (+0.45 to +0.64), showing which parameters dominate uncertainty.
+**High-census level screen across 90 `(delta, mu, U)` combinations.** This
+is a reduced large-census necessary-condition screen, not a finite-interval
+plateau robustness calculation: it cannot establish `T<=0.01643` and
+`|beta|<=0.1` across Nc=1e8–1e13 for each grid point without full
+finite-population solves.  The screen gives `p*` in **0.993084–0.999558**.
+Static high-census `T<=0.01643` holds for 27/90 combinations at g=.014
+(30.0%), 80/90 at g=.05 (88.9%), and 89/90 at g=.178 (98.9%).  The static cap
+threshold ranges from `g=0.00785` to `g=0.2081` (median 0.0196).  Finite
+switching roots exist for 80/90 combinations at g=.05 (`lambda_max`
+1.94e-10–6.33e-9; dimensionless `rho=lambda_max/(U g p*)`
+5.56e-4–1.45e-2) and 89/90 at g=.178 (`lambda_max` 1.37e-9–2.61e-8; rho
+1.11e-3–1.68e-2).  These fractions show strong parameter sensitivity in the
+level screen alone; they do not certify finite-interval containment for any
+grid point.  Baseline high-census elasticities (table
+`stage1_parameter_elasticities.tsv`) are modest for delta (e.g. −0.14 to
+−0.67 static; −0.19 to −0.21 switching) and larger in magnitude for mu
+(+0.32 to +1.00), U (−0.96 to −1.00), g (−0.33 to −0.85) and lambda (+0.45
+to +0.64), showing which parameters dominate uncertainty.
 
 ### Copying preference versus asymmetric mutation (matched alternatives)
 
@@ -128,9 +132,12 @@ lambda (+0.45 to +0.64), showing which parameters dominate uncertainty.
   low within-class ceiling.
 * At observed GC mid 0.4215, mutation-only asymmetry gives `eta=-0.157` and
   high-census total **0.743838 > cap**.
-* Holding p=0.4215 while retaining calibrated copying `delta=.178`,
-  `U=7.87e-6`, `mu=4.609e-9` requires `eta=-222.51`, outside the physically
-  admissible `eta in [-1,1]` (would need negative S→W mutation rate).
+* Holding p=0.4215 while retaining the baseline calibrated copying
+  `delta=.178`, `U=7.87e-6`, `mu=4.609e-9` requires `eta=-222.51`, outside
+  the physically admissible `eta in [-1,1]` (would require a negative W→S
+  mutation rate).  Across the full 90-combination grid the required `eta`
+  ranges from **−551.06 to −35.17**, and all 90 values are inadmissible; this
+  is computed per grid model rather than using the baseline model.
 * Event-wise reverse-complement orientation averaging cancels persistent
   within-S preference and returns to W/S-only high-census diversity
   **0.501094 > cap**; persistent opposite-sign/site-specific preferences
@@ -149,7 +156,8 @@ are independently validated in `validation.py` and `stage1_validation.json`.
   **0.386–0.457** (`docs/molecular-origins-dialectic-charter.md`).  Every
   combination is above the observed range; a positive S-over-W bias with
   symmetric mutation cannot yield `p<0.5`, and holding observed GC requires
-  the inadmissible `eta=-222.5` above.  The bare genome-wide equilibrium model
+  an inadmissible `eta<-1` (range −551.06 to −35.17 across the grid; baseline
+  −222.51).  The bare genome-wide equilibrium model
   therefore fails this joint composition sanity check: the mechanism must be
   focal/spatially restricted, transient, or opposed by W-biased
   mutation/conversion (or the class coordinate must not be interpreted as
@@ -161,39 +169,62 @@ are independently validated in `validation.py` and `stage1_validation.json`.
   frequencies give 0.501105 and 0.501094 (both excluded).  The low plateau
   therefore requires persistent same-sign site/orientation preference; naive
   orientation averaging destroys it.
-* **Aggregate VGP context (not a fit).** The primary VGP window table (463
-  species) has `pi_total` median 0.011989 (range 4.1e-5–0.050116), with
-  71.27% of windows ≤0.01643; the 514-row sensitivity dataset has median
-  0.0122005 and 69.26% ≤cap.  These windows are heterogeneous in masks,
-  demography and pair construction and are used only as context for the cap,
-  not as validation of the model.  Source paths and SHA-256 hashes are in
+* **Benchmark-compatible aggregate context (not a fit).** The core-masked
+  species summaries in `results/vgp500/v1/swdef_audit/figure_data_species.tsv`
+  give **192/192 screened census-bearing species below 0.01643** (median
+  `pi_total=0.003202`, range 1.82e-5–0.0164267), including **33/33 in the
+  target census range 1e8–1e13** (median 0.006114, range 0.000192–0.014966).
+  These are species summaries, not windows, and are mask-compatible with the
+  four-base benchmark.  Earlier indel-inclusive `analysis_dataset_*` summaries
+  are not used for this comparison because they include indels and have a
+  different unit.  Values, filter definitions and SHA-256 provenance are in
   `stage1_aggregate_observations.tsv`.
 
 ## Testable predictions and analysis plan
 
-Five decisive tests are recorded in `stage1_testable_predictions.tsv`:
-P1 orientation persistence (event-wise cancellation destroys the plateau);
-P2 copying versus mutation asymmetry (mutation-only cannot produce the low
-ceiling and matching p* requires near-unidirectional mutation); P3 joint GC
-composition constraint (bare genome-wide equilibrium predicts GC≈0.99 vs
-observed 0.386–0.457); P4 within-class magnitude/persistence threshold
-(`g` required ~0.0078–0.208 across the grid, switching below finite caps);
-P5 GC-conserving component test (W/S heterozygosity alone is ~0.0022 and cannot
-explain total plateau).  The planned next steps prioritize direct
-persistent within-class transmission measurements, matched mutation-vs-copying
-comparisons, strand/orientation-specific assays, and joint GC/diversity
-predictions rather than further precision on the sign of vanishing
-finite-population corrections.
+Five decisive tests are recorded in `stage1_testable_predictions.tsv`, each
+with an operational estimand, sampling/matching rule, uncertainty procedure
+and pre-specified decision threshold:
+P1 orientation persistence requires site-level within-class transmission
+excess in both reverse-complement orientations (>=10 sites, >=30 informative
+events/site; hierarchical beta-binomial 95% CIs; reject if upper bound
+|b|<0.0131 in both orientations or opposite signs with orientation-averaged
+|b|<0.005; compatibility only if lower 95% bound exceeds 0.0131 and sign
+persists).  P2 copying versus mutation asymmetry contrasts matched
+mutation-spectrum and transmission estimates (species/clade block bootstrap
+and phylogenetic GLS; reject mutation-only if no eta in [-1,1] jointly gives
+T<=cap, |beta|<=0.1 and observed GC at 95% confidence; copying signal requires
+a conditional copying-opportunity association with pi_co whose 95% CI excludes
+0 and magnitude reaches g>=0.0131).  P3 joint GC composition requires
+predictive intervals for genome-wide GC, total diversity and pi_co across
+clade/recombination strata; reject the bare genome-wide equilibrium model when
+the 95% predictive interval excludes observed GC (all 90 grid combinations do;
+required eta -551.06 to -35.17).  P4 within-class threshold requires
+longitudinal/resegregation estimates of persistent |g| and sign-flip lambda
+(>=3 generations, >=20 informative events/site-generation; hierarchical
+Markov/beta-binomial 95% intervals; reject below 0.00785-0.0131 or above
+lambda_max 1.94e-10-2.61e-8 depending on g/parameters).  P5 GC-conserving
+component test contrasts conditional pi_co and its census elasticity against
+the genealogy-conditioned neutral null in the 192 screened species plus held-out
+clades (species/clade bootstrap and PGLS; support only if 95% CI of the
+conditional deficit excludes 0 and absolute reduction >=0.01; reject copying
+attribution if the matched linked-selection/demographic null explains it).
+These rules are proposed and not yet applied; they prioritize direct
+persistent transmission assays, matched copying-vs-mutation contrasts and
+joint GC/diversity predictions rather than further precision on the sign of
+vanishing finite-population corrections.
 
 ## Validation, formalization and limitations
 
 `validation.py` and `checks.py` assert: generalized vs Stage 6 baseline max
 difference `7.63e-12`; equilibrium residual `<1.9e-18`; independent linear vs
 cubic classification agreement; all five supported critical scales verified
-just below/above threshold; zero-coupling status invariance; all 90 parameter
-combinations and matched alternatives; orientation and aggregate hashes;
-prediction completeness.  `stage1_metrics.json` records the principal
-numeric summary.
+just below/above threshold; coupling statuses unchanged 0–100× and five
+changes at 1000×; all 90 parameter combinations and matched alternatives
+(including per-grid eta formula and range); benchmark-compatible aggregate
+counts 192/192 and 33/33 with source hash; orientation checks; and prediction
+completeness/operational-plan columns.  `stage1_metrics.json` records the
+principal numeric summary.
 
 The Lean file `lean/src/LewontinParadox/BiologicalPlateauStage1.lean` formalizes
 the two-sided criterion implication from the old one-sided criterion,
@@ -203,12 +234,15 @@ lower bound `T=1/2+p(1-p)≥1/2 > cap`, and monotonicity of the support
 constraint under coupling-envelope scaling.  Build evidence and any fresh
 non-cached blocker are recorded in `lean_build_evidence.json`.
 
-Limitations: the robustness grid uses high-census reduced stationary limits as
-a necessary-condition screen, not full finite-population simulations for every
-parameter combination; the conditional-slice coupling envelope is transferred
-from Stage 7 validation points; the bare model's GC composition conflicts with
-observed vertebrate GC; direct persistent within-class bias remains
-unmeasured; and no manuscript/supplement/release files are changed here.
+Limitations: the robustness grid uses high-census reduced stationary limits
+as a necessary-condition level screen, and therefore cannot establish
+finite-interval plateau robustness across the grid; the conditional-slice
+coupling envelope is transferred from Stage 7 validation points and is an
+explicit assumption (zero coupling only diagnoses the zero-approximation
+case); the bare model's GC composition conflicts with observed vertebrate
+GC; direct persistent within-class bias remains unmeasured; the empirical
+decision rules are proposed, not executed; and no
+manuscript/supplement/release files are changed here.
 
 ## Reproducibility
 

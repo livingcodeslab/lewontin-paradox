@@ -91,6 +91,13 @@ def main():
     comp = pd.read_csv(os.path.join(OUT, "stage1_composition_check.tsv"), sep="\t")
     assert (comp.pstar_gc_prediction > comp.observed_gc_high).all()
     assert np.all(~comp.required_eta_admissible)
+    for r in comp.itertuples():
+        p_mid = 0.5 * (r.observed_gc_low + r.observed_gc_high)
+        expected = 2*p_mid - 1 - (3.0*r.U*r.delta/r.mu)*p_mid*(1-p_mid)
+        assert abs(r.required_eta_to_hold_observed_mid - expected) < 1e-9, (r.delta,r.mu,r.U)
+        assert r.required_eta_to_hold_observed_mid < -1.0
+    assert comp.required_eta_to_hold_observed_mid.min() > -560
+    assert comp.required_eta_to_hold_observed_mid.max() < -30
     alt = pd.read_csv(os.path.join(OUT, "stage1_matched_alternatives.tsv"), sep="\t")
     alt_by = alt.set_index("alternative")
     assert bool(alt_by.loc["copying_only_baseline_pstar", "T_le_cap"]) is True
@@ -116,16 +123,39 @@ def main():
     agg = pd.read_csv(os.path.join(OUT, "stage1_aggregate_observations.tsv"), sep="\t")
     for r in agg.itertuples():
         d = pd.read_csv(os.path.join(REPO, r.source_path), sep="\t")
-        v = pd.to_numeric(d["pi_total"], errors="coerce").dropna()
-        assert r.n_rows == len(d) and r.n_pi_total == len(v)
+        scr = d[(d["has_census"] == True) & (d["flag"] == 0)].copy()  # noqa: E712
+        if r.dataset == "screened_census_species":
+            sub = scr
+        elif r.dataset == "screened_target_census_range":
+            sub = scr[(scr["nc"] >= 1e8) & (scr["nc"] <= 1e13)].copy()
+        else:
+            raise AssertionError(r.dataset)
+        v = pd.to_numeric(sub["pi_total"], errors="coerce").dropna()
+        assert r.n_rows == len(sub) and r.n_pi_total == len(v)
         assert abs(r.pi_total_median - float(v.median())) < 1e-10
         assert abs(r.fraction_le_cap - float((v <= TARGET).mean())) < 1e-10
+        assert r.target_range_n == 33
+        assert abs(r.target_range_fraction_le_cap - 1.0) < 1e-12
         assert hashlib.sha256(open(os.path.join(REPO, r.source_path), "rb").read()).hexdigest() == r.source_sha256
+    assert int(agg[agg.dataset == "screened_census_species"].n_pi_total.iloc[0]) == 192
+    assert float(agg[agg.dataset == "screened_census_species"].fraction_le_cap.iloc[0]) == 1.0
 
     # 6. Prediction table presence and biological caveat strings.
     pred = pd.read_csv(os.path.join(OUT, "stage1_testable_predictions.tsv"), sep="\t")
-    assert len(pred) == 5 and {"prediction", "discriminating_observation", "falsification_condition"}.issubset(pred.columns)
+    required_pred_cols = {"prediction", "discriminating_observation", "falsification_condition",
+                          "operational_estimand", "sampling_matching_rule",
+                          "uncertainty_procedure", "decision_threshold"}
+    assert len(pred) == 5 and required_pred_cols.issubset(pred.columns)
+    for c in required_pred_cols:
+        assert pred[c].astype(str).str.len().min() > 20, c
     assert "not" in pred.loc[pred.id == "P1_orientation_persistence", "current_evidence_status"].iloc[0].lower()
+    p3 = pred.loc[pred.id == "P3_gc_composition_joint_constraint"].iloc[0]
+    assert ("W->S" in p3.prediction or "W→S" in p3.prediction) and "negative S->W" not in p3.prediction
+    # coupling summary consistency
+    bm = json.load(open(os.path.join(OUT, "stage1_baseline_metrics.json")))
+    assert bm["statuses_unchanged_at_scale_100"] is True
+    assert bm["n_status_changes_at_scale_1000"] == 5
+    assert "not proof of independence" in bm["coupling_assumption"]
 
     out = dict(
         all_validations_passed=True,
@@ -139,6 +169,10 @@ def main():
         matched_alternative_checks=True,
         orientation_checks=True,
         aggregate_source_hashes_verified=True,
+        benchmark_screened_below_cap=192,
+        benchmark_target_range_below_cap_count=33,
+        eta_grid_min=float(comp.required_eta_to_hold_observed_mid.min()),
+        eta_grid_max=float(comp.required_eta_to_hold_observed_mid.max()),
         prediction_count=int(len(pred)),
     )
     json.dump(out, open(os.path.join(OUT, "stage1_validation.json"), "w"), indent=2)

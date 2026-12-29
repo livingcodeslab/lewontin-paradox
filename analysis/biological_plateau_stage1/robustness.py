@@ -169,7 +169,7 @@ def main():
     alt.append(dict(alternative="copying_plus_opposing_mutation_observed_gc", parameterization="delta=.178, U=7.87e-6, mu=4.609e-9, class mutation eta required to hold p=0.4215",
                     p_eq=p_obs_mid, mutation_eta=eta_obs,
                     high_census_T=float('nan'), T_le_cap=False, admissible=bool(-1<=eta_obs<=1),
-                    distinction="required eta < -1 means negative S->W mutation rate needed; symmetric-JC admissible mutation bias cannot offset calibrated copying bias at moderate observed GC"))
+                    distinction="required eta < -1 means a negative W->S mutation rate is needed; symmetric-JC admissible mutation bias cannot offset calibrated copying bias at moderate observed GC"))
     alt.append(dict(alternative="eventwise_orientation_averaged", parameterization="reverse-complement averaging cancels persistent within-S g; W/S copying only delta=.178",
                     p_eq=pstar, mutation_eta=0.0,
                     high_census_T=base_m.fast_total(), T_le_cap=bool(base_m.fast_total()<=TARGET), admissible=True,
@@ -193,8 +193,8 @@ def main():
                                  observed_gc_high=OBSERVED_GC_RANGE[1],
                                  above_observed_high=bool(p>OBSERVED_GC_RANGE[1]),
                                  excess_over_observed_high=p-OBSERVED_GC_RANGE[1],
-                                 required_eta_to_hold_observed_mid=base_m.mutation_asymmetry_eta_for_p(p_obs_mid),
-                                 required_eta_admissible=bool(-1<=base_m.mutation_asymmetry_eta_for_p(p_obs_mid)<=1)))
+                                 required_eta_to_hold_observed_mid=m.mutation_asymmetry_eta_for_p(p_obs_mid),
+                                 required_eta_admissible=bool(-1<=m.mutation_asymmetry_eta_for_p(p_obs_mid)<=1)))
     pd.DataFrame(comp).to_csv(os.path.join(OUT, "stage1_composition_check.tsv"),
                               sep="\t", index=False, float_format="%.12g")
 
@@ -213,8 +213,11 @@ def main():
         "lambda_max_g0.178_finite": bool(np.isfinite(grid["lambda_max_g0.178"]).any()),
         "eta_match_baseline": eta_match,
         "high_M_T_mutation_only_baseline": T_mut_match,
-        "eta_required_observed_gc_mid": eta_obs,
-        "admissible_eta_observed": bool(-1<=eta_obs<=1),
+        "eta_required_observed_gc_mid_baseline": eta_obs,
+        "eta_required_observed_gc_mid_grid_min": float(min(m.mutation_asymmetry_eta_for_p(p_obs_mid) for m in [GeneralModel(mu,U,delta) for delta in deltas for mu in mus for U in Us])),
+        "eta_required_observed_gc_mid_grid_max": float(max(m.mutation_asymmetry_eta_for_p(p_obs_mid) for m in [GeneralModel(mu,U,delta) for delta in deltas for mu in mus for U in Us])),
+        "admissible_eta_observed_grid": bool(all(-1<=r.required_eta_to_hold_observed_mid<=1 for r in pd.DataFrame(comp).itertuples())),
+        "admissible_eta_observed_baseline": bool(-1<=eta_obs<=1),
         "baseline_roots": {"lambda_max_g0.05": lam05_root,
                             "lambda_max_g0.178": lam178_root},
     }
@@ -225,6 +228,15 @@ def main():
     assert grid.pstar.min() > 0.98
     assert eta_obs < -1.0
     assert T_mut_match > TARGET
+    # verify per-grid eta formula and that all are inadmissible
+    compdf = pd.DataFrame(comp)
+    for r in compdf.itertuples():
+        eta = r.required_eta_to_hold_observed_mid
+        expected = 2*p_obs_mid - 1 - (3.0*r.U*r.delta/r.mu)*p_obs_mid*(1-p_obs_mid)
+        assert abs(eta - expected) < 1e-9
+        assert eta < -1.0 and not bool(r.required_eta_admissible)
+    assert compdf.required_eta_to_hold_observed_mid.min() > -600
+    assert compdf.required_eta_to_hold_observed_mid.max() < -30
 
 
 if __name__ == "__main__":
