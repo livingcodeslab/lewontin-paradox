@@ -1,0 +1,61 @@
+{
+  "stage": 6,
+  "run": "d-20261227T124609-d028f4ff",
+  "base_commit": "7d29bab",
+  "status": "stage6_temporal_switching_uncertainty_bounded_after_audit_revision",
+  "model": {
+    "state": "four nucleotide frequencies x=(A,T,G,C), joint with shared sign sigma in {+1,-1}",
+    "copying": "q(a,r)=1/2+b_ar antisymmetric; b[S,W]=+0.178; b_AT=0; b_GC=g*sigma; |b|<=1/2",
+    "switching": "continuous-time symmetric two-state sign Markov process rate lambda per generation; C++ per-generation flip p=1-exp(-lambda); rescaled lambda_sim=c*lambda, c=M_actual/M_sim",
+    "constants": {
+      "U": 7.87e-06,
+      "MU": 4.608702686559481e-09,
+      "DELTA": 0.178,
+      "Ne_over_Nc": 0.1,
+      "M_over_Nc": 0.2,
+      "target_level": 0.01643,
+      "target_beta": 0.1
+    },
+    "generator": "LQ=2mu/3-(1/M+8mu/3)Q+4U[g sigma q_S(x_C-x_G)+2delta((1-p)q_S-p q_W)]; switching term cancels on sign-independent Q",
+    "large_census": "p->p*=0.9989045660948791; reduced within-S telegraph ODE dv/dt=2Ug sigma p* v(1-v)+(mu/(3p*))(1-2v); exact two-state flux-balance quadrature",
+    "limits": "lambda->0 static single_S; lambda->infinity W/S-only .5010942339 with O(1/lambda) corrections; eventwise average exactly W/S-only; permanent opposite-sign site mixture = static Q(g)"
+  },
+  "scenarios": {
+    "static_reused_stage5": "neutral, ws_only, permanent_g014 (gamma_0140), permanent_g050 (gamma_0500), permanent_g178 (single_S) from Stage5 R256 audited tables",
+    "direct_stage6": "g=.05 and .178 at lambda=0.5,1,2 lambda_max (R128); g=.014 at 10 lambda_max (R128, >=20 flips); exact WF switch mode",
+    "perturb_first_order": "g=.014 at .5,1,2 lambda_max using transient flip from -g stationary to +g (R128) + Stage5 static R256 bootstrap; explicit systematic caveat",
+    "excluded_control": "independent per-generation redraw not used as fast limit due rescaled discrete-time noise non-invariance; eventwise cancellation control is W/S-only exact"
+  },
+  "validation": {
+    "exact_chain": "M=4 joint 70-state chain matches C++ for 3 (g,lambda) cases max|z|=1.6875",
+    "static_recovery": "R512 spot checks vs Stage5 max|z|=1.6066",
+    "symbolic_LQ_residual": "0",
+    "perturbation": "transient first-order at g=.014 10 lambda_max vs direct max rel diff .04984 at Nc=5.62e7, .00597 at Nc=1e13; exact reduced linearity <=2.67e-4 at 2 lambda_max",
+    "range_procedure": "known Stage5 reduced gamma=.014 curve, 400 noise injections: T simultaneous coverage .9525, beta .93, inner false positives 0, outer containment .98, derivative grid-vs-continuous max .0107, true span 5.25 dex",
+    "streams": "311 Stage6 jobs, 311 unique seeds across direct/transient/spot scans, checked disjoint",
+    "checks": "stage6_validation.json all_checks_passed=true"
+  },
+  "outputs": [
+    "stage6_predictions.tsv",
+    "stage6_qualifying_ranges.tsv",
+    "stage6_persistence_boundaries.tsv",
+    "stage6_large_census_curve.tsv",
+    "stage6_cancellation_controls.tsv",
+    "stage6_range_validation.tsv",
+    "stage6_perturbation_validation.tsv",
+    "stage6_static_recovery.tsv",
+    "stage6_exact_chain_validation.tsv",
+    "stage6_evidence_assessment.tsv",
+    "stage6_stream_manifest.tsv",
+    "stage6_metrics.json",
+    "stage6_validation.json",
+    "figures/fig_stage6_predictions.*",
+    "figures/fig_stage6_persistence.*",
+    "figures/fig_stage6_ranges.*"
+  ],
+  "claims": {
+    "supported": "within-model algebraic separation and noncommutation of sign average; slow/fast limits; exact limiting lambda_max region [0,lambda_max] with monotonicity over scan; static Stage5 recovery; exact small chains",
+    "unresolved": "no fixed positive lambda supports simultaneous level+elasticity over Nc=1e8-1e13 at central or simultaneous-inner bands; some outer overlap possible; high-census endpoint unresolved under conservative bands",
+    "unsupported": "biological plausibility of required within-class magnitude and 4.9e7-1.7e10 generation residence; temporal switching is exploratory; benchmark-only separate from conditional anchor"
+  }
+}

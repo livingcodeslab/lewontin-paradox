@@ -1,0 +1,20 @@
+{
+  "local_build": {
+    "command": "cd lean && lake build",
+    "exit_code": 0,
+    "jobs_completed": 2126,
+    "log": "analysis/molecular_origins_stage6/lean_build_stage6.log",
+    "log_sha256": "bd66142cb096bad4a8433c096cc83b753464b522b0af89de20aa98732a7c930d",
+    "lean_source_sha256": "0c6b8cbd2a336ba2bba1bde33e41f30f2b0e7d722e07f9376c4e7b431843448b",
+    "note": "cached Mathlib oleans; Stage6Switching builds: class drift independent of sign, G/C-sign symmetry, switching annihilation/sign-average identities, event-wise map average, LQ sign-average separation, correlation witness; no sorry/admit"
+  },
+  "fresh_non_cached_attempt": {
+    "command": "rm -rf /tmp/lean_stage6_fresh && mkdir -p /tmp/lean_stage6_fresh && tar --exclude=.lake -cf - -C lean . | tar -xf - -C /tmp/lean_stage6_fresh && cd /tmp/lean_stage6_fresh && timeout 240 lake build",
+    "exit_code": 124,
+    "target_reached": "1899/2134",
+    "blocker": "fresh checkout has no prebuilt Mathlib oleans; Lake compiled Mathlib from source and reached target before 240 s timeout (not a theorem failure)",
+    "log": "analysis/molecular_origins_stage6/lean_fresh_build_attempt.log",
+    "log_sha256": "a78758d82e67a80c9ef927d8aac40e434ce990e03e46063e355c61b1cd190bb1"
+  },
+  "scope": "Stage 6 algebraic switching identities and finite probability witness; continuum Markov generator homogenization and biological persistence not formalized; no sufficiency/plausibility claim."
+}

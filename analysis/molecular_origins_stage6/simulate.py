@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Stage 6 GSL rescaled WF driver: direct switching, redraw controls, transient flip."""
+from __future__ import annotations
+import argparse, math, os, subprocess, time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+import numpy as np, pandas as pd
+import model as m
+
+OUT = Path(__file__).resolve().parent
+SRC = OUT / "wf_mc6.cpp"; BIN = OUT / "wf_mc6_bin"
+COLS = ["mean_total","mean_H","mean_Q","mean_QW","mean_QS","mean_p",
+        "se_total","se_H","se_Q","se_QW","se_QS","se_p"]
+G_LIST = [0.014, 0.05, 0.178]
+
+
+def splitmix64(x):
+    x = (int(x) + 0x9e3779b97f4a7c15) & 0xFFFFFFFFFFFFFFFF
+    x = ((x ^ (x >> 30)) * 0xbf58476d1ce4e5b9) & 0xFFFFFFFFFFFFFFFF
+    x = ((x ^ (x >> 27)) * 0x94d049bb133111eb) & 0xFFFFFFFFFFFFFFFF
+    return (x ^ (x >> 31)) & 0xFFFFFFFFFFFFFFFF
+
+
+def ensure_bin():
+    if not BIN.exists() or BIN.stat().st_mtime < SRC.stat().st_mtime:
+        subprocess.run(["g++","-O3","-fopenmp","-o",str(BIN),str(SRC),
+                        "-lgsl","-lgslcblas"],check=True)
+    return BIN
+
+
+def params_for(Nc, g, lam=0.0, mode="switch"):
+    """Scaled parameters; all generator rates (including lambda) scale with c=M_actual/M_sim."""
+    Nc=float(Nc); g=float(g); M_actual=0.2*Nc
+    bmax=max(m.DELTA, abs(g))
+    M_sim=max(1000, int(math.ceil(M_actual*2.0*m.U*bmax/0.03)))
+    mu_sim=M_actual*m.MU/M_sim
+    u_sim=M_actual*m.U/M_sim
+    c=M_actual/M_sim
+    Tgen=max(300000.0, 5000.0/(M_actual*m.MU), 30.0/mu_sim)
+    lam_sim=float(lam)*c
+    if mode=="switch" and lam_sim>0:
+        # require >=20 sign flips per trajectory for stationarity of the slow telegraph
+        Tgen=max(Tgen, 20.0/lam_sim)
+    return dict(Nc=Nc,g=g,lam=float(lam),lam_sim=lam_sim,mode=mode,
+                M_actual=M_actual,M_sim=M_sim,c=c,mu_sim=mu_sim,u_sim=u_sim,Tgen=Tgen)
+
+
+def run_job_normal(args):
+    binp,Nc,name,g,lam,mode,R,seed,threads,params_override=args
+    p=params_override if params_override is not None else params_for(Nc,g,lam,mode)
+    env=os.environ.copy(); env["OMP_NUM_THREADS"]=str(int(threads))
+    cmd=[str(binp),str(p["M_sim"]),repr(p["mu_sim"]),repr(p["u_sim"]),repr(m.DELTA),
+         repr(p["g"]),repr(p["lam_sim"]),str(R),repr(p["Tgen"]),str(seed),"0.2","1",mode]
+    out=subprocess.check_output(cmd,env=env,text=True).strip().splitlines()
+    vals=[float(x) for x in out[0].split()]
+    assert len(vals)==len(COLS)+1,(len(vals),out[0])
+    assert int(round(vals[-1]))==R
+    row=dict(scenario=name,**p,replicates=R,seed=seed)
+    row.update(dict(zip(COLS,vals[:-1])))
+    raw=[]
+    for line in out[1:]:
+        toks=line.split()
+        if not toks or toks[0]!="RAW": continue
+        raw.append(dict(scenario=name,Nc=p["Nc"],replicate=int(toks[1]),
+                        mean_total=float(toks[2]),mean_H=float(toks[3]),
+                        mean_Q=float(toks[4]),mean_QW=float(toks[5]),
+                        mean_QS=float(toks[6]),mean_p=float(toks[7])))
+    assert len(raw)==R,(name,Nc,len(raw),R)
+    return row,raw
+
+
+def run_job_transient(args):
+    binp,Nc,name,g,R,seed,threads=args
+    p=params_for(Nc,g,0.0,"switch")
+    # transient duration: enough relaxation of copying-mutation dynamics; monomorphic shortcut handles long low-Nc waits
+    relax=max(p["u_sim"]*g + p["mu_sim"], 1e-12)
+    Ttrans=min(p["Tgen"], max(200000.0, 50.0/relax))
+    Tburn=p["Tgen"]
+    env=os.environ.copy(); env["OMP_NUM_THREADS"]=str(int(threads))
+    cmd=[str(binp),"transient",str(p["M_sim"]),repr(p["mu_sim"]),repr(p["u_sim"]),
+         repr(m.DELTA),repr(g),str(R),repr(Tburn),repr(Ttrans),str(seed)]
+    out=subprocess.check_output(cmd,env=env,text=True).strip().splitlines()
+    vals=[float(x) for x in out[0].split()]
+    assert len(vals)==7,(len(vals),out[0])
+    mI,seI,mL,mQ,seQ,Rout,Tout=vals
+    assert int(round(Rout))==R
+    row=dict(scenario=name,**p,Tburn=Tburn,Ttrans=Ttrans,replicates=R,seed=seed,
+             mean_intQ=mI,se_intQ=seI,mean_intQ_late=mL,mean_Q_end=mQ,se_Q_end=seQ)
+    raw=[]; bins=[]
+    for line in out[1:]:
+        toks=line.split()
+        if not toks: continue
+        if toks[0]=="RAW":
+            raw.append(dict(scenario=name,Nc=p["Nc"],replicate=int(toks[1]),
+                            intQ=float(toks[2]),intQ_late=float(toks[3]),Q_end=float(toks[4])))
+        elif toks[0]=="BIN":
+            bins.append(dict(scenario=name,Nc=p["Nc"],bin=int(toks[1]),t_start=float(toks[2]),mean_Q=float(toks[3])))
+    assert len(raw)==R,(name,Nc,len(raw),R)
+    return row,raw,bins
+
+
+def run_batch(jobs,out_prefix,transient=False,workers=48,threads=3):
+    binp=ensure_bin(); rows=[]; raw=[]; bins=[]
+    t0=time.time()
+    with ThreadPoolExecutor(max_workers=int(workers)) as ex:
+        futs=[ex.submit(run_job_transient if transient else run_job_normal,j) for j in jobs]
+        for f in as_completed(futs):
+            if transient:
+                r,rw,b=f.result(); rows.append(r); raw.extend(rw); bins.extend(b)
+            else:
+                r,rw=f.result(); rows.append(r); raw.extend(rw)
+    df=pd.DataFrame(rows).sort_values(["scenario","Nc"])
+    rdf=pd.DataFrame(raw).sort_values(["scenario","Nc","replicate"])
+    df.to_csv(OUT/(out_prefix+"_predictions.tsv"),sep="\t",index=False,float_format="%.12g")
+    rdf.to_csv(OUT/(out_prefix+"_replicates.tsv"),sep="\t",index=False,float_format="%.12g")
+    if transient:
+        bdf=pd.DataFrame(bins).sort_values(["scenario","Nc","bin"])
+        bdf.to_csv(OUT/(out_prefix+"_bins.tsv"),sep="\t",index=False,float_format="%.12g")
+    print("wrote",out_prefix,"jobs",len(jobs),"rows",len(df),"raw",len(rdf),"seconds",round(time.time()-t0,1))
+    return df,rdf
+
+
+def switching_scenarios():
+    sc=[]
+    for g in [0.05,0.178]:
+        lm=m.lambda_max(g)
+        for fac,tag in [(0.5,"lam05"),(1.0,"lam1"),(2.0,"lam2")]:
+            sc.append((f"sw_g{g:g}_{tag}".replace('.',''),  g, fac*lm, "switch", 128))
+    lm=m.lambda_max(0.014)
+    sc.append(("sw_g0014_lam10",0.014,10.0*lm,"switch",128))
+    return sc
+
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--replicates",type=int,default=None)
+    ap.add_argument("--workers",type=int,default=48)
+    ap.add_argument("--threads",type=int,default=3)
+    ap.add_argument("--n-grid",type=int,default=37)
+    ap.add_argument("--part",default="all")
+    args=ap.parse_args()
+    Ncs=[float(x) for x in np.logspace(4,13,args.n_grid)]
+    binp=ensure_bin()
+    if args.part in ("all","direct"):
+        jobs=[]; idx=0
+        for name,g,lam,mode,R0 in switching_scenarios():
+            R=args.replicates or R0
+            for i,Nc in enumerate(Ncs):
+                idx+=1
+                seed=splitmix64(810000 + 1000003*(idx) + 97)
+                jobs.append((binp,Nc,name,g,lam,mode,R,seed,args.threads,None))
+        run_batch(jobs,"stage6_direct",workers=args.workers,threads=args.threads)
+    if args.part in ("all","redraw"):
+        jobs=[]; idx=0
+        for gi,g in enumerate(G_LIST):
+            for i,Nc in enumerate(Ncs):
+                idx+=1
+                seed=splitmix64(920000 + 1000003*idx + 131)
+                jobs.append((binp,Nc,f"redraw_g{g:g}".replace('.',''),g,0.0,"redraw",
+                             args.replicates or 64,seed,args.threads,None))
+        run_batch(jobs,"stage6_redraw",workers=args.workers,threads=args.threads)
+    if args.part in ("all","transient"):
+        jobs=[]; idx=0
+        for i,Nc in enumerate(Ncs):
+            idx+=1
+            seed=splitmix64(730000 + 1000003*idx + 211)
+            jobs.append((binp,Nc,"transient_g014",0.014,args.replicates or 128,seed,args.threads))
+        run_batch(jobs,"stage6_transient_g014",transient=True,workers=args.workers,threads=args.threads)
+    if args.part in ("all","spots"):
+        # spot static validation against Stage5 R256 at selected Nc
+        Ns=[1e4,1e6,1e8,1e10,1e13]; jobs=[]
+        for gi,g in enumerate(G_LIST):
+            for i,Nc in enumerate(Ns):
+                for mode in ("static",):
+                    seed=splitmix64(640000 + 1000003*(gi*100+i+1))
+                    jobs.append((binp,float(Nc),f"static_spot_g{g:g}".replace('.',''),g,0.0,mode,
+                                 512,seed,args.threads,None))
+        run_batch(jobs,"stage6_static_spots",workers=args.workers,threads=args.threads)
+
+if __name__=="__main__":
+    main()

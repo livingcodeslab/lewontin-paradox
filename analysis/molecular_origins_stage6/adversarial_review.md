@@ -1,0 +1,5 @@
+# Stage 6 adversarial review
+
+Independent read-only review (lunaroute/glm-5.3).
+
+- **Round 1** (`adversarial_review_round1_raw.md`, 2026-12-29T00:40:02Z–00:41:03Z): APPROVE. Verified full Stage 6 model/generator/LQ identity and noncommuting sign correlation, slow/fast and large-census limits, lambda_max persistence boundaries/residence/U-lambda and 241-point monotonicity, Nc=1e4-1e13 static/direct/transient comparisons, five-decade simultaneous test, known-curve range calibration (400 injections), disjoint streams (311 unique seeds), exact 70-state small-M joint chains max|z|=1.69, Stage 5 recovery, figures, evidence assessment separating magnitude/residence and benchmark-only vs conditional anchor, and Lean local build/fresh timeout. Accepted the g=.014 .5/1/2 lambda_max first-order transient limitation as honestly scoped after direct 10 lambda_max validation and exact linearity bound; no conclusion depends on the approximation. Non-blocking notes: JSON precision cosmetic; harmless dead check lines; redraw part not in manifest but unused; perturbation max|z| absolute small; clean reproduction pending final commit.
