@@ -1,0 +1,5 @@
+assumption	composition_denominator	diversity_denominator	comparable	consequence
+matched_denominators	same site set as diversity, copying fraction f	same site set, copying fraction f	True	p_agg=f*p_c+(1-f)*p_bg and T_agg=f*T_c+(1-f)*T_bg share the same weights; composition/diversity/slope intersection test applies.
+genome_wide_GC_vs_focal_diversity	whole-genome GC including nonfocal bases	focal/marker sites only	False	f_GC and f_div need not be equal; a single f is not identified without the denominator conversion, so the matched-denominator impossibility result cannot be applied directly to such a pair.
+focal_GC_vs_genome_diversity	focal/marker sites only	whole-genome average	False	same denominator mismatch; report focal and genome-wide estimands separately and match denominators before using the mixture inequalities.
+focal_only_estimand	copying-affected focal sites only	copying-affected focal sites only	True	GC is p_c and diversity is T_c; mixture inequalities do not apply; this is the direct copying-site model branch.

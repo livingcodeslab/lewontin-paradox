@@ -1,0 +1,17 @@
+{
+  "defined_cases": 608,
+  "roots_missing": 11,
+  "missing_scenarios": 22,
+  "status_counts": {
+    "supported": 343,
+    "excluded": 168,
+    "unresolved": 97
+  },
+  "old_one_sided_counts": {
+    "unresolved": 440,
+    "excluded": 168
+  },
+  "all_reference_primary_match": true,
+  "all_reference_old_match": true,
+  "n_rows_stationary": 27360
+}

@@ -1,0 +1,20 @@
+{
+  "local_build": {
+    "command": "cd lean && lake build",
+    "exit_code": 0,
+    "jobs_completed": 2129,
+    "log": "analysis/biological_plateau_stage2/lean_build_stage2.log",
+    "log_sha256": "cd99733ef0842ec58acf70d0d99d7d4663aa0cd04cbb9d815cddced86a9e9295",
+    "lean_source_sha256": "64c5b562d64d96ee08e3ef2d8845be328a0a99eae3e8346488bac4b46fc85ed8",
+    "note": "cached Mathlib oleans; BiologicalPlateauStage2 builds composition-fraction upper/lower bounds, mixture incompatibility theorem, p_bg=0 composition bounds, and aggregate-slope weighted-average inequalities; no sorry/admit"
+  },
+  "fresh_non_cached_attempt": {
+    "command": "rm -rf /tmp/lean_stage2_fresh && mkdir -p /tmp/lean_stage2_fresh && tar --exclude=.lake -cf - -C lean . | tar -xf - -C /tmp/lean_stage2_fresh && cd /tmp/lean_stage2_fresh && timeout 60 lake build",
+    "exit_code": 124,
+    "target_reached": "dependency retrieval/cloning stage; theorem target not reached before timeout",
+    "blocker": "fresh checkout has no prebuilt Mathlib oleans; Lake exhausted the 60 s timeout while cloning dependency repositories, before compiling the Stage 2 Lean module (documented non-cached blocker; local cached build completes)",
+    "log": "analysis/biological_plateau_stage2/lean_fresh_build_attempt.log",
+    "log_sha256": "7ec2dcbe8e8ae5f369e4eb8e7ff0e7056452cc76f0b867cff59c6f69cfcb713b"
+  },
+  "scope": "exact real algebra and interval inequalities for fixed-site mixture weights; finite-population numerical envelopes and empirical denominator audit are not formalized"
+}

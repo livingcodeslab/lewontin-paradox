@@ -1,0 +1,9 @@
+baseline_p_c	p_bg	f_min	f_max	composition_feasible	note
+0.998904566095	0	0.386423301186	0.457501162285	True	composition-permitted; diversity still fails
+0.998904566095	0.1	0.318165031959	0.397150057376	True	composition-permitted; diversity still fails
+0.998904566095	0.2	0.232818797005	0.321690488335	True	composition-permitted; diversity still fails
+0.998904566095	0.3	0.123049704025	0.224637250372	True	composition-permitted; diversity still fails
+0.998904566095	0.386	0	0.115841851942	True	composition-permitted; diversity still fails
+0.998904566095	0.4215	0	0.0614820215921	True	composition-permitted; diversity still fails
+0.998904566095	0.457	0	0	True	composition-permitted; diversity still fails
+0.998904566095	0.5			False	background GC above observed GC_high; no nonnegative copying fraction

@@ -1,0 +1,51 @@
+check	value	reference	error	ok
+root_rows	180	180	0	True
+missing_roots	11	11	0	True
+defined_cases	608	608	0	True
+mixture_rows	608	608	0	True
+stationary_rows	27360	27360	0	True
+sensitivity_rows	4256	4256	0	True
+components_identity	1.3129775044973258e-13	<1e-12	1.3129775044973258e-13	True
+envelope_nonnegative	0.0	>=0	0.0	True
+T_lo_identity_rel	9.817215156849289e-14	<1e-10	9.817215156849289e-14	True
+beta_lo_identity_rel	8.265358090706167e-13	<1e-10	8.265358090706167e-13	True
+root_central_midpoint_rel	5.0001412910539984e-20	<1e-10	5.0001412910539984e-20	True
+root_halfrange_covers	True	all roots	all roots	True
+missing_roots_reason	True	all static_total_ge_target	all	True
+baseline_root_n2048_0.05	4.44822225676e-09	4.448222256738306e-09	4.8769232949080955e-12	True
+baseline_root_n2048_0.178	2.04446225453e-08	2.044462254525585e-08	2.15940810623695e-12	True
+reference_primary_match	True	all 8 match Stage 1	0	True
+reference_old_match	True	all 8 match Stage 1	0	True
+baseline_T_vs_stage7	2.490000046428964e-11	<1e-8	2.490000046428964e-11	True
+reference_sign_below_permanent_g0.014	2	2	0	True
+reference_sign_below_permanent_g0.05	0	0	0	True
+reference_sign_below_permanent_g0.178	0	0	0	True
+reference_sign_below_sw_g0.05_half	33	33	0	True
+reference_sign_below_sw_g0.05_full	35	35	0	True
+reference_sign_below_sw_g0.178_half	33	33	0	True
+reference_sign_below_sw_g0.178_full	35	35	0	True
+reference_sign_below_ws_only	45	45	0	True
+linear_spline_status_agreement	608/608	all	0	True
+pquad_envelope_max	1e-09	<1e-6	1e-09	True
+background_beta_moment_max_error	2.220446049250313e-16	<1e-10	2.220446049250313e-16	True
+p_marginal_mpmath_max_error	5.4643789493269423e-17	<1e-8	5.4643789493269423e-17	True
+spectral_N160_vs_N200_max	2.2293139556595065e-12	<1e-7	2.2293139556595065e-12	True
+spectral_vs_FV_p1_max	1.7946523864463548e-06	<5e-6	1.7946523864463548e-06	True
+interp_T_error	2.7399211895845488e-08	<2e-5	2.7399211895845488e-08	True
+interp_beta_error	7.785515464460782e-06	<5e-5	7.785515464460782e-06	True
+interp_switching_T_error	4.601268636938993e-10	<2e-7	4.601268636938993e-10	True
+interp_switching_beta_error	3.145777430633458e-06	<2e-5	3.145777430633458e-06	True
+mixture_all_ordinary_fail	0	0	0	True
+mixture_all_highcensus_fail	0	0	0	True
+mixture_symmetric_fail	0	0	0	True
+mixture_pbg_samples_fail	0	0	0	True
+mixture_f_comp_formula_error	6.132316876517052e-13	<1e-12	6.132316876517052e-13	True
+mixture_f_gap_all_negative	True	all <0	-0.513045516431	True
+mixture_profile_Tagg_identity	7.799871859504037e-13	<1e-10	7.799871859504037e-13	True
+mixture_aggregate_slope_identity	7.1276734514569284e-12	<1e-8	7.1276734514569284e-12	True
+mixture_f_fixed_across_interval	True	True	0	True
+denominator_assumptions	True/False	True/False	matched/mismatch	True
+denominator_symmetric_pbg_infeasible	True	infeasible	False	True
+denominator_audit_notes_present	True	True	44.0	True
+baseline_coupling_status_crosscheck	0 mismatches / 49	0 mismatches	0	True
+supported_critical_scale_ge_one	True	all >=1	8.09193022381	True

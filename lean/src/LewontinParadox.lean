@@ -40,3 +40,4 @@ import LewontinParadox.Stage5WithinClassBias
 import LewontinParadox.Stage6Switching
 import LewontinParadox.Stage7StationarySensitivity
 import LewontinParadox.BiologicalPlateauStage1
+import LewontinParadox.BiologicalPlateauStage2

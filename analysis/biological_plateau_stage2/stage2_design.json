@@ -1,0 +1,22 @@
+{
+  "stage": 2,
+  "dialectic_run": "d-20261229T121003-2056f532",
+  "parameters": "90-combination Stage 1 grid: delta 0.08-0.28, mu 3.253e-9-1.17e-8, U 7.0e-6-8.75e-6",
+  "target_T": 0.01643,
+  "beta_cap": 0.1,
+  "beta_definition": "d log T / d log Nc",
+  "nc_grid": "45 points: 0.05 dex 1e8..1e9.5 plus 0.25 dex 1e9.75..1e13",
+  "scenarios": "permanent g=0.014/.05/.178; half/full switching at g=.05/.178 where row-specific roots exist; missing roots recorded separately",
+  "roots": "lambda_max(g) from generalized large-census limit; central midpoint of n=128,256,512,2048 extremes; rel halfrange propagates |dT/dloglambda|",
+  "classification": "two-sided T<=0.01643 and |beta|<=0.1 with uncertainty across dense 4001-point spline interval; old one-sided 0<=beta<=0.1 retained separately; correction sign retained separately",
+  "error_budget": {
+    "coupling": "conditional-slice vs full-joint envelope 3e-6 charged to all copying cases; beta slope allowance 1e-6 per decade in T converted to beta 1e-6/(T ln10); sensitivity scaled 0..1000x without treating calibrated; beta error follows Stage 1/7 envelope accounting convention (not a formal worst-case proof)",
+    "interpolation": "switching floors T 2e-7, beta 2e-5; exact-control floors T 2e-5, beta 5e-5",
+    "p_quadrature": "primary p moments n=32/24 with n=16/12 diagnostic; QS p quadrature n=4/4",
+    "truncation": "FV Chebyshev extrapolation Nseg 512..8192 high Nc; fixed N=160 Jacobi spectral at x<=9.5",
+    "root": "n=128..2048 root halfrange times |dT/dloglambda|"
+  },
+  "reference": "eight Stage 1 baseline classifications reproduced from the same generalized finite-population calculations",
+  "mixture": "fixed-site mixture of copying-affected fraction f and mutation-only background; same f and parameters required across census interval",
+  "missing_roots_note": "11 missing roots (10 at g=.05, 1 at g=.178) expanded to 22 explicitly missing switching scenarios; see stage2_missing_roots.tsv and stage2_missing_scenarios.tsv"
+}

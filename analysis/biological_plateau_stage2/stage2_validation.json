@@ -1,0 +1,20 @@
+{
+  "all_validations_passed": true,
+  "n_checks": 50,
+  "max_T_vs_stage7": 2.490000046428964e-11,
+  "max_linear_status_disagreement": 0,
+  "max_pquad_err": 1e-09,
+  "max_background_error": 2.220446049250313e-16,
+  "max_p_marginal_mpmath_error": 5.4643789493269423e-17,
+  "max_spectral_N160_vs_N200": 2.2293139556595065e-12,
+  "max_spectral_vs_FV": 1.7946523864463548e-06,
+  "interpolation_T_error": 2.7399211895845488e-08,
+  "interpolation_beta_error": 7.785515464460782e-06,
+  "interpolation_switching_T_error": 4.601268636938993e-10,
+  "interpolation_switching_beta_error": 3.145777430633458e-06,
+  "baseline_coupling_mismatches": 0,
+  "n_supported": 343,
+  "n_excluded": 168,
+  "n_unresolved": 97,
+  "mixture_all_ordinary_fail": true
+}
