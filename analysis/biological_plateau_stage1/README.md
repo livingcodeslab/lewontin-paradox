@@ -42,8 +42,11 @@ and testable predictions.
 * The support classification is unchanged over coupling-envelope scale 0–100×;
   at 1000× five scenarios change status (the transfer assumption is explicit;
   zero coupling is a diagnostic assuming zero approximation error, not proof
-  of independence).  Minimum critical loss scale among supported scenarios is
-  157.15 (permanent g=.014, T ceiling); the other four exceed 544×.
+  of independence).  The Stage 7 coupling envelope is 3e-6 diversity allowance
+  in T plus a 1e-6 per-decade diversity-slope allowance in T, converted to a
+  beta allowance `1e-6/(T ln 10)` (1.32e-4 at T=0.00328446).  Minimum critical
+  loss scale among supported scenarios is 157.15 (permanent g=.014, T
+  ceiling); the other four exceed 544×.
 * Correction-sign diagnostics remain preserved: controlled below-limit
   approach spans Nc≤10^8.05 (permanent g=.014), Nc≤10.0 (half-root switching),
   Nc≤10.5 (full-root switching), and all Nc for W/S-only; high-census sign
@@ -79,7 +82,9 @@ and testable predictions.
   symmetric mutation (eta=0, p=0.5, T=0.75) fails composition and p*, while
   matched-p mutation asymmetry (eta=0.997809 baseline, T=0.5011>cap; observed
   GC 0.386-0.457 eta=-0.228..-0.086, T=0.737-0.748>cap) fails diversity; the
-  copy-required eta grid -551.06..-35.17 is P3 only, not mutation-only.
+  general mutation-only bound is T=0.5+p(1-p)>=0.5 (0.501094 at matched p*),
+  with >0.7 applying only at observed GC; the copy-required eta grid
+  -551.06..-35.17 is P3 only, not mutation-only.
   Parameter roles in `stage1_p2_parameter_roles.tsv`: null A fixes eta=0 and
   g=0 (no free eta or g); null B fixes g=0 and profiles eta only; copying
   alternative frees g (profile CI) with eta fixed when available or jointly

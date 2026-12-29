@@ -60,8 +60,10 @@ plateau classification.
 
 ### Dependence on the coupling-envelope transfer assumption
 
-The Stage 7 coupling envelope (3e-6 in T, 1e-6 per decade in beta) was scaled
-from 0 to 1000× and both the T and beta components were propagated linearly.
+The Stage 7 coupling envelope (3e-6 diversity allowance in T and a 1e-6 per
+decade diversity-slope allowance in T, which `baseline.py` converts to a beta
+allowance `1e-6/(T ln 10)`; e.g. 1.32e-4 at T=0.00328446) was scaled from 0
+to 1000× and both the T and beta components were propagated linearly.
 All primary statuses are unchanged over coupling scale 0–100×.  At scale
 1000× **five** scenarios change status (`permanent_g0.014`,
 `permanent_g0.178`, `sw_g0.05_full`, `sw_g0.05_half`, `sw_g0.178_half`), so
@@ -83,11 +85,14 @@ base, copying-event budget `U`, shared symmetric sign flips at rate `lambda`,
 `Ne=0.1 Nc` (`M=0.2 Nc`).  The autonomous W/S class frequency satisfies
 
 \[
-L p = 2U\delta\,p(1-p) + \frac{2\mu}{3}(1-2p) + \frac{p(1-p)}{2M}\partial_p^2,
+Lp = 2U\delta\,p(1-p) + \frac{2\mu}{3}(1-2p),\qquad
+M\bigl[L(p^2)-2pLp\bigr] = p(1-p),
 \]
 
-and the static deterministic within-S equilibrium solves
-`2U g p v(1-v) + (mu/(3p))(1-2v)=0`.  These equations are parameterized
+and conditional on fixed `p` the within-S coordinate `v=x_G/p` has drift
+`L_sigma v = 2U g p sigma v(1-v) + (mu/(3p))(1-2v)` with
+`M[L_sigma(v^2)-2vL_sigma v]=v(1-v)/p`.  The static deterministic within-S
+equilibrium solves `2U g p v(1-v) + (mu/(3p))(1-2v)=0`.  These equations are parameterized
 explicitly in `analysis/biological_plateau_stage1/model.py`, which reproduces
 the audited Stage 6 static and switching large-census limits and roots to
 <8e-12 absolute.
@@ -101,7 +106,7 @@ otherwise (`stage1_parameter_ranges.tsv`):
 | mu (symmetric mutation) | 4.6087026866e-9 | 3.253e-9–1.17e-8 | Stage 1 clade neutral calibration: fish 3.253e-9, birds 5.911e-9, bird/fish geometric mean baseline, mammals 7.97e-9, reptiles 1.17e-8. Clade calibration, not species fit. |
 | U (copying/conversion coverage) | 7.87e-6 | 7.0e-6–8.75e-6 | Human marker-level endpoints: Halldorsson 7.0e-6 and Narasimhan 8.75e-6 per base per generation; midpoint 7.875e-6 rounded. Marker-level proxy, not tract-resolved universal rate. |
 | g (persistent within-S bias) | 0.05 | 0–0.5 | Exploratory: no direct persistent germline/population estimate; required magnitude ~0.013–0.014 at baseline; 0.5 is physical bound. |
-| lambda (shared sign flips) | 2.224e-9 at g=.05 half-root | 0–cap | Exploratory: no direct measurement; mapped through dimensionless `lambda/(U g p*)`. |
+| lambda (shared sign flips) | 2.224e-9 at g=.05 half-root | 0–cap | Exploratory: no direct measurement; `2Ugp` is a model-derived rate scale, not an empirical bound; mapped through dimensionless `lambda/(U g p*)`. |
 
 **High-census level screen across 90 `(delta, mu, U)` combinations.** This
 is a reduced large-census necessary-condition screen, not a finite-interval
@@ -238,7 +243,10 @@ feasibility calculations are in `stage1_plan_quantitative_checks.tsv` and
   0.997809 at baseline) matches p* only by near-unidirectional W->S mutation
   and still gives T=0.501094>cap; at observed GC 0.386–0.457 the mutation-only
   null requires admissible eta=−0.228 to −0.086 (midpoint −0.157) and gives
-  T=0.737–0.748>cap.  The copying-required eta grid −551.06 to −35.17 (P3)
+  T=0.737–0.748>cap.  The general mutation-only bound is
+  `T=0.5+p(1-p)>=0.5` (always >cap; 0.501094 at matched p*); the stronger
+  `>0.7` applies only in the observed-GC range.  The copying-required eta
+  grid −551.06 to −35.17 (P3)
   belongs only to copying-plus-opposing-mutation, never to mutation-only
   nulls.  Joint likelihood/profile inference over
   (p, GC composition, T, GC-conserving pi_co) conditioned on census, core

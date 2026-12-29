@@ -181,7 +181,7 @@ def main():
         dict(alternative="null_B_mutation_only_matched_class_frequency",
              free_parameters="eta only (eta=2p-1 to match class frequency or mutation spectrum)",
              fixed_parameters="g=0 (no copying)",
-             estimand="T=0.5+p(1-p)>0.7; profiles eta only, never g; at p*=0.998905 eta=0.997809 T=0.501094>cap; at observed GC 0.386-0.457 eta=-0.228..-0.086 T=0.737-0.748>cap"),
+             estimand="general bound T=0.5+p(1-p)>=0.5 (always >cap; T=0.501094 at p*=0.998905); profiles eta only, never g; at p*=0.998905 eta=0.997809 T=0.501094>cap; at observed GC 0.386-0.457 eta=-0.228..-0.086 T=0.737-0.748>0.7>cap"),
         dict(alternative="copying_alternative",
              free_parameters="g (profile likelihood and 95% CI); eta jointly profiled only if identifiable with independent mutation-asymmetry data",
              fixed_parameters="eta fixed at mutation-spectrum estimate when available; otherwise identifiability/ridge test required before joint profiling",

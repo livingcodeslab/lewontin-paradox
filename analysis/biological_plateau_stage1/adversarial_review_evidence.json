@@ -145,6 +145,29 @@
         "en-dash cosmetic",
         "sentinel -1/0 row values"
       ]
+    },
+    {
+      "round": 8,
+      "timestamp_start_utc": "2026-12-29T14:50:24Z",
+      "timestamp_end_utc": "2026-12-29T14:51:53Z",
+      "prompt_sha256": "47d4a778f6f44f9f05ceb27dbc4e68ef89c0d5b659294bc3253983c51e59cbe7",
+      "output_file": "analysis/biological_plateau_stage1/adversarial_review_round8_raw.md",
+      "output_sha256": "36e2febc9ca2d9d1c45f7acafdd5ce40a052e7ff5b899e53ed45adf0a9ff87f6",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "coupling 1e-6 per-decade T slope allowance -> beta 1e-6/(T ln 10), 1.32e-4 at T=0.00328446",
+        "W/S drift/variance separated, no partial_p^2",
+        "lambda 2Ugp model-derived rate scale not empirical bound",
+        "P2 general bound T=0.5+p(1-p)>=0.5, >0.7 only observed GC 0.737-0.748"
+      ],
+      "non_blocking_notes": [
+        "README eta rounding -222.5 vs -222.51",
+        "unused design variable checks.py",
+        "redundant ternary P5 assert",
+        "Stage6 reproduction rounding",
+        "ws_only coupling beta slope zero convention"
+      ]
     }
   ]
 }

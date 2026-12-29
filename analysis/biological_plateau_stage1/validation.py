@@ -263,6 +263,10 @@ def main():
     assert roles.loc["null_B_mutation_only_matched_class_frequency","fixed_parameters"] == "g=0 (no copying)"
     assert "eta only" in roles.loc["null_B_mutation_only_matched_class_frequency","free_parameters"]
     assert "g (profile likelihood and 95% CI)" in roles.loc["copying_alternative","free_parameters"]
+    est_b = roles.loc["null_B_mutation_only_matched_class_frequency","estimand"]
+    assert "general bound T=0.5+p(1-p)>=0.5" in est_b
+    assert "T=0.501094" in est_b and "T=0.737-0.748>0.7" in est_b
+    assert "T=0.5+p(1-p)>0.7;" not in est_b
     assert "g_eq" not in p2_text.operational_estimand and "beta_model" not in p2_text.decision_threshold
     # Cross-artifact consistency guards against plan-level contradictions.
     def _flat(txt):
@@ -272,6 +276,32 @@ def main():
     design_txt = _flat(json.dumps(json.load(open(os.path.join(OUT, "stage1_design.json")))))
     disc_path = os.path.join(REPO, ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-1.md")
     disc_txt = _flat(open(disc_path).read())
+    # Coupling conversion, generator specification and lambda evidence basis.
+    T_ex = 0.00328446
+    beta_allow = 1e-6/(T_ex*math.log(10))
+    assert abs(beta_allow - 0.0001322270576908386) < 1e-12
+    assert "diversity-slope allowance in T" in docs_txt
+    assert "1e-6/(T ln 10)" in docs_txt and "1.32e-4 at T=0.00328446" in docs_txt
+    assert "1e-6 per decade in beta" not in docs_txt
+    assert "3e-6 diversity allowance in T" in readme_txt and "1e-6/(T ln 10)" in readme_txt
+    assert "1e-6/(T ln 10)" in design_txt and "1.32e-4" in design_txt
+    assert "1e-6/(T ln 10)" in disc_txt
+    assert "L(p^2)-2pLp" in docs_txt and "partial_p^2" not in docs_txt
+    assert "L_sigma v" in docs_txt and "variance" in docs_txt.lower()
+    ranges_df = pd.read_csv(os.path.join(OUT, "stage1_parameter_ranges.tsv"), sep="\t").set_index("parameter")
+    assert "model-derived rate scale 2 U g p (not an empirical bound)" in str(ranges_df.loc["lambda","evidence_basis"])
+    assert "bounded empirically" not in str(ranges_df.loc["lambda","evidence_basis"])
+    rob_text = open(os.path.join(OUT, "robustness.py")).read()
+    assert "model-derived rate scale 2 U g p (not an empirical bound)" in rob_text
+    assert "bounded empirically" not in rob_text
+    assert "not an empirical bound" in docs_txt
+    assert "not an empirical bound" in design_txt
+    assert "not an empirical bound" in disc_txt
+    assert "T=0.5+p(1-p)>=0.5" in docs_txt and "T=0.5+p(1-p)>=0.5" in readme_txt
+    assert "T=0.5+p(1-p)>=0.5" in design_txt and "T=0.5+p(1-p)>=0.5" in disc_txt
+    altlow = pd.read_csv(os.path.join(OUT, "stage1_matched_alternatives.tsv"), sep="\t").set_index("alternative")
+    assert "T=0.5+p(1-p)=0.737-0.748>0.7" in str(altlow.loc["mutation_only_observed_gc_low","distinction"])
+    assert "T=0.5+p(1-p)=0.737-0.748>0.7" in str(altlow.loc["mutation_only_observed_gc_high","distinction"])
     assert "mutation-only model (no copying) requires" in docs_txt
     assert "0.737–0.748" in docs_txt and "copying-required range" in docs_txt
     assert "Mutation-only (no copying) at observed GC" in readme_txt

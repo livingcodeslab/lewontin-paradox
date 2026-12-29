@@ -35,7 +35,7 @@ PARAM_RANGES = [
     dict(parameter="lambda", symbol="lambda", baseline=2.22411117097e-9, low=0.0, high=None,
          values=None,
          definition="shared symmetric sign-flip rate per generation",
-         evidence_basis="no direct measurement; bounded empirically by selection timescale 2 U g p; Stage 6 cap roots 4.448e-9 (g=.05) and 2.044e-8 (g=.178), half-root values used as baseline switching scenarios",
+         evidence_basis="no direct measurement; model-derived rate scale 2 U g p (not an empirical bound); Stage 6 cap roots 4.448e-9 (g=.05) and 2.044e-8 (g=.178), half-root values used as baseline switching scenarios",
          evidence_status="exploratory; regime mapped via dimensionless lambda/(U*g*p*)"),
 ]
 
@@ -174,7 +174,7 @@ def main():
                         p_eq=p_end, mutation_eta=2*p_end-1,
                         high_census_T=T_mut_end, T_le_cap=bool(T_mut_end<=TARGET),
                         admissible=True,
-                        distinction="mutation-only null at observed GC remains neutral within-class T=0.5+p(1-p)>0.7; no plateau"))
+                        distinction="mutation-only null at observed GC remains neutral within-class T=0.5+p(1-p)=0.737-0.748>0.7; no plateau"))
     alt.append(dict(alternative="copying_plus_opposing_mutation_observed_gc", parameterization="delta=.178, U=7.87e-6, mu=4.609e-9, class mutation eta required to hold p=0.4215",
                     p_eq=p_obs_mid, mutation_eta=eta_obs,
                     high_census_T=float('nan'), T_le_cap=False, admissible=bool(-1<=eta_obs<=1),

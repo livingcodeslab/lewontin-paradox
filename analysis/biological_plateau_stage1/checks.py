@@ -212,7 +212,25 @@ def main():
     assert "eta only" in roles.loc["null_B_mutation_only_matched_class_frequency","free_parameters"]
     assert "g (profile likelihood and 95% CI)" in roles.loc["copying_alternative","free_parameters"]
     assert "jointly profiled only if identifiable" in roles.loc["copying_alternative","free_parameters"]
+    est_b = roles.loc["null_B_mutation_only_matched_class_frequency","estimand"]
+    assert "general bound T=0.5+p(1-p)>=0.5" in est_b
+    assert "T=0.501094" in est_b and "T=0.737-0.748>0.7" in est_b
+    assert "T=0.5+p(1-p)>0.7;" not in est_b
     assert "g_eq" not in p2.operational_estimand and "beta_model" not in p2.decision_threshold
+    # Reporting consistency guards: coupling conversion, generator form, lambda evidence basis.
+    docs_c = " ".join(open(os.path.join(OUT, "..", "..", "docs/biological-plateau-stage1.md")).read().split())
+    readme_c = " ".join(open(os.path.join(OUT, "README.md")).read().split())
+    assert "diversity-slope allowance in T" in docs_c and "1e-6/(T ln 10)" in docs_c
+    assert "1e-6 per decade in beta" not in docs_c
+    assert "3e-6 diversity allowance in T" in readme_c
+    assert "1e-6/(T ln 10)" in readme_c
+    assert "L(p^2)-2pLp" in docs_c and "partial_p^2" not in docs_c
+    assert "not an empirical bound" in docs_c
+    rng = pd.read_csv(os.path.join(OUT, "stage1_parameter_ranges.tsv"), sep="\t").set_index("parameter")
+    assert "model-derived rate scale 2 U g p (not an empirical bound)" in str(rng.loc["lambda","evidence_basis"])
+    assert "bounded empirically" not in str(rng.loc["lambda","evidence_basis"])
+    assert "model-derived rate scale 2 U g p (not an empirical bound)" in open(os.path.join(OUT, "robustness.py")).read()
+    assert "bounded empirically" not in open(os.path.join(OUT, "robustness.py")).read()
     p5 = pred.set_index("id").loc["P5_gc_conserving_component"]
     assert "0.0005" in p5.decision_threshold and "0.003448" in p5.decision_threshold
     assert "at least 0.01" not in p5.decision_threshold
@@ -228,6 +246,8 @@ def main():
     assert "all(table(altx$alt_short) > 0)" in rtxt
     assert "any(abs(altx$high_census_T - 0.737004) < 1e-5)" in rtxt
     assert "any(abs(altx$high_census_T - 0.748151) < 1e-5)" in rtxt
+    assert "T=0.5+p(1-p)=0.737-0.748>0.7" in str(ab.loc["mutation_only_observed_gc_low","distinction"])
+    assert "T=0.5+p(1-p)=0.737-0.748>0.7" in str(ab.loc["mutation_only_observed_gc_high","distinction"])
     # report numbers will be drawn programmatically from these tables; record metrics
     metrics = dict(
         all_checks_passed=True,

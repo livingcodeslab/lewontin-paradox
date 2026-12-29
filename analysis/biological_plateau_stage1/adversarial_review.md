@@ -75,3 +75,14 @@ for all seven finite matched alternatives including observed-GC low/mid/high
 endpoints, and model-specific P2 parameter roles (null A eta=0,g=0 fixed;
 null B g=0 fixed and eta only; copying g free, eta fixed or identifiable
 joint). Raw response is `adversarial_review_round7_raw.md`.
+
+## Round 8 (seventh post-audit correction)
+
+Reviewer `lunaroute/glm-5.3` reviewed the corrected workspace on
+2026-12-29T14:50:24Z–14:51:53Z and returned **APPROVE** with no blocking
+defects, verifying the coupling-envelope conversion (1e-6 per-decade
+diversity-slope allowance in T -> beta allowance 1e-6/(T ln 10), 1.32e-4 at
+T=0.00328446), separated W/S drift/variance specification without
+partial_p^2, lambda 2Ugp as a model-derived rate scale not an empirical bound,
+and P2's corrected general bound T=0.5+p(1-p)>=0.5 with >0.7 only at observed
+GC. Raw response is `adversarial_review_round8_raw.md`.
