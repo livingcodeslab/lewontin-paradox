@@ -92,16 +92,18 @@
   "const_zero_slope_min_conservative_at_fmax_max": 0.0146706300088,
   "legacy_slope_understated_n": 95,
   "legacy_slope_zero_understated_n": 92,
-  "scaled_neutral_positive_feasible_n": 380,
+  "scaled_neutral_positive_feasible_n": 506,
   "scaled_neutral_smax_range": [
-    3.18567749049e-05,
-    0.0195082695249
+    3.18568067617e-05,
+    0.0196944978407
   ],
-  "scaled_neutral_s001_feasible_n": 122,
-  "scaled_neutral_dense_max_violation": 8.20304204175e-10,
+  "scaled_neutral_s001_feasible_n": 154,
+  "scaled_neutral_dense_max_violation": 3.4694469519500004e-18,
+  "scaled_neutral_rows_audited": 608,
+  "scaled_neutral_status_disagreements": 0,
   "scaled_neutral_suppression_range": [
-    51.2603129009,
-    31390.4970916
+    50.775602815,
+    31390.4657011
   ],
   "high_census_Tagg_range": [
     0.272121384324,

@@ -82,7 +82,7 @@ def _const_background_profile(a, fgrid):
     prod_lo, prod_hi = _corner_product_bounds(a)
     M_eff_ind = max(0.0,
                     float(np.max(prod_hi - BETA_CAP * a["Tlo"])),
-                    float(np.max(-prod_lo - BETA_CAP * a["Thi"])))
+                    float(np.max(-prod_lo - BETA_CAP * a["Tlo"])))
     M_eff_pair = max(0.0, max(float(np.max(Tc * (np.abs(Bc) - BETA_CAP)))
                               for Tc in (a["Tlo"], a["Thi"])
                               for Bc in (a["Blo"], a["Bhi"])))
@@ -104,7 +104,7 @@ def _lp_const_background(a, f_lo, f_hi, enforce_zero_slope=True, c_nonneg=True):
     """
     prod_lo, prod_hi = _corner_product_bounds(a)
     M_eff = max(0.0, float(np.max(prod_hi - BETA_CAP * a["Tlo"])),
-                float(np.max(-prod_lo - BETA_CAP * a["Thi"])))
+                float(np.max(-prod_lo - BETA_CAP * a["Tlo"])))
     t_low = 1.0 / (1.0 - f_lo); t_high = 1.0 / (1.0 - f_hi)
     A_T = np.column_stack([a["Thi"] - TARGET, np.ones_like(a["Thi"])])
     b_T = a["Thi"]
@@ -139,8 +139,8 @@ def _scaled_neutral_max_lp(a, gm, f_lo0, f_hi0):
       T cap: t*(Thi-TARGET)+Z*bg0 <= Thi;
       upper beta: t*(prod_hi-B*Tlo)+Z*bg0*(bbg+err-B)
                   <= prod_hi-B*Tlo;
-      lower beta: -t*(prod_lo+B*Thi)-Z*bg0*(bbg-err+B)
-                  <= -(prod_lo+B*Thi).
+      lower beta: -t*(prod_lo+B*Tlo)-Z*bg0*(bbg-err+B)
+                  <= -(prod_lo+B*Tlo).
     Active-set refinement starts from a 1/8 subsample and adds violating
     dense-grid rows until the returned optimum satisfies every 4001 dense x.
     """
@@ -152,12 +152,12 @@ def _scaled_neutral_max_lp(a, gm, f_lo0, f_hi0):
     B = BETA_CAP
     # dense constraint rows for upper/lower slope and T cap
     u_hi_a = prod_hi - B * a["Tlo"]; u_hi_z = bg0 * (bbg + berr - B)
-    l_lo_a = -(prod_lo + B * a["Thi"]); l_lo_z = -bg0 * (bbg - berr + B)
+    l_lo_a = -(prod_lo + B * a["Tlo"]); l_lo_z = -bg0 * (bbg - berr + B)
     T_a = a["Thi"] - TARGET; T_z = bg0
     A_all = np.vstack([np.column_stack([u_hi_a, u_hi_z]),
                        np.column_stack([l_lo_a, l_lo_z]),
                        np.column_stack([T_a, T_z])])
-    b_all = np.concatenate([u_hi_a, -(prod_lo + B * a["Thi"]), a["Thi"]])
+    b_all = np.concatenate([u_hi_a, -(prod_lo + B * a["Tlo"]), a["Thi"]])
     t_low = 1.0 / (1.0 - f_lo0); t_high = 1.0 / (1.0 - f_hi0)
     cvec = np.array([0.0, -1.0])
     bounds = [(t_low, t_high), (0.0, None)]
@@ -165,7 +165,7 @@ def _scaled_neutral_max_lp(a, gm, f_lo0, f_hi0):
     Ab0 = np.vstack([np.column_stack([u_hi_a[sel], u_hi_z[sel]]),
                      np.column_stack([l_lo_a[sel], l_lo_z[sel]]),
                      np.column_stack([T_a[sel], T_z[sel]])])
-    bb0 = np.concatenate([u_hi_a[sel], -(prod_lo + B * a["Thi"])[sel], a["Thi"][sel]])
+    bb0 = np.concatenate([u_hi_a[sel], -(prod_lo + B * a["Tlo"])[sel], a["Thi"][sel]])
     lp_opts = dict(primal_feasibility_tolerance=1e-9, dual_feasibility_tolerance=1e-9)
     res = linprog(cvec, A_ub=Ab0, b_ub=bb0, bounds=bounds, method="highs", options=lp_opts)
     if not res.success:
@@ -190,7 +190,7 @@ def _scaled_neutral_max_lp(a, gm, f_lo0, f_hi0):
             Ab = np.vstack([np.column_stack([u_hi_a[sel], u_hi_z[sel]]),
                             np.column_stack([l_lo_a[sel], l_lo_z[sel]]),
                             np.column_stack([T_a[sel], T_z[sel]])])
-            bb = np.concatenate([u_hi_a[sel], -(prod_lo + B * a["Thi"])[sel], a["Thi"][sel]])
+            bb = np.concatenate([u_hi_a[sel], -(prod_lo + B * a["Tlo"])[sel], a["Thi"][sel]])
             res = linprog(cvec, A_ub=Ab, b_ub=bb, bounds=bounds, method="highs", options=lp_opts)
             if not res.success:
                 break
@@ -207,6 +207,11 @@ def _scaled_neutral_max_lp(a, gm, f_lo0, f_hi0):
                 x = res_full.x
     vfin = float(np.max(A_all @ x - b_all))
     s_opt = float(x[1]); t_opt = float(x[0]); f_opt = 1.0 - 1.0 / t_opt
+    # The LP bound t in [1/(1-f_lo),1/(1-f_hi)] is exact in real arithmetic;
+    # floating reconstruction can land one ulp outside the closed composition
+    # interval, so clamp the reported fraction and evaluate composition with a
+    # 1e-12 numerical tolerance (far below any scientific precision).
+    f_opt = float(min(max(f_opt, f_lo0), f_hi0))
     if s_opt < 0.0:
         s_opt = 0.0
     # Ensure the LP optimum passes the full conservative interval evaluation
@@ -271,9 +276,9 @@ def _eval_scaled_neutral_example(a, gm, f, s):
         rd = np.vstack([Nlo / T_hi, Nlo / T_lo, Nhi / T_hi, Nhi / T_lo])
     blo = float(np.min(rd)); bhi = float(np.max(rd))
     Tmax = float(np.max(T_hi))
-    comp_ok = bool(np.min(p_agg) >= GC_LO and np.max(p_agg) <= GC_HI)
-    t_ok = bool(Tmax <= TARGET)
-    s_ok = bool(blo >= -BETA_CAP and bhi <= BETA_CAP)
+    comp_ok = bool(np.min(p_agg) >= GC_LO - 1e-12 and np.max(p_agg) <= GC_HI + 1e-12)
+    t_ok = bool(Tmax <= TARGET + 1e-12)
+    s_ok = bool(blo >= -BETA_CAP - 1e-12 and bhi <= BETA_CAP + 1e-12)
     return dict(composition_min=float(np.min(p_agg)),
                 composition_max=float(np.max(p_agg)),
                 composition_feasible=comp_ok,
@@ -291,7 +296,7 @@ def case_mixture(d, gm, profile_out=None):
     prod_lo_a, prod_hi_a = _corner_product_bounds(a)
     M_eff = max(0.0,
                 float(np.max(prod_hi_a - BETA_CAP * a["Tlo"])),
-                float(np.max(-prod_lo_a - BETA_CAP * a["Thi"])))
+                float(np.max(-prod_lo_a - BETA_CAP * a["Tlo"])))
     M_eff_pair = max(0.0, max(float(np.max(Tc * (np.abs(Bc) - BETA_CAP)))
                               for Tc in (a["Tlo"], a["Thi"])
                               for Bc in (a["Blo"], a["Bhi"])))

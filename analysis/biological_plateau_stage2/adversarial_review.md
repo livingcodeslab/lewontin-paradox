@@ -81,3 +81,28 @@ correction-sign wording. Non-blocking notes were the provenance legacy 80 vs
 summary 82 outside-count discrepancy (disambiguated in the provenance), the
 read-only reviewer's inability to run git scope checks, and a harmless no-op
 loop. Raw response: `adversarial_review_round5_raw.md`.
+
+
+## Round 6
+
+Reviewed the rework after the second independent completion-audit rejection
+on 2026-12-30T07:12:44Z–07:16:51Z. **Verdict: REJECT** for one blocking
+documentation defect: the report's constant-background `M_eff` formula still
+wrote `T_hi` in the negative-numerator term while the corrected code uses
+`T_lo` in both terms. The reviewer verified the scaled-neutral endpoint
+clamp/tolerance fix recovering 506 positive / 154 at `s=0.01`, combo7 and
+combo55 maxima, the all-608-row independent audit, the lower-slope code fix,
+baseline correction-sign prose, 106 validation checks and regenerated
+figures. Raw response: `adversarial_review_round6_raw.md`.
+
+## Round 7
+
+Re-reviewed the single-defect fix on 2026-12-30T07:18:15Z–07:19:28Z.
+**Verdict: APPROVE** with no blocking defects. Verified the report and all
+three code sites now use `T_lo` in both `M_eff` terms, validation's combo55
+LP lower row and all-608 audit loop use `T_lo`, 106 validation checks and
+`checks.py` pass, scaled-neutral numbers (506/154/102; combo55
+`0.018003957334/0.405093207338`; combo7 `0.0196944978407/0.458430047964`),
+the 608-row audit (zero status disagreements, max absolute difference
+`1.17e-8`), and the baseline correction-sign prose are consistent. Raw
+response: `adversarial_review_round7_raw.md`.

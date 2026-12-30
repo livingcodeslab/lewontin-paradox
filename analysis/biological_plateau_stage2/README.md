@@ -28,7 +28,7 @@ simulations are used.
   bounds, full composition-permitted fraction-interval constant-background
   and scaled-neutral-background feasibility, high-census asymptotic
   separation and high-census comparison table.
-* `validation.py` — 98 independent numerical/analytic checks and mixture
+* `validation.py` — 106 independent numerical/analytic checks and mixture
   algebra checks; writes `stage2_validation.tsv` and `stage2_validation.json`.
 * `checks.py` — executable assertions for principal quantitative claims;
   writes `stage2_checks.json`.
@@ -89,15 +89,21 @@ simulations are used.
   permanent g=.014 cases admit none).  With a neutral background scaled by
   `s` and retaining its original elasticity, continuous LP over the full
   fraction interval (conservative independent-corner envelope) gives
-  380/608 cases with some `s>0` up to `3.19e-5--0.019508` (122 cases reach
-  `s=0.01`; none reaches `s=1`; 228 have no positive feasible `s`).  Thus a
-  further background-diversity-suppressing mechanism is required, but a
-  slope change is not required in general; this is a conditional necessity
-  statement, not an empirical identification.  The zero-copying flag records
-  only where the constant-background maximum is attained, not where
-  feasibility is possible: all 608 cases admit a nondegenerate example with
-  fixed `f=0.10`, `p_bg=0.35`, constant background diversity `0.005`
-  (GC 0.414292--0.414956, maximum diversity 0.009701, `|beta|<=0.0523`).
+  **506/608** cases with some `s>0` up to `3.186e-5--0.0196945` (154 cases
+  reach `s=0.01`; none reaches `s=1`; 102 have no positive feasible `s`).
+  Endpoint fractions reconstructed from `t=1/(1-f)` are clamped to the closed
+  composition interval and composition is checked with a `1e-12` tolerance;
+  this corrects the earlier 380/122 false negatives from endpoint roundoff.
+  The lower-slope bound uses `T_lo` for negative numerators, and an
+  independent all-608-row dense LP/direct audit gives zero status
+  disagreements (`stage2_scaled_neutral_audit.tsv`).  Thus a further
+  background-diversity-suppressing mechanism is required, but a slope change
+  is not required in general; this is a conditional necessity statement, not
+  an empirical identification.  The zero-copying flag records only where the
+  constant-background maximum is attained, not where feasibility is possible:
+  all 608 cases admit a nondegenerate example with fixed `f=0.10`,
+  `p_bg=0.35`, constant background diversity `0.005` (GC
+  0.414292--0.414956, maximum diversity 0.009701, `|beta|<=0.0523`).
 * Empirical denominator audit: the 89-species genome-wide GC values came from
   one haplotype assembly FASTA per species (all FASTA characters in the
   denominator, including ambiguous bases; 52 a-query, 37 alt-query) and range

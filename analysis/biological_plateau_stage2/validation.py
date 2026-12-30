@@ -416,9 +416,9 @@ def main():
     fl55 = GC_LO / float(np.min(PP55)); fh55 = GC_HI / float(np.max(PP55))
     tl55 = 1.0/(1.0-fl55); th55 = 1.0/(1.0-fh55)
     A_lp = np.vstack([np.column_stack([ph55 - BETA_CAP*Tlo55, bg55*(bbg55+be55-BETA_CAP)]),
-                      np.column_stack([-(pl55 + BETA_CAP*Thi55), -bg55*(bbg55-be55+BETA_CAP)]),
+                      np.column_stack([-(pl55 + BETA_CAP*Tlo55), -bg55*(bbg55-be55+BETA_CAP)]),
                       np.column_stack([Thi55 - TARGET, bg55])])
-    b_lp = np.concatenate([ph55 - BETA_CAP*Tlo55, -(pl55 + BETA_CAP*Thi55), Thi55])
+    b_lp = np.concatenate([ph55 - BETA_CAP*Tlo55, -(pl55 + BETA_CAP*Tlo55), Thi55])
     rlp = linprog([0.0, -1.0], A_ub=A_lp, b_ub=b_lp,
                   bounds=[(tl55, th55), (0.0, None)], method="highs")
     s_lp = float(rlp.x[1]) if rlp.success else 0.0
@@ -426,6 +426,21 @@ def main():
         float(c55.scaled_neutral_s_max_pbg0), f"LP {s_lp:.12g}",
         abs(float(c55.scaled_neutral_s_max_pbg0)-s_lp),
         rlp.success and abs(float(c55.scaled_neutral_s_max_pbg0)-s_lp) < 1e-5)
+    # endpoint-rounding regression: combination 7 previously classified infeasible
+    gm7, TT7, BB7, PP7, Tlo7, Thi7, Blo7, Bhi7 = direct_arrays(7, "permanent_g0.014")
+    c7 = mix[(mix.combo_idx == 7) & (mix.scenario == "permanent_g0.014")].iloc[0]
+    bg7 = gm7.mutation_only_background_vec(Ncd, 0.0)["T"]
+    bbg7 = gm7.mutation_only_background_beta_vec(Ncd, 0.0, h=5e-4)
+    be7 = np.abs(bbg7 - gm7.mutation_only_background_beta_vec(Ncd, 0.0, h=1e-3)) + 1e-12
+    a7 = dict(pd=PP7, Tlo=Tlo7, Thi=Thi7, Blo=Blo7, Bhi=Bhi7)
+    add("mixture_combo7_endpoint_positive", bool(c7.scaled_neutral_positive_feasible), True,
+        bool(c7.scaled_neutral_positive_feasible), bool(c7.scaled_neutral_positive_feasible))
+    add("mixture_combo7_smax_above_auditor_point",
+        float(c7.scaled_neutral_s_max_pbg0), ">0.01968",
+        float(c7.scaled_neutral_s_max_pbg0)-0.01968, float(c7.scaled_neutral_s_max_pbg0) > 0.01968)
+    add("mixture_combo7_auditor_point_direct_feasible",
+        direct_scaled(a7, gm7, 0.45842, 0.01968), True, None,
+        direct_scaled(a7, gm7, 0.45842, 0.01968))
     gm77, TT77, BB77, PP77, Tlo77, Thi77, Blo77, Bhi77 = direct_arrays(77, "sw_g0.178_full")
     c77 = mix[(mix.combo_idx == 77) & (mix.scenario == "sw_g0.178_full")].iloc[0]
     fmax77 = GC_HI / float(np.max(PP77))
@@ -439,6 +454,97 @@ def main():
         "> paired 0.0146652186841",
         float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0) - float(c77.const_T_bg_zero_slope_min_at_fmax_pbg0),
         float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0) > float(c77.const_T_bg_zero_slope_min_at_fmax_pbg0))
+    # Independent reconstruction of every one of the 608 rows across all 4001
+    # dense census points: recompute envelopes from stationary splines, solve
+    # the full LP with corrected T_lo lower-slope denominator, clamp endpoint
+    # fractions and directly verify every positive reported maximum.
+    bg_cache = {}
+    def get_bg(gm0):
+        k = (float(gm0.mu), float(gm0.U), float(gm0.delta))
+        if k not in bg_cache:
+            bg0 = gm0.mutation_only_background_vec(Ncd, 0.0)["T"]
+            bbg = gm0.mutation_only_background_beta_vec(Ncd, 0.0, h=5e-4)
+            be = np.abs(bbg - gm0.mutation_only_background_beta_vec(Ncd, 0.0, h=1e-3)) + 1e-12
+            bg_cache[k] = (bg0, bbg, be)
+        return bg_cache[k]
+    def eval_row(a0, f, s, bg0, bbg, be):
+        p = f*a0["pd"]
+        pl0 = np.minimum.reduce([a0["Tlo"]*a0["Blo"], a0["Tlo"]*a0["Bhi"],
+                                 a0["Thi"]*a0["Blo"], a0["Thi"]*a0["Bhi"]])
+        ph0 = np.maximum.reduce([a0["Tlo"]*a0["Blo"], a0["Tlo"]*a0["Bhi"],
+                                 a0["Thi"]*a0["Blo"], a0["Thi"]*a0["Bhi"]])
+        T_lo = f*a0["Tlo"] + (1-f)*s*bg0; T_hi = f*a0["Thi"] + (1-f)*s*bg0
+        Nlo = f*pl0 + (1-f)*s*bg0*(bbg-be); Nhi = f*ph0 + (1-f)*s*bg0*(bbg+be)
+        rd0 = np.vstack([Nlo/T_hi, Nlo/T_lo, Nhi/T_hi, Nhi/T_lo])
+        return (bool(np.min(p) >= GC_LO - 1e-12 and np.max(p) <= GC_HI + 1e-12) and
+                bool(np.max(T_hi) <= TARGET + 1e-12) and
+                bool(np.min(rd0) >= -BETA_CAP - 1e-9 and np.max(rd0) <= BETA_CAP + 1e-9))
+    audit_rows = []
+    for _, mr in mix.iterrows():
+        d0 = stat[(stat.combo_idx == mr.combo_idx) & (stat.scenario == mr.scenario)].sort_values("log10Nc")
+        gm0 = sm.GeneralModel(float(d0.mu.iloc[0]), float(d0.U.iloc[0]), float(d0.delta.iloc[0]))
+        bg0, bbg, be = get_bg(gm0)
+        x0 = d0.log10Nc.to_numpy(float); lx0 = x0*math.log(10.0)
+        TT0 = CubicSpline(lx0, d0["T"].to_numpy(float), bc_type="not-a-knot")(logNd)
+        BB0 = CubicSpline(lx0, d0.beta.to_numpy(float), bc_type="not-a-knot")(logNd)
+        PP0 = CubicSpline(lx0, d0.p_mean.to_numpy(float), bc_type="not-a-knot")(logNd)
+        eT0 = np.interp(xd, x0, d0.T_err_base.to_numpy(float))
+        eB0 = np.interp(xd, x0, d0.beta_err_base.to_numpy(float))
+        cv0 = float(d0.coupling_err.iloc[0]); sv0 = sm.E_COUPLING_SLOPE_DEX if cv0 > 0 else 0.0
+        cb0 = sm.coherent_bounds(TT0, BB0, eT0, eB0, 1.0, coupling=cv0, coupling_slope_dex=sv0)
+        a0 = dict(pd=PP0, Tlo=cb0["Tlo"], Thi=cb0["Thi"], Blo=cb0["beta_lo"], Bhi=cb0["beta_hi"])
+        pl0 = np.minimum.reduce([a0["Tlo"]*a0["Blo"], a0["Tlo"]*a0["Bhi"],
+                                 a0["Thi"]*a0["Blo"], a0["Thi"]*a0["Bhi"]])
+        ph0 = np.maximum.reduce([a0["Tlo"]*a0["Blo"], a0["Tlo"]*a0["Bhi"],
+                                 a0["Thi"]*a0["Blo"], a0["Thi"]*a0["Bhi"]])
+        flo0 = GC_LO / float(PP0.min()); fhi0 = GC_HI / float(PP0.max())
+        tl0 = 1.0/(1.0-flo0); th0 = 1.0/(1.0-fhi0)
+        uha0 = ph0 - BETA_CAP*a0["Tlo"]; uhz0 = bg0*(bbg+be-BETA_CAP)
+        lla0 = -(pl0 + BETA_CAP*a0["Tlo"]); llz0 = -bg0*(bbg-be+BETA_CAP)
+        A0 = np.vstack([np.column_stack([uha0, uhz0]),
+                        np.column_stack([lla0, llz0]),
+                        np.column_stack([a0["Thi"]-TARGET, bg0])])
+        b0 = np.concatenate([uha0, -(pl0 + BETA_CAP*a0["Tlo"]), a0["Thi"]])
+        r0 = linprog([0.0, -1.0], A_ub=A0, b_ub=b0, bounds=[(tl0, th0), (0.0, None)],
+                     method="highs", options=dict(primal_feasibility_tolerance=1e-9,
+                                                   dual_feasibility_tolerance=1e-9))
+        if r0.success:
+            z0 = float(r0.x[1]); f0 = min(max(1.0 - 1.0/float(r0.x[0]), flo0), fhi0)
+            for _ in range(80):
+                if eval_row(a0, f0, z0, bg0, bbg, be):
+                    break
+                z0 *= 0.999999
+            else:
+                z0 = 0.0
+        else:
+            z0 = 0.0; f0 = float("nan")
+        rep_s = float(mr.scaled_neutral_s_max_pbg0); rep_f = float(mr.scaled_neutral_f_at_smax_pbg0)
+        rep_pos = bool(rep_s > 0.0)
+        rep_ok = eval_row(a0, rep_f, rep_s, bg0, bbg, be) if rep_pos else True
+        audit_rows.append(dict(combo_idx=int(mr.combo_idx), scenario=mr.scenario,
+            reported_s_max=rep_s, reported_f_at_smax=rep_f, reported_positive=rep_pos,
+            independent_lp_s_max=z0, independent_lp_f_at_smax=f0,
+            independent_positive=bool(z0 > 0.0), status_match=bool(rep_pos == (z0 > 0.0)),
+            reported_point_direct_feasible=bool(rep_ok), s_max_difference=float(z0-rep_s)))
+    audit = pd.DataFrame(audit_rows)
+    audit.to_csv(os.path.join(HERE, "stage2_scaled_neutral_audit.tsv"), sep="\t",
+                 index=False, float_format="%.12g")
+    add("mixture_scaled_neutral_rows_audited", int(len(audit)), "608",
+        int(len(audit))-608, int(len(audit)) == 608)
+    add("mixture_scaled_neutral_status_disagreements",
+        int((~audit.status_match).sum()), "0", int((~audit.status_match).sum()),
+        int((~audit.status_match).sum()) == 0)
+    add("mixture_scaled_neutral_reported_point_failures",
+        int((~audit.reported_point_direct_feasible).sum()), "0",
+        int((~audit.reported_point_direct_feasible).sum()),
+        bool(audit.reported_point_direct_feasible.all()))
+    add("mixture_scaled_neutral_max_abs_diff",
+        float(audit.s_max_difference.abs().max()), "<1e-6",
+        float(audit.s_max_difference.abs().max()), float(audit.s_max_difference.abs().max()) < 1e-6)
+    pos_audit = audit[audit.reported_positive]
+    max_rel = float((pos_audit.s_max_difference.abs()/pos_audit.reported_s_max).max())
+    add("mixture_scaled_neutral_max_rel_diff", max_rel, "<1e-5", max_rel, max_rel < 1e-5)
+
     assert len(ex) == 2
     e9 = ex.iloc[0]; e49 = ex.iloc[1]
     add("mixture_combo9_example_feasible", bool(e9.jointly_feasible), True, bool(e9.jointly_feasible), bool(e9.jointly_feasible))
@@ -453,7 +559,7 @@ def main():
         float(e49.beta_agg_hi), float(e49.beta_agg_hi) <= BETA_CAP)
     # confirm scaled neutral with original elasticity is feasible for some f
     add("mixture_scaled_neutral_positive_feasible_n", int(mix.scaled_neutral_positive_feasible.sum()),
-        "380", int(mix.scaled_neutral_positive_feasible.sum())-380, int(mix.scaled_neutral_positive_feasible.sum()) == 380)
+        "506", int(mix.scaled_neutral_positive_feasible.sum())-506, int(mix.scaled_neutral_positive_feasible.sum()) == 506)
     add("mixture_scaled_neutral_elasticity_not_required_to_change",
         bool(mix.scaled_neutral_positive_feasible.any()), "some feasible retaining beta_bg0",
         int(mix.scaled_neutral_positive_feasible.sum()), bool(mix.scaled_neutral_positive_feasible.any()))

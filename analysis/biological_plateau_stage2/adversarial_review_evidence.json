@@ -111,6 +111,44 @@
         "read-only reviewer could not run git diff scope check; git scope independently confirmed",
         "dead no-op endpoint loop in case_mixture remains (harmless)"
       ]
+    },
+    {
+      "round": 6,
+      "timestamp_start_utc": "2026-12-30T07:12:44Z",
+      "timestamp_end_utc": "2026-12-30T07:16:51Z",
+      "prompt_sha256": "82b64c358116fb83650d5d6b1ebad8203c90257537351feced3eda8b1616117d",
+      "output_file": "analysis/biological_plateau_stage2/adversarial_review_round6_raw.md",
+      "output_sha256": "c3aa7ec1d5018ce6cf7f29cd91d9ee736d316d9a80f45cc8ff03413545016475",
+      "verdict": "REJECT",
+      "blocking_defects": [
+        "docs/biological-plateau-stage2.md M_eff formula still used T_hi in negative-numerator term"
+      ],
+      "verified": [
+        "scaled-neutral endpoint clamp/tolerance recovers 506/154; combo7 .0196944978 at f=.4584300; combo55 .0180039573; all-608 audit zero disagreements",
+        "lower-slope T_lo fixed in mixture.py analytic terms and LP rows",
+        "baseline correction-sign prose acknowledges two sw_g0.05 shifts; validation 106 checks; figures regenerated"
+      ],
+      "non_blocking_notes": [
+        "one-off combo55 LP check in validation still used Thi55 in lower row (fixed next round)"
+      ]
+    },
+    {
+      "round": 7,
+      "timestamp_start_utc": "2026-12-30T07:18:15Z",
+      "timestamp_end_utc": "2026-12-30T07:19:28Z",
+      "prompt_sha256": "2f4fe89a4228310b5db4aef82a31bda964e942b580961a59c84f363e0b8b8c3b",
+      "output_file": "analysis/biological_plateau_stage2/adversarial_review_round7_raw.md",
+      "output_sha256": "e5b738d236df79d9b683caf358fa6b5d97da70c193a5ba5b4de5d568483a8b80",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "constant-background M_eff formula docs/code now uses T_lo in both terms",
+        "validation combo55 LP lower row uses Tlo55; all-608 audit loop uses Tlo; 106 validation checks and checks.py pass",
+        "506/154/102 counts, combo7 .01969450/f .4584300, combo55 .01800396/f .4050932, audit 608 rows zero disagreements, baseline correction-sign prose consistent"
+      ],
+      "non_blocking_notes": [
+        "LP solver noise differences <=1.17e-8 on three rows, no status flips; harmless duplicate fl assignment in mixture.main"
+      ]
     }
   ],
   "post_review_fixes": [
@@ -118,6 +156,7 @@
     "Regenerated clean-checkout evidence after final commit to include all new empirical and mixture artifacts",
     "Updated counts/prose to 78 validation checks",
     "Round 4 audit rework: core-masked empirical denominators, Nseg=16384 high-census solver with 1e-6 floor, uniform nondegenerate mixture example, corrected docs/checks",
-    "Round 5 audit rework: constant background beta_bg=0 zero-slope minimum (95 corrected rows), continuous scaled-neutral LP (combo55 .018003957334; 380/122/0), empirical raw-target label correction, baseline correction-sign prose correction, successor objective recorded"
+    "Round 5 audit rework: constant background beta_bg=0 zero-slope minimum (95 corrected rows), continuous scaled-neutral LP (combo55 .018003957334; 380/122/0), empirical raw-target label correction, baseline correction-sign prose correction, successor objective recorded",
+    "Round 6/7 audit rework: fixed endpoint composition roundoff (506/154 recovered), corrected T_lo lower-slope bounds and M_eff formula in code/docs, fixed baseline correction-sign prose, added all-608-row independent scaled-neutral audit, regenerated tables/checks/figures/report/discovery; round 7 APPROVE"
   ]
 }

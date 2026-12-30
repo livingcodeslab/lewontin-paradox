@@ -43,7 +43,10 @@ scale-1 coherent coupling statuses match the Stage 1 reference table.  At coupli
 above 1, the corrected coherent propagation intentionally differs from the
 Stage 1/7 convention (which evaluated the slope allowance at nominal `T`);
 that difference is quantified below.  Baseline correction-sign counts match
-the Stage 1 diagnostics.
+the Stage 1 diagnostics except in `sw_g0.05_half` and `sw_g0.05_full`, where
+the corrected Nseg=16384 high-census solver moves one high-census point each
+from below-controlled to unresolved (aggregate below-controlled 11,398
+versus 11,400; unresolved 15,962 versus 15,960).
 
 ## Finite-population method and coherent uncertainty
 
@@ -227,7 +230,7 @@ constraint then imposes a *minimum* background diversity
 `c <= c_T_max(f)`,
 
 with the independent-corner propagation
-`M_eff=max(0, max_x[prod_hi - 0.1*T_lo], max_x[-prod_lo - 0.1*T_hi])`
+`M_eff=max(0, max_x[prod_hi - 0.1*T_lo], max_x[-prod_lo - 0.1*T_lo])`
 (and the paired-corner version gives the slightly smaller diagnostic value
 `M_pair=max(0, max_{T_c,beta_c,x} T_c*(|beta_c|-0.1))`).  This replaces the
 earlier free-slope formula, which was inconsistent with constant diversity and
@@ -252,23 +255,32 @@ diversity `0.009701`, and `|beta|<=0.0523`).
 For a neutral `p_bg=0` background scaled by `s` while retaining its original
 census elasticity (`T_bg=s*T_bg0`, `beta_bg=beta_bg0`), the maximum `s` is
 computed by continuous linear programming over the full permitted `f`
-interval (with `t=1/(1-f)` and background weight `Z=(1-f)s`), using the same
-conservative independent-corner envelope as evaluation and active-set dense
-grid verification (maximum dense violation `<8.3e-10`).  **380/608 cases**
-admit some positive `s`, with `s_max = 3.19e-5–0.019508` (median among
-positive `0.007737`); 122 cases reach the `s=0.01` example and none reaches
-`s=1`.  The implied suppression factor `1/s_max` among feasible cases is
-`51.26–31390` (median `129.25`), with 228 cases having no positive feasible
-`s`.  The earlier reported 506/608 positive and 154 at `s=0.01` came from a
-61-fraction grid using a narrower same-corner profile that was inconsistent
-with the conservative evaluation envelope; the continuous LP reported here
-also corrects that inconsistency.  For combination 55 (`permanent_g0.014`),
-the continuous maximum is `s=0.01800396` at `f=0.4050932`, exceeding the
-auditor's feasible point `f=0.405089, s=0.01799`; an independent full dense LP
-reproduces the reported maximum.  Thus a further mechanism suppressing
-background diversity is conditionally required for the copying mixture to
-survive; **a change in background elasticity/slope is not required in
-general**, because constant zero-slope backgrounds and scaled neutral
+interval (with `t=1/(1-f)` and background weight `Z=(1-f)s`).  The
+conservative independent-corner aggregate-slope inequalities use `T_lo` in
+the denominator for both the positive and negative numerator bounds (the
+negative-numerator lower bound must not use `T_hi`); enumeration of all four
+`(T,beta)` corners in the evaluator therefore agrees with the analytic
+bounds.  Endpoint fractions reconstructed as `f=1-1/t` can fall one ulp
+outside the closed composition interval; the LP fraction is clamped to the
+permitted interval and composition is checked with a `1e-12` roundoff
+tolerance.  Without this clamp/tolerance, the verification loop shrank `s`
+without changing `f` and falsely declared 126 endpoint-optimal cases
+infeasible; the corrected values are **506/608 positive**, with
+`s_max = 3.186e-5–0.0196945` (median among positive `0.007684`), **154
+cases** reaching `s=0.01`, and none reaching `s=1`.  The implied suppression
+factor `1/s_max` among feasible cases is `50.78–31390` (median `130.15`),
+with 102 cases having no positive feasible `s`.  For combination 55
+(`permanent_g0.014`), the continuous maximum is `s=0.01800396` at
+`f=0.4050932`, exceeding the auditor's feasible point `f=0.405089,
+s=0.01799`; combination 7 (`permanent_g0.014`) reaches `s=0.01969450` at
+`f=0.4584300`, exceeding the auditor's `f=0.45842, s=0.01968`.  An
+independent reconstruction across all 4001 dense points and a full LP solve
+verify **all 608 rows** with zero positive-status disagreements, zero
+direct-feasibility failures, and maximum absolute `s_max` difference
+`1.17e-8` (`stage2_scaled_neutral_audit.tsv`).  Thus a further mechanism
+suppressing background diversity is conditionally required for the copying
+mixture to survive; **a change in background elasticity/slope is not required
+in general**, because constant zero-slope backgrounds and scaled neutral
 backgrounds retaining the original elasticity can both satisfy the joint
 conditions.  This is a conditional necessity statement under matched
 denominators, not an empirical identification of a mechanism.
@@ -352,7 +364,7 @@ audit finding recorded here without altering the manuscript.
 
 ## Validation, Lean and reproducibility
 
-`validation.py` passes 98 independent checks, including generalized model vs
+`validation.py` passes 106 independent checks, including generalized model vs
 Stage 7 baseline `T` (`2.815e-7` max; low-Nc exact paths `2.49e-11`), p-marginal moments vs mpmath
 integration (`5.46e-17` combined in the validation sample), explicit
 asymmetric mutation drift (`8.27e-25`), full Dirichlet total identity
@@ -363,8 +375,9 @@ direct interpolation audits (`T` `2.74e-8`, `beta` `7.79e-6`; high-Nc
 switching Nseg=16384 `T` `1.52e-9`, `beta` `1.38e-5`), linear-vs-spline classification
 agreement (608/608), full-root high-census residual containment, empirical
 denominator audit reproductions, mixture example checks, independent
-continuous-LP/scaled-neutral and constant-background zero-slope checks, and
-the explicit 1000x coherent-counterexample check (`beta_hi=0.14235`).  `checks.py` passes
+continuous-LP/scaled-neutral and constant-background zero-slope checks, the
+all-608-row independent scaled-neutral audit and the explicit 1000x
+coherent-counterexample check (`beta_hi=0.14235`).  `checks.py` passes
 all report-level assertions.
 
 The Lean file `lean/src/LewontinParadox/BiologicalPlateauStage2.lean`

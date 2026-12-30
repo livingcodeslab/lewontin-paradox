@@ -46,7 +46,7 @@ def main():
     assert bool(ref.primary_matches_stage1.all())
     assert bool(ref.old_one_sided_matches_stage1.all())
     assert val["all_validations_passed"] is True
-    assert int(val["n_checks"]) == 98
+    assert int(val["n_checks"]) == 106
     assert int(val["max_linear_status_disagreement"]) == 0
     assert int(val["baseline_coupling_mismatches"]) == 0
     assert val["max_T_vs_stage7"] < 1e-6
@@ -165,14 +165,23 @@ def main():
     assert abs(float(mix.const_T_bg_joint_max_all_composition.min()) - TARGET) < 1e-12
     assert abs(float(mix.const_T_bg_joint_max_all_composition.max()) - 0.0289186212655) < 1e-9
     # scaled neutral background retaining elasticity (continuous LP, conservative envelope)
-    assert int(mix.scaled_neutral_positive_feasible.sum()) == 380
+    assert int(mix.scaled_neutral_positive_feasible.sum()) == 506
     assert int(mix.scaled_neutral_s1_feasible.sum()) == 0
-    assert int(mix.scaled_neutral_s001_feasible.sum()) == 122
+    assert int(mix.scaled_neutral_s001_feasible.sum()) == 154
     assert float(mix.scaled_neutral_dense_max_violation.max()) < 1e-8
     c55 = mix[(mix.combo_idx == 55) & (mix.scenario == "permanent_g0.014")].iloc[0]
     assert abs(float(c55.scaled_neutral_s_max_pbg0) - 0.018003957334) < 1e-9
     assert float(c55.scaled_neutral_s_max_pbg0) > 0.01799
     assert abs(float(c55.scaled_neutral_f_at_smax_pbg0) - 0.405093207338) < 1e-8
+    c7 = mix[(mix.combo_idx == 7) & (mix.scenario == "permanent_g0.014")].iloc[0]
+    assert bool(c7.scaled_neutral_positive_feasible)
+    assert abs(float(c7.scaled_neutral_s_max_pbg0) - 0.0196944978407) < 1e-9
+    assert float(c7.scaled_neutral_s_max_pbg0) > 0.01968
+    assert abs(float(c7.scaled_neutral_f_at_smax_pbg0) - 0.458430047964) < 1e-9
+    audit = pd.read_csv(os.path.join(HERE, "stage2_scaled_neutral_audit.tsv"), sep="\t")
+    assert len(audit) == 608
+    assert audit.status_match.all() and audit.reported_point_direct_feasible.all()
+    assert float(audit.s_max_difference.abs().max()) < 1e-6
     c77 = mix[(mix.combo_idx == 77) & (mix.scenario == "sw_g0.178_full")].iloc[0]
     assert abs(float(c77.const_T_bg_zero_slope_min_at_fmax_pbg0) - 0.0146652186841) < 1e-9
     assert abs(float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0) - 0.0146706300088) < 1e-9
@@ -183,14 +192,14 @@ def main():
     assert abs(float(mix.uniform_example_T_agg_hi_max.max()) - 0.009700528449482118) < 1e-10
     assert abs(float(np.max(np.maximum(abs(mix.uniform_example_beta_lo),abs(mix.uniform_example_beta_hi)))) - 0.05227072790428805) < 1e-9
     smax_pos = mix.loc[mix.scaled_neutral_positive_feasible, "scaled_neutral_s_max_pbg0"]
-    assert abs(float(smax_pos.min()) - 3.18567749049e-05) < 1e-12
-    assert abs(float(smax_pos.median()) - 0.007737059335524999) < 1e-9
-    assert abs(float(smax_pos.max()) - 0.0195082695249) < 1e-9
+    assert abs(float(smax_pos.min()) - 3.18568067617e-05) < 1e-12
+    assert abs(float(smax_pos.median()) - 0.00768374371997) < 1e-9
+    assert abs(float(smax_pos.max()) - 0.0196944978407) < 1e-9
     supp_fac = mix.scaled_neutral_required_suppression_factor.replace([np.inf], np.nan)
-    assert abs(float(supp_fac.min()) - 51.2603129009) < 1e-6
-    assert abs(float(supp_fac.median()) - 129.250125252) < 1e-6
-    assert abs(float(supp_fac.max()) - 31390.4970916) < 1e-4
-    assert int(np.isinf(mix.scaled_neutral_required_suppression_factor).sum()) == 228
+    assert abs(float(supp_fac.min()) - 50.775602815) < 1e-6
+    assert abs(float(supp_fac.median()) - 130.145045844) < 1e-6
+    assert abs(float(supp_fac.max()) - 31390.4657011) < 1e-4
+    assert int(np.isinf(mix.scaled_neutral_required_suppression_factor).sum()) == 102
     # independent feasible examples requested by the audit
     assert len(ex) == 2
     e9 = ex.iloc[0]; e49 = ex.iloc[1]
@@ -319,6 +328,8 @@ def main():
         scaled_neutral_smax_range=[float(smax_pos.min()), float(smax_pos.max())],
         scaled_neutral_s001_feasible_n=int(mix.scaled_neutral_s001_feasible.sum()),
         scaled_neutral_dense_max_violation=float(mix.scaled_neutral_dense_max_violation.max()),
+        scaled_neutral_rows_audited=int(len(audit)),
+        scaled_neutral_status_disagreements=int((~audit.status_match).sum()),
         scaled_neutral_suppression_range=[float(supp_fac.min()), float(supp_fac.max())],
         high_census_Tagg_range=[float(mix.high_census_T_agg_hi_at_fhi_pbg0.min()),
                                 float(mix.high_census_T_agg_hi_at_fhi_pbg0.max())],

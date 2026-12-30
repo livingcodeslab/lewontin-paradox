@@ -56,16 +56,24 @@ mixture_const_beta_forced_zero_all	True	True	0	True
 mixture_combo55_reported_scaled_s_above_auditor_point	0.018003957334	>0.01799	1.3957333999999738e-05	True
 mixture_combo55_reported_scaled_point_direct_feasible	True	True	None	True
 mixture_combo55_independent_lp_matches_reported	0.018003957334	LP 0.0180039843611	2.7027133045476326e-08	True
+mixture_combo7_endpoint_positive	True	True	True	True
+mixture_combo7_smax_above_auditor_point	0.0196944978407	>0.01968	1.4497840700001402e-05	True
+mixture_combo7_auditor_point_direct_feasible	True	True	None	True
 mixture_combo77_conservative_zero_slope_min_has_beta_cap	0.09999999999996746	<=0.100000001	-3.25434124093249e-14	True
 mixture_combo77_paired_and_conservative_ordering	0.0146706300088	> paired 0.0146652186841	5.411324699999831e-06	True
+mixture_scaled_neutral_rows_audited	608	608	0	True
+mixture_scaled_neutral_status_disagreements	0	0	0	True
+mixture_scaled_neutral_reported_point_failures	0	0	0	True
+mixture_scaled_neutral_max_abs_diff	1.1723529457982607e-08	<1e-6	1.1723529457982607e-08	True
+mixture_scaled_neutral_max_rel_diff	9.94087591753498e-07	<1e-5	9.94087591753498e-07	True
 mixture_combo9_example_feasible	True	True	True	True
 mixture_combo9_example_Tmax	0.0164058061733	<=0.01643	0.0164058061733	True
 mixture_combo9_example_slope	0.00907067821088	<=0.1	0.00907067821088	True
 mixture_combo49_example_feasible	True	True	True	True
 mixture_combo49_example_Tmax	0.00993258441787	<=0.01643	0.00993258441787	True
 mixture_combo49_example_slope	0.0815517994584	<=0.1	0.0815517994584	True
-mixture_scaled_neutral_positive_feasible_n	380	380	0	True
-mixture_scaled_neutral_elasticity_not_required_to_change	True	some feasible retaining beta_bg0	380	True
+mixture_scaled_neutral_positive_feasible_n	506	506	0	True
+mixture_scaled_neutral_elasticity_not_required_to_change	True	some feasible retaining beta_bg0	506	True
 mixture_uniform_example_all_feasible	608	608	608	True
 mixture_uniform_example_comp_min	0.414292362229	0.414292...	0.414292362229	True
 mixture_uniform_example_comp_max	0.414955757984	0.414955...	0.414955757984	True
