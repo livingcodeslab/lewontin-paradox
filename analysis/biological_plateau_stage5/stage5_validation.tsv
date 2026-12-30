@@ -1,6 +1,6 @@
 check	value	reference	error	ok
 all_stage5_json_strict_valid_no_nan	0	0	0.0	True
-source_manifest_file_count	22	22	0.0	True
+source_manifest_file_count	23	23	0.0	True
 source_manifest_all_files_exist	0	0	0.0	True
 source_manifest_hashes_match_actual	0	0	0.0	True
 historical_stage3_model_summary_hash_tracked	True	True	0.0	True
@@ -20,6 +20,7 @@ E01_delta_point_range	[0.176, 0.18]	[0.176, 0.18]	0.0	True
 E02_delta_CI_range_matches_stage1	[0.08, 0.28]	[0.08, 0.28]	0.0	True
 E01_E04_supplement_marker_values_traced	True	True	0.0	True
 E06_context_values_traced_to_supplement	[7.2e-09, 8.7e-09]	[7.2e-09, 8.7e-09]	0.0	True
+E06_assumed_non_empirical_not_primary_citation	['assumed_context_sensitivity_not_empirical', False, True, True, True]	['assumed_context_sensitivity_not_empirical', False, True, True, True]	0.0	True
 E03_avian_value_traced_to_evidence_matrix	0.09	0.09	0.0	True
 E04_U_range_matches_stage1	[7e-06, 8.75e-06]	[7e-06, 8.75e-06]	0.0	True
 E05_mu_matches_neutral_calibration	[3.253227980985605e-09, 1.17e-08, 4.608702686559481e-09]	[3.253227980985605e-09, 1.17e-08, 4.608702686559481e-09]	0.0	True
@@ -100,7 +101,9 @@ mu_aggregate_mapping_summary	[309, 42, 18, 267, 138, 3.0840247365101638e-09, 3.2
 mu_aggregate_table_identity	[42, 18, 267, True, True, True]	[42, 18, 267, True, True, True]	0.0	True
 combo32_rows_aggregate_mu_below_E05	[6, 3.0840247365101638e-09]	[6, 3.0840247365101638e-09]	0.0	True
 mixture_gc_changing_prediction_267	[267, 0.5714285714285714, 0.5955411950444383, 1]	[267, 0.5714285714285714, 0.5955411950444381, 1]	0.0	True
-palamara_2015_assessment_counts_and_independence	[6e-06, 2895, 2617, 278, 1406, True, True, True]	[6e-06, 2895, 2617, 278, 1406, True, True, True]	0.0	True
+palamara_2015_assessment_counts_and_independence	[6e-06, 2895, 2617, 278, 1406, 296, 123, 2599, 1283, 43, 24, {'palamara_mu_aggregate_within_E05_scope': 2599, 'unresolved_palamara_mu_aggregate_below_E05_lower_scope': 296}, True, True, True]	[6e-06, 2895, 2617, 278, 1406, 296, 123, 2599, 1283, 43, 24, {'palamara_mu_aggregate_within_E05_scope': 2599, 'unresolved_palamara_mu_aggregate_below_E05_lower_scope': 296}, True, True, True]	0.0	True
+palamara_joint_mutation_table_and_scope	[2895, 296, 123, 2599, 1283, 43, 24, 296, 4.1359030627651384e-23, True]	[2895, 296, 123, 2599, 1283, 43, 24, 296, 0.0, True]	0.0	True
+palamara_joint_scope_diagnosis_present	True	True	0.0	True
 plateau_threshold_and_coupling_assumption_present	True	True	0.0	True
 counterexample_independent_recomputation	0.0	<1e-10	0.0	True
 counterexample_satisfies_model_and_both_envelopes	[True, True, True, True, True]	[True, True, True, True, True]	0.0	True

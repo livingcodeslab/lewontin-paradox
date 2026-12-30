@@ -87,6 +87,7 @@ def main():
         "results/vgp500/v1/swdef_audit/figure_data_species.tsv",
         "main.md",
         "analysis/passenger/passenger_check.py",
+        "manuscript-content.typ",
     ]
     hashes = {rel: sha(rel) for rel in src_files}
     write_json("analysis/biological_plateau_stage5/stage5_source_manifest.json", dict(
@@ -141,8 +142,8 @@ def main():
     add(evidence_id="E04_U_human_marker_coverage", category="copying_conversion_coverage", quantity="U_aggregate_marker_coverage",
         model_role="human marker-level aggregate noncrossover conversion coverage per base per generation", value_low=7.0e-6,
         value_high=8.75e-6, median_or_baseline=7.875e-6, unit="per base per generation (aggregate across sites)",
-        measurement_scope=("human marker-level noncrossover conversion estimates: Halldorsson 7.0e-6 (7.0 SNP conversions/Mb/generation); "
-                           "Narasimhan 8.75e-6 (autozygous exome segments); aggregate per-base coverage across sampled sites, not coverage conditional on copying-affected sites"),
+        measurement_scope=("human marker-level noncrossover conversion estimates: Halldorsson 7.0e-6 derived from rate 7.0 SNP noncrossover conversions per megabase per generation (3,176 is the converted SNP marker observation count, not the rate; marker observations not tracts); "
+                           "Narasimhan 8.75e-6 (autozygous exome segments in 3,222 individuals); aggregate per-base coverage across sampled sites, not coverage conditional on copying-affected sites"),
         evidence_class="empirical_external", range_kind="empirical_marker_endpoints_aggregate_coverage",
         empirical_constraint=True, hypothetical_sensitivity_range=False, independent_of_fitted_observations=True,
         parameter_mapping=("Under equal site sampling and copying-affected fraction f_copy with background not copied, "
@@ -172,7 +173,7 @@ def main():
         unit="per base per meiosis (reported); conditional comparable-denominator sensitivity treats as aggregate per generation",
         measurement_scope=("Williams et al. 2015 pedigree-based noncrossover conversion rate: 5.9e-6 per bp per meiosis from 34 three-generation pedigrees/98 meioses on SNP arrays; "
                            "observable heterozygous conversions corrected for tract length and heterozygosity; silent IBD-to-IBD conversions are not counted. "
-                           "Denominator reconciliation: E04 Halldorsson 7.0e-6 uses converted SNP markers/Mb/generation (3,176 markers; marker observations not tracts), "
+                           "Denominator reconciliation: E04 Halldorsson has rate 7.0 SNP noncrossover conversions per megabase per generation (7.0e-6 per base per generation) from 3,176 converted SNP marker observations (3,176 is the observation count, not the rate; markers not tracts); "
                            "Narasimhan 8.75e-6 uses autozygous exome segments (3,222 individuals); per-meiosis vs per-generation and event ascertainment are not identical."),
         evidence_class="empirical_external_denominator_sensitivity", range_kind="empirical_pedigree_point_rate_conditional_denominator",
         empirical_constraint=True, hypothetical_sensitivity_range=False, independent_of_fitted_observations=True,
@@ -216,16 +217,16 @@ def main():
         missing_evidence="Clade calibration values have published DOI provenance in stage1_neutral_calibration.tsv; they remain clade-level proxies, not species-specific mutation estimates.",
         notes="Clade calibration range, not a species fit; keep separate from GC-changing rate E06.")
     add(evidence_id="E06_mu_GC_changing_human_context", category="mutation_rate", quantity="mu_GC_changing",
-        model_role="human GC-to-AT mutation context proxy (not symmetric mu)", value_low=0.72e-8, value_high=0.87e-8,
-        median_or_baseline=0.795e-8, unit="per site per generation",
-        measurement_scope="human GC-to-AT mutation rate approximately 0.6 x (1.2-1.45)e-8",
-        evidence_class="empirical_external_context", range_kind="external_context_range",
-        empirical_constraint=False, hypothetical_sensitivity_range=False, independent_of_fitted_observations=True,
-        parameter_mapping="GC-changing mutation rate, not symmetric mu and not directly the Stage 2 parameter; context sensitivity only",
-        uncertainty="range from context-dependent human substitution spectrum", provenance_file="supplement-content.typ",
-        provenance_locator="supplement-content.typ lines 1402-1405",
-        published_source="Supplement context section (GC-to-AT mutation rate); primary citation not resolved in Stage 5 source file",
-        missing_evidence="Not a symmetric-mutation estimate; no direct mapping to Stage 2 symmetric mu without mutation-spectrum assumptions.")
+        model_role="assumed GC-to-AT mutation context sensitivity range (not empirical constraint and not symmetric mu)", value_low=0.72e-8, value_high=0.87e-8,
+        median_or_baseline=0.795e-8, unit="per site per generation (assumed sensitivity range)",
+        measurement_scope="assumed context sensitivity range: GC-to-AT mutation rate approximately 0.6 x (1.2-1.45)e-8 per site per generation, not a primary empirical measurement",
+        evidence_class="assumed_context_sensitivity_not_empirical", range_kind="assumed_mutation_context_sensitivity",
+        empirical_constraint=False, hypothetical_sensitivity_range=False, independent_of_fitted_observations=None,
+        parameter_mapping="Assumed GC-changing mutation context sensitivity range, not symmetric mu and not directly the Stage 2 parameter; manuscript-content.typ line 915 explicitly states 'We assume a GC-to-AT mutation rate because the exome study measures total coding mutation per base per generation.'",
+        uncertainty="Assumed range from supplement-content.typ lines 1403-1405; primary citation unresolved; not measured here",
+        provenance_file="supplement-content.typ", provenance_locator="supplement-content.typ lines 1403-1405 (0.6 x 1.2-1.45e-8); assumption explicit in manuscript-content.typ line 915",
+        published_source="Assumption stated in manuscript-content.typ line 915 and supplement-content.typ lines 1403-1405; primary citation unresolved in Stage 5 source files",
+        missing_evidence="Primary empirical citation/measurement for the GC-to-AT range; not a symmetric-mutation estimate; no direct mapping to Stage 2 symmetric mu without mutation-spectrum assumptions; treated as an assumed sensitivity, not an empirical constraint.")
     add(evidence_id="E25_icelandic_de_novo_mutation_spectrum", category="mutation_spectrum", quantity="GC_class_changing_fraction",
         model_role="independent human de novo mutation-spectrum observation confronting the symmetric-mutation prediction of 2/3 GC-class-changing substitutions",
         value_low=0.8069, value_high=0.8424, median_or_baseline=0.8424,
@@ -494,7 +495,7 @@ def main():
              used_in_stage5="mixture-denominator mapping test; not treated as direct copying-component constraint"),
         dict(parameter="mu", symbol="mu", baseline=4.608702686559481e-9, empirical_low=3.2532279809856056e-9, empirical_high=1.17e-8,
              empirical_range_kind="clade neutral calibration range", hypothetical_low=None, hypothetical_high=None,
-             evidence_status="clade calibration; primary clade citations not in Stage 1 table; independent human mutation spectrum 80.69-84.24% vs symmetric 66.67% recorded (E25)", evidence_ids="E05;E06;E25",
+             evidence_status="clade calibration; primary clade citations not in Stage 1 table; independent human mutation spectrum 80.69-84.24% vs symmetric 66.67% recorded (E25); E06 GC-to-AT context range is an explicit assumption in manuscript-content.typ line 915, not empirical", evidence_ids="E05;E06;E25",
              used_in_stage5="parameter grid range check; keep separate from GC-changing rate"),
         dict(parameter="g", symbol="g", baseline=0.05, empirical_low=None, empirical_high=None,
              empirical_range_kind="none", hypothetical_low=0.0, hypothetical_high=0.5,

@@ -42,7 +42,7 @@ def main():
     add("all_stage5_json_strict_valid_no_nan", len(json_bad), "0", len(json_bad), len(json_bad) == 0)
     manifest = load_json_strict(os.path.join(S5, "stage5_source_manifest.json"))
     src = manifest["source_files"]
-    add("source_manifest_file_count", len(src), "22", abs(len(src) - 22), len(src) == 22)
+    add("source_manifest_file_count", len(src), "23", abs(len(src) - 23), len(src) == 23)
     missing_src = [p for p in src if not os.path.isfile(os.path.join(REPO, p))]
     add("source_manifest_all_files_exist", len(missing_src), "0", len(missing_src), len(missing_src) == 0)
     bad_hash = [p for p in src if os.path.isfile(os.path.join(REPO, p)) and sha(os.path.join(REPO, p)) != src[p]]
@@ -114,6 +114,15 @@ def main():
     e06_ok = (abs(float(e06.value_low) - 0.6 * 1.2e-8) < 1e-20 and abs(float(e06.value_high) - 0.6 * 1.45e-8) < 1e-20 and
               all(x in supp for x in ["0.6", "1.2", "1.45"]))
     add("E06_context_values_traced_to_supplement", [float(e06.value_low), float(e06.value_high)], [0.72e-8, 0.87e-8], 0 if e06_ok else 1, e06_ok)
+    manu_txt = open(os.path.join(REPO, "manuscript-content.typ")).read()
+    e06_assumed_ok = ("assumed_context_sensitivity_not_empirical" in str(e06.evidence_class) and
+                      "assumed" in str(e06.range_kind).lower() and bool(e06.empirical_constraint) is False and
+                      "manuscript-content.typ line 915" in str(e06.parameter_mapping) and
+                      "We assume a GC-to-AT mutation rate" in manu_txt and
+                      "manuscript-content.typ" in src)
+    add("E06_assumed_non_empirical_not_primary_citation", [str(e06.evidence_class), bool(e06.empirical_constraint),
+        "manuscript-content.typ line 915" in str(e06.parameter_mapping), "We assume a GC-to-AT mutation rate" in manu_txt,
+        "manuscript-content.typ" in src], ["assumed_context_sensitivity_not_empirical", False, True, True, True], 0, e06_assumed_ok)
     evmat = open(os.path.join(REPO, "analysis/molecular_origins_stage5/stage5_evidence_matrix.tsv")).read()
     e03 = rrow("E03_delta_avian_cross_class")
     e03_ok = abs(float(e03.value_low) - 0.09) < 1e-12 and "smeds2016" in evmat and "59% transmission" in evmat and "excess0.09" in evmat
@@ -557,11 +566,44 @@ def main():
     pj = js["palamara_2015_conversion_rate_assessment"]
     add("palamara_2015_assessment_counts_and_independence", [pj["estimate_per_bp_per_meiosis"], pj["accommodated_rows_n"], pj["outside_reported_coverage_screen_n"],
         pj["in_reported_coverage_screen_overlap_n"], pj["calibrated_delta_point_rows_n"],
+        pj["mu_aggregate_below_E05_lower_rows_n"], pj["mu_aggregate_below_E05_lower_calibrated_delta_point_n"],
+        pj["mu_aggregate_E05_compatible_rows_n"], pj["mu_aggregate_E05_compatible_calibrated_delta_point_n"],
+        pj["outside_both_previous_coverage_screens_rows_n"], pj["outside_both_previous_coverage_screens_calibrated_delta_point_n"],
+        pj["joint_classification_counts"],
         "NOT independent" in pj["independence_assessment"], "comparable-denominator" in pj["applicability_assessment"], "Palamara" in pj["source"]],
-        [6.0e-6, 2895, 2617, 278, 1406, True, True, True], 0,
+        [6.0e-6, 2895, 2617, 278, 1406, 296, 123, 2599, 1283, 43, 24,
+         {"palamara_mu_aggregate_within_E05_scope": 2599, "unresolved_palamara_mu_aggregate_below_E05_lower_scope": 296},
+         True, True, True], 0,
         abs(pj["estimate_per_bp_per_meiosis"] - 6.0e-6) < 1e-18 and pj["accommodated_rows_n"] == 2895 and pj["outside_reported_coverage_screen_n"] == 2617 and
         pj["in_reported_coverage_screen_overlap_n"] == 278 and pj["calibrated_delta_point_rows_n"] == 1406 and
+        pj["mu_aggregate_below_E05_lower_rows_n"] == 296 and pj["mu_aggregate_below_E05_lower_calibrated_delta_point_n"] == 123 and
+        pj["mu_aggregate_E05_compatible_rows_n"] == 2599 and pj["mu_aggregate_E05_compatible_calibrated_delta_point_n"] == 1283 and
+        pj["outside_both_previous_coverage_screens_rows_n"] == 43 and pj["outside_both_previous_coverage_screens_calibrated_delta_point_n"] == 24 and
+        pj["joint_classification_counts"] == {"palamara_mu_aggregate_within_E05_scope": 2599, "unresolved_palamara_mu_aggregate_below_E05_lower_scope": 296} and
         "NOT independent" in pj["independence_assessment"] and "comparable-denominator" in pj["applicability_assessment"] and "Palamara" in pj["source"])
+    pal_acc = jdf.palamara_rate_accommodated.fillna(False).astype(bool)
+    pal_b = jdf.palamara_mu_aggregate_below_E05_lower.fillna(False).astype(bool)
+    pal_c = jdf.palamara_mu_aggregate_E05_compatible.fillna(False).astype(bool)
+    pal_ob = jdf.palamara_outside_both_previous_coverage_screens.fillna(False).astype(bool)
+    pal_calc = jdf.mu * (1.0 - (1.0 - jdf.palamara_required_f_if_aggregate_coverage) * (2.0 * jdf.p_bg - 1.0) ** 2 / 3.0)
+    add("palamara_joint_mutation_table_and_scope", [int(pal_acc.sum()), int((pal_acc & pal_b).sum()), int((pal_acc & pal_b & jdf.parameter_region_calibrated_point.astype(bool)).sum()),
+        int((pal_acc & pal_c).sum()), int((pal_acc & pal_c & jdf.parameter_region_calibrated_point.astype(bool)).sum()), int(pal_ob.sum()),
+        int((pal_ob & jdf.parameter_region_calibrated_point.astype(bool)).sum()),
+        int((jdf.loc[pal_acc, "palamara_joint_classification"] == "unresolved_palamara_mu_aggregate_below_E05_lower_scope").sum()),
+        float((jdf.loc[pal_acc, "palamara_mu_aggregate_at_f"] - pal_calc[pal_acc]).abs().max()),
+        bool(((pal_calc[pal_acc] < 3.2532279809856056e-9 - 1e-13) == pal_b[pal_acc]).all())],
+        [2895, 296, 123, 2599, 1283, 43, 24, 296, 0.0, True], 0,
+        int(pal_acc.sum()) == 2895 and int((pal_acc & pal_b).sum()) == 296 and
+        int((pal_acc & pal_b & jdf.parameter_region_calibrated_point.astype(bool)).sum()) == 123 and
+        int((pal_acc & pal_c).sum()) == 2599 and int((pal_acc & pal_c & jdf.parameter_region_calibrated_point.astype(bool)).sum()) == 1283 and
+        int(pal_ob.sum()) == 43 and int((pal_ob & jdf.parameter_region_calibrated_point.astype(bool)).sum()) == 24 and
+        int((jdf.loc[pal_acc, "palamara_joint_classification"] == "unresolved_palamara_mu_aggregate_below_E05_lower_scope").sum()) == 296 and
+        (jdf.loc[pal_acc, "palamara_mu_aggregate_at_f"] - pal_calc[pal_acc]).abs().max() < 1e-22 and
+        bool(((pal_calc[pal_acc] < 3.2532279809856056e-9 - 1e-13) == pal_b[pal_acc]).all()))
+    add("palamara_joint_scope_diagnosis_present", "296" in str(pj["joint_scope_diagnosis"]) and "123" in str(pj["joint_scope_diagnosis"]) and
+        "43" in str(pj["joint_scope_diagnosis"]) and "unresolved_palamara_mu_aggregate_below_E05_lower_scope" in str(pj["joint_scope_diagnosis"]), True, 0,
+        "296" in str(pj["joint_scope_diagnosis"]) and "123" in str(pj["joint_scope_diagnosis"]) and
+        "43" in str(pj["joint_scope_diagnosis"]) and "unresolved_palamara_mu_aggregate_below_E05_lower_scope" in str(pj["joint_scope_diagnosis"]))
     add("plateau_threshold_and_coupling_assumption_present", js["plateau_criterion"]["T_ceiling_benchmark"] == 0.01643 and
         "|beta| <= 0.1" in js["plateau_criterion"]["primary_criterion"] and "Nc=1e8..1e13" in js["plateau_criterion"]["primary_criterion"] and
         js["coupling_transfer_assumption"]["T_diversity_allowance"] == 3e-6 and js["coupling_transfer_assumption"]["T_slope_allowance_per_decade"] == 1e-6 and
@@ -870,15 +912,17 @@ def main():
         "unresolved_nominal_witness_conservative_uncertainty", "0.100176", "0.01643", "coupling",
         "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "seven prediction rows",
         "full-envelope", "combos 33, 49 and 83", "309", "18 of 10,344", "16",
-        "28 rows", "22 SHA-256", "Williams", "5.9e-6", "3,188", "2,912", "276 overlap", "84.24", "80.69", "66.67",
-        "42 rows", "3.0840247365", "17 rows", "P15", "339", "141", "57.14", "59.55", "E26", "Palamara", "passenger_check.py"]), True, 0,
+        "28 rows", "23 SHA-256", "Williams", "5.9e-6", "3,188", "2,912", "276 overlap", "84.24", "80.69", "66.67",
+        "42 rows", "3.0840247365", "17 rows", "P15", "339", "141", "57.14", "59.55", "E26", "Palamara", "passenger_check.py",
+        "296", "123", "43", "unresolved_palamara_mu_aggregate_below_E05_lower_scope", "manuscript-content.typ", "assumed"]), True, 0,
         all(x in dtxt for x in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "p_bg",
         "no empirical joint witness", "ordinary", "suppressed", "10344", "unresolved", "frozen GC", "Schweiger", "Icelandic",
         "unresolved_nominal_witness_conservative_uncertainty", "0.100176", "0.01643", "coupling",
         "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "seven prediction rows",
         "full-envelope", "combos 33, 49 and 83", "309", "18 of 10,344", "16",
-        "28 rows", "22 SHA-256", "Williams", "5.9e-6", "3,188", "2,912", "276 overlap", "84.24", "80.69", "66.67",
-        "42 rows", "3.0840247365", "17 rows", "P15", "339", "141", "57.14", "59.55", "E26", "Palamara", "passenger_check.py"]))
+        "28 rows", "23 SHA-256", "Williams", "5.9e-6", "3,188", "2,912", "276 overlap", "84.24", "80.69", "66.67",
+        "42 rows", "3.0840247365", "17 rows", "P15", "339", "141", "57.14", "59.55", "E26", "Palamara", "passenger_check.py",
+        "296", "123", "43", "unresolved_palamara_mu_aggregate_below_E05_lower_scope", "manuscript-content.typ", "assumed"]))
     add("discovery_note_no_biological_validation_claim", "not a biological validation" in dtxt.lower() or "no biological validation" in dtxt.lower(), True, 0,
         "not a biological validation" in dtxt.lower() or "no biological validation" in dtxt.lower())
 
@@ -910,7 +954,10 @@ def main():
                williams_mu_aggregate_below_E05_lower_calibrated_n=int(wcov["mu_aggregate_below_E05_lower_calibrated_delta_point_n"]),
                mixture_gc_changing_fraction_min=float(mua["mixture_gc_changing_fraction_min"]),
                mixture_gc_changing_fraction_max=float(mua["mixture_gc_changing_fraction_max"]),
-               palamara_accommodated_rows_n=int(pj["accommodated_rows_n"]))
+               palamara_accommodated_rows_n=int(pj["accommodated_rows_n"]),
+               palamara_mu_aggregate_below_E05_lower_rows_n=int(pj["mu_aggregate_below_E05_lower_rows_n"]),
+               palamara_mu_aggregate_below_E05_lower_calibrated_n=int(pj["mu_aggregate_below_E05_lower_calibrated_delta_point_n"]),
+               palamara_outside_both_previous_coverage_screens_n=int(pj["outside_both_previous_coverage_screens_rows_n"]))
     with open(os.path.join(S5, "stage5_validation.json"), "w") as f:
         json.dump(out, f, indent=2, allow_nan=False); f.write("\n")
     print(json.dumps(out, indent=2))

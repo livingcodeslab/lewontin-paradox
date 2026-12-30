@@ -35,8 +35,8 @@ bash analysis/biological_plateau_stage5/reproduce_all.sh
 ```
 
 runs `evidence_register.py`, `joint_feasibility.py`, `predictions.py`,
-`validation.py` (171 independent checks), `checks.py`
-(121 headline assertions), `render_stage5_report.py` and
+`validation.py` (174 independent checks), `checks.py`
+(124 headline assertions), `render_stage5_report.py` and
 `make_evidence.py`. All checks pass. Evidence record:
 `analysis/biological_plateau_stage5/stage5_evidence.json`. Required discovery
 note (`## Findings`, `## Surprises`, `## Open questions`):
@@ -47,7 +47,7 @@ its tested package commit explicitly.
 ## 1. Evidence register and calibration
 
 `stage5_evidence_register.tsv`/`.json` has 28 evidence rows traced to
-22 SHA-256-verified source files in
+23 SHA-256-verified source files in
 `stage5_source_manifest.json`; `stage5_calibration_summary.tsv` summarizes 11
 parameter/quantity rows. Each row records provenance file/hash/locator,
 measurement scope, independence from fitted observations, mapping, uncertainty,
@@ -58,7 +58,7 @@ evidence.
 |---|---:|---:|---:|---|---:|---:|---|---|
 | delta | 0.178 | 0.176 | 0.18 | human marker point range; CI sensitivity 0.08-0.28 |  |  | empirical cross-class human marker proxy; independent sperm/E21 and Icelandic conditional E22 observations also recorded | E01;E02;E03;E21;E22 |
 | U | 7.87e-06 | 7e-06 | 8.75e-06 | human marker-level aggregate conversion coverage; component U unidentified without f_copy mapping |  |  | empirical aggregate marker coverage; component calibration unidentified (E23); Williams 5.9e-6 per-meiosis point enters comparable-denominator sensitivity only (E24); Palamara ~6e-6 recorded as non-independent consensus assessment (E26) | E04;E23;E24;E26 |
-| mu | 4.608702686559481e-09 | 3.253227980985605e-09 | 1.17e-08 | clade neutral calibration range |  |  | clade calibration; primary clade citations not in Stage 1 table; independent human mutation spectrum 80.69-84.24% vs symmetric 66.67% recorded (E25) | E05;E06;E25 |
+| mu | 4.608702686559481e-09 | 3.253227980985605e-09 | 1.17e-08 | clade neutral calibration range |  |  | clade calibration; primary clade citations not in Stage 1 table; independent human mutation spectrum 80.69-84.24% vs symmetric 66.67% recorded (E25); E06 GC-to-AT context range is an explicit assumption in manuscript-content.typ line 915, not empirical | E05;E06;E25 |
 | g | 0.05 |  |  | none | 0.0 | 0.5 | hypothetical/exploratory; no direct persistent within-class estimate (qualitative repair evidence E20 only) | E07;E20 |
 | lambda | 2.22411117097e-09 |  |  | none | 0.0 |  | hypothetical/model-derived root scale; no direct measurement | E08 |
 | f_copy |  |  |  | none | 0.0 | 1.0 | unmeasured mixture parameter; free interval solved in joint feasibility | E09 |
@@ -118,8 +118,10 @@ Provenance and scope notes:
   **5.9e-6 per bp per meiosis** (34 three-generation pedigrees/98 meioses,
   SNP array, observable heterozygous conversions corrected for tract length
   and heterozygosity; silent IBD conversions are not counted). Halldorsson
-  7.0e-6 is converted SNP markers/Mb/generation (marker observations, not
-  tracts) and Narasimhan 8.75e-6 is autozygous exome segments; per-meiosis vs
+  7.0e-6 is the rate 7.0 SNP noncrossover conversions per megabase per
+  generation derived from 3,176 converted SNP marker observations (3,176 is
+  the observation count, not the rate; markers not tracts) and Narasimhan
+  8.75e-6 is autozygous exome segments; per-meiosis vs
   per-generation and event ascertainment denominators differ. Under the
   **comparable-denominator sensitivity assumption** treating 5.9e-6 as an
   aggregate coverage point, `f_required=5.9e-6/U_component`:
@@ -159,8 +161,11 @@ Provenance and scope notes:
   bird/fish baseline 4.608702686559481e-9, traced to
   `analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv` with
   DOI 10.1371/journal.pbio.3003799 and DOI 10.1038/s41586-023-05752-y.
-  Human GC-changing mutation context 0.72e-8–0.87e-8 and the independent human
-  mutation spectrum 80.69–84.24% (E25/P15) are kept separate from symmetric mu.
+  Human GC-changing mutation context 0.72e-8–0.87e-8 is an **assumed
+  sensitivity range, not empirical** (E06; `manuscript-content.typ` line 915
+  explicitly states the GC-to-AT assumption; primary citation unresolved), and
+  the independent human mutation spectrum 80.69–84.24% (E25/P15) is kept
+  separate from symmetric mu.
 - `g` (0–0.5 exploratory; scenarios .014/.05/.178) and `lambda` are
   hypothetical with no direct persistent germline/population estimate.
   Qualitative mismatch-repair/thermodynamic evidence (E20) is physical
@@ -197,7 +202,7 @@ Provenance and scope notes:
 | `E24_williams2015_pedigree_conversion_rate` | copying_conversion_coverage | 5.9e-06 | empirical_external_denominator_sensitivity | yes | no | yes | `main.md` | Published confidence interval/aspects and explicit per-generation denominator reconci... |
 | `E26_palamara2015_ibd_tmrca_conversion_rate` | copying_conversion_coverage | 6e-06 | empirical_external_consensus_assessment | yes | no | yes | `main.md` | Primary-paper confidence interval, cohort-overlap/independence audit relative to Will... |
 | `E05_mu_clade_neutral` | mutation_rate | 3.253228e-09--1.17e-08 | empirical_clade_calibration | yes | no | yes | `analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv` | Clade calibration values have published DOI provenance in stage1_neutral_calibration.... |
-| `E06_mu_GC_changing_human_context` | mutation_rate | 7.2e-09--8.7e-09 | empirical_external_context | no | no | yes | `supplement-content.typ` | Not a symmetric-mutation estimate; no direct mapping to Stage 2 symmetric mu without ... |
+| `E06_mu_GC_changing_human_context` | mutation_rate | 7.2e-09--8.7e-09 | assumed_context_sensitivity_not_empirical | no | no | n/a | `supplement-content.typ` | Primary empirical citation/measurement for the GC-to-AT range; not a symmetric-mutati... |
 | `E25_icelandic_de_novo_mutation_spectrum` | mutation_spectrum | 0.8069--0.8424 | empirical_external_independent_observation | yes | no | yes | `analysis/passenger/passenger_check.py` | Per-class/context mutation rates mapped to the Stage 2 symmetric model, clade-compara... |
 | `E07_g_within_class_bias` | within_class_copying_bias | 0--0.5 | hypothetical_sensitivity | no | yes | n/a | `analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv` | Direct reciprocal-orientation/generation-persistent b_GC transmission assay with adeq... |
 | `E08_lambda_shared_sign_flip` | switching_rate | 0-- | hypothetical_sensitivity | no | yes | n/a | `analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv` | Direct persistent/sign-reversal transmission-passage or pedigree/tetrad measurement o... |
@@ -422,9 +427,20 @@ scope), with only comparable-denominator aggregate-coverage applicability;
 its conditional sensitivity accommodates 2,895 rows
 (2,617 outside E04 screen;
 278 overlap;
-1,406 calibrated). This conditional
-sensitivity is not independent validation and does not replace E04 or the E23
-unidentified component diagnosis.
+1,406 calibrated). Joint mutation-scope
+testing on those 2,895 configurations identifies
+**296 rows below E05 lower**
+(123 calibrated),
+explicitly classified `unresolved_palamara_mu_aggregate_below_E05_lower_scope`;
+2,599 remain
+`palamara_mu_aggregate_within_E05_scope`
+(1,283 calibrated);
+43 configurations
+(24
+calibrated) are outside both E04 and Williams coverage screens
+({'palamara_mu_aggregate_within_E05_scope': 2599, 'unresolved_palamara_mu_aggregate_below_E05_lower_scope': 296}). This conditional sensitivity is not
+independent validation and does not replace E04 or the E23 unidentified
+component diagnosis.
 
 ### Aggregate mutation-scope mapping of mu (E05)
 
@@ -578,8 +594,8 @@ unmatched residual per-site coordinates.
   conservative envelopes, selected `p_bg`/envelope mapping, suppression scale
   and the conditional-slice coupling-transfer assumption (3e-6 T allowance,
   1e-6/dex slope allowance, beta conversion 1e-6/(T ln 10)). This is not a biological validation; no biological impossibility or historical classification change is claimed.
-- **Tests:** validation.py 171 independent checks and checks.py
-  121 headline assertions pass; all Stage 5 JSON parses strictly
+- **Tests:** validation.py 174 independent checks and checks.py
+  124 headline assertions pass; all Stage 5 JSON parses strictly
   without NaN/Infinity; source manifest hashes, calibration values, focal
   equality, counterexample, unresolved example, nominal example, independence
   flags, endpoint scope and raw exclusion certificates are asserted.

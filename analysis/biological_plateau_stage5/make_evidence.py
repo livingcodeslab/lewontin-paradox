@@ -68,14 +68,18 @@ def main():
                    "Williams", "5.9e-6", "84.24%", "80.69%", "66.67%", "3,188", "2,912",
                    "42 rows", "mu*(2+f_copy)/3", "3.0840247365", "E24", "E25", "P15",
                    "339", "141", "57.14%", "59.55%", "E26", "Palamara", "passenger_check.py",
-                   "DNMs/dnms.tsv", "2,895", "mu*[1-(1-f)*(2*p_bg-1)^2/3]"]:
+                   "DNMs/dnms.tsv", "2,895", "mu*[1-(1-f)*(2*p_bg-1)^2/3]",
+                   "296", "123", "43", "unresolved_palamara_mu_aggregate_below_E05_lower_scope",
+                   "manuscript-content.typ", "assumed", "3,176 converted SNP marker observations"]:
         assert phrase in report, phrase
     for phrase in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "0.01643",
                    "conditional-slice", "Schweiger", "Icelandic", "nominal",
                    "unresolved_optimistic_uncertainty_conservative_exclusion", "aggregate coverage", "3.5415e-6",
                    "full-envelope", "combos33/49/83", "309 common-fraction", "Williams", "5.9e-6",
                    "84.24%/80.69%", "66.67%", "3,188", "2,912", "42/309", "E24", "E25", "P15",
-                   "339/3,188", "57.14-59.55%", "57.14–59.55%", "E26", "Palamara", "passenger_check.py", "DNMs/dnms.tsv"]:
+                   "339/3,188", "57.14-59.55%", "57.14–59.55%", "E26", "Palamara", "passenger_check.py", "DNMs/dnms.tsv",
+                   "296/2895", "123 calibrated", "43 outside both", "E06 GC-to-AT context is an assumed non-empirical sensitivity",
+                   "manuscript-content.typ line915"]:
         assert phrase in readme, phrase
 
     reg = pd.read_csv(os.path.join(S5, "stage5_evidence_register.tsv"), sep="\t")

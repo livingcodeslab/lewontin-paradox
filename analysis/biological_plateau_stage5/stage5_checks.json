@@ -1,7 +1,7 @@
 {
   "all_checks_passed": true,
-  "n_checks": 121,
-  "validation_checks": 171,
+  "n_checks": 124,
+  "validation_checks": 174,
   "headline_values": {
     "baseline_min_required_gc": 0.9853552148008142,
     "joint_rows": 53504,
@@ -27,6 +27,9 @@
     "mixture_gc_changing_fraction_min": 0.5714285714285714,
     "mixture_gc_changing_fraction_max": 0.5955411950444381,
     "palamara_accommodated_rows": 2895,
+    "palamara_mu_aggregate_below_E05_lower_rows": 296,
+    "palamara_mu_aggregate_below_E05_lower_calibrated": 123,
+    "palamara_outside_both_previous_coverage_screens": 43,
     "prediction_rows": 17,
     "independent_observation_rows": 7
   }

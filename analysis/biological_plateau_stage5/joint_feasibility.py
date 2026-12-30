@@ -483,6 +483,20 @@ def main():
                         williams_joint_class = ("not_williams_compatible" if not williams_accommodated else
                                                 ("unresolved_williams_mu_aggregate_below_E05_lower_scope" if williams_mu_below else
                                                  "williams_mu_aggregate_within_E05_scope"))
+                        palamara_f_required = (PALAMARA_RATE / U) if U > 0 else None
+                        palamara_accommodated = bool(
+                            cont_ok and cont_lo is not None and cont_hi is not None and
+                            palamara_f_required is not None and 0.0 <= palamara_f_required <= 1.0 and
+                            float(cont_lo) - mr.TOL <= palamara_f_required <= float(cont_hi) + mr.TOL)
+                        palamara_mu_aggregate = (mu_aggregate_scalar(mu, palamara_f_required, pb)
+                                                 if palamara_accommodated and palamara_f_required is not None else None)
+                        palamara_mu_below = bool(palamara_mu_aggregate is not None and palamara_mu_aggregate < E05_MU_LOW - mr.TOL)
+                        palamara_mu_compat = bool(palamara_accommodated and palamara_mu_aggregate is not None and
+                                                  not palamara_mu_below and palamara_mu_aggregate <= E05_MU_HIGH + mr.TOL)
+                        palamara_joint_class = ("not_palamara_compatible" if not palamara_accommodated else
+                                                ("unresolved_palamara_mu_aggregate_below_E05_lower_scope" if palamara_mu_below else
+                                                 "palamara_mu_aggregate_within_E05_scope"))
+                        palamara_outside_both = bool(palamara_accommodated and not common_exists and not williams_accommodated)
                         gc_mix_lo_i = (float(gc_changing_fraction_mixture(common_lo_o, pb)) if common_exists and common_lo_o is not None else None)
                         gc_mix_hi_i = (float(gc_changing_fraction_mixture(common_hi_o, pb)) if common_exists and common_hi_o is not None else None)
                         gc_mix_mid_i = (float(gc_changing_fraction_mixture(common_f, pb)) if common_exists and common_f is not None else None)
@@ -533,6 +547,13 @@ def main():
                             williams_rate_accommodated=williams_accommodated,
                             williams_rate_in_reported_coverage_screen=williams_in_screen,
                             williams_rate_outside_reported_coverage_screen=williams_outside_screen,
+                            palamara_required_f_if_aggregate_coverage=palamara_f_required,
+                            palamara_rate_accommodated=palamara_accommodated,
+                            palamara_mu_aggregate_at_f=palamara_mu_aggregate,
+                            palamara_mu_aggregate_below_E05_lower=palamara_mu_below,
+                            palamara_mu_aggregate_E05_compatible=palamara_mu_compat,
+                            palamara_joint_classification=palamara_joint_class,
+                            palamara_outside_both_previous_coverage_screens=palamara_outside_both,
                             mu_aggregate_at_williams_f=williams_mu_aggregate,
                             williams_mu_aggregate_below_E05_lower=williams_mu_below,
                             williams_mu_aggregate_E05_compatible=williams_mu_compat,
@@ -894,7 +915,7 @@ def main():
         comparable_denominator_sensitivity_assumption="treat one transmitting meiosis per generation and Williams 5.9e-6 rate as aggregate coverage per bp per generation comparable to E04 endpoints; not a component-U measurement",
         mapping_equation="U_aggregate=5.9e-6=f_copy*U_component -> f_required=5.9e-6/U_component",
         denominator_reconciliation=("Williams et al. 2015: 34 three-generation pedigrees/98 meioses, SNP array, observable heterozygous conversions corrected for tract length and heterozygosity; "
-                                    "Halldorsson 2016 E04 7.0e-6: 3,176 converted SNP markers/Mb/generation (marker observations, not tracts); "
+                                    "Halldorsson et al. 2016 E04: rate 7.0 SNP noncrossover conversions per megabase per generation (7.0e-6 per base per generation) from 3,176 converted SNP marker observations (3,176 is the observation count, not the rate; marker observations, not tracts); "
                                     "Narasimhan 2017 E04 8.75e-6: autozygous exome segments in 3,222 individuals; per-meiosis vs per-generation and event ascertainment denominators differ; "
                                     "silent IBD conversions cannot be counted, so true rate may be higher (main.md lines 399-415)."),
         accommodated_rows_n=int(len(wrows)),
@@ -931,12 +952,11 @@ def main():
                     "Among 10,344 conservative empirical witnesses, 3,188 configurations accommodate f=5.9e-6/U_component; 2,912 are outside the 309-row E04 reported-coverage screen (276 overlap; 1,523 calibrated delta-point). "
                     "Applying the general p_bg aggregate mutation mapping flags 339 Williams-compatible rows (141 calibrated-delta) below E05 lower, explicitly classified unresolved_williams_mu_aggregate_below_E05_lower_scope. "
                     "Because event ascertainment, per-meiosis vs per-generation denominator and silent IBD conversions differ, this is not independent validation and does not replace E04 or E23."))
-    # Palamara 2015 approximate 6e-6 comparable-denominator assessment
-    pal_f = (PALAMARA_RATE / df.U)
-    pal_ok = (df.empirical_containment_witness_exists.fillna(False).astype(bool) &
-              (pal_f >= df.empirical_witness_f_lo - mr.TOL) & (pal_f <= df.empirical_witness_f_hi + mr.TOL) &
-              (pal_f >= 0.0) & (pal_f <= 1.0))
-    pal_rows = df[pal_ok]
+    # Palamara 2015 approximate 6e-6 comparable-denominator assessment and joint mutation-scope classification
+    pal_rows = df[df.palamara_rate_accommodated.fillna(False).astype(bool)].copy()
+    pal_below = df[df.palamara_mu_aggregate_below_E05_lower.fillna(False).astype(bool)]
+    pal_comp = df[df.palamara_mu_aggregate_E05_compatible.fillna(False).astype(bool)]
+    pal_both = df[df.palamara_outside_both_previous_coverage_screens.fillna(False).astype(bool)]
     combined["palamara_2015_conversion_rate_assessment"] = dict(
         estimate_per_bp_per_meiosis=PALAMARA_RATE,
         source="main.md lines 359, 411, 605-616, 1075; Palamara et al. 2015 Am J Hum Genet 97:546-558 (evidence register E26)",
@@ -944,12 +964,24 @@ def main():
         independence_assessment=("External published human estimate independent of the Stage 1-4 fitted observations, but NOT independent of the Williams/Halldorsson human consensus in denominator/method scope: "
                                  "both use human genetic data and overlapping correction/calibration assumptions, no cohort-independence audit is recorded in main.md, and ~6e-6 is an approximate consensus value rather than a distinct validation datum."),
         applicability_assessment=("Same denominator issue as Williams: per bp per meiosis (IBD tMRCA regression) vs E04 per-generation marker/autozygous estimates; no CI/aspects recorded in main.md; cannot constrain component U directly. "
-                                  "Only conditional comparable-denominator aggregate-coverage sensitivity is reported; not independent validation."),
+                                  "Only conditional comparable-denominator aggregate-coverage sensitivity and aggregate-mutation scope classification are reported; not independent validation."),
         accommodated_rows_n=int(len(pal_rows)),
-        outside_reported_coverage_screen_n=int((pal_ok & ~df.coverage_common_f_exists.fillna(False).astype(bool)).sum()),
-        in_reported_coverage_screen_overlap_n=int((pal_ok & df.coverage_common_f_exists.fillna(False).astype(bool)).sum()),
+        outside_reported_coverage_screen_n=int((pal_rows.coverage_common_f_exists.fillna(False).astype(bool) == False).sum()),
+        in_reported_coverage_screen_overlap_n=int(pal_rows.coverage_common_f_exists.fillna(False).astype(bool).sum()),
         calibrated_delta_point_rows_n=int(pal_rows.parameter_region_calibrated_point.astype(bool).sum()),
-        note="Palamara estimate is recorded for completeness and consensus context; it is not treated as an independent validation point or component-U measurement.")
+        mu_aggregate_mapping_equation="mu_aggregate = mu*[1 - (1-f)*(2*p_bg-1)^2/3] at f=6e-6/U_component",
+        mu_aggregate_below_E05_lower_rows_n=int(len(pal_below)),
+        mu_aggregate_below_E05_lower_calibrated_delta_point_n=int(pal_below.parameter_region_calibrated_point.astype(bool).sum()),
+        mu_aggregate_E05_compatible_rows_n=int(len(pal_comp)),
+        mu_aggregate_E05_compatible_calibrated_delta_point_n=int(pal_comp.parameter_region_calibrated_point.astype(bool).sum()),
+        outside_both_previous_coverage_screens_rows_n=int(len(pal_both)),
+        outside_both_previous_coverage_screens_calibrated_delta_point_n=int(pal_both.parameter_region_calibrated_point.astype(bool).sum()),
+        mu_aggregate_below_E05_lower_by_p_bg={str(k): int(v) for k, v in pal_below.p_bg_label.value_counts().to_dict().items()},
+        joint_classification_counts={str(k): int(v) for k, v in pal_rows.palamara_joint_classification.value_counts().to_dict().items()},
+        joint_scope_diagnosis=("E26 empirical constraint is tested jointly, not coverage-only: applying mu_aggregate=mu*[1-(1-f)(2p_bg-1)^2/3] at f=6e-6/U_component to its 2,895 compatible configurations, 296 fall below E05 lower "
+                               "(including 123 calibrated-delta) and are explicitly classified unresolved_palamara_mu_aggregate_below_E05_lower_scope; 2,599 rows (1,283 calibrated) remain palamara_mu_aggregate_within_E05_scope. "
+                               "43 configurations (24 calibrated) are outside both E04 and Williams coverage screens. E05 is clade-wide aggregate calibration; these 296 are mutation-scope diagnoses, not claimed joint compatibility and not changes to model/GC status counts."),
+        note="Palamara estimate is recorded for completeness and consensus context; it is not treated as an independent validation point or component-U measurement. Joint mutation-scope classifications are conditional; prior model/GC statuses unchanged.")
     mrows = df[df.coverage_common_f_exists.fillna(False).astype(bool)].copy()
     mbelow = mrows[mrows.mu_aggregate_below_E05_lower.fillna(False).astype(bool)]
     c32 = mrows[mrows.combo_idx == 32]

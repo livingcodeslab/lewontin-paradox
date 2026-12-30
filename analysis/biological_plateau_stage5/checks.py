@@ -36,7 +36,7 @@ def main():
 
     # Evidence register / calibration
     check(len(reg) == 28 and int(reg.empirical_constraint.sum()) == 10 and int(reg.hypothetical_sensitivity_range.sum()) == 3, "register counts 28/10/3")
-    check(len(man["source_files"]) == 22 and len(cal) == 11, "manifest/calibration counts")
+    check(len(man["source_files"]) == 23 and len(cal) == 11, "manifest/calibration counts")
     check((float(rr("E01_delta_human_marker_point").value_low), float(rr("E01_delta_human_marker_point").value_high)) == (0.176, 0.18), "delta point range")
     check((float(rr("E02_delta_human_CI_sensitivity").value_low), float(rr("E02_delta_human_CI_sensitivity").value_high)) == (0.08, 0.28), "delta CI range")
     check((float(rr("E04_U_human_marker_coverage").value_low), float(rr("E04_U_human_marker_coverage").value_high)) == (7.0e-6, 8.75e-6), "U aggregate endpoints")
@@ -51,6 +51,11 @@ def main():
     check(float(e26.value_low) == 6.0e-6 and float(e26.value_high) == 6.0e-6 and e26.provenance_file == "main.md" and bool(e26.empirical_constraint) is True and
           "NOT independent" in str(e26.parameter_mapping) and "comparable-denominator" in str(e26.parameter_mapping) and "tMRCA" in str(e26.measurement_scope) and "2,895" in str(e26.notes), "E26 Palamara assessment")
     check("E24" in str(cal[cal.parameter == "U"].iloc[0].evidence_ids) and "E26" in str(cal[cal.parameter == "U"].iloc[0].evidence_ids) and "E25" in str(cal[cal.parameter == "mu"].iloc[0].evidence_ids), "calibration E24/E25/E26 ids")
+    e06 = rr("E06_mu_GC_changing_human_context")
+    check("assumed_context_sensitivity_not_empirical" in str(e06.evidence_class) and bool(e06.empirical_constraint) is False and
+          "assumed" in str(e06.range_kind).lower() and "manuscript-content.typ line 915" in str(e06.parameter_mapping) and
+          "We assume a GC-to-AT mutation rate" in open(os.path.join(REPO, "manuscript-content.typ")).read() and
+          "manuscript-content.typ" in man["source_files"], "E06 assumed non-empirical context")
     close(rr("E05_mu_clade_neutral").value_low, 3.2532279809856056e-9, 1e-22); close(rr("E05_mu_clade_neutral").value_high, 1.17e-8, 1e-20)
     close(rr("E05_mu_clade_neutral").median_or_baseline, 4.608702686559481e-9, 1e-22)
     check(rr("E05_mu_clade_neutral").provenance_file == "analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv", "mu source")
@@ -183,8 +188,20 @@ def main():
     check(float((jdf.loc[w_acc, "williams_required_f_if_aggregate_coverage"] - 5.9e-6 / jdf.loc[w_acc, "U"]).abs().max()) < 1e-15, "Williams f mapping identity")
     check("Williams" in wcov["source"] and "meiosis" in (wcov["denominator_reconciliation"] + " " + wcov["comparable_denominator_sensitivity_assumption"]).lower() and "halldorsson" in wcov["denominator_reconciliation"].lower() and "narasimhan" in wcov["denominator_reconciliation"].lower(), "Williams provenance/denominator")
     pj = js["palamara_2015_conversion_rate_assessment"]
-    check((pj["accommodated_rows_n"], pj["outside_reported_coverage_screen_n"], pj["in_reported_coverage_screen_overlap_n"], pj["calibrated_delta_point_rows_n"]) == (2895, 2617, 278, 1406), "Palamara assessment counts")
+    check((pj["accommodated_rows_n"], pj["outside_reported_coverage_screen_n"], pj["in_reported_coverage_screen_overlap_n"], pj["calibrated_delta_point_rows_n"],
+        pj["mu_aggregate_below_E05_lower_rows_n"], pj["mu_aggregate_below_E05_lower_calibrated_delta_point_n"],
+        pj["mu_aggregate_E05_compatible_rows_n"], pj["mu_aggregate_E05_compatible_calibrated_delta_point_n"],
+        pj["outside_both_previous_coverage_screens_rows_n"], pj["outside_both_previous_coverage_screens_calibrated_delta_point_n"]) ==
+        (2895, 2617, 278, 1406, 296, 123, 2599, 1283, 43, 24), "Palamara assessment/joint counts")
     check(pj["estimate_per_bp_per_meiosis"] == 6.0e-6 and "NOT independent" in pj["independence_assessment"] and "comparable-denominator" in pj["applicability_assessment"], "Palamara independence/applicability")
+    pal_acc = jdf.palamara_rate_accommodated.fillna(False).astype(bool); pal_b = jdf.palamara_mu_aggregate_below_E05_lower.fillna(False).astype(bool)
+    pal_c = jdf.palamara_mu_aggregate_E05_compatible.fillna(False).astype(bool); pal_ob = jdf.palamara_outside_both_previous_coverage_screens.fillna(False).astype(bool)
+    check(int(pal_acc.sum()) == 2895 and int((pal_acc & pal_b).sum()) == 296 and int((pal_acc & pal_b & jdf.parameter_region_calibrated_point.astype(bool)).sum()) == 123 and
+          int((pal_acc & pal_c).sum()) == 2599 and int(pal_ob.sum()) == 43 and
+          int((jdf.loc[pal_acc, "palamara_joint_classification"] == "unresolved_palamara_mu_aggregate_below_E05_lower_scope").sum()) == 296,
+          "Palamara joint table classification")
+    check(pj["joint_classification_counts"] == {"palamara_mu_aggregate_within_E05_scope": 2599, "unresolved_palamara_mu_aggregate_below_E05_lower_scope": 296} and
+          "296" in pj["joint_scope_diagnosis"] and "123" in pj["joint_scope_diagnosis"] and "43" in pj["joint_scope_diagnosis"], "Palamara joint scope diagnosis")
     mua = js["mu_aggregate_mapping"]
     check((mua["coverage_witness_rows_n"], mua["aggregate_mu_below_E05_lower_rows_n"], mua["calibrated_delta_point_below_E05_lower_rows_n"],
         mua["aggregate_mu_E05_compatible_rows_n"], mua["calibrated_delta_point_compatible_rows_n"]) == (309, 42, 18, 267, 138), "mu aggregate mapping counts")
@@ -281,8 +298,9 @@ def main():
         "unresolved_nominal_witness_conservative_uncertainty", "0.100176", "0.01643", "coupling",
         "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "seven prediction rows",
         "full-envelope", "combos 33, 49 and 83", "309", "18 of 10,344", "16",
-        "28 rows", "22 SHA-256", "Williams", "5.9e-6", "3,188", "2,912", "276 overlap", "84.24", "80.69", "66.67",
-        "42 rows", "3.0840247365", "17 rows", "P15", "339", "141", "57.14", "59.55", "E26", "Palamara", "passenger_check.py"]), "discovery key terms")
+        "28 rows", "23 SHA-256", "Williams", "5.9e-6", "3,188", "2,912", "276 overlap", "84.24", "80.69", "66.67",
+        "42 rows", "3.0840247365", "17 rows", "P15", "339", "141", "57.14", "59.55", "E26", "Palamara", "passenger_check.py",
+        "296", "123", "43", "unresolved_palamara_mu_aggregate_below_E05_lower_scope", "manuscript-content.typ", "assumed"]), "discovery key terms")
     check(val["all_validations_passed"] and val["n_checks"] == len(pd.read_csv(os.path.join(S5, "stage5_validation.tsv"), sep="\t")), "validation count matches validation table")
     out = dict(all_checks_passed=True, n_checks=n, validation_checks=val["n_checks"],
                headline_values={
@@ -310,6 +328,9 @@ def main():
                    "mixture_gc_changing_fraction_min": 0.5714285714285714,
                    "mixture_gc_changing_fraction_max": 0.5955411950444381,
                    "palamara_accommodated_rows": 2895,
+                   "palamara_mu_aggregate_below_E05_lower_rows": 296,
+                   "palamara_mu_aggregate_below_E05_lower_calibrated": 123,
+                   "palamara_outside_both_previous_coverage_screens": 43,
                    "prediction_rows": int(len(pred)),
                    "independent_observation_rows": int(predj["independent_observation_rows"])})
     with open(os.path.join(S5, "stage5_checks.json"), "w") as f:

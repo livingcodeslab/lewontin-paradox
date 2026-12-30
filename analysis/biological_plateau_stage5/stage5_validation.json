@@ -1,6 +1,6 @@
 {
   "all_validations_passed": true,
-  "n_checks": 171,
+  "n_checks": 174,
   "evidence_rows": 28,
   "empirical_constraint_rows": 10,
   "hypothetical_sensitivity_rows": 3,
@@ -28,5 +28,8 @@
   "williams_mu_aggregate_below_E05_lower_calibrated_n": 141,
   "mixture_gc_changing_fraction_min": 0.5714285714285714,
   "mixture_gc_changing_fraction_max": 0.5955411950444381,
-  "palamara_accommodated_rows_n": 2895
+  "palamara_accommodated_rows_n": 2895,
+  "palamara_mu_aggregate_below_E05_lower_rows_n": 296,
+  "palamara_mu_aggregate_below_E05_lower_calibrated_n": 123,
+  "palamara_outside_both_previous_coverage_screens_n": 43
 }

@@ -3,7 +3,7 @@
   "dialectic_run": "d-20261229T121003-2056f532",
   "discovery_note": ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-5.md",
   "discovery_note_present": true,
-  "discovery_note_sha256": "f96bc656f812f53e1a88392c72655cbe217cb460813e2c9ba55bfe1c10dbb533",
+  "discovery_note_sha256": "dc6a280fe818cf5b63221955c6bdb624b41cc3fb6b54649d1a72f6402bfa362b",
   "discovery_headings": [
     "## Findings",
     "## Surprises",
@@ -21,39 +21,39 @@
   ],
   "reproduction_scope": "reproduce_all.sh regenerates the evidence register, source manifest, calibration summary, joint-feasibility and focal-boundary tables, predictions table, validation/checks JSON, README and docs report and this evidence file. The required discoveries note is static dialectic state verified by SHA-256 and headings. clean_checkout_evidence.json is produced by a separate clean-archive check after commit and explicitly names the tested package commit.",
   "source_manifest": "analysis/biological_plateau_stage5/stage5_source_manifest.json",
-  "source_files_hashed": 22,
+  "source_files_hashed": 23,
   "code_files": {
-    "analysis/biological_plateau_stage5/evidence_register.py": "2f83d352af7803886ada520cb78d027d961619ae1c6c696ad415d5c57c0d1c39",
-    "analysis/biological_plateau_stage5/joint_feasibility.py": "90332daef7bce2905e33bd5395bb443ab29f85088f1c9d902804f91ecc33ebef",
-    "analysis/biological_plateau_stage5/predictions.py": "6b67a0b00d577a71aa8d515863d720b8099e566612929ac500ce7326ba6acb0c",
-    "analysis/biological_plateau_stage5/validation.py": "0355aa80f565c0592908959a19e7e054849a3aec9521221c558ff9d63fda63b1",
-    "analysis/biological_plateau_stage5/checks.py": "14953a276dde3da299c0df3f3787e949de1a2f39eb42d334e00e04bd162acdfb",
-    "analysis/biological_plateau_stage5/render_stage5_report.py": "9e4263b58e273d1cb2629806fc952e68e657cf3147f1279623cc879f8801e0fc",
-    "analysis/biological_plateau_stage5/make_evidence.py": "f78ebf492962c271a80d6c265c2c33af1e0204bc4aace02a638f723a3d96c2d0",
+    "analysis/biological_plateau_stage5/evidence_register.py": "130df1798e748b985ba18336cb66a3203e0f410c906f924740914ddd1fefc481",
+    "analysis/biological_plateau_stage5/joint_feasibility.py": "82da07d8d36a52dbb68631c07109537e17270065d9fc39cff2b57a75de83c56b",
+    "analysis/biological_plateau_stage5/predictions.py": "55c07ccfa71dc9ef7ae355fe18d721888707269563aa0b441167b0921560ce69",
+    "analysis/biological_plateau_stage5/validation.py": "1c660c67faf62fa232e5442f1bdc410fabccb09d2b86882df25238a6f22f1d5b",
+    "analysis/biological_plateau_stage5/checks.py": "51e2e5d94b0d7388113531b9017467fc8bc753510b425d8a9f1403737f5c96a8",
+    "analysis/biological_plateau_stage5/render_stage5_report.py": "fba311258906b2fce9f25ee5c69b485468a497638cde0aaf2540cd9b5b1087ab",
+    "analysis/biological_plateau_stage5/make_evidence.py": "74b632229dd749ff27f88ddb8d897828678ed09eba84cf5c0675a2d85dcbb01b",
     "analysis/biological_plateau_stage5/reproduce_all.sh": "fc616e76ece7c06de72ff1fadb5bfea5aa785669a2c828acbe535c26accd29af"
   },
   "output_files": {
-    "analysis/biological_plateau_stage5/README.md": "e6247238d6b44358783d8243745e6aca2631b9c3e885af36c574fa1311327171",
-    "analysis/biological_plateau_stage5/stage5_source_manifest.json": "972c02fc3ef5a8c0fe8014b53801131308e2cab8102eac3b8654da7a426484a2",
-    "analysis/biological_plateau_stage5/stage5_evidence_register.tsv": "8e90edb26c90c17c2a49a2560f7b152e5540e1b4317e67a014a504773be091fa",
-    "analysis/biological_plateau_stage5/stage5_evidence_register.json": "b8bee15c96d3dcca8cee4b01d40e676301708b04dad6ec1ef7df26d17240e276",
-    "analysis/biological_plateau_stage5/stage5_calibration_summary.tsv": "76668f8f8bc22ec257dc6110c4b114d16460540ca1efb4d59c9ab38f7f001919",
-    "analysis/biological_plateau_stage5/stage5_calibration_summary.json": "89f1ae4c76f4817bb89668b2c8f2f542f201f06b7bdafddb58f0a9bafdcf758c",
-    "analysis/biological_plateau_stage5/stage5_joint_feasibility.tsv": "2243095b003ea12b3499439a755f6396a7635471d51f30939ae1cf65b1e2e393",
-    "analysis/biological_plateau_stage5/stage5_joint_summary.json": "aa298e261c144dd6673dfb0f7db0e813c60b2ab1d455250f420f900aeb1a1b6b",
-    "analysis/biological_plateau_stage5/stage5_nominal_witnesses.tsv": "f3587b8d11d8e66e416dc9fe4f77adc3fae8d6d4291b939f444baaca57ed6d19",
-    "analysis/biological_plateau_stage5/stage5_optimistic_witnesses.tsv": "8738b2b1f6c24eb7a9a8cb84620626f6928842375a2a7f52514b2a28ee9a4820",
+    "analysis/biological_plateau_stage5/README.md": "6b3fa3bcb4b9890940767cfff7233f9c2121f57818fe38a084f47ace2681c656",
+    "analysis/biological_plateau_stage5/stage5_source_manifest.json": "e2f2ae6e6842871db92719a7c844338402000c52182a07c700951a676490ef8a",
+    "analysis/biological_plateau_stage5/stage5_evidence_register.tsv": "d64bd157089081d80068c026baba07d60bbeba469445c21d0254ef46e91c5ba4",
+    "analysis/biological_plateau_stage5/stage5_evidence_register.json": "1385424941e591a19c0ecd5a881eb90b3fe2b3a10021e10db9c1ab562cc89ddc",
+    "analysis/biological_plateau_stage5/stage5_calibration_summary.tsv": "092c6732336397181ee695013faf7d9f15b4f1c9c571c44430fd2c7bbec78490",
+    "analysis/biological_plateau_stage5/stage5_calibration_summary.json": "76183b92e9574e0ab982d8560e73488434d3a767c7dccbd067b7f0a0ffed0831",
+    "analysis/biological_plateau_stage5/stage5_joint_feasibility.tsv": "65de08c036b1ff01dadfa83f08175163ae182c83d131d042b741840d92d3bd35",
+    "analysis/biological_plateau_stage5/stage5_joint_summary.json": "a81d5ee44e5cdebd45661e98d470b8816f5427fab2d3c3fecee4088239857b4a",
+    "analysis/biological_plateau_stage5/stage5_nominal_witnesses.tsv": "1292f11013e074ad066e8238b0c7730ae408217610dbd44671be8ee9841dc3a1",
+    "analysis/biological_plateau_stage5/stage5_optimistic_witnesses.tsv": "03bb22f24db8e0ddaedc0afe03d754cb59db6489fe2c552dfd5850ba74273ac9",
     "analysis/biological_plateau_stage5/stage5_parameter_region_summary.tsv": "e3e93c225471a81b06a1d103dcc940bec84fd4f2388f8cf2866218bba01e3632",
     "analysis/biological_plateau_stage5/stage5_focal_boundary_tests.tsv": "ee47f04b1f9dcb41764ce55841b85ee678b38d128dc65e0e96243b9b02c6cf5f",
     "analysis/biological_plateau_stage5/stage5_focal_boundary_tests.json": "3d48189f37db24aa4e190ebd45129699419658af2aa7b61098da2786c4a37460",
     "analysis/biological_plateau_stage5/stage5_baseline_endpoint_check.tsv": "9162988e6b004c949bce1b96f0f8bf8c7676723dfcb5d946716b2c442d7cce94",
     "analysis/biological_plateau_stage5/stage5_baseline_endpoint_check.json": "b4c1350ed8926d91f0e684fb113ed946accd7eced6262d46a453afc1f2ad5c97",
-    "analysis/biological_plateau_stage5/stage5_predictions_vs_observations.tsv": "b9de898a08a6f1773864e9bd2ee8d93e60965bfae9c0925236b34ccefd4b50d8",
-    "analysis/biological_plateau_stage5/stage5_predictions_vs_observations.json": "3bde00a9e3fcefb482a0c902bf63e0f91111ba12c01eed607f02d8a0587628a5",
-    "analysis/biological_plateau_stage5/stage5_validation.tsv": "918ff2351f3f62a60a17bcc3990df602a4f14a6c0e7f211ee249f8c704f9a350",
-    "analysis/biological_plateau_stage5/stage5_validation.json": "68b7ef301ea490bf28606204a2144818bb76035f3e47dd2cc76b156e75bd335e",
-    "analysis/biological_plateau_stage5/stage5_checks.json": "073df9788e9f4c42991f3510b6fc4797bc94958e00ba6df68b8cb303826afacb",
-    "docs/biological-plateau-stage5.md": "bae1d6a98bcfd563d6483454bafefc0e25dc989cdef2eb476df568a9b6a8efa0"
+    "analysis/biological_plateau_stage5/stage5_predictions_vs_observations.tsv": "1edf7f4156db654bb5f8731eb9778c22a57e77ed79f4181f8360be21b1645bb3",
+    "analysis/biological_plateau_stage5/stage5_predictions_vs_observations.json": "506dbdb1dad4c000a950662384bc0da48b6fd0e82e690a2288bec17a19d10e98",
+    "analysis/biological_plateau_stage5/stage5_validation.tsv": "3708b562d01b1786d05e04f7b26acaaef56ec14473908d6424f5827b5e698697",
+    "analysis/biological_plateau_stage5/stage5_validation.json": "13a33ecaae744b480c04821ced465495e9f2e7981e13ff99d627b425d6cc947a",
+    "analysis/biological_plateau_stage5/stage5_checks.json": "e4dd3b2c946587bc22ad8d7e5b941644e99f5dadb81028660be6a89a7484baba",
+    "docs/biological-plateau-stage5.md": "853b3b0d02ecbab4c359761e0319802313ac52c49276c8cfeba4b0c362aacb39"
   },
   "deliverables": {
     "D1_evidence_register_and_calibration": {
@@ -66,7 +66,7 @@
       ],
       "measurements": {
         "evidence_rows": 28,
-        "source_files_sha256": 22,
+        "source_files_sha256": 23,
         "empirical_constraint_rows": 10,
         "hypothetical_sensitivity_rows": 3,
         "calibration_summary_rows": 11,
@@ -437,7 +437,7 @@
           "estimate_per_bp_per_meiosis": 5.9e-06,
           "comparable_denominator_sensitivity_assumption": "treat one transmitting meiosis per generation and Williams 5.9e-6 rate as aggregate coverage per bp per generation comparable to E04 endpoints; not a component-U measurement",
           "mapping_equation": "U_aggregate=5.9e-6=f_copy*U_component -> f_required=5.9e-6/U_component",
-          "denominator_reconciliation": "Williams et al. 2015: 34 three-generation pedigrees/98 meioses, SNP array, observable heterozygous conversions corrected for tract length and heterozygosity; Halldorsson 2016 E04 7.0e-6: 3,176 converted SNP markers/Mb/generation (marker observations, not tracts); Narasimhan 2017 E04 8.75e-6: autozygous exome segments in 3,222 individuals; per-meiosis vs per-generation and event ascertainment denominators differ; silent IBD conversions cannot be counted, so true rate may be higher (main.md lines 399-415).",
+          "denominator_reconciliation": "Williams et al. 2015: 34 three-generation pedigrees/98 meioses, SNP array, observable heterozygous conversions corrected for tract length and heterozygosity; Halldorsson et al. 2016 E04: rate 7.0 SNP noncrossover conversions per megabase per generation (7.0e-6 per base per generation) from 3,176 converted SNP marker observations (3,176 is the observation count, not the rate; marker observations, not tracts); Narasimhan 2017 E04 8.75e-6: autozygous exome segments in 3,222 individuals; per-meiosis vs per-generation and event ascertainment denominators differ; silent IBD conversions cannot be counted, so true rate may be higher (main.md lines 399-415).",
           "accommodated_rows_n": 3188,
           "outside_reported_coverage_screen_n": 2912,
           "in_reported_coverage_screen_overlap_n": 276,
@@ -526,12 +526,34 @@
           "source": "main.md lines 359, 411, 605-616, 1075; Palamara et al. 2015 Am J Hum Genet 97:546-558 (evidence register E26)",
           "method": "tMRCA regression within IBD segments; approximate ~6e-6 per bp per meiosis consensus",
           "independence_assessment": "External published human estimate independent of the Stage 1-4 fitted observations, but NOT independent of the Williams/Halldorsson human consensus in denominator/method scope: both use human genetic data and overlapping correction/calibration assumptions, no cohort-independence audit is recorded in main.md, and ~6e-6 is an approximate consensus value rather than a distinct validation datum.",
-          "applicability_assessment": "Same denominator issue as Williams: per bp per meiosis (IBD tMRCA regression) vs E04 per-generation marker/autozygous estimates; no CI/aspects recorded in main.md; cannot constrain component U directly. Only conditional comparable-denominator aggregate-coverage sensitivity is reported; not independent validation.",
+          "applicability_assessment": "Same denominator issue as Williams: per bp per meiosis (IBD tMRCA regression) vs E04 per-generation marker/autozygous estimates; no CI/aspects recorded in main.md; cannot constrain component U directly. Only conditional comparable-denominator aggregate-coverage sensitivity and aggregate-mutation scope classification are reported; not independent validation.",
           "accommodated_rows_n": 2895,
           "outside_reported_coverage_screen_n": 2617,
           "in_reported_coverage_screen_overlap_n": 278,
           "calibrated_delta_point_rows_n": 1406,
-          "note": "Palamara estimate is recorded for completeness and consensus context; it is not treated as an independent validation point or component-U measurement."
+          "mu_aggregate_mapping_equation": "mu_aggregate = mu*[1 - (1-f)*(2*p_bg-1)^2/3] at f=6e-6/U_component",
+          "mu_aggregate_below_E05_lower_rows_n": 296,
+          "mu_aggregate_below_E05_lower_calibrated_delta_point_n": 123,
+          "mu_aggregate_E05_compatible_rows_n": 2599,
+          "mu_aggregate_E05_compatible_calibrated_delta_point_n": 1283,
+          "outside_both_previous_coverage_screens_rows_n": 43,
+          "outside_both_previous_coverage_screens_calibrated_delta_point_n": 24,
+          "mu_aggregate_below_E05_lower_by_p_bg": {
+            "p_bg_0_audited_baseline": 69,
+            "measured_all_recovered_gc_low": 59,
+            "measured_whole_genome_gc_low": 28,
+            "measured_whole_genome_gc_mid": 28,
+            "measured_whole_genome_gc_high": 28,
+            "measured_representative_matched_gc_low": 28,
+            "measured_representative_matched_gc_mid": 28,
+            "measured_representative_matched_gc_high": 28
+          },
+          "joint_classification_counts": {
+            "palamara_mu_aggregate_within_E05_scope": 2599,
+            "unresolved_palamara_mu_aggregate_below_E05_lower_scope": 296
+          },
+          "joint_scope_diagnosis": "E26 empirical constraint is tested jointly, not coverage-only: applying mu_aggregate=mu*[1-(1-f)(2p_bg-1)^2/3] at f=6e-6/U_component to its 2,895 compatible configurations, 296 fall below E05 lower (including 123 calibrated-delta) and are explicitly classified unresolved_palamara_mu_aggregate_below_E05_lower_scope; 2,599 rows (1,283 calibrated) remain palamara_mu_aggregate_within_E05_scope. 43 configurations (24 calibrated) are outside both E04 and Williams coverage screens. E05 is clade-wide aggregate calibration; these 296 are mutation-scope diagnoses, not claimed joint compatibility and not changes to model/GC status counts.",
+          "note": "Palamara estimate is recorded for completeness and consensus context; it is not treated as an independent validation point or component-U measurement. Joint mutation-scope classifications are conditional; prior model/GC statuses unchanged."
         },
         "uncertainty_classification_statement": "excluded_model_requirements is reserved for primary-status-excluded cases; unresolved_uncertainty_not_certified, unresolved_nominal_witness_conservative_uncertainty and unresolved_optimistic_uncertainty_conservative_exclusion are conservative non-certifications, not model-infeasibility proofs.",
         "plateau_criterion": {
@@ -629,8 +651,8 @@
         ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-5.md"
       ],
       "measurements": {
-        "validation_checks": 171,
-        "headline_checks": 121,
+        "validation_checks": 174,
+        "headline_checks": 124,
         "all_validations_passed": true,
         "all_checks_passed": true
       }
@@ -638,11 +660,11 @@
   },
   "validation": {
     "all_validations_passed": true,
-    "n_checks": 171
+    "n_checks": 174
   },
   "checks": {
     "all_checks_passed": true,
-    "n_checks": 121
+    "n_checks": 124
   },
   "model_relative_scope": "Model-relative classification conditional on Stage 2/3 conservative finite-population and conditional-slice coupling envelopes, chosen p_bg role, empirical GC envelope and background suppression scale. Suppressed backgrounds are uncalibrated alternatives; no biological validation or historical classification change is claimed.",
   "unmatched_residual_limitation": "7,607,199,763 unmatched exact-core bases (all-187; frozen scope 7,534,432,461 across 177 available directions) have per-direction overlap bounds but no per-base coordinates; model-relative exclusions do not resolve their per-site composition."

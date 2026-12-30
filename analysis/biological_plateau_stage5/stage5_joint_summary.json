@@ -6515,7 +6515,7 @@
     "estimate_per_bp_per_meiosis": 5.9e-06,
     "comparable_denominator_sensitivity_assumption": "treat one transmitting meiosis per generation and Williams 5.9e-6 rate as aggregate coverage per bp per generation comparable to E04 endpoints; not a component-U measurement",
     "mapping_equation": "U_aggregate=5.9e-6=f_copy*U_component -> f_required=5.9e-6/U_component",
-    "denominator_reconciliation": "Williams et al. 2015: 34 three-generation pedigrees/98 meioses, SNP array, observable heterozygous conversions corrected for tract length and heterozygosity; Halldorsson 2016 E04 7.0e-6: 3,176 converted SNP markers/Mb/generation (marker observations, not tracts); Narasimhan 2017 E04 8.75e-6: autozygous exome segments in 3,222 individuals; per-meiosis vs per-generation and event ascertainment denominators differ; silent IBD conversions cannot be counted, so true rate may be higher (main.md lines 399-415).",
+    "denominator_reconciliation": "Williams et al. 2015: 34 three-generation pedigrees/98 meioses, SNP array, observable heterozygous conversions corrected for tract length and heterozygosity; Halldorsson et al. 2016 E04: rate 7.0 SNP noncrossover conversions per megabase per generation (7.0e-6 per base per generation) from 3,176 converted SNP marker observations (3,176 is the observation count, not the rate; marker observations, not tracts); Narasimhan 2017 E04 8.75e-6: autozygous exome segments in 3,222 individuals; per-meiosis vs per-generation and event ascertainment denominators differ; silent IBD conversions cannot be counted, so true rate may be higher (main.md lines 399-415).",
     "accommodated_rows_n": 3188,
     "outside_reported_coverage_screen_n": 2912,
     "in_reported_coverage_screen_overlap_n": 276,
@@ -6573,12 +6573,34 @@
     "source": "main.md lines 359, 411, 605-616, 1075; Palamara et al. 2015 Am J Hum Genet 97:546-558 (evidence register E26)",
     "method": "tMRCA regression within IBD segments; approximate ~6e-6 per bp per meiosis consensus",
     "independence_assessment": "External published human estimate independent of the Stage 1-4 fitted observations, but NOT independent of the Williams/Halldorsson human consensus in denominator/method scope: both use human genetic data and overlapping correction/calibration assumptions, no cohort-independence audit is recorded in main.md, and ~6e-6 is an approximate consensus value rather than a distinct validation datum.",
-    "applicability_assessment": "Same denominator issue as Williams: per bp per meiosis (IBD tMRCA regression) vs E04 per-generation marker/autozygous estimates; no CI/aspects recorded in main.md; cannot constrain component U directly. Only conditional comparable-denominator aggregate-coverage sensitivity is reported; not independent validation.",
+    "applicability_assessment": "Same denominator issue as Williams: per bp per meiosis (IBD tMRCA regression) vs E04 per-generation marker/autozygous estimates; no CI/aspects recorded in main.md; cannot constrain component U directly. Only conditional comparable-denominator aggregate-coverage sensitivity and aggregate-mutation scope classification are reported; not independent validation.",
     "accommodated_rows_n": 2895,
     "outside_reported_coverage_screen_n": 2617,
     "in_reported_coverage_screen_overlap_n": 278,
     "calibrated_delta_point_rows_n": 1406,
-    "note": "Palamara estimate is recorded for completeness and consensus context; it is not treated as an independent validation point or component-U measurement."
+    "mu_aggregate_mapping_equation": "mu_aggregate = mu*[1 - (1-f)*(2*p_bg-1)^2/3] at f=6e-6/U_component",
+    "mu_aggregate_below_E05_lower_rows_n": 296,
+    "mu_aggregate_below_E05_lower_calibrated_delta_point_n": 123,
+    "mu_aggregate_E05_compatible_rows_n": 2599,
+    "mu_aggregate_E05_compatible_calibrated_delta_point_n": 1283,
+    "outside_both_previous_coverage_screens_rows_n": 43,
+    "outside_both_previous_coverage_screens_calibrated_delta_point_n": 24,
+    "mu_aggregate_below_E05_lower_by_p_bg": {
+      "p_bg_0_audited_baseline": 69,
+      "measured_all_recovered_gc_low": 59,
+      "measured_whole_genome_gc_low": 28,
+      "measured_whole_genome_gc_mid": 28,
+      "measured_whole_genome_gc_high": 28,
+      "measured_representative_matched_gc_low": 28,
+      "measured_representative_matched_gc_mid": 28,
+      "measured_representative_matched_gc_high": 28
+    },
+    "joint_classification_counts": {
+      "palamara_mu_aggregate_within_E05_scope": 2599,
+      "unresolved_palamara_mu_aggregate_below_E05_lower_scope": 296
+    },
+    "joint_scope_diagnosis": "E26 empirical constraint is tested jointly, not coverage-only: applying mu_aggregate=mu*[1-(1-f)(2p_bg-1)^2/3] at f=6e-6/U_component to its 2,895 compatible configurations, 296 fall below E05 lower (including 123 calibrated-delta) and are explicitly classified unresolved_palamara_mu_aggregate_below_E05_lower_scope; 2,599 rows (1,283 calibrated) remain palamara_mu_aggregate_within_E05_scope. 43 configurations (24 calibrated) are outside both E04 and Williams coverage screens. E05 is clade-wide aggregate calibration; these 296 are mutation-scope diagnoses, not claimed joint compatibility and not changes to model/GC status counts.",
+    "note": "Palamara estimate is recorded for completeness and consensus context; it is not treated as an independent validation point or component-U measurement. Joint mutation-scope classifications are conditional; prior model/GC statuses unchanged."
   },
   "mu_aggregate_mapping": {
     "mapping_scope": "p_bg=0 asymmetric background equations (stage2/model.py mutation_only_background); aggregate mutation rate mu_aggregate=mu*(2+f_copy)/3",
