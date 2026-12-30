@@ -27,9 +27,34 @@
         "41-point p_bg grid with local refinement and grid-based witness search",
         "clamp vs natural subtraction note equivalent in used ranges"
       ]
+    },
+    {
+      "round": 2,
+      "timestamp_start_utc": "2026-12-30T10:32:05Z",
+      "timestamp_end_utc": "2026-12-30T10:33:20Z",
+      "prompt_sha256": "d5c1f45026e83655f625b35634eb9549be192870797b87da9fddd295ea165ad5",
+      "output_file": "analysis/biological_plateau_stage3/adversarial_review_round2_raw.md",
+      "output_sha256": "fd2376d16e42c4d3f2ea8ffebdda561f17fb179c4b4b9c4c7f4e11867da31c76",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "raw_direction lookup recovers 185/187 current masks and exact PAFs; exact/shared branch 185 directions, 2665888 shared records including Aegotheles 11680/18843; 191 explicit unavailable rows; 89 partially recoverable shared-coordinate species; exact-core unavailable two species/eight directions",
+        "reverse-strand intervals sorted/merged; synthetic reverse-strand descending-interval regression matches independent Python reference; checks assert observed 80/40/30",
+        "frozen-pair-only species primary aggregation (177 directions) with all-187 sensitivity; Tursiops frozen core 4.4746e-7 vs pooled 5.4843e-4 and shared core 4.4734e-7",
+        "bounds six-decimal rounding +/-0.0000005*N with separate G_lo/G_hi bounds; Aegotheles 447140136 count interval check; informative core upper 0.825987 included",
+        "common upper envelope joint GC requirement; continuous bounded Brent p_bg search; certified vs not-certified status split; scenario failure counts reconciled to 265; figure headings visually unclipped",
+        "162 validation checks, direct feasible replay, common-envelope formula, report/README/design consistency"
+      ],
+      "non_blocking_notes": [
+        "bounds.py preliminary 90-row unavailable table is overwritten by discrepancy.py in pipeline order",
+        "minor dead code in bounds.py/model_requirements.py",
+        "witness search grid-based but continuous optimum lower bound makes no-witness sound",
+        "boxplot category ordering in empirical fig B cosmetic"
+      ]
     }
   ],
   "post_review_fixes": [
-    "Stage 3 added with matched-site C assay, crosswalk, overlap bounds, ordinary-background thresholds and scaled-neutral suppression; round 1 APPROVE"
+    "Round 1 APPROVE; completion audit rejected and Stage 3 corrected for raw_direction lookup, exact/shared recovery, reverse-strand interval normalization, frozen-pair-only aggregation, GC rounding/core bounds, common-envelope feasibility, continuous asymmetric p_bg search, conservative certification status, scenario counts, and clipped figure headings",
+    "Round 2 adversarial review APPROVE after corrections"
   ]
 }
