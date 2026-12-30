@@ -1,9 +1,9 @@
 {
-  "commit": "24a1603c834b852febecc817635077606ab35bd6",
-  "timestamp_utc": "2026-12-30T08:26:06.239326Z",
+  "commit": "e4b09071096efa4a5753fe474528b1f6fb5fe1d9",
+  "timestamp_utc": "2026-12-30T08:53:07.887448Z",
   "clean_archive_command": "git archive HEAD | tar -x -C /tmp/bioplat_stage2_clean",
   "commands": [
-    "S2_WORKERS=256 bash analysis/biological_plateau_stage2/reproduce_all.sh",
+    "S2_WORKERS=128 bash analysis/biological_plateau_stage2/reproduce_all.sh",
     "  python3 analysis/biological_plateau_stage2/run.py",
     "  python3 analysis/biological_plateau_stage2/empirical_audit.py",
     "  python3 analysis/biological_plateau_stage2/mixture.py",
@@ -13,10 +13,10 @@
   ],
   "reproduce_all_exit_code": 0,
   "checks_exit_code": 0,
-  "clean_run_start_utc": "2026-12-30T08:12:43Z",
-  "clean_run_end_utc": "2026-12-30T08:26:06Z",
-  "clean_run_elapsed_seconds": 802.59,
-  "files_compared": 60,
+  "clean_run_start_utc": "2026-12-30T08:37:04Z",
+  "clean_run_end_utc": "2026-12-30T08:53:07Z",
+  "clean_run_elapsed_seconds": 963.4,
+  "files_compared": 61,
   "hash_mismatches": [],
   "excluded_from_hash_comparison": [
     "analysis/biological_plateau_stage2/clean_checkout_evidence.json",
@@ -33,26 +33,26 @@
     },
     {
       "file": ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-2.md",
-      "repo_sha256": "c175564855867f36934cf4ad86ac23459dbd22682b2b67aebb743b6462262326",
-      "clean_sha256": "c175564855867f36934cf4ad86ac23459dbd22682b2b67aebb743b6462262326",
+      "repo_sha256": "3aa878400863b1d9fa037835ca21980ab99696766740f8351cd3ee82a797bd07",
+      "clean_sha256": "3aa878400863b1d9fa037835ca21980ab99696766740f8351cd3ee82a797bd07",
       "match": true
     },
     {
       "file": "analysis/biological_plateau_stage2/README.md",
-      "repo_sha256": "adaa8cf9f008f6341dae6ab7388acb8f9a8c93f0d60d4958d3ef61feab1cd4a0",
-      "clean_sha256": "adaa8cf9f008f6341dae6ab7388acb8f9a8c93f0d60d4958d3ef61feab1cd4a0",
+      "repo_sha256": "14f9b9b31154469af53b38f69d9d660dab9d5c4a5486ad0c6eb76e7b5dc89d0b",
+      "clean_sha256": "14f9b9b31154469af53b38f69d9d660dab9d5c4a5486ad0c6eb76e7b5dc89d0b",
       "match": true
     },
     {
       "file": "analysis/biological_plateau_stage2/adversarial_review.md",
-      "repo_sha256": "86cd55a066686c11ad917fd3e7b85518ac93904945cefdcd009114b0ba2d1d1c",
-      "clean_sha256": "86cd55a066686c11ad917fd3e7b85518ac93904945cefdcd009114b0ba2d1d1c",
+      "repo_sha256": "ca955151791746473b85f1bbd383dcfcae32048fbf29b8e7434d2d92e5b68733",
+      "clean_sha256": "ca955151791746473b85f1bbd383dcfcae32048fbf29b8e7434d2d92e5b68733",
       "match": true
     },
     {
       "file": "analysis/biological_plateau_stage2/adversarial_review_evidence.json",
-      "repo_sha256": "36580caf42d5bd528ff71a3090e219b47f4815df0232c1110e9928004f299f8f",
-      "clean_sha256": "36580caf42d5bd528ff71a3090e219b47f4815df0232c1110e9928004f299f8f",
+      "repo_sha256": "ded6899c98600e4871fab088d0491976d0d165835c5141abda56be8fe2932561",
+      "clean_sha256": "ded6899c98600e4871fab088d0491976d0d165835c5141abda56be8fe2932561",
       "match": true
     },
     {
@@ -101,6 +101,12 @@
       "file": "analysis/biological_plateau_stage2/adversarial_review_round8_raw.md",
       "repo_sha256": "d19e85831db4bfb0d1d71bf780e489a36e79ad3e299d8460734c1883e7f920ac",
       "clean_sha256": "d19e85831db4bfb0d1d71bf780e489a36e79ad3e299d8460734c1883e7f920ac",
+      "match": true
+    },
+    {
+      "file": "analysis/biological_plateau_stage2/adversarial_review_round9_raw.md",
+      "repo_sha256": "595e79184b2a5d402fe3f70490e3ed74fc27b40cbeefa16aad0dc768a93bf600",
+      "clean_sha256": "595e79184b2a5d402fe3f70490e3ed74fc27b40cbeefa16aad0dc768a93bf600",
       "match": true
     },
     {
@@ -369,8 +375,8 @@
     },
     {
       "file": "docs/biological-plateau-stage2.md",
-      "repo_sha256": "0a3f22c24cc14851582f7964d3f761cbe6b8f12d43f6d66246425a541bd0a4c7",
-      "clean_sha256": "0a3f22c24cc14851582f7964d3f761cbe6b8f12d43f6d66246425a541bd0a4c7",
+      "repo_sha256": "9483c5da0a999c37f93e1f58094d125281d7dc21e6959519d6920457496292fb",
+      "clean_sha256": "9483c5da0a999c37f93e1f58094d125281d7dc21e6959519d6920457496292fb",
       "match": true
     },
     {
