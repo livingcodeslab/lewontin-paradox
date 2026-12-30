@@ -234,7 +234,7 @@ def main():
     print(f"matched-site C jobs: {len(tasks)} directions at {JOBS} workers", flush=True)
     with ThreadPoolExecutor(max_workers=JOBS) as ex:
         futs = {ex.submit(run_one, r.direction, r.query_fasta, r.target_fasta,
-                          r.paf_path, r.core_windows_path): r.direction for r in tasks}
+                          r.paf_path, os.path.join(WORK, os.path.basename(r.core_windows_path))): r.direction for r in tasks}
         done = 0
         for fut in as_completed(futs):
             d = futs[fut]
