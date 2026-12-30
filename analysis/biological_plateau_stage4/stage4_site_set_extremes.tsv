@@ -1,0 +1,16 @@
+source	species_key	direction	mask	metric	support	gc_fraction
+coord_direction	pelecanus_crispus	GCA_030449815.1_vs_GCA_030463565.1	all	target	83	0.843373493976
+coord_direction	opisthocomus_hoazin	GCA_030867165.1_vs_GCA_030867145.1	all	combined	136	0.838235294118
+coord_direction	opisthocomus_hoazin	GCA_030867165.1_vs_GCA_030867145.1	all	query	136	0.838235294118
+coord_direction	opisthocomus_hoazin	GCA_030867165.1_vs_GCA_030867145.1	all	target	136	0.838235294118
+coord_direction	opisthocomus_hoazin	GCA_030867165.1_vs_GCA_030867145.1	core	combined	136	0.838235294118
+coord_direction	opisthocomus_hoazin	GCA_030867165.1_vs_GCA_030867145.1	core	query	136	0.838235294118
+coord_direction	opisthocomus_hoazin	GCA_030867165.1_vs_GCA_030867145.1	core	target	136	0.838235294118
+coord_species	opisthocomus_hoazin		core	combined	136	0.838235294118
+coord_direction	pelecanus_crispus	GCA_030449815.1_vs_GCA_030463565.1	all	combined	83	0.83734939759
+coord_species	pelecanus_crispus		all	combined	83	0.83734939759
+coord_direction	pelecanus_crispus	GCA_030449815.1_vs_GCA_030463565.1	all	query	83	0.831325301205
+coord_direction	struthio_camelus	GCA_040807015.1_vs_GCF_040807025.1	all	target	154	0.831168831169
+coord_direction	struthio_camelus	GCA_040807015.1_vs_GCF_040807025.1	all	combined	154	0.827922077922
+coord_direction	struthio_camelus	GCA_040807015.1_vs_GCF_040807025.1	all	query	154	0.824675324675
+coord_species	struthio_camelus		all	combined	315	0.820634920635

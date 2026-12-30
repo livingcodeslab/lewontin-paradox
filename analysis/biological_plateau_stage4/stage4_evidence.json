@@ -1,0 +1,150 @@
+{
+  "stage": "biological_plateau_stage4",
+  "dialectic_run": "d-20261229T121003-2056f532",
+  "discovery_note": ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-4.md",
+  "discovery_note_present": true,
+  "commands": [
+    "python3 analysis/biological_plateau_stage4/stage4_stress.py",
+    "python3 analysis/biological_plateau_stage4/validation.py",
+    "python3 analysis/biological_plateau_stage4/checks.py",
+    "python3 analysis/biological_plateau_stage4/make_evidence.py",
+    "bash analysis/biological_plateau_stage4/reproduce_all.sh"
+  ],
+  "code_files": {
+    "stage4_stress.py": "a97acbfde61985f520e67ea4111e5776510b74337d3d2d46166dc73b41ad4066",
+    "validation.py": "a54d3f270615eb1fa2f7ebf8a5435f00a78fc62b363489766248b0cb795dc3c1",
+    "checks.py": "b21e730879b868e8f2980f69adcb612b2b5b170da76a60fff6aa6d384545ffce",
+    "make_evidence.py": "2eb31358ccf9d072f1acc048293cd15227aa57d0f46f43cede34145a23a7b2b6",
+    "reproduce_all.sh": "749451bbbd7d49e998b537f41a7d593754ad6c74cbba867b5c2c8f4d9f00932b"
+  },
+  "output_files": {
+    "stage4_benchmark_sensitivity.tsv": "de577596b857ea461d6158079bed4c11b270efa1ad022cf1498aba3434beb76c",
+    "stage4_benchmark_sensitivity.json": "f1401955157ec03e7b6237c6a70110062f8a651fcfc64e43388c6dfb3f151bd3",
+    "stage4_site_set_observations.tsv": "34ea2d1be86b7fa53eb49a7bd4490c6219651b824c94c8fb7e29ece252979acc",
+    "stage4_site_set_thresholds.tsv": "5f45cd39a242264eeb6f2ea3a85a4e9fa1955a1b336df256692b1f3c6d47509a",
+    "stage4_site_set_extremes.tsv": "f70d3400e9f0fd8bf22542b8ee65b2513887ec7c0ae1464661992abafdf1f6a3",
+    "stage4_site_set_summary.json": "c11d0115f277550df0b4662e7239d691d48f883ac1e00b76d7cb442b4f43ce47",
+    "stage4_residual_bounds.tsv": "cefc140b1f650960f93d86cf0dafc8565652c9f20fef990974886aecf6e2bddf",
+    "stage4_residual_bounds.json": "1b67df8f939228c31191f48ee394ca4459d820ed64cb8bebe5e412b860899909",
+    "stage4_focal_bounds.tsv": "f39b83fb71a89494e61ad8069b96e76d2aa384c678bd821fd9cc87f66e44953b",
+    "stage4_focal_bounds.json": "4d9d1ac811553b53e695f9bd65e2843d82eb6a72e984485aab0981010a1cc735",
+    "stage4_census_endpoint.tsv": "c1db4b1ba5d5cb51a35de1fb5ecb665126ae21e5d42e4a631d9e9eecbf145d39",
+    "stage4_census_endpoint.json": "a55be7e39a49a9746b69e706275991c032627324e16ee15653ef50a9051edae1",
+    "stage4_dispositions.tsv": "f451f902a91225f07aaa2f1187f60b085e75bd75f3f3a991811fef98bc338f96",
+    "stage4_dispositions.json": "cb486ab1ca320a4fa44c13e6d72af7dbf34f9068da36d7acb4164e6aebf95510",
+    "stage4_validation.tsv": "6e81e3bcb21ed21dd2618e3b1ebf485287c5c765f866631c9a864595dfed4d28",
+    "stage4_validation.json": "0a601c6b152cde4457da274af3c5dfc27ea1169d9abc277b1b99a8a78741f0e7",
+    "stage4_checks.json": "8c4da7f017e839f9ab3e4645c69a5a4b5998a6f11d2fec13d44ba29d394a9123"
+  },
+  "deliverables": {
+    "D1_robustness_and_tension_disposition_work": {
+      "code": [
+        "stage4_stress.py",
+        "validation.py",
+        "checks.py"
+      ],
+      "outputs": [
+        "stage4_benchmark_sensitivity.tsv",
+        "stage4_benchmark_sensitivity.json",
+        "stage4_site_set_thresholds.tsv",
+        "stage4_site_set_summary.json",
+        "stage4_residual_bounds.tsv",
+        "stage4_residual_bounds.json",
+        "stage4_focal_bounds.tsv",
+        "stage4_focal_bounds.json",
+        "stage4_census_endpoint.tsv",
+        "stage4_census_endpoint.json",
+        "stage4_dispositions.tsv",
+        "stage4_dispositions.json"
+      ],
+      "measurements": {
+        "benchmark_definitions": 4,
+        "benchmark_median_over_exact_range": [
+          0.3992037369531553,
+          0.4124527187877961
+        ],
+        "benchmark_matched_below_counts": [
+          85,
+          87,
+          89,
+          85
+        ],
+        "site_representative_envelope": [
+          0.3857109430713801,
+          0.4580266472999267
+        ],
+        "site_all_recovered_envelope": [
+          0.304,
+          0.8433734939759037
+        ],
+        "site_gap_representative": 0.5273285675008875,
+        "site_gap_all_recovered": 0.14198172082491056,
+        "residual_all187_callable": 19531263137,
+        "residual_unmatched_combined_upper": 0.8187491014490926,
+        "residual_upper_below_required": true,
+        "focal_f_min_representative": 0.11971825419517437,
+        "focal_f_min_all_recovered": 0.7629866372071425,
+        "census_endpoint_shift": 2.8239411413721882e-06
+      }
+    },
+    "D2_short_evidence_record": {
+      "path": "analysis/biological_plateau_stage4/stage4_evidence.json",
+      "report": "docs/biological-plateau-stage4.md",
+      "discovery_note": ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-4.md",
+      "validation_checks": 65,
+      "headline_checks": 43
+    },
+    "D3_explicit_disposition_each_tension_or_open_question": [
+      {
+        "id": "T1_coordinate_matching_dual_mask",
+        "disposition": "resolved_verified_in_stage3",
+        "evidence": "analysis/biological_plateau_stage3/stage3_coordinate_overlap_summary.json; analysis/biological_plateau_stage3/stage3_exact_summary.json; validation/checks",
+        "finding": "Coordinate-only matching recovers 314 unique shared columns in forward Aegotheles (112 both-mask core), and the both-mask intersection eliminates all 37 shared-core>exact-core directions.",
+        "remaining": "Residual unmatched exact-core per-site coordinates remain; see T5."
+      },
+      {
+        "id": "T2_benchmark_estimand_spread",
+        "disposition": "resolved_as_estimand_sensitivity",
+        "evidence": "analysis/biological_plateau_stage4/stage4_benchmark_sensitivity.tsv; stage4_benchmark_sensitivity.json",
+        "finding": "Four legacy benchmark definitions all give median benchmark/exact ratio 0.3992\u20130.4125 and matched-below-benchmark in 85\u201389/89 species; original and replacements are reported separately. Classification of matched-below-benchmark varies in four species (Saimiri etc); Tursiops magnitude varies (231.30 original vs 2.12 frozen) but exact-pair discrepancy remains.",
+        "remaining": "No single legacy benchmark is uniquely privileged; original estimand retained, all alternatives reported."
+      },
+      {
+        "id": "T3_sparse_site_set_influence",
+        "disposition": "scoped_sensitivity_resolved",
+        "evidence": "analysis/biological_plateau_stage4/stage4_site_set_thresholds.tsv; stage4_site_set_summary.json; stage3_scaled_neutral_summary.json",
+        "finding": "Coordinate-only sparse subsets broaden GC union from 0.385711\u20130.458027 to 0.304000\u20130.843373; extremes occur at support sizes down to 83 bases. Even under the all-recovered envelope required GC \u22650.985355 exceeds the upper bound by \u22650.141982 (representative gap 0.527328); suppression at fixed p_bg=0 remains \u226514.49x (median30.45) vs representative median129.61x. Conclusions are invariant to including/excluding sparse subsets.",
+        "remaining": "Sparse-subset weighting policy affects quantitative suppression factor; both envelopes reported."
+      },
+      {
+        "id": "T4_census_endpoint_discretization",
+        "disposition": "resolved_endpoint_included",
+        "evidence": "analysis/biological_plateau_stage4/stage4_census_endpoint.tsv; stage4_census_endpoint.json",
+        "finding": "Exact empirical census endpoint 1,618,744,682 is explicitly included; combo60 permanent g=.014 threshold shifts from 0.988624759 on the truncated 4001 grid to 0.988627583 on the exact 4002 grid (shift 2.824e-6, refined grid identical), negligible relative to empirical gap 0.141982.",
+        "remaining": "None for tested combo/scenario; grid-resolution sensitivity now documented."
+      },
+      {
+        "id": "T5_residual_exact_core_composition",
+        "disposition": "composition_bounded_per_site_unresolved",
+        "evidence": "analysis/biological_plateau_stage4/stage4_residual_bounds.tsv; stage4_residual_bounds.json; analysis/biological_plateau_stage3/stage3_residual_summary.json",
+        "finding": "Residual exact-core 19,531,263,137 bases (all187) has direct GC0.444633/pi0.011695; 11,924,063,374 matched-outside-joint (177 dirs) and 7,607,199,763 unmatched residual. Unmatched combined GC bounds 0.130176\u20130.818749 (upper below required 0.985355 by 0.166606); 79 directions covering 4,026,979,042 bases have informative per-direction bounds.",
+        "remaining": "Per-site identities for 7.61B unmatched residual bases require complete coordinate/mask crosswalk."
+      },
+      {
+        "id": "T6_focal_site_composition",
+        "disposition": "explicitly_nonidentifiable_with_data_requirements",
+        "evidence": "analysis/biological_plateau_stage4/stage4_focal_bounds.tsv; stage4_focal_bounds.json",
+        "finding": "With nonfocal composition unconstrained in [0,1], focal-site GC is only partially identified by [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for f<1 (width 1 at small f; equal to the aggregate envelope only at f=1), so aggregate matched-core GC alone does not point-identify focal composition. With the whole-genome nonfocal envelope 0.38631\u20130.457133, the upper aggregate bound excludes required GC only if f\u22650.1197 (representative) or f\u22650.7630 (all-recovered).",
+        "remaining": "Independent per-site focal copying/dispatching annotation, or independently measured focal fraction plus nonfocal composition, is required."
+      }
+    ]
+  },
+  "validation": {
+    "all_validations_passed": true,
+    "n_checks": 65
+  },
+  "checks": {
+    "all_checks_passed": true,
+    "n_checks": 43
+  }
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "T1_coordinate_matching_dual_mask",
+    "disposition": "resolved_verified_in_stage3",
+    "finding": "Coordinate-only matching recovers 314 unique shared columns in forward Aegotheles (112 both-mask core), and the both-mask intersection eliminates all 37 shared-core>exact-core directions.",
+    "evidence": "analysis/biological_plateau_stage3/stage3_coordinate_overlap_summary.json; analysis/biological_plateau_stage3/stage3_exact_summary.json; validation/checks",
+    "remaining": "Residual unmatched exact-core per-site coordinates remain; see T5."
+  },
+  {
+    "id": "T2_benchmark_estimand_spread",
+    "disposition": "resolved_as_estimand_sensitivity",
+    "finding": "Four legacy benchmark definitions all give median benchmark/exact ratio 0.3992\u20130.4125 and matched-below-benchmark in 85\u201389/89 species; original and replacements are reported separately. Classification of matched-below-benchmark varies in four species (Saimiri etc); Tursiops magnitude varies (231.30 original vs 2.12 frozen) but exact-pair discrepancy remains.",
+    "evidence": "analysis/biological_plateau_stage4/stage4_benchmark_sensitivity.tsv; stage4_benchmark_sensitivity.json",
+    "remaining": "No single legacy benchmark is uniquely privileged; original estimand retained, all alternatives reported."
+  },
+  {
+    "id": "T3_sparse_site_set_influence",
+    "disposition": "scoped_sensitivity_resolved",
+    "finding": "Coordinate-only sparse subsets broaden GC union from 0.385711\u20130.458027 to 0.304000\u20130.843373; extremes occur at support sizes down to 83 bases. Even under the all-recovered envelope required GC \u22650.985355 exceeds the upper bound by \u22650.141982 (representative gap 0.527328); suppression at fixed p_bg=0 remains \u226514.49x (median30.45) vs representative median129.61x. Conclusions are invariant to including/excluding sparse subsets.",
+    "evidence": "analysis/biological_plateau_stage4/stage4_site_set_thresholds.tsv; stage4_site_set_summary.json; stage3_scaled_neutral_summary.json",
+    "remaining": "Sparse-subset weighting policy affects quantitative suppression factor; both envelopes reported."
+  },
+  {
+    "id": "T4_census_endpoint_discretization",
+    "disposition": "resolved_endpoint_included",
+    "finding": "Exact empirical census endpoint 1,618,744,682 is explicitly included; combo60 permanent g=.014 threshold shifts from 0.988624759 on the truncated 4001 grid to 0.988627583 on the exact 4002 grid (shift 2.824e-6, refined grid identical), negligible relative to empirical gap 0.141982.",
+    "evidence": "analysis/biological_plateau_stage4/stage4_census_endpoint.tsv; stage4_census_endpoint.json",
+    "remaining": "None for tested combo/scenario; grid-resolution sensitivity now documented."
+  },
+  {
+    "id": "T5_residual_exact_core_composition",
+    "disposition": "composition_bounded_per_site_unresolved",
+    "finding": "Residual exact-core 19,531,263,137 bases (all187) has direct GC0.444633/pi0.011695; 11,924,063,374 matched-outside-joint (177 dirs) and 7,607,199,763 unmatched residual. Unmatched combined GC bounds 0.130176\u20130.818749 (upper below required 0.985355 by 0.166606); 79 directions covering 4,026,979,042 bases have informative per-direction bounds.",
+    "evidence": "analysis/biological_plateau_stage4/stage4_residual_bounds.tsv; stage4_residual_bounds.json; analysis/biological_plateau_stage3/stage3_residual_summary.json",
+    "remaining": "Per-site identities for 7.61B unmatched residual bases require complete coordinate/mask crosswalk."
+  },
+  {
+    "id": "T6_focal_site_composition",
+    "disposition": "explicitly_nonidentifiable_with_data_requirements",
+    "finding": "With nonfocal composition unconstrained in [0,1], focal-site GC is only partially identified by [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for f<1 (width 1 at small f; equal to the aggregate envelope only at f=1), so aggregate matched-core GC alone does not point-identify focal composition. With the whole-genome nonfocal envelope 0.38631\u20130.457133, the upper aggregate bound excludes required GC only if f\u22650.1197 (representative) or f\u22650.7630 (all-recovered).",
+    "evidence": "analysis/biological_plateau_stage4/stage4_focal_bounds.tsv; stage4_focal_bounds.json",
+    "remaining": "Independent per-site focal copying/dispatching annotation, or independently measured focal fraction plus nonfocal composition, is required."
+  }
+]

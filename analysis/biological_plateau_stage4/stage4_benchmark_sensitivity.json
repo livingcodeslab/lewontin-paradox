@@ -1,0 +1,123 @@
+{
+  "definitions": {
+    "original_direction_mean": {
+      "matched_below_benchmark_n": 85,
+      "benchmark_below_exact_n": 87,
+      "figure_matched_below_n": 79,
+      "figure_benchmark_below_exact_n": 80,
+      "median_matched_over_benchmark": 0.8842969282463846,
+      "median_benchmark_over_exact": 0.3992037369531553,
+      "benchmark_min": 4.64642543303e-05,
+      "benchmark_max": 0.0108746426065
+    },
+    "all187_base_weighted": {
+      "matched_below_benchmark_n": 87,
+      "benchmark_below_exact_n": 87,
+      "figure_matched_below_n": 80,
+      "figure_benchmark_below_exact_n": 80,
+      "median_matched_over_benchmark": 0.8791719417165896,
+      "median_benchmark_over_exact": 0.4124527187877961,
+      "benchmark_min": 4.646425433034756e-05,
+      "benchmark_max": 0.010874762211050446
+    },
+    "frozen_pair_base_weighted": {
+      "matched_below_benchmark_n": 89,
+      "benchmark_below_exact_n": 87,
+      "figure_matched_below_n": 82,
+      "figure_benchmark_below_exact_n": 80,
+      "median_matched_over_benchmark": 0.8722296464017698,
+      "median_benchmark_over_exact": 0.4124527187877961,
+      "benchmark_min": 4.539120776965721e-06,
+      "benchmark_max": 0.010874762211050446
+    },
+    "direction_median": {
+      "matched_below_benchmark_n": 85,
+      "benchmark_below_exact_n": 87,
+      "figure_matched_below_n": 79,
+      "figure_benchmark_below_exact_n": 80,
+      "median_matched_over_benchmark": 0.8872326481027536,
+      "median_benchmark_over_exact": 0.39920373695451516,
+      "benchmark_min": 4.64642543303e-05,
+      "benchmark_max": 0.0108746426065
+    }
+  },
+  "variable_matched_below_species": [
+    "anniella_stebbinsi",
+    "melopsittacus_undulatus",
+    "notamacropus_eugenii",
+    "saimiri_boliviensis"
+  ],
+  "variable_benchmark_below_exact_species": [],
+  "matched_below_species_all_definitions_n": 85,
+  "matched_not_below_any_definition_n": 0,
+  "exact_pair_above_matched_core_all_definitions": 89,
+  "spearman_ratios": {
+    "original_direction_mean": {
+      "original_direction_mean": 1.0,
+      "all187_base_weighted": 0.993139257746,
+      "frozen_pair_base_weighted": 0.921995233231,
+      "direction_median": 0.980694586313
+    },
+    "all187_base_weighted": {
+      "original_direction_mean": 0.993139257746,
+      "all187_base_weighted": 1.0,
+      "frozen_pair_base_weighted": 0.92557030984,
+      "direction_median": 0.974957439564
+    },
+    "frozen_pair_base_weighted": {
+      "original_direction_mean": 0.921995233231,
+      "all187_base_weighted": 0.92557030984,
+      "frozen_pair_base_weighted": 1.0,
+      "direction_median": 0.87899216888
+    },
+    "direction_median": {
+      "original_direction_mean": 0.980694586313,
+      "all187_base_weighted": 0.974957439564,
+      "frozen_pair_base_weighted": 0.87899216888,
+      "direction_median": 1.0
+    }
+  },
+  "spearman_benchmark_over_exact": {
+    "original_direction_mean": {
+      "original_direction_mean": 1.0,
+      "all187_base_weighted": 0.997378277154,
+      "frozen_pair_base_weighted": 0.993326523664,
+      "direction_median": 0.999063670412
+    },
+    "all187_base_weighted": {
+      "original_direction_mean": 0.997378277154,
+      "all187_base_weighted": 1.0,
+      "frozen_pair_base_weighted": 0.997820905686,
+      "direction_median": 0.996441947566
+    },
+    "frozen_pair_base_weighted": {
+      "original_direction_mean": 0.993326523664,
+      "all187_base_weighted": 0.997820905686,
+      "frozen_pair_base_weighted": 1.0,
+      "direction_median": 0.991028260129
+    },
+    "direction_median": {
+      "original_direction_mean": 0.999063670412,
+      "all187_base_weighted": 0.996441947566,
+      "frozen_pair_base_weighted": 0.991028260129,
+      "direction_median": 1.0
+    }
+  },
+  "across_definition_ratio_spread": {
+    "max_over_min_min": 1.0000000000010236,
+    "max_over_min_median": 1.0000115186464522,
+    "max_over_min_max": 138.7409928453001
+  },
+  "tursiops": {
+    "original": 0.000495863667296,
+    "frozen_weighted": 4.53912077697e-06,
+    "all187_weighted": 0.000629762123241,
+    "original_over_exact": 231.295877648,
+    "frozen_over_exact": 2.11727535833
+  },
+  "saimiri": {
+    "original": 0.000492659429256,
+    "all187_weighted": 0.000699752592016,
+    "matched_core": 0.00068161776872
+  }
+}

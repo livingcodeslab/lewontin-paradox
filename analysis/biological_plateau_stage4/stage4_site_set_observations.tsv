@@ -1,0 +1,260 @@
+source	species_key	direction	mask	metric	support	gc_fraction
+coord_direction	heliangelus_exortis	GCA_036172335.1_vs_GCF_036169615.1	core	target	125	0.304
+coord_direction	heliangelus_exortis	GCA_036172335.1_vs_GCF_036169615.1	core	combined	125	0.316
+coord_direction	microtus_pennsylvanicus	GCA_037038515.1_vs_GCA_037039175.1	all	query	196	0.321428571429
+coord_direction	microtus_pennsylvanicus	GCA_037038515.1_vs_GCA_037039175.1	core	query	196	0.321428571429
+coord_direction	heliangelus_exortis	GCA_036172335.1_vs_GCF_036169615.1	core	query	125	0.328
+coord_direction	microtus_pennsylvanicus	GCA_037038515.1_vs_GCA_037039175.1	all	combined	196	0.329081632653
+coord_direction	microtus_pennsylvanicus	GCA_037038515.1_vs_GCA_037039175.1	core	combined	196	0.329081632653
+coord_species	microtus_pennsylvanicus		all	combined	196	0.329081632653
+coord_species	microtus_pennsylvanicus		core	combined	196	0.329081632653
+coord_direction	microtus_pennsylvanicus	GCA_037038515.1_vs_GCA_037039175.1	all	target	196	0.336734693878
+coord_direction	microtus_pennsylvanicus	GCA_037038515.1_vs_GCA_037039175.1	core	target	196	0.336734693878
+coord_direction	centroberyx_gerrardi	GCA_048129085.1_vs_GCA_048128805.1	all	query	38	0.421052631579
+coord_direction	ascaphus_truei	GCA_040206685.1_vs_GCA_040206675.1	core	target	780	0.429487179487
+coord_direction	ascaphus_truei	GCA_040206685.1_vs_GCA_040206675.1	core	combined	780	0.430128205128
+coord_direction	ascaphus_truei	GCA_040206685.1_vs_GCA_040206675.1	core	query	780	0.430769230769
+coord_direction	saccopteryx_leptura	GCA_036851165.1_vs_GCF_036850995.1	all	query	53	0.433962264151
+coord_direction	centroberyx_gerrardi	GCA_048129085.1_vs_GCA_048128805.1	all	combined	38	0.434210526316
+coord_direction	saccopteryx_leptura	GCA_036851165.1_vs_GCF_036850995.1	all	combined	53	0.443396226415
+coord_species	saccopteryx_leptura		all	combined	53	0.443396226415
+coord_direction	amblyopsis_spelaea	GCA_046255725.1_vs_GCA_046255685.1	all	query	341	0.445747800587
+coord_direction	amblyopsis_spelaea	GCA_046255725.1_vs_GCA_046255685.1	all	combined	341	0.447214076246
+coord_direction	centroberyx_gerrardi	GCA_048129085.1_vs_GCA_048128805.1	all	target	38	0.447368421053
+coord_direction	amblyopsis_spelaea	GCA_046255725.1_vs_GCA_046255685.1	all	target	341	0.448680351906
+coord_direction	saccopteryx_leptura	GCA_036851165.1_vs_GCF_036850995.1	all	target	53	0.452830188679
+coord_direction	ascaphus_truei	GCA_040206685.1_vs_GCA_040206675.1	all	query	2006	0.456131605184
+coord_direction	ascaphus_truei	GCA_040206685.1_vs_GCA_040206675.1	all	combined	2006	0.457627118644
+coord_direction	ascaphus_truei	GCA_040206685.1_vs_GCA_040206675.1	all	target	2006	0.459122632104
+coord_species	heliangelus_exortis		core	combined	356	0.460674157303
+coord_direction	pan_troglodytes	GCF_028858775.2_vs_GCA_028858805.2	all	combined	39	0.461538461538
+coord_direction	pan_troglodytes	GCF_028858775.2_vs_GCA_028858805.2	all	query	39	0.461538461538
+coord_direction	pan_troglodytes	GCF_028858775.2_vs_GCA_028858805.2	all	target	39	0.461538461538
+coord_species	pan_troglodytes		all	combined	39	0.461538461538
+coord_species	amblyopsis_spelaea		all	combined	688	0.463662790698
+coord_direction	heliangelus_exortis	GCA_036172335.1_vs_GCF_036169615.1	all	target	258	0.46511627907
+coord_direction	lepisosteus_oculatus	GCF_040954835.1_vs_GCA_040954845.1	all	combined	191	0.465968586387
+coord_direction	lepisosteus_oculatus	GCF_040954835.1_vs_GCA_040954845.1	all	query	191	0.465968586387
+coord_direction	lepisosteus_oculatus	GCF_040954835.1_vs_GCA_040954845.1	all	target	191	0.465968586387
+coord_species	lepisosteus_oculatus		all	combined	191	0.465968586387
+coord_direction	rhynchonycteris_naso	GCA_037038545.1_vs_GCA_037038555.1	all	combined	105	0.466666666667
+coord_direction	rhynchonycteris_naso	GCA_037038545.1_vs_GCA_037038555.1	all	query	105	0.466666666667
+coord_direction	rhynchonycteris_naso	GCA_037038545.1_vs_GCA_037038555.1	all	target	105	0.466666666667
+coord_direction	rhynchonycteris_naso	GCA_037038555.1_vs_GCA_037038545.1	all	combined	105	0.466666666667
+coord_direction	rhynchonycteris_naso	GCA_037038555.1_vs_GCA_037038545.1	all	query	105	0.466666666667
+coord_direction	rhynchonycteris_naso	GCA_037038555.1_vs_GCA_037038545.1	all	target	105	0.466666666667
+coord_species	rhynchonycteris_naso		all	combined	210	0.466666666667
+coord_direction	heliangelus_exortis	GCA_036172335.1_vs_GCF_036169615.1	all	combined	258	0.468992248062
+coord_direction	rhynchocyon_petersi	GCA_043290085.1_vs_GCA_043290065.1	all	target	165	0.472727272727
+coord_direction	heliangelus_exortis	GCA_036172335.1_vs_GCF_036169615.1	all	query	258	0.472868217054
+coord_direction	pseudophryne_corroboree	GCA_028390055.1_vs_GCF_028390025.1	all	query	245	0.473469387755
+coord_direction	pseudophryne_corroboree	GCA_028390055.1_vs_GCF_028390025.1	all	combined	245	0.475510204082
+coord_species	pseudophryne_corroboree		all	combined	245	0.475510204082
+coord_direction	rhynchocyon_petersi	GCA_043290085.1_vs_GCA_043290065.1	all	combined	165	0.475757575758
+coord_species	ascaphus_truei		all	combined	4193	0.476866205581
+coord_direction	pseudophryne_corroboree	GCA_028390055.1_vs_GCF_028390025.1	all	target	245	0.477551020408
+coord_direction	taeniopygia_guttata	GCA_048772025.1_vs_GCA_048771995.1	core	target	46	0.478260869565
+coord_direction	amblyopsis_spelaea	GCA_046255685.1_vs_GCA_046255725.1	all	target	347	0.478386167147
+coord_direction	rhynchocyon_petersi	GCA_043290085.1_vs_GCA_043290065.1	all	query	165	0.478787878788
+coord_direction	amblyopsis_spelaea	GCA_046255685.1_vs_GCA_046255725.1	all	combined	347	0.479827089337
+coord_species	ascaphus_truei		core	combined	1677	0.4809183065
+coord_direction	amblyopsis_spelaea	GCA_046255685.1_vs_GCA_046255725.1	all	query	347	0.481268011527
+coord_direction	ascaphus_truei	GCA_040206675.1_vs_GCA_040206685.1	all	target	2187	0.49154092364
+coord_direction	amblyopsis_spelaea	GCA_046255725.1_vs_GCA_046255685.1	core	combined	162	0.493827160494
+coord_direction	amblyopsis_spelaea	GCA_046255725.1_vs_GCA_046255685.1	core	query	162	0.493827160494
+coord_direction	amblyopsis_spelaea	GCA_046255725.1_vs_GCA_046255685.1	core	target	162	0.493827160494
+coord_species	amblyopsis_spelaea		core	combined	164	0.493902439024
+coord_species	rhynchocyon_petersi		all	combined	331	0.493957703927
+coord_direction	ascaphus_truei	GCA_040206675.1_vs_GCA_040206685.1	all	combined	2187	0.49451303155
+coord_direction	ascaphus_truei	GCA_040206675.1_vs_GCA_040206685.1	all	query	2187	0.49748513946
+coord_direction	amblyopsis_spelaea	GCA_046255685.1_vs_GCA_046255725.1	core	combined	2	0.5
+coord_direction	amblyopsis_spelaea	GCA_046255685.1_vs_GCA_046255725.1	core	query	2	0.5
+coord_direction	amblyopsis_spelaea	GCA_046255685.1_vs_GCA_046255725.1	core	target	2	0.5
+coord_direction	taeniopygia_guttata	GCA_048772025.1_vs_GCA_048771995.1	core	combined	46	0.5
+coord_species	taeniopygia_guttata		core	combined	46	0.5
+coord_species	heliangelus_exortis		all	combined	489	0.502044989775
+coord_direction	rhynchocyon_petersi	GCA_043290065.1_vs_GCA_043290085.1	all	combined	166	0.512048192771
+coord_direction	rhynchocyon_petersi	GCA_043290065.1_vs_GCA_043290085.1	all	query	166	0.512048192771
+coord_direction	rhynchocyon_petersi	GCA_043290065.1_vs_GCA_043290085.1	all	target	166	0.512048192771
+coord_direction	sebastes_fasciatus	GCA_043250625.1_vs_GCA_043250585.1	all	target	201	0.512437810945
+coord_direction	sebastes_fasciatus	GCA_043250625.1_vs_GCA_043250585.1	all	combined	201	0.514925373134
+coord_species	sebastes_fasciatus		all	combined	201	0.514925373134
+coord_direction	sebastes_fasciatus	GCA_043250625.1_vs_GCA_043250585.1	all	query	201	0.517412935323
+coord_direction	ascaphus_truei	GCA_040206675.1_vs_GCA_040206685.1	core	target	897	0.519509476031
+coord_species	centroberyx_gerrardi		all	combined	335	0.520895522388
+coord_direction	taeniopygia_guttata	GCA_048772025.1_vs_GCA_048771995.1	core	query	46	0.521739130435
+coord_direction	melopsittacus_undulatus	GCA_012275275.1_vs_GCF_012275295.1	all	target	193	0.523316062176
+coord_direction	heliangelus_exortis	GCF_036169615.1_vs_GCA_036172335.1	all	query	231	0.52380952381
+coord_direction	heliangelus_exortis	GCF_036169615.1_vs_GCA_036172335.1	core	query	231	0.52380952381
+coord_direction	ascaphus_truei	GCA_040206675.1_vs_GCA_040206685.1	core	combined	897	0.52508361204
+coord_direction	ascaphus_truei	GCA_040206675.1_vs_GCA_040206685.1	core	query	897	0.530657748049
+coord_direction	melopsittacus_undulatus	GCA_012275275.1_vs_GCF_012275295.1	all	combined	193	0.531088082902
+coord_direction	centroberyx_gerrardi	GCA_048128805.1_vs_GCA_048129085.1	all	combined	297	0.531986531987
+coord_direction	centroberyx_gerrardi	GCA_048128805.1_vs_GCA_048129085.1	all	query	297	0.531986531987
+coord_direction	centroberyx_gerrardi	GCA_048128805.1_vs_GCA_048129085.1	all	target	297	0.531986531987
+coord_direction	melopsittacus_undulatus	GCA_012275275.1_vs_GCF_012275295.1	all	query	193	0.538860103627
+coord_direction	heliangelus_exortis	GCF_036169615.1_vs_GCA_036172335.1	all	combined	231	0.538961038961
+coord_direction	heliangelus_exortis	GCF_036169615.1_vs_GCA_036172335.1	core	combined	231	0.538961038961
+coord_direction	opisthocomus_hoazin	GCA_030867145.1_vs_GCA_030867165.1	all	combined	22	0.545454545455
+coord_direction	opisthocomus_hoazin	GCA_030867145.1_vs_GCA_030867165.1	all	query	22	0.545454545455
+coord_direction	opisthocomus_hoazin	GCA_030867145.1_vs_GCA_030867165.1	all	target	22	0.545454545455
+coord_direction	ochotona_princeps	GCA_030435715.1_vs_GCF_030435755.1	all	combined	134	0.55223880597
+coord_direction	ochotona_princeps	GCA_030435715.1_vs_GCF_030435755.1	all	query	134	0.55223880597
+coord_direction	ochotona_princeps	GCA_030435715.1_vs_GCF_030435755.1	all	target	134	0.55223880597
+coord_direction	ochotona_princeps	GCA_030435715.1_vs_GCF_030435755.1	core	combined	134	0.55223880597
+coord_direction	ochotona_princeps	GCA_030435715.1_vs_GCF_030435755.1	core	query	134	0.55223880597
+coord_direction	ochotona_princeps	GCA_030435715.1_vs_GCF_030435755.1	core	target	134	0.55223880597
+coord_species	ochotona_princeps		all	combined	134	0.55223880597
+coord_species	ochotona_princeps		core	combined	134	0.55223880597
+coord_direction	heliangelus_exortis	GCF_036169615.1_vs_GCA_036172335.1	all	target	231	0.554112554113
+coord_direction	heliangelus_exortis	GCF_036169615.1_vs_GCA_036172335.1	core	target	231	0.554112554113
+coord_direction	poecile_atricapillus	GCF_030490865.1_vs_GCA_030490855.1	all	target	826	0.558111380145
+coord_direction	cyanocitta_cristata	GCA_046129655.1_vs_GCA_046129645.1	all	query	558	0.560931899642
+coord_direction	cyanocitta_cristata	GCA_046129655.1_vs_GCA_046129645.1	all	combined	558	0.561827956989
+coord_direction	cyanocitta_cristata	GCA_046129655.1_vs_GCA_046129645.1	all	target	558	0.562724014337
+coord_direction	poecile_atricapillus	GCF_030490865.1_vs_GCA_030490855.1	all	combined	826	0.564769975787
+coord_direction	poecile_atricapillus	GCF_030490865.1_vs_GCA_030490855.1	all	query	826	0.571428571429
+coord_species	cyanocitta_cristata		all	combined	979	0.590398365679
+coord_direction	passerculus_sandwichensis	GCA_031885435.1_vs_GCA_031876245.1	all	target	1381	0.590876176684
+coord_direction	passerculus_sandwichensis	GCA_031885435.1_vs_GCA_031876245.1	all	combined	1381	0.594134685011
+coord_species	passerculus_sandwichensis		all	combined	2106	0.596628679962
+coord_direction	passerculus_sandwichensis	GCA_031885435.1_vs_GCA_031876245.1	all	query	1381	0.597393193338
+coord_direction	passerculus_sandwichensis	GCA_031876245.1_vs_GCA_031885435.1	all	target	725	0.598620689655
+coord_direction	passerculus_sandwichensis	GCA_031876245.1_vs_GCA_031885435.1	all	combined	725	0.601379310345
+coord_direction	zonotrichia_albicollis	GCA_047774235.1_vs_GCA_047830755.1	all	query	820	0.60243902439
+coord_direction	passerculus_sandwichensis	GCA_031876245.1_vs_GCA_031885435.1	all	query	725	0.604137931034
+coord_direction	zonotrichia_albicollis	GCA_047774235.1_vs_GCA_047830755.1	all	combined	820	0.60487804878
+coord_direction	zonotrichia_albicollis	GCA_047774235.1_vs_GCA_047830755.1	all	target	820	0.607317073171
+coord_direction	passer_domesticus	GCA_036417895.1_vs_GCF_036417665.1	all	query	456	0.614035087719
+coord_direction	passer_domesticus	GCA_036417895.1_vs_GCF_036417665.1	all	combined	456	0.615131578947
+coord_direction	passer_domesticus	GCA_036417895.1_vs_GCF_036417665.1	all	target	456	0.616228070175
+coord_species	zonotrichia_albicollis		all	combined	1972	0.620182555781
+coord_species	poecile_atricapillus		all	combined	1832	0.620360262009
+coord_direction	cyanocitta_cristata	GCA_046129645.1_vs_GCA_046129655.1	all	query	421	0.624703087886
+coord_direction	cyanocitta_cristata	GCA_046129645.1_vs_GCA_046129655.1	all	combined	421	0.628266033254
+coord_direction	zonotrichia_albicollis	GCA_047830755.1_vs_GCA_047774235.1	all	target	1152	0.628472222222
+coord_species	melopsittacus_undulatus		all	combined	745	0.630872483221
+coord_direction	zonotrichia_albicollis	GCA_047830755.1_vs_GCA_047774235.1	all	combined	1152	0.631076388889
+coord_direction	ara_ararauna	GCA_028858755.1_vs_GCA_028858555.1	all	combined	76	0.631578947368
+coord_direction	ara_ararauna	GCA_028858755.1_vs_GCA_028858555.1	all	query	76	0.631578947368
+coord_direction	ara_ararauna	GCA_028858755.1_vs_GCA_028858555.1	all	target	76	0.631578947368
+coord_species	ara_ararauna		all	combined	76	0.631578947368
+coord_direction	cyanocitta_cristata	GCA_046129645.1_vs_GCA_046129655.1	all	target	421	0.631828978622
+coord_direction	zonotrichia_albicollis	GCA_047830755.1_vs_GCA_047774235.1	all	query	1152	0.633680555556
+coord_direction	lonchura_striata	GCA_046129695.1_vs_GCA_046129705.1	all	query	986	0.634888438134
+coord_direction	passer_domesticus	GCA_036417895.1_vs_GCF_036417665.1	core	combined	166	0.638554216867
+coord_direction	passer_domesticus	GCA_036417895.1_vs_GCF_036417665.1	core	query	166	0.638554216867
+coord_direction	passer_domesticus	GCA_036417895.1_vs_GCF_036417665.1	core	target	166	0.638554216867
+coord_direction	lonchura_striata	GCA_046129695.1_vs_GCA_046129705.1	all	combined	986	0.639452332657
+coord_direction	taeniopygia_guttata	GCA_048772025.1_vs_GCA_048771995.1	all	target	963	0.640706126687
+coord_direction	taeniopygia_guttata	GCA_048772025.1_vs_GCA_048771995.1	all	combined	963	0.641225337487
+coord_direction	taeniopygia_guttata	GCA_048772025.1_vs_GCA_048771995.1	all	query	963	0.641744548287
+coord_direction	lonchura_striata	GCA_046129695.1_vs_GCA_046129705.1	all	target	986	0.644016227181
+coord_direction	lonchura_striata	GCA_046129695.1_vs_GCA_046129705.1	core	query	159	0.647798742138
+coord_species	passer_domesticus		all	combined	884	0.651018099548
+coord_species	lonchura_striata		all	combined	1843	0.652197504069
+coord_direction	lonchura_striata	GCA_046129695.1_vs_GCA_046129705.1	core	combined	159	0.657232704403
+coord_species	lonchura_striata		core	combined	159	0.657232704403
+coord_direction	lonchura_striata	GCA_046129705.1_vs_GCA_046129695.1	all	target	857	0.663943990665
+coord_direction	melopsittacus_undulatus	GCF_012275295.1_vs_GCA_012275275.1	all	target	552	0.664855072464
+coord_direction	poecile_atricapillus	GCA_030490855.1_vs_GCF_030490865.1	all	target	1006	0.665009940358
+coord_direction	patagioenas_fasciata	GCA_036971685.2_vs_GCF_037038585.1	all	query	236	0.665254237288
+coord_species	taeniopygia_guttata		all	combined	2116	0.665406427221
+coord_direction	melopsittacus_undulatus	GCF_012275295.1_vs_GCA_012275275.1	all	combined	552	0.665760869565
+coord_direction	poecile_atricapillus	GCA_030490855.1_vs_GCF_030490865.1	all	combined	1006	0.666003976143
+coord_direction	lonchura_striata	GCA_046129695.1_vs_GCA_046129705.1	core	target	159	0.666666666667
+coord_direction	melopsittacus_undulatus	GCF_012275295.1_vs_GCA_012275275.1	all	query	552	0.666666666667
+coord_direction	lonchura_striata	GCA_046129705.1_vs_GCA_046129695.1	all	combined	857	0.666861143524
+coord_direction	poecile_atricapillus	GCA_030490855.1_vs_GCF_030490865.1	all	query	1006	0.666998011928
+coord_direction	patagioenas_fasciata	GCA_036971685.2_vs_GCF_037038585.1	all	combined	236	0.667372881356
+coord_species	patagioenas_fasciata		all	combined	236	0.667372881356
+coord_direction	patagioenas_fasciata	GCA_036971685.2_vs_GCF_037038585.1	all	target	236	0.669491525424
+coord_direction	lonchura_striata	GCA_046129705.1_vs_GCA_046129695.1	all	query	857	0.669778296383
+coord_species	passer_domesticus		core	combined	316	0.680379746835
+coord_direction	taeniopygia_guttata	GCA_048771995.1_vs_GCA_048772025.1	all	target	1153	0.684301821336
+coord_direction	taeniopygia_guttata	GCA_048771995.1_vs_GCA_048772025.1	all	combined	1153	0.685602775369
+coord_direction	taeniopygia_guttata	GCA_048771995.1_vs_GCA_048772025.1	all	query	1153	0.686903729402
+coord_direction	passer_domesticus	GCF_036417665.1_vs_GCA_036417895.1	all	combined	428	0.689252336449
+coord_direction	passer_domesticus	GCF_036417665.1_vs_GCA_036417895.1	all	query	428	0.689252336449
+coord_direction	passer_domesticus	GCF_036417665.1_vs_GCA_036417895.1	all	target	428	0.689252336449
+coord_direction	caloenas_nicobarica	GCF_036013445.1_vs_GCA_036010745.1	all	query	124	0.701612903226
+coord_direction	guaruba_guarouba	GCA_045345405.1_vs_GCA_045519325.1	all	target	188	0.702127659574
+coord_direction	rhea_pennata	GCF_028389875.1_vs_GCA_028389885.1	all	combined	44	0.704545454545
+coord_direction	rhea_pennata	GCF_028389875.1_vs_GCA_028389885.1	all	query	44	0.704545454545
+coord_direction	rhea_pennata	GCF_028389875.1_vs_GCA_028389885.1	all	target	44	0.704545454545
+coord_species	rhea_pennata		all	combined	44	0.704545454545
+coord_direction	guaruba_guarouba	GCA_045345405.1_vs_GCA_045519325.1	all	combined	188	0.704787234043
+coord_direction	caloenas_nicobarica	GCF_036013445.1_vs_GCA_036010745.1	all	combined	124	0.70564516129
+coord_direction	guaruba_guarouba	GCA_045345405.1_vs_GCA_045519325.1	all	query	188	0.707446808511
+coord_direction	caloenas_nicobarica	GCF_036013445.1_vs_GCA_036010745.1	all	target	124	0.709677419355
+coord_species	guaruba_guarouba		all	combined	379	0.713720316623
+coord_direction	aegotheles_albertisi	GCA_039906465.1_vs_GCA_039906565.1	all	target	314	0.716560509554
+coord_direction	guaruba_guarouba	GCA_045519325.1_vs_GCA_045345405.1	all	query	191	0.717277486911
+coord_direction	aegotheles_albertisi	GCA_039906465.1_vs_GCA_039906565.1	all	combined	314	0.718152866242
+coord_species	aegotheles_albertisi		all	combined	314	0.718152866242
+coord_direction	aegotheles_albertisi	GCA_039906465.1_vs_GCA_039906565.1	all	query	314	0.71974522293
+coord_direction	guaruba_guarouba	GCA_045519325.1_vs_GCA_045345405.1	all	combined	191	0.722513089005
+coord_direction	rissa_tridactyla	GCA_028501385.1_vs_GCF_028500815.1	all	combined	29	0.724137931034
+coord_direction	rissa_tridactyla	GCA_028501385.1_vs_GCF_028500815.1	all	query	29	0.724137931034
+coord_direction	rissa_tridactyla	GCA_028501385.1_vs_GCF_028500815.1	all	target	29	0.724137931034
+coord_direction	passer_domesticus	GCF_036417665.1_vs_GCA_036417895.1	core	combined	150	0.726666666667
+coord_direction	passer_domesticus	GCF_036417665.1_vs_GCA_036417895.1	core	query	150	0.726666666667
+coord_direction	passer_domesticus	GCF_036417665.1_vs_GCA_036417895.1	core	target	150	0.726666666667
+coord_direction	guaruba_guarouba	GCA_045519325.1_vs_GCA_045345405.1	all	target	191	0.727748691099
+coord_species	caloenas_nicobarica		all	combined	190	0.728947368421
+coord_direction	dromaius_novaehollandiae	GCA_036417515.1_vs_GCF_036370855.1	all	target	546	0.730769230769
+coord_direction	dromaius_novaehollandiae	GCA_036417515.1_vs_GCF_036370855.1	all	combined	546	0.732600732601
+coord_direction	dromaius_novaehollandiae	GCA_036417515.1_vs_GCF_036370855.1	all	query	546	0.734432234432
+coord_direction	morus_bassanus	GCA_031468815.1_vs_GCA_031468805.1	all	combined	276	0.735507246377
+coord_direction	morus_bassanus	GCA_031468815.1_vs_GCA_031468805.1	all	query	276	0.735507246377
+coord_direction	morus_bassanus	GCA_031468815.1_vs_GCA_031468805.1	all	target	276	0.735507246377
+coord_direction	chlamydotis_macqueenii	GCA_036417535.1_vs_GCA_036418225.1	all	query	178	0.73595505618
+coord_direction	chlamydotis_macqueenii	GCA_036417535.1_vs_GCA_036418225.1	all	combined	178	0.738764044944
+coord_species	chlamydotis_macqueenii		all	combined	178	0.738764044944
+coord_direction	passerculus_sandwichensis	GCA_031876245.1_vs_GCA_031885435.1	core	combined	154	0.74025974026
+coord_direction	passerculus_sandwichensis	GCA_031876245.1_vs_GCA_031885435.1	core	query	154	0.74025974026
+coord_direction	passerculus_sandwichensis	GCA_031876245.1_vs_GCA_031885435.1	core	target	154	0.74025974026
+coord_species	passerculus_sandwichensis		core	combined	154	0.74025974026
+coord_species	morus_bassanus		all	combined	459	0.740740740741
+coord_direction	chlamydotis_macqueenii	GCA_036417535.1_vs_GCA_036418225.1	all	target	178	0.741573033708
+coord_direction	rissa_tridactyla	GCF_028500815.1_vs_GCA_028501385.1	all	query	78	0.74358974359
+coord_species	rissa_tridactyla		all	combined	107	0.747663551402
+coord_direction	morus_bassanus	GCA_031468805.1_vs_GCA_031468815.1	all	combined	183	0.748633879781
+coord_direction	morus_bassanus	GCA_031468805.1_vs_GCA_031468815.1	all	query	183	0.748633879781
+coord_direction	morus_bassanus	GCA_031468805.1_vs_GCA_031468815.1	all	target	183	0.748633879781
+coord_direction	rissa_tridactyla	GCF_028500815.1_vs_GCA_028501385.1	all	combined	78	0.75641025641
+coord_species	dromaius_novaehollandiae		all	combined	970	0.75824742268
+coord_direction	rissa_tridactyla	GCF_028500815.1_vs_GCA_028501385.1	all	target	78	0.769230769231
+coord_direction	caloenas_nicobarica	GCA_036010745.1_vs_GCF_036013445.1	all	combined	66	0.772727272727
+coord_direction	caloenas_nicobarica	GCA_036010745.1_vs_GCF_036013445.1	all	query	66	0.772727272727
+coord_direction	caloenas_nicobarica	GCA_036010745.1_vs_GCF_036013445.1	all	target	66	0.772727272727
+coord_direction	aegotheles_albertisi	GCA_039906465.1_vs_GCA_039906565.1	core	combined	112	0.785714285714
+coord_direction	aegotheles_albertisi	GCA_039906465.1_vs_GCA_039906565.1	core	query	112	0.785714285714
+coord_direction	aegotheles_albertisi	GCA_039906465.1_vs_GCA_039906565.1	core	target	112	0.785714285714
+coord_species	aegotheles_albertisi		core	combined	112	0.785714285714
+coord_direction	dromaius_novaehollandiae	GCF_036370855.1_vs_GCA_036417515.1	all	target	424	0.790094339623
+coord_direction	dromaius_novaehollandiae	GCF_036370855.1_vs_GCA_036417515.1	all	combined	424	0.791273584906
+coord_direction	dromaius_novaehollandiae	GCF_036370855.1_vs_GCA_036417515.1	all	query	424	0.792452830189
+coord_species	opisthocomus_hoazin		all	combined	158	0.79746835443
+coord_direction	eudromia_elegans	GCA_047922985.1_vs_GCA_047922975.1	all	query	585	0.808547008547
+coord_direction	eudromia_elegans	GCA_047922985.1_vs_GCA_047922975.1	all	combined	585	0.812820512821
+coord_species	eudromia_elegans		all	combined	585	0.812820512821
+coord_direction	struthio_camelus	GCF_040807025.1_vs_GCA_040807015.1	all	combined	161	0.813664596273
+coord_direction	struthio_camelus	GCF_040807025.1_vs_GCA_040807015.1	all	query	161	0.813664596273
+coord_direction	struthio_camelus	GCF_040807025.1_vs_GCA_040807015.1	all	target	161	0.813664596273
+coord_direction	eudromia_elegans	GCA_047922985.1_vs_GCA_047922975.1	all	target	585	0.817094017094
+coord_species	struthio_camelus		all	combined	315	0.820634920635
+coord_direction	struthio_camelus	GCA_040807015.1_vs_GCF_040807025.1	all	query	154	0.824675324675
+coord_direction	struthio_camelus	GCA_040807015.1_vs_GCF_040807025.1	all	combined	154	0.827922077922
+coord_direction	struthio_camelus	GCA_040807015.1_vs_GCF_040807025.1	all	target	154	0.831168831169
+coord_direction	pelecanus_crispus	GCA_030449815.1_vs_GCA_030463565.1	all	query	83	0.831325301205
+coord_direction	pelecanus_crispus	GCA_030449815.1_vs_GCA_030463565.1	all	combined	83	0.83734939759
+coord_species	pelecanus_crispus		all	combined	83	0.83734939759
+coord_direction	opisthocomus_hoazin	GCA_030867165.1_vs_GCA_030867145.1	all	combined	136	0.838235294118
+coord_direction	opisthocomus_hoazin	GCA_030867165.1_vs_GCA_030867145.1	all	query	136	0.838235294118
+coord_direction	opisthocomus_hoazin	GCA_030867165.1_vs_GCA_030867145.1	all	target	136	0.838235294118
+coord_direction	opisthocomus_hoazin	GCA_030867165.1_vs_GCA_030867145.1	core	combined	136	0.838235294118
+coord_direction	opisthocomus_hoazin	GCA_030867165.1_vs_GCA_030867145.1	core	query	136	0.838235294118
+coord_direction	opisthocomus_hoazin	GCA_030867165.1_vs_GCA_030867145.1	core	target	136	0.838235294118
+coord_species	opisthocomus_hoazin		core	combined	136	0.838235294118
+coord_direction	pelecanus_crispus	GCA_030449815.1_vs_GCA_030463565.1	all	target	83	0.843373493976

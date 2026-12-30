@@ -1,0 +1,4 @@
+grid	grid_points	mask_points	contains_exact_endpoint	last_mask_log10	last_mask_nc	threshold_empcensus_asym	optimum_pbg	feasible_pbg_points	delta_vs_exact
+truncated_4001	4001	968	False	9.20875	1617148863.94	0.98862475933	0	41	-2.82394114137e-06
+exact_endpoint_4002	4002	969	True	9.20917835466	1618744682	0.988627583271	0	41	0
+refined_8002	8002	1936	True	9.20917835466	1618744682	0.988627583271	0	41	0

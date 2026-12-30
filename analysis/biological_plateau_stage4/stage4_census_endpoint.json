@@ -1,0 +1,50 @@
+{
+  "rows": [
+    {
+      "grid": "truncated_4001",
+      "grid_points": 4001,
+      "mask_points": 968,
+      "contains_exact_endpoint": false,
+      "last_mask_log10": 9.20875,
+      "last_mask_nc": 1617148863.9386294,
+      "threshold_empcensus_asym": 0.9886247593296352,
+      "optimum_pbg": 0.0,
+      "feasible_pbg_points": 41
+    },
+    {
+      "grid": "exact_endpoint_4002",
+      "grid_points": 4002,
+      "mask_points": 969,
+      "contains_exact_endpoint": true,
+      "last_mask_log10": 9.209178354656618,
+      "last_mask_nc": 1618744682.000003,
+      "threshold_empcensus_asym": 0.9886275832707766,
+      "optimum_pbg": 0.0,
+      "feasible_pbg_points": 41
+    },
+    {
+      "grid": "refined_8002",
+      "grid_points": 8002,
+      "mask_points": 1936,
+      "contains_exact_endpoint": true,
+      "last_mask_log10": 9.209178354656618,
+      "last_mask_nc": 1618744682.000003,
+      "threshold_empcensus_asym": 0.9886275832707766,
+      "optimum_pbg": 0.0,
+      "feasible_pbg_points": 41
+    }
+  ],
+  "endpoint_nc": 1618744682,
+  "endpoint_log10": 9.209178354656618,
+  "truncated_grid_last_nc": 1617148863.9386294,
+  "exact_endpoint_threshold": 0.9886275832707766,
+  "truncated_threshold": 0.9886247593296352,
+  "endpoint_minus_truncated": 2.8239411413721882e-06,
+  "refined_minus_exact": 0.0,
+  "required_empirical_gap_all_recovered": 0.14198172082491056,
+  "endpoint_shift_fraction_of_gap": 1.988946974980409e-05,
+  "endpoint_explicitly_in_grid": true,
+  "endpoint_in_truncated_grid": false,
+  "endpoint_in_exact_grid": true,
+  "endpoint_in_refined_grid": true
+}

@@ -1,0 +1,361 @@
+{
+  "nonfocal_constraint": [
+    0.38631,
+    0.457133
+  ],
+  "required_gc_asym": 0.9853552148008142,
+  "unconstrained_nonfocal_model": "p_f in [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for f>0; at f=1 the interval collapses to the aggregate envelope [E_lo,E_hi], which is generally not a point",
+  "unconstrained_interval_at_f1": {
+    "representative": [
+      0.3857109430713801,
+      0.4580266472999267
+    ],
+    "all_recovered": [
+      0.304,
+      0.8433734939759037
+    ]
+  },
+  "f_min_to_exclude_required": {
+    "representative": 0.11971825419517437,
+    "all_recovered": 0.7629866372071425
+  },
+  "grid_rows": [
+    {
+      "envelope": "representative",
+      "f": 0.0001,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 0.001,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 0.005,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 0.01,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 0.02,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 0.05,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 0.1,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 0.12,
+      "p_f_lo": 0.0,
+      "p_f_hi": 0.9839487274993892,
+      "width": 0.9839487274993892,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": true,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 0.15,
+      "p_f_lo": 0.0,
+      "p_f_hi": 0.8644209819995116,
+      "width": 0.8644209819995116,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": true,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 0.2,
+      "p_f_lo": 0.10002271535690027,
+      "p_f_hi": 0.7448932364996336,
+      "width": 0.6448705211427332,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": true,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 0.3,
+      "p_f_lo": 0.21905947690460043,
+      "p_f_hi": 0.6253654909997558,
+      "width": 0.4063060140951554,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": true,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 0.5,
+      "p_f_lo": 0.3142888861427602,
+      "p_f_hi": 0.5297432945998535,
+      "width": 0.2154544084570933,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 0.9160532945998534,
+      "unconstrained_width": 0.9160532945998534,
+      "excludes_required_gc": true,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 0.75,
+      "p_f_lo": 0.36190359076184014,
+      "p_f_hi": 0.4819321963999023,
+      "width": 0.12002860563806217,
+      "unconstrained_p_f_lo": 0.18094792409517346,
+      "unconstrained_p_f_hi": 0.6107021963999023,
+      "unconstrained_width": 0.42975427230472885,
+      "excludes_required_gc": true,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "representative",
+      "f": 1.0,
+      "p_f_lo": 0.3857109430713801,
+      "p_f_hi": 0.4580266472999267,
+      "width": 0.0723157042285466,
+      "unconstrained_p_f_lo": 0.3857109430713801,
+      "unconstrained_p_f_hi": 0.4580266472999267,
+      "unconstrained_width": 0.0723157042285466,
+      "excludes_required_gc": true,
+      "f_min_to_exclude_required": 0.11971825419517437
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.0001,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.001,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.005,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.01,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.02,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.05,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.1,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.12,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.15,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.2,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.3,
+      "p_f_lo": 0.0,
+      "p_f_hi": 1.0,
+      "width": 1.0,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.5,
+      "p_f_lo": 0.15086699999999997,
+      "p_f_hi": 1.0,
+      "width": 0.849133,
+      "unconstrained_p_f_lo": 0.0,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 1.0,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 0.75,
+      "p_f_lo": 0.25295566666666663,
+      "p_f_hi": 0.9957279919678715,
+      "width": 0.7427723253012048,
+      "unconstrained_p_f_lo": 0.072,
+      "unconstrained_p_f_hi": 1.0,
+      "unconstrained_width": 0.928,
+      "excludes_required_gc": false,
+      "f_min_to_exclude_required": 0.7629866372071425
+    },
+    {
+      "envelope": "all_recovered",
+      "f": 1.0,
+      "p_f_lo": 0.304,
+      "p_f_hi": 0.8433734939759037,
+      "width": 0.5393734939759036,
+      "unconstrained_p_f_lo": 0.304,
+      "unconstrained_p_f_hi": 0.8433734939759037,
+      "unconstrained_width": 0.5393734939759036,
+      "excludes_required_gc": true,
+      "f_min_to_exclude_required": 0.7629866372071425
+    }
+  ],
+  "missing_data": "independent per-site focal copying/dispatching annotation (or independently measured focal fraction and nonfocal composition)"
+}

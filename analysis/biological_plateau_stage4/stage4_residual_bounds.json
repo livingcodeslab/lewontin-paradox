@@ -1,0 +1,60 @@
+{
+  "scopes": [
+    {
+      "scope": "all187",
+      "exact_core_callable": 211262292748,
+      "recovered_both_callable": 191731029611,
+      "residual_callable": 19531263137,
+      "residual_gc_frac": 0.44463313205015265,
+      "residual_pi": 0.011695037714549225,
+      "matched_outside_joint_callable": 11924063374,
+      "matched_outside_joint_gc_frac": 0.43837077630748256,
+      "matched_outside_joint_pi": 0.002670479349299037,
+      "unmatched_residual_callable": 7607199763,
+      "unmatched_residual_gc_frac": 0.45444919171369996,
+      "unmatched_residual_pi": 0.025840769287551572,
+      "unmatched_target_bound_lo": 0.13017354701481895,
+      "unmatched_target_bound_hi": 0.8187540831113573,
+      "unmatched_combined_bound_lo": 0.13017619450675127,
+      "unmatched_combined_bound_hi": 0.8187491014490926,
+      "informative_directions": 79,
+      "direction_count": 187,
+      "required_gc_asym": 0.9853552148008142,
+      "gap_required_minus_unmatched_upper": 0.1666061133517216,
+      "upper_below_required": true
+    },
+    {
+      "scope": "frozen_pair_directions",
+      "exact_core_callable": 203797586026,
+      "recovered_both_callable": 185290115752,
+      "residual_callable": 18507470274,
+      "residual_gc_frac": 0.4450042821125106,
+      "residual_pi": 0.012230653603588222,
+      "matched_outside_joint_callable": 10973037813,
+      "matched_outside_joint_gc_frac": 0.43839476159472157,
+      "matched_outside_joint_pi": 0.002862891619928841,
+      "unmatched_residual_callable": 7534432461,
+      "unmatched_residual_gc_frac": 0.4546302916285442,
+      "unmatched_residual_pi": 0.025873725859124137,
+      "unmatched_target_bound_lo": 0.1314307588694702,
+      "unmatched_target_bound_hi": 0.8170036159807843,
+      "unmatched_combined_bound_lo": 0.1314334319307929,
+      "unmatched_combined_bound_hi": 0.8169985862057885,
+      "informative_directions": 79,
+      "direction_count": 187,
+      "required_gc_asym": 0.9853552148008142,
+      "gap_required_minus_unmatched_upper": 0.16835662859502576,
+      "upper_below_required": true
+    }
+  ],
+  "identities": {
+    "all187_residual_sum": 19531263137,
+    "all187_recovered_plus_residual": 211262292748,
+    "all187_exact_core": 211262292748,
+    "frozen_residual_sum": 18507470274,
+    "frozen_recovered_plus_residual": 203797586026,
+    "frozen_exact_core": 203797586026
+  },
+  "unresolved_per_site_coordinates_bases": 7607199763,
+  "missing_data": "per-base target/query coordinates for unmatched residual bases and a complete cross-branch coordinate/mask crosswalk"
+}

@@ -1,0 +1,211 @@
+{
+  "representative_envelope": [
+    0.3857109430713801,
+    0.4580266472999267
+  ],
+  "all_recovered_envelope": [
+    0.304,
+    0.8433734939759037
+  ],
+  "required_gc_asym": 0.9853552148008142,
+  "required_gc_sym": 0.992012170290236,
+  "gap_representative": 0.5273285675008875,
+  "gap_all_recovered": 0.14198172082491056,
+  "threshold_table_rows": [
+    {
+      "min_support": 0,
+      "n_coord_observations": 259,
+      "n_coord_directions": 56,
+      "coord_gc_min": 0.304,
+      "coord_gc_max": 0.843373493976,
+      "union_gc_min": 0.304,
+      "union_gc_max": 0.843373493976,
+      "gap_required_asym_min": 0.1419817208248142,
+      "union_max_below_required": true
+    },
+    {
+      "min_support": 50,
+      "n_coord_observations": 235,
+      "n_coord_directions": 51,
+      "coord_gc_min": 0.304,
+      "coord_gc_max": 0.843373493976,
+      "union_gc_min": 0.304,
+      "union_gc_max": 0.843373493976,
+      "gap_required_asym_min": 0.1419817208248142,
+      "union_max_below_required": true
+    },
+    {
+      "min_support": 100,
+      "n_coord_observations": 217,
+      "n_coord_directions": 46,
+      "coord_gc_min": 0.304,
+      "coord_gc_max": 0.838235294118,
+      "union_gc_min": 0.304,
+      "union_gc_max": 0.838235294118,
+      "gap_required_asym_min": 0.1471199206828142,
+      "union_max_below_required": true
+    },
+    {
+      "min_support": 250,
+      "n_coord_observations": 106,
+      "n_coord_directions": 26,
+      "coord_gc_min": 0.429487179487,
+      "coord_gc_max": 0.820634920635,
+      "union_gc_min": 0.3857109430713801,
+      "union_gc_max": 0.820634920635,
+      "gap_required_asym_min": 0.16472029416581424,
+      "union_max_below_required": true
+    },
+    {
+      "min_support": 500,
+      "n_coord_observations": 67,
+      "n_coord_directions": 16,
+      "coord_gc_min": 0.429487179487,
+      "coord_gc_max": 0.817094017094,
+      "union_gc_min": 0.3857109430713801,
+      "union_gc_max": 0.817094017094,
+      "gap_required_asym_min": 0.16826119770681425,
+      "union_max_below_required": true
+    },
+    {
+      "min_support": 1000,
+      "n_coord_observations": 25,
+      "n_coord_directions": 6,
+      "coord_gc_min": 0.456131605184,
+      "coord_gc_max": 0.686903729402,
+      "union_gc_min": 0.3857109430713801,
+      "union_gc_max": 0.686903729402,
+      "gap_required_asym_min": 0.2984514853988143,
+      "union_max_below_required": true
+    },
+    {
+      "min_support": 2000,
+      "n_coord_observations": 9,
+      "n_coord_directions": 2,
+      "coord_gc_min": 0.456131605184,
+      "coord_gc_max": 0.665406427221,
+      "union_gc_min": 0.3857109430713801,
+      "union_gc_max": 0.665406427221,
+      "gap_required_asym_min": 0.31994878757981426,
+      "union_max_below_required": true
+    },
+    {
+      "min_support": 5000,
+      "n_coord_observations": 0,
+      "n_coord_directions": 0,
+      "coord_gc_min": NaN,
+      "coord_gc_max": NaN,
+      "union_gc_min": 0.3857109430713801,
+      "union_gc_max": 0.4580266472999267,
+      "gap_required_asym_min": 0.5273285675008875,
+      "union_max_below_required": true
+    },
+    {
+      "min_support": 10000,
+      "n_coord_observations": 0,
+      "n_coord_directions": 0,
+      "coord_gc_min": NaN,
+      "coord_gc_max": NaN,
+      "union_gc_min": 0.3857109430713801,
+      "union_gc_max": 0.4580266472999267,
+      "gap_required_asym_min": 0.5273285675008875,
+      "union_max_below_required": true
+    },
+    {
+      "min_support": 50000,
+      "n_coord_observations": 0,
+      "n_coord_directions": 0,
+      "coord_gc_min": NaN,
+      "coord_gc_max": NaN,
+      "union_gc_min": 0.3857109430713801,
+      "union_gc_max": 0.4580266472999267,
+      "gap_required_asym_min": 0.5273285675008875,
+      "union_max_below_required": true
+    },
+    {
+      "min_support": 100000,
+      "n_coord_observations": 0,
+      "n_coord_directions": 0,
+      "coord_gc_min": NaN,
+      "coord_gc_max": NaN,
+      "union_gc_min": 0.3857109430713801,
+      "union_gc_max": 0.4580266472999267,
+      "gap_required_asym_min": 0.5273285675008875,
+      "union_max_below_required": true
+    }
+  ],
+  "all_threshold_union_max_below_required": true,
+  "total_coordinate_only_callable": 23876,
+  "total_coordinate_only_core_callable": 3450,
+  "max_contributor": {
+    "gc_fraction": 0.843373493976,
+    "support": 83,
+    "species_key": "pelecanus_crispus",
+    "direction": "GCA_030449815.1_vs_GCA_030463565.1",
+    "mask": "all",
+    "metric": "target",
+    "source": "coord_direction"
+  },
+  "stage3_scaled_neutral_summary": {
+    "all_recovered": {
+      "label": "matched_empirical_union",
+      "n_cases": 608,
+      "positive_feasible_n": 513,
+      "s001_n": 492,
+      "s1_n": 0,
+      "s_max_range": [
+        0.00020359784319733874,
+        0.06901798609379252
+      ],
+      "s_max_median": 0.032835751461929776,
+      "suppression_range": [
+        14.488976810204841,
+        4911.643386274689
+      ],
+      "suppression_median": 30.4546098529042,
+      "scale0_positive_n": 513,
+      "max_scale0_diff": 0.0001297744999042554,
+      "infeasible_n": 95
+    },
+    "representative": {
+      "label": "representative_site_set_union",
+      "n_cases": 608,
+      "positive_feasible_n": 506,
+      "s001_n": 158,
+      "s1_n": 0,
+      "s_max_range": [
+        3.182810819281048e-05,
+        0.019776348478849046
+      ],
+      "s_max_median": 0.007715553315445212,
+      "suppression_range": [
+        50.56545201301987,
+        31418.76965926256
+      ],
+      "suppression_median": 129.608485597898,
+      "scale0_positive_n": 506,
+      "max_scale0_diff": 2.0287429172896586e-05,
+      "infeasible_n": 102
+    },
+    "whole_genome": {
+      "label": "whole_genome_frozen",
+      "n_cases": 608,
+      "positive_feasible_n": 506,
+      "s001_n": 154,
+      "s1_n": 0,
+      "s_max_range": [
+        3.17136330533136e-05,
+        0.019705083862745415
+      ],
+      "s_max_median": 0.007687778018207191,
+      "suppression_range": [
+        50.7483249990429,
+        31532.18044488646
+      ],
+      "suppression_median": 130.07675033253267,
+      "scale0_positive_n": 506,
+      "max_scale0_diff": 2.021446202478551e-05,
+      "infeasible_n": 102
+    }
+  }
+}
