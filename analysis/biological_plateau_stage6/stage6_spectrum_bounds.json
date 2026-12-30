@@ -1,0 +1,54 @@
+{
+  "background_formulas": {
+    "r": "1-(2*p_bg-1)^2/3",
+    "bg_share": "4*p*(1-p)/(1+2*p*(1-p)) = 2(1-t)/(3-t) with t=(2p-1)^2",
+    "event_weighted_bg": "r*bg = 2(1-t)/3",
+    "mixture_share": "[f*q+(1-f)*r*bg]/[f+(1-f)*r] = [3*f*q+2*(1-f)*(1-t)]/[3-(1-f)*t]",
+    "derivative_t": "(1-f)*(3*f*q-4-2*f)/(3-(1-f)*t)^2 < 0 on f,q in [0,1]",
+    "fixed_f_bounds": "[3*f*q/(2+f), f*q+(1-f)*2/3]",
+    "interval_bounds": "min=3*f_lo*q/(2+f_lo); max=f_hi*q+(1-f_hi)*2/3 for q>=2/3, else f_lo*q+(1-f_lo)*2/3",
+    "global_bounds": "[0, max(2/3,q)]",
+    "symmetric_q_two_thirds_bounds": "[0, 2/3]",
+    "q_equals_2_over_3_recovery": "3f*(2/3)/(2+f)=2f/(2+f); f*(2/3)+(1-f)*(2/3)=2/3"
+  },
+  "numeric_verification": {
+    "f_points": 101,
+    "p_points": 1001,
+    "q_points": 20,
+    "max_abs_error_min_bound": 3.3306690738754696e-16,
+    "max_abs_error_max_bound": 0.0
+  },
+  "targets": [
+    {
+      "target": "E25_all_substitutions",
+      "numerator": 520763,
+      "denominator": 618192,
+      "target_share": 0.8423968605222972,
+      "symmetric_global_max": 0.6666666666666666,
+      "exceeds_symmetric_max": true,
+      "exceedance_above_symmetric_max": 0.1757301938556306,
+      "required_q_at_f1_p0": 0.8423968605222972,
+      "required_q_at_f1_pmid": 0.8423968605222972,
+      "q_required_with_any_f_p_ge_sym": 0.8423968605222972
+    },
+    {
+      "target": "E25_excluding_CpG_to_TpG",
+      "numerator": 407157,
+      "denominator": 504586,
+      "target_share": 0.8069129940188591,
+      "symmetric_global_max": 0.6666666666666666,
+      "exceeds_symmetric_max": true,
+      "exceedance_above_symmetric_max": 0.14024632735219245,
+      "required_q_at_f1_p0": 0.8069129940188591,
+      "required_q_at_f1_pmid": 0.8069129940188591,
+      "q_required_with_any_f_p_ge_sym": 0.8069129940188591
+    }
+  ],
+  "interpretation": "Under the audited symmetric copying/background mixture (q=2/3), the GC-changing share cannot exceed 2/3 for any copying fraction f or background composition p_bg. Both independent E25 Icelandic de novo observations (520,763/618,192 = 84.24% overall; 407,157/504,586 = 80.69% excluding CpG-to-TpG) exceed this sharp symmetric ceiling, so the Stage 5 discrepancy is structural under that mixture rather than a choice of f or p_bg. The raw and excluding-CpG denominators differ (618,192 vs 504,586 substitutions), the exclusions remove a context-specific mutation class, and the observations are from one human population/annotation context; they are not directly interchangeable with clade-neutral E05 mu or component-U coverage.",
+  "comparability_limitations": [
+    "E25 raw denominator 618,192 includes CpG-to-TpG; excluding-CpG denominator 504,586 removes it.",
+    "Both are Icelandic de novo SNVs, conditioned on detected mutation and annotation context; cross-population and cross-species comparability is limited.",
+    "E25 is an empirical mutation-spectrum observation, not an estimate of the model copying fraction or background p_bg.",
+    "The q extension is an explicitly hypothetical nested model; q fitting to E25 is not independent biological validation."
+  ]
+}

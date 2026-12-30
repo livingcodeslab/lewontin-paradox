@@ -1,0 +1,3 @@
+target	numerator	denominator	target_share	symmetric_global_max	exceeds_symmetric_max	exceedance_above_symmetric_max	required_q_at_f1_p0	required_q_at_f1_pmid	q_required_with_any_f_p_ge_sym
+E25_all_substitutions	520763	618192	0.842396860522297	0.666666666666667	True	0.175730193855631	0.842396860522297	0.842396860522297	0.842396860522297
+E25_excluding_CpG_to_TpG	407157	504586	0.806912994018859	0.666666666666667	True	0.140246327352192	0.806912994018859	0.806912994018859	0.806912994018859

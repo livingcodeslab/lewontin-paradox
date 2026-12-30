@@ -1,0 +1,49 @@
+check	passed	detail
+source_manifest_nonempty	True	15 files
+source_manifest_sha256_preserved	True	bad=[]
+historical_stage2_rows_preserved	True	rows=27360 combos=90
+historical_stage5_rows_preserved	True	rows=53504
+historical_focal_limitations_preserved	True	Stage 5 focal non-inference retained
+historical_unmatched_residual_retained	True	7,607,199,763 unmatched exact-core bases (all-187; frozen scope 7,534,432,461 across 177 available directions) have per-
+spectrum_bounds_numeric_min_error	True	3.3306690738754696e-16
+spectrum_bounds_numeric_max_error	True	0.0
+symmetric_sharp_ceiling_two_thirds	True	derived [0,2/3]
+E25_raw_exceeds_symmetric_ceiling	True	0.1757301938556306
+E25_exclCpG_exceeds_symmetric_ceiling	True	0.14024632735219245
+mixture_identity_endpoint_p0	True	0.7714285714285715
+mixture_identity_midpoint_p05	True	0.6666666666666666
+share_decreasing_in_t_away_from_half	True	-2.9014492094470157e-06
+share_monotone_in_q	True	positive
+q_grid_no_solver_failures	True	0
+q_grid_finite_core	True	finite
+q_grid_q2over3_rows	True	27360
+q2over3_merge_rows	True	27360
+symmetric_recovery_T	True	max_abs_T_diff=4.802e-09
+symmetric_recovery_beta	True	max_abs_beta_diff=9.231e-07
+symmetric_recovery_p_mean	True	max_abs_p_diff=5.000e-13
+symmetric_recovery_T_err_base	True	max_abs_T_err_diff=4.723e-09
+baseline_343_model_feasible_cases	True	343
+baseline_GC_recomputed_exact	True	recomputed=0.9853552148012736 BENCH=0.9853552148008142 diff=4.594e-13
+scan_rows	True	53504
+q2over3_model_feasible_count	True	37424
+q2over3_empirical_containment_count	True	10344
+E04_screen_309_reproduced	True	309
+E04_E05_exceptions_42_reproduced	True	42
+E04_E05_compatible_267_reproduced	True	267
+E04_spectrum_prediction_57.14_reproduced	True	0.571428571428571
+E04_spectrum_prediction_59.55_reproduced	True	0.595541195044575
+Williams_accommodated_3188_reproduced	True	3188
+Williams_below_E05_339_reproduced	True	339
+dense_grid_4002_points	True	4002
+empirical_census_mask_969	True	969
+exact_endpoint_in_dense_grid	True	9.209178354656618
+dense_case_arrays_4002	True	4002
+solver_crosscheck_max_diff	True	max=1.396698e-07; n=6; methods=banded16k_vs_65k,factored_vs_spectral
+recomputed_pquad_error_nonnegative	True	ok
+QS_class_quadrature_convergence	True	|QS4-QS8|=1.668e-09
+classification_rows_2targets	True	107008
+all_refined_witnesses_in_bounds	True	bad=[]
+no_witness_classified_excluded	True	bad=0
+ordinary_and_representative_no_witness	True	zero
+direct_recomputed_boundary_witnesses	True	n=15 maxT=0.016411501200738143 maxB=0.08636034211596368
+target_order_raw_above_excl	True	0.842397 > 0.806913

@@ -1,0 +1,262 @@
+{
+  "n_checks": 51,
+  "n_passed": 51,
+  "all_checks_passed": true,
+  "checks": [
+    {
+      "check": "bound_derivative_numeric_extrema",
+      "passed": true,
+      "detail": "errors=3.33e-16,0.00e+00"
+    },
+    {
+      "check": "symmetric_sharp_ceiling",
+      "passed": true,
+      "detail": "both targets exceed 2/3"
+    },
+    {
+      "check": "E25_raw_share_value",
+      "passed": true,
+      "detail": "0.8423968605222972"
+    },
+    {
+      "check": "E25_exclCpG_share_value",
+      "passed": true,
+      "detail": "0.8069129940188591"
+    },
+    {
+      "check": "q_extension_at_f1_can_reach_targets",
+      "passed": true,
+      "detail": "q=target at f=1,p=1/2"
+    },
+    {
+      "check": "q_equals_2over3_recovers_symmetric_formula",
+      "passed": true,
+      "detail": "0.5714285714285714"
+    },
+    {
+      "check": "recovery_T_max_diff_4.8e-9",
+      "passed": true,
+      "detail": "validation passed"
+    },
+    {
+      "check": "baseline_GC_exact_0.9853552148008142",
+      "passed": true,
+      "detail": "baseline check in validation"
+    },
+    {
+      "check": "E04_screen_309_reproduced",
+      "passed": true,
+      "detail": "309"
+    },
+    {
+      "check": "E05_42_exceptions_reproduced",
+      "passed": true,
+      "detail": "42"
+    },
+    {
+      "check": "E05_267_compatible_reproduced",
+      "passed": true,
+      "detail": "267"
+    },
+    {
+      "check": "calibrated_mixture_57.14_59.55_reproduced",
+      "passed": true,
+      "detail": "0.571429-0.595541"
+    },
+    {
+      "check": "Williams_3188_reproduced",
+      "passed": true,
+      "detail": "3188"
+    },
+    {
+      "check": "Williams_E05_339_reproduced",
+      "passed": true,
+      "detail": "339"
+    },
+    {
+      "check": "dense_grid_4002_including_exact_endpoint",
+      "passed": true,
+      "detail": "4002 points, endpoint=9.209178354657"
+    },
+    {
+      "check": "q_grid_rows_complete_no_failures",
+      "passed": true,
+      "detail": "rows=876285 failures=0"
+    },
+    {
+      "check": "coarse_q_values_20",
+      "passed": true,
+      "detail": "q_unique=65"
+    },
+    {
+      "check": "direct_witnesses_all_feasible",
+      "passed": true,
+      "detail": "15/15"
+    },
+    {
+      "check": "direct_witness_T_beta_under_caps",
+      "passed": true,
+      "detail": "maxT=0.0164115012 max|beta|=0.0863603421"
+    },
+    {
+      "check": "direct_witness_share_margin_nonnegative",
+      "passed": true,
+      "detail": "6.964040822921014e-05"
+    },
+    {
+      "check": "E04_conservative_witness_count_E25_all_substitutions",
+      "passed": true,
+      "detail": "195"
+    },
+    {
+      "check": "E04_brackets_tight_E25_all_substitutions",
+      "passed": true,
+      "detail": "0.0025000000000000577"
+    },
+    {
+      "check": "E04_only_suppressed_all_recovered_E25_all_substitutions",
+      "passed": true,
+      "detail": "all suppressed p_bg=0 all_recovered"
+    },
+    {
+      "check": "Williams_conservative_witness_count_E25_all_substitutions",
+      "passed": true,
+      "detail": "1810"
+    },
+    {
+      "check": "Williams_brackets_tight_E25_all_substitutions",
+      "passed": true,
+      "detail": "0.0025000000000000577"
+    },
+    {
+      "check": "Williams_only_suppressed_all_recovered_E25_all_substitutions",
+      "passed": true,
+      "detail": "suppressed all_recovered"
+    },
+    {
+      "check": "E04_conservative_witness_count_E25_excluding_CpG_to_TpG",
+      "passed": true,
+      "detail": "215"
+    },
+    {
+      "check": "E04_brackets_tight_E25_excluding_CpG_to_TpG",
+      "passed": true,
+      "detail": "0.0025000000000000577"
+    },
+    {
+      "check": "E04_only_suppressed_all_recovered_E25_excluding_CpG_to_TpG",
+      "passed": true,
+      "detail": "all suppressed p_bg=0 all_recovered"
+    },
+    {
+      "check": "Williams_conservative_witness_count_E25_excluding_CpG_to_TpG",
+      "passed": true,
+      "detail": "2234"
+    },
+    {
+      "check": "Williams_brackets_tight_E25_excluding_CpG_to_TpG",
+      "passed": true,
+      "detail": "0.0025000000000000577"
+    },
+    {
+      "check": "Williams_only_suppressed_all_recovered_E25_excluding_CpG_to_TpG",
+      "passed": true,
+      "detail": "suppressed all_recovered"
+    },
+    {
+      "check": "E04_min_departure_raw_range",
+      "passed": true,
+      "detail": "0.9425"
+    },
+    {
+      "check": "E04_min_departure_excl_range",
+      "passed": true,
+      "detail": "0.9025"
+    },
+    {
+      "check": "Williams_min_departure_raw_0.91",
+      "passed": true,
+      "detail": "0.91"
+    },
+    {
+      "check": "Williams_min_departure_excl_0.8625",
+      "passed": true,
+      "detail": "0.8625"
+    },
+    {
+      "check": "extra_E04_witnesses_outside_309_screen",
+      "passed": true,
+      "detail": "29"
+    },
+    {
+      "check": "ordinary_and_representative_zero_witnesses",
+      "passed": true,
+      "detail": "zero"
+    },
+    {
+      "check": "E04_status_counts_present_E25_all_substitutions",
+      "passed": true,
+      "detail": "{'unresolved_no_witness_in_conservative_nominal_or_full_envelope': 48047, 'excluded_structural_e04_coverage_no_common_f': 5229, 'certified_conservative_witness': 195, 'excluded_structural_e05_mu_aggregate_no_common_f': 33}"
+    },
+    {
+      "check": "Williams_status_counts_present_E25_all_substitutions",
+      "passed": true,
+      "detail": "{'unresolved_no_witness_in_conservative_nominal_or_full_envelope': 51168, 'certified_conservative_witness': 1810, 'excluded_target_above_max_share_at_q1_all_envelopes': 303, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 222, 'unresolved_conservative_non_certification_nominal_witness_exists': 1}"
+    },
+    {
+      "check": "E04_status_counts_present_E25_excluding_CpG_to_TpG",
+      "passed": true,
+      "detail": "{'unresolved_no_witness_in_conservative_nominal_or_full_envelope': 48028, 'excluded_structural_e04_coverage_no_common_f': 5228, 'certified_conservative_witness': 215, 'excluded_structural_e05_mu_aggregate_no_common_f': 33}"
+    },
+    {
+      "check": "Williams_status_counts_present_E25_excluding_CpG_to_TpG",
+      "passed": true,
+      "detail": "{'unresolved_no_witness_in_conservative_nominal_or_full_envelope': 50907, 'certified_conservative_witness': 2234, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 222, 'excluded_target_above_max_share_at_q1_all_envelopes': 138, 'unresolved_conservative_non_certification_full_envelope_witness_exists': 2, 'unresolved_conservative_non_certification_nominal_witness_exists': 1}"
+    },
+    {
+      "check": "no_witness_marked_excluded",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "check": "nominal_and_optimistic_witness_sets_consistent",
+      "passed": true,
+      "detail": "opt_counts=195,2237"
+    },
+    {
+      "check": "full_envelope_optimistic_boundary_cases_resolved_not_excluded",
+      "passed": true,
+      "detail": "unresolved non-certification retained"
+    },
+    {
+      "check": "coupling_1x_matches_primary",
+      "passed": true,
+      "detail": "exact"
+    },
+    {
+      "check": "coupling_0x_2x_witness_stability",
+      "passed": true,
+      "detail": "at most one witness difference"
+    },
+    {
+      "check": "coupling_shift_bounded_by_fine_step",
+      "passed": true,
+      "detail": "0.0025000000000000577"
+    },
+    {
+      "check": "historical_Stage5_rows_53504_preserved",
+      "passed": true,
+      "detail": "53504"
+    },
+    {
+      "check": "historical_Stage2_rows_27360_preserved",
+      "passed": true,
+      "detail": "27360"
+    },
+    {
+      "check": "validation_all_passed",
+      "passed": true,
+      "detail": "48/48"
+    }
+  ]
+}

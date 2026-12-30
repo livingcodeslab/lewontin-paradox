@@ -1,0 +1,247 @@
+{
+  "n_checks": 48,
+  "n_passed": 48,
+  "all_validations_passed": true,
+  "checks": [
+    {
+      "check": "source_manifest_nonempty",
+      "passed": true,
+      "detail": "15 files"
+    },
+    {
+      "check": "source_manifest_sha256_preserved",
+      "passed": true,
+      "detail": "bad=[]"
+    },
+    {
+      "check": "historical_stage2_rows_preserved",
+      "passed": true,
+      "detail": "rows=27360 combos=90"
+    },
+    {
+      "check": "historical_stage5_rows_preserved",
+      "passed": true,
+      "detail": "rows=53504"
+    },
+    {
+      "check": "historical_focal_limitations_preserved",
+      "passed": true,
+      "detail": "Stage 5 focal non-inference retained"
+    },
+    {
+      "check": "historical_unmatched_residual_retained",
+      "passed": true,
+      "detail": "7,607,199,763 unmatched exact-core bases (all-187; frozen scope 7,534,432,461 across 177 available directions) have per-"
+    },
+    {
+      "check": "spectrum_bounds_numeric_min_error",
+      "passed": true,
+      "detail": "3.3306690738754696e-16"
+    },
+    {
+      "check": "spectrum_bounds_numeric_max_error",
+      "passed": true,
+      "detail": "0.0"
+    },
+    {
+      "check": "symmetric_sharp_ceiling_two_thirds",
+      "passed": true,
+      "detail": "derived [0,2/3]"
+    },
+    {
+      "check": "E25_raw_exceeds_symmetric_ceiling",
+      "passed": true,
+      "detail": "0.1757301938556306"
+    },
+    {
+      "check": "E25_exclCpG_exceeds_symmetric_ceiling",
+      "passed": true,
+      "detail": "0.14024632735219245"
+    },
+    {
+      "check": "mixture_identity_endpoint_p0",
+      "passed": true,
+      "detail": "0.7714285714285715"
+    },
+    {
+      "check": "mixture_identity_midpoint_p05",
+      "passed": true,
+      "detail": "0.6666666666666666"
+    },
+    {
+      "check": "share_decreasing_in_t_away_from_half",
+      "passed": true,
+      "detail": "-2.9014492094470157e-06"
+    },
+    {
+      "check": "share_monotone_in_q",
+      "passed": true,
+      "detail": "positive"
+    },
+    {
+      "check": "q_grid_no_solver_failures",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "check": "q_grid_finite_core",
+      "passed": true,
+      "detail": "finite"
+    },
+    {
+      "check": "q_grid_q2over3_rows",
+      "passed": true,
+      "detail": "27360"
+    },
+    {
+      "check": "q2over3_merge_rows",
+      "passed": true,
+      "detail": "27360"
+    },
+    {
+      "check": "symmetric_recovery_T",
+      "passed": true,
+      "detail": "max_abs_T_diff=4.802e-09"
+    },
+    {
+      "check": "symmetric_recovery_beta",
+      "passed": true,
+      "detail": "max_abs_beta_diff=9.231e-07"
+    },
+    {
+      "check": "symmetric_recovery_p_mean",
+      "passed": true,
+      "detail": "max_abs_p_diff=5.000e-13"
+    },
+    {
+      "check": "symmetric_recovery_T_err_base",
+      "passed": true,
+      "detail": "max_abs_T_err_diff=4.723e-09"
+    },
+    {
+      "check": "baseline_343_model_feasible_cases",
+      "passed": true,
+      "detail": "343"
+    },
+    {
+      "check": "baseline_GC_recomputed_exact",
+      "passed": true,
+      "detail": "recomputed=0.9853552148012736 BENCH=0.9853552148008142 diff=4.594e-13"
+    },
+    {
+      "check": "scan_rows",
+      "passed": true,
+      "detail": "53504"
+    },
+    {
+      "check": "q2over3_model_feasible_count",
+      "passed": true,
+      "detail": "37424"
+    },
+    {
+      "check": "q2over3_empirical_containment_count",
+      "passed": true,
+      "detail": "10344"
+    },
+    {
+      "check": "E04_screen_309_reproduced",
+      "passed": true,
+      "detail": "309"
+    },
+    {
+      "check": "E04_E05_exceptions_42_reproduced",
+      "passed": true,
+      "detail": "42"
+    },
+    {
+      "check": "E04_E05_compatible_267_reproduced",
+      "passed": true,
+      "detail": "267"
+    },
+    {
+      "check": "E04_spectrum_prediction_57.14_reproduced",
+      "passed": true,
+      "detail": "0.571428571428571"
+    },
+    {
+      "check": "E04_spectrum_prediction_59.55_reproduced",
+      "passed": true,
+      "detail": "0.595541195044575"
+    },
+    {
+      "check": "Williams_accommodated_3188_reproduced",
+      "passed": true,
+      "detail": "3188"
+    },
+    {
+      "check": "Williams_below_E05_339_reproduced",
+      "passed": true,
+      "detail": "339"
+    },
+    {
+      "check": "dense_grid_4002_points",
+      "passed": true,
+      "detail": "4002"
+    },
+    {
+      "check": "empirical_census_mask_969",
+      "passed": true,
+      "detail": "969"
+    },
+    {
+      "check": "exact_endpoint_in_dense_grid",
+      "passed": true,
+      "detail": "9.209178354656618"
+    },
+    {
+      "check": "dense_case_arrays_4002",
+      "passed": true,
+      "detail": "4002"
+    },
+    {
+      "check": "solver_crosscheck_max_diff",
+      "passed": true,
+      "detail": "max=1.396698e-07; n=6; methods=banded16k_vs_65k,factored_vs_spectral"
+    },
+    {
+      "check": "recomputed_pquad_error_nonnegative",
+      "passed": true,
+      "detail": "ok"
+    },
+    {
+      "check": "QS_class_quadrature_convergence",
+      "passed": true,
+      "detail": "|QS4-QS8|=1.668e-09"
+    },
+    {
+      "check": "classification_rows_2targets",
+      "passed": true,
+      "detail": "107008"
+    },
+    {
+      "check": "all_refined_witnesses_in_bounds",
+      "passed": true,
+      "detail": "bad=[]"
+    },
+    {
+      "check": "no_witness_classified_excluded",
+      "passed": true,
+      "detail": "bad=0"
+    },
+    {
+      "check": "ordinary_and_representative_no_witness",
+      "passed": true,
+      "detail": "zero"
+    },
+    {
+      "check": "direct_recomputed_boundary_witnesses",
+      "passed": true,
+      "detail": "n=15 maxT=0.016411501200738143 maxB=0.08636034211596368"
+    },
+    {
+      "check": "target_order_raw_above_excl",
+      "passed": true,
+      "detail": "0.842397 > 0.806913"
+    }
+  ]
+}

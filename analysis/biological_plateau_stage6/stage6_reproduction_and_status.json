@@ -1,0 +1,100 @@
+{
+  "reproduction": {
+    "baseline_counts_vs_Stage5": {
+      "model_feasible_stage6_q2over3": 37424,
+      "model_feasible_stage5": 37424,
+      "model_feasible_equal": true,
+      "empirical_containment_stage6_q2over3": 10344,
+      "empirical_containment_stage5": 10344,
+      "empirical_containment_equal": true,
+      "E04_common_noe05_stage6_q2over3": 309,
+      "E04_screen_stage5": 309,
+      "E04_common_equal": true,
+      "williams_accommodated_stage6_q2over3": 3188,
+      "williams_accommodated_stage5": 3188
+    },
+    "E04_screen_reproduction": {
+      "n_common_no_e05": 309,
+      "n_mu_agg_below_E05_lower": 42,
+      "n_mu_agg_E05_compatible": 267,
+      "gc_mix_lower_min": 0.571428571428571,
+      "gc_mix_upper_max": 0.595541195044575,
+      "calibrated_delta_point_rows": 156,
+      "by_suppression": {
+        "0.001": 157,
+        "0.01": 152
+      },
+      "by_envelope": {
+        "all_recovered": 309
+      },
+      "by_p_bg": {
+        "p_bg_0_audited_baseline": 309
+      }
+    }
+  },
+  "status_counts": {
+    "E25_all_substitutions": {
+      "E04_common_f_coverage__conservative": {
+        "certified_conservative_witness": 195,
+        "excluded_structural_e04_coverage_no_common_f": 5229,
+        "excluded_structural_e05_mu_aggregate_no_common_f": 33,
+        "unresolved_no_witness_in_conservative_nominal_or_full_envelope": 48047
+      },
+      "E04_common_f_coverage__nominal": {
+        "no_nominal_witness": 53309,
+        "nominal_central_witness": 195
+      },
+      "E04_common_f_coverage__optimistic_full_envelope": {
+        "full_envelope_optimistic_witness": 195,
+        "no_full_envelope_witness": 53309
+      },
+      "Williams_fixed_f_sensitivity__conservative": {
+        "certified_conservative_witness": 1810,
+        "excluded_structural_williams_e05_mu_aggregate_out_of_range": 222,
+        "excluded_target_above_max_share_at_q1_all_envelopes": 303,
+        "unresolved_conservative_non_certification_nominal_witness_exists": 1,
+        "unresolved_no_witness_in_conservative_nominal_or_full_envelope": 51168
+      },
+      "Williams_fixed_f_sensitivity__nominal": {
+        "no_nominal_witness": 51693,
+        "nominal_central_witness": 1811
+      },
+      "Williams_fixed_f_sensitivity__optimistic_full_envelope": {
+        "full_envelope_optimistic_witness": 1811,
+        "no_full_envelope_witness": 51693
+      }
+    },
+    "E25_excluding_CpG_to_TpG": {
+      "E04_common_f_coverage__conservative": {
+        "certified_conservative_witness": 215,
+        "excluded_structural_e04_coverage_no_common_f": 5228,
+        "excluded_structural_e05_mu_aggregate_no_common_f": 33,
+        "unresolved_no_witness_in_conservative_nominal_or_full_envelope": 48028
+      },
+      "E04_common_f_coverage__nominal": {
+        "no_nominal_witness": 53289,
+        "nominal_central_witness": 215
+      },
+      "E04_common_f_coverage__optimistic_full_envelope": {
+        "full_envelope_optimistic_witness": 215,
+        "no_full_envelope_witness": 53289
+      },
+      "Williams_fixed_f_sensitivity__conservative": {
+        "certified_conservative_witness": 2234,
+        "excluded_structural_williams_e05_mu_aggregate_out_of_range": 222,
+        "excluded_target_above_max_share_at_q1_all_envelopes": 138,
+        "unresolved_conservative_non_certification_full_envelope_witness_exists": 2,
+        "unresolved_conservative_non_certification_nominal_witness_exists": 1,
+        "unresolved_no_witness_in_conservative_nominal_or_full_envelope": 50907
+      },
+      "Williams_fixed_f_sensitivity__nominal": {
+        "no_nominal_witness": 51269,
+        "nominal_central_witness": 2235
+      },
+      "Williams_fixed_f_sensitivity__optimistic_full_envelope": {
+        "full_envelope_optimistic_witness": 2237,
+        "no_full_envelope_witness": 51267
+      }
+    }
+  }
+}

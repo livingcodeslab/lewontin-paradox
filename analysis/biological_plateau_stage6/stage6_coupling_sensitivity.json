@@ -1,0 +1,276 @@
+{
+  "scales": [
+    0.0,
+    1.0,
+    2.0
+  ],
+  "note": "Only inherited coupling allowance scaled; recomputed numerical errors fixed.",
+  "summary": [
+    {
+      "coupling_scale": 0.0,
+      "target": "E25_all_substitutions",
+      "screen": "e04_cons",
+      "n_rows": 53504,
+      "n_grid_witness": 195,
+      "min_q": 0.9425,
+      "median_q": 0.945,
+      "max_q": 0.9725
+    },
+    {
+      "coupling_scale": 0.0,
+      "target": "E25_all_substitutions",
+      "screen": "will_cons",
+      "n_rows": 53504,
+      "n_grid_witness": 1811,
+      "min_q": 0.91,
+      "median_q": 0.9325,
+      "max_q": 0.995
+    },
+    {
+      "coupling_scale": 0.0,
+      "target": "E25_excluding_CpG_to_TpG",
+      "screen": "e04_cons",
+      "n_rows": 53504,
+      "n_grid_witness": 215,
+      "min_q": 0.9025,
+      "median_q": 0.905,
+      "max_q": 0.97
+    },
+    {
+      "coupling_scale": 0.0,
+      "target": "E25_excluding_CpG_to_TpG",
+      "screen": "will_cons",
+      "n_rows": 53504,
+      "n_grid_witness": 2234,
+      "min_q": 0.8625,
+      "median_q": 0.88,
+      "max_q": 0.995
+    },
+    {
+      "coupling_scale": 1.0,
+      "target": "E25_all_substitutions",
+      "screen": "e04_cons",
+      "n_rows": 53504,
+      "n_grid_witness": 195,
+      "min_q": 0.9425,
+      "median_q": 0.945,
+      "max_q": 0.9725
+    },
+    {
+      "coupling_scale": 1.0,
+      "target": "E25_all_substitutions",
+      "screen": "will_cons",
+      "n_rows": 53504,
+      "n_grid_witness": 1810,
+      "min_q": 0.91,
+      "median_q": 0.9325,
+      "max_q": 0.995
+    },
+    {
+      "coupling_scale": 1.0,
+      "target": "E25_excluding_CpG_to_TpG",
+      "screen": "e04_cons",
+      "n_rows": 53504,
+      "n_grid_witness": 215,
+      "min_q": 0.9025,
+      "median_q": 0.905,
+      "max_q": 0.97
+    },
+    {
+      "coupling_scale": 1.0,
+      "target": "E25_excluding_CpG_to_TpG",
+      "screen": "will_cons",
+      "n_rows": 53504,
+      "n_grid_witness": 2234,
+      "min_q": 0.8625,
+      "median_q": 0.88,
+      "max_q": 0.995
+    },
+    {
+      "coupling_scale": 2.0,
+      "target": "E25_all_substitutions",
+      "screen": "e04_cons",
+      "n_rows": 53504,
+      "n_grid_witness": 195,
+      "min_q": 0.9425,
+      "median_q": 0.945,
+      "max_q": 0.9725
+    },
+    {
+      "coupling_scale": 2.0,
+      "target": "E25_all_substitutions",
+      "screen": "will_cons",
+      "n_rows": 53504,
+      "n_grid_witness": 1810,
+      "min_q": 0.91,
+      "median_q": 0.9325,
+      "max_q": 0.995
+    },
+    {
+      "coupling_scale": 2.0,
+      "target": "E25_excluding_CpG_to_TpG",
+      "screen": "e04_cons",
+      "n_rows": 53504,
+      "n_grid_witness": 215,
+      "min_q": 0.9025,
+      "median_q": 0.905,
+      "max_q": 0.97
+    },
+    {
+      "coupling_scale": 2.0,
+      "target": "E25_excluding_CpG_to_TpG",
+      "screen": "will_cons",
+      "n_rows": 53504,
+      "n_grid_witness": 2234,
+      "min_q": 0.8625,
+      "median_q": 0.88,
+      "max_q": 0.995
+    }
+  ],
+  "comparison": [
+    {
+      "coupling_scale": 0.0,
+      "target": "E25_all_substitutions",
+      "screen": "e04_cons",
+      "primary_witness_n": 195,
+      "scale_witness_n": 195,
+      "overlap_n": 195,
+      "lost_vs_primary": 0,
+      "gained_vs_primary": 0,
+      "max_abs_grid_q_shift": 0.0,
+      "median_grid_q_shift": 0.0
+    },
+    {
+      "coupling_scale": 0.0,
+      "target": "E25_all_substitutions",
+      "screen": "will_cons",
+      "primary_witness_n": 1810,
+      "scale_witness_n": 1811,
+      "overlap_n": 1810,
+      "lost_vs_primary": 0,
+      "gained_vs_primary": 1,
+      "max_abs_grid_q_shift": 0.0024999999999999467,
+      "median_grid_q_shift": 0.0
+    },
+    {
+      "coupling_scale": 0.0,
+      "target": "E25_excluding_CpG_to_TpG",
+      "screen": "e04_cons",
+      "primary_witness_n": 215,
+      "scale_witness_n": 215,
+      "overlap_n": 215,
+      "lost_vs_primary": 0,
+      "gained_vs_primary": 0,
+      "max_abs_grid_q_shift": 0.0,
+      "median_grid_q_shift": 0.0
+    },
+    {
+      "coupling_scale": 0.0,
+      "target": "E25_excluding_CpG_to_TpG",
+      "screen": "will_cons",
+      "primary_witness_n": 2234,
+      "scale_witness_n": 2234,
+      "overlap_n": 2234,
+      "lost_vs_primary": 0,
+      "gained_vs_primary": 0,
+      "max_abs_grid_q_shift": 0.0024999999999999467,
+      "median_grid_q_shift": 0.0
+    },
+    {
+      "coupling_scale": 1.0,
+      "target": "E25_all_substitutions",
+      "screen": "e04_cons",
+      "primary_witness_n": 195,
+      "scale_witness_n": 195,
+      "overlap_n": 195,
+      "lost_vs_primary": 0,
+      "gained_vs_primary": 0,
+      "max_abs_grid_q_shift": 0.0,
+      "median_grid_q_shift": 0.0
+    },
+    {
+      "coupling_scale": 1.0,
+      "target": "E25_all_substitutions",
+      "screen": "will_cons",
+      "primary_witness_n": 1810,
+      "scale_witness_n": 1810,
+      "overlap_n": 1810,
+      "lost_vs_primary": 0,
+      "gained_vs_primary": 0,
+      "max_abs_grid_q_shift": 0.0,
+      "median_grid_q_shift": 0.0
+    },
+    {
+      "coupling_scale": 1.0,
+      "target": "E25_excluding_CpG_to_TpG",
+      "screen": "e04_cons",
+      "primary_witness_n": 215,
+      "scale_witness_n": 215,
+      "overlap_n": 215,
+      "lost_vs_primary": 0,
+      "gained_vs_primary": 0,
+      "max_abs_grid_q_shift": 0.0,
+      "median_grid_q_shift": 0.0
+    },
+    {
+      "coupling_scale": 1.0,
+      "target": "E25_excluding_CpG_to_TpG",
+      "screen": "will_cons",
+      "primary_witness_n": 2234,
+      "scale_witness_n": 2234,
+      "overlap_n": 2234,
+      "lost_vs_primary": 0,
+      "gained_vs_primary": 0,
+      "max_abs_grid_q_shift": 0.0,
+      "median_grid_q_shift": 0.0
+    },
+    {
+      "coupling_scale": 2.0,
+      "target": "E25_all_substitutions",
+      "screen": "e04_cons",
+      "primary_witness_n": 195,
+      "scale_witness_n": 195,
+      "overlap_n": 195,
+      "lost_vs_primary": 0,
+      "gained_vs_primary": 0,
+      "max_abs_grid_q_shift": 0.0,
+      "median_grid_q_shift": 0.0
+    },
+    {
+      "coupling_scale": 2.0,
+      "target": "E25_all_substitutions",
+      "screen": "will_cons",
+      "primary_witness_n": 1810,
+      "scale_witness_n": 1810,
+      "overlap_n": 1810,
+      "lost_vs_primary": 0,
+      "gained_vs_primary": 0,
+      "max_abs_grid_q_shift": 0.0025000000000000577,
+      "median_grid_q_shift": 0.0
+    },
+    {
+      "coupling_scale": 2.0,
+      "target": "E25_excluding_CpG_to_TpG",
+      "screen": "e04_cons",
+      "primary_witness_n": 215,
+      "scale_witness_n": 215,
+      "overlap_n": 215,
+      "lost_vs_primary": 0,
+      "gained_vs_primary": 0,
+      "max_abs_grid_q_shift": 0.0,
+      "median_grid_q_shift": 0.0
+    },
+    {
+      "coupling_scale": 2.0,
+      "target": "E25_excluding_CpG_to_TpG",
+      "screen": "will_cons",
+      "primary_witness_n": 2234,
+      "scale_witness_n": 2234,
+      "overlap_n": 2234,
+      "lost_vs_primary": 0,
+      "gained_vs_primary": 0,
+      "max_abs_grid_q_shift": 0.0025000000000000577,
+      "median_grid_q_shift": 0.0
+    }
+  ]
+}

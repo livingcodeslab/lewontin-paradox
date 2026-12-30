@@ -1,0 +1,8 @@
+{
+  "n_checks": 15,
+  "n_feasible": 15,
+  "all_direct_feasible": true,
+  "min_share_margin": 6.964040822921014e-05,
+  "max_direct_max_T": 0.016411501200738143,
+  "max_direct_max_abs_beta": 0.08636034211596368
+}

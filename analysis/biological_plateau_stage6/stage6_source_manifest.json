@@ -1,0 +1,65 @@
+{
+  "stage": "biological_plateau_stage6",
+  "source_files": {
+    "DIRECTION.md": {
+      "sha256": "2723760fd35c152e524ff68c45af13774148f9416c2e92840f6055f396771a64",
+      "bytes": 4635
+    },
+    "docs/molecular-origins-dialectic-charter.md": {
+      "sha256": "795d2cee58fae468ea0db7b1840f90bab4aa93a87de8a6d7a9860fa6fafcfeff",
+      "bytes": 47909
+    },
+    "analysis/biological_plateau_stage2/model.py": {
+      "sha256": "2e1a4f2ce75155ff87b428be9bd1801a00f78d07294a46df0e6f0cdf576f2a3d",
+      "bytes": 32195
+    },
+    "analysis/biological_plateau_stage2/run.py": {
+      "sha256": "b41bc6dc61fa95fd338b42c5cf6e189572f46dd6836864f2daa3cebff73dafcb",
+      "bytes": 29614
+    },
+    "analysis/biological_plateau_stage2/stage2_stationary.tsv": {
+      "sha256": "143c8a17c8698569ef9f436c769da6f513f5ed8c7a0922c234df99a9e7567779",
+      "bytes": 14024555
+    },
+    "analysis/biological_plateau_stage3/model_requirements.py": {
+      "sha256": "7fb02f0e3bf02a43a3491352673421476214ff8dfdacec96ee37950c3f8770e4",
+      "bytes": 32367
+    },
+    "analysis/biological_plateau_stage3/stage3_bounds_summary.json": {
+      "sha256": "73ec54f67f0af5f954e99913c9a154a2f919461f076fbaf3f44bd477f860fa27",
+      "bytes": 10589
+    },
+    "analysis/biological_plateau_stage3/stage3_case_requirements.tsv": {
+      "sha256": "18e3813af5d70b3f4acb6ca96904f5653e71c6a9e1946e4598f135126b8cd1ee",
+      "bytes": 278054
+    },
+    "analysis/biological_plateau_stage5/stage5_joint_feasibility.tsv": {
+      "sha256": "65de08c036b1ff01dadfa83f08175163ae182c83d131d042b741840d92d3bd35",
+      "bytes": 86481610
+    },
+    "analysis/biological_plateau_stage5/stage5_evidence_register.tsv": {
+      "sha256": "d64bd157089081d80068c026baba07d60bbeba469445c21d0254ef46e91c5ba4",
+      "bytes": 36523
+    },
+    "analysis/biological_plateau_stage5/stage5_joint_summary.json": {
+      "sha256": "a81d5ee44e5cdebd45661e98d470b8816f5427fab2d3c3fecee4088239857b4a",
+      "bytes": 322442
+    },
+    "analysis/biological_plateau_stage5/stage5_predictions_vs_observations.tsv": {
+      "sha256": "1edf7f4156db654bb5f8731eb9778c22a57e77ed79f4181f8360be21b1645bb3",
+      "bytes": 23509
+    },
+    "analysis/passenger/passenger_check.py": {
+      "sha256": "25e37174997d04a1bd67a266f03503bf06bd454c342d901b9e8f41e5118d1f4e",
+      "bytes": 4478
+    },
+    "supplement-content.typ": {
+      "sha256": "aa6fc1c1e7d63d50f63b3da0484a98b858271d76cb3e7022ec1d4995fa82efc7",
+      "bytes": 114520
+    },
+    "manuscript-content.typ": {
+      "sha256": "393bb6db0dd03c2cca9b47ac181d16997aa51667eb5a3dbb91ebbd8897f1c540",
+      "bytes": 58973
+    }
+  }
+}
