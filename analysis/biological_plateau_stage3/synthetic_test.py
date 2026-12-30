@@ -15,7 +15,7 @@ def parse_cigar(cig):
         else: out.append((int(n or '0'),c)); n=""
     return out
 
-def reference(qseq,tseq,records,core_windows):
+def reference(qseq,tseq,records,core_windows,stats_records=None):
     # independent Python implementation of the explicit coordinate rules
     # unique intervals from PAF record spans
     qevents=[]; tevents=[]
@@ -23,6 +23,8 @@ def reference(qseq,tseq,records,core_windows):
         qn,qs,qe,strand,tn,ts,te,cig=rec
         qevents += [(qn,qs,1),(qn,qe,-1)]
         tevents += [(tn,ts,1),(tn,te,-1)]
+    if stats_records is None:
+        stats_records = records
     def unique_intervals(events):
         from collections import defaultdict
         by=defaultdict(list)
@@ -56,7 +58,7 @@ def reference(qseq,tseq,records,core_windows):
             mismatches=0,gc_changing=0,gc_conserving=0,core_callable=0,core_query_gc=0,core_target_gc=0,
             core_mismatches=0,core_gc_changing=0,core_gc_conserving=0)
     def acgt(c): return c in 'ACGT'; gc=lambda c:c in 'GC'
-    for qn,qs,qe,strand,tn,ts,te,cig in records:
+    for qn,qs,qe,strand,tn,ts,te,cig in stats_records:
         qseg=qseq[qs:qe]; tseg=tseq[ts:te]
         if strand=='-':
             tr=str.maketrans('ACGTN','TGCAN')
@@ -180,8 +182,28 @@ def main():
         rows_out.append({'test': 'synthetic_reverse_strand_descending_intervals', 'all_ok': ok2})
         rows_out += [{'test': 'reverse_field_' + k, 'expected': exp2[k], 'observed': got2[k],
                       'ok': got2[k] == exp2[k]} for k in exp2]
+        # Third case: shared-subset PAF whose uniqueness must be evaluated
+        # against the full alignment PAF(s) passed as extra repeat arguments.
+        full_rec3 = [('chr1', 0, 20, '+', 'chr1', 0, 20, '20='),
+                     ('chr1', 10, 30, '+', 'chr1', 10, 30, '20=')]
+        stats_rec3 = [full_rec3[0]]
+        paf3 = os.path.join(td, 'stats3.paf'); full3 = os.path.join(td, 'full3.paf')
+        for path, recs in [(full3, full_rec3), (paf3, stats_rec3)]:
+            with open(path, 'w') as fh:
+                for qn, qs, qe, strand, tn, ts, te, cig in recs:
+                    fh.write(f"{qn}\t{len(q2)}\t{qs}\t{qe}\t{strand}\t{tn}\t{len(t2)}\t{ts}\t{te}\t0\t0\t255\tcg:Z:{cig}\n")
+        res3 = subprocess.run([BIN, paf3, qfa2, tfa2, core2, 'repeat_paf_synthetic', full3, '-'],
+                              capture_output=True, text=True, check=True)
+        lines3 = [x for x in res3.stdout.splitlines() if x.strip()]
+        hdr3 = lines3[0].split('\t'); vals3 = lines3[1].split('\t')
+        got3 = {k: (v if k == 'direction' else int(v)) for k, v in zip(hdr3, vals3)}
+        exp3 = reference(q2, t2, full_rec3, {'chr1': [(20, 40), (60, 80)]}, stats_records=stats_rec3)
+        ok3 = all(got3[k] == exp3[k] for k in exp3) and got3['repeat_paf_records'] == len(full_rec3)
+        rows_out.append({'test': 'synthetic_repeat_mask_from_full_paf', 'all_ok': ok3})
+        rows_out += [{'test': 'repeat_field_' + k, 'expected': exp3[k], 'observed': got3[k],
+                      'ok': got3[k] == exp3[k]} for k in exp3]
         out = pd.DataFrame(rows_out)
         out.to_csv(os.path.join(HERE,"stage3_synthetic_matched_test.tsv"),sep="\t",index=False)
-        print(out.to_string(index=False)); assert ok and ok2
+        print(out.to_string(index=False)); assert ok and ok2 and ok3
 
 if __name__=='__main__': main()

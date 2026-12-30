@@ -156,6 +156,7 @@ typedef struct {
     int64_t gap_q, gap_t, ambiguous;
     int64_t callable, qgc, tgc, mismatches, gcchg, gccons;
     int64_t core_callable, core_qgc, core_tgc, core_mm, core_gcchg, core_gccons;
+    int64_t cigar_eq_columns, cigar_x_columns, masked_x20_columns, masked_x20_runs;
 } stats_t;
 
 static void process_range(const char *qseq, const char *tseq, int64_t qgot, int64_t tgot,
@@ -180,6 +181,33 @@ static void process_range(const char *qseq, const char *tseq, int64_t qgot, int6
     }
 }
 
+/* Collect query/target alignment spans from one PAF for repeated-coordinate
+ * exclusion.  May be called for the stats PAF itself or for full alignment
+ * PAFs when the stats PAF is a subset (e.g. shared exact/SweepGA records). */
+static long collect_spans(const char *path, faidx_t *qfai, faidx_t *tfai,
+                          evec_t *qev, evec_t *tev) {
+    BGZF *fp = bgzf_open(path, "r");
+    if (!fp) { fprintf(stderr, "cannot open repeat paf %s\n", path); exit(1); }
+    kstring_t line = {0,0,NULL};
+    long nrec = 0;
+    while (bgzf_getline(fp,'\n',&line) >= 0) {
+        if (line.l==0 || line.s[0]=='#') continue;
+        char *f[64]; int nf=0; char *p=line.s;
+        while (nf<64 && p && *p) { f[nf++]=p; char *tab=strchr(p,'\t'); if (tab){*tab='\0';p=tab+1;} else break; }
+        if (nf<12) continue;
+        char qbuf[512], tbuf[512];
+        const char *qn=resolve_name(qfai,f[0],qbuf,sizeof qbuf);
+        const char *tn=resolve_name(tfai,f[5],tbuf,sizeof tbuf);
+        if (!qn || !tn) continue;
+        int64_t qs=atoll(f[2]), qe=atoll(f[3]), ts=atoll(f[7]), te=atoll(f[8]);
+        epush(qev, strdup(qn), qs, +1); epush(qev, strdup(qn), qe, -1);
+        epush(tev, strdup(tn), ts, +1); epush(tev, strdup(tn), te, -1);
+        nrec++;
+    }
+    free(line.s); bgzf_close(fp);
+    return nrec;
+}
+
 int main(int argc, char **argv) {
     if (argc < 5) {
         fprintf(stderr, "usage: %s <paf> <query.fa> <target.fa> <core_windows.tsv> [direction]\n", argv[0]);
@@ -201,41 +229,32 @@ int main(int argc, char **argv) {
     fclose(cf);
     qsort(core.v, core.n, sizeof(contig_t), cmp_contig);
 
+    /* Optional repeat-mask PAFs: argv[6] and argv[7] ("-" or omitted means
+     * use the stats PAF itself).  Used for shared-coordinate assays so that
+     * uniqueness is evaluated against the complete branch alignments, not
+     * only the extracted subset. */
+    const char *repeat1 = (argc > 6 && strcmp(argv[6], "-") != 0) ? argv[6] : paf_path;
+    const char *repeat2 = (argc > 7 && strcmp(argv[7], "-") != 0) ? argv[7] : NULL;
     evec_t qev={0}, tev={0};
-    /* pass 1: collect aligned spans for repeated-coordinate detection */
-    BGZF *fp = bgzf_open(paf_path, "r");
-    if (!fp) { fprintf(stderr, "cannot open paf %s\n", paf_path); return 1; }
-    kstring_t line = {0,0,NULL};
-    long records=0;
-    while (bgzf_getline(fp,'\n',&line) >= 0) {
-        if (line.l==0 || line.s[0]=='#') continue;
-        char *f[64]; int nf=0; char *p=line.s;
-        while (nf<64 && p && *p) { f[nf++]=p; char *tab=strchr(p,'\t'); if (tab){*tab='\0';p=tab+1;} else break; }
-        if (nf<12) continue;
-        char qbuf[512], tbuf[512];
-        const char *qn=resolve_name(qfai,f[0],qbuf,sizeof qbuf);
-        const char *tn=resolve_name(tfai,f[5],tbuf,sizeof tbuf);
-        if (!qn || !tn) continue;
-        int64_t qs=atoll(f[2]), qe=atoll(f[3]), ts=atoll(f[7]), te=atoll(f[8]);
-        epush(&qev, strdup(qn), qs, +1); epush(&qev, strdup(qn), qe, -1);
-        epush(&tev, strdup(tn), ts, +1); epush(&tev, strdup(tn), te, -1);
-        records++;
-    }
-    bgzf_close(fp);
+    long repeat_records = collect_spans(repeat1, qfai, tfai, &qev, &tev);
+    if (repeat2 && strcmp(repeat2, repeat1) != 0)
+        repeat_records += collect_spans(repeat2, qfai, tfai, &qev, &tev);
     cvec_t quniq={0}, tuniq={0}; int64_t qrep=0, trep=0;
     finalize_unique(&qev, &quniq, &qrep);
     finalize_unique(&tev, &tuniq, &trep);
 
     stats_t st; memset(&st,0,sizeof st);
-    long used_records=0, skipped=0;
-    /* pass 2: parse CIGAR and accumulate exact matched bases */
-    fp = bgzf_open(paf_path, "r");
-    if (!fp) { fprintf(stderr, "reopen paf failed\n"); return 1; }
+    long records=0, used_records=0, skipped=0;
+    int64_t run_x_mask=0;   /* vc_count_tract mask_x_run=20 token state */
+    kstring_t line = {0,0,NULL};
+    BGZF *fp = bgzf_open(paf_path, "r");
+    if (!fp) { fprintf(stderr, "open paf failed\n"); return 1; }
     while (bgzf_getline(fp,'\n',&line) >= 0) {
         if (line.l==0 || line.s[0]=='#') continue;
         char *f[64]; int nf=0; char *p=line.s;
         while (nf<64 && p && *p) { f[nf++]=p; char *tab=strchr(p,'\t'); if (tab){*tab='\0';p=tab+1;} else break; }
         if (nf<12) continue;
+        records++;
         char *cigar=NULL; for (int i=12;i<nf;i++) if (!strncmp(f[i],"cg:Z:",5)) { cigar=f[i]+5; break; }
         if (!cigar) { skipped++; continue; }
         char qbuf[512], tbuf[512];
@@ -259,6 +278,19 @@ int main(int argc, char **argv) {
             char op=*ep; if (!op) break; cp=ep+1;
             int64_t L=(int64_t)len;
             if (op=='=' || op=='X') {
+                if (op=='=') {
+                    st.cigar_eq_columns += L;
+                    run_x_mask = 0;
+                } else { /* X token: record source vc_count_tract mask_x_run=20 token rule */
+                    st.cigar_x_columns += L;
+                    if (run_x_mask + L >= 20) {
+                        st.masked_x20_columns += L + ((run_x_mask > 0 && run_x_mask < 20) ? run_x_mask : 0);
+                        st.masked_x20_runs++;
+                        run_x_mask = -L;
+                    } else {
+                        run_x_mask = (run_x_mask < 0) ? 0 : run_x_mask + L;
+                    }
+                }
                 st.raw_matched += L;
                 /* forward coordinate spans of this match run */
                 int64_t qflo = rev ? qe - qi - L : qs + qi;
@@ -297,21 +329,26 @@ int main(int argc, char **argv) {
                 }
                 free(qoff.v); free(toff.v); free(surv.v); free(curoff.v);
                 qi += L; ti += L;
-            } else if (op=='I') { st.gap_q += L; qi += L; }
-            else if (op=='D') { st.gap_t += L; ti += L; }
-            else if (op=='S') { qi += L; }
-            else if (op=='H' || op=='N' || op=='P') { }
+            } else {
+                run_x_mask = 0;
+                if (op=='I') { st.gap_q += L; qi += L; }
+                else if (op=='D') { st.gap_t += L; ti += L; }
+                else if (op=='S') { qi += L; }
+                else if (op=='H' || op=='N' || op=='P') { }
+            }
         }
         free(qseq); free(tseq);
     }
     if (qrep < 0) qrep = 0; if (trep < 0) trep = 0;
-    printf("direction\tpaf_records\tused_records\tskipped_records\traw_matched\tquery_repeat_excluded\ttarget_repeat_excluded\trepeat_excluded\tunique_matched\tgap_query\tgap_target\tambiguous\tcallable\tquery_gc\ttarget_gc\tmismatches\tgc_changing\tgc_conserving\tcore_callable\tcore_query_gc\tcore_target_gc\tcore_mismatches\tcore_gc_changing\tcore_gc_conserving\n");
-    printf("%s\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\n",
+    printf("direction\tpaf_records\tused_records\tskipped_records\traw_matched\tquery_repeat_excluded\ttarget_repeat_excluded\trepeat_excluded\tunique_matched\tgap_query\tgap_target\tambiguous\tcallable\tquery_gc\ttarget_gc\tmismatches\tgc_changing\tgc_conserving\tcore_callable\tcore_query_gc\tcore_target_gc\tcore_mismatches\tcore_gc_changing\tcore_gc_conserving\trepeat_paf_records\tcigar_eq_columns\tcigar_x_columns\tmasked_x20_columns\tmasked_x20_runs\n");
+    printf("%s\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\n",
         direction, records, used_records, skipped,
         (long)st.raw_matched, (long)st.q_repeat_excluded, (long)st.t_repeat_excluded, (long)st.repeat_excluded,
         (long)st.unique_matched, (long)st.gap_q, (long)st.gap_t, (long)st.ambiguous,
         (long)st.callable, (long)st.qgc, (long)st.tgc, (long)st.mismatches, (long)st.gcchg, (long)st.gccons,
-        (long)st.core_callable, (long)st.core_qgc, (long)st.core_tgc, (long)st.core_mm, (long)st.core_gcchg, (long)st.core_gccons);
+        (long)st.core_callable, (long)st.core_qgc, (long)st.core_tgc, (long)st.core_mm, (long)st.core_gcchg, (long)st.core_gccons,
+        repeat_records, (long)st.cigar_eq_columns, (long)st.cigar_x_columns,
+        (long)st.masked_x20_columns, (long)st.masked_x20_runs);
     free(line.s); bgzf_close(fp); fai_destroy(qfai); fai_destroy(tfai);
     return 0;
 }

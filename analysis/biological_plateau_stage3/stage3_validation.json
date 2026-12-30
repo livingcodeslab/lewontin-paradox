@@ -1,6 +1,6 @@
 {
   "all_validations_passed": true,
-  "n_checks": 162,
+  "n_checks": 225,
   "matched_species": 89,
   "legacy_directions": 187,
   "model_cases": 608,
@@ -8,9 +8,9 @@
     0.385722309348,
     0.456945209088
   ],
-  "empirical_core_gc_range": [
-    0.387501806809,
-    0.457614724043
+  "empirical_union_range": [
+    0.3857109430713801,
+    0.458008461589
   ],
   "empirical_conservative_upper": 0.8259873393877184,
   "model_sym_gc_min_range": [

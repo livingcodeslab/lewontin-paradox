@@ -51,10 +51,36 @@
         "witness search grid-based but continuous optimum lower bound makes no-witness sound",
         "boxplot category ordering in empirical fig B cosmetic"
       ]
+    },
+    {
+      "round": 3,
+      "timestamp_start_utc": "2026-12-30T11:22:45Z",
+      "timestamp_end_utc": "2026-12-30T11:23:53Z",
+      "prompt_sha256": "d38d25141a99a83076db6537c9a4472231928c8be08f03ec3b8b8c3856662de4",
+      "output_file": "analysis/biological_plateau_stage3/adversarial_review_round3_raw.md",
+      "output_sha256": "bc78f5f4520310630fab79e67183c5cc9aba00d8f1a8f6580fb43d6f75d23c34",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "shared full-SweepGA repeat masking: Aegotheles 9,169,504 excluded / 732,531,693 callable / 4,333,330 mismatches; totals 6,783,527,273 / 248,112,146,503 / 767,417,056; synthetic repeat-mask regression; validation identities",
+        "consistent denominators: all-187 0.9747040915510914/0.15354129268544303 and frozen-pair 0.9737142525342922/0.15289841840707885; frozen species legacy benchmarks; independent recomputations",
+        "exact-mask reconciliation all 185 directions: 28,909 masked columns/1,028 runs/147 directions/Aegotheles 776/28; matches, masked columns/runs, mismatches, target_cols, pi all reproduced; zero pi error",
+        "site-set union ten envelopes incl exact/shared; exact primary max 0.458008461589; union propagated to model/scaled; conservative upper 0.8259873393877184",
+        "pointwise relaxation no constant-GC coupling; 14,063 rows with 0 joint-but-not-pointwise; independent common-envelope formula/direct replay pass",
+        "current masks tracked at relative paths (185 files); Lean fresh timeout dependency-compilation wording; report/README/design/discovery/summary consistency; 225 validation checks and checks.py pass"
+      ],
+      "non_blocking_notes": [
+        "bounds.py and discrepancy.py both write stage3_unavailable_comparisons.tsv with pipeline order leaving correct 191-row file",
+        "exact-branch repeat uniqueness relies on verified zero exact repeat exclusions",
+        "Tursiops matched_core_pi summary reduced precision harmless",
+        "read-only reviewer could not inspect figures visually"
+      ]
     }
   ],
   "post_review_fixes": [
     "Round 1 APPROVE; completion audit rejected and Stage 3 corrected for raw_direction lookup, exact/shared recovery, reverse-strand interval normalization, frozen-pair-only aggregation, GC rounding/core bounds, common-envelope feasibility, continuous asymmetric p_bg search, conservative certification status, scenario counts, and clipped figure headings",
-    "Round 2 adversarial review APPROVE after corrections"
+    "Round 2 adversarial review APPROVE after corrections",
+    "Second completion audit rejected shared full-alignment uniqueness, mixed denominators, exact mask_x_run=20 reconciliation, site-set union, pointwise relaxation, current-mask reproducibility and Lean wording",
+    "Round 3 adversarial review APPROVE after all corrections"
   ]
 }

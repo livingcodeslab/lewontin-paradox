@@ -77,6 +77,15 @@ def build_crosswalk():
     gc_by_key = gc89.set_index("species_key")
     core_by_key = coreden.set_index("species_key")
     man_by_dir = {str(r.raw_direction): r for r in man.itertuples(index=False)} if "raw_direction" in man.columns else {}
+    mask_pkg_rel = "analysis/biological_plateau_stage3/current_masks"
+    def mask_path_for(mr, present):
+        if not present:
+            return ""
+        base = os.path.basename(str(mr.current_mask_path))
+        rel = mask_pkg_rel + "/" + base
+        if os.path.exists(os.path.join(REPO, rel)):
+            return rel
+        return os.path.relpath(str(mr.current_mask_path), REPO) if str(mr.current_mask_path).startswith(REPO + os.sep) else str(mr.current_mask_path)
 
     dir_rows = []
     for r in coredir.sort_values(["species_key", "window_file"]).itertuples(index=False):
@@ -108,9 +117,9 @@ def build_crosswalk():
             is_frozen_gc_pair=bool(is_frozen), gc_direction_role=role,
             in_figure_data=bool(clean_name(g.species_label) in fig_clean),
             current_window_present=bool(man_by_dir[pair_id].current_window_present) if pair_id in man_by_dir else False,
-            current_mask_present=bool(man_by_dir[pair_id].current_mask_present) if pair_id in man_by_dir else False,
-            current_window_path=(str(man_by_dir[pair_id].current_window_path) if pair_id in man_by_dir else ""),
-            current_mask_path=(str(man_by_dir[pair_id].current_mask_path) if pair_id in man_by_dir else ""),
+            current_mask_present=(bool(man_by_dir[pair_id].current_mask_present) and os.path.exists(os.path.join(REPO, mask_path_for(man_by_dir[pair_id], True)))) if pair_id in man_by_dir else False,
+            current_window_path=((os.path.relpath(str(man_by_dir[pair_id].current_window_path), REPO) if str(man_by_dir[pair_id].current_window_path).startswith(REPO + os.sep) else str(man_by_dir[pair_id].current_window_path)) if pair_id in man_by_dir else ""),
+            current_mask_path=(mask_path_for(man_by_dir[pair_id], bool(man_by_dir[pair_id].current_mask_present)) if pair_id in man_by_dir else ""),
             exact_paf_path=(str(man_by_dir[pair_id].exact_paf_path) if pair_id in man_by_dir else ""),
             exact_present=bool(man_by_dir[pair_id].exact_present) if pair_id in man_by_dir else False,
             exact_direction=(str(man_by_dir[pair_id].exact_direction) if pair_id in man_by_dir else ""),
@@ -338,13 +347,20 @@ def main():
         base["matched_primary_gc_minus_genome_gc"] = base["matched_primary_assembly_gc"] - float(r.genome_gc_over_all_fasta_bases)
         # legacy benchmark / exact-pair comparisons
         cden = coreden[coreden.species_key == r.species_key].iloc[0]
-        base["legacy_benchmark_pi_core"] = float(cden.pi_core_mean)
-        base["matched_core_minus_legacy_pi_core"] = base["matched_core_pi"] - float(cden.pi_core_mean)
-        base["matched_core_over_legacy_pi_core"] = base["matched_core_pi"] / float(cden.pi_core_mean) if cden.pi_core_mean else np.nan
+        leg_aln_frozen = int(sub["legacy_core_aligned"].sum()) if "legacy_core_aligned" in sub.columns else 0
+        leg_mm_frozen = int(sub["legacy_core_mm"].sum()) if "legacy_core_mm" in sub.columns else 0
+        base["legacy_core_aligned_frozen"] = leg_aln_frozen
+        base["legacy_core_mm_frozen"] = leg_mm_frozen
+        base["legacy_benchmark_pi_core_frozen"] = (leg_mm_frozen / leg_aln_frozen) if leg_aln_frozen else np.nan
+        base["legacy_benchmark_pi_core_all187"] = float(cden.pi_core_mean)
+        # Primary comparison uses frozen-pair legacy denominator consistently.
+        base["legacy_benchmark_pi_core"] = base["legacy_benchmark_pi_core_frozen"]
+        base["matched_core_minus_legacy_pi_core"] = base["matched_core_pi"] - base["legacy_benchmark_pi_core"]
+        base["matched_core_over_legacy_pi_core"] = base["matched_core_pi"] / base["legacy_benchmark_pi_core"] if base["legacy_benchmark_pi_core"] else np.nan
         pp = pair_pi.get(str(r.gc_pair_id))
         if pp:
             base["exact_pair_pi_snv_mean"] = float(pp["mean"]); base["exact_pair_pi_snv_min"] = float(pp["min"]); base["exact_pair_pi_snv_max"] = float(pp["max"])
-            base["legacy_pi_core_over_exact_pair_mean"] = float(cden.pi_core_mean) / float(pp["mean"]) if pp["mean"] else np.nan
+            base["legacy_pi_core_over_exact_pair_mean"] = base["legacy_benchmark_pi_core"] / float(pp["mean"]) if pp["mean"] else np.nan
             base["matched_core_over_exact_pair_mean"] = base["matched_core_pi"] / float(pp["mean"]) if pp["mean"] else np.nan
         else:
             base["exact_pair_pi_snv_mean"] = np.nan; base["exact_pair_pi_snv_min"] = np.nan; base["exact_pair_pi_snv_max"] = np.nan

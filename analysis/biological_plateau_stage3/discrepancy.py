@@ -26,9 +26,12 @@ def main():
     shared_rec = pd.read_csv(os.path.join(S3, "stage3_shared_record_summary.tsv"), sep="\t")
     exact_sum = json.load(open(os.path.join(S3, "stage3_exact_summary.json")))
     ed = pd.read_csv(os.path.join(S3, "stage3_exact_matched_directions.tsv"), sep="\t")
+    emask_sum = json.load(open(os.path.join(S3, "stage3_exact_mask_summary.json")))
+    emask = pd.read_csv(os.path.join(S3, "stage3_exact_mask_reconciliation.tsv"), sep="\t")
     fdir = pd.read_csv(os.path.join(S3, "stage3_crosswalk_frozen_pair_directions.tsv"), sep="\t")
 
     out = ms[ms.matched_assay_status == "ok"].copy()
+    fmd = md[md.is_frozen_gc_pair.astype(bool)]
     # attach exact-branch and shared-coordinate species estimates
     exact_sp2 = exact_sp.rename(columns={"n_directions": "exact_n_directions",
         "n_shared_records_total": "exact_n_shared_records_total"})
@@ -167,12 +170,20 @@ def main():
         shared_all_pi_median=float(out.shared_all_pi.median()),
         legacy_aligned_core_total=int(md.legacy_core_aligned.sum()),
         legacy_core_mm_total=int(md.legacy_core_mm.sum()),
-        matched_core_callable_total=int(md.loc[md.is_frozen_gc_pair.astype(bool), "core_callable"].sum()),
-        matched_core_mm_total=int(md.loc[md.is_frozen_gc_pair.astype(bool), "core_mismatches"].sum()),
-        matched_core_mm_below_legacy_fraction=float(1.0 - md.loc[md.is_frozen_gc_pair.astype(bool), "core_mismatches"].sum() / md.legacy_core_mm.sum()),
-        matched_core_callable_fraction_of_legacy=float(md.loc[md.is_frozen_gc_pair.astype(bool), "core_callable"].sum() / md.legacy_core_aligned.sum()),
+        matched_core_callable_total=int(md.core_callable.sum()),
+        matched_core_mm_total=int(md.core_mismatches.sum()),
+        matched_core_mm_below_legacy_fraction=float(1.0 - md.core_mismatches.sum() / md.legacy_core_mm.sum()),
+        matched_core_callable_fraction_of_legacy=float(md.core_callable.sum() / md.legacy_core_aligned.sum()),
+        frozen_legacy_aligned_core_total=int(fmd.legacy_core_aligned.sum()),
+        frozen_legacy_core_mm_total=int(fmd.legacy_core_mm.sum()),
+        frozen_matched_core_callable_total=int(fmd.core_callable.sum()),
+        frozen_matched_core_mm_total=int(fmd.core_mismatches.sum()),
+        frozen_matched_core_mm_below_legacy_fraction=float(1.0 - fmd.core_mismatches.sum() / fmd.legacy_core_mm.sum()),
+        frozen_matched_core_callable_fraction_of_legacy=float(fmd.core_callable.sum() / fmd.legacy_core_aligned.sum()),
         raw_plus_target_gaps_equals_legacy_aligned_max_error=float((md.set_index("direction").raw_matched + md.set_index("direction").gap_target - coredir.set_index("pair_id").aligned_total.reindex(md.direction).to_numpy()).abs().max()),
         exact_summary=exact_sum,
+        exact_mask_summary=emask_sum,
+        exact_mask_reconciled_directions_n=int((emask.reconciliation_status == "recovered_source_mask_x20_and_target_cols_rule").sum()) if len(emask) else 0,
         canis=dict(core_aligned=[int(coreden.loc[coreden.species_key == "canis_lupus_baileyi", "core_aligned_min"].iloc[0]),
                                  int(coreden.loc[coreden.species_key == "canis_lupus_baileyi", "core_aligned_max"].iloc[0])],
                    gc_pair_id=str(canis.gc_pair_id), legacy_pi_core=float(canis.legacy_benchmark_pi_core),
@@ -199,7 +210,9 @@ def main():
         recoverable_shared_comparison_n=int((udf.status.astype(str) == "partially_recoverable_shared_coordinates").sum()),
         note=("Cross-branch exact-vs-SweepGA comparison is recovered on shared identical coordinate/strand/CIGAR records "
               "(185 directions with shared records; 2 exact-source/mask unavailable directions recorded explicitly); "
-              "full branch assays are also reported separately with their own masks."),
+              "full branch assays are also reported separately with their own masks. Exact-pair source masking "
+              "(mask_x_run=20) and target_cols denominator conventions are reconciled in "
+              "stage3_exact_mask_reconciliation.tsv."),
     )
     json.dump(summary, open(os.path.join(S3, "stage3_discrepancy_summary.json"), "w"), indent=2, default=lambda x: None)
     print(json.dumps(summary, indent=2)[:4500])

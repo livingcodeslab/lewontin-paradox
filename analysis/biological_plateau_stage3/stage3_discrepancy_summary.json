@@ -1,7 +1,7 @@
 {
   "n_species": 89,
   "n_figure_data": 82,
-  "matched_core_below_legacy_benchmark_n": 85,
+  "matched_core_below_legacy_benchmark_n": 89,
   "legacy_benchmark_below_exact_pair_n": 87,
   "matched_core_outside_exact_pair_range_n": 89,
   "figure_data_matched_core_outside_exact_pair_range_n": 82,
@@ -15,32 +15,38 @@
   "total_exact_records": 5889591,
   "total_sweepga_records": 6793190,
   "matched_core_minus_legacy_range": [
-    -0.0027763733924399993,
-    0.0011028849690300003
+    -0.0027764929970399994,
+    -4.091658442470001e-06
   ],
   "matched_core_over_legacy_range": [
-    0.0009023898381989997,
-    1.7714375524864048
+    0.04849945498448399,
+    0.9740839498089557
   ],
-  "matched_core_over_legacy_median": 0.8842969282463846,
-  "legacy_over_exact_median": 0.3992037369531553,
+  "matched_core_over_legacy_median": 0.8722296464027667,
+  "legacy_over_exact_median": 0.41245271878847906,
   "matched_core_over_exact_median": 0.33902509811249487,
   "exact_core_over_exact_median": 0.4576134899312579,
   "exact_all_over_exact_median": 1.0016104701405926,
-  "legacy_pi_core_median": 0.0022794023608,
+  "legacy_pi_core_median": 0.00239193913979,
   "exact_pair_pi_median": 0.00621619405,
   "matched_core_pi_median": 0.00191688035649,
   "matched_all_pi_median": 0.0033836838332,
   "exact_core_pi_median": 0.00258842156788,
   "exact_all_pi_median": 0.00622317926761,
-  "shared_core_pi_median": 0.00192162285029,
-  "shared_all_pi_median": 0.00422080569958,
+  "shared_core_pi_median": 0.00175972886145,
+  "shared_all_pi_median": 0.00316897067758,
   "legacy_aligned_core_total": 290918036364,
   "legacy_core_mm_total": 784842767,
-  "matched_core_callable_total": 268602311586,
-  "matched_core_mm_total": 659154404,
-  "matched_core_mm_below_legacy_fraction": 0.16014464079274615,
-  "matched_core_callable_fraction_of_legacy": 0.9232920548450344,
+  "matched_core_callable_total": 283559000350,
+  "matched_core_mm_total": 664336994,
+  "matched_core_mm_below_legacy_fraction": 0.15354129268544303,
+  "matched_core_callable_fraction_of_legacy": 0.9747040915510914,
+  "frozen_legacy_aligned_core_total": 275853322355,
+  "frozen_legacy_core_mm_total": 778129115,
+  "frozen_matched_core_callable_total": 268602311586,
+  "frozen_matched_core_mm_total": 659154404,
+  "frozen_matched_core_mm_below_legacy_fraction": 0.15289841840707885,
+  "frozen_matched_core_callable_fraction_of_legacy": 0.9737142525342922,
   "raw_plus_target_gaps_equals_legacy_aligned_max_error": 0.0,
   "exact_summary": {
     "legacy_directions_total": 187,
@@ -59,22 +65,59 @@
     "aegotheles_forward_shared_records": 11680,
     "tursiops_frozen_exact_core_pi": null,
     "tursiops_frozen_exact_all_pi": 2.143861833728137e-06,
-    "tursiops_frozen_shared_core_pi": 4.4734010446139096e-07,
-    "tursiops_frozen_shared_all_pi": 1.3325720358544998e-06,
+    "tursiops_frozen_shared_core_pi": 4.474623344997312e-07,
+    "tursiops_frozen_shared_all_pi": 1.3410438288416025e-06,
     "directions_with_all_core_callable_zero": 8,
-    "directions_with_exact_core_windows_zero": 10
+    "directions_with_exact_core_windows_zero": 10,
+    "shared_total_callable": 248112146503,
+    "shared_total_repeat_excluded": 6783527273,
+    "shared_total_mismatches": 767417056,
+    "shared_directions_with_repeat_exclusion": 185,
+    "aegotheles_forward_shared_repeat_excluded": 9169504,
+    "aegotheles_forward_shared_callable": 732531693,
+    "aegotheles_forward_shared_mismatches": 4333330
   },
+  "exact_mask_summary": {
+    "n_directions_assessed": 185,
+    "source_mask_x_run_values": [
+      20
+    ],
+    "directions_with_masked_columns": 147,
+    "total_masked_columns": 28909,
+    "total_masked_runs": 1028,
+    "directions_with_unmasked_mismatch_count_difference": 147,
+    "source_matches_reproduced_n": 185,
+    "source_masked_columns_reproduced_n": 185,
+    "source_masked_runs_reproduced_n": 185,
+    "source_mismatches_reproduced_n": 185,
+    "source_target_cols_reproduced_n": 185,
+    "source_pi_reproduced_n": 185,
+    "max_abs_source_pi_reconstruction_error": 0.0,
+    "reconciliation_status_counts": {
+      "recovered_source_mask_x20_and_target_cols_rule": 185
+    },
+    "aegotheles_forward": {
+      "direction": "GCA_039906465.1_vs_GCA_039906565.1",
+      "source_masked_columns": 776,
+      "source_masked_runs": 28,
+      "exact_assay_mismatches": 5434764,
+      "source_mismatches": 5433988,
+      "reconstruction_status": "recovered_source_mask_x20_and_target_cols_rule"
+    },
+    "note": "Source exact-pair pi_snv uses mask_x_run=20 (masking long CIGAR X runs) and target_cols = matches + unmasked mismatches + target deletions.  The C token counters reproduce source matches, masked columns/runs, mismatches, target_cols and pi_snv for every direction; the unmasked exact-branch callable assay differs only through these explicitly classified source conventions."
+  },
+  "exact_mask_reconciled_directions_n": 185,
   "canis": {
     "core_aligned": [
       2057082135,
       2063916362
     ],
     "gc_pair_id": "GCA_048164845.1__GCF_048164855.1",
-    "legacy_pi_core": 0.00135615999011,
+    "legacy_pi_core": 0.00135615603938,
     "exact_pair_pi_mean": 0.00239002955,
     "matched_core_pi": 0.00116309977005,
     "exact_core_pi": 0.00111489751414,
-    "shared_core_pi": 0.00101076461954,
+    "shared_core_pi": 0.00095460784795,
     "matched_all_gc": 0.413610944942,
     "exact_all_gc": 0.415446159754
   },
@@ -83,11 +126,11 @@
       991624786,
       991990865
     ],
-    "legacy_pi_core": 0.00619549071058,
+    "legacy_pi_core": 0.00619549104374,
     "exact_pair_pi_mean": 0.00729744475,
     "matched_core_pi": 0.00576649584973,
     "exact_core_pi": 0.00627101790789,
-    "shared_core_pi": 0.00576061790886,
+    "shared_core_pi": 0.00557629488335,
     "matched_all_gc": 0.421459125266,
     "exact_all_gc": 0.424085226689,
     "exact_forward_records": 18843,
@@ -96,8 +139,8 @@
   "tursiops": {
     "matched_core_pi": 4.474623345e-07,
     "exact_core_pi": null,
-    "shared_core_pi": 4.47340104461e-07,
-    "legacy_pi_core": 0.000495863667296,
+    "shared_core_pi": 4.474623345e-07,
+    "legacy_pi_core": 4.53912077697e-06,
     "exact_pair_pi_mean": 2.14385e-06,
     "n_matched_directions": 2,
     "n_extra_legacy_directions": 2,
@@ -118,5 +161,5 @@
   },
   "unavailable_or_nonidentifiable_n": 102,
   "recoverable_shared_comparison_n": 89,
-  "note": "Cross-branch exact-vs-SweepGA comparison is recovered on shared identical coordinate/strand/CIGAR records (185 directions with shared records; 2 exact-source/mask unavailable directions recorded explicitly); full branch assays are also reported separately with their own masks."
+  "note": "Cross-branch exact-vs-SweepGA comparison is recovered on shared identical coordinate/strand/CIGAR records (185 directions with shared records; 2 exact-source/mask unavailable directions recorded explicitly); full branch assays are also reported separately with their own masks. Exact-pair source masking (mask_x_run=20) and target_cols denominator conventions are reconciled in stage3_exact_mask_reconciliation.tsv."
 }

@@ -15,8 +15,15 @@
   "aegotheles_forward_shared_records": 11680,
   "tursiops_frozen_exact_core_pi": null,
   "tursiops_frozen_exact_all_pi": 2.143861833728137e-06,
-  "tursiops_frozen_shared_core_pi": 4.4734010446139096e-07,
-  "tursiops_frozen_shared_all_pi": 1.3325720358544998e-06,
+  "tursiops_frozen_shared_core_pi": 4.474623344997312e-07,
+  "tursiops_frozen_shared_all_pi": 1.3410438288416025e-06,
   "directions_with_all_core_callable_zero": 8,
-  "directions_with_exact_core_windows_zero": 10
+  "directions_with_exact_core_windows_zero": 10,
+  "shared_total_callable": 248112146503,
+  "shared_total_repeat_excluded": 6783527273,
+  "shared_total_mismatches": 767417056,
+  "shared_directions_with_repeat_exclusion": 185,
+  "aegotheles_forward_shared_repeat_excluded": 9169504,
+  "aegotheles_forward_shared_callable": 732531693,
+  "aegotheles_forward_shared_mismatches": 4333330
 }

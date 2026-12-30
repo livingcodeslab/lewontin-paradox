@@ -11,9 +11,15 @@
     0.387501806809,
     0.457614724043
   ],
+  "empirical_union_envelope": [
+    0.3857109430713801,
+    0.458008461589
+  ],
   "empirical_conservative_overlap_upper": 0.8259873393877184,
   "exact_assay_ok": 185,
+  "exact_mask_reconciled_n": 185,
   "shared_recoverable_species_n": 89,
+  "shared_total_callable": 248112146503,
   "sym_feasible_n": 343,
   "asym_feasible_n": 343,
   "sym_gc_min_range": [
@@ -28,10 +34,12 @@
   "asym_gc_min_median": 0.9921109643555397,
   "asym_feasible_empcensus_n": 433,
   "witness_n": 0,
+  "pointwise_grid_joint_feasible": 14063,
+  "pointwise_grid_joint_not_pointwise": 0,
   "scaled_neutral_positive_n": 506,
-  "scaled_neutral_s001_n": 155,
+  "scaled_neutral_s001_n": 158,
   "scaled_neutral_suppression_range": [
-    50.64965787102827,
-    31470.990890613073
+    50.56916636250525,
+    31421.07315581709
   ]
 }

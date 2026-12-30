@@ -41,3 +41,24 @@ reverse_field_core_target_gc		15.0	15.0	True
 reverse_field_core_mismatches		0.0	0.0	True
 reverse_field_core_gc_changing		0.0	0.0	True
 reverse_field_core_gc_conserving		0.0	0.0	True
+synthetic_repeat_mask_from_full_paf	True			
+repeat_field_raw_matched		20.0	20.0	True
+repeat_field_query_repeat_excluded		10.0	10.0	True
+repeat_field_target_repeat_excluded		10.0	10.0	True
+repeat_field_repeat_excluded		10.0	10.0	True
+repeat_field_unique_matched		10.0	10.0	True
+repeat_field_gap_query		0.0	0.0	True
+repeat_field_gap_target		0.0	0.0	True
+repeat_field_ambiguous		0.0	0.0	True
+repeat_field_callable		10.0	10.0	True
+repeat_field_query_gc		5.0	5.0	True
+repeat_field_target_gc		5.0	5.0	True
+repeat_field_mismatches		0.0	0.0	True
+repeat_field_gc_changing		0.0	0.0	True
+repeat_field_gc_conserving		0.0	0.0	True
+repeat_field_core_callable		0.0	0.0	True
+repeat_field_core_query_gc		0.0	0.0	True
+repeat_field_core_target_gc		0.0	0.0	True
+repeat_field_core_mismatches		0.0	0.0	True
+repeat_field_core_gc_changing		0.0	0.0	True
+repeat_field_core_gc_conserving		0.0	0.0	True

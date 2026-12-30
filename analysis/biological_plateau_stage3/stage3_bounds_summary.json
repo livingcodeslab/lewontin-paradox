@@ -34,13 +34,79 @@
     0.3857109430713801,
     0.45694966889526817
   ],
+  "exact_matched_envelope": [
+    0.386858143498,
+    0.457994264115
+  ],
+  "exact_core_envelope": [
+    0.386434311493,
+    0.457736216758
+  ],
+  "exact_primary_envelope": [
+    0.386755621734,
+    0.458008461589
+  ],
+  "shared_matched_envelope": [
+    0.386020847927,
+    0.456999621621
+  ],
+  "shared_core_envelope": [
+    0.387653141036,
+    0.457706973592
+  ],
+  "shared_primary_envelope": [
+    0.386021925806,
+    0.457022451245
+  ],
+  "site_set_envelopes": {
+    "sweepga_species_all": [
+      0.385722309348,
+      0.456945209088
+    ],
+    "sweepga_species_core": [
+      0.387501806809,
+      0.457614724043
+    ],
+    "sweepga_species_primary": [
+      0.385732988661,
+      0.456949668895
+    ],
+    "sweepga_directions_all": [
+      0.3857109430713801,
+      0.45694966889526817
+    ],
+    "exact_species_all": [
+      0.386858143498,
+      0.457994264115
+    ],
+    "exact_species_core": [
+      0.386434311493,
+      0.457736216758
+    ],
+    "exact_species_primary": [
+      0.386755621734,
+      0.458008461589
+    ],
+    "shared_species_all": [
+      0.386020847927,
+      0.456999621621
+    ],
+    "shared_species_core": [
+      0.387653141036,
+      0.457706973592
+    ],
+    "shared_species_primary": [
+      0.386021925806,
+      0.457022451245
+    ]
+  },
   "whole_genome_envelope": [
     0.38631,
     0.457133
   ],
   "matched_empirical_envelope_union": [
     0.3857109430713801,
-    0.457614724043
+    0.458008461589
   ],
   "overlap_bound_envelope": [
     0.0,

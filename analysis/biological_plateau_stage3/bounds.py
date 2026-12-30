@@ -38,6 +38,8 @@ def main():
     gc89 = pd.read_csv(os.path.join(S2, "stage2_empirical_gc_89.tsv"), sep="\t")
     md = pd.read_csv(os.path.join(S3, "stage3_matched_directions.tsv"), sep="\t")
     ms = pd.read_csv(os.path.join(S3, "stage3_matched_species.tsv"), sep="\t")
+    exact_sp = pd.read_csv(os.path.join(S3, "stage3_exact_matched_species.tsv"), sep="\t")
+    shared_sp = pd.read_csv(os.path.join(S3, "stage3_shared_matched_species.tsv"), sep="\t")
     fdir = pd.read_csv(os.path.join(S3, "stage3_crosswalk_frozen_pair_directions.tsv"), sep="\t")
 
     rows = []
@@ -152,12 +154,27 @@ def main():
     direct_lo = float(ms.matched_all_gc_frac.min()); direct_hi = float(ms.matched_all_gc_frac.max())
     core_lo = float(ms.matched_core_gc_frac.min()); core_hi = float(ms.matched_core_gc_frac.max())
     prim_lo = float(ms.matched_primary_assembly_gc.min()); prim_hi = float(ms.matched_primary_assembly_gc.max())
+    def env(s):
+        x = pd.to_numeric(s, errors="coerce").dropna()
+        return [float(x.min()), float(x.max())] if len(x) else [np.nan, np.nan]
+    exact_all_env = env(exact_sp["exact_all_gc_frac"])
+    exact_core_env = env(exact_sp["exact_core_gc_frac"])
+    exact_prim_env = env(exact_sp["exact_primary_assembly_gc"])
+    shared_all_env = env(shared_sp["shared_all_gc_frac"])
+    shared_core_env = env(shared_sp["shared_core_gc_frac"])
+    shared_prim_env = env(shared_sp["shared_primary_assembly_gc"])
     # Direction-level all matched GC as well
     okd = md[md.matched_assay_status == "ok"]
     dir_lo = float((okd.query_gc / okd.callable).min()); dir_hi = float((okd.query_gc / okd.callable).max())
     whole_lo = float(gc89.genome_gc_over_all_fasta_bases.min()); whole_hi = float(gc89.genome_gc_over_all_fasta_bases.max())
-    emp_lo = min(direct_lo, core_lo, prim_lo, dir_lo)
-    emp_hi = max(direct_hi, core_hi, prim_hi, dir_hi)
+    site_set_los = [direct_lo, core_lo, prim_lo, dir_lo,
+                    exact_all_env[0], exact_core_env[0], exact_prim_env[0],
+                    shared_all_env[0], shared_core_env[0], shared_prim_env[0]]
+    site_set_his = [direct_hi, core_hi, prim_hi, dir_hi,
+                    exact_all_env[1], exact_core_env[1], exact_prim_env[1],
+                    shared_all_env[1], shared_core_env[1], shared_prim_env[1]]
+    emp_lo = min(x for x in site_set_los if np.isfinite(x))
+    emp_hi = max(x for x in site_set_his if np.isfinite(x))
     overlap_hi = float(okb.bound_hi.max()) if len(okb) else np.nan
     overlap_lo = float(okb.bound_lo.min()) if len(okb) else np.nan
     summary = dict(
@@ -174,6 +191,24 @@ def main():
         direct_core_envelope=[core_lo, core_hi],
         direct_primary_envelope=[prim_lo, prim_hi],
         direction_envelope=[dir_lo, dir_hi],
+        exact_matched_envelope=exact_all_env,
+        exact_core_envelope=exact_core_env,
+        exact_primary_envelope=exact_prim_env,
+        shared_matched_envelope=shared_all_env,
+        shared_core_envelope=shared_core_env,
+        shared_primary_envelope=shared_prim_env,
+        site_set_envelopes={
+            "sweepga_species_all": [direct_lo, direct_hi],
+            "sweepga_species_core": [core_lo, core_hi],
+            "sweepga_species_primary": [prim_lo, prim_hi],
+            "sweepga_directions_all": [dir_lo, dir_hi],
+            "exact_species_all": exact_all_env,
+            "exact_species_core": exact_core_env,
+            "exact_species_primary": exact_prim_env,
+            "shared_species_all": shared_all_env,
+            "shared_species_core": shared_core_env,
+            "shared_species_primary": shared_prim_env,
+        },
         whole_genome_envelope=[whole_lo, whole_hi],
         matched_empirical_envelope_union=[emp_lo, emp_hi],
         overlap_bound_envelope=[overlap_lo, overlap_hi],

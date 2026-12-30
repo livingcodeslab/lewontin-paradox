@@ -154,15 +154,20 @@ def eval_bounds(a, bgT, bgB, bgE, pbg_grid, xmask=None, pointwise=True):
                gc_req_joint=gc_req_joint,
                pc_min=pc_min, pc_max=pc_max)
     if pointwise:
-        # pointwise feasible f intervals per x; scalar empirical-composition
-        # intersection across x allowing f to vary by x (necessary condition)
+        # Pointwise relaxation: at each census point x there may be a different
+        # copying fraction f_x, but no requirement that aggregate GC equal one
+        # constant across x.  A joint feasible (f,p_bg) necessarily satisfies
+        # every per-x feasibility constraint, so allfeas is a necessary
+        # relaxation.  gpl=max_x min feasible GC(x) and gph=min_x max feasible
+        # GC(x) are diagnostics; each x can independently intersect the
+        # empirical interval when gpl <= emp_hi and gph >= emp_lo.
         p1 = flo_x * pd[None, :] + (1.0 - flo_x) * pb
         p2 = fhi_x * pd[None, :] + (1.0 - fhi_x) * pb
         glo_x = np.minimum(p1, p2); ghi_x = np.maximum(p1, p2)
         allfeas = np.all(feas_x, axis=1)
         gpl = np.where(allfeas, np.max(np.where(feas_x, glo_x, -np.inf), axis=1), np.nan)
         gph = np.where(allfeas, np.min(np.where(feas_x, ghi_x, np.inf), axis=1), np.nan)
-        pfeas = allfeas & (gpl <= gph + TOL)
+        pfeas = allfeas
         out.update(pointwise_feasible=pfeas, pointwise_gc_min=gpl, pointwise_gc_max=gph,
                    pointwise_f_lo_min=np.where(pfeas, np.min(flo_x, axis=1), np.nan),
                    pointwise_f_hi_max=np.where(pfeas, np.max(fhi_x, axis=1), np.nan))
@@ -320,6 +325,24 @@ def main():
                             pbg=float(P_BG_GRID[j])), j
             best0, j0 = best_at(m0, m0["joint_feasible"])
             beste, je = best_at(m1e, m1e["joint_feasible"])
+            # Asymmetric pointwise relaxation: search p_bg grid for per-x
+            # feasibility with no constant-GC-across-x requirement.  Prefer a
+            # p_bg that also intersects the empirical interval at every x.
+            pt_feas = m1["pointwise_feasible"] & np.isfinite(m1["pointwise_gc_min"]) & np.isfinite(m1["pointwise_gc_max"])
+            pt_over = pt_feas & (m1["pointwise_gc_min"] <= emp_hi + 1e-12) & (m1["pointwise_gc_max"] >= emp_lo - 1e-12)
+            if np.any(pt_feas):
+                cand_pt = m1["pointwise_gc_min"].copy()
+                idx_pool = np.where(pt_over)[0] if np.any(pt_over) else np.where(pt_feas)[0]
+                jpt = int(idx_pool[np.argmin(cand_pt[idx_pool])])
+                asym_point = dict(feasible=True,
+                    gc_min=float(m1["pointwise_gc_min"][jpt]),
+                    gc_max=float(m1["pointwise_gc_max"][jpt]),
+                    f_lo=float(m1["pointwise_f_lo_min"][jpt]),
+                    f_hi=float(m1["pointwise_f_hi_max"][jpt]),
+                    pbg=float(P_BG_GRID[jpt]), overlap=bool(pt_over[jpt]))
+            else:
+                asym_point = dict(feasible=False, gc_min=np.nan, gc_max=np.nan,
+                                  f_lo=np.nan, f_hi=np.nan, pbg=np.nan, overlap=False)
             if best_metrics is None:
                 ib = int(np.argmin(np.abs(P_BG_GRID - pbest))) if np.isfinite(pbest) else -1
                 if ib >= 0 and np.isfinite(pbest):
@@ -370,8 +393,7 @@ def main():
                                  sym["gc_min"] <= emp_hi + 1e-12 and sym["gc_max"] >= emp_lo - 1e-12)
             joint_overlap_best = (np.isfinite(best["gc_min"]) and np.isfinite(best["gc_max"]) and
                                   best["gc_min"] <= emp_hi + 1e-12 and best["gc_max"] >= emp_lo - 1e-12)
-            point_overlap_best = (np.isfinite(best["point_gc_min"]) and np.isfinite(best["point_gc_max"]) and
-                                  best["point_gc_min"] <= emp_hi + 1e-12 and best["point_gc_max"] >= emp_lo - 1e-12)
+            point_overlap_best = bool(asym_point["overlap"])
             row = dict(
                 combo_idx=int(idx), scenario=scenario, kind=str(d.kind.iloc[0]),
                 g=float(d.g.iloc[0]), factor=float(d.factor.iloc[0]),
@@ -393,8 +415,9 @@ def main():
                 asym_pbg_scale0=best["pbg_scale0"], asym_pbg_empcensus=best["pbg_empcensus"],
                 asym_f_lo=best["f_lo"], asym_f_hi=best["f_hi"], asym_feasible=best["feasible"],
                 asym_gc_min=best["gc_min"], asym_gc_max=best["gc_max"],
-                asym_pointwise_feasible=best["point_feasible"],
-                asym_pointwise_gc_min=best["point_gc_min"], asym_pointwise_gc_max=best["point_gc_max"],
+                asym_pointwise_feasible=asym_point["feasible"],
+                asym_pointwise_gc_min=asym_point["gc_min"], asym_pointwise_gc_max=asym_point["gc_max"],
+                asym_pointwise_pbg=asym_point["pbg"],
                 asym_gc_min_scale0=best["gc_min_scale0"], asym_feasible_scale0=best["feasible_scale0"],
                 asym_gc_min_empcensus=best["gc_min_empcensus"], asym_feasible_empcensus=best["feasible_empcensus"],
                 asym_pointwise_overlaps_empirical=bool(point_overlap_best),
@@ -461,6 +484,8 @@ def main():
         asym_pbg_values=sorted(set(round(float(x),4) for x in rdf.asym_pbg.dropna())),
         n_cases_pointwise_only_possible=int(((rdf.sym_pointwise_overlaps_empirical | rdf.asym_pointwise_overlaps_empirical) &
                                              ~(rdf.sym_joint_overlaps_empirical | rdf.asym_joint_overlaps_empirical)).sum()),
+        n_cases_sym_pointwise_only_feasible=int((rdf.sym_pointwise_feasible.astype(bool) & ~rdf.sym_feasible.astype(bool)).sum()),
+        n_cases_asym_pointwise_only_feasible=int((rdf.asym_pointwise_feasible.astype(bool) & ~rdf.asym_feasible.astype(bool)).sum()),
         coupling_scale0_gc_min_difference_sym=float((rdf.sym_gc_min - rdf.sym_gc_min_scale0).abs().max()) if rdf.sym_gc_min.notna().any() else None,
         coupling_scale0_gc_min_difference_asym=float((rdf.asym_gc_min - rdf.asym_gc_min_scale0).abs().max()) if rdf.asym_gc_min.notna().any() else None,
         empirical_census_gc_min_difference_sym=float((rdf.sym_gc_min - rdf.sym_gc_min_empcensus).abs().max()) if rdf.sym_gc_min.notna().any() else None,

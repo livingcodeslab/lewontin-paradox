@@ -16,39 +16,58 @@
   },
   "matched_site_assay": {
     "callable_rule": "both query and target bases A/C/G/T at CIGAR =/X positions",
-    "excluded": ["CIGAR I/D gaps", "non-ACGT bases", "query/target coordinates covered by >1 PAF alignment span in direction"],
+    "excluded": [
+      "CIGAR I/D gaps",
+      "non-ACGT bases",
+      "query/target coordinates covered by >1 PAF alignment span in direction"
+    ],
     "core_mask": "legacy two-compartment core windows reconstructed from rows_win1 (density <= 2*d0)",
     "reverse_strand_rule": "sorted disjoint query/target offset intervals before intersection",
     "core_contig_matching": "canonical contig name after final '#' on both FASTA-resolved and core-mask names",
     "species_aggregation": "base-weighted sums over FROZEN-PAIR directions only (177 directions); all-187 totals/species values retained as legacy_all187_* sensitivity",
-    "extra_legacy_directions": "10 directions in Anniella stebbinsi (4), Melopsittacus undulatus (2), Pan paniscus (2), Tursiops truncatus (2), excluded from primary species estimates"
+    "extra_legacy_directions": "10 directions in Anniella stebbinsi (4), Melopsittacus undulatus (2), Pan paniscus (2), Tursiops truncatus (2), excluded from primary species estimates",
+    "current_mask_tracking": "185 required masks tracked at analysis/biological_plateau_stage3/current_masks/ with relative crosswalk paths; clean archive does not read original-checkout untracked masks",
+    "repeat_mask_rule": "optional full-alignment repeat PAF args; shared-coordinate uniqueness evaluated against complete SweepGA PAF; exact PAFs have zero repeat exclusions"
   },
   "exact_branch": {
     "exact_assay_directions": 185,
     "exact_assay_species": 89,
     "exact_source_or_mask_unavailable_directions": 2,
     "exact_core_callable_zero_directions": 8,
-    "exact_core_unavailable_species": ["sternotherus_odoratus", "tursiops_truncatus"],
+    "exact_core_unavailable_species": [
+      "sternotherus_odoratus",
+      "tursiops_truncatus"
+    ],
     "shared_record_rule": "identical query/target coordinates, strand and CIGAR between exact PAF and SweepGA PAF",
     "shared_record_directions": 185,
     "shared_records_total": 2665888,
-    "cross_branch_classification": "per-species partially_recoverable_shared_coordinates with missing non-shared records/full cross-map specified; no blanket irreconcilable classification"
+    "cross_branch_classification": "per-species partially_recoverable_shared_coordinates with missing non-shared records/full cross-map specified; no blanket irreconcilable classification",
+    "shared_repeat_evaluation": "complete SweepGA PAF uniqueness mask (6,783,527,273 bases excluded; forward Aegotheles 9,169,504 excluded, 732,531,693 callable)",
+    "exact_mask_reconciliation": "source mask_x_run=20 and target_cols (matches+unmasked mismatches+target deletions) reproduced for all 185 directions: 28,909 masked columns in 1,028 runs across 147 directions; forward Aegotheles 776 columns/28 runs; all 185 classified recovered_source_mask_x20_and_target_cols_rule"
   },
   "bounds": {
     "rounding": "six-decimal GC fraction treated as +/- 0.0000005 fraction = +/- 0.5e-6 * assembly length bases",
     "lower_upper_counts": "lower subset bound uses rounded G_lo; upper subset bound uses rounded G_hi",
     "conservative_upper": "maximum of direct matched envelope, informative whole-assembly overlap bounds and informative core bounds",
-    "focal_and_missing": "explicitly nonidentifiable/unavailable; missing data recorded"
+    "focal_and_missing": "explicitly nonidentifiable/unavailable; missing data recorded",
+    "site_set_union": "union includes legacy species all/core/primary/directional, exact species all/core/primary, and shared species all/core/primary envelopes; union 0.385710943071-0.458008461589; conservative upper 0.825987339388"
   },
   "model": {
-    "backgrounds": ["symmetric p_bg=0.5", "admissibly asymmetric p_bg in [0,1]"],
+    "backgrounds": [
+      "symmetric p_bg=0.5",
+      "admissibly asymmetric p_bg in [0,1]"
+    ],
     "constraints": "T_agg_hi <= 0.01643 and |beta_agg| <= 0.1 over Nc=1e8..1e13 with fixed f and common p_bg; corrected Stage 2 conservative envelopes",
     "common_envelope": "minimum required GC = min_{f in feasible interval} [f*max_x p_copy(x) + (1-f)*p_bg], evaluated throughout the interval",
     "asymmetric_search": "continuous bounded Brent optimization over p_bg in [0,1] with grid-seeded local brackets and endpoint checks",
     "certification": "certified_feasible_conservative_envelopes vs not_certified_feasible_conservative_envelopes; not equated with mathematical infeasibility; Stage 2 primary status retained",
     "empirical_census_subrange": "Nc <= 1618744682",
-    "coupling_scales": [0.0, 1.0],
-    "scaled_neutral": "Stage 2 continuous LP adapted to matched-site empirical GC envelope"
+    "coupling_scales": [
+      0.0,
+      1.0
+    ],
+    "scaled_neutral": "Stage 2 continuous LP adapted to matched-site empirical GC envelope",
+    "pointwise_relaxation": "per-x feasible f_x with no requirement of one constant aggregate GC across x; every recorded jointly feasible grid row is pointwise feasible (0 joint-but-not-pointwise; 14,063 grid rows)"
   },
   "corrections_after_completion_audit": [
     "manifest raw_direction lookup, exact/shared-branch recovery and Aegotheles 11680/18843 shared-record regression",
@@ -56,7 +75,13 @@
     "frozen-pair-only species primary aggregation; Tursiops frozen core 4.4746e-7 vs pooled 5.4843e-4 sensitivity",
     "six-decimal GC count rounding correction; Aegotheles 447140136 direct count interval check",
     "common-upper-envelope joint GC requirement; continuous asymmetric p_bg search; conservative certification status split",
-    "figure panel heading clipping fixed; report scenario failure counts reconciled to 265"
+    "figure panel heading clipping fixed; report scenario failure counts reconciled to 265",
+    "shared-coordinate uniqueness evaluated against complete SweepGA PAF; forward Aegotheles 9,169,504 repeated bases excluded",
+    "all-187 and frozen-pair discrepancy ratios recomputed with matching denominators; frozen-pair legacy benchmark used for frozen matched species",
+    "source exact-pair mask_x_run=20 and target_cols convention reconciled for all 185 directions (28,909 columns, 1,028 runs, 147 directions; Aegotheles forward 776/28)",
+    "exact and shared branch GC envelopes included in site-set union (exact primary max 0.458008461589) and propagated to model/scaled-neutral",
+    "pointwise diagnostic corrected to a necessary relaxation without constant-GC coupling; 0 joint-but-not-pointwise background-grid rows",
+    "required current masks tracked at relative paths in analysis/biological_plateau_stage3/current_masks/; Lean fresh-attempt wording corrected to dependency compilation timeout"
   ],
   "preservation": "No manuscript, main-branch, release, or archival changes."
 }

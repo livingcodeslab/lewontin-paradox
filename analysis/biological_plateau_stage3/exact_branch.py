@@ -91,8 +91,8 @@ def make_exact_core(mask_path, outpath):
     return len(core)
 
 
-def run_c(direction, paf, qfa, tfa, core, tag):
-    cmd = [BIN, paf, qfa, tfa, core, direction]
+def run_c(direction, paf, qfa, tfa, core, tag, repeat1="-", repeat2="-"):
+    cmd = [BIN, paf, qfa, tfa, core, direction, str(repeat1), str(repeat2)]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     if res.returncode != 0:
         return tag, None, f"rc={res.returncode}:{res.stderr[-300:]}"
@@ -153,16 +153,23 @@ def main():
         row["shared_extraction_status"] = str(smap[direction].status) if direction in smap else "missing"
         if exact_present and mask_present:
             exact_core = os.path.join(WORK, "exactcore_" + direction + ".tsv")
-            nc = make_exact_core(str(r.current_mask_path), exact_core)
+            mask_path = str(r.current_mask_path)
+            if mask_path and not os.path.isabs(mask_path):
+                mask_path = os.path.join(REPO, mask_path)
+            nc = make_exact_core(mask_path, exact_core)
             row["exact_core_windows"] = int(nc)
             row["exact_core_windows_path"] = os.path.basename(exact_core)
+            # exact branch: repeats evaluated on full exact PAF (same file)
             c_tasks.append(("exact", direction, str(r.exact_paf_path), str(r.query_fasta),
-                            str(r.target_fasta), exact_core))
+                            str(r.target_fasta), exact_core, "-", "-"))
             if row["shared_records"] > 0:
-                # legacy core mask for shared-coordinate comparison
+                # legacy core mask for shared-coordinate comparison; uniqueness is
+                # evaluated against the COMPLETE SweepGA alignment (exact PAFs
+                # have zero repeated-coordinate exclusions in this dataset).
                 sup = os.path.join(WORK, os.path.basename(str(r.core_windows_path)))
                 c_tasks.append(("shared", direction, os.path.join(WORK, smap[direction].shared_path),
-                                str(r.query_fasta), str(r.target_fasta), sup))
+                                str(r.query_fasta), str(r.target_fasta), sup,
+                                str(r.paf_path), "-"))
             row["exact_assay_status"] = "queued"
         else:
             row["exact_core_windows"] = 0
@@ -171,8 +178,8 @@ def main():
         exact_meta.append(row)
     print(f"exact/shared C jobs: {len(c_tasks)}", flush=True)
     exact_results = {}; shared_results = {}; errors = {}
-    def run_wrap(tag, direction, paf, qfa, tfa, core):
-        t, out, err = run_c(direction, paf, qfa, tfa, core, tag)
+    def run_wrap(tag, direction, paf, qfa, tfa, core, repeat1="-", repeat2="-"):
+        t, out, err = run_c(direction, paf, qfa, tfa, core, tag, repeat1, repeat2)
         return tag, direction, out, err
     with ThreadPoolExecutor(max_workers=JOBS) as ex:
         futs = [ex.submit(run_wrap, *t) for t in c_tasks]
@@ -225,7 +232,8 @@ def main():
         "repeat_excluded", "unique_matched", "gap_query", "gap_target", "ambiguous",
         "callable", "query_gc", "target_gc", "mismatches", "gc_changing", "gc_conserving",
         "core_callable", "core_query_gc", "core_target_gc", "core_mismatches",
-        "core_gc_changing", "core_gc_conserving"]
+        "core_gc_changing", "core_gc_conserving", "cigar_eq_columns", "cigar_x_columns",
+        "masked_x20_columns", "masked_x20_runs"]
     def aggregate_dir_table(df, status_col, tag):
         out_rows = []
         for r in frozen_gc.sort_values("species_key").itertuples(index=False):
@@ -246,6 +254,8 @@ def main():
                 out_rows.append(base); continue
             sums = {c: int(sub[c].sum()) for c in num_cols}
             base.update({tag + "_" + c: sums[c] for c in num_cols})
+            base[tag + "_repeat_excluded_total"] = int(sub["repeat_excluded"].sum()) if "repeat_excluded" in sub.columns else 0
+            base[tag + "_unique_matched_total"] = int(sub["unique_matched"].sum()) if "unique_matched" in sub.columns else 0
             base[f"{tag}_status"] = "ok"
             for pref, call_col, qgc_col, tgc_col, mm_col, ch_col, co_col in [
                 ("all", "callable", "query_gc", "target_gc", "mismatches", "gc_changing", "gc_conserving"),
@@ -291,6 +301,13 @@ def main():
         tursiops_frozen_shared_all_pi=(float(sh_species.loc[sh_species.species_key == "tursiops_truncatus", "shared_all_pi"].iloc[0]) if (sh_species.species_key == "tursiops_truncatus").any() else None),
         directions_with_all_core_callable_zero=int((ed.core_callable == 0).sum()),
         directions_with_exact_core_windows_zero=int((ed.exact_core_windows == 0).sum()),
+        shared_total_callable=int(sd["callable"].sum()) if len(sd) else 0,
+        shared_total_repeat_excluded=int(sd["repeat_excluded"].sum()) if len(sd) else 0,
+        shared_total_mismatches=int(sd["mismatches"].sum()) if len(sd) else 0,
+        shared_directions_with_repeat_exclusion=int((sd["repeat_excluded"] > 0).sum()) if len(sd) else 0,
+        aegotheles_forward_shared_repeat_excluded=(int(sd.loc[sd.direction == "GCA_039906465.1_vs_GCA_039906565.1", "repeat_excluded"].iloc[0]) if len(sd) and (sd.direction == "GCA_039906465.1_vs_GCA_039906565.1").any() else None),
+        aegotheles_forward_shared_callable=(int(sd.loc[sd.direction == "GCA_039906465.1_vs_GCA_039906565.1", "callable"].iloc[0]) if len(sd) and (sd.direction == "GCA_039906465.1_vs_GCA_039906565.1").any() else None),
+        aegotheles_forward_shared_mismatches=(int(sd.loc[sd.direction == "GCA_039906465.1_vs_GCA_039906565.1", "mismatches"].iloc[0]) if len(sd) and (sd.direction == "GCA_039906465.1_vs_GCA_039906565.1").any() else None),
     )
     json.dump(summary, open(os.path.join(S3, "stage3_exact_summary.json"), "w"), indent=2, default=lambda x: None)
     print(json.dumps(summary, indent=2)[:3500], flush=True)

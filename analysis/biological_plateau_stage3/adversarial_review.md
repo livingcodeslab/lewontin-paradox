@@ -53,3 +53,45 @@ unavailable file is overwritten by discrepancy pipeline; minor dead code;
 witness search is grid-based but continuous optimum bound makes no-witness
 sound; boxplot category order cosmetic. Raw response:
 `adversarial_review_round2_raw.md`.
+
+## Round 3 (post second completion-audit corrections)
+
+Reviewed 2026-12-30T11:22:45Z–11:23:53Z. **Verdict: APPROVE**, no blocking
+defects. Independently verified all five material defects and both environment
+points were corrected:
+
+1. Shared-coordinate assay evaluates uniqueness against complete SweepGA PAF
+   (optional full-repeat PAF arguments); forward Aegotheles excludes 9,169,504
+   repeated bases of 741,701,197 shared raw bases, leaving 732,531,693 callable
+   and 4,333,330 mismatches; totals 6,783,527,273 excluded / 248,112,146,503
+   callable / 767,417,056 mismatches; synthetic full-PAF repeat-mask regression
+   and exact-value validations pass.
+2. Discrepancy analysis uses matching all-187 denominators (callable fraction
+   0.9747040915510914, mismatch reduction 0.15354129268544303) and frozen-pair
+   denominators (0.9737142525342922 / 0.15289841840707885), with frozen-pair
+   legacy species benchmarks and all-187 sensitivity; independent
+   recomputations pass.
+3. Exact-pair source `mask_x_run=20` and target_cols rules are reconciled for
+   all 185 directions: 28,909 masked columns, 1,028 runs, 147 directions,
+   forward Aegotheles 776/28, all classified
+   `recovered_source_mask_x20_and_target_cols_rule` with zero pi reconstruction
+   error; per-row identities and C token counters verified.
+4. Site-set union includes ten legacy/exact/shared envelopes; exact primary
+   maximum 0.458008461589 sets the union upper bound, propagated into model and
+   scaled-neutral calculations; conservative upper 0.8259873393877184 retained.
+5. Pointwise relaxation removes constant-GC coupling; 14,063 background-grid
+   rows have 0 joint-but-not-pointwise, independent common-envelope formula
+   error <1e-12, direct replay passes.
+6. Current masks tracked at relative paths under
+   `analysis/biological_plateau_stage3/current_masks/` (185 files); Lean fresh
+   timeout wording corrected to dependency compilation (~287/1,398 jobs), not
+   cloning.
+
+Cross-artifact consistency verified across report, README, design, discovery
+note and summaries; 225 validation checks and checks.py pass. Non-blocking
+notes: two scripts write `stage3_unavailable_comparisons.tsv` with pipeline
+order leaving the correct 191-row file; exact repeat uniqueness rests on the
+verified dataset property of zero exact repeat exclusions; Tursiops summary
+stores reduced-precision float (harmless); figures were not visually inspected
+by the read-only reviewer. Raw response:
+`adversarial_review_round3_raw.md`.

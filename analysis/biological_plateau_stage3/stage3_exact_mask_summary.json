@@ -1,0 +1,29 @@
+{
+  "n_directions_assessed": 185,
+  "source_mask_x_run_values": [
+    20
+  ],
+  "directions_with_masked_columns": 147,
+  "total_masked_columns": 28909,
+  "total_masked_runs": 1028,
+  "directions_with_unmasked_mismatch_count_difference": 147,
+  "source_matches_reproduced_n": 185,
+  "source_masked_columns_reproduced_n": 185,
+  "source_masked_runs_reproduced_n": 185,
+  "source_mismatches_reproduced_n": 185,
+  "source_target_cols_reproduced_n": 185,
+  "source_pi_reproduced_n": 185,
+  "max_abs_source_pi_reconstruction_error": 0.0,
+  "reconciliation_status_counts": {
+    "recovered_source_mask_x20_and_target_cols_rule": 185
+  },
+  "aegotheles_forward": {
+    "direction": "GCA_039906465.1_vs_GCA_039906565.1",
+    "source_masked_columns": 776,
+    "source_masked_runs": 28,
+    "exact_assay_mismatches": 5434764,
+    "source_mismatches": 5433988,
+    "reconstruction_status": "recovered_source_mask_x20_and_target_cols_rule"
+  },
+  "note": "Source exact-pair pi_snv uses mask_x_run=20 (masking long CIGAR X runs) and target_cols = matches + unmasked mismatches + target deletions.  The C token counters reproduce source matches, masked columns/runs, mismatches, target_cols and pi_snv for every direction; the unmasked exact-branch callable assay differs only through these explicitly classified source conventions."
+}

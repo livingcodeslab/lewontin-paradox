@@ -11,8 +11,8 @@
   "fresh_non_cached_attempt": {
     "command": "tar --exclude=.lake -cf - -C lean . | tar -xf - -C /tmp/lean_stage3_fresh && cd /tmp/lean_stage3_fresh && timeout 60 lake build",
     "exit_code": 124,
-    "target_reached": "dependency retrieval/cloning stage; theorem target not reached before timeout",
-    "blocker": "fresh checkout has no prebuilt Mathlib oleans; Lake exhausted 60 s timeout while cloning dependencies before compiling Stage 3 Lean module",
+    "target_reached": "dependency compilation stage (Mathlib dependencies at ~287/1398 jobs); Stage 3 theorem target not reached before timeout",
+    "blocker": "fresh checkout has no prebuilt Mathlib oleans; after dependency cloning, Lake compiled Mathlib dependencies and exhausted the 60 s timeout at ~287/1398 jobs before reaching the Stage 3 Lean module; local cached build succeeds",
     "log": "analysis/biological_plateau_stage3/lean_fresh_build_attempt.log",
     "log_sha256": "63684019c2ba9ced13e7afb45f01bc3a5ca2987a2bfa2a39aed12d38426fb999"
   },
