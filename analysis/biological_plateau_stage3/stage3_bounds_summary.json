@@ -1,0 +1,58 @@
+{
+  "species_with_forward_matched": 89,
+  "all_direct_inside_overlap_bound": true,
+  "all_core_direct_inside_overlap_bound": true,
+  "overlap_bound_width_range": [
+    0.006836960036704698,
+    1.0
+  ],
+  "core_bound_width_range": [
+    0.06727395399418351,
+    1.0
+  ],
+  "informative_fraction": 0.9887640449438202,
+  "nonidentifiable_overlap_species": [
+    "megaderma_spasma"
+  ],
+  "informative_overlap_bound_envelope": [
+    0.07144306309181456,
+    0.7758521128141959
+  ],
+  "direct_matched_envelope": [
+    0.385721894233,
+    0.456945055072
+  ],
+  "direct_core_envelope": [
+    0.38750139844,
+    0.457614508077
+  ],
+  "direct_primary_envelope": [
+    0.385732946105,
+    0.456949544728
+  ],
+  "direction_envelope": [
+    0.3857101544832319,
+    0.4569495447282992
+  ],
+  "whole_genome_envelope": [
+    0.38631,
+    0.457133
+  ],
+  "matched_empirical_envelope_union": [
+    0.3857101544832319,
+    0.457614508077
+  ],
+  "overlap_bound_envelope": [
+    0.0,
+    1.0
+  ],
+  "empirical_conservative_upper": 0.7758521128141959,
+  "unavailable_comparisons": 179,
+  "unavailable_breakdown": {
+    "focal_site_composition": 89,
+    "cross_branch_diversity": 89,
+    "frozen_pair_direction": 1
+  },
+  "synthetic_tests_all_ok": true,
+  "focal_site_nonidentifiable_count": 89
+}

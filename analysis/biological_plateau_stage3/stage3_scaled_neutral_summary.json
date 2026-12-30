@@ -1,0 +1,49 @@
+{
+  "n_cases": 608,
+  "primary_matched_empirical": {
+    "label": "matched_empirical_union",
+    "n_cases": 608,
+    "positive_feasible_n": 506,
+    "s001_n": 155,
+    "s1_n": 0,
+    "s_max_range": [
+      3.1775266712130585e-05,
+      0.01974345276184666
+    ],
+    "s_max_median": 0.007702732274912491,
+    "suppression_range": [
+      50.64970205882404,
+      31471.01829418282
+    ],
+    "suppression_median": 129.82421634194822,
+    "scale0_positive_n": 506,
+    "max_scale0_diff": 2.0253747692671913e-05,
+    "infeasible_n": 102
+  },
+  "whole_genome_sensitivity": {
+    "label": "whole_genome_frozen",
+    "n_cases": 608,
+    "positive_feasible_n": 506,
+    "s001_n": 154,
+    "s1_n": 0,
+    "s_max_range": [
+      3.17136330533136e-05,
+      0.019705083862745415
+    ],
+    "s_max_median": 0.007687778018207191,
+    "suppression_range": [
+      50.7483249990429,
+      31532.18044488646
+    ],
+    "suppression_median": 130.07675033253267,
+    "scale0_positive_n": 506,
+    "max_scale0_diff": 2.021446202478551e-05,
+    "infeasible_n": 102
+  },
+  "stage2_comparison": {
+    "n_positive_changed": 0,
+    "max_abs_delta": 4.895492114665931e-05,
+    "median_abs_delta": 1.4711462004944435e-05
+  },
+  "elapsed_s": 36.24
+}

@@ -1,0 +1,28 @@
+{
+  "stage": 3,
+  "dialectic_run": "d-20261229T121003-2056f532",
+  "input": {
+    "stage2_cases": 608,
+    "missing_switching_scenarios_retained_separately": 22,
+    "frozen_gc_species": 89,
+    "figure_data_species": 82,
+    "legacy_window_directions": 187,
+    "frozen_pair_directions": 178,
+    "frozen_pair_directions_with_paf_and_fasta": 177,
+    "missing_frozen_pair_direction": "GCF_029289425.2_vs_GCA_028858825.2 (pan_paniscus, paf_missing)"
+  },
+  "matched_site_assay": {
+    "callable_rule": "both query and target bases A/C/G/T at CIGAR =/X positions",
+    "excluded": ["CIGAR I/D gaps", "non-ACGT bases", "query/target coordinates covered by >1 PAF alignment span in direction"],
+    "core_mask": "legacy two-compartment core windows reconstructed from rows_win1 (density <= 2*d0)",
+    "aggregation": "base-weighted sums over directions; paired direction totals reported"
+  },
+  "model": {
+    "backgrounds": ["symmetric p_bg=0.5", "admissibly asymmetric p_bg in [0,1]"],
+    "constraints": "T_agg_hi <= 0.01643 and |beta_agg| <= 0.1 over Nc=1e8..1e13 with fixed f and p_bg; corrected Stage 2 conservative envelopes",
+    "empirical_census_subrange": "Nc <= 1618744682",
+    "coupling_scales": [0.0, 1.0],
+    "scaled_neutral": "Stage 2 continuous LP adapted to matched-site empirical GC envelope"
+  },
+  "preservation": "No manuscript, main-branch, release, or archival changes."
+}

@@ -1,0 +1,35 @@
+{
+  "reviewer_model": "lunaroute/glm-5.3",
+  "thinking_level": "low",
+  "session": "ephemeral",
+  "tools": "read",
+  "rounds": [
+    {
+      "round": 1,
+      "timestamp_start_utc": "2026-12-30T09:38:39Z",
+      "timestamp_end_utc": "2026-12-30T09:40:39Z",
+      "prompt_sha256": "b742863290b4c18d1fb26f9b1ac0f14424beaf2f837062de12af031dd850a5b3",
+      "output_file": "analysis/biological_plateau_stage3/adversarial_review_round1_raw.md",
+      "output_sha256": "7b4fd50ce9bd0f5d4a0db7e863e43f7e6a397c20f4aca9b16fd273e959fdbcc6",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "matched_site_stats.c excludes ambiguity, CIGAR I/D gaps and repeated query/target coordinates; synthetic C/Python reference matches; raw+gap_target equals legacy aligned exactly all187 directions",
+        "crosswalk 89 species/82 figure/187 legacy directions/178 frozen dirs (177 available, Pan paniscus reverse missing); Canis/Aegotheles regressions exact",
+        "discrepancy and overlap-bound synthetic tests; 88/89 informative bounds, Megaderma spasma nonidentifiable, focal/cross-branch unavailable comparisons classified",
+        "ordinary background feasible343/608 sym/asym, min GC .991903-.999109 / .985246-.999084; zero empirical overlaps/witnesses; empirical-census433; coupling and subrange sensitivity",
+        "scaled-neutral 506 positive/155 at.01/none at1, suppression50.65-31471; validation80 checks; checks.py; Lean cardinal bounds; report/README consistency"
+      ],
+      "non_blocking_notes": [
+        "discovery note path .pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-3.md not visible to read-only reviewer; committed separately",
+        "minor dead code in bounds.py/model_requirements.py/checks.py",
+        "C fetch out-of-range fallback bounded by exact legacy relation",
+        "41-point p_bg grid with local refinement and grid-based witness search",
+        "clamp vs natural subtraction note equivalent in used ranges"
+      ]
+    }
+  ],
+  "post_review_fixes": [
+    "Stage 3 added with matched-site C assay, crosswalk, overlap bounds, ordinary-background thresholds and scaled-neutral suppression; round 1 APPROVE"
+  ]
+}

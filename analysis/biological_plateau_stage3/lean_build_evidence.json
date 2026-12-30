@@ -1,0 +1,20 @@
+{
+  "local_build": {
+    "command": "cd lean && lake build",
+    "exit_code": 0,
+    "jobs_completed": 2130,
+    "log": "analysis/biological_plateau_stage3/lean_build_stage3.log",
+    "log_sha256": "3fbeaff30a5d6e1f3746a25eab399b07c8bffcfe5a6e91e79bd60d67633bace1",
+    "lean_source_sha256": "32d2bfd53136c949b06d5bea1ebbc60a012fdd89a50392fbe2aed55bd2e940f6",
+    "note": "cached Mathlib oleans; BiologicalPlateauStage3 formalizes finite-subset cardinal overlap bounds; no sorry/admit"
+  },
+  "fresh_non_cached_attempt": {
+    "command": "tar --exclude=.lake -cf - -C lean . | tar -xf - -C /tmp/lean_stage3_fresh && cd /tmp/lean_stage3_fresh && timeout 60 lake build",
+    "exit_code": 124,
+    "target_reached": "dependency retrieval/cloning stage; theorem target not reached before timeout",
+    "blocker": "fresh checkout has no prebuilt Mathlib oleans; Lake exhausted 60 s timeout while cloning dependencies before compiling Stage 3 Lean module",
+    "log": "analysis/biological_plateau_stage3/lean_fresh_build_attempt.log",
+    "log_sha256": "63684019c2ba9ced13e7afb45f01bc3a5ca2987a2bfa2a39aed12d38426fb999"
+  },
+  "scope": "exact finite-subset cardinal overlap bounds; empirical coordinate parsing, masks, numerical envelopes and biological conclusions are not formalized"
+}

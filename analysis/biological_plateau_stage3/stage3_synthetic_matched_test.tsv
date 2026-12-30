@@ -1,0 +1,22 @@
+test	all_ok	expected	observed	ok
+synthetic_ambiguous_gap_repeat	True			
+field_raw_matched		24.0	24.0	True
+field_query_repeat_excluded		10.0	10.0	True
+field_target_repeat_excluded		9.0	9.0	True
+field_repeat_excluded		14.0	14.0	True
+field_unique_matched		10.0	10.0	True
+field_gap_query		1.0	1.0	True
+field_gap_target		0.0	0.0	True
+field_ambiguous		1.0	1.0	True
+field_callable		9.0	9.0	True
+field_query_gc		5.0	5.0	True
+field_target_gc		4.0	4.0	True
+field_mismatches		4.0	4.0	True
+field_gc_changing		1.0	1.0	True
+field_gc_conserving		3.0	3.0	True
+field_core_callable		5.0	5.0	True
+field_core_query_gc		2.0	2.0	True
+field_core_target_gc		2.0	2.0	True
+field_core_mismatches		0.0	0.0	True
+field_core_gc_changing		0.0	0.0	True
+field_core_gc_conserving		0.0	0.0	True

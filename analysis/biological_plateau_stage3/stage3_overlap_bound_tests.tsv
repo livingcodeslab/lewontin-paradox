@@ -1,0 +1,7 @@
+test_id	N	M	G	bound_lo	bound_hi	exact_subset_lo_count	exact_subset_hi_count	exact_lo_fraction	exact_hi_fraction	width	informative	random_trials	random_within_exact_bound	ok
+0	100	40	42	0	1	0	40	0	1	1	False	200	200	True
+1	100	95	42	0.389473684211	0.442105263158	37	42	0.389473684211	0.442105263158	0.0526315789474	True	200	200	True
+2	100	50	0	0	0	0	0	0	0	0	False	200	200	True
+3	100	50	100	1	1	50	50	1	1	0	False	200	200	True
+4	1000	900	420	0.355555555556	0.466666666667	320	420	0.355555555556	0.466666666667	0.111111111111	True	200	200	True
+5	1000	100	420	0	1	0	100	0	1	1	False	200	200	True

@@ -1,0 +1,46 @@
+info: mathlib: cloning https://github.com/leanprover-community/mathlib4
+info: mathlib: checking out revision '08fd0d06ca41cb1355b875e2ed691d532e82227b'
+info: plausible: cloning https://github.com/leanprover-community/plausible
+info: plausible: checking out revision 'f3c7bd5061bd81b4480295c524d4f245c8b7e4e2'
+info: LeanSearchClient: cloning https://github.com/leanprover-community/LeanSearchClient
+info: LeanSearchClient: checking out revision 'c5d5b8fe6e5158def25cd28eb94e4141ad97c843'
+info: importGraph: cloning https://github.com/leanprover-community/import-graph
+info: importGraph: checking out revision '41f407a8e85b0fdc00910633a8f14754139b63f4'
+info: proofwidgets: cloning https://github.com/leanprover-community/ProofWidgets4
+info: proofwidgets: checking out revision 'e4952ae2afde0dd2868b313356d1ce00da677bd9'
+info: aesop: cloning https://github.com/leanprover-community/aesop
+info: aesop: checking out revision 'b5b9e2bb45ce91e4bc44eaa738c3a8910404ab82'
+info: Qq: cloning https://github.com/leanprover-community/quote4
+info: Qq: checking out revision '7a62bd13860cd39ac98da16ffc8c24d601353f69'
+info: batteries: cloning https://github.com/leanprover-community/batteries
+info: batteries: checking out revision '9c6e03c0a86237b199ebe6b1fbac18078a767ade'
+info: Cli: cloning https://github.com/leanprover/lean4-cli
+info: Cli: checking out revision '406ebb8c8e2f7e852a1b47764b42494022ce652c'
+✔ [14/46] Built Mathlib.Tactic.Linter.DirectoryDependency (2.4s)
+✔ [42/156] Built Mathlib.Tactic.Linter.Header (1.7s)
+✔ [229/515] Built Mathlib.Tactic.TypeStar (4.5s)
+✔ [230/515] Built Mathlib.Tactic.Linter.DocPrime (4.5s)
+✔ [231/515] Built Mathlib.Tactic.Linter.PrivateModule (5.1s)
+✔ [247/600] Built Mathlib.Util.ParseCommand (5.5s)
+✔ [248/600] Built Mathlib.Tactic.DeclarationNames (6.1s)
+✔ [249/600] Built Mathlib.Tactic.Linter.TacticDocumentation (6.1s)
+✔ [250/600] Built Mathlib.Lean.Elab.Tactic.Meta (6.1s)
+✔ [251/600] Built Mathlib.Lean.Environment (6.4s)
+✔ [252/611] Built Mathlib.Tactic.Linter.UnusedTacticExtension (6.6s)
+✔ [262/651] Built Mathlib.Lean.Linter (6.5s)
+✔ [263/651] Built Mathlib.Tactic.AdaptationNote (6.5s)
+✔ [264/651] Built Mathlib.Tactic.Linter.EmptyLine (6.6s)
+✔ [274/1018] Built Mathlib.Tactic.Lemma (6.9s)
+✔ [275/1018] Built Mathlib.Tactic.Linter.OldObtain (7.2s)
+✔ [276/1029] Built Mathlib.Tactic.Linter.AuxLemma (7.2s)
+✔ [277/1029] Built Mathlib.Tactic.Linter.GlobalAttributeIn (7.3s)
+✔ [278/1029] Built Mathlib.Tactic.Linter.Multigoal (7.3s)
+✔ [279/1029] Built Mathlib.Lean.Expr.Basic (7.7s)
+✔ [280/1058] Built Mathlib.Tactic.Linter.Whitespace (7.7s)
+✔ [281/1058] Built Mathlib.Tactic.MinImports (7.9s)
+✔ [282/1058] Built Aesop.Search.Queue (6.2s)
+✔ [283/1283] Built Mathlib.Tactic.Linter.DeprecatedSyntaxLinter (7.5s)
+✔ [284/1283] Built Mathlib.Tactic.Linter.DocString (7.5s)
+✔ [285/1283] Built Mathlib.Tactic.Linter.HashCommandLinter (7.8s)
+✔ [286/1284] Built Aesop.Frontend.Attribute (6.6s)
+✔ [287/1398] Built Aesop.Frontend.Command (6.8s)
