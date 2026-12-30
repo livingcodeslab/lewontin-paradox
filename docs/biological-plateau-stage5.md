@@ -35,8 +35,8 @@ bash analysis/biological_plateau_stage5/reproduce_all.sh
 ```
 
 runs `evidence_register.py`, `joint_feasibility.py`, `predictions.py`,
-`validation.py` (134 independent checks), `checks.py`
-(84 headline assertions), `render_stage5_report.py` and
+`validation.py` (146 independent checks), `checks.py`
+(91 headline assertions), `render_stage5_report.py` and
 `make_evidence.py`. All checks pass. Evidence record:
 `analysis/biological_plateau_stage5/stage5_evidence.json`. Required discovery
 note (`## Findings`, `## Surprises`, `## Open questions`):
@@ -46,7 +46,7 @@ its tested package commit explicitly.
 
 ## 1. Evidence register and calibration
 
-`stage5_evidence_register.tsv`/`.json` has 24 evidence rows traced to
+`stage5_evidence_register.tsv`/`.json` has 25 evidence rows traced to
 20 SHA-256-verified source files in
 `stage5_source_manifest.json`; `stage5_calibration_summary.tsv` summarizes 11
 parameter/quantity rows. Each row records provenance file/hash/locator,
@@ -57,7 +57,7 @@ evidence.
 | parameter | baseline | empirical low | empirical high | empirical range / status | hypothetical low | hypothetical high | evidence status | IDs |
 |---|---:|---:|---:|---|---:|---:|---|---|
 | delta | 0.178 | 0.176 | 0.18 | human marker point range; CI sensitivity 0.08-0.28 |  |  | empirical cross-class human marker proxy; independent sperm/E21 and Icelandic conditional E22 observations also recorded | E01;E02;E03;E21;E22 |
-| U | 7.87e-06 | 7e-06 | 8.75e-06 | human marker-level conversion coverage endpoints |  |  | empirical human proxy; marker-level not tract-resolved | E04 |
+| U | 7.87e-06 | 7e-06 | 8.75e-06 | human marker-level aggregate conversion coverage; component U unidentified without f_copy mapping |  |  | empirical aggregate marker coverage; not direct component calibration (E23 unidentified) | E04;E23 |
 | mu | 4.608702686559481e-09 | 3.253227980985605e-09 | 1.17e-08 | clade neutral calibration range |  |  | clade calibration; primary clade citations not in Stage 1 table | E05;E06 |
 | g | 0.05 |  |  | none | 0.0 | 0.5 | hypothetical/exploratory; no direct persistent within-class estimate (qualitative repair evidence E20 only) | E07;E20 |
 | lambda | 2.22411117097e-09 |  |  | none | 0.0 |  | hypothetical/model-derived root scale; no direct measurement | E08 |
@@ -93,9 +93,19 @@ Provenance and scope notes:
   same source, copying the S-linked passenger equals copying S; this is
   conditional co-transmission, not a direct unselected bias test, with small
   event count, proband clustering and possible Icelandic cohort overlap.
-- Human marker-level conversion coverage endpoints 7.0e-6 (Halldorsson et al.
-  2016) and 8.75e-6 (Narasimhan et al. 2017) give `U` 7.0e-6–8.75e-6
-  (midpoint 7.875e-6, baseline 7.87e-6).
+- **Coverage mixture-denominator mapping:** E04 records human marker-level endpoints
+  7.0e-6 (Halldorsson et al. 2016) and 8.75e-6 (Narasimhan et al. 2017) as
+  **aggregate** per-base conversion coverage (midpoint 7.875e-6, grid baseline
+  7.87e-6). Under equal site sampling and no background copying,
+  `U_aggregate = f_copy * U_component`. E23 records that copying-component
+  coverage is **unidentified** without independent `f_copy`: at headline
+  combo49 fixed `f_copy=.45` and grid U=7.87e-6, implied aggregate is
+  **3.5415e-6**, below the 7.0e-6–8.75e-6 evidence range; conversely observed
+  aggregate 7.0e-6–8.75e-6 would imply component 15.56e-6–19.44e-6 at
+  f=.45. Joint feasibility tests both mappings (11,078 of 37,424 model-feasible
+  witnesses and 8 of 10,344 conservative empirical witnesses fall inside the
+  aggregate range under component-U mapping) and does not treat E04 as a direct
+  component constraint.
 - Clade neutral calibration gives `mu` 3.2532279809856056e-9–1.17e-8 and
   bird/fish baseline 4.608702686559481e-9, traced to
   `analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv` with
@@ -132,7 +142,8 @@ Provenance and scope notes:
 | `E01_delta_human_marker_point` | copying_bias | 0.176--0.18 | empirical_external | yes | no | yes | `analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv` | No independent event-level tract-resolved or cross-species transmission estimate; wit... |
 | `E02_delta_human_CI_sensitivity` | copying_bias | 0.08--0.28 | empirical_external_uncertainty | no | no | yes | `analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv` | Tract/event-level confidence interval and independent cross-species estimate not avai... |
 | `E03_delta_avian_cross_class` | copying_bias | 0.09 | empirical_external_secondary | no | no | yes | `analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv` | Avian cross-class event-level denominator and within-class persistent bias are not me... |
-| `E04_U_human_marker_coverage` | copying_conversion_coverage | 7e-06--8.75e-06 | empirical_external | yes | no | yes | `analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv` | No tract-resolved event coverage or cross-species universal conversion rate; marker-l... |
+| `E04_U_human_marker_coverage` | copying_conversion_coverage | 7e-06--8.75e-06 | empirical_external | yes | no | yes | `analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv` | No tract-resolved event coverage, no independent f_copy measurement, and no cross-spe... |
+| `E23_U_copying_component_unidentified` | copying_conversion_coverage |  | missing_evidence | no | no | n/a | `supplement-content.typ` | Independent measurement of f_copy and/or component-level copying-event coverage; trac... |
 | `E05_mu_clade_neutral` | mutation_rate | 3.253228e-09--1.17e-08 | empirical_clade_calibration | yes | no | yes | `analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv` | Clade calibration values have published DOI provenance in stage1_neutral_calibration.... |
 | `E06_mu_GC_changing_human_context` | mutation_rate | 7.2e-09--8.7e-09 | empirical_external_context | no | no | yes | `supplement-content.typ` | Not a symmetric-mutation estimate; no direct mapping to Stage 2 symmetric mu without ... |
 | `E07_g_within_class_bias` | within_class_copying_bias | 0--0.5 | hypothetical_sensitivity | no | yes | n/a | `analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv` | Direct reciprocal-orientation/generation-persistent b_GC transmission assay with adeq... |
@@ -210,8 +221,8 @@ model-feasible rows all have negative empirical GC gap and are
 | scale label | s | model type | rows | model-feasible | empirical witnesses | all-recovered / representative witnesses | status counts |
 |---|---:|---|---:|---:|---:|---:|---|
 | ordinary_neutral_unscaled | 1 | ordinary_neutral_unscaled | 13376 | 7546 | 0 | 0 / 0 | {'excluded_empirical_gc_upper_gap_negative': 7546, 'excluded_model_requirements': 3696, 'unresolved_uncertainty_not_certified': 2134} |
-| scaled_neutral_s0.001_uncalibrated | 0.001 | scaled_neutral_uncalibrated_alternative | 13376 | 11286 | 6466 | 5082 / 1384 | {'excluded_empirical_gc_upper_gap_negative': 4804, 'excluded_model_requirements': 2068, 'excluded_no_empirical_composition_witness': 9, 'feasible_joint_witness_and_empirical_overlap': 6466, 'unresolved_nominal_witness_conservative_uncertainty': 7, 'unresolved_uncertainty_not_certified': 22} |
-| scaled_neutral_s0.01_uncalibrated | 0.01 | scaled_neutral_uncalibrated_alternative | 13376 | 11046 | 3878 | 3720 / 158 | {'excluded_empirical_gc_upper_gap_negative': 7131, 'excluded_model_requirements': 2308, 'excluded_no_empirical_composition_witness': 26, 'feasible_joint_witness_and_empirical_overlap': 3878, 'unresolved_nominal_witness_conservative_uncertainty': 11, 'unresolved_uncertainty_not_certified': 22} |
+| scaled_neutral_s0.001_uncalibrated | 0.001 | scaled_neutral_uncalibrated_alternative | 13376 | 11286 | 6466 | 5082 / 1384 | {'excluded_empirical_gc_upper_gap_negative': 4795, 'excluded_model_requirements': 2068, 'excluded_no_empirical_composition_witness': 9, 'feasible_joint_witness_and_empirical_overlap': 6466, 'unresolved_nominal_witness_conservative_uncertainty': 7, 'unresolved_optimistic_uncertainty_conservative_exclusion': 9, 'unresolved_uncertainty_not_certified': 22} |
+| scaled_neutral_s0.01_uncalibrated | 0.01 | scaled_neutral_uncalibrated_alternative | 13376 | 11046 | 3878 | 3720 / 158 | {'excluded_empirical_gc_upper_gap_negative': 7127, 'excluded_model_requirements': 2308, 'excluded_no_empirical_composition_witness': 26, 'feasible_joint_witness_and_empirical_overlap': 3878, 'unresolved_nominal_witness_conservative_uncertainty': 11, 'unresolved_optimistic_uncertainty_conservative_exclusion': 4, 'unresolved_uncertainty_not_certified': 22} |
 | scaled_neutral_s0.1_uncalibrated | 0.1 | scaled_neutral_uncalibrated_alternative | 13376 | 7546 | 0 | 0 / 0 | {'excluded_empirical_gc_upper_gap_negative': 7546, 'excluded_model_requirements': 3696, 'unresolved_uncertainty_not_certified': 2134} |
 
 Across `s<1` (40128 rows) there are **10344**
@@ -250,7 +261,7 @@ GC 0.45797646–0.45797730; its
 conservative |β| upper bound is **0.1001759531**
 (slightly above 0.1), so it is conservative non-certification, not
 demonstrated incompatibility. All-status counts:
-`{"excluded_empirical_gc_upper_gap_negative": 27027, "excluded_model_requirements": 11768, "excluded_no_empirical_composition_witness": 35, "feasible_joint_witness_and_empirical_overlap": 10344, "unresolved_nominal_witness_conservative_uncertainty": 18, "unresolved_uncertainty_not_certified": 4312}`.
+`{"excluded_empirical_gc_upper_gap_negative": 27014, "excluded_model_requirements": 11768, "excluded_no_empirical_composition_witness": 35, "feasible_joint_witness_and_empirical_overlap": 10344, "unresolved_nominal_witness_conservative_uncertainty": 18, "unresolved_optimistic_uncertainty_conservative_exclusion": 13, "unresolved_uncertainty_not_certified": 4312}`.
 
 ### Parameter-region summary and exclusion certificates
 
@@ -268,13 +279,40 @@ primary-status-excluded rows and 4312
 unresolved-uncertainty rows (the latter are **not** proof of model
 infeasibility); each carries raw `f_copy_raw_lower_required`/`upper` numeric
 certificates. The **18**
-nominal-witness rows are conservative non-certifications, not exclusions;
-only rows with empirical GC gap negative and nominal joint constraints also
-failing retain `excluded_empirical_gc_upper_gap_negative`
-(27027 rows). All
+nominal-witness rows are conservative non-certifications, not exclusions.
+An explicit **optimistic uncertainty relaxation** (copying T perturbation
+within ±3e-6 and 2x Stage 7 slope margin so no row admissible under permitted
+uncertainty remains excluded) reclassifies **13**
+further configurations as `unresolved_optimistic_uncertainty_conservative_exclusion`
+(by envelope: {'representative': 9, 'all_recovered': 4}; by suppression scale:
+{'0.001': 9, '0.01': 4}; table `stage5_optimistic_witnesses.tsv`).
+Auditor example combo 22, `sw_g0.05_full`, `p_bg=.38631`, `s=.001`, fixed
+`f_copy=.117391`, `ΔT_copy=+3e-6`, yields max T **0.002579622**,
+max |β| **0.099997757**, GC 0.458020119–0.458026063;
+it satisfies nominal T/β and the representative envelope, so conservative
+failure is not demonstrated incompatibility. No excluded-status row has a
+nonempty optimistic witness under this test. Only rows with empirical GC gap
+negative and nominal and optimistic checks also failing retain
+`excluded_empirical_gc_upper_gap_negative`
+(27014 rows). All
 model-feasible rows carry an `f_copy` witness. **All exclusions and witnesses
 are model-relative and conditional on the conservative envelopes and
 coupling-transfer assumption**; no biological validation is claimed.
+
+### Coverage calibration mapping (E04 aggregate vs E23 component)
+
+`U_aggregate = f_copy * U_component` under equal site sampling and mutation-only
+background. Human marker-level evidence [7e-06, 8.75e-06]
+is aggregate coverage; component coverage is unidentified without independent
+`f_copy` (unidentified_without_independent_f_copy). At headline combo49 fixed
+`f_copy=0.45` and U=7.87e-6, implied aggregate is
+**3.5415e-06**, below the evidence
+range; observed aggregate 7.0e-6–8.75e-6 would imply component
+15.56e-6–19.44e-6 at f=.45. Among model-feasible witnesses 11078
+of 37424 fall inside the aggregate range under component-U
+mapping, and 8 of 10344
+conservative empirical witnesses do. This is reported as a mapping test and
+unidentified calibration, not a direct constraint on component U.
 
 ## 3. Focal partial identification, strict boundary equality and conditional mapping
 
@@ -384,8 +422,8 @@ unmatched residual per-site coordinates.
   conservative envelopes, selected `p_bg`/envelope mapping, suppression scale
   and the conditional-slice coupling-transfer assumption (3e-6 T allowance,
   1e-6/dex slope allowance, beta conversion 1e-6/(T ln 10)). This is not a biological validation; no biological impossibility or historical classification change is claimed.
-- **Tests:** validation.py 134 independent checks and checks.py
-  84 headline assertions pass; all Stage 5 JSON parses strictly
+- **Tests:** validation.py 146 independent checks and checks.py
+  91 headline assertions pass; all Stage 5 JSON parses strictly
   without NaN/Infinity; source manifest hashes, calibration values, focal
   equality, counterexample, unresolved example, nominal example, independence
   flags, endpoint scope and raw exclusion certificates are asserted.

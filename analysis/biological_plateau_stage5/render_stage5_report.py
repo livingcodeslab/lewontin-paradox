@@ -29,6 +29,9 @@ def main():
     ue = js["unresolved_example_combo60_sw_g0.05_half"]
     nomw = js["nominal_witness_conservative_uncertainty"]
     ne = nomw["example_combo31"]
+    oa = js["optimistic_uncertainty_analysis"]
+    oe = oa["example_combo22"]
+    cov = js["coverage_calibration_mapping"]
     es = js["endpoint_scope"]
     pc = js["plateau_criterion"]
     ca = js["coupling_transfer_assumption"]
@@ -180,9 +183,19 @@ Provenance and scope notes:
   same source, copying the S-linked passenger equals copying S; this is
   conditional co-transmission, not a direct unselected bias test, with small
   event count, proband clustering and possible Icelandic cohort overlap.
-- Human marker-level conversion coverage endpoints 7.0e-6 (Halldorsson et al.
-  2016) and 8.75e-6 (Narasimhan et al. 2017) give `U` 7.0e-6–8.75e-6
-  (midpoint 7.875e-6, baseline 7.87e-6).
+- **Coverage mixture-denominator mapping:** E04 records human marker-level endpoints
+  7.0e-6 (Halldorsson et al. 2016) and 8.75e-6 (Narasimhan et al. 2017) as
+  **aggregate** per-base conversion coverage (midpoint 7.875e-6, grid baseline
+  7.87e-6). Under equal site sampling and no background copying,
+  `U_aggregate = f_copy * U_component`. E23 records that copying-component
+  coverage is **unidentified** without independent `f_copy`: at headline
+  combo49 fixed `f_copy=.45` and grid U=7.87e-6, implied aggregate is
+  **3.5415e-6**, below the 7.0e-6–8.75e-6 evidence range; conversely observed
+  aggregate 7.0e-6–8.75e-6 would imply component 15.56e-6–19.44e-6 at
+  f=.45. Joint feasibility tests both mappings (11,078 of 37,424 model-feasible
+  witnesses and 8 of 10,344 conservative empirical witnesses fall inside the
+  aggregate range under component-U mapping) and does not treat E04 as a direct
+  component constraint.
 - Clade neutral calibration gives `mu` 3.2532279809856056e-9–1.17e-8 and
   bird/fish baseline 4.608702686559481e-9, traced to
   `analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv` with
@@ -319,13 +332,40 @@ primary-status-excluded rows and {stcounts.get('unresolved_uncertainty_not_certi
 unresolved-uncertainty rows (the latter are **not** proof of model
 infeasibility); each carries raw `f_copy_raw_lower_required`/`upper` numeric
 certificates. The **{stcounts.get('unresolved_nominal_witness_conservative_uncertainty',0)}**
-nominal-witness rows are conservative non-certifications, not exclusions;
-only rows with empirical GC gap negative and nominal joint constraints also
-failing retain `excluded_empirical_gc_upper_gap_negative`
+nominal-witness rows are conservative non-certifications, not exclusions.
+An explicit **optimistic uncertainty relaxation** (copying T perturbation
+within ±3e-6 and 2x Stage 7 slope margin so no row admissible under permitted
+uncertainty remains excluded) reclassifies **{oa['n_rows_reclassified']}**
+further configurations as `unresolved_optimistic_uncertainty_conservative_exclusion`
+(by envelope: {oa['by_envelope']}; by suppression scale:
+{oa['by_suppression_scale']}; table `stage5_optimistic_witnesses.tsv`).
+Auditor example combo 22, `sw_g0.05_full`, `p_bg=.38631`, `s=.001`, fixed
+`f_copy=.117391`, `ΔT_copy=+3e-6`, yields max T **{oe['max_T']:.9f}**,
+max |β| **{oe['max_abs_beta']:.9f}**, GC {oe['p_agg_min']:.9f}–{oe['p_agg_max']:.9f};
+it satisfies nominal T/β and the representative envelope, so conservative
+failure is not demonstrated incompatibility. No excluded-status row has a
+nonempty optimistic witness under this test. Only rows with empirical GC gap
+negative and nominal and optimistic checks also failing retain
+`excluded_empirical_gc_upper_gap_negative`
 ({stcounts.get('excluded_empirical_gc_upper_gap_negative',0)} rows). All
 model-feasible rows carry an `f_copy` witness. **All exclusions and witnesses
 are model-relative and conditional on the conservative envelopes and
 coupling-transfer assumption**; no biological validation is claimed.
+
+### Coverage calibration mapping (E04 aggregate vs E23 component)
+
+`U_aggregate = f_copy * U_component` under equal site sampling and mutation-only
+background. Human marker-level evidence {cov['human_marker_aggregate_coverage_range']}
+is aggregate coverage; component coverage is unidentified without independent
+`f_copy` ({cov['component_calibration_status']}). At headline combo49 fixed
+`f_copy=0.45` and U=7.87e-6, implied aggregate is
+**{cov['headline_combo49_implied_aggregate_coverage']:.4e}**, below the evidence
+range; observed aggregate 7.0e-6–8.75e-6 would imply component
+15.56e-6–19.44e-6 at f=.45. Among model-feasible witnesses {cov['model_feasible_witness_aggregate_in_range_n']}
+of {cov['model_feasible_rows']} fall inside the aggregate range under component-U
+mapping, and {cov['empirical_witness_aggregate_in_range_n']} of {cov['empirical_witness_rows']}
+conservative empirical witnesses do. This is reported as a mapping test and
+unidentified calibration, not a direct constraint on component U.
 
 ## 3. Focal partial identification, strict boundary equality and conditional mapping
 
@@ -458,8 +498,8 @@ pass; all JSON parses strictly. Required discovery note:
 
 | Area | Files | Key results |
 |---|---|---|
-| Evidence register | `stage5_evidence_register.tsv/.json`, `stage5_source_manifest.json`, `stage5_calibration_summary.tsv/.json` | {len(reg)} rows over {len(man['source_files'])} SHA-256-verified sources; 7 empirical-constraint and 3 hypothetical rows; E17/P11/P10 not independent; E21 Schweiger 60.7%/delta .107 and E22 Icelandic 286/459 conditional co-transmission recorded with limits; focal/p_bg/background suppression missing |
-| Joint feasibility | `stage5_joint_feasibility.tsv`, `stage5_joint_summary.json`, `stage5_parameter_region_summary.tsv`, `stage5_nominal_witnesses.tsv` | {js['n_configuration_rows']} rows (608 cases × 11 p_bg × 2 envelopes × 4 suppression scales); ordinary baseline min required GC {base['recomputed_min_required_gc']:.16f} reproduces Stage 4; ordinary s=1: 7,546 model-feasible, 0 empirical witnesses, 3,696 excluded model, 2,134 unresolved; suppressed s<1: 10,344 empirical witnesses (all uncalibrated; counterexample combo49 s=.01 f=.45 maxT {ce['max_T_upper']:.6f}, max|β| {ce['max_abs_beta']:.6f}); 18 nominal-witness rows reclassified unresolved conservative non-certification (combo31 conservative |β| upper {ne['conservative_beta_upper_bound']:.6f}) |
+| Evidence register | `stage5_evidence_register.tsv/.json`, `stage5_source_manifest.json`, `stage5_calibration_summary.tsv/.json` | {len(reg)} rows over {len(man['source_files'])} SHA-256-verified sources; 7 empirical-constraint and 3 hypothetical rows; E17/P11/P10 not independent; E21 Schweiger 60.7%/delta .107 and E22 Icelandic 286/459 conditional co-transmission with limits; E04 aggregate coverage vs E23 component U unidentified (combo49 implied aggregate 3.5415e-6 below range); focal/p_bg/background suppression missing |
+| Joint feasibility | `stage5_joint_feasibility.tsv`, `stage5_joint_summary.json`, `stage5_parameter_region_summary.tsv`, `stage5_nominal_witnesses.tsv`, `stage5_optimistic_witnesses.tsv` | {js['n_configuration_rows']} rows (608 cases × 11 p_bg × 2 envelopes × 4 suppression scales); ordinary baseline min required GC {base['recomputed_min_required_gc']:.16f} reproduces Stage 4; ordinary s=1: 7,546 model-feasible, 0 empirical witnesses, 3,696 excluded model, 2,134 unresolved; suppressed s<1: 10,344 empirical witnesses (uncalibrated; combo49 s=.01 f=.45 maxT {ce['max_T_upper']:.6f}, max|β| {ce['max_abs_beta']:.6f}); 18 nominal-witness rows (combo31 conservative |β| upper {ne['conservative_beta_upper_bound']:.6f}); 13 optimistic-uncertainty rows (combo22 fixed f=.117391 ΔT=+3e-6 maxT {oe['max_T']:.9f}, max|β| {oe['max_abs_beta']:.9f}); coverage mapping combo49 implied aggregate 3.5415e-6 vs 7e-6–8.75e-6 |
 | Focal/endpoint | `stage5_focal_boundary_tests.tsv/.json`, `stage5_baseline_endpoint_check.tsv/.json` | constrained breakpoints {fs['constrained_breakpoints']['representative']:.9f}/{fs['constrained_breakpoints']['all_recovered']:.9f}; unconstrained {fs['unconstrained_breakpoints']['representative']:.9f}/{fs['unconstrained_breakpoints']['all_recovered']:.9f}; equality never excludes; explicit conditional p_f=p_copy/P=p_bg mapping; frozen-GC endpoint max, 7 screened diversity species exceed (max 8.83e12); endpoint shift {eps['endpoint_minus_truncated']:.6e} |
 | Predictions | `stage5_predictions_vs_observations.tsv/.json` | {len(pred)} rows; {predj['observation_available_rows']} available, {predj['observation_unavailable_rows']} unavailable, {predj['independent_observation_rows']} independent; P13 Schweiger and P14 Icelandic conditional; calibration sources/P10/P11 not independent; missing measurements specified |
 | Audit trail | `stage5_validation.tsv/.json`, `stage5_checks.json`, `stage5_evidence.json`, `clean_checkout_evidence.json` | {val['n_checks']} validation checks; {chk['n_checks']} headline checks; deterministic hashes; clean-archive evidence names tested commit |
@@ -471,7 +511,16 @@ pass; all JSON parses strictly. Required discovery note:
   and 2,134 unresolved-uncertainty (not excluded). Combo60 `sw_g0.05_half`
   meets nominal criteria but remains unresolved; 18 nominal-witness rows with
   conservative |β| slightly above 0.1 are reclassified
-  `unresolved_nominal_witness_conservative_uncertainty`, not exclusions.
+  `unresolved_nominal_witness_conservative_uncertainty`, not exclusions;
+  13 further rows are unresolved under the explicit optimistic uncertainty
+  relaxation (`unresolved_optimistic_uncertainty_conservative_exclusion`,
+  including combo22 fixed f=.117391 ΔT=+3e-6 maxT {oe['max_T']:.9f}, max|β|
+  {oe['max_abs_beta']:.9f}). No excluded-status row has an optimistic witness.
+- **Coverage mapping unidentified:** E04 measures aggregate marker coverage;
+  `U_aggregate=f_copy*U_component`; combo49 f=.45 gives implied aggregate
+  3.5415e-6 below 7e-6–8.75e-6, while aggregate range implies component
+  15.56e-6–19.44e-6; without independent f_copy component U is unidentified
+  (E23); 8/10,344 empirical and 11,078/37,424 model witnesses fall in range.
 - **Suppressed backgrounds are uncalibrated alternatives:** 10,344
   scaled-neutral `s<1` rows have empirical witnesses, including the reproduced
   combo49 `s=0.01, f_copy=0.45` counterexample; no independent suppression

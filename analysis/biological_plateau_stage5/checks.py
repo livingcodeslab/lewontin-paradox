@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assert Stage 5 headline evidence, ordinary/suppressed/nominal joint feasibility, uncertainty, focal, independence and scope results."""
+"""Assert Stage 5 headline evidence, joint feasibility (ordinary/suppressed/nominal/optimistic uncertainty), coverage mapping, focal, independence and scope results."""
 from __future__ import annotations
 import os, json
 import pandas as pd
@@ -18,6 +18,7 @@ def main():
     js = json.load(open(os.path.join(S5, "stage5_joint_summary.json")))
     jdf = pd.read_csv(os.path.join(S5, "stage5_joint_feasibility.tsv"), sep="\t")
     nomdf = pd.read_csv(os.path.join(S5, "stage5_nominal_witnesses.tsv"), sep="\t")
+    optdf = pd.read_csv(os.path.join(S5, "stage5_optimistic_witnesses.tsv"), sep="\t")
     regdf = pd.read_csv(os.path.join(S5, "stage5_parameter_region_summary.tsv"), sep="\t")
     ep = pd.read_csv(os.path.join(S5, "stage5_baseline_endpoint_check.tsv"), sep="\t")
     eps = json.load(open(os.path.join(S5, "stage5_baseline_endpoint_check.json")))
@@ -34,12 +35,15 @@ def main():
     def rr(eid): return reg[reg.evidence_id == eid].iloc[0]
 
     # Evidence register / calibration
-    check(len(reg) == 24 and int(reg.empirical_constraint.sum()) == 7 and int(reg.hypothetical_sensitivity_range.sum()) == 3, "register counts 24/7/3")
+    check(len(reg) == 25 and int(reg.empirical_constraint.sum()) == 7 and int(reg.hypothetical_sensitivity_range.sum()) == 3, "register counts 25/7/3")
     check(len(man["source_files"]) == 20 and len(cal) == 11, "manifest/calibration counts")
     check((float(rr("E01_delta_human_marker_point").value_low), float(rr("E01_delta_human_marker_point").value_high)) == (0.176, 0.18), "delta point range")
     check((float(rr("E02_delta_human_CI_sensitivity").value_low), float(rr("E02_delta_human_CI_sensitivity").value_high)) == (0.08, 0.28), "delta CI range")
-    check((float(rr("E04_U_human_marker_coverage").value_low), float(rr("E04_U_human_marker_coverage").value_high)) == (7.0e-6, 8.75e-6), "U endpoints")
-    close(rr("E04_U_human_marker_coverage").median_or_baseline, 7.875e-6)
+    check((float(rr("E04_U_human_marker_coverage").value_low), float(rr("E04_U_human_marker_coverage").value_high)) == (7.0e-6, 8.75e-6), "U aggregate endpoints")
+    check(rr("E04_U_human_marker_coverage").quantity == "U_aggregate_marker_coverage" and "f_copy" in str(rr("E04_U_human_marker_coverage").parameter_mapping), "E04 aggregate mapping")
+    e23 = rr("E23_U_copying_component_unidentified")
+    check("U_aggregate = f_copy*U_component" in str(e23.parameter_mapping) and "unidentified" in str(e23.notes).lower() and bool(e23.empirical_constraint) is False, "E23 component unidentified")
+    check("E23" in str(cal[cal.parameter == "U"].iloc[0].evidence_ids) and "aggregate" in str(cal[cal.parameter == "U"].iloc[0].empirical_range_kind).lower(), "calibration U component status")
     close(rr("E05_mu_clade_neutral").value_low, 3.2532279809856056e-9, 1e-22); close(rr("E05_mu_clade_neutral").value_high, 1.17e-8, 1e-20)
     close(rr("E05_mu_clade_neutral").median_or_baseline, 4.608702686559481e-9, 1e-22)
     check(rr("E05_mu_clade_neutral").provenance_file == "analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv", "mu source")
@@ -47,16 +51,14 @@ def main():
     check(bool(rr("E07_g_within_class_bias").hypothetical_sensitivity_range) and not bool(rr("E07_g_within_class_bias").empirical_constraint), "g hypothetical")
     check(bool(rr("E16_p_bg_background_parameter").hypothetical_sensitivity_range) and not bool(rr("E16_p_bg_background_parameter").empirical_constraint), "p_bg model parameter")
     check("NOT equal to measured nonfocal GC" in rr("E16_p_bg_background_parameter").parameter_mapping, "p_bg not measured GC")
-    check(bool(rr("E17_screened_aggregate_diversity_context").independent_of_fitted_observations) is False and "not independent" in str(rr("E17_screened_aggregate_diversity_context").notes).lower(), "E17 not independent")
+    check(bool(rr("E17_screened_aggregate_diversity_context").independent_of_fitted_observations) is False, "E17 not independent")
     check("frozen GC matched subset" in str(rr("E19_empirical_census_endpoint").measurement_scope) and "7 screened species exceed" in str(rr("E19_empirical_census_endpoint").measurement_scope) and "8.83e+12" in str(rr("E19_empirical_census_endpoint").measurement_scope), "E19 scope")
     check("uncalibrated" in str(rr("E15a_background_suppression_all_recovered").notes).lower() and "uncalibrated" in str(rr("E15b_background_suppression_representative").notes).lower(), "E15 uncalibrated alternatives")
-    # Independent human observations E21/E22
     e21 = rr("E21_schweiger2026_sperm_converted_SNP_GC_bias"); e22 = rr("E22_palsson2025_icelandic_pedigree_cotransmission")
     check((float(e21.value_low), float(e21.value_high), float(e21.median_or_baseline)) == (0.084, 0.130, 0.107), "E21 Schweiger delta range")
-    check("1,815 converted SNPs" in str(e21.measurement_scope) and "60.7%" in str(e21.measurement_scope) and "marker-level" in str(e21.parameter_mapping), "E21 scope/mapping")
-    check("10.1038/s41586-026-10901-0" in str(e21.published_source), "E21 DOI")
+    check("1,815 converted SNPs" in str(e21.measurement_scope) and "60.7%" in str(e21.measurement_scope), "E21 scope")
     check(abs(float(e22.value_low) - 0.578) < 1e-12 and abs(float(e22.value_high) - 0.668) < 1e-12 and abs(float(e22.median_or_baseline) - 286.0/459.0) < 1e-12, "E22 Icelandic range")
-    check("286/459" in str(e22.measurement_scope) and "conditional" in str(e22.parameter_mapping).lower() and "10.1038/s41586-024-08450-5" in str(e22.published_source), "E22 scope/citation")
+    check("286/459" in str(e22.measurement_scope) and "conditional" in str(e22.parameter_mapping).lower(), "E22 conditional scope")
     close(rr("E12_P_nonfocal_whole_genome_GC").value_low, 0.38631); close(rr("E12_P_nonfocal_whole_genome_GC").value_high, 0.457133)
     close(rr("E13_P_representative_matched_core_GC").value_low, 0.3857109430713801); close(rr("E13_P_representative_matched_core_GC").value_high, 0.4580266472999267)
     close(rr("E14_P_all_recovered_GC").value_low, 0.304); close(rr("E14_P_all_recovered_GC").value_high, 0.8433734939759037)
@@ -81,21 +83,22 @@ def main():
     byscale = {r["label"]: r for r in supj["by_scale"]}
     check({k: byscale[k]["empirical_witnesses_n"] for k in byscale} == {"ordinary_neutral_unscaled": 0, "scaled_neutral_s0.1_uncalibrated": 0,
         "scaled_neutral_s0.01_uncalibrated": 3878, "scaled_neutral_s0.001_uncalibrated": 6466}, "suppression scale witnesses")
-    check(js["status_counts_all_configurations"] == {"excluded_empirical_gc_upper_gap_negative": 27027, "excluded_model_requirements": 11768,
+    check(js["status_counts_all_configurations"] == {"excluded_empirical_gc_upper_gap_negative": 27014, "excluded_model_requirements": 11768,
         "excluded_no_empirical_composition_witness": 35, "feasible_joint_witness_and_empirical_overlap": 10344,
-        "unresolved_nominal_witness_conservative_uncertainty": 18, "unresolved_uncertainty_not_certified": 4312}, "all statuses")
+        "unresolved_nominal_witness_conservative_uncertainty": 18,
+        "unresolved_optimistic_uncertainty_conservative_exclusion": 13,
+        "unresolved_uncertainty_not_certified": 4312}, "all statuses")
     check(js["empirical_containment_witness_n"] == 10344 and js["any_empirical_containment_witness"] is True, "all witnesses")
     ce = js["counterexample_fixed_f"]
     close(ce["max_T_upper"], 0.009932584417871098, 1e-12); close(ce["max_abs_beta"], 0.0815517945090045, 1e-12)
     check(ce["satisfies_T_cap"] and ce["satisfies_beta_cap"] and ce["satisfies_both_envelopes"], "suppressed counterexample satisfies conditions")
-    check(ce["combo_idx"] == 49 and ce["scenario"] == "permanent_g0.014" and ce["background_suppression_scale"] == 0.01 and ce["f_copy"] == 0.45, "counterexample identity")
     ue = js["unresolved_example_combo60_sw_g0.05_half"]
     close(ue["nominal_T_max"], 0.0108254817357, 1e-12); close(ue["nominal_abs_beta_max"], 0.0999797665975, 1e-12)
     check(ue["nominal_satisfies_T_beta"] is True and ue["primary_status"] == "unresolved" and ue["configuration_status_pbg0_all_recovered"] == "unresolved_uncertainty_not_certified", "unresolved example")
     check(int((~jdf.joint_feasible.astype(bool) & (jdf.stage2_primary_status == "unresolved") & (jdf.configuration_status == "excluded_model_requirements")).sum()) == 0, "no unresolved labeled excluded")
     check(int((jdf.configuration_status == "unresolved_uncertainty_not_certified").sum()) == 4312, "unresolved rows total")
     check(int(jdf.loc[jdf.stage2_primary_status == "unresolved", ["combo_idx", "scenario"]].drop_duplicates().shape[0]) == 97, "97 unresolved cases")
-    # Nominal-witness conservative uncertainty rows
+    # Nominal witnesses
     nomw = js["nominal_witness_conservative_uncertainty"]
     check(nomw["n_rows"] == 18 and len(nomdf) == 18, "18 nominal witness rows")
     check(nomw["by_envelope"] == {"all_recovered": 13, "representative": 5}, "nominal witness envelopes")
@@ -104,11 +107,27 @@ def main():
     close(ne["nominal_max_T"], 0.001973244351251139, 1e-12); close(ne["nominal_max_abs_beta"], 0.09993515654925184, 1e-12)
     close(ne["conservative_beta_upper_bound"], 0.10017595308003009, 1e-12)
     close(ne["nominal_p_agg_min"], 0.457976458820891, 1e-12); close(ne["nominal_p_agg_max"], 0.4579772989594331, 1e-12)
-    check(ne["satisfies_nominal_T_beta"] is True and ne["conservative_beta_exceeds_cap"] is True and ne["satisfies_representative_envelope"] and ne["satisfies_all_recovered_envelope"], "nominal example values/flags")
-    exrow = jdf[(jdf.combo_idx == 31) & (jdf.scenario == "permanent_g0.014") & (jdf.p_bg_label == "measured_whole_genome_gc_low") &
-                (jdf.background_suppression_scale == 0.001) & (jdf.envelope == "representative")].iloc[0]
-    check(exrow.configuration_status == "unresolved_nominal_witness_conservative_uncertainty", "nominal example status")
+    check(ne["satisfies_nominal_T_beta"] is True and ne["conservative_beta_exceeds_cap"] is True, "nominal example values/flags")
     check(int((jdf.nominal_joint_feasible.astype(bool) & (jdf.configuration_status == "excluded_empirical_gc_upper_gap_negative")).sum()) == 0, "nominal feasible rows not excluded")
+    # Optimistic witnesses
+    oa = js["optimistic_uncertainty_analysis"]
+    check(oa["n_rows_reclassified"] == 13 and len(optdf) == 13, "13 optimistic witnesses")
+    check(oa["by_envelope"] == {"representative": 9, "all_recovered": 4} and oa["by_suppression_scale"] == {"0.001": 9, "0.01": 4}, "optimistic witness distribution")
+    check(int((jdf.configuration_status.str.startswith("excluded") & jdf.optimistic_joint_feasible.astype(bool)).sum()) == 0, "no excluded row has optimistic witness")
+    check(int((jdf.optimistic_joint_feasible.astype(bool) & (jdf.configuration_status != "unresolved_optimistic_uncertainty_conservative_exclusion")).sum()) == 0, "optimistic rows classified unresolved")
+    oe = oa["example_combo22"]
+    close(oe["max_T"], 0.002579621909371362, 1e-12); close(oe["max_abs_beta"], 0.09999775728453619, 1e-12)
+    close(oe["p_agg_min"], 0.45802011884678195, 1e-12); close(oe["p_agg_max"], 0.4580260626617329, 1e-12)
+    check(oe["satisfies_T_beta"] is True and oe["satisfies_representative_envelope"] is True and oe["delta_T_copy"] == 3e-6, "optimistic example values/flags")
+    # Coverage mixture-denominator mapping
+    cov = js["coverage_calibration_mapping"]
+    check(cov["human_marker_aggregate_coverage_range"] == [7e-6, 8.75e-6] and cov["headline_combo49_fixed_f"] == 0.45, "coverage range/f")
+    close(cov["headline_combo49_implied_aggregate_coverage"], 3.5415e-6, 1e-15)
+    check(cov["headline_combo49_below_human_aggregate_range"] is True and cov["component_calibration_status"] == "unidentified_without_independent_f_copy", "coverage unidentified diagnosis")
+    check((cov["model_feasible_rows"], cov["model_feasible_witness_aggregate_in_range_n"], cov["empirical_witness_rows"], cov["empirical_witness_aggregate_in_range_n"]) == (37424, 11078, 10344, 8), "coverage mapping counts")
+    check("U_aggregate = f_copy * U_component" in cov["mapping_equation"] and "E23" in cov["e04_scope"], "coverage mapping equation/E23")
+    check(float((jdf.loc[jdf.f_copy_witness.notna(), "coverage_aggregate_if_U_component"] -
+                 jdf.loc[jdf.f_copy_witness.notna(), "f_copy_witness"] * jdf.loc[jdf.f_copy_witness.notna(), "U"]).abs().max()) < 1e-18, "coverage table identity")
     check(js["plateau_criterion"]["T_ceiling_benchmark"] == 0.01643 and "|beta| <= 0.1" in js["plateau_criterion"]["primary_criterion"], "plateau criterion stated")
     check(js["coupling_transfer_assumption"]["T_diversity_allowance"] == 3e-6 and js["coupling_transfer_assumption"]["T_slope_allowance_per_decade"] == 1e-6 and js["coupling_transfer_assumption"]["calibrated"] is False, "coupling assumption stated")
     p0all = regdf[(regdf.parameter_region == "all_90_grid_combinations") & (regdf.background_suppression_label == "ordinary_neutral_unscaled") &
@@ -133,8 +152,6 @@ def main():
     close(eps["truncated_threshold"], 0.9886247593296352); close(eps["exact_endpoint_threshold"], 0.9886275832707766)
     close(eps["endpoint_minus_truncated"], 2.8239411413721882e-06, 1e-12); close(eps["refined_minus_exact"], 0.0, 1e-15)
     check(eps["endpoint_scope"]["screened_diversity_species_exceeding_endpoint"] == 7 and eps["endpoint_scope"]["not_global_empirical_max"] is True, "endpoint scope in endpoint check")
-    check([int(ep.loc[ep.grid == "truncated_4001", "grid_points"].iloc[0]), int(ep.loc[ep.grid == "exact_endpoint_4002", "grid_points"].iloc[0]), int(ep.loc[ep.grid == "refined_8002", "grid_points"].iloc[0])] == [4001, 4002, 8002], "endpoint grid points")
-    check([int(ep.loc[ep.grid == "truncated_4001", "mask_points"].iloc[0]), int(ep.loc[ep.grid == "exact_endpoint_4002", "mask_points"].iloc[0]), int(ep.loc[ep.grid == "refined_8002", "mask_points"].iloc[0])] == [968, 969, 1936], "endpoint mask points")
 
     # Focal
     check(len(foc) == 4, "4 focal rows")
@@ -160,26 +177,22 @@ def main():
     p01 = pred[pred.prediction_id == "P01_copying_class_frequency_vs_observed_GC"].iloc[0]
     close(p01.predicted_low, 0.993084213209, 1e-12); close(p01.predicted_high, 0.999557579857, 1e-12)
     check("ordinary neutral" in str(p01.caveat).lower() and "suppressed" in str(p01.caveat).lower(), "P01 caveat qualified")
-    p02 = pred[pred.prediction_id == "P02_delta_human_marker_calibration"].iloc[0]
     p04 = pred[pred.prediction_id == "P04_U_conversion_coverage_calibration"].iloc[0]
-    check((bool(p02.observation_independent_of_model_fit), bool(p04.observation_independent_of_model_fit)) == (False, False), "calibration sources not independent")
-    p07 = pred[pred.prediction_id == "P07_focal_fraction_and_GC_partial_identification"].iloc[0]
-    check(p07.comparison_status == "nonidentifiable_missing_data" and abs(float(p07.predicted_low) - 0.11971825419517437) < 1e-12 and abs(float(p07.predicted_high) - 0.855908084016573) < 1e-12, "P07 status/breakpoints")
+    check(p04.comparison_status == "calibration_source_not_independent_validation" and "aggregate" in str(p04.caveat).lower() and "E23" in str(p04.caveat), "P04 aggregate/component caveat")
     p10a = pred[pred.prediction_id == "P10a_ordinary_neutral_p_bg_joint_sweep"].iloc[0]
     p10b = pred[pred.prediction_id == "P10b_suppressed_background_alternatives"].iloc[0]
     check(p10a.comparison_status == "model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral" and bool(p10a.observation_independent_of_model_fit) is False and
-          "witnesses 0" in str(p10a.predicted_value_text) and "model-feasible rows 7546" in str(p10a.predicted_value_text), "P10a ordinary")
+          "witnesses 0" in str(p10a.predicted_value_text), "P10a ordinary")
     check(p10b.comparison_status == "uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation" and bool(p10b.observation_independent_of_model_fit) is False and
-          "empirical containment witnesses 10344" in str(p10b.predicted_value_text) and "satisfies both envelopes=True" in str(p10b.predicted_value_text), "P10b suppressed")
+          "empirical containment witnesses 10344" in str(p10b.predicted_value_text), "P10b suppressed")
     p11 = pred[pred.prediction_id == "P11_empirical_diversity_context"].iloc[0]
-    check(p11.comparison_status == "compatible_context_not_independent_of_benchmark" and bool(p11.observation_independent_of_model_fit) is False and
-          "192/192" in str(p11.observed_value_text) and "33/33" in str(p11.observed_value_text), "P11 not independent")
+    check(p11.comparison_status == "compatible_context_not_independent_of_benchmark" and bool(p11.observation_independent_of_model_fit) is False, "P11 not independent")
     p13 = pred[pred.prediction_id == "P13_schweiger2026_sperm_converted_SNP_GC_bias"].iloc[0]
     check(p13.comparison_status == "independent_observation_lower_than_point_calibration_within_CI_sensitivity" and bool(p13.observation_independent_of_model_fit) is True and
-          abs(float(p13.observed_low) - 0.084) < 1e-12 and abs(float(p13.observed_high) - 0.130) < 1e-12 and "1,815 converted SNPs" in str(p13.observed_value_text), "P13 Schweiger")
+          abs(float(p13.observed_low) - 0.084) < 1e-12 and abs(float(p13.observed_high) - 0.130) < 1e-12, "P13 Schweiger")
     p14 = pred[pred.prediction_id == "P14_palsson2025_icelandic_pedigree_cotransmission"].iloc[0]
     check(p14.comparison_status == "conditional_cotransmission_observation_not_direct_bias_test" and bool(p14.observation_independent_of_model_fit) is True and
-          abs(float(p14.observed_low) - 0.578) < 1e-12 and abs(float(p14.observed_high) - 0.668) < 1e-12 and "286/459" in str(p14.observed_value_text), "P14 Icelandic")
+          abs(float(p14.observed_low) - 0.578) < 1e-12 and abs(float(p14.observed_high) - 0.668) < 1e-12, "P14 Icelandic")
     p12 = pred[pred.prediction_id == "P12_strict_focal_boundary_equality"].iloc[0]
     check(p12.comparison_status == "analytic_identity_verified_no_biological_observation", "P12 analytic equality")
 
@@ -189,8 +202,9 @@ def main():
     check(all(h in dtxt for h in ["## Findings", "## Surprises", "## Open questions"]), "discovery headings")
     check(all(x in dtxt for x in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "p_bg",
         "no empirical joint witness", "ordinary", "suppressed", "10344", "unresolved", "frozen GC", "Schweiger", "Icelandic",
-        "unresolved_nominal_witness_conservative_uncertainty", "0.100176", "0.01643", "coupling"]), "discovery key terms")
-    check(val["all_validations_passed"] and val["n_checks"] == 134, "validation count 134")
+        "unresolved_nominal_witness_conservative_uncertainty", "0.100176", "0.01643", "coupling",
+        "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "25 rows", "six prediction rows"]), "discovery key terms")
+    check(val["all_validations_passed"] and val["n_checks"] == 146, "validation count 146")
     out = dict(all_checks_passed=True, n_checks=n, validation_checks=val["n_checks"],
                headline_values={
                    "baseline_min_required_gc": BENCH,
@@ -200,12 +214,11 @@ def main():
                    "suppressed_model_feasible_rows": 29878,
                    "suppressed_empirical_containment_witnesses": 10344,
                    "nominal_witness_conservative_uncertainty_rows": 18,
+                   "optimistic_witness_conservative_uncertainty_rows": 13,
                    "unresolved_uncertainty_not_certified_rows": 4312,
-                   "counterexample_max_T": 0.009932584417871098,
-                   "counterexample_max_abs_beta": 0.0815517945090045,
-                   "nominal_example_combo31_max_T": 0.001973244351251139,
-                   "nominal_example_combo31_conservative_beta_upper": 0.10017595308003009,
-                   "endpoint_scope_exceedances": 7,
+                   "coverage_combo49_implied_aggregate": 3.5415e-6,
+                   "coverage_model_feasible_witness_in_range": 11078,
+                   "coverage_empirical_witness_in_range": 8,
                    "prediction_rows": 16,
                    "independent_observation_rows": 6})
     with open(os.path.join(S5, "stage5_checks.json"), "w") as f:

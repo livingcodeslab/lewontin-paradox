@@ -19,12 +19,12 @@
       "baseline": 7.87e-06,
       "empirical_low": 7e-06,
       "empirical_high": 8.75e-06,
-      "empirical_range_kind": "human marker-level conversion coverage endpoints",
+      "empirical_range_kind": "human marker-level aggregate conversion coverage; component U unidentified without f_copy mapping",
       "hypothetical_low": null,
       "hypothetical_high": null,
-      "evidence_status": "empirical human proxy; marker-level not tract-resolved",
-      "evidence_ids": "E04",
-      "used_in_stage5": "parameter grid range check"
+      "evidence_status": "empirical aggregate marker coverage; not direct component calibration (E23 unidentified)",
+      "evidence_ids": "E04;E23",
+      "used_in_stage5": "mixture-denominator mapping test; not treated as direct copying-component constraint"
     },
     {
       "parameter": "mu",

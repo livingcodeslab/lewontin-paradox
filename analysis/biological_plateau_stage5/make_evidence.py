@@ -28,6 +28,7 @@ def main():
         f"{S5REL}/stage5_joint_feasibility.tsv",
         f"{S5REL}/stage5_joint_summary.json",
         f"{S5REL}/stage5_nominal_witnesses.tsv",
+        f"{S5REL}/stage5_optimistic_witnesses.tsv",
         f"{S5REL}/stage5_parameter_region_summary.tsv",
         f"{S5REL}/stage5_focal_boundary_tests.tsv",
         f"{S5REL}/stage5_focal_boundary_tests.json",
@@ -60,10 +61,13 @@ def main():
     for phrase in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "p_bg=0", "no empirical joint witness",
                    "model-relative", "ordinary", "suppressed", "uncalibrated", "unresolved", "frozen-GC",
                    "conditional", "not a biological validation", "0.01643", "|beta| <= 0.1", "conditional-slice",
-                   "Schweiger", "Icelandic", "unresolved_nominal_witness_conservative_uncertainty", "nominal"]:
+                   "Schweiger", "Icelandic", "unresolved_nominal_witness_conservative_uncertainty", "nominal",
+                   "unresolved_optimistic_uncertainty_conservative_exclusion", "optimistic", "aggregate coverage",
+                   "3.5415e-6", "E23", "U_aggregate"]:
         assert phrase in report, phrase
     for phrase in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "0.01643",
-                   "conditional-slice", "Schweiger", "Icelandic", "nominal"]:
+                   "conditional-slice", "Schweiger", "Icelandic", "nominal",
+                   "unresolved_optimistic_uncertainty_conservative_exclusion", "aggregate coverage", "3.5415e-6"]:
         assert phrase in readme, phrase
 
     reg = pd.read_csv(os.path.join(S5, "stage5_evidence_register.tsv"), sep="\t")
@@ -119,7 +123,7 @@ def main():
                     "evidence_classes": regj["summary"]["parameter_measurements_present"]}},
             "D2_joint_feasibility_focal_endpoint": {
                 "files": [f"{S5REL}/stage5_joint_feasibility.tsv", f"{S5REL}/stage5_joint_summary.json",
-                          f"{S5REL}/stage5_nominal_witnesses.tsv",
+                          f"{S5REL}/stage5_nominal_witnesses.tsv", f"{S5REL}/stage5_optimistic_witnesses.tsv",
                           f"{S5REL}/stage5_parameter_region_summary.tsv", f"{S5REL}/stage5_focal_boundary_tests.tsv",
                           f"{S5REL}/stage5_focal_boundary_tests.json", f"{S5REL}/stage5_baseline_endpoint_check.tsv",
                           f"{S5REL}/stage5_baseline_endpoint_check.json"],
@@ -142,6 +146,8 @@ def main():
                     "counterexample_fixed_f": js["counterexample_fixed_f"],
                     "unresolved_example_combo60_sw_g0.05_half": js["unresolved_example_combo60_sw_g0.05_half"],
                     "nominal_witness_conservative_uncertainty": js["nominal_witness_conservative_uncertainty"],
+                    "optimistic_uncertainty_analysis": js["optimistic_uncertainty_analysis"],
+                    "coverage_calibration_mapping": js["coverage_calibration_mapping"],
                     "uncertainty_classification_statement": js["uncertainty_classification_statement"],
                     "plateau_criterion": js["plateau_criterion"],
                     "coupling_transfer_assumption": js["coupling_transfer_assumption"],

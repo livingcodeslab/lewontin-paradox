@@ -1,7 +1,7 @@
 {
   "all_validations_passed": true,
-  "n_checks": 134,
-  "evidence_rows": 24,
+  "n_checks": 146,
+  "evidence_rows": 25,
   "empirical_constraint_rows": 7,
   "hypothetical_sensitivity_rows": 3,
   "joint_rows": 53504,
@@ -13,5 +13,7 @@
   "suppressed_empirical_containment_witnesses": 10344,
   "focal_strict_boundary_equality": true,
   "prediction_rows": 16,
-  "independent_observation_rows": 6
+  "independent_observation_rows": 6,
+  "optimistic_witness_rows": 13,
+  "model_feasible_witness_aggregate_coverage_in_range_n": 11078
 }
