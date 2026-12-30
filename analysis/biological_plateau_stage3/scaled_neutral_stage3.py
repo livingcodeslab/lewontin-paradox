@@ -114,7 +114,6 @@ def main():
             n_positive_changed=int(((comp.s_max_scale1 > 0) != (comp.scaled_neutral_s_max_pbg0 > 0)).sum()),
             max_abs_delta=float(comp.delta_vs_stage2.abs().max()),
             median_abs_delta=float(comp.delta_vs_stage2.abs().median())),
-        elapsed_s=round(time.time()-t0, 2),
     )
     json.dump(summary, open(os.path.join(S3, "stage3_scaled_neutral_summary.json"), "w"), indent=2, default=lambda x: None)
     print(json.dumps(summary, indent=2), flush=True)

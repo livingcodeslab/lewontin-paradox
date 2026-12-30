@@ -207,7 +207,7 @@ def main():
     for r in ddf.itertuples(index=False):
         cf = os.path.join(WORK, "core_" + r.direction + ".tsv")
         meta = write_core_windows(r.direction, cf)
-        rdict = r._asdict(); rdict["core_windows_path"] = cf
+        rdict = r._asdict(); rdict["core_windows_path"] = os.path.basename(cf)
         if meta:
             rdict.update(meta)
         else:

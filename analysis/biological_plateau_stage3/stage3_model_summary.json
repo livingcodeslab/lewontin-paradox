@@ -44,6 +44,5 @@
   "coupling_scale0_gc_min_difference_sym": 7.97449522804694e-06,
   "coupling_scale0_gc_min_difference_asym": 2.394374681069511e-05,
   "empirical_census_gc_min_difference_sym": 0.0009573724217559754,
-  "empirical_census_gc_min_difference_asym": 0.0028362271195746525,
-  "elapsed_s": 16.18
+  "empirical_census_gc_min_difference_asym": 0.0028362271195746525
 }

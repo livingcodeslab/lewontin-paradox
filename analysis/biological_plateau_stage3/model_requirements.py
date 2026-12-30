@@ -421,7 +421,6 @@ def main():
         coupling_scale0_gc_min_difference_asym=float((rdf.asym_gc_min - rdf.asym_gc_min_scale0).abs().max()) if rdf.asym_gc_min.notna().any() else None,
         empirical_census_gc_min_difference_sym=float((rdf.sym_gc_min - rdf.sym_gc_min_empcensus).abs().max()) if rdf.sym_gc_min.notna().any() else None,
         empirical_census_gc_min_difference_asym=float((rdf.asym_gc_min - rdf.asym_gc_min_empcensus).abs().max()) if rdf.asym_gc_min.notna().any() else None,
-        elapsed_s=round(time.time()-t0, 2),
     )
     json.dump(summary, open(os.path.join(S3, "stage3_model_summary.json"), "w"), indent=2, default=lambda x: None)
     print(json.dumps(summary, indent=2)[:3000], flush=True)
