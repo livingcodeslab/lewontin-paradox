@@ -21,7 +21,7 @@
 
 ## Open questions
 
-- What biological mechanism can suppress noncopying background diversity by the required factor (at least ~51x under the scaled-neutral retaining-elasticity model, or about 2.6–1200x versus neutral low-census diversity for constant backgrounds) without a pre-specified change in census slope?
+- What biological mechanism can suppress noncopying background diversity by the required factor (at least ~51x under the scaled-neutral retaining-elasticity model, or about 2.6–1200x versus neutral low-census diversity for constant backgrounds) without a pre-specified change in census slope?  This empirical calibration is a **successor research objective**, not a Stage 2 completion requirement; it should be pursued alongside joint four-base tract-copying models.
 - Can a matched-denominator empirical assay measure focal GC composition and focal diversity on the same aligned-core site set, and what denominator conversion is needed if only genome-wide GC is available?
 - Which parameter regions survive when the conditional-slice coupling-envelope transfer is replaced by full finite-population calculations?
 - How should sparse missing-root cases (g=.05/.178 with static^(-1) ceiling already above cap) be represented in empirical model comparison rather than conditionally excluded?

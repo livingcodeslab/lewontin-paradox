@@ -63,3 +63,21 @@ notes: conservative beta margin, clean evidence to be regenerated after
 commit, interpolation-beta margin, and error floor being a conservative
 envelope rather than a per-row certificate. Raw response:
 `adversarial_review_round4_raw.md`.
+
+
+## Round 5
+
+Reviewed commit `1da66e8` on 2026-12-30T06:27:13Z–06:28:28Z.
+**Verdict: APPROVE** with no blocking defects. Independently verified:
+constant-background diversity forces `beta_bg=0` with the linearized LP and the
+combo77 zero-slope minima (`0.0146652186841` paired, `0.0146706300088`
+conservative), the 95 corrected rows including 92 previously zero, 601/608
+joint feasibility and the 608/608 uniform example; the continuous scaled-neutral
+LP with conservative envelope consistency, combo55 maximum
+`s=0.018003957334` at `f=0.405093207338`, dense feasibility `<8.3e-10`, and
+the 380/122/0 counts with explanation of the prior 506/154 grid result; and
+the corrected raw-`target_cols` provenance labels and two-shift
+correction-sign wording. Non-blocking notes were the provenance legacy 80 vs
+summary 82 outside-count discrepancy (disambiguated in the provenance), the
+read-only reviewer's inability to run git scope checks, and a harmless no-op
+loop. Raw response: `adversarial_review_round5_raw.md`.

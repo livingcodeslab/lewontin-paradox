@@ -132,3 +132,11 @@ S2_WORKERS=96 analysis/biological_plateau_stage2/reproduce_all.sh
 The full run is deterministic and takes several minutes on 96 workers.
 PDFs are Cairo-generated and not bitwise reproducible; PNGs, TSVs/JSONs and
 scripts are hash-tracked in clean-checkout evidence.
+
+## Successor objective
+
+Stage 2 is deliberately closed as a model-relative result: the conditional
+need for a background-suppressing mechanism is established without requiring
+an empirically calibrated explanation of that mechanism.  Empirical
+calibration of background suppression is a successor research objective,
+alongside joint four-base tract-copying models.

@@ -393,11 +393,12 @@
         "canis_lupus"
       ],
       "figure_data_matched": 82,
-      "benchmark_pi_core_outside_directional_pi_snv_range": 80,
       "aegotheles_core_aligned": [
         991624786,
         991990865
-      ]
+      ],
+      "benchmark_pi_core_outside_directional_pi_snv_range_legacy_mapping": 80,
+      "benchmark_pi_core_outside_directional_pi_snv_range_note": "Legacy 80 used a prior 89-species mapping; the current exact-pair figure-data mapping used in stage2_empirical_denominator_summary.json gives 82/82 outside the directional pi_snv range."
     }
   }
 }

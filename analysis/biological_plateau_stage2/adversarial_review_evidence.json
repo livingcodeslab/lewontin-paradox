@@ -91,12 +91,33 @@
         "interpolation beta margins thin",
         "1e-6 floor conservative envelope not per-row certificate"
       ]
+    },
+    {
+      "round": 5,
+      "timestamp_start_utc": "2026-12-30T06:27:13Z",
+      "timestamp_end_utc": "2026-12-30T06:28:28Z",
+      "prompt_sha256": "ed5445eb7a55ab51e66ab1ae06750ca5bafb53a567e808ed1fe1023dc864de20",
+      "output_file": "analysis/biological_plateau_stage2/adversarial_review_round5_raw.md",
+      "output_sha256": "2d96cf430be4bc4bdae049edce81871c713e0b92b5646a83d9ef12cfb28bdb0c",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "constant background diversity enforces beta_bg=0; combo77 zero-slope minima .0146652186841 paired/.0146706300088 conservative; 95 corrected rows incl 92 zeros; 601/608 joint feasibility; uniform example all 608",
+        "continuous scaled-neutral LP verified against conservative evaluation; combo55 s=.018003957334 at f=.405093207338; 380/122/0 updated counts and prior 506/154 inconsistency explained",
+        "frozen empirical raw-target labels corrected; baseline correction-sign prose corrected for two sw_g0.05 shifts; 98 validation checks and docs consistent"
+      ],
+      "non_blocking_notes": [
+        "provenance core_denominator_audit had legacy 80 vs summary 82 outside count; disambiguated in provenance",
+        "read-only reviewer could not run git diff scope check; git scope independently confirmed",
+        "dead no-op endpoint loop in case_mixture remains (harmless)"
+      ]
     }
   ],
   "post_review_fixes": [
     "Corrected denominator audit baseline_pstar metadata to baseline model pstar; added 78th validation and checks assertion",
     "Regenerated clean-checkout evidence after final commit to include all new empirical and mixture artifacts",
     "Updated counts/prose to 78 validation checks",
-    "Round 4 audit rework: core-masked empirical denominators, Nseg=16384 high-census solver with 1e-6 floor, uniform nondegenerate mixture example, corrected docs/checks"
+    "Round 4 audit rework: core-masked empirical denominators, Nseg=16384 high-census solver with 1e-6 floor, uniform nondegenerate mixture example, corrected docs/checks",
+    "Round 5 audit rework: constant background beta_bg=0 zero-slope minimum (95 corrected rows), continuous scaled-neutral LP (combo55 .018003957334; 380/122/0), empirical raw-target label correction, baseline correction-sign prose correction, successor objective recorded"
   ]
 }

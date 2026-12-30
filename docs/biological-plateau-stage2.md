@@ -371,7 +371,15 @@ The Lean file `lean/src/LewontinParadox/BiologicalPlateauStage2.lean`
 formalizes exact fixed-site composition/diversity/slope algebra and the
 incompatibility theorem for matched-denominator constant-component weights;
 it does not formalize the finite-population envelopes, coherent coupling
-propagation, empirical denominator audit or numerical feasibility maps.  The
+propagation, empirical denominator audit or numerical feasibility maps.
+
+**Successor research objective.** Stage 2 is closed as a model-relative
+result: it establishes the matched-denominator incompatibility and the
+conditional requirement for an additional background-suppressing mechanism,
+but it does **not** require an empirically calibrated explanation of the
+background component as a completion condition.  Empirical calibration of
+that mechanism is a successor research objective, to be pursued alongside
+joint four-base tract-copying models rather than single-base approximations.  The
 cached Mathlib build succeeds (2,129 jobs); the fresh non-cached attempt
 timed out at 60 s while cloning dependencies and is honestly recorded in
 `lean_build_evidence.json`.
