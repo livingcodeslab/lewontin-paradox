@@ -19,6 +19,8 @@ import model_requirements as mr
 BENCH = 0.9853552148008142
 BENCH_STAGE3_EMP = 0.9840995559337952
 TARGET = 0.01643
+COVERAGE_AGG_LO = 7.0e-6
+COVERAGE_AGG_HI = 8.75e-6
 
 
 def safe(obj):
@@ -80,15 +82,17 @@ def nominal_f_bounds(Tcopy, Bcopy, Tb, Bb, pb, supp, pc_min, pc_max, emp_lo, emp
     return True, fw, float(Tagg.max()), float(np.max(np.abs(Bagg))), raw_lo, raw_hi
 
 
-def optimistic_f_bounds(Tcopy, Bcopy, Tb, Bb, pb, supp, dT, pc_min, pc_max, emp_lo, emp_hi,
-                        slope_margin_factor=2.0):
-    """Optimistic uncertainty-aware feasibility relaxation.
+def permissive_boundary_f_bounds(Tcopy, Bcopy, Tb, Bb, pb, supp, dT, pc_min, pc_max, emp_lo, emp_hi,
+                                 slope_margin_factor=2.0):
+    """Legacy permissive boundary-stress test (diagnostic only).
 
-    Grants the full permitted constant copying-component perturbation dT
-    (within +/-3e-6) and an optimistic beta-slope margin of
-    slope_margin_factor * 1e-6/(T ln10) (factor 2 is a deliberately generous
-    stress relaxation so that failure of conservative certification is not
-    converted to exclusion when permitted uncertainty may admit a solution).
+    This was the prior optimistic calculation.  It applies a constant copying-T
+    shift dT within +/-3e-6 and adds a positive beta-slope relaxation
+    slope_margin_factor*1e-6/ln10 to the numerator, which can allow a small
+    violation of the beta cap.  It is retained solely to preserve prior
+    unresolved-boundary flags; it is NOT used as a full-envelope witness and
+    never supports an exclusion.  Full documented Stage 2 envelope witnesses
+    use full_envelope_optimistic_f_bounds.
     """
     a = float(slope_margin_factor) * 1.0e-6 / math.log(10.0)
     Tbg = supp * Tb
@@ -109,13 +113,114 @@ def optimistic_f_bounds(Tcopy, Bcopy, Tb, Bb, pb, supp, dT, pc_min, pc_max, emp_
     raw_lo = float(np.max(lb)); raw_hi = float(np.min(ub))
     feas = bool((not bad) and raw_lo <= raw_hi + mr.TOL and raw_hi >= -mr.TOL and raw_lo <= 1.0 + mr.TOL)
     if not feas:
-        return False, None, None, None, None, None
+        return dict(feasible=False)
     fw = float(min(max(0.5 * (raw_lo + raw_hi), 0.0), 1.0))
     Tagg = fw * Tcopy_pert + (1.0 - fw) * Tbg
     Nagg = fw * Tcopy * Bcopy + (1.0 - fw) * Tbg * Bb
     Bagg = Nagg / Tagg
-    return True, fw, float(Tagg.max()), float(np.max(np.abs(Bagg))), float(fw * pc_min + (1.0 - fw) * pb), float(fw * pc_max + (1.0 - fw) * pb)
+    return dict(feasible=True, f=float(fw), max_T=float(Tagg.max()),
+                max_abs_beta=float(np.max(np.abs(Bagg))),
+                p_agg_min=float(fw * pc_min + (1.0 - fw) * pb),
+                p_agg_max=float(fw * pc_max + (1.0 - fw) * pb),
+                delta_T_copy=float(dT), raw_lo=raw_lo, raw_hi=raw_hi,
+                exceeds_beta_cap_under_stored_witness=bool(float(np.max(np.abs(Bagg))) > mr.BETA_CAP + 1e-12))
 
+
+def full_envelope_optimistic_f_bounds(a, Tb, Bb, pb, supp, pc_min, pc_max, emp_lo, emp_hi):
+    """Full documented Stage 2 envelope optimistic existence test for a common f.
+
+    At each census point allow any copying T in [Tlo,Thi] and any copying beta
+    in [Blo,Bhi] from mr.dense_case (these conservative bounds include Stage 2
+    non-coupling T_err_base/beta_err_base and coupling T/slope allowances), plus
+    empirical GC containment.  Let u=f*T_copy and S=(1-f)*supp*Tb.  For each x,
+    T constraint is u <= TARGET-S and beta constraints are linear in u,b:
+      u*b + S*Bb <= CAP*(u+S),  u*b + S*Bb >= -CAP*(u+S).
+    For fixed f this gives lower/upper bounds on u of the form f*Tlo, f*Thi,
+    S*K_low(x), TARGET-S, S*K_up(x).  Pairwise inequalities are linear in f;
+    they are intersected exactly with mr.apply_le over all census points.
+    This is deliberately generous: failure here is a strong exclusion witness.
+    """
+    Tlo = a["Tlo"]; Thi = a["Thi"]; Blo = a["Blo"]; Bhi = a["Bhi"]
+    bgt = float(supp) * Tb
+    K_low = np.full_like(bgt, -np.inf)
+    K_up = np.full_like(bgt, np.inf)
+    c1 = Bhi + mr.BETA_CAP
+    r1 = -(mr.BETA_CAP + Bb)
+    m = c1 > mr.TOL
+    if np.any(m): K_low[m] = np.maximum(K_low[m], r1[m] / c1[m])
+    m = c1 < -mr.TOL
+    if np.any(m): K_up[m] = np.minimum(K_up[m], r1[m] / c1[m])
+    c2 = Blo - mr.BETA_CAP
+    r2 = mr.BETA_CAP - Bb
+    m = c2 > mr.TOL
+    if np.any(m): K_up[m] = np.minimum(K_up[m], r2[m] / c2[m])
+    m = c2 < -mr.TOL
+    if np.any(m): K_low[m] = np.maximum(K_low[m], r2[m] / c2[m])
+    lb = 0.0; ub = 1.0; bad = False
+    def add_le_arrays(A, C):
+        nonlocal lb, ub, bad
+        A = np.asarray(A, float); C = np.asarray(C, float)
+        if A.size == 0: return
+        d = A - C
+        with np.errstate(divide="ignore", invalid="ignore"):
+            ratio = -C / d
+        pos = d > mr.TOL; neg = d < -mr.TOL; zer = ~(pos | neg)
+        if np.any(pos): ub = min(ub, float(np.min(ratio[pos])))
+        if np.any(neg): lb = max(lb, float(np.max(ratio[neg])))
+        bad = bad or bool(np.any(zer & (C > mr.TOL)))
+    # f*Tlo <= TARGET-S
+    add_le_arrays(Tlo - TARGET, bgt - TARGET)
+    # f*Tlo <= S*K_up where K_up finite
+    fin_up = np.isfinite(K_up)
+    if np.any(fin_up):
+        add_le_arrays(Tlo[fin_up], -bgt[fin_up] * K_up[fin_up])
+    # S*K_low <= f*Thi and S*(K_low+1) <= TARGET where K_low finite
+    fin_lo = np.isfinite(K_low)
+    if np.any(fin_lo):
+        add_le_arrays(-Thi[fin_lo], bgt[fin_lo] * K_low[fin_lo])
+        add_le_arrays(-TARGET, bgt[fin_lo] * (K_low[fin_lo] + 1.0) - TARGET)
+    # S*K_low <= S*K_up (forces f=1 if violated at finite both)
+    m = fin_lo & fin_up
+    if np.any(m):
+        add_le_arrays(np.zeros(np.sum(m)), bgt[m] * (K_low[m] - K_up[m]))
+    # Degenerate zero-coefficient beta-bound cases, if any.
+    z = np.abs(c1) <= mr.TOL
+    if np.any(z): add_le_arrays(np.zeros(np.sum(z)), -bgt[z] * (mr.BETA_CAP + Bb[z]))
+    z = np.abs(c2) <= mr.TOL
+    if np.any(z): add_le_arrays(np.zeros(np.sum(z)), -bgt[z] * (mr.BETA_CAP - Bb[z]))
+    # Empirical GC containment.
+    add_le_arrays(pc_max - emp_hi, pb - emp_hi)
+    add_le_arrays(emp_lo - pc_min, emp_lo - pb)
+    raw_lo = float(lb); raw_hi = float(ub)
+    feas = bool((not bad) and raw_lo <= raw_hi + mr.TOL and raw_hi >= -mr.TOL and raw_lo <= 1.0 + mr.TOL)
+    if not feas:
+        return dict(feasible=False, raw_lo=raw_lo, raw_hi=raw_hi)
+    fw = float(min(max(0.5 * (raw_lo + raw_hi), 0.0), 1.0))
+    S = (1.0 - fw) * bgt
+    u = np.minimum(fw * Thi, TARGET - S)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        b_req_lo = np.maximum(Blo, -mr.BETA_CAP - S * (mr.BETA_CAP + Bb) / u)
+        b_req_hi = np.minimum(Bhi,  mr.BETA_CAP + S * (mr.BETA_CAP - Bb) / u)
+    target_b = np.where(u > 0, -S * Bb / np.where(u > 0, u, 1.0), 0.0)
+    b = np.clip(target_b, b_req_lo, b_req_hi)
+    T_c_w = np.where(fw > 0, u / fw, Tlo)
+    Tagg = u + S
+    Bagg = (u * b + S * Bb) / Tagg
+    pmin = fw * pc_min + (1.0 - fw) * pb
+    pmax = fw * pc_max + (1.0 - fw) * pb
+    max_T = float(np.max(Tagg)); max_B = float(np.max(np.abs(Bagg)))
+    ok = bool(max_T <= TARGET + 1e-12 and max_B <= mr.BETA_CAP + 1e-12 and
+              pmin >= emp_lo - mr.TOL and pmax <= emp_hi + mr.TOL and
+              not bad and np.all(np.isfinite(b_req_lo)) and np.all(np.isfinite(b_req_hi)) and
+              np.all(b_req_lo <= b_req_hi + 1e-11) and
+              float(np.min(T_c_w)) >= float(np.min(Tlo)) - 1e-12 and
+              float(np.max(T_c_w)) <= float(np.max(Thi)) + 1e-12 and
+              float(np.min(b)) >= float(np.min(Blo)) - 1e-12 and
+              float(np.max(b)) <= float(np.max(Bhi)) + 1e-12)
+    return dict(feasible=ok, raw_lo=raw_lo, raw_hi=raw_hi, f=float(fw),
+                max_T=max_T, max_abs_beta=max_B, p_agg_min=float(pmin), p_agg_max=float(pmax),
+                Tc_min=float(np.min(T_c_w)), Tc_max=float(np.max(T_c_w)),
+                beta_min=float(np.min(b)), beta_max=float(np.max(b)))
 
 def main():
     t0 = time.time()
@@ -234,15 +339,53 @@ def main():
                                 pc_min, pc_max, pb, flo, fhi, emp_lo, emp_hi)
                         else:
                             gap = None; cont_ok = False; cont_f = None; cont_lo = None; cont_hi = None
-                        opt_feas = False; opt_f = opt_T = opt_B = opt_pmin = opt_pmax = opt_dT = None
+                        opt_full_feas = False; opt_perm_feas = False
+                        opt_mode = None; opt_f = opt_T = opt_B = opt_pmin = opt_pmax = None
+                        opt_lo = opt_hi = opt_Tcmin = opt_Tcmax = opt_bmin = opt_bmax = opt_dT = None
+                        opt_perm_meta = None
                         if (not cont_ok) and (not nom_feas):
+                            ores = full_envelope_optimistic_f_bounds(
+                                a, Tb, Bb, pb, supp_scale, pc_min, pc_max, emp_lo, emp_hi)
+                            if ores.get("feasible"):
+                                opt_full_feas = True; opt_mode = "full_envelope_box_Tlo_Thi_Blo_Bhi_pointwise"
+                                opt_f = ores["f"]; opt_T = ores["max_T"]; opt_B = ores["max_abs_beta"]
+                                opt_pmin = ores["p_agg_min"]; opt_pmax = ores["p_agg_max"]
+                                opt_lo = ores["raw_lo"]; opt_hi = ores["raw_hi"]
+                                opt_Tcmin = ores["Tc_min"]; opt_Tcmax = ores["Tc_max"]
+                                opt_bmin = ores["beta_min"]; opt_bmax = ores["beta_max"]
                             for dT_try in (3.0e-6, -3.0e-6, 0.0):
-                                ok, fw_o, Tm_o, Bm_o, pmin_o, pmax_o = optimistic_f_bounds(
-                                    Tcopy, Bcopy, Tb, Bb, pb, supp_scale, dT_try, pc_min, pc_max, emp_lo, emp_hi)
-                                if ok:
-                                    opt_feas = True; opt_f = fw_o; opt_T = Tm_o; opt_B = Bm_o
-                                    opt_pmin = pmin_o; opt_pmax = pmax_o; opt_dT = dT_try
+                                pres = permissive_boundary_f_bounds(
+                                    Tcopy, Bcopy, Tb, Bb, pb, supp_scale, dT_try,
+                                    pc_min, pc_max, emp_lo, emp_hi)
+                                if pres.get("feasible"):
+                                    opt_perm_feas = True; opt_perm_meta = pres
+                                    if not opt_full_feas:
+                                        opt_mode = "permissive_boundary_only_no_full_envelope_witness"
+                                        opt_f = pres["f"]; opt_T = pres["max_T"]; opt_B = pres["max_abs_beta"]
+                                        opt_pmin = pres["p_agg_min"]; opt_pmax = pres["p_agg_max"]
+                                        opt_dT = pres["delta_T_copy"]
                                     break
+                        opt_feas = bool(opt_full_feas or opt_perm_feas)
+                        # Coverage calibration common-fraction analysis (not at the minimum-GC model fw)
+                        cov_f_lo = COVERAGE_AGG_LO / U
+                        cov_f_hi = min(1.0, COVERAGE_AGG_HI / U)
+                        coverage_at_model_fw = (float(fw * U) if fw is not None else None)
+                        model_fw_in_range = bool(fw is not None and COVERAGE_AGG_LO <= fw * U <= COVERAGE_AGG_HI)
+                        coverage_at_emp_f = (float(cont_f * U) if cont_ok and cont_f is not None else None)
+                        emp_mid_in_range = bool(cont_ok and cont_f is not None and
+                                                COVERAGE_AGG_LO <= cont_f * U <= COVERAGE_AGG_HI)
+                        if cont_ok and cont_lo is not None and cont_hi is not None:
+                            common_lo = max(float(cont_lo), cov_f_lo)
+                            common_hi = min(float(cont_hi), cov_f_hi)
+                            common_exists = bool(common_lo <= common_hi + mr.TOL)
+                            common_f = float(0.5 * (common_lo + common_hi)) if common_exists else None
+                            common_lo_o = float(common_lo); common_hi_o = float(common_hi)
+                        else:
+                            common_exists = False; common_f = common_lo_o = common_hi_o = None
+                        coverage_component_if_grid_U_is_aggregate_emp = (
+                            float(U / cont_f) if cont_ok and cont_f else None)
+                        coverage_component_if_grid_U_is_aggregate_common = (
+                            float(U / common_f) if common_exists and common_f else None)
                         if feas and cont_ok:
                             status = "feasible_joint_witness_and_empirical_overlap"
                             exclusion_basis = "none: conservative model-feasible f_copy witness and full empirical aggregate composition containment"
@@ -253,10 +396,15 @@ def main():
                                                f"conservative non-certification is NOT proof of infeasibility")
                         elif opt_feas:
                             status = "unresolved_optimistic_uncertainty_conservative_exclusion"
-                            exclusion_basis = (f"conservative/nominal checks failed, but OPTIMISTIC uncertainty relaxation admits a solution "
-                                               f"at f_copy={opt_f:.12g}, DeltaT_copy={opt_dT:.2e} "
-                                               f"(optimistic maxT={opt_T:.8g}, max|beta|={opt_B:.8g}, GC={opt_pmin:.8g}--{opt_pmax:.8g}); "
-                                               f"failure of conservative certification is not demonstrated incompatibility")
+                            if opt_full_feas:
+                                exclusion_basis = (f"conservative/nominal checks failed, but a FULL-ENVELOPE Stage 2 uncertainty witness exists "
+                                                   f"at f_copy={opt_f:.12g} (T_copy and beta_copy inside [Tlo,Thi]x[Blo,Bhi]; "
+                                                   f"maxT={opt_T:.8g}, max|beta|={opt_B:.8g}, GC={opt_pmin:.8g}--{opt_pmax:.8g}); "
+                                                   f"not demonstrated incompatibility")
+                            else:
+                                exclusion_basis = (f"conservative/nominal checks failed; prior permissive constant-shift boundary flag retained as "
+                                                   f"unresolved conservative non-certification (f_copy={opt_f:.12g}, DeltaT={opt_dT:.2e}, "
+                                                   f"maxT={opt_T:.8g}, max|beta|={opt_B:.8g}); NOT a full-envelope witness and NOT an exclusion")
                         elif not feas:
                             if primary_status == "excluded":
                                 status = "excluded_model_requirements"
@@ -309,17 +457,32 @@ def main():
                             nominal_max_T=nom_T, nominal_max_abs_beta=nom_B,
                             nominal_witness_f_lo_raw=nom_lo, nominal_witness_f_hi_raw=nom_hi,
                             nominal_p_agg_min=nom_pmin, nominal_p_agg_max=nom_pmax,
-                            optimistic_joint_feasible=opt_feas, optimistic_witness_f=opt_f,
-                            optimistic_delta_T_copy=opt_dT, optimistic_max_T=opt_T,
-                            optimistic_max_abs_beta=opt_B, optimistic_p_agg_min=opt_pmin,
-                            optimistic_p_agg_max=opt_pmax,
+                            optimistic_joint_feasible=opt_feas,
+                            optimistic_full_envelope_feasible=opt_full_feas,
+                            optimistic_permissive_boundary_feasible=opt_perm_feas,
+                            optimistic_witness_mode=opt_mode, optimistic_witness_f=opt_f,
+                            optimistic_witness_f_raw_lower=opt_lo, optimistic_witness_f_raw_upper=opt_hi,
+                            optimistic_delta_T_copy=opt_dT,
+                            optimistic_max_T=opt_T, optimistic_max_abs_beta=opt_B,
+                            optimistic_p_agg_min=opt_pmin, optimistic_p_agg_max=opt_pmax,
+                            optimistic_T_copy_witness_min=opt_Tcmin, optimistic_T_copy_witness_max=opt_Tcmax,
+                            optimistic_beta_copy_witness_min=opt_bmin, optimistic_beta_copy_witness_max=opt_bmax,
                             coverage_U_component_grid=float(U),
-                            coverage_aggregate_if_U_component=(float(fw * U) if fw is not None else None),
-                            coverage_in_aggregate_evidence_range=(bool(7.0e-6 <= fw * U <= 8.75e-6) if fw is not None else None),
-                            coverage_component_if_grid_U_is_aggregate=(float(U / fw) if (fw is not None and fw > 0) else None),
-                            coverage_mapping_status=("no_model_witness" if fw is None else
-                                ("component_U_implies_aggregate_in_empirical_range" if 7.0e-6 <= fw * U <= 8.75e-6
-                                 else "component_U_implies_aggregate_outside_empirical_range")),
+                            coverage_f_min_required_if_U_component=cov_f_lo,
+                            coverage_f_max_allowed_if_U_component=cov_f_hi,
+                            coverage_aggregate_if_U_component_at_fw=coverage_at_model_fw,
+                            coverage_model_fw_in_aggregate_range=model_fw_in_range,
+                            coverage_aggregate_if_U_component_at_empirical_witness=coverage_at_emp_f,
+                            coverage_empirical_witness_midpoint_in_range=emp_mid_in_range,
+                            coverage_common_f_lower=common_lo_o,
+                            coverage_common_f_upper=common_hi_o,
+                            coverage_common_f_witness=common_f,
+                            coverage_common_f_exists=common_exists,
+                            coverage_component_if_grid_U_is_aggregate_at_empirical_witness=coverage_component_if_grid_U_is_aggregate_emp,
+                            coverage_component_if_grid_U_is_aggregate_at_common_f=coverage_component_if_grid_U_is_aggregate_common,
+                            coverage_mapping_status=("no_empirical_witness" if not cont_ok else
+                                ("common_f_coverage_and_constraints_exists" if common_exists else
+                                 "empirical_witness_exists_but_no_coverage_overlap")),
                             configuration_status=status, exclusion_basis=exclusion_basis,
                             claim_scope=(f"model-relative conditional on Stage 2/3 conservative envelopes, selected p_bg role, selected empirical envelope, and background suppression scale s={supp_scale:g}; suppressed backgrounds s<1 are uncalibrated alternatives with no independent empirical estimate; not a biological validation")))
     df = pd.DataFrame(rows)
@@ -559,42 +722,56 @@ def main():
         example_combo31=nom_example,
         statement=("Configurations with conservative-upper uncertainty exceeding a boundary but nominal central criteria plus empirical GC containment satisfied are explicitly classified unresolved_nominal_witness_conservative_uncertainty, not excluded. Failure of conservative certification is not proof of incompatibility."))
     combined["uncertainty_classification_statement"] = ("excluded_model_requirements is reserved for primary-status-excluded cases; unresolved_uncertainty_not_certified, unresolved_nominal_witness_conservative_uncertainty and unresolved_optimistic_uncertainty_conservative_exclusion are conservative non-certifications, not model-infeasibility proofs.")
-    # Oracle optimistic uncertainty test summary and fixed auditor counterexample combo22
+    # Full-envelope optimistic uncertainty analysis and auditor-style combo33 example
     optw = df[df.configuration_status == "unresolved_optimistic_uncertainty_conservative_exclusion"]
-    # Recompute combo22 fixed f=.117391 under DeltaT_copy=+3e-6 for traceability
-    d22 = stat[(stat.combo_idx == 22) & (stat.scenario == "sw_g0.05_full")].sort_values("log10Nc")
-    rp22 = grid.iloc[22]
-    a22 = mr.dense_case(d22, sm.GeneralModel(float(rp22.mu), float(rp22.U), float(rp22.delta)), 1.0)
-    Tb22, Bb22, Eb22 = mr.background_arrays(float(rp22.mu), 0.38631)
-    x22 = d22.log10Nc.to_numpy(float)
-    Tc22 = CubicSpline(x22 * math.log(10.0), d22["T"].to_numpy(float), bc_type="not-a-knot")(mr.XD * math.log(10.0))
-    Bc22 = CubicSpline(x22 * math.log(10.0), d22["beta"].to_numpy(float), bc_type="not-a-knot")(mr.XD * math.log(10.0))
-    f22 = 0.117391; s22 = 0.001; A22 = 3.0e-6
-    T022 = f22 * (Tc22 + A22) + (1.0 - f22) * s22 * Tb22
-    N022 = f22 * Tc22 * Bc22 + (1.0 - f22) * s22 * Tb22 * Bb22
-    B022 = N022 / T022
-    p022 = f22 * a22["pd"] + (1.0 - f22) * 0.38631
+    d33 = stat[(stat.combo_idx == 33) & (stat.scenario == "permanent_g0.05")].sort_values("log10Nc")
+    rp33 = grid.iloc[33]
+    a33 = mr.dense_case(d33, sm.GeneralModel(float(rp33.mu), float(rp33.U), float(rp33.delta)), 1.0)
+    Tb33, Bb33, Eb33 = mr.background_arrays(float(rp33.mu), 0.5)
+    x33 = d33.log10Nc.to_numpy(float)
+    Tc33 = CubicSpline(x33 * math.log(10.0), d33["T"].to_numpy(float), bc_type="not-a-knot")(mr.XD * math.log(10.0))
+    Bc33 = CubicSpline(x33 * math.log(10.0), d33["beta"].to_numpy(float), bc_type="not-a-knot")(mr.XD * math.log(10.0))
+    f33_aud = 0.688461; dT33 = 2.0e-5; s33 = 0.01; pb33 = 0.5
+    Tagg33_aud = f33_aud * (Tc33 + dT33) + (1.0 - f33_aud) * s33 * Tb33
+    Nagg33_aud = f33_aud * Tc33 * Bc33 + (1.0 - f33_aud) * s33 * Tb33 * Bb33
+    Bagg33_aud = Nagg33_aud / Tagg33_aud
+    pagg33_aud = f33_aud * a33["pd"] + (1.0 - f33_aud) * pb33
+    optw33 = optw[(optw.combo_idx == 33) & (optw.p_bg_label == "p_bg_0.5_symmetric_neutral")].iloc[0]
     combined["optimistic_uncertainty_analysis"] = dict(
         n_rows_reclassified=int(len(optw)),
+        full_envelope_witness_n=int(optw.optimistic_full_envelope_feasible.fillna(False).astype(bool).sum()),
+        permissive_boundary_only_retained_n=int((optw.optimistic_permissive_boundary_feasible.fillna(False).astype(bool) & ~optw.optimistic_full_envelope_feasible.fillna(False).astype(bool)).sum()),
+        previously_limited_optimistic_n=int(optw.optimistic_permissive_boundary_feasible.fillna(False).astype(bool).sum()),
+        newly_supported_from_prior_exclusions_n=int((optw.optimistic_full_envelope_feasible.fillna(False).astype(bool) & ~optw.optimistic_permissive_boundary_feasible.fillna(False).astype(bool)).sum()),
         by_envelope={str(k): int(v) for k, v in optw.envelope.value_counts().to_dict().items()},
         by_suppression_scale={str(k): int(v) for k, v in optw.background_suppression_scale.value_counts().to_dict().items()},
         by_p_bg={str(k): int(v) for k, v in optw.p_bg_label.value_counts().to_dict().items()},
         table="stage5_optimistic_witnesses.tsv",
-        copy_T_perturbation_window=[-3.0e-6, 3.0e-6],
-        optimistic_slope_margin_factor=2.0,
-        optimistic_slope_margin_formula="2 * 1e-6/(T ln 10)",
-        example_combo22=dict(
-            combo_idx=22, scenario="sw_g0.05_full", p_bg=0.38631, background_suppression_scale=0.001,
-            f_copy=f22, delta_T_copy=A22, max_T=float(T022.max()), max_abs_beta=float(np.max(np.abs(B022))),
-            p_agg_min=float(p022.min()), p_agg_max=float(p022.max()),
-            satisfies_T_beta=bool(float(T022.max()) <= TARGET and float(np.max(np.abs(B022))) <= mr.BETA_CAP),
-            satisfies_representative_envelope=bool(float(p022.min()) >= rep[0] and float(p022.max()) <= rep[1]),
-            note="Constant copying-component perturbation +3e-6 satisfies nominal T/beta criteria and GC containment; conservative failure is NOT demonstrated incompatibility."),
-        statement="Excluded rows are reclassified unresolved if an explicit optimistic uncertainty relaxation (copying T perturbation within +/-3e-6 and 2x Stage7 slope margin) permits a witness; no excluded row has a nonempty optimistic interval under this test.")
-    # Coverage calibration mixture-denominator mapping
+        witness_definition="full documented Stage 2 envelope box: T_copy(x) in [Tlo(x),Thi(x)] and beta_copy(x) in [Blo(x),Bhi(x)] at each census point, including Stage 2 non-coupling T_err_base/beta_err_base and coupling T/slope allowances, plus empirical GC containment; five prior permissive-boundary rows are retained unresolved without a full-envelope witness and are marked false in optimistic_full_envelope_feasible",
+        auditor_style_example_combo33=dict(
+            combo_idx=33, scenario="permanent_g0.05", p_bg=0.5, background_suppression_scale=0.01, envelope="all_recovered",
+            f_copy=f33_aud, delta_T_copy=dT33,
+            max_T=float(Tagg33_aud.max()), max_abs_beta=float(np.max(np.abs(Bagg33_aud))),
+            p_agg_min=float(pagg33_aud.min()), p_agg_max=float(pagg33_aud.max()),
+            satisfies_T_beta=bool(float(Tagg33_aud.max()) <= TARGET and float(np.max(np.abs(Bagg33_aud))) <= mr.BETA_CAP),
+            satisfies_all_recovered_envelope=bool(float(pagg33_aud.min()) >= allr[0] and float(pagg33_aud.max()) <= allr[1]),
+            note="Auditor-style witness: constant +2e-5 copying-diversity perturbation within Stage 2 non-coupling allowance and central beta; satisfies T/beta and all-recovered GC containment."),
+        full_envelope_example_combo33=dict(
+            combo_idx=33, scenario="permanent_g0.05", p_bg=0.5, background_suppression_scale=0.01, envelope="all_recovered",
+            f_copy=float(optw33.optimistic_witness_f),
+            max_T=float(optw33.optimistic_max_T), max_abs_beta=float(optw33.optimistic_max_abs_beta),
+            p_agg_min=float(optw33.optimistic_p_agg_min), p_agg_max=float(optw33.optimistic_p_agg_max),
+            T_copy_witness_min=float(optw33.optimistic_T_copy_witness_min),
+            T_copy_witness_max=float(optw33.optimistic_T_copy_witness_max),
+            beta_copy_witness_min=float(optw33.optimistic_beta_copy_witness_min),
+            beta_copy_witness_max=float(optw33.optimistic_beta_copy_witness_max),
+            note="Full-envelope box witness constructed from Stage 2 coherent bounds."),
+        statement="Excluded rows are reclassified unresolved if any solution exists within the full documented Stage 2 non-coupling+coupling envelope (pointwise T/beta box plus empirical GC containment). This supersedes the earlier narrow +/-3e-6 constant-shift test, which omitted Stage 2 non-coupling uncertainties. Three previously excluded rows (combos 33, 49 and 83, permanent_g0.05, s=.01, all-recovered) gain full-envelope witnesses; five prior permissive-boundary rows remain unresolved as conservative non-certifications without a full-envelope witness; no row with status starting 'excluded' has a full-envelope optimistic witness.")
+    # Coverage calibration mixture-denominator mapping using common empirical/model f fraction, not minimum-GC fw
     mw = df[df.joint_feasible.astype(bool)]
     ew = df[df.empirical_containment_witness_exists.astype(bool)]
-    Ulo, Uhi = 7.0e-6, 8.75e-6
+    cw = df[df.coverage_common_f_exists.astype(bool)]
+    Ulo, Uhi = COVERAGE_AGG_LO, COVERAGE_AGG_HI
     combo49_U = 7.87e-6
     combined["coverage_calibration_mapping"] = dict(
         human_marker_aggregate_coverage_range=[Ulo, Uhi],
@@ -606,11 +783,28 @@ def main():
         headline_combo49_below_human_aggregate_range=bool(0.45 * combo49_U < Ulo),
         headline_combo49_implied_component_if_aggregate_range=[Ulo / 0.45, Uhi / 0.45],
         model_feasible_rows=int(len(mw)),
-        model_feasible_witness_aggregate_in_range_n=int(mw.coverage_in_aggregate_evidence_range.fillna(False).astype(bool).sum()),
+        model_feasible_at_min_gc_fw_in_range_n=int(mw.coverage_model_fw_in_aggregate_range.fillna(False).astype(bool).sum()),
         empirical_witness_rows=int(len(ew)),
-        empirical_witness_aggregate_in_range_n=int(ew.coverage_in_aggregate_evidence_range.fillna(False).astype(bool).sum()),
+        empirical_witness_midpoint_in_range_n=int(ew.coverage_empirical_witness_midpoint_in_range.fillna(False).astype(bool).sum()),
+        empirical_witness_aggregate_in_range_n=int(ew.coverage_empirical_witness_midpoint_in_range.fillna(False).astype(bool).sum()),
+        common_fraction_coverage_and_constraints_n=int(len(cw)),
+        common_fraction_by_envelope={str(k): int(v) for k, v in cw.envelope.value_counts().to_dict().items()},
+        common_fraction_calibrated_delta_point_n=int(cw.parameter_region_calibrated_point.astype(bool).sum()),
+        common_fraction_all_all_recovered=bool(len(cw) > 0 and bool((cw.envelope == "all_recovered").all())),
+        common_fraction_none_representative=bool(len(cw) >= 0 and bool((cw.envelope != "representative").all())),
+        common_fraction_example=(
+            dict(combo_idx=int(cw.sort_values(["combo_idx", "scenario"]).iloc[0].combo_idx),
+                 scenario=str(cw.sort_values(["combo_idx", "scenario"]).iloc[0].scenario),
+                 U_component_grid=float(cw.sort_values(["combo_idx", "scenario"]).iloc[0].U),
+                 common_f_witness=float(cw.sort_values(["combo_idx", "scenario"]).iloc[0].coverage_common_f_witness),
+                 coverage_common_f_lower=float(cw.sort_values(["combo_idx", "scenario"]).iloc[0].coverage_common_f_lower),
+                 coverage_common_f_upper=float(cw.sort_values(["combo_idx", "scenario"]).iloc[0].coverage_common_f_upper),
+                 envelope=str(cw.sort_values(["combo_idx", "scenario"]).iloc[0].envelope),
+                 p_bg_label=str(cw.sort_values(["combo_idx", "scenario"]).iloc[0].p_bg_label),
+                 background_suppression_scale=float(cw.sort_values(["combo_idx", "scenario"]).iloc[0].background_suppression_scale))
+            if len(cw) else None),
         component_calibration_status="unidentified_without_independent_f_copy",
-        assessment="Human marker-level endpoints measure aggregate coverage. If Stage2 U is component coverage, implied aggregate is f_copy*U; at headline combo49 fixed f=.45 U=7.87e-6 gives 3.5415e-6, below the 7.0e-6-8.75e-6 evidence range. If observed aggregate 7.0e-6-8.75e-6 is mapped to component coverage, component is 15.56e-6-19.44e-6 at f=.45. Component U is not identified without measured f_copy; joint feasibility reports mapping outcomes separately rather than treating E04 as a direct component constraint.")
+        assessment="Human marker-level endpoints measure aggregate coverage. Coverage is evaluated at the same common copy fraction as conservative model and empirical GC constraints, not at the minimum-GC model witness fw. Using stored empirical witness midpoints, 18 of 10,344 empirical witness rows fall in the 7.0e-6-8.75e-6 aggregate range (the earlier 8 used fw incorrectly); 309 configurations admit a common fraction satisfying coverage and conservative GC/model constraints (156 within the calibrated delta-point subset), all 309 all-recovered and none representative. Combo49 fixed f=.45 remains a headline illustration: implied aggregate 3.5415e-6 is below the evidence range, while aggregate range implies component 15.56e-6-19.44e-6 at f=.45. Component U remains unidentified without measured f_copy.")
     write_json(os.path.join(S5, "stage5_joint_summary.json"), combined)
 
     # Stage 4 aggregate baseline endpoint check (exact endpoint 1,618,744,682)

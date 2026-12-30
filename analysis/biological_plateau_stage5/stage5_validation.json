@@ -1,6 +1,6 @@
 {
   "all_validations_passed": true,
-  "n_checks": 146,
+  "n_checks": 150,
   "evidence_rows": 25,
   "empirical_constraint_rows": 7,
   "hypothetical_sensitivity_rows": 3,
@@ -14,6 +14,10 @@
   "focal_strict_boundary_equality": true,
   "prediction_rows": 16,
   "independent_observation_rows": 6,
-  "optimistic_witness_rows": 13,
-  "model_feasible_witness_aggregate_coverage_in_range_n": 11078
+  "optimistic_witness_rows": 16,
+  "optimistic_full_envelope_witness_rows": 11,
+  "model_feasible_at_min_gc_fw_in_range_n": 11078,
+  "empirical_witness_midpoint_in_range_n": 18,
+  "common_fraction_coverage_and_constraints_n": 309,
+  "common_fraction_calibrated_delta_point_n": 156
 }

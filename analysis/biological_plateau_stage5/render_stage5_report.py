@@ -30,8 +30,10 @@ def main():
     nomw = js["nominal_witness_conservative_uncertainty"]
     ne = nomw["example_combo31"]
     oa = js["optimistic_uncertainty_analysis"]
-    oe = oa["example_combo22"]
+    oe = oa["auditor_style_example_combo33"]
+    oe_full = oa["full_envelope_example_combo33"]
     cov = js["coverage_calibration_mapping"]
+    cex = cov["common_fraction_example"]
     es = js["endpoint_scope"]
     pc = js["plateau_criterion"]
     ca = js["coupling_transfer_assumption"]
@@ -192,10 +194,17 @@ Provenance and scope notes:
   combo49 fixed `f_copy=.45` and grid U=7.87e-6, implied aggregate is
   **3.5415e-6**, below the 7.0e-6–8.75e-6 evidence range; conversely observed
   aggregate 7.0e-6–8.75e-6 would imply component 15.56e-6–19.44e-6 at
-  f=.45. Joint feasibility tests both mappings (11,078 of 37,424 model-feasible
-  witnesses and 8 of 10,344 conservative empirical witnesses fall inside the
-  aggregate range under component-U mapping) and does not treat E04 as a direct
-  component constraint.
+  f=.45. Joint feasibility tests both mappings and evaluates coverage at the
+  same common fraction as conservative GC/model constraints, not at the
+  minimum-GC model witness `fw`: {cov['empirical_witness_midpoint_in_range_n']}
+  of {cov['empirical_witness_rows']} stored empirical witness midpoints fall in
+  the aggregate range, and {cov['common_fraction_coverage_and_constraints_n']}
+  configurations admit a common fraction satisfying coverage and conservative
+  GC/model constraints ({cov['common_fraction_calibrated_delta_point_n']}
+  calibrated delta-point; all 309 all-recovered, none representative); the
+  minimum-GC `fw` diagnostic is {cov['model_feasible_at_min_gc_fw_in_range_n']}
+  of {cov['model_feasible_rows']}. E04 is not treated as a direct component
+  constraint.
 - Clade neutral calibration gives `mu` 3.2532279809856056e-9–1.17e-8 and
   bird/fish baseline 4.608702686559481e-9, traced to
   `analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv` with
@@ -333,20 +342,32 @@ unresolved-uncertainty rows (the latter are **not** proof of model
 infeasibility); each carries raw `f_copy_raw_lower_required`/`upper` numeric
 certificates. The **{stcounts.get('unresolved_nominal_witness_conservative_uncertainty',0)}**
 nominal-witness rows are conservative non-certifications, not exclusions.
-An explicit **optimistic uncertainty relaxation** (copying T perturbation
-within ±3e-6 and 2x Stage 7 slope margin so no row admissible under permitted
-uncertainty remains excluded) reclassifies **{oa['n_rows_reclassified']}**
-further configurations as `unresolved_optimistic_uncertainty_conservative_exclusion`
-(by envelope: {oa['by_envelope']}; by suppression scale:
-{oa['by_suppression_scale']}; table `stage5_optimistic_witnesses.tsv`).
-Auditor example combo 22, `sw_g0.05_full`, `p_bg=.38631`, `s=.001`, fixed
-`f_copy=.117391`, `ΔT_copy=+3e-6`, yields max T **{oe['max_T']:.9f}**,
-max |β| **{oe['max_abs_beta']:.9f}**, GC {oe['p_agg_min']:.9f}–{oe['p_agg_max']:.9f};
-it satisfies nominal T/β and the representative envelope, so conservative
-failure is not demonstrated incompatibility. No excluded-status row has a
-nonempty optimistic witness under this test. Only rows with empirical GC gap
-negative and nominal and optimistic checks also failing retain
-`excluded_empirical_gc_upper_gap_negative`
+The full documented Stage 2 uncertainty envelope includes non-coupling
+`T_err_base`/`beta_err_base` and coupling allowances; the previous narrow
+`±3e-6` constant-shift test omitted non-coupling uncertainty. A **full-envelope
+optimistic existence check** allows `T_copy(x) ∈ [Tlo(x),Thi(x)]` and
+`beta_copy(x) ∈ [Blo(x),Bhi(x)]` pointwise (Stage 2 coherent bounds) plus
+empirical GC containment. It finds **{oa['full_envelope_witness_n']}
+full-envelope witnesses** among the **{oa['n_rows_reclassified']}** rows in
+`unresolved_optimistic_uncertainty_conservative_exclusion` (by envelope:
+{oa['by_envelope']}; by suppression scale: {oa['by_suppression_scale']}; table
+`stage5_optimistic_witnesses.tsv`). **{oa['newly_supported_from_prior_exclusions_n']}
+previously excluded rows are reclassified**: combos 33, 49 and 83
+(`permanent_g0.05`, `s=.01`, all-recovered). Auditor-style combo 33,
+`p_bg=.5`, `f_copy=.688461`, with a `+2e-5` copying-diversity perturbation
+within its non-coupling allowance gives max T **{oe['max_T']:.9f}**, max |β|
+**{oe['max_abs_beta']:.9f}**, GC {oe['p_agg_min']:.9f}–{oe['p_agg_max']:.9f};
+the full-envelope box witness at `f_copy={oe_full['f_copy']:.6f}` gives max T
+**{oe_full['max_T']:.9f}**, max |β| **{oe_full['max_abs_beta']:.9f}**, GC
+{oe_full['p_agg_min']:.9f}–{oe_full['p_agg_max']:.9f}. The remaining
+**{oa['permissive_boundary_only_retained_n']}** prior permissive-boundary rows
+are retained unresolved as conservative non-certifications without a
+full-envelope witness (marked false in `optimistic_full_envelope_feasible`);
+they are not excluded because the permissive boundary flag plus failed
+conservative certification is not a proof of incompatibility. **No
+excluded-status row has a full-envelope witness or a permissive boundary
+flag.** Only rows with empirical GC gap negative and nominal and both
+uncertainty tests failing retain `excluded_empirical_gc_upper_gap_negative`
 ({stcounts.get('excluded_empirical_gc_upper_gap_negative',0)} rows). All
 model-feasible rows carry an `f_copy` witness. **All exclusions and witnesses
 are model-relative and conditional on the conservative envelopes and
@@ -361,11 +382,23 @@ is aggregate coverage; component coverage is unidentified without independent
 `f_copy=0.45` and U=7.87e-6, implied aggregate is
 **{cov['headline_combo49_implied_aggregate_coverage']:.4e}**, below the evidence
 range; observed aggregate 7.0e-6–8.75e-6 would imply component
-15.56e-6–19.44e-6 at f=.45. Among model-feasible witnesses {cov['model_feasible_witness_aggregate_in_range_n']}
-of {cov['model_feasible_rows']} fall inside the aggregate range under component-U
-mapping, and {cov['empirical_witness_aggregate_in_range_n']} of {cov['empirical_witness_rows']}
-conservative empirical witnesses do. This is reported as a mapping test and
-unidentified calibration, not a direct constraint on component U.
+15.56e-6–19.44e-6 at f=.45. Coverage is tested jointly at the same common
+fraction as conservative model and empirical GC constraints, **not** at the
+minimum-GC model witness `fw`: {cov['empirical_witness_midpoint_in_range_n']}
+of {cov['empirical_witness_rows']} stored empirical witness midpoints fall in
+the aggregate range (the earlier count of 8 used `fw` incorrectly), and
+**{cov['common_fraction_coverage_and_constraints_n']} configurations admit a
+common fraction** satisfying coverage and conservative GC/model constraints
+({cov['common_fraction_calibrated_delta_point_n']} within the calibrated
+delta-point subset; all {cov['common_fraction_by_envelope'].get('all_recovered',0)}
+all-recovered, none representative). Example common-fraction witness: combo
+{cex['combo_idx']} `{cex['scenario']}`, U={cex['U_component_grid']:.2e},
+common interval {cex['coverage_common_f_lower']:.6f}–{cex['coverage_common_f_upper']:.6f}
+(witness {cex['common_f_witness']:.6f}). The diagnostic minimum-GC `fw` count
+is {cov['model_feasible_at_min_gc_fw_in_range_n']} of
+{cov['model_feasible_rows']} model-feasible rows. This corrects the earlier
+coverage assessment and remains a mapping test/unidentified calibration, not
+a direct constraint on component U.
 
 ## 3. Focal partial identification, strict boundary equality and conditional mapping
 
@@ -499,7 +532,7 @@ pass; all JSON parses strictly. Required discovery note:
 | Area | Files | Key results |
 |---|---|---|
 | Evidence register | `stage5_evidence_register.tsv/.json`, `stage5_source_manifest.json`, `stage5_calibration_summary.tsv/.json` | {len(reg)} rows over {len(man['source_files'])} SHA-256-verified sources; 7 empirical-constraint and 3 hypothetical rows; E17/P11/P10 not independent; E21 Schweiger 60.7%/delta .107 and E22 Icelandic 286/459 conditional co-transmission with limits; E04 aggregate coverage vs E23 component U unidentified (combo49 implied aggregate 3.5415e-6 below range); focal/p_bg/background suppression missing |
-| Joint feasibility | `stage5_joint_feasibility.tsv`, `stage5_joint_summary.json`, `stage5_parameter_region_summary.tsv`, `stage5_nominal_witnesses.tsv`, `stage5_optimistic_witnesses.tsv` | {js['n_configuration_rows']} rows (608 cases × 11 p_bg × 2 envelopes × 4 suppression scales); ordinary baseline min required GC {base['recomputed_min_required_gc']:.16f} reproduces Stage 4; ordinary s=1: 7,546 model-feasible, 0 empirical witnesses, 3,696 excluded model, 2,134 unresolved; suppressed s<1: 10,344 empirical witnesses (uncalibrated; combo49 s=.01 f=.45 maxT {ce['max_T_upper']:.6f}, max|β| {ce['max_abs_beta']:.6f}); 18 nominal-witness rows (combo31 conservative |β| upper {ne['conservative_beta_upper_bound']:.6f}); 13 optimistic-uncertainty rows (combo22 fixed f=.117391 ΔT=+3e-6 maxT {oe['max_T']:.9f}, max|β| {oe['max_abs_beta']:.9f}); coverage mapping combo49 implied aggregate 3.5415e-6 vs 7e-6–8.75e-6 |
+| Joint feasibility | `stage5_joint_feasibility.tsv`, `stage5_joint_summary.json`, `stage5_parameter_region_summary.tsv`, `stage5_nominal_witnesses.tsv`, `stage5_optimistic_witnesses.tsv` | {js['n_configuration_rows']} rows (608 cases × 11 p_bg × 2 envelopes × 4 suppression scales); ordinary baseline min required GC {base['recomputed_min_required_gc']:.16f} reproduces Stage 4; ordinary s=1: 7,546 model-feasible, 0 empirical witnesses, 3,696 excluded model, 2,134 unresolved; suppressed s<1: 10,344 empirical witnesses (uncalibrated; combo49 s=.01 f=.45 maxT {ce['max_T_upper']:.6f}, max|β| {ce['max_abs_beta']:.6f}); 18 nominal-witness rows (combo31 conservative |β| upper {ne['conservative_beta_upper_bound']:.6f}); 16 unresolved optimistic-uncertainty rows (11 full-envelope witnesses including combos33/49/83; 5 prior permissive-boundary non-certifications; auditor combo33 +2e-5 maxT {oe['max_T']:.9f}, max|β| {oe['max_abs_beta']:.9f}); coverage mapping combo49 implied aggregate 3.5415e-6, 18/10344 empirical witness midpoints and 309 common-fraction configs (156 calibrated, all all-recovered, none representative) |
 | Focal/endpoint | `stage5_focal_boundary_tests.tsv/.json`, `stage5_baseline_endpoint_check.tsv/.json` | constrained breakpoints {fs['constrained_breakpoints']['representative']:.9f}/{fs['constrained_breakpoints']['all_recovered']:.9f}; unconstrained {fs['unconstrained_breakpoints']['representative']:.9f}/{fs['unconstrained_breakpoints']['all_recovered']:.9f}; equality never excludes; explicit conditional p_f=p_copy/P=p_bg mapping; frozen-GC endpoint max, 7 screened diversity species exceed (max 8.83e12); endpoint shift {eps['endpoint_minus_truncated']:.6e} |
 | Predictions | `stage5_predictions_vs_observations.tsv/.json` | {len(pred)} rows; {predj['observation_available_rows']} available, {predj['observation_unavailable_rows']} unavailable, {predj['independent_observation_rows']} independent; P13 Schweiger and P14 Icelandic conditional; calibration sources/P10/P11 not independent; missing measurements specified |
 | Audit trail | `stage5_validation.tsv/.json`, `stage5_checks.json`, `stage5_evidence.json`, `clean_checkout_evidence.json` | {val['n_checks']} validation checks; {chk['n_checks']} headline checks; deterministic hashes; clean-archive evidence names tested commit |
@@ -512,15 +545,21 @@ pass; all JSON parses strictly. Required discovery note:
   meets nominal criteria but remains unresolved; 18 nominal-witness rows with
   conservative |β| slightly above 0.1 are reclassified
   `unresolved_nominal_witness_conservative_uncertainty`, not exclusions;
-  13 further rows are unresolved under the explicit optimistic uncertainty
-  relaxation (`unresolved_optimistic_uncertainty_conservative_exclusion`,
-  including combo22 fixed f=.117391 ΔT=+3e-6 maxT {oe['max_T']:.9f}, max|β|
-  {oe['max_abs_beta']:.9f}). No excluded-status row has an optimistic witness.
+  16 rows are unresolved under the optimistic/full-envelope uncertainty
+  classification (`unresolved_optimistic_uncertainty_conservative_exclusion`),
+  of which 11 have full-envelope witnesses (including newly reclassified combos
+  33/49/83; auditor combo33 +2e-5 maxT {oe['max_T']:.9f}, max|β|
+  {oe['max_abs_beta']:.9f}) and 5 prior permissive-boundary rows are retained
+  unresolved without a full-envelope witness. No excluded-status row has a
+  full-envelope witness or permissive boundary flag.
 - **Coverage mapping unidentified:** E04 measures aggregate marker coverage;
   `U_aggregate=f_copy*U_component`; combo49 f=.45 gives implied aggregate
   3.5415e-6 below 7e-6–8.75e-6, while aggregate range implies component
   15.56e-6–19.44e-6; without independent f_copy component U is unidentified
-  (E23); 8/10,344 empirical and 11,078/37,424 model witnesses fall in range.
+  (E23). At common feasible fractions, 18/10,344 empirical witness midpoints
+  and 309 configurations (156 calibrated; all all-recovered, none
+  representative) admit coverage with conservative GC/model constraints; the
+  minimum-GC `fw` diagnostic gives 11,078/37,424 model rows.
 - **Suppressed backgrounds are uncalibrated alternatives:** 10,344
   scaled-neutral `s<1` rows have empirical witnesses, including the reproduced
   combo49 `s=0.01, f_copy=0.45` counterexample; no independent suppression

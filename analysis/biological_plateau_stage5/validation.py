@@ -283,16 +283,16 @@ def main():
         int(suppressed.joint_feasible.sum()) == 29878 and int(suppressed.empirical_containment_witness_exists.sum()) == 10344 and
         js["suppressed_background_alternatives"]["any_empirical_containment_witness"] is True)
     add("total_witnesses_and_status_summary", [int(jdf.empirical_containment_witness_exists.sum()), js["status_counts_all_configurations"]],
-        [10344, {"excluded_empirical_gc_upper_gap_negative": 27014, "excluded_model_requirements": 11768,
+        [10344, {"excluded_empirical_gc_upper_gap_negative": 27011, "excluded_model_requirements": 11768,
                  "excluded_no_empirical_composition_witness": 35, "feasible_joint_witness_and_empirical_overlap": 10344,
                  "unresolved_nominal_witness_conservative_uncertainty": 18,
-                 "unresolved_optimistic_uncertainty_conservative_exclusion": 13,
+                 "unresolved_optimistic_uncertainty_conservative_exclusion": 16,
                  "unresolved_uncertainty_not_certified": 4312}], 0,
         int(jdf.empirical_containment_witness_exists.sum()) == 10344 and
-        js["status_counts_all_configurations"] == {"excluded_empirical_gc_upper_gap_negative": 27014, "excluded_model_requirements": 11768,
+        js["status_counts_all_configurations"] == {"excluded_empirical_gc_upper_gap_negative": 27011, "excluded_model_requirements": 11768,
             "excluded_no_empirical_composition_witness": 35, "feasible_joint_witness_and_empirical_overlap": 10344,
             "unresolved_nominal_witness_conservative_uncertainty": 18,
-            "unresolved_optimistic_uncertainty_conservative_exclusion": 13,
+            "unresolved_optimistic_uncertainty_conservative_exclusion": 16,
             "unresolved_uncertainty_not_certified": 4312})
     byscale = {r["label"]: r for r in js["suppressed_background_alternatives"]["by_scale"]}
     add("suppression_scale_witness_counts", [int(byscale["ordinary_neutral_unscaled"]["empirical_witnesses_n"]),
@@ -328,29 +328,52 @@ def main():
         float(exrow.nominal_max_T) <= 0.01643 and float(exrow.nominal_max_abs_beta) <= 0.1)
     optw = jdf[jdf.configuration_status == "unresolved_optimistic_uncertainty_conservative_exclusion"]
     optdf = pd.read_csv(os.path.join(S5, "stage5_optimistic_witnesses.tsv"), sep="\t")
-    add("optimistic_witness_rows_count_and_distribution", [len(optw), len(optdf), int((optw.envelope == "representative").sum()), int((optw.envelope == "all_recovered").sum()),
+    opt_full = optw.optimistic_full_envelope_feasible.fillna(False).astype(bool)
+    opt_perm = optw.optimistic_permissive_boundary_feasible.fillna(False).astype(bool)
+    add("optimistic_witness_rows_count_and_distribution", [len(optw), len(optdf), int(opt_full.sum()), int(opt_perm.sum()),
+        int((opt_full & ~opt_perm).sum()), int((opt_perm & ~opt_full).sum()),
+        int((optw.envelope == "representative").sum()), int((optw.envelope == "all_recovered").sum()),
         int((optw.background_suppression_scale == 0.001).sum()), int((optw.background_suppression_scale == 0.01).sum())],
-        [13, 13, 9, 4, 9, 4], 0,
-        len(optw) == 13 and len(optdf) == 13 and int((optw.envelope == "representative").sum()) == 9 and int((optw.envelope == "all_recovered").sum()) == 4 and
-        int((optw.background_suppression_scale == 0.001).sum()) == 9 and int((optw.background_suppression_scale == 0.01).sum()) == 4)
-    add("optimistic_no_excluded_false_exclusions", int((jdf.configuration_status.str.startswith("excluded") & jdf.optimistic_joint_feasible.astype(bool)).sum()), "0",
-        int((jdf.configuration_status.str.startswith("excluded") & jdf.optimistic_joint_feasible.astype(bool)).sum()),
-        (jdf.configuration_status.str.startswith("excluded") & jdf.optimistic_joint_feasible.astype(bool)).sum() == 0)
-    add("optimistic_all_feasible_rows_classified_unresolved", int((jdf.optimistic_joint_feasible.astype(bool) & (jdf.configuration_status != "unresolved_optimistic_uncertainty_conservative_exclusion")).sum()), "0",
-        int((jdf.optimistic_joint_feasible.astype(bool) & (jdf.configuration_status != "unresolved_optimistic_uncertainty_conservative_exclusion")).sum()),
-        (jdf.optimistic_joint_feasible.astype(bool) & (jdf.configuration_status != "unresolved_optimistic_uncertainty_conservative_exclusion")).sum() == 0)
+        [16, 16, 11, 13, 3, 5, 9, 7, 9, 7], 0,
+        len(optw) == 16 and len(optdf) == 16 and int(opt_full.sum()) == 11 and int(opt_perm.sum()) == 13 and
+        int((opt_full & ~opt_perm).sum()) == 3 and int((opt_perm & ~opt_full).sum()) == 5 and
+        int((optw.envelope == "representative").sum()) == 9 and int((optw.envelope == "all_recovered").sum()) == 7 and
+        int((optw.background_suppression_scale == 0.001).sum()) == 9 and int((optw.background_suppression_scale == 0.01).sum()) == 7)
+    add("optimistic_no_excluded_false_exclusions", [
+        int((jdf.configuration_status.str.startswith("excluded") & jdf.optimistic_joint_feasible.fillna(False).astype(bool)).sum()),
+        int((jdf.configuration_status.str.startswith("excluded") & jdf.optimistic_full_envelope_feasible.fillna(False).astype(bool)).sum()),
+        int((jdf.configuration_status.str.startswith("excluded") & jdf.optimistic_permissive_boundary_feasible.fillna(False).astype(bool)).sum())], [0, 0, 0], 0,
+        (jdf.configuration_status.str.startswith("excluded") & jdf.optimistic_joint_feasible.fillna(False).astype(bool)).sum() == 0 and
+        (jdf.configuration_status.str.startswith("excluded") & jdf.optimistic_full_envelope_feasible.fillna(False).astype(bool)).sum() == 0 and
+        (jdf.configuration_status.str.startswith("excluded") & jdf.optimistic_permissive_boundary_feasible.fillna(False).astype(bool)).sum() == 0)
+    add("optimistic_all_feasible_rows_classified_unresolved", int((jdf.optimistic_joint_feasible.fillna(False).astype(bool) & (jdf.configuration_status != "unresolved_optimistic_uncertainty_conservative_exclusion")).sum()), "0",
+        int((jdf.optimistic_joint_feasible.fillna(False).astype(bool) & (jdf.configuration_status != "unresolved_optimistic_uncertainty_conservative_exclusion")).sum()),
+        (jdf.optimistic_joint_feasible.fillna(False).astype(bool) & (jdf.configuration_status != "unresolved_optimistic_uncertainty_conservative_exclusion")).sum() == 0)
     oa = js["optimistic_uncertainty_analysis"]
-    add("optimistic_summary_counts", [oa["n_rows_reclassified"], oa["by_envelope"], oa["by_suppression_scale"]],
-        [13, {"representative": 9, "all_recovered": 4}, {"0.001": 9, "0.01": 4}], 0,
-        oa["n_rows_reclassified"] == 13 and oa["by_envelope"] == {"representative": 9, "all_recovered": 4} and
-        oa["by_suppression_scale"] == {"0.001": 9, "0.01": 4})
-    oe = oa["example_combo22"]
-    add("optimistic_example_combo22_values", [oe["max_T"], oe["max_abs_beta"], oe["p_agg_min"], oe["p_agg_max"], oe["delta_T_copy"], oe["f_copy"], oe["satisfies_T_beta"], oe["satisfies_representative_envelope"]],
-        [0.002579621909371362, 0.09999775728453619, 0.45802011884678195, 0.4580260626617329, 3e-6, 0.117391, True, True], 0,
-        abs(oe["max_T"] - 0.002579621909371362) < 1e-12 and abs(oe["max_abs_beta"] - 0.09999775728453619) < 1e-12 and
-        abs(oe["p_agg_min"] - 0.45802011884678195) < 1e-12 and abs(oe["p_agg_max"] - 0.4580260626617329) < 1e-12 and
-        oe["delta_T_copy"] == 3e-6 and oe["f_copy"] == 0.117391 and oe["satisfies_T_beta"] is True and oe["satisfies_representative_envelope"] is True)
-    # coverage mixture-denominator mapping checks
+    add("optimistic_summary_counts", [oa["n_rows_reclassified"], oa["full_envelope_witness_n"], oa["permissive_boundary_only_retained_n"],
+        oa["previously_limited_optimistic_n"], oa["newly_supported_from_prior_exclusions_n"], oa["by_envelope"], oa["by_suppression_scale"]],
+        [16, 11, 5, 13, 3, {"representative": 9, "all_recovered": 7}, {"0.001": 9, "0.01": 7}], 0,
+        oa["n_rows_reclassified"] == 16 and oa["full_envelope_witness_n"] == 11 and oa["permissive_boundary_only_retained_n"] == 5 and
+        oa["previously_limited_optimistic_n"] == 13 and oa["newly_supported_from_prior_exclusions_n"] == 3 and
+        oa["by_envelope"] == {"representative": 9, "all_recovered": 7} and oa["by_suppression_scale"] == {"0.001": 9, "0.01": 7})
+    oe = oa["auditor_style_example_combo33"]
+    add("optimistic_auditor_example_combo33_values", [oe["max_T"], oe["max_abs_beta"], oe["p_agg_min"], oe["p_agg_max"], oe["delta_T_copy"], oe["f_copy"], oe["satisfies_T_beta"], oe["satisfies_all_recovered_envelope"]],
+        [0.007071971455204779, 0.09996057391801329, 0.8433642284047429, 0.8433730984997785, 2e-5, 0.688461, True, True], 0,
+        abs(oe["max_T"] - 0.007071971455204779) < 1e-12 and abs(oe["max_abs_beta"] - 0.09996057391801329) < 1e-12 and
+        abs(oe["p_agg_min"] - 0.8433642284047429) < 1e-12 and abs(oe["p_agg_max"] - 0.8433730984997785) < 1e-12 and
+        oe["delta_T_copy"] == 2e-5 and oe["f_copy"] == 0.688461 and oe["satisfies_T_beta"] is True and oe["satisfies_all_recovered_envelope"] is True)
+    row33 = jdf[(jdf.combo_idx == 33) & (jdf.scenario == "permanent_g0.05") & (jdf.p_bg_label == "p_bg_0.5_symmetric_neutral") &
+                (jdf.background_suppression_scale == 0.01) & (jdf.envelope == "all_recovered")].iloc[0]
+    row49 = jdf[(jdf.combo_idx == 49) & (jdf.scenario == "permanent_g0.05") & (jdf.p_bg_label == "measured_whole_genome_gc_high") &
+                (jdf.background_suppression_scale == 0.01) & (jdf.envelope == "all_recovered")].iloc[0]
+    row83 = jdf[(jdf.combo_idx == 83) & (jdf.scenario == "permanent_g0.05") & (jdf.p_bg_label == "measured_whole_genome_gc_high") &
+                (jdf.background_suppression_scale == 0.01) & (jdf.envelope == "all_recovered")].iloc[0]
+    add("optimistic_three_new_exclusions_reclassified", [row33.configuration_status, row49.configuration_status, row83.configuration_status,
+        bool(row33.optimistic_full_envelope_feasible), bool(row49.optimistic_full_envelope_feasible), bool(row83.optimistic_full_envelope_feasible)],
+        ["unresolved_optimistic_uncertainty_conservative_exclusion"] * 3 + [True, True, True], 0,
+        row33.configuration_status == row49.configuration_status == row83.configuration_status == "unresolved_optimistic_uncertainty_conservative_exclusion" and
+        bool(row33.optimistic_full_envelope_feasible) and bool(row49.optimistic_full_envelope_feasible) and bool(row83.optimistic_full_envelope_feasible))
+    # coverage mixture-denominator mapping checks using common empirical/model fraction
     cov = js["coverage_calibration_mapping"]
     add("coverage_mapping_summary", [cov["human_marker_aggregate_coverage_range"], cov["headline_combo49_fixed_f"], cov["headline_combo49_implied_aggregate_coverage"],
         cov["headline_combo49_below_human_aggregate_range"], cov["component_calibration_status"]],
@@ -358,19 +381,53 @@ def main():
         cov["human_marker_aggregate_coverage_range"] == [7e-6, 8.75e-6] and cov["headline_combo49_fixed_f"] == 0.45 and
         abs(cov["headline_combo49_implied_aggregate_coverage"] - 3.5415e-6) < 1e-15 and cov["headline_combo49_below_human_aggregate_range"] is True and
         cov["component_calibration_status"] == "unidentified_without_independent_f_copy")
-    add("coverage_mapping_counts", [cov["model_feasible_rows"], cov["model_feasible_witness_aggregate_in_range_n"],
-        cov["empirical_witness_rows"], cov["empirical_witness_aggregate_in_range_n"]],
-        [37424, 11078, 10344, 8], 0,
-        cov["model_feasible_rows"] == 37424 and cov["model_feasible_witness_aggregate_in_range_n"] == 11078 and
-        cov["empirical_witness_rows"] == 10344 and cov["empirical_witness_aggregate_in_range_n"] == 8)
+    add("coverage_mapping_counts", [cov["model_feasible_rows"], cov["model_feasible_at_min_gc_fw_in_range_n"],
+        cov["empirical_witness_rows"], cov["empirical_witness_midpoint_in_range_n"],
+        cov["common_fraction_coverage_and_constraints_n"], cov["common_fraction_calibrated_delta_point_n"],
+        cov["common_fraction_by_envelope"], cov["common_fraction_all_all_recovered"], cov["common_fraction_none_representative"]],
+        [37424, 11078, 10344, 18, 309, 156, {"all_recovered": 309}, True, True], 0,
+        cov["model_feasible_rows"] == 37424 and cov["model_feasible_at_min_gc_fw_in_range_n"] == 11078 and
+        cov["empirical_witness_rows"] == 10344 and cov["empirical_witness_midpoint_in_range_n"] == 18 and
+        cov["common_fraction_coverage_and_constraints_n"] == 309 and cov["common_fraction_calibrated_delta_point_n"] == 156 and
+        cov["common_fraction_by_envelope"] == {"all_recovered": 309} and cov["common_fraction_all_all_recovered"] is True and cov["common_fraction_none_representative"] is True)
     add("coverage_mapping_equation", "U_aggregate = f_copy * U_component" in cov["mapping_equation"] and "E04" in cov["e04_scope"] and "E23" in cov["e04_scope"], True, 0,
         "U_aggregate = f_copy * U_component" in cov["mapping_equation"] and "E04" in cov["e04_scope"] and "E23" in cov["e04_scope"])
-    add("coverage_table_identity", float((jdf.loc[jdf.f_copy_witness.notna(), "coverage_aggregate_if_U_component"] -
-        jdf.loc[jdf.f_copy_witness.notna(), "f_copy_witness"] * jdf.loc[jdf.f_copy_witness.notna(), "U"]).abs().max()), "<1e-18",
-        float((jdf.loc[jdf.f_copy_witness.notna(), "coverage_aggregate_if_U_component"] -
-        jdf.loc[jdf.f_copy_witness.notna(), "f_copy_witness"] * jdf.loc[jdf.f_copy_witness.notna(), "U"]).abs().max()),
-        (jdf.loc[jdf.f_copy_witness.notna(), "coverage_aggregate_if_U_component"] -
-        jdf.loc[jdf.f_copy_witness.notna(), "f_copy_witness"] * jdf.loc[jdf.f_copy_witness.notna(), "U"]).abs().max() < 1e-18)
+    fw_ok = jdf.f_copy_witness.notna()
+    emp_ok = jdf.empirical_containment_witness_exists.fillna(False).astype(bool)
+    com_ok = jdf.coverage_common_f_exists.fillna(False).astype(bool)
+    add("coverage_table_identity", float((jdf.loc[fw_ok, "coverage_aggregate_if_U_component_at_fw"] -
+        jdf.loc[fw_ok, "f_copy_witness"] * jdf.loc[fw_ok, "U"]).abs().max()), "<1e-18",
+        float((jdf.loc[fw_ok, "coverage_aggregate_if_U_component_at_fw"] -
+        jdf.loc[fw_ok, "f_copy_witness"] * jdf.loc[fw_ok, "U"]).abs().max()),
+        (jdf.loc[fw_ok, "coverage_aggregate_if_U_component_at_fw"] -
+        jdf.loc[fw_ok, "f_copy_witness"] * jdf.loc[fw_ok, "U"]).abs().max() < 1e-18)
+    add("coverage_empirical_witness_midpoint_counts", [int(emp_ok.sum()), int(jdf.coverage_empirical_witness_midpoint_in_range.fillna(False).astype(bool).sum()),
+        float((jdf.loc[emp_ok, "coverage_aggregate_if_U_component_at_empirical_witness"] -
+        jdf.loc[emp_ok, "empirical_witness_f"] * jdf.loc[emp_ok, "U"]).abs().max())],
+        [10344, 18, 0.0], 0,
+        int(emp_ok.sum()) == 10344 and int(jdf.coverage_empirical_witness_midpoint_in_range.fillna(False).astype(bool).sum()) == 18 and
+        (jdf.loc[emp_ok, "coverage_aggregate_if_U_component_at_empirical_witness"] -
+         jdf.loc[emp_ok, "empirical_witness_f"] * jdf.loc[emp_ok, "U"]).abs().max() < 1e-18)
+    add("coverage_common_fraction_counts_and_overlap", [int(com_ok.sum()), int((com_ok & jdf.parameter_region_calibrated_point.astype(bool)).sum()),
+        int((com_ok & (jdf.envelope == "all_recovered")).sum()), int((com_ok & (jdf.envelope == "representative")).sum()),
+        float((jdf.loc[com_ok, "coverage_common_f_witness"] * jdf.loc[com_ok, "U"] - jdf.loc[com_ok, "coverage_common_f_witness"] * jdf.loc[com_ok, "U"]).abs().max())],
+        [309, 156, 309, 0, 0.0], 0,
+        int(com_ok.sum()) == 309 and int((com_ok & jdf.parameter_region_calibrated_point.astype(bool)).sum()) == 156 and
+        int((com_ok & (jdf.envelope == "all_recovered")).sum()) == 309 and int((com_ok & (jdf.envelope == "representative")).sum()) == 0)
+    add("coverage_common_fraction_interval_properties", [
+        bool((jdf.loc[com_ok, "coverage_common_f_lower"] <= jdf.loc[com_ok, "coverage_common_f_witness"] + 1e-13).all()),
+        bool((jdf.loc[com_ok, "coverage_common_f_witness"] <= jdf.loc[com_ok, "coverage_common_f_upper"] + 1e-13).all()),
+        bool(((jdf.loc[com_ok, "coverage_common_f_lower"] * jdf.loc[com_ok, "U"]) <= 8.75e-6 + 1e-13).all()),
+        bool(((jdf.loc[com_ok, "coverage_common_f_upper"] * jdf.loc[com_ok, "U"]) >= 7.0e-6 - 1e-13).all()),
+        bool((jdf.loc[com_ok, "coverage_common_f_lower"] >= jdf.loc[com_ok, "empirical_witness_f_lo"] - 1e-13).all()),
+        bool((jdf.loc[com_ok, "coverage_common_f_upper"] <= jdf.loc[com_ok, "empirical_witness_f_hi"] + 1e-13).all())],
+        [True] * 6, 0,
+        bool((jdf.loc[com_ok, "coverage_common_f_lower"] <= jdf.loc[com_ok, "coverage_common_f_witness"] + 1e-13).all()) and
+        bool((jdf.loc[com_ok, "coverage_common_f_witness"] <= jdf.loc[com_ok, "coverage_common_f_upper"] + 1e-13).all()) and
+        bool(((jdf.loc[com_ok, "coverage_common_f_lower"] * jdf.loc[com_ok, "U"]) <= 8.75e-6 + 1e-13).all()) and
+        bool(((jdf.loc[com_ok, "coverage_common_f_upper"] * jdf.loc[com_ok, "U"]) >= 7.0e-6 - 1e-13).all()) and
+        bool((jdf.loc[com_ok, "coverage_common_f_lower"] >= jdf.loc[com_ok, "empirical_witness_f_lo"] - 1e-13).all()) and
+        bool((jdf.loc[com_ok, "coverage_common_f_upper"] <= jdf.loc[com_ok, "empirical_witness_f_hi"] + 1e-13).all()))
     add("plateau_threshold_and_coupling_assumption_present", js["plateau_criterion"]["T_ceiling_benchmark"] == 0.01643 and
         "|beta| <= 0.1" in js["plateau_criterion"]["primary_criterion"] and "Nc=1e8..1e13" in js["plateau_criterion"]["primary_criterion"] and
         js["coupling_transfer_assumption"]["T_diversity_allowance"] == 3e-6 and js["coupling_transfer_assumption"]["T_slope_allowance_per_decade"] == 1e-6 and
@@ -661,11 +718,13 @@ def main():
     add("discovery_note_key_findings", all(x in dtxt for x in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "p_bg",
         "no empirical joint witness", "ordinary", "suppressed", "10344", "unresolved", "frozen GC", "Schweiger", "Icelandic",
         "unresolved_nominal_witness_conservative_uncertainty", "0.100176", "0.01643", "coupling",
-        "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "25 rows", "six prediction rows"]), True, 0,
+        "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "25 rows", "six prediction rows",
+        "full-envelope", "combos 33, 49 and 83", "309", "18 of 10,344", "16"]), True, 0,
         all(x in dtxt for x in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "p_bg",
         "no empirical joint witness", "ordinary", "suppressed", "10344", "unresolved", "frozen GC", "Schweiger", "Icelandic",
         "unresolved_nominal_witness_conservative_uncertainty", "0.100176", "0.01643", "coupling",
-        "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "25 rows", "six prediction rows"]))
+        "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "25 rows", "six prediction rows",
+        "full-envelope", "combos 33, 49 and 83", "309", "18 of 10,344", "16"]))
     add("discovery_note_no_biological_validation_claim", "not a biological validation" in dtxt.lower() or "no biological validation" in dtxt.lower(), True, 0,
         "not a biological validation" in dtxt.lower() or "no biological validation" in dtxt.lower())
 
@@ -684,7 +743,11 @@ def main():
                prediction_rows=int(len(pred)),
                independent_observation_rows=int(predj["independent_observation_rows"]),
                optimistic_witness_rows=int(len(optw)),
-               model_feasible_witness_aggregate_coverage_in_range_n=int(cov["model_feasible_witness_aggregate_in_range_n"]))
+               optimistic_full_envelope_witness_rows=int(opt_full.sum()),
+               model_feasible_at_min_gc_fw_in_range_n=int(cov["model_feasible_at_min_gc_fw_in_range_n"]),
+               empirical_witness_midpoint_in_range_n=int(cov["empirical_witness_midpoint_in_range_n"]),
+               common_fraction_coverage_and_constraints_n=int(cov["common_fraction_coverage_and_constraints_n"]),
+               common_fraction_calibrated_delta_point_n=int(cov["common_fraction_calibrated_delta_point_n"]))
     with open(os.path.join(S5, "stage5_validation.json"), "w") as f:
         json.dump(out, f, indent=2, allow_nan=False); f.write("\n")
     print(json.dumps(out, indent=2))

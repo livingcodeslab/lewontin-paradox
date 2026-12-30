@@ -24,7 +24,7 @@ bash analysis/biological_plateau_stage5/reproduce_all.sh
 ```
 
 Runs `evidence_register.py`, `joint_feasibility.py`, `predictions.py`,
-`validation.py` (146 checks), `checks.py` (91
+`validation.py` (150 checks), `checks.py` (101
 headline checks), `render_stage5_report.py` and `make_evidence.py`. All checks
 pass; all JSON parses strictly. Required discovery note:
 `.pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-5.md`.
@@ -34,10 +34,10 @@ pass; all JSON parses strictly. Required discovery note:
 | Area | Files | Key results |
 |---|---|---|
 | Evidence register | `stage5_evidence_register.tsv/.json`, `stage5_source_manifest.json`, `stage5_calibration_summary.tsv/.json` | 25 rows over 20 SHA-256-verified sources; 7 empirical-constraint and 3 hypothetical rows; E17/P11/P10 not independent; E21 Schweiger 60.7%/delta .107 and E22 Icelandic 286/459 conditional co-transmission with limits; E04 aggregate coverage vs E23 component U unidentified (combo49 implied aggregate 3.5415e-6 below range); focal/p_bg/background suppression missing |
-| Joint feasibility | `stage5_joint_feasibility.tsv`, `stage5_joint_summary.json`, `stage5_parameter_region_summary.tsv`, `stage5_nominal_witnesses.tsv`, `stage5_optimistic_witnesses.tsv` | 53504 rows (608 cases × 11 p_bg × 2 envelopes × 4 suppression scales); ordinary baseline min required GC 0.9853552148008142 reproduces Stage 4; ordinary s=1: 7,546 model-feasible, 0 empirical witnesses, 3,696 excluded model, 2,134 unresolved; suppressed s<1: 10,344 empirical witnesses (uncalibrated; combo49 s=.01 f=.45 maxT 0.009933, max|β| 0.081552); 18 nominal-witness rows (combo31 conservative |β| upper 0.100176); 13 optimistic-uncertainty rows (combo22 fixed f=.117391 ΔT=+3e-6 maxT 0.002579622, max|β| 0.099997757); coverage mapping combo49 implied aggregate 3.5415e-6 vs 7e-6–8.75e-6 |
+| Joint feasibility | `stage5_joint_feasibility.tsv`, `stage5_joint_summary.json`, `stage5_parameter_region_summary.tsv`, `stage5_nominal_witnesses.tsv`, `stage5_optimistic_witnesses.tsv` | 53504 rows (608 cases × 11 p_bg × 2 envelopes × 4 suppression scales); ordinary baseline min required GC 0.9853552148008142 reproduces Stage 4; ordinary s=1: 7,546 model-feasible, 0 empirical witnesses, 3,696 excluded model, 2,134 unresolved; suppressed s<1: 10,344 empirical witnesses (uncalibrated; combo49 s=.01 f=.45 maxT 0.009933, max|β| 0.081552); 18 nominal-witness rows (combo31 conservative |β| upper 0.100176); 16 unresolved optimistic-uncertainty rows (11 full-envelope witnesses including combos33/49/83; 5 prior permissive-boundary non-certifications; auditor combo33 +2e-5 maxT 0.007071971, max|β| 0.099960574); coverage mapping combo49 implied aggregate 3.5415e-6, 18/10344 empirical witness midpoints and 309 common-fraction configs (156 calibrated, all all-recovered, none representative) |
 | Focal/endpoint | `stage5_focal_boundary_tests.tsv/.json`, `stage5_baseline_endpoint_check.tsv/.json` | constrained breakpoints 0.119718254/0.762986637; unconstrained 0.464834042/0.855908084; equality never excludes; explicit conditional p_f=p_copy/P=p_bg mapping; frozen-GC endpoint max, 7 screened diversity species exceed (max 8.83e12); endpoint shift 2.823941e-06 |
 | Predictions | `stage5_predictions_vs_observations.tsv/.json` | 16 rows; 12 available, 4 unavailable, 6 independent; P13 Schweiger and P14 Icelandic conditional; calibration sources/P10/P11 not independent; missing measurements specified |
-| Audit trail | `stage5_validation.tsv/.json`, `stage5_checks.json`, `stage5_evidence.json`, `clean_checkout_evidence.json` | 146 validation checks; 91 headline checks; deterministic hashes; clean-archive evidence names tested commit |
+| Audit trail | `stage5_validation.tsv/.json`, `stage5_checks.json`, `stage5_evidence.json`, `clean_checkout_evidence.json` | 150 validation checks; 101 headline checks; deterministic hashes; clean-archive evidence names tested commit |
 
 ## Principal conclusions
 
@@ -47,15 +47,21 @@ pass; all JSON parses strictly. Required discovery note:
   meets nominal criteria but remains unresolved; 18 nominal-witness rows with
   conservative |β| slightly above 0.1 are reclassified
   `unresolved_nominal_witness_conservative_uncertainty`, not exclusions;
-  13 further rows are unresolved under the explicit optimistic uncertainty
-  relaxation (`unresolved_optimistic_uncertainty_conservative_exclusion`,
-  including combo22 fixed f=.117391 ΔT=+3e-6 maxT 0.002579622, max|β|
-  0.099997757). No excluded-status row has an optimistic witness.
+  16 rows are unresolved under the optimistic/full-envelope uncertainty
+  classification (`unresolved_optimistic_uncertainty_conservative_exclusion`),
+  of which 11 have full-envelope witnesses (including newly reclassified combos
+  33/49/83; auditor combo33 +2e-5 maxT 0.007071971, max|β|
+  0.099960574) and 5 prior permissive-boundary rows are retained
+  unresolved without a full-envelope witness. No excluded-status row has a
+  full-envelope witness or permissive boundary flag.
 - **Coverage mapping unidentified:** E04 measures aggregate marker coverage;
   `U_aggregate=f_copy*U_component`; combo49 f=.45 gives implied aggregate
   3.5415e-6 below 7e-6–8.75e-6, while aggregate range implies component
   15.56e-6–19.44e-6; without independent f_copy component U is unidentified
-  (E23); 8/10,344 empirical and 11,078/37,424 model witnesses fall in range.
+  (E23). At common feasible fractions, 18/10,344 empirical witness midpoints
+  and 309 configurations (156 calibrated; all all-recovered, none
+  representative) admit coverage with conservative GC/model constraints; the
+  minimum-GC `fw` diagnostic gives 11,078/37,424 model rows.
 - **Suppressed backgrounds are uncalibrated alternatives:** 10,344
   scaled-neutral `s<1` rows have empirical witnesses, including the reproduced
   combo49 `s=0.01, f_copy=0.45` counterexample; no independent suppression

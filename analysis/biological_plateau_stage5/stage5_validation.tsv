@@ -62,22 +62,26 @@ unresolved_cases_not_labeled_excluded	[0, 97, 2134]	[0, 97, 2134]	0.0	True
 ordinary_status_counts	{'excluded_empirical_gc_upper_gap_negative': 7546, 'excluded_model_requirements': 3696, 'unresolved_uncertainty_not_certified': 2134}	{'excluded_empirical_gc_upper_gap_negative': 7546, 'excluded_model_requirements': 3696, 'unresolved_uncertainty_not_certified': 2134}	0.0	True
 ordinary_model_feasible_and_witnesses	[7546, 0, False]	[7546, 0, False]	0.0	True
 suppressed_model_feasible_and_witnesses	[29878, 10344, True]	[29878, 10344, True]	0.0	True
-total_witnesses_and_status_summary	[10344, {'excluded_empirical_gc_upper_gap_negative': 27014, 'excluded_model_requirements': 11768, 'excluded_no_empirical_composition_witness': 35, 'feasible_joint_witness_and_empirical_overlap': 10344, 'unresolved_nominal_witness_conservative_uncertainty': 18, 'unresolved_optimistic_uncertainty_conservative_exclusion': 13, 'unresolved_uncertainty_not_certified': 4312}]	[10344, {'excluded_empirical_gc_upper_gap_negative': 27014, 'excluded_model_requirements': 11768, 'excluded_no_empirical_composition_witness': 35, 'feasible_joint_witness_and_empirical_overlap': 10344, 'unresolved_nominal_witness_conservative_uncertainty': 18, 'unresolved_optimistic_uncertainty_conservative_exclusion': 13, 'unresolved_uncertainty_not_certified': 4312}]	0.0	True
+total_witnesses_and_status_summary	[10344, {'excluded_empirical_gc_upper_gap_negative': 27011, 'excluded_model_requirements': 11768, 'excluded_no_empirical_composition_witness': 35, 'feasible_joint_witness_and_empirical_overlap': 10344, 'unresolved_nominal_witness_conservative_uncertainty': 18, 'unresolved_optimistic_uncertainty_conservative_exclusion': 16, 'unresolved_uncertainty_not_certified': 4312}]	[10344, {'excluded_empirical_gc_upper_gap_negative': 27011, 'excluded_model_requirements': 11768, 'excluded_no_empirical_composition_witness': 35, 'feasible_joint_witness_and_empirical_overlap': 10344, 'unresolved_nominal_witness_conservative_uncertainty': 18, 'unresolved_optimistic_uncertainty_conservative_exclusion': 16, 'unresolved_uncertainty_not_certified': 4312}]	0.0	True
 suppression_scale_witness_counts	[0, 0, 3878, 6466]	[0, 0, 3878, 6466]	0.0	True
 background_suppression_assessment_qualified	True	True	0.0	True
 nominal_witness_uncertainty_count_and_distribution	[18, 13, 5, 11, 7]	[18, 13, 5, 11, 7]	0.0	True
 nominal_witness_not_excluded_empirical	0	0	0.0	True
 nominal_witness_example_combo31_values	[0.001973244351251139, 0.09993515654925184, 0.10017595308003009, 0.457976458820891, 0.4579772989594331, True, True]	[0.001973244351251139, 0.09993515654925184, 0.10017595308003009, 0.457976458820891, 0.4579772989594331, True, True]	0.0	True
 nominal_witness_example_combo31_row	['unresolved_nominal_witness_conservative_uncertainty', True, True, True]	['unresolved_nominal_witness_conservative_uncertainty', True, True, True]	0.0	True
-optimistic_witness_rows_count_and_distribution	[13, 13, 9, 4, 9, 4]	[13, 13, 9, 4, 9, 4]	0.0	True
-optimistic_no_excluded_false_exclusions	0	0	0.0	True
+optimistic_witness_rows_count_and_distribution	[16, 16, 11, 13, 3, 5, 9, 7, 9, 7]	[16, 16, 11, 13, 3, 5, 9, 7, 9, 7]	0.0	True
+optimistic_no_excluded_false_exclusions	[0, 0, 0]	[0, 0, 0]	0.0	True
 optimistic_all_feasible_rows_classified_unresolved	0	0	0.0	True
-optimistic_summary_counts	[13, {'representative': 9, 'all_recovered': 4}, {'0.001': 9, '0.01': 4}]	[13, {'representative': 9, 'all_recovered': 4}, {'0.001': 9, '0.01': 4}]	0.0	True
-optimistic_example_combo22_values	[0.002579621909371362, 0.09999775728453619, 0.45802011884678195, 0.4580260626617329, 3e-06, 0.117391, True, True]	[0.002579621909371362, 0.09999775728453619, 0.45802011884678195, 0.4580260626617329, 3e-06, 0.117391, True, True]	0.0	True
+optimistic_summary_counts	[16, 11, 5, 13, 3, {'representative': 9, 'all_recovered': 7}, {'0.001': 9, '0.01': 7}]	[16, 11, 5, 13, 3, {'representative': 9, 'all_recovered': 7}, {'0.001': 9, '0.01': 7}]	0.0	True
+optimistic_auditor_example_combo33_values	[0.007071971455204779, 0.09996057391801329, 0.8433642284047429, 0.8433730984997785, 2e-05, 0.688461, True, True]	[0.007071971455204779, 0.09996057391801329, 0.8433642284047429, 0.8433730984997785, 2e-05, 0.688461, True, True]	0.0	True
+optimistic_three_new_exclusions_reclassified	['unresolved_optimistic_uncertainty_conservative_exclusion', 'unresolved_optimistic_uncertainty_conservative_exclusion', 'unresolved_optimistic_uncertainty_conservative_exclusion', True, True, True]	['unresolved_optimistic_uncertainty_conservative_exclusion', 'unresolved_optimistic_uncertainty_conservative_exclusion', 'unresolved_optimistic_uncertainty_conservative_exclusion', True, True, True]	0.0	True
 coverage_mapping_summary	[[7e-06, 8.75e-06], 0.45, 3.5415e-06, True, 'unidentified_without_independent_f_copy']	[[7e-06, 8.75e-06], 0.45, 3.5415e-06, True, 'unidentified_without_independent_f_copy']	0.0	True
-coverage_mapping_counts	[37424, 11078, 10344, 8]	[37424, 11078, 10344, 8]	0.0	True
+coverage_mapping_counts	[37424, 11078, 10344, 18, 309, 156, {'all_recovered': 309}, True, True]	[37424, 11078, 10344, 18, 309, 156, {'all_recovered': 309}, True, True]	0.0	True
 coverage_mapping_equation	True	True	0.0	True
 coverage_table_identity	1.0164395367051604e-20	<1e-18	1.0164395367051604e-20	True
+coverage_empirical_witness_midpoint_counts	[10344, 18, 9.317362419797304e-21]	[10344, 18, 0.0]	0.0	True
+coverage_common_fraction_counts_and_overlap	[309, 156, 309, 0, 0.0]	[309, 156, 309, 0, 0.0]	0.0	True
+coverage_common_fraction_interval_properties	[True, True, True, True, True, True]	[True, True, True, True, True, True]	0.0	True
 plateau_threshold_and_coupling_assumption_present	True	True	0.0	True
 counterexample_independent_recomputation	0.0	<1e-10	0.0	True
 counterexample_satisfies_model_and_both_envelopes	[True, True, True, True, True]	[True, True, True, True, True]	0.0	True

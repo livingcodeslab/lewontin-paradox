@@ -155,12 +155,12 @@
     "empirical_census_endpoint_scope": "maximum census in the 89-species frozen GC subset (Passer domesticus 1,618,744,682); seven screened diversity observations exceed it (max 8.83e12)"
   },
   "status_counts_all_configurations": {
-    "excluded_empirical_gc_upper_gap_negative": 27014,
+    "excluded_empirical_gc_upper_gap_negative": 27011,
     "excluded_model_requirements": 11768,
     "excluded_no_empirical_composition_witness": 35,
     "feasible_joint_witness_and_empirical_overlap": 10344,
     "unresolved_nominal_witness_conservative_uncertainty": 18,
-    "unresolved_optimistic_uncertainty_conservative_exclusion": 13,
+    "unresolved_optimistic_uncertainty_conservative_exclusion": 16,
     "unresolved_uncertainty_not_certified": 4312
   },
   "ordinary_unscaled_neutral": {
@@ -226,12 +226,12 @@
         "model_feasible_rows": 11046,
         "empirical_witnesses_n": 3878,
         "status_counts": {
-          "excluded_empirical_gc_upper_gap_negative": 7127,
+          "excluded_empirical_gc_upper_gap_negative": 7124,
           "excluded_model_requirements": 2308,
           "excluded_no_empirical_composition_witness": 26,
           "feasible_joint_witness_and_empirical_overlap": 3878,
           "unresolved_nominal_witness_conservative_uncertainty": 11,
-          "unresolved_optimistic_uncertainty_conservative_exclusion": 4,
+          "unresolved_optimistic_uncertainty_conservative_exclusion": 7,
           "unresolved_uncertainty_not_certified": 22
         },
         "witnesses_by_envelope": {
@@ -614,10 +614,11 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_whole_genome_gc_high|all_recovered": {
-      "excluded_empirical_gc_upper_gap_negative": 149,
+      "excluded_empirical_gc_upper_gap_negative": 147,
       "excluded_model_requirements": 108,
       "feasible_joint_witness_and_empirical_overlap": 349,
       "unresolved_nominal_witness_conservative_uncertainty": 1,
+      "unresolved_optimistic_uncertainty_conservative_exclusion": 2,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_whole_genome_gc_high|representative": {
@@ -651,9 +652,10 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|p_bg_0.5_symmetric_neutral|all_recovered": {
-      "excluded_empirical_gc_upper_gap_negative": 173,
+      "excluded_empirical_gc_upper_gap_negative": 172,
       "excluded_model_requirements": 108,
       "feasible_joint_witness_and_empirical_overlap": 326,
+      "unresolved_optimistic_uncertainty_conservative_exclusion": 1,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|p_bg_0.5_symmetric_neutral|representative": {
@@ -2573,10 +2575,11 @@
       "n_configurations": 608,
       "model_feasible_n": 499,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 149,
+        "excluded_empirical_gc_upper_gap_negative": 147,
         "excluded_model_requirements": 108,
         "feasible_joint_witness_and_empirical_overlap": 349,
         "unresolved_nominal_witness_conservative_uncertainty": 1,
+        "unresolved_optimistic_uncertainty_conservative_exclusion": 2,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 349,
@@ -2766,9 +2769,10 @@
       "n_configurations": 608,
       "model_feasible_n": 499,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_empirical_gc_upper_gap_negative": 172,
         "excluded_model_requirements": 108,
         "feasible_joint_witness_and_empirical_overlap": 326,
+        "unresolved_optimistic_uncertainty_conservative_exclusion": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 326,
@@ -5346,10 +5350,11 @@
       "n_configurations": 309,
       "model_feasible_n": 245,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 83,
+        "excluded_empirical_gc_upper_gap_negative": 82,
         "excluded_model_requirements": 63,
         "feasible_joint_witness_and_empirical_overlap": 161,
         "unresolved_nominal_witness_conservative_uncertainty": 1,
+        "unresolved_optimistic_uncertainty_conservative_exclusion": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 161,
@@ -5538,9 +5543,10 @@
       "n_configurations": 309,
       "model_feasible_n": 245,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 95,
+        "excluded_empirical_gc_upper_gap_negative": 94,
         "excluded_model_requirements": 63,
         "feasible_joint_witness_and_empirical_overlap": 150,
+        "unresolved_optimistic_uncertainty_conservative_exclusion": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 150,
@@ -6405,44 +6411,63 @@
   },
   "uncertainty_classification_statement": "excluded_model_requirements is reserved for primary-status-excluded cases; unresolved_uncertainty_not_certified, unresolved_nominal_witness_conservative_uncertainty and unresolved_optimistic_uncertainty_conservative_exclusion are conservative non-certifications, not model-infeasibility proofs.",
   "optimistic_uncertainty_analysis": {
-    "n_rows_reclassified": 13,
+    "n_rows_reclassified": 16,
+    "full_envelope_witness_n": 11,
+    "permissive_boundary_only_retained_n": 5,
+    "previously_limited_optimistic_n": 13,
+    "newly_supported_from_prior_exclusions_n": 3,
     "by_envelope": {
       "representative": 9,
-      "all_recovered": 4
+      "all_recovered": 7
     },
     "by_suppression_scale": {
       "0.001": 9,
-      "0.01": 4
+      "0.01": 7
     },
     "by_p_bg": {
       "measured_all_recovered_gc_low": 5,
       "measured_whole_genome_gc_low": 4,
       "measured_representative_matched_gc_low": 3,
+      "measured_whole_genome_gc_high": 2,
+      "p_bg_0.5_symmetric_neutral": 1,
       "measured_representative_matched_gc_high": 1
     },
     "table": "stage5_optimistic_witnesses.tsv",
-    "copy_T_perturbation_window": [
-      -3e-06,
-      3e-06
-    ],
-    "optimistic_slope_margin_factor": 2.0,
-    "optimistic_slope_margin_formula": "2 * 1e-6/(T ln 10)",
-    "example_combo22": {
-      "combo_idx": 22,
-      "scenario": "sw_g0.05_full",
-      "p_bg": 0.38631,
-      "background_suppression_scale": 0.001,
-      "f_copy": 0.117391,
-      "delta_T_copy": 3e-06,
-      "max_T": 0.002579621909371362,
-      "max_abs_beta": 0.09999775728453619,
-      "p_agg_min": 0.45802011884678195,
-      "p_agg_max": 0.4580260626617329,
+    "witness_definition": "full documented Stage 2 envelope box: T_copy(x) in [Tlo(x),Thi(x)] and beta_copy(x) in [Blo(x),Bhi(x)] at each census point, including Stage 2 non-coupling T_err_base/beta_err_base and coupling T/slope allowances, plus empirical GC containment; five prior permissive-boundary rows are retained unresolved without a full-envelope witness and are marked false in optimistic_full_envelope_feasible",
+    "auditor_style_example_combo33": {
+      "combo_idx": 33,
+      "scenario": "permanent_g0.05",
+      "p_bg": 0.5,
+      "background_suppression_scale": 0.01,
+      "envelope": "all_recovered",
+      "f_copy": 0.688461,
+      "delta_T_copy": 2e-05,
+      "max_T": 0.007071971455204779,
+      "max_abs_beta": 0.09996057391801329,
+      "p_agg_min": 0.8433642284047429,
+      "p_agg_max": 0.8433730984997785,
       "satisfies_T_beta": true,
-      "satisfies_representative_envelope": true,
-      "note": "Constant copying-component perturbation +3e-6 satisfies nominal T/beta criteria and GC containment; conservative failure is NOT demonstrated incompatibility."
+      "satisfies_all_recovered_envelope": true,
+      "note": "Auditor-style witness: constant +2e-5 copying-diversity perturbation within Stage 2 non-coupling allowance and central beta; satisfies T/beta and all-recovered GC containment."
     },
-    "statement": "Excluded rows are reclassified unresolved if an explicit optimistic uncertainty relaxation (copying T perturbation within +/-3e-6 and 2x Stage7 slope margin) permits a witness; no excluded row has a nonempty optimistic interval under this test."
+    "full_envelope_example_combo33": {
+      "combo_idx": 33,
+      "scenario": "permanent_g0.05",
+      "p_bg": 0.5,
+      "background_suppression_scale": 0.01,
+      "envelope": "all_recovered",
+      "f_copy": 0.6882410931499261,
+      "max_T": 0.007074173489296166,
+      "max_abs_beta": 0.09991583578548613,
+      "p_agg_min": 0.8432545516824644,
+      "p_agg_max": 0.8432634189442318,
+      "T_copy_witness_min": 0.006880627783530001,
+      "T_copy_witness_max": 0.006881421144350001,
+      "beta_copy_witness_min": -0.00011384431326088181,
+      "beta_copy_witness_max": 1.1424583818721141e-05,
+      "note": "Full-envelope box witness constructed from Stage 2 coherent bounds."
+    },
+    "statement": "Excluded rows are reclassified unresolved if any solution exists within the full documented Stage 2 non-coupling+coupling envelope (pointwise T/beta box plus empirical GC containment). This supersedes the earlier narrow +/-3e-6 constant-shift test, which omitted Stage 2 non-coupling uncertainties. Three previously excluded rows (combos 33, 49 and 83, permanent_g0.05, s=.01, all-recovered) gain full-envelope witnesses; five prior permissive-boundary rows remain unresolved as conservative non-certifications without a full-envelope witness; no row with status starting 'excluded' has a full-envelope optimistic witness."
   },
   "coverage_calibration_mapping": {
     "human_marker_aggregate_coverage_range": [
@@ -6460,10 +6485,29 @@
       1.9444444444444442e-05
     ],
     "model_feasible_rows": 37424,
-    "model_feasible_witness_aggregate_in_range_n": 11078,
+    "model_feasible_at_min_gc_fw_in_range_n": 11078,
     "empirical_witness_rows": 10344,
-    "empirical_witness_aggregate_in_range_n": 8,
+    "empirical_witness_midpoint_in_range_n": 18,
+    "empirical_witness_aggregate_in_range_n": 18,
+    "common_fraction_coverage_and_constraints_n": 309,
+    "common_fraction_by_envelope": {
+      "all_recovered": 309
+    },
+    "common_fraction_calibrated_delta_point_n": 156,
+    "common_fraction_all_all_recovered": true,
+    "common_fraction_none_representative": true,
+    "common_fraction_example": {
+      "combo_idx": 2,
+      "scenario": "permanent_g0.014",
+      "U_component_grid": 8.75e-06,
+      "common_f_witness": 0.8223400041675506,
+      "coverage_common_f_lower": 0.8,
+      "coverage_common_f_upper": 0.8446800083351012,
+      "envelope": "all_recovered",
+      "p_bg_label": "p_bg_0_audited_baseline",
+      "background_suppression_scale": 0.01
+    },
     "component_calibration_status": "unidentified_without_independent_f_copy",
-    "assessment": "Human marker-level endpoints measure aggregate coverage. If Stage2 U is component coverage, implied aggregate is f_copy*U; at headline combo49 fixed f=.45 U=7.87e-6 gives 3.5415e-6, below the 7.0e-6-8.75e-6 evidence range. If observed aggregate 7.0e-6-8.75e-6 is mapped to component coverage, component is 15.56e-6-19.44e-6 at f=.45. Component U is not identified without measured f_copy; joint feasibility reports mapping outcomes separately rather than treating E04 as a direct component constraint."
+    "assessment": "Human marker-level endpoints measure aggregate coverage. Coverage is evaluated at the same common copy fraction as conservative model and empirical GC constraints, not at the minimum-GC model witness fw. Using stored empirical witness midpoints, 18 of 10,344 empirical witness rows fall in the 7.0e-6-8.75e-6 aggregate range (the earlier 8 used fw incorrectly); 309 configurations admit a common fraction satisfying coverage and conservative GC/model constraints (156 within the calibrated delta-point subset), all 309 all-recovered and none representative. Combo49 fixed f=.45 remains a headline illustration: implied aggregate 3.5415e-6 is below the evidence range, while aggregate range implies component 15.56e-6-19.44e-6 at f=.45. Component U remains unidentified without measured f_copy."
   }
 }

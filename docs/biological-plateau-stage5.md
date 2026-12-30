@@ -35,8 +35,8 @@ bash analysis/biological_plateau_stage5/reproduce_all.sh
 ```
 
 runs `evidence_register.py`, `joint_feasibility.py`, `predictions.py`,
-`validation.py` (146 independent checks), `checks.py`
-(91 headline assertions), `render_stage5_report.py` and
+`validation.py` (150 independent checks), `checks.py`
+(101 headline assertions), `render_stage5_report.py` and
 `make_evidence.py`. All checks pass. Evidence record:
 `analysis/biological_plateau_stage5/stage5_evidence.json`. Required discovery
 note (`## Findings`, `## Surprises`, `## Open questions`):
@@ -102,10 +102,17 @@ Provenance and scope notes:
   combo49 fixed `f_copy=.45` and grid U=7.87e-6, implied aggregate is
   **3.5415e-6**, below the 7.0e-6–8.75e-6 evidence range; conversely observed
   aggregate 7.0e-6–8.75e-6 would imply component 15.56e-6–19.44e-6 at
-  f=.45. Joint feasibility tests both mappings (11,078 of 37,424 model-feasible
-  witnesses and 8 of 10,344 conservative empirical witnesses fall inside the
-  aggregate range under component-U mapping) and does not treat E04 as a direct
-  component constraint.
+  f=.45. Joint feasibility tests both mappings and evaluates coverage at the
+  same common fraction as conservative GC/model constraints, not at the
+  minimum-GC model witness `fw`: 18
+  of 10344 stored empirical witness midpoints fall in
+  the aggregate range, and 309
+  configurations admit a common fraction satisfying coverage and conservative
+  GC/model constraints (156
+  calibrated delta-point; all 309 all-recovered, none representative); the
+  minimum-GC `fw` diagnostic is 11078
+  of 37424. E04 is not treated as a direct component
+  constraint.
 - Clade neutral calibration gives `mu` 3.2532279809856056e-9–1.17e-8 and
   bird/fish baseline 4.608702686559481e-9, traced to
   `analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv` with
@@ -222,7 +229,7 @@ model-feasible rows all have negative empirical GC gap and are
 |---|---:|---|---:|---:|---:|---:|---|
 | ordinary_neutral_unscaled | 1 | ordinary_neutral_unscaled | 13376 | 7546 | 0 | 0 / 0 | {'excluded_empirical_gc_upper_gap_negative': 7546, 'excluded_model_requirements': 3696, 'unresolved_uncertainty_not_certified': 2134} |
 | scaled_neutral_s0.001_uncalibrated | 0.001 | scaled_neutral_uncalibrated_alternative | 13376 | 11286 | 6466 | 5082 / 1384 | {'excluded_empirical_gc_upper_gap_negative': 4795, 'excluded_model_requirements': 2068, 'excluded_no_empirical_composition_witness': 9, 'feasible_joint_witness_and_empirical_overlap': 6466, 'unresolved_nominal_witness_conservative_uncertainty': 7, 'unresolved_optimistic_uncertainty_conservative_exclusion': 9, 'unresolved_uncertainty_not_certified': 22} |
-| scaled_neutral_s0.01_uncalibrated | 0.01 | scaled_neutral_uncalibrated_alternative | 13376 | 11046 | 3878 | 3720 / 158 | {'excluded_empirical_gc_upper_gap_negative': 7127, 'excluded_model_requirements': 2308, 'excluded_no_empirical_composition_witness': 26, 'feasible_joint_witness_and_empirical_overlap': 3878, 'unresolved_nominal_witness_conservative_uncertainty': 11, 'unresolved_optimistic_uncertainty_conservative_exclusion': 4, 'unresolved_uncertainty_not_certified': 22} |
+| scaled_neutral_s0.01_uncalibrated | 0.01 | scaled_neutral_uncalibrated_alternative | 13376 | 11046 | 3878 | 3720 / 158 | {'excluded_empirical_gc_upper_gap_negative': 7124, 'excluded_model_requirements': 2308, 'excluded_no_empirical_composition_witness': 26, 'feasible_joint_witness_and_empirical_overlap': 3878, 'unresolved_nominal_witness_conservative_uncertainty': 11, 'unresolved_optimistic_uncertainty_conservative_exclusion': 7, 'unresolved_uncertainty_not_certified': 22} |
 | scaled_neutral_s0.1_uncalibrated | 0.1 | scaled_neutral_uncalibrated_alternative | 13376 | 7546 | 0 | 0 / 0 | {'excluded_empirical_gc_upper_gap_negative': 7546, 'excluded_model_requirements': 3696, 'unresolved_uncertainty_not_certified': 2134} |
 
 Across `s<1` (40128 rows) there are **10344**
@@ -261,7 +268,7 @@ GC 0.45797646–0.45797730; its
 conservative |β| upper bound is **0.1001759531**
 (slightly above 0.1), so it is conservative non-certification, not
 demonstrated incompatibility. All-status counts:
-`{"excluded_empirical_gc_upper_gap_negative": 27014, "excluded_model_requirements": 11768, "excluded_no_empirical_composition_witness": 35, "feasible_joint_witness_and_empirical_overlap": 10344, "unresolved_nominal_witness_conservative_uncertainty": 18, "unresolved_optimistic_uncertainty_conservative_exclusion": 13, "unresolved_uncertainty_not_certified": 4312}`.
+`{"excluded_empirical_gc_upper_gap_negative": 27011, "excluded_model_requirements": 11768, "excluded_no_empirical_composition_witness": 35, "feasible_joint_witness_and_empirical_overlap": 10344, "unresolved_nominal_witness_conservative_uncertainty": 18, "unresolved_optimistic_uncertainty_conservative_exclusion": 16, "unresolved_uncertainty_not_certified": 4312}`.
 
 ### Parameter-region summary and exclusion certificates
 
@@ -280,21 +287,33 @@ unresolved-uncertainty rows (the latter are **not** proof of model
 infeasibility); each carries raw `f_copy_raw_lower_required`/`upper` numeric
 certificates. The **18**
 nominal-witness rows are conservative non-certifications, not exclusions.
-An explicit **optimistic uncertainty relaxation** (copying T perturbation
-within ±3e-6 and 2x Stage 7 slope margin so no row admissible under permitted
-uncertainty remains excluded) reclassifies **13**
-further configurations as `unresolved_optimistic_uncertainty_conservative_exclusion`
-(by envelope: {'representative': 9, 'all_recovered': 4}; by suppression scale:
-{'0.001': 9, '0.01': 4}; table `stage5_optimistic_witnesses.tsv`).
-Auditor example combo 22, `sw_g0.05_full`, `p_bg=.38631`, `s=.001`, fixed
-`f_copy=.117391`, `ΔT_copy=+3e-6`, yields max T **0.002579622**,
-max |β| **0.099997757**, GC 0.458020119–0.458026063;
-it satisfies nominal T/β and the representative envelope, so conservative
-failure is not demonstrated incompatibility. No excluded-status row has a
-nonempty optimistic witness under this test. Only rows with empirical GC gap
-negative and nominal and optimistic checks also failing retain
-`excluded_empirical_gc_upper_gap_negative`
-(27014 rows). All
+The full documented Stage 2 uncertainty envelope includes non-coupling
+`T_err_base`/`beta_err_base` and coupling allowances; the previous narrow
+`±3e-6` constant-shift test omitted non-coupling uncertainty. A **full-envelope
+optimistic existence check** allows `T_copy(x) ∈ [Tlo(x),Thi(x)]` and
+`beta_copy(x) ∈ [Blo(x),Bhi(x)]` pointwise (Stage 2 coherent bounds) plus
+empirical GC containment. It finds **11
+full-envelope witnesses** among the **16** rows in
+`unresolved_optimistic_uncertainty_conservative_exclusion` (by envelope:
+{'representative': 9, 'all_recovered': 7}; by suppression scale: {'0.001': 9, '0.01': 7}; table
+`stage5_optimistic_witnesses.tsv`). **3
+previously excluded rows are reclassified**: combos 33, 49 and 83
+(`permanent_g0.05`, `s=.01`, all-recovered). Auditor-style combo 33,
+`p_bg=.5`, `f_copy=.688461`, with a `+2e-5` copying-diversity perturbation
+within its non-coupling allowance gives max T **0.007071971**, max |β|
+**0.099960574**, GC 0.843364228–0.843373098;
+the full-envelope box witness at `f_copy=0.688241` gives max T
+**0.007074173**, max |β| **0.099915836**, GC
+0.843254552–0.843263419. The remaining
+**5** prior permissive-boundary rows
+are retained unresolved as conservative non-certifications without a
+full-envelope witness (marked false in `optimistic_full_envelope_feasible`);
+they are not excluded because the permissive boundary flag plus failed
+conservative certification is not a proof of incompatibility. **No
+excluded-status row has a full-envelope witness or a permissive boundary
+flag.** Only rows with empirical GC gap negative and nominal and both
+uncertainty tests failing retain `excluded_empirical_gc_upper_gap_negative`
+(27011 rows). All
 model-feasible rows carry an `f_copy` witness. **All exclusions and witnesses
 are model-relative and conditional on the conservative envelopes and
 coupling-transfer assumption**; no biological validation is claimed.
@@ -308,11 +327,23 @@ is aggregate coverage; component coverage is unidentified without independent
 `f_copy=0.45` and U=7.87e-6, implied aggregate is
 **3.5415e-06**, below the evidence
 range; observed aggregate 7.0e-6–8.75e-6 would imply component
-15.56e-6–19.44e-6 at f=.45. Among model-feasible witnesses 11078
-of 37424 fall inside the aggregate range under component-U
-mapping, and 8 of 10344
-conservative empirical witnesses do. This is reported as a mapping test and
-unidentified calibration, not a direct constraint on component U.
+15.56e-6–19.44e-6 at f=.45. Coverage is tested jointly at the same common
+fraction as conservative model and empirical GC constraints, **not** at the
+minimum-GC model witness `fw`: 18
+of 10344 stored empirical witness midpoints fall in
+the aggregate range (the earlier count of 8 used `fw` incorrectly), and
+**309 configurations admit a
+common fraction** satisfying coverage and conservative GC/model constraints
+(156 within the calibrated
+delta-point subset; all 309
+all-recovered, none representative). Example common-fraction witness: combo
+2 `permanent_g0.014`, U=8.75e-06,
+common interval 0.800000–0.844680
+(witness 0.822340). The diagnostic minimum-GC `fw` count
+is 11078 of
+37424 model-feasible rows. This corrects the earlier
+coverage assessment and remains a mapping test/unidentified calibration, not
+a direct constraint on component U.
 
 ## 3. Focal partial identification, strict boundary equality and conditional mapping
 
@@ -422,8 +453,8 @@ unmatched residual per-site coordinates.
   conservative envelopes, selected `p_bg`/envelope mapping, suppression scale
   and the conditional-slice coupling-transfer assumption (3e-6 T allowance,
   1e-6/dex slope allowance, beta conversion 1e-6/(T ln 10)). This is not a biological validation; no biological impossibility or historical classification change is claimed.
-- **Tests:** validation.py 146 independent checks and checks.py
-  91 headline assertions pass; all Stage 5 JSON parses strictly
+- **Tests:** validation.py 150 independent checks and checks.py
+  101 headline assertions pass; all Stage 5 JSON parses strictly
   without NaN/Infinity; source manifest hashes, calibration values, focal
   equality, counterexample, unresolved example, nominal example, independence
   flags, endpoint scope and raw exclusion certificates are asserted.

@@ -1,7 +1,7 @@
 {
   "all_checks_passed": true,
-  "n_checks": 91,
-  "validation_checks": 146,
+  "n_checks": 101,
+  "validation_checks": 150,
   "headline_values": {
     "baseline_min_required_gc": 0.9853552148008142,
     "joint_rows": 53504,
@@ -10,11 +10,14 @@
     "suppressed_model_feasible_rows": 29878,
     "suppressed_empirical_containment_witnesses": 10344,
     "nominal_witness_conservative_uncertainty_rows": 18,
-    "optimistic_witness_conservative_uncertainty_rows": 13,
+    "optimistic_witness_conservative_uncertainty_rows": 16,
+    "optimistic_full_envelope_witness_rows": 11,
     "unresolved_uncertainty_not_certified_rows": 4312,
     "coverage_combo49_implied_aggregate": 3.5415e-06,
-    "coverage_model_feasible_witness_in_range": 11078,
-    "coverage_empirical_witness_in_range": 8,
+    "coverage_model_feasible_at_min_gc_fw_in_range": 11078,
+    "coverage_empirical_witness_midpoint_in_range": 18,
+    "coverage_common_fraction_coverage_and_constraints": 309,
+    "coverage_common_fraction_calibrated_delta_point": 156,
     "prediction_rows": 16,
     "independent_observation_rows": 6
   }
