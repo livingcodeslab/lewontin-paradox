@@ -3,22 +3,22 @@
   "primary_matched_empirical": {
     "label": "matched_empirical_union",
     "n_cases": 608,
-    "positive_feasible_n": 506,
-    "s001_n": 158,
+    "positive_feasible_n": 513,
+    "s001_n": 492,
     "s1_n": 0,
     "s_max_range": [
-      3.182577485628834e-05,
-      0.01977489588876147
+      0.00020359784319733874,
+      0.06901798609379252
     ],
-    "s_max_median": 0.007714987172243156,
+    "s_max_median": 0.032835751461929776,
     "suppression_range": [
-      50.56916636250525,
-      31421.07315581709
+      14.488976810204841,
+      4911.643386274689
     ],
-    "suppression_median": 129.61799656457464,
-    "scale0_positive_n": 506,
-    "max_scale0_diff": 2.028594189004764e-05,
-    "infeasible_n": 102
+    "suppression_median": 30.4546098529042,
+    "scale0_positive_n": 513,
+    "max_scale0_diff": 0.0001297744999042554,
+    "infeasible_n": 95
   },
   "whole_genome_sensitivity": {
     "label": "whole_genome_frozen",
@@ -41,8 +41,8 @@
     "infeasible_n": 102
   },
   "stage2_comparison": {
-    "n_positive_changed": 0,
-    "max_abs_delta": 8.039804806147036e-05,
-    "median_abs_delta": 2.369418624698213e-05
+    "n_positive_changed": 7,
+    "max_abs_delta": 0.05839620696329252,
+    "median_abs_delta": 0.022317142195894254
   }
 }

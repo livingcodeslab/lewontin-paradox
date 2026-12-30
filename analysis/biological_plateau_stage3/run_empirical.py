@@ -76,6 +76,11 @@ def build_crosswalk():
     fig_clean = set(fig.species.map(clean_name))
     gc_by_key = gc89.set_index("species_key")
     core_by_key = coreden.set_index("species_key")
+    full_pair_by_set = {}
+    for pid in full["pair_id"].astype(str).unique():
+        parts = pid.split("__")
+        if len(parts) == 2:
+            full_pair_by_set[frozenset(parts)] = pid
     man_by_dir = {str(r.raw_direction): r for r in man.itertuples(index=False)} if "raw_direction" in man.columns else {}
     mask_pkg_rel = "analysis/biological_plateau_stage3/current_masks"
     def mask_path_for(mr, present):
@@ -116,7 +121,7 @@ def build_crosswalk():
             role = ""
         dir_rows.append(dict(
             species_key=str(r.species_key), species_label=str(g.species_label),
-            direction=pair_id, assembly_pair_id=frozen_pair if is_frozen else pair_id.replace("_vs_", "__"),
+            direction=pair_id, assembly_pair_id=(frozen_pair if is_frozen else full_pair_by_set.get(frozenset([a, b]), pair_id.replace("_vs_", "__"))),
             query_assembly=a, target_assembly=b, query_fasta=qfa, target_fasta=tfa,
             query_fasta_present=bool(qfa), target_fasta_present=bool(tfa),
             paf_path=paf, paf_present=bool(os.path.exists(paf)),
@@ -358,18 +363,29 @@ def main():
         cden = coreden[coreden.species_key == r.species_key].iloc[0]
         leg_aln_frozen = int(sub["legacy_core_aligned"].sum()) if "legacy_core_aligned" in sub.columns else 0
         leg_mm_frozen = int(sub["legacy_core_mm"].sum()) if "legacy_core_mm" in sub.columns else 0
+        leg_aln_all = int(sub_all["legacy_core_aligned"].sum()) if "legacy_core_aligned" in sub_all.columns else 0
+        leg_mm_all = int(sub_all["legacy_core_mm"].sum()) if "legacy_core_mm" in sub_all.columns else 0
         base["legacy_core_aligned_frozen"] = leg_aln_frozen
         base["legacy_core_mm_frozen"] = leg_mm_frozen
-        base["legacy_benchmark_pi_core_frozen"] = (leg_mm_frozen / leg_aln_frozen) if leg_aln_frozen else np.nan
-        base["legacy_benchmark_pi_core_all187"] = float(cden.pi_core_mean)
-        # Primary comparison uses frozen-pair legacy denominator consistently.
-        base["legacy_benchmark_pi_core"] = base["legacy_benchmark_pi_core_frozen"]
-        base["matched_core_minus_legacy_pi_core"] = base["matched_core_pi"] - base["legacy_benchmark_pi_core"]
-        base["matched_core_over_legacy_pi_core"] = base["matched_core_pi"] / base["legacy_benchmark_pi_core"] if base["legacy_benchmark_pi_core"] else np.nan
+        base["legacy_core_aligned_all187"] = leg_aln_all
+        base["legacy_core_mm_all187"] = leg_mm_all
+        # Original Stage 2/figure-data benchmark: unweighted mean of directional legacy pi_core.
+        base["legacy_benchmark_pi_core"] = float(cden.pi_core_mean)
+        base["legacy_benchmark_pi_core_original"] = float(cden.pi_core_mean)
+        base["legacy_benchmark_pi_core_frozen_weighted"] = (leg_mm_frozen / leg_aln_frozen) if leg_aln_frozen else np.nan
+        base["legacy_benchmark_pi_core_all187_weighted"] = (leg_mm_all / leg_aln_all) if leg_aln_all else np.nan
+        base["legacy_benchmark_pi_core_frozen"] = base["legacy_benchmark_pi_core_frozen_weighted"]
+        base["legacy_benchmark_pi_core_all187"] = base["legacy_benchmark_pi_core_all187_weighted"]
+        base["matched_core_minus_legacy_pi_core"] = base["matched_core_pi"] - base["legacy_benchmark_pi_core_original"]
+        base["matched_core_over_legacy_pi_core"] = base["matched_core_pi"] / base["legacy_benchmark_pi_core_original"] if base["legacy_benchmark_pi_core_original"] else np.nan
+        base["matched_core_over_legacy_pi_core_frozen_weighted"] = base["matched_core_pi"] / base["legacy_benchmark_pi_core_frozen_weighted"] if base["legacy_benchmark_pi_core_frozen_weighted"] else np.nan
+        base["matched_core_over_legacy_pi_core_all187_weighted"] = base["matched_core_pi"] / base["legacy_benchmark_pi_core_all187_weighted"] if base["legacy_benchmark_pi_core_all187_weighted"] else np.nan
         pp = pair_pi.get(str(r.gc_pair_id))
         if pp:
             base["exact_pair_pi_snv_mean"] = float(pp["mean"]); base["exact_pair_pi_snv_min"] = float(pp["min"]); base["exact_pair_pi_snv_max"] = float(pp["max"])
-            base["legacy_pi_core_over_exact_pair_mean"] = base["legacy_benchmark_pi_core"] / float(pp["mean"]) if pp["mean"] else np.nan
+            base["legacy_pi_core_over_exact_pair_mean"] = base["legacy_benchmark_pi_core_original"] / float(pp["mean"]) if pp["mean"] else np.nan
+            base["legacy_frozen_weighted_over_exact_pair_mean"] = base["legacy_benchmark_pi_core_frozen_weighted"] / float(pp["mean"]) if pp["mean"] else np.nan
+            base["legacy_all187_weighted_over_exact_pair_mean"] = base["legacy_benchmark_pi_core_all187_weighted"] / float(pp["mean"]) if pp["mean"] else np.nan
             base["matched_core_over_exact_pair_mean"] = base["matched_core_pi"] / float(pp["mean"]) if pp["mean"] else np.nan
         else:
             base["exact_pair_pi_snv_mean"] = np.nan; base["exact_pair_pi_snv_min"] = np.nan; base["exact_pair_pi_snv_max"] = np.nan

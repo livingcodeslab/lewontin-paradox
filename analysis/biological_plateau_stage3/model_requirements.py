@@ -32,9 +32,11 @@ import model as sm
 
 TARGET = 0.01643
 BETA_CAP = 0.1
-XD = np.linspace(8.0, 13.0, 4001)
-NC_D = 10.0 ** XD
+XD_BASE = np.linspace(8.0, 13.0, 4001)
 LOG10_EMP_MAX = math.log10(1618744682.0)
+# Include the exact empirical census endpoint (1,618,744,682) in the evaluation grid.
+XD = np.unique(np.concatenate([XD_BASE, np.array([LOG10_EMP_MAX])]))
+NC_D = 10.0 ** XD
 EMP_MASK = XD <= LOG10_EMP_MAX + 1e-12
 P_BG_GRID = np.linspace(0.0, 1.0, 41)
 TOL = 1e-13
@@ -454,6 +456,11 @@ def main():
     summary = dict(
         n_cases=int(len(rdf)),
         n_missing_switching_scenarios=22,
+        empirical_census_endpoint_nc=1618744682,
+        empirical_census_endpoint_log10=LOG10_EMP_MAX,
+        empirical_census_endpoint_in_grid=bool(np.any(XD == LOG10_EMP_MAX)),
+        empirical_census_grid_points_in_mask=int(EMP_MASK.sum()),
+        XD_points=int(len(XD)),
         empirical_matched_gc_envelope=[emp_lo, emp_hi],
         empirical_matched_gc_conservative_upper=emp_cons_hi,
         sym_feasible_n=int(rdf.sym_feasible.sum()),

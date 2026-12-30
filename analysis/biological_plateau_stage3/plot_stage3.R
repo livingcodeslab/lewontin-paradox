@@ -33,12 +33,12 @@ rlong <- bind_rows(
   filter(feasible & is.finite(gc))
 pA2 <- ggplot(rlong, aes(x=scenario, y=gc, fill=model)) +
   geom_boxplot(width=.6, outlier.size=.5, linewidth=.3, alpha=.75, position=position_dodge(width=.7)) +
-  geom_hline(yintercept=0.458008461589, linetype="dashed", colour="#cc3333", linewidth=.4) +
-  geom_hline(yintercept=0.825987339388, linetype="dotted", colour="#cc3333", linewidth=.4) +
+  geom_hline(yintercept=0.4580266473, linetype="dashed", colour="#cc3333", linewidth=.4) +
+  geom_hline(yintercept=0.8433734940, linetype="dotted", colour="#cc3333", linewidth=.4) +
   coord_flip(ylim=c(0,1)) +
   scale_fill_manual(values=c("Symmetric p_bg=0.5"="#1b9e77","Best asymmetric"="#7570b3"), name=NULL) +
   labs(x=NULL, y="Required matched-site GC",
-       title="A  Ordinary-background minimum GC", subtitle="Dashed: site-set union max; dotted: conservative upper") +
+       title="A  Ordinary-background minimum GC", subtitle="Dashed: representative max; dotted: conservative") +
   theme_lewontin()
 sx <- sc %>% filter(gc_bound_label=="matched_empirical_union", s_max_scale1 > 0)
 pB2 <- ggplot(sx, aes(x=scenario, y=s_max_scale1, fill=scenario)) +

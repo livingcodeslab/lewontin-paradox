@@ -40,6 +40,10 @@ def main():
     ms = pd.read_csv(os.path.join(S3, "stage3_matched_species.tsv"), sep="\t")
     exact_sp = pd.read_csv(os.path.join(S3, "stage3_exact_matched_species.tsv"), sep="\t")
     shared_sp = pd.read_csv(os.path.join(S3, "stage3_shared_matched_species.tsv"), sep="\t")
+    exact_dir = pd.read_csv(os.path.join(S3, "stage3_exact_matched_directions.tsv"), sep="\t")
+    shared_dir = pd.read_csv(os.path.join(S3, "stage3_shared_matched_directions.tsv"), sep="\t")
+    coord_dir = pd.read_csv(os.path.join(S3, "stage3_coordinate_overlap.tsv"), sep="\t") if os.path.exists(os.path.join(S3, "stage3_coordinate_overlap.tsv")) else pd.DataFrame()
+    coord_sp = pd.read_csv(os.path.join(S3, "stage3_coordinate_overlap_species.tsv"), sep="\t") if os.path.exists(os.path.join(S3, "stage3_coordinate_overlap_species.tsv")) else pd.DataFrame()
     fdir = pd.read_csv(os.path.join(S3, "stage3_crosswalk_frozen_pair_directions.tsv"), sep="\t")
 
     rows = []
@@ -163,18 +167,69 @@ def main():
     shared_all_env = env(shared_sp["shared_all_gc_frac"])
     shared_core_env = env(shared_sp["shared_core_gc_frac"])
     shared_prim_env = env(shared_sp["shared_primary_assembly_gc"])
-    # Direction-level all matched GC as well
+    site_env = {
+        "sweepga_species_all": [direct_lo, direct_hi],
+        "sweepga_species_core": [core_lo, core_hi],
+        "sweepga_species_primary": [prim_lo, prim_hi],
+        "exact_species_all": exact_all_env,
+        "exact_species_core": exact_core_env,
+        "exact_species_primary": exact_prim_env,
+        "shared_species_all": shared_all_env,
+        "shared_species_core": shared_core_env,
+        "shared_species_primary": shared_prim_env,
+    }
+    def env_from_values(vals):
+        a = pd.to_numeric(pd.Series(vals), errors="coerce").dropna()
+        return [float(a.min()), float(a.max())] if len(a) else [np.nan, np.nan]
+    # Direction-level all-site and core GC envelopes for both assemblies separately
     okd = md[md.matched_assay_status == "ok"]
-    dir_lo = float((okd.query_gc / okd.callable).min()); dir_hi = float((okd.query_gc / okd.callable).max())
+    for pref, call_col, qcol, tcol in [("sweepga_dir_all", "callable", "query_gc", "target_gc"),
+                                       ("exact_dir_all", "callable", "query_gc", "target_gc"),
+                                       ("shared_dir_all", "callable", "query_gc", "target_gc"),
+                                       ("coord_dir_all", "callable", "query_gc", "target_gc")]:
+        if pref.startswith("sweepga"):
+            df = okd
+        elif pref.startswith("exact"):
+            df = exact_dir[exact_dir.exact_assay_status == "ok"]
+        elif pref.startswith("shared"):
+            df = shared_dir[shared_dir.shared_assay_status == "ok"]
+        else:
+            df = coord_dir[coord_dir.coordinate_only_status == "ok"] if len(coord_dir) else pd.DataFrame()
+        if len(df) == 0:
+            site_env[pref + "_query"] = [np.nan, np.nan]
+            site_env[pref + "_target"] = [np.nan, np.nan]
+            site_env[pref + "_combined"] = [np.nan, np.nan]
+            continue
+        den = df[call_col].astype(float)
+        site_env[pref + "_query"] = env_from_values((df[qcol] / den).where(den > 0))
+        site_env[pref + "_target"] = env_from_values((df[tcol] / den).where(den > 0))
+        site_env[pref + "_combined"] = env_from_values(((df[qcol] + df[tcol]) / (2.0 * den)).where(den > 0))
+    for pref, src in [("exact_dir_core", exact_dir[exact_dir.exact_assay_status == "ok"]),
+                      ("shared_dir_core", shared_dir[shared_dir.shared_assay_status == "ok"]),
+                      ("coord_dir_core", coord_dir[coord_dir.coordinate_only_status == "ok"] if len(coord_dir) else pd.DataFrame()),
+                      ("sweepga_dir_core", okd)]:
+        if len(src) == 0:
+            site_env[pref + "_query"] = [np.nan, np.nan]
+            site_env[pref + "_target"] = [np.nan, np.nan]
+            site_env[pref + "_combined"] = [np.nan, np.nan]
+            continue
+        den = src["core_callable"].astype(float)
+        site_env[pref + "_query"] = env_from_values((src["core_query_gc"] / den).where(den > 0))
+        site_env[pref + "_target"] = env_from_values((src["core_target_gc"] / den).where(den > 0))
+        site_env[pref + "_combined"] = env_from_values(((src["core_query_gc"] + src["core_target_gc"]) / (2.0 * den)).where(den > 0))
+    if len(coord_sp):
+        site_env["coord_species_all"] = env(coord_sp.get("all_gc_combined", []))
+        site_env["coord_species_core"] = env(coord_sp.get("core_gc_combined", []))
+    # legacy direction query envelope retained under its prior key name
+    site_env["sweepga_directions_all"] = site_env["sweepga_dir_all_query"]
+    all_lo = [v[0] for v in site_env.values() if np.isfinite(v[0])]
+    all_hi = [v[1] for v in site_env.values() if np.isfinite(v[1])]
+    rep_env = {k: v for k, v in site_env.items() if not k.startswith("coord_")}
+    rep_lo = min(v[0] for v in rep_env.values() if np.isfinite(v[0]))
+    rep_hi = max(v[1] for v in rep_env.values() if np.isfinite(v[1]))
+    dir_lo = site_env["sweepga_dir_all_query"][0]; dir_hi = site_env["sweepga_dir_all_query"][1]
     whole_lo = float(gc89.genome_gc_over_all_fasta_bases.min()); whole_hi = float(gc89.genome_gc_over_all_fasta_bases.max())
-    site_set_los = [direct_lo, core_lo, prim_lo, dir_lo,
-                    exact_all_env[0], exact_core_env[0], exact_prim_env[0],
-                    shared_all_env[0], shared_core_env[0], shared_prim_env[0]]
-    site_set_his = [direct_hi, core_hi, prim_hi, dir_hi,
-                    exact_all_env[1], exact_core_env[1], exact_prim_env[1],
-                    shared_all_env[1], shared_core_env[1], shared_prim_env[1]]
-    emp_lo = min(x for x in site_set_los if np.isfinite(x))
-    emp_hi = max(x for x in site_set_his if np.isfinite(x))
+    emp_lo = min(all_lo); emp_hi = max(all_hi)
     overlap_hi = float(okb.bound_hi.max()) if len(okb) else np.nan
     overlap_lo = float(okb.bound_lo.min()) if len(okb) else np.nan
     summary = dict(
@@ -197,20 +252,17 @@ def main():
         shared_matched_envelope=shared_all_env,
         shared_core_envelope=shared_core_env,
         shared_primary_envelope=shared_prim_env,
-        site_set_envelopes={
-            "sweepga_species_all": [direct_lo, direct_hi],
-            "sweepga_species_core": [core_lo, core_hi],
-            "sweepga_species_primary": [prim_lo, prim_hi],
-            "sweepga_directions_all": [dir_lo, dir_hi],
-            "exact_species_all": exact_all_env,
-            "exact_species_core": exact_core_env,
-            "exact_species_primary": exact_prim_env,
-            "shared_species_all": shared_all_env,
-            "shared_species_core": shared_core_env,
-            "shared_species_primary": shared_prim_env,
-        },
+        site_set_envelopes=site_env,
         whole_genome_envelope=[whole_lo, whole_hi],
         matched_empirical_envelope_union=[emp_lo, emp_hi],
+        all_recovered_site_set_envelope=[emp_lo, emp_hi],
+        representative_site_set_envelope=[rep_lo, rep_hi],
+        representative_site_set_envelopes=rep_env,
+        exact_direction_target_envelope=site_env.get("exact_dir_all_target", [None, None]),
+        exact_direction_combined_envelope=site_env.get("exact_dir_all_combined", [None, None]),
+        exact_direction_query_envelope=site_env.get("exact_dir_all_query", [None, None]),
+        opisthocomus_forward_exact_target_gc=(float(exact_dir[(exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")]["target_gc"].iloc[0] / exact_dir[(exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")]["callable"].iloc[0]) if len(exact_dir) and ((exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")).any() else None),
+        opisthocomus_forward_exact_combined_gc=(float((exact_dir[(exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")]["query_gc"].iloc[0] + exact_dir[(exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")]["target_gc"].iloc[0]) / (2.0 * exact_dir[(exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")]["callable"].iloc[0])) if len(exact_dir) and ((exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")).any() else None),
         overlap_bound_envelope=[overlap_lo, overlap_hi],
         empirical_conservative_upper=max(emp_hi,
             float(okb.loc[okb.informative.astype(bool), "bound_hi"].max()) if okb.informative.astype(bool).any() else emp_hi,

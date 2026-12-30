@@ -1,0 +1,31 @@
+{
+  "n_directions_total": 187,
+  "directions_assessed_ok": 185,
+  "exact_source_or_mask_unavailable": 2,
+  "directions_with_coordinate_only_columns": 56,
+  "total_coordinate_only_raw": 23876,
+  "total_coordinate_only_ambiguous": 0,
+  "total_coordinate_only_callable": 23876,
+  "total_coordinate_only_core_callable": 3450,
+  "total_coordinate_only_mismatches": 625,
+  "total_coordinate_only_core_mismatches": 100,
+  "species_with_coordinate_only_core": 11,
+  "total_exact_core_callable": 211262292748,
+  "total_shared_core_callable": 191731026161,
+  "total_coordinate_only_core_callable_including_shared": 191731029611,
+  "total_remaining_unmatched_exact_core_callable": 19531263137,
+  "shared_core_exceeds_exact_core_directions": 0,
+  "exact_core_recovered_fraction": 0.9075496962427768,
+  "aegotheles_forward": {
+    "status": "ok",
+    "coordinate_only_raw": 314,
+    "coordinate_only_callable": 314,
+    "coordinate_only_core_callable": 112,
+    "coordinate_only_mismatches": 4,
+    "coordinate_only_core_mismatches": 3,
+    "shared_core_callable": 704686657,
+    "exact_core_callable": 726248951,
+    "remaining_unmatched_exact_core_callable": 21562182
+  },
+  "note": "Coordinate-only overlap covers base pairs aligned at identical query and target coordinates by non-identical exact/SweepGA records, unique in both full alignments; core subset uses the intersection of the current exact core mask and legacy SweepGA core mask. Remaining unmatched exact-core columns are reported explicitly as missing coordinate-matched SweepGA alignment."
+}

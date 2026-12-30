@@ -1,6 +1,6 @@
 {
   "all_validations_passed": true,
-  "n_checks": 225,
+  "n_checks": 258,
   "matched_species": 89,
   "legacy_directions": 187,
   "model_cases": 608,
@@ -8,11 +8,15 @@
     0.385722309348,
     0.456945209088
   ],
-  "empirical_union_range": [
+  "representative_site_set_range": [
     0.3857109430713801,
-    0.458008461589
+    0.4580266472999267
   ],
-  "empirical_conservative_upper": 0.8259873393877184,
+  "all_recovered_envelope": [
+    0.304,
+    0.8433734939759037
+  ],
+  "empirical_conservative_upper": 0.8433734939759037,
   "model_sym_gc_min_range": [
     0.992012170290236,
     0.9991179333028891

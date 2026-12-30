@@ -51,8 +51,8 @@
     0.456999621621
   ],
   "shared_core_envelope": [
-    0.387653141036,
-    0.457706973592
+    0.38774156723,
+    0.457719895916
   ],
   "shared_primary_envelope": [
     0.386021925806,
@@ -71,9 +71,167 @@
       0.385732988661,
       0.456949668895
     ],
+    "exact_species_all": [
+      0.386858143498,
+      0.457994264115
+    ],
+    "exact_species_core": [
+      0.386434311493,
+      0.457736216758
+    ],
+    "exact_species_primary": [
+      0.386755621734,
+      0.458008461589
+    ],
+    "shared_species_all": [
+      0.386020847927,
+      0.456999621621
+    ],
+    "shared_species_core": [
+      0.38774156723,
+      0.457719895916
+    ],
+    "shared_species_primary": [
+      0.386021925806,
+      0.457022451245
+    ],
+    "sweepga_dir_all_query": [
+      0.3857109430713801,
+      0.45694966889526817
+    ],
+    "sweepga_dir_all_target": [
+      0.3857132608319043,
+      0.45695196841097313
+    ],
+    "sweepga_dir_all_combined": [
+      0.38571210195164224,
+      0.45695081865312065
+    ],
+    "exact_dir_all_query": [
+      0.38675562173381617,
+      0.4580084615889852
+    ],
+    "exact_dir_all_target": [
+      0.38675835544884096,
+      0.4580266472999267
+    ],
+    "exact_dir_all_combined": [
+      0.38675698859132857,
+      0.45801755444445597
+    ],
+    "shared_dir_all_query": [
+      0.38601905642114187,
+      0.45702245124462265
+    ],
+    "shared_dir_all_target": [
+      0.3860208964763534,
+      0.4570252803329968
+    ],
+    "shared_dir_all_combined": [
+      0.38601997644874764,
+      0.4570238657888097
+    ],
+    "coord_dir_all_query": [
+      0.32142857142857145,
+      0.8382352941176471
+    ],
+    "coord_dir_all_target": [
+      0.336734693877551,
+      0.8433734939759037
+    ],
+    "coord_dir_all_combined": [
+      0.32908163265306123,
+      0.8382352941176471
+    ],
+    "exact_dir_core_query": [
+      0.3862738161753318,
+      0.4577627087649411
+    ],
+    "exact_dir_core_target": [
+      0.38627561954666895,
+      0.4577696853712437
+    ],
+    "exact_dir_core_combined": [
+      0.38627471786100037,
+      0.4577661970680924
+    ],
+    "shared_dir_core_query": [
+      0.3871808014530184,
+      0.45774676663099245
+    ],
+    "shared_dir_core_target": [
+      0.3871815790843999,
+      0.45774756267449507
+    ],
+    "shared_dir_core_combined": [
+      0.3871811902687092,
+      0.4577471646527438
+    ],
+    "coord_dir_core_query": [
+      0.32142857142857145,
+      0.8382352941176471
+    ],
+    "coord_dir_core_target": [
+      0.304,
+      0.8382352941176471
+    ],
+    "coord_dir_core_combined": [
+      0.316,
+      0.8382352941176471
+    ],
+    "sweepga_dir_core_query": [
+      0.38666701931601843,
+      0.45763171744986336
+    ],
+    "sweepga_dir_core_target": [
+      0.38666821457676687,
+      0.4576327746986185
+    ],
+    "sweepga_dir_core_combined": [
+      0.3866676169463927,
+      0.4576322460742409
+    ],
+    "coord_species_all": [
+      0.329081632653,
+      0.83734939759
+    ],
+    "coord_species_core": [
+      0.329081632653,
+      0.838235294118
+    ],
     "sweepga_directions_all": [
       0.3857109430713801,
       0.45694966889526817
+    ]
+  },
+  "whole_genome_envelope": [
+    0.38631,
+    0.457133
+  ],
+  "matched_empirical_envelope_union": [
+    0.304,
+    0.8433734939759037
+  ],
+  "all_recovered_site_set_envelope": [
+    0.304,
+    0.8433734939759037
+  ],
+  "representative_site_set_envelope": [
+    0.3857109430713801,
+    0.4580266472999267
+  ],
+  "representative_site_set_envelopes": {
+    "sweepga_species_all": [
+      0.385722309348,
+      0.456945209088
+    ],
+    "sweepga_species_core": [
+      0.387501806809,
+      0.457614724043
+    ],
+    "sweepga_species_primary": [
+      0.385732988661,
+      0.456949668895
     ],
     "exact_species_all": [
       0.386858143498,
@@ -92,27 +250,109 @@
       0.456999621621
     ],
     "shared_species_core": [
-      0.387653141036,
-      0.457706973592
+      0.38774156723,
+      0.457719895916
     ],
     "shared_species_primary": [
       0.386021925806,
       0.457022451245
+    ],
+    "sweepga_dir_all_query": [
+      0.3857109430713801,
+      0.45694966889526817
+    ],
+    "sweepga_dir_all_target": [
+      0.3857132608319043,
+      0.45695196841097313
+    ],
+    "sweepga_dir_all_combined": [
+      0.38571210195164224,
+      0.45695081865312065
+    ],
+    "exact_dir_all_query": [
+      0.38675562173381617,
+      0.4580084615889852
+    ],
+    "exact_dir_all_target": [
+      0.38675835544884096,
+      0.4580266472999267
+    ],
+    "exact_dir_all_combined": [
+      0.38675698859132857,
+      0.45801755444445597
+    ],
+    "shared_dir_all_query": [
+      0.38601905642114187,
+      0.45702245124462265
+    ],
+    "shared_dir_all_target": [
+      0.3860208964763534,
+      0.4570252803329968
+    ],
+    "shared_dir_all_combined": [
+      0.38601997644874764,
+      0.4570238657888097
+    ],
+    "exact_dir_core_query": [
+      0.3862738161753318,
+      0.4577627087649411
+    ],
+    "exact_dir_core_target": [
+      0.38627561954666895,
+      0.4577696853712437
+    ],
+    "exact_dir_core_combined": [
+      0.38627471786100037,
+      0.4577661970680924
+    ],
+    "shared_dir_core_query": [
+      0.3871808014530184,
+      0.45774676663099245
+    ],
+    "shared_dir_core_target": [
+      0.3871815790843999,
+      0.45774756267449507
+    ],
+    "shared_dir_core_combined": [
+      0.3871811902687092,
+      0.4577471646527438
+    ],
+    "sweepga_dir_core_query": [
+      0.38666701931601843,
+      0.45763171744986336
+    ],
+    "sweepga_dir_core_target": [
+      0.38666821457676687,
+      0.4576327746986185
+    ],
+    "sweepga_dir_core_combined": [
+      0.3866676169463927,
+      0.4576322460742409
+    ],
+    "sweepga_directions_all": [
+      0.3857109430713801,
+      0.45694966889526817
     ]
   },
-  "whole_genome_envelope": [
-    0.38631,
-    0.457133
+  "exact_direction_target_envelope": [
+    0.38675835544884096,
+    0.4580266472999267
   ],
-  "matched_empirical_envelope_union": [
-    0.3857109430713801,
-    0.458008461589
+  "exact_direction_combined_envelope": [
+    0.38675698859132857,
+    0.45801755444445597
   ],
+  "exact_direction_query_envelope": [
+    0.38675562173381617,
+    0.4580084615889852
+  ],
+  "opisthocomus_forward_exact_target_gc": 0.4580266472999267,
+  "opisthocomus_forward_exact_combined_gc": 0.45801755444445597,
   "overlap_bound_envelope": [
     0.0,
     1.0
   ],
-  "empirical_conservative_upper": 0.8259873393877184,
+  "empirical_conservative_upper": 0.8433734939759037,
   "informative_core_bound_envelope": [
     0.0,
     0.8259873393877184

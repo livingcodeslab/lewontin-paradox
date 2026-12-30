@@ -1,8 +1,16 @@
 {
   "n_species": 89,
   "n_figure_data": 82,
-  "matched_core_below_legacy_benchmark_n": 89,
+  "matched_core_below_legacy_benchmark_n": 85,
   "legacy_benchmark_below_exact_pair_n": 87,
+  "matched_core_below_frozen_weighted_benchmark_n": 89,
+  "frozen_weighted_benchmark_below_exact_pair_n": 87,
+  "matched_core_below_all187_weighted_benchmark_n": 87,
+  "all187_weighted_benchmark_below_exact_pair_n": 87,
+  "figure_data_matched_core_below_legacy_benchmark_n": 79,
+  "figure_data_legacy_benchmark_below_exact_pair_n": 80,
+  "figure_data_matched_core_below_frozen_weighted_n": 82,
+  "figure_data_frozen_weighted_below_exact_pair_n": 80,
   "matched_core_outside_exact_pair_range_n": 89,
   "figure_data_matched_core_outside_exact_pair_range_n": 82,
   "figure_data_legacy_outside_exact_pair_range_n": 82,
@@ -15,25 +23,49 @@
   "total_exact_records": 5889591,
   "total_sweepga_records": 6793190,
   "matched_core_minus_legacy_range": [
-    -0.0027764929970399994,
-    -4.091658442470001e-06
+    -0.0027763733924399993,
+    0.0011028849690300003
   ],
   "matched_core_over_legacy_range": [
+    0.0009023898381989997,
+    1.7714375524864048
+  ],
+  "matched_core_over_legacy_median": 0.8842969282463846,
+  "matched_core_over_frozen_weighted_range": [
     0.04849945498448399,
     0.9740839498089557
   ],
-  "matched_core_over_legacy_median": 0.8722296464027667,
-  "legacy_over_exact_median": 0.41245271878847906,
+  "matched_core_over_frozen_weighted_median": 0.8722296464027667,
+  "matched_core_over_all187_weighted_range": [
+    0.0007105259557325952,
+    1.3268659486341756
+  ],
+  "matched_core_over_all187_weighted_median": 0.8791719417149322,
+  "legacy_over_exact_median": 0.3992037369531553,
+  "frozen_weighted_over_exact_median": 0.41245271878847906,
+  "all187_weighted_over_exact_median": 0.41245271878847906,
   "matched_core_over_exact_median": 0.33902509811249487,
   "exact_core_over_exact_median": 0.4576134899312579,
   "exact_all_over_exact_median": 1.0016104701405926,
-  "legacy_pi_core_median": 0.00239193913979,
+  "legacy_pi_core_median": 0.0022794023608,
+  "frozen_weighted_pi_core_median": 0.00239193913979,
+  "all187_weighted_pi_core_median": 0.00227940518519,
+  "benchmark_weighting_changed_frozen_n": 88,
+  "benchmark_weighting_changed_all187_n": 88,
+  "benchmark_weighting_frozen_ratio_range": [
+    0.00915396927893978,
+    1.9999121786571097
+  ],
+  "benchmark_weighting_all187_ratio_range": [
+    0.9999500763530943,
+    1.5843156165945187
+  ],
   "exact_pair_pi_median": 0.00621619405,
   "matched_core_pi_median": 0.00191688035649,
   "matched_all_pi_median": 0.0033836838332,
   "exact_core_pi_median": 0.00258842156788,
   "exact_all_pi_median": 0.00622317926761,
-  "shared_core_pi_median": 0.00175972886145,
+  "shared_core_pi_median": 0.00189477053805,
   "shared_all_pi_median": 0.00316897067758,
   "legacy_aligned_core_total": 290918036364,
   "legacy_core_mm_total": 784842767,
@@ -65,7 +97,7 @@
     "aegotheles_forward_shared_records": 11680,
     "tursiops_frozen_exact_core_pi": null,
     "tursiops_frozen_exact_all_pi": 2.143861833728137e-06,
-    "tursiops_frozen_shared_core_pi": 4.474623344997312e-07,
+    "tursiops_frozen_shared_core_pi": null,
     "tursiops_frozen_shared_all_pi": 1.3410438288416025e-06,
     "directions_with_all_core_callable_zero": 8,
     "directions_with_exact_core_windows_zero": 10,
@@ -113,11 +145,13 @@
       2063916362
     ],
     "gc_pair_id": "GCA_048164845.1__GCF_048164855.1",
-    "legacy_pi_core": 0.00135615603938,
+    "legacy_pi_core": 0.00135615999011,
+    "legacy_frozen_weighted": 0.00135615603938,
+    "legacy_all187_weighted": 0.00135615603938,
     "exact_pair_pi_mean": 0.00239002955,
     "matched_core_pi": 0.00116309977005,
     "exact_core_pi": 0.00111489751414,
-    "shared_core_pi": 0.00095460784795,
+    "shared_core_pi": 0.000922671105888,
     "matched_all_gc": 0.413610944942,
     "exact_all_gc": 0.415446159754
   },
@@ -126,11 +160,13 @@
       991624786,
       991990865
     ],
-    "legacy_pi_core": 0.00619549104374,
+    "legacy_pi_core": 0.00619549071058,
+    "legacy_frozen_weighted": 0.00619549104374,
+    "legacy_all187_weighted": 0.00619549104374,
     "exact_pair_pi_mean": 0.00729744475,
     "matched_core_pi": 0.00576649584973,
     "exact_core_pi": 0.00627101790789,
-    "shared_core_pi": 0.00557629488335,
+    "shared_core_pi": 0.00555047149742,
     "matched_all_gc": 0.421459125266,
     "exact_all_gc": 0.424085226689,
     "exact_forward_records": 18843,
@@ -139,13 +175,58 @@
   "tursiops": {
     "matched_core_pi": 4.474623345e-07,
     "exact_core_pi": null,
-    "shared_core_pi": 4.474623345e-07,
-    "legacy_pi_core": 4.53912077697e-06,
+    "shared_core_pi": null,
+    "legacy_pi_core_original": 0.000495863667296,
+    "legacy_pi_core_frozen_weighted": 4.53912077697e-06,
+    "legacy_pi_core_all187_weighted": 0.000629762123241,
+    "original_over_exact_pair_mean": 231.29587764815636,
+    "frozen_weighted_over_exact_pair_mean": 2.117275358336638,
+    "all187_weighted_over_exact_pair_mean": 293.75288534225814,
     "exact_pair_pi_mean": 2.14385e-06,
     "n_matched_directions": 2,
     "n_extra_legacy_directions": 2,
     "legacy_all187_matched_core_pi": 0.00054843057065
   },
+  "saimiri": {
+    "matched_core_pi": 0.00068161776872,
+    "legacy_original": 0.000492659429256,
+    "legacy_all187_weighted": 0.000699752592016,
+    "legacy_frozen_weighted": 0.000699752592016
+  },
+  "coordinate_overlap_summary": {
+    "n_directions_total": 187,
+    "directions_assessed_ok": 185,
+    "exact_source_or_mask_unavailable": 2,
+    "directions_with_coordinate_only_columns": 56,
+    "total_coordinate_only_raw": 23876,
+    "total_coordinate_only_ambiguous": 0,
+    "total_coordinate_only_callable": 23876,
+    "total_coordinate_only_core_callable": 3450,
+    "total_coordinate_only_mismatches": 625,
+    "total_coordinate_only_core_mismatches": 100,
+    "species_with_coordinate_only_core": 11,
+    "total_exact_core_callable": 211262292748,
+    "total_shared_core_callable": 191731026161,
+    "total_coordinate_only_core_callable_including_shared": 191731029611,
+    "total_remaining_unmatched_exact_core_callable": 19531263137,
+    "shared_core_exceeds_exact_core_directions": 0,
+    "exact_core_recovered_fraction": 0.9075496962427768,
+    "aegotheles_forward": {
+      "status": "ok",
+      "coordinate_only_raw": 314,
+      "coordinate_only_callable": 314,
+      "coordinate_only_core_callable": 112,
+      "coordinate_only_mismatches": 4,
+      "coordinate_only_core_mismatches": 3,
+      "shared_core_callable": 704686657,
+      "exact_core_callable": 726248951,
+      "remaining_unmatched_exact_core_callable": 21562182
+    },
+    "note": "Coordinate-only overlap covers base pairs aligned at identical query and target coordinates by non-identical exact/SweepGA records, unique in both full alignments; core subset uses the intersection of the current exact core mask and legacy SweepGA core mask. Remaining unmatched exact-core columns are reported explicitly as missing coordinate-matched SweepGA alignment."
+  },
+  "coordinate_only_recovered_species_n": 11,
+  "shared_core_exceeds_exact_core_directions": 0,
+  "remaining_unmatched_exact_core_callable_total": 18507470274,
   "exact_core_unavailable_species": [
     "sternotherus_odoratus",
     "tursiops_truncatus"
@@ -161,5 +242,5 @@
   },
   "unavailable_or_nonidentifiable_n": 102,
   "recoverable_shared_comparison_n": 89,
-  "note": "Cross-branch exact-vs-SweepGA comparison is recovered on shared identical coordinate/strand/CIGAR records (185 directions with shared records; 2 exact-source/mask unavailable directions recorded explicitly); full branch assays are also reported separately with their own masks. Exact-pair source masking (mask_x_run=20) and target_cols denominator conventions are reconciled in stage3_exact_mask_reconciliation.tsv."
+  "note": "Original Stage 2/figure-data benchmark (unweighted directional legacy pi_core mean) is reported alongside all-187 and frozen-pair base-weighted replacement estimands in stage3_benchmark_reconciliation.tsv. Cross-branch exact-vs-SweepGA comparison is recovered on identical records under intersection of both core masks plus coordinate-only matching outside those records (stage3_coordinate_overlap.tsv); residual exact-core columns without coordinate-matched SweepGA alignment are quantified explicitly. Exact-pair source masking (mask_x_run=20) and target_cols conventions are reconciled in stage3_exact_mask_reconciliation.tsv."
 }

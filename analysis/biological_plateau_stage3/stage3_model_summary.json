@@ -2,10 +2,10 @@
   "n_cases": 608,
   "n_missing_switching_scenarios": 22,
   "empirical_matched_gc_envelope": [
-    0.3857109430713801,
-    0.458008461589
+    0.304,
+    0.8433734939759037
   ],
-  "empirical_matched_gc_conservative_upper": 0.8259873393877184,
+  "empirical_matched_gc_conservative_upper": 0.8433734939759037,
   "sym_feasible_n": 343,
   "sym_pointwise_feasible_n": 343,
   "sym_feasible_scale0_n": 343,
@@ -25,12 +25,12 @@
   "sym_gc_min_median": 0.9962498662596175,
   "asym_gc_min_median": 0.9921109643555397,
   "sym_gc_min_empcensus_range": [
-    0.9915515898695193,
-    0.9991173937690597
+    0.9915515962506221,
+    0.9991173943017084
   ],
   "asym_gc_min_empcensus_range": [
-    0.9840995495765695,
-    0.9990923383670246
+    0.9840995559337952,
+    0.9990923388996665
   ],
   "sym_pointwise_overlap_n": 0,
   "sym_joint_overlap_n": 0,
@@ -63,6 +63,11 @@
   "n_cases_asym_pointwise_only_feasible": 0,
   "coupling_scale0_gc_min_difference_sym": 7.97463736057491e-06,
   "coupling_scale0_gc_min_difference_asym": 2.3943960002714704e-05,
-  "empirical_census_gc_min_difference_sym": 0.0009575956487445358,
-  "empirical_census_gc_min_difference_asym": 0.002836773882154864
+  "empirical_census_gc_min_difference_sym": 0.0009575954352163407,
+  "empirical_census_gc_min_difference_asym": 0.0028339499410134916,
+  "empirical_census_endpoint_nc": 1618744682,
+  "empirical_census_endpoint_log10": 9.209178354656618,
+  "empirical_census_endpoint_in_grid": true,
+  "empirical_census_grid_points_in_mask": 969,
+  "XD_points": 4002
 }

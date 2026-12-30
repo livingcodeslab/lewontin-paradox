@@ -75,12 +75,34 @@
         "Tursiops matched_core_pi summary reduced precision harmless",
         "read-only reviewer could not inspect figures visually"
       ]
+    },
+    {
+      "round": 4,
+      "timestamp_start_utc": "2026-12-30T12:38:56Z",
+      "timestamp_end_utc": "2026-12-30T12:39:49Z",
+      "prompt_sha256": "2f5f8a04fbca2049aeff6dcd05052614a56e93e0d688bca5840337cf87a02b80",
+      "output_file": "analysis/biological_plateau_stage3/adversarial_review_round4_raw.md",
+      "output_sha256": "0c82feef43863d186ee8d0a5f37db7627cfb50a3662a0a3645105c922f134ed3",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "original benchmark vs frozen/all-weighted replacement analyzed (Tursiops 231.30 vs 2.12; Saimiri 0.000492659 vs 0.000699753); benchmark reconciliation table and counts verified",
+        "both-mask shared-core intersection (0 exceedances vs previous 37); coordinate_overlap Aegotheles 314/112, 56 directions/23876 callable/3450 core; residual unmatched exact-core accounting",
+        "all 187 assembly_pair_ids canonical to full.tsv; 36 site-set envelopes incl exact Opisthocomus target 0.4580266473; representative 0.385711-0.458027 and all-recovered 0.304-0.843373 propagated",
+        "exact empirical census endpoint 1618744682 in 4002-point grid; combo60 threshold 0.988627583271; 258 validation checks and checks.py pass"
+      ],
+      "non_blocking_notes": [
+        "read-only reviewer could not inspect PNG figures visually",
+        "fresh non-cached Lean timeout at Mathlib dependency compilation honestly documented"
+      ]
     }
   ],
   "post_review_fixes": [
     "Round 1 APPROVE; completion audit rejected and Stage 3 corrected for raw_direction lookup, exact/shared recovery, reverse-strand interval normalization, frozen-pair-only aggregation, GC rounding/core bounds, common-envelope feasibility, continuous asymmetric p_bg search, conservative certification status, scenario counts, and clipped figure headings",
     "Round 2 adversarial review APPROVE after corrections",
     "Second completion audit rejected shared full-alignment uniqueness, mixed denominators, exact mask_x_run=20 reconciliation, site-set union, pointwise relaxation, current-mask reproducibility and Lean wording",
-    "Round 3 adversarial review APPROVE after all corrections"
+    "Round 3 adversarial review APPROVE after all corrections",
+    "Third completion audit rejected original benchmark substitution, recoverable coordinate/mask overlap, site-set union/assembly pair provenance, and omitted empirical census endpoint",
+    "Round 4 adversarial review APPROVE after all corrections"
   ]
 }

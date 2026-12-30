@@ -27,7 +27,9 @@
     "species_aggregation": "base-weighted sums over FROZEN-PAIR directions only (177 directions); all-187 totals/species values retained as legacy_all187_* sensitivity",
     "extra_legacy_directions": "10 directions in Anniella stebbinsi (4), Melopsittacus undulatus (2), Pan paniscus (2), Tursiops truncatus (2), excluded from primary species estimates",
     "current_mask_tracking": "185 required masks tracked at analysis/biological_plateau_stage3/current_masks/ with relative crosswalk paths; clean archive does not read original-checkout untracked masks",
-    "repeat_mask_rule": "optional full-alignment repeat PAF args; shared-coordinate uniqueness evaluated against complete SweepGA PAF; exact PAFs have zero repeat exclusions"
+    "repeat_mask_rule": "optional full-alignment repeat PAF args; shared-coordinate uniqueness evaluated against complete SweepGA PAF; exact PAFs have zero repeat exclusions",
+    "benchmark_estimands": "original Stage 2/figure-data benchmark (unweighted directional legacy pi_core mean) plus all-187 and frozen-pair base-weighted replacement columns; both reported and compared",
+    "assembly_pair_ids": "all 187 direction assembly_pair_id values canonicalised to unordered pair identities in variant_classes/full.tsv"
   },
   "exact_branch": {
     "exact_assay_directions": 185,
@@ -43,14 +45,35 @@
     "shared_records_total": 2665888,
     "cross_branch_classification": "per-species partially_recoverable_shared_coordinates with missing non-shared records/full cross-map specified; no blanket irreconcilable classification",
     "shared_repeat_evaluation": "complete SweepGA PAF uniqueness mask (6,783,527,273 bases excluded; forward Aegotheles 9,169,504 excluded, 732,531,693 callable)",
-    "exact_mask_reconciliation": "source mask_x_run=20 and target_cols (matches+unmasked mismatches+target deletions) reproduced for all 185 directions: 28,909 masked columns in 1,028 runs across 147 directions; forward Aegotheles 776 columns/28 runs; all 185 classified recovered_source_mask_x20_and_target_cols_rule"
+    "exact_mask_reconciliation": "source mask_x_run=20 and target_cols (matches+unmasked mismatches+target deletions) reproduced for all 185 directions: 28,909 masked columns in 1,028 runs across 147 directions; forward Aegotheles 776 columns/28 runs; all 185 classified recovered_source_mask_x20_and_target_cols_rule",
+    "shared_core_mask": "intersection of current exact-branch core mask and legacy SweepGA core mask; shared-core callable <= exact-core callable in every direction (0 exceedances)",
+    "coordinate_overlap_recovery": {
+      "rule": "identical query/target coordinates and orientation/offset across non-identical exact/SweepGA records, unique in both full alignments, both-mask core annotation",
+      "directions_with_columns": 56,
+      "callable_columns": 23876,
+      "core_callable_columns": 3450,
+      "mismatches": 625,
+      "core_mismatches": 100,
+      "species_with_core": 11,
+      "directions_with_core": 15,
+      "aegotheles_forward": {
+        "callable": 314,
+        "core_callable": 112,
+        "mismatches": 4,
+        "core_mismatches": 3
+      },
+      "total_recovered_core_including_shared": 191731029611,
+      "total_exact_core_all187": 211262292748,
+      "remaining_unmatched_exact_core_all187": 19531263137,
+      "remaining_unmatched_exact_core_species_frozen": 18507470274
+    }
   },
   "bounds": {
     "rounding": "six-decimal GC fraction treated as +/- 0.0000005 fraction = +/- 0.5e-6 * assembly length bases",
     "lower_upper_counts": "lower subset bound uses rounded G_lo; upper subset bound uses rounded G_hi",
     "conservative_upper": "maximum of direct matched envelope, informative whole-assembly overlap bounds and informative core bounds",
     "focal_and_missing": "explicitly nonidentifiable/unavailable; missing data recorded",
-    "site_set_union": "union includes legacy species all/core/primary/directional, exact species all/core/primary, and shared species all/core/primary envelopes; union 0.385710943071-0.458008461589; conservative upper 0.825987339388"
+    "site_set_union": "36 named envelopes across legacy/exact/shared/coordinate-only species+direction query/target/combined all/core measures; representative envelope 0.385710943071-0.458026647300 (exact forward Opisthocomus target 0.4580266473); all-recovered envelope 0.304-0.843373493976 propagated to model/scaled; legacy whole-genome overlap/core bound 0.825987339388"
   },
   "model": {
     "backgrounds": [
@@ -67,7 +90,8 @@
       1.0
     ],
     "scaled_neutral": "Stage 2 continuous LP adapted to matched-site empirical GC envelope",
-    "pointwise_relaxation": "per-x feasible f_x with no requirement of one constant aggregate GC across x; every recorded jointly feasible grid row is pointwise feasible (0 joint-but-not-pointwise; 14,063 grid rows)"
+    "pointwise_relaxation": "per-x feasible f_x with no requirement of one constant aggregate GC across x; every recorded jointly feasible grid row is pointwise feasible (0 joint-but-not-pointwise; 14,063 grid rows)",
+    "empirical_census_endpoint": "exact endpoint Nc=1,618,744,682 (log10=9.209178354657) explicitly included; 4,002-point grid; empirical-census asymmetric range 0.984099555934-0.999092338900; combination60 permanent g=.014 threshold 0.988627583271"
   },
   "corrections_after_completion_audit": [
     "manifest raw_direction lookup, exact/shared-branch recovery and Aegotheles 11680/18843 shared-record regression",
@@ -79,9 +103,16 @@
     "shared-coordinate uniqueness evaluated against complete SweepGA PAF; forward Aegotheles 9,169,504 repeated bases excluded",
     "all-187 and frozen-pair discrepancy ratios recomputed with matching denominators; frozen-pair legacy benchmark used for frozen matched species",
     "source exact-pair mask_x_run=20 and target_cols convention reconciled for all 185 directions (28,909 columns, 1,028 runs, 147 directions; Aegotheles forward 776/28)",
-    "exact and shared branch GC envelopes included in site-set union (exact primary max 0.458008461589) and propagated to model/scaled-neutral",
+    "exact/shared/coordinate-overlap GC envelopes included in 36 site-set envelopes; representative envelope max 0.458026647300 (exact forward Opisthocomus target), all-recovered envelope 0.304-0.843373493976 propagated to model/scaled-neutral",
     "pointwise diagnostic corrected to a necessary relaxation without constant-GC coupling; 0 joint-but-not-pointwise background-grid rows",
-    "required current masks tracked at relative paths in analysis/biological_plateau_stage3/current_masks/; Lean fresh-attempt wording corrected to dependency compilation timeout"
+    "required current masks tracked at relative paths in analysis/biological_plateau_stage3/current_masks/; Lean fresh-attempt wording corrected to dependency compilation timeout",
+    "original Stage 2/figure-data benchmark retained and analyzed alongside all-187 and frozen-pair base-weighted replacements; Tursiops original/exact ratio 231.30 vs frozen 2.12; Saimiri weighting 0.000492659 vs 0.000699753",
+    "shared-identical assay applies intersection of both core masks (0 shared-core>exact-core directions, previously 37)",
+    "coordinate-only exact/SweepGA overlap recovered (56 directions, 23,876 callable bases, 3,450 core bases; forward Aegotheles 314 callable/112 core) with residual unmatched exact-core columns explicitly quantified",
+    "all five reverse-direction assembly_pair_id values aligned to variant_classes/full.tsv canonical pair ids",
+    "site-set union includes exact/shared direction-level query/target/combined measurements (exact forward Opisthocomus target 0.4580266473); all-recovered union 0.304-0.843373 propagated to model/suppression",
+    "empirical-census endpoint 1,618,744,682 included exactly in 4,002-point model grid; combination60 threshold updated to 0.988627583271",
+    "Second post-audit rework: original vs base-weighted benchmark reconciliation; both-mask shared-core intersection; coordinate-only overlap recovery; canonical assembly_pair_ids; exact/shared direction site-set union; exact empirical census endpoint grid inclusion; updated scaled-neutral values (513 positive, 492 at s=.01, 95 infeasible)"
   ],
   "preservation": "No manuscript, main-branch, release, or archival changes."
 }

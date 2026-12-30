@@ -95,3 +95,28 @@ verified dataset property of zero exact repeat exclusions; Tursiops summary
 stores reduced-precision float (harmless); figures were not visually inspected
 by the read-only reviewer. Raw response:
 `adversarial_review_round3_raw.md`.
+
+## Round 4 (post third completion-audit corrections)
+
+Reviewed 2026-12-30T12:38:56Z–12:39:49Z. **Verdict: APPROVE**, no blocking
+defects. Independently verified all four third-audit issues corrected:
+
+1. Original Stage 2/figure-data benchmark retained and compared with all-187 and
+   frozen-pair base-weighted replacements; Tursiops original/exact ratio 231.30
+   vs frozen 2.12; Saimiri 0.000492659 vs 0.000699753; counts/medians and
+   benchmark-reconciliation table verified.
+2. Both-mask shared-core intersection eliminates shared-core>exact-core
+   exceedances (0 vs previous 37); coordinate_overlap.py recovers forward
+   Aegotheles 314 callable/112 core columns, 56 directions/23,876 callable/3,450
+   core overall, and residual unmatched exact-core accounting is explicit.
+3. All 187 assembly_pair_ids canonicalised to full.tsv unordered pair identities
+   (0 disagreements); 36 site-set envelopes include exact direction target
+   0.4580266473 (Opisthocomus); representative envelope 0.385711–0.458027 and
+   all-recovered envelope 0.304–0.843373 propagated to model/scaled.
+4. Exact empirical census endpoint 1,618,744,682 included (4,002-point grid,
+   combo60 threshold 0.988627583271); pointwise relaxation and 14,063-row
+   joint=>pointwise implication verified.
+
+Validation 258 checks and checks.py pass; report/README/design/discovery/summary
+consistency verified; figures not visually inspected by read-only reviewer.
+Raw response: `adversarial_review_round4_raw.md`.

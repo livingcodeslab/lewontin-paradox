@@ -91,6 +91,64 @@ def make_exact_core(mask_path, outpath):
     return len(core)
 
 
+def read_core_windows(path, has_flag):
+    rows = []
+    if has_flag:
+        d = pd.read_csv(path, sep="\t", header=None, names=["seq", "start", "end", "flag"])
+        d["flag"] = pd.to_numeric(d["flag"], errors="coerce")
+        d = d[d.flag == 1][["seq", "start", "end"]]
+    else:
+        d = pd.read_csv(path, sep="\t", header=None, names=["seq", "start", "end"])
+    for r in d.itertuples(index=False):
+        seq = str(r.seq).rsplit("#", 1)[-1]
+        a = int(r.start); b = int(r.end)
+        if b > a:
+            rows.append((seq, a, b))
+    return rows
+
+
+def merge_intervals(iv):
+    iv = sorted(iv)
+    out = []
+    for a, b in iv:
+        if out and a <= out[-1][1]:
+            if b > out[-1][1]:
+                out[-1] = (out[-1][0], b)
+        else:
+            out.append((a, b))
+    return out
+
+
+def intersect_intervals(a, b):
+    out = []; i = j = 0
+    while i < len(a) and j < len(b):
+        s = max(a[i][0], b[j][0]); e = min(a[i][1], b[j][1])
+        if e > s:
+            out.append((s, e))
+        if a[i][1] < b[j][1]:
+            i += 1
+        else:
+            j += 1
+    return out
+
+
+def make_intersection_mask(current_mask_path, legacy_core_path, outpath):
+    """Intersect current exact-branch core mask with legacy SweepGA core mask (target coordinates)."""
+    cur = {}; leg = {}
+    for seq, a, b in read_core_windows(current_mask_path, True):
+        cur.setdefault(seq, []).append((a, b))
+    for seq, a, b in read_core_windows(legacy_core_path, False):
+        leg.setdefault(seq, []).append((a, b))
+    out = []
+    for seq in sorted(set(cur) & set(leg)):
+        for a, b in intersect_intervals(merge_intervals(cur[seq]), merge_intervals(leg[seq])):
+            out.append((seq, a, b))
+    with open(outpath, "w") as fh:
+        for seq, a, b in out:
+            fh.write(f"{seq}\t{a}\t{b}\n")
+    return len(out), sum(b - a for _, a, b in out)
+
+
 def run_c(direction, paf, qfa, tfa, core, tag, repeat1="-", repeat2="-"):
     cmd = [BIN, paf, qfa, tfa, core, direction, str(repeat1), str(repeat2)]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -159,21 +217,29 @@ def main():
             nc = make_exact_core(mask_path, exact_core)
             row["exact_core_windows"] = int(nc)
             row["exact_core_windows_path"] = os.path.basename(exact_core)
+            # intersection of exact current core mask with legacy core mask
+            intersect_core = os.path.join(WORK, "intersectcore_" + direction + ".tsv")
+            legacy_core_path = os.path.join(WORK, os.path.basename(str(r.core_windows_path)))
+            ni, nbi = make_intersection_mask(mask_path, legacy_core_path, intersect_core)
+            row["intersect_core_windows"] = int(ni)
+            row["intersect_core_bases"] = int(nbi)
+            row["intersect_core_windows_path"] = os.path.basename(intersect_core)
             # exact branch: repeats evaluated on full exact PAF (same file)
             c_tasks.append(("exact", direction, str(r.exact_paf_path), str(r.query_fasta),
                             str(r.target_fasta), exact_core, "-", "-"))
             if row["shared_records"] > 0:
-                # legacy core mask for shared-coordinate comparison; uniqueness is
-                # evaluated against the COMPLETE SweepGA alignment (exact PAFs
-                # have zero repeated-coordinate exclusions in this dataset).
-                sup = os.path.join(WORK, os.path.basename(str(r.core_windows_path)))
+                # both core masks intersection for shared-identical records;
+                # uniqueness evaluated against COMPLETE SweepGA alignment.
                 c_tasks.append(("shared", direction, os.path.join(WORK, smap[direction].shared_path),
-                                str(r.query_fasta), str(r.target_fasta), sup,
+                                str(r.query_fasta), str(r.target_fasta), intersect_core,
                                 str(r.paf_path), "-"))
             row["exact_assay_status"] = "queued"
         else:
             row["exact_core_windows"] = 0
             row["exact_core_windows_path"] = ""
+            row["intersect_core_windows"] = 0
+            row["intersect_core_bases"] = 0
+            row["intersect_core_windows_path"] = ""
             row["exact_assay_status"] = ("exact_source_unavailable" if not exact_present else "current_mask_unavailable")
         exact_meta.append(row)
     print(f"exact/shared C jobs: {len(c_tasks)}", flush=True)
@@ -297,8 +363,8 @@ def main():
         aegotheles_forward_shared_records=int(shared_df.loc[shared_df.direction == "GCA_039906465.1_vs_GCA_039906565.1", "shared_records"].iloc[0]) if (shared_df.direction == "GCA_039906465.1_vs_GCA_039906565.1").any() else None,
         tursiops_frozen_exact_core_pi=(float(ex_species.loc[ex_species.species_key == "tursiops_truncatus", "exact_core_pi"].iloc[0]) if (ex_species.species_key == "tursiops_truncatus").any() and np.isfinite(ex_species.loc[ex_species.species_key == "tursiops_truncatus", "exact_core_pi"].iloc[0]) else None),
         tursiops_frozen_exact_all_pi=(float(ex_species.loc[ex_species.species_key == "tursiops_truncatus", "exact_all_pi"].iloc[0]) if (ex_species.species_key == "tursiops_truncatus").any() else None),
-        tursiops_frozen_shared_core_pi=(float(sh_species.loc[sh_species.species_key == "tursiops_truncatus", "shared_core_pi"].iloc[0]) if (sh_species.species_key == "tursiops_truncatus").any() else None),
-        tursiops_frozen_shared_all_pi=(float(sh_species.loc[sh_species.species_key == "tursiops_truncatus", "shared_all_pi"].iloc[0]) if (sh_species.species_key == "tursiops_truncatus").any() else None),
+        tursiops_frozen_shared_core_pi=(float(sh_species.loc[sh_species.species_key == "tursiops_truncatus", "shared_core_pi"].iloc[0]) if (sh_species.species_key == "tursiops_truncatus").any() and np.isfinite(sh_species.loc[sh_species.species_key == "tursiops_truncatus", "shared_core_pi"].iloc[0]) else None),
+        tursiops_frozen_shared_all_pi=(float(sh_species.loc[sh_species.species_key == "tursiops_truncatus", "shared_all_pi"].iloc[0]) if (sh_species.species_key == "tursiops_truncatus").any() and np.isfinite(sh_species.loc[sh_species.species_key == "tursiops_truncatus", "shared_all_pi"].iloc[0]) else None),
         directions_with_all_core_callable_zero=int((ed.core_callable == 0).sum()),
         directions_with_exact_core_windows_zero=int((ed.exact_core_windows == 0).sum()),
         shared_total_callable=int(sd["callable"].sum()) if len(sd) else 0,

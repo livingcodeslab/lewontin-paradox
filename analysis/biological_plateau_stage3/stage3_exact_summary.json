@@ -15,7 +15,7 @@
   "aegotheles_forward_shared_records": 11680,
   "tursiops_frozen_exact_core_pi": null,
   "tursiops_frozen_exact_all_pi": 2.143861833728137e-06,
-  "tursiops_frozen_shared_core_pi": 4.474623344997312e-07,
+  "tursiops_frozen_shared_core_pi": null,
   "tursiops_frozen_shared_all_pi": 1.3410438288416025e-06,
   "directions_with_all_core_callable_zero": 8,
   "directions_with_exact_core_windows_zero": 10,

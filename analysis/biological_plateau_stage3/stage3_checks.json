@@ -3,43 +3,32 @@
   "n_defined_cases": 608,
   "n_species": 89,
   "n_legacy_directions": 187,
-  "empirical_matched_gc_envelope": [
-    0.385722309348,
-    0.456945209088
-  ],
-  "empirical_matched_core_gc_envelope": [
-    0.387501806809,
-    0.457614724043
-  ],
   "empirical_union_envelope": [
-    0.3857109430713801,
-    0.458008461589
+    0.304,
+    0.8433734939759037
   ],
-  "empirical_conservative_overlap_upper": 0.8259873393877184,
-  "exact_assay_ok": 185,
+  "representative_site_set_envelope": [
+    0.3857109430713801,
+    0.4580266472999267
+  ],
+  "empirical_conservative_overlap_upper": 0.8433734939759037,
+  "benchmark_original_matched_below_n": 85,
+  "benchmark_frozen_matched_below_n": 89,
   "exact_mask_reconciled_n": 185,
-  "shared_recoverable_species_n": 89,
-  "shared_total_callable": 248112146503,
+  "coordinate_only_core_callable": 3450,
+  "shared_core_exceeds_exact_core_directions": 0,
   "sym_feasible_n": 343,
   "asym_feasible_n": 343,
-  "sym_gc_min_range": [
-    0.992012170290236,
-    0.9991179333028891
-  ],
   "asym_gc_min_range": [
     0.9853552148008142,
     0.9990928778940917
   ],
-  "sym_gc_min_median": 0.9962498662596175,
-  "asym_gc_min_median": 0.9921109643555397,
-  "asym_feasible_empcensus_n": 433,
   "witness_n": 0,
-  "pointwise_grid_joint_feasible": 14063,
-  "pointwise_grid_joint_not_pointwise": 0,
-  "scaled_neutral_positive_n": 506,
-  "scaled_neutral_s001_n": 158,
+  "empirical_census_endpoint_nc": 1618744682,
+  "scaled_neutral_positive_n": 513,
+  "scaled_neutral_s001_n": 492,
   "scaled_neutral_suppression_range": [
-    50.56916636250525,
-    31421.07315581709
+    14.488976810204841,
+    4911.643386274689
   ]
 }
