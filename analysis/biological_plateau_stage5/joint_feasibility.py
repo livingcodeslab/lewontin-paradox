@@ -1,0 +1,399 @@
+#!/usr/bin/env python3
+"""Stage 5 joint feasibility, p_bg alternatives, focal boundary and endpoint checks."""
+from __future__ import annotations
+import os, sys, json, math, time, hashlib
+import numpy as np
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+S5 = HERE
+S1 = os.path.join(REPO, "analysis", "biological_plateau_stage1")
+S2 = os.path.join(REPO, "analysis", "biological_plateau_stage2")
+S3 = os.path.join(REPO, "analysis", "biological_plateau_stage3")
+sys.path.insert(0, S2); sys.path.insert(0, S3)
+import model as sm
+import model_requirements as mr
+
+BENCH = 0.9853552148008142
+BENCH_STAGE3_EMP = 0.9840995559337952
+TARGET = 0.01643
+
+
+def safe(obj):
+    if isinstance(obj, dict): return {str(k): safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)): return [safe(v) for v in obj]
+    if isinstance(obj, (np.bool_,)): return bool(obj)
+    if isinstance(obj, (np.integer,)): return int(obj)
+    if isinstance(obj, (np.floating, float)):
+        v = float(obj)
+        return None if (math.isnan(v) or math.isinf(v)) else v
+    return obj
+
+
+def write_json(rel, obj):
+    path = os.path.join(REPO, rel) if not os.path.isabs(rel) else rel
+    with open(path, "w") as f:
+        json.dump(safe(obj), f, indent=2, allow_nan=False); f.write("\n")
+
+
+def raw_f_bounds(a, Tb, Bb, Eb):
+    """Exact common-f linear bound intersection (same three constraints as mr.eval_bounds), for exclusion certificates."""
+    Tlo = a["Tlo"]; Thi = a["Thi"]; prod_lo = a["prod_lo"]; prod_hi = a["prod_hi"]
+    cons = [
+        (Thi - TARGET, Tb - TARGET),
+        (prod_hi - mr.BETA_CAP * Tlo, Tb * (Bb + Eb - mr.BETA_CAP)),
+        (-(prod_lo + mr.BETA_CAP * Tlo), -Tb * (Bb - Eb + mr.BETA_CAP)),
+    ]
+    lb = np.full(len(Tlo), -np.inf); ub = np.full(len(Tlo), np.inf); bad = False
+    for A, C in cons:
+        lb, ub, bd = mr.apply_le(A, C, lb, ub)
+        bad = bad or bool(bd)
+    raw_lo = float(np.max(lb)); raw_hi = float(np.min(ub))
+    empty = bool(bad or not (raw_lo <= raw_hi + mr.TOL and raw_hi >= -mr.TOL and raw_lo <= 1.0 + mr.TOL))
+    return raw_lo, raw_hi, bad, empty
+
+
+def main():
+    t0 = time.time()
+    stat = pd.read_csv(os.path.join(S2, "stage2_stationary.tsv"), sep="\t")
+    grid = pd.read_csv(os.path.join(S1, "stage1_parameter_grid.tsv"), sep="\t")[
+        ["delta", "mu", "U"]].drop_duplicates().reset_index(drop=True)
+    bsum = json.load(open(os.path.join(S3, "stage3_bounds_summary.json")))
+    s3sum = json.load(open(os.path.join(S3, "stage3_model_summary.json")))
+    s3cases = pd.read_csv(os.path.join(S3, "stage3_case_requirements.tsv"), sep="\t")
+    wg = [float(x) for x in bsum["whole_genome_envelope"]]
+    rep = [float(x) for x in bsum["representative_site_set_envelope"]]
+    allr = [float(x) for x in bsum["matched_empirical_envelope_union"]]
+    assert abs(rep[0] - 0.3857109430713801) < 1e-12 and abs(allr[1] - 0.8433734939759037) < 1e-12
+    assert abs(wg[0] - 0.38631) < 1e-12 and abs(wg[1] - 0.457133) < 1e-12
+
+    def mid(x):
+        return 0.5 * (x[0] + x[1])
+
+    pbg_options = [
+        ("p_bg_0_audited_baseline", 0.0, "model_parameter_baseline_audited_Stage3"),
+        ("p_bg_0.5_symmetric_neutral", 0.5, "theoretical_symmetric_background_model"),
+        ("measured_whole_genome_gc_low", wg[0], "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"),
+        ("measured_whole_genome_gc_mid", mid(wg), "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"),
+        ("measured_whole_genome_gc_high", wg[1], "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"),
+        ("measured_representative_matched_gc_low", rep[0], "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"),
+        ("measured_representative_matched_gc_mid", mid(rep), "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"),
+        ("measured_representative_matched_gc_high", rep[1], "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"),
+        ("measured_all_recovered_gc_low", allr[0], "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"),
+        ("measured_all_recovered_gc_mid", mid(allr), "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"),
+        ("measured_all_recovered_gc_high", allr[1], "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"),
+    ]
+    envelopes = [
+        ("representative", rep[0], rep[1], "representative 28-site-set matched-core envelope"),
+        ("all_recovered", allr[0], allr[1], "all-recovered 36-site-set envelope including sparse coordinate-only groups"),
+    ]
+
+    # Background arrays cached per exact (mu, p_bg) on the audited dense 4002-point grid.
+    mu_vals = sorted(set(float(x) for x in grid.mu))
+    bg_cache = {}
+    def get_bg(mu, pb):
+        key = (float(mu), float(pb))
+        if key not in bg_cache:
+            T, b, e = mr.background_arrays(float(mu), float(pb))
+            bg_cache[key] = (T, b, e)
+        return bg_cache[key]
+
+    rows = []
+    pbg0_empcensus_gc = []
+    baseline_feasible_rows = []
+    n_cases = 0
+    for idx, dcombo in stat.groupby("combo_idx", sort=True):
+        gpar = grid.iloc[int(idx)]
+        delta = float(gpar.delta); mu = float(gpar.mu); U = float(gpar.U)
+        gm = sm.GeneralModel(mu, U, delta)
+        for scenario, d in dcombo.groupby("scenario", sort=True):
+            n_cases += 1
+            a = mr.dense_case(d, gm, 1.0)
+            pc_min = float(a["pd"].min()); pc_max = float(a["pd"].max())
+            scen_row = d.iloc[0]
+            g = float(scen_row.g); factor = float(scen_row.factor)
+            lam = float(scen_row.lambda_rate); kind = str(scen_row.kind)
+            for pb_label, pb, pbg_role in pbg_options:
+                Tb, Bb, Eb = get_bg(mu, pb)
+                m = mr.eval_bounds(a, Tb[None, :], Bb[None, :], Eb[None, :], np.array([pb]), None, False)
+                feas = bool(m["joint_feasible"][0])
+                raw_lo, raw_hi, raw_bad, raw_empty = raw_f_bounds(a, Tb, Bb, Eb)
+                assert raw_empty == (not feas), (idx, scenario, pb_label, raw_lo, raw_hi, raw_bad, raw_empty, feas)
+                flo = float(m["f_lo_joint"][0]); fhi = float(m["f_hi_joint"][0])
+                gcreq = float(m["gc_req_joint"][0]) if np.isfinite(m["gc_req_joint"][0]) else None
+                gcmin = float(m["joint_gc_min"][0]) if np.isfinite(m["joint_gc_min"][0]) else None
+                gcmax = float(m["joint_gc_max"][0]) if np.isfinite(m["joint_gc_max"][0]) else None
+                if feas:
+                    g_flo = flo * pc_max + (1.0 - flo) * pb
+                    g_fhi = fhi * pc_max + (1.0 - fhi) * pb
+                    fw = flo if g_flo <= g_fhi else fhi
+                    w_upper = fw * pc_max + (1.0 - fw) * pb
+                    w_lower = fw * pc_min + (1.0 - fw) * pb
+                else:
+                    fw = None; w_upper = None; w_lower = None
+                # Empirical-census subrange check for p_bg=0 baseline
+                if pb_label == "p_bg_0_audited_baseline":
+                    me = mr.eval_bounds(a, Tb[None, :], Bb[None, :], Eb[None, :], np.array([pb]), mr.EMP_MASK, False)
+                    if bool(me["joint_feasible"][0]) and np.isfinite(me["gc_req_joint"][0]):
+                        pbg0_empcensus_gc.append(float(me["gc_req_joint"][0]))
+                if feas:
+                    baseline_feasible_rows.append(dict(combo_idx=int(idx), scenario=scenario,
+                                                       p_bg=pb, gc_req_joint=gcreq, f_witness=fw))
+                for env_name, emp_lo, emp_hi, env_desc in envelopes:
+                    if not feas:
+                        status = "excluded_model_requirements"
+                        exclusion_basis = (f"joint_feasible=False: raw common-f intersection empty/outside [0,1] "
+                                           f"(raw_lower={raw_lo:.12g}, raw_upper={raw_hi:.12g}, bad_boundary={raw_bad}); "
+                                           f"no common f_copy satisfies T<=0.01643 and |beta|<=0.1 over 4002-point grid")
+                        gap = None; cont_ok = False; cont_f = None; cont_lo = None; cont_hi = None
+                    else:
+                        gap = emp_hi - gcreq
+                        cont_ok, cont_f, cont_lo, cont_hi = mr.scalar_interval_contains_witness(
+                            pc_min, pc_max, pb, flo, fhi, emp_lo, emp_hi)
+                        if cont_ok:
+                            status = "feasible_joint_witness_and_empirical_overlap"
+                            exclusion_basis = "none: model-feasible f_copy witness and full empirical aggregate composition containment"
+                        elif emp_hi < gcreq:
+                            status = "excluded_empirical_gc_upper_gap_negative"
+                            exclusion_basis = "empirical envelope upper < minimum required common upper GC (gap < 0): excluded under this empirical envelope"
+                        else:
+                            status = "excluded_no_empirical_composition_witness"
+                            exclusion_basis = "model feasible and empirical upper >= required upper, but no common f_copy satisfies empirical lower/upper containment across census"
+                    rows.append(dict(
+                        combo_idx=int(idx), scenario=scenario, kind=kind, g=g, factor=factor, lambda_rate=lam,
+                        delta=delta, mu=mu, U=U,
+                        delta_within_human_point_range=bool(0.176 <= delta <= 0.18),
+                        delta_within_human_CI_sensitivity=bool(0.08 <= delta <= 0.28),
+                        U_within_empirical_range=bool(7.0e-6 <= U <= 8.75e-6),
+                        mu_within_clade_range=bool(3.2532279809856056e-9 <= mu <= 1.17e-8),
+                        parameter_region_all="all_90_grid_combinations",
+                        parameter_region_calibrated_point=bool(0.176 <= delta <= 0.18 and 7.0e-6 <= U <= 8.75e-6 and 3.2532279809856056e-9 <= mu <= 1.17e-8),
+                        p_bg_label=pb_label, p_bg=pb, p_bg_role=pbg_role,
+                        envelope=env_name, envelope_low=emp_lo, envelope_high=emp_hi, envelope_description=env_desc,
+                        grid_points=int(len(mr.XD)), empirical_census_mask_points=int(mr.EMP_MASK.sum()),
+                        exact_endpoint_in_grid=bool(np.any(mr.XD == mr.LOG10_EMP_MAX)),
+                        joint_feasible=feas, f_copy_lo=flo, f_copy_hi=fhi,
+                        f_copy_raw_lower_required=raw_lo, f_copy_raw_upper_required=raw_hi,
+                        f_copy_raw_interval_empty=raw_empty, f_copy_raw_bad_boundary=raw_bad,
+                        f_copy_witness=fw, witness_agg_gc_lower=w_lower, witness_agg_gc_upper=w_upper,
+                        gc_required_upper_envelope=gcreq,
+                        gc_min_over_census=gcmin, gc_max_over_census=gcmax,
+                        p_copy_min=pc_min, p_copy_max=pc_max,
+                        empirical_gap_upper_minus_required=gap,
+                        empirical_containment_witness_exists=bool(cont_ok),
+                        empirical_witness_f=cont_f, empirical_witness_f_lo=cont_lo, empirical_witness_f_hi=cont_hi,
+                        configuration_status=status, exclusion_basis=exclusion_basis,
+                        claim_scope="model-relative conditional on Stage 2/3 conservative envelopes, selected p_bg role, and selected empirical envelope; not a biological validation"))
+    df = pd.DataFrame(rows)
+    df.to_csv(os.path.join(S5, "stage5_joint_feasibility.tsv"), sep="\t", index=False, float_format="%.15g")
+
+    # Baseline p_bg=0 aggregate reproduction and Stage 3 cross-check
+    b0 = df[(df.p_bg_label == "p_bg_0_audited_baseline") & (df.envelope == "all_recovered")]
+    b0_rep = df[(df.p_bg_label == "p_bg_0_audited_baseline") & (df.envelope == "representative")]
+    feas_b0 = b0[b0.joint_feasible]
+    min_gc = float(feas_b0.gc_required_upper_envelope.min())
+    min_row = feas_b0.loc[feas_b0.gc_required_upper_envelope.idxmin()]
+    baseline_status = dict(
+        p_bg=0.0, baseline_BENCH_from_Stage4=BENCH,
+        recomputed_min_required_gc=min_gc,
+        absolute_difference=abs(min_gc - BENCH),
+        reproduced_to_reported_precision=bool(round(min_gc, 10) == round(BENCH, 10)),
+        min_row=dict(combo_idx=int(min_row.combo_idx), scenario=min_row.scenario,
+                     delta=float(min_row.delta), mu=float(min_row.mu), U=float(min_row.U),
+                     g=float(min_row.g), f_copy_lo=float(min_row.f_copy_lo), f_copy_hi=float(min_row.f_copy_hi)),
+        model_feasible_cases=int(b0.joint_feasible.sum()),
+        stage3_asym_feasible_n=int(s3sum["asym_feasible_n"]),
+        stage3_asym_gc_min_range=s3sum["asym_gc_min_range"],
+        model_feasible_matches_stage3=bool(int(b0.joint_feasible.sum()) == int(s3sum["asym_feasible_n"])),
+        stage3_status_counts=s3sum["stage2_primary_status_counts"],
+        empirical_census_subrange_min_required_gc=float(min(pbg0_empcensus_gc)) if pbg0_empcensus_gc else None,
+        stage3_empirical_census_gc_min_range=s3sum["asym_gc_min_empcensus_range"],
+        empirical_census_reproduction_matches=bool(pbg0_empcensus_gc and abs(min(pbg0_empcensus_gc) - float(s3sum["asym_gc_min_empcensus_range"][0])) < 1e-10),
+        stage3_cases_feasible_count_check=int(s3cases.asym_feasible.sum()) if "asym_feasible" in s3cases else None,
+        exact_endpoint_in_grid=bool(np.any(mr.XD == mr.LOG10_EMP_MAX)),
+        grid_points=int(len(mr.XD)), empirical_mask_points=int(mr.EMP_MASK.sum()),
+        empirical_census_endpoint_nc=int(1618744682), empirical_census_endpoint_log10=float(mr.LOG10_EMP_MAX))
+
+    # Parameter-region summary table
+    reg_rows = []
+    for reg_name, reg_mask in [
+        ("all_90_grid_combinations", df.parameter_region_all.notna()),
+        ("calibrated_delta_point_subset", df.parameter_region_calibrated_point.astype(bool))]:
+        sub = df[reg_mask]
+        for (pb_label, env), g in sub.groupby(["p_bg_label", "envelope"], sort=True):
+            status_counts = g.configuration_status.value_counts().to_dict()
+            gf = g[g.joint_feasible]
+            ex = gf.sort_values("gc_required_upper_envelope").iloc[0] if len(gf) else None
+            reg_rows.append(dict(
+                parameter_region=reg_name, p_bg_label=pb_label, p_bg=float(g.p_bg.iloc[0]),
+                p_bg_role=str(g.p_bg_role.iloc[0]), envelope=env,
+                n_configurations=int(len(g)),
+                model_feasible_n=int(g.joint_feasible.sum()),
+                status_counts=json.dumps({str(k): int(v) for k, v in sorted(status_counts.items())}, sort_keys=True),
+                empirical_overlap_witness_n=int(g.empirical_containment_witness_exists.sum()),
+                empirical_gap_min=float(g.empirical_gap_upper_minus_required.min()) if g.empirical_gap_upper_minus_required.notna().any() else None,
+                empirical_gap_median=float(g.empirical_gap_upper_minus_required.median()) if g.empirical_gap_upper_minus_required.notna().any() else None,
+                empirical_gap_max=float(g.empirical_gap_upper_minus_required.max()) if g.empirical_gap_upper_minus_required.notna().any() else None,
+                example_model_witness_combo_idx=int(ex.combo_idx) if ex is not None else None,
+                example_model_witness_scenario=str(ex.scenario) if ex is not None else None,
+                example_model_witness_f_copy=float(ex.f_copy_witness) if ex is not None else None,
+                example_model_witness_gc_required=float(ex.gc_required_upper_envelope) if ex is not None else None,
+                example_model_witness_empirical_gap=float(ex.empirical_gap_upper_minus_required) if ex is not None else None,
+                example_exclusion_note=("no model-feasible row in this parameter region/p_bg/envelope group" if ex is None else "first minimum-GC model-feasible witness listed; empirically excluded by negative gap"),
+                any_empirical_overlap_witness=bool(g.empirical_containment_witness_exists.any())))
+    reg_df = pd.DataFrame(reg_rows)
+    reg_df.to_csv(os.path.join(S5, "stage5_parameter_region_summary.tsv"), sep="\t", index=False)
+    # JSON-friendly region list with parsed status dicts
+    reg_json = []
+    for r in reg_rows:
+        rr = dict(r); rr["status_counts"] = json.loads(r["status_counts"]); reg_json.append(rr)
+
+    status_counts_all = df.configuration_status.value_counts().to_dict()
+    combined = {
+        "n_cases_per_pbg_envelope": int(n_cases),
+        "n_p_bg_options": len(pbg_options), "n_envelopes": len(envelopes),
+        "n_configuration_rows": int(len(df)),
+        "dense_grid_points": int(len(mr.XD)), "dense_grid_log10_min": float(mr.XD.min()),
+        "dense_grid_log10_max": float(mr.XD.max()),
+        "empirical_census_endpoint_nc": int(1618744682),
+        "empirical_census_endpoint_log10": float(mr.LOG10_EMP_MAX),
+        "empirical_census_endpoint_in_grid": bool(np.any(mr.XD == mr.LOG10_EMP_MAX)),
+        "empirical_census_mask_points": int(mr.EMP_MASK.sum()),
+        "p_bg_options": [dict(label=l, value=float(v), role=r) for l, v, r in pbg_options],
+        "envelopes": [dict(id=e[0], low=float(e[1]), high=float(e[2]), description=e[3]) for e in envelopes],
+        "baseline_p_bg_0": baseline_status,
+        "status_counts_all_configurations": {str(k): int(v) for k, v in sorted(status_counts_all.items())},
+        "any_empirical_containment_witness": bool(df.empirical_containment_witness_exists.any()),
+        "empirical_containment_witness_n": int(df.empirical_containment_witness_exists.sum()),
+        "model_feasible_rows_n": int(df.joint_feasible.sum()),
+        "status_by_pbg_envelope": {
+            f"{pb}|{env}": {str(k): int(v) for k, v in sorted(g.configuration_status.value_counts().to_dict().items())}
+            for (pb, env), g in df.groupby(["p_bg_label", "envelope"], sort=True)},
+        "parameter_region_summary": reg_json,
+        "background_parameter_statement": "p_bg is a mutation-only background composition model parameter, not measured nonfocal GC. p_bg=0 is the audited Stage 3 optimum; p_bg=0.5 is a theoretical symmetric baseline; measured whole-genome/representative/all-recovered GC envelope values used as p_bg are sensitivity mappings only, not independent p_bg estimates.",
+        "calibration_statement": "delta, U and mu grid values lie in the Stage 1 external calibration ranges; g and lambda are hypothetical exploratory scenarios with no direct persistent measurement; f_copy, focal fraction and focal GC are unmeasured.",
+        "claim_scope": "Model-relative classification conditional on Stage 2/3 conservative finite-population and coupling envelopes, chosen p_bg role, and empirical GC envelope. No biological validation or historical classification change is claimed.",
+        "unmatched_residual_limitation": "7,607,199,763 unmatched exact-core bases (all-187; frozen scope 7,534,432,461 across 177 available directions) have per-direction overlap bounds but no per-base coordinates; model-relative exclusions do not resolve their per-site composition."}
+    write_json(os.path.join(S5, "stage5_joint_summary.json"), combined)
+
+    # Stage 4 aggregate baseline endpoint check (exact endpoint 1,618,744,682)
+    st60 = stat[(stat.combo_idx == 60) & (stat.scenario == "permanent_g0.014")].sort_values("log10Nc")
+    prow = grid.iloc[60]
+    gm60 = sm.GeneralModel(float(prow.mu), float(prow.U), float(prow.delta))
+    L = mr.LOG10_EMP_MAX
+    def bg_grid(mu, pb, X):
+        Nc = 10.0 ** X
+        T0 = mr.T_bg_vec(mu, pb, Nc=Nc)
+        def beta_at(h):
+            return (mr.T_bg_vec(mu, pb, Nc=Nc * math.exp(h)) - mr.T_bg_vec(mu, pb, Nc=Nc * math.exp(-h))) / (2.0 * h) / T0
+        b1 = beta_at(5e-4); b2 = beta_at(1e-3)
+        return T0, b1, np.abs(b1 - b2) + 1e-13
+    orig_XD, orig_NC, orig_mask = mr.XD.copy(), mr.NC_D.copy(), mr.EMP_MASK.copy()
+    base = np.linspace(8.0, 13.0, 4001)
+    grids = [("truncated_4001", base),
+             ("exact_endpoint_4002", np.unique(np.concatenate([base, [L]]))),
+             ("refined_8002", np.unique(np.concatenate([np.linspace(8.0, 13.0, 8001), [L]])))]
+    ep_rows = []
+    for name, X in grids:
+        mr.XD = X; mr.NC_D = 10.0 ** X; mr.EMP_MASK = X <= L + 1e-12
+        a1 = mr.dense_case(st60, gm60, 1.0)
+        Ts = []; Bs = []; Es = []
+        for pb in mr.P_BG_GRID:
+            T, b, e = bg_grid(float(prow.mu), float(pb), X); Ts.append(T); Bs.append(b); Es.append(e)
+        me = mr.eval_bounds(a1, np.vstack(Ts), np.vstack(Bs), np.vstack(Es), mr.P_BG_GRID, mr.EMP_MASK, False)
+        feas = me["joint_feasible"] & np.isfinite(me["gc_req_joint"])
+        j = int(np.argmin(np.where(feas, me["gc_req_joint"], np.inf)))
+        ep_rows.append(dict(grid=name, grid_points=int(len(X)), mask_points=int(mr.EMP_MASK.sum()),
+                            contains_exact_endpoint=bool(np.any(X == L)),
+                            last_mask_log10=float(X[mr.EMP_MASK][-1]),
+                            threshold_empcensus_asym=float(me["gc_req_joint"][j]),
+                            optimum_pbg=float(mr.P_BG_GRID[j]), feasible_pbg_points=int(feas.sum())))
+    mr.XD, mr.NC_D, mr.EMP_MASK = orig_XD, orig_NC, orig_mask
+    ep_df = pd.DataFrame(ep_rows)
+    ep_df["delta_vs_exact"] = ep_df.threshold_empcensus_asym - float(ep_df.loc[ep_df.grid == "exact_endpoint_4002", "threshold_empcensus_asym"].iloc[0])
+    ep_df.to_csv(os.path.join(S5, "stage5_baseline_endpoint_check.tsv"), sep="\t", index=False, float_format="%.15g")
+    exact_thr = float(ep_df.loc[ep_df.grid == "exact_endpoint_4002", "threshold_empcensus_asym"].iloc[0])
+    trunc_thr = float(ep_df.loc[ep_df.grid == "truncated_4001", "threshold_empcensus_asym"].iloc[0])
+    endpoint_summary = dict(
+        rows=ep_rows, endpoint_nc=1618744682, endpoint_log10=float(L),
+        truncated_threshold=trunc_thr, exact_endpoint_threshold=exact_thr,
+        endpoint_minus_truncated=exact_thr - trunc_thr,
+        refined_minus_exact=float(ep_df.loc[ep_df.grid == "refined_8002", "threshold_empcensus_asym"].iloc[0]) - exact_thr,
+        endpoint_grid_membership=[bool(ep_df.loc[ep_df.grid == "truncated_4001", "contains_exact_endpoint"].iloc[0]),
+                                   bool(ep_df.loc[ep_df.grid == "exact_endpoint_4002", "contains_exact_endpoint"].iloc[0]),
+                                   bool(ep_df.loc[ep_df.grid == "refined_8002", "contains_exact_endpoint"].iloc[0])],
+        exact_endpoint_shift_small=bool(abs(exact_thr - trunc_thr) < 1e-4),
+        stage4_baseline_reproduced=bool(round(min_gc, 10) == round(BENCH, 10)))
+    write_json(os.path.join(S5, "stage5_baseline_endpoint_check.json"), endpoint_summary)
+
+    # Strict focal-boundary equality and constrained vs unconstrained nonfocal tests
+    P_lo, P_hi = wg
+    focal_rows = []
+    for env_name, E_lo, E_hi in [("representative", rep[0], rep[1]), ("all_recovered", allr[0], allr[1])]:
+        # constrained nonfocal in [P_lo,P_hi]
+        bp_env = (E_hi - P_lo) / (BENCH - P_lo)
+        up_env = min(max((E_hi - (1.0 - bp_env) * P_lo) / bp_env, 0.0), 1.0)
+        f012_env = min(max((E_hi - (1.0 - 0.12) * P_lo) / 0.12, 0.0), 1.0)
+        focal_rows.append(dict(envelope=env_name, nonfocal_model="constrained_whole_genome_envelope",
+                               nonfocal_low=P_lo, nonfocal_high=P_hi, breakpoint_f=bp_env,
+                               upper_at_breakpoint=up_env, benchmark=BENCH,
+                               absolute_boundary_error=abs(up_env - BENCH),
+                               boundary_equality_holds=bool(abs(up_env - BENCH) < 1e-12),
+                               strict_exclusion_at_equality=bool(up_env < BENCH),
+                               example_f=0.12, example_upper=f012_env,
+                               example_strict_exclusion=bool(f012_env < BENCH),
+                               example_unconstrained_interval_lo=0.0 if 0.12 > 0 else None,
+                               example_unconstrained_interval_hi=min(1.0, E_hi / 0.12),
+                               note="0.119718/0.762987 assume P constrained to observed whole-genome envelope [0.386310,0.457133]"))
+        # unconstrained nonfocal P in [0,1]
+        bp_unc = E_hi / BENCH
+        hi_at_bp_unc = min(1.0, E_hi / bp_unc)
+        f012_lo_unc = max(0.0, (E_lo - (1.0 - 0.12)) / 0.12)
+        f012_hi_unc = min(1.0, E_hi / 0.12)
+        focal_rows.append(dict(envelope=env_name, nonfocal_model="unconstrained_[0,1]",
+                               nonfocal_low=0.0, nonfocal_high=1.0, breakpoint_f=bp_unc,
+                               upper_at_breakpoint=hi_at_bp_unc, benchmark=BENCH,
+                               absolute_boundary_error=abs(hi_at_bp_unc - BENCH),
+                               boundary_equality_holds=bool(abs(hi_at_bp_unc - BENCH) < 1e-12),
+                               strict_exclusion_at_equality=bool(hi_at_bp_unc < BENCH),
+                               example_f=0.12, example_upper=min(1.0, E_hi / 0.12),
+                               example_strict_exclusion=bool(min(1.0, E_hi / 0.12) < BENCH),
+                               example_unconstrained_interval_lo=f012_lo_unc,
+                               example_unconstrained_interval_hi=f012_hi_unc,
+                               note="unconstrained nonfocal P in [0,1]: breakpoint E_hi/benchmark = 0.464834/0.855908; at f=0.12 focal interval is [0,1]"))
+    fdf = pd.DataFrame(focal_rows)
+    fdf.to_csv(os.path.join(S5, "stage5_focal_boundary_tests.tsv"), sep="\t", index=False, float_format="%.15g")
+    focal_summary = dict(
+        benchmark=BENCH, nonfocal_envelope=[P_lo, P_hi],
+        constrained_breakpoints={"representative": float((rep[1] - P_lo) / (BENCH - P_lo)),
+                                 "all_recovered": float((allr[1] - P_lo) / (BENCH - P_lo))},
+        unconstrained_breakpoints={"representative": float(rep[1] / BENCH),
+                                   "all_recovered": float(allr[1] / BENCH)},
+        strict_boundary_equality_verified=bool(fdf.boundary_equality_holds.all()),
+        strict_exclusion_at_equality_any=bool(fdf.strict_exclusion_at_equality.any()),
+        constrained_vs_unconstrained_distinguished=True,
+        at_f012_constrained_excludes=bool(fdf[(fdf.nonfocal_model == "constrained_whole_genome_envelope")].example_strict_exclusion.all()),
+        at_f012_unconstrained_interval_includes_1=bool((fdf[fdf.nonfocal_model == "unconstrained_[0,1]"].example_unconstrained_interval_hi == 1.0).all()),
+        at_f012_unconstrained_excludes_any=bool(fdf[fdf.nonfocal_model == "unconstrained_[0,1]"].example_strict_exclusion.any()),
+        focal_composition_inferred_from_aggregate=False,
+        rows= focal_rows,
+        note="Stage 4 aggregate requirement benchmark and focal decomposition reproduced; strict p_f_hi < benchmark excludes only strictly above relevant breakpoint; equality does not exclude. No focal annotation exists and none is inferred from aggregate composition.")
+    write_json(os.path.join(S5, "stage5_focal_boundary_tests.json"), focal_summary)
+
+    print(json.dumps(dict(
+        n_cases=n_cases, n_rows=len(df), runtime_seconds=round(time.time() - t0, 2),
+        baseline_min_gc=min_gc, baseline_gap=abs(min_gc - BENCH),
+        reproduced_to_reported_precision=baseline_status["reproduced_to_reported_precision"],
+        model_feasible_b0=baseline_status["model_feasible_cases"],
+        any_empirical_witness=combined["any_empirical_containment_witness"],
+        empirical_witness_n=combined["empirical_containment_witness_n"],
+        status_counts=combined["status_counts_all_configurations"],
+        focal_boundary_equality=focal_summary["strict_boundary_equality_verified"],
+        focal_constrained_breakpoints=focal_summary["constrained_breakpoints"],
+        focal_unconstrained_breakpoints=focal_summary["unconstrained_breakpoints"],
+        endpoint_membership=endpoint_summary["endpoint_grid_membership"]), indent=2))
+
+
+if __name__ == "__main__":
+    main()

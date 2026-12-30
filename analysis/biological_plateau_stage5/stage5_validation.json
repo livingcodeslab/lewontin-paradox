@@ -1,0 +1,14 @@
+{
+  "all_validations_passed": true,
+  "n_checks": 103,
+  "evidence_rows": 22,
+  "empirical_constraint_rows": 7,
+  "hypothetical_sensitivity_rows": 3,
+  "joint_rows": 13376,
+  "baseline_min_required_gc": 0.985355214800814,
+  "baseline_reproduced_to_reported_precision": true,
+  "model_feasible_rows": 7546,
+  "empirical_containment_witnesses": 0,
+  "focal_strict_boundary_equality": true,
+  "prediction_rows": 13
+}

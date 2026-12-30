@@ -1,0 +1,12 @@
+parameter	symbol	baseline	empirical_low	empirical_high	empirical_range_kind	hypothetical_low	hypothetical_high	evidence_status	evidence_ids	used_in_stage5
+delta	delta	0.178	0.176	0.18	human marker point range; CI sensitivity 0.08-0.28			empirical cross-class human marker proxy; not within-class/universal	E01;E02;E03	parameter grid range check; cross-class proxy only
+U	U	7.87e-06	7e-06	8.75e-06	human marker-level conversion coverage endpoints			empirical human proxy; marker-level not tract-resolved	E04	parameter grid range check
+mu	mu	4.608702686559481e-09	3.2532279809856056e-09	1.17e-08	clade neutral calibration range			clade calibration; primary clade citations not in Stage 1 table	E05;E06	parameter grid range check; keep separate from GC-changing rate
+g	g	0.05			none	0.0	0.5	hypothetical/exploratory; no direct persistent within-class estimate (qualitative repair evidence E20 only)	E07;E20	scenario g=.014,.05,.178 retained as hypothetical sensitivity; not empirical calibration
+lambda	lambda	2.22411117097e-09			none	0.0		hypothetical/model-derived root scale; no direct measurement	E08	scenario switching definitions; no biological validation
+f_copy	f_copy				none	0.0	1.0	unmeasured mixture parameter; free interval solved in joint feasibility	E09	feasible interval per case; not focal fraction
+f_focal	f_focal				none			unmeasured; Stage 4 partial identification only	E10;E11	focal boundary equality and nonidentifiability tests; not inferred from aggregate
+p_f	p_f				none			unmeasured focal GC; cannot infer from aggregate matched-core GC	E11	partial interval only
+P_nonfocal	P_nonfocal	0.4217215	0.38631	0.457133	whole-genome assembly aggregate envelope			measured aggregate GC; mapping to nonfocal component only under decomposition assumption	E12;E20	constrained vs unconstrained nonfocal focal tests
+p_bg	p_bg	0.0			none (model parameter; alternatives sensitivity only)	0.0	1.0	model parameter; p_bg=0 audited baseline; measured-GC alternatives are sensitivity assumptions	E16;E12;E13;E14	joint feasibility p_bg sweep
+background_suppression	suppression_factor	30.4546098529042			model-derived range 14.49-4911.64 all recovered; 50.57-31418.77 representative			model-derived at fixed p_bg=0; no independent empirical measurement	E15a;E15b	reported model-relative context; no empirical validation

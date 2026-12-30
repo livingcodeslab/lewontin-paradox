@@ -1,0 +1,30 @@
+{
+  "all_checks_passed": true,
+  "n_checks": 59,
+  "validation_checks": 103,
+  "headline_values": {
+    "baseline_min_required_gc": 0.9853552148008142,
+    "baseline_model_feasible_cases": 343,
+    "joint_rows": 13376,
+    "model_feasible_rows": 7546,
+    "empirical_containment_witnesses": 0,
+    "p_bg0_all_recovered_gap_range": [
+      -0.155719383918188,
+      -0.1419817208249105
+    ],
+    "p_bg0_representative_gap_range": [
+      -0.541066230594165,
+      -0.5273285675008875
+    ],
+    "focal_constrained_breakpoints": {
+      "representative": 0.11971825419517437,
+      "all_recovered": 0.7629866372071425
+    },
+    "focal_unconstrained_breakpoints": {
+      "representative": 0.4648340419982605,
+      "all_recovered": 0.855908084016573
+    },
+    "endpoint_shift": 2.8239411413721882e-06,
+    "prediction_rows": 13
+  }
+}

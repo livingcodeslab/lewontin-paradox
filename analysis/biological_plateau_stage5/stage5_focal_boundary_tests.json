@@ -1,0 +1,97 @@
+{
+  "benchmark": 0.9853552148008142,
+  "nonfocal_envelope": [
+    0.38631,
+    0.457133
+  ],
+  "constrained_breakpoints": {
+    "representative": 0.11971825419517437,
+    "all_recovered": 0.7629866372071425
+  },
+  "unconstrained_breakpoints": {
+    "representative": 0.4648340419982605,
+    "all_recovered": 0.855908084016573
+  },
+  "strict_boundary_equality_verified": true,
+  "strict_exclusion_at_equality_any": false,
+  "constrained_vs_unconstrained_distinguished": true,
+  "at_f012_constrained_excludes": false,
+  "at_f012_unconstrained_interval_includes_1": true,
+  "at_f012_unconstrained_excludes_any": false,
+  "focal_composition_inferred_from_aggregate": false,
+  "rows": [
+    {
+      "envelope": "representative",
+      "nonfocal_model": "constrained_whole_genome_envelope",
+      "nonfocal_low": 0.38631,
+      "nonfocal_high": 0.457133,
+      "breakpoint_f": 0.11971825419517437,
+      "upper_at_breakpoint": 0.9853552148008143,
+      "benchmark": 0.9853552148008142,
+      "absolute_boundary_error": 1.1102230246251565e-16,
+      "boundary_equality_holds": true,
+      "strict_exclusion_at_equality": false,
+      "example_f": 0.12,
+      "example_upper": 0.9839487274993892,
+      "example_strict_exclusion": true,
+      "example_unconstrained_interval_lo": 0.0,
+      "example_unconstrained_interval_hi": 1.0,
+      "note": "0.119718/0.762987 assume P constrained to observed whole-genome envelope [0.386310,0.457133]"
+    },
+    {
+      "envelope": "representative",
+      "nonfocal_model": "unconstrained_[0,1]",
+      "nonfocal_low": 0.0,
+      "nonfocal_high": 1.0,
+      "breakpoint_f": 0.4648340419982605,
+      "upper_at_breakpoint": 0.9853552148008142,
+      "benchmark": 0.9853552148008142,
+      "absolute_boundary_error": 0.0,
+      "boundary_equality_holds": true,
+      "strict_exclusion_at_equality": false,
+      "example_f": 0.12,
+      "example_upper": 1.0,
+      "example_strict_exclusion": false,
+      "example_unconstrained_interval_lo": 0.0,
+      "example_unconstrained_interval_hi": 1.0,
+      "note": "unconstrained nonfocal P in [0,1]: breakpoint E_hi/benchmark = 0.464834/0.855908; at f=0.12 focal interval is [0,1]"
+    },
+    {
+      "envelope": "all_recovered",
+      "nonfocal_model": "constrained_whole_genome_envelope",
+      "nonfocal_low": 0.38631,
+      "nonfocal_high": 0.457133,
+      "breakpoint_f": 0.7629866372071425,
+      "upper_at_breakpoint": 0.9853552148008142,
+      "benchmark": 0.9853552148008142,
+      "absolute_boundary_error": 0.0,
+      "boundary_equality_holds": true,
+      "strict_exclusion_at_equality": false,
+      "example_f": 0.12,
+      "example_upper": 1.0,
+      "example_strict_exclusion": false,
+      "example_unconstrained_interval_lo": 0.0,
+      "example_unconstrained_interval_hi": 1.0,
+      "note": "0.119718/0.762987 assume P constrained to observed whole-genome envelope [0.386310,0.457133]"
+    },
+    {
+      "envelope": "all_recovered",
+      "nonfocal_model": "unconstrained_[0,1]",
+      "nonfocal_low": 0.0,
+      "nonfocal_high": 1.0,
+      "breakpoint_f": 0.855908084016573,
+      "upper_at_breakpoint": 0.9853552148008142,
+      "benchmark": 0.9853552148008142,
+      "absolute_boundary_error": 0.0,
+      "boundary_equality_holds": true,
+      "strict_exclusion_at_equality": false,
+      "example_f": 0.12,
+      "example_upper": 1.0,
+      "example_strict_exclusion": false,
+      "example_unconstrained_interval_lo": 0.0,
+      "example_unconstrained_interval_hi": 1.0,
+      "note": "unconstrained nonfocal P in [0,1]: breakpoint E_hi/benchmark = 0.464834/0.855908; at f=0.12 focal interval is [0,1]"
+    }
+  ],
+  "note": "Stage 4 aggregate requirement benchmark and focal decomposition reproduced; strict p_f_hi < benchmark excludes only strictly above relevant breakpoint; equality does not exclude. No focal annotation exists and none is inferred from aggregate composition."
+}

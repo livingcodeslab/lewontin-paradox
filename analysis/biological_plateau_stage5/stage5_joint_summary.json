@@ -1,0 +1,1284 @@
+{
+  "n_cases_per_pbg_envelope": 608,
+  "n_p_bg_options": 11,
+  "n_envelopes": 2,
+  "n_configuration_rows": 13376,
+  "dense_grid_points": 4002,
+  "dense_grid_log10_min": 8.0,
+  "dense_grid_log10_max": 13.0,
+  "empirical_census_endpoint_nc": 1618744682,
+  "empirical_census_endpoint_log10": 9.209178354656618,
+  "empirical_census_endpoint_in_grid": true,
+  "empirical_census_mask_points": 969,
+  "p_bg_options": [
+    {
+      "label": "p_bg_0_audited_baseline",
+      "value": 0.0,
+      "role": "model_parameter_baseline_audited_Stage3"
+    },
+    {
+      "label": "p_bg_0.5_symmetric_neutral",
+      "value": 0.5,
+      "role": "theoretical_symmetric_background_model"
+    },
+    {
+      "label": "measured_whole_genome_gc_low",
+      "value": 0.38631,
+      "role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"
+    },
+    {
+      "label": "measured_whole_genome_gc_mid",
+      "value": 0.42172149999999997,
+      "role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"
+    },
+    {
+      "label": "measured_whole_genome_gc_high",
+      "value": 0.457133,
+      "role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"
+    },
+    {
+      "label": "measured_representative_matched_gc_low",
+      "value": 0.3857109430713801,
+      "role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"
+    },
+    {
+      "label": "measured_representative_matched_gc_mid",
+      "value": 0.4218687951856534,
+      "role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"
+    },
+    {
+      "label": "measured_representative_matched_gc_high",
+      "value": 0.4580266472999267,
+      "role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"
+    },
+    {
+      "label": "measured_all_recovered_gc_low",
+      "value": 0.304,
+      "role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"
+    },
+    {
+      "label": "measured_all_recovered_gc_mid",
+      "value": 0.5736867469879519,
+      "role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"
+    },
+    {
+      "label": "measured_all_recovered_gc_high",
+      "value": 0.8433734939759037,
+      "role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate"
+    }
+  ],
+  "envelopes": [
+    {
+      "id": "representative",
+      "low": 0.3857109430713801,
+      "high": 0.4580266472999267,
+      "description": "representative 28-site-set matched-core envelope"
+    },
+    {
+      "id": "all_recovered",
+      "low": 0.304,
+      "high": 0.8433734939759037,
+      "description": "all-recovered 36-site-set envelope including sparse coordinate-only groups"
+    }
+  ],
+  "baseline_p_bg_0": {
+    "p_bg": 0.0,
+    "baseline_BENCH_from_Stage4": 0.9853552148008142,
+    "recomputed_min_required_gc": 0.9853552148008142,
+    "absolute_difference": 0.0,
+    "reproduced_to_reported_precision": true,
+    "min_row": {
+      "combo_idx": 9,
+      "scenario": "permanent_g0.178",
+      "delta": 0.08,
+      "mu": 7.97e-09,
+      "U": 7e-06,
+      "g": 0.178,
+      "f_copy_lo": 0.9900296827041135,
+      "f_copy_hi": 1.0
+    },
+    "model_feasible_cases": 343,
+    "stage3_asym_feasible_n": 343,
+    "stage3_asym_gc_min_range": [
+      0.9853552148008142,
+      0.9990928778940917
+    ],
+    "model_feasible_matches_stage3": true,
+    "stage3_status_counts": {
+      "supported": 343,
+      "excluded": 168,
+      "unresolved": 97
+    },
+    "empirical_census_subrange_min_required_gc": 0.9840995559337952,
+    "stage3_empirical_census_gc_min_range": [
+      0.9840995559337952,
+      0.9990923388996665
+    ],
+    "empirical_census_reproduction_matches": true,
+    "stage3_cases_feasible_count_check": 343,
+    "exact_endpoint_in_grid": true,
+    "grid_points": 4002,
+    "empirical_mask_points": 969,
+    "empirical_census_endpoint_nc": 1618744682,
+    "empirical_census_endpoint_log10": 9.209178354656618
+  },
+  "status_counts_all_configurations": {
+    "excluded_empirical_gc_upper_gap_negative": 7546,
+    "excluded_model_requirements": 5830
+  },
+  "any_empirical_containment_witness": false,
+  "empirical_containment_witness_n": 0,
+  "model_feasible_rows_n": 7546,
+  "status_by_pbg_envelope": {
+    "measured_all_recovered_gc_high|all_recovered": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_all_recovered_gc_high|representative": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_all_recovered_gc_low|all_recovered": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_all_recovered_gc_low|representative": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_all_recovered_gc_mid|all_recovered": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_all_recovered_gc_mid|representative": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_representative_matched_gc_high|all_recovered": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_representative_matched_gc_high|representative": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_representative_matched_gc_low|all_recovered": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_representative_matched_gc_low|representative": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_representative_matched_gc_mid|all_recovered": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_representative_matched_gc_mid|representative": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_whole_genome_gc_high|all_recovered": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_whole_genome_gc_high|representative": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_whole_genome_gc_low|all_recovered": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_whole_genome_gc_low|representative": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_whole_genome_gc_mid|all_recovered": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "measured_whole_genome_gc_mid|representative": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "p_bg_0.5_symmetric_neutral|all_recovered": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "p_bg_0.5_symmetric_neutral|representative": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "p_bg_0_audited_baseline|all_recovered": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    },
+    "p_bg_0_audited_baseline|representative": {
+      "excluded_empirical_gc_upper_gap_negative": 343,
+      "excluded_model_requirements": 265
+    }
+  },
+  "parameter_region_summary": [
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_all_recovered_gc_high",
+      "p_bg": 0.8433734939759037,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.1559949409001239,
+      "empirical_gap_median": -0.15421438741009308,
+      "empirical_gap_max": -0.15013500864062157,
+      "example_model_witness_combo_idx": 13,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9977706172921502,
+      "example_model_witness_gc_required": 0.9935085026165252,
+      "example_model_witness_empirical_gap": -0.15013500864062157,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_all_recovered_gc_high",
+      "p_bg": 0.8433734939759037,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5413417875761009,
+      "empirical_gap_median": -0.53956123408607,
+      "empirical_gap_max": -0.5354818553165985,
+      "example_model_witness_combo_idx": 13,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9977706172921502,
+      "example_model_witness_gc_required": 0.9935085026165252,
+      "example_model_witness_empirical_gap": -0.5354818553165985,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_all_recovered_gc_low",
+      "p_bg": 0.304,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15573858556408504,
+      "empirical_gap_median": -0.1518786459500705,
+      "empirical_gap_max": -0.14709590319440924,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9930432380825834,
+      "example_model_witness_gc_required": 0.9904693971703129,
+      "example_model_witness_empirical_gap": -0.14709590319440924,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_all_recovered_gc_low",
+      "p_bg": 0.304,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.541085432240062,
+      "empirical_gap_median": -0.5372254926260475,
+      "empirical_gap_max": -0.5324427498703862,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9930432380825834,
+      "example_model_witness_gc_required": 0.9904693971703129,
+      "example_model_witness_empirical_gap": -0.5324427498703862,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_all_recovered_gc_mid",
+      "p_bg": 0.5736867469879519,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574620864800015,
+      "empirical_gap_median": -0.15316786282896155,
+      "empirical_gap_max": -0.14910403407230066,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9933563001844651,
+      "example_model_witness_gc_required": 0.9924775280482043,
+      "example_model_witness_empirical_gap": -0.14910403407230066,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_all_recovered_gc_mid",
+      "p_bg": 0.5736867469879519,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410930553239771,
+      "empirical_gap_median": -0.5385147095049385,
+      "empirical_gap_max": -0.5344508807482776,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9933563001844651,
+      "example_model_witness_gc_required": 0.9924775280482043,
+      "example_model_witness_empirical_gap": -0.5344508807482776,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_representative_matched_gc_high",
+      "p_bg": 0.4580266472999267,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.1557433552546278,
+      "empirical_gap_median": -0.15266245786453125,
+      "empirical_gap_max": -0.1483533951024849,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9933893796694134,
+      "example_model_witness_gc_required": 0.9917268890783886,
+      "example_model_witness_empirical_gap": -0.1483533951024849,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_representative_matched_gc_high",
+      "p_bg": 0.4580266472999267,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410902019306048,
+      "empirical_gap_median": -0.5380093045405082,
+      "empirical_gap_max": -0.5337002417784619,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9933893796694134,
+      "example_model_witness_gc_required": 0.9917268890783886,
+      "example_model_witness_empirical_gap": -0.5337002417784619,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_representative_matched_gc_low",
+      "p_bg": 0.3857109430713801,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574130193288194,
+      "empirical_gap_median": -0.1522650690892139,
+      "empirical_gap_max": -0.1478125683872077,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9932863967359924,
+      "example_model_witness_gc_required": 0.9911860623631114,
+      "example_model_witness_empirical_gap": -0.1478125683872077,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_representative_matched_gc_low",
+      "p_bg": 0.3857109430713801,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410881486088589,
+      "empirical_gap_median": -0.5376119157651909,
+      "empirical_gap_max": -0.5331594150631846,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9932863967359924,
+      "example_model_witness_gc_required": 0.9911860623631114,
+      "example_model_witness_empirical_gap": -0.5331594150631846,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_representative_matched_gc_mid",
+      "p_bg": 0.4218687951856534,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574236208932735,
+      "empirical_gap_median": -0.15246950203609277,
+      "empirical_gap_max": -0.14809189117389132,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9933501789063275,
+      "example_model_witness_gc_required": 0.991465385149795,
+      "example_model_witness_empirical_gap": -0.14809189117389132,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_representative_matched_gc_mid",
+      "p_bg": 0.4218687951856534,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410892087653043,
+      "empirical_gap_median": -0.5378163487120697,
+      "empirical_gap_max": -0.5334387378498683,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9933501789063275,
+      "example_model_witness_gc_required": 0.991465385149795,
+      "example_model_witness_empirical_gap": -0.5334387378498683,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_whole_genome_gc_high",
+      "p_bg": 0.457133,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574333142102725,
+      "empirical_gap_median": -0.15265726954386094,
+      "empirical_gap_max": -0.14834712137378137,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9933886992479966,
+      "example_model_witness_gc_required": 0.991720615349685,
+      "example_model_witness_empirical_gap": -0.14834712137378137,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_whole_genome_gc_high",
+      "p_bg": 0.457133,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410901780970042,
+      "empirical_gap_median": -0.5380041162198379,
+      "empirical_gap_max": -0.5336939680497583,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9933886992479966,
+      "example_model_witness_gc_required": 0.991720615349685,
+      "example_model_witness_empirical_gap": -0.5336939680497583,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_whole_genome_gc_low",
+      "p_bg": 0.38631,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574132011215613,
+      "empirical_gap_median": -0.1522679737814212,
+      "empirical_gap_max": -0.1478173598223781,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9932876605200366,
+      "example_model_witness_gc_required": 0.9911908537982818,
+      "example_model_witness_empirical_gap": -0.1478173598223781,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_whole_genome_gc_low",
+      "p_bg": 0.38631,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410881667881331,
+      "empirical_gap_median": -0.5376148204573982,
+      "empirical_gap_max": -0.533164206498355,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9932876605200366,
+      "example_model_witness_gc_required": 0.9911908537982818,
+      "example_model_witness_empirical_gap": -0.533164206498355,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_whole_genome_gc_mid",
+      "p_bg": 0.42172149999999997,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574235791488067,
+      "empirical_gap_median": -0.152468817430239,
+      "empirical_gap_max": -0.14809079169793138,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9933499697042144,
+      "example_model_witness_gc_required": 0.991464285673835,
+      "example_model_witness_empirical_gap": -0.14809079169793138,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "measured_whole_genome_gc_mid",
+      "p_bg": 0.42172149999999997,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410892045908576,
+      "empirical_gap_median": -0.537815664106216,
+      "empirical_gap_max": -0.5334376383739083,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9933499697042144,
+      "example_model_witness_gc_required": 0.991464285673835,
+      "example_model_witness_empirical_gap": -0.5334376383739083,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "p_bg_0.5_symmetric_neutral",
+      "p_bg": 0.5,
+      "p_bg_role": "theoretical_symmetric_background_model",
+      "envelope": "all_recovered",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574443932698545,
+      "empirical_gap_median": -0.15287637228371387,
+      "empirical_gap_max": -0.14863867631433236,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9934051512278935,
+      "example_model_witness_gc_required": 0.992012170290236,
+      "example_model_witness_empirical_gap": -0.14863867631433236,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "p_bg_0.5_symmetric_neutral",
+      "p_bg": 0.5,
+      "p_bg_role": "theoretical_symmetric_background_model",
+      "envelope": "representative",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410912860029624,
+      "empirical_gap_median": -0.5382232189596908,
+      "empirical_gap_max": -0.5339855229903093,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9934051512278935,
+      "example_model_witness_gc_required": 0.992012170290236,
+      "example_model_witness_empirical_gap": -0.5339855229903093,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "p_bg_0_audited_baseline",
+      "p_bg": 0.0,
+      "p_bg_role": "model_parameter_baseline_audited_Stage3",
+      "envelope": "all_recovered",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15571938391818807,
+      "empirical_gap_median": -0.14873747037963603,
+      "empirical_gap_max": -0.14198172082491056,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9900296827041135,
+      "example_model_witness_gc_required": 0.9853552148008142,
+      "example_model_witness_empirical_gap": -0.14198172082491056,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "all_90_grid_combinations",
+      "p_bg_label": "p_bg_0_audited_baseline",
+      "p_bg": 0.0,
+      "p_bg_role": "model_parameter_baseline_audited_Stage3",
+      "envelope": "representative",
+      "n_configurations": 608,
+      "model_feasible_n": 343,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 343,
+        "excluded_model_requirements": 265
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.541066230594165,
+      "empirical_gap_median": -0.534084317055613,
+      "empirical_gap_max": -0.5273285675008875,
+      "example_model_witness_combo_idx": 9,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9900296827041135,
+      "example_model_witness_gc_required": 0.9853552148008142,
+      "example_model_witness_empirical_gap": -0.5273285675008875,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_all_recovered_gc_high",
+      "p_bg": 0.8433734939759037,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15575231833751402,
+      "empirical_gap_median": -0.15446960103443186,
+      "empirical_gap_max": -0.1523543737041949,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9927245614412707,
+      "example_model_witness_gc_required": 0.9957278676800986,
+      "example_model_witness_empirical_gap": -0.1523543737041949,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_all_recovered_gc_high",
+      "p_bg": 0.8433734939759037,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.541099165013491,
+      "empirical_gap_median": -0.5398164477104088,
+      "empirical_gap_max": -0.5377012203801719,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9927245614412707,
+      "example_model_witness_gc_required": 0.9957278676800986,
+      "example_model_witness_empirical_gap": -0.5377012203801719,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_all_recovered_gc_low",
+      "p_bg": 0.304,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15573858556408504,
+      "empirical_gap_median": -0.1521598066782538,
+      "empirical_gap_max": -0.14898964281189442,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9935320267165719,
+      "example_model_witness_gc_required": 0.9923631367877981,
+      "example_model_witness_empirical_gap": -0.14898964281189442,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_all_recovered_gc_low",
+      "p_bg": 0.304,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.541085432240062,
+      "empirical_gap_median": -0.5375066533542308,
+      "empirical_gap_max": -0.5343364894878714,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9935320267165719,
+      "example_model_witness_gc_required": 0.9923631367877981,
+      "example_model_witness_empirical_gap": -0.5343364894878714,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_all_recovered_gc_mid",
+      "p_bg": 0.5736867469879519,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574620864800015,
+      "empirical_gap_median": -0.15340981149805244,
+      "empirical_gap_max": -0.15085447425211396,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9938168017990302,
+      "example_model_witness_gc_required": 0.9942279682280176,
+      "example_model_witness_empirical_gap": -0.15085447425211396,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_all_recovered_gc_mid",
+      "p_bg": 0.5736867469879519,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410930553239771,
+      "empirical_gap_median": -0.5387566581740294,
+      "empirical_gap_max": -0.5362013209280909,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9938168017990302,
+      "example_model_witness_gc_required": 0.9942279682280176,
+      "example_model_witness_empirical_gap": -0.5362013209280909,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_representative_matched_gc_high",
+      "p_bg": 0.4580266472999267,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.1557433552546278,
+      "empirical_gap_median": -0.15298014393587644,
+      "empirical_gap_max": -0.15015555651876922,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9938469262442655,
+      "example_model_witness_gc_required": 0.9935290504946729,
+      "example_model_witness_empirical_gap": -0.15015555651876922,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_representative_matched_gc_high",
+      "p_bg": 0.4580266472999267,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410902019306048,
+      "empirical_gap_median": -0.5383269906118534,
+      "empirical_gap_max": -0.5355024031947462,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9938469262442655,
+      "example_model_witness_gc_required": 0.9935290504946729,
+      "example_model_witness_empirical_gap": -0.5355024031947462,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_representative_matched_gc_low",
+      "p_bg": 0.3857109430713801,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574130193288194,
+      "empirical_gap_median": -0.15260121662852133,
+      "empirical_gap_max": -0.14965329156344742,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9937531642525563,
+      "example_model_witness_gc_required": 0.9930267855393511,
+      "example_model_witness_empirical_gap": -0.14965329156344742,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_representative_matched_gc_low",
+      "p_bg": 0.3857109430713801,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410881486088589,
+      "empirical_gap_median": -0.5379480633044983,
+      "empirical_gap_max": -0.5350001382394244,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9937531642525563,
+      "example_model_witness_gc_required": 0.9930267855393511,
+      "example_model_witness_empirical_gap": -0.5350001382394244,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_representative_matched_gc_mid",
+      "p_bg": 0.4218687951856534,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574236208932735,
+      "empirical_gap_median": -0.15280913953505082,
+      "empirical_gap_max": -0.1499125489984282,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9938112280546856,
+      "example_model_witness_gc_required": 0.9932860429743319,
+      "example_model_witness_empirical_gap": -0.1499125489984282,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_representative_matched_gc_mid",
+      "p_bg": 0.4218687951856534,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410892087653043,
+      "empirical_gap_median": -0.5381559862110278,
+      "empirical_gap_max": -0.5352593956744052,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9938112280546856,
+      "example_model_witness_gc_required": 0.9932860429743319,
+      "example_model_witness_empirical_gap": -0.5352593956744052,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_whole_genome_gc_high",
+      "p_bg": 0.457133,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574333142102725,
+      "empirical_gap_median": -0.15297590887801704,
+      "empirical_gap_max": -0.15014972337986054,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9938463065405901,
+      "example_model_witness_gc_required": 0.9935232173557642,
+      "example_model_witness_empirical_gap": -0.15014972337986054,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_whole_genome_gc_high",
+      "p_bg": 0.457133,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410901780970042,
+      "empirical_gap_median": -0.538322755553994,
+      "empirical_gap_max": -0.5354965700558375,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9938463065405901,
+      "example_model_witness_gc_required": 0.9935232173557642,
+      "example_model_witness_empirical_gap": -0.5354965700558375,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_whole_genome_gc_low",
+      "p_bg": 0.38631,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574132011215613,
+      "empirical_gap_median": -0.1526048928749062,
+      "empirical_gap_max": -0.14965773603846277,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9937543144985331,
+      "example_model_witness_gc_required": 0.9930312300143664,
+      "example_model_witness_empirical_gap": -0.14965773603846277,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_whole_genome_gc_low",
+      "p_bg": 0.38631,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410881667881331,
+      "empirical_gap_median": -0.5379517395508832,
+      "empirical_gap_max": -0.5350045827144397,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9937543144985331,
+      "example_model_witness_gc_required": 0.9930312300143664,
+      "example_model_witness_empirical_gap": -0.5350045827144397,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_whole_genome_gc_mid",
+      "p_bg": 0.42172149999999997,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "all_recovered",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574235791488067,
+      "empirical_gap_median": -0.1528084533777614,
+      "empirical_gap_max": -0.149911527869506,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9938110375691341,
+      "example_model_witness_gc_required": 0.9932850218454097,
+      "example_model_witness_empirical_gap": -0.149911527869506,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "measured_whole_genome_gc_mid",
+      "p_bg": 0.42172149999999997,
+      "p_bg_role": "measured_aggregate_GC_sensitivity_mapping_not_p_bg_estimate",
+      "envelope": "representative",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410892045908576,
+      "empirical_gap_median": -0.5381553000537384,
+      "empirical_gap_max": -0.535258374545483,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9938110375691341,
+      "example_model_witness_gc_required": 0.9932850218454097,
+      "example_model_witness_empirical_gap": -0.535258374545483,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "p_bg_0.5_symmetric_neutral",
+      "p_bg": 0.5,
+      "p_bg_role": "theoretical_symmetric_background_model",
+      "envelope": "all_recovered",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15574443932698545,
+      "empirical_gap_median": -0.1531498179731675,
+      "empirical_gap_max": -0.1504209587965003,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9938612911888511,
+      "example_model_witness_gc_required": 0.993794452772404,
+      "example_model_witness_empirical_gap": -0.1504209587965003,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "p_bg_0.5_symmetric_neutral",
+      "p_bg": 0.5,
+      "p_bg_role": "theoretical_symmetric_background_model",
+      "envelope": "representative",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.5410912860029624,
+      "empirical_gap_median": -0.5384966646491445,
+      "empirical_gap_max": -0.5357678054724773,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9938612911888511,
+      "example_model_witness_gc_required": 0.993794452772404,
+      "example_model_witness_empirical_gap": -0.5357678054724773,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "p_bg_0_audited_baseline",
+      "p_bg": 0.0,
+      "p_bg_role": "model_parameter_baseline_audited_Stage3",
+      "envelope": "all_recovered",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.15571938391818807,
+      "empirical_gap_median": -0.149139442396653,
+      "empirical_gap_max": -0.14432002294340307,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9908201131095373,
+      "example_model_witness_gc_required": 0.9876935169193067,
+      "example_model_witness_empirical_gap": -0.14432002294340307,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    },
+    {
+      "parameter_region": "calibrated_delta_point_subset",
+      "p_bg_label": "p_bg_0_audited_baseline",
+      "p_bg": 0.0,
+      "p_bg_role": "model_parameter_baseline_audited_Stage3",
+      "envelope": "representative",
+      "n_configurations": 309,
+      "model_feasible_n": 173,
+      "status_counts": {
+        "excluded_empirical_gc_upper_gap_negative": 173,
+        "excluded_model_requirements": 136
+      },
+      "empirical_overlap_witness_n": 0,
+      "empirical_gap_min": -0.541066230594165,
+      "empirical_gap_median": -0.53448628907263,
+      "empirical_gap_max": -0.52966686961938,
+      "example_model_witness_combo_idx": 42,
+      "example_model_witness_scenario": "permanent_g0.178",
+      "example_model_witness_f_copy": 0.9908201131095373,
+      "example_model_witness_gc_required": 0.9876935169193067,
+      "example_model_witness_empirical_gap": -0.52966686961938,
+      "example_exclusion_note": "first minimum-GC model-feasible witness listed; empirically excluded by negative gap",
+      "any_empirical_overlap_witness": false
+    }
+  ],
+  "background_parameter_statement": "p_bg is a mutation-only background composition model parameter, not measured nonfocal GC. p_bg=0 is the audited Stage 3 optimum; p_bg=0.5 is a theoretical symmetric baseline; measured whole-genome/representative/all-recovered GC envelope values used as p_bg are sensitivity mappings only, not independent p_bg estimates.",
+  "calibration_statement": "delta, U and mu grid values lie in the Stage 1 external calibration ranges; g and lambda are hypothetical exploratory scenarios with no direct persistent measurement; f_copy, focal fraction and focal GC are unmeasured.",
+  "claim_scope": "Model-relative classification conditional on Stage 2/3 conservative finite-population and coupling envelopes, chosen p_bg role, and empirical GC envelope. No biological validation or historical classification change is claimed.",
+  "unmatched_residual_limitation": "7,607,199,763 unmatched exact-core bases (all-187; frozen scope 7,534,432,461 across 177 available directions) have per-direction overlap bounds but no per-base coordinates; model-relative exclusions do not resolve their per-site composition."
+}

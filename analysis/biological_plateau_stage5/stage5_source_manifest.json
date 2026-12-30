@@ -1,0 +1,26 @@
+{
+  "stage": "biological_plateau_stage5",
+  "note": "SHA-256 of every historical source file used by the Stage 5 evidence register and joint-feasibility analysis.",
+  "source_files": {
+    "analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv": "1d993a7ce015fe1048fe6c0bb54bf39b48fb3eafa251d06a88cd6080a138c8e0",
+    "analysis/biological_plateau_stage1/stage1_parameter_grid.tsv": "218df84627de8be65006bbe2f4ae6bc047ebff1f435201cf50b0bf9604d46413",
+    "analysis/biological_plateau_stage1/stage1_aggregate_observations.tsv": "c4d2c97e6d4a6d8165c71301621440fc61b5ee5b597c831c00c2bfa22240a166",
+    "analysis/biological_plateau_stage1/stage1_context_metrics.json": "711dc2017d279442c7055399aeda8fba3f6fb97bde589b7cf2d5f01159c0db26",
+    "analysis/biological_plateau_stage1/stage1_testable_predictions.tsv": "0e7eb81aeb741ab5d228679924e35ee37f455e5c395c4620126fb58953b136e8",
+    "analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv": "0dd8f543cf00b3fc59fec749a38a88bc22d12de646c933c372808ade2769267d",
+    "analysis/molecular_origins_stage5/stage5_evidence_matrix.tsv": "edda92d284a810664341d7d348e308404e4907e69bcff4832b7b602bbf18197b",
+    "supplement-content.typ": "aa6fc1c1e7d63d50f63b3da0484a98b858271d76cb3e7022ec1d4995fa82efc7",
+    "references.bib": "b57ec546b71d142124a54f71debb4659c7afcf2b95a04c9224edc7df848ed3ae",
+    "DIRECTION.md": "2723760fd35c152e524ff68c45af13774148f9416c2e92840f6055f396771a64",
+    "analysis/biological_plateau_stage2/stage2_stationary.tsv": "143c8a17c8698569ef9f436c769da6f513f5ed8c7a0922c234df99a9e7567779",
+    "analysis/biological_plateau_stage3/stage3_bounds_summary.json": "73ec54f67f0af5f954e99913c9a154a2f919461f076fbaf3f44bd477f860fa27",
+    "analysis/biological_plateau_stage3/stage3_matched_summary.json": "c84f3559d242ac81b400959a56bc6f2de753d91e3e74915a674e96591c281a82",
+    "analysis/biological_plateau_stage3/stage3_scaled_neutral_summary.json": "ed927d58dd579bae6d69d2a65e2d161274c28c5c81a214f35fff5710ac79bdc7",
+    "analysis/biological_plateau_stage3/stage3_model_summary.json": "c903abbfa94df965c7f7e8585d6c48454c25b639aeb2ead1adcb216671fd6691",
+    "analysis/biological_plateau_stage3/stage3_case_requirements.tsv": "18e3813af5d70b3f4acb6ca96904f5653e71c6a9e1946e4598f135126b8cd1ee",
+    "analysis/biological_plateau_stage3/stage3_residual_summary.json": "cd2ce06c46f5b7b68639e174b3f22185ace710f8b9dbeb07eea1e0a182e0d138",
+    "analysis/biological_plateau_stage4/stage4_focal_bounds.json": "b5c32f7aee09ee9df98eb366ac604c0d3649ae950d6f8764d158ab6a81ea114e",
+    "analysis/biological_plateau_stage4/stage4_residual_bounds.json": "e0fe0122c4241aed206a223f256e2199492090c49eb9938aa6fbe921cbb764ac",
+    "results/vgp500/v1/swdef_audit/figure_data_species.tsv": "4e6f87b67f4539672c1785ab9a60872f18727f2bc94188ba013325a5a80e65e5"
+  }
+}
