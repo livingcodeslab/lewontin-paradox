@@ -81,11 +81,13 @@ def main():
         ["delta", "mu", "U"]].drop_duplicates().reset_index(drop=True)
     bsum = json.load(open(os.path.join(S3, "stage3_bounds_summary.json")))
     primary_lo, primary_hi = [float(x) for x in bsum["matched_empirical_envelope_union"]]
+    rep_lo, rep_hi = [float(x) for x in bsum["representative_site_set_envelope"]]
     whole_lo, whole_hi = [float(x) for x in bsum["whole_genome_envelope"]]
     df_primary = run_with_bounds(stat, grid, primary_lo, primary_hi, "matched_empirical_union")
+    df_rep = run_with_bounds(stat, grid, rep_lo, rep_hi, "representative_site_set_union")
     # whole-genome sensitivity (compare to Stage2 primary range)
     df_whole = run_with_bounds(stat, grid, whole_lo, whole_hi, "whole_genome_frozen")
-    out = pd.concat([df_primary, df_whole], ignore_index=True)
+    out = pd.concat([df_primary, df_rep, df_whole], ignore_index=True)
     out.to_csv(os.path.join(S3, "stage3_scaled_neutral.tsv"), sep="\t", index=False, float_format="%.12g")
     # compare with Stage 2 stored original
     s2 = pd.read_csv(os.path.join(S2, "stage2_mixture_summary.tsv"), sep="\t")[
@@ -109,6 +111,7 @@ def main():
     summary = dict(
         n_cases=608,
         primary_matched_empirical=summ(df_primary, "matched_empirical_union"),
+        representative_matched_empirical=summ(df_rep, "representative_site_set_union"),
         whole_genome_sensitivity=summ(df_whole, "whole_genome_frozen"),
         stage2_comparison=dict(
             n_positive_changed=int(((comp.s_max_scale1 > 0) != (comp.scaled_neutral_s_max_pbg0 > 0)).sum()),

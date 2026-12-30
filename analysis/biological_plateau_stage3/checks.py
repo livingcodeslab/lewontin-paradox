@@ -42,10 +42,11 @@ def main():
     esum = json.load(open(os.path.join(S3, "stage3_exact_summary.json")))
     emsum = json.load(open(os.path.join(S3, "stage3_exact_mask_summary.json")))
     csum = json.load(open(os.path.join(S3, "stage3_coordinate_overlap_summary.json")))
+    rsum = json.load(open(os.path.join(S3, "stage3_residual_summary.json")))
     val = json.load(open(os.path.join(S3, "stage3_validation.json")))
     vdf = pd.read_csv(os.path.join(S3, "stage3_validation.tsv"), sep="\t")
 
-    assert int(val["n_checks"]) == 258 and val["all_validations_passed"] and len(vdf) == 258
+    assert int(val["n_checks"]) == 297 and val["all_validations_passed"] and len(vdf) == 297
     assert bool(vdf.ok.astype(bool).all())
     # Provenance
     assert len(sc) == 89 and int(sc.in_figure_data_clean.sum()) == 82
@@ -66,6 +67,15 @@ def main():
         canon = pair_by_set.get(frozenset([a, b]))
         assert canon is None or str(r.assembly_pair_id) == canon
     assert int(md.is_frozen_gc_pair.astype(bool).sum()) == 177 and int((~md.is_frozen_gc_pair.astype(bool)).sum()) == 10
+    coreden = pd.read_csv(os.path.join(S3, "..", "biological_plateau_stage2", "stage2_empirical_core_denominators.tsv"), sep="\t")
+    can = ms[ms.species_key == "canis_lupus_baileyi"].iloc[0]
+    aegm = ms[ms.species_key == "aegotheles_albertisi"].iloc[0]
+    assert str(can.gc_pair_id) == "GCA_048164845.1__GCF_048164855.1"
+    assert (str(can.gc_query_assembly), str(can.gc_target_assembly)) == ("GCA_048164845.1", "GCF_048164855.1")
+    assert int(coreden.loc[coreden.species_key == "canis_lupus_baileyi", "core_aligned_min"].iloc[0]) == 2057082135
+    assert int(coreden.loc[coreden.species_key == "canis_lupus_baileyi", "core_aligned_max"].iloc[0]) == 2063916362
+    assert int(coreden.loc[coreden.species_key == "aegotheles_albertisi", "core_aligned_min"].iloc[0]) == 991624786
+    assert int(coreden.loc[coreden.species_key == "aegotheles_albertisi", "core_aligned_max"].iloc[0]) == 991990865
     assert len(ms) == 89 and (ms.matched_assay_status == "ok").all() and int(ms.n_matched_directions.sum()) == 177
     # Matched assay
     assert int(md.raw_matched.sum()) == 350727852239 and int(md.repeat_excluded.sum()) == 16760000145
@@ -241,6 +251,43 @@ def main():
     assert abs(float(scmp["max_abs_delta"]) - 0.05839620696329252) < 1e-12
     assert abs(float(scaled[scaled.gc_bound_label == "matched_empirical_union"].gc_bound_hi.iloc[0]) - 0.8433734939759037) < 1e-12
 
+    # Fourth-audit residual, ledger, grid export and representative suppression checks
+    ra = rsum["all187"]
+    assert int(ra["residual"]["callable"]) == 19531263137
+    assert abs(ra["residual"]["gc_frac"] - 0.44463313205015265) < 1e-12
+    assert abs(ra["residual"]["pi"] - 0.011695037714549225) < 1e-12
+    assert int(ra["matched_outside_joint"]["callable"]) == 11924063374
+    assert int(ra["matched_outside_joint"]["callable"]) >= 4929204967 and int(ra["directions_with_matched_outside"]) >= 66
+    assert abs(ra["matched_outside_joint"]["gc_frac"] - 0.43837077630748256) < 1e-12
+    assert abs(ra["matched_outside_joint"]["pi"] - 0.002670479349299037) < 1e-12
+    assert int(ra["unmatched_residual"]["callable"]) == 7607199763
+    assert abs(ra["unmatched_residual"]["gc_frac"] - 0.45444919171369996) < 1e-12
+    assert abs(ra["unmatched_residual"]["pi"] - 0.025840769287551572) < 1e-12
+    rb = bsum["residual_cross_branch_analysis"]["all187"]
+    assert abs(rb["unmatched_residual_combined_gc_bound"][0] - 0.13017619450675127) < 1e-12
+    assert abs(rb["unmatched_residual_combined_gc_bound"][1] - 0.8187491014490926) < 1e-12
+    assert int(rb["directions_with_informative_unmatched_target_bound"]) == 79
+    assert (ra["unmatched_residual"]["gc_frac"] >= rb["unmatched_residual_combined_gc_bound"][0] - 1e-12 and
+            ra["unmatched_residual"]["gc_frac"] <= rb["unmatched_residual_combined_gc_bound"][1] + 1e-12)
+    # comparison ledger sums in unavailable table
+    assert int(unav.shared_core_callable.sum()) == 185290112302
+    assert int(unav.coord_only_core_callable.sum()) == 3450
+    assert int(unav.remaining_unmatched_exact_core_callable.sum()) == 18507470274
+    assert int((unav.shared_core_callable > 0).sum()) == 87
+    # background grid distinguishes minimum-over-census from common required upper envelope
+    assert "gc_required_upper_envelope" in grid.columns and "gc_min_over_census" in grid.columns
+    g0 = grid[grid.p_bg == 0].merge(cases, on=["combo_idx", "scenario"], suffixes=("_grid", "_case"))
+    assert len(g0) == 343 and float((g0.gc_required_upper_envelope - g0.asym_gc_min).abs().max()) < 1e-12
+    assert abs(float(g0.gc_min_over_census.min()) - 0.985246412624) < 1e-9
+    assert float(g0.gc_min_over_census.min()) < float(g0.gc_required_upper_envelope.min()) - 1e-4
+    g05 = grid[grid.p_bg == 0.5].merge(cases, on=["combo_idx", "scenario"], suffixes=("_grid", "_case"))
+    assert len(g05) == 343 and float((g05.gc_required_upper_envelope - g05.sym_gc_min).abs().max()) < 1e-12
+    # representative site-set unaffected suppresion sensitivity
+    rs = ssum["representative_matched_empirical"]
+    assert int(rs["positive_feasible_n"]) == 506 and int(rs["s001_n"]) == 158 and int(rs["s1_n"]) == 0 and int(rs["infeasible_n"]) == 102
+    assert abs(float(rs["suppression_median"]) - 129.608485597898) < 1e-9
+    assert abs(float(rs["suppression_range"][0]) - 50.56545201301987) < 1e-9
+    assert len(unav) == 191
     assert len(disc) == 89 and (disc.matched_assay_status == "ok").all()
     assert len(bdf) == 89 and len(exact_sp) == 89 and len(shared_sp) == 89 and len(shared_rec) == 187
     assert len(exact_dir) == 187 and len(shared_dir) == 185 and len(emask) == 185 and len(coord_dir) == 187 and len(coord_sp) == 89

@@ -53,6 +53,8 @@ def main():
     coord_sp = pd.read_csv(os.path.join(S3, "stage3_coordinate_overlap_species.tsv"), sep="\t")
     emask = pd.read_csv(os.path.join(S3, "stage3_exact_mask_reconciliation.tsv"), sep="\t")
     bmark = pd.read_csv(os.path.join(S3, "stage3_benchmark_reconciliation.tsv"), sep="\t")
+    rsum = json.load(open(os.path.join(S3, "stage3_residual_summary.json")))
+    rdir = pd.read_csv(os.path.join(S3, "stage3_residual_overlap.tsv"), sep="\t")
     s2c = pd.read_csv(os.path.join(S2, "stage2_grid_classifications.tsv"), sep="\t")
     full = pd.read_csv(os.path.join(REPO, "results/vgp500/v1/variant_classes/full.tsv"), sep="\t")
 
@@ -93,6 +95,22 @@ def main():
     add("is_frozen_directions_n", int(md.is_frozen_gc_pair.astype(bool).sum()), "177", 0, int(md.is_frozen_gc_pair.astype(bool).sum()) == 177)
     add("extra_legacy_directions_n", int((~md.is_frozen_gc_pair.astype(bool)).sum()), "10", 0, int((~md.is_frozen_gc_pair.astype(bool)).sum()) == 10)
     add("frozen_directions_in_species_sum", int(ms.n_matched_directions.sum()), "177", 0, int(ms.n_matched_directions.sum()) == 177)
+    # Required Canis assembly-collision and original core-denominator regressions
+    canis_core = [int(coreden.loc[coreden.species_key == "canis_lupus_baileyi", "core_aligned_min"].iloc[0]),
+                  int(coreden.loc[coreden.species_key == "canis_lupus_baileyi", "core_aligned_max"].iloc[0])]
+    aeg_core = [int(coreden.loc[coreden.species_key == "aegotheles_albertisi", "core_aligned_min"].iloc[0]),
+                int(coreden.loc[coreden.species_key == "aegotheles_albertisi", "core_aligned_max"].iloc[0])]
+    canis_row = ms[ms.species_key == "canis_lupus_baileyi"].iloc[0]
+    add("canis_core_denominator_regression", str(canis_core), "[2057082135, 2063916362]", 0,
+        canis_core == [2057082135, 2063916362])
+    add("aegotheles_core_denominator_regression", str(aeg_core), "[991624786, 991990865]", 0,
+        aeg_core == [991624786, 991990865])
+    add("canis_assembly_pair_identity", str(canis_row.gc_pair_id), "GCA_048164845.1__GCF_048164855.1", 0,
+        str(canis_row.gc_pair_id) == "GCA_048164845.1__GCF_048164855.1")
+    add("canis_assembly_collision_avoided",
+        (str(canis_row.gc_query_assembly), str(canis_row.gc_target_assembly)),
+        ("GCA_048164845.1", "GCF_048164855.1"), 0,
+        (str(canis_row.gc_query_assembly), str(canis_row.gc_target_assembly)) == ("GCA_048164845.1", "GCF_048164855.1"))
 
     # 2. Matched coordinate/count relations and frozen-pair aggregation
     chk = md.merge(coredir[["pair_id", "aligned_total"]], left_on="direction", right_on="pair_id", how="left")
@@ -515,6 +533,80 @@ def main():
         abs(float(scaled[scaled.gc_bound_label == "matched_empirical_union"].gc_bound_hi.iloc[0]) - 0.8433734939759037),
         abs(float(scaled[scaled.gc_bound_label == "matched_empirical_union"].gc_bound_hi.iloc[0]) - 0.8433734939759037) < 1e-12)
 
+    # 9. Fourth-audit residual composition, ledger, grid-export and representative-suppression checks
+    ra = rsum["all187"]; rf = rsum["frozen_species_direction_sums"]
+    add("residual_all187_callable", int(ra["residual"]["callable"]), "19531263137", int(ra["residual"]["callable"]) - 19531263137, int(ra["residual"]["callable"]) == 19531263137)
+    add("residual_all187_gc", float(ra["residual"]["gc_frac"]), "0.444633132050", abs(ra["residual"]["gc_frac"] - 0.44463313205015265), abs(ra["residual"]["gc_frac"] - 0.44463313205015265) < 1e-12)
+    add("residual_all187_pi", float(ra["residual"]["pi"]), "0.011695037715", abs(ra["residual"]["pi"] - 0.011695037714549225), abs(ra["residual"]["pi"] - 0.011695037714549225) < 1e-12)
+    for nm, key, exp in [("callable", "callable", 11924063374), ("gc", "gc_frac", 0.43837077630748256), ("pi", "pi", 0.002670479349299037)]:
+        v = ra["matched_outside_joint"][key]
+        add("residual_matched_outside_" + nm, v, str(exp), abs(v - exp), abs(v - exp) < 1e-12)
+    add("residual_matched_outside_dirs", int(ra["directions_with_matched_outside"]), "177", int(ra["directions_with_matched_outside"]) - 177, int(ra["directions_with_matched_outside"]) == 177)
+    add("residual_matched_outside_exceeds_audit_lower_bound", int(ra["matched_outside_joint"]["callable"]) >= 4929204967, True, 0, int(ra["matched_outside_joint"]["callable"]) >= 4929204967)
+    add("residual_matched_outside_dirs_exceed_66", int(ra["directions_with_matched_outside"]) >= 66, True, 0,
+        int(ra["directions_with_matched_outside"]) >= 66)
+    add("residual_frozen_callable", int(rf["residual"]["callable"]), "18507470274", int(rf["residual"]["callable"]) - 18507470274, int(rf["residual"]["callable"]) == 18507470274)
+    add("residual_frozen_gc", float(rf["residual"]["gc_frac"]), "0.445004282113", abs(rf["residual"]["gc_frac"] - 0.4450042821125106), abs(rf["residual"]["gc_frac"] - 0.4450042821125106) < 1e-12)
+    add("residual_frozen_pi", float(rf["residual"]["pi"]), "0.012230653604", abs(rf["residual"]["pi"] - 0.012230653603588222), abs(rf["residual"]["pi"] - 0.012230653603588222) < 1e-12)
+    add("residual_unmatched_all187_callable", int(ra["unmatched_residual"]["callable"]), "7607199763",
+        int(ra["unmatched_residual"]["callable"]) - 7607199763, int(ra["unmatched_residual"]["callable"]) == 7607199763)
+    add("residual_unmatched_all187_gc", float(ra["unmatched_residual"]["gc_frac"]), "0.454449191714",
+        abs(ra["unmatched_residual"]["gc_frac"] - 0.45444919171369996), abs(ra["unmatched_residual"]["gc_frac"] - 0.45444919171369996) < 1e-12)
+    add("residual_unmatched_all187_pi", float(ra["unmatched_residual"]["pi"]), "0.025840769288",
+        abs(ra["unmatched_residual"]["pi"] - 0.025840769287551572), abs(ra["unmatched_residual"]["pi"] - 0.025840769287551572) < 1e-12)
+    rb = bsum["residual_cross_branch_analysis"]["all187"]
+    add("residual_bounds_combined_lo", float(rb["unmatched_residual_combined_gc_bound"][0]), "0.130176194507",
+        abs(rb["unmatched_residual_combined_gc_bound"][0] - 0.13017619450675127),
+        abs(rb["unmatched_residual_combined_gc_bound"][0] - 0.13017619450675127) < 1e-12)
+    add("residual_bounds_combined_hi", float(rb["unmatched_residual_combined_gc_bound"][1]), "0.818749101449",
+        abs(rb["unmatched_residual_combined_gc_bound"][1] - 0.8187491014490926),
+        abs(rb["unmatched_residual_combined_gc_bound"][1] - 0.8187491014490926) < 1e-12)
+    add("residual_bounds_informative_dirs", int(rb["directions_with_informative_unmatched_target_bound"]), "79",
+        int(rb["directions_with_informative_unmatched_target_bound"]) - 79, int(rb["directions_with_informative_unmatched_target_bound"]) == 79)
+    add("residual_direct_inside_combined_bounds",
+        bool(rb["unmatched_residual_combined_gc_bound"][0] - 1e-12 <= ra["unmatched_residual"]["gc_frac"] <= rb["unmatched_residual_combined_gc_bound"][1] + 1e-12), True, 0,
+        bool(rb["unmatched_residual_combined_gc_bound"][0] - 1e-12 <= ra["unmatched_residual"]["gc_frac"] <= rb["unmatched_residual_combined_gc_bound"][1] + 1e-12))
+    add("residual_direct_inside_per_direction_bounds",
+        bool(rdir.loc[rdir.unmatched_residual_callable > 0, "unmatched_residual_direct_inside_target_bound"].all()), True, 0,
+        bool(rdir.loc[rdir.unmatched_residual_callable > 0, "unmatched_residual_direct_inside_target_bound"].all()))
+    # comparison ledger corrected in unavailable table
+    add("ledger_shared_core_sum", int(unav.shared_core_callable.sum()), "185290112302",
+        int(unav.shared_core_callable.sum()) - 185290112302, int(unav.shared_core_callable.sum()) == 185290112302)
+    add("ledger_coord_core_sum", int(unav.coord_only_core_callable.sum()), "3450",
+        int(unav.coord_only_core_callable.sum()) - 3450, int(unav.coord_only_core_callable.sum()) == 3450)
+    add("ledger_residual_sum", int(unav.remaining_unmatched_exact_core_callable.sum()), "18507470274",
+        int(unav.remaining_unmatched_exact_core_callable.sum()) - 18507470274,
+        int(unav.remaining_unmatched_exact_core_callable.sum()) == 18507470274)
+    add("ledger_species_nonzero_shared", int((unav.shared_core_callable > 0).sum()), "87",
+        int((unav.shared_core_callable > 0).sum()) - 87, int((unav.shared_core_callable > 0).sum()) == 87)
+    # background-grid export distinguishes both GC quantities
+    add("model_grid_required_column_present", "gc_required_upper_envelope" in grid.columns, True, 0,
+        "gc_required_upper_envelope" in grid.columns and "gc_min_over_census" in grid.columns)
+    g0 = grid[grid.p_bg == 0].merge(cases, on=["combo_idx", "scenario"], suffixes=("_grid", "_case"))
+    add("model_grid_pbg0_rows", len(g0), "343", len(g0) - 343, len(g0) == 343)
+    add("model_grid_pbg0_required_matches_case", float((g0.gc_required_upper_envelope - g0.asym_gc_min).abs().max()), "0",
+        float((g0.gc_required_upper_envelope - g0.asym_gc_min).abs().max()),
+        float((g0.gc_required_upper_envelope - g0.asym_gc_min).abs().max()) < 1e-12)
+    add("model_grid_pbg0_census_min_is_lower", float(g0.gc_min_over_census.min()), "0.985246412624",
+        abs(float(g0.gc_min_over_census.min()) - 0.985246412624),
+        abs(float(g0.gc_min_over_census.min()) - 0.985246412624) < 1e-9 and
+        float(g0.gc_min_over_census.min()) < float(g0.gc_required_upper_envelope.min()) - 1e-4)
+    g05 = grid[grid.p_bg == 0.5].merge(cases, on=["combo_idx", "scenario"], suffixes=("_grid", "_case"))
+    add("model_grid_pbg05_required_matches_case", len(g05), "343", len(g05) - 343, len(g05) == 343 and
+        float((g05.gc_required_upper_envelope - g05.sym_gc_min).abs().max()) < 1e-12)
+    # representative matched-site suppression sensitivity
+    rs = ssum["representative_matched_empirical"]
+    add("scaled_representative_positive", int(rs["positive_feasible_n"]), "506", int(rs["positive_feasible_n"]) - 506, int(rs["positive_feasible_n"]) == 506)
+    add("scaled_representative_s001", int(rs["s001_n"]), "158", int(rs["s001_n"]) - 158, int(rs["s001_n"]) == 158)
+    add("scaled_representative_s1", int(rs["s1_n"]), "0", int(rs["s1_n"]), int(rs["s1_n"]) == 0)
+    add("scaled_representative_infeasible", int(rs["infeasible_n"]), "102", int(rs["infeasible_n"]) - 102, int(rs["infeasible_n"]) == 102)
+    add("scaled_representative_supp_median", float(rs["suppression_median"]), "129.608485598",
+        abs(float(rs["suppression_median"]) - 129.608485597898),
+        abs(float(rs["suppression_median"]) - 129.608485597898) < 1e-9)
+    add("scaled_representative_supp_min", float(rs["suppression_range"][0]), "50.5654520130",
+        abs(float(rs["suppression_range"][0]) - 50.56545201301987),
+        abs(float(rs["suppression_range"][0]) - 50.56545201301987) < 1e-9)
+
     vdf = pd.DataFrame(checks)
     vdf.to_csv(os.path.join(S3, "stage3_validation.tsv"), sep="\t", index=False)
     out = dict(all_validations_passed=True, n_checks=int(len(vdf)),
@@ -523,6 +615,8 @@ def main():
                representative_site_set_range=bsum["representative_site_set_envelope"],
                all_recovered_envelope=bsum["matched_empirical_envelope_union"],
                empirical_conservative_upper=float(bsum["empirical_conservative_upper"]),
+               residual_all187=ra["residual"], matched_outside_joint=ra["matched_outside_joint"],
+               representative_suppression_median=rs["suppression_median"],
                model_sym_gc_min_range=msum["sym_gc_min_range"], model_asym_gc_min_range=msum["asym_gc_min_range"],
                witness_n=int(msum["witness_n"]))
     json.dump(out, open(os.path.join(S3, "stage3_validation.json"), "w"), indent=2)

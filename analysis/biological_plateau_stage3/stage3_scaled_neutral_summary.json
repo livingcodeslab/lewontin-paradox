@@ -20,6 +20,26 @@
     "max_scale0_diff": 0.0001297744999042554,
     "infeasible_n": 95
   },
+  "representative_matched_empirical": {
+    "label": "representative_site_set_union",
+    "n_cases": 608,
+    "positive_feasible_n": 506,
+    "s001_n": 158,
+    "s1_n": 0,
+    "s_max_range": [
+      3.182810819281048e-05,
+      0.019776348478849046
+    ],
+    "s_max_median": 0.007715553315445212,
+    "suppression_range": [
+      50.56545201301987,
+      31418.76965926256
+    ],
+    "suppression_median": 129.608485597898,
+    "scale0_positive_n": 506,
+    "max_scale0_diff": 2.0287429172896586e-05,
+    "infeasible_n": 102
+  },
   "whole_genome_sensitivity": {
     "label": "whole_genome_frozen",
     "n_cases": 608,

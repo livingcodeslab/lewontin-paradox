@@ -436,8 +436,9 @@ def main():
                         combo_idx=int(idx), scenario=scenario, p_bg=float(pb),
                         f_lo=float(m1["f_lo_joint"][j]), f_hi=float(m1["f_hi_joint"][j]),
                         joint_feasible=bool(m1["joint_feasible"][j]),
-                        gc_min=float(m1["joint_gc_min"][j]) if np.isfinite(m1["joint_gc_min"][j]) else np.nan,
-                        gc_max=float(m1["joint_gc_max"][j]) if np.isfinite(m1["joint_gc_max"][j]) else np.nan,
+                        gc_min_over_census=float(m1["joint_gc_min"][j]) if np.isfinite(m1["joint_gc_min"][j]) else np.nan,
+                        gc_required_upper_envelope=float(m1["gc_req_joint"][j]) if np.isfinite(m1["gc_req_joint"][j]) else np.nan,
+                        gc_max_over_census=float(m1["joint_gc_max"][j]) if np.isfinite(m1["joint_gc_max"][j]) else np.nan,
                         pointwise_feasible=bool(m1["pointwise_feasible"][j]),
                         pointwise_gc_min=float(m1["pointwise_gc_min"][j]) if np.isfinite(m1["pointwise_gc_min"][j]) else np.nan,
                         pointwise_gc_max=float(m1["pointwise_gc_max"][j]) if np.isfinite(m1["pointwise_gc_max"][j]) else np.nan))

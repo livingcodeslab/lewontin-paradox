@@ -1,6 +1,6 @@
 {
   "all_validations_passed": true,
-  "n_checks": 258,
+  "n_checks": 297,
   "matched_species": 89,
   "legacy_directions": 187,
   "model_cases": 608,
@@ -17,6 +17,17 @@
     0.8433734939759037
   ],
   "empirical_conservative_upper": 0.8433734939759037,
+  "residual_all187": {
+    "callable": 19531263137,
+    "gc_frac": 0.44463313205015265,
+    "pi": 0.011695037714549225
+  },
+  "matched_outside_joint": {
+    "callable": 11924063374,
+    "gc_frac": 0.43837077630748256,
+    "pi": 0.002670479349299037
+  },
+  "representative_suppression_median": 129.608485597898,
   "model_sym_gc_min_range": [
     0.992012170290236,
     0.9991179333028891

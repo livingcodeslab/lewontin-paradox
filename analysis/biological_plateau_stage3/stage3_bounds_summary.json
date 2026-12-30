@@ -352,6 +352,62 @@
     0.0,
     1.0
   ],
+  "residual_cross_branch_analysis": {
+    "all187": {
+      "residual_exact_core_callable": 19531263137,
+      "matched_outside_joint_callable": 11924063374,
+      "directions_with_matched_outside_joint": 177,
+      "matched_outside_joint_gc_frac": 0.43837077630748256,
+      "matched_outside_joint_pi": 0.002670479349299037,
+      "residual_gc_frac": 0.44463313205015265,
+      "residual_pi": 0.011695037714549225,
+      "unmatched_residual_callable": 7607199763,
+      "unmatched_residual_direct_gc_frac": 0.45444919171369996,
+      "unmatched_residual_direct_pi": 0.025840769287551572,
+      "unmatched_residual_target_gc_bound": [
+        0.13017354701481895,
+        0.8187540831113573
+      ],
+      "unmatched_residual_query_gc_bound": [
+        0.13017884199868357,
+        0.8187441197868278
+      ],
+      "unmatched_residual_combined_gc_bound": [
+        0.13017619450675127,
+        0.8187491014490926
+      ],
+      "directions_with_informative_unmatched_target_bound": 79,
+      "unmatched_residual_callable_in_informative_directions": 4026979042
+    },
+    "frozen_pair_directions": {
+      "residual_exact_core_callable": 18507470274,
+      "matched_outside_joint_callable": 10973037813,
+      "directions_with_matched_outside_joint": 171,
+      "matched_outside_joint_gc_frac": 0.43839476159472157,
+      "matched_outside_joint_pi": 0.002862891619928841,
+      "residual_gc_frac": 0.4450042821125106,
+      "residual_pi": 0.012230653603588222,
+      "unmatched_residual_callable": 7534432461,
+      "unmatched_residual_direct_gc_frac": 0.4546302916285442,
+      "unmatched_residual_direct_pi": 0.025873725859124137,
+      "unmatched_residual_target_gc_bound": [
+        0.1314307588694702,
+        0.8170036159807843
+      ],
+      "unmatched_residual_query_gc_bound": [
+        0.1314361049921156,
+        0.8169935564307927
+      ],
+      "unmatched_residual_combined_gc_bound": [
+        0.1314334319307929,
+        0.8169985862057885
+      ],
+      "directions_with_informative_unmatched_target_bound": 79,
+      "unmatched_residual_callable_in_informative_directions": 4026979042
+    },
+    "summary_reference": "stage3_residual_summary.json",
+    "note": "Residual exact-core = exact-core minus shared-identical both-mask core minus coordinate-only both-mask core. matched_outside_joint columns are unique/exact-core-matched but outside the joint core mask (measured under exact mask). Unmatched residual composition bounds follow from the residual exact-core counts and subset overlap inequality."
+  },
   "empirical_conservative_upper": 0.8433734939759037,
   "informative_core_bound_envelope": [
     0.0,

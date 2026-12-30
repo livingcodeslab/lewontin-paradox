@@ -1,0 +1,74 @@
+{
+  "n_directions_total": 187,
+  "all187": {
+    "exact_core": {
+      "callable": 211262292748,
+      "gc_frac": 0.4186614438266212,
+      "pi": 0.0031585161143543304
+    },
+    "recovered_both": {
+      "callable": 191731029611,
+      "gc_frac": 0.41601575899493226,
+      "pi": 0.002288917437570689
+    },
+    "residual": {
+      "callable": 19531263137,
+      "gc_frac": 0.44463313205015265,
+      "pi": 0.011695037714549225
+    },
+    "matched_outside_joint": {
+      "callable": 11924063374,
+      "gc_frac": 0.43837077630748256,
+      "pi": 0.002670479349299037
+    },
+    "unmatched_residual": {
+      "callable": 7607199763,
+      "gc_frac": 0.45444919171369996,
+      "pi": 0.025840769287551572
+    },
+    "directions_with_matched_outside": 177
+  },
+  "frozen_species_direction_sums": {
+    "exact_core": {
+      "callable": 203797586026,
+      "gc_frac": 0.4183673709001757,
+      "pi": 0.0032525563031714885
+    },
+    "recovered_both": {
+      "callable": 185290115752,
+      "gc_frac": 0.41570677651038485,
+      "pi": 0.0023557903411547112
+    },
+    "residual": {
+      "callable": 18507470274,
+      "gc_frac": 0.4450042821125106,
+      "pi": 0.012230653603588222
+    },
+    "matched_outside_joint": {
+      "callable": 10973037813,
+      "gc_frac": 0.43839476159472157,
+      "pi": 0.002862891619928841
+    },
+    "unmatched_residual": {
+      "callable": 7534432461,
+      "gc_frac": 0.4546302916285442,
+      "pi": 0.025873725859124137
+    },
+    "directions_with_matched_outside": 171
+  },
+  "aegotheles_forward": {
+    "exact_core_callable": 726248951,
+    "shared_both_core_callable": 704686657,
+    "coord_both_core_callable": 112,
+    "residual_exact_core_callable": 21562182,
+    "matched_outside_joint_callable": 9103416,
+    "matched_outside_joint_gc_frac": 0.4596335595341353,
+    "matched_outside_joint_pi": 0.006863577364804596,
+    "unmatched_residual_callable": 12458766,
+    "residual_gc_frac": 0.4914255199218706,
+    "residual_pi": 0.023037696277677277,
+    "unmatched_residual_gc_frac": 0.514655384008336,
+    "unmatched_residual_pi": 0.03485585972158077
+  },
+  "note": "Residual exact-core = exact-core callable minus shared-identical both-mask core minus coordinate-only both-mask core. matched_outside_joint = exact-core bases unique in both branches with identical coordinates but excluded by the legacy core mask (measured under exact core mask); unmatched residual is the remainder and is bounded from residual exact-core counts."
+}

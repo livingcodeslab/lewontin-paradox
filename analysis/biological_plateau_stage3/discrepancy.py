@@ -152,6 +152,9 @@ def main():
     # per-species shared-coordinate recovery status (not blanket irreconcilable)
     sr = exact_sp.set_index("species_key")["n_shared_records_total"].to_dict()
     exact_map = exact_sp.set_index("species_key")["exact_status"].to_dict()
+    shared_core_map = out.set_index("species_key")["shared_core_callable"].to_dict()
+    coord_core_map = out.set_index("species_key")["coord_only_core_callable"].to_dict()
+    residual_core_map = out.set_index("species_key")["remaining_unmatched_exact_core_callable"].to_dict()
     for r in ms.sort_values("species_key").itertuples(index=False):
         nsh = int(sr.get(r.species_key, 0))
         exact_ok = str(exact_map.get(r.species_key, "")) == "ok"
@@ -172,9 +175,9 @@ def main():
         un.append(dict(comparison=f"cross_branch_diversity:{r.species_key}", species_key=r.species_key,
             comparison_type="cross_branch_diversity", status=status, identifiability=ident,
             shared_records=nsh, reason=reason, missing_data=need,
-            shared_core_callable=int(getattr(r, "shared_core_callable", 0) or 0) if "shared_core_callable" in out.columns else 0,
-            coord_only_core_callable=int(getattr(r, "coord_only_core_callable", 0) or 0) if "coord_only_core_callable" in out.columns else 0,
-            remaining_unmatched_exact_core_callable=int(getattr(r, "remaining_unmatched_exact_core_callable", 0) or 0) if "remaining_unmatched_exact_core_callable" in out.columns else 0))
+            shared_core_callable=int(shared_core_map.get(r.species_key, 0) if shared_core_map.get(r.species_key) is not None and np.isfinite(shared_core_map.get(r.species_key)) else 0),
+            coord_only_core_callable=int(coord_core_map.get(r.species_key, 0) or 0),
+            remaining_unmatched_exact_core_callable=int(residual_core_map.get(r.species_key, 0) or 0)))
     udf = pd.DataFrame(un)
     udf.to_csv(os.path.join(S3, "stage3_unavailable_comparisons.tsv"), sep="\t", index=False,
                float_format="%.12g")

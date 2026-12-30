@@ -120,3 +120,33 @@ defects. Independently verified all four third-audit issues corrected:
 Validation 258 checks and checks.py pass; report/README/design/discovery/summary
 consistency verified; figures not visually inspected by read-only reviewer.
 Raw response: `adversarial_review_round4_raw.md`.
+
+## Round 5 (post fourth completion-audit corrections)
+
+Reviewed 2026-12-30T13:32:48Z–13:33:49Z. **Verdict: APPROVE**, no blocking
+defects. Independently verified:
+
+1. Comparison ledger in `stage3_unavailable_comparisons.tsv` fixed; sums equal
+   185,290,112,302 shared both-mask core, 3,450 coordinate-only core and
+   18,507,470,274 residual exact-core bases (87 species nonzero shared core).
+2. Residual exact-core analysis complete: all-187 residual 19,531,263,137 bases
+   with GC 0.444633/pi 0.011695 (frozen 18,507,470,274; 0.445004/0.012231);
+   11,924,063,374 matched-outside-joint bases across 177 directions (exceeds
+   lower-bound 4,929,204,967/66; GC 0.438371/pi 0.002670); unmatched 7,607,199,763
+   with direct GC 0.454449 inside combined overlap bounds 0.130176–0.818749
+   (79 informative directions covering 4,026,979,042 bases).
+3. Required Canis assembly-collision and Canis/Aegotheles original core-denominator
+   regressions explicitly asserted in validation.py and checks.py.
+4. Background-grid exports distinguish gc_min_over_census from
+   gc_required_upper_envelope; all 343 p_bg=0 asymmetric and 343 p_bg=0.5 symmetric
+   rows match case tables exactly (minimum common envelope 0.985355 vs census
+   minimum 0.985246).
+5. Representative site-set scaled-neutral sensitivity reported: 506 positive,
+   158 at s=0.01, 102 infeasible, median suppression 129.61x, alongside
+   all-recovered 513/492/30.45x.
+
+Validation 297 checks and checks.py pass; report/README/design/discovery/summaries
+consistent. Non-blocking notes: cosmetic dead loop in validation removed after
+review; residual_overlap warns rather than exits on negative components (none
+observed; subset identity validated). Raw response:
+`adversarial_review_round5_raw.md`.

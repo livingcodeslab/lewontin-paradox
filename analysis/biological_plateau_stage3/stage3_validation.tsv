@@ -17,6 +17,10 @@ assembly_pair_ids_match_full_tsv	0	0	0	True
 is_frozen_directions_n	177	177	0	True
 extra_legacy_directions_n	10	10	0	True
 frozen_directions_in_species_sum	177	177	0	True
+canis_core_denominator_regression	[2057082135, 2063916362]	[2057082135, 2063916362]	0	True
+aegotheles_core_denominator_regression	[991624786, 991990865]	[991624786, 991990865]	0	True
+canis_assembly_pair_identity	GCA_048164845.1__GCF_048164855.1	GCA_048164845.1__GCF_048164855.1	0	True
+canis_assembly_collision_avoided	('GCA_048164845.1', 'GCF_048164855.1')	('GCA_048164845.1', 'GCF_048164855.1')	0	True
 matched_raw_plus_gap_target_equals_legacy	0.0	0	0.0	True
 matched_unique_eq_raw_minus_repeat	True	True	0	True
 matched_callable_plus_ambiguous_eq_unique	True	True	0	True
@@ -257,3 +261,38 @@ scaled_stage2_changed_n	7	7	0	True
 scaled_whole_s001	154	154	0	True
 scaled_whole_positive	506	506	0	True
 scaled_envelope_hi	0.843373493976	0.8433734939759037	9.636735853746359e-14	True
+residual_all187_callable	19531263137	19531263137	0	True
+residual_all187_gc	0.44463313205015265	0.444633132050	0.0	True
+residual_all187_pi	0.011695037714549225	0.011695037715	0.0	True
+residual_matched_outside_callable	11924063374	11924063374	0	True
+residual_matched_outside_gc	0.43837077630748256	0.43837077630748256	0.0	True
+residual_matched_outside_pi	0.002670479349299037	0.002670479349299037	0.0	True
+residual_matched_outside_dirs	177	177	0	True
+residual_matched_outside_exceeds_audit_lower_bound	True	True	0	True
+residual_matched_outside_dirs_exceed_66	True	True	0	True
+residual_frozen_callable	18507470274	18507470274	0	True
+residual_frozen_gc	0.4450042821125106	0.445004282113	0.0	True
+residual_frozen_pi	0.012230653603588222	0.012230653604	0.0	True
+residual_unmatched_all187_callable	7607199763	7607199763	0	True
+residual_unmatched_all187_gc	0.45444919171369996	0.454449191714	0.0	True
+residual_unmatched_all187_pi	0.025840769287551572	0.025840769288	0.0	True
+residual_bounds_combined_lo	0.13017619450675127	0.130176194507	0.0	True
+residual_bounds_combined_hi	0.8187491014490926	0.818749101449	0.0	True
+residual_bounds_informative_dirs	79	79	0	True
+residual_direct_inside_combined_bounds	True	True	0	True
+residual_direct_inside_per_direction_bounds	True	True	0	True
+ledger_shared_core_sum	185290112302	185290112302	0	True
+ledger_coord_core_sum	3450	3450	0	True
+ledger_residual_sum	18507470274	18507470274	0	True
+ledger_species_nonzero_shared	87	87	0	True
+model_grid_required_column_present	True	True	0	True
+model_grid_pbg0_rows	343	343	0	True
+model_grid_pbg0_required_matches_case	0.0	0	0.0	True
+model_grid_pbg0_census_min_is_lower	0.985246412624	0.985246412624	0.0	True
+model_grid_pbg05_required_matches_case	343	343	0	True
+scaled_representative_positive	506	506	0	True
+scaled_representative_s001	158	158	0	True
+scaled_representative_s1	0	0	0	True
+scaled_representative_infeasible	102	102	0	True
+scaled_representative_supp_median	129.608485597898	129.608485598	0.0	True
+scaled_representative_supp_min	50.56545201301987	50.5654520130	0.0	True

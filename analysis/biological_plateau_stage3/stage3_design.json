@@ -73,7 +73,8 @@
     "lower_upper_counts": "lower subset bound uses rounded G_lo; upper subset bound uses rounded G_hi",
     "conservative_upper": "maximum of direct matched envelope, informative whole-assembly overlap bounds and informative core bounds",
     "focal_and_missing": "explicitly nonidentifiable/unavailable; missing data recorded",
-    "site_set_union": "36 named envelopes across legacy/exact/shared/coordinate-only species+direction query/target/combined all/core measures; representative envelope 0.385710943071-0.458026647300 (exact forward Opisthocomus target 0.4580266473); all-recovered envelope 0.304-0.843373493976 propagated to model/scaled; legacy whole-genome overlap/core bound 0.825987339388"
+    "site_set_union": "36 named envelopes across legacy/exact/shared/coordinate-only species+direction query/target/combined all/core measures; representative envelope 0.385710943071-0.458026647300 (exact forward Opisthocomus target 0.4580266473); all-recovered envelope 0.304-0.843373493976 propagated to model/scaled; legacy whole-genome overlap/core bound 0.825987339388",
+    "residual_cross_branch": "residual exact-core = exact-core minus recovered both-mask subsets: all-187 19,531,263,137 bases, GC 0.444633, pi 0.011695; matched-outside-joint 11,924,063,374 bases across 177 directions (exceeds auditor lower bound 4,929,204,967/66), GC 0.438371, pi 0.002670; unmatched residual 7,607,199,763 with per-direction combined GC bounds 0.130176-0.818749 (79 informative directions covering 4,026,979,042 bases)"
   },
   "model": {
     "backgrounds": [
@@ -91,7 +92,9 @@
     ],
     "scaled_neutral": "Stage 2 continuous LP adapted to matched-site empirical GC envelope",
     "pointwise_relaxation": "per-x feasible f_x with no requirement of one constant aggregate GC across x; every recorded jointly feasible grid row is pointwise feasible (0 joint-but-not-pointwise; 14,063 grid rows)",
-    "empirical_census_endpoint": "exact endpoint Nc=1,618,744,682 (log10=9.209178354657) explicitly included; 4,002-point grid; empirical-census asymmetric range 0.984099555934-0.999092338900; combination60 permanent g=.014 threshold 0.988627583271"
+    "empirical_census_endpoint": "exact endpoint Nc=1,618,744,682 (log10=9.209178354657) explicitly included; 4,002-point grid; empirical-census asymmetric range 0.984099555934-0.999092338900; combination60 permanent g=.014 threshold 0.988627583271",
+    "grid_exports": "stage3_background_grid.tsv exports gc_min_over_census, gc_required_upper_envelope (common required upper envelope; matches all 343 p_bg=0 asymmetric and p_bg=0.5 symmetric case thresholds exactly) and gc_max_over_census",
+    "scaled_sensitivity": "all-recovered envelope: 513 positive/492 at s=.01/95 infeasible, median suppression 30.45x; representative site-set envelope: 506 positive/158 at s=.01/102 infeasible, median suppression 129.61x; whole-genome sensitivity 506/154"
   },
   "corrections_after_completion_audit": [
     "manifest raw_direction lookup, exact/shared-branch recovery and Aegotheles 11680/18843 shared-record regression",
@@ -112,7 +115,12 @@
     "all five reverse-direction assembly_pair_id values aligned to variant_classes/full.tsv canonical pair ids",
     "site-set union includes exact/shared direction-level query/target/combined measurements (exact forward Opisthocomus target 0.4580266473); all-recovered union 0.304-0.843373 propagated to model/suppression",
     "empirical-census endpoint 1,618,744,682 included exactly in 4,002-point model grid; combination60 threshold updated to 0.988627583271",
-    "Second post-audit rework: original vs base-weighted benchmark reconciliation; both-mask shared-core intersection; coordinate-only overlap recovery; canonical assembly_pair_ids; exact/shared direction site-set union; exact empirical census endpoint grid inclusion; updated scaled-neutral values (513 positive, 492 at s=.01, 95 infeasible)"
+    "Second post-audit rework: original vs base-weighted benchmark reconciliation; both-mask shared-core intersection; coordinate-only overlap recovery; canonical assembly_pair_ids; exact/shared direction site-set union; exact empirical census endpoint grid inclusion; updated scaled-neutral values (513 positive, 492 at s=.01, 95 infeasible)",
+    "fourth audit: comparison ledger in stage3_unavailable_comparisons.tsv corrected to sum shared-core 185,290,112,302, coord-only core 3,450, residual 18,507,470,274 across species",
+    "residual exact-core analysis added: 19,531,263,137 all-187 residual bases GC 0.444633/pi 0.011695; 11,924,063,374 matched-outside-joint bases across 177 directions; unmatched residual overlap bounds 0.130176-0.818749 with 79 informative directions covering 4,026,979,042 bases",
+    "Canis assembly-collision and Canis/Aegotheles original core-denominator regressions restored in validation.py and checks.py (297 checks)",
+    "background-grid exports distinguish gc_min_over_census from gc_required_upper_envelope; all 343 p_bg=0 asymmetric and p_bg=0.5 symmetric rows match case tables exactly",
+    "representative site-set scaled-neutral sensitivity reported: 506 positive, 158 at s=0.01, median suppression 129.61x versus all-recovered 513/492/30.45x"
   ],
   "preservation": "No manuscript, main-branch, release, or archival changes."
 }

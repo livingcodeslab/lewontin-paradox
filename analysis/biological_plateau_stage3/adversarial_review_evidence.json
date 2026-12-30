@@ -95,6 +95,27 @@
         "read-only reviewer could not inspect PNG figures visually",
         "fresh non-cached Lean timeout at Mathlib dependency compilation honestly documented"
       ]
+    },
+    {
+      "round": 5,
+      "timestamp_start_utc": "2026-12-30T13:32:48Z",
+      "timestamp_end_utc": "2026-12-30T13:33:49Z",
+      "prompt_sha256": "0f13821a7f9e8aba40763a1f1ebad1e4006a43e1fc3391196d729a3fe1a6f53a",
+      "output_file": "analysis/biological_plateau_stage3/adversarial_review_round5_raw.md",
+      "output_sha256": "456182ad1dd50ecaac7ddf511cd13702f73e0bc9c4fbe548b3588c3a5073f339",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "comparison ledger sums 185,290,112,302 shared both-mask core / 3,450 coord-only core / 18,507,470,274 residual; 87 nonzero species",
+        "residual exact-core all187 19,531,263,137 GC0.444633 pi0.011695; matched-outside-joint 11,924,063,374 across177 (>=lower bound 4,929,204,967/66); unmatched 7,607,199,763 inside overlap bounds 0.130176-0.818749 (79 informative dirs, 4,026,979,042 bases)",
+        "Canis assembly-collision identity and Canis/Aegotheles core-denominator regressions asserted in validation.py/checks.py",
+        "grid exports distinguish gc_min_over_census from gc_required_upper_envelope; all343 p_bg=0 and343 p_bg=0.5 rows match case tables",
+        "representative site-set suppression 506 positive/158 at0.01/102 infeasible/median129.61x vs all-recovered513/492/30.45x; 297 validation checks and checks.py pass"
+      ],
+      "non_blocking_notes": [
+        "dead loop in validation removed after review",
+        "residual_overlap warns not raises on negative components (none observed; subset identity validated)"
+      ]
     }
   ],
   "post_review_fixes": [
@@ -103,6 +124,8 @@
     "Second completion audit rejected shared full-alignment uniqueness, mixed denominators, exact mask_x_run=20 reconciliation, site-set union, pointwise relaxation, current-mask reproducibility and Lean wording",
     "Round 3 adversarial review APPROVE after all corrections",
     "Third completion audit rejected original benchmark substitution, recoverable coordinate/mask overlap, site-set union/assembly pair provenance, and omitted empirical census endpoint",
-    "Round 4 adversarial review APPROVE after all corrections"
+    "Round 4 adversarial review APPROVE after all corrections",
+    "Fourth completion audit found wrong comparison ledger, incomplete residual cross-branch analysis, missing Canis/Aeg regression assertions, inconsistent grid exports, and unreported representative suppression sensitivity",
+    "Round 5 adversarial review APPROVE after corrections"
   ]
 }

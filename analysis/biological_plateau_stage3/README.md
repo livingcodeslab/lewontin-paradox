@@ -37,6 +37,7 @@ residual scaled-neutral suppression.
   `stage3_coordinate_overlap.tsv`, `stage3_coordinate_overlap_species.tsv` and
   `stage3_coordinate_overlap_summary.json`; residual unmatched exact-core
   columns are quantified explicitly.
+* `residual_overlap.py` partitions exact-branch core bases into recovered both-mask subsets, residual exact-core bases with coordinate matches outside the joint core mask (measured under exact mask), and remaining unmatched residual bases; writes `stage3_residual_overlap.tsv`, `stage3_residual_species.tsv` and `stage3_residual_summary.json`, including per-direction overlap-based composition bounds for unmatched residual subsets.
 * `exact_mask_reconcile.py` reproduces source `mask_x_run=20` and `target_cols`
   counts for all 185 exact directions in
   `stage3_exact_mask_reconciliation.tsv` and summary.
@@ -55,12 +56,18 @@ residual scaled-neutral suppression.
   bounded Brent `p_bg` search, corrected pointwise relaxation (no forced
   constant aggregate GC across census points), the exact empirical census
   endpoint 1,618,744,682 included in the 4,002-point grid, and explicit
-  certified/not-certified status.
+  certified/not-certified status. `stage3_background_grid.tsv` distinguishes
+  `gc_min_over_census`, `gc_required_upper_envelope` (matches case-table
+  asymmetric/symmetric thresholds exactly at `p_bg=0`/`0.5`) and
+  `gc_max_over_census`.
 * `scaled_neutral_stage3.py` applies the Stage 2 continuous LP to the
-  all-recovered empirical union envelope and whole-genome sensitivity.
-* `synthetic_test.py`, `validation.py` (258 checks) and `checks.py` provide
+  all-recovered union envelope, the representative site-set envelope
+  (506 positive, 158 at `s=0.01`, median suppression 129.61x) and whole-genome
+  sensitivity.
+* `synthetic_test.py`, `validation.py` (297 checks) and `checks.py` provide
   independent coordinate/reverse-strand/repeat-mask, exact/shared/coordinate,
-  source-mask, bound, benchmark, endpoint and feasibility assertions.
+  source-mask, residual/ledger, bound, benchmark, Canis/Aegotheles regression,
+  endpoint, grid-export and feasibility assertions.
 * `plot_stage3.R` produces the empirical and feasibility figures through
   `analysis/theme_lewontin.R`.
 

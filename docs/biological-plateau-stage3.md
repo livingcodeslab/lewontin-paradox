@@ -29,7 +29,10 @@ empirical overlap or common-parameter witness; the minimum required GC exceeds
 the all-recovered union maximum by `0.141982`.  Residual scaled-neutral
 suppression remains under the conservative envelope: 513/608 cases admit some
 `s>0`, 492 reach `s=0.01`, none reaches `s=1`, and 95 admit no positive `s`,
-with suppression factor `1/s` spanning `14.49–4911.6` (median `30.45`).
+with suppression factor `1/s` spanning `14.49–4911.6` (median `30.45`); under
+the representative non-sparse envelope, 506 cases admit positive `s`, 158 reach
+`s=0.01`, none reaches `s=1`, 102 are infeasible, and suppression spans
+`50.57–31418.8` (median `129.61`).
 
 ## Matched-site assay and provenance crosswalk
 
@@ -80,7 +83,9 @@ reverse-direction ordering defects corrected).
 ### Canis, Aegotheles and Tursiops regression tests
 
 *Canis lupus baileyi* retains pair `GCA_048164845.1__GCF_048164855.1` and core
-denominators `2,057,082,135/2,063,916,362`; matched core pi `0.00116310`,
+denominators `2,057,082,135/2,063,916,362` (the required Canis assembly-collision
+and original core-denominator regressions are explicitly asserted in
+`validation.py` and `checks.py`); matched core pi `0.00116310`,
 legacy original benchmark `0.00135616`, frozen/all-187 weighted
 `0.0013561560`, exact-pair mean `0.00239003`, exact core `0.00111490`, and
 shared-core pi `0.00092267`.  *Aegotheles albertisi* retains core denominators
@@ -151,6 +156,36 @@ SweepGA alignment in `stage3_coordinate_overlap.tsv`; the earlier blanket
 “non-shared missing” description is replaced by this explicit recovery and
 residual accounting.
 
+## Residual exact-core composition and comparison ledger
+
+The comparison ledger in `stage3_unavailable_comparisons.tsv` now reports the
+correct per-species values: frozen-species totals sum to `185,290,112,302`
+shared both-mask core bases, `3,450` coordinate-only both-mask core bases and
+`18,507,470,274` residual exact-core bases (87 species with nonzero shared
+both-mask core; two species lack callable exact/shared core).  In `bounds.py`
+and `stage3_residual_overlap.tsv`, residual exact-core is partitioned after
+subtracting the recovered shared-identical and coordinate-only both-mask
+subsets.  Across all 187 directions there are `19,531,263,137` residual
+exact-core bases with aggregate GC `0.444633` and diversity `0.011695`; frozen
+species sums are `18,507,470,274` with GC `0.445004` and diversity `0.012231`.
+These directly subtract recovered counts and are not deferred as missing.
+
+Of the residual exact-core bases, `11,924,063,374` across 177 directions have
+identical query/target coordinates in both branches but lie outside the joint
+core mask (measured under the exact core mask; this exceeds the auditor's
+lower-bound subset of at least `4,929,204,967` bases across 66 directions).
+Their aggregate GC is `0.438371` and diversity `0.002670`.  The remaining
+`7,607,199,763` residual bases (`7,534,432,461` frozen) are unmatched at the
+base-pair level; their directly subtracted GC is `0.454449` and diversity
+`0.025841` (`0.454630`/`0.025874` frozen).  Applying the exact subset-overlap
+inequality per direction gives combined both-assembly GC bounds
+`0.130176–0.818749` (target `0.130174–0.818754`, query
+`0.130179–0.818744`; frozen bounds `0.131433–0.816999`), with informative
+per-direction target bounds in 79 directions covering `4,026,979,042` unmatched
+bases; the direct estimate lies inside all per-direction target bounds.
+Residual exact-core composition and diversity remain far below the ordinary
+mutation-only requirement (`≥0.985`).
+
 ## Composition bounds and site-set uncertainty
 
 For a whole-genome TC count `G` over `N` bases and callable subset `M`, the
@@ -205,7 +240,12 @@ the truncated-grid `0.98862476`).  Pointwise relaxation allows different `f_x`
 at each census point and does not require one constant aggregate GC across
 census points; all 14,063 background-grid rows are jointly and pointwise
 feasible (0 joint-but-not-pointwise; 0 pointwise-only cases), with maximum
-pointwise-vs-joint diagnostic difference `4.99e-5`.  The 343 certified cases
+pointwise-vs-joint diagnostic difference `4.99e-5`.  The background-grid export
+now clearly distinguishes `gc_min_over_census` (minimum over census points;
+minimum `0.9852464126` at `p_bg=0`) from `gc_required_upper_envelope` (the
+required common upper envelope; all 343 `p_bg=0` asymmetric rows match the case
+table exactly, minimum `0.9853552148`; all 343 `p_bg=0.5` symmetric rows match
+too) and `gc_max_over_census`.  The 343 certified cases
 are exactly Stage 2 supported; 265 are not certified feasible (168 excluded,
 97 unresolved; failure counts by scenario sum to 265: 63+10+1 permanent,
 80+10+89+12 switching).  Coupling scale 0 vs 1 changes minimum GC by at most
@@ -218,10 +258,14 @@ Using the conservative all-recovered GC union envelope (`0.304000–0.843373`)
 gives 513/608 positive-scale cases, 492 reaching `s=0.01`, none at `s=1`, and
 95 infeasible; `s_max` spans `2.036×10^-4–0.069018` (median `0.032836`),
 implying suppression `14.49–4911.6` (median `30.45`).  Homogeneous coupling
-scale 0 retains 513 positive cases (max `|Δs|=1.30×10^-4`).  The whole-genome
-sensitivity envelope gives 506 positive and 154 at `s=0.01`; compared with
-Stage 2's whole-genome analysis, positive status changes in 7 cases and `s_max`
-changes by at most `0.0584` (median `0.0223`).
+scale 0 retains 513 positive cases (max `|Δs|=1.30×10^-4`).  The representative
+non-sparse site-set envelope (`0.385711–0.458027`) gives 506 positive cases,
+158 reaching `s=0.01`, none at `s=1`, and 102 infeasible; `s_max` spans
+`3.183×10^-5–0.019776` (median `0.007716`), implying suppression
+`50.57–31418.8` (median `129.61`; scale-0 max difference `2.03×10^-5`).  The
+whole-genome sensitivity envelope gives 506 positive and 154 at `s=0.01`;
+compared with Stage 2's whole-genome analysis, positive status changes in 7
+cases and `s_max` changes by at most `0.0584` (median `0.0223`).
 
 ## Interpretation and limitations
 
@@ -230,7 +274,8 @@ even the conservative all-recovered empirical GC union upper bound
 `0.843` lies `0.142` below the minimum ordinary-background GC requirement
 `0.985`.  No common-parameter witness exists; residual scaled-neutral
 suppression remains at least about 14.5-fold (median 30.5) under the most
-conservative site-set envelope.  This is a conditional model-relative result
+conservative all-recovered site-set envelope, or 50.6-fold (median 129.6) under
+the representative non-sparse envelope.  This is a conditional model-relative result
 under matched-site weights and the Stage 2 conditional-slice coupling envelope;
 it does not identify a biological mechanism.  Both the original unweighted
 directional benchmark and the frozen/all-187 base-weighted replacement are
@@ -243,11 +288,12 @@ labeled globally missing.  Focal-site GC remains nonidentifiable without
 independent annotation, missing switching roots remain separate, and empirical
 census coverage is distinguished from extrapolation to `Nc=10^13`.
 
-`stage3_validation.json` records 258 passed independent checks, including
-provenance/assembly-pair identity, benchmark recomputation, full-SweepGA
+`stage3_validation.json` records 297 passed independent checks, including provenance/assembly-pair identity, benchmark recomputation, full-SweepGA
 repeat-mask and both-mask intersection tests, source-mask reconciliation,
-coordinate-only overlap recovery, overlap bounds, common-envelope formula,
-endpoint inclusion and direct feasibility replay; `checks.py` asserts all
+coordinate-only overlap and residual exact-core recovery/bounds, comparison
+ledger sums, Canis assembly-collision and Canis/Aegotheles core-denominator
+regressions, background-grid export consistency, overlap bounds,
+common-envelope formula, endpoint inclusion and direct feasibility replay; `checks.py` asserts all
 headline numbers.  The Lean module
 `lean/src/LewontinParadox/BiologicalPlateauStage3.lean` formalizes only exact
 finite-subset cardinal overlap bounds; empirical parsing and numerical

@@ -44,6 +44,10 @@ def main():
     shared_dir = pd.read_csv(os.path.join(S3, "stage3_shared_matched_directions.tsv"), sep="\t")
     coord_dir = pd.read_csv(os.path.join(S3, "stage3_coordinate_overlap.tsv"), sep="\t") if os.path.exists(os.path.join(S3, "stage3_coordinate_overlap.tsv")) else pd.DataFrame()
     coord_sp = pd.read_csv(os.path.join(S3, "stage3_coordinate_overlap_species.tsv"), sep="\t") if os.path.exists(os.path.join(S3, "stage3_coordinate_overlap_species.tsv")) else pd.DataFrame()
+    resid_tsv_path = os.path.join(S3, "stage3_residual_overlap.tsv")
+    resid_sum_path = os.path.join(S3, "stage3_residual_summary.json")
+    resid_df = pd.read_csv(resid_tsv_path, sep="\t") if os.path.exists(resid_tsv_path) else pd.DataFrame()
+    resid_sum = json.load(open(resid_sum_path)) if os.path.exists(resid_sum_path) else {}
     fdir = pd.read_csv(os.path.join(S3, "stage3_crosswalk_frozen_pair_directions.tsv"), sep="\t")
 
     rows = []
@@ -232,6 +236,57 @@ def main():
     emp_lo = min(all_lo); emp_hi = max(all_hi)
     overlap_hi = float(okb.bound_hi.max()) if len(okb) else np.nan
     overlap_lo = float(okb.bound_lo.min()) if len(okb) else np.nan
+    residual_cross_branch = {}
+    if len(resid_df):
+        cwv = pd.read_csv(os.path.join(S3, "stage3_crosswalk_directions.tsv"), sep="\t")[["direction", "is_frozen_gc_pair"]]
+        rr = resid_df.merge(cwv, on="direction", how="left")
+        rr["is_frozen_gc_pair"] = rr.is_frozen_gc_pair.fillna(False).astype(bool)
+        def block(df):
+            M = int(df.residual_exact_core_callable.sum())
+            Mu = int(df.unmatched_residual_callable.sum())
+            Mm = int(df.matched_outside_joint_callable.sum())
+            Gt = int(df.residual_exact_core_target_gc.sum())
+            Gq = int(df.residual_exact_core_query_gc.sum())
+            Mt = int(df.matched_outside_joint_target_gc.sum())
+            Mq = int(df.matched_outside_joint_query_gc.sum())
+            out = dict(
+                residual_exact_core_callable=M,
+                matched_outside_joint_callable=Mm,
+                directions_with_matched_outside_joint=int((df.matched_outside_joint_callable > 0).sum()),
+                matched_outside_joint_gc_frac=float((Mt + Mq) / (2.0 * Mm)) if Mm else None,
+                matched_outside_joint_pi=float(df.matched_outside_joint_mismatches.sum() / Mm) if Mm else None,
+                residual_gc_frac=float((Gt + Gq) / (2.0 * M)) if M else None,
+                residual_pi=float(df.residual_exact_core_mismatches.sum() / M) if M else None,
+                unmatched_residual_callable=Mu,
+                unmatched_residual_direct_gc_frac=float((df.unmatched_residual_target_gc.sum() + df.unmatched_residual_query_gc.sum()) / (2.0 * Mu)) if Mu else None,
+                unmatched_residual_direct_pi=float(df.unmatched_residual_mismatches.sum() / Mu) if Mu else None)
+            if Mu > 0:
+                # Sum per-direction exact subset overlap bounds; sharper than a single global subset bound.
+                Mi = df.residual_exact_core_callable.astype(float)
+                Mui = df.unmatched_residual_callable.astype(float)
+                Gti = df.residual_exact_core_target_gc.astype(float)
+                Gqi = df.residual_exact_core_query_gc.astype(float)
+                lo_t = float(np.maximum(0.0, Gti - (Mi - Mui)).sum() / Mui.sum())
+                hi_t = float(np.minimum(Gti, Mui).sum() / Mui.sum())
+                lo_q = float(np.maximum(0.0, Gqi - (Mi - Mui)).sum() / Mui.sum())
+                hi_q = float(np.minimum(Gqi, Mui).sum() / Mui.sum())
+                out["unmatched_residual_target_gc_bound"] = [lo_t, hi_t]
+                out["unmatched_residual_query_gc_bound"] = [lo_q, hi_q]
+                out["unmatched_residual_combined_gc_bound"] = [0.5 * (lo_t + lo_q), 0.5 * (hi_t + hi_q)]
+                widths = np.minimum(Gti, Mui) / Mui.replace(0, np.nan) - np.maximum(0.0, Gti - (Mi - Mui)) / Mui.replace(0, np.nan)
+                inf = (Mui > 0) & (widths < 1.0 - 1e-12)
+                out["directions_with_informative_unmatched_target_bound"] = int(inf.sum())
+                out["unmatched_residual_callable_in_informative_directions"] = int(Mui[inf].sum())
+            else:
+                out["unmatched_residual_target_gc_bound"] = [None, None]
+                out["unmatched_residual_query_gc_bound"] = [None, None]
+                out["unmatched_residual_combined_gc_bound"] = [None, None]
+                out["directions_with_informative_unmatched_target_bound"] = 0
+                out["unmatched_residual_callable_in_informative_directions"] = 0
+            return out
+        residual_cross_branch = {"all187": block(rr), "frozen_pair_directions": block(rr[rr.is_frozen_gc_pair]),
+                                 "summary_reference": "stage3_residual_summary.json",
+                                 "note": "Residual exact-core = exact-core minus shared-identical both-mask core minus coordinate-only both-mask core. matched_outside_joint columns are unique/exact-core-matched but outside the joint core mask (measured under exact mask). Unmatched residual composition bounds follow from the residual exact-core counts and subset overlap inequality."}
     summary = dict(
         species_with_forward_matched=int(len(okb)),
         all_direct_inside_overlap_bound=bool(okb.direct_inside_bound.all()),
@@ -264,6 +319,7 @@ def main():
         opisthocomus_forward_exact_target_gc=(float(exact_dir[(exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")]["target_gc"].iloc[0] / exact_dir[(exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")]["callable"].iloc[0]) if len(exact_dir) and ((exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")).any() else None),
         opisthocomus_forward_exact_combined_gc=(float((exact_dir[(exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")]["query_gc"].iloc[0] + exact_dir[(exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")]["target_gc"].iloc[0]) / (2.0 * exact_dir[(exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")]["callable"].iloc[0])) if len(exact_dir) and ((exact_dir.direction == "GCA_030867145.1_vs_GCA_030867165.1") & (exact_dir.exact_assay_status == "ok")).any() else None),
         overlap_bound_envelope=[overlap_lo, overlap_hi],
+        residual_cross_branch_analysis=residual_cross_branch,
         empirical_conservative_upper=max(emp_hi,
             float(okb.loc[okb.informative.astype(bool), "bound_hi"].max()) if okb.informative.astype(bool).any() else emp_hi,
             float(okb.loc[okb.core_informative.astype(bool), "core_bound_hi"].max()) if okb.core_informative.astype(bool).any() else emp_hi),
