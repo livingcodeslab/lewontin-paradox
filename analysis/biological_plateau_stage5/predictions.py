@@ -62,7 +62,7 @@ def main():
         observation_independent_of_model_fit=True, comparison_status="incompatible_bare_genome_wide_equilibrium",
         model_relative_conclusion="Model-relative incompatibility of the bare genome-wide equilibrium with observed aggregate GC; rescue requires focal/spatial restriction or opposing mutation/conversion, not a biological refutation of a focal mechanism.",
         missing_measurement="Independent focal/spatial restriction fraction and opposing mutation-flux measurement.",
-        caveat="Bare equilibrium p* comparison; Stage 5 mixture feasibility separately tests p_bg alternatives and still finds no empirical joint witness.")
+        caveat="Bare equilibrium p* comparison; Stage 5 mixture feasibility separately tests p_bg alternatives and finds no empirical joint witness for ordinary neutral backgrounds (s=1), while uncalibrated scaled-neutral suppressed alternatives (s<1) yield model-relative witnesses that are not validation.")
     add(prediction_id="P02_delta_human_marker_calibration", observation_available=True, topic="copying_bias_calibration",
         model_scope="human noncrossover converted SNP marker transmission (cross-class W/S)",
         predicted_quantity="delta=b[S,W] from human marker transmission 67.6-68%", predicted_low=0.176, predicted_high=0.18,
@@ -233,6 +233,31 @@ def main():
         missing_measurement="Independent per-site focal annotation/measurement.",
         caveat="Analytic partial-identification result, not biological validation.")
 
+    add(prediction_id="P13_schweiger2026_sperm_converted_SNP_GC_bias", observation_available=True, topic="independent_human_observation",
+        model_scope="human sperm noncrossover converted-SNP cross-class GC bias (Schweiger et al. 2026); marker-level not tract-event",
+        predicted_quantity="calibrated human marker-level delta and GC transmission", predicted_low=0.176, predicted_high=0.18,
+        predicted_value_text="calibrated human marker delta 0.176-0.18 (q=67.6-68%); broad CI sensitivity delta 0.08-0.28", predicted_units="transmission excess",
+        observation_id="O14_schweiger2026_sperm_1815_converted_SNPs", observed_quantity="human sperm NCO converted-SNP GC transmission",
+        observed_low=0.084, observed_high=0.130, observed_value_text="60.7% GC transmission = delta 0.107, 95% CI 58.4-63.0% (excess 0.084-0.130); 1,815 converted SNPs in 1,692 NCOs, 15 sperm samples/13 donors; multi-SNP subset 62.3% (n=218), DSB-PRDM9 motif subset 65.7% (n=841), blood NCOs 44.4%",
+        observed_units="transmission excess (delta=q-0.5)",
+        observation_source="supplement-content.typ lines 576-598; references.bib schweiger2026 doi:10.1038/s41586-026-10901-0; stage5_evidence_register.tsv E21",
+        observation_independent_of_model_fit=True, comparison_status="independent_observation_lower_than_point_calibration_within_CI_sensitivity",
+        model_relative_conclusion="Independent human sperm converted-SNP observation supports positive S-over-W bias sign, but delta=0.107 is lower than calibrated marker point 0.176-0.18 (q67.8% lies outside CI58.4-63.0%) and lies within the broad CI sensitivity 0.08-0.28; converted-SNP marker unit, multiple SNPs per NCO, sperm and blood subsets, and no within-class identity bias limit direct use as a universal event-level delta validation.",
+        missing_measurement="Event-level whole-tract copying probability, cross-species replication, and direct persistent within-class b_GC/b_AT measurement.",
+        caveat="Independent human sperm observation with ascertainment limitations; tests cross-class marker prediction, not within-class copying bias or whole-tract event bias.")
+    add(prediction_id="P14_palsson2025_icelandic_pedigree_cotransmission", observation_available=True, topic="independent_conditional_human_observation",
+        model_scope="Icelandic pedigree conditional S-linked passenger co-transmission when both SNPs converted from same source (Palsson et al. 2025)",
+        predicted_quantity="S-over-W copying transmission prediction", predicted_low=0.676, predicted_high=0.68,
+        predicted_value_text="calibrated marker transmission q=0.676-0.68 (delta 0.176-0.18); broad CI sensitivity q=0.58-0.78; applicable only as conditional co-transmission comparison under model mapping",
+        predicted_units="transmission probability",
+        observation_id="O15_palsson2025_icelandic_459_cotransmission", observed_quantity="conditional S-linked passenger allele transmission",
+        observed_low=0.578, observed_high=0.668, observed_value_text="286/459=62.3% S-linked allele transmission, approximate 95% clustered-by-proband CI57.8-66.8%; A/T 51/79 and 25/66, C/G 103/158 and 65/156; 33 three-SNP events 20/33=60.6% Wilson43.7-75.3%; interior marker 17/38",
+        observed_units="conditional co-transmission probability",
+        observation_source="supplement-content.typ lines 481-522; references.bib palsson2025 doi:10.1038/s41586-024-08450-5; pinned release github.com/DecodeGenetics/PalssonEtAl_Nature_2024; stage5_evidence_register.tsv E22",
+        observation_independent_of_model_fit=True, comparison_status="conditional_cotransmission_observation_not_direct_bias_test",
+        model_relative_conclusion="Conditional co-transmission is 62.3% (CI57.8-66.8%): lower than calibrated point q67.8% and CI slightly excludes it, within broad sensitivity q58-78%; because both markers were converted from the same source, copying the S-linked passenger equals copying S and is not a direct unselected transmission-bias test; ascertainment includes proband clustering, small event count and possible Icelandic cohort overlap with calibration pedigrees; no within-class bias.",
+        missing_measurement="Unselected event-level directional transmission estimate, direct within-class b_GC/b_AT, and cohort-overlap audit relative to human calibration pedigrees.",
+        caveat="Conditional co-copying and pedigree ascertainment limitations; tests conditional passenger co-transmission prediction, not independent direct delta validation.")
     df = pd.DataFrame(rows)[cols]
     df.to_csv(os.path.join(S5, "stage5_predictions_vs_observations.tsv"), sep="\t", index=False)
     status_counts = df.comparison_status.value_counts().to_dict()

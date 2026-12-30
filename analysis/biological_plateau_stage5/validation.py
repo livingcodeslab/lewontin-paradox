@@ -60,7 +60,7 @@ def main():
     # 1 Evidence register and calibration summary
     reg = pd.read_csv(os.path.join(S5, "stage5_evidence_register.tsv"), sep="\t")
     regj = load_json_strict(os.path.join(S5, "stage5_evidence_register.json"))
-    add("evidence_register_row_count", len(reg), "22", abs(len(reg) - 22), len(reg) == 22)
+    add("evidence_register_row_count", len(reg), "24", abs(len(reg) - 24), len(reg) == 24)
     add("evidence_register_json_count_matches", int(regj["evidence_count"]), str(len(reg)), abs(int(regj["evidence_count"]) - len(reg)), int(regj["evidence_count"]) == len(reg))
     add("evidence_register_ids_unique", reg.evidence_id.nunique(), str(len(reg)), abs(reg.evidence_id.nunique() - len(reg)), reg.evidence_id.nunique() == len(reg))
     required_ids = ["E01_delta_human_marker_point", "E02_delta_human_CI_sensitivity", "E03_delta_avian_cross_class",
@@ -176,8 +176,24 @@ def main():
         "frozen GC matched subset" in str(e19.measurement_scope) and "7 screened species exceed" in str(e19.measurement_scope) and "8.83e+12" in str(e19.measurement_scope))
     add("E15_suppression_uncalibrated_alternatives_noted", all("uncalibrated" in str(rrow(e).notes).lower() for e in ["E15a_background_suppression_all_recovered", "E15b_background_suppression_representative"]), True, 0,
         all("uncalibrated" in str(rrow(e).notes).lower() for e in ["E15a_background_suppression_all_recovered", "E15b_background_suppression_representative"]))
+    e21 = rrow("E21_schweiger2026_sperm_converted_SNP_GC_bias")
+    e22 = rrow("E22_palsson2025_icelandic_pedigree_cotransmission")
+    add("E21_schweiger_values_and_scope", abs(float(e21.value_low) - 0.084) < 1e-12 and abs(float(e21.value_high) - 0.130) < 1e-12 and abs(float(e21.median_or_baseline) - 0.107) < 1e-12 and
+        "1,815 converted SNPs" in str(e21.measurement_scope) and "60.7%" in str(e21.measurement_scope) and "marker-level" in str(e21.parameter_mapping), True, 0,
+        abs(float(e21.value_low) - 0.084) < 1e-12 and abs(float(e21.value_high) - 0.130) < 1e-12 and abs(float(e21.median_or_baseline) - 0.107) < 1e-12 and
+        "1,815 converted SNPs" in str(e21.measurement_scope) and "60.7%" in str(e21.measurement_scope) and "marker-level" in str(e21.parameter_mapping))
+    add("E21_schweiger_supplement_traced", all(x in open(os.path.join(REPO, "supplement-content.typ")).read() for x in ["Schweiger et al. (2026)", "1,815", "60.7%", "58.4--63.0"]), True, 0,
+        all(x in open(os.path.join(REPO, "supplement-content.typ")).read() for x in ["Schweiger et al. (2026)", "1,815", "60.7%", "58.4--63.0"]))
+    add("E22_icelandic_values_and_scope", abs(float(e22.value_low) - 0.578) < 1e-12 and abs(float(e22.value_high) - 0.668) < 1e-12 and abs(float(e22.median_or_baseline) - 286.0/459.0) < 1e-12 and
+        "286/459" in str(e22.measurement_scope) and "62.3%" in str(e22.measurement_scope) and "conditional" in str(e22.parameter_mapping).lower(), True, 0,
+        abs(float(e22.value_low) - 0.578) < 1e-12 and abs(float(e22.value_high) - 0.668) < 1e-12 and abs(float(e22.median_or_baseline) - 286.0/459.0) < 1e-12 and
+        "286/459" in str(e22.measurement_scope) and "62.3%" in str(e22.measurement_scope) and "conditional" in str(e22.parameter_mapping).lower())
+    add("E22_icelandic_supplement_traced", all(x in open(os.path.join(REPO, "supplement-content.typ")).read() for x in ["286 events (62.3%", "57.8--66.8%", "459 events"]), True, 0,
+        all(x in open(os.path.join(REPO, "supplement-content.typ")).read() for x in ["286 events (62.3%", "57.8--66.8%", "459 events"]))
     cal = pd.read_csv(os.path.join(S5, "stage5_calibration_summary.tsv"), sep="\t")
     add("calibration_summary_rows", len(cal), "11", abs(len(cal) - 11), len(cal) == 11)
+    add("calibration_delta_records_E21_E22", "E21" in str(cal[cal.parameter == "delta"].iloc[0].evidence_ids) and "E22" in str(cal[cal.parameter == "delta"].iloc[0].evidence_ids), True, 0,
+        "E21" in str(cal[cal.parameter == "delta"].iloc[0].evidence_ids) and "E22" in str(cal[cal.parameter == "delta"].iloc[0].evidence_ids))
     add("calibration_separates_empirical_hypothetical_missing", [
         "none" in cal[cal.parameter == "g"].iloc[0].empirical_range_kind.lower(),
         cal[cal.parameter == "g"].iloc[0].hypothetical_low == 0.0 and cal[cal.parameter == "g"].iloc[0].hypothetical_high == 0.5,
@@ -227,9 +243,11 @@ def main():
     add("joint_infeasible_classification_matches_primary_status", bad_infeas, "0", bad_infeas, bad_infeas == 0)
     exp_feas = np.where(jdf.loc[feas, "empirical_containment_witness_exists"].astype(bool),
                         "feasible_joint_witness_and_empirical_overlap",
-                        np.where(jdf.loc[feas, "empirical_gap_upper_minus_required"] < 0,
-                                 "excluded_empirical_gc_upper_gap_negative",
-                                 "excluded_no_empirical_composition_witness"))
+                        np.where(jdf.loc[feas, "nominal_joint_feasible"].astype(bool),
+                                 "unresolved_nominal_witness_conservative_uncertainty",
+                                 np.where(jdf.loc[feas, "empirical_gap_upper_minus_required"] < 0,
+                                          "excluded_empirical_gc_upper_gap_negative",
+                                          "excluded_no_empirical_composition_witness")))
     bad_feas = int((jdf.loc[feas, "configuration_status"].to_numpy() != exp_feas).sum())
     add("joint_feasible_classification_matches_gap_and_witness", bad_feas, "0", bad_feas, bad_feas == 0)
     unres = (jdf.stage2_primary_status == "unresolved")
@@ -252,13 +270,14 @@ def main():
         int(suppressed.joint_feasible.sum()) == 29878 and int(suppressed.empirical_containment_witness_exists.sum()) == 10344 and
         js["suppressed_background_alternatives"]["any_empirical_containment_witness"] is True)
     add("total_witnesses_and_status_summary", [int(jdf.empirical_containment_witness_exists.sum()), js["status_counts_all_configurations"]],
-        [10344, {"excluded_empirical_gc_upper_gap_negative": 27045, "excluded_model_requirements": 11768,
+        [10344, {"excluded_empirical_gc_upper_gap_negative": 27027, "excluded_model_requirements": 11768,
                  "excluded_no_empirical_composition_witness": 35, "feasible_joint_witness_and_empirical_overlap": 10344,
+                 "unresolved_nominal_witness_conservative_uncertainty": 18,
                  "unresolved_uncertainty_not_certified": 4312}], 0,
         int(jdf.empirical_containment_witness_exists.sum()) == 10344 and
-        js["status_counts_all_configurations"] == {"excluded_empirical_gc_upper_gap_negative": 27045, "excluded_model_requirements": 11768,
+        js["status_counts_all_configurations"] == {"excluded_empirical_gc_upper_gap_negative": 27027, "excluded_model_requirements": 11768,
             "excluded_no_empirical_composition_witness": 35, "feasible_joint_witness_and_empirical_overlap": 10344,
-            "unresolved_uncertainty_not_certified": 4312})
+            "unresolved_nominal_witness_conservative_uncertainty": 18, "unresolved_uncertainty_not_certified": 4312})
     byscale = {r["label"]: r for r in js["suppressed_background_alternatives"]["by_scale"]}
     add("suppression_scale_witness_counts", [int(byscale["ordinary_neutral_unscaled"]["empirical_witnesses_n"]),
         int(byscale["scaled_neutral_s0.1_uncalibrated"]["empirical_witnesses_n"]),
@@ -270,6 +289,35 @@ def main():
         "uncalibrated" in js["suppressed_background_alternatives"]["assessment"].lower() and "not" in js["suppressed_background_alternatives"]["assessment"].lower(), True, 0,
         "ordinary" in js["background_suppression_assessment"].lower() and "suppressed" in js["background_suppression_assessment"].lower() and
         "uncalibrated" in js["suppressed_background_alternatives"]["assessment"].lower() and "not" in js["suppressed_background_alternatives"]["assessment"].lower())
+    nomw = jdf[jdf.configuration_status == "unresolved_nominal_witness_conservative_uncertainty"]
+    add("nominal_witness_uncertainty_count_and_distribution", [len(nomw), int((nomw.envelope == "all_recovered").sum()), int((nomw.envelope == "representative").sum()),
+        int((nomw.background_suppression_scale == 0.01).sum()), int((nomw.background_suppression_scale == 0.001).sum())],
+        [18, 13, 5, 11, 7], 0,
+        len(nomw) == 18 and int((nomw.envelope == "all_recovered").sum()) == 13 and int((nomw.envelope == "representative").sum()) == 5 and
+        int((nomw.background_suppression_scale == 0.01).sum()) == 11 and int((nomw.background_suppression_scale == 0.001).sum()) == 7)
+    add("nominal_witness_not_excluded_empirical", int((jdf.nominal_joint_feasible.astype(bool) & (jdf.configuration_status == "excluded_empirical_gc_upper_gap_negative")).sum()), "0",
+        int((jdf.nominal_joint_feasible.astype(bool) & (jdf.configuration_status == "excluded_empirical_gc_upper_gap_negative")).sum()),
+        (jdf.nominal_joint_feasible.astype(bool) & (jdf.configuration_status == "excluded_empirical_gc_upper_gap_negative")).sum() == 0)
+    ne = js["nominal_witness_conservative_uncertainty"]["example_combo31"]
+    add("nominal_witness_example_combo31_values", [ne["nominal_max_T"], ne["nominal_max_abs_beta"], ne["conservative_beta_upper_bound"],
+        ne["nominal_p_agg_min"], ne["nominal_p_agg_max"], ne["satisfies_nominal_T_beta"], ne["conservative_beta_exceeds_cap"]],
+        [0.001973244351251139, 0.09993515654925184, 0.10017595308003009, 0.457976458820891, 0.4579772989594331, True, True], 0,
+        abs(ne["nominal_max_T"] - 0.001973244351251139) < 1e-12 and abs(ne["nominal_max_abs_beta"] - 0.09993515654925184) < 1e-12 and
+        abs(ne["conservative_beta_upper_bound"] - 0.10017595308003009) < 1e-12 and ne["satisfies_nominal_T_beta"] is True and ne["conservative_beta_exceeds_cap"] is True)
+    exrow = jdf[(jdf.combo_idx == 31) & (jdf.scenario == "permanent_g0.014") & (jdf.p_bg_label == "measured_whole_genome_gc_low") &
+                (jdf.background_suppression_scale == 0.001) & (jdf.envelope == "representative")].iloc[0]
+    add("nominal_witness_example_combo31_row", [exrow.configuration_status, bool(exrow.nominal_joint_feasible), float(exrow.nominal_max_T) <= 0.01643, float(exrow.nominal_max_abs_beta) <= 0.1],
+        ["unresolved_nominal_witness_conservative_uncertainty", True, True, True], 0,
+        exrow.configuration_status == "unresolved_nominal_witness_conservative_uncertainty" and bool(exrow.nominal_joint_feasible) and
+        float(exrow.nominal_max_T) <= 0.01643 and float(exrow.nominal_max_abs_beta) <= 0.1)
+    add("plateau_threshold_and_coupling_assumption_present", js["plateau_criterion"]["T_ceiling_benchmark"] == 0.01643 and
+        "|beta| <= 0.1" in js["plateau_criterion"]["primary_criterion"] and "Nc=1e8..1e13" in js["plateau_criterion"]["primary_criterion"] and
+        js["coupling_transfer_assumption"]["T_diversity_allowance"] == 3e-6 and js["coupling_transfer_assumption"]["T_slope_allowance_per_decade"] == 1e-6 and
+        js["coupling_transfer_assumption"]["calibrated"] is False, True, 0,
+        js["plateau_criterion"]["T_ceiling_benchmark"] == 0.01643 and
+        "|beta| <= 0.1" in js["plateau_criterion"]["primary_criterion"] and "Nc=1e8..1e13" in js["plateau_criterion"]["primary_criterion"] and
+        js["coupling_transfer_assumption"]["T_diversity_allowance"] == 3e-6 and js["coupling_transfer_assumption"]["T_slope_allowance_per_decade"] == 1e-6 and
+        js["coupling_transfer_assumption"]["calibrated"] is False)
     stat = pd.read_csv(os.path.join(S2, "stage2_stationary.tsv"), sep="\t")
     grid = pd.read_csv(os.path.join(S1, "stage1_parameter_grid.tsv"), sep="\t")
     grid_dedup = grid[["delta", "mu", "U"]].drop_duplicates().reset_index(drop=True)
@@ -475,20 +523,22 @@ def main():
     # 4 Predictions table
     pred = pd.read_csv(os.path.join(S5, "stage5_predictions_vs_observations.tsv"), sep="\t")
     predj = load_json_strict(os.path.join(S5, "stage5_predictions_vs_observations.json"))
-    add("predictions_rows", len(pred), "14", abs(len(pred) - 14), len(pred) == 14)
+    add("predictions_rows", len(pred), "16", abs(len(pred) - 16), len(pred) == 16)
     add("predictions_status_counts_match", {str(k): int(v) for k, v in pred.comparison_status.value_counts().to_dict().items()}, predj["status_counts"], 0,
         {str(k): int(v) for k, v in pred.comparison_status.value_counts().to_dict().items()} == predj["status_counts"])
     p_avail = pred.observation_available.astype(bool)
     p_ind = pred.observation_independent_of_model_fit.fillna(False).astype(bool)
     add("predictions_independence_summary",
         [int(p_avail.sum()), int((~p_avail).sum()), int((p_avail & p_ind).sum()), predj["independent_observation_rows"]],
-        [10, 4, 4, 4], 0,
-        int(p_avail.sum()) == 10 and int((~p_avail).sum()) == 4 and int((p_avail & p_ind).sum()) == 4 and
-        predj["independent_observation_rows"] == 4 and predj["observation_unavailable_rows"] == 4)
+        [12, 4, 6, 6], 0,
+        int(p_avail.sum()) == 12 and int((~p_avail).sum()) == 4 and int((p_avail & p_ind).sum()) == 6 and
+        predj["independent_observation_rows"] == 6 and predj["observation_unavailable_rows"] == 4)
     add("predictions_missing_measurements_populated", bool(pred.missing_measurement.str.len().gt(5).all()), True, 0, bool(pred.missing_measurement.str.len().gt(5).all()))
     p01 = pred[pred.prediction_id == "P01_copying_class_frequency_vs_observed_GC"].iloc[0]
     add("prediction_P01_pstar_range", [float(p01.predicted_low), float(p01.predicted_high)], [float(grid.pstar.min()), float(grid.pstar.max())], 0,
         abs(float(p01.predicted_low) - float(grid.pstar.min())) < 1e-12 and abs(float(p01.predicted_high) - float(grid.pstar.max())) < 1e-12)
+    add("prediction_P01_caveat_qualified_background", "ordinary neutral" in str(p01.caveat).lower() and "suppressed" in str(p01.caveat).lower(), True, 0,
+        "ordinary neutral" in str(p01.caveat).lower() and "suppressed" in str(p01.caveat).lower())
     p02 = pred[pred.prediction_id == "P02_delta_human_marker_calibration"].iloc[0]
     p04 = pred[pred.prediction_id == "P04_U_conversion_coverage_calibration"].iloc[0]
     add("prediction_calibration_rows_not_independent", [bool(p02.observation_independent_of_model_fit), bool(p04.observation_independent_of_model_fit), p02.comparison_status, p04.comparison_status],
@@ -531,6 +581,16 @@ def main():
     add("prediction_P12_analytic_only", [p12.comparison_status, "strict exclusion at equality=False" in str(p12.predicted_value_text)],
         ["analytic_identity_verified_no_biological_observation", True], 0,
         p12.comparison_status == "analytic_identity_verified_no_biological_observation" and "strict exclusion at equality=False" in str(p12.predicted_value_text))
+    p13 = pred[pred.prediction_id == "P13_schweiger2026_sperm_converted_SNP_GC_bias"].iloc[0]
+    add("prediction_P13_schweiger_independent_observation", [p13.comparison_status, bool(p13.observation_independent_of_model_fit), float(p13.observed_low), float(p13.observed_high),
+        "1,815 converted SNPs" in str(p13.observed_value_text)], ["independent_observation_lower_than_point_calibration_within_CI_sensitivity", True, 0.084, 0.130, True], 0,
+        p13.comparison_status == "independent_observation_lower_than_point_calibration_within_CI_sensitivity" and bool(p13.observation_independent_of_model_fit) is True and
+        abs(float(p13.observed_low) - 0.084) < 1e-12 and abs(float(p13.observed_high) - 0.130) < 1e-12 and "1,815 converted SNPs" in str(p13.observed_value_text))
+    p14 = pred[pred.prediction_id == "P14_palsson2025_icelandic_pedigree_cotransmission"].iloc[0]
+    add("prediction_P14_icelandic_conditional_observation", [p14.comparison_status, bool(p14.observation_independent_of_model_fit), float(p14.observed_low), float(p14.observed_high),
+        "286/459" in str(p14.observed_value_text)], ["conditional_cotransmission_observation_not_direct_bias_test", True, 0.578, 0.668, True], 0,
+        p14.comparison_status == "conditional_cotransmission_observation_not_direct_bias_test" and bool(p14.observation_independent_of_model_fit) is True and
+        abs(float(p14.observed_low) - 0.578) < 1e-12 and abs(float(p14.observed_high) - 0.668) < 1e-12 and "286/459" in str(p14.observed_value_text))
 
     # 5 Discovery note presence/terms (report checked by make_evidence after render)
     disc = os.path.join(REPO, ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-5.md")
@@ -538,9 +598,11 @@ def main():
     add("discovery_note_headings", os.path.isfile(disc) and all(h in dtxt for h in ["## Findings", "## Surprises", "## Open questions"]), True, 0,
         os.path.isfile(disc) and all(h in dtxt for h in ["## Findings", "## Surprises", "## Open questions"]))
     add("discovery_note_key_findings", all(x in dtxt for x in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "p_bg",
-        "no empirical joint witness", "ordinary", "suppressed", "10344", "unresolved", "frozen GC"]), True, 0,
+        "no empirical joint witness", "ordinary", "suppressed", "10344", "unresolved", "frozen GC", "Schweiger", "Icelandic",
+        "unresolved_nominal_witness_conservative_uncertainty", "0.100176", "0.01643", "coupling"]), True, 0,
         all(x in dtxt for x in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "p_bg",
-        "no empirical joint witness", "ordinary", "suppressed", "10344", "unresolved", "frozen GC"]))
+        "no empirical joint witness", "ordinary", "suppressed", "10344", "unresolved", "frozen GC", "Schweiger", "Icelandic",
+        "unresolved_nominal_witness_conservative_uncertainty", "0.100176", "0.01643", "coupling"]))
     add("discovery_note_no_biological_validation_claim", "not a biological validation" in dtxt.lower() or "no biological validation" in dtxt.lower(), True, 0,
         "not a biological validation" in dtxt.lower() or "no biological validation" in dtxt.lower())
 

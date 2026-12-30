@@ -4,9 +4,9 @@ source_manifest_file_count	20	20	0.0	True
 source_manifest_all_files_exist	0	0	0.0	True
 source_manifest_hashes_match_actual	0	0	0.0	True
 historical_stage3_model_summary_hash_tracked	True	True	0.0	True
-evidence_register_row_count	22	22	0.0	True
-evidence_register_json_count_matches	22	22	0.0	True
-evidence_register_ids_unique	22	22	0.0	True
+evidence_register_row_count	24	24	0.0	True
+evidence_register_json_count_matches	24	24	0.0	True
+evidence_register_ids_unique	24	24	0.0	True
 evidence_register_required_ids_present	0	0	0.0	True
 evidence_register_empirical_constraint_count	7	7	0.0	True
 evidence_register_hypothetical_range_count	3	3	0.0	True
@@ -36,7 +36,12 @@ E20_repair_evidence_matrix_traced	True	True	0.0	True
 E17_not_independent_of_benchmark	True	True	0.0	True
 E19_scope_frozen_GC_subset_and_exceedances	True	True	0.0	True
 E15_suppression_uncalibrated_alternatives_noted	True	True	0.0	True
+E21_schweiger_values_and_scope	True	True	0.0	True
+E21_schweiger_supplement_traced	True	True	0.0	True
+E22_icelandic_values_and_scope	True	True	0.0	True
+E22_icelandic_supplement_traced	True	True	0.0	True
 calibration_summary_rows	11	11	0.0	True
+calibration_delta_records_E21_E22	True	True	0.0	True
 calibration_separates_empirical_hypothetical_missing	[True, True, True, True]	[True, True, True, True]	0.0	True
 joint_rows_608x11x2x4	53504	53504	0.0	True
 joint_grid_metadata	[4002, 8.0, 13.0, True, 969]	[4002, 8.0, 13.0, True, 969]	0.0	True
@@ -54,9 +59,14 @@ unresolved_cases_not_labeled_excluded	[0, 97, 2134]	[0, 97, 2134]	0.0	True
 ordinary_status_counts	{'excluded_empirical_gc_upper_gap_negative': 7546, 'excluded_model_requirements': 3696, 'unresolved_uncertainty_not_certified': 2134}	{'excluded_empirical_gc_upper_gap_negative': 7546, 'excluded_model_requirements': 3696, 'unresolved_uncertainty_not_certified': 2134}	0.0	True
 ordinary_model_feasible_and_witnesses	[7546, 0, False]	[7546, 0, False]	0.0	True
 suppressed_model_feasible_and_witnesses	[29878, 10344, True]	[29878, 10344, True]	0.0	True
-total_witnesses_and_status_summary	[10344, {'excluded_empirical_gc_upper_gap_negative': 27045, 'excluded_model_requirements': 11768, 'excluded_no_empirical_composition_witness': 35, 'feasible_joint_witness_and_empirical_overlap': 10344, 'unresolved_uncertainty_not_certified': 4312}]	[10344, {'excluded_empirical_gc_upper_gap_negative': 27045, 'excluded_model_requirements': 11768, 'excluded_no_empirical_composition_witness': 35, 'feasible_joint_witness_and_empirical_overlap': 10344, 'unresolved_uncertainty_not_certified': 4312}]	0.0	True
+total_witnesses_and_status_summary	[10344, {'excluded_empirical_gc_upper_gap_negative': 27027, 'excluded_model_requirements': 11768, 'excluded_no_empirical_composition_witness': 35, 'feasible_joint_witness_and_empirical_overlap': 10344, 'unresolved_nominal_witness_conservative_uncertainty': 18, 'unresolved_uncertainty_not_certified': 4312}]	[10344, {'excluded_empirical_gc_upper_gap_negative': 27027, 'excluded_model_requirements': 11768, 'excluded_no_empirical_composition_witness': 35, 'feasible_joint_witness_and_empirical_overlap': 10344, 'unresolved_nominal_witness_conservative_uncertainty': 18, 'unresolved_uncertainty_not_certified': 4312}]	0.0	True
 suppression_scale_witness_counts	[0, 0, 3878, 6466]	[0, 0, 3878, 6466]	0.0	True
 background_suppression_assessment_qualified	True	True	0.0	True
+nominal_witness_uncertainty_count_and_distribution	[18, 13, 5, 11, 7]	[18, 13, 5, 11, 7]	0.0	True
+nominal_witness_not_excluded_empirical	0	0	0.0	True
+nominal_witness_example_combo31_values	[0.001973244351251139, 0.09993515654925184, 0.10017595308003009, 0.457976458820891, 0.4579772989594331, True, True]	[0.001973244351251139, 0.09993515654925184, 0.10017595308003009, 0.457976458820891, 0.4579772989594331, True, True]	0.0	True
+nominal_witness_example_combo31_row	['unresolved_nominal_witness_conservative_uncertainty', True, True, True]	['unresolved_nominal_witness_conservative_uncertainty', True, True, True]	0.0	True
+plateau_threshold_and_coupling_assumption_present	True	True	0.0	True
 counterexample_independent_recomputation	0.0	<1e-10	0.0	True
 counterexample_satisfies_model_and_both_envelopes	[True, True, True, True, True]	[True, True, True, True, True]	0.0	True
 counterexample_rows_have_witness	2	2	2.0	True
@@ -104,11 +114,12 @@ focal_no_inference_from_aggregate	True	True	0.0	True
 focal_conditional_mixture_mapping_and_scope	True	True	0.0	True
 focal_strict_inequality_note_and_mapping_stage4	True	True	0.0	True
 focal_independent_breakpoint_values	[0.11971825419517437, 0.7629866372071425, 0.4648340419982605, 0.855908084016573]	[0.11971825419517437, 0.7629866372071425, 0.4648340419982605, 0.855908084016573]	0.0	True
-predictions_rows	14	14	0.0	True
-predictions_status_counts_match	{'calibration_source_not_independent_validation': 3, 'not_testable_missing_independent_data': 2, 'model_relative_exclusion_not_biological_validation': 2, 'incompatible_bare_genome_wide_equilibrium': 1, 'qualitative_direction_agrees_magnitude_lower': 1, 'nonidentifiable_missing_data': 1, 'model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral': 1, 'uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation': 1, 'compatible_context_not_independent_of_benchmark': 1, 'analytic_identity_verified_no_biological_observation': 1}	{'analytic_identity_verified_no_biological_observation': 1, 'calibration_source_not_independent_validation': 3, 'compatible_context_not_independent_of_benchmark': 1, 'incompatible_bare_genome_wide_equilibrium': 1, 'model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral': 1, 'model_relative_exclusion_not_biological_validation': 2, 'nonidentifiable_missing_data': 1, 'not_testable_missing_independent_data': 2, 'qualitative_direction_agrees_magnitude_lower': 1, 'uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation': 1}	0.0	True
-predictions_independence_summary	[10, 4, 4, 4]	[10, 4, 4, 4]	0.0	True
+predictions_rows	16	16	0.0	True
+predictions_status_counts_match	{'calibration_source_not_independent_validation': 3, 'not_testable_missing_independent_data': 2, 'model_relative_exclusion_not_biological_validation': 2, 'incompatible_bare_genome_wide_equilibrium': 1, 'qualitative_direction_agrees_magnitude_lower': 1, 'nonidentifiable_missing_data': 1, 'model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral': 1, 'uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation': 1, 'compatible_context_not_independent_of_benchmark': 1, 'analytic_identity_verified_no_biological_observation': 1, 'independent_observation_lower_than_point_calibration_within_CI_sensitivity': 1, 'conditional_cotransmission_observation_not_direct_bias_test': 1}	{'analytic_identity_verified_no_biological_observation': 1, 'calibration_source_not_independent_validation': 3, 'compatible_context_not_independent_of_benchmark': 1, 'conditional_cotransmission_observation_not_direct_bias_test': 1, 'incompatible_bare_genome_wide_equilibrium': 1, 'independent_observation_lower_than_point_calibration_within_CI_sensitivity': 1, 'model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral': 1, 'model_relative_exclusion_not_biological_validation': 2, 'nonidentifiable_missing_data': 1, 'not_testable_missing_independent_data': 2, 'qualitative_direction_agrees_magnitude_lower': 1, 'uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation': 1}	0.0	True
+predictions_independence_summary	[12, 4, 6, 6]	[12, 4, 6, 6]	0.0	True
 predictions_missing_measurements_populated	True	True	0.0	True
 prediction_P01_pstar_range	[0.993084213209, 0.999557579857]	[0.993084213209, 0.999557579857]	0.0	True
+prediction_P01_caveat_qualified_background	True	True	0.0	True
 prediction_calibration_rows_not_independent	[False, False, 'calibration_source_not_independent_validation', 'calibration_source_not_independent_validation']	[False, False, 'calibration_source_not_independent_validation', 'calibration_source_not_independent_validation']	0.0	True
 prediction_P07_status_and_breakpoints	['nonidentifiable_missing_data', 0.1197182541951743, 0.855908084016573]	['nonidentifiable_missing_data', 0.11971825419517437, 0.855908084016573]	0.0	True
 prediction_P08_suppression_values	[14.48897681020484, 4911.643386274689, 'not_testable_missing_independent_data']	[14.488976810204841, 4911.643386274689, 'not_testable_missing_independent_data']	0.0	True
@@ -117,6 +128,8 @@ prediction_P10a_ordinary_no_witness	['model_relative_exclusion_no_empirical_join
 prediction_P10b_suppressed_uncalibrated	['uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation', False, True, True]	['uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation', False, True, True]	0.0	True
 prediction_P11_context_not_independent_benchmark	['compatible_context_not_independent_of_benchmark', False, True, True]	['compatible_context_not_independent_of_benchmark', False, True, True]	0.0	True
 prediction_P12_analytic_only	['analytic_identity_verified_no_biological_observation', True]	['analytic_identity_verified_no_biological_observation', True]	0.0	True
+prediction_P13_schweiger_independent_observation	['independent_observation_lower_than_point_calibration_within_CI_sensitivity', True, 0.084, 0.13, True]	['independent_observation_lower_than_point_calibration_within_CI_sensitivity', True, 0.084, 0.13, True]	0.0	True
+prediction_P14_icelandic_conditional_observation	['conditional_cotransmission_observation_not_direct_bias_test', True, 0.578, 0.668, True]	['conditional_cotransmission_observation_not_direct_bias_test', True, 0.578, 0.668, True]	0.0	True
 discovery_note_headings	True	True	0.0	True
 discovery_note_key_findings	True	True	0.0	True
 discovery_note_no_biological_validation_claim	True	True	0.0	True

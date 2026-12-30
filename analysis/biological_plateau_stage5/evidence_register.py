@@ -346,6 +346,36 @@ def main():
         published_source="VGP genome GC / Stage 3 bounds",
         missing_evidence="No per-site focal/nonfocal decomposition or independent background parameter estimate.")
 
+    add(evidence_id="E21_schweiger2026_sperm_converted_SNP_GC_bias", category="copying_bias", quantity="delta_sperm_converted_SNP",
+        model_role="independent human sperm converted-SNP cross-class S-over-W bias observation", value_low=0.084,
+        value_high=0.130, median_or_baseline=0.107, unit="transmission-probability excess (delta=q-0.5)",
+        measurement_scope=("human sperm noncrossovers: 60.7% GC transmission among 1,815 converted SNPs in 1,692 NCOs from 15 sperm samples/13 donors; "
+                           "95% CI 58.4-63.0% -> delta=0.107 [0.084,0.130]; multi-SNP tract subset 62.3% (n=218 converted SNPs, CI55.7-68.6%); "
+                           "DSB-PRDM9 motif overlap 65.7% (n=841, CI62.4-68.9%); blood NCOs 44.4% (CI40.9-47.9%)"),
+        evidence_class="empirical_external_independent_observation", range_kind="independent_marker_observation_CI",
+        empirical_constraint=False, hypothetical_sensitivity_range=False, independent_of_fitted_observations=True,
+        parameter_mapping=("delta = GC transmission fraction - 0.5; converted-SNP marker-level cross-class observation, not whole-tract copying probability; "
+                           "compare with calibrated human marker point range 0.176-0.18 and CI sensitivity 0.08-0.28"),
+        uncertainty="95% CI 58.4-63.0% transmission; multiple converted SNPs per NCO and sperm/blood ascertainment",
+        provenance_file="supplement-content.typ", provenance_locator="supplement-content.typ lines 576-598 (Schweiger et al. 2026 table)",
+        published_source="Schweiger et al. 2026 Nature doi:10.1038/s41586-026-10901-0 (references.bib schweiger2026)",
+        missing_evidence="Event-level whole-tract copying probability, non-human/cross-species replication, and direct persistent within-class b_GC/b_AT measurement.",
+        notes="Independent human sperm converted-SNP observation: sign positive, delta 0.107 lower than calibrated human marker point 0.178 (q67.8% outside CI58.4-63.0%), within broad CI sensitivity 0.08-0.28; marker-level vs event-level and sperm vs pedigree ascertainment limitations; does not measure within-class bias.")
+    add(evidence_id="E22_palsson2025_icelandic_pedigree_cotransmission", category="copying_bias", quantity="S_linked_passenger_cotransmission",
+        model_role="conditional S-linked passenger co-transmission observation within converted two-marker noncrossovers", value_low=0.578,
+        value_high=0.668, median_or_baseline=286.0/459.0, unit="conditional co-transmission probability",
+        measurement_scope=("Icelandic pedigree public release (Palsson et al. 2025): 459 noncrossovers converting two SNPs (one W/S and one A/T or C/G); "
+                           "S-linked allele transmitted 286/459=62.3% (approximately 95% clustered-by-proband CI57.8-66.8%); A/T counts 51/79 and 25/66; "
+                           "C/G counts 103/158 and 65/156; 33 three-SNP events, center follows S flanks 20/33 (60.6%, Wilson43.7-75.3%); interior marker 17/38"),
+        evidence_class="empirical_external_conditional_observation", range_kind="conditional_cotransmission_CI",
+        empirical_constraint=False, hypothetical_sensitivity_range=False, independent_of_fitted_observations=True,
+        parameter_mapping=("Conditional co-transmission at a GC-conserving marker when both markers converted from same source: copying S-linked passenger equals copying S; "
+                           "observed excess 0.123 is conditional co-transmission, not a direct unselected copying-preference delta and not within-class bias"),
+        uncertainty="clustered-by-proband approximate CI57.8-66.8%; small event count; co-copying ascertainment; possible Icelandic cohort overlap with calibration-pedigree population",
+        provenance_file="supplement-content.typ", provenance_locator="supplement-content.typ lines 481-522 (Icelandic pedigree conditional co-transmission)",
+        published_source="Palsson et al. 2025 Nature 639:700-707 doi:10.1038/s41586-024-08450-5; pinned data release github.com/DecodeGenetics/PalssonEtAl_Nature_2024 (references.bib palsson2025)",
+        missing_evidence="Unselected event-level directional transmission estimate, direct within-class b_GC/b_AT, and cohort-overlap audit relative to human calibration pedigrees.",
+        notes="Evaluated as conditional co-transmission against delta=0.178 (q67.8%) and CI sensitivity; 62.3% is lower than point calibration, CI excludes 67.8% slightly, within broad sensitivity 0.08-0.28; recorded limitations prevent treating as a clean independent direct bias test.")
     add(evidence_id="E20_experimental_within_class_repair_evidence", category="within_class_copying_bias", quantity="mismatch_identity_repair_direction",
         model_role="qualitative evidence for candidate |b_AT| or |b_GC| identity-dependent repair, not directional persistent transmission", value_low=None, value_high=None,
         median_or_baseline=None, unit="qualitative/multiple assay-specific effect sizes",
@@ -384,7 +414,7 @@ def main():
     cal = [
         dict(parameter="delta", symbol="delta", baseline=0.178, empirical_low=0.176, empirical_high=0.18,
              empirical_range_kind="human marker point range; CI sensitivity 0.08-0.28", hypothetical_low=None, hypothetical_high=None,
-             evidence_status="empirical cross-class human marker proxy; not within-class/universal", evidence_ids="E01;E02;E03",
+             evidence_status="empirical cross-class human marker proxy; independent sperm/E21 and Icelandic conditional E22 observations also recorded", evidence_ids="E01;E02;E03;E21;E22",
              used_in_stage5="parameter grid range check; cross-class proxy only"),
         dict(parameter="U", symbol="U", baseline=7.87e-6, empirical_low=7.0e-6, empirical_high=8.75e-6,
              empirical_range_kind="human marker-level conversion coverage endpoints", hypothetical_low=None, hypothetical_high=None,

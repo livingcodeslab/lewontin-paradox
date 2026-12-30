@@ -9,8 +9,8 @@
       "empirical_range_kind": "human marker point range; CI sensitivity 0.08-0.28",
       "hypothetical_low": null,
       "hypothetical_high": null,
-      "evidence_status": "empirical cross-class human marker proxy; not within-class/universal",
-      "evidence_ids": "E01;E02;E03",
+      "evidence_status": "empirical cross-class human marker proxy; independent sperm/E21 and Icelandic conditional E22 observations also recorded",
+      "evidence_ids": "E01;E02;E03;E21;E22",
       "used_in_stage5": "parameter grid range check; cross-class proxy only"
     },
     {

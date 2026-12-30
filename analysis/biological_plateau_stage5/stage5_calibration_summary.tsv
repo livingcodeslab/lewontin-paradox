@@ -1,5 +1,5 @@
 parameter	symbol	baseline	empirical_low	empirical_high	empirical_range_kind	hypothetical_low	hypothetical_high	evidence_status	evidence_ids	used_in_stage5
-delta	delta	0.178	0.176	0.18	human marker point range; CI sensitivity 0.08-0.28			empirical cross-class human marker proxy; not within-class/universal	E01;E02;E03	parameter grid range check; cross-class proxy only
+delta	delta	0.178	0.176	0.18	human marker point range; CI sensitivity 0.08-0.28			empirical cross-class human marker proxy; independent sperm/E21 and Icelandic conditional E22 observations also recorded	E01;E02;E03;E21;E22	parameter grid range check; cross-class proxy only
 U	U	7.87e-06	7e-06	8.75e-06	human marker-level conversion coverage endpoints			empirical human proxy; marker-level not tract-resolved	E04	parameter grid range check
 mu	mu	4.608702686559481e-09	3.2532279809856056e-09	1.17e-08	clade neutral calibration range			clade calibration; primary clade citations not in Stage 1 table	E05;E06	parameter grid range check; keep separate from GC-changing rate
 g	g	0.05			none	0.0	0.5	hypothetical/exploratory; no direct persistent within-class estimate (qualitative repair evidence E20 only)	E07;E20	scenario g=.014,.05,.178 retained as hypothetical sensitivity; not empirical calibration

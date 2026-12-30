@@ -155,10 +155,11 @@
     "empirical_census_endpoint_scope": "maximum census in the 89-species frozen GC subset (Passer domesticus 1,618,744,682); seven screened diversity observations exceed it (max 8.83e12)"
   },
   "status_counts_all_configurations": {
-    "excluded_empirical_gc_upper_gap_negative": 27045,
+    "excluded_empirical_gc_upper_gap_negative": 27027,
     "excluded_model_requirements": 11768,
     "excluded_no_empirical_composition_witness": 35,
     "feasible_joint_witness_and_empirical_overlap": 10344,
+    "unresolved_nominal_witness_conservative_uncertainty": 18,
     "unresolved_uncertainty_not_certified": 4312
   },
   "ordinary_unscaled_neutral": {
@@ -203,10 +204,11 @@
         "model_feasible_rows": 11286,
         "empirical_witnesses_n": 6466,
         "status_counts": {
-          "excluded_empirical_gc_upper_gap_negative": 4811,
+          "excluded_empirical_gc_upper_gap_negative": 4804,
           "excluded_model_requirements": 2068,
           "excluded_no_empirical_composition_witness": 9,
           "feasible_joint_witness_and_empirical_overlap": 6466,
+          "unresolved_nominal_witness_conservative_uncertainty": 7,
           "unresolved_uncertainty_not_certified": 22
         },
         "witnesses_by_envelope": {
@@ -222,10 +224,11 @@
         "model_feasible_rows": 11046,
         "empirical_witnesses_n": 3878,
         "status_counts": {
-          "excluded_empirical_gc_upper_gap_negative": 7142,
+          "excluded_empirical_gc_upper_gap_negative": 7131,
           "excluded_model_requirements": 2308,
           "excluded_no_empirical_composition_witness": 26,
           "feasible_joint_witness_and_empirical_overlap": 3878,
+          "unresolved_nominal_witness_conservative_uncertainty": 11,
           "unresolved_uncertainty_not_certified": 22
         },
         "witnesses_by_envelope": {
@@ -410,21 +413,24 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.001_uncalibrated|measured_all_recovered_gc_low|all_recovered": {
-      "excluded_empirical_gc_upper_gap_negative": 5,
+      "excluded_empirical_gc_upper_gap_negative": 4,
       "excluded_model_requirements": 94,
       "feasible_joint_witness_and_empirical_overlap": 508,
+      "unresolved_nominal_witness_conservative_uncertainty": 1,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.001_uncalibrated|measured_all_recovered_gc_low|representative": {
-      "excluded_empirical_gc_upper_gap_negative": 114,
+      "excluded_empirical_gc_upper_gap_negative": 112,
       "excluded_model_requirements": 94,
       "feasible_joint_witness_and_empirical_overlap": 399,
+      "unresolved_nominal_witness_conservative_uncertainty": 2,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.001_uncalibrated|measured_all_recovered_gc_mid|all_recovered": {
-      "excluded_empirical_gc_upper_gap_negative": 6,
+      "excluded_empirical_gc_upper_gap_negative": 5,
       "excluded_model_requirements": 94,
       "feasible_joint_witness_and_empirical_overlap": 507,
+      "unresolved_nominal_witness_conservative_uncertainty": 1,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.001_uncalibrated|measured_all_recovered_gc_mid|representative": {
@@ -462,9 +468,10 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.001_uncalibrated|measured_representative_matched_gc_mid|representative": {
-      "excluded_empirical_gc_upper_gap_negative": 469,
+      "excluded_empirical_gc_upper_gap_negative": 468,
       "excluded_model_requirements": 94,
       "feasible_joint_witness_and_empirical_overlap": 44,
+      "unresolved_nominal_witness_conservative_uncertainty": 1,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.001_uncalibrated|measured_whole_genome_gc_high|all_recovered": {
@@ -485,9 +492,10 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.001_uncalibrated|measured_whole_genome_gc_low|representative": {
-      "excluded_empirical_gc_upper_gap_negative": 315,
+      "excluded_empirical_gc_upper_gap_negative": 313,
       "excluded_model_requirements": 94,
       "feasible_joint_witness_and_empirical_overlap": 198,
+      "unresolved_nominal_witness_conservative_uncertainty": 2,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.001_uncalibrated|measured_whole_genome_gc_mid|all_recovered": {
@@ -537,9 +545,10 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_all_recovered_gc_low|all_recovered": {
-      "excluded_empirical_gc_upper_gap_negative": 83,
+      "excluded_empirical_gc_upper_gap_negative": 81,
       "excluded_model_requirements": 102,
       "feasible_joint_witness_and_empirical_overlap": 422,
+      "unresolved_nominal_witness_conservative_uncertainty": 2,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_all_recovered_gc_low|representative": {
@@ -548,9 +557,10 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_all_recovered_gc_mid|all_recovered": {
-      "excluded_empirical_gc_upper_gap_negative": 230,
+      "excluded_empirical_gc_upper_gap_negative": 229,
       "excluded_model_requirements": 108,
       "feasible_joint_witness_and_empirical_overlap": 269,
+      "unresolved_nominal_witness_conservative_uncertainty": 1,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_all_recovered_gc_mid|representative": {
@@ -559,9 +569,10 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_representative_matched_gc_high|all_recovered": {
-      "excluded_empirical_gc_upper_gap_negative": 151,
+      "excluded_empirical_gc_upper_gap_negative": 150,
       "excluded_model_requirements": 108,
       "feasible_joint_witness_and_empirical_overlap": 348,
+      "unresolved_nominal_witness_conservative_uncertainty": 1,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_representative_matched_gc_high|representative": {
@@ -570,9 +581,10 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_representative_matched_gc_low|all_recovered": {
-      "excluded_empirical_gc_upper_gap_negative": 114,
+      "excluded_empirical_gc_upper_gap_negative": 112,
       "excluded_model_requirements": 108,
       "feasible_joint_witness_and_empirical_overlap": 385,
+      "unresolved_nominal_witness_conservative_uncertainty": 2,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_representative_matched_gc_low|representative": {
@@ -581,9 +593,10 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_representative_matched_gc_mid|all_recovered": {
-      "excluded_empirical_gc_upper_gap_negative": 127,
+      "excluded_empirical_gc_upper_gap_negative": 126,
       "excluded_model_requirements": 108,
       "feasible_joint_witness_and_empirical_overlap": 372,
+      "unresolved_nominal_witness_conservative_uncertainty": 1,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_representative_matched_gc_mid|representative": {
@@ -592,9 +605,10 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_whole_genome_gc_high|all_recovered": {
-      "excluded_empirical_gc_upper_gap_negative": 150,
+      "excluded_empirical_gc_upper_gap_negative": 149,
       "excluded_model_requirements": 108,
       "feasible_joint_witness_and_empirical_overlap": 349,
+      "unresolved_nominal_witness_conservative_uncertainty": 1,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_whole_genome_gc_high|representative": {
@@ -603,9 +617,10 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_whole_genome_gc_low|all_recovered": {
-      "excluded_empirical_gc_upper_gap_negative": 114,
+      "excluded_empirical_gc_upper_gap_negative": 112,
       "excluded_model_requirements": 108,
       "feasible_joint_witness_and_empirical_overlap": 385,
+      "unresolved_nominal_witness_conservative_uncertainty": 2,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_whole_genome_gc_low|representative": {
@@ -614,9 +629,10 @@
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_whole_genome_gc_mid|all_recovered": {
-      "excluded_empirical_gc_upper_gap_negative": 127,
+      "excluded_empirical_gc_upper_gap_negative": 126,
       "excluded_model_requirements": 108,
       "feasible_joint_witness_and_empirical_overlap": 372,
+      "unresolved_nominal_witness_conservative_uncertainty": 1,
       "unresolved_uncertainty_not_certified": 1
     },
     "scaled_neutral_s0.01_uncalibrated|measured_whole_genome_gc_mid|representative": {
@@ -1517,9 +1533,10 @@
       "n_configurations": 608,
       "model_feasible_n": 513,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 5,
+        "excluded_empirical_gc_upper_gap_negative": 4,
         "excluded_model_requirements": 94,
         "feasible_joint_witness_and_empirical_overlap": 508,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 508,
@@ -1549,9 +1566,10 @@
       "n_configurations": 608,
       "model_feasible_n": 513,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 114,
+        "excluded_empirical_gc_upper_gap_negative": 112,
         "excluded_model_requirements": 94,
         "feasible_joint_witness_and_empirical_overlap": 399,
+        "unresolved_nominal_witness_conservative_uncertainty": 2,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 399,
@@ -1581,9 +1599,10 @@
       "n_configurations": 608,
       "model_feasible_n": 513,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 6,
+        "excluded_empirical_gc_upper_gap_negative": 5,
         "excluded_model_requirements": 94,
         "feasible_joint_witness_and_empirical_overlap": 507,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 507,
@@ -1803,9 +1822,10 @@
       "n_configurations": 608,
       "model_feasible_n": 513,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 469,
+        "excluded_empirical_gc_upper_gap_negative": 468,
         "excluded_model_requirements": 94,
         "feasible_joint_witness_and_empirical_overlap": 44,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 44,
@@ -1930,9 +1950,10 @@
       "n_configurations": 608,
       "model_feasible_n": 513,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 315,
+        "excluded_empirical_gc_upper_gap_negative": 313,
         "excluded_model_requirements": 94,
         "feasible_joint_witness_and_empirical_overlap": 198,
+        "unresolved_nominal_witness_conservative_uncertainty": 2,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 198,
@@ -2216,9 +2237,10 @@
       "n_configurations": 608,
       "model_feasible_n": 505,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 83,
+        "excluded_empirical_gc_upper_gap_negative": 81,
         "excluded_model_requirements": 102,
         "feasible_joint_witness_and_empirical_overlap": 422,
+        "unresolved_nominal_witness_conservative_uncertainty": 2,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 422,
@@ -2279,9 +2301,10 @@
       "n_configurations": 608,
       "model_feasible_n": 499,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 230,
+        "excluded_empirical_gc_upper_gap_negative": 229,
         "excluded_model_requirements": 108,
         "feasible_joint_witness_and_empirical_overlap": 269,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 269,
@@ -2342,9 +2365,10 @@
       "n_configurations": 608,
       "model_feasible_n": 499,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 151,
+        "excluded_empirical_gc_upper_gap_negative": 150,
         "excluded_model_requirements": 108,
         "feasible_joint_witness_and_empirical_overlap": 348,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 348,
@@ -2405,9 +2429,10 @@
       "n_configurations": 608,
       "model_feasible_n": 499,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 114,
+        "excluded_empirical_gc_upper_gap_negative": 112,
         "excluded_model_requirements": 108,
         "feasible_joint_witness_and_empirical_overlap": 385,
+        "unresolved_nominal_witness_conservative_uncertainty": 2,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 385,
@@ -2468,9 +2493,10 @@
       "n_configurations": 608,
       "model_feasible_n": 499,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 127,
+        "excluded_empirical_gc_upper_gap_negative": 126,
         "excluded_model_requirements": 108,
         "feasible_joint_witness_and_empirical_overlap": 372,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 372,
@@ -2531,9 +2557,10 @@
       "n_configurations": 608,
       "model_feasible_n": 499,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 150,
+        "excluded_empirical_gc_upper_gap_negative": 149,
         "excluded_model_requirements": 108,
         "feasible_joint_witness_and_empirical_overlap": 349,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 349,
@@ -2594,9 +2621,10 @@
       "n_configurations": 608,
       "model_feasible_n": 499,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 114,
+        "excluded_empirical_gc_upper_gap_negative": 112,
         "excluded_model_requirements": 108,
         "feasible_joint_witness_and_empirical_overlap": 385,
+        "unresolved_nominal_witness_conservative_uncertainty": 2,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 385,
@@ -2657,9 +2685,10 @@
       "n_configurations": 608,
       "model_feasible_n": 499,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 127,
+        "excluded_empirical_gc_upper_gap_negative": 126,
         "excluded_model_requirements": 108,
         "feasible_joint_witness_and_empirical_overlap": 372,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 372,
@@ -4275,9 +4304,10 @@
       "n_configurations": 309,
       "model_feasible_n": 251,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 5,
+        "excluded_empirical_gc_upper_gap_negative": 4,
         "excluded_model_requirements": 57,
         "feasible_joint_witness_and_empirical_overlap": 246,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 246,
@@ -4307,9 +4337,10 @@
       "n_configurations": 309,
       "model_feasible_n": 251,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 61,
+        "excluded_empirical_gc_upper_gap_negative": 59,
         "excluded_model_requirements": 57,
         "feasible_joint_witness_and_empirical_overlap": 190,
+        "unresolved_nominal_witness_conservative_uncertainty": 2,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 190,
@@ -4561,9 +4592,10 @@
       "n_configurations": 309,
       "model_feasible_n": 251,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 231,
+        "excluded_empirical_gc_upper_gap_negative": 230,
         "excluded_model_requirements": 57,
         "feasible_joint_witness_and_empirical_overlap": 20,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 20,
@@ -4688,9 +4720,10 @@
       "n_configurations": 309,
       "model_feasible_n": 251,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 170,
+        "excluded_empirical_gc_upper_gap_negative": 168,
         "excluded_model_requirements": 57,
         "feasible_joint_witness_and_empirical_overlap": 81,
+        "unresolved_nominal_witness_conservative_uncertainty": 2,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 81,
@@ -4974,9 +5007,10 @@
       "n_configurations": 309,
       "model_feasible_n": 248,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 42,
+        "excluded_empirical_gc_upper_gap_negative": 41,
         "excluded_model_requirements": 60,
         "feasible_joint_witness_and_empirical_overlap": 206,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 206,
@@ -5163,9 +5197,10 @@
       "n_configurations": 309,
       "model_feasible_n": 245,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 61,
+        "excluded_empirical_gc_upper_gap_negative": 60,
         "excluded_model_requirements": 63,
         "feasible_joint_witness_and_empirical_overlap": 184,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 184,
@@ -5289,9 +5324,10 @@
       "n_configurations": 309,
       "model_feasible_n": 245,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 84,
+        "excluded_empirical_gc_upper_gap_negative": 83,
         "excluded_model_requirements": 63,
         "feasible_joint_witness_and_empirical_overlap": 161,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 161,
@@ -5352,9 +5388,10 @@
       "n_configurations": 309,
       "model_feasible_n": 245,
       "status_counts": {
-        "excluded_empirical_gc_upper_gap_negative": 61,
+        "excluded_empirical_gc_upper_gap_negative": 60,
         "excluded_model_requirements": 63,
         "feasible_joint_witness_and_empirical_overlap": 184,
+        "unresolved_nominal_witness_conservative_uncertainty": 1,
         "unresolved_uncertainty_not_certified": 1
       },
       "empirical_overlap_witness_n": 184,
@@ -6280,6 +6317,68 @@
   ],
   "background_parameter_statement": "p_bg is a mutation-only background composition model parameter, not measured nonfocal GC. p_bg=0 is the audited Stage 3 optimum; p_bg=0.5 is a theoretical symmetric baseline; measured whole-genome/representative/all-recovered GC envelope values used as p_bg are sensitivity mappings only, not independent p_bg estimates.",
   "calibration_statement": "delta, U and mu grid values lie in the Stage 1 external calibration ranges; g and lambda are hypothetical exploratory scenarios with no direct persistent measurement; f_copy, focal fraction and focal GC are unmeasured; background suppression scale s<1 is uncalibrated.",
-  "claim_scope": "Model-relative classification conditional on Stage 2/3 conservative finite-population and coupling envelopes, chosen p_bg role, empirical GC envelope and background suppression scale. Suppressed backgrounds are uncalibrated alternatives; no biological validation or historical classification change is claimed.",
-  "unmatched_residual_limitation": "7,607,199,763 unmatched exact-core bases (all-187; frozen scope 7,534,432,461 across 177 available directions) have per-direction overlap bounds but no per-base coordinates; model-relative exclusions do not resolve their per-site composition."
+  "claim_scope": "Model-relative classification conditional on Stage 2/3 conservative finite-population and conditional-slice coupling envelopes, chosen p_bg role, empirical GC envelope and background suppression scale. Suppressed backgrounds are uncalibrated alternatives; no biological validation or historical classification change is claimed.",
+  "plateau_criterion": {
+    "T_ceiling_benchmark": 0.01643,
+    "beta_definition": "d log T / d log Nc",
+    "primary_criterion": "T <= 0.01643 and |beta| <= 0.1 over Nc=1e8..1e13 including uncertainty",
+    "retained_diagnostics": [
+      "original 0 <= beta <= 0.1 criterion",
+      "finite-population correction sign",
+      "uncertainty",
+      "stage 7 historical classifications unchanged"
+    ],
+    "scope_note": "T is the modeled total diversity; Nc is census population size used as a proxy for effective size; evidence thresholds remain model-relative, not biological validation."
+  },
+  "coupling_transfer_assumption": {
+    "source": "conditional-slice coupling envelope transfer from Stage 7 used in Stage 1-4 conservative envelopes",
+    "T_diversity_allowance": 3e-06,
+    "T_slope_allowance_per_decade": 1e-06,
+    "beta_allowance_formula": "1e-6/(T*ln(10))",
+    "baseline_coupling_scale": 1.0,
+    "calibrated": false,
+    "note": "Conditional-slice coupling envelope transfer remains an assumption, not an empirically calibrated fact; all Stage 5 joint, nominal, uncertainty and focal classifications are conditional on it."
+  },
+  "unmatched_residual_limitation": "7,607,199,763 unmatched exact-core bases (all-187; frozen scope 7,534,432,461 across 177 available directions) have per-direction overlap bounds but no per-base coordinates; model-relative exclusions do not resolve their per-site composition.",
+  "nominal_witness_conservative_uncertainty": {
+    "n_rows": 18,
+    "by_envelope": {
+      "all_recovered": 13,
+      "representative": 5
+    },
+    "by_suppression_scale": {
+      "0.01": 11,
+      "0.001": 7
+    },
+    "by_p_bg": {
+      "measured_all_recovered_gc_low": 5,
+      "measured_whole_genome_gc_low": 4,
+      "measured_representative_matched_gc_mid": 2,
+      "measured_all_recovered_gc_mid": 2,
+      "measured_representative_matched_gc_low": 2,
+      "measured_whole_genome_gc_mid": 1,
+      "measured_representative_matched_gc_high": 1,
+      "measured_whole_genome_gc_high": 1
+    },
+    "table": "stage5_nominal_witnesses.tsv",
+    "example_combo31": {
+      "combo_idx": 31,
+      "scenario": "permanent_g0.014",
+      "p_bg": 0.38631,
+      "background_suppression_scale": 0.001,
+      "f_copy": 0.11693,
+      "nominal_max_T": 0.001973244351251139,
+      "nominal_max_abs_beta": 0.09993515654925184,
+      "conservative_beta_upper_bound": 0.10017595308003009,
+      "nominal_p_agg_min": 0.457976458820891,
+      "nominal_p_agg_max": 0.4579772989594331,
+      "satisfies_nominal_T_beta": true,
+      "conservative_beta_exceeds_cap": true,
+      "satisfies_representative_envelope": true,
+      "satisfies_all_recovered_envelope": true,
+      "note": "Conservative |beta| upper bound slightly exceeds 0.1; nominal criteria and empirical GC envelope are met; this is unresolved conservative non-certification, not exclusion."
+    },
+    "statement": "Configurations with conservative-upper uncertainty exceeding a boundary but nominal central criteria plus empirical GC containment satisfied are explicitly classified unresolved_nominal_witness_conservative_uncertainty, not excluded. Failure of conservative certification is not proof of incompatibility."
+  },
+  "uncertainty_classification_statement": "excluded_model_requirements is reserved for primary-status-excluded cases; unresolved_uncertainty_not_certified and unresolved_nominal_witness_conservative_uncertainty are conservative non-certifications, not model-infeasibility proofs."
 }

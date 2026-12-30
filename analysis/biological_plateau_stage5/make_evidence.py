@@ -27,6 +27,7 @@ def main():
         f"{S5REL}/stage5_calibration_summary.json",
         f"{S5REL}/stage5_joint_feasibility.tsv",
         f"{S5REL}/stage5_joint_summary.json",
+        f"{S5REL}/stage5_nominal_witnesses.tsv",
         f"{S5REL}/stage5_parameter_region_summary.tsv",
         f"{S5REL}/stage5_focal_boundary_tests.tsv",
         f"{S5REL}/stage5_focal_boundary_tests.json",
@@ -58,9 +59,11 @@ def main():
     readme = open(os.path.join(REPO, f"{S5REL}/README.md")).read()
     for phrase in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "p_bg=0", "no empirical joint witness",
                    "model-relative", "ordinary", "suppressed", "uncalibrated", "unresolved", "frozen-GC",
-                   "conditional", "not a biological validation"]:
+                   "conditional", "not a biological validation", "0.01643", "|beta| <= 0.1", "conditional-slice",
+                   "Schweiger", "Icelandic", "unresolved_nominal_witness_conservative_uncertainty", "nominal"]:
         assert phrase in report, phrase
-    for phrase in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative"]:
+    for phrase in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "0.01643",
+                   "conditional-slice", "Schweiger", "Icelandic", "nominal"]:
         assert phrase in readme, phrase
 
     reg = pd.read_csv(os.path.join(S5, "stage5_evidence_register.tsv"), sep="\t")
@@ -116,6 +119,7 @@ def main():
                     "evidence_classes": regj["summary"]["parameter_measurements_present"]}},
             "D2_joint_feasibility_focal_endpoint": {
                 "files": [f"{S5REL}/stage5_joint_feasibility.tsv", f"{S5REL}/stage5_joint_summary.json",
+                          f"{S5REL}/stage5_nominal_witnesses.tsv",
                           f"{S5REL}/stage5_parameter_region_summary.tsv", f"{S5REL}/stage5_focal_boundary_tests.tsv",
                           f"{S5REL}/stage5_focal_boundary_tests.json", f"{S5REL}/stage5_baseline_endpoint_check.tsv",
                           f"{S5REL}/stage5_baseline_endpoint_check.json"],
@@ -137,6 +141,10 @@ def main():
                         ["n_rows", "model_feasible_rows", "empirical_containment_witness_n", "any_empirical_containment_witness", "by_scale", "assessment"]},
                     "counterexample_fixed_f": js["counterexample_fixed_f"],
                     "unresolved_example_combo60_sw_g0.05_half": js["unresolved_example_combo60_sw_g0.05_half"],
+                    "nominal_witness_conservative_uncertainty": js["nominal_witness_conservative_uncertainty"],
+                    "uncertainty_classification_statement": js["uncertainty_classification_statement"],
+                    "plateau_criterion": js["plateau_criterion"],
+                    "coupling_transfer_assumption": js["coupling_transfer_assumption"],
                     "model_feasible_rows": js["model_feasible_rows_n"],
                     "empirical_containment_witnesses": js["empirical_containment_witness_n"],
                     "any_empirical_witness": js["any_empirical_containment_witness"],

@@ -12,7 +12,6 @@ def main():
     reg = pd.read_csv(os.path.join(S5, "stage5_evidence_register.tsv"), sep="\t")
     cal = pd.read_csv(os.path.join(S5, "stage5_calibration_summary.tsv"), sep="\t")
     js = json.load(open(os.path.join(S5, "stage5_joint_summary.json")))
-    jdf = pd.read_csv(os.path.join(S5, "stage5_joint_feasibility.tsv"), sep="\t")
     regdf = pd.read_csv(os.path.join(S5, "stage5_parameter_region_summary.tsv"), sep="\t")
     ep = pd.read_csv(os.path.join(S5, "stage5_baseline_endpoint_check.tsv"), sep="\t")
     eps = json.load(open(os.path.join(S5, "stage5_baseline_endpoint_check.json")))
@@ -28,7 +27,11 @@ def main():
     supj = js["suppressed_background_alternatives"]
     ce = js["counterexample_fixed_f"]
     ue = js["unresolved_example_combo60_sw_g0.05_half"]
+    nomw = js["nominal_witness_conservative_uncertainty"]
+    ne = nomw["example_combo31"]
     es = js["endpoint_scope"]
+    pc = js["plateau_criterion"]
+    ca = js["coupling_transfer_assumption"]
 
     def fmt_range(row):
         lo = "" if pd.isna(row.value_low) else f"{float(row.value_low):.8g}"
@@ -39,7 +42,7 @@ def main():
         f"| `{r.evidence_id}` | {r.category} | {fmt_range(r)} | {r.evidence_class} | "
         f"{'yes' if bool(r.empirical_constraint) else 'no'} | {'yes' if bool(r.hypothetical_sensitivity_range) else 'no'} | "
         f"{'yes' if r.independent_of_fitted_observations is True else ('no' if r.independent_of_fitted_observations is False else 'n/a')} | "
-        f"`{r.provenance_file}` | {r.missing_evidence[:90]}{'...' if len(str(r.missing_evidence))>90 else ''} |"
+        f"`{r.provenance_file}` | {r.missing_evidence[:85]}{'...' if len(str(r.missing_evidence))>85 else ''} |"
         for r in reg.itertuples(index=False))
     cal_rows = "\n".join(
         f"| {r.parameter} | {r.baseline if pd.notna(r.baseline) else ''} | {r.empirical_low if pd.notna(r.empirical_low) else ''} | "
@@ -48,7 +51,6 @@ def main():
         f"{r.evidence_status} | {r.evidence_ids} |"
         for r in cal.itertuples(index=False))
 
-    # Ordinary p_bg option summary (s=1) for both envelopes
     allreg_ord = regdf[(regdf.parameter_region == "all_90_grid_combinations") &
                        (regdf.background_suppression_label == "ordinary_neutral_unscaled")]
     def gv(lbl, env, col):
@@ -69,13 +71,11 @@ def main():
     cal_all = calreg_ord[(calreg_ord.p_bg_label == "p_bg_0_audited_baseline") & (calreg_ord.envelope == "all_recovered")].iloc[0]
     cal_rep = calreg_ord[(calreg_ord.p_bg_label == "p_bg_0_audited_baseline") & (calreg_ord.envelope == "representative")].iloc[0]
 
-    # Suppression scale table
     sup_rows = "\n".join(
         f"| {r['label']} | {r['scale']:.3g} | {r['model_type']} | {r['n_rows']} | {r['model_feasible_rows']} | "
         f"{r['empirical_witnesses_n']} | {r['witnesses_by_envelope'].get('all_recovered',0)} / {r['witnesses_by_envelope'].get('representative',0)} | "
         f"{r['status_counts']} |"
         for r in supj["by_scale"])
-
     focal_rows = "\n".join(
         f"| {r.envelope} | {r.nonfocal_model} | {r.breakpoint_f:.12f} | {r.upper_at_breakpoint:.12f} | "
         f"{r.absolute_boundary_error:.2e} | {bool(r.boundary_equality_holds)} | {bool(r.strict_exclusion_at_equality)} | "
@@ -89,8 +89,11 @@ def main():
     pred_rows = "\n".join(
         f"| `{r.prediction_id}` | {r.comparison_status} | "
         f"{'n/a' if pd.isna(r.observation_independent_of_model_fit) else bool(r.observation_independent_of_model_fit)} | "
-        f"{str(r.missing_measurement)[:130]}{'...' if len(str(r.missing_measurement))>130 else ''} |"
+        f"{str(r.missing_measurement)[:125]}{'...' if len(str(r.missing_measurement))>125 else ''} |"
         for r in pred.itertuples(index=False))
+
+    # status summary counts from full table
+    stcounts = js["status_counts_all_configurations"]
 
     report = f"""# Lewontin's plateau dialectic, Stage 5: independent biological calibration and joint feasibility
 
@@ -103,13 +106,32 @@ empirical envelopes, full census grid including the exact frozen-GC endpoint
 and missing-data specification. No manuscript, supplement, archive, release
 or historical benchmark classification was changed.
 
+## Plateau criterion and coupling-transfer assumption
+
+- **Primary criterion (DIRECTION.md):** `T <= {pc['T_ceiling_benchmark']}` and
+  `|beta| <= 0.1` where `beta = d log T / d log Nc`, over
+  `Nc = 10^8..10^13` including uncertainty. The original `0 <= beta <= 0.1`
+  criterion, finite-population correction sign and their uncertainty are
+  retained as separate diagnostics; historical Stage 7 classifications are
+  unchanged.
+- **Conditional-slice coupling-transfer assumption:** the Stage 7 coupling
+  envelope transfer (T diversity allowance `{ca['T_diversity_allowance']:.1e}`,
+  T-slope allowance `{ca['T_slope_allowance_per_decade']:.1e}` per decade,
+  converted to beta allowance `{ca['beta_allowance_formula']}`, baseline scale
+  `{ca['baseline_coupling_scale']}`) is an assumption, **not empirically
+  calibrated** (`calibrated = {ca['calibrated']}`). All Stage 5 joint, nominal,
+  uncertainty and focal classifications are conditional on this conservative
+  envelope transfer and Stage 2/3 finite-population envelopes.
+- `Nc` is census population size used as a proxy; evidence thresholds remain
+  model-relative, not biological validation.
+
 ## Reproduce and evidence trail
 
 ```bash
 bash analysis/biological_plateau_stage5/reproduce_all.sh
 ```
 
-which runs `evidence_register.py`, `joint_feasibility.py`, `predictions.py`,
+runs `evidence_register.py`, `joint_feasibility.py`, `predictions.py`,
 `validation.py` ({val['n_checks']} independent checks), `checks.py`
 ({chk['n_checks']} headline assertions), `render_stage5_report.py` and
 `make_evidence.py`. All checks pass. Evidence record:
@@ -125,9 +147,9 @@ its tested package commit explicitly.
 {len(man['source_files'])} SHA-256-verified source files in
 `stage5_source_manifest.json`; `stage5_calibration_summary.tsv` summarizes 11
 parameter/quantity rows. Each row records provenance file/hash/locator,
-measurement scope, independence from fitted observations, parameter mapping,
-uncertainty, empirical-constraint versus hypothetical-sensitivity status and
-missing evidence.
+measurement scope, independence from fitted observations, mapping, uncertainty,
+empirical-constraint versus hypothetical-sensitivity status and missing
+evidence.
 
 | parameter | baseline | empirical low | empirical high | empirical range / status | hypothetical low | hypothetical high | evidence status | IDs |
 |---|---:|---:|---:|---|---:|---:|---|---|
@@ -139,6 +161,25 @@ Provenance and scope notes:
   0.176–0.18 (baseline 0.178); reported 95% CI 58–78% gives sensitivity
   0.08–0.28; avian 59% (`delta=0.09`; Smeds et al. 2016) is qualitative
   cross-class support only.
+- **Independent human observations added:** Schweiger et al. (2026) report
+  60.7% GC transmission among 1,815 converted SNPs in 1,692 sperm NCOs
+  (95% CI 58.4–63.0%; delta 0.107 [0.084,0.130]; multi-SNP subset 62.3%,
+  n=218; DSB–PRDM9 motif 65.7%, n=841; blood NCOs 44.4%). E21 records this
+  independent observation; P13 tests it against calibrated delta 0.176–0.18
+  (q=67.8%): sign agrees but the point calibration lies outside the CI,
+  while delta .107 lies within broad CI sensitivity 0.08–0.28; marker-level,
+  multiple SNPs/NCO, sperm and blood ascertainment limitations apply, and it
+  is not a within-class bias measurement.
+- **Icelandic pedigree conditional co-transmission:** Pálsson et al. (2025)
+  286/459 = 62.3% (approximately 95% clustered-by-proband CI57.8–66.8%) of
+  two-marker converted noncrossovers transmit the S-linked allele; 33
+  three-SNP events give 20/33 = 60.6% (Wilson43.7–75.3%); A/T counts 51/79
+  and 25/66; C/G 103/158 and 65/156; interior marker 17/38. E22 records this;
+  P14 evaluates it against q67.8% ($delta .178; CI excludes 67.8% slightly,
+  within broad sensitivity), but because both markers were converted from the
+  same source, copying the S-linked passenger equals copying S; this is
+  conditional co-transmission, not a direct unselected bias test, with small
+  event count, proband clustering and possible Icelandic cohort overlap.
 - Human marker-level conversion coverage endpoints 7.0e-6 (Halldorsson et al.
   2016) and 8.75e-6 (Narasimhan et al. 2017) give `U` 7.0e-6–8.75e-6
   (midpoint 7.875e-6, baseline 7.87e-6).
@@ -158,16 +199,18 @@ Provenance and scope notes:
   0.304–0.843373494 (36 site sets, including 8 coordinate-only groups and an
   83-base extreme) are aggregate observations/envelopes, not focal annotations
   or `p_bg` estimates.
-- **Independence correction:** screened diversity context E17/P11 is marked
-  **not independent**, because its maximum contributes to the ceiling
+- **Independence correction:** E17/P11 screened diversity context is marked
+  **not independent** because its maximum contributes to the ceiling
   benchmark; P10a/P10b reuse GC envelopes to construct and evaluate sensitivity
-  mappings and are also marked **not independent**. Calibration-source rows
-  (human delta, U, mu) are not independent validation.
+  mappings and are **not independent**; calibration-source rows (human delta,
+  U, mu) are not independent validation. P13 (Schweiger) and P14 (Icelandic
+  conditional) are additional human observations with the explicit
+  ascertainment limitations above.
 - Stage 3 background suppression factors (14.49–4911.64x all-recovered, median
   30.45x; 50.57–31418.77x representative, median 129.61x) are model-derived at
   fixed `p_bg=0` only; no independent empirical suppression-scale estimate
   exists. Scaled-neutral backgrounds `s<1` are assessed as **uncalibrated
-  alternatives** below.
+  alternatives**.
 
 ### Evidence register rows
 
@@ -190,7 +233,7 @@ not independent `p_bg` estimates.
 ### Audited baseline reproduction (ordinary s=1, p_bg=0)
 
 - Recomputed minimum required common upper GC: **{base['recomputed_min_required_gc']:.16f}**;
-  difference from Stage 4 aggregate baseline {base['baseline_BENCH_from_Stage4']:.16f}
+  difference from Stage 4 baseline {base['baseline_BENCH_from_Stage4']:.16f}
   is {base['absolute_difference']:.1e}; reported precision reproduced =
   {base['reproduced_to_reported_precision']}.
 - Model-feasible cases {base['model_feasible_cases']}/608, matching Stage 3
@@ -224,16 +267,16 @@ model-feasible rows all have negative empirical GC gap and are
 
 Across `s<1` ({supj['n_rows']} rows) there are **{supj['empirical_containment_witness_n']}**
 empirical containment witnesses (all uncalibrated alternatives; none are
-ordinary neutral claims). The auditor counterexample is reproduced exactly:
-combo 49, `permanent_g0.014`, `p_bg=0`, `s=0.01`, `f_copy=0.45` gives max T
+ordinary neutral claims). The counterexample is reproduced exactly: combo 49,
+`permanent_g0.014`, `p_bg=0`, `s=0.01`, `f_copy=0.45` gives max T
 **{ce['max_T_upper']:.10f}**, max |β| **{ce['max_abs_beta']:.10f}**, aggregate
 GC {ce['p_agg_min']:.8f}–{ce['p_agg_max']:.8f} inside both envelopes
 (`satisfies_both_envelopes = {ce['satisfies_both_envelopes']}`). This is an
 **uncalibrated suppressed-background alternative**, not a biological
-validation and not an ordinary-background witness. No independent empirical
+validation and not an ordinary-background witness; no independent empirical
 estimate of suppression scale `s` exists.
 
-### Uncertainty-aware classification (not proof of infeasibility)
+### Uncertainty-aware classification and nominal-witness correction
 
 Failure of conservative envelopes to certify a case is **not** proof of model
 infeasibility. All 97 historically unresolved cases remain labeled
@@ -244,9 +287,23 @@ infeasibility. All 97 historically unresolved cases remain labeled
 max {ue['nominal_abs_beta_max']:.10f}, satisfying nominal criteria
 ({ue['nominal_satisfies_T_beta']}), but its conservative configuration status
 is `{ue['configuration_status_pbg0_all_recovered']}`; it is unresolved, not
-excluded. All-status counts: `{json.dumps(js['status_counts_all_configurations'], sort_keys=True)}`.
+excluded.
 
-### Parameter-region summary
+In addition, **{nomw['n_rows']} configurations** previously labeled
+`excluded_empirical_gc_upper_gap_negative` satisfy nominal central T/β criteria
+plus empirical GC containment and are explicitly reclassified
+`unresolved_nominal_witness_conservative_uncertainty` (by envelope:
+{nomw['by_envelope']}; by suppression scale: {nomw['by_suppression_scale']};
+listed in `stage5_nominal_witnesses.tsv`). Auditor example combo 31, permanent
+`g=.014`, `p_bg=.38631`, `s=.001`, `f_copy=.11693`, gives nominal max T
+**{ne['nominal_max_T']:.10f}**, nominal max |β| **{ne['nominal_max_abs_beta']:.10f}**,
+GC {ne['nominal_p_agg_min']:.8f}–{ne['nominal_p_agg_max']:.8f}; its
+conservative |β| upper bound is **{ne['conservative_beta_upper_bound']:.10f}**
+(slightly above 0.1), so it is conservative non-certification, not
+demonstrated incompatibility. All-status counts:
+`{json.dumps(stcounts, sort_keys=True)}`.
+
+### Parameter-region summary and exclusion certificates
 
 The 176-row `stage5_parameter_region_summary.tsv` includes suppression-scale,
 `p_bg`, envelope and parameter-region dimensions with model-feasible counts,
@@ -256,11 +313,19 @@ subset (ordinary s=1): 309 cases / 6,798 rows; at `p_bg=0`, all-recovered
 (gap {cal_all.empirical_gap_min:.6f} to {cal_all.empirical_gap_max:.6f};
 representative {cal_rep.empirical_gap_min:.6f} to {cal_rep.empirical_gap_max:.6f}),
 zero ordinary empirical witnesses. All grid `delta`, `U` and `mu` values lie
-within the broad external evidence ranges. All 16,080 model-infeasible rows
-carry raw `f_copy_raw_lower_required`/`upper` numeric exclusion certificates;
-all model-feasible rows carry an `f_copy` witness. **All exclusions and
-witnesses are model-relative and conditional**; no biological validation is
-claimed.
+within the broad external evidence ranges. The **16,080 rows with empty
+conservative common-f intervals** comprise {stcounts.get('excluded_model_requirements',0)}
+primary-status-excluded rows and {stcounts.get('unresolved_uncertainty_not_certified',0)}
+unresolved-uncertainty rows (the latter are **not** proof of model
+infeasibility); each carries raw `f_copy_raw_lower_required`/`upper` numeric
+certificates. The **{stcounts.get('unresolved_nominal_witness_conservative_uncertainty',0)}**
+nominal-witness rows are conservative non-certifications, not exclusions;
+only rows with empirical GC gap negative and nominal joint constraints also
+failing retain `excluded_empirical_gc_upper_gap_negative`
+({stcounts.get('excluded_empirical_gc_upper_gap_negative',0)} rows). All
+model-feasible rows carry an `f_copy` witness. **All exclusions and witnesses
+are model-relative and conditional on the conservative envelopes and
+coupling-transfer assumption**; no biological validation is claimed.
 
 ## 3. Focal partial identification, strict boundary equality and conditional mapping
 
@@ -269,8 +334,8 @@ The reproduced benchmark {fs['benchmark']:.12f} is explicitly
 Equality at each boundary holds to <1e-12, the upper bound equals benchmark,
 and strict exclusion is false (equality never excludes;
 `strict_exclusion_at_equality_any = {fs['strict_exclusion_at_equality_any']}`).
-No focal annotation or focal composition is inferred from aggregate matched-core
-GC (`focal_annotation_inferred = {fs['focal_annotation_inferred']}`).
+No focal annotation or focal composition is inferred from aggregate
+matched-core GC (`focal_annotation_inferred = {fs['focal_annotation_inferred']}`).
 
 | envelope | nonfocal model | breakpoint f | upper at breakpoint | abs error | equality | strict at equality | f=0.12 upper | f=0.12 strict | f=0.12 unconstrained interval |
 |---|---|---:|---:|---:|---|---:|---:|---|---|
@@ -308,16 +373,22 @@ refined-minus-exact {eps['refined_minus_exact']:.1e}; membership
 
 `stage5_predictions_vs_observations.tsv`/`.json` has {len(pred)} rows; status
 counts `{json.dumps(predj['status_counts'], sort_keys=True)}`. Of these,
-{predj['observation_available_rows']} rows have observations available (4
-unavailable), but only **{predj['independent_observation_rows']}** rows have an
-independent observation available (P01, P03, P09a, P09b); calibration-source
-rows (3) are not independent, P10a/P10b reuse GC envelopes as both sensitivity
-mapping construction and evaluation, and P11 screened diversity context has
-its maximum supplying the benchmark ceiling (not independent of benchmark
-construction). The bare genome-wide copying equilibrium p* =
-0.993084–0.999558 is incompatible with observed whole-genome GC
-0.38631–0.457133; 192/192 screened and 33/33 target-census species below cap
-are benchmark-compatible context, not validation. Strict boundary equality is
+{predj['observation_available_rows']} rows have observations available
+({predj['observation_unavailable_rows']} unavailable), and **{predj['independent_observation_rows']}**
+rows have an independent observation available (P01, P03, P09a, P09b, P13
+Schweiger, P14 Icelandic conditional); calibration-source rows (3) are not
+independent, P10a/P10b reuse GC envelopes as both sensitivity mapping
+construction and evaluation, and P11 screened diversity context has its
+maximum supplying the benchmark ceiling (not independent of benchmark
+construction). P13 explicitly evaluates Schweiger et al. (2026) (60.7%,
+delta .107, CI .084-.130; 1,815 converted SNPs; marker-level and sperm/blood
+ascertainment limitations; lower than point delta .178 but within broad CI
+sensitivity .08-.28). P14 evaluates Icelandic conditional co-transmission
+(286/459=62.3%, CI57.8-66.8%; not a direct unselected bias test due same-source
+co-copying, cohort overlap and small event count). The bare genome-wide
+copying equilibrium p* = 0.993084–0.999558 is incompatible with observed
+whole-genome GC 0.38631–0.457133; 192/192 screened and 33/33 target-census
+species below cap are context, not validation. Strict boundary equality is
 analytic, not a biological observation.
 
 | prediction ID | comparison status | independent observation? | missing measurement |
@@ -338,28 +409,38 @@ unmatched residual per-site coordinates.
   (frozen scope 7,534,432,461 across 177 available directions) retain
   per-direction overlap bounds only; no per-site composition is inferred.
 - **Model-relative scope:** ordinary neutral zero witnesses, uncalibrated
-  suppressed-background witnesses, and uncertainty non-certification are
-  distinct; all remain conditional on Stage 2/3 conservative envelopes,
-  selected `p_bg`/envelope mapping and suppression scale. This is not a biological validation; no biological impossibility or historical classification change is claimed.
+  suppressed-background witnesses, unresolved conservative non-certification
+  (including the 18 nominal-witness rows), primary-status exclusions and
+  empirical-gap exclusions are distinct. All remain conditional on Stage 2/3
+  conservative envelopes, selected `p_bg`/envelope mapping, suppression scale
+  and the conditional-slice coupling-transfer assumption (3e-6 T allowance,
+  1e-6/dex slope allowance, beta conversion 1e-6/(T ln 10)). This is not a biological validation; no biological impossibility or historical classification change is claimed.
 - **Tests:** validation.py {val['n_checks']} independent checks and checks.py
   {chk['n_checks']} headline assertions pass; all Stage 5 JSON parses strictly
   without NaN/Infinity; source manifest hashes, calibration values, focal
-  equality, counterexample, unresolved example, independence flags, endpoint
-  scope and raw exclusion certificates are asserted.
+  equality, counterexample, unresolved example, nominal example, independence
+  flags, endpoint scope and raw exclusion certificates are asserted.
 - **No historical changes:** benchmark definitions, Stage 1--4 results,
   manuscript/supplement files, release tags and archival deposits unchanged.
 """
     readme = f"""# Biological plateau Stage 5: independent calibration and joint feasibility
 
 Stage 5 of dialectic run `d-20261229T121003-2056f532` (goal `mya9x147-t184rd`).
-It inventories biological evidence with SHA-256 provenance, separates
-empirical constraints from hypothetical sensitivity ranges and missing
-measurements, evaluates ordinary and scaled-neutral joint feasibility across
+It inventories biological evidence with SHA-256 provenance, separates empirical
+constraints from hypothetical sensitivity ranges and missing measurements,
+evaluates ordinary and scaled-neutral joint feasibility across
 {js['n_configuration_rows']} configurations on the full census grid including
-the frozen-GC endpoint 1,618,744,682, tests strict focal-boundary equality
-under constrained/unconstrained nonfocal assumptions, and documents
-calibrated predictions and missing measurements. No historical benchmark
-definition, result, release or manuscript was changed.
+the frozen-GC endpoint 1,618,744,682, tests strict focal-boundary equality and
+conditional mapping, and documents calibrated predictions and missing
+measurements. No historical benchmark definition, result, release or manuscript
+was changed.
+
+**Criterion and assumption:** primary criterion `T <= 0.01643` and
+`|beta| <= 0.1` over `Nc=10^8..10^13` including uncertainty; original
+`0 <= beta <= 0.1`, finite-population correction sign and uncertainty retained
+as diagnostics. All results are conditional on the uncalibrated
+conditional-slice coupling-transfer assumption (3e-6 T allowance, 1e-6/dex
+slope allowance, beta allowance 1e-6/(T ln 10), baseline scale1).
 
 ## Reproduce
 
@@ -377,32 +458,38 @@ pass; all JSON parses strictly. Required discovery note:
 
 | Area | Files | Key results |
 |---|---|---|
-| Evidence register | `stage5_evidence_register.tsv/.json`, `stage5_source_manifest.json`, `stage5_calibration_summary.tsv/.json` | {len(reg)} rows over {len(man['source_files'])} SHA-256-verified sources; 7 empirical-constraint and 3 hypothetical rows; E17/P11 and P10 not independent; focal/p_bg/background suppression missing; measured GC not p_bg |
-| Joint feasibility | `stage5_joint_feasibility.tsv`, `stage5_joint_summary.json`, `stage5_parameter_region_summary.tsv` | {js['n_configuration_rows']} rows (608 cases × 11 p_bg × 2 envelopes × 4 suppression scales); ordinary baseline min required GC {base['recomputed_min_required_gc']:.16f} reproduces Stage 4; ordinary s=1: 7,546 model-feasible, 0 empirical witnesses, 3,696 excluded model, 2,134 unresolved (not excluded); suppressed s<1: 10,344 empirical witnesses, all uncalibrated; counterexample combo49 s=0.01 f=.45 maxT {ce['max_T_upper']:.6f}, max|β| {ce['max_abs_beta']:.6f} |
+| Evidence register | `stage5_evidence_register.tsv/.json`, `stage5_source_manifest.json`, `stage5_calibration_summary.tsv/.json` | {len(reg)} rows over {len(man['source_files'])} SHA-256-verified sources; 7 empirical-constraint and 3 hypothetical rows; E17/P11/P10 not independent; E21 Schweiger 60.7%/delta .107 and E22 Icelandic 286/459 conditional co-transmission recorded with limits; focal/p_bg/background suppression missing |
+| Joint feasibility | `stage5_joint_feasibility.tsv`, `stage5_joint_summary.json`, `stage5_parameter_region_summary.tsv`, `stage5_nominal_witnesses.tsv` | {js['n_configuration_rows']} rows (608 cases × 11 p_bg × 2 envelopes × 4 suppression scales); ordinary baseline min required GC {base['recomputed_min_required_gc']:.16f} reproduces Stage 4; ordinary s=1: 7,546 model-feasible, 0 empirical witnesses, 3,696 excluded model, 2,134 unresolved; suppressed s<1: 10,344 empirical witnesses (all uncalibrated; counterexample combo49 s=.01 f=.45 maxT {ce['max_T_upper']:.6f}, max|β| {ce['max_abs_beta']:.6f}); 18 nominal-witness rows reclassified unresolved conservative non-certification (combo31 conservative |β| upper {ne['conservative_beta_upper_bound']:.6f}) |
 | Focal/endpoint | `stage5_focal_boundary_tests.tsv/.json`, `stage5_baseline_endpoint_check.tsv/.json` | constrained breakpoints {fs['constrained_breakpoints']['representative']:.9f}/{fs['constrained_breakpoints']['all_recovered']:.9f}; unconstrained {fs['unconstrained_breakpoints']['representative']:.9f}/{fs['unconstrained_breakpoints']['all_recovered']:.9f}; equality never excludes; explicit conditional p_f=p_copy/P=p_bg mapping; frozen-GC endpoint max, 7 screened diversity species exceed (max 8.83e12); endpoint shift {eps['endpoint_minus_truncated']:.6e} |
-| Predictions | `stage5_predictions_vs_observations.tsv/.json` | {len(pred)} rows; {predj['independent_observation_rows']} independent-observation rows (10 available, 4 unavailable); calibration sources, P10 and P11 not independent; missing measurements specified |
+| Predictions | `stage5_predictions_vs_observations.tsv/.json` | {len(pred)} rows; {predj['observation_available_rows']} available, {predj['observation_unavailable_rows']} unavailable, {predj['independent_observation_rows']} independent; P13 Schweiger and P14 Icelandic conditional; calibration sources/P10/P11 not independent; missing measurements specified |
 | Audit trail | `stage5_validation.tsv/.json`, `stage5_checks.json`, `stage5_evidence.json`, `clean_checkout_evidence.json` | {val['n_checks']} validation checks; {chk['n_checks']} headline checks; deterministic hashes; clean-archive evidence names tested commit |
 
 ## Principal conclusions
 
 - **Ordinary neutral backgrounds have no empirical joint witness:** 7,546
-  ordinary model-feasible rows all fail empirical envelopes (negative gap);
-  3,696 are excluded and 2,134 unresolved-uncertainty not certified (97
-  unresolved cases not mislabeled excluded). Combo60 `sw_g0.05_half` meets
-  nominal criteria but remains unresolved under conservative uncertainty.
+  ordinary model-feasible rows fail empirical envelopes, 3,696 are excluded
+  and 2,134 unresolved-uncertainty (not excluded). Combo60 `sw_g0.05_half`
+  meets nominal criteria but remains unresolved; 18 nominal-witness rows with
+  conservative |β| slightly above 0.1 are reclassified
+  `unresolved_nominal_witness_conservative_uncertainty`, not exclusions.
 - **Suppressed backgrounds are uncalibrated alternatives:** 10,344
   scaled-neutral `s<1` rows have empirical witnesses, including the reproduced
   combo49 `s=0.01, f_copy=0.45` counterexample; no independent suppression
-  scale exists, so these are not biological validation and do not rescue
-  ordinary neutral backgrounds.
-- **Focal and scope:** focal equality never excludes and depends on explicit
-  conditional mixture mapping `p_f=p_copy`, `P=p_bg`; no focal annotation is
-  inferred from aggregate GC. Frozen-GC endpoint 1,618,744,682 is not the
-  global empirical maximum (7 screened species exceed it).
-- **Independence and limitations:** only 4 prediction rows have independent
-  observations; E17/P11 and P10 reuse/benchmark-linked context are marked not
-  independent. Unmatched residual 7,607,199,763 bases (7,534,432,461 frozen
-  scope, 177 directions) retains only overlap bounds. All results model-relative.
+  scale exists, so not biological validation and not rescue of ordinary
+  backgrounds.
+- **Independent human observations tested:** P13 Schweiger 60.7%/delta .107
+  is lower than point .178 but within broad CI sensitivity .08-.28 (marker,
+  sperm, multiple-SNP limitations); P14 Icelandic 62.3% conditional
+  co-transmission is not a direct unselected bias test. Only {predj['independent_observation_rows']}
+  prediction rows have independent observation available; E17/P11/P10 are not
+  independent.
+- **Focal and scope:** equality never excludes and depends on explicit
+  conditional mixture mapping; no focal annotation inferred from aggregate GC.
+  Frozen-GC endpoint 1,618,744,682 is not global empirical maximum (7 screened
+  species exceed it). Unmatched residual 7,607,199,763 bases (7,534,432,461
+  frozen scope, 177 directions) retains overlap bounds only. All results are
+  model-relative conditional on the unconditioned conservative envelopes and
+  conditional-slice coupling-transfer assumption.
 
 See `docs/biological-plateau-stage5.md` for full tables and missing measurements.
 """

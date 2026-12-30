@@ -4,6 +4,7 @@ from __future__ import annotations
 import os, sys, json, math, time, hashlib
 import numpy as np
 import pandas as pd
+from scipy.interpolate import CubicSpline
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -52,6 +53,31 @@ def raw_f_bounds(a, Tb, Bb, Eb):
     raw_lo = float(np.max(lb)); raw_hi = float(np.min(ub))
     empty = bool(bad or not (raw_lo <= raw_hi + mr.TOL and raw_hi >= -mr.TOL and raw_lo <= 1.0 + mr.TOL))
     return raw_lo, raw_hi, bad, empty
+
+
+def nominal_f_bounds(Tcopy, Bcopy, Tb, Bb, pb, supp, pc_min, pc_max, emp_lo, emp_hi):
+    """Exact common-f interval using nominal central T/beta and empirical GC containment."""
+    Tbg = supp * Tb
+    cons = [
+        (Tcopy - TARGET, Tbg - TARGET),
+        (Tcopy * (Bcopy - mr.BETA_CAP), Tbg * (Bb - mr.BETA_CAP)),
+        (-Tcopy * (Bcopy + mr.BETA_CAP), -Tbg * (Bb + mr.BETA_CAP)),
+        (emp_lo - pc_min, emp_lo - pb),
+        (pc_max - emp_hi, pb - emp_hi),
+    ]
+    lb = np.full(len(Tcopy), -np.inf); ub = np.full(len(Tcopy), np.inf); bad = False
+    for A, C in cons:
+        lb, ub, bd = mr.apply_le(A, C, lb, ub)
+        bad = bad or bool(bd)
+    raw_lo = float(np.max(lb)); raw_hi = float(np.min(ub))
+    feasible = bool((not bad) and raw_lo <= raw_hi + mr.TOL and raw_hi >= -mr.TOL and raw_lo <= 1.0 + mr.TOL)
+    if not feasible:
+        return False, None, None, None, None, None
+    fw = float(min(max(0.5 * (raw_lo + raw_hi), 0.0), 1.0))
+    Tagg = fw * Tcopy + (1.0 - fw) * Tbg
+    Bagg = (fw * Tcopy * Bcopy + (1.0 - fw) * Tbg * Bb) / Tagg
+    # Also evaluate using the dense-copy p_mean range supplied via caller separately; return f raw bounds.
+    return True, fw, float(Tagg.max()), float(np.max(np.abs(Bagg))), raw_lo, raw_hi
 
 
 def main():
@@ -120,6 +146,11 @@ def main():
         for scenario, d in dcombo.groupby("scenario", sort=True):
             n_cases += 1
             a = mr.dense_case(d, gm, 1.0)
+            x_s = d.log10Nc.to_numpy(float)
+            logN_s = x_s * math.log(10.0)
+            splT = CubicSpline(logN_s, d["T"].to_numpy(float), bc_type="not-a-knot")
+            splB = CubicSpline(logN_s, d["beta"].to_numpy(float), bc_type="not-a-knot")
+            Tcopy = splT(mr.XD * math.log(10.0)); Bcopy = splB(mr.XD * math.log(10.0))
             pc_min = float(a["pd"].min()); pc_max = float(a["pd"].max())
             scen_row = d.iloc[0]
             g = float(scen_row.g); factor = float(scen_row.factor)
@@ -153,21 +184,33 @@ def main():
                         if bool(me["joint_feasible"][0]) and np.isfinite(me["gc_req_joint"][0]):
                             pbg0_empcensus_gc.append(float(me["gc_req_joint"][0]))
                     for env_name, emp_lo, emp_hi, env_desc in envelopes:
+                        nom_feas, nom_f, nom_T, nom_B, nom_lo, nom_hi = nominal_f_bounds(
+                            Tcopy, Bcopy, Tb, Bb, pb, supp_scale, pc_min, pc_max, emp_lo, emp_hi)
+                        if nom_feas:
+                            nom_pagg = nom_f * a["pd"] + (1.0 - nom_f) * pb
+                            nom_pmin = float(nom_pagg.min()); nom_pmax = float(nom_pagg.max())
+                        else:
+                            nom_pmin = None; nom_pmax = None
                         if not feas:
-                            if primary_status == "excluded":
+                            if nom_feas:
+                                status = "unresolved_nominal_witness_conservative_uncertainty"
+                                exclusion_basis = (f"conservative envelope intersection empty, but NOMINAL central criteria + empirical GC satisfied "
+                                                   f"at f_copy={nom_f:.12g} (nominal maxT={nom_T:.8g}, max|beta|={nom_B:.8g}); "
+                                                   f"conservative non-certification is NOT proof of infeasibility")
+                            elif primary_status == "excluded":
                                 status = "excluded_model_requirements"
                                 exclusion_basis = (f"Stage2 primary status excluded; raw common-f intersection empty/outside [0,1] "
                                                    f"(raw_lower={raw_lo:.12g}, raw_upper={raw_hi:.12g}, bad_boundary={raw_bad}); "
-                                                   f"no common f_copy satisfies conservative T/beta constraints over 4002-point grid")
+                                                   f"nominal joint criteria also infeasible")
                             elif primary_status == "unresolved":
                                 status = "unresolved_uncertainty_not_certified"
                                 exclusion_basis = (f"Stage2 primary status unresolved; conservative envelopes do not certify feasibility "
                                                    f"(raw_lower={raw_lo:.12g}, raw_upper={raw_hi:.12g}, bad_boundary={raw_bad}); "
-                                                   f"failure of conservative certification is NOT proof of model infeasibility")
+                                                   f"nominal joint witness also unavailable; conservative non-certification is NOT proof of model infeasibility")
                             else:
                                 status = "not_certified_feasible_conservative_envelopes"
                                 exclusion_basis = (f"Stage2 primary status supported but selected background/suppression conservative interval empty "
-                                                   f"(raw_lower={raw_lo:.12g}, raw_upper={raw_hi:.12g})")
+                                                   f"(raw_lower={raw_lo:.12g}, raw_upper={raw_hi:.12g}); nominal joint witness unavailable")
                             gap = None; cont_ok = False; cont_f = None; cont_lo = None; cont_hi = None
                         else:
                             gap = emp_hi - gcreq
@@ -175,13 +218,18 @@ def main():
                                 pc_min, pc_max, pb, flo, fhi, emp_lo, emp_hi)
                             if cont_ok:
                                 status = "feasible_joint_witness_and_empirical_overlap"
-                                exclusion_basis = "none: model-feasible f_copy witness and full empirical aggregate composition containment"
+                                exclusion_basis = "none: conservative model-feasible f_copy witness and full empirical aggregate composition containment"
+                            elif nom_feas:
+                                status = "unresolved_nominal_witness_conservative_uncertainty"
+                                exclusion_basis = (f"conservative model-feasible interval has negative empirical GC gap, but NOMINAL central criteria + empirical GC satisfied "
+                                                   f"at f_copy={nom_f:.12g} (nominal maxT={nom_T:.8g}, max|beta|={nom_B:.8g}); "
+                                                   f"conservative non-certification is NOT proof of infeasibility")
                             elif emp_hi < gcreq:
                                 status = "excluded_empirical_gc_upper_gap_negative"
-                                exclusion_basis = "empirical envelope upper < minimum required common upper GC (gap < 0): excluded under this empirical envelope"
+                                exclusion_basis = "conservative empirical envelope upper < minimum required common upper GC (gap <0) and nominal joint constraints also fail; excluded under both conservative and nominal checks"
                             else:
                                 status = "excluded_no_empirical_composition_witness"
-                                exclusion_basis = "model feasible and empirical upper >= required upper, but no common f_copy satisfies empirical lower/upper containment across census"
+                                exclusion_basis = "conservative model feasible and empirical upper >= required upper, but no common f_copy satisfies empirical containment and nominal joint constraints also fail"
                         rows.append(dict(
                             combo_idx=int(idx), scenario=scenario, kind=kind, g=g, factor=factor, lambda_rate=lam,
                             delta=delta, mu=mu, U=U, stage2_primary_status=primary_status,
@@ -209,10 +257,16 @@ def main():
                             empirical_gap_upper_minus_required=gap,
                             empirical_containment_witness_exists=bool(cont_ok),
                             empirical_witness_f=cont_f, empirical_witness_f_lo=cont_lo, empirical_witness_f_hi=cont_hi,
+                            nominal_joint_feasible=nom_feas, nominal_witness_f=nom_f,
+                            nominal_max_T=nom_T, nominal_max_abs_beta=nom_B,
+                            nominal_witness_f_lo_raw=nom_lo, nominal_witness_f_hi_raw=nom_hi,
+                            nominal_p_agg_min=nom_pmin, nominal_p_agg_max=nom_pmax,
                             configuration_status=status, exclusion_basis=exclusion_basis,
                             claim_scope=(f"model-relative conditional on Stage 2/3 conservative envelopes, selected p_bg role, selected empirical envelope, and background suppression scale s={supp_scale:g}; suppressed backgrounds s<1 are uncalibrated alternatives with no independent empirical estimate; not a biological validation")))
     df = pd.DataFrame(rows)
     df.to_csv(os.path.join(S5, "stage5_joint_feasibility.tsv"), sep="\t", index=False, float_format="%.15g")
+    nomw = df[df.configuration_status == "unresolved_nominal_witness_conservative_uncertainty"].copy()
+    nomw.to_csv(os.path.join(S5, "stage5_nominal_witnesses.tsv"), sep="\t", index=False, float_format="%.15g")
 
     # Baseline p_bg=0 aggregate reproduction and Stage 3 cross-check (ordinary unscaled s=1 only)
     ordinary_df = df[df.background_suppression_scale == 1.0]
@@ -389,8 +443,61 @@ def main():
         "parameter_region_summary": reg_json,
         "background_parameter_statement": "p_bg is a mutation-only background composition model parameter, not measured nonfocal GC. p_bg=0 is the audited Stage 3 optimum; p_bg=0.5 is a theoretical symmetric baseline; measured whole-genome/representative/all-recovered GC envelope values used as p_bg are sensitivity mappings only, not independent p_bg estimates.",
         "calibration_statement": "delta, U and mu grid values lie in the Stage 1 external calibration ranges; g and lambda are hypothetical exploratory scenarios with no direct persistent measurement; f_copy, focal fraction and focal GC are unmeasured; background suppression scale s<1 is uncalibrated.",
-        "claim_scope": "Model-relative classification conditional on Stage 2/3 conservative finite-population and coupling envelopes, chosen p_bg role, empirical GC envelope and background suppression scale. Suppressed backgrounds are uncalibrated alternatives; no biological validation or historical classification change is claimed.",
+        "claim_scope": "Model-relative classification conditional on Stage 2/3 conservative finite-population and conditional-slice coupling envelopes, chosen p_bg role, empirical GC envelope and background suppression scale. Suppressed backgrounds are uncalibrated alternatives; no biological validation or historical classification change is claimed.",
+        "plateau_criterion": {
+            "T_ceiling_benchmark": 0.01643,
+            "beta_definition": "d log T / d log Nc",
+            "primary_criterion": "T <= 0.01643 and |beta| <= 0.1 over Nc=1e8..1e13 including uncertainty",
+            "retained_diagnostics": ["original 0 <= beta <= 0.1 criterion", "finite-population correction sign", "uncertainty", "stage 7 historical classifications unchanged"],
+            "scope_note": "T is the modeled total diversity; Nc is census population size used as a proxy for effective size; evidence thresholds remain model-relative, not biological validation."},
+        "coupling_transfer_assumption": {
+            "source": "conditional-slice coupling envelope transfer from Stage 7 used in Stage 1-4 conservative envelopes",
+            "T_diversity_allowance": 3e-6,
+            "T_slope_allowance_per_decade": 1e-6,
+            "beta_allowance_formula": "1e-6/(T*ln(10))",
+            "baseline_coupling_scale": 1.0,
+            "calibrated": False,
+            "note": "Conditional-slice coupling envelope transfer remains an assumption, not an empirically calibrated fact; all Stage 5 joint, nominal, uncertainty and focal classifications are conditional on it."},
         "unmatched_residual_limitation": "7,607,199,763 unmatched exact-core bases (all-187; frozen scope 7,534,432,461 across 177 available directions) have per-direction overlap bounds but no per-base coordinates; model-relative exclusions do not resolve their per-site composition."}
+    # Nominal-witness configurations mislabeled as empirical exclusions previously: test and document explicitly
+    nomw = df[df.configuration_status == "unresolved_nominal_witness_conservative_uncertainty"]
+    # Fixed auditor example: combo31 permanent_g0.014 p_bg=0.38631 s=0.001 f_copy=0.11693
+    d31 = stat[(stat.combo_idx == 31) & (stat.scenario == "permanent_g0.014")].sort_values("log10Nc")
+    rp31 = grid.iloc[31]
+    gm31 = sm.GeneralModel(float(rp31.mu), float(rp31.U), float(rp31.delta))
+    a31 = mr.dense_case(d31, gm31, 1.0)
+    Tb31, Bb31, Eb31 = mr.background_arrays(float(rp31.mu), 0.38631)
+    x31 = d31.log10Nc.to_numpy(float)
+    splT31 = CubicSpline(x31 * math.log(10.0), d31["T"].to_numpy(float), bc_type="not-a-knot")
+    splB31 = CubicSpline(x31 * math.log(10.0), d31["beta"].to_numpy(float), bc_type="not-a-knot")
+    Tc31 = splT31(mr.XD * math.log(10.0)); Bc31 = splB31(mr.XD * math.log(10.0))
+    f31 = 0.11693; s31 = 0.001; pb31 = 0.38631
+    Tagg31 = f31 * Tc31 + (1.0 - f31) * s31 * Tb31
+    Nagg31 = f31 * Tc31 * Bc31 + (1.0 - f31) * s31 * Tb31 * Bb31
+    Bagg31 = Nagg31 / Tagg31
+    Tlo31 = f31 * a31["Tlo"] + (1.0 - f31) * s31 * Tb31
+    Nhi31 = f31 * a31["prod_hi"] + (1.0 - f31) * s31 * Tb31 * (Bb31 + Eb31)
+    cons_beta_upper31 = float(np.max(Nhi31 / Tlo31))
+    pagg31 = f31 * a31["pd"] + (1.0 - f31) * pb31
+    nom_example = dict(
+        combo_idx=31, scenario="permanent_g0.014", p_bg=pb31, background_suppression_scale=s31,
+        f_copy=f31, nominal_max_T=float(Tagg31.max()), nominal_max_abs_beta=float(np.max(np.abs(Bagg31))),
+        conservative_beta_upper_bound=cons_beta_upper31,
+        nominal_p_agg_min=float(pagg31.min()), nominal_p_agg_max=float(pagg31.max()),
+        satisfies_nominal_T_beta=bool(float(Tagg31.max()) <= TARGET and float(np.max(np.abs(Bagg31))) <= mr.BETA_CAP),
+        conservative_beta_exceeds_cap=bool(cons_beta_upper31 > mr.BETA_CAP),
+        satisfies_representative_envelope=bool(float(pagg31.min()) >= rep[0] and float(pagg31.max()) <= rep[1]),
+        satisfies_all_recovered_envelope=bool(float(pagg31.min()) >= allr[0] and float(pagg31.max()) <= allr[1]),
+        note="Conservative |beta| upper bound slightly exceeds 0.1; nominal criteria and empirical GC envelope are met; this is unresolved conservative non-certification, not exclusion.")
+    combined["nominal_witness_conservative_uncertainty"] = dict(
+        n_rows=int(len(nomw)),
+        by_envelope={str(k): int(v) for k, v in nomw.envelope.value_counts().to_dict().items()},
+        by_suppression_scale={str(k): int(v) for k, v in nomw.background_suppression_scale.value_counts().to_dict().items()},
+        by_p_bg={str(k): int(v) for k, v in nomw.p_bg_label.value_counts().to_dict().items()},
+        table="stage5_nominal_witnesses.tsv",
+        example_combo31=nom_example,
+        statement=("Configurations with conservative-upper uncertainty exceeding a boundary but nominal central criteria plus empirical GC containment satisfied are explicitly classified unresolved_nominal_witness_conservative_uncertainty, not excluded. Failure of conservative certification is not proof of incompatibility."))
+    combined["uncertainty_classification_statement"] = ("excluded_model_requirements is reserved for primary-status-excluded cases; unresolved_uncertainty_not_certified and unresolved_nominal_witness_conservative_uncertainty are conservative non-certifications, not model-infeasibility proofs.")
     write_json(os.path.join(S5, "stage5_joint_summary.json"), combined)
 
     # Stage 4 aggregate baseline endpoint check (exact endpoint 1,618,744,682)
