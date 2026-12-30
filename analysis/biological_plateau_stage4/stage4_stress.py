@@ -304,16 +304,25 @@ def main():
     P_lo = float(bsum["whole_genome_envelope"][0]); P_hi = float(bsum["whole_genome_envelope"][1])
     fgrid = [0.0001, 0.001, 0.005, 0.01, 0.02, 0.05, 0.1, 0.12, 0.15, 0.2, 0.3, 0.5, 0.75, 1.0]
     frows = []
-    breakpoints = {}
-    breakpoint_values = {}
-    breakpoint_strict = {}
+    env_breakpoints = {}
+    unc_breakpoints = {}
+    bp_upper = {"nonfocal_envelope": {}, "unconstrained_nonfocal": {}}
+    bp_strict = {"nonfocal_envelope": {}, "unconstrained_nonfocal": {}}
     for label, (E_lo, E_hi) in [("representative", (rep_lo, rep_hi)),
                                  ("all_recovered", (all_lo, all_hi))]:
-        fb = max(0.0, (E_hi - P_lo) / (STAGE3_AGGREGATE_BENCHMARK - P_lo))
-        bp_hi = min(max((E_hi - (1.0 - fb) * P_lo) / fb, 0.0), 1.0)
-        breakpoints[label] = float(fb)
-        breakpoint_values[label] = float(bp_hi)
-        breakpoint_strict[label] = bool(bp_hi < STAGE3_AGGREGATE_BENCHMARK)
+        # Breakpoint assuming nonfocal P lies within the whole-genome envelope [P_lo,P_hi].
+        fb_env = max(0.0, (E_hi - P_lo) / (STAGE3_AGGREGATE_BENCHMARK - P_lo))
+        hi_bp_env = min(max((E_hi - (1.0 - fb_env) * P_lo) / fb_env, 0.0), 1.0)
+        # Breakpoint under unconstrained nonfocal P in [0,1]: p_f_hi=min(1,E_hi/f),
+        # so strict p_f_hi < benchmark requires f > E_hi/benchmark.
+        fb_unc = max(0.0, E_hi / STAGE3_AGGREGATE_BENCHMARK)
+        hi_bp_unc = min(1.0, E_hi / fb_unc) if fb_unc > 0 else 1.0
+        env_breakpoints[label] = float(fb_env)
+        unc_breakpoints[label] = float(fb_unc)
+        bp_upper["nonfocal_envelope"][label] = float(hi_bp_env)
+        bp_upper["unconstrained_nonfocal"][label] = float(hi_bp_unc)
+        bp_strict["nonfocal_envelope"][label] = bool(hi_bp_env < STAGE3_AGGREGATE_BENCHMARK)
+        bp_strict["unconstrained_nonfocal"][label] = bool(hi_bp_unc < STAGE3_AGGREGATE_BENCHMARK)
         for f in fgrid:
             lo = (E_lo - (1.0 - f) * P_hi) / f
             hi = (E_hi - (1.0 - f) * P_lo) / f
@@ -326,21 +335,26 @@ def main():
                               width=(hi_c - lo_c) if (hi_c is not None and lo_c is not None) else None,
                               unconstrained_p_f_lo=lo_u, unconstrained_p_f_hi=hi_u,
                               unconstrained_width=hi_u - lo_u,
-                              strictly_below_stage3_aggregate_benchmark=bool(hi_c is not None and hi_c < STAGE3_AGGREGATE_BENCHMARK),
-                              conditional_fraction_breakpoint_strict_above=float(fb),
+                              strictly_below_benchmark_with_nonfocal_envelope=bool(hi_c is not None and hi_c < STAGE3_AGGREGATE_BENCHMARK),
+                              strictly_below_benchmark_with_unconstrained_nonfocal=bool(hi_u < STAGE3_AGGREGATE_BENCHMARK),
+                              breakpoint_nonfocal_envelope_strict_above=float(fb_env),
+                              breakpoint_unconstrained_nonfocal_strict_above=float(fb_unc),
                               focal_benchmark_scope="conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"))
     fdf = pd.DataFrame(frows)
     fdf.to_csv(os.path.join(S4, "stage4_focal_bounds.tsv"), sep="\t", index=False, float_format="%.12g")
     fsummary = dict(
         nonfocal_constraint=[P_lo, P_hi],
+        nonfocal_envelope=[P_lo, P_hi],
         stage3_aggregate_requirement_benchmark=STAGE3_AGGREGATE_BENCHMARK,
         comparison_scope="conditional benchmark only; not a direct focal-site composition requirement",
         stage3_definition="Stage 3 model_requirements.py: gc_req_joint = min_f [f * max_x p_copy(x) + (1-f) * p_bg], minimum 0.9853552148 at p_bg=0 (aggregate mixture GC)",
         focal_benchmark_connection="Stage 4 E = f*p_f + (1-f)*P matches Stage 3 aggregate p_agg = f*p_copy + (1-f)*p_bg algebraically only under the declared mapping p_f=p_copy and P=p_bg (or an explicitly equivalent mixture-component mapping); comparisons with 0.985355 are therefore conditional benchmarks, not unconditional focal-site exclusions.",
-        strict_inequality_note="At f equal to conditional_fraction_breakpoint_strict_above the conditional upper bound equals 0.9853552148; strict exclusion under the conditional benchmark requires f strictly greater than the breakpoint.",
-        conditional_fraction_breakpoint_strict_above=breakpoints,
-        breakpoint_upper_value=breakpoint_values,
-        strict_exclusion_at_breakpoint=breakpoint_strict,
+        strict_inequality_note="Strict exclusion under the conditional benchmark requires p_f_hi < 0.9853552148 and f strictly greater than the relevant breakpoint; equality at a breakpoint does not exclude. Breakpoint values depend on the nonfocal assumption and are reported separately for the whole-genome envelope and unconstrained [0,1] models.",
+        nonfocal_envelope_breakpoints_strict_above=env_breakpoints,
+        unconstrained_nonfocal_breakpoints_strict_above=unc_breakpoints,
+        breakpoint_upper_values=bp_upper,
+        strict_exclusion_at_breakpoint=bp_strict,
+        breakpoint_assumption_note="The 0.119718/0.762987 breakpoints assume nonfocal P is constrained to the whole-genome envelope [0.386310,0.457133]. Under the unconstrained P in [0,1] model the strict breakpoints are E_hi/benchmark = 0.464834041998 (representative) and 0.855908084017 (all-recovered). At f=0.12 the constrained upper bound is 0.983949 (below benchmark), whereas the unconstrained focal interval is [0,1] and can equal 1, so it does not exclude under the unconstrained model.",
         unconstrained_nonfocal_model="p_f in [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for f>0; at f=1 the interval collapses to the aggregate envelope [E_lo,E_hi], which is generally not a point",
         unconstrained_interval_at_f1={"representative": [rep_lo, rep_hi], "all_recovered": [all_lo, all_hi]},
         grid_rows=frows,
@@ -474,7 +488,7 @@ def main():
         n_directions_assessed=int(len(er)),
         reconciliation_status_counts={str(k): int(v) for k, v in em_status.items()},
         all_status_recovered=bool(set(er["reconciliation_status"]) == {"recovered_source_mask_x20_and_target_cols_rule"}),
-        all_source_mask_x_run_20=bool((er["source_mask_x_run"] == 20).all()),
+        source_mask_x_run_parameter_all_20=bool((er["source_mask_x_run"] == 20).all()),
         masked_columns_total=int(er["source_masked_columns"].sum()),
         masked_runs_total=int(er["source_masked_runs"].sum()),
         directions_with_masked_columns=int((er["source_masked_columns"] > 0).sum()),
@@ -492,7 +506,7 @@ def main():
         stage3_summary_masked_runs=int(exact_mask_sum["total_masked_runs"]),
         stage3_summary_directions_with_masked_columns=int(exact_mask_sum["directions_with_masked_columns"]))
     exact_ok = (exact_metrics["n_directions_assessed"] == 185 and exact_metrics["all_status_recovered"] and
-                exact_metrics["all_source_mask_x_run_20"] and exact_metrics["max_abs_source_pi_reconstruction_error"] == 0.0 and
+                exact_metrics["source_mask_x_run_parameter_all_20"] and exact_metrics["max_abs_source_pi_reconstruction_error"] == 0.0 and
                 exact_metrics["target_cols_identity"] and exact_metrics["all_cigar_eq_match"] and
                 exact_metrics["all_masked_columns_match"] and exact_metrics["all_masked_runs_match"] and
                 exact_metrics["all_source_mismatches_match"] and exact_metrics["all_target_cols_match"] and
@@ -519,7 +533,7 @@ def main():
              stage3_evidence="analysis/biological_plateau_stage3/stage3_exact_mask_reconciliation.tsv; stage3_exact_mask_summary.json",
              n_records=len(er), key_metrics=json.dumps(json_safe(exact_metrics), sort_keys=True),
              all_identities_hold=bool(exact_ok),
-             scope_note="185 exact directions; source target_cols = matches + unmasked mismatches + target deletions; source pi reconstruction error zero."),
+             scope_note="185 exact directions; source mask_x_run=20 is a run-length threshold in the C implementation (not a fixed run length); source target_cols = matches + unmatched mismatches + target deletions; source pi reconstruction error zero."),
     ]
     pd.DataFrame(audit_rows).to_csv(os.path.join(S4, "stage4_carried_findings_audit.tsv"), sep="\t", index=False)
     write_json(os.path.join(S4, "stage4_carried_findings_audit.json"), dict(
@@ -541,7 +555,7 @@ def main():
              evidence="analysis/biological_plateau_stage4/stage4_benchmark_sensitivity.tsv; stage4_benchmark_sensitivity.json",
              remaining="No single legacy benchmark is uniquely privileged; original estimand retained and independently recomputed, all alternatives reported."),
         dict(id="T3_sparse_site_set_influence", disposition="scoped_sensitivity_resolved",
-             finding=(f"Coordinate-only sparse subsets broaden GC union from 0.385711–0.458027 to 0.304000–0.843373; extremes occur at support sizes down to 83 bases. {site_sets_text}. Even under the all-recovered envelope Stage 3 aggregate requirement 0.985355 exceeds the upper bound by ≥0.141982 (representative gap 0.527328); suppression at fixed p_bg=0 remains ≥14.49x (median30.45) vs representative median129.61x. Conclusions are invariant to including/excluding sparse subsets."),
+             finding=(f"Coordinate-only sparse subsets broaden GC union from 0.385711–0.458027 to 0.304000–0.843373; extremes occur at support sizes down to 83 bases. {site_sets_text}. Even under the all-recovered envelope Stage 3 aggregate requirement 0.985355 exceeds the upper bound by ≥0.141982 (representative gap 0.527328); suppression at fixed p_bg=0 remains ≥14.49x (median30.45) vs representative median129.61x. The required-GC conclusion is invariant to including/excluding sparse subsets, while suppression counts and medians differ by envelope."),
              evidence="analysis/biological_plateau_stage4/stage4_site_set_thresholds.tsv; stage4_site_set_summary.json; stage3_scaled_neutral_summary.json",
              remaining="Sparse-subset weighting policy affects quantitative suppression factor; both envelopes reported."),
         dict(id="T4_census_endpoint_discretization", disposition="resolved_endpoint_included",
@@ -553,7 +567,7 @@ def main():
              evidence="analysis/biological_plateau_stage4/stage4_residual_bounds.tsv; stage4_residual_bounds.json; stage3_residual_overlap.tsv",
              remaining="Per-site identities for 7.61B unmatched residual bases require complete coordinate/mask crosswalk."),
         dict(id="T6_focal_site_composition", disposition="explicitly_nonidentifiable_with_conditional_benchmark",
-             finding=("With nonfocal composition unconstrained in [0,1], focal-site GC is only partially identified by [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for 0<f<1 (equal to the aggregate envelope only at f=1), so aggregate matched-core GC alone does not point-identify focal composition. Stage 3 0.985355 is an AGGREGATE mixture requirement (min_f[f max_x p_copy(x)+(1-f)p_bg]), not a focal-site requirement. Comparing focal bounds to it is a conditional benchmark only under the declared mapping p_f=p_copy and P=p_bg; under strict inequality p_f_hi < benchmark, exclusion holds only for f strictly above the breakpoint 0.119718 (representative) or 0.762987 (all-recovered), with equality at the breakpoint not excluding."),
+             finding=(f"With nonfocal composition unconstrained in [0,1], focal-site GC is only partially identified by [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for 0<f<1 (equal to the aggregate envelope only at f=1), so aggregate matched-core GC alone does not point-identify focal composition. Stage 3 0.985355 is an AGGREGATE mixture requirement (min_f[f max_x p_copy(x)+(1-f)p_bg]), not a focal-site requirement. Comparing focal bounds to it is a conditional benchmark only under the declared mapping p_f=p_copy and P=p_bg. Breakpoint assumptions must be distinguished: with nonfocal P constrained to the whole-genome envelope [0.386310,0.457133], strict p_f_hi < benchmark requires f > 0.119718254 (representative) or 0.762986637 (all-recovered); with nonfocal P unconstrained in [0,1], strict p_f_hi < benchmark requires f > 0.464834042 (representative) or 0.855908084 (all-recovered), with equality at either breakpoint not excluding. At f=0.12 the constrained upper bound is 0.983949, but the unconstrained interval is [0,1] and can equal 1, so no unconstrained exclusion holds there."),
              evidence="analysis/biological_plateau_stage4/stage4_focal_bounds.tsv; stage4_focal_bounds.json",
              remaining="Independent per-site focal copying/dispatching annotation, or independently measured focal fraction plus nonfocal composition, is required; without mapping to Stage 3 mixture components the 0.985355 comparison is only a conditional benchmark."),
         dict(id="T7_c_assay_and_provenance", disposition="verified_connected_to_stage4",
@@ -565,7 +579,7 @@ def main():
              evidence="analysis/biological_plateau_stage4/stage4_carried_findings_audit.tsv; analysis/biological_plateau_stage3/stage3_matched_species.tsv; stage3_matched_summary.json",
              remaining="All identities verified; no unresolved all-187 accounting item."),
         dict(id="T9_exact_source_mask_reconciliation", disposition="verified_connected_to_stage4",
-             finding=(f"Exact-source masking reconciliation explicitly re-audited for {exact_metrics['n_directions_assessed']} directions: all {exact_metrics['all_status_recovered']} recovered source mask_x_run=20 and target_cols rule; {exact_metrics['masked_columns_total']:,} masked columns in {exact_metrics['masked_runs_total']:,} runs across {exact_metrics['directions_with_masked_columns']} directions; forward Aegotheles {exact_metrics['aegotheles_forward_masked_columns']}/{exact_metrics['aegotheles_forward_masked_runs']}; source_pi max error {exact_metrics['max_abs_source_pi_reconstruction_error']}; target_cols identity {exact_metrics['target_cols_identity']}."),
+             finding=(f"Exact-source masking reconciliation explicitly re-audited for {exact_metrics['n_directions_assessed']} directions: all {exact_metrics['all_status_recovered']} recovered source mask_x_run=20 parameter (a run-length threshold, not a fixed run length) and target_cols rule; {exact_metrics['masked_columns_total']:,} masked columns in {exact_metrics['masked_runs_total']:,} runs across {exact_metrics['directions_with_masked_columns']} directions; forward Aegotheles {exact_metrics['aegotheles_forward_masked_columns']}/{exact_metrics['aegotheles_forward_masked_runs']}; source_pi max error {exact_metrics['max_abs_source_pi_reconstruction_error']}; target_cols identity {exact_metrics['target_cols_identity']}."),
              evidence="analysis/biological_plateau_stage4/stage4_carried_findings_audit.tsv; analysis/biological_plateau_stage3/stage3_exact_mask_reconciliation.tsv; stage3_exact_mask_summary.json",
              remaining="No unresolved exact-source masking item for the 185 recovered directions."),
     ]
@@ -579,8 +593,9 @@ def main():
         "site_set_counts": [n_rep_site_sets, n_all_site_sets, n_all_site_sets - n_rep_site_sets],
         "residual_direction_counts": [by_scope["all187"]["direction_count"], by_scope["frozen_pair_directions"]["direction_count"]],
         "residual_upper_below_benchmark": bool(by_scope["all187"]["upper_below_required"]),
-        "focal_breakpoints_strict_above": breakpoints,
-        "focal_strict_exclusion_at_breakpoint": breakpoint_strict,
+        "focal_nonfocal_envelope_breakpoints_strict_above": env_breakpoints,
+        "focal_unconstrained_nonfocal_breakpoints_strict_above": unc_breakpoints,
+        "focal_strict_exclusion_at_breakpoint": bp_strict,
         "endpoint_shift": exact_thr - trunc_thr,
         "carried_findings_identity_status": {"T7": c_ok, "T8": legacy_ok, "T9": exact_ok}},
         indent=2, default=lambda x: None))

@@ -18,6 +18,7 @@ def main():
     sr = ss["stage3_scaled_neutral_summary"]["representative"]
     rs = jload("stage4_residual_bounds.json")
     fs = jload("stage4_focal_bounds.json")
+    P_lo, P_hi = fs["nonfocal_envelope"]
     es = jload("stage4_census_endpoint.json")
     disp = pd.read_csv(os.path.join(S4, "stage4_dispositions.tsv"), sep="\t")
     res = pd.read_csv(os.path.join(S4, "stage4_residual_bounds.tsv"), sep="\t")
@@ -60,7 +61,8 @@ def main():
     disp_rows = "\n".join(
         f"| `{r.id}` | {r.disposition} | {r.finding} | {r.remaining} |"
         for r in disp.itertuples(index=False))
-    fbp = fs["conditional_fraction_breakpoint_strict_above"]
+    fbp = fs["nonfocal_envelope_breakpoints_strict_above"]
+    fbu = fs["unconstrained_nonfocal_breakpoints_strict_above"]
     f012 = foc[(foc.envelope == "representative") & (foc.f == 0.12)].iloc[0]
     f1 = foc[(foc.envelope == "all_recovered") & (foc.f == 1.0)].iloc[0]
     report = f"""# Lewontin's plateau dialectic, Stage 4: stress tests, carried-finding audits and dispositions
@@ -209,15 +211,24 @@ unconstrained in `[0,1]`, focal GC is only partially identified by
 at `f=1` (generally not a point).
 
 **Important scope:** `{fs['stage3_definition']}`. Thus {fs['comparison_scope']}.
-{fs['focal_benchmark_connection']} Under the strict condition `p_f_hi <
-{fs['stage3_aggregate_requirement_benchmark']:.12f}`, exclusion holds only when `f` is
-strictly greater than the conditional breakpoint: {fbp['representative']:.12f}
-(representative) or {fbp['all_recovered']:.12f} (all-recovered). At equality
-the conditional upper bound equals the benchmark and does not exclude
+{fs['focal_benchmark_connection']} Breakpoint assumptions are distinguished
+explicitly. With nonfocal `P` constrained to the whole-genome envelope
+`[{P_lo:.6f},{P_hi:.6f}]`, strict `p_f_hi < {fs['stage3_aggregate_requirement_benchmark']:.12f}`
+holds only for `f` strictly greater than {fbp['representative']:.12f}
+(representative) or {fbp['all_recovered']:.12f} (all-recovered). With
+nonfocal `P` unconstrained in `[0,1]`, the strict breakpoints are
+{fbu['representative']:.12f} (representative) and {fbu['all_recovered']:.12f}
+(all-recovered). At equality at either breakpoint the upper bound equals the
+benchmark and does not exclude
 ({fs['strict_exclusion_at_breakpoint']}). For example at `f=0.12` the
-representative conditional upper bound is {f012.p_f_hi:.10f}; at `f=1` the
-all-recovered interval is {f1.p_f_lo:.6f}--{f1.p_f_hi:.6f} and the conditional
-benchmark check is {bool(f1.strictly_below_stage3_aggregate_benchmark)}.
+representative constrained upper bound is {f012.p_f_hi:.10f} (below
+benchmark), whereas the unconstrained focal interval is
+{f012.unconstrained_p_f_lo:.6f}--{f012.unconstrained_p_f_hi:.6f} and can equal
+1, so no unconstrained exclusion holds there
+(unconstrained strict flag {bool(f012.strictly_below_benchmark_with_unconstrained_nonfocal)}).
+At `f=1` the all-recovered interval is {f1.p_f_lo:.6f}--{f1.p_f_hi:.6f} and
+the constrained conditional benchmark check is
+{bool(f1.strictly_below_benchmark_with_nonfocal_envelope)}.
 
 **Disposition:** explicitly non-identifiable/partially identified from
 aggregate matched-core GC alone, with the 0.985355 comparison explicitly
@@ -270,7 +281,7 @@ re-audit these Stage 3 findings from tracked outputs; all identities hold.
 
 ### T9: exact-pair source masking reconciliation
 
-- {em['n_directions_assessed']} exact directions, all statuses recovered `mask_x_run=20` and `target_cols` rule; all source mask runs equal 20.
+- {em['n_directions_assessed']} exact directions, all statuses recovered the source `mask_x_run=20` parameter (a run-length threshold, not a fixed run length) and `target_cols` rule.
 - {em['masked_columns_total']:,} masked columns in {em['masked_runs_total']:,} runs across {em['directions_with_masked_columns']} directions; forward *Aegotheles* {em['aegotheles_forward_masked_columns']}/{em['aegotheles_forward_masked_runs']}.
 - Maximum source pi reconstruction error {em['max_abs_source_pi_reconstruction_error']}; `target_cols = matches + source_mismatches + target_deletions` holds for every row; all cigar/mask/source-mismatch/target-cols/source-pi match flags true.
 
@@ -341,9 +352,9 @@ required discoveries note at
 | Area | Files | Key measurements |
 |---|---|---|
 | Benchmark sensitivity (T2) | `stage4_benchmark_sensitivity.tsv`, `.json` | Independently recomputed four definitions; median benchmark/exact {min(v['median_benchmark_over_exact'] for v in defs.values()):.6f}--{max(v['median_benchmark_over_exact'] for v in defs.values()):.6f}; matched below benchmark 85/87/89/85; four classification-sensitive species; Tursiops {bs['tursiops']['original_over_exact']:.2f}x original vs {bs['tursiops']['frozen_over_exact']:.2f}x frozen |
-| Sparse site sets (T3) | `stage4_site_set_observations.tsv`, `stage4_site_set_thresholds.tsv`, `stage4_site_set_extremes.tsv`, `stage4_site_set_summary.json` | {ss['n_representative_site_sets']} representative / {ss['n_all_recovered_site_sets']} all-recovered site sets ({ss['n_coordinate_only_site_set_groups']} coordinate-only groups); union limits {ss['representative_envelope'][0]:.6f}--{ss['representative_envelope'][1]:.6f} and {ss['all_recovered_envelope'][0]:.6f}--{ss['all_recovered_envelope'][1]:.6f}; max at {ss['max_contributor']['support']} bases; gap >= {ss['gap_all_recovered']:.6f}; suppression unchanged |
+| Sparse site sets (T3) | `stage4_site_set_observations.tsv`, `stage4_site_set_thresholds.tsv`, `stage4_site_set_extremes.tsv`, `stage4_site_set_summary.json` | {ss['n_representative_site_sets']} representative / {ss['n_all_recovered_site_sets']} all-recovered site sets ({ss['n_coordinate_only_site_set_groups']} coordinate-only groups); union limits {ss['representative_envelope'][0]:.6f}--{ss['representative_envelope'][1]:.6f} and {ss['all_recovered_envelope'][0]:.6f}--{ss['all_recovered_envelope'][1]:.6f}; max at {ss['max_contributor']['support']} bases; gap >= {ss['gap_all_recovered']:.6f}; required-GC conclusion invariant, suppression medians {sa['suppression_median']:.2f}x vs {sr['suppression_median']:.2f}x differ by envelope |
 | Residual exact-core (T5) | `stage4_residual_bounds.tsv`, `.json` | All-187 directions {int(ar.direction_count)}; frozen {int(fr.direction_count)} available directions; residual {int(ar.residual_callable):,} / frozen {int(fr.residual_callable):,}; unmatched combined upper {float(ar.unmatched_combined_bound_hi):.6f} is {float(ar.gap_required_minus_unmatched_upper):.6f} below benchmark; identities recomputed from direction rows |
-| Focal bounds (T6) | `stage4_focal_bounds.tsv`, `.json` | Partial interval `[max(0,(E_lo-(1-f))/f), min(1,E_hi/f)]`; Stage 3 benchmark explicitly **conditional** and aggregate mixture requirement; strict breakpoints {fbp['representative']:.6f} / {fbp['all_recovered']:.6f}; equality does not exclude |
+| Focal bounds (T6) | `stage4_focal_bounds.tsv`, `.json` | Partial interval `[max(0,(E_lo-(1-f))/f), min(1,E_hi/f)]`; Stage 3 benchmark explicitly **conditional** and aggregate mixture requirement; strict breakpoints {fbp['representative']:.6f}/{fbp['all_recovered']:.6f} with nonfocal envelope vs {fbu['representative']:.6f}/{fbu['all_recovered']:.6f} unconstrained; equality does not exclude; f=0.12 excludes only under constrained envelope |
 | Census endpoint (T4) | `stage4_census_endpoint.tsv`, `.json` | Exact endpoint 1,618,744,682 included; threshold shift {es['endpoint_minus_truncated']:.3e}; grid membership computed [False, True, True]; refined matches exact |
 | Carried findings (T7--T9) | `stage4_carried_findings_audit.tsv`, `.json` | C-assay/provenance 187 dirs, 185/187 masks/exact PAFs, 185 relative files exist; all-187 accounting raw {lm['raw_matched']:,} = repeat {lm['repeat_excluded']:,} + callable {lm['callable']:,}, core {lm['core_callable']:,}/{lm['core_mismatches']:,}; exact mask {em['n_directions_assessed']} dirs, {em['masked_columns_total']:,} cols / {em['masked_runs_total']:,} runs, zero pi error |
 | Dispositions | `stage4_dispositions.tsv`, `.json` | Nine IDs T1--T9 with status, finding, evidence and remaining limitation; all populated |

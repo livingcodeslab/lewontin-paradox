@@ -81,21 +81,30 @@ residual_all187_values	[19531263137, 18507470274]	[19531263137, 18507470274]	0	T
 focal_stage3_benchmark_value	0.9853552148008142	0.9853552148008142	0.0	True
 focal_benchmark_explicitly_conditional	True	True	0	True
 focal_mapping_explicit	True	True	0	True
-focal_representative_breakpoint	0.11971825419517437	0.11971825419517437	0.0	True
-focal_representative_breakpoint_upper_equals_benchmark	0.9853552148008143	0.9853552148008142	1.1102230246251565e-16	True
-focal_representative_strict_at_breakpoint_false	False	False	0	True
-focal_representative_strict_above_breakpoint	1.0	True	0	True
-focal_all_recovered_breakpoint	0.7629866372071425	0.7629866372071425	0.0	True
-focal_all_recovered_breakpoint_upper_equals_benchmark	0.9853552148008142	0.9853552148008142	0.0	True
-focal_all_recovered_strict_at_breakpoint_false	False	False	0	True
-focal_all_recovered_strict_above_breakpoint	1.0	True	0	True
+focal_breakpoint_assumption_note	True	True	0	True
+focal_representative_nonfocal_envelope_breakpoint	0.11971825419517437	0.11971825419517437	0.0	True
+focal_representative_unconstrained_breakpoint	0.4648340419982605	0.4648340419982605	0.0	True
+focal_representative_nonfocal_envelope_breakpoint_upper	0.9853552148008143	0.9853552148008142	1.1102230246251565e-16	True
+focal_representative_unconstrained_breakpoint_upper	0.9853552148008142	0.9853552148008142	0.0	True
+focal_representative_strict_default_envelope_at_breakpoint_false	False	False	0	True
+focal_representative_strict_unconstrained_at_breakpoint_false	False	False	0	True
+focal_representative_strict_env_above_breakpoint	1.0	True	0	True
+focal_representative_strict_unc_above_breakpoint	1.0	True	0	True
+focal_all_recovered_nonfocal_envelope_breakpoint	0.7629866372071425	0.7629866372071425	0.0	True
+focal_all_recovered_unconstrained_breakpoint	0.855908084016573	0.855908084016573	0.0	True
+focal_all_recovered_nonfocal_envelope_breakpoint_upper	0.9853552148008142	0.9853552148008142	0.0	True
+focal_all_recovered_unconstrained_breakpoint_upper	0.9853552148008142	0.9853552148008142	0.0	True
+focal_all_recovered_strict_default_envelope_at_breakpoint_false	False	False	0	True
+focal_all_recovered_strict_unconstrained_at_breakpoint_false	False	False	0	True
+focal_all_recovered_strict_env_above_breakpoint	1.0	True	0	True
+focal_all_recovered_strict_unc_above_breakpoint	1.0	True	0	True
 focal_unconstrained_model_declared	True	True	0	True
 focal_grid_formula_error	4.883871085326064e-13	<1e-12	4.883871085326064e-13	True
 focal_unconstrained_grid_formula_error	3.8008485248042234e-13	<1e-12	3.8008485248042234e-13	True
-focal_strict_flag_matches_strict_inequality	0	0	0	True
+focal_strict_flags_match_inequalities	[0, 0]	[0, 0]	[0, 0]	True
 focal_unconstrained_f1_equals_envelope	[0.304, 0.843373493976]	[0.304, 0.8433734939759037]	0	True
 focal_unconstrained_small_f_broad	[0.0, 1.0]	[0.0, 1.0]	0	True
-focal_at_012_rep_strict_below	True	True	0	True
+focal_at_012_rep_interpretations_distinguished	[0.983948727499, 0.0, 1.0, True, False]	[0.9839487275, 0.0, 1.0, True, False]	0	True
 census_rows_n	3	3	0	True
 census_exact_endpoint_nc	1618744682	1618744682	0	True
 census_exact_threshold	0.9886275832707766	0.988627583271	0.0	True
@@ -124,3 +133,5 @@ disposition_T6_conditional_strict	True	True	0	True
 discovery_note_present_with_required_headings	True	True	0	True
 discovery_note_covers_all_findings_and_tensions	True	True	0	True
 discovery_note_conditional_focal_scope	True	True	0	True
+discovery_note_distinguishes_focal_breakpoint_models	True	True	0	True
+discovery_note_mask_threshold_language	True	True	0	True

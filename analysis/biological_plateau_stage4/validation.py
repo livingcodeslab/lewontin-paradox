@@ -186,8 +186,9 @@ def main():
             str(int(row.recovered_both_callable) + int(row.residual_callable)), 0,
             int(row.exact_core_callable) == int(row.recovered_both_callable) + int(row.residual_callable))
         add("residual_" + label + "_upper_below_benchmark", bool(row.upper_below_required), True, 0, bool(row.upper_below_required))
+        gap_err = abs(float(row.gap_required_minus_unmatched_upper) - (BENCH - float(row.unmatched_combined_bound_hi)))
         add("residual_" + label + "_gap", float(row.gap_required_minus_unmatched_upper), str(BENCH - float(row.unmatched_combined_bound_hi)),
-            abs(float(row.gap_required_minus_unmatched_upper) - (BENCH - float(row.unmatched_combined_bound_hi))), True)
+            gap_err, gap_err < 1e-12)
     add("residual_direction_counts", [int(res[res.scope == "all187"].iloc[0].direction_count),
         int(res[res.scope == "frozen_pair_directions"].iloc[0].direction_count)], [187, 177], 0,
         int(res[res.scope == "all187"].iloc[0].direction_count) == 187 and int(res[res.scope == "frozen_pair_directions"].iloc[0].direction_count) == 177)
@@ -214,22 +215,35 @@ def main():
     rep_lo, rep_hi = b3["representative_site_set_envelope"]
     all_lo, all_hi = b3["matched_empirical_envelope_union"]
     P_lo, P_hi = b3["whole_genome_envelope"]
+    add("focal_breakpoint_assumption_note", "0.119718" in fs["breakpoint_assumption_note"] and "0.464834" in fs["breakpoint_assumption_note"] and "0.855908" in fs["breakpoint_assumption_note"] and "run" not in fs["breakpoint_assumption_note"], True, 0,
+        "0.119718" in fs["breakpoint_assumption_note"] and "0.464834" in fs["breakpoint_assumption_note"] and "0.855908" in fs["breakpoint_assumption_note"])
     for label, (E_lo, E_hi) in [("representative", (rep_lo, rep_hi)), ("all_recovered", (all_lo, all_hi))]:
-        fb_exp = (E_hi - P_lo) / (BENCH - P_lo)
-        fb = float(fs["conditional_fraction_breakpoint_strict_above"][label])
-        add("focal_" + label + "_breakpoint", fb, str(fb_exp), abs(fb - fb_exp), abs(fb - fb_exp) < 1e-12)
-        add("focal_" + label + "_breakpoint_upper_equals_benchmark", float(fs["breakpoint_upper_value"][label]), str(BENCH),
-            abs(fs["breakpoint_upper_value"][label] - BENCH), abs(fs["breakpoint_upper_value"][label] - BENCH) < 1e-12)
-        add("focal_" + label + "_strict_at_breakpoint_false", bool(fs["strict_exclusion_at_breakpoint"][label]), False, 0,
-            bool(fs["strict_exclusion_at_breakpoint"][label]) is False)
-        # strict inequality: just above breakpoint the upper bound is strictly below benchmark; at breakpoint equal
+        fb_env_exp = (E_hi - P_lo) / (BENCH - P_lo)
+        fb_unc_exp = E_hi / BENCH
+        fb_env = float(fs["nonfocal_envelope_breakpoints_strict_above"][label])
+        fb_unc = float(fs["unconstrained_nonfocal_breakpoints_strict_above"][label])
+        add("focal_" + label + "_nonfocal_envelope_breakpoint", fb_env, str(fb_env_exp), abs(fb_env - fb_env_exp), abs(fb_env - fb_env_exp) < 1e-12)
+        add("focal_" + label + "_unconstrained_breakpoint", fb_unc, str(fb_unc_exp), abs(fb_unc - fb_unc_exp), abs(fb_unc - fb_unc_exp) < 1e-12)
+        add("focal_" + label + "_nonfocal_envelope_breakpoint_upper", float(fs["breakpoint_upper_values"]["nonfocal_envelope"][label]),
+            str(BENCH), abs(fs["breakpoint_upper_values"]["nonfocal_envelope"][label] - BENCH),
+            abs(fs["breakpoint_upper_values"]["nonfocal_envelope"][label] - BENCH) < 1e-12)
+        add("focal_" + label + "_unconstrained_breakpoint_upper", float(fs["breakpoint_upper_values"]["unconstrained_nonfocal"][label]),
+            str(BENCH), abs(fs["breakpoint_upper_values"]["unconstrained_nonfocal"][label] - BENCH),
+            abs(fs["breakpoint_upper_values"]["unconstrained_nonfocal"][label] - BENCH) < 1e-12)
+        add("focal_" + label + "_strict_default_envelope_at_breakpoint_false", bool(fs["strict_exclusion_at_breakpoint"]["nonfocal_envelope"][label]), False, 0,
+            bool(fs["strict_exclusion_at_breakpoint"]["nonfocal_envelope"][label]) is False)
+        add("focal_" + label + "_strict_unconstrained_at_breakpoint_false", bool(fs["strict_exclusion_at_breakpoint"]["unconstrained_nonfocal"][label]), False, 0,
+            bool(fs["strict_exclusion_at_breakpoint"]["unconstrained_nonfocal"][label]) is False)
         delta_f = 1e-7
-        hi_above = min(max((E_hi - (1 - (fb + delta_f)) * P_lo) / (fb + delta_f), 0.0), 1.0)
-        add("focal_" + label + "_strict_above_breakpoint", float(hi_above < BENCH), True, 0, hi_above < BENCH)
+        hi_env_above = min(max((E_hi - (1 - (fb_env + delta_f)) * P_lo) / (fb_env + delta_f), 0.0), 1.0)
+        hi_unc_above = min(1.0, E_hi / (fb_unc + delta_f))
+        add("focal_" + label + "_strict_env_above_breakpoint", float(hi_env_above < BENCH), True, 0, hi_env_above < BENCH)
+        add("focal_" + label + "_strict_unc_above_breakpoint", float(hi_unc_above < BENCH), True, 0, hi_unc_above < BENCH)
     add("focal_unconstrained_model_declared", "max(0,(E_lo-(1-f))/f)" in fs["unconstrained_nonfocal_model"] and "f=1" in fs["unconstrained_nonfocal_model"], True, 0,
         "max(0,(E_lo-(1-f))/f)" in fs["unconstrained_nonfocal_model"] and "f=1" in fs["unconstrained_nonfocal_model"])
     ferr = uerr = 0.0
     strict_mismatch = 0
+    strict_unc_mismatch = 0
     for r in foc.itertuples(index=False):
         E_lo, E_hi = (rep_lo, rep_hi) if r.envelope == "representative" else (all_lo, all_hi)
         lo = min(max((E_lo - (1 - r.f) * P_hi) / r.f, 0.0), 1.0)
@@ -238,19 +252,30 @@ def main():
         lo_u = max(0.0, (E_lo - (1 - r.f)) / r.f) if r.f > 0 else 0.0
         hi_u = min(1.0, E_hi / r.f) if r.f > 0 else 1.0
         uerr = max(uerr, abs(lo_u - r.unconstrained_p_f_lo), abs(hi_u - r.unconstrained_p_f_hi))
-        if bool(r.strictly_below_stage3_aggregate_benchmark) != (bool(r.p_f_hi < BENCH)):
+        if bool(r.strictly_below_benchmark_with_nonfocal_envelope) != (bool(r.p_f_hi < BENCH)):
             strict_mismatch += 1
+        if bool(r.strictly_below_benchmark_with_unconstrained_nonfocal) != (bool(hi_u < BENCH)):
+            strict_unc_mismatch += 1
+        if abs(r.breakpoint_nonfocal_envelope_strict_above - fs["nonfocal_envelope_breakpoints_strict_above"][r.envelope]) > 1e-12:
+            strict_mismatch += 1
+        if abs(r.breakpoint_unconstrained_nonfocal_strict_above - fs["unconstrained_nonfocal_breakpoints_strict_above"][r.envelope]) > 1e-12:
+            strict_unc_mismatch += 1
     add("focal_grid_formula_error", ferr, "<1e-12", ferr, ferr < 1e-12)
     add("focal_unconstrained_grid_formula_error", uerr, "<1e-12", uerr, uerr < 1e-12)
-    add("focal_strict_flag_matches_strict_inequality", strict_mismatch, "0", strict_mismatch, strict_mismatch == 0)
+    add("focal_strict_flags_match_inequalities", [strict_mismatch, strict_unc_mismatch], [0, 0], str([strict_mismatch, strict_unc_mismatch]), strict_mismatch == 0 and strict_unc_mismatch == 0)
     u1 = foc[(foc.envelope == "all_recovered") & (foc.f == 1.0)].iloc[0]
     u01 = foc[(foc.envelope == "representative") & (foc.f == 0.1)].iloc[0]
+    r012 = foc[(foc.envelope == "representative") & (foc.f == 0.12)].iloc[0]
     add("focal_unconstrained_f1_equals_envelope", [float(u1.unconstrained_p_f_lo), float(u1.unconstrained_p_f_hi)], [all_lo, all_hi], 0,
         abs(u1.unconstrained_p_f_lo - all_lo) < 1e-12 and abs(u1.unconstrained_p_f_hi - all_hi) < 1e-12)
     add("focal_unconstrained_small_f_broad", [float(u01.unconstrained_p_f_lo), float(u01.unconstrained_p_f_hi)], [0.0, 1.0], 0,
         u01.unconstrained_p_f_lo == 0.0 and u01.unconstrained_p_f_hi == 1.0)
-    add("focal_at_012_rep_strict_below", bool(foc[(foc.envelope == "representative") & (foc.f == 0.12)].iloc[0].strictly_below_stage3_aggregate_benchmark), True, 0,
-        bool(foc[(foc.envelope == "representative") & (foc.f == 0.12)].iloc[0].strictly_below_stage3_aggregate_benchmark))
+    add("focal_at_012_rep_interpretations_distinguished",
+        [float(r012.p_f_hi), float(r012.unconstrained_p_f_lo), float(r012.unconstrained_p_f_hi),
+         bool(r012.strictly_below_benchmark_with_nonfocal_envelope), bool(r012.strictly_below_benchmark_with_unconstrained_nonfocal)],
+        [0.9839487275, 0.0, 1.0, True, False], 0,
+        abs(r012.p_f_hi - 0.9839487275) < 1e-8 and r012.unconstrained_p_f_lo == 0.0 and r012.unconstrained_p_f_hi == 1.0 and
+        bool(r012.strictly_below_benchmark_with_nonfocal_envelope) and not bool(r012.strictly_below_benchmark_with_unconstrained_nonfocal))
 
     # 5 Census endpoint
     add("census_rows_n", len(ep), "3", len(ep) - 3, len(ep) == 3)
@@ -309,9 +334,9 @@ def main():
         [e_metrics["n_directions_assessed"], e_metrics["masked_columns_total"], e_metrics["masked_runs_total"],
          e_metrics["directions_with_masked_columns"], e_metrics["aegotheles_forward_masked_columns"],
          e_metrics["aegotheles_forward_masked_runs"]] == [185, 28909, 1028, 147, 776, 28])
-    add("audit_T9_status_and_error", [e_metrics["all_status_recovered"], e_metrics["all_source_mask_x_run_20"],
+    add("audit_T9_status_and_error", [e_metrics["all_status_recovered"], e_metrics["source_mask_x_run_parameter_all_20"],
         e_metrics["max_abs_source_pi_reconstruction_error"], e_metrics["target_cols_identity"]], [True, True, 0.0, True], 0,
-        e_metrics["all_status_recovered"] and e_metrics["all_source_mask_x_run_20"] and
+        e_metrics["all_status_recovered"] and e_metrics["source_mask_x_run_parameter_all_20"] and
         e_metrics["max_abs_source_pi_reconstruction_error"] == 0.0 and e_metrics["target_cols_identity"])
 
     # 7 Dispositions, discovery note and report coverage
@@ -338,6 +363,10 @@ def main():
         True, 0, all(x in dtxt for x in ["T7", "T8", "T9", "benchmark", "census", "focal", "residual", "coordinate"]))
     add("discovery_note_conditional_focal_scope", "conditional" in dtxt.lower() and "strict" in dtxt.lower() and "177" in dtxt and "28" in dtxt and "36" in dtxt,
         True, 0, "conditional" in dtxt.lower() and "strict" in dtxt.lower() and "177" in dtxt and "28" in dtxt and "36" in dtxt)
+    add("discovery_note_distinguishes_focal_breakpoint_models", all(x in dtxt for x in ["0.119718", "0.762987", "0.464834", "0.855908", "0.12"]), True, 0,
+        all(x in dtxt for x in ["0.119718", "0.762987", "0.464834", "0.855908", "0.12"]))
+    add("discovery_note_mask_threshold_language", "run-length threshold" in dtxt and "not a fixed run length" in dtxt, True, 0,
+        "run-length threshold" in dtxt and "not a fixed run length" in dtxt)
 
     vdf = pd.DataFrame(checks)
     vdf.to_csv(os.path.join(S4, "stage4_validation.tsv"), sep="\t", index=False)
@@ -346,9 +375,8 @@ def main():
                site_thresholds=int(len(thr)),
                residual_direction_counts=[187, 177],
                residual_upper_below_benchmark=bool(res[res.scope == "all187"].iloc[0].upper_below_required),
-               focal_breakpoint_strict_above={
-                   "representative": float(fs["conditional_fraction_breakpoint_strict_above"]["representative"]),
-                   "all_recovered": float(fs["conditional_fraction_breakpoint_strict_above"]["all_recovered"])},
+               focal_nonfocal_envelope_breakpoints_strict_above=fs["nonfocal_envelope_breakpoints_strict_above"],
+               focal_unconstrained_nonfocal_breakpoints_strict_above=fs["unconstrained_nonfocal_breakpoints_strict_above"],
                endpoint_shift=float(eps["endpoint_minus_truncated"]),
                carried_findings_identities_hold=bool(audit.all_identities_hold.all()))
     with open(os.path.join(S4, "stage4_validation.json"), "w") as f:

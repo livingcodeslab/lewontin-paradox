@@ -29,8 +29,8 @@ Reproduce with:
 bash analysis/biological_plateau_stage4/reproduce_all.sh
 ```
 
-which runs `stage4_stress.py`, `validation.py` (125 independent
-checks), `checks.py` (66 headline assertions),
+which runs `stage4_stress.py`, `validation.py` (136 independent
+checks), `checks.py` (69 headline assertions),
 `render_stage4_report.py` (regenerates this report and the Stage 4 README)
 and `make_evidence.py`. All checks pass. `clean_checkout_evidence.json` is a
 separate follow-up clean-archive check that names the tested package commit
@@ -158,15 +158,24 @@ unconstrained in `[0,1]`, focal GC is only partially identified by
 at `f=1` (generally not a point).
 
 **Important scope:** `Stage 3 model_requirements.py: gc_req_joint = min_f [f * max_x p_copy(x) + (1-f) * p_bg], minimum 0.9853552148 at p_bg=0 (aggregate mixture GC)`. Thus conditional benchmark only; not a direct focal-site composition requirement.
-Stage 4 E = f*p_f + (1-f)*P matches Stage 3 aggregate p_agg = f*p_copy + (1-f)*p_bg algebraically only under the declared mapping p_f=p_copy and P=p_bg (or an explicitly equivalent mixture-component mapping); comparisons with 0.985355 are therefore conditional benchmarks, not unconditional focal-site exclusions. Under the strict condition `p_f_hi <
-0.985355214801`, exclusion holds only when `f` is
-strictly greater than the conditional breakpoint: 0.119718254195
-(representative) or 0.762986637207 (all-recovered). At equality
-the conditional upper bound equals the benchmark and does not exclude
-({'representative': False, 'all_recovered': False}). For example at `f=0.12` the
-representative conditional upper bound is 0.9839487275; at `f=1` the
-all-recovered interval is 0.304000--0.843373 and the conditional
-benchmark check is True.
+Stage 4 E = f*p_f + (1-f)*P matches Stage 3 aggregate p_agg = f*p_copy + (1-f)*p_bg algebraically only under the declared mapping p_f=p_copy and P=p_bg (or an explicitly equivalent mixture-component mapping); comparisons with 0.985355 are therefore conditional benchmarks, not unconditional focal-site exclusions. Breakpoint assumptions are distinguished
+explicitly. With nonfocal `P` constrained to the whole-genome envelope
+`[0.386310,0.457133]`, strict `p_f_hi < 0.985355214801`
+holds only for `f` strictly greater than 0.119718254195
+(representative) or 0.762986637207 (all-recovered). With
+nonfocal `P` unconstrained in `[0,1]`, the strict breakpoints are
+0.464834041998 (representative) and 0.855908084017
+(all-recovered). At equality at either breakpoint the upper bound equals the
+benchmark and does not exclude
+({'nonfocal_envelope': {'representative': False, 'all_recovered': False}, 'unconstrained_nonfocal': {'representative': False, 'all_recovered': False}}). For example at `f=0.12` the
+representative constrained upper bound is 0.9839487275 (below
+benchmark), whereas the unconstrained focal interval is
+0.000000--1.000000 and can equal
+1, so no unconstrained exclusion holds there
+(unconstrained strict flag False).
+At `f=1` the all-recovered interval is 0.304000--0.843373 and
+the constrained conditional benchmark check is
+True.
 
 **Disposition:** explicitly non-identifiable/partially identified from
 aggregate matched-core GC alone, with the 0.985355 comparison explicitly
@@ -221,7 +230,7 @@ re-audit these Stage 3 findings from tracked outputs; all identities hold.
 
 ### T9: exact-pair source masking reconciliation
 
-- 185 exact directions, all statuses recovered `mask_x_run=20` and `target_cols` rule; all source mask runs equal 20.
+- 185 exact directions, all statuses recovered the source `mask_x_run=20` parameter (a run-length threshold, not a fixed run length) and `target_cols` rule.
 - 28,909 masked columns in 1,028 runs across 147 directions; forward *Aegotheles* 776/28.
 - Maximum source pi reconstruction error 0.0; `target_cols = matches + source_mismatches + target_deletions` holds for every row; all cigar/mask/source-mismatch/target-cols/source-pi match flags true.
 
@@ -233,18 +242,18 @@ Artifacts: `stage4_carried_findings_audit.tsv`, `.json`.
 |---|---|---|---|
 | `T1_coordinate_matching_dual_mask` | resolved_verified_in_stage3 | Coordinate-only matching recovers 314 unique shared columns in forward Aegotheles (112 both-mask core), and the both-mask intersection eliminates all 37 shared-core>exact-core directions. | Residual unmatched exact-core per-site coordinates remain; see T5. |
 | `T2_benchmark_estimand_spread` | resolved_as_estimand_sensitivity | Four legacy benchmark definitions recomputed from directional counts all give median benchmark/exact ratio 0.3992–0.4125 and matched-below-benchmark in 85–89/89 species; original and replacements are reported separately. Classification of matched-below-benchmark varies in four species; Tursiops magnitude varies (231.30 original vs 2.12 frozen) but exact-pair discrepancy remains. | No single legacy benchmark is uniquely privileged; original estimand retained and independently recomputed, all alternatives reported. |
-| `T3_sparse_site_set_influence` | scoped_sensitivity_resolved | Coordinate-only sparse subsets broaden GC union from 0.385711–0.458027 to 0.304000–0.843373; extremes occur at support sizes down to 83 bases. 28 named representative site sets (all-recovered envelope expands to 36 sets with 8 coordinate-only groups). Even under the all-recovered envelope Stage 3 aggregate requirement 0.985355 exceeds the upper bound by ≥0.141982 (representative gap 0.527328); suppression at fixed p_bg=0 remains ≥14.49x (median30.45) vs representative median129.61x. Conclusions are invariant to including/excluding sparse subsets. | Sparse-subset weighting policy affects quantitative suppression factor; both envelopes reported. |
+| `T3_sparse_site_set_influence` | scoped_sensitivity_resolved | Coordinate-only sparse subsets broaden GC union from 0.385711–0.458027 to 0.304000–0.843373; extremes occur at support sizes down to 83 bases. 28 named representative site sets (all-recovered envelope expands to 36 sets with 8 coordinate-only groups). Even under the all-recovered envelope Stage 3 aggregate requirement 0.985355 exceeds the upper bound by ≥0.141982 (representative gap 0.527328); suppression at fixed p_bg=0 remains ≥14.49x (median30.45) vs representative median129.61x. The required-GC conclusion is invariant to including/excluding sparse subsets, while suppression counts and medians differ by envelope. | Sparse-subset weighting policy affects quantitative suppression factor; both envelopes reported. |
 | `T4_census_endpoint_discretization` | resolved_endpoint_included | Exact empirical census endpoint 1,618,744,682 is explicitly included; combo60 permanent g=.014 threshold shifts from 0.988624759 on the truncated 4001 grid to 0.988627583 on the exact 4002 grid (shift 2.824e-6, refined grid identical), negligible relative to empirical gap 0.141982. | None for tested combo/scenario; grid-resolution sensitivity now documented. |
 | `T5_residual_exact_core_composition` | composition_bounded_per_site_unresolved | Residual exact-core 19,531,263,137 bases (all-187; frozen-pair scope 177 available directions) has direct GC 0.444633/pi 0.011695; 11,924,063,374 matched-outside-joint across 177 directions and 7,607,199,763 unmatched residual. Unmatched combined GC bounds 0.130176–0.818749 (upper below Stage 3 aggregate benchmark 0.985355 by 0.166606); 79 directions covering 4,026,979,042 bases have informative per-direction bounds. Frozen-pair scope has 177 available directions. | Per-site identities for 7.61B unmatched residual bases require complete coordinate/mask crosswalk. |
-| `T6_focal_site_composition` | explicitly_nonidentifiable_with_conditional_benchmark | With nonfocal composition unconstrained in [0,1], focal-site GC is only partially identified by [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for 0<f<1 (equal to the aggregate envelope only at f=1), so aggregate matched-core GC alone does not point-identify focal composition. Stage 3 0.985355 is an AGGREGATE mixture requirement (min_f[f max_x p_copy(x)+(1-f)p_bg]), not a focal-site requirement. Comparing focal bounds to it is a conditional benchmark only under the declared mapping p_f=p_copy and P=p_bg; under strict inequality p_f_hi < benchmark, exclusion holds only for f strictly above the breakpoint 0.119718 (representative) or 0.762987 (all-recovered), with equality at the breakpoint not excluding. | Independent per-site focal copying/dispatching annotation, or independently measured focal fraction plus nonfocal composition, is required; without mapping to Stage 3 mixture components the 0.985355 comparison is only a conditional benchmark. |
+| `T6_focal_site_composition` | explicitly_nonidentifiable_with_conditional_benchmark | With nonfocal composition unconstrained in [0,1], focal-site GC is only partially identified by [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for 0<f<1 (equal to the aggregate envelope only at f=1), so aggregate matched-core GC alone does not point-identify focal composition. Stage 3 0.985355 is an AGGREGATE mixture requirement (min_f[f max_x p_copy(x)+(1-f)p_bg]), not a focal-site requirement. Comparing focal bounds to it is a conditional benchmark only under the declared mapping p_f=p_copy and P=p_bg. Breakpoint assumptions must be distinguished: with nonfocal P constrained to the whole-genome envelope [0.386310,0.457133], strict p_f_hi < benchmark requires f > 0.119718254 (representative) or 0.762986637 (all-recovered); with nonfocal P unconstrained in [0,1], strict p_f_hi < benchmark requires f > 0.464834042 (representative) or 0.855908084 (all-recovered), with equality at either breakpoint not excluding. At f=0.12 the constrained upper bound is 0.983949, but the unconstrained interval is [0,1] and can equal 1, so no unconstrained exclusion holds there. | Independent per-site focal copying/dispatching annotation, or independently measured focal fraction plus nonfocal composition, is required; without mapping to Stage 3 mixture components the 0.985355 comparison is only a conditional benchmark. |
 | `T7_c_assay_and_provenance` | verified_connected_to_stage4 | Stage 3 matched_site_stats.c/provenance crosswalk explicitly re-audited: 187 matched directions all status ok; 185/187 current masks and 185/187 exact PAFs present; 185/185 relative mask paths exist (185 tracked files); CIGAR equals+X totals 349054299043+1673553196 = raw matched 350727852239. | Connection verified from approved Stage 3 outputs; no new assay execution required for Stage 4. |
 | `T8_all187_denominator_accounting` | verified_connected_to_stage4 | All-187 denominator accounting explicitly recomputed from stage3_matched_species.tsv rows: raw 350,727,852,239 minus repeat 16,760,000,145 minus ambiguous 0 = callable 333,967,852,094 = unique 333,967,852,094; gaps 512,239,561/501,658,422 are separate CIGAR I/D counts; core callable 283,559,000,350 and core mismatches 664,336,994 vs legacy core 290,918,036,364/784,842,767, giving callable fraction 0.974704 and mismatch reduction 0.153541. | All identities verified; no unresolved all-187 accounting item. |
-| `T9_exact_source_mask_reconciliation` | verified_connected_to_stage4 | Exact-source masking reconciliation explicitly re-audited for 185 directions: all True recovered source mask_x_run=20 and target_cols rule; 28,909 masked columns in 1,028 runs across 147 directions; forward Aegotheles 776/28; source_pi max error 0.0; target_cols identity True. | No unresolved exact-source masking item for the 185 recovered directions. |
+| `T9_exact_source_mask_reconciliation` | verified_connected_to_stage4 | Exact-source masking reconciliation explicitly re-audited for 185 directions: all True recovered source mask_x_run=20 parameter (a run-length threshold, not a fixed run length) and target_cols rule; 28,909 masked columns in 1,028 runs across 147 directions; forward Aegotheles 776/28; source_pi max error 0.0; target_cols identity True. | No unresolved exact-source masking item for the 185 recovered directions. |
 
 ## Verification, limitations and unchanged historical scope
 
-- `validation.py`: 125 independent checks pass; `checks.py`:
-  66 headline assertions pass; all Stage 4 JSON files parse
+- `validation.py`: 136 independent checks pass; `checks.py`:
+  69 headline assertions pass; all Stage 4 JSON files parse
   strictly with no NaN/Infinity (empty-support threshold rows use JSON null).
 - Residual identities and metrics are recomputed from `stage3_residual_overlap.tsv`
   direction rows; the original benchmark is recomputed from directional

@@ -16,7 +16,7 @@
   {
     "id": "T3_sparse_site_set_influence",
     "disposition": "scoped_sensitivity_resolved",
-    "finding": "Coordinate-only sparse subsets broaden GC union from 0.385711\u20130.458027 to 0.304000\u20130.843373; extremes occur at support sizes down to 83 bases. 28 named representative site sets (all-recovered envelope expands to 36 sets with 8 coordinate-only groups). Even under the all-recovered envelope Stage 3 aggregate requirement 0.985355 exceeds the upper bound by \u22650.141982 (representative gap 0.527328); suppression at fixed p_bg=0 remains \u226514.49x (median30.45) vs representative median129.61x. Conclusions are invariant to including/excluding sparse subsets.",
+    "finding": "Coordinate-only sparse subsets broaden GC union from 0.385711\u20130.458027 to 0.304000\u20130.843373; extremes occur at support sizes down to 83 bases. 28 named representative site sets (all-recovered envelope expands to 36 sets with 8 coordinate-only groups). Even under the all-recovered envelope Stage 3 aggregate requirement 0.985355 exceeds the upper bound by \u22650.141982 (representative gap 0.527328); suppression at fixed p_bg=0 remains \u226514.49x (median30.45) vs representative median129.61x. The required-GC conclusion is invariant to including/excluding sparse subsets, while suppression counts and medians differ by envelope.",
     "evidence": "analysis/biological_plateau_stage4/stage4_site_set_thresholds.tsv; stage4_site_set_summary.json; stage3_scaled_neutral_summary.json",
     "remaining": "Sparse-subset weighting policy affects quantitative suppression factor; both envelopes reported."
   },
@@ -37,7 +37,7 @@
   {
     "id": "T6_focal_site_composition",
     "disposition": "explicitly_nonidentifiable_with_conditional_benchmark",
-    "finding": "With nonfocal composition unconstrained in [0,1], focal-site GC is only partially identified by [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for 0<f<1 (equal to the aggregate envelope only at f=1), so aggregate matched-core GC alone does not point-identify focal composition. Stage 3 0.985355 is an AGGREGATE mixture requirement (min_f[f max_x p_copy(x)+(1-f)p_bg]), not a focal-site requirement. Comparing focal bounds to it is a conditional benchmark only under the declared mapping p_f=p_copy and P=p_bg; under strict inequality p_f_hi < benchmark, exclusion holds only for f strictly above the breakpoint 0.119718 (representative) or 0.762987 (all-recovered), with equality at the breakpoint not excluding.",
+    "finding": "With nonfocal composition unconstrained in [0,1], focal-site GC is only partially identified by [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for 0<f<1 (equal to the aggregate envelope only at f=1), so aggregate matched-core GC alone does not point-identify focal composition. Stage 3 0.985355 is an AGGREGATE mixture requirement (min_f[f max_x p_copy(x)+(1-f)p_bg]), not a focal-site requirement. Comparing focal bounds to it is a conditional benchmark only under the declared mapping p_f=p_copy and P=p_bg. Breakpoint assumptions must be distinguished: with nonfocal P constrained to the whole-genome envelope [0.386310,0.457133], strict p_f_hi < benchmark requires f > 0.119718254 (representative) or 0.762986637 (all-recovered); with nonfocal P unconstrained in [0,1], strict p_f_hi < benchmark requires f > 0.464834042 (representative) or 0.855908084 (all-recovered), with equality at either breakpoint not excluding. At f=0.12 the constrained upper bound is 0.983949, but the unconstrained interval is [0,1] and can equal 1, so no unconstrained exclusion holds there.",
     "evidence": "analysis/biological_plateau_stage4/stage4_focal_bounds.tsv; stage4_focal_bounds.json",
     "remaining": "Independent per-site focal copying/dispatching annotation, or independently measured focal fraction plus nonfocal composition, is required; without mapping to Stage 3 mixture components the 0.985355 comparison is only a conditional benchmark."
   },
@@ -58,7 +58,7 @@
   {
     "id": "T9_exact_source_mask_reconciliation",
     "disposition": "verified_connected_to_stage4",
-    "finding": "Exact-source masking reconciliation explicitly re-audited for 185 directions: all True recovered source mask_x_run=20 and target_cols rule; 28,909 masked columns in 1,028 runs across 147 directions; forward Aegotheles 776/28; source_pi max error 0.0; target_cols identity True.",
+    "finding": "Exact-source masking reconciliation explicitly re-audited for 185 directions: all True recovered source mask_x_run=20 parameter (a run-length threshold, not a fixed run length) and target_cols rule; 28,909 masked columns in 1,028 runs across 147 directions; forward Aegotheles 776/28; source_pi max error 0.0; target_cols identity True.",
     "evidence": "analysis/biological_plateau_stage4/stage4_carried_findings_audit.tsv; analysis/biological_plateau_stage3/stage3_exact_mask_reconciliation.tsv; stage3_exact_mask_summary.json",
     "remaining": "No unresolved exact-source masking item for the 185 recovered directions."
   }

@@ -1,8 +1,8 @@
 {
   "all_checks_passed": true,
-  "n_checks": 66,
+  "n_checks": 69,
   "dispositions": 9,
-  "validation_checks": 125,
+  "validation_checks": 136,
   "headline_values": {
     "benchmark_median_benchmark_over_exact_range": [
       0.3992037369544173,

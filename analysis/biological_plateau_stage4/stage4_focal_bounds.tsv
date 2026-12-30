@@ -1,29 +1,29 @@
-envelope	f	p_f_lo	p_f_hi	width	unconstrained_p_f_lo	unconstrained_p_f_hi	unconstrained_width	strictly_below_stage3_aggregate_benchmark	conditional_fraction_breakpoint_strict_above	focal_benchmark_scope
-representative	0.0001	0	1	1	0	1	1	False	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	0.001	0	1	1	0	1	1	False	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	0.005	0	1	1	0	1	1	False	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	0.01	0	1	1	0	1	1	False	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	0.02	0	1	1	0	1	1	False	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	0.05	0	1	1	0	1	1	False	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	0.1	0	1	1	0	1	1	False	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	0.12	0	0.983948727499	0.983948727499	0	1	1	True	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	0.15	0	0.864420982	0.864420982	0	1	1	True	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	0.2	0.100022715357	0.7448932365	0.644870521143	0	1	1	True	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	0.3	0.219059476905	0.625365491	0.406306014095	0	1	1	True	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	0.5	0.314288886143	0.5297432946	0.215454408457	0	0.9160532946	0.9160532946	True	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	0.75	0.361903590762	0.4819321964	0.120028605638	0.180947924095	0.6107021964	0.429754272305	True	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-representative	1	0.385710943071	0.4580266473	0.0723157042285	0.385710943071	0.4580266473	0.0723157042285	True	0.119718254195	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.0001	0	1	1	0	1	1	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.001	0	1	1	0	1	1	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.005	0	1	1	0	1	1	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.01	0	1	1	0	1	1	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.02	0	1	1	0	1	1	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.05	0	1	1	0	1	1	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.1	0	1	1	0	1	1	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.12	0	1	1	0	1	1	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.15	0	1	1	0	1	1	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.2	0	1	1	0	1	1	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.3	0	1	1	0	1	1	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.5	0.150867	1	0.849133	0	1	1	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	0.75	0.252955666667	0.995727991968	0.742772325301	0.072	1	0.928	False	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
-all_recovered	1	0.304	0.843373493976	0.539373493976	0.304	0.843373493976	0.539373493976	True	0.762986637207	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+envelope	f	p_f_lo	p_f_hi	width	unconstrained_p_f_lo	unconstrained_p_f_hi	unconstrained_width	strictly_below_benchmark_with_nonfocal_envelope	strictly_below_benchmark_with_unconstrained_nonfocal	breakpoint_nonfocal_envelope_strict_above	breakpoint_unconstrained_nonfocal_strict_above	focal_benchmark_scope
+representative	0.0001	0	1	1	0	1	1	False	False	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	0.001	0	1	1	0	1	1	False	False	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	0.005	0	1	1	0	1	1	False	False	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	0.01	0	1	1	0	1	1	False	False	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	0.02	0	1	1	0	1	1	False	False	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	0.05	0	1	1	0	1	1	False	False	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	0.1	0	1	1	0	1	1	False	False	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	0.12	0	0.983948727499	0.983948727499	0	1	1	True	False	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	0.15	0	0.864420982	0.864420982	0	1	1	True	False	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	0.2	0.100022715357	0.7448932365	0.644870521143	0	1	1	True	False	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	0.3	0.219059476905	0.625365491	0.406306014095	0	1	1	True	False	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	0.5	0.314288886143	0.5297432946	0.215454408457	0	0.9160532946	0.9160532946	True	True	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	0.75	0.361903590762	0.4819321964	0.120028605638	0.180947924095	0.6107021964	0.429754272305	True	True	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+representative	1	0.385710943071	0.4580266473	0.0723157042285	0.385710943071	0.4580266473	0.0723157042285	True	True	0.119718254195	0.464834041998	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.0001	0	1	1	0	1	1	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.001	0	1	1	0	1	1	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.005	0	1	1	0	1	1	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.01	0	1	1	0	1	1	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.02	0	1	1	0	1	1	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.05	0	1	1	0	1	1	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.1	0	1	1	0	1	1	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.12	0	1	1	0	1	1	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.15	0	1	1	0	1	1	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.2	0	1	1	0	1	1	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.3	0	1	1	0	1	1	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.5	0.150867	1	0.849133	0	1	1	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	0.75	0.252955666667	0.995727991968	0.742772325301	0.072	1	0.928	False	False	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement
+all_recovered	1	0.304	0.843373493976	0.539373493976	0.304	0.843373493976	0.539373493976	True	True	0.762986637207	0.855908084017	conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement

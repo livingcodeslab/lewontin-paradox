@@ -106,21 +106,31 @@ def main():
     close(fs["stage3_aggregate_requirement_benchmark"], BENCH)
     check("conditional" in fs["comparison_scope"].lower() and "aggregate" in fs["stage3_definition"].lower() and "min_f" in fs["stage3_definition"], "conditional aggregate benchmark declared")
     check("p_f=p_copy" in fs["focal_benchmark_connection"] and "p_bg" in fs["focal_benchmark_connection"], "mapping declared")
-    close(fs["conditional_fraction_breakpoint_strict_above"]["representative"], 0.11971825419517437)
-    close(fs["conditional_fraction_breakpoint_strict_above"]["all_recovered"], 0.7629866372071425)
-    check(fs["strict_exclusion_at_breakpoint"] == {"representative": False, "all_recovered": False}, "strict at breakpoint false")
-    close(fs["breakpoint_upper_value"]["representative"], BENCH, 1e-12)
-    close(fs["breakpoint_upper_value"]["all_recovered"], BENCH, 1e-12)
+    close(fs["nonfocal_envelope_breakpoints_strict_above"]["representative"], 0.11971825419517437)
+    close(fs["nonfocal_envelope_breakpoints_strict_above"]["all_recovered"], 0.7629866372071425)
+    close(fs["unconstrained_nonfocal_breakpoints_strict_above"]["representative"], 0.4648340419982605)
+    close(fs["unconstrained_nonfocal_breakpoints_strict_above"]["all_recovered"], 0.855908084016573)
+    check(fs["strict_exclusion_at_breakpoint"] == {
+        "nonfocal_envelope": {"representative": False, "all_recovered": False},
+        "unconstrained_nonfocal": {"representative": False, "all_recovered": False}}, "strict at both breakpoints false")
+    close(fs["breakpoint_upper_values"]["nonfocal_envelope"]["representative"], BENCH, 1e-12)
+    close(fs["breakpoint_upper_values"]["nonfocal_envelope"]["all_recovered"], BENCH, 1e-12)
+    close(fs["breakpoint_upper_values"]["unconstrained_nonfocal"]["representative"], BENCH, 1e-12)
+    close(fs["breakpoint_upper_values"]["unconstrained_nonfocal"]["all_recovered"], BENCH, 1e-12)
     check("strict" in fs["strict_inequality_note"].lower(), "strict inequality note")
+    check("0.464834" in fs["breakpoint_assumption_note"] and "0.855908" in fs["breakpoint_assumption_note"], "breakpoint assumptions distinguished")
     check("max(0,(E_lo-(1-f))/f)" in fs["unconstrained_nonfocal_model"], "focal partial identification model")
     r012 = foc[(foc.envelope == "representative") & (foc.f == 0.12)].iloc[0]
-    check(bool(r012.strictly_below_stage3_aggregate_benchmark), "strict below at f=.12")
+    check(bool(r012.strictly_below_benchmark_with_nonfocal_envelope), "constrained strict below at f=.12")
+    check(not bool(r012.strictly_below_benchmark_with_unconstrained_nonfocal), "unconstrained f=.12 does not exclude")
     close(r012.p_f_hi, 0.9839487275, 1e-8)
+    close(r012.unconstrained_p_f_lo, 0.0); close(r012.unconstrained_p_f_hi, 1.0)
     rall1 = foc[(foc.envelope == "all_recovered") & (foc.f == 1.0)].iloc[0]
     close(rall1.p_f_lo, 0.304); close(rall1.p_f_hi, 0.8433734939759037)
     close(rall1.unconstrained_p_f_lo, 0.304); close(rall1.unconstrained_p_f_hi, 0.8433734939759037)
-    check(bool(rall1.strictly_below_stage3_aggregate_benchmark), "all f=1 below conditional benchmark")
-    check(all(bool(r.strictly_below_stage3_aggregate_benchmark) == bool(float(r.p_f_hi) < BENCH) for r in foc.itertuples(index=False)), "strict flag matches strict inequality")
+    check(bool(rall1.strictly_below_benchmark_with_nonfocal_envelope), "all f=1 below constrained benchmark")
+    check(all(bool(r.strictly_below_benchmark_with_nonfocal_envelope) == bool(float(r.p_f_hi) < BENCH) for r in foc.itertuples(index=False)), "constrained strict flag matches inequality")
+    check(all(bool(r.strictly_below_benchmark_with_unconstrained_nonfocal) == bool(float(r.unconstrained_p_f_hi) < BENCH) for r in foc.itertuples(index=False)), "unconstrained strict flag matches inequality")
 
     # Census endpoint
     check(es["endpoint_nc"] == 1618744682, "endpoint NC")
@@ -148,7 +158,7 @@ def main():
     close(lm["matched_callable_fraction"], 0.9747040916, 1e-9)
     close(lm["mismatch_reduction"], 0.1535412927, 1e-9)
     check((em["n_directions_assessed"], em["masked_columns_total"], em["masked_runs_total"], em["directions_with_masked_columns"], em["aegotheles_forward_masked_columns"], em["aegotheles_forward_masked_runs"]) == (185, 28909, 1028, 147, 776, 28), "T9 counts")
-    check(em["all_status_recovered"] and em["all_source_mask_x_run_20"] and em["max_abs_source_pi_reconstruction_error"] == 0.0 and em["target_cols_identity"], "T9 status/identity")
+    check(em["all_status_recovered"] and em["source_mask_x_run_parameter_all_20"] and em["max_abs_source_pi_reconstruction_error"] == 0.0 and em["target_cols_identity"], "T9 status/identity")
 
     # Dispositions + validation
     check(len(disp) == 9, "nine dispositions T1-T9")
@@ -156,7 +166,7 @@ def main():
     check("28" in disp.loc[disp.id == "T3_sparse_site_set_influence", "finding"].iloc[0] and "36" in disp.loc[disp.id == "T3_sparse_site_set_influence", "finding"].iloc[0], "T3 counts in disposition")
     check("177" in disp.loc[disp.id == "T5_residual_exact_core_composition", "finding"].iloc[0], "T5 frozen 177 in disposition")
     check("conditional" in disp.loc[disp.id == "T6_focal_site_composition", "finding"].iloc[0].lower() and "strict" in disp.loc[disp.id == "T6_focal_site_composition", "finding"].iloc[0].lower(), "T6 conditional/strict in disposition")
-    check(val["all_validations_passed"] and val["n_checks"] == 125, "validation count 125")
+    check(val["all_validations_passed"] and val["n_checks"] == 136, "validation count 125")
     out = dict(all_checks_passed=True, n_checks=n, dispositions=len(disp), validation_checks=val["n_checks"],
                headline_values={
                    "benchmark_median_benchmark_over_exact_range": [0.3992037369544173, 0.4124527187877961],
