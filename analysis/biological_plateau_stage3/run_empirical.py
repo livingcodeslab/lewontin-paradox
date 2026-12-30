@@ -86,6 +86,15 @@ def build_crosswalk():
         if os.path.exists(os.path.join(REPO, rel)):
             return rel
         return os.path.relpath(str(mr.current_mask_path), REPO) if str(mr.current_mask_path).startswith(REPO + os.sep) else str(mr.current_mask_path)
+    def stable_provenance_path(p):
+        # Deterministic relative provenance path independent of checkout root.
+        s = str(p)
+        marker = "/results/"
+        if marker in s:
+            return "results/" + s.split(marker, 1)[1]
+        if s.startswith(REPO + os.sep):
+            return s[len(REPO) + 1:]
+        return os.path.basename(s)
 
     dir_rows = []
     for r in coredir.sort_values(["species_key", "window_file"]).itertuples(index=False):
@@ -118,7 +127,7 @@ def build_crosswalk():
             in_figure_data=bool(clean_name(g.species_label) in fig_clean),
             current_window_present=bool(man_by_dir[pair_id].current_window_present) if pair_id in man_by_dir else False,
             current_mask_present=(bool(man_by_dir[pair_id].current_mask_present) and os.path.exists(os.path.join(REPO, mask_path_for(man_by_dir[pair_id], True)))) if pair_id in man_by_dir else False,
-            current_window_path=((os.path.relpath(str(man_by_dir[pair_id].current_window_path), REPO) if str(man_by_dir[pair_id].current_window_path).startswith(REPO + os.sep) else str(man_by_dir[pair_id].current_window_path)) if pair_id in man_by_dir else ""),
+            current_window_path=(stable_provenance_path(man_by_dir[pair_id].current_window_path) if pair_id in man_by_dir else ""),
             current_mask_path=(mask_path_for(man_by_dir[pair_id], bool(man_by_dir[pair_id].current_mask_present)) if pair_id in man_by_dir else ""),
             exact_paf_path=(str(man_by_dir[pair_id].exact_paf_path) if pair_id in man_by_dir else ""),
             exact_present=bool(man_by_dir[pair_id].exact_present) if pair_id in man_by_dir else False,
