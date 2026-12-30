@@ -63,6 +63,7 @@ def run_with_bounds(stat, grid, g_lo, g_hi, label):
                 combo_idx=int(idx), scenario=scenario, kind=str(d.kind.iloc[0]),
                 delta=float(grow.delta), mu=float(grow.mu), U=float(grow.U),
                 gc_bound_label=label, gc_bound_lo=float(g_lo), gc_bound_hi=float(g_hi),
+                p_bg_fixed=0.0, background_scope="p_bg=0 fixed; infeasible means no positive s at tested p_bg only",
                 f_comp_lo=f_lo, f_comp_hi=f_hi,
                 s_max_scale1=s1, f_at_smax_scale1=fs,
                 suppression_factor_scale1=(1.0 / s1 if s1 > 0 else np.inf),
@@ -110,6 +111,10 @@ def main():
             infeasible_n=int((~df.feasible_s_scale1).sum()))
     summary = dict(
         n_cases=608,
+        background_p_bg_fixed=0.0,
+        background_scope_note=("Scaled-neutral suppression fixes background composition p_bg=0 as in the Stage 2 "
+                               "retained-elasticity LP; an infeasible row means no positive s at p_bg=0 only and does "
+                               "not exclude p_bg>0 background mixtures."),
         primary_matched_empirical=summ(df_primary, "matched_empirical_union"),
         representative_matched_empirical=summ(df_rep, "representative_site_set_union"),
         whole_genome_sensitivity=summ(df_whole, "whole_genome_frozen"),

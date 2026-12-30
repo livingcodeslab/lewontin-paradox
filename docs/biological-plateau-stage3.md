@@ -27,12 +27,14 @@ are certified feasible under conservative Stage 2 envelopes; the remaining 265
 (168 excluded, 97 unresolved) are not certified feasible.  No case has an
 empirical overlap or common-parameter witness; the minimum required GC exceeds
 the all-recovered union maximum by `0.141982`.  Residual scaled-neutral
-suppression remains under the conservative envelope: 513/608 cases admit some
-`s>0`, 492 reach `s=0.01`, none reaches `s=1`, and 95 admit no positive `s`,
+suppression at fixed background composition `p_bg=0` (the Stage 2 retained-
+elasticity LP) remains under the conservative envelope: 513/608 cases admit
+some `s>0`, 492 reach `s=0.01`, none reaches `s=1`, and 95 admit no positive `s`
+at `p_bg=0` (not a claim of general infeasibility for `p_bg>0` backgrounds),
 with suppression factor `1/s` spanning `14.49–4911.6` (median `30.45`); under
 the representative non-sparse envelope, 506 cases admit positive `s`, 158 reach
-`s=0.01`, none reaches `s=1`, 102 are infeasible, and suppression spans
-`50.57–31418.8` (median `129.61`).
+`s=0.01`, none reaches `s=1`, 102 admit no positive `s` at `p_bg=0`, and
+suppression spans `50.57–31418.8` (median `129.61`).
 
 ## Matched-site assay and provenance crosswalk
 
@@ -147,22 +149,28 @@ and 3,450 core bases (100 core mismatches) across 11 species/15 directions.
 Forward *Aegotheles* contributes 314 unique shared columns (112 in the
 both-mask core), recovering exact columns outside the identical-record subset.
 Across all directions, shared-identical + coordinate-only recover
-`191,731,029,611` of `211,262,292,748` exact-core callable bases (90.755%);
-`19,531,263,137` exact-core bases remain unmatched in the all-187 direction
-table (`18,507,470,274` in frozen-pair species sums) because no coordinate-
-matched SweepGA alignment exists or one alignment/mask excludes them.  These
-residual columns are explicitly classified as missing coordinate-matched
-SweepGA alignment in `stage3_coordinate_overlap.tsv`; the earlier blanket
-“non-shared missing” description is replaced by this explicit recovery and
-residual accounting.
+`191,731,029,611` of `211,262,292,748` exact-core callable bases (90.755%),
+leaving `19,531,263,137` residual exact-core bases in the all-187 direction
+table (`18,507,470,274` frozen-species sum).  These residual bases are further
+partitioned by `residual_overlap.py`: `11,924,063,374` across 177 directions
+have coordinate matches outside the joint core mask (measured under exact
+mask), while `7,607,199,763` remain unmatched at base-pair level; see the
+residual section below and `stage3_coordinate_overlap.tsv` for the reconciled
+classification.
 
 ## Residual exact-core composition and comparison ledger
 
 The comparison ledger in `stage3_unavailable_comparisons.tsv` now reports the
 correct per-species values: frozen-species totals sum to `185,290,112,302`
-shared both-mask core bases, `3,450` coordinate-only both-mask core bases and
-`18,507,470,274` residual exact-core bases (87 species with nonzero shared
-both-mask core; two species lack callable exact/shared core).  In `bounds.py`
+shared both-mask core bases, `3,450` coordinate-only both-mask core bases,
+`23,876` coordinate-only callable bases, `18,507,470,274` residual exact-core
+bases, `10,973,037,813` matched-outside-joint bases and `7,534,432,461`
+unmatched residual bases.  Per-species classifications reconcile exactly:
+35 species have shared identical records plus coordinate-only callable columns
+(`recoverable_shared_and_coordinate_overlap`) and 54 have shared identical
+records but no coordinate-only callable columns
+(`partially_recoverable_shared_coordinates`); 87 species have nonzero shared
+both-mask core and two lack callable exact/shared core.  In `bounds.py`
 and `stage3_residual_overlap.tsv`, residual exact-core is partitioned after
 subtracting the recovered shared-identical and coordinate-only both-mask
 subsets.  Across all 187 directions there are `19,531,263,137` residual
@@ -191,7 +199,10 @@ mutation-only requirement (`≥0.985`).
 For a whole-genome TC count `G` over `N` bases and callable subset `M`, the
 exact overlap identity `max(0,G-(N-M))/M ≤ GC_subset/M ≤ min(G,M)/M` was
 validated on six synthetic configurations with 200 random subsets each; all
-direct matched/core values lie inside their bounds.  Six-decimal frozen GC
+direct matched/core values lie inside their bounds.  Singleton intervals
+`[0,0]` and `[1,1]` are treated as fully identified/informative; only a full
+`[0,1]` interval is classified nonidentifiable (validation asserts this
+distinction explicitly).  Six-decimal frozen GC
 fractions are treated as ±0.0000005 × assembly length with separate rounded
 lower/upper counts; *Aegotheles* direct count `447,140,136` lies inside the
 rounded interval.  Whole-genome overlap bounds are informative in 88/89 species
@@ -254,13 +265,17 @@ are exactly Stage 2 supported; 265 are not certified feasible (168 excluded,
 
 ## Residual scaled-neutral suppression
 
+These suppression calculations fix `p_bg=0` exactly as in the Stage 2
+retained-elasticity LP; rows called infeasible mean no positive `s` exists at
+`p_bg=0` only, not that all `p_bg>0` background mixtures are infeasible.
 Using the conservative all-recovered GC union envelope (`0.304000–0.843373`)
-gives 513/608 positive-scale cases, 492 reaching `s=0.01`, none at `s=1`, and
-95 infeasible; `s_max` spans `2.036×10^-4–0.069018` (median `0.032836`),
+gives 513/608 positive-scale cases at `p_bg=0`, 492 reaching `s=0.01`, none at
+`s=1`, and 95 with no positive `s` at `p_bg=0`; `s_max` spans
+`2.036×10^-4–0.069018` (median `0.032836`),
 implying suppression `14.49–4911.6` (median `30.45`).  Homogeneous coupling
 scale 0 retains 513 positive cases (max `|Δs|=1.30×10^-4`).  The representative
 non-sparse site-set envelope (`0.385711–0.458027`) gives 506 positive cases,
-158 reaching `s=0.01`, none at `s=1`, and 102 infeasible; `s_max` spans
+158 reaching `s=0.01`, none at `s=1`, and 102 with no positive `s` at `p_bg=0`; `s_max` spans
 `3.183×10^-5–0.019776` (median `0.007716`), implying suppression
 `50.57–31418.8` (median `129.61`; scale-0 max difference `2.03×10^-5`).  The
 whole-genome sensitivity envelope gives 506 positive and 154 at `s=0.01`;
@@ -288,12 +303,13 @@ labeled globally missing.  Focal-site GC remains nonidentifiable without
 independent annotation, missing switching roots remain separate, and empirical
 census coverage is distinguished from extrapolation to `Nc=10^13`.
 
-`stage3_validation.json` records 297 passed independent checks, including provenance/assembly-pair identity, benchmark recomputation, full-SweepGA
+`stage3_validation.json` records 318 passed independent checks, including provenance/assembly-pair identity, benchmark recomputation, full-SweepGA
 repeat-mask and both-mask intersection tests, source-mask reconciliation,
 coordinate-only overlap and residual exact-core recovery/bounds, comparison
 ledger sums, Canis assembly-collision and Canis/Aegotheles core-denominator
-regressions, background-grid export consistency, overlap bounds,
-common-envelope formula, endpoint inclusion and direct feasibility replay; `checks.py` asserts all
+regressions, background-grid export consistency, singleton identifiability, `p_bg=0`
+scaled-neutral scope qualification, overlap bounds, common-envelope formula,
+endpoint inclusion and direct feasibility replay; `checks.py` asserts all
 headline numbers.  The Lean module
 `lean/src/LewontinParadox/BiologicalPlateauStage3.lean` formalizes only exact
 finite-subset cardinal overlap bounds; empirical parsing and numerical

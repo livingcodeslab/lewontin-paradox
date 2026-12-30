@@ -46,7 +46,7 @@ def main():
     val = json.load(open(os.path.join(S3, "stage3_validation.json")))
     vdf = pd.read_csv(os.path.join(S3, "stage3_validation.tsv"), sep="\t")
 
-    assert int(val["n_checks"]) == 297 and val["all_validations_passed"] and len(vdf) == 297
+    assert int(val["n_checks"]) == 318 and val["all_validations_passed"] and len(vdf) == 318
     assert bool(vdf.ok.astype(bool).all())
     # Provenance
     assert len(sc) == 89 and int(sc.in_figure_data_clean.sum()) == 82
@@ -146,17 +146,19 @@ def main():
     assert int(csum["total_coordinate_only_callable"]) == 23876 and int(csum["total_coordinate_only_core_callable"]) == 3450
     assert int(csum["total_coordinate_only_mismatches"]) == 625 and int(csum["total_coordinate_only_core_mismatches"]) == 100
     assert int(csum["species_with_coordinate_only_core"]) == 11
+    assert int(csum["species_with_coordinate_only_callable"]) == 35 and int(csum["species_without_coordinate_only_callable"]) == 54
+    assert "matched-outside-joint" in csum.get("note", "") and "7,607,199,763" in csum.get("note", "")
     assert int(csum["total_shared_core_callable"]) == 191731026161 and int(csum["total_coordinate_only_core_callable_including_shared"]) == 191731029611
-    assert int(csum["total_remaining_unmatched_exact_core_callable"]) == 19531263137
+    assert int(csum["total_residual_exact_core_callable"]) == 19531263137
     assert int(csum["shared_core_exceeds_exact_core_directions"]) == 0
     assert int(coord_dir[coord_dir.core_callable > 0].shape[0]) == 15
     ae = csum["aegotheles_forward"]
     assert int(ae["coordinate_only_raw"]) == 314 and int(ae["coordinate_only_callable"]) == 314 and int(ae["coordinate_only_core_callable"]) == 112
     assert int(ae["coordinate_only_mismatches"]) == 4 and int(ae["coordinate_only_core_mismatches"]) == 3
     assert int(ae["shared_core_callable"]) == 704686657 and int(ae["exact_core_callable"]) == 726248951
-    assert int(ae["remaining_unmatched_exact_core_callable"]) == 21562182
+    assert int(ae["residual_exact_core_callable"]) == 21562182
     assert abs(float(csum["exact_core_recovered_fraction"]) - 0.9075496962427768) < 1e-12
-    assert int(coord_sp.remaining_unmatched_exact_core_callable.sum()) == 18507470274
+    assert int(coord_sp.residual_exact_core_callable.sum()) == 18507470274
 
     # Bounds and site-set uncertainty
     assert bool(syn.loc[syn.all_ok.notna(), "all_ok"].astype(bool).all())
@@ -164,6 +166,8 @@ def main():
     assert int(syn.loc[syn.test == "repeat_field_repeat_excluded", "observed"].iloc[0]) == 10
     assert int(syn.loc[syn.test == "reverse_field_core_callable", "observed"].iloc[0]) == 30
     assert bsum["all_direct_inside_overlap_bound"] and bsum["all_core_direct_inside_overlap_bound"] and bsyn.ok.all()
+    assert bool((bsyn.informative.astype(bool) == bsyn.expected_informative.astype(bool)).all())
+    assert bool(bsyn.loc[bsyn.test_id == 2, "informative"].iloc[0]) and bool(bsyn.loc[bsyn.test_id == 3, "informative"].iloc[0])
     assert abs(bsum["informative_fraction"] - 88 / 89) < 1e-12 and bsum["nonidentifiable_overlap_species"] == ["megaderma_spasma"]
     assert abs(bsum["core_informative_fraction"] - 86 / 89) < 1e-12
     assert bsum["aegotheles_gc_count_447140136_inside_rounded_interval"]
@@ -185,7 +189,7 @@ def main():
         assert int(dsum[k]) == exp
     assert int(dsum["coordinate_only_recovered_species_n"]) == 11
     assert int(dsum["shared_core_exceeds_exact_core_directions"]) == 0
-    assert int(dsum["remaining_unmatched_exact_core_callable_total"]) == 18507470274
+    assert int(dsum["residual_exact_core_callable_total"]) == 18507470274
     assert abs(dsum["matched_core_callable_fraction_of_legacy"] - 0.9747040915510914) < 1e-12
     assert abs(dsum["matched_core_mm_below_legacy_fraction"] - 0.15354129268544303) < 1e-12
     assert abs(dsum["frozen_matched_core_callable_fraction_of_legacy"] - 0.9737142525342922) < 1e-12
@@ -250,6 +254,8 @@ def main():
     assert int(scmp["n_positive_changed"]) == 7
     assert abs(float(scmp["max_abs_delta"]) - 0.05839620696329252) < 1e-12
     assert abs(float(scaled[scaled.gc_bound_label == "matched_empirical_union"].gc_bound_hi.iloc[0]) - 0.8433734939759037) < 1e-12
+    assert float(ssum.get("background_p_bg_fixed", -1)) == 0.0 and "p_bg=0" in str(ssum.get("background_scope_note", ""))
+    assert "p_bg_fixed" in scaled.columns and (scaled.p_bg_fixed == 0.0).all()
 
     # Fourth-audit residual, ledger, grid export and representative suppression checks
     ra = rsum["all187"]
@@ -271,8 +277,13 @@ def main():
             ra["unmatched_residual"]["gc_frac"] <= rb["unmatched_residual_combined_gc_bound"][1] + 1e-12)
     # comparison ledger sums in unavailable table
     assert int(unav.shared_core_callable.sum()) == 185290112302
+    assert int(unav.coord_only_callable.sum()) == 23876
     assert int(unav.coord_only_core_callable.sum()) == 3450
-    assert int(unav.remaining_unmatched_exact_core_callable.sum()) == 18507470274
+    assert int(unav.residual_exact_core_callable.sum()) == 18507470274
+    assert int(unav.matched_outside_joint_callable.sum()) == 10973037813
+    assert int(unav.unmatched_residual_callable.sum()) == 7534432461
+    assert int((unav.status == "recoverable_shared_and_coordinate_overlap").sum()) == 35
+    assert int((unav.status == "partially_recoverable_shared_coordinates").sum()) == 54
     assert int((unav.shared_core_callable > 0).sum()) == 87
     # background grid distinguishes minimum-over-census from common required upper envelope
     assert "gc_required_upper_envelope" in grid.columns and "gc_min_over_census" in grid.columns

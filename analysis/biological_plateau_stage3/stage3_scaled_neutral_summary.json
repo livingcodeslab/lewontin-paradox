@@ -1,5 +1,7 @@
 {
   "n_cases": 608,
+  "background_p_bg_fixed": 0.0,
+  "background_scope_note": "Scaled-neutral suppression fixes background composition p_bg=0 as in the Stage 2 retained-elasticity LP; an infeasible row means no positive s at p_bg=0 only and does not exclude p_bg>0 background mixtures.",
   "primary_matched_empirical": {
     "label": "matched_empirical_union",
     "n_cases": 608,

@@ -291,10 +291,10 @@ def main():
         out[c] = out[c].fillna(0).astype("int64")
     out["shared_core_exceeds_exact_core"] = out.shared_core_callable > out.exact_core_callable.fillna(0)
     out["recovered_core_callable"] = out.shared_core_callable + out.core_callable
-    out["remaining_unmatched_exact_core_callable"] = out.exact_core_callable.fillna(0) - out.recovered_core_callable
-    out["remaining_unmatched_exact_callable"] = out.exact_callable.fillna(0) - out.shared_callable - out.callable
-    if (out.remaining_unmatched_exact_core_callable < 0).any() or (out.remaining_unmatched_exact_callable < 0).any():
-        bad = out[(out.remaining_unmatched_exact_core_callable < 0) | (out.remaining_unmatched_exact_callable < 0)]
+    out["residual_exact_core_callable"] = out.exact_core_callable.fillna(0) - out.recovered_core_callable
+    out["residual_exact_callable"] = out.exact_callable.fillna(0) - out.shared_callable - out.callable
+    if (out.residual_exact_core_callable < 0).any() or (out.residual_exact_callable < 0).any():
+        bad = out[(out.residual_exact_core_callable < 0) | (out.residual_exact_callable < 0)]
         print("WARNING recovered exceeds exact:", bad[["direction", "exact_core_callable", "shared_core_callable", "core_callable"]].head().to_string())
     for pref, qc, tc, cc in [("all", "query_gc", "target_gc", "callable"), ("core", "core_query_gc", "core_target_gc", "core_callable")]:
         den = out[cc]
@@ -313,8 +313,8 @@ def main():
            "shared_core_callable", "shared_callable", "shared_query_gc", "shared_target_gc",
            "shared_core_query_gc", "shared_core_target_gc", "shared_core_mismatches", "shared_mismatches",
            "exact_core_callable", "exact_callable",
-           "recovered_core_callable", "remaining_unmatched_exact_core_callable",
-           "remaining_unmatched_exact_callable"]
+           "recovered_core_callable", "residual_exact_core_callable",
+           "residual_exact_callable"]
     sp = []
     for skey, grp in outm.groupby("species_key", sort=True):
         fr = grp[grp.is_frozen_gc_pair]
@@ -345,10 +345,12 @@ def main():
         total_coordinate_only_mismatches=int(out.mismatches.sum()),
         total_coordinate_only_core_mismatches=int(out.core_mismatches.sum()),
         species_with_coordinate_only_core=int((spdf.core_callable > 0).sum()),
+        species_with_coordinate_only_callable=int((spdf.callable > 0).sum()),
+        species_without_coordinate_only_callable=int((spdf.callable == 0).sum()),
         total_exact_core_callable=int(out.exact_core_callable.fillna(0).sum()),
         total_shared_core_callable=int(out.shared_core_callable.sum()),
         total_coordinate_only_core_callable_including_shared=int(out.recovered_core_callable.sum()),
-        total_remaining_unmatched_exact_core_callable=int(out.remaining_unmatched_exact_core_callable.sum()),
+        total_residual_exact_core_callable=int(out.residual_exact_core_callable.sum()),
         shared_core_exceeds_exact_core_directions=int(out.shared_core_exceeds_exact_core.sum()),
         exact_core_recovered_fraction=float(out.recovered_core_callable.sum() / out.exact_core_callable.sum()) if out.exact_core_callable.sum() else None,
         aegotheles_forward=dict(
@@ -360,8 +362,8 @@ def main():
             coordinate_only_core_mismatches=int(ae.core_mismatches.iloc[0]) if len(ae) else None,
             shared_core_callable=int(ae.shared_core_callable.iloc[0]) if len(ae) else None,
             exact_core_callable=int(ae.exact_core_callable.iloc[0]) if len(ae) else None,
-            remaining_unmatched_exact_core_callable=int(ae.remaining_unmatched_exact_core_callable.iloc[0]) if len(ae) else None),
-        note=("Coordinate-only overlap covers base pairs aligned at identical query and target coordinates by non-identical exact/SweepGA records, unique in both full alignments; core subset uses the intersection of the current exact core mask and legacy SweepGA core mask. Remaining unmatched exact-core columns are reported explicitly as missing coordinate-matched SweepGA alignment."),
+            residual_exact_core_callable=int(ae.residual_exact_core_callable.iloc[0]) if len(ae) else None),
+        note=("Coordinate-only overlap covers base pairs aligned at identical query and target coordinates by non-identical exact/SweepGA records, unique in both full alignments; core subset uses intersection of the current exact core mask and legacy SweepGA core mask. residual_exact_core_callable is exact-core minus shared-identical and coordinate-only both-mask subsets and is further partitioned by residual_overlap.py into matched-outside-joint coordinate matches (11,924,063,374 bases, 177 directions) and unmatched residual bases (7,607,199,763) with per-direction overlap bounds."),
     )
     json.dump(summary, open(os.path.join(S3, "stage3_coordinate_overlap_summary.json"), "w"),
               indent=2, default=lambda x: None)

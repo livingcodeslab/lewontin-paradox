@@ -116,6 +116,27 @@
         "dead loop in validation removed after review",
         "residual_overlap warns not raises on negative components (none observed; subset identity validated)"
       ]
+    },
+    {
+      "round": 6,
+      "timestamp_start_utc": "2026-12-30T14:07:41Z",
+      "timestamp_end_utc": "2026-12-30T14:08:39Z",
+      "prompt_sha256": "626cbf725a509c77db938c7a23c323775ae376151bcda8a646a2fb31fd9f2060",
+      "output_file": "analysis/biological_plateau_stage3/adversarial_review_round6_raw.md",
+      "output_sha256": "9874f21516b57dbf9e62f3df3d0e49509bb4f0933c48651c1f3b3c2f1156366f",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "p_bg=0 scope qualification in table/summary/report/README/design/discovery and validation/checks",
+        "comparison statuses 35 shared+coordinate overlap / 54 shared-only; ledger sums shared core185,290,112,302, coord-only callable23,876, coord-only core3,450, residual18,507,470,274, matched outside joint10,973,037,813, unmatched7,534,432,461",
+        "singleton [0,0]/[1,1] bounds informative/identified; synthetic expected_informative and validation/checks assertions",
+        "318 validation checks and checks.py pass; cross-artifact consistency"
+      ],
+      "non_blocking_notes": [
+        "dead no-op sub assignment in bounds synthetic code cosmetic",
+        "infeasible suppression rows keep inf suppression_factor convention",
+        "ledger shared_core + coord core =185,290,115,752 recovered both; derivation split across files"
+      ]
     }
   ],
   "post_review_fixes": [
@@ -126,6 +147,8 @@
     "Third completion audit rejected original benchmark substitution, recoverable coordinate/mask overlap, site-set union/assembly pair provenance, and omitted empirical census endpoint",
     "Round 4 adversarial review APPROVE after all corrections",
     "Fourth completion audit found wrong comparison ledger, incomplete residual cross-branch analysis, missing Canis/Aeg regression assertions, inconsistent grid exports, and unreported representative suppression sensitivity",
-    "Round 5 adversarial review APPROVE after corrections"
+    "Round 5 adversarial review APPROVE after corrections",
+    "Fifth completion audit rejected unqualified p_bg=0 suppression claims, contradictory residual/coordinate species classifications, and singleton bound nonidentifiability",
+    "Round 6 adversarial review APPROVE after corrections"
   ]
 }

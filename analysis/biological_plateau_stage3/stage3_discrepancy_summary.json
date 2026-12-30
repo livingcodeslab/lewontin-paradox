@@ -205,10 +205,12 @@
     "total_coordinate_only_mismatches": 625,
     "total_coordinate_only_core_mismatches": 100,
     "species_with_coordinate_only_core": 11,
+    "species_with_coordinate_only_callable": 35,
+    "species_without_coordinate_only_callable": 54,
     "total_exact_core_callable": 211262292748,
     "total_shared_core_callable": 191731026161,
     "total_coordinate_only_core_callable_including_shared": 191731029611,
-    "total_remaining_unmatched_exact_core_callable": 19531263137,
+    "total_residual_exact_core_callable": 19531263137,
     "shared_core_exceeds_exact_core_directions": 0,
     "exact_core_recovered_fraction": 0.9075496962427768,
     "aegotheles_forward": {
@@ -220,13 +222,19 @@
       "coordinate_only_core_mismatches": 3,
       "shared_core_callable": 704686657,
       "exact_core_callable": 726248951,
-      "remaining_unmatched_exact_core_callable": 21562182
+      "residual_exact_core_callable": 21562182
     },
-    "note": "Coordinate-only overlap covers base pairs aligned at identical query and target coordinates by non-identical exact/SweepGA records, unique in both full alignments; core subset uses the intersection of the current exact core mask and legacy SweepGA core mask. Remaining unmatched exact-core columns are reported explicitly as missing coordinate-matched SweepGA alignment."
+    "note": "Coordinate-only overlap covers base pairs aligned at identical query and target coordinates by non-identical exact/SweepGA records, unique in both full alignments; core subset uses intersection of the current exact core mask and legacy SweepGA core mask. residual_exact_core_callable is exact-core minus shared-identical and coordinate-only both-mask subsets and is further partitioned by residual_overlap.py into matched-outside-joint coordinate matches (11,924,063,374 bases, 177 directions) and unmatched residual bases (7,607,199,763) with per-direction overlap bounds."
   },
   "coordinate_only_recovered_species_n": 11,
   "shared_core_exceeds_exact_core_directions": 0,
-  "remaining_unmatched_exact_core_callable_total": 18507470274,
+  "residual_exact_core_callable_total": 18507470274,
+  "matched_outside_joint_callable_total": 10973037813,
+  "unmatched_residual_callable_total": 7534432461,
+  "coordinate_only_callable_species_n": 35,
+  "shared_records_only_species_n": 54,
+  "ledger_shared_core_callable_total": 185290112302,
+  "ledger_coord_only_core_callable_total": 3450,
   "exact_core_unavailable_species": [
     "sternotherus_odoratus",
     "tursiops_truncatus"
@@ -239,6 +247,14 @@
     "exact_branch_direction": 2,
     "exact_branch_core_diversity": 2,
     "frozen_pair_direction": 1
+  },
+  "recoverable_status_counts": {
+    "nonidentifiable_without_independent_focal_annotation": 89,
+    "partially_recoverable_shared_coordinates": 54,
+    "recoverable_shared_and_coordinate_overlap": 35,
+    "no_callable_core_under_current_mask": 10,
+    "exact_source_or_mask_unavailable": 2,
+    "nonidentifiable_unavailable_coordinates": 1
   },
   "unavailable_or_nonidentifiable_n": 102,
   "recoverable_shared_comparison_n": 89,

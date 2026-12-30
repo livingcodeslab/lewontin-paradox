@@ -19,13 +19,18 @@ S2 = os.path.abspath(os.path.join(HERE, "..", "biological_plateau_stage2"))
 
 
 def subset_bounds(G, N, M):
-    """Exact interval for GC count/fraction in an M-base subset of an N-base set."""
+    """Exact interval for GC count/fraction in an M-base subset of an N-base set.
+
+    An interval is noninformative only when it spans the full [0, 1] range
+    (including its endpoints); singleton intervals [0,0] and [1,1] are fully
+    identified and therefore informative.
+    """
     if M <= 0:
         return (np.nan, np.nan, False)
     lo = max(0.0, float(G) - (float(N) - float(M))) / float(M)
     hi = min(float(G), float(M)) / float(M)
     lo = min(max(lo, 0.0), 1.0); hi = min(max(hi, 0.0), 1.0)
-    informative = bool(hi > lo and (hi - lo) < 1.0 - 1e-12 and not (lo <= 0.0 and hi >= 1.0))
+    informative = bool(not (lo <= 1e-12 and hi >= 1.0 - 1e-12))
     return (lo, hi, informative)
 
 
@@ -83,8 +88,8 @@ def main():
         hic = min(G_hi, Mc) / Mc if Mc else np.nan
         loc = min(max(loc, 0.0), 1.0) if Mc else np.nan
         hic = min(max(hic, 0.0), 1.0) if Mc else np.nan
-        informat = bool(hi_c > lo_c and (hi_c - lo_c) < 1.0 - 1e-12 and not (lo_c <= 0.0 and hi_c >= 1.0))
-        core_informat = bool(hic > loc and (hic - loc) < 1.0 - 1e-12 and not (loc <= 0.0 and hic >= 1.0))
+        informat = bool(not (lo_c <= 1e-12 and hi_c >= 1.0 - 1e-12))
+        core_informat = bool(not (loc <= 1e-12 and hic >= 1.0 - 1e-12))
         rows.append(dict(
             species_key=r.species_key, species_label=r.species_label,
             query_assembly=r.gc_query_assembly, genome_bases=N,
@@ -92,7 +97,9 @@ def main():
             genome_gc_count_lo=G_lo, genome_gc_count_hi=G_hi,
             callable_M=M, callable_fraction=M / N if N else np.nan,
             bound_lo=lo_c, bound_hi=hi_c, bound_width=hi_c - lo_c,
-            informative=informat, identifiability=("informative" if informat else "nonidentifiable_full_interval"),
+            informative=informat,
+            identifiability=("identified_exact_singleton" if (abs(hi_c - lo_c) <= 1e-15) else
+                             ("informative" if informat else "nonidentifiable_full_interval")),
             direct_matched_query_gc=direct,
             direct_inside_bound=bool(lo_c - 1e-12 <= direct <= hi_c + 1e-12),
             core_callable_Mc=Mc, core_bound_lo=loc, core_bound_hi=hic,
@@ -144,15 +151,16 @@ def main():
             vals = vals[rng.permutation(N)]
             gc = int(vals[idx].sum())
             in_count += int(ex_lo <= gc <= ex_hi)
+        expected_info = bool(not (ex_lo == 0 and ex_hi == M))
         synthetic.append(dict(
             test_id=test_id, N=int(N), M=int(M), G=int(G),
             bound_lo=float(lo), bound_hi=float(hi),
             exact_subset_lo_count=int(ex_lo), exact_subset_hi_count=int(ex_hi),
             exact_lo_fraction=ex_lo / M if M else np.nan,
             exact_hi_fraction=ex_hi / M if M else np.nan,
-            width=float(hi - lo), informative=bool(info),
+            width=float(hi - lo), informative=bool(info), expected_informative=expected_info,
             random_trials=ntest, random_within_exact_bound=in_count,
-            ok=bool(in_count == ntest and abs(lo - ex_lo / M) < 1e-15 and abs(hi - ex_hi / M) < 1e-15)))
+            ok=bool(in_count == ntest and abs(lo - ex_lo / M) < 1e-15 and abs(hi - ex_hi / M) < 1e-15 and bool(info) == expected_info)))
     syn = pd.DataFrame(synthetic)
     syn.to_csv(os.path.join(S3, "stage3_overlap_bound_tests.tsv"), sep="\t", index=False,
                float_format="%.12g")

@@ -150,3 +150,26 @@ consistent. Non-blocking notes: cosmetic dead loop in validation removed after
 review; residual_overlap warns rather than exits on negative components (none
 observed; subset identity validated). Raw response:
 `adversarial_review_round5_raw.md`.
+
+## Round 6 (post fifth completion-audit corrections)
+
+Reviewed 2026-12-30T14:07:41Z–14:08:39Z. **Verdict: APPROVE**, no blocking
+defects. Independently verified:
+
+1. Scaled-neutral results are explicitly restricted to fixed `p_bg=0` in
+   `stage3_scaled_neutral.tsv` (`p_bg_fixed`, per-row background_scope) and
+   summary (`background_p_bg_fixed=0`, `background_scope_note`), with matching
+   qualifications in report/README/design/discovery and validation/checks.
+2. Comparison classifications reconciled: 35 species
+   `recoverable_shared_and_coordinate_overlap`, 54
+   `partially_recoverable_shared_coordinates`; ledger sums shared core
+   185,290,112,302, coordinate-only callable 23,876, coordinate-only core 3,450,
+   residual exact-core 18,507,470,274, matched-outside-joint 10,973,037,813,
+   unmatched residual 7,534,432,461; coordinate_overlap note and docs partition
+   all-187 residual 19,531,263,137 into 11,924,063,374 + 7,607,199,763.
+3. Singleton bounds `[0,0]` and `[1,1]` are classified informative/fully
+   identified; only full `[0,1]` is nonidentifiable, and synthetic
+   expected_informative is asserted in validation/checks.
+
+Validation 318 checks and checks.py pass; report/README/design/discovery/
+summaries consistent. Raw response: `adversarial_review_round6_raw.md`.

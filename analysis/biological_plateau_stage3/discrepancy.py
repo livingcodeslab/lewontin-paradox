@@ -31,6 +31,7 @@ def main():
     fdir = pd.read_csv(os.path.join(S3, "stage3_crosswalk_frozen_pair_directions.tsv"), sep="\t")
     coord_sp = pd.read_csv(os.path.join(S3, "stage3_coordinate_overlap_species.tsv"), sep="\t") if os.path.exists(os.path.join(S3, "stage3_coordinate_overlap_species.tsv")) else pd.DataFrame()
     coord_sum = json.load(open(os.path.join(S3, "stage3_coordinate_overlap_summary.json"))) if os.path.exists(os.path.join(S3, "stage3_coordinate_overlap_summary.json")) else {}
+    residual_sp = pd.read_csv(os.path.join(S3, "stage3_residual_species.tsv"), sep="\t") if os.path.exists(os.path.join(S3, "stage3_residual_species.tsv")) else pd.DataFrame()
 
     out = ms[ms.matched_assay_status == "ok"].copy()
     fmd = md[md.is_frozen_gc_pair.astype(bool)]
@@ -88,11 +89,18 @@ def main():
     if "coord_only_core_callable" in out.columns:
         out["coord_only_core_callable"] = out["coord_only_core_callable"].fillna(0).astype("int64")
         out["recovered_coordinate_core_callable"] = out.shared_core_callable.fillna(0).astype("int64") + out["coord_only_core_callable"]
-        out["remaining_unmatched_exact_core_callable"] = out.exact_core_callable.fillna(0).astype("int64") - out.recovered_coordinate_core_callable
+        out["residual_exact_core_callable"] = out.exact_core_callable.fillna(0).astype("int64") - out.recovered_coordinate_core_callable
     else:
         out["coord_only_core_callable"] = 0
         out["recovered_coordinate_core_callable"] = out.shared_core_callable.fillna(0).astype("int64")
-        out["remaining_unmatched_exact_core_callable"] = out.exact_core_callable.fillna(0).astype("int64") - out.recovered_coordinate_core_callable
+        out["residual_exact_core_callable"] = out.exact_core_callable.fillna(0).astype("int64") - out.recovered_coordinate_core_callable
+    if len(residual_sp):
+        out = out.merge(residual_sp[["species_key", "matched_outside_joint_callable", "unmatched_residual_callable"]], on="species_key", how="left")
+        out["matched_outside_joint_callable"] = out["matched_outside_joint_callable"].fillna(0).astype("int64")
+        out["unmatched_residual_callable"] = out["unmatched_residual_callable"].fillna(0).astype("int64")
+    else:
+        out["matched_outside_joint_callable"] = 0
+        out["unmatched_residual_callable"] = 0
     out.to_csv(os.path.join(S3, "stage3_discrepancy.tsv"), sep="\t", index=False, float_format="%.12g")
     # Per-species benchmark reconciliation across original and replacement estimands
     bcols = ["species_key", "in_figure_data", "n_legacy_matched_directions", "n_matched_directions",
@@ -154,16 +162,26 @@ def main():
     exact_map = exact_sp.set_index("species_key")["exact_status"].to_dict()
     shared_core_map = out.set_index("species_key")["shared_core_callable"].to_dict()
     coord_core_map = out.set_index("species_key")["coord_only_core_callable"].to_dict()
-    residual_core_map = out.set_index("species_key")["remaining_unmatched_exact_core_callable"].to_dict()
+    coord_call_map = out.set_index("species_key")["coord_only_callable"].to_dict() if "coord_only_callable" in out.columns else {}
+    residual_core_map = out.set_index("species_key")["residual_exact_core_callable"].to_dict()
+    matched_outside_map = out.set_index("species_key")["matched_outside_joint_callable"].to_dict()
+    unmatched_residual_map = out.set_index("species_key")["unmatched_residual_callable"].to_dict()
     for r in ms.sort_values("species_key").itertuples(index=False):
         nsh = int(sr.get(r.species_key, 0))
         exact_ok = str(exact_map.get(r.species_key, "")) == "ok"
-        if nsh > 0:
+        has_coord_call = int(coord_call_map.get(r.species_key, 0) or 0) > 0
+        if nsh > 0 and has_coord_call:
             status = "recoverable_shared_and_coordinate_overlap"; ident = "identified_on_recovered_coordinate_subsets"
-            reason = ("exact and SweepGA share identical records plus coordinate-matched columns; "
-                      "shared identical assay uses intersection of both core masks and coordinate-only recovery is reported")
-            need = ("remaining exact-core columns lacking a coordinate-matched SweepGA alignment or excluded by one mask; "
-                    "full branch coordinate crosswalk for those residual columns")
+            reason = ("exact and SweepGA share identical records plus unique coordinate-only callable columns; "
+                      "both-mask shared assay, outside-joint-mask matches, and unmatched residual bounds are reported")
+            need = ("base-pair unmatched residual columns lacking a unique identical-coordinate SweepGA alignment; "
+                    "their direct subtracted composition and per-direction overlap bounds are reported")
+        elif nsh > 0:
+            status = "partially_recoverable_shared_coordinates"; ident = "identified_on_shared_identical_records_only"
+            reason = ("exact and SweepGA share identical records but no unique coordinate-only callable columns beyond them; "
+                      "both-mask shared assay, outside-joint-mask matches, and unmatched residual bounds are reported")
+            need = ("base-pair unmatched residual columns lacking a unique identical-coordinate SweepGA alignment; "
+                    "their direct subtracted composition and per-direction overlap bounds are reported")
         elif exact_ok:
             status = "no_shared_coordinate_records_nonidentifiable"; ident = "nonidentifiable"
             reason = "no exact record shares coordinates, strand and CIGAR with SweepGA"
@@ -176,8 +194,11 @@ def main():
             comparison_type="cross_branch_diversity", status=status, identifiability=ident,
             shared_records=nsh, reason=reason, missing_data=need,
             shared_core_callable=int(shared_core_map.get(r.species_key, 0) if shared_core_map.get(r.species_key) is not None and np.isfinite(shared_core_map.get(r.species_key)) else 0),
+            coord_only_callable=int(coord_call_map.get(r.species_key, 0) or 0),
             coord_only_core_callable=int(coord_core_map.get(r.species_key, 0) or 0),
-            remaining_unmatched_exact_core_callable=int(residual_core_map.get(r.species_key, 0) or 0)))
+            residual_exact_core_callable=int(residual_core_map.get(r.species_key, 0) or 0),
+            matched_outside_joint_callable=int(matched_outside_map.get(r.species_key, 0) or 0),
+            unmatched_residual_callable=int(unmatched_residual_map.get(r.species_key, 0) or 0)))
     udf = pd.DataFrame(un)
     udf.to_csv(os.path.join(S3, "stage3_unavailable_comparisons.tsv"), sep="\t", index=False,
                float_format="%.12g")
@@ -291,10 +312,17 @@ def main():
         coordinate_overlap_summary=coord_sum,
         coordinate_only_recovered_species_n=int((out.get("coord_only_core_callable", pd.Series(0, index=out.index)).fillna(0) > 0).sum()),
         shared_core_exceeds_exact_core_directions=int(coord_sum.get("shared_core_exceeds_exact_core_directions", 0)) if coord_sum else 0,
-        remaining_unmatched_exact_core_callable_total=int(out.get("remaining_unmatched_exact_core_callable", pd.Series(0, index=out.index)).fillna(0).sum()),
+        residual_exact_core_callable_total=int(out.residual_exact_core_callable.fillna(0).sum()),
+        matched_outside_joint_callable_total=int(out.matched_outside_joint_callable.fillna(0).sum()),
+        unmatched_residual_callable_total=int(out.unmatched_residual_callable.fillna(0).sum()),
+        coordinate_only_callable_species_n=int((out.get("coord_only_callable", pd.Series(0, index=out.index)).fillna(0) > 0).sum()),
+        shared_records_only_species_n=int(((out.get("coord_only_callable", pd.Series(0, index=out.index)).fillna(0) <= 0)).sum()),
+        ledger_shared_core_callable_total=int(out.shared_core_callable.fillna(0).sum()),
+        ledger_coord_only_core_callable_total=int(out.coord_only_core_callable.fillna(0).sum()),
         exact_core_unavailable_species=ex_core_nan,
         exact_core_zero_callable_directions=int(((ed.exact_assay_status == "ok") & (ed.core_callable == 0)).sum()),
         unavailable_status_breakdown=udf.comparison_type.value_counts().to_dict(),
+        recoverable_status_counts={k: int(v) for k, v in udf.status.value_counts().to_dict().items()},
         unavailable_or_nonidentifiable_n=int((~udf.status.astype(str).isin(["partially_recoverable_shared_coordinates", "recoverable_shared_and_coordinate_overlap"])).sum()),
         recoverable_shared_comparison_n=int(udf.status.astype(str).isin(["partially_recoverable_shared_coordinates", "recoverable_shared_and_coordinate_overlap"]).sum()),
         note=("Original Stage 2/figure-data benchmark (unweighted directional legacy pi_core mean) is reported alongside "

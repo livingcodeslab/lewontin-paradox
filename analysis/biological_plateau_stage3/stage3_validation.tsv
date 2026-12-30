@@ -103,9 +103,12 @@ coord_coord_species_core_n	11	11	0	True
 coord_coord_exact_core_total	211262292748	211262292748	0	True
 coord_coord_shared_core_total	191731026161	191731026161	0	True
 coord_coord_recovered_core_total	191731029611	191731029611	0	True
-coord_coord_remaining_core_all187	19531263137	19531263137	0	True
+coord_coord_residual_core_all187	19531263137	19531263137	0	True
 coord_coord_shared_exceeds_exact	0	0	0	True
 coord_coord_rows_with_core	15	15	0	True
+coord_coord_species_with_callable	35	35	0	True
+coord_coord_species_without_callable	54	54	0	True
+coord_summary_note_reconciled	True	True	0	True
 coord_aeg_raw	314	314	0	True
 coord_aeg_callable	314	314	0	True
 coord_aeg_core_callable	112	112	0	True
@@ -115,7 +118,7 @@ coord_aeg_shared_core_callable	704686657	704686657	0	True
 coord_aeg_exact_core_callable	726248951	726248951	0	True
 coord_aeg_remaining_exact_core	21562182	21562182	0	True
 coord_recovered_fraction	0.9075496962427768	0.907549696243	0.0	True
-coord_species_remaining_core_sum	18507470274	18507470274	0	True
+coord_species_residual_core_sum	18507470274	18507470274	0	True
 exactmask_dirs	185	185	0	True
 exactmask_columns	28909	28909	0	True
 exactmask_runs	1028	1028	0	True
@@ -132,6 +135,9 @@ exactmask_aeg_cols	776	776	0	True
 exactmask_aeg_runs	28	28	0	True
 exactmask_all_recovered	True	True	0	True
 bounds_synthetic_ok	True	True	0	True
+bounds_synthetic_identifiability_matches	True	True	0	True
+bounds_singleton_zero_informative	True	True	0	True
+bounds_singleton_one_informative	True	True	0	True
 bounds_direct_inside	True	True	0	True
 bounds_core_inside	True	True	0	True
 bounds_informative_fraction	0.9887640449438202	88/89	0.0	True
@@ -168,6 +174,13 @@ discrepancy_exact_core_outside_exact	87	87	0	True
 discrepancy_coord_recovered_species	11	11	0	True
 discrepancy_shared_core_exceeds_exact_dirs	0	0	0	True
 discrepancy_remaining_unmatched_species_sum	18507470274	18507470274	0	True
+discrepancy_coordinate_only_callable_species	35	35	0	True
+discrepancy_shared_records_only_species	54	54	0	True
+discrepancy_ledger_shared_core_total	185290112302	185290112302	0	True
+discrepancy_ledger_coord_core_total	3450	3450	0	True
+discrepancy_ledger_residual_total	18507470274	18507470274	0	True
+discrepancy_ledger_matched_outside_total	10973037813	10973037813	0	True
+discrepancy_ledger_unmatched_total	7534432461	7534432461	0	True
 discrepancy_all187_callable_fraction	0.9747040915510914	0.9747040915510914	0.0	True
 discrepancy_all187_mm_reduction	0.15354129268544303	0.15354129268544303	0.0	True
 discrepancy_frozen_callable_fraction	0.9737142525342922	0.9737142525342922	0.0	True
@@ -282,8 +295,13 @@ residual_bounds_informative_dirs	79	79	0	True
 residual_direct_inside_combined_bounds	True	True	0	True
 residual_direct_inside_per_direction_bounds	True	True	0	True
 ledger_shared_core_sum	185290112302	185290112302	0	True
+ledger_coord_callable_sum	23876	23876	0	True
 ledger_coord_core_sum	3450	3450	0	True
 ledger_residual_sum	18507470274	18507470274	0	True
+ledger_matched_outside_sum	10973037813	10973037813	0	True
+ledger_unmatched_residual_sum	7534432461	7534432461	0	True
+ledger_status_both_n	35	35	0	True
+ledger_status_shared_only_n	54	54	0	True
 ledger_species_nonzero_shared	87	87	0	True
 model_grid_required_column_present	True	True	0	True
 model_grid_pbg0_rows	343	343	0	True
@@ -296,3 +314,6 @@ scaled_representative_s1	0	0	0	True
 scaled_representative_infeasible	102	102	0	True
 scaled_representative_supp_median	129.608485597898	129.608485598	0.0	True
 scaled_representative_supp_min	50.56545201301987	50.5654520130	0.0	True
+scaled_scope_pbg_fixed	0.0	0.0	0.0	True
+scaled_scope_note	True	True	0	True
+scaled_table_pbg_column	1824	1824	0	True

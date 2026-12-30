@@ -263,10 +263,14 @@ def main():
         ("coord_exact_core_total", int(csum["total_exact_core_callable"]), 211262292748),
         ("coord_shared_core_total", int(csum["total_shared_core_callable"]), 191731026161),
         ("coord_recovered_core_total", int(csum["total_coordinate_only_core_callable_including_shared"]), 191731029611),
-        ("coord_remaining_core_all187", int(csum["total_remaining_unmatched_exact_core_callable"]), 19531263137),
+        ("coord_residual_core_all187", int(csum["total_residual_exact_core_callable"]), 19531263137),
         ("coord_shared_exceeds_exact", int(csum["shared_core_exceeds_exact_core_directions"]), 0),
-        ("coord_rows_with_core", int((coord_dir.core_callable > 0).sum()), 15)]:
+        ("coord_rows_with_core", int((coord_dir.core_callable > 0).sum()), 15),
+        ("coord_species_with_callable", int(csum["species_with_coordinate_only_callable"]), 35),
+        ("coord_species_without_callable", int(csum["species_without_coordinate_only_callable"]), 54)]:
         add("coord_" + name, val, str(exp), val - exp, val == exp)
+    add("coord_summary_note_reconciled", ("matched-outside-joint" in csum.get("note", "") and "7,607,199,763" in csum.get("note", "")), True, 0,
+        ("matched-outside-joint" in csum.get("note", "") and "7,607,199,763" in csum.get("note", "")))
     ae = csum["aegotheles_forward"]
     for name, val, exp in [("raw", int(ae["coordinate_only_raw"]), 314), ("callable", int(ae["coordinate_only_callable"]), 314),
                            ("core_callable", int(ae["coordinate_only_core_callable"]), 112),
@@ -274,14 +278,14 @@ def main():
                            ("core_mismatches", int(ae["coordinate_only_core_mismatches"]), 3),
                            ("shared_core_callable", int(ae["shared_core_callable"]), 704686657),
                            ("exact_core_callable", int(ae["exact_core_callable"]), 726248951),
-                           ("remaining_exact_core", int(ae["remaining_unmatched_exact_core_callable"]), 21562182)]:
+                           ("remaining_exact_core", int(ae["residual_exact_core_callable"]), 21562182)]:
         add("coord_aeg_" + name, val, str(exp), val - exp, val == exp)
     add("coord_recovered_fraction", float(csum["exact_core_recovered_fraction"]), "0.907549696243",
         abs(float(csum["exact_core_recovered_fraction"]) - 0.9075496962427768),
         abs(float(csum["exact_core_recovered_fraction"]) - 0.9075496962427768) < 1e-12)
-    add("coord_species_remaining_core_sum", int(coord_sp.remaining_unmatched_exact_core_callable.sum()), "18507470274",
-        int(coord_sp.remaining_unmatched_exact_core_callable.sum()) - 18507470274,
-        int(coord_sp.remaining_unmatched_exact_core_callable.sum()) == 18507470274)
+    add("coord_species_residual_core_sum", int(coord_sp.residual_exact_core_callable.sum()), "18507470274",
+        int(coord_sp.residual_exact_core_callable.sum()) - 18507470274,
+        int(coord_sp.residual_exact_core_callable.sum()) == 18507470274)
     # exact source mask reconciliation
     add("exactmask_dirs", int(emsum["n_directions_assessed"]), "185", 0, int(emsum["n_directions_assessed"]) == 185)
     add("exactmask_columns", int(emsum["total_masked_columns"]), "28909", 0, int(emsum["total_masked_columns"]) == 28909)
@@ -303,6 +307,15 @@ def main():
 
     # 5. Bounds and site-set uncertainty
     add("bounds_synthetic_ok", bool(bsyn.ok.all()), True, 0, bool(bsyn.ok.all()))
+    add("bounds_synthetic_identifiability_matches",
+        bool((bsyn.informative.astype(bool) == bsyn.expected_informative.astype(bool)).all()), True, 0,
+        bool((bsyn.informative.astype(bool) == bsyn.expected_informative.astype(bool)).all()))
+    add("bounds_singleton_zero_informative",
+        bool(bsyn.loc[bsyn.test_id == 2, "informative"].iloc[0]), True, 0,
+        bool(bsyn.loc[bsyn.test_id == 2, "informative"].iloc[0]))
+    add("bounds_singleton_one_informative",
+        bool(bsyn.loc[bsyn.test_id == 3, "informative"].iloc[0]), True, 0,
+        bool(bsyn.loc[bsyn.test_id == 3, "informative"].iloc[0]))
     add("bounds_direct_inside", bool(bdf.direct_inside_bound.all()), True, 0, bool(bdf.direct_inside_bound.all()))
     add("bounds_core_inside", bool(bdf.core_direct_inside_bound.all()), True, 0, bool(bdf.core_direct_inside_bound.all()))
     add("bounds_informative_fraction", float(bsum["informative_fraction"]), "88/89",
@@ -350,7 +363,16 @@ def main():
         ("exact_core_outside_exact", "exact_core_outside_exact_pair_range_n", 87),
         ("coord_recovered_species", "coordinate_only_recovered_species_n", 11),
         ("shared_core_exceeds_exact_dirs", "shared_core_exceeds_exact_core_directions", 0),
-        ("remaining_unmatched_species_sum", "remaining_unmatched_exact_core_callable_total", 18507470274)]:
+        ("remaining_unmatched_species_sum", "residual_exact_core_callable_total", 18507470274)]:
+        add("discrepancy_" + name, int(dsum[key]), str(exp), int(dsum[key]) - exp, int(dsum[key]) == exp)
+    for name, key, exp in [
+        ("coordinate_only_callable_species", "coordinate_only_callable_species_n", 35),
+        ("shared_records_only_species", "shared_records_only_species_n", 54),
+        ("ledger_shared_core_total", "ledger_shared_core_callable_total", 185290112302),
+        ("ledger_coord_core_total", "ledger_coord_only_core_callable_total", 3450),
+        ("ledger_residual_total", "residual_exact_core_callable_total", 18507470274),
+        ("ledger_matched_outside_total", "matched_outside_joint_callable_total", 10973037813),
+        ("ledger_unmatched_total", "unmatched_residual_callable_total", 7534432461)]:
         add("discrepancy_" + name, int(dsum[key]), str(exp), int(dsum[key]) - exp, int(dsum[key]) == exp)
     for name, key, exp in [
         ("all187_callable_fraction", "matched_core_callable_fraction_of_legacy", 0.9747040915510914),
@@ -570,13 +592,19 @@ def main():
         bool(rdir.loc[rdir.unmatched_residual_callable > 0, "unmatched_residual_direct_inside_target_bound"].all()), True, 0,
         bool(rdir.loc[rdir.unmatched_residual_callable > 0, "unmatched_residual_direct_inside_target_bound"].all()))
     # comparison ledger corrected in unavailable table
-    add("ledger_shared_core_sum", int(unav.shared_core_callable.sum()), "185290112302",
-        int(unav.shared_core_callable.sum()) - 185290112302, int(unav.shared_core_callable.sum()) == 185290112302)
-    add("ledger_coord_core_sum", int(unav.coord_only_core_callable.sum()), "3450",
-        int(unav.coord_only_core_callable.sum()) - 3450, int(unav.coord_only_core_callable.sum()) == 3450)
-    add("ledger_residual_sum", int(unav.remaining_unmatched_exact_core_callable.sum()), "18507470274",
-        int(unav.remaining_unmatched_exact_core_callable.sum()) - 18507470274,
-        int(unav.remaining_unmatched_exact_core_callable.sum()) == 18507470274)
+    for nm, col, exp in [("shared_core", "shared_core_callable", 185290112302),
+                         ("coord_callable", "coord_only_callable", 23876),
+                         ("coord_core", "coord_only_core_callable", 3450),
+                         ("residual", "residual_exact_core_callable", 18507470274),
+                         ("matched_outside", "matched_outside_joint_callable", 10973037813),
+                         ("unmatched_residual", "unmatched_residual_callable", 7534432461)]:
+        add("ledger_" + nm + "_sum", int(unav[col].sum()), str(exp), int(unav[col].sum()) - exp, int(unav[col].sum()) == exp)
+    add("ledger_status_both_n", int((unav.status == "recoverable_shared_and_coordinate_overlap").sum()), "35",
+        int((unav.status == "recoverable_shared_and_coordinate_overlap").sum()) - 35,
+        int((unav.status == "recoverable_shared_and_coordinate_overlap").sum()) == 35)
+    add("ledger_status_shared_only_n", int((unav.status == "partially_recoverable_shared_coordinates").sum()), "54",
+        int((unav.status == "partially_recoverable_shared_coordinates").sum()) - 54,
+        int((unav.status == "partially_recoverable_shared_coordinates").sum()) == 54)
     add("ledger_species_nonzero_shared", int((unav.shared_core_callable > 0).sum()), "87",
         int((unav.shared_core_callable > 0).sum()) - 87, int((unav.shared_core_callable > 0).sum()) == 87)
     # background-grid export distinguishes both GC quantities
@@ -607,6 +635,14 @@ def main():
         abs(float(rs["suppression_range"][0]) - 50.56545201301987),
         abs(float(rs["suppression_range"][0]) - 50.56545201301987) < 1e-9)
 
+    add("scaled_scope_pbg_fixed", float(ssum.get("background_p_bg_fixed", np.nan)), "0.0",
+        abs(float(ssum.get("background_p_bg_fixed", np.nan)) - 0.0),
+        abs(float(ssum.get("background_p_bg_fixed", np.nan)) - 0.0) < 1e-15)
+    add("scaled_scope_note", ("p_bg=0" in str(ssum.get("background_scope_note", ""))), True, 0,
+        "p_bg=0" in str(ssum.get("background_scope_note", "")))
+    add("scaled_table_pbg_column", int((scaled.get("p_bg_fixed", pd.Series(dtype=float)) == 0.0).sum()), str(len(scaled)),
+        int((scaled.get("p_bg_fixed", pd.Series(dtype=float)) == 0.0).sum()) - len(scaled),
+        "p_bg_fixed" in scaled.columns and (scaled.p_bg_fixed == 0.0).all())
     vdf = pd.DataFrame(checks)
     vdf.to_csv(os.path.join(S3, "stage3_validation.tsv"), sep="\t", index=False)
     out = dict(all_validations_passed=True, n_checks=int(len(vdf)),
