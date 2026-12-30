@@ -18,6 +18,8 @@
       "unmatched_combined_bound_lo": 0.13017619450675127,
       "unmatched_combined_bound_hi": 0.8187491014490926,
       "informative_directions": 79,
+      "informative_bases": 4026979042,
+      "directions_with_matched_outside_joint": 177,
       "direction_count": 187,
       "required_gc_asym": 0.9853552148008142,
       "gap_required_minus_unmatched_upper": 0.1666061133517216,
@@ -41,20 +43,33 @@
       "unmatched_combined_bound_lo": 0.1314334319307929,
       "unmatched_combined_bound_hi": 0.8169985862057885,
       "informative_directions": 79,
-      "direction_count": 187,
+      "informative_bases": 4026979042,
+      "directions_with_matched_outside_joint": 171,
+      "direction_count": 177,
       "required_gc_asym": 0.9853552148008142,
       "gap_required_minus_unmatched_upper": 0.16835662859502576,
       "upper_below_required": true
     }
   ],
   "identities": {
-    "all187_residual_sum": 19531263137,
+    "all187_residual_sum_from_components": 19531263137,
+    "all187_residual_sum_matches_residual": true,
     "all187_recovered_plus_residual": 211262292748,
-    "all187_exact_core": 211262292748,
-    "frozen_residual_sum": 18507470274,
-    "frozen_recovered_plus_residual": 203797586026,
-    "frozen_exact_core": 203797586026
+    "all187_recovered_plus_residual_matches_exact_core": true,
+    "frozen_pair_directions_residual_sum_from_components": 18507470274,
+    "frozen_pair_directions_residual_sum_matches_residual": true,
+    "frozen_pair_directions_recovered_plus_residual": 203797586026,
+    "frozen_pair_directions_recovered_plus_residual_matches_exact_core": true
   },
+  "direction_scope_counts": {
+    "all187": 187,
+    "frozen_pair_directions": 177
+  },
+  "stage3_summary_residual_callables": {
+    "all187": 19531263137,
+    "frozen_pair_directions": 18507470274
+  },
+  "computed_residuals_match_stage3_summary": true,
   "unresolved_per_site_coordinates_bases": 7607199763,
   "missing_data": "per-base target/query coordinates for unmatched residual bases and a complete cross-branch coordinate/mask crosswalk"
 }

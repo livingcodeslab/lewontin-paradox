@@ -9,14 +9,14 @@
   {
     "id": "T2_benchmark_estimand_spread",
     "disposition": "resolved_as_estimand_sensitivity",
-    "finding": "Four legacy benchmark definitions all give median benchmark/exact ratio 0.3992\u20130.4125 and matched-below-benchmark in 85\u201389/89 species; original and replacements are reported separately. Classification of matched-below-benchmark varies in four species (Saimiri etc); Tursiops magnitude varies (231.30 original vs 2.12 frozen) but exact-pair discrepancy remains.",
+    "finding": "Four legacy benchmark definitions recomputed from directional counts all give median benchmark/exact ratio 0.3992\u20130.4125 and matched-below-benchmark in 85\u201389/89 species; original and replacements are reported separately. Classification of matched-below-benchmark varies in four species; Tursiops magnitude varies (231.30 original vs 2.12 frozen) but exact-pair discrepancy remains.",
     "evidence": "analysis/biological_plateau_stage4/stage4_benchmark_sensitivity.tsv; stage4_benchmark_sensitivity.json",
-    "remaining": "No single legacy benchmark is uniquely privileged; original estimand retained, all alternatives reported."
+    "remaining": "No single legacy benchmark is uniquely privileged; original estimand retained and independently recomputed, all alternatives reported."
   },
   {
     "id": "T3_sparse_site_set_influence",
     "disposition": "scoped_sensitivity_resolved",
-    "finding": "Coordinate-only sparse subsets broaden GC union from 0.385711\u20130.458027 to 0.304000\u20130.843373; extremes occur at support sizes down to 83 bases. Even under the all-recovered envelope required GC \u22650.985355 exceeds the upper bound by \u22650.141982 (representative gap 0.527328); suppression at fixed p_bg=0 remains \u226514.49x (median30.45) vs representative median129.61x. Conclusions are invariant to including/excluding sparse subsets.",
+    "finding": "Coordinate-only sparse subsets broaden GC union from 0.385711\u20130.458027 to 0.304000\u20130.843373; extremes occur at support sizes down to 83 bases. 28 named representative site sets (all-recovered envelope expands to 36 sets with 8 coordinate-only groups). Even under the all-recovered envelope Stage 3 aggregate requirement 0.985355 exceeds the upper bound by \u22650.141982 (representative gap 0.527328); suppression at fixed p_bg=0 remains \u226514.49x (median30.45) vs representative median129.61x. Conclusions are invariant to including/excluding sparse subsets.",
     "evidence": "analysis/biological_plateau_stage4/stage4_site_set_thresholds.tsv; stage4_site_set_summary.json; stage3_scaled_neutral_summary.json",
     "remaining": "Sparse-subset weighting policy affects quantitative suppression factor; both envelopes reported."
   },
@@ -30,15 +30,36 @@
   {
     "id": "T5_residual_exact_core_composition",
     "disposition": "composition_bounded_per_site_unresolved",
-    "finding": "Residual exact-core 19,531,263,137 bases (all187) has direct GC0.444633/pi0.011695; 11,924,063,374 matched-outside-joint (177 dirs) and 7,607,199,763 unmatched residual. Unmatched combined GC bounds 0.130176\u20130.818749 (upper below required 0.985355 by 0.166606); 79 directions covering 4,026,979,042 bases have informative per-direction bounds.",
-    "evidence": "analysis/biological_plateau_stage4/stage4_residual_bounds.tsv; stage4_residual_bounds.json; analysis/biological_plateau_stage3/stage3_residual_summary.json",
+    "finding": "Residual exact-core 19,531,263,137 bases (all-187; frozen-pair scope 177 available directions) has direct GC 0.444633/pi 0.011695; 11,924,063,374 matched-outside-joint across 177 directions and 7,607,199,763 unmatched residual. Unmatched combined GC bounds 0.130176\u20130.818749 (upper below Stage 3 aggregate benchmark 0.985355 by 0.166606); 79 directions covering 4,026,979,042 bases have informative per-direction bounds. Frozen-pair scope has 177 available directions.",
+    "evidence": "analysis/biological_plateau_stage4/stage4_residual_bounds.tsv; stage4_residual_bounds.json; stage3_residual_overlap.tsv",
     "remaining": "Per-site identities for 7.61B unmatched residual bases require complete coordinate/mask crosswalk."
   },
   {
     "id": "T6_focal_site_composition",
-    "disposition": "explicitly_nonidentifiable_with_data_requirements",
-    "finding": "With nonfocal composition unconstrained in [0,1], focal-site GC is only partially identified by [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for f<1 (width 1 at small f; equal to the aggregate envelope only at f=1), so aggregate matched-core GC alone does not point-identify focal composition. With the whole-genome nonfocal envelope 0.38631\u20130.457133, the upper aggregate bound excludes required GC only if f\u22650.1197 (representative) or f\u22650.7630 (all-recovered).",
+    "disposition": "explicitly_nonidentifiable_with_conditional_benchmark",
+    "finding": "With nonfocal composition unconstrained in [0,1], focal-site GC is only partially identified by [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for 0<f<1 (equal to the aggregate envelope only at f=1), so aggregate matched-core GC alone does not point-identify focal composition. Stage 3 0.985355 is an AGGREGATE mixture requirement (min_f[f max_x p_copy(x)+(1-f)p_bg]), not a focal-site requirement. Comparing focal bounds to it is a conditional benchmark only under the declared mapping p_f=p_copy and P=p_bg; under strict inequality p_f_hi < benchmark, exclusion holds only for f strictly above the breakpoint 0.119718 (representative) or 0.762987 (all-recovered), with equality at the breakpoint not excluding.",
     "evidence": "analysis/biological_plateau_stage4/stage4_focal_bounds.tsv; stage4_focal_bounds.json",
-    "remaining": "Independent per-site focal copying/dispatching annotation, or independently measured focal fraction plus nonfocal composition, is required."
+    "remaining": "Independent per-site focal copying/dispatching annotation, or independently measured focal fraction plus nonfocal composition, is required; without mapping to Stage 3 mixture components the 0.985355 comparison is only a conditional benchmark."
+  },
+  {
+    "id": "T7_c_assay_and_provenance",
+    "disposition": "verified_connected_to_stage4",
+    "finding": "Stage 3 matched_site_stats.c/provenance crosswalk explicitly re-audited: 187 matched directions all status ok; 185/187 current masks and 185/187 exact PAFs present; 185/185 relative mask paths exist (185 tracked files); CIGAR equals+X totals 349054299043+1673553196 = raw matched 350727852239.",
+    "evidence": "analysis/biological_plateau_stage4/stage4_carried_findings_audit.tsv; analysis/biological_plateau_stage3/stage3_matched_summary.json; stage3_crosswalk_directions.tsv; stage3_matched_directions.tsv; current_masks/",
+    "remaining": "Connection verified from approved Stage 3 outputs; no new assay execution required for Stage 4."
+  },
+  {
+    "id": "T8_all187_denominator_accounting",
+    "disposition": "verified_connected_to_stage4",
+    "finding": "All-187 denominator accounting explicitly recomputed from stage3_matched_species.tsv rows: raw 350,727,852,239 minus repeat 16,760,000,145 minus ambiguous 0 = callable 333,967,852,094 = unique 333,967,852,094; gaps 512,239,561/501,658,422 are separate CIGAR I/D counts; core callable 283,559,000,350 and core mismatches 664,336,994 vs legacy core 290,918,036,364/784,842,767, giving callable fraction 0.974704 and mismatch reduction 0.153541.",
+    "evidence": "analysis/biological_plateau_stage4/stage4_carried_findings_audit.tsv; analysis/biological_plateau_stage3/stage3_matched_species.tsv; stage3_matched_summary.json",
+    "remaining": "All identities verified; no unresolved all-187 accounting item."
+  },
+  {
+    "id": "T9_exact_source_mask_reconciliation",
+    "disposition": "verified_connected_to_stage4",
+    "finding": "Exact-source masking reconciliation explicitly re-audited for 185 directions: all True recovered source mask_x_run=20 and target_cols rule; 28,909 masked columns in 1,028 runs across 147 directions; forward Aegotheles 776/28; source_pi max error 0.0; target_cols identity True.",
+    "evidence": "analysis/biological_plateau_stage4/stage4_carried_findings_audit.tsv; analysis/biological_plateau_stage3/stage3_exact_mask_reconciliation.tsv; stage3_exact_mask_summary.json",
+    "remaining": "No unresolved exact-source masking item for the 185 recovered directions."
   }
 ]

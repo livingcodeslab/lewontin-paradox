@@ -1,66 +1,126 @@
 check	value	reference	error	ok
-benchmark_original_direction_mean_value_error	0.0	<1e-12	0.0	True
+all_stage4_json_strict_valid_no_nan	0	0	[]	True
+benchmark_original_direction_mean_table_value_error	4.6020479094188715e-14	<1e-12	4.6020479094188715e-14	True
 benchmark_original_direction_mean_matched_below	85	85	0	True
 benchmark_original_direction_mean_below_exact	87	87	0	True
-benchmark_original_direction_mean_median_over_exact	0.3992037369531553	0.3992037369531553	0.0	True
-benchmark_all187_base_weighted_value_error	4.955411081475347e-14	<1e-12	4.955411081475347e-14	True
+benchmark_original_direction_mean_median_over_exact	0.3992037369544173	0.3992037369544173	0.0	True
+benchmark_original_direction_mean_median_matched_over_benchmark	0.8842969282468133	0.8842969282468133	0.0	True
+benchmark_all187_base_weighted_table_value_error	4.955411081475347e-14	<1e-12	4.955411081475347e-14	True
 benchmark_all187_base_weighted_matched_below	87	87	0	True
 benchmark_all187_base_weighted_below_exact	87	87	0	True
 benchmark_all187_base_weighted_median_over_exact	0.4124527187877961	0.4124527187877961	0.0	True
-benchmark_frozen_pair_base_weighted_value_error	4.955411081475347e-14	<1e-12	4.955411081475347e-14	True
+benchmark_all187_base_weighted_median_matched_over_benchmark	0.8791719417165896	0.8791719417165896	0.0	True
+benchmark_frozen_pair_base_weighted_table_value_error	4.955411081475347e-14	<1e-12	4.955411081475347e-14	True
 benchmark_frozen_pair_base_weighted_matched_below	89	89	0	True
 benchmark_frozen_pair_base_weighted_below_exact	87	87	0	True
 benchmark_frozen_pair_base_weighted_median_over_exact	0.4124527187877961	0.4124527187877961	0.0	True
-benchmark_direction_median_value_error	4.999993474807951e-14	<1e-12	4.999993474807951e-14	True
+benchmark_frozen_pair_base_weighted_median_matched_over_benchmark	0.8722296464017698	0.8722296464017698	0.0	True
+benchmark_direction_median_table_value_error	4.6020479094188715e-14	<1e-12	4.6020479094188715e-14	True
 benchmark_direction_median_matched_below	85	85	0	True
 benchmark_direction_median_below_exact	87	87	0	True
-benchmark_direction_median_median_over_exact	0.39920373695451516	0.39920373695451516	0.0	True
+benchmark_direction_median_median_over_exact	0.3992037369544173	0.3992037369544173	0.0	True
+benchmark_direction_median_median_matched_over_benchmark	0.8872326481028621	0.8872326481028621	0.0	True
+benchmark_original_recomputed_note	True	True	0	True
+benchmark_frozen_direction_count	177	177	0	True
 benchmark_variable_species	anniella_stebbinsi,melopsittacus_undulatus,notamacropus_eugenii,saimiri_boliviensis	anniella_stebbinsi,melopsittacus_undulatus,notamacropus_eugenii,saimiri_boliviensis	0	True
 benchmark_exact_above_matched_all	89	89	0	True
-benchmark_all_definitions_median_ratio_range	[0.3992037369531553, 0.4124527187877961]	[0.3992037369531553, 0.4124527187877961]	0	True
-benchmark_turs_original_over_exact	231.295877648	231.295877648	0.0	True
-benchmark_saimiri_original	0.000492659429256	0.000492659429256	0.0	True
+benchmark_turs_original_recomputed	0.0004958636672962811	0.0004958636672962811	0.0	True
+benchmark_saimiri_all_weighted_recomputed	0.0006997525920163277	0.0006997525920163277	0.0	True
+site_set_counts_representative_all_extra	[28, 36, 8]	[28, 36, 8]	0	True
+site_set_counts_match_stage3	[28, 36]	[28, 36]	0	True
 site_threshold_rows_n	11	11	0	True
-site_all_thresholds_below_required	True	True	0	True
+site_all_thresholds_below_benchmark	True	True	0	True
+site_empty_threshold_json_nulls	4	>=1	4	True
 site_threshold0_reproduces_all_union	[0.304, 0.843373493976]	[0.304, 0.8433734939759037]	0	True
 site_threshold5000_returns_representative	0.4580266473	0.4580266472999267	7.327471962526033e-14	True
-site_representative_gap	0.5273285675008875	0.527328567501	0.0	True
-site_all_gap	0.14198172082491056	0.141981720825	0.0	True
+site_representative_gap	0.5273285675008875	0.5273285675008875	0.0	True
+site_all_gap	0.14198172082491056	0.14198172082491056	0.0	True
 site_max_contributor_support	83	83	0	True
 site_max_contributor_gc	0.843373493976	0.843373493976	0.0	True
 site_coord_total_callable	23876	23876	0	True
-site_scaled_all_positive	513	513	0	True
-site_scaled_rep_s001	158	158	0	True
-site_scaled_rep_median	129.608485597898	129.608485598	0.0	True
-residual_all_callable	19531263137	19531263137	0	True
-residual_all_gc	0.44463313205	0.444633132050	1.5265566588595902e-13	True
-residual_all_pi	0.0116950377145	0.011695037715	4.9226248077793855e-14	True
-residual_unmatched_upper	0.818749101449	0.818749101449	9.259260025373806e-14	True
-residual_upper_below_required	True	True	0	True
-residual_gap_to_required	0.166606113352	0.166606113352	2.7841617900037363e-13	True
-residual_identity_all	19531263137	19531263137	0	True
-residual_identity_recovered_plus	211262292748	211262292748	0	True
-residual_frozen_callable	18507470274	18507470274	0	True
-residual_inside_bounds	True	True	0	True
-residual_info_directions	79	79	0	True
-focal_unconstrained_model_declared	p_f in [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for f>0; at f=1 the interval collapses to the aggregate envelope [E_lo,E_hi], which is generally not a point	partial identification formula	0	True
-focal_fmin_rep	0.11971825419517437	0.11971825419517437	0.0	True
-focal_fmin_all	0.7629866372071425	0.7629866372071425	0.0	True
+site_scaled_all_counts	[513, 492, 95]	[513, 492, 95]	0	True
+site_scaled_rep_counts	[506, 158, 102]	[506, 158, 102]	0	True
+residual_all187_exact_core_callable	211262292748	211262292748	0	True
+residual_all187_recovered_both_callable	191731029611	191731029611	0	True
+residual_all187_residual_callable	19531263137	19531263137	0	True
+residual_all187_matched_outside_joint_callable	11924063374	11924063374	0	True
+residual_all187_unmatched_residual_callable	7607199763	7607199763	0	True
+residual_all187_direction_count	187	187	0	True
+residual_all187_directions_with_matched_outside_joint	177	177	0	True
+residual_all187_residual_gc_frac	0.44463313205	0.44463313205015265	1.5265566588595902e-13	True
+residual_all187_residual_pi	0.0116950377145	0.011695037714549225	4.9226248077793855e-14	True
+residual_all187_matched_outside_joint_gc_frac	0.438370776307	0.43837077630748256	4.825584376533243e-13	True
+residual_all187_matched_outside_joint_pi	0.0026704793493	0.002670479349299037	9.62771529167128e-16	True
+residual_all187_unmatched_residual_gc_frac	0.454449191714	0.45444919171369996	3.0003777240494856e-13	True
+residual_all187_unmatched_residual_pi	0.0258407692876	0.025840769287551572	4.842654055536855e-14	True
+residual_all187_identity_sum	19531263137	19531263137	0	True
+residual_all187_identity_total	211262292748	211262292748	0	True
+residual_all187_upper_below_benchmark	True	True	0	True
+residual_all187_gap	0.166606113352	0.1666061133518142	1.8582357874663558e-13	True
+residual_frozen_pair_directions_exact_core_callable	203797586026	203797586026	0	True
+residual_frozen_pair_directions_recovered_both_callable	185290115752	185290115752	0	True
+residual_frozen_pair_directions_residual_callable	18507470274	18507470274	0	True
+residual_frozen_pair_directions_matched_outside_joint_callable	10973037813	10973037813	0	True
+residual_frozen_pair_directions_unmatched_residual_callable	7534432461	7534432461	0	True
+residual_frozen_pair_directions_direction_count	177	177	0	True
+residual_frozen_pair_directions_directions_with_matched_outside_joint	171	171	0	True
+residual_frozen_pair_directions_residual_gc_frac	0.445004282113	0.4450042821125106	4.894418204060003e-13	True
+residual_frozen_pair_directions_residual_pi	0.0122306536036	0.012230653603588222	1.1777037678406543e-14	True
+residual_frozen_pair_directions_matched_outside_joint_gc_frac	0.438394761595	0.43839476159472157	2.7844393457598926e-13	True
+residual_frozen_pair_directions_matched_outside_joint_pi	0.00286289161993	0.002862891619928841	1.1587952819525071e-15	True
+residual_frozen_pair_directions_unmatched_residual_gc_frac	0.454630291629	0.4546302916285442	4.55802062759858e-13	True
+residual_frozen_pair_directions_unmatched_residual_pi	0.0258737258591	0.025873725859124137	2.4136942444741294e-14	True
+residual_frozen_pair_directions_identity_sum	18507470274	18507470274	0	True
+residual_frozen_pair_directions_identity_total	203797586026	203797586026	0	True
+residual_frozen_pair_directions_upper_below_benchmark	True	True	0	True
+residual_frozen_pair_directions_gap	0.168356628595	0.16835662859481426	1.857403120197887e-13	True
+residual_direction_counts	[187, 177]	[187, 177]	0	True
+residual_identity_flags	[True, True, True, True]	[True, True, True, True]	0	True
+residual_computed_matches_stage3_summary	True	True	0	True
+residual_all187_values	[19531263137, 18507470274]	[19531263137, 18507470274]	0	True
+focal_stage3_benchmark_value	0.9853552148008142	0.9853552148008142	0.0	True
+focal_benchmark_explicitly_conditional	True	True	0	True
+focal_mapping_explicit	True	True	0	True
+focal_representative_breakpoint	0.11971825419517437	0.11971825419517437	0.0	True
+focal_representative_breakpoint_upper_equals_benchmark	0.9853552148008143	0.9853552148008142	1.1102230246251565e-16	True
+focal_representative_strict_at_breakpoint_false	False	False	0	True
+focal_representative_strict_above_breakpoint	1.0	True	0	True
+focal_all_recovered_breakpoint	0.7629866372071425	0.7629866372071425	0.0	True
+focal_all_recovered_breakpoint_upper_equals_benchmark	0.9853552148008142	0.9853552148008142	0.0	True
+focal_all_recovered_strict_at_breakpoint_false	False	False	0	True
+focal_all_recovered_strict_above_breakpoint	1.0	True	0	True
+focal_unconstrained_model_declared	True	True	0	True
 focal_grid_formula_error	4.883871085326064e-13	<1e-12	4.883871085326064e-13	True
 focal_unconstrained_grid_formula_error	3.8008485248042234e-13	<1e-12	3.8008485248042234e-13	True
+focal_strict_flag_matches_strict_inequality	0	0	0	True
 focal_unconstrained_f1_equals_envelope	[0.304, 0.843373493976]	[0.304, 0.8433734939759037]	0	True
-focal_unconstrained_small_f_not_point	[0.0, 1.0]	[0.0, 1.0]	0	True
-focal_rep_012_excludes	True	True	0	True
-focal_rep_010_does_not_exclude	False	False	0	True
+focal_unconstrained_small_f_broad	[0.0, 1.0]	[0.0, 1.0]	0	True
+focal_at_012_rep_strict_below	True	True	0	True
 census_rows_n	3	3	0	True
 census_exact_endpoint_nc	1618744682	1618744682	0	True
 census_exact_threshold	0.9886275832707766	0.988627583271	0.0	True
 census_truncated_threshold	0.9886247593296352	0.988624759330	0.0	True
 census_endpoint_shift	2.8239411413721882e-06	2.82394114137e-06	0.0	True
 census_refined_matches_exact	0.0	0.0	0.0	True
-census_exact_endpoint_in_grid	[False, True, True]	[False, True, True]	0	True
+census_endpoint_grid_membership	[False, True, True]	[False, True, True]	0	True
 census_shift_small_vs_gap	1.988946974980409e-05	<1e-4	1.988946974980409e-05	True
-dispositions_n	6	6	0	True
-dispositions_ids	T1_coordinate_matching_dual_mask;T2_benchmark_estimand_spread;T3_sparse_site_set_influence;T4_census_endpoint_discretization;T5_residual_exact_core_composition;T6_focal_site_composition	T1_coordinate_matching_dual_mask;T2_benchmark_estimand_spread;T3_sparse_site_set_influence;T4_census_endpoint_discretization;T5_residual_exact_core_composition;T6_focal_site_composition	0	True
-dispositions_all_have_evidence	True	True	0	True
+census_grid_mask_counts	[968, 969, 1936]	[968, 969, 1936]	0	True
+carried_findings_audit_rows_n	3	3	0	True
+carried_findings_audit_ids	T7_c_assay_and_provenance;T8_all187_denominator_accounting;T9_exact_source_mask_reconciliation	T7_c_assay_and_provenance;T8_all187_denominator_accounting;T9_exact_source_mask_reconciliation	0	True
+carried_findings_all_identities_hold	True	True	0	True
+audit_T7_provenance_counts	[187, 187, 185, 185, 185]	[187, 187, 185, 185, 185]	0	True
+audit_T7_cigar_identity	True	True	0	True
+audit_T8_all187_values	[350727852239, 16760000145, 333967852094, 283559000350, 664336994, 290918036364, 784842767]	[350727852239, 16760000145, 333967852094, 283559000350, 664336994, 290918036364, 784842767]	0	True
+audit_T8_identities	[True, True, True]	[True, True, True]	0	True
+audit_T8_fractions	[0.9747040915510914, 0.15354129268544303]	[0.9747040915510914, 0.15354129268544303]	0	True
+audit_T9_exact_mask_values	[185, 28909, 1028, 147, 776, 28]	[185, 28909, 1028, 147, 776, 28]	0	True
+audit_T9_status_and_error	[True, True, 0.0, True]	[True, True, 0.0, True]	0	True
+dispositions_n	9	9	0	True
+dispositions_ids	T1_coordinate_matching_dual_mask;T2_benchmark_estimand_spread;T3_sparse_site_set_influence;T4_census_endpoint_discretization;T5_residual_exact_core_composition;T6_focal_site_composition;T7_c_assay_and_provenance;T8_all187_denominator_accounting;T9_exact_source_mask_reconciliation	T1_coordinate_matching_dual_mask;T2_benchmark_estimand_spread;T3_sparse_site_set_influence;T4_census_endpoint_discretization;T5_residual_exact_core_composition;T6_focal_site_composition;T7_c_assay_and_provenance;T8_all187_denominator_accounting;T9_exact_source_mask_reconciliation	0	True
+dispositions_all_populated	True	True	0	True
+disposition_T3_site_set_counts	True	True	0	True
+disposition_T5_frozen_177	True	True	0	True
+disposition_T6_conditional_strict	True	True	0	True
 discovery_note_present_with_required_headings	True	True	0	True
+discovery_note_covers_all_findings_and_tensions	True	True	0	True
+discovery_note_conditional_focal_scope	True	True	0	True

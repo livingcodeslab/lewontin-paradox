@@ -3,7 +3,23 @@
     0.38631,
     0.457133
   ],
-  "required_gc_asym": 0.9853552148008142,
+  "stage3_aggregate_requirement_benchmark": 0.9853552148008142,
+  "comparison_scope": "conditional benchmark only; not a direct focal-site composition requirement",
+  "stage3_definition": "Stage 3 model_requirements.py: gc_req_joint = min_f [f * max_x p_copy(x) + (1-f) * p_bg], minimum 0.9853552148 at p_bg=0 (aggregate mixture GC)",
+  "focal_benchmark_connection": "Stage 4 E = f*p_f + (1-f)*P matches Stage 3 aggregate p_agg = f*p_copy + (1-f)*p_bg algebraically only under the declared mapping p_f=p_copy and P=p_bg (or an explicitly equivalent mixture-component mapping); comparisons with 0.985355 are therefore conditional benchmarks, not unconditional focal-site exclusions.",
+  "strict_inequality_note": "At f equal to conditional_fraction_breakpoint_strict_above the conditional upper bound equals 0.9853552148; strict exclusion under the conditional benchmark requires f strictly greater than the breakpoint.",
+  "conditional_fraction_breakpoint_strict_above": {
+    "representative": 0.11971825419517437,
+    "all_recovered": 0.7629866372071425
+  },
+  "breakpoint_upper_value": {
+    "representative": 0.9853552148008143,
+    "all_recovered": 0.9853552148008142
+  },
+  "strict_exclusion_at_breakpoint": {
+    "representative": false,
+    "all_recovered": false
+  },
   "unconstrained_nonfocal_model": "p_f in [max(0,(E_lo-(1-f))/f), min(1,E_hi/f)] for f>0; at f=1 the interval collapses to the aggregate envelope [E_lo,E_hi], which is generally not a point",
   "unconstrained_interval_at_f1": {
     "representative": [
@@ -15,10 +31,6 @@
       0.8433734939759037
     ]
   },
-  "f_min_to_exclude_required": {
-    "representative": 0.11971825419517437,
-    "all_recovered": 0.7629866372071425
-  },
   "grid_rows": [
     {
       "envelope": "representative",
@@ -29,8 +41,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -41,8 +54,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -53,8 +67,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -65,8 +80,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -77,8 +93,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -89,8 +106,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -101,8 +119,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -113,8 +132,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": true,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": true,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -125,8 +145,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": true,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": true,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -137,8 +158,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": true,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": true,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -149,8 +171,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": true,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": true,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -161,8 +184,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 0.9160532945998534,
       "unconstrained_width": 0.9160532945998534,
-      "excludes_required_gc": true,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": true,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -173,8 +197,9 @@
       "unconstrained_p_f_lo": 0.18094792409517346,
       "unconstrained_p_f_hi": 0.6107021963999023,
       "unconstrained_width": 0.42975427230472885,
-      "excludes_required_gc": true,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": true,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "representative",
@@ -185,8 +210,9 @@
       "unconstrained_p_f_lo": 0.3857109430713801,
       "unconstrained_p_f_hi": 0.4580266472999267,
       "unconstrained_width": 0.0723157042285466,
-      "excludes_required_gc": true,
-      "f_min_to_exclude_required": 0.11971825419517437
+      "strictly_below_stage3_aggregate_benchmark": true,
+      "conditional_fraction_breakpoint_strict_above": 0.11971825419517437,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -197,8 +223,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -209,8 +236,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -221,8 +249,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -233,8 +262,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -245,8 +275,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -257,8 +288,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -269,8 +301,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -281,8 +314,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -293,8 +327,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -305,8 +340,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -317,8 +353,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -329,8 +366,9 @@
       "unconstrained_p_f_lo": 0.0,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 1.0,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -341,8 +379,9 @@
       "unconstrained_p_f_lo": 0.072,
       "unconstrained_p_f_hi": 1.0,
       "unconstrained_width": 0.928,
-      "excludes_required_gc": false,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": false,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     },
     {
       "envelope": "all_recovered",
@@ -353,8 +392,9 @@
       "unconstrained_p_f_lo": 0.304,
       "unconstrained_p_f_hi": 0.8433734939759037,
       "unconstrained_width": 0.5393734939759036,
-      "excludes_required_gc": true,
-      "f_min_to_exclude_required": 0.7629866372071425
+      "strictly_below_stage3_aggregate_benchmark": true,
+      "conditional_fraction_breakpoint_strict_above": 0.7629866372071425,
+      "focal_benchmark_scope": "conditional benchmark only; 0.9853552148 is Stage 3 aggregate mixture requirement, not a focal-site requirement"
     }
   ],
   "missing_data": "independent per-site focal copying/dispatching annotation (or independently measured focal fraction and nonfocal composition)"

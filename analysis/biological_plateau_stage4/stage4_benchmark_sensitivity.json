@@ -1,14 +1,15 @@
 {
+  "recomputation": "original_direction_mean is recomputed as the species mean of legacy_core_mm/legacy_core_aligned from stage3_matched_directions.tsv; Stage 2 pi_core_mean is not imported",
   "definitions": {
     "original_direction_mean": {
       "matched_below_benchmark_n": 85,
       "benchmark_below_exact_n": 87,
       "figure_matched_below_n": 79,
       "figure_benchmark_below_exact_n": 80,
-      "median_matched_over_benchmark": 0.8842969282463846,
-      "median_benchmark_over_exact": 0.3992037369531553,
-      "benchmark_min": 4.64642543303e-05,
-      "benchmark_max": 0.0108746426065
+      "median_matched_over_benchmark": 0.8842969282468133,
+      "median_benchmark_over_exact": 0.3992037369544173,
+      "benchmark_min": 4.646425433034756e-05,
+      "benchmark_max": 0.010874642606508167
     },
     "all187_base_weighted": {
       "matched_below_benchmark_n": 87,
@@ -35,10 +36,10 @@
       "benchmark_below_exact_n": 87,
       "figure_matched_below_n": 79,
       "figure_benchmark_below_exact_n": 80,
-      "median_matched_over_benchmark": 0.8872326481027536,
-      "median_benchmark_over_exact": 0.39920373695451516,
-      "benchmark_min": 4.64642543303e-05,
-      "benchmark_max": 0.0108746426065
+      "median_matched_over_benchmark": 0.8872326481028621,
+      "median_benchmark_over_exact": 0.3992037369544173,
+      "benchmark_min": 4.646425433034756e-05,
+      "benchmark_max": 0.010874642606508167
     }
   },
   "variable_matched_below_species": [
@@ -104,20 +105,20 @@
     }
   },
   "across_definition_ratio_spread": {
-    "max_over_min_min": 1.0000000000010236,
-    "max_over_min_median": 1.0000115186464522,
+    "max_over_min_min": 1.0,
+    "max_over_min_median": 1.0000115186464955,
     "max_over_min_max": 138.7409928453001
   },
   "tursiops": {
-    "original": 0.000495863667296,
-    "frozen_weighted": 4.53912077697e-06,
-    "all187_weighted": 0.000629762123241,
-    "original_over_exact": 231.295877648,
-    "frozen_over_exact": 2.11727535833
+    "original": 0.0004958636672962811,
+    "frozen_weighted": 4.539120776965721e-06,
+    "all187_weighted": 0.0006297621232409541,
+    "original_over_exact": 231.2958776482875,
+    "frozen_over_exact": 2.1172753583346418
   },
   "saimiri": {
-    "original": 0.000492659429256,
-    "all187_weighted": 0.000699752592016,
+    "original": 0.0004926594292561527,
+    "all187_weighted": 0.0006997525920163277,
     "matched_core": 0.00068161776872
   }
 }

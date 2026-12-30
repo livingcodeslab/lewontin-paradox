@@ -1,18 +1,30 @@
 {
   "all_checks_passed": true,
-  "n_checks": 43,
-  "dispositions": 6,
-  "validation_checks": 65,
+  "n_checks": 66,
+  "dispositions": 9,
+  "validation_checks": 125,
   "headline_values": {
-    "benchmark_median_ratio_range": [
-      0.3992037369531553,
+    "benchmark_median_benchmark_over_exact_range": [
+      0.3992037369544173,
       0.4124527187877961
     ],
+    "site_set_counts_rep_all_extra": [
+      28,
+      36,
+      8
+    ],
     "site_gap_all_recovered": 0.14198172082491056,
+    "residual_direction_counts": [
+      187,
+      177
+    ],
     "residual_upper_bound": 0.8187491014490926,
-    "residual_gap_to_required": 0.1666061133517216,
-    "focal_f_min_representative": 0.11971825419517437,
-    "focal_f_min_all_recovered": 0.7629866372071425,
-    "census_endpoint_shift": 2.8239411413721882e-06
+    "residual_gap_to_benchmark": 0.1666061133517216,
+    "focal_breakpoints_strict_above": {
+      "representative": 0.11971825419517437,
+      "all_recovered": 0.7629866372071425
+    },
+    "census_endpoint_shift": 2.8239411413721882e-06,
+    "carried_findings_identities_hold": true
   }
 }

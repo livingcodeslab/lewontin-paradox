@@ -1,10 +1,17 @@
 {
   "all_validations_passed": true,
-  "n_checks": 65,
+  "n_checks": 125,
   "benchmark_species_rows": 89,
   "site_thresholds": 11,
-  "residual_upper_below_required": true,
-  "focal_fmin_rep": 0.11971825419517437,
-  "focal_fmin_all": 0.7629866372071425,
-  "endpoint_shift": 2.8239411413721882e-06
+  "residual_direction_counts": [
+    187,
+    177
+  ],
+  "residual_upper_below_benchmark": true,
+  "focal_breakpoint_strict_above": {
+    "representative": 0.11971825419517437,
+    "all_recovered": 0.7629866372071425
+  },
+  "endpoint_shift": 2.8239411413721882e-06,
+  "carried_findings_identities_hold": true
 }
