@@ -86,6 +86,7 @@ def main():
         f"{S4}/stage4_residual_bounds.json",
         "results/vgp500/v1/swdef_audit/figure_data_species.tsv",
         "main.md",
+        "analysis/passenger/passenger_check.py",
     ]
     hashes = {rel: sha(rel) for rel in src_files}
     write_json("analysis/biological_plateau_stage5/stage5_source_manifest.json", dict(
@@ -184,7 +185,24 @@ def main():
         published_source="Williams et al. 2015 eLife 4:e04637 (references.bib williams2015); main.md lines 163,195,393-415",
         missing_evidence="Published confidence interval/aspects and explicit per-generation denominator reconciliation; tract-resolved event counts; correction for silent IBD conversions.",
         notes=("Conditional comparable-denominator sensitivity evaluation: among 10,344 conservative empirical witnesses, 3,188 rows accommodate 5.9e-6 as aggregate coverage at f=5.9e-6/U_component "
-               "(2,912 outside the 309-row E04 reported-coverage screen; 276 overlap; 1,523 calibrated delta-point rows). Conditional model-relative assessment only, not independent validation."))
+               "(2,912 outside the 309-row E04 reported-coverage screen; 276 overlap; 1,523 calibrated delta-point rows). Applying general p_bg aggregate mutation mapping mu*[1-(1-f)(2p_bg-1)^2/3], 339 of 3,188 rows (141 calibrated-delta) fall below E05 lower and are explicitly classified unresolved_williams_mu_aggregate_below_E05_lower_scope. Conditional model-relative assessment only, not independent validation."))
+    add(evidence_id="E26_palamara2015_ibd_tmrca_conversion_rate", category="copying_conversion_coverage",
+        quantity="U_aggregate_ibd_tmrca_estimate", model_role="IBD-segment tMRCA-regression conversion-rate estimate ~6e-6 per bp per meiosis; consensus context and comparability assessment",
+        value_low=6.0e-6, value_high=6.0e-6, median_or_baseline=6.0e-6,
+        unit="per base per meiosis (approximate consensus estimate)",
+        measurement_scope=("Palamara et al. 2015 tMRCA regression within IBD segments estimates ~6e-6 conversion events per bp per meiosis (main.md lines 359, 411, 605-616, 1075); "
+                           "approximate consensus value, not a direct trace-resolved component-U measurement; no confidence interval/aspects tabulated in main.md."),
+        evidence_class="empirical_external_consensus_assessment", range_kind="empirical_ibd_tmrca_approximate_point",
+        empirical_constraint=True, hypothetical_sensitivity_range=False, independent_of_fitted_observations=True,
+        parameter_mapping=("Reported per bp per meiosis; denominator reconciliation follows E24's per-meiosis vs per-generation issue. Independence assessment: external published human estimate independent of Stage 1-4 fitted observations, "
+                           "but NOT independent of the Williams/Halldorsson ~6e-6 human consensus in data/calibration scope (both human studies, overlapping correction assumptions, no cohort-independence audit in main.md). "
+                           "Applicability: comparable-denominator aggregate-coverage sensitivity only; cannot constrain component U directly and is not an independent validation datum."),
+        uncertainty="Approximate ~6e-6 consensus; no CI/aspects recorded in main.md; tMRCA-regression/IBD segment assumptions; shared human consensus limitations with Williams.",
+        provenance_file="main.md", provenance_locator="main.md lines 359, 411, 605-616, 1075 (Palamara et al. 2015 estimate and method)",
+        published_source="Palamara et al. 2015 American Journal of Human Genetics 97:546-558 (main.md reference 31)",
+        missing_evidence="Primary-paper confidence interval, cohort-overlap/independence audit relative to Williams/Halldorsson, and explicit per-generation denominator reconciliation.",
+        notes=("Recorded for completeness and consensus context; assessed as NOT independent of the Williams/Halldorsson human conversion consensus despite separate IBD tMRCA-regression method. "
+               "Conditional 6e-6 comparable-denominator sensitivity accommodates 2,895 empirical-witness rows (2,617 outside the 309-row E04 screen; 278 overlap; 1,406 calibrated delta-point)."))
     add(evidence_id="E05_mu_clade_neutral", category="mutation_rate", quantity="mu",
         model_role="symmetric per-base mutation rate; rate mu/3 to each other base", value_low=3.2532279809856056e-9,
         value_high=1.17e-8, median_or_baseline=4.608702686559481e-9, unit="per base per generation",
@@ -219,10 +237,11 @@ def main():
         parameter_mapping=("Under the Stage 2 symmetric mutation model (equal rate to each of the three other bases), the expected GC-class-changing fraction is 2/3 = 66.67%. "
                            "Observed human de novo fractions 80.69-84.24% exceed 66.67%, demonstrating asymmetric/context mutation spectrum; this is not a direct Stage 2 mu estimate and standing diversity also depends on population history and site comparison."),
         uncertainty="Counts have no CI computed in source; CpG-to-TpG context and mutation-spectrum composition; de novo human substitutions vs clade neutral calibration/standing diversity.",
-        provenance_file="supplement-content.typ", provenance_locator="supplement-content.typ lines 1369-1374",
-        published_source="Supplement context section (Icelandic de novo mutation release); primary citation not resolved in Stage 5 source file",
-        missing_evidence="Per-class/context mutation rates mapped to the Stage 2 symmetric model, clade-comparable mutation spectra, and confidence intervals.",
-        notes="Confronts symmetric prediction 66.67%: 84.24% overall and 80.69% excluding CpG-to-TpG both exceed it; context/spectrum asymmetry (E06) means Stage 2 symmetric mu is a clade-calibrated proxy, not a literal human mutation spectrum.")
+        provenance_file="analysis/passenger/passenger_check.py",
+        provenance_locator="analysis/passenger/passenger_check.py lines 93-99: reads DNMs/dnms.tsv from pinned Pálsson release, restricts SNVs to ACGT Ref/Alt differences, computes GC-class-changing w.ws.mean(); release pinned in supplement-content.typ lines 480-522",
+        published_source="Pálsson et al. 2025 Nature 639:700-707 doi:10.1038/s41586-024-08450-5; pinned public Icelandic pedigree release github.com/DecodeGenetics/PalssonEtAl_Nature_2024 tree eb30d9114012a17710d1d5f0e8088de97466316d (data/DNMs/dnms.tsv); calculation passenger_check.py lines 93-99; release pin supplement-content.typ lines 480-522",
+        missing_evidence="Per-class/context mutation rates mapped to the Stage 2 symmetric model, clade-comparable mutation spectra, and confidence intervals; primary mutation data are from the pinned Pálsson release and calculation is in passenger_check.py lines 93-99.",
+        notes="Confronts symmetric component prediction 66.67% and calibrated-mixture prediction 57.14-59.55% (267 E04/E05-compatible configs; P15): 84.24% overall and 80.69% excluding CpG-to-TpG both exceed them; context/spectrum asymmetry (E06) means Stage 2 symmetric mu is a clade-calibrated proxy, not a literal human mutation spectrum.")
     add(evidence_id="E07_g_within_class_bias", category="within_class_copying_bias", quantity="g",
         model_role="persistent within-S copying bias |b[G,C]|", value_low=0.0, value_high=0.5,
         median_or_baseline=0.05, unit="transmission-probability excess",
@@ -471,7 +490,7 @@ def main():
              used_in_stage5="parameter grid range check; cross-class proxy only"),
         dict(parameter="U", symbol="U", baseline=7.87e-6, empirical_low=7.0e-6, empirical_high=8.75e-6,
              empirical_range_kind="human marker-level aggregate conversion coverage; component U unidentified without f_copy mapping", hypothetical_low=None, hypothetical_high=None,
-             evidence_status="empirical aggregate marker coverage; component calibration unidentified (E23); Williams 5.9e-6 per-meiosis point enters comparable-denominator sensitivity only (E24)", evidence_ids="E04;E23;E24",
+             evidence_status="empirical aggregate marker coverage; component calibration unidentified (E23); Williams 5.9e-6 per-meiosis point enters comparable-denominator sensitivity only (E24); Palamara ~6e-6 recorded as non-independent consensus assessment (E26)", evidence_ids="E04;E23;E24;E26",
              used_in_stage5="mixture-denominator mapping test; not treated as direct copying-component constraint"),
         dict(parameter="mu", symbol="mu", baseline=4.608702686559481e-9, empirical_low=3.2532279809856056e-9, empirical_high=1.17e-8,
              empirical_range_kind="clade neutral calibration range", hypothetical_low=None, hypothetical_high=None,

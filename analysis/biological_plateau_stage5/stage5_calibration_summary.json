@@ -22,8 +22,8 @@
       "empirical_range_kind": "human marker-level aggregate conversion coverage; component U unidentified without f_copy mapping",
       "hypothetical_low": null,
       "hypothetical_high": null,
-      "evidence_status": "empirical aggregate marker coverage; component calibration unidentified (E23); Williams 5.9e-6 per-meiosis point enters comparable-denominator sensitivity only (E24)",
-      "evidence_ids": "E04;E23;E24",
+      "evidence_status": "empirical aggregate marker coverage; component calibration unidentified (E23); Williams 5.9e-6 per-meiosis point enters comparable-denominator sensitivity only (E24); Palamara ~6e-6 recorded as non-independent consensus assessment (E26)",
+      "evidence_ids": "E04;E23;E24;E26",
       "used_in_stage5": "mixture-denominator mapping test; not treated as direct copying-component constraint"
     },
     {

@@ -22,6 +22,7 @@
     "analysis/biological_plateau_stage4/stage4_focal_bounds.json": "b5c32f7aee09ee9df98eb366ac604c0d3649ae950d6f8764d158ab6a81ea114e",
     "analysis/biological_plateau_stage4/stage4_residual_bounds.json": "e0fe0122c4241aed206a223f256e2199492090c49eb9938aa6fbe921cbb764ac",
     "results/vgp500/v1/swdef_audit/figure_data_species.tsv": "4e6f87b67f4539672c1785ab9a60872f18727f2bc94188ba013325a5a80e65e5",
-    "main.md": "e0537675f0187554f1db0cb1edbb5056a18529f5d0509a0d7433ed18f2e8f5ed"
+    "main.md": "e0537675f0187554f1db0cb1edbb5056a18529f5d0509a0d7433ed18f2e8f5ed",
+    "analysis/passenger/passenger_check.py": "25e37174997d04a1bd67a266f03503bf06bd454c342d901b9e8f41e5118d1f4e"
   }
 }

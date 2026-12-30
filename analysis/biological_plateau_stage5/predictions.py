@@ -97,7 +97,7 @@ def main():
         observation_independent_of_model_fit=False, comparison_status="calibration_source_not_independent_validation",
         model_relative_conclusion="Human marker-level conversion coverage calibrates the U range; the endpoints are not tract-resolved event coverage and are not independent validation.",
         missing_measurement="Tract-resolved event coverage and cross-species universal conversion rate; event denominator and marker weighting.",
-        caveat=("Halldorsson and Narasimhan identify events with different ascertainment/denominators. E04 measures aggregate marker-level coverage; Stage2 component coverage U requires f_copy mapping (U_aggregate=f_copy*U_component), so component U is unidentified without independent f_copy (E23); at headline combo49 f=.45 U=7.87e-6 implied aggregate is 3.5415e-6, below the 7.0e-6-8.75e-6 aggregate range. Using stored empirical witness midpoints, 18 of 10344 witness rows fall in the aggregate range; 309 configurations admit a common fraction satisfying coverage and conservative GC/model constraints (156 calibrated delta-point; all all-recovered, none representative); minimum-GC fw is not used for coverage. Williams et al. 2015 pedigree rate 5.9e-6 per bp per meiosis (E24) is additionally evaluated only under a comparable-denominator aggregate-coverage sensitivity: 3,188 empirical-witness configurations accommodate f=5.9e-6/U_component (2,912 outside the 309-row E04 screen; 276 overlap; 1,523 calibrated delta-point), with per-meiosis vs per-generation and ascertainment denominator differences; this is conditional, not independent validation."))
+        caveat=("Halldorsson and Narasimhan identify events with different ascertainment/denominators. E04 measures aggregate marker-level coverage; Stage2 component coverage U requires f_copy mapping (U_aggregate=f_copy*U_component), so component U is unidentified without independent f_copy (E23); at headline combo49 f=.45 U=7.87e-6 implied aggregate is 3.5415e-6, below the 7.0e-6-8.75e-6 aggregate range. Using stored empirical witness midpoints, 18 of 10344 witness rows fall in the aggregate range; 309 configurations admit a common fraction satisfying coverage and conservative GC/model constraints (156 calibrated delta-point; all all-recovered, none representative); minimum-GC fw is not used for coverage. Williams et al. 2015 pedigree rate 5.9e-6 per bp per meiosis (E24) is additionally evaluated only under a comparable-denominator aggregate-coverage sensitivity: 3,188 empirical-witness configurations accommodate f=5.9e-6/U_component (2,912 outside the 309-row E04 screen; 276 overlap; 1,523 calibrated delta-point), with per-meiosis vs per-generation and ascertainment denominator differences; under general p_bg aggregate mutation mapping, 339/3,188 Williams rows (141 calibrated-delta) fall below E05 lower and are explicit unresolved scope diagnoses; this is conditional, not independent validation."))
 
     add(prediction_id="P05_mu_clade_calibration", observation_available=True, topic="mutation_rate_calibration",
         model_scope="clade neutral calibration range for symmetric per-base mutation mu",
@@ -110,7 +110,7 @@ def main():
         observation_independent_of_model_fit=False, comparison_status="calibration_source_not_independent_validation",
         model_relative_conclusion="Clade mutation calibration supplies the mu sensitivity range; it is a clade-level proxy and not independent validation of the symmetric-mutation mapping.",
         missing_measurement="Species-specific mutation rates and direct separation of symmetric-JC mutation from context/strand-dependent mutation.",
-        caveat="Human GC-changing mutation context (E06) is distinct from symmetric mu; independent Icelandic de novo mutation-spectrum fractions 80.69-84.24% exceed the symmetric-model prediction 66.67% (E25/P15), so symmetric mu is a clade-calibrated proxy rather than a literal human mutation spectrum.")
+        caveat="Human GC-changing mutation context (E06) is distinct from symmetric mu; independent Icelandic de novo mutation-spectrum fractions 80.69-84.24% exceed both the symmetric component prediction 66.67% and the calibrated-mixture prediction 57.14-59.55% for the 267 E04/E05-compatible configurations (E25/P15), so symmetric mu is a clade-calibrated proxy rather than a literal human mutation spectrum.")
     add(prediction_id="P06_within_class_bias_required_vs_missing_measurement", observation_available=False, topic="within_class_bias",
         model_scope="Stage 1 baseline static high-census threshold and Stage 5 repeated scenarios",
         predicted_quantity="required persistent within-S bias g threshold", predicted_low=0.013510013192933611,
@@ -262,18 +262,19 @@ def main():
         missing_measurement="Unselected event-level directional transmission estimate, direct within-class b_GC/b_AT, and cohort-overlap audit relative to human calibration pedigrees.",
         caveat="Conditional co-copying and pedigree ascertainment limitations; tests conditional passenger co-transmission prediction, not independent direct delta validation.")
     add(prediction_id="P15_mutation_spectrum_GC_changing_fraction", observation_available=True, topic="mutation_rate_calibration",
-        model_scope="Stage 2 symmetric mutation model: equal mutation rate to each of three other bases",
-        predicted_quantity="expected GC-class-changing fraction of single-base mutations under symmetric mutation",
-        predicted_low=2.0/3.0, predicted_high=2.0/3.0, predicted_value_text="2/3 = 66.67% GC-class-changing",
-        predicted_units="fraction",
+        model_scope="Stage 2 calibrated copying/background mixture for 267 E04/E05-compatible common-f witnesses (all p_bg=0; symmetric component prediction also noted)",
+        predicted_quantity="expected GC-class-changing mutation fraction in the calibrated mixture (and symmetric component context)",
+        predicted_low=mua["mixture_gc_changing_fraction_min"], predicted_high=mua["mixture_gc_changing_fraction_max"],
+        predicted_value_text=f"calibrated mixture {100*mua['mixture_gc_changing_fraction_min']:.2f}%-{100*mua['mixture_gc_changing_fraction_max']:.2f}% (267 E04/E05-compatible configs, p_bg=0); symmetric component 2/3=66.67%",
+        predicted_units="fraction of single-base substitutions changing GC class",
         observation_id="O16_icelandic_de_novo_mutation_spectrum", observed_quantity="GC-class-changing fraction among Icelandic de novo single-base substitutions",
         observed_low=0.8069, observed_high=0.8424, observed_value_text="520,763/618,192=84.24% GC-class-changing; excluding CpG-to-TpG 407,157/504,586=80.69%",
         observed_units="fraction of substitutions",
-        observation_source="supplement-content.typ lines 1369-1374; stage5_evidence_register.tsv E25",
-        observation_independent_of_model_fit=True, comparison_status="independent_observation_exceeds_symmetric_prediction_context_limited",
-        model_relative_conclusion="Human de novo GC-changing fractions 80.69-84.24% exceed the symmetric-mutation prediction 66.67%, evidencing asymmetric/context mutation spectrum (CpG-to-TpG etc); this conditions literal symmetric-mutation interpretation but does not directly estimate Stage 2 mu, invalidate clade calibration as a proxy, or validate copying parameters.",
+        observation_source="analysis/passenger/passenger_check.py lines 93-99 on pinned Pálsson release DNMs/dnms.tsv; supplement-content.typ lines 480-522, 1369-1374; stage5_evidence_register.tsv E25",
+        observation_independent_of_model_fit=True, comparison_status="independent_observation_exceeds_calibrated_mixture_prediction_context_limited",
+        model_relative_conclusion="Human de novo GC-changing fractions 80.69-84.24% exceed the calibrated-mixture prediction 57.14-59.55% for the 267 E04/E05-compatible configurations as well as the symmetric-component 66.67%; the mismatch is larger for the calibrated mixture, evidencing asymmetric/context mutation spectrum (CpG-to-TpG etc) and conditioning literal mutation-spectrum interpretation, but not directly validating/invalidating copying or Stage 2 mu as a clade proxy.",
         missing_measurement="Stage-2-compatible asymmetric/context mutation rates by class, clade-comparable mutation spectra, confidence intervals, and standing-diversity mapping.",
-        caveat="De novo Icelandic substitutions vs standing diversity/clade neutral calibration; CpG-to-TpG context and site comparisons shift the fraction; human-specific; not a direct joint-feasibility constraint on mu or copying.")
+        caveat="De novo Icelandic substitutions from pinned Pálsson release vs standing diversity/clade neutral calibration; CpG-to-TpG and site-comparison context; human-specific; mixture prediction computed only for E04/E05-compatible p_bg=0 configurations; not a direct joint-feasibility constraint.")
     df = pd.DataFrame(rows)[cols]
     df.to_csv(os.path.join(S5, "stage5_predictions_vs_observations.tsv"), sep="\t", index=False)
     status_counts = df.comparison_status.value_counts().to_dict()

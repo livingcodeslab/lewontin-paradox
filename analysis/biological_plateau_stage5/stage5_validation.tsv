@@ -1,14 +1,14 @@
 check	value	reference	error	ok
 all_stage5_json_strict_valid_no_nan	0	0	0.0	True
-source_manifest_file_count	21	21	0.0	True
+source_manifest_file_count	22	22	0.0	True
 source_manifest_all_files_exist	0	0	0.0	True
 source_manifest_hashes_match_actual	0	0	0.0	True
 historical_stage3_model_summary_hash_tracked	True	True	0.0	True
-evidence_register_row_count	27	27	0.0	True
-evidence_register_json_count_matches	27	27	0.0	True
-evidence_register_ids_unique	27	27	0.0	True
+evidence_register_row_count	28	28	0.0	True
+evidence_register_json_count_matches	28	28	0.0	True
+evidence_register_ids_unique	28	28	0.0	True
 evidence_register_required_ids_present	0	0	0.0	True
-evidence_register_empirical_constraint_count	9	9	0.0	True
+evidence_register_empirical_constraint_count	10	10	0.0	True
 evidence_register_hypothetical_range_count	3	3	0.0	True
 evidence_register_provenance_files_exist	0	0	0.0	True
 evidence_register_provenance_hashes_match	0	0	0.0	True
@@ -47,9 +47,13 @@ E23_component_coverage_unidentified	True	True	0.0	True
 calibration_U_component_unidentified	True	True	0.0	True
 E24_williams_values_provenance_denominator	[5.9e-06, 5.9e-06, 'main.md', True, True]	[5.9e-06, 5.9e-06, 'main.md', True, True]	0.0	True
 E24_main_provenance_traced	True	True	0.0	True
-E25_mutation_spectrum_values_provenance	[0.8069, 0.8424, 'supplement-content.typ', True, True]	[0.8069, 0.8424, 'supplement-content.typ', True, True]	0.0	True
+E25_mutation_spectrum_values_provenance	[0.8069, 0.8424, 'analysis/passenger/passenger_check.py', True, True]	[0.8069, 0.8424, 'analysis/passenger/passenger_check.py', True, True]	0.0	True
 E25_supplement_spectrum_traced	True	True	0.0	True
-calibration_U_E24_and_mu_E25	True	True	0.0	True
+E25_provenance_passenger_script_and_pinned_release	True	True	0.0	True
+E25_passenger_check_contains_calculation	True	True	0.0	True
+E26_palamara_values_independence_applicability	[6e-06, 6e-06, 'main.md', True, True, True, True, True]	[6e-06, 6e-06, 'main.md', True, True, True, True, True]	0.0	True
+E26_main_provenance_traced	True	True	0.0	True
+calibration_U_E24_E26_and_mu_E25	True	True	0.0	True
 calibration_separates_empirical_hypothetical_missing	[True, True, True, True]	[True, True, True, True]	0.0	True
 joint_rows_608x11x2x4	53504	53504	0.0	True
 joint_grid_metadata	[4002, 8.0, 13.0, True, 969]	[4002, 8.0, 13.0, True, 969]	0.0	True
@@ -87,12 +91,16 @@ coverage_table_identity	1.0164395367051604e-20	<1e-18	1.0164395367051604e-20	Tru
 coverage_empirical_witness_midpoint_counts	[10344, 18, 9.317362419797304e-21]	[10344, 18, 0.0]	0.0	True
 coverage_common_fraction_counts_and_overlap	[309, 156, 309, 0, 0.0]	[309, 156, 309, 0, 0.0]	0.0	True
 coverage_common_fraction_interval_properties	[True, True, True, True, True, True]	[True, True, True, True, True, True]	0.0	True
-williams_sensitivity_summary_counts	[5.9e-06, 3188, 2912, 276, 1523, {'all_recovered': 3188}, True, True]	[5.9e-06, 3188, 2912, 276, 1523, {'all_recovered': 3188}, True, True]	0.0	True
+williams_sensitivity_summary_counts	[5.9e-06, 3188, 2912, 276, 1523, {'all_recovered': 3188}, True, True, 339, 141, 2849, 1382]	[5.9e-06, 3188, 2912, 276, 1523, {'all_recovered': 3188}, True, True, 339, 141, 2849, 1382]	0.0	True
 williams_sensitivity_table_identity	[3188, 276, 2912, 1523, 3.3306690738754696e-16, True]	[3188, 276, 2912, 1523, 0.0, True]	0.0	True
+williams_mu_aggregate_table_and_classification	[339, 141, 2849, 1382, 339, 2849, 4.7976475528075605e-23, True]	[339, 141, 2849, 1382, 339, 2849, 0.0, True]	0.0	True
+williams_mu_scope_diagnosis_present	True	True	0.0	True
 williams_denominator_reconciliation_reported	True	True	0.0	True
-mu_aggregate_mapping_summary	[309, 42, 18, 267, 138, 3.0840247365101638e-09, 3.2532279809856056e-09, True]	[309, 42, 18, 267, 138, 3.0840247365101638e-09, 3.2532279809856056e-09, True]	0.0	True
+mu_aggregate_mapping_summary	[309, 42, 18, 267, 138, 3.0840247365101638e-09, 3.2532279809856056e-09, True, 267, 0.5714285714285714, 0.5955411950444381, 0.6666666666666666, [0.8069, 0.8424]]	[309, 42, 18, 267, 138, 3.0840247365101638e-09, 3.2532279809856056e-09, True, 267, 0.5714285714285714, 0.5955411950444381, 0.6666666666666666, [0.8069, 0.8424]]	0.0	True
 mu_aggregate_table_identity	[42, 18, 267, True, True, True]	[42, 18, 267, True, True, True]	0.0	True
 combo32_rows_aggregate_mu_below_E05	[6, 3.0840247365101638e-09]	[6, 3.0840247365101638e-09]	0.0	True
+mixture_gc_changing_prediction_267	[267, 0.5714285714285714, 0.5955411950444383, 1]	[267, 0.5714285714285714, 0.5955411950444381, 1]	0.0	True
+palamara_2015_assessment_counts_and_independence	[6e-06, 2895, 2617, 278, 1406, True, True, True]	[6e-06, 2895, 2617, 278, 1406, True, True, True]	0.0	True
 plateau_threshold_and_coupling_assumption_present	True	True	0.0	True
 counterexample_independent_recomputation	0.0	<1e-10	0.0	True
 counterexample_satisfies_model_and_both_envelopes	[True, True, True, True, True]	[True, True, True, True, True]	0.0	True
@@ -142,7 +150,7 @@ focal_conditional_mixture_mapping_and_scope	True	True	0.0	True
 focal_strict_inequality_note_and_mapping_stage4	True	True	0.0	True
 focal_independent_breakpoint_values	[0.11971825419517437, 0.7629866372071425, 0.4648340419982605, 0.855908084016573]	[0.11971825419517437, 0.7629866372071425, 0.4648340419982605, 0.855908084016573]	0.0	True
 predictions_rows	17	17	0.0	True
-predictions_status_counts_match	{'calibration_source_not_independent_validation': 3, 'not_testable_missing_independent_data': 2, 'model_relative_exclusion_not_biological_validation': 2, 'incompatible_bare_genome_wide_equilibrium': 1, 'qualitative_direction_agrees_magnitude_lower': 1, 'nonidentifiable_missing_data': 1, 'model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral': 1, 'uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation': 1, 'compatible_context_not_independent_of_benchmark': 1, 'analytic_identity_verified_no_biological_observation': 1, 'independent_observation_lower_than_point_calibration_within_CI_sensitivity': 1, 'conditional_cotransmission_observation_not_direct_bias_test': 1, 'independent_observation_exceeds_symmetric_prediction_context_limited': 1}	{'analytic_identity_verified_no_biological_observation': 1, 'calibration_source_not_independent_validation': 3, 'compatible_context_not_independent_of_benchmark': 1, 'conditional_cotransmission_observation_not_direct_bias_test': 1, 'incompatible_bare_genome_wide_equilibrium': 1, 'independent_observation_exceeds_symmetric_prediction_context_limited': 1, 'independent_observation_lower_than_point_calibration_within_CI_sensitivity': 1, 'model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral': 1, 'model_relative_exclusion_not_biological_validation': 2, 'nonidentifiable_missing_data': 1, 'not_testable_missing_independent_data': 2, 'qualitative_direction_agrees_magnitude_lower': 1, 'uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation': 1}	0.0	True
+predictions_status_counts_match	{'calibration_source_not_independent_validation': 3, 'not_testable_missing_independent_data': 2, 'model_relative_exclusion_not_biological_validation': 2, 'incompatible_bare_genome_wide_equilibrium': 1, 'qualitative_direction_agrees_magnitude_lower': 1, 'nonidentifiable_missing_data': 1, 'model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral': 1, 'uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation': 1, 'compatible_context_not_independent_of_benchmark': 1, 'analytic_identity_verified_no_biological_observation': 1, 'independent_observation_lower_than_point_calibration_within_CI_sensitivity': 1, 'conditional_cotransmission_observation_not_direct_bias_test': 1, 'independent_observation_exceeds_calibrated_mixture_prediction_context_limited': 1}	{'analytic_identity_verified_no_biological_observation': 1, 'calibration_source_not_independent_validation': 3, 'compatible_context_not_independent_of_benchmark': 1, 'conditional_cotransmission_observation_not_direct_bias_test': 1, 'incompatible_bare_genome_wide_equilibrium': 1, 'independent_observation_exceeds_calibrated_mixture_prediction_context_limited': 1, 'independent_observation_lower_than_point_calibration_within_CI_sensitivity': 1, 'model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral': 1, 'model_relative_exclusion_not_biological_validation': 2, 'nonidentifiable_missing_data': 1, 'not_testable_missing_independent_data': 2, 'qualitative_direction_agrees_magnitude_lower': 1, 'uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation': 1}	0.0	True
 predictions_independence_summary	[13, 4, 7, 7]	[13, 4, 7, 7]	0.0	True
 predictions_missing_measurements_populated	True	True	0.0	True
 prediction_P01_pstar_range	[0.993084213209, 0.999557579857]	[0.993084213209, 0.999557579857]	0.0	True
@@ -157,7 +165,7 @@ prediction_P11_context_not_independent_benchmark	['compatible_context_not_indepe
 prediction_P12_analytic_only	['analytic_identity_verified_no_biological_observation', True]	['analytic_identity_verified_no_biological_observation', True]	0.0	True
 prediction_P13_schweiger_independent_observation	['independent_observation_lower_than_point_calibration_within_CI_sensitivity', True, 0.084, 0.13, True]	['independent_observation_lower_than_point_calibration_within_CI_sensitivity', True, 0.084, 0.13, True]	0.0	True
 prediction_P14_icelandic_conditional_observation	['conditional_cotransmission_observation_not_direct_bias_test', True, 0.578, 0.668, True]	['conditional_cotransmission_observation_not_direct_bias_test', True, 0.578, 0.668, True]	0.0	True
-prediction_P15_mutation_spectrum_confrontation	[0.6666666666666666, 0.6666666666666666, 0.8069, 0.8424, 'independent_observation_exceeds_symmetric_prediction_context_limited', True, True]	[0.6666666666666666, 0.6666666666666666, 0.8069, 0.8424, 'independent_observation_exceeds_symmetric_prediction_context_limited', True, True]	0.0	True
+prediction_P15_mutation_spectrum_confrontation	[0.5714285714285714, 0.5955411950444381, 0.8069, 0.8424, 'independent_observation_exceeds_calibrated_mixture_prediction_context_limited', True, True, True]	[0.5714285714285714, 0.5955411950444381, 0.8069, 0.8424, 'independent_observation_exceeds_calibrated_mixture_prediction_context_limited', True, True, True]	0.0	True
 prediction_P04_williams_caveat_and_P05_spectrum_caveat	[True, True]	[True, True]	0.0	True
 discovery_note_headings	True	True	0.0	True
 discovery_note_key_findings	True	True	0.0	True

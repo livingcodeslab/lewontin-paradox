@@ -1,8 +1,8 @@
 {
   "all_validations_passed": true,
-  "n_checks": 163,
-  "evidence_rows": 27,
-  "empirical_constraint_rows": 9,
+  "n_checks": 171,
+  "evidence_rows": 28,
+  "empirical_constraint_rows": 10,
   "hypothetical_sensitivity_rows": 3,
   "joint_rows": 53504,
   "baseline_min_required_gc": 0.985355214800814,
@@ -23,5 +23,10 @@
   "williams_accommodated_rows_n": 3188,
   "williams_outside_reported_coverage_screen_n": 2912,
   "mu_aggregate_below_E05_lower_rows_n": 42,
-  "mu_aggregate_calibrated_below_E05_lower_rows_n": 18
+  "mu_aggregate_calibrated_below_E05_lower_rows_n": 18,
+  "williams_mu_aggregate_below_E05_lower_rows_n": 339,
+  "williams_mu_aggregate_below_E05_lower_calibrated_n": 141,
+  "mixture_gc_changing_fraction_min": 0.5714285714285714,
+  "mixture_gc_changing_fraction_max": 0.5955411950444381,
+  "palamara_accommodated_rows_n": 2895
 }

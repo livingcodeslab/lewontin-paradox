@@ -22,8 +22,32 @@ TARGET = 0.01643
 COVERAGE_AGG_LO = 7.0e-6
 COVERAGE_AGG_HI = 8.75e-6
 WILLIAMS_RATE = 5.9e-6
+PALAMARA_RATE = 6.0e-6
 E05_MU_LOW = 3.2532279809856056e-9
 E05_MU_HIGH = 1.17e-8
+
+
+def mu_aggregate_scalar(mu, f, p_bg):
+    """Stage 2 aggregate mutation rate for mixture copying fraction f and background p_bg.
+
+    From model.py asymmetric mutation-only background equations:
+      mu_aggregate = mu * [1 - (1-f)*(2*p_bg-1)^2/3].
+    At p_bg=0 this is mu*(2+f)/3.
+    """
+    return float(mu) * (1.0 - (1.0 - float(f)) * ((2.0 * float(p_bg) - 1.0) ** 2) / 3.0)
+
+
+def gc_changing_fraction_mixture(f, p_bg):
+    """Predicted GC-class-changing mutation fraction in the calibrated mixture.
+
+    Copying component symmetric mutation has GC-changing fraction 2/3; mutation-only
+    background at p_bg has event-rate factor r=1-(2p_bg-1)^2/3 and GC-changing
+    fraction 4p(1-p)/(1+2p(1-p)) (zero at p=0 or 1).  Weighted by mutation events.
+    """
+    f = np.asarray(f, float); p = np.asarray(p_bg, float)
+    r = 1.0 - ((2.0 * p - 1.0) ** 2) / 3.0
+    bg = np.where((p > 0.0) & (p < 1.0), 4.0 * p * (1.0 - p) / (1.0 + 2.0 * p * (1.0 - p)), 0.0)
+    return (f * (2.0 / 3.0) + (1.0 - f) * r * bg) / (f + (1.0 - f) * r)
 
 
 def safe(obj):
@@ -450,6 +474,18 @@ def main():
                             mu_agg_lo = mu_agg_hi = mu_agg_mid = None
                             mu_agg_below = mu_agg_compat = None
                             mu_agg_status = "not_applicable_no_pbg0_coverage_common_fraction"
+                        # Williams joint mutation-scope classification (general p_bg formula) and mixture GC-changing predictions
+                        williams_mu_aggregate = (mu_aggregate_scalar(mu, williams_f_required, pb)
+                                                 if williams_accommodated and williams_f_required is not None else None)
+                        williams_mu_below = bool(williams_mu_aggregate is not None and williams_mu_aggregate < E05_MU_LOW - mr.TOL)
+                        williams_mu_compat = bool(williams_accommodated and williams_mu_aggregate is not None and
+                                                  not williams_mu_below and williams_mu_aggregate <= E05_MU_HIGH + mr.TOL)
+                        williams_joint_class = ("not_williams_compatible" if not williams_accommodated else
+                                                ("unresolved_williams_mu_aggregate_below_E05_lower_scope" if williams_mu_below else
+                                                 "williams_mu_aggregate_within_E05_scope"))
+                        gc_mix_lo_i = (float(gc_changing_fraction_mixture(common_lo_o, pb)) if common_exists and common_lo_o is not None else None)
+                        gc_mix_hi_i = (float(gc_changing_fraction_mixture(common_hi_o, pb)) if common_exists and common_hi_o is not None else None)
+                        gc_mix_mid_i = (float(gc_changing_fraction_mixture(common_f, pb)) if common_exists and common_f is not None else None)
                         rows.append(dict(
                             combo_idx=int(idx), scenario=scenario, kind=kind, g=g, factor=factor, lambda_rate=lam,
                             delta=delta, mu=mu, U=U, stage2_primary_status=primary_status,
@@ -497,6 +533,13 @@ def main():
                             williams_rate_accommodated=williams_accommodated,
                             williams_rate_in_reported_coverage_screen=williams_in_screen,
                             williams_rate_outside_reported_coverage_screen=williams_outside_screen,
+                            mu_aggregate_at_williams_f=williams_mu_aggregate,
+                            williams_mu_aggregate_below_E05_lower=williams_mu_below,
+                            williams_mu_aggregate_E05_compatible=williams_mu_compat,
+                            williams_joint_classification=williams_joint_class,
+                            gc_changing_fraction_mixture_at_common_f_lower=gc_mix_lo_i,
+                            gc_changing_fraction_mixture_at_common_f_upper=gc_mix_hi_i,
+                            gc_changing_fraction_mixture_at_common_f_witness=gc_mix_mid_i,
                             mu_aggregate_at_pbg0_common_f_lower=mu_agg_lo,
                             mu_aggregate_at_pbg0_common_f_upper=mu_agg_hi,
                             mu_aggregate_at_pbg0_common_f_witness=mu_agg_mid,
@@ -874,9 +917,39 @@ def main():
                             background_suppression_scale=float(wrows.sort_values(["combo_idx", "scenario"]).iloc[0].background_suppression_scale))
                             if len(wrows) else None),
         component_mapping_diagnosis="Treating 5.9e-6 as component U_component cannot reach E04 aggregate coverage lower endpoint 7.0e-6 for f<=1; the comparable-denominator assumption treats it as an alternative aggregate point only and does not average it into E04 endpoints.",
+        mu_aggregate_mapping_equation="mu_aggregate = mu*[1 - (1-f)*(2*p_bg-1)^2/3]",
+        mu_aggregate_below_E05_lower_rows_n=int(wrows.williams_mu_aggregate_below_E05_lower.fillna(False).astype(bool).sum()),
+        mu_aggregate_below_E05_lower_calibrated_delta_point_n=int((wrows.williams_mu_aggregate_below_E05_lower.fillna(False).astype(bool) & wrows.parameter_region_calibrated_point.astype(bool)).sum()),
+        mu_aggregate_E05_compatible_rows_n=int(wrows.williams_mu_aggregate_E05_compatible.fillna(False).astype(bool).sum()),
+        mu_aggregate_E05_compatible_calibrated_delta_point_n=int((wrows.williams_mu_aggregate_E05_compatible.fillna(False).astype(bool) & wrows.parameter_region_calibrated_point.astype(bool)).sum()),
+        mu_aggregate_below_E05_lower_by_p_bg={str(k): int(v) for k, v in wrows[wrows.williams_mu_aggregate_below_E05_lower.fillna(False).astype(bool)].p_bg_label.value_counts().to_dict().items()},
+        joint_classification_counts={str(k): int(v) for k, v in wrows.williams_joint_classification.value_counts().to_dict().items()},
+        joint_scope_diagnosis=("Applying the general Stage 2 background formula mu_aggregate=mu*[1-(1-f)(2p_bg-1)^2/3] to all 3,188 Williams-compatible configurations, 339 fall below E05 lower (including 141 calibrated-delta); they are explicitly classified "
+                               "unresolved_williams_mu_aggregate_below_E05_lower_scope rather than claimed jointly compatible with E05. 2,849 Williams-compatible rows (1,382 calibrated-delta) remain within E05 aggregate scope. "
+                               "Because E05 is a clade-wide neutral calibration and p_bg/f mixture scope is not independently measured, these 339 are scope diagnoses; prior model/GC configuration_status counts are unchanged."),
         assessment=("Williams 5.9e-6 per bp per meiosis is included as independent empirical provenance but only conditionally evaluated under a comparable-denominator aggregate-coverage sensitivity assumption. "
                     "Among 10,344 conservative empirical witnesses, 3,188 configurations accommodate f=5.9e-6/U_component; 2,912 are outside the 309-row E04 reported-coverage screen (276 overlap; 1,523 calibrated delta-point). "
+                    "Applying the general p_bg aggregate mutation mapping flags 339 Williams-compatible rows (141 calibrated-delta) below E05 lower, explicitly classified unresolved_williams_mu_aggregate_below_E05_lower_scope. "
                     "Because event ascertainment, per-meiosis vs per-generation denominator and silent IBD conversions differ, this is not independent validation and does not replace E04 or E23."))
+    # Palamara 2015 approximate 6e-6 comparable-denominator assessment
+    pal_f = (PALAMARA_RATE / df.U)
+    pal_ok = (df.empirical_containment_witness_exists.fillna(False).astype(bool) &
+              (pal_f >= df.empirical_witness_f_lo - mr.TOL) & (pal_f <= df.empirical_witness_f_hi + mr.TOL) &
+              (pal_f >= 0.0) & (pal_f <= 1.0))
+    pal_rows = df[pal_ok]
+    combined["palamara_2015_conversion_rate_assessment"] = dict(
+        estimate_per_bp_per_meiosis=PALAMARA_RATE,
+        source="main.md lines 359, 411, 605-616, 1075; Palamara et al. 2015 Am J Hum Genet 97:546-558 (evidence register E26)",
+        method="tMRCA regression within IBD segments; approximate ~6e-6 per bp per meiosis consensus",
+        independence_assessment=("External published human estimate independent of the Stage 1-4 fitted observations, but NOT independent of the Williams/Halldorsson human consensus in denominator/method scope: "
+                                 "both use human genetic data and overlapping correction/calibration assumptions, no cohort-independence audit is recorded in main.md, and ~6e-6 is an approximate consensus value rather than a distinct validation datum."),
+        applicability_assessment=("Same denominator issue as Williams: per bp per meiosis (IBD tMRCA regression) vs E04 per-generation marker/autozygous estimates; no CI/aspects recorded in main.md; cannot constrain component U directly. "
+                                  "Only conditional comparable-denominator aggregate-coverage sensitivity is reported; not independent validation."),
+        accommodated_rows_n=int(len(pal_rows)),
+        outside_reported_coverage_screen_n=int((pal_ok & ~df.coverage_common_f_exists.fillna(False).astype(bool)).sum()),
+        in_reported_coverage_screen_overlap_n=int((pal_ok & df.coverage_common_f_exists.fillna(False).astype(bool)).sum()),
+        calibrated_delta_point_rows_n=int(pal_rows.parameter_region_calibrated_point.astype(bool).sum()),
+        note="Palamara estimate is recorded for completeness and consensus context; it is not treated as an independent validation point or component-U measurement.")
     mrows = df[df.coverage_common_f_exists.fillna(False).astype(bool)].copy()
     mbelow = mrows[mrows.mu_aggregate_below_E05_lower.fillna(False).astype(bool)]
     c32 = mrows[mrows.combo_idx == 32]
@@ -892,8 +965,19 @@ def main():
                              U=float(r32.U), common_f_upper=float(r32.coverage_common_f_upper),
                              mu_aggregate_max=float(r32.mu_aggregate_at_pbg0_common_f_upper),
                              E05_mu_lower=float(E05_MU_LOW), below_E05_lower=bool(r32.mu_aggregate_below_E05_lower)),
+        gc_changing_mutation_fraction_formula="[f*(2/3)+(1-f)*r*bg] / [f+(1-f)*r], r=1-(2p_bg-1)^2/3, bg=4p(1-p)/(1+2p(1-p))",
+        e04_e05_compatible_rows_n=int((mrows.mu_aggregate_E05_compatible.fillna(False).astype(bool)).sum()),
+        mixture_gc_changing_fraction_min=float(min(mrows.loc[mrows.mu_aggregate_E05_compatible.fillna(False).astype(bool), "gc_changing_fraction_mixture_at_common_f_lower"].min(),
+                                                   mrows.loc[mrows.mu_aggregate_E05_compatible.fillna(False).astype(bool), "gc_changing_fraction_mixture_at_common_f_upper"].min())),
+        mixture_gc_changing_fraction_max=float(max(mrows.loc[mrows.mu_aggregate_E05_compatible.fillna(False).astype(bool), "gc_changing_fraction_mixture_at_common_f_lower"].max(),
+                                                   mrows.loc[mrows.mu_aggregate_E05_compatible.fillna(False).astype(bool), "gc_changing_fraction_mixture_at_common_f_upper"].max())),
+        symmetric_component_gc_changing_fraction=2.0/3.0,
+        observed_gc_changing_fraction_range=[0.8069, 0.8424],
+        mutation_spectrum_prediction_scope=("For the 267 E04/E05-compatible common-f witnesses (all p_bg=0), the calibrated mixture predicts GC-changing fractions 0.5714285714-0.5955411950 "
+                                            "(2f/(2+f) over f interval), compared with symmetric component 2/3=0.6666667 and observed 80.69-84.24%; observed exceeds both and the calibrated-mixture mismatch is larger."),
         diagnosis=("Component mu grid values all lie inside E05 clade-neutral range, but at the aggregate measurement scope the p_bg=0 mapping mu*(2+f_copy)/3 over the coverage-compatible interval stays below the E05 lower endpoint for 42 of 309 coverage witnesses (18 calibrated-delta rows), including all six combo32 rows (max 3.0840247365e-9 < 3.2532279810e-9). "
-                   "E05 is a clade-wide neutral calibration, not a component-specific measurement; without resolving p_bg/effective-size/measurement scope, the aggregate calibration cannot directly constrain component mu in these rows. They are flagged unresolved for aggregate-mu compatibility, not claimed jointly compatible with E05 aggregate calibration and not excluded from prior model/GC results."),
+                   "E05 is a clade-wide neutral calibration, not a component-specific measurement; without resolving p_bg/effective-size/measurement scope, the aggregate calibration cannot directly constrain component mu in these rows. They are flagged unresolved for aggregate-mu compatibility, not claimed jointly compatible with E05 aggregate calibration and not excluded from prior model/GC results. "
+                   "The Williams 3,188-configuration alternative likewise has 339 rows (141 calibrated-delta) below E05 lower under the general p_bg mapping and is explicitly classified in williams_conversion_coverage_sensitivity."),
         conditional_test_note="This conditional mapping test is reported separately; it does not alter prior model/GC status counts and no biological validation is claimed.")
     write_json(os.path.join(S5, "stage5_joint_summary.json"), combined)
 

@@ -6546,7 +6546,39 @@
       "background_suppression_scale": 0.01
     },
     "component_mapping_diagnosis": "Treating 5.9e-6 as component U_component cannot reach E04 aggregate coverage lower endpoint 7.0e-6 for f<=1; the comparable-denominator assumption treats it as an alternative aggregate point only and does not average it into E04 endpoints.",
-    "assessment": "Williams 5.9e-6 per bp per meiosis is included as independent empirical provenance but only conditionally evaluated under a comparable-denominator aggregate-coverage sensitivity assumption. Among 10,344 conservative empirical witnesses, 3,188 configurations accommodate f=5.9e-6/U_component; 2,912 are outside the 309-row E04 reported-coverage screen (276 overlap; 1,523 calibrated delta-point). Because event ascertainment, per-meiosis vs per-generation denominator and silent IBD conversions differ, this is not independent validation and does not replace E04 or E23."
+    "mu_aggregate_mapping_equation": "mu_aggregate = mu*[1 - (1-f)*(2*p_bg-1)^2/3]",
+    "mu_aggregate_below_E05_lower_rows_n": 339,
+    "mu_aggregate_below_E05_lower_calibrated_delta_point_n": 141,
+    "mu_aggregate_E05_compatible_rows_n": 2849,
+    "mu_aggregate_E05_compatible_calibrated_delta_point_n": 1382,
+    "mu_aggregate_below_E05_lower_by_p_bg": {
+      "p_bg_0_audited_baseline": 112,
+      "measured_all_recovered_gc_low": 59,
+      "measured_whole_genome_gc_low": 28,
+      "measured_whole_genome_gc_mid": 28,
+      "measured_whole_genome_gc_high": 28,
+      "measured_representative_matched_gc_low": 28,
+      "measured_representative_matched_gc_mid": 28,
+      "measured_representative_matched_gc_high": 28
+    },
+    "joint_classification_counts": {
+      "williams_mu_aggregate_within_E05_scope": 2849,
+      "unresolved_williams_mu_aggregate_below_E05_lower_scope": 339
+    },
+    "joint_scope_diagnosis": "Applying the general Stage 2 background formula mu_aggregate=mu*[1-(1-f)(2p_bg-1)^2/3] to all 3,188 Williams-compatible configurations, 339 fall below E05 lower (including 141 calibrated-delta); they are explicitly classified unresolved_williams_mu_aggregate_below_E05_lower_scope rather than claimed jointly compatible with E05. 2,849 Williams-compatible rows (1,382 calibrated-delta) remain within E05 aggregate scope. Because E05 is a clade-wide neutral calibration and p_bg/f mixture scope is not independently measured, these 339 are scope diagnoses; prior model/GC configuration_status counts are unchanged.",
+    "assessment": "Williams 5.9e-6 per bp per meiosis is included as independent empirical provenance but only conditionally evaluated under a comparable-denominator aggregate-coverage sensitivity assumption. Among 10,344 conservative empirical witnesses, 3,188 configurations accommodate f=5.9e-6/U_component; 2,912 are outside the 309-row E04 reported-coverage screen (276 overlap; 1,523 calibrated delta-point). Applying the general p_bg aggregate mutation mapping flags 339 Williams-compatible rows (141 calibrated-delta) below E05 lower, explicitly classified unresolved_williams_mu_aggregate_below_E05_lower_scope. Because event ascertainment, per-meiosis vs per-generation denominator and silent IBD conversions differ, this is not independent validation and does not replace E04 or E23."
+  },
+  "palamara_2015_conversion_rate_assessment": {
+    "estimate_per_bp_per_meiosis": 6e-06,
+    "source": "main.md lines 359, 411, 605-616, 1075; Palamara et al. 2015 Am J Hum Genet 97:546-558 (evidence register E26)",
+    "method": "tMRCA regression within IBD segments; approximate ~6e-6 per bp per meiosis consensus",
+    "independence_assessment": "External published human estimate independent of the Stage 1-4 fitted observations, but NOT independent of the Williams/Halldorsson human consensus in denominator/method scope: both use human genetic data and overlapping correction/calibration assumptions, no cohort-independence audit is recorded in main.md, and ~6e-6 is an approximate consensus value rather than a distinct validation datum.",
+    "applicability_assessment": "Same denominator issue as Williams: per bp per meiosis (IBD tMRCA regression) vs E04 per-generation marker/autozygous estimates; no CI/aspects recorded in main.md; cannot constrain component U directly. Only conditional comparable-denominator aggregate-coverage sensitivity is reported; not independent validation.",
+    "accommodated_rows_n": 2895,
+    "outside_reported_coverage_screen_n": 2617,
+    "in_reported_coverage_screen_overlap_n": 278,
+    "calibrated_delta_point_rows_n": 1406,
+    "note": "Palamara estimate is recorded for completeness and consensus context; it is not treated as an independent validation point or component-U measurement."
   },
   "mu_aggregate_mapping": {
     "mapping_scope": "p_bg=0 asymmetric background equations (stage2/model.py mutation_only_background); aggregate mutation rate mu_aggregate=mu*(2+f_copy)/3",
@@ -6566,7 +6598,17 @@
       "E05_mu_lower": 3.2532279809856056e-09,
       "below_E05_lower": true
     },
-    "diagnosis": "Component mu grid values all lie inside E05 clade-neutral range, but at the aggregate measurement scope the p_bg=0 mapping mu*(2+f_copy)/3 over the coverage-compatible interval stays below the E05 lower endpoint for 42 of 309 coverage witnesses (18 calibrated-delta rows), including all six combo32 rows (max 3.0840247365e-9 < 3.2532279810e-9). E05 is a clade-wide neutral calibration, not a component-specific measurement; without resolving p_bg/effective-size/measurement scope, the aggregate calibration cannot directly constrain component mu in these rows. They are flagged unresolved for aggregate-mu compatibility, not claimed jointly compatible with E05 aggregate calibration and not excluded from prior model/GC results.",
+    "gc_changing_mutation_fraction_formula": "[f*(2/3)+(1-f)*r*bg] / [f+(1-f)*r], r=1-(2p_bg-1)^2/3, bg=4p(1-p)/(1+2p(1-p))",
+    "e04_e05_compatible_rows_n": 267,
+    "mixture_gc_changing_fraction_min": 0.5714285714285714,
+    "mixture_gc_changing_fraction_max": 0.5955411950444381,
+    "symmetric_component_gc_changing_fraction": 0.6666666666666666,
+    "observed_gc_changing_fraction_range": [
+      0.8069,
+      0.8424
+    ],
+    "mutation_spectrum_prediction_scope": "For the 267 E04/E05-compatible common-f witnesses (all p_bg=0), the calibrated mixture predicts GC-changing fractions 0.5714285714-0.5955411950 (2f/(2+f) over f interval), compared with symmetric component 2/3=0.6666667 and observed 80.69-84.24%; observed exceeds both and the calibrated-mixture mismatch is larger.",
+    "diagnosis": "Component mu grid values all lie inside E05 clade-neutral range, but at the aggregate measurement scope the p_bg=0 mapping mu*(2+f_copy)/3 over the coverage-compatible interval stays below the E05 lower endpoint for 42 of 309 coverage witnesses (18 calibrated-delta rows), including all six combo32 rows (max 3.0840247365e-9 < 3.2532279810e-9). E05 is a clade-wide neutral calibration, not a component-specific measurement; without resolving p_bg/effective-size/measurement scope, the aggregate calibration cannot directly constrain component mu in these rows. They are flagged unresolved for aggregate-mu compatibility, not claimed jointly compatible with E05 aggregate calibration and not excluded from prior model/GC results. The Williams 3,188-configuration alternative likewise has 339 rows (141 calibrated-delta) below E05 lower under the general p_bg mapping and is explicitly classified in williams_conversion_coverage_sensitivity.",
     "conditional_test_note": "This conditional mapping test is reported separately; it does not alter prior model/GC status counts and no biological validation is claimed."
   }
 }
