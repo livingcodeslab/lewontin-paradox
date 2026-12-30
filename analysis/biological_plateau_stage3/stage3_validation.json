@@ -1,21 +1,25 @@
 {
   "all_validations_passed": true,
-  "n_checks": 80,
+  "n_checks": 162,
   "matched_species": 89,
   "legacy_directions": 187,
   "model_cases": 608,
   "empirical_gc_range": [
-    0.385721894233,
-    0.456945055072
+    0.385722309348,
+    0.456945209088
   ],
-  "empirical_conservative_upper": 0.7758521128141959,
+  "empirical_core_gc_range": [
+    0.387501806809,
+    0.457614724043
+  ],
+  "empirical_conservative_upper": 0.8259873393877184,
   "model_sym_gc_min_range": [
-    0.9919029971562274,
-    0.9991090374768844
+    0.992012170290236,
+    0.9991179333028891
   ],
   "model_asym_gc_min_range": [
-    0.9852464126236875,
-    0.9990839821795805
+    0.9853552148008142,
+    0.9990928778940917
   ],
   "witness_n": 0
 }

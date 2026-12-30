@@ -2,10 +2,10 @@
   "n_cases": 608,
   "n_missing_switching_scenarios": 22,
   "empirical_matched_gc_envelope": [
-    0.3857101544832319,
-    0.457614508077
+    0.3857109430713801,
+    0.457614724043
   ],
-  "empirical_matched_gc_conservative_upper": 0.7758521128141959,
+  "empirical_matched_gc_conservative_upper": 0.8259873393877184,
   "sym_feasible_n": 343,
   "sym_pointwise_feasible_n": 343,
   "sym_feasible_scale0_n": 343,
@@ -15,34 +15,52 @@
   "asym_feasible_scale0_n": 343,
   "asym_feasible_empcensus_n": 433,
   "sym_gc_min_range": [
-    0.9919029971562274,
-    0.9991090374768844
+    0.992012170290236,
+    0.9991179333028891
   ],
   "asym_gc_min_range": [
-    0.9852464126236875,
-    0.9990839821795805
+    0.9853552148008142,
+    0.9990928778940917
   ],
-  "sym_gc_min_median": 0.9962352734932228,
-  "asym_gc_min_median": 0.9920958228020494,
+  "sym_gc_min_median": 0.9962498662596175,
+  "asym_gc_min_median": 0.9921109643555397,
   "sym_gc_min_empcensus_range": [
-    0.9914489713069208,
-    0.9991090374768844
+    0.9915515898695193,
+    0.9991173937690597
   ],
   "asym_gc_min_empcensus_range": [
-    0.9839973149948164,
-    0.9990839821795805
+    0.9840995495765695,
+    0.9990923383670246
   ],
   "sym_pointwise_overlap_n": 0,
   "sym_joint_overlap_n": 0,
   "asym_pointwise_overlap_n": 0,
   "asym_joint_overlap_n": 0,
   "witness_n": 0,
+  "certification_status_counts": {
+    "certified_feasible_conservative_envelopes": 343,
+    "not_certified_feasible_conservative_envelopes": 265
+  },
+  "stage2_primary_status_counts": {
+    "supported": 343,
+    "excluded": 168,
+    "unresolved": 97
+  },
+  "certified_feasible_by_stage2_status": {
+    "supported": 343
+  },
+  "not_certified_feasible_by_stage2_status": {
+    "excluded": 168,
+    "unresolved": 97
+  },
+  "T_optimistic_possible_pbg_grid_n": 534,
+  "asym_pbg_method": "continuous bounded Brent over p_bg in [0,1] with grid-seeded local brackets and endpoint checks",
   "asym_pbg_values": [
     0.0
   ],
   "n_cases_pointwise_only_possible": 0,
-  "coupling_scale0_gc_min_difference_sym": 7.97449522804694e-06,
-  "coupling_scale0_gc_min_difference_asym": 2.394374681069511e-05,
-  "empirical_census_gc_min_difference_sym": 0.0009573724217559754,
-  "empirical_census_gc_min_difference_asym": 0.0028362271195746525
+  "coupling_scale0_gc_min_difference_sym": 7.97463736057491e-06,
+  "coupling_scale0_gc_min_difference_asym": 2.3943960002714704e-05,
+  "empirical_census_gc_min_difference_sym": 0.0009575956487445358,
+  "empirical_census_gc_min_difference_asym": 0.002836773882154864
 }

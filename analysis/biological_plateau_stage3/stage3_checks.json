@@ -4,32 +4,34 @@
   "n_species": 89,
   "n_legacy_directions": 187,
   "empirical_matched_gc_envelope": [
-    0.385721894233,
-    0.456945055072
+    0.385722309348,
+    0.456945209088
   ],
   "empirical_matched_core_gc_envelope": [
-    0.38750139844,
-    0.457614508077
+    0.387501806809,
+    0.457614724043
   ],
-  "empirical_conservative_overlap_upper": 0.7758521128141959,
+  "empirical_conservative_overlap_upper": 0.8259873393877184,
+  "exact_assay_ok": 185,
+  "shared_recoverable_species_n": 89,
   "sym_feasible_n": 343,
   "asym_feasible_n": 343,
   "sym_gc_min_range": [
-    0.9919029971562274,
-    0.9991090374768844
+    0.992012170290236,
+    0.9991179333028891
   ],
   "asym_gc_min_range": [
-    0.9852464126236875,
-    0.9990839821795805
+    0.9853552148008142,
+    0.9990928778940917
   ],
-  "sym_gc_min_median": 0.9962352734932228,
-  "asym_gc_min_median": 0.9920958228020494,
+  "sym_gc_min_median": 0.9962498662596175,
+  "asym_gc_min_median": 0.9921109643555397,
   "asym_feasible_empcensus_n": 433,
   "witness_n": 0,
   "scaled_neutral_positive_n": 506,
   "scaled_neutral_s001_n": 155,
   "scaled_neutral_suppression_range": [
-    50.64970205882404,
-    31471.01829418282
+    50.64965787102827,
+    31470.990890613073
   ]
 }

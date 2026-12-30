@@ -3,11 +3,11 @@
   "all_direct_inside_overlap_bound": true,
   "all_core_direct_inside_overlap_bound": true,
   "overlap_bound_width_range": [
-    0.006836960036704698,
+    0.006837966301379617,
     1.0
   ],
   "core_bound_width_range": [
-    0.06727395399418351,
+    0.06727501850082201,
     1.0
   ],
   "informative_fraction": 0.9887640449438202,
@@ -15,44 +15,49 @@
     "megaderma_spasma"
   ],
   "informative_overlap_bound_envelope": [
-    0.07144306309181456,
-    0.7758521128141959
+    0.07219612206242564,
+    0.7752230370931523
   ],
   "direct_matched_envelope": [
-    0.385721894233,
-    0.456945055072
+    0.385722309348,
+    0.456945209088
   ],
   "direct_core_envelope": [
-    0.38750139844,
-    0.457614508077
+    0.387501806809,
+    0.457614724043
   ],
   "direct_primary_envelope": [
-    0.385732946105,
-    0.456949544728
+    0.385732988661,
+    0.456949668895
   ],
   "direction_envelope": [
-    0.3857101544832319,
-    0.4569495447282992
+    0.3857109430713801,
+    0.45694966889526817
   ],
   "whole_genome_envelope": [
     0.38631,
     0.457133
   ],
   "matched_empirical_envelope_union": [
-    0.3857101544832319,
-    0.457614508077
+    0.3857109430713801,
+    0.457614724043
   ],
   "overlap_bound_envelope": [
     0.0,
     1.0
   ],
-  "empirical_conservative_upper": 0.7758521128141959,
-  "unavailable_comparisons": 179,
+  "empirical_conservative_upper": 0.8259873393877184,
+  "informative_core_bound_envelope": [
+    0.0,
+    0.8259873393877184
+  ],
+  "core_informative_fraction": 0.9662921348314607,
+  "unavailable_comparisons": 90,
   "unavailable_breakdown": {
     "focal_site_composition": 89,
-    "cross_branch_diversity": 89,
     "frozen_pair_direction": 1
   },
+  "aegotheles_gc_count_447140136_inside_rounded_interval": true,
   "synthetic_tests_all_ok": true,
   "focal_site_nonidentifiable_count": 89
 }

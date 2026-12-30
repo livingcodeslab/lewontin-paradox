@@ -6,28 +6,64 @@
   "matched_core_outside_exact_pair_range_n": 89,
   "figure_data_matched_core_outside_exact_pair_range_n": 82,
   "figure_data_legacy_outside_exact_pair_range_n": 82,
+  "exact_core_outside_exact_pair_range_n": 87,
+  "exact_branch_species_ok": 89,
+  "exact_branch_core_available_species_n": 87,
+  "shared_recoverable_species_n": 89,
+  "directions_with_shared_records": 185,
+  "total_shared_records": 2665888,
+  "total_exact_records": 5889591,
+  "total_sweepga_records": 6793190,
   "matched_core_minus_legacy_range": [
-    -0.0027750301950399993,
-    0.0004895650601150001
+    -0.0027763733924399993,
+    0.0011028849690300003
   ],
   "matched_core_over_legacy_range": [
-    0.04849945498448399,
-    1.511661236000744
+    0.0009023898381989997,
+    1.7714375524864048
   ],
-  "matched_core_over_legacy_median": 0.8844945037865418,
+  "matched_core_over_legacy_median": 0.8842969282463846,
   "legacy_over_exact_median": 0.3992037369531553,
   "matched_core_over_exact_median": 0.33902509811249487,
+  "exact_core_over_exact_median": 0.4576134899312579,
+  "exact_all_over_exact_median": 1.0016104701405926,
   "legacy_pi_core_median": 0.0022794023608,
   "exact_pair_pi_median": 0.00621619405,
-  "matched_core_pi_median": 0.00174352027722,
-  "matched_all_pi_median": 0.00327497326631,
+  "matched_core_pi_median": 0.00191688035649,
+  "matched_all_pi_median": 0.0033836838332,
+  "exact_core_pi_median": 0.00258842156788,
+  "exact_all_pi_median": 0.00622317926761,
+  "shared_core_pi_median": 0.00192162285029,
+  "shared_all_pi_median": 0.00422080569958,
   "legacy_aligned_core_total": 290918036364,
   "legacy_core_mm_total": 784842767,
-  "matched_core_callable_total": 283550553964,
-  "matched_core_mm_total": 664336994,
-  "matched_core_mm_below_legacy_fraction": 0.15354129268544303,
-  "matched_core_callable_fraction_of_legacy": 0.9746750579919984,
+  "matched_core_callable_total": 268602311586,
+  "matched_core_mm_total": 659154404,
+  "matched_core_mm_below_legacy_fraction": 0.16014464079274615,
+  "matched_core_callable_fraction_of_legacy": 0.9232920548450344,
   "raw_plus_target_gaps_equals_legacy_aligned_max_error": 0.0,
+  "exact_summary": {
+    "legacy_directions_total": 187,
+    "exact_paf_present": 185,
+    "current_mask_present": 185,
+    "exact_assay_ok": 185,
+    "exact_assay_failed": 0,
+    "exact_source_or_mask_unavailable": 2,
+    "directions_with_shared_records": 185,
+    "directions_without_shared_records": 2,
+    "total_shared_records": 2665888,
+    "shared_assay_ok": 185,
+    "exact_species_ok": 89,
+    "shared_species_ok": 89,
+    "aegotheles_forward_exact_records": 18843,
+    "aegotheles_forward_shared_records": 11680,
+    "tursiops_frozen_exact_core_pi": null,
+    "tursiops_frozen_exact_all_pi": 2.143861833728137e-06,
+    "tursiops_frozen_shared_core_pi": 4.4734010446139096e-07,
+    "tursiops_frozen_shared_all_pi": 1.3325720358544998e-06,
+    "directions_with_all_core_callable_zero": 8,
+    "directions_with_exact_core_windows_zero": 10
+  },
   "canis": {
     "core_aligned": [
       2057082135,
@@ -36,8 +72,11 @@
     "gc_pair_id": "GCA_048164845.1__GCF_048164855.1",
     "legacy_pi_core": 0.00135615999011,
     "exact_pair_pi_mean": 0.00239002955,
-    "matched_core_pi": 0.00116310375118,
-    "matched_all_gc": 0.413610927513
+    "matched_core_pi": 0.00116309977005,
+    "exact_core_pi": 0.00111489751414,
+    "shared_core_pi": 0.00101076461954,
+    "matched_all_gc": 0.413610944942,
+    "exact_all_gc": 0.415446159754
   },
   "aegotheles": {
     "core_aligned": [
@@ -47,7 +86,37 @@
     "legacy_pi_core": 0.00619549071058,
     "exact_pair_pi_mean": 0.00729744475,
     "matched_core_pi": 0.00576649584973,
-    "matched_all_gc": 0.421459125266
+    "exact_core_pi": 0.00627101790789,
+    "shared_core_pi": 0.00576061790886,
+    "matched_all_gc": 0.421459125266,
+    "exact_all_gc": 0.424085226689,
+    "exact_forward_records": 18843,
+    "shared_forward_records": 11680
   },
-  "note": "SweepGA legacy benchmark pi_core and exact 1:1 branch pi_snv use different alignments/masks; they are not on shared coordinates.  Matched-coordinate SweepGA assay removes repeated coordinates, gaps and non-ACGT bases, explaining the systematic lowering of matched core pi."
+  "tursiops": {
+    "matched_core_pi": 4.474623345e-07,
+    "exact_core_pi": null,
+    "shared_core_pi": 4.47340104461e-07,
+    "legacy_pi_core": 0.000495863667296,
+    "exact_pair_pi_mean": 2.14385e-06,
+    "n_matched_directions": 2,
+    "n_extra_legacy_directions": 2,
+    "legacy_all187_matched_core_pi": 0.00054843057065
+  },
+  "exact_core_unavailable_species": [
+    "sternotherus_odoratus",
+    "tursiops_truncatus"
+  ],
+  "exact_core_zero_callable_directions": 8,
+  "unavailable_status_breakdown": {
+    "focal_site_composition": 89,
+    "cross_branch_diversity": 89,
+    "exact_branch_core_direction": 8,
+    "exact_branch_direction": 2,
+    "exact_branch_core_diversity": 2,
+    "frozen_pair_direction": 1
+  },
+  "unavailable_or_nonidentifiable_n": 102,
+  "recoverable_shared_comparison_n": 89,
+  "note": "Cross-branch exact-vs-SweepGA comparison is recovered on shared identical coordinate/strand/CIGAR records (185 directions with shared records; 2 exact-source/mask unavailable directions recorded explicitly); full branch assays are also reported separately with their own masks."
 }

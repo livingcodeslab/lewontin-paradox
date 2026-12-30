@@ -53,8 +53,10 @@ def main():
         N = int(r.genome_fasta_total_bases)
         # Frozen GC is reported to six decimals; include half-unit rounding uncertainty.
         g_frac = float(r.genome_gc_over_all_fasta_bases)
-        G_lo = max(0.0, g_frac * N - 0.5)
-        G_hi = min(float(N), g_frac * N + 0.5)
+        # Frozen genome_gc_over_all_fasta_bases is reported to six decimal
+        # places, implying ±0.0000005 as a fraction, i.e. ±0.5e-6 * N bases.
+        G_lo = max(0.0, g_frac * N - 0.0000005 * N)
+        G_hi = min(float(N), g_frac * N + 0.0000005 * N)
         M = int(d.callable)
         direct = float(d.query_gc) / M if M else np.nan
         lo, hi, informative = subset_bounds(G_lo, N, M)
@@ -65,7 +67,12 @@ def main():
         hi_frac = min(g_frac, M / N) / (M / N) if M and N else np.nan
         Mc = int(d.core_callable)
         direct_c = float(d.core_query_gc) / Mc if Mc else np.nan
-        loc, hic, infoc = subset_bounds(G_lo, N, Mc)
+        # Exact subset bound using the rounded whole-assembly GC count interval:
+        # lower bound uses G_lo, upper bound uses G_hi (not G_lo for both).
+        loc = max(0.0, G_lo - (N - Mc)) / Mc if Mc else np.nan
+        hic = min(G_hi, Mc) / Mc if Mc else np.nan
+        loc = min(max(loc, 0.0), 1.0) if Mc else np.nan
+        hic = min(max(hic, 0.0), 1.0) if Mc else np.nan
         informat = bool(hi_c > lo_c and (hi_c - lo_c) < 1.0 - 1e-12 and not (lo_c <= 0.0 and hi_c >= 1.0))
         core_informat = bool(hic > loc and (hic - loc) < 1.0 - 1e-12 and not (loc <= 0.0 and hic >= 1.0))
         rows.append(dict(
@@ -106,15 +113,6 @@ def main():
             reason="matched aggregate is over all representative aligned-core sites, not copying-affected focal sites",
             identifiability="nonidentifiable",
             missing_data="independent per-site focal copying/dispatching annotation and matched base counts at focal coordinates"))
-    # Core-mask vs exact-pair alignment branch comparison: coordinate sets differ
-    # between legacy SweepGA windows and exact 1:1 branch; no shared coordinate map in source.
-    for r in ms.itertuples(index=False):
-        miss_rows.append(dict(comparison=f"legacy_vs_exact_pair_pi:{r.species_key}",
-            species_key=r.species_key, comparison_type="cross_branch_diversity",
-            status="irreconcilable_coordinate_sets_without_shared_mask",
-            reason="legacy SweepGA core windows and exact 1:1 branch masks are different alignments/masks",
-            identifiability="identified_only_as_aggregate_bounds",
-            missing_data="shared per-site alignment/mask crosswalk between SweepGA and exact 1:1 branches"))
     mdf = pd.DataFrame(miss_rows)
     mdf.to_csv(os.path.join(S3, "stage3_unavailable_comparisons.tsv"), sep="\t", index=False)
 
@@ -179,9 +177,15 @@ def main():
         whole_genome_envelope=[whole_lo, whole_hi],
         matched_empirical_envelope_union=[emp_lo, emp_hi],
         overlap_bound_envelope=[overlap_lo, overlap_hi],
-        empirical_conservative_upper=max(emp_hi, float(okb.loc[okb.informative.astype(bool), "bound_hi"].max()) if okb.informative.astype(bool).any() else emp_hi),
+        empirical_conservative_upper=max(emp_hi,
+            float(okb.loc[okb.informative.astype(bool), "bound_hi"].max()) if okb.informative.astype(bool).any() else emp_hi,
+            float(okb.loc[okb.core_informative.astype(bool), "core_bound_hi"].max()) if okb.core_informative.astype(bool).any() else emp_hi),
+        informative_core_bound_envelope=[float(okb.loc[okb.core_informative.astype(bool), "core_bound_lo"].min()),
+                                         float(okb.loc[okb.core_informative.astype(bool), "core_bound_hi"].max())] if okb.core_informative.astype(bool).any() else [None, None],
+        core_informative_fraction=float(okb.core_informative.mean()),
         unavailable_comparisons=int(len(miss_rows)),
         unavailable_breakdown=mdf.comparison_type.value_counts().to_dict() if len(mdf) else {},
+        aegotheles_gc_count_447140136_inside_rounded_interval=bool(abs(447140136 - float(gc89.loc[gc89.species_key == 'aegotheles_albertisi', 'genome_gc_over_all_fasta_bases'].iloc[0]) * int(gc89.loc[gc89.species_key == 'aegotheles_albertisi', 'genome_fasta_total_bases'].iloc[0])) <= 0.0000005 * int(gc89.loc[gc89.species_key == 'aegotheles_albertisi', 'genome_fasta_total_bases'].iloc[0]) + 1.0) if (gc89.species_key == 'aegotheles_albertisi').any() else None,
         synthetic_tests_all_ok=bool(syn.ok.all()),
         focal_site_nonidentifiable_count=int((mdf.comparison_type == "focal_site_composition").sum()),
     )

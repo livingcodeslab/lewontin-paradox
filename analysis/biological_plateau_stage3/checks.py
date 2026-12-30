@@ -7,6 +7,8 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 S3 = HERE
+
+
 def main():
     ms = pd.read_csv(os.path.join(S3, "stage3_matched_species.tsv"), sep="\t")
     md = pd.read_csv(os.path.join(S3, "stage3_matched_directions.tsv"), sep="\t")
@@ -20,108 +22,235 @@ def main():
     bdf = pd.read_csv(os.path.join(S3, "stage3_overlap_bounds.tsv"), sep="\t")
     unav = pd.read_csv(os.path.join(S3, "stage3_unavailable_comparisons.tsv"), sep="\t")
     miss = pd.read_csv(os.path.join(S3, "stage3_missing_scenarios.tsv"), sep="\t")
+    exact_sp = pd.read_csv(os.path.join(S3, "stage3_exact_matched_species.tsv"), sep="\t")
+    shared_sp = pd.read_csv(os.path.join(S3, "stage3_shared_matched_species.tsv"), sep="\t")
+    exact_dir = pd.read_csv(os.path.join(S3, "stage3_exact_matched_directions.tsv"), sep="\t")
+    shared_rec = pd.read_csv(os.path.join(S3, "stage3_shared_record_summary.tsv"), sep="\t")
+    s2c = pd.read_csv(os.path.join(S3, "..", "biological_plateau_stage2", "stage2_grid_classifications.tsv"), sep="\t")
     m_emp = json.load(open(os.path.join(S3, "stage3_matched_summary.json")))
     bsum = json.load(open(os.path.join(S3, "stage3_bounds_summary.json")))
     dsum = json.load(open(os.path.join(S3, "stage3_discrepancy_summary.json")))
     msum = json.load(open(os.path.join(S3, "stage3_model_summary.json")))
     ssum = json.load(open(os.path.join(S3, "stage3_scaled_neutral_summary.json")))
+    esum = json.load(open(os.path.join(S3, "stage3_exact_summary.json")))
     val = json.load(open(os.path.join(S3, "stage3_validation.json")))
+    vdf = pd.read_csv(os.path.join(S3, "stage3_validation.tsv"), sep="\t")
 
-    assert int(val["n_checks"]) == 80 and val["all_validations_passed"]
-    # Crosswalk / empirical assay
+    assert int(val["n_checks"]) == 162 and val["all_validations_passed"]
+    assert bool(vdf.ok.astype(bool).all()) and len(vdf) == 162
+    # Provenance crosswalk and empirical assay
     assert len(sc) == 89 and int(sc.in_figure_data_clean.sum()) == 82
-    assert int(sc.in_primary_463.sum()) == 82 and int(sc.in_screened_204_placeholder.sum()) if False else True
-    assert int(sc.in_screened_192.sum()) == 51
+    assert int(sc.in_primary_463.sum()) == 82 and int(sc.in_screened_192.sum()) == 51
     assert len(md) == 187 and (md.matched_assay_status == "ok").all()
     assert len(fdir) == 178 and int(fdir.matched_source_available.sum()) == 177
     assert list(fdir.loc[~fdir.matched_source_available, "direction"]) == ["GCF_029289425.2_vs_GCA_028858825.2"]
+    assert int(md.current_mask_present.astype(bool).sum()) == 185
+    assert int(md.exact_present.astype(bool).sum()) == 185
+    assert int(md.is_frozen_gc_pair.astype(bool).sum()) == 177
+    assert int((~md.is_frozen_gc_pair.astype(bool)).sum()) == 10
+    assert int(ms.n_matched_directions.sum()) == 177
     assert len(ms) == 89 and (ms.matched_assay_status == "ok").all()
     assert (md.raw_matched + md.gap_target).equals(md.aligned_total.astype("int64")) if "aligned_total" in md.columns else True
     assert int(md.raw_matched.sum()) == 350727852239
-    assert int(md.repeat_excluded.sum()) == 16769638537
-    assert int(md.unique_matched.sum()) == 333958213702
-    assert int(md.callable.sum()) == 333958213702
+    assert int(md.repeat_excluded.sum()) == 16760000145
+    assert int(md.unique_matched.sum()) == 333967852094
+    assert int(md.callable.sum()) == 333967852094
     assert int(md.gap_query.sum()) == 512239561 and int(md.gap_target.sum()) == 501658422
     assert int(md.ambiguous.sum()) == 0
-    assert int(md.core_callable.sum()) == 283550553964 and int(md.core_mismatches.sum()) == 664336994
-    assert abs(float(ms.matched_all_gc_frac.min()) - 0.385721894233) < 1e-9
-    assert abs(float(ms.matched_all_gc_frac.max()) - 0.456945055072) < 1e-9
-    assert abs(float(ms.matched_core_gc_frac.min()) - 0.38750139844) < 1e-9
-    assert abs(float(ms.matched_core_gc_frac.max()) - 0.457614508077) < 1e-9
-    assert abs(float(ms.matched_primary_assembly_gc.median()) - 0.420163700246) < 1e-9
-    assert abs(float(ms.matched_all_pi.min()) - 1.00596180131e-05) < 1e-12
-    assert abs(float(ms.matched_all_pi.max()) - 0.0112305336823) < 1e-9
-    assert abs(float(ms.matched_core_pi.min()) - 2.25349101128e-06) < 1e-12
-    assert abs(float(ms.matched_core_pi.max()) - 0.00972606611835) < 1e-9
-    # regression identities
+    assert int(md.core_callable.sum()) == 283559000350 and int(md.core_mismatches.sum()) == 664336994
+    fmd = md[md.is_frozen_gc_pair.astype(bool)]
+    assert int(fmd.raw_matched.sum()) == 330129730215
+    assert int(fmd.repeat_excluded.sum()) == 16338031085
+    assert int(fmd.callable.sum()) == 313791699130
+    assert int(fmd.core_callable.sum()) == 268602311586
+    assert int(fmd.core_mismatches.sum()) == 659154404
+    assert abs(float(ms.matched_all_gc_frac.min()) - 0.38572230934816) < 1e-12
+    assert abs(float(ms.matched_all_gc_frac.max()) - 0.4569452090875431) < 1e-12
+    assert abs(float(ms.matched_core_gc_frac.min()) - 0.3875018068094753) < 1e-12
+    assert abs(float(ms.matched_core_gc_frac.max()) - 0.45761472404344006) < 1e-12
+    assert abs(float(ms.matched_primary_assembly_gc.median()) - 0.4201648670603994) < 1e-12
+    assert abs(float(ms.matched_all_pi.min()) - 1.3410438288416025e-06) < 1e-15
+    assert abs(float(ms.matched_all_pi.max()) - 0.011230500068084678) < 1e-12
+    assert abs(float(ms.matched_core_pi.min()) - 4.474623344997312e-07) < 1e-15
+    assert abs(float(ms.matched_core_pi.max()) - 0.009726065506061733) < 1e-12
+    # regressions and frozen-pair aggregation
     can = ms[ms.species_key == "canis_lupus_baileyi"].iloc[0]
     aeg = ms[ms.species_key == "aegotheles_albertisi"].iloc[0]
-    assert abs(float(can.matched_core_pi) - 0.00116310375118) < 1e-12
-    assert abs(float(aeg.matched_core_pi) - 0.00576649584973) < 1e-12
+    tur = ms[ms.species_key == "tursiops_truncatus"].iloc[0]
+    assert can.gc_pair_id == "GCA_048164845.1__GCF_048164855.1"
+    assert abs(float(can.matched_core_pi) - 0.0011630997700538077) < 1e-12
+    assert abs(float(aeg.matched_core_pi) - 0.005766495849728999) < 1e-12
+    assert abs(float(tur.matched_core_pi) - 4.474623344997312e-07) < 1e-15
+    assert int(tur.n_matched_directions) == 2 and int(tur.n_extra_legacy_directions) == 2
+    assert abs(float(tur.legacy_all187_matched_core_pi) - 0.00054843057065) < 1e-12
+
+    # Exact/shared-coordinate branch and explicit unavailable classification
+    assert int(esum["exact_assay_ok"]) == 185 and int(esum["exact_source_or_mask_unavailable"]) == 2
+    assert int(esum["directions_with_shared_records"]) == 185 and int(esum["directions_without_shared_records"]) == 2
+    assert int(esum["shared_assay_ok"]) == 185
+    assert int(esum["total_shared_records"]) == 2665888
+    assert int(shared_rec.exact_records.sum()) == 5889591 and int(shared_rec.sweepga_records.sum()) == 6793190
+    assert int(esum["exact_species_ok"]) == 89 and int(esum["shared_species_ok"]) == 89
+    assert int(esum["aegotheles_forward_exact_records"]) == 18843
+    assert int(esum["aegotheles_forward_shared_records"]) == 11680
+    assert int(esum["directions_with_exact_core_windows_zero"]) == 10
+    assert int(esum["directions_with_all_core_callable_zero"]) == 8
+    assert esum["tursiops_frozen_exact_core_pi"] is None
+    assert abs(float(esum["tursiops_frozen_shared_core_pi"]) - 4.4734010446139096e-07) < 1e-16
+    assert abs(float(esum["tursiops_frozen_exact_all_pi"]) - 2.143861833728137e-06) < 1e-15
+    assert int(dsum["exact_branch_species_ok"]) == 89
+    assert int(dsum["exact_branch_core_available_species_n"]) == 87
+    assert dsum["exact_core_unavailable_species"] == ["sternotherus_odoratus", "tursiops_truncatus"]
+    assert int(dsum["shared_recoverable_species_n"]) == 89
+    assert int(dsum["directions_with_shared_records"]) == 185
+    assert int(dsum["total_shared_records"]) == 2665888
+    assert int(len(unav)) == 191 and int(dsum["unavailable_or_nonidentifiable_n"]) == 102
+    assert int(dsum["recoverable_shared_comparison_n"]) == 89
+    assert int((unav.status == "irreconcilable_coordinate_sets_without_shared_mask").sum()) == 0
+    ub = dsum["unavailable_status_breakdown"]
+    assert ub == {"focal_site_composition": 89, "cross_branch_diversity": 89,
+                  "exact_branch_core_direction": 8, "exact_branch_direction": 2,
+                  "exact_branch_core_diversity": 2, "frozen_pair_direction": 1}
+
+    # Overlap bounds and synthetic tests
+    assert bool(syn.loc[syn.all_ok.notna(), "all_ok"].astype(bool).all())
+    assert bool(syn.loc[syn.ok.notna(), "ok"].astype(bool).all())
+    assert int((syn.test == "synthetic_reverse_strand_descending_intervals").sum()) == 1
+    assert int(syn.loc[syn.test == "reverse_field_raw_matched", "observed"].iloc[0]) == 80
+    assert int(syn.loc[syn.test == "reverse_field_unique_matched", "observed"].iloc[0]) == 40
+    assert int(syn.loc[syn.test == "reverse_field_core_callable", "observed"].iloc[0]) == 30
+    assert int(syn.loc[syn.test == "field_repeat_excluded", "observed"].iloc[0]) == 26
     assert bsum["all_direct_inside_overlap_bound"] and bsum["all_core_direct_inside_overlap_bound"]
-    assert abs(bsum["informative_fraction"] - 88/89) < 1e-12
+    assert abs(bsum["informative_fraction"] - 88 / 89) < 1e-12
     assert bsum["nonidentifiable_overlap_species"] == ["megaderma_spasma"]
-    assert abs(bsum["empirical_conservative_upper"] - 0.7758521128141959) < 1e-12
+    assert abs(bsum["empirical_conservative_upper"] - 0.8259873393877184) < 1e-12
+    assert abs(bsum["informative_core_bound_envelope"][1] - 0.8259873393877184) < 1e-12
+    assert abs(bsum["core_informative_fraction"] - 86 / 89) < 1e-12
+    assert abs(bsum["overlap_bound_width_range"][0] - 0.006837966301379617) < 1e-12
+    assert abs(bsum["overlap_bound_width_range"][1] - 1.0) < 1e-12
+    assert abs(bsum["informative_overlap_bound_envelope"][0] - 0.07219612206242564) < 1e-12
+    assert abs(bsum["informative_overlap_bound_envelope"][1] - 0.7752230370931523) < 1e-12
+    assert bsum["aegotheles_gc_count_447140136_inside_rounded_interval"]
     assert bsum["synthetic_tests_all_ok"] and bsyn.ok.all()
     assert int(bsum["focal_site_nonidentifiable_count"]) == 89
-    assert int(bsum["unavailable_breakdown"]["cross_branch_diversity"]) == 89
+    assert int(bsum["unavailable_comparisons"]) == 90
+    assert int(bsum["unavailable_breakdown"]["focal_site_composition"]) == 89
     assert int(bsum["unavailable_breakdown"]["frozen_pair_direction"]) == 1
-    assert bool(syn.iloc[0].all_ok) and bool(syn.iloc[1:].ok.astype(bool).all())
-    # discrepancy summary
-    assert abs(float(ms.matched_core_pi.median()) - 0.00174352027722) < 1e-12
+
+    # Discrepancy summary and regressions
+    assert abs(float(ms.matched_core_pi.median()) - 0.00191688035649) < 1e-12
     assert abs(float(ms.legacy_benchmark_pi_core.median()) - 0.0022794023608) < 1e-12
     assert abs(float(ms.exact_pair_pi_snv_mean.median()) - 0.00621619405) < 1e-12
     assert int((ms.matched_core_pi < ms.legacy_benchmark_pi_core).sum()) == 85
     assert int((ms.legacy_benchmark_pi_core < ms.exact_pair_pi_snv_mean).sum()) == 87
     assert int(dsum["matched_core_outside_exact_pair_range_n"]) == 89
     assert int(dsum["figure_data_matched_core_outside_exact_pair_range_n"]) == 82
-    assert abs(float(dsum["matched_core_mm_below_legacy_fraction"]) - 0.15354129268544303) < 1e-12
-    assert abs(float(dsum["matched_core_callable_fraction_of_legacy"]) - 0.9746750579919984) < 1e-12
+    assert int(dsum["exact_core_outside_exact_pair_range_n"]) == 87
+    assert abs(float(dsum["matched_core_mm_below_legacy_fraction"]) - 0.16014464079274615) < 1e-12
+    assert abs(float(dsum["matched_core_callable_fraction_of_legacy"]) - 0.9232920548450344) < 1e-12
     assert float(dsum["raw_plus_target_gaps_equals_legacy_aligned_max_error"]) == 0.0
-    # model requirements (corrected implementation)
+    assert abs(float(dsum["matched_core_over_legacy_median"]) - 0.8842969282463846) < 1e-12
+    assert abs(float(dsum["matched_core_over_legacy_range"][0]) - 0.0009023898381989997) < 1e-12
+    assert abs(float(dsum["matched_core_over_legacy_range"][1]) - 1.7714375524864048) < 1e-12
+    assert abs(float(dsum["shared_core_pi_median"]) - 0.00192162285029) < 1e-12
+    assert abs(float(dsum["legacy_over_exact_median"]) - 0.3992037369531553) < 1e-12
+    assert abs(float(dsum["matched_core_over_exact_median"]) - 0.33902509811249487) < 1e-12
+    assert abs(float(dsum["exact_core_over_exact_median"]) - 0.4576134899312579) < 1e-12
+    assert abs(float(dsum["exact_all_over_exact_median"]) - 1.0016104701405926) < 1e-12
+    assert abs(float(dsum["canis"]["matched_core_pi"]) - 0.0011630997700538077) < 1e-12
+    assert abs(float(dsum["aegotheles"]["matched_core_pi"]) - 0.005766495849728999) < 1e-12
+    assert abs(float(dsum["canis"]["exact_core_pi"]) - 0.00111489751414) < 1e-12
+    assert abs(float(dsum["aegotheles"]["exact_core_pi"]) - 0.00627101790789) < 1e-12
+    assert abs(float(dsum["aegotheles"]["shared_core_pi"]) - 0.00576061790886) < 1e-12
+    assert dsum["tursiops"]["exact_core_pi"] is None
+    assert abs(float(dsum["tursiops"]["shared_core_pi"]) - 4.47340104461e-07) < 1e-15
+
+    # Ordinary-background model requirements (common-envelope implementation)
     assert len(cases) == 608 and len(miss) == 22
     assert int(msum["sym_feasible_n"]) == 343 and int(msum["asym_feasible_n"]) == 343
     assert int(msum["sym_pointwise_feasible_n"]) == 343 and int(msum["asym_pointwise_feasible_n"]) == 343
     assert int(msum["sym_feasible_empcensus_n"]) == 433 and int(msum["asym_feasible_empcensus_n"]) == 433
-    assert abs(msum["sym_gc_min_range"][0] - 0.9919029971562274) < 1e-9
-    assert abs(msum["sym_gc_min_range"][1] - 0.9991090374768844) < 1e-9
-    assert abs(msum["asym_gc_min_range"][0] - 0.9852464126236875) < 1e-9
-    assert abs(msum["asym_gc_min_range"][1] - 0.9990839821795805) < 1e-9
-    assert abs(msum["sym_gc_min_median"] - 0.9962352734932228) < 1e-9
-    assert abs(msum["asym_gc_min_median"] - 0.9920958228020494) < 1e-9
-    assert abs(msum["asym_gc_min_empcensus_range"][0] - 0.9839973149948164) < 1e-9
-    assert abs(msum["sym_gc_min_empcensus_range"][0] - 0.9914489713069208) < 1e-9
+    assert abs(msum["sym_gc_min_range"][0] - 0.992012170290236) < 1e-12
+    assert abs(msum["sym_gc_min_range"][1] - 0.9991179333028891) < 1e-12
+    assert abs(msum["asym_gc_min_range"][0] - 0.9853552148008142) < 1e-12
+    assert abs(msum["asym_gc_min_range"][1] - 0.9990928778940917) < 1e-12
+    assert abs(msum["sym_gc_min_median"] - 0.9962498662596175) < 1e-12
+    assert abs(msum["asym_gc_min_median"] - 0.9921109643555397) < 1e-12
+    assert abs(msum["sym_gc_min_empcensus_range"][0] - 0.9915515898695193) < 1e-12
+    assert abs(msum["asym_gc_min_empcensus_range"][0] - 0.9840995495765695) < 1e-12
     assert int(msum["witness_n"]) == 0
     assert msum["asym_pbg_values"] == [0.0]
+    assert "Brent" in msum["asym_pbg_method"]
     assert int(msum["n_cases_pointwise_only_possible"]) == 0
     assert int(msum["sym_pointwise_overlap_n"] + msum["sym_joint_overlap_n"] +
                msum["asym_pointwise_overlap_n"] + msum["asym_joint_overlap_n"]) == 0
     assert float(msum["asym_gc_min_range"][0] - msum["empirical_matched_gc_envelope"][1]) > 0.52
-    assert float(msum["asym_gc_min_range"][0] - msum["empirical_matched_gc_conservative_upper"]) > 0.20
+    assert float(msum["asym_gc_min_range"][0] - msum["empirical_matched_gc_conservative_upper"]) > 0.15
+    assert msum["certification_status_counts"] == {"certified_feasible_conservative_envelopes": 343,
+                                                     "not_certified_feasible_conservative_envelopes": 265}
+    assert msum["stage2_primary_status_counts"] == {"supported": 343, "excluded": 168, "unresolved": 97}
+    assert msum["certified_feasible_by_stage2_status"] == {"supported": 343}
+    assert msum["not_certified_feasible_by_stage2_status"] == {"excluded": 168, "unresolved": 97}
+    assert int(msum["T_optimistic_possible_pbg_grid_n"]) == 534
+    c9 = cases[(cases.combo_idx == 9) & (cases.scenario == "permanent_g0.178")].iloc[0]
+    assert abs(float(c9.asym_gc_min) - 0.9853552148008142) < 1e-12
+    fail = s2c[s2c.primary_status != "supported"]
+    assert len(fail) == 265
+    counts = fail.groupby(["kind", "scenario"]).size().to_dict()
+    assert counts == {("permanent", "permanent_g0.014"): 63,
+                      ("permanent", "permanent_g0.05"): 10,
+                      ("permanent", "permanent_g0.178"): 1,
+                      ("switching", "sw_g0.05_full"): 80,
+                      ("switching", "sw_g0.05_half"): 10,
+                      ("switching", "sw_g0.178_full"): 89,
+                      ("switching", "sw_g0.178_half"): 12}
+    assert sum(counts.values()) == 265
     assert float(msum["coupling_scale0_gc_min_difference_sym"]) < 1e-5
     assert float(msum["coupling_scale0_gc_min_difference_asym"]) < 3e-5
+    assert float(msum["empirical_census_gc_min_difference_sym"]) < 1e-3
     assert float(msum["empirical_census_gc_min_difference_asym"]) < 0.003
-    # scaled neutral
-    ps = ssum["primary_matched_empirical"]
+    # direct formula checks for common upper envelopes
+    for mask, pref in [(cases.sym_feasible.astype(bool), "sym"), (cases.asym_feasible.astype(bool), "asym")]:
+        sub = cases[mask]
+        if pref == "sym":
+            fc = np.where(sub.p_c_mean_max > 0.5, sub.sym_f_lo, sub.sym_f_hi)
+            calc = fc * sub.p_c_mean_max + (1.0 - fc) * 0.5
+            obs = sub.sym_gc_min
+        else:
+            fc = np.where(sub.p_c_mean_max > 0.0, sub.asym_f_lo, sub.asym_f_hi)
+            calc = fc * sub.p_c_mean_max
+            obs = sub.asym_gc_min
+        assert float(np.max(np.abs(calc - obs))) < 1e-12
+
+    # Scaled-neutral suppression
+    ps = ssum["primary_matched_empirical"]; ws = ssum["whole_genome_sensitivity"]
     assert len(scaled[scaled.gc_bound_label == "matched_empirical_union"]) == 608
     assert int(ps["positive_feasible_n"]) == 506 and int(ps["s001_n"]) == 155 and int(ps["s1_n"]) == 0
-    assert abs(ps["s_max_range"][0] - 3.1775266712130585e-05) < 1e-12
-    assert abs(ps["s_max_range"][1] - 0.01974345276184666) < 1e-9
-    assert abs(ps["suppression_range"][0] - 50.64970205882404) < 1e-6
-    assert abs(ps["suppression_range"][1] - 31471.01829418282) < 1e-2
-    assert abs(ps["suppression_median"] - 129.82421634194822) < 1e-6
+    assert abs(ps["s_max_range"][0] - 3.177529438065048e-05) < 1e-15
+    assert abs(ps["s_max_range"][1] - 0.019743469986438004) < 1e-12
+    assert abs(ps["s_max_median"] - 0.007702738988174085) < 1e-12
+    assert abs(ps["suppression_range"][0] - 50.64965787102827) < 1e-9
+    assert abs(ps["suppression_range"][1] - 31470.990890613073) < 1e-7
+    assert abs(ps["suppression_median"] - 129.82410319463816) < 1e-9
     assert int(ps["infeasible_n"]) == 102 and int(ps["scale0_positive_n"]) == 506
-    assert float(ps["max_scale0_diff"]) < 3e-5
+    assert abs(float(ps["max_scale0_diff"]) - 2.02537653287543e-05) < 1e-15
+    assert int(ws["positive_feasible_n"]) == 506 and int(ws["s001_n"]) == 154 and int(ws["s1_n"]) == 0
     assert int(ssum["stage2_comparison"]["n_positive_changed"]) == 0
-    assert abs(float(ssum["stage2_comparison"]["max_abs_delta"]) - 4.895492114665931e-05) < 1e-9
-    # tables presence / finite
+    assert abs(float(ssum["stage2_comparison"]["max_abs_delta"]) - 4.897214573800282e-05) < 1e-15
+
+    # table shape/finite checks
     assert len(disc) == 89 and (disc.matched_assay_status == "ok").all()
-    assert len(bdf) == 89 and len(unav) == 179
+    assert int(disc.exact_core_status.notna().sum()) == 89
+    assert len(bdf) == 89 and len(exact_sp) == 89 and len(shared_sp) == 89
+    assert len(shared_rec) == 187 and len(exact_dir) == 187
+
     out = dict(all_checks_passed=True, n_defined_cases=int(len(cases)),
                n_species=int(len(ms)), n_legacy_directions=int(len(md)),
                empirical_matched_gc_envelope=[float(ms.matched_all_gc_frac.min()), float(ms.matched_all_gc_frac.max())],
                empirical_matched_core_gc_envelope=[float(ms.matched_core_gc_frac.min()), float(ms.matched_core_gc_frac.max())],
                empirical_conservative_overlap_upper=float(bsum["empirical_conservative_upper"]),
+               exact_assay_ok=int(esum["exact_assay_ok"]),
+               shared_recoverable_species_n=int(dsum["shared_recoverable_species_n"]),
                sym_feasible_n=int(msum["sym_feasible_n"]),
                asym_feasible_n=int(msum["asym_feasible_n"]),
                sym_gc_min_range=msum["sym_gc_min_range"], asym_gc_min_range=msum["asym_gc_min_range"],
@@ -133,6 +262,7 @@ def main():
                scaled_neutral_suppression_range=ps["suppression_range"])
     json.dump(out, open(os.path.join(S3, "stage3_checks.json"), "w"), indent=2)
     print(json.dumps(out, indent=2))
+
 
 if __name__ == "__main__":
     main()

@@ -7,17 +7,17 @@
     "s001_n": 155,
     "s1_n": 0,
     "s_max_range": [
-      3.1775266712130585e-05,
-      0.01974345276184666
+      3.177529438065048e-05,
+      0.019743469986438004
     ],
-    "s_max_median": 0.007702732274912491,
+    "s_max_median": 0.007702738988174085,
     "suppression_range": [
-      50.64970205882404,
-      31471.01829418282
+      50.64965787102827,
+      31470.990890613073
     ],
-    "suppression_median": 129.82421634194822,
+    "suppression_median": 129.82410319463816,
     "scale0_positive_n": 506,
-    "max_scale0_diff": 2.0253747692671913e-05,
+    "max_scale0_diff": 2.02537653287543e-05,
     "infeasible_n": 102
   },
   "whole_genome_sensitivity": {
@@ -42,7 +42,7 @@
   },
   "stage2_comparison": {
     "n_positive_changed": 0,
-    "max_abs_delta": 4.895492114665931e-05,
-    "median_abs_delta": 1.4711462004944435e-05
+    "max_abs_delta": 4.897214573800282e-05,
+    "median_abs_delta": 1.4716638156979205e-05
   }
 }

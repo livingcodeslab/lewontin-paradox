@@ -76,7 +76,7 @@ def build_crosswalk():
     fig_clean = set(fig.species.map(clean_name))
     gc_by_key = gc89.set_index("species_key")
     core_by_key = coreden.set_index("species_key")
-    man_by_dir = {str(r.exact_direction): r for r in man.itertuples(index=False)} if "exact_direction" in man.columns else {}
+    man_by_dir = {str(r.raw_direction): r for r in man.itertuples(index=False)} if "raw_direction" in man.columns else {}
 
     dir_rows = []
     for r in coredir.sort_values(["species_key", "window_file"]).itertuples(index=False):
@@ -87,7 +87,8 @@ def build_crosswalk():
         win = os.path.join(ROWS, r.window_file)
         g = gc_by_key.loc[r.species_key]
         frozen_pair = str(g.gc_pair_id)
-        is_frozen = (pair_id == frozen_pair) or (pair_id.replace("_vs_", "__") == frozen_pair)
+        frozen_set = set(frozen_pair.split("__"))
+        is_frozen = ({a, b} == frozen_set)
         # assembly role from full.tsv if available
         fp = full[full.pair_id.astype(str).isin([frozen_pair, pair_id.replace("_vs_", "__")])]
         if len(fp):
@@ -106,10 +107,13 @@ def build_crosswalk():
             legacy_pi_core=r.pi_core, legacy_f_core=r.f_core,
             is_frozen_gc_pair=bool(is_frozen), gc_direction_role=role,
             in_figure_data=bool(clean_name(g.species_label) in fig_clean),
-            current_window_present=bool(man_by_dir.get(pair_id, pd.Series(dtype=object)).get("current_window_present", False)) if pair_id in man_by_dir else False,
-            current_mask_present=bool(man_by_dir.get(pair_id, pd.Series(dtype=object)).get("current_mask_present", False)) if pair_id in man_by_dir else False,
+            current_window_present=bool(man_by_dir[pair_id].current_window_present) if pair_id in man_by_dir else False,
+            current_mask_present=bool(man_by_dir[pair_id].current_mask_present) if pair_id in man_by_dir else False,
             current_window_path=(str(man_by_dir[pair_id].current_window_path) if pair_id in man_by_dir else ""),
             current_mask_path=(str(man_by_dir[pair_id].current_mask_path) if pair_id in man_by_dir else ""),
+            exact_paf_path=(str(man_by_dir[pair_id].exact_paf_path) if pair_id in man_by_dir else ""),
+            exact_present=bool(man_by_dir[pair_id].exact_present) if pair_id in man_by_dir else False,
+            exact_direction=(str(man_by_dir[pair_id].exact_direction) if pair_id in man_by_dir else ""),
         ))
     ddf = pd.DataFrame(dir_rows)
 
@@ -278,7 +282,8 @@ def main():
     fm = full[full.pair_id.astype(str).isin(frozen_full_keys)].copy()
     pair_pi = fm.groupby("pair_id").pi_snv.agg(["mean", "min", "max"]).to_dict("index")
     for r in gc89.sort_values("species_key").itertuples(index=False):
-        sub = md[(md.species_key == r.species_key) & (md.matched_assay_status == "ok")]
+        sub_all = md[(md.species_key == r.species_key) & (md.matched_assay_status == "ok")]
+        sub = sub_all[sub_all.is_frozen_gc_pair.astype(bool)]
         base = dict(species_key=r.species_key, species_label=r.species_label,
                     clade_reported_primary=r.clade_reported_primary,
                     census_nc=float(r.census_nc), log10_nc=float(r.log10_nc),
@@ -288,16 +293,20 @@ def main():
                     genome_gc_over_all_fasta_bases=float(r.genome_gc_over_all_fasta_bases),
                     in_figure_data=bool(clean_name(r.species_label) in set(fig.species.map(clean_name))),
                     n_matched_directions=int(len(sub)),
+                    n_legacy_matched_directions=int(len(sub_all)),
+                    n_extra_legacy_directions=int(len(sub_all) - len(sub)),
                     n_frozen_pair_directions_available=int(fdir[(fdir.species_key == r.species_key) & fdir.matched_source_available].shape[0]),
                     n_legacy_window_directions=int((dmeta.species_key == r.species_key).sum()))
         if len(sub) == 0:
             base.update(dict(matched_assay_status="unavailable",
-                             unavailable_reason="no_direction_with_paf_and_fasta"))
+                             unavailable_reason="no_frozen_pair_direction_with_paf_and_fasta"))
             srows.append(base); continue
         sums = {c: int(sub[c].sum()) for c in num_cols}
+        sums_all = {c: int(sub_all[c].sum()) for c in num_cols}
         base.update(sums)
+        base.update({"legacy_all187_" + c: sums_all[c] for c in num_cols})
         base["matched_assay_status"] = "ok"
-        # weighted rates (base-weighted across all callable matched positions in all directions)
+        # frozen-pair primary estimates: base-weighted sums over frozen pair directions only
         for pref, call_col, qgc_col, tgc_col, mm_col, ch_col, co_col in [
             ("matched_all", "callable", "query_gc", "target_gc", "mismatches", "gc_changing", "gc_conserving"),
             ("matched_core", "core_callable", "core_query_gc", "core_target_gc", "core_mismatches", "core_gc_changing", "core_gc_conserving")]:
@@ -311,8 +320,13 @@ def main():
             base[pref + "_pi_gc_changing"] = sums[ch_col] / den if den else np.nan
             base[pref + "_pi_gc_conserving"] = sums[co_col] / den if den else np.nan
             base[pref + "_gc_changing_share"] = sums[ch_col] / sums[mm_col] if sums[mm_col] else np.nan
-        # primary forward direction (query = frozen GC assembly)
-        fwd = sub[sub.is_frozen_gc_pair & (sub.query_assembly == r.gc_query_assembly)]
+            # legacy all187 pooled sensitivity columns
+            dena = sums_all[call_col]
+            base["legacy_all187_" + pref + "_gc_frac"] = ((sums_all[qgc_col] + sums_all[tgc_col]) / (2.0 * dena)) if dena else np.nan
+            base["legacy_all187_" + pref + "_pi"] = (sums_all[mm_col] / dena) if dena else np.nan
+            base["legacy_all187_" + pref + "_callable"] = dena
+        # primary forward direction (query = frozen GC assembly) among frozen pair directions
+        fwd = sub[sub.query_assembly == r.gc_query_assembly]
         if len(fwd):
             fr = fwd.iloc[0]
             base["matched_primary_assembly_gc"] = fr.query_gc / fr.callable if fr.callable else np.nan
@@ -363,15 +377,25 @@ def main():
         matched_species_ok=int((ms.matched_assay_status == "ok").sum()),
         matched_species_unavailable=[str(k) for k in ms.loc[ms.matched_assay_status != "ok", "species_key"]],
         names_ok=int((md.get("paf_records", pd.Series(dtype=int)) > 0).sum()),
-        total_callable_matched_bases=int(md.loc[md.matched_assay_status == "ok", "callable"].sum()),
-        total_unique_matched_bases=int(md.loc[md.matched_assay_status == "ok", "unique_matched"].sum()),
-        total_raw_matched_bases=int(md.loc[md.matched_assay_status == "ok", "raw_matched"].sum()),
-        total_repeat_excluded=int(md.loc[md.matched_assay_status == "ok", "repeat_excluded"].sum()),
-        total_gap_query=int(md.loc[md.matched_assay_status == "ok", "gap_query"].sum()),
-        total_gap_target=int(md.loc[md.matched_assay_status == "ok", "gap_target"].sum()),
-        total_ambiguous=int(md.loc[md.matched_assay_status == "ok", "ambiguous"].sum()),
-        total_core_callable=int(md.loc[md.matched_assay_status == "ok", "core_callable"].sum()),
-        total_core_mismatches=int(md.loc[md.matched_assay_status == "ok", "core_mismatches"].sum()),
+        n_frozen_pair_directions_matched=int(md.loc[(md.matched_assay_status == "ok") & md.is_frozen_gc_pair.astype(bool)].shape[0]),
+        n_legacy_directions_matched=int(md.loc[md.matched_assay_status == "ok"].shape[0]),
+        total_callable_matched_bases=int(ms.loc[ms.matched_assay_status == "ok", "callable"].sum()),
+        total_unique_matched_bases=int(ms.loc[ms.matched_assay_status == "ok", "unique_matched"].sum()),
+        total_raw_matched_bases=int(ms.loc[ms.matched_assay_status == "ok", "raw_matched"].sum()),
+        total_repeat_excluded=int(ms.loc[ms.matched_assay_status == "ok", "repeat_excluded"].sum()),
+        total_gap_query=int(ms.loc[ms.matched_assay_status == "ok", "gap_query"].sum()),
+        total_gap_target=int(ms.loc[ms.matched_assay_status == "ok", "gap_target"].sum()),
+        total_ambiguous=int(ms.loc[ms.matched_assay_status == "ok", "ambiguous"].sum()),
+        total_core_callable=int(ms.loc[ms.matched_assay_status == "ok", "core_callable"].sum()),
+        total_core_mismatches=int(ms.loc[ms.matched_assay_status == "ok", "core_mismatches"].sum()),
+        legacy_all187_total_callable=int(md.loc[md.matched_assay_status == "ok", "callable"].sum()),
+        legacy_all187_total_unique=int(md.loc[md.matched_assay_status == "ok", "unique_matched"].sum()),
+        legacy_all187_total_raw=int(md.loc[md.matched_assay_status == "ok", "raw_matched"].sum()),
+        legacy_all187_total_repeat_excluded=int(md.loc[md.matched_assay_status == "ok", "repeat_excluded"].sum()),
+        legacy_all187_total_gap_query=int(md.loc[md.matched_assay_status == "ok", "gap_query"].sum()),
+        legacy_all187_total_gap_target=int(md.loc[md.matched_assay_status == "ok", "gap_target"].sum()),
+        legacy_all187_total_core_callable=int(md.loc[md.matched_assay_status == "ok", "core_callable"].sum()),
+        legacy_all187_total_core_mismatches=int(md.loc[md.matched_assay_status == "ok", "core_mismatches"].sum()),
         matched_gc_range=[float(ms.loc[ms.matched_assay_status == "ok", "matched_all_gc_frac"].min()),
                           float(ms.loc[ms.matched_assay_status == "ok", "matched_all_gc_frac"].max())],
         matched_core_gc_range=[float(ms.loc[ms.matched_assay_status == "ok", "matched_core_gc_frac"].min()),
@@ -379,8 +403,8 @@ def main():
         matched_primary_gc_range=[float(ms.loc[ms.matched_assay_status == "ok", "matched_primary_assembly_gc"].min()),
                                   float(ms.loc[ms.matched_assay_status == "ok", "matched_primary_assembly_gc"].max())],
         matched_primary_median_gc=float(ms.loc[ms.matched_assay_status == "ok", "matched_primary_assembly_gc"].median()),
-        matched_all_gc_range_direction=[float(md.loc[md.matched_assay_status == "ok", "query_gc"].div(md.loc[md.matched_assay_status == "ok", "callable"]).min()),
-                                        float(md.loc[md.matched_assay_status == "ok", "query_gc"].div(md.loc[md.matched_assay_status == "ok", "callable"]).max())],
+        matched_all_gc_range_direction=[float(md.loc[(md.matched_assay_status == "ok") & md.is_frozen_gc_pair.astype(bool), "query_gc"].div(md.loc[(md.matched_assay_status == "ok") & md.is_frozen_gc_pair.astype(bool), "callable"]).min()),
+                                        float(md.loc[(md.matched_assay_status == "ok") & md.is_frozen_gc_pair.astype(bool), "query_gc"].div(md.loc[(md.matched_assay_status == "ok") & md.is_frozen_gc_pair.astype(bool), "callable"]).max())],
         matched_pi_range=[float(ms.loc[ms.matched_assay_status == "ok", "matched_all_pi"].min()),
                           float(ms.loc[ms.matched_assay_status == "ok", "matched_all_pi"].max())],
         matched_core_pi_range=[float(ms.loc[ms.matched_assay_status == "ok", "matched_core_pi"].min()),

@@ -9,20 +9,54 @@
     "legacy_window_directions": 187,
     "frozen_pair_directions": 178,
     "frozen_pair_directions_with_paf_and_fasta": 177,
-    "missing_frozen_pair_direction": "GCF_029289425.2_vs_GCA_028858825.2 (pan_paniscus, paf_missing)"
+    "missing_frozen_pair_direction": "GCF_029289425.2_vs_GCA_028858825.2 (pan_paniscus, paf_missing)",
+    "manifest_lookup": "raw_direction (exact_direction label is not the lookup key)",
+    "current_masks_present": 185,
+    "exact_pafs_present": 185
   },
   "matched_site_assay": {
     "callable_rule": "both query and target bases A/C/G/T at CIGAR =/X positions",
     "excluded": ["CIGAR I/D gaps", "non-ACGT bases", "query/target coordinates covered by >1 PAF alignment span in direction"],
     "core_mask": "legacy two-compartment core windows reconstructed from rows_win1 (density <= 2*d0)",
-    "aggregation": "base-weighted sums over directions; paired direction totals reported"
+    "reverse_strand_rule": "sorted disjoint query/target offset intervals before intersection",
+    "core_contig_matching": "canonical contig name after final '#' on both FASTA-resolved and core-mask names",
+    "species_aggregation": "base-weighted sums over FROZEN-PAIR directions only (177 directions); all-187 totals/species values retained as legacy_all187_* sensitivity",
+    "extra_legacy_directions": "10 directions in Anniella stebbinsi (4), Melopsittacus undulatus (2), Pan paniscus (2), Tursiops truncatus (2), excluded from primary species estimates"
+  },
+  "exact_branch": {
+    "exact_assay_directions": 185,
+    "exact_assay_species": 89,
+    "exact_source_or_mask_unavailable_directions": 2,
+    "exact_core_callable_zero_directions": 8,
+    "exact_core_unavailable_species": ["sternotherus_odoratus", "tursiops_truncatus"],
+    "shared_record_rule": "identical query/target coordinates, strand and CIGAR between exact PAF and SweepGA PAF",
+    "shared_record_directions": 185,
+    "shared_records_total": 2665888,
+    "cross_branch_classification": "per-species partially_recoverable_shared_coordinates with missing non-shared records/full cross-map specified; no blanket irreconcilable classification"
+  },
+  "bounds": {
+    "rounding": "six-decimal GC fraction treated as +/- 0.0000005 fraction = +/- 0.5e-6 * assembly length bases",
+    "lower_upper_counts": "lower subset bound uses rounded G_lo; upper subset bound uses rounded G_hi",
+    "conservative_upper": "maximum of direct matched envelope, informative whole-assembly overlap bounds and informative core bounds",
+    "focal_and_missing": "explicitly nonidentifiable/unavailable; missing data recorded"
   },
   "model": {
     "backgrounds": ["symmetric p_bg=0.5", "admissibly asymmetric p_bg in [0,1]"],
-    "constraints": "T_agg_hi <= 0.01643 and |beta_agg| <= 0.1 over Nc=1e8..1e13 with fixed f and p_bg; corrected Stage 2 conservative envelopes",
+    "constraints": "T_agg_hi <= 0.01643 and |beta_agg| <= 0.1 over Nc=1e8..1e13 with fixed f and common p_bg; corrected Stage 2 conservative envelopes",
+    "common_envelope": "minimum required GC = min_{f in feasible interval} [f*max_x p_copy(x) + (1-f)*p_bg], evaluated throughout the interval",
+    "asymmetric_search": "continuous bounded Brent optimization over p_bg in [0,1] with grid-seeded local brackets and endpoint checks",
+    "certification": "certified_feasible_conservative_envelopes vs not_certified_feasible_conservative_envelopes; not equated with mathematical infeasibility; Stage 2 primary status retained",
     "empirical_census_subrange": "Nc <= 1618744682",
     "coupling_scales": [0.0, 1.0],
     "scaled_neutral": "Stage 2 continuous LP adapted to matched-site empirical GC envelope"
   },
+  "corrections_after_completion_audit": [
+    "manifest raw_direction lookup, exact/shared-branch recovery and Aegotheles 11680/18843 shared-record regression",
+    "reverse-strand interval normalization and explicit reverse synthetic regression",
+    "frozen-pair-only species primary aggregation; Tursiops frozen core 4.4746e-7 vs pooled 5.4843e-4 sensitivity",
+    "six-decimal GC count rounding correction; Aegotheles 447140136 direct count interval check",
+    "common-upper-envelope joint GC requirement; continuous asymmetric p_bg search; conservative certification status split",
+    "figure panel heading clipping fixed; report scenario failure counts reconciled to 265"
+  ],
   "preservation": "No manuscript, main-branch, release, or archival changes."
 }

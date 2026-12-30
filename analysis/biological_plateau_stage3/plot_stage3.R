@@ -20,7 +20,7 @@ pB <- ggplot(d1, aes(x=series, y=value, fill=series)) +
   geom_boxplot(width=.55, outlier.size=.5, linewidth=.3, alpha=.75) +
   scale_y_log10() + coord_flip() +
   scale_fill_manual(values=c("Legacy core benchmark"="#1b9e77","Matched core"="#7570b3","Exact-pair directional"="#d95f02"), guide="none") +
-  labs(x=NULL, y="Pairwise diversity (log scale)", title="B  Diversity discrepancy across coordinate sets") +
+  labs(x=NULL, y="Pairwise diversity (log scale)", title="B  Diversity across coordinate sets") +
   theme_lewontin()
 fig1 <- pA | pB
 save_fig(fig1, file.path(out,"figures/fig_stage3_empirical.pdf"), width_mm=180, height_mm=95)
@@ -33,20 +33,20 @@ rlong <- bind_rows(
   filter(feasible & is.finite(gc))
 pA2 <- ggplot(rlong, aes(x=scenario, y=gc, fill=model)) +
   geom_boxplot(width=.6, outlier.size=.5, linewidth=.3, alpha=.75, position=position_dodge(width=.7)) +
-  geom_hline(yintercept=0.457614508077, linetype="dashed", colour="#cc3333", linewidth=.4) +
-  geom_hline(yintercept=0.775852112814, linetype="dotted", colour="#cc3333", linewidth=.4) +
+  geom_hline(yintercept=0.457614724043, linetype="dashed", colour="#cc3333", linewidth=.4) +
+  geom_hline(yintercept=0.825987339388, linetype="dotted", colour="#cc3333", linewidth=.4) +
   coord_flip(ylim=c(0,1)) +
   scale_fill_manual(values=c("Symmetric p_bg=0.5"="#1b9e77","Best asymmetric"="#7570b3"), name=NULL) +
-  labs(x=NULL, y="Required matched-site GC composition",
-       title="A  Ordinary-background minimum GC requirement", subtitle="Dashed: direct matched max; dotted: conservative overlap upper") +
+  labs(x=NULL, y="Required matched-site GC",
+       title="A  Ordinary-background minimum GC", subtitle="Dashed: direct matched max; dotted: conservative upper") +
   theme_lewontin()
 sx <- sc %>% filter(gc_bound_label=="matched_empirical_union", s_max_scale1 > 0)
 pB2 <- ggplot(sx, aes(x=scenario, y=s_max_scale1, fill=scenario)) +
   geom_boxplot(width=.55, outlier.size=.5, linewidth=.3) +
   geom_hline(yintercept=0.01, linetype="dotted", colour="#cc3333", linewidth=.4) +
   scale_y_log10() + coord_flip() +
-  labs(x=NULL, y="Max neutral scale s (matched GC envelope)",
-       title="B  Residual scaled-neutral suppression", subtitle=sprintf("%d/608 feasible; 155 reach s=0.01; none s=1", nrow(sx))) +
+  labs(x=NULL, y="Max neutral scale s",
+       title="B  Residual suppression", subtitle=sprintf("%d/608 feasible; %d reach s=0.01", nrow(sx), sum(sx$s_max_scale1 >= 0.01))) +
   theme_lewontin() + theme(legend.position="none")
 fig2 <- pA2 | pB2
 save_fig(fig2, file.path(out,"figures/fig_stage3_feasibility.pdf"), width_mm=180, height_mm=120)

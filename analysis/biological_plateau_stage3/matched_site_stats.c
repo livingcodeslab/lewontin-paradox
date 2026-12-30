@@ -36,6 +36,10 @@ static const char *resolve_name(faidx_t *fai, const char *nm, char *buf, size_t 
     if (h && h[1]) { snprintf(buf, bufsz, "%s", h+1); if (faidx_seq_len64(fai, buf) >= 0) return buf; }
     return NULL;
 }
+static const char *canonical_name(const char *nm) {
+    const char *h = strrchr(nm, '#');
+    return (h && h[1]) ? h+1 : nm;
+}
 
 typedef struct { char *name; int64_t pos; int delta; } event_t;
 typedef struct { event_t *v; size_t n, cap; } evec_t;
@@ -53,6 +57,25 @@ static void ipush(ivec_t *iv, int64_t s, int64_t e) {
     if (iv->n && iv->v[iv->n-1].end == s) { iv->v[iv->n-1].end = e; return; }
     if (iv->n == iv->cap) { iv->cap = iv->cap ? 2*iv->cap : 128; iv->v = realloc(iv->v, iv->cap*sizeof(interval_t)); }
     iv->v[iv->n].start = s; iv->v[iv->n].end = e; iv->n++;
+}
+static int cmp_interval(const void *a, const void *b) {
+    const interval_t *x=a, *y=b;
+    if (x->start < y->start) return -1; if (x->start > y->start) return 1;
+    if (x->end < y->end) return -1; if (x->end > y->end) return 1;
+    return 0;
+}
+static void sort_merge_ivec(ivec_t *iv) {
+    if (!iv || iv->n <= 1) return;
+    qsort(iv->v, iv->n, sizeof(interval_t), cmp_interval);
+    size_t w=0;
+    for (size_t i=0;i<iv->n;i++) {
+        if (w>0 && iv->v[i].start <= iv->v[w-1].end) {
+            if (iv->v[i].end > iv->v[w-1].end) iv->v[w-1].end = iv->v[i].end;
+        } else {
+            iv->v[w++] = iv->v[i];
+        }
+    }
+    iv->n = w;
 }
 static int cmp_event(const void *a, const void *b) {
     const event_t *x=a, *y=b; int c=strcmp(x->name,y->name);
@@ -115,6 +138,7 @@ static void coord_to_offsets(contig_t *ct, int64_t f_lo, int64_t f_hi, int rev,
         if (oa < 0) oa=0; if (ob > len) ob=len; if (ob > oa) ipush(out, oa, ob);
     }
     for (size_t j=0;j<out->n;j++) *covered += out->v[j].end - out->v[j].start;
+    sort_merge_ivec(out);
 }
 static void intersect_ivecs(const ivec_t *a, const ivec_t *b, ivec_t *out) {
     out->n = 0; size_t i=0,j=0;
@@ -172,7 +196,7 @@ int main(int argc, char **argv) {
     char cline[1024];
     while (fgets(cline,sizeof cline,cf)) {
         char nm[512]; long long s,e;
-        if (sscanf(cline, "%511s %lld %lld", nm, &s, &e) == 3) add_contig_interval(&core, nm, s, e);
+        if (sscanf(cline, "%511s %lld %lld", nm, &s, &e) == 3) add_contig_interval(&core, canonical_name(nm), s, e);
     }
     fclose(cf);
     qsort(core.v, core.n, sizeof(contig_t), cmp_contig);
@@ -226,7 +250,7 @@ int main(int argc, char **argv) {
         if (!qseq || !tseq) { free(qseq); free(tseq); skipped++; continue; }
         if (rev) revcomp(qseq,qgot);
         used_records++;
-        contig_t *qct=find_contig(&quniq,qn), *tct=find_contig(&tuniq,tn), *cct=find_contig(&core,tn);
+        contig_t *qct=find_contig(&quniq,qn), *tct=find_contig(&tuniq,tn), *cct=find_contig(&core,canonical_name(tn));
         int64_t qi=0, ti=0;
         char *cp=cigar;
         while (*cp) {

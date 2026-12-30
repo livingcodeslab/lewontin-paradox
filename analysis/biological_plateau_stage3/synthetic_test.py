@@ -58,6 +58,16 @@ def reference(qseq,tseq,records,core_windows):
     def acgt(c): return c in 'ACGT'; gc=lambda c:c in 'GC'
     for qn,qs,qe,strand,tn,ts,te,cig in records:
         qseg=qseq[qs:qe]; tseg=tseq[ts:te]
+        if strand=='-':
+            tr=str.maketrans('ACGTN','TGCAN')
+            qseg=qseg.translate(tr)[::-1]
+        def norm(iv):
+            if not iv: return []
+            iv=sorted(iv); out=[]
+            for a,b in iv:
+                if out and a<=out[-1][1]: out[-1]=(out[-1][0],max(out[-1][1],b))
+                else: out.append((a,b))
+            return out
         qi=0;ti=0
         for n,op in parse_cigar(cig):
             if op in '=X':
@@ -66,8 +76,9 @@ def reference(qseq,tseq,records,core_windows):
                 else: qf_lo=qe-qi-n; qf_hi=qe-qi; qrev=True
                 qo,qc=covered(qu,qn,qf_lo,qf_hi)
                 to,tc=covered(tu,tn,ts+ti,ts+ti+n)
+                qo=norm(qo); to=norm(to)
                 # map q forward overlaps to CIGAR offsets
-                if qrev: qoff=[(n-b,n-a) for a,b in qo]
+                if qrev: qoff=norm([(n-b,n-a) for a,b in qo])
                 else: qoff=qo
                 surv=intersect(qoff,to)
                 st['query_repeat_excluded']+=n-qc; st['target_repeat_excluded']+=n-tc
@@ -103,11 +114,15 @@ def process_segment(qseq,tseq,qi,ti,a,b,core,st):
             st['core_mismatches']+=diff;st['core_gc_changing']+=ch;st['core_gc_conserving']+=co
 
 def main():
-    qseq='ACGTACGTACGTACGTACGTACGT'  # 24
-    tseq='ACGTACGAACGTACGTACGTACGT'  # pos 7 T->A diff; 8 A? let's compute in reference
-    # more explicit ambiguities
+    qseq=('ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTAC')  # 50
+    tseq=('ACGTACGAACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTAC')
     qseq=list(qseq); tseq=list(tseq)
     qseq[11]='N'; qseq=''.join(qseq); tseq=''.join(tseq)
+    # reverse record q[20:35) vs t[25:40), plus two q-overlapping records
+    tr=str.maketrans('ACGTN','TGCAN')
+    tseq=tseq[:25] + qseq[20:35].translate(tr)[::-1] + tseq[40:]
+    # target regions for two extra records (they are q-repeated, zero surviving)
+    tseq=tseq[:40] + qseq[23:29] + tseq[46:]
     with tempfile.TemporaryDirectory() as td:
         qfa=os.path.join(td,'q.fa'); tfa=os.path.join(td,'t.fa')
         open(qfa,'w').write('>chr1\n'+qseq+'\n')
@@ -116,7 +131,10 @@ def main():
         # record3: q[15,20) t[12,17) with 2=1I2= gap query; record4 tests core mask
         records=[('chr1',0,10,'+','chr1',0,10,'5=1X4='),
                  ('chr1',5,15,'+','chr1',12,22,'10='),
-                 ('chr1',15,20,'+','chr1',12,17,'2=1I2=')]
+                 ('chr1',15,20,'+','chr1',12,17,'2=1I2='),
+                 ('chr1',20,35,'-','chr1',25,40,'15='),
+                 ('chr1',23,26,'+','chr1',40,43,'3='),
+                 ('chr1',29,32,'+','chr1',43,46,'3=')]
         paf=os.path.join(td,'test.paf')
         with open(paf,'w') as fh:
             for qn,qs,qe,strand,tn,ts,te,cig in records:
@@ -129,9 +147,41 @@ def main():
         exp=reference(qseq,tseq,records,{'chr1':[(0,10)]})
         keys=list(exp.keys())
         ok=all(got[k]==exp[k] for k in keys)
-        out=pd.DataFrame([{'test':'synthetic_ambiguous_gap_repeat','all_ok':ok}]+[
-            {'test':'field_'+k,'expected':exp[k],'observed':got[k],'ok':got[k]==exp[k]} for k in keys])
+        rows_out=[{'test':'synthetic_ambiguous_gap_repeat','all_ok':ok}]+[
+            {'test':'field_'+k,'expected':exp[k],'observed':got[k],'ok':got[k]==exp[k]} for k in keys]
+        # Second case: reverse-strand record with multiple descending query
+        # intervals intersecting multiple target/core intervals.  This regression
+        # directly exercises the interval-normalisation rule.
+        q2 = ('ACGT' * 30)  # 120
+        q2l = list(q2); q2l[35] = 'N'; q2 = ''.join(q2l)
+        tr2 = str.maketrans('ACGTN', 'TGCAN')
+        # make target reverse-complement of q2[20:80] at target [20:80]
+        t2l = list('ACGT' * 30)
+        t2l[20:80] = list(q2[20:80].translate(tr2)[::-1])
+        t2 = ''.join(t2l)
+        rec2 = [('chr1', 20, 80, '-', 'chr1', 20, 80, '60='),
+                ('chr1', 30, 40, '+', 'chr1', 90, 100, '10='),
+                ('chr1', 50, 60, '+', 'chr1', 100, 110, '10=')]
+        qfa2 = os.path.join(td, 'q2.fa'); tfa2 = os.path.join(td, 't2.fa')
+        open(qfa2, 'w').write('>chr1\n' + q2 + '\n')
+        open(tfa2, 'w').write('>chr1\n' + t2 + '\n')
+        paf2 = os.path.join(td, 'test2.paf')
+        with open(paf2, 'w') as fh:
+            for qn, qs, qe, strand, tn, ts, te, cig in rec2:
+                fh.write(f"{qn}\t{len(q2)}\t{qs}\t{qe}\t{strand}\t{tn}\t{len(t2)}\t{ts}\t{te}\t0\t0\t255\tcg:Z:{cig}\n")
+        core2 = os.path.join(td, 'core2.tsv')
+        open(core2, 'w').write('chr1\t20\t40\nchr1\t60\t80\n')
+        res2 = subprocess.run([BIN, paf2, qfa2, tfa2, core2, 'reverse_synthetic'], capture_output=True, text=True, check=True)
+        lines2 = [x for x in res2.stdout.splitlines() if x.strip()]
+        hdr2 = lines2[0].split('\t'); vals2 = lines2[1].split('\t')
+        got2 = {k: (v if k == 'direction' else int(v)) for k, v in zip(hdr2, vals2)}
+        exp2 = reference(q2, t2, rec2, {'chr1': [(20, 40), (60, 80)]})
+        ok2 = all(got2[k] == exp2[k] for k in exp2)
+        rows_out.append({'test': 'synthetic_reverse_strand_descending_intervals', 'all_ok': ok2})
+        rows_out += [{'test': 'reverse_field_' + k, 'expected': exp2[k], 'observed': got2[k],
+                      'ok': got2[k] == exp2[k]} for k in exp2]
+        out = pd.DataFrame(rows_out)
         out.to_csv(os.path.join(HERE,"stage3_synthetic_matched_test.tsv"),sep="\t",index=False)
-        print(out.to_string(index=False));assert ok
+        print(out.to_string(index=False)); assert ok and ok2
 
 if __name__=='__main__': main()

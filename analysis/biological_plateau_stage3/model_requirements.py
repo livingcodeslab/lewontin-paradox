@@ -144,8 +144,14 @@ def eval_bounds(a, bgT, bgB, bgE, pbg_grid, xmask=None, pointwise=True):
     g4 = fhi_j * pc_max + (1.0 - fhi_j) * pbg_grid
     g_joint_min = np.where(feas_j, np.minimum(g1, g2), np.nan)
     g_joint_max = np.where(feas_j, np.maximum(g3, g4), np.nan)
+    # Common upper envelope required throughout the interval: for a common f,
+    # max_x p_agg(x,f) = f*p_c_max+(1-f)*p_bg; minimize over feasible f.
+    gmax_flo = flo_j * pc_max + (1.0 - flo_j) * pbg_grid
+    gmax_fhi = fhi_j * pc_max + (1.0 - fhi_j) * pbg_grid
+    gc_req_joint = np.where(feas_j, np.minimum(gmax_flo, gmax_fhi), np.nan)
     out = dict(pbg=pbg_grid, f_lo_joint=flo_j, f_hi_joint=fhi_j, joint_feasible=feas_j,
                joint_gc_min=g_joint_min, joint_gc_max=g_joint_max,
+               gc_req_joint=gc_req_joint,
                pc_min=pc_min, pc_max=pc_max)
     if pointwise:
         # pointwise feasible f intervals per x; scalar empirical-composition
@@ -162,6 +168,25 @@ def eval_bounds(a, bgT, bgB, bgE, pbg_grid, xmask=None, pointwise=True):
                    pointwise_f_hi_max=np.where(pfeas, np.max(fhi_x, axis=1), np.nan))
     return out
 
+
+
+def optimistic_T_bounds(a, bgT, pbg_grid, xmask=None):
+    """Best-case f interval for T cap using the lower copy T envelope Tlo."""
+    Tlo = a["Tlo"] if xmask is None else a["Tlo"][xmask]
+    bT = bgT[:, xmask] if xmask is not None else bgT
+    P, X = bT.shape
+    LB = np.full((P, X), -np.inf); UB = np.full((P, X), np.inf)
+    A = Tlo[None, :] - TARGET; C = bT - TARGET
+    d = A - C
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio = -C / d
+    pos = d > TOL; neg = d < -TOL; zer = ~(pos | neg)
+    UB = np.where(pos, np.minimum(UB, ratio), UB)
+    LB = np.where(neg, np.maximum(LB, ratio), LB)
+    bad = np.any(zer & (C > TOL), axis=1)
+    lo = np.max(LB, axis=1); hi = np.min(UB, axis=1)
+    ok = (~bad) & (lo <= hi + TOL) & (hi >= -TOL) & (lo <= 1.0 + TOL)
+    return ok
 
 def scalar_interval_contains_witness(pc_min, pc_max, pb, f_lo, f_hi, g_lo, g_hi):
     """Intersect feasible f with the empirical composition interval containment.
@@ -225,63 +250,70 @@ def main():
             m1 = eval_bounds(a1, bgT, bgB, bgE, P_BG_GRID, None, True)
             m1e = eval_bounds(a1, bgT, bgB, bgE, P_BG_GRID, EMP_MASK, False)
             m0 = eval_bounds(a0, bgT, bgB, bgE, P_BG_GRID, None, False)
+            Topt_ok = optimistic_T_bounds(a1, bgT, P_BG_GRID, None)
+            Topt_possible = bool(np.any(Topt_ok))
             # identify pb=0.5 and pb=0/1 indexes
             i05 = int(np.argmin(np.abs(P_BG_GRID - 0.5)))
-            # best ordinary asymmetric/any p_bg by minimum joint aggregate GC
-            feasible = m1["joint_feasible"] & np.isfinite(m1["joint_gc_min"])
+            # best ordinary asymmetric background: continuous bounded Brent
+            # optimization of the required common upper envelope over p_bg in [0,1]
+            feasible = m1["joint_feasible"] & np.isfinite(m1["gc_req_joint"])
+            best_metrics = None
             if np.any(feasible):
-                cand = np.where(feasible, m1["joint_gc_min"], np.inf)
+                cand = np.where(feasible, m1["gc_req_joint"], np.inf)
                 ibest = int(np.argmin(cand))
-                # if near interior minimum, refine p_bg with bounded scalar optimization
-                pbest = float(P_BG_GRID[ibest])
-                gbest = float(cand[ibest])
-                if 0 < ibest < len(P_BG_GRID)-1:
-                    def obj(pb):
-                        # evaluate at scalar pb by interpolating background arrays;
-                        # recompute exact background at pb for rigorous refinement
-                        Tb, Bb, Eb = background_arrays(float(r0.mu), float(pb))
-                        mm = eval_bounds_at_scalar(a1, Tb, Bb, Eb, float(pb))
-                        return mm["joint_gc_min"] if mm["joint_feasible"] else np.inf
-                    res = minimize_scalar(obj, bounds=(max(0.0, pbest-0.05), min(1.0, pbest+0.05)),
-                                          method="bounded", options={"xatol": 1e-4, "maxiter": 60})
-                    if np.isfinite(res.fun) and res.fun < gbest - 1e-12:
-                        # evaluate exact metrics at optimizer
-                        Tb, Bb, Eb = background_arrays(float(r0.mu), float(res.x))
-                        mm = eval_bounds_at_scalar(a1, Tb, Bb, Eb, float(res.x))
-                        if mm["joint_feasible"] and mm["joint_gc_min"] <= gbest:
-                            pbest = float(res.x); gbest = float(mm["joint_gc_min"])
-                            best_metrics = mm
-                        else:
-                            best_metrics = None
-                    else:
-                        best_metrics = None
-                else:
-                    best_metrics = None
+                p_best = float(P_BG_GRID[ibest]); g_best = float(cand[ibest])
+                def obj(pb):
+                    Tb, Bb, Eb = background_arrays(float(r0.mu), float(pb))
+                    mm = eval_bounds_at_scalar(a1, Tb, Bb, Eb, float(pb))
+                    return float(mm["gc_req_joint"][0]) if mm["joint_feasible"][0] else np.inf
+                # evaluate endpoints + grid seeds, then refine every local grid minimum
+                eval_ps = [0.0, 1.0, 0.5, p_best]
+                for j in range(1, len(P_BG_GRID)-1):
+                    if feasible[j] and feasible[j-1] and feasible[j+1]:
+                        if m1["gc_req_joint"][j] <= m1["gc_req_joint"][j-1] and m1["gc_req_joint"][j] <= m1["gc_req_joint"][j+1]:
+                            eval_ps.extend([float(P_BG_GRID[j-1]), float(P_BG_GRID[j]), float(P_BG_GRID[j+1])])
+                for pb0 in sorted(set(eval_ps)):
+                    v = obj(pb0)
+                    if np.isfinite(v) and v < g_best - 1e-14:
+                        g_best = v; p_best = pb0
+                # global bounded continuous search (deterministic) plus local brackets
+                res = minimize_scalar(obj, bounds=(0.0, 1.0), method="bounded",
+                                      options={"xatol": 1e-7, "maxiter": 120})
+                if np.isfinite(res.fun) and res.fun < g_best:
+                    p_best = float(res.x); g_best = float(res.fun)
+                for lo_b, hi_b in [(0.0, 0.05), (0.45, 0.55), (0.95, 1.0)]:
+                    rr = minimize_scalar(obj, bounds=(lo_b, hi_b), method="bounded",
+                                         options={"xatol": 1e-7, "maxiter": 80})
+                    if np.isfinite(rr.fun) and rr.fun < g_best:
+                        p_best = float(rr.x); g_best = float(rr.fun)
+                Tb, Bb, Eb = background_arrays(float(r0.mu), p_best)
+                best_metrics = eval_bounds_at_scalar(a1, Tb, Bb, Eb, p_best)
+                pbest = p_best
             else:
                 pbest = np.nan; gbest = np.nan; best_metrics = None
             # symmetric p_bg=0.5
             sym = dict(
                 f_lo=float(m1["f_lo_joint"][i05]), f_hi=float(m1["f_hi_joint"][i05]),
                 feasible=bool(m1["joint_feasible"][i05]),
-                gc_min=float(m1["joint_gc_min"][i05]) if np.isfinite(m1["joint_gc_min"][i05]) else np.nan,
+                gc_min=float(m1["gc_req_joint"][i05]) if np.isfinite(m1["gc_req_joint"][i05]) else np.nan,
                 gc_max=float(m1["joint_gc_max"][i05]) if np.isfinite(m1["joint_gc_max"][i05]) else np.nan,
                 point_feasible=bool(m1["pointwise_feasible"][i05]),
                 point_gc_min=float(m1["pointwise_gc_min"][i05]) if np.isfinite(m1["pointwise_gc_min"][i05]) else np.nan,
                 point_gc_max=float(m1["pointwise_gc_max"][i05]) if np.isfinite(m1["pointwise_gc_max"][i05]) else np.nan,
-                gc_min_scale0=float(m0["joint_gc_min"][i05]) if np.isfinite(m0["joint_gc_min"][i05]) else np.nan,
-                gc_min_empcensus=float(m1e["joint_gc_min"][i05]) if np.isfinite(m1e["joint_gc_min"][i05]) else np.nan,
+                gc_min_scale0=float(m0["gc_req_joint"][i05]) if np.isfinite(m0["gc_req_joint"][i05]) else np.nan,
+                gc_min_empcensus=float(m1e["gc_req_joint"][i05]) if np.isfinite(m1e["gc_req_joint"][i05]) else np.nan,
                 feasible_scale0=bool(m0["joint_feasible"][i05]),
                 feasible_empcensus=bool(m1e["joint_feasible"][i05]),
             )
             # best asymmetric metrics for full range; separate grid optima for
             # coupling-scale 0 and empirical-census subrange sensitivities
             def best_at(metrics, feasible_mask):
-                if not np.any(feasible_mask & np.isfinite(metrics["joint_gc_min"])):
+                if not np.any(feasible_mask & np.isfinite(metrics["gc_req_joint"])):
                     return None, np.nan
-                cand2 = np.where(feasible_mask & np.isfinite(metrics["joint_gc_min"]), metrics["joint_gc_min"], np.inf)
+                cand2 = np.where(feasible_mask & np.isfinite(metrics["gc_req_joint"]), metrics["gc_req_joint"], np.inf)
                 j = int(np.argmin(cand2))
                 return dict(f_lo=float(metrics["f_lo_joint"][j]), f_hi=float(metrics["f_hi_joint"][j]),
-                            feasible=True, gc_min=float(metrics["joint_gc_min"][j]), gc_max=float(metrics["joint_gc_max"][j]),
+                            feasible=True, gc_min=float(metrics["gc_req_joint"][j]), gc_max=float(metrics["joint_gc_max"][j]),
                             point_feasible=bool(metrics["pointwise_feasible"][j]) if "pointwise_feasible" in metrics else False,
                             point_gc_min=float(metrics["pointwise_gc_min"][j]) if ("pointwise_gc_min" in metrics and np.isfinite(metrics["pointwise_gc_min"][j])) else np.nan,
                             point_gc_max=float(metrics["pointwise_gc_max"][j]) if ("pointwise_gc_max" in metrics and np.isfinite(metrics["pointwise_gc_max"][j])) else np.nan,
@@ -294,7 +326,7 @@ def main():
                     best = dict(
                         f_lo=float(m1["f_lo_joint"][ib]), f_hi=float(m1["f_hi_joint"][ib]),
                         feasible=bool(m1["joint_feasible"][ib]),
-                        gc_min=float(m1["joint_gc_min"][ib]) if np.isfinite(m1["joint_gc_min"][ib]) else np.nan,
+                        gc_min=float(m1["gc_req_joint"][ib]) if np.isfinite(m1["gc_req_joint"][ib]) else np.nan,
                         gc_max=float(m1["joint_gc_max"][ib]) if np.isfinite(m1["joint_gc_max"][ib]) else np.nan,
                         point_feasible=bool(m1["pointwise_feasible"][ib]),
                         point_gc_min=float(m1["pointwise_gc_min"][ib]) if np.isfinite(m1["pointwise_gc_min"][ib]) else np.nan,
@@ -303,12 +335,12 @@ def main():
                     best = dict(f_lo=np.nan,f_hi=np.nan,feasible=False,gc_min=np.nan,gc_max=np.nan,
                                 point_feasible=False,point_gc_min=np.nan,point_gc_max=np.nan)
             else:
-                best = dict(f_lo=float(best_metrics['f_lo_joint']), f_hi=float(best_metrics['f_hi_joint']),
-                            feasible=bool(best_metrics['joint_feasible']),
-                            gc_min=float(best_metrics['joint_gc_min']), gc_max=float(best_metrics['joint_gc_max']),
-                            point_feasible=bool(best_metrics['pointwise_feasible']),
-                            point_gc_min=float(best_metrics['pointwise_gc_min']) if np.isfinite(best_metrics['pointwise_gc_min']) else np.nan,
-                            point_gc_max=float(best_metrics['pointwise_gc_max']) if np.isfinite(best_metrics['pointwise_gc_max']) else np.nan)
+                best = dict(f_lo=float(best_metrics['f_lo_joint'][0]), f_hi=float(best_metrics['f_hi_joint'][0]),
+                            feasible=bool(best_metrics['joint_feasible'][0]),
+                            gc_min=float(best_metrics['gc_req_joint'][0]), gc_max=float(best_metrics['joint_gc_max'][0]),
+                            point_feasible=bool(np.asarray(best_metrics['pointwise_feasible']).ravel()[0]),
+                            point_gc_min=float(np.asarray(best_metrics['pointwise_gc_min']).ravel()[0]) if np.isfinite(np.asarray(best_metrics['pointwise_gc_min']).ravel()[0]) else np.nan,
+                            point_gc_max=float(np.asarray(best_metrics['pointwise_gc_max']).ravel()[0]) if np.isfinite(np.asarray(best_metrics['pointwise_gc_max']).ravel()[0]) else np.nan)
             best["gc_min_scale0"] = float(best0["gc_min"]) if best0 else np.nan
             best["feasible_scale0"] = bool(best0 is not None)
             best["gc_min_empcensus"] = float(beste["gc_min"]) if beste else np.nan
@@ -368,6 +400,8 @@ def main():
                 asym_pointwise_overlaps_empirical=bool(point_overlap_best),
                 asym_joint_overlaps_empirical=bool(joint_overlap_best),
                 witness_exists=bool(witness is not None),
+                T_optimistic_possible_pbg_grid=bool(Topt_possible),
+                conservative_feasibility_status=("certified_feasible_conservative_envelopes" if bool(sym["feasible"] or best["feasible"]) else "not_certified_feasible_conservative_envelopes"),
             )
             rows.append(row)
             # selected background grid table for full p_bg traceability
@@ -386,6 +420,10 @@ def main():
         if max_cases and done >= max_cases:
             break
     rdf = pd.DataFrame(rows)
+    rdf.to_csv(os.path.join(S3, "stage3_case_requirements.tsv"), sep="\t", index=False, float_format="%.12g")
+    s2c = pd.read_csv(os.path.join(S2, "stage2_grid_classifications.tsv"), sep="\t",
+                      usecols=["combo_idx", "scenario", "primary_status"])
+    rdf = rdf.merge(s2c, on=["combo_idx", "scenario"], how="left")
     rdf.to_csv(os.path.join(S3, "stage3_case_requirements.tsv"), sep="\t", index=False, float_format="%.12g")
     pd.DataFrame(grid_rows).to_csv(os.path.join(S3, "stage3_background_grid.tsv"), sep="\t", index=False, float_format="%.12g")
     pd.DataFrame(witness_rows, columns=["combo_idx","scenario","p_bg","f","empirical_gc_lo","empirical_gc_hi","f_interval_lo","f_interval_hi"]).to_csv(os.path.join(S3, "stage3_common_parameter_witnesses.tsv"), sep="\t", index=False, float_format="%.12g")
@@ -414,6 +452,12 @@ def main():
         asym_pointwise_overlap_n=int(rdf.asym_pointwise_overlaps_empirical.sum()),
         asym_joint_overlap_n=int(rdf.asym_joint_overlaps_empirical.sum()),
         witness_n=int(len(witness_rows)),
+        certification_status_counts={k:int(v) for k,v in rdf.conservative_feasibility_status.value_counts().to_dict().items()},
+        stage2_primary_status_counts={k:int(v) for k,v in rdf.primary_status.value_counts().to_dict().items()},
+        certified_feasible_by_stage2_status=rdf[rdf.conservative_feasibility_status == "certified_feasible_conservative_envelopes"].primary_status.value_counts().to_dict(),
+        not_certified_feasible_by_stage2_status=rdf[rdf.conservative_feasibility_status != "certified_feasible_conservative_envelopes"].primary_status.value_counts().to_dict(),
+        T_optimistic_possible_pbg_grid_n=int(rdf.T_optimistic_possible_pbg_grid.sum()),
+        asym_pbg_method="continuous bounded Brent over p_bg in [0,1] with grid-seeded local brackets and endpoint checks",
         asym_pbg_values=sorted(set(round(float(x),4) for x in rdf.asym_pbg.dropna())),
         n_cases_pointwise_only_possible=int(((rdf.sym_pointwise_overlaps_empirical | rdf.asym_pointwise_overlaps_empirical) &
                                              ~(rdf.sym_joint_overlaps_empirical | rdf.asym_joint_overlaps_empirical)).sum()),
