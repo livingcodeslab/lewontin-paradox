@@ -7,8 +7,8 @@ stationary_rows	27360	27360	0	True
 sensitivity_rows	4256	4256	0	True
 components_identity	1.3129775044973258e-13	<1e-12	1.3129775044973258e-13	True
 envelope_nonnegative	0.0	>=0	0.0	True
-T_lo_identity_rel	9.817215156849289e-14	<1e-10	9.817215156849289e-14	True
-coherent_beta_bound_identity	9.49684775264359e-13	<1e-10	9.49684775264359e-13	True
+T_lo_identity_rel	9.771115318631411e-14	<1e-10	9.771115318631411e-14	True
+coherent_beta_bound_identity	9.511835763476029e-13	<1e-10	9.511835763476029e-13	True
 root_central_midpoint_rel	5.0001412910539984e-20	<1e-10	5.0001412910539984e-20	True
 root_halfrange_covers	True	all roots	all roots	True
 missing_roots_reason	True	all static_total_ge_target	all	True
@@ -48,8 +48,8 @@ mixture_uses_finite_pmean	True	finite p_mean differs from pstar	True	True
 stationary_p_mean_recompute_error	3.4794389591752406e-13	<1e-12	3.4794389591752406e-13	True
 mixture_constant_max_ge_endpoint	True	all >= endpoint	0.0	True
 mixture_constant_endpoint_can_be_negative	True	some <=0	16	True
-mixture_const_zero_slope_min_max	0.0146652186841	0.0146652186841	0.0	True
-mixture_const_zero_slope_min_conservative_max	0.0146706300088	0.0146706300088	0.0	True
+mixture_const_zero_slope_min_max	0.0146706942722	0.0146706942722	0.0	True
+mixture_const_zero_slope_min_conservative_max	0.0146761194916	0.0146761194916	0.0	True
 mixture_legacy_slope_min_understated_n	95	95	0	True
 mixture_legacy_slope_min_zero_understated_n	92	92	0	True
 mixture_const_beta_forced_zero_all	True	True	0	True
@@ -59,13 +59,13 @@ mixture_combo55_independent_lp_matches_reported	0.018003957334	LP 0.018003984361
 mixture_combo7_endpoint_positive	True	True	True	True
 mixture_combo7_smax_above_auditor_point	0.0196944978407	>0.01968	1.4497840700001402e-05	True
 mixture_combo7_auditor_point_direct_feasible	True	True	None	True
-mixture_combo77_conservative_zero_slope_min_has_beta_cap	0.09999999999996746	<=0.100000001	-3.25434124093249e-14	True
-mixture_combo77_paired_and_conservative_ordering	0.0146706300088	> paired 0.0146652186841	5.411324699999831e-06	True
+mixture_combo77_conservative_zero_slope_min_has_beta_cap	0.1000000000001426	<=0.100000001	1.4259426972529354e-13	True
+mixture_combo77_paired_and_conservative_ordering	0.0146761194916	> paired 0.0146706942722	5.425219399999778e-06	True
 mixture_scaled_neutral_rows_audited	608	608	0	True
 mixture_scaled_neutral_status_disagreements	0	0	0	True
 mixture_scaled_neutral_reported_point_failures	0	0	0	True
-mixture_scaled_neutral_max_abs_diff	1.1723529457982607e-08	<1e-6	1.1723529457982607e-08	True
-mixture_scaled_neutral_max_rel_diff	9.94087591753498e-07	<1e-5	9.94087591753498e-07	True
+mixture_scaled_neutral_max_abs_diff	1.1721821822213707e-08	<1e-6	1.1721821822213707e-08	True
+mixture_scaled_neutral_max_rel_diff	1.0000007859083765e-06	<1e-5	1.0000007859083765e-06	True
 mixture_combo9_example_feasible	True	True	True	True
 mixture_combo9_example_Tmax	0.0164058061733	<=0.01643	0.0164058061733	True
 mixture_combo9_example_slope	0.00907067821088	<=0.1	0.00907067821088	True
@@ -78,10 +78,13 @@ mixture_uniform_example_all_feasible	608	608	608	True
 mixture_uniform_example_comp_min	0.414292362229	0.414292...	0.414292362229	True
 mixture_uniform_example_comp_max	0.414955757984	0.414955...	0.414955757984	True
 mixture_uniform_example_Tmax	0.00970052844948	<0.00971	0.00970052844948	True
-mixture_uniform_example_beta_abs	0.0522707279043	<0.0632	0.0522707279043	True
+mixture_uniform_example_beta_abs	0.0522819984569	<0.0632	0.0522819984569	True
 mixture_aggregate_slope_identity	7.1276734514569284e-12	<1e-8	7.1276734514569284e-12	True
 mixture_f_fixed_across_interval	True	True	0	True
-full_root_residual_within_root_uncertainty	True	True	0.895461909311	True
+root_quad_err_present	8.24807302185e-09	>0	8.24807302185e-09	True
+root_quad_err_combo77_covers_recurrence	1.94528983898e-08	>=1.12875e-8	8.1653983898e-09	True
+root_err_includes_quadrature_allowance	True	True	0	True
+full_root_residual_within_root_uncertainty	True	True	0.510705386986	True
 high_census_table_no_fullroot_above_below	True	True	False	True
 empirical_gc_n_species	89	89	0	True
 empirical_gc_range_low	0.38631	0.38631	0.0	True
@@ -92,9 +95,11 @@ empirical_core_aligned_max	5906298072	5906298072	0	True
 empirical_core_over_genome_range	0.1728-0.9634	proper subset	0.1727505801710342	True
 empirical_core_benchmark_pi_match	4.772819353036818e-12	<1e-11	4.772819353036818e-12	True
 empirical_core_aegotheles_denominators	[991624786, 991990865]	[991624786, 991990865]	[991624786, 991990865]	True
+empirical_core_canis_baileyi_exact_assembly	[2057082135, 2063916362]	[2057082135, 2063916362]	[2057082135, 2063916362]	True
+empirical_core_median_ratio_updated	0.797068/0.816879	0.797068/0.816879	0.7970678946844214	True
 empirical_core_outside_directional_range	82	82	0	True
 empirical_primary_table_overlap	82	82	0	True
-empirical_pgls_reproduced	0.0007944667877224	0.0007944668	1.227760005207551e-11	True
+empirical_pgls_reproduced	0.0007931802056119	0.000793180206	1.8973538018496328e-17	True
 empirical_census_span_orders	7.209178354660001	7.209178 (not 11)	8.881784197001252e-16	True
 denominator_assumptions	True/False/False	True/False/False	matched/mismatch/empirical	True
 denominator_baseline_pstar	0.998904566095	0.998904566095	0.0	True
@@ -104,4 +109,4 @@ baseline_coupling_status_crosscheck	0 mismatches	0 at baseline scale 1	0	True
 coherent_1000x_baseline_g005_beta_hi	0.14234543746379263	>0.1 (auditor 0.1413)	0.14234543746379263	True
 coherent_1000x_baseline_g005_not_supported	unresolved	not supported	unresolved	True
 coherent_1000x_supported_lt_old_199	111	<199	111	True
-supported_critical_scale_ge_one	True	all >=1	4.73119079129	True
+supported_critical_scale_ge_one	True	all >=1	4.71683945096	True

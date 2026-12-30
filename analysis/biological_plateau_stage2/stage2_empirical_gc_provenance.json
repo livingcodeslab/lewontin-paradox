@@ -66,7 +66,7 @@
   },
   "core_denominator_audit": {
     "source_dir": "/moosefs/erikg/vgp/pri_alt/results/windowed_swdef/rows_win1",
-    "method": "replicated two_compartment.R: per-window dens=mm/aligned, ts=(AG+CT)/mm; d0 median dens aligned>10000; ts0 median ts dens<=2d0 & mm>0; core=dens<=2d0; per-direction core_aligned/core_mm/pi_core; species benchmark pi_core/aligned/f_core = mean across directions",
+    "method": "replicated two_compartment.R: per-window dens=mm/aligned, ts=(AG+CT)/mm; d0 median dens aligned>10000; ts0 median ts dens<=2d0 & mm>0; core=dens<=2d0; per-direction core_aligned/core_mm/pi_core; species benchmark pi_core/aligned/f_core = mean across directions; species resolved from frozen GC assembly pair via variant_classes/full.tsv and window directions matched by explicit VGP assembly-pair species mapping",
     "n_species": 89,
     "n_directions": 187,
     "n_unique_window_files": 187,
@@ -205,6 +205,7 @@
       "GCA_048127045.1_vs_GCA_048126745.1.win": "7031c6aceec6381b15841dc7a7806fafa1d710256204d8331a6a9938f1ad9b74",
       "GCA_048128805.1_vs_GCA_048129085.1.win": "62b1fe5c829a0dcb1bd8a1ccaa32b94b7693c0c02cdbd2e4e15b06d0682e44eb",
       "GCA_048129085.1_vs_GCA_048128805.1.win": "bc9a3d866caa077609dbadc9dbec48f9c88b17f652fb8e7eab94759c0127a9d5",
+      "GCA_048164845.1_vs_GCF_048164855.1.win": "2ca6a1e3b77097bfe3864d8d9cb403b7d513a95f4938e1b8b5b96121d31c03ac",
       "GCA_048565385.1_vs_GCA_048565415.1.win": "fb3f70132d6032e5b26461c5df0b40ca350a886e9bfc24a63754707ea8044945",
       "GCA_048565415.1_vs_GCA_048565385.1.win": "281f66ba37394194350f3697cb40e3bdca5f65251ab81621720bba45552a00ed",
       "GCA_048771865.1_vs_GCA_048771875.1.win": "043caa99a4913a63eb5a42907aa017f5fef5c7bf9c8bc4d12ddd5db879a53025",
@@ -215,8 +216,6 @@
       "GCA_049354715.1_vs_GCA_049354655.1.win": "8bcbf521a23bd4c9ed85296fc68ffad8c3e8c4064506677c68caee69dd6c52aa",
       "GCA_051312515.2_vs_GCA_029215775.1.win": "d3f31749a422b5e5e7d7722ba034eba4288e3519de097cceade337bc8ca04fd2",
       "GCA_051312545.2_vs_GCA_029215775.1.win": "db39b2bb5014cd1c87812a2cedd620438fe06e6ac75891de62b7c436d72d61d9",
-      "GCA_905319845.1_vs_GCA_905319855.2.win": "40bb7baf7c6ae0590ff40e468007152415b1c833a1eea5cbc3a54d5c531c01f2",
-      "GCA_905319855.2_vs_GCA_905319845.1.win": "2a9b7e45fd2d57d1095d7df8cf314e3772e428af5bd8f08dbf132bb35fdb30d9",
       "GCF_011762595.1_vs_GCA_011762515.1.win": "fc48f2d73621224c012dc5fe5a07ecfa99eb257c7e4e7a7f3551677f3876ffb2",
       "GCF_011762595.1_vs_GCA_011762535.1.win": "b04ca9a199c6fa00f9dad9fb6bd149c76c5066b919dfe2b3c1ef0128a13b16ce",
       "GCF_012275295.1_vs_GCA_012275265.1.win": "8cb19558b2e377821e6fb255b287022f6eb56e4c1d9d67ec10a3b29f7cac834b",
@@ -257,21 +256,19 @@
       "GCF_040807025.1_vs_GCA_040807015.1.win": "b5b567b19d231d7a868bd6685af16a7f03f402540437b70f7fcd62701aaabba1",
       "GCF_040954835.1_vs_GCA_040954845.1.win": "d9ff8a291237d805d6de4414dd85c7d006a3825679ac547e7ada1c62cd8398af",
       "GCF_043159975.1_vs_GCA_043161795.1.win": "6e0a9a8d471bbcfc52ac90a91653f7ea5b7b7414446df55a5b70aeaa80952b0a",
-      "GCF_047511675.1_vs_GCA_047512175.1.win": "7a160a60327f7d411ebbcfeaa7112c70ab2ed2602eb515b518e48068f1752701"
+      "GCF_047511675.1_vs_GCA_047512175.1.win": "7a160a60327f7d411ebbcfeaa7112c70ab2ed2602eb515b518e48068f1752701",
+      "GCF_048164855.1_vs_GCA_048164845.1.win": "30ab0a2b0910ce6cb8c647890bc32bb885a41bd0d0430e80bc44325affc9f7ae"
     },
-    "species_file_bytes_total": 40277680,
+    "species_file_bytes_total": 40062386,
     "max_benchmark_pi_core_rel_diff": 8.74771086497397e-13,
     "max_benchmark_aligned_rel_diff": 1.771685102606371e-15,
     "max_benchmark_f_core_abs_diff": 4.440892098500626e-16,
-    "duplicate_keys": [
-      "canis_lupus"
-    ],
+    "duplicate_keys": [],
     "figure_data_matched": 82,
     "aegotheles_core_aligned": [
       991624786,
       991990865
     ],
-    "benchmark_pi_core_outside_directional_pi_snv_range_legacy_mapping": 80,
-    "benchmark_pi_core_outside_directional_pi_snv_range_note": "Legacy 80 used a prior 89-species mapping; the current exact-pair figure-data mapping used in stage2_empirical_denominator_summary.json gives 82/82 outside the directional pi_snv range."
+    "benchmark_pi_core_outside_directional_pi_snv_range_note": "computed in empirical_audit.py with explicit assembly-species matching; the legacy 80 count from the nonunique-key join is removed"
   }
 }

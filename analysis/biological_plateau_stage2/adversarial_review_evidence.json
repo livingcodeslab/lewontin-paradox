@@ -149,6 +149,24 @@
       "non_blocking_notes": [
         "LP solver noise differences <=1.17e-8 on three rows, no status flips; harmless duplicate fl assignment in mixture.main"
       ]
+    },
+    {
+      "round": 8,
+      "timestamp_start_utc": "2026-12-30T08:09:33Z",
+      "timestamp_end_utc": "2026-12-30T08:11:03Z",
+      "prompt_sha256": "ef1a3437ed2ceaaf95dd427fdfa31388ae55baf79c0fc55b50dbea1b4bc65615",
+      "output_file": "analysis/biological_plateau_stage2/adversarial_review_round8_raw.md",
+      "output_sha256": "d19e85831db4bfb0d1d71bf780e489a36e79ad3e299d8460734c1883e7f920ac",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "empirical assembly identity resolution and wolf correction: Canis lupus baileyi core bases 2057082135/2063916362, median core/genome 0.7971/0.8169, PGLS and provenance updated",
+        "switching-root quadrature allowance 8*|T1024-T512|+1e-10 in root_err; combo77 root_err 1.945e-8 covers recurrence 1.129e-8; all 169 full-root residuals within allowance, max ratio 0.511, classifications unchanged",
+        "report historical sign counts 181/179 vs Stage1 183/177, f_min maxima wording, stale Thi formula fixed; validation 111 checks and checks.py pass; figures/tables consistent"
+      ],
+      "non_blocking_notes": [
+        "read-only reviewer could not locate standalone narrative report directory; all substantive assertions verified in validation/checks/README"
+      ]
     }
   ],
   "post_review_fixes": [
@@ -157,6 +175,7 @@
     "Updated counts/prose to 78 validation checks",
     "Round 4 audit rework: core-masked empirical denominators, Nseg=16384 high-census solver with 1e-6 floor, uniform nondegenerate mixture example, corrected docs/checks",
     "Round 5 audit rework: constant background beta_bg=0 zero-slope minimum (95 corrected rows), continuous scaled-neutral LP (combo55 .018003957334; 380/122/0), empirical raw-target label correction, baseline correction-sign prose correction, successor objective recorded",
-    "Round 6/7 audit rework: fixed endpoint composition roundoff (506/154 recovered), corrected T_lo lower-slope bounds and M_eff formula in code/docs, fixed baseline correction-sign prose, added all-608-row independent scaled-neutral audit, regenerated tables/checks/figures/report/discovery; round 7 APPROVE"
+    "Round 6/7 audit rework: fixed endpoint composition roundoff (506/154 recovered), corrected T_lo lower-slope bounds and M_eff formula in code/docs, fixed baseline correction-sign prose, added all-608-row independent scaled-neutral audit, regenerated tables/checks/figures/report/discovery; round 7 APPROVE",
+    "Round 8 audit rework: explicit assembly-species wolf denominator fix (2,057,082,135/2,063,916,362; medians 0.7971/0.8169), root quadrature allowance (8x n512->1024 plus 1e-10 floor; max residual ratio 0.511), historical sign counts 181/179 vs 183/177, f_min maxima wording, stale Thi formula fixed, empirical rebuild script added to reproduction; round 8 APPROVE"
   ]
 }

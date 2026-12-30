@@ -106,3 +106,17 @@ LP lower row and all-608 audit loop use `T_lo`, 106 validation checks and
 the 608-row audit (zero status disagreements, max absolute difference
 `1.17e-8`), and the baseline correction-sign prose are consistent. Raw
 response: `adversarial_review_round7_raw.md`.
+
+
+## Round 8
+
+Reviewed the explicit assembly-identity/root-quadrature rework on
+2026-12-30T08:09:33Z–08:11:03Z. **Verdict: APPROVE** with no blocking
+defects. Verified explicit assembly-pair species matching and the corrected
+*Canis lupus baileyi* core denominators `2,057,082,135` and `2,063,916,362`,
+median core/genome ratios `0.7971/0.8169`, updated PGLS results, the switching
+root quadrature allowance `8*|T(1024)-T(512)| + 1e-10` covering the converged
+recurrence residual with max full-root residual/root-error ratio `0.511`,
+historical sign counts `181/179` versus Stage 1 `183/177`, `f_min` maxima
+wording, all 111 validation checks and `checks.py`. Raw response:
+`adversarial_review_round8_raw.md`.

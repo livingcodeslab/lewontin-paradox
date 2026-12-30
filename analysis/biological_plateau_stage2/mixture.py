@@ -71,7 +71,7 @@ def _const_background_profile(a, fgrid):
     is formed from independent (T_c,beta_c) corner products.  Requiring
     |beta_agg|<=B with beta_bg=0 gives a *minimum* c:
         c >= c_zero_min(f) = f*M_eff/(B*(1-f)),
-    where M_eff is the maximum of prod_hi-B*Tlo and -prod_lo-B*Thi over x.
+    where M_eff is the maximum of prod_hi-B*Tlo and -prod_lo-B*Tlo over x.
     The diversity cap gives c <= c_T_max(f).  Constant background diversity
     never has a free nonzero elasticity.
     """
@@ -554,6 +554,7 @@ def main():
     ginf = stat.groupby(["combo_idx", "scenario"], sort=True).agg(
         T_large_census=("T_large_census", "first"),
         root_err=("root_err", "first"),
+        root_quad_err=("root_quad_err", "first"),
         kind=("kind", "first")).reset_index()
     cls = sumdf[["combo_idx", "scenario", "primary_status"]]
     ginf = ginf.merge(cls, on=["combo_idx", "scenario"], how="left")
@@ -565,6 +566,7 @@ def main():
             rows_hc.append(dict(group="full_root_high_census_limit", n_cases=int(len(grp)),
                                 max_abs_residual=float(grp.abs_residual.max()),
                                 max_residual_over_root_err=float((grp.abs_residual / grp.root_err.replace(0, np.nan)).max()),
+                                max_root_quad_err=float(grp.root_quad_err.max()),
                                 all_within_root_uncertainty=bool((grp.abs_residual <= grp.root_err + 1e-12).all()),
                                 note="T_large_census equals the root target within recorded root uncertainty; not counted as above or below cap"))
         else:
@@ -576,6 +578,7 @@ def main():
                                     n_Tinf_gt_cap=int((s.T_large_census > TARGET).sum()),
                                     max_abs_residual=float(s.abs_residual.max()),
                                     max_residual_over_root_err=float((s.abs_residual / s.root_err.replace(0, np.nan)).max()),
+                                    max_root_quad_err=float(s.root_quad_err.max()),
                                     all_within_root_uncertainty=False,
                                     note="finite-grid cases; high-census limit reported separately from finite-interval classification"))
     pd.DataFrame(rows_hc).to_csv(os.path.join(OUT, "stage2_high_census_comparison.tsv"),

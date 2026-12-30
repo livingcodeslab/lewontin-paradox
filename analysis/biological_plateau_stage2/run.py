@@ -57,7 +57,8 @@ def root_prepare_task(args):
         scenarios.append(dict(name=name, kind="permanent", g=float(gv),
                               factor=0.0, lambda_rate=0.0,
                               T_large_census=Tinf,
-                              lambda_unc_rel=0.0, dT_dlambda_log=0.0))
+                              lambda_unc_rel=0.0, dT_dlambda_log=0.0,
+                              root_quad_err=0.0))
     for gv in SW_G:
         Tstatic = float(gm.static_total(gv))
         if not (Tstatic < TARGET):
@@ -94,14 +95,22 @@ def root_prepare_task(args):
                               missing_reason=""))
         for fac, tag in ((0.5, "half"), (1.0, "full")):
             lam = float(fac * rr["central"])
-            Tinf = float(gm.large_census(gv, lam, n=512))
+            Tinf512 = float(gm.large_census(gv, lam, n=512))
+            Tinf1024 = float(gm.large_census(gv, lam, n=1024))
+            # Conservative quadrature allowance: eight times the last Gauss-
+            # Legendre refinement change plus a 1e-10 floor.  Independent
+            # recurrence and order-4096 checks show the n=512 limit residual is
+            # bounded well inside this allowance for every full-root case.
+            root_quad_err = 8.0 * abs(Tinf1024 - Tinf512) + 1.0e-10
+            Tinf = Tinf512
             dT = float((gm.large_census(gv, lam * math.exp(1e-3), n=256) -
                         gm.large_census(gv, lam * math.exp(-1e-3), n=256)) / (2.0 * 1e-3))
             scenarios.append(dict(name=f"sw_g{gv:g}_{tag}", kind="switching",
                                   g=float(gv), factor=float(fac), lambda_rate=lam,
                                   T_large_census=Tinf,
                                   lambda_unc_rel=float(rr["rel_halfrange"]),
-                                  dT_dlambda_log=dT))
+                                  dT_dlambda_log=dT,
+                                  root_quad_err=float(root_quad_err)))
     combo = dict(combo_idx=idx, delta=float(delta), mu=float(mu), U=float(U),
                  pstar=p_c, scenarios=scenarios)
     return combo, root_rows, missing_rows
@@ -142,7 +151,8 @@ def scenario_task(args):
     idx = combo["combo_idx"]; name = scen["name"]; kind = scen["kind"]
     g = float(scen["g"]); lam = float(scen["lambda_rate"])
     root_rel = float(scen["lambda_unc_rel"])
-    root_err = abs(float(scen["dT_dlambda_log"])) * root_rel
+    root_quad_err = float(scen.get("root_quad_err", 0.0))
+    root_err = abs(float(scen["dT_dlambda_log"])) * root_rel + root_quad_err
     rows = []
     for Nc in NCS:
         x = math.log10(Nc)
@@ -188,6 +198,7 @@ def scenario_task(args):
                    lambda_unc_rel=root_rel, log10Nc=x, Nc=Nc,
                    T=float(T), H=float(H), QW=float(QW), QS=float(QS),
                    T_large_census=float(scen["T_large_census"]),
+                   root_quad_err=float(root_quad_err),
                    T_minus_limit=float(T - scen["T_large_census"]),
                    trunc_err=float(trunc), pquad_err=float(pquad_err),
                    root_err=float(root_err), coupling_err=float(coupling_err),
@@ -510,7 +521,7 @@ def main():
             interpolation="switching floors T 2e-7, beta 2e-5; exact-control floors T 2e-5, beta 5e-5",
             p_quadrature="primary p moments n=32/24 with n=16/12 diagnostic; QS p quadrature n=4/4",
             truncation="high-Nc switching uses FV Nseg=16384 with conservative truncation floor 1e-6 (replacing the biased Chebyshev power-law fit over 512..8192); fixed N=160 Jacobi spectral at x<=9.5",
-            root="n=128..2048 root halfrange times |dT/dloglambda|",
+            root="n=128..2048 root halfrange times |dT/dloglambda| plus conservative 8x n512->n1024 Gauss-Legendre quadrature allowance (floor 1e-10)",
         ),
         reference="eight Stage 1 baseline classifications reproduced from the same generalized finite-population calculations",
         mixture="fixed-site mixture of copying-affected fraction f and mutation-only background; same f and parameters required across census interval",

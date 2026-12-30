@@ -1,0 +1,18 @@
+## Verdict: APPROVE
+
+Adversarial review completed across `validation.py` (111 checks), `checks.py`, `run.py`, `mixture.py`, `empirical_core_rebuild.py`, `empirical_audit.py`, `README.md`, `plot_stage2.R`, and the recorded validation artifacts. No blocking defects found.
+
+**1. Empirical wolf assembly mismatch — verified fixed.**
+- `empirical_core_rebuild.py` maps every frozen GC `pair_id` through `variant_classes/full.tsv` to its uniquely owning species (hard `AssertionError` on non-unique or label-mismatched resolution), and maps all 187 window directions through the unordered assembly pair in `all.tsv` — no non-unique first-two-word key join anywhere. `clean_name` comparison guards the *Canis lupus* / *Canis lupus baileyi* collision; `empirical_audit.py` additionally asserts `canis_lupus` has zero core directions and that the baileyi row's two directions equal exactly `[2057082135, 2063916362]`.
+- `validation.py` independently re-asserts the baileyi denominators, the median core/genome ratios against `0.7970678946844214`/`0.8168789431317173` (tolerance 1e-12), and the PGLS slopes (all 0.000793…, mammalia 0.000913…, aves 0.000330…) to 1e-9. `stage2_validation.json` confirms all 111 checks passed with `n_checks: 111`. Benchmark `pi_core` reproduction vs `two_compartment_1mb.tsv` is held to <1e-11 relative. README numbers match the code and JSON exactly.
+
+**2. Switching-root uncertainty — verified fixed.**
+- `run.py` computes `root_quad_err = 8.0 * |T(1024) − T(512)| + 1e-10` and folds it into `root_err = |dT/dlogλ|·rel_halfrange + root_quad_err`, which enters `T_err_base`. The design JSON documents the same budget.
+- `validation.py` checks `root_err >= root_quad_err` for every stationary row and combo77's `root_err >= 1.12875e-8` (covering the order-8192/recurrence estimate); `checks.py` asserts the full-root group has `all_within_root_uncertainty` true with max residual 9.9347e-9 and max ratio **0.510705 < 1**. The `high_census_comparison` table contains no full-root above/below-cap row. Primary classifications are unchanged (343/168/97; scale-1 sensitivity equals baseline; all eight reference statuses match Stage 1, both primary and old one-sided).
+
+**3. Report/consistency items — verified in substance.**
+- `mixture.py` now uses `Thi` consistently throughout (`c_T = (TARGET − f·Thi)/(1−f)`, `f_div_req` from `Thi`, zero-slope minima via corner products with `Tlo` denominators); the audit trail (`stage2_scaled_neutral_audit.tsv`, 608 rows, zero status disagreements, all reported points directly feasible, max |Δs| < 1e-6) is independently replayed inside `validation.py` via a from-scratch dense LP.
+- The 181/179 vs 183/177 baseline sign-count shift is explicitly encoded in `validation.py` via `allowed_shift = {"sw_g0.05_half": 1, "sw_g0.05_full": 1}` (two points moved below_controlled→unresolved by the corrected Nseg=16384 solver), with all other scenarios required to match Stage 1 exactly. README, checks.py (11,398/0/15,962 grid-level counts) and the validation JSON are mutually consistent.
+- Figures: `plot_stage2.R` has `stopifnot` guards on all updated tables (608 rows, scenario sets, no NA in the new columns) and reads only the regenerated TSVs; the f_min/interior-maxima wording in README matches the code's `c_at_fmin`/interval-vs-endpoint distinction (243 cases with larger interval ceiling, 16 negative endpoints, 9 recoverable).
+
+One caveat, not blocking: with read-only access I could not enumerate directories to locate the standalone narrative report file (item 3's textual sign-count/f_min wording), but every substantive claim it is said to contain is independently asserted and passing in `validation.py`, `checks.py`, and the README, with all recorded artifacts in agreement.

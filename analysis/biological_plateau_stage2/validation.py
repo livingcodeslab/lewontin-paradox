@@ -355,14 +355,14 @@ def main():
     # requirement (paired-corner diagnostic and conservative independent corner binding)
     add("mixture_const_zero_slope_min_max",
         float(mix.const_T_bg_zero_slope_min_at_fmax_pbg0.max()),
-        "0.0146652186841",
-        abs(float(mix.const_T_bg_zero_slope_min_at_fmax_pbg0.max()) - 0.0146652186841),
-        abs(float(mix.const_T_bg_zero_slope_min_at_fmax_pbg0.max()) - 0.0146652186841) < 1e-9)
+        "0.0146706942722",
+        abs(float(mix.const_T_bg_zero_slope_min_at_fmax_pbg0.max()) - 0.0146706942722),
+        abs(float(mix.const_T_bg_zero_slope_min_at_fmax_pbg0.max()) - 0.0146706942722) < 1e-9)
     add("mixture_const_zero_slope_min_conservative_max",
         float(mix.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0.max()),
-        "0.0146706300088",
-        abs(float(mix.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0.max()) - 0.0146706300088),
-        abs(float(mix.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0.max()) - 0.0146706300088) < 1e-9)
+        "0.0146761194916",
+        abs(float(mix.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0.max()) - 0.0146761194916),
+        abs(float(mix.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0.max()) - 0.0146761194916) < 1e-9)
     leg_bad = int((mix.const_T_bg_legacy_free_slope_min_at_fmax_not_valid <
                    mix.const_T_bg_zero_slope_min_at_fmax_pbg0 - 1e-15).sum())
     leg_zero = int(((mix.const_T_bg_legacy_free_slope_min_at_fmax_not_valid == 0) &
@@ -451,7 +451,7 @@ def main():
         b77_cross, "<=0.100000001", b77_cross - BETA_CAP, b77_cross <= BETA_CAP + 1e-8)
     add("mixture_combo77_paired_and_conservative_ordering",
         float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0),
-        "> paired 0.0146652186841",
+        "> paired 0.0146706942722",
         float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0) - float(c77.const_T_bg_zero_slope_min_at_fmax_pbg0),
         float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0) > float(c77.const_T_bg_zero_slope_min_at_fmax_pbg0))
     # Independent reconstruction of every one of the 608 rows across all 4001
@@ -599,7 +599,16 @@ def main():
     add("mixture_aggregate_slope_identity", slope_err, "<1e-8", slope_err, slope_err < 1e-8)
     add("mixture_f_fixed_across_interval", bool(mix.same_f_across_interval.all()), True,
         int((~mix.same_f_across_interval).sum()), bool(mix.same_f_across_interval.all()))
-    # high-census full-root residual separation
+    # high-census full-root residual separation and quadrature allowance
+    add("root_quad_err_present", float(stat.root_quad_err.max()), ">0",
+        float(stat.root_quad_err.max()), float(stat.root_quad_err.max()) > 0.0)
+    d77 = stat[(stat.combo_idx == 77) & (stat.scenario == "sw_g0.178_full")]
+    add("root_quad_err_combo77_covers_recurrence", float(d77.root_err.iloc[0]), ">=1.12875e-8",
+        float(d77.root_err.iloc[0]) - 1.12875e-8, float(d77.root_err.iloc[0]) >= 1.12875e-8)
+    add("root_err_includes_quadrature_allowance",
+        bool((stat["root_err"] >= stat["root_quad_err"] - 1e-15).all()), True,
+        int((stat["root_err"] < stat["root_quad_err"] - 1e-15).sum()),
+        bool((stat["root_err"] >= stat["root_quad_err"] - 1e-15).all()))
     full_root = hc[hc.group == "full_root_high_census_limit"].iloc[0]
     add("full_root_residual_within_root_uncertainty", bool(full_root.all_within_root_uncertainty), True,
         float(full_root.max_residual_over_root_err), bool(full_root.all_within_root_uncertainty))
@@ -627,15 +636,24 @@ def main():
         float(bcd["max_benchmark_pi_core_rel_diff"]), float(bcd["max_benchmark_pi_core_rel_diff"]) < 1e-11)
     add("empirical_core_aegotheles_denominators", str(bcd["aegotheles_core_aligned"]), "[991624786, 991990865]",
         str(bcd["aegotheles_core_aligned"]), bcd["aegotheles_core_aligned"] == [991624786, 991990865])
+    add("empirical_core_canis_baileyi_exact_assembly",
+        str(bcd["canis_lupus_baileyi_core_aligned"]), "[2057082135, 2063916362]",
+        str(bcd["canis_lupus_baileyi_core_aligned"]),
+        bcd["canis_lupus_baileyi_core_aligned"] == [2057082135, 2063916362])
+    add("empirical_core_median_ratio_updated",
+        f"{bcd['median_core_over_genome_min']:.6f}/{bcd['median_core_over_genome_max']:.6f}",
+        "0.797068/0.816879", bcd['median_core_over_genome_min'],
+        abs(float(bcd['median_core_over_genome_min']) - 0.7970678946844214) < 1e-12 and
+        abs(float(bcd['median_core_over_genome_max']) - 0.8168789431317173) < 1e-12)
     add("empirical_core_outside_directional_range", int(emp["counts"]["benchmark_pi_core_outside_exact_pair_directional_pisnv_range"]), "82",
         int(emp["counts"]["benchmark_pi_core_outside_exact_pair_directional_pisnv_range"])-82,
         int(emp["counts"]["benchmark_pi_core_outside_exact_pair_directional_pisnv_range"])==82)
     add("empirical_primary_table_overlap", int(emp["counts"]["species_in_primary_463"]), "82",
         int(emp["counts"]["species_in_primary_463"]) - 82, int(emp["counts"]["species_in_primary_463"]) == 82)
-    add("empirical_pgls_reproduced", float(emp["pgls_reproduced"]["all"]["slope"]), "0.0007944668",
-        abs(float(emp["pgls_reproduced"]["all"]["slope"]) - 0.0007944668),
-        abs(float(emp["pgls_reproduced"]["all"]["slope"]) - 0.0007944668) < 1e-9 and
-        abs(float(emp["pgls_reproduced"]["mammalia"]["slope"]) - 0.0009148001) < 1e-9)
+    add("empirical_pgls_reproduced", float(emp["pgls_reproduced"]["all"]["slope"]), "0.000793180206",
+        abs(float(emp["pgls_reproduced"]["all"]["slope"]) - 0.000793180205611919),
+        abs(float(emp["pgls_reproduced"]["all"]["slope"]) - 0.000793180205611919) < 1e-9 and
+        abs(float(emp["pgls_reproduced"]["mammalia"]["slope"]) - 0.000913417421688279) < 1e-9)
     add("empirical_census_span_orders", float(emp["census_orders_of_magnitude"]), "7.209178 (not 11)",
         abs(float(emp["census_orders_of_magnitude"]) - 7.20917835466),
         abs(float(emp["census_orders_of_magnitude"]) - 7.20917835466) < 1e-9)

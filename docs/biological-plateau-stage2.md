@@ -42,11 +42,12 @@ solver; all eight reference classifications still match exactly.  Baseline
 scale-1 coherent coupling statuses match the Stage 1 reference table.  At coupling scales
 above 1, the corrected coherent propagation intentionally differs from the
 Stage 1/7 convention (which evaluated the slope allowance at nominal `T`);
-that difference is quantified below.  Baseline correction-sign counts match
-the Stage 1 diagnostics except in `sw_g0.05_half` and `sw_g0.05_full`, where
-the corrected Nseg=16384 high-census solver moves one high-census point each
-from below-controlled to unresolved (aggregate below-controlled 11,398
-versus 11,400; unresolved 15,962 versus 15,960).
+that difference is quantified below.  Across the eight reference scenarios
+the corrected sign counts are **181 below-controlled, 0 above-controlled and
+179 unresolved**, versus **183/0/177** in the historical Stage 1 diagnostics;
+the two shifts are one high-census point each in `sw_g0.05_half` and
+`sw_g0.05_full`.  Full-grid correction-sign rows total 11,398 below-controlled,
+0 above-controlled and 15,962 unresolved.
 
 ## Finite-population method and coherent uncertainty
 
@@ -115,8 +116,14 @@ points from below-controlled to unresolved relative to the old extrapolation).
 
 **Finite versus asymptotic separation.**  The 169 full-root switching cases
 are constructed so that their large-census limit equals the target; their
-residuals have max absolute value `9.93e-9` and max residual/root-error ratio
-`0.895`, all within recorded root uncertainty.  They are therefore recorded
+recorded residuals at quadrature order 512 have max absolute value `9.93e-9`.
+The switching-root allowance now explicitly includes a conservative
+Gauss-Legendre convergence allowance `8*|T(n=1024)-T(n=512)| + 1e-10`
+(in addition to the lambda-root halfrange propagation); for combination 77
+(`g=0.178`) the allowance exceeds `1.1e-8` and covers the independent
+order-8192 and converged recurrence residual `1.129e-8`.  All 169 full-root
+recorded residuals lie within the enlarged root uncertainty (max ratio
+`0.51`; raw residual check `9.93e-9`).  They are therefore recorded
 as `full_root_high_census_limit` and are **not** counted as above or below
 the cap.  Among the 439 non-full-root cases, all 343 supported cases have
 `T_inf <= cap`; of the 95 excluded non-full-root cases, 21 have `T_inf <= cap`
@@ -218,8 +225,8 @@ constant-background diversity ceiling is
 `c(f) = min_x (TARGET - f*T_c_hi(x))/(1-f)`.  Its maximum over the interval
 ranges `-0.00620–0.02892`; at the endpoint `f_max` it ranges
 `-0.01390–0.02892`, with 16 negative endpoints and 9 cases where a negative
-endpoint coexists with a positive interior maximum.  In 243/608 cases the
-full-interval maximum exceeds the endpoint value.
+endpoint coexists with a positive maximum at `f_min`.  In 243/608 cases the
+full-interval maximum occurs at `f_min` and exceeds the `f_max` endpoint value.
 
 For a **constant** background diversity `c`, its elasticity is necessarily
 zero (`beta_bg=0`); a constant-diversity background cannot have a free
@@ -236,10 +243,10 @@ with the independent-corner propagation
 earlier free-slope formula, which was inconsistent with constant diversity and
 understated the minimum in 95 cases (including 92 reported as zero).  At the
 combination 77 (`sw_g0.178_full`) endpoint `f_max=0.4572023`, the paired-corner
-minimum is `0.01466522` and the conservative binding minimum is `0.01467063`;
+minimum is `0.0146706942722` and the conservative binding minimum is `0.0146761194916`;
 constant diversity `0.005` gives aggregate elasticity about `0.1613` at
 `Nc=10^8`, far above 0.1.  All feasibility flags below use the conservative
-`0.01467063` threshold.  **601/608 cases admit some joint constant-background
+`0.0146761194916` threshold.  **601/608 cases admit some joint constant-background
 solution** over the full permitted interval; the 7 cases without one are all
 permanent `g=0.014`.  Where joint feasibility exists, the maximum compatible
 constant background diversity is `0.000160–0.028919` (median `0.0193125`),
@@ -266,9 +273,9 @@ permitted interval and composition is checked with a `1e-12` roundoff
 tolerance.  Without this clamp/tolerance, the verification loop shrank `s`
 without changing `f` and falsely declared 126 endpoint-optimal cases
 infeasible; the corrected values are **506/608 positive**, with
-`s_max = 3.186e-5–0.0196945` (median among positive `0.007684`), **154
+`s_max = 3.17e-5–0.0196945` (median among positive `0.007684`), **154
 cases** reaching `s=0.01`, and none reaching `s=1`.  The implied suppression
-factor `1/s_max` among feasible cases is `50.78–31390` (median `130.15`),
+factor `1/s_max` among feasible cases is `50.78–31549` (median `130.15`),
 with 102 cases having no positive feasible `s`.  For combination 55
 (`permanent_g0.014`), the continuous maximum is `s=0.01800396` at
 `f=0.4050932`, exceeding the auditor's feasible point `f=0.405089,
@@ -311,7 +318,11 @@ classification.
 The actual 89-species genome-wide GC comparison in the manuscript was
 reconstructed from the session artifacts and committed inputs; its
 provenance and per-species mapping are in `stage2_empirical_*` tables and
-`stage2_empirical_gc_provenance.json`.  The GC values were computed from
+`stage2_empirical_gc_provenance.json`.  Joins resolve each frozen GC assembly
+pair to its uniquely owning species through `variant_classes/full.tsv` rather
+than a non-unique first-two-word key; this identifies the frozen wolf GC
+measurement as *Canis lupus baileyi* (`GCA_048164845.1`), not *Canis lupus*,
+and rebuilds its core denominator from the matching windows.  The GC values were computed from
 **one selected haplotype assembly FASTA per species** (the first
 `asm_query` occurrence in `variant_classes/all.tsv`): the denominator is all
 FASTA characters, including ambiguous bases and unaligned sequence, while
@@ -335,7 +346,10 @@ target-column values are `758,306,759` and `760,902,506`.  Across the 89
 species, genome FASTA denominators are `311,325,839–8,945,609,516` bases while
 per-direction core-aligned denominators span `86,002,732–5,906,298,072`;
 core/genome-FASTA fractions span `0.1728–0.9634` (median species minimum
-`0.7935`, median species maximum `0.8160`; 88 species below 0.95).  For all 82
+`0.7971`, median species maximum `0.8169`; 88 species below 0.95).  For the
+corrected *Canis lupus baileyi* row, the core denominators are
+`2,057,082,135` and `2,063,916,362` bases (not the other wolf pair values
+`1,079,195,458` and `1,340,249,395`).  For all 82
 figure-data species, the benchmark `pi_core` is outside the directional
 `pi_snv` range of the exact GC pair.  There is no matched site set available
 for GC and diversity in this sample, so genome-wide GC cannot be substituted
@@ -356,15 +370,16 @@ mapping (`Latimeria chalumnae`, `Macrochelys suwanniensis`, `Megaderma
 spasma`, `Mustela lutreola`, `Notamacropus eugenii`, `Patagioenas fasciata`,
 `Saccopteryx leptura`); assigning class from the full table changes the
 mammal count from 36 to 40 but not the qualitative slopes.  The pooled PGLS
-slope is reproduced as `0.0007945` (p=0.0750; 88 contrasts), mammalian
-`0.0009148` (p=0.0327, n=36), birds `0.0003305` (p=0.8017, n=33).  The actual
+slope with the explicit assembly-species identity is `0.0007932` (p=0.0758;
+88 contrasts), mammalian `0.0009134` (p=0.0332, n=36), birds `0.0003305`
+(p=0.8017, n=33).  The actual
 frozen 89-species subset spans `Nc=100–1.6187e9`, i.e. **7.209 orders of
 magnitude**, not the eleven stated in the manuscript wording; this is an
 audit finding recorded here without altering the manuscript.
 
 ## Validation, Lean and reproducibility
 
-`validation.py` passes 106 independent checks, including generalized model vs
+`validation.py` passes 111 independent checks, including generalized model vs
 Stage 7 baseline `T` (`2.815e-7` max; low-Nc exact paths `2.49e-11`), p-marginal moments vs mpmath
 integration (`5.46e-17` combined in the validation sample), explicit
 asymmetric mutation drift (`8.27e-25`), full Dirichlet total identity

@@ -46,7 +46,7 @@ def main():
     assert bool(ref.primary_matches_stage1.all())
     assert bool(ref.old_one_sided_matches_stage1.all())
     assert val["all_validations_passed"] is True
-    assert int(val["n_checks"]) == 106
+    assert int(val["n_checks"]) == 111
     assert int(val["max_linear_status_disagreement"]) == 0
     assert int(val["baseline_coupling_mismatches"]) == 0
     assert val["max_T_vs_stage7"] < 1e-6
@@ -96,16 +96,16 @@ def main():
     assert counts["0.5"]["supported"] == 343 and counts["1.0"]["supported"] == 343 and counts["2.0"]["supported"] == 343
     assert counts["1.0"]["excluded"] == 168 and counts["1.0"]["unresolved"] == 97
     assert counts["10.0"]["supported"] == 341 and counts["10.0"]["unresolved"] == 99
-    assert counts["100.0"]["supported"] == 338 and counts["100.0"]["excluded"] == 162 and counts["100.0"]["unresolved"] == 108
+    assert counts["100.0"]["supported"] == 338 and counts["100.0"]["excluded"] == 161 and counts["100.0"]["unresolved"] == 109
     assert counts["1000.0"]["supported"] == 111 and counts["1000.0"]["excluded"] == 92 and counts["1000.0"]["unresolved"] == 405
     s1 = sens[sens.coupling_scale == 1.0].set_index(["combo_idx", "scenario"]).status
     ssum = sumdf.set_index(["combo_idx", "scenario"]).primary_status
     assert s1.sort_index().equals(ssum.sort_index())
     supp = sumdf[sumdf.primary_status == "supported"]
     assert len(supp) == 343 and (supp.critical_support_loss_scale >= 1.0).all()
-    assert abs(float(supp.critical_support_loss_scale.min()) - 4.73119079129) < 1e-9
+    assert abs(float(supp.critical_support_loss_scale.min()) - 4.71683945096) < 1e-9
     assert abs(float(supp.critical_support_loss_scale.max()) - 1565.19124887) < 1e-7
-    assert abs(float(supp.critical_support_loss_scale.median()) - 784.167753467) < 1e-6
+    assert abs(float(supp.critical_support_loss_scale.median()) - 784.133938399) < 1e-6
     # baseline permanent g0.05 at 1000x is not supported under coherent propagation
     assert str(sens[(sens.coupling_scale == 1000.0) &
                     (sens.combo_idx == 49) &
@@ -151,8 +151,8 @@ def main():
     assert abs(float(mix.const_T_bg_joint_max_pbg0.min()) - 0.000159755776706) < 1e-9
     assert abs(float(mix.const_T_bg_joint_max_pbg0.median()) - 0.0193124607037) < 1e-9
     assert abs(float(mix.const_T_bg_joint_max_pbg0.max()) - 0.0289186212655) < 1e-9
-    assert abs(float(mix.const_T_bg_zero_slope_min_at_fmax_pbg0.max()) - 0.0146652186841) < 1e-9
-    assert abs(float(mix.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0.max()) - 0.0146706300088) < 1e-9
+    assert abs(float(mix.const_T_bg_zero_slope_min_at_fmax_pbg0.max()) - 0.0146706942722) < 1e-9
+    assert abs(float(mix.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0.max()) - 0.0146761194916) < 1e-9
     assert int((mix.const_T_bg_zero_slope_min_at_fmax_pbg0 > 0).sum()) == 95
     assert int((mix.const_T_bg_legacy_free_slope_min_at_fmax_not_valid <
                 mix.const_T_bg_zero_slope_min_at_fmax_pbg0 - 1e-15).sum()) == 95
@@ -183,22 +183,22 @@ def main():
     assert audit.status_match.all() and audit.reported_point_direct_feasible.all()
     assert float(audit.s_max_difference.abs().max()) < 1e-6
     c77 = mix[(mix.combo_idx == 77) & (mix.scenario == "sw_g0.178_full")].iloc[0]
-    assert abs(float(c77.const_T_bg_zero_slope_min_at_fmax_pbg0) - 0.0146652186841) < 1e-9
-    assert abs(float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0) - 0.0146706300088) < 1e-9
+    assert abs(float(c77.const_T_bg_zero_slope_min_at_fmax_pbg0) - 0.0146706942722) < 1e-9
+    assert abs(float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0) - 0.0146761194916) < 1e-9
     assert abs(float(c77.f_comp_pbg0_max) - 0.457202275506) < 1e-9
     assert int(mix.uniform_example_joint_feasible.sum()) == 608
     assert abs(float(mix.uniform_example_composition_min.min()) - 0.4142923622295) < 1e-9
     assert abs(float(mix.uniform_example_composition_max.max()) - 0.4149557579835) < 1e-9
     assert abs(float(mix.uniform_example_T_agg_hi_max.max()) - 0.009700528449482118) < 1e-10
-    assert abs(float(np.max(np.maximum(abs(mix.uniform_example_beta_lo),abs(mix.uniform_example_beta_hi)))) - 0.05227072790428805) < 1e-9
+    assert abs(float(np.max(np.maximum(abs(mix.uniform_example_beta_lo),abs(mix.uniform_example_beta_hi)))) - 0.0522819984569) < 1e-9
     smax_pos = mix.loc[mix.scaled_neutral_positive_feasible, "scaled_neutral_s_max_pbg0"]
-    assert abs(float(smax_pos.min()) - 3.18568067617e-05) < 1e-12
-    assert abs(float(smax_pos.median()) - 0.00768374371997) < 1e-9
+    assert abs(float(smax_pos.min()) - 3.16966281777e-05) < 1e-12
+    assert abs(float(smax_pos.median()) - 0.007683652111815) < 1e-9
     assert abs(float(smax_pos.max()) - 0.0196944978407) < 1e-9
     supp_fac = mix.scaled_neutral_required_suppression_factor.replace([np.inf], np.nan)
     assert abs(float(supp_fac.min()) - 50.775602815) < 1e-6
-    assert abs(float(supp_fac.median()) - 130.145045844) < 1e-6
-    assert abs(float(supp_fac.max()) - 31390.4657011) < 1e-4
+    assert abs(float(supp_fac.median()) - 130.146597933) < 1e-6
+    assert abs(float(supp_fac.max()) - 31549.0970962) < 1e-4
     assert int(np.isinf(mix.scaled_neutral_required_suppression_factor).sum()) == 102
     # independent feasible examples requested by the audit
     assert len(ex) == 2
@@ -230,7 +230,8 @@ def main():
     fr = hc[hc.group == "full_root_high_census_limit"].iloc[0]
     assert int(fr.n_cases) == 169 and bool(fr.all_within_root_uncertainty)
     assert abs(float(fr.max_abs_residual) - 9.93470000015817e-09) < 1e-14
-    assert abs(float(fr.max_residual_over_root_err) - 0.8954619093107339) < 1e-9
+    assert abs(float(fr.max_residual_over_root_err) - 0.510705386986) < 1e-9
+    assert abs(float(fr.max_root_quad_err) - 8.24807302185e-09) < 1e-15
 
     # Empirical denominator audit
     assert emp["counts"]["gc_computed_assemblies"] == 162
@@ -258,8 +259,10 @@ def main():
     assert bcd["directions"] == 187 and bcd["core_aligned_direction_min"] == 86002732
     assert bcd["core_aligned_direction_max"] == 5906298072
     assert abs(bcd["core_over_genome_min"] - 0.1727505801710342) < 1e-12
-    assert abs(bcd["core_over_genome_min_median"] - 0.7935391423150028) < 1e-12
-    assert abs(bcd["core_over_genome_max_median"] - 0.816011815029116) < 1e-12
+    assert abs(bcd["core_over_genome_min_median"] - 0.7970678946844214) < 1e-12
+    assert abs(bcd["core_over_genome_max_median"] - 0.8168789431317173) < 1e-12
+    assert bcd["canis_lupus_baileyi_core_aligned"] == [2057082135, 2063916362]
+    assert abs(bcd["canis_lupus_baileyi_pi_core"] - 0.00135615999011) < 1e-12
     assert abs(bcd["core_over_genome_max"] - 0.9634258181151916) < 1e-12
     assert bcd["n_species_core_frac_below_095"] == 88
     assert abs(bcd["max_benchmark_pi_core_rel_diff"]) < 1e-11
@@ -269,10 +272,10 @@ def main():
     assert emp["counts"]["benchmark_pi_core_outside_exact_pair_directional_pisnv_range"] == 82
     assert emp["denominator_comparability"]["comparable"] is False
     assert emp["denominator_comparability"]["matched_site_set_available"] is False
-    assert abs(emp["pgls_reproduced"]["all"]["slope"] - 0.0007944668) < 1e-9
-    assert abs(emp["pgls_reproduced"]["all"]["p"] - 0.07501575) < 1e-6
-    assert abs(emp["pgls_reproduced"]["mammalia"]["slope"] - 0.0009148001) < 1e-9
-    assert abs(emp["pgls_reproduced"]["mammalia"]["p"] - 0.03274620) < 1e-6
+    assert abs(emp["pgls_reproduced"]["all"]["slope"] - 0.000793180205611919) < 1e-9
+    assert abs(emp["pgls_reproduced"]["all"]["p"] - 0.0757567709862141) < 1e-6
+    assert abs(emp["pgls_reproduced"]["mammalia"]["slope"] - 0.000913417421688279) < 1e-9
+    assert abs(emp["pgls_reproduced"]["mammalia"]["p"] - 0.0331817189673206) < 1e-6
     assert abs(emp["pgls_reproduced"]["aves"]["slope"] - 0.0003304653) < 1e-9
     assert abs(emp["pgls_reproduced"]["aves"]["p"] - 0.80171536) < 1e-6
     assert len(emp_per) == 89 and len(emp_pg) == 8

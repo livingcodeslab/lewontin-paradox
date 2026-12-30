@@ -28,7 +28,7 @@ simulations are used.
   bounds, full composition-permitted fraction-interval constant-background
   and scaled-neutral-background feasibility, high-census asymptotic
   separation and high-census comparison table.
-* `validation.py` — 106 independent numerical/analytic checks and mixture
+* `validation.py` — 111 independent numerical/analytic checks and mixture
   algebra checks; writes `stage2_validation.tsv` and `stage2_validation.json`.
 * `checks.py` — executable assertions for principal quantitative claims;
   writes `stage2_checks.json`.
@@ -79,17 +79,17 @@ simulations are used.
 * Background feasibility is not decided at `f_max`: 243/608 cases have a
   larger constant-background ceiling over the permitted fraction interval
   than at `f_max`, and 16 cases have a negative endpoint ceiling while 9 of
-  those admit a positive interior ceiling.  A constant background diversity
+  those admit a positive `f_min` ceiling.  A constant background diversity
   necessarily has zero elasticity (`beta_bg=0`); enforcing that zero-slope
-  requirement gives a minimum background diversity (up to 0.014665 paired,
-  0.0146706 conservative at `f_max`; the earlier free-slope calculation
+  requirement gives a minimum background diversity (up to 0.0146706942722
+  paired, 0.0146761194916 conservative at `f_max`; the earlier free-slope calculation
   understated this in 95 cases including 92 reported as zero).  With this
   constraint, 601/608 cases admit some joint constant-background fraction
   (max compatible constant background diversity 0.000160--0.028919; seven
   permanent g=.014 cases admit none).  With a neutral background scaled by
   `s` and retaining its original elasticity, continuous LP over the full
   fraction interval (conservative independent-corner envelope) gives
-  **506/608** cases with some `s>0` up to `3.186e-5--0.0196945` (154 cases
+  **506/608** cases with some `s>0` up to `3.17e-5--0.0196945` (154 cases
   reach `s=0.01`; none reaches `s=1`; 102 have no positive feasible `s`).
   Endpoint fractions reconstructed from `t=1/(1-f)` are clamped to the closed
   composition interval and composition is checked with a `1e-12` tolerance;
@@ -116,12 +116,17 @@ simulations are used.
   the true core denominators 991,624,786 and 991,990,865).  Per-direction
   core-aligned denominators span 86,002,732--5,906,298,072 bases;
   core/genome FASTA fractions span 0.1728--0.9634 (species median min
-  0.7935, median max 0.8160; 88 species below 0.95).  The frozen sample spans
+  0.7971, median max 0.8169; 88 species below 0.95).  Explicit assembly-
+  identity matching resolves the wolf key collision: the frozen GC row is
+  *Canis lupus baileyi* (`GCA_048164845.1`) with core denominators
+  2,057,082,135 and 2,063,916,362 bases; previously used values
+  1,079,195,458/1,340,249,395 belonged to a different wolf assembly pair.  The frozen sample spans
   7.209 orders of census size (100--1.62e9), not eleven; 89/89 are in the
   full survey, 82/89 in primary 463/figure data, 51/89 screened; all 82
   figure-data species have benchmark `pi_core` outside the exact-GC-pair
-  directional `pi_snv` range.  Published PGLS slopes are reproduced (pooled
-  0.000794, p=0.0750; mammals 0.000915, p=0.0327; birds 0.000330, p=0.802).
+  directional `pi_snv` range.  With explicit assembly-species identity PGLS
+  slopes are pooled 0.000793 (p=0.0758), mammals 0.000913 (p=0.0332), birds
+  0.000330 (p=0.8017).
   The frozen GC table/provenance now label the raw `target_cols` ratios as
   `raw_target_cols_over_genome_*` rather than `aligned_core_*`; only the
   reconstructed core-masked denominators are called core.  Genome-wide GC and

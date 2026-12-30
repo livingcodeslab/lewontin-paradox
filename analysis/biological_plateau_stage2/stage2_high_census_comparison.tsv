@@ -1,5 +1,5 @@
-group	n_cases	n_Tinf_le_cap	n_Tinf_gt_cap	max_abs_residual	max_residual_over_root_err	all_within_root_uncertainty	note
-non_full_root_supported	343	343	0	0.0148496883726	10034472167	False	finite-grid cases; high-census limit reported separately from finite-interval classification
-non_full_root_excluded	95	21	74	0.0355522865898	14455200.4357	False	finite-grid cases; high-census limit reported separately from finite-interval classification
-non_full_root_unresolved	1	1	0	0.0056045706239	17016383.2578	False	finite-grid cases; high-census limit reported separately from finite-interval classification
-full_root_high_census_limit	169			9.93470000016e-09	0.895461909311	True	T_large_census equals the root target within recorded root uncertainty; not counted as above or below cap
+group	n_cases	n_Tinf_le_cap	n_Tinf_gt_cap	max_abs_residual	max_residual_over_root_err	max_root_quad_err	all_within_root_uncertainty	note
+non_full_root_supported	343	343	0	0.0148496883726	30894326.9327	7.77718811626e-10	False	finite-grid cases; high-census limit reported separately from finite-interval classification
+non_full_root_excluded	95	21	74	0.0355522865898	11499171.9016	1.17099505653e-09	False	finite-grid cases; high-census limit reported separately from finite-interval classification
+non_full_root_unresolved	1	1	0	0.0056045706239	12961371.0151	1.03042482932e-10	False	finite-grid cases; high-census limit reported separately from finite-interval classification
+full_root_high_census_limit	169			9.93470000016e-09	0.510705386986	8.24807302185e-09	True	T_large_census equals the root target within recorded root uncertainty; not counted as above or below cap

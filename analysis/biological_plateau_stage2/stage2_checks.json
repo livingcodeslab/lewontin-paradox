@@ -39,8 +39,8 @@
     },
     "100.0": {
       "supported": 338,
-      "excluded": 162,
-      "unresolved": 108
+      "excluded": 161,
+      "unresolved": 109
     },
     "1000.0": {
       "unresolved": 405,
@@ -52,8 +52,8 @@
   "n_excluded": 168,
   "n_unresolved": 97,
   "critical_support_loss_scale": [
-    4.73119079129,
-    784.167753467,
+    4.71683945096,
+    784.133938399,
     1565.19124887
   ],
   "ordinary_T_lower_bound": [
@@ -88,13 +88,13 @@
     0.000159755776706,
     0.0289186212655
   ],
-  "const_zero_slope_min_at_fmax_max": 0.0146652186841,
-  "const_zero_slope_min_conservative_at_fmax_max": 0.0146706300088,
+  "const_zero_slope_min_at_fmax_max": 0.0146706942722,
+  "const_zero_slope_min_conservative_at_fmax_max": 0.0146761194916,
   "legacy_slope_understated_n": 95,
   "legacy_slope_zero_understated_n": 92,
   "scaled_neutral_positive_feasible_n": 506,
   "scaled_neutral_smax_range": [
-    3.18568067617e-05,
+    3.16966281777e-05,
     0.0196944978407
   ],
   "scaled_neutral_s001_feasible_n": 154,
@@ -103,7 +103,7 @@
   "scaled_neutral_status_disagreements": 0,
   "scaled_neutral_suppression_range": [
     50.775602815,
-    31390.4657011
+    31549.0970962
   ],
   "high_census_Tagg_range": [
     0.272121384324,

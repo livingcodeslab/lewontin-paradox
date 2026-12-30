@@ -14,7 +14,7 @@
     "interpolation": "switching floors T 2e-7, beta 2e-5; exact-control floors T 2e-5, beta 5e-5",
     "p_quadrature": "primary p moments n=32/24 with n=16/12 diagnostic; QS p quadrature n=4/4",
     "truncation": "high-Nc switching uses FV Nseg=16384 with conservative truncation floor 1e-6 (replacing the biased Chebyshev power-law fit over 512..8192); fixed N=160 Jacobi spectral at x<=9.5",
-    "root": "n=128..2048 root halfrange times |dT/dloglambda|"
+    "root": "n=128..2048 root halfrange times |dT/dloglambda| plus conservative 8x n512->n1024 Gauss-Legendre quadrature allowance (floor 1e-10)"
   },
   "reference": "eight Stage 1 baseline classifications reproduced from the same generalized finite-population calculations",
   "mixture": "fixed-site mixture of copying-affected fraction f and mutation-only background; same f and parameters required across census interval",
