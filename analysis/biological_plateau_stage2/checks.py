@@ -46,7 +46,7 @@ def main():
     assert bool(ref.primary_matches_stage1.all())
     assert bool(ref.old_one_sided_matches_stage1.all())
     assert val["all_validations_passed"] is True
-    assert int(val["n_checks"]) == 88
+    assert int(val["n_checks"]) == 98
     assert int(val["max_linear_status_disagreement"]) == 0
     assert int(val["baseline_coupling_mismatches"]) == 0
     assert val["max_T_vs_stage7"] < 1e-6
@@ -151,34 +151,46 @@ def main():
     assert abs(float(mix.const_T_bg_joint_max_pbg0.min()) - 0.000159755776706) < 1e-9
     assert abs(float(mix.const_T_bg_joint_max_pbg0.median()) - 0.0193124607037) < 1e-9
     assert abs(float(mix.const_T_bg_joint_max_pbg0.max()) - 0.0289186212655) < 1e-9
-    assert int(mix.const_beta_bg_zero_feasible_at_joint_max_pbg0.sum()) == 601
-    assert abs(float(mix.const_beta_bg_lo_at_joint_max_pbg0.min()) + 16.7428266606) < 1e-6
-    assert abs(float(mix.const_beta_bg_lo_at_joint_max_pbg0.max()) + 0.104520967392) < 1e-9
-    assert abs(float(mix.const_beta_bg_hi_at_joint_max_pbg0.min()) - 0.0333211540303) < 1e-9
-    assert abs(float(mix.const_beta_bg_hi_at_joint_max_pbg0.max()) - 14.0473924091) < 1e-6
+    assert abs(float(mix.const_T_bg_zero_slope_min_at_fmax_pbg0.max()) - 0.0146652186841) < 1e-9
+    assert abs(float(mix.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0.max()) - 0.0146706300088) < 1e-9
+    assert int((mix.const_T_bg_zero_slope_min_at_fmax_pbg0 > 0).sum()) == 95
+    assert int((mix.const_T_bg_legacy_free_slope_min_at_fmax_not_valid <
+                mix.const_T_bg_zero_slope_min_at_fmax_pbg0 - 1e-15).sum()) == 95
+    assert int(((mix.const_T_bg_legacy_free_slope_min_at_fmax_not_valid == 0) &
+                (mix.const_T_bg_zero_slope_min_at_fmax_pbg0 > 0)).sum()) == 92
+    assert mix.const_background_beta_forced_zero.all()
     # all-composition union including f=0 pure-background boundary
     assert int(mix.const_joint_feasible_all_composition.sum()) == 608
     assert int(mix.const_max_at_zero_copying.sum()) == 243
     assert abs(float(mix.const_T_bg_joint_max_all_composition.min()) - TARGET) < 1e-12
     assert abs(float(mix.const_T_bg_joint_max_all_composition.max()) - 0.0289186212655) < 1e-9
-    # scaled neutral background retaining elasticity
-    assert int(mix.scaled_neutral_positive_feasible.sum()) == 506
+    # scaled neutral background retaining elasticity (continuous LP, conservative envelope)
+    assert int(mix.scaled_neutral_positive_feasible.sum()) == 380
     assert int(mix.scaled_neutral_s1_feasible.sum()) == 0
-    assert int(mix.scaled_neutral_s001_feasible.sum()) == 154
+    assert int(mix.scaled_neutral_s001_feasible.sum()) == 122
+    assert float(mix.scaled_neutral_dense_max_violation.max()) < 1e-8
+    c55 = mix[(mix.combo_idx == 55) & (mix.scenario == "permanent_g0.014")].iloc[0]
+    assert abs(float(c55.scaled_neutral_s_max_pbg0) - 0.018003957334) < 1e-9
+    assert float(c55.scaled_neutral_s_max_pbg0) > 0.01799
+    assert abs(float(c55.scaled_neutral_f_at_smax_pbg0) - 0.405093207338) < 1e-8
+    c77 = mix[(mix.combo_idx == 77) & (mix.scenario == "sw_g0.178_full")].iloc[0]
+    assert abs(float(c77.const_T_bg_zero_slope_min_at_fmax_pbg0) - 0.0146652186841) < 1e-9
+    assert abs(float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0) - 0.0146706300088) < 1e-9
+    assert abs(float(c77.f_comp_pbg0_max) - 0.457202275506) < 1e-9
     assert int(mix.uniform_example_joint_feasible.sum()) == 608
     assert abs(float(mix.uniform_example_composition_min.min()) - 0.4142923622295) < 1e-9
     assert abs(float(mix.uniform_example_composition_max.max()) - 0.4149557579835) < 1e-9
     assert abs(float(mix.uniform_example_T_agg_hi_max.max()) - 0.009700528449482118) < 1e-10
     assert abs(float(np.max(np.maximum(abs(mix.uniform_example_beta_lo),abs(mix.uniform_example_beta_hi)))) - 0.05227072790428805) < 1e-9
     smax_pos = mix.loc[mix.scaled_neutral_positive_feasible, "scaled_neutral_s_max_pbg0"]
-    assert abs(float(smax_pos.min()) - 4.15364017118e-05) < 1e-12
-    assert abs(float(smax_pos.median()) - 0.007685126488455) < 1e-9
-    assert abs(float(smax_pos.max()) - 0.019694809137) < 1e-9
+    assert abs(float(smax_pos.min()) - 3.18567749049e-05) < 1e-12
+    assert abs(float(smax_pos.median()) - 0.007737059335524999) < 1e-9
+    assert abs(float(smax_pos.max()) - 0.0195082695249) < 1e-9
     supp_fac = mix.scaled_neutral_required_suppression_factor.replace([np.inf], np.nan)
-    assert abs(float(supp_fac.min()) - 50.7748002554) < 1e-6
-    assert abs(float(supp_fac.median()) - 130.121619001) < 1e-6
-    assert abs(float(supp_fac.max()) - 24075.2679286) < 1e-4
-    assert int(np.isinf(mix.scaled_neutral_required_suppression_factor).sum()) == 102
+    assert abs(float(supp_fac.min()) - 51.2603129009) < 1e-6
+    assert abs(float(supp_fac.median()) - 129.250125252) < 1e-6
+    assert abs(float(supp_fac.max()) - 31390.4970916) < 1e-4
+    assert int(np.isinf(mix.scaled_neutral_required_suppression_factor).sum()) == 228
     # independent feasible examples requested by the audit
     assert len(ex) == 2
     e9 = ex.iloc[0]; e49 = ex.iloc[1]
@@ -297,9 +309,16 @@ def main():
         const_max_above_endpoint_n=int((mix.const_T_bg_allowed_max_pbg0 > mix.const_T_bg_allowed_at_fmax_pbg0 + 1e-9).sum()),
         const_joint_feasible_n=int(mix.const_joint_feasible_pbg0.sum()),
         const_joint_max_range=[float(mix.const_T_bg_joint_max_pbg0.min()), float(mix.const_T_bg_joint_max_pbg0.max())],
+        const_zero_slope_min_at_fmax_max=float(mix.const_T_bg_zero_slope_min_at_fmax_pbg0.max()),
+        const_zero_slope_min_conservative_at_fmax_max=float(mix.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0.max()),
+        legacy_slope_understated_n=int((mix.const_T_bg_legacy_free_slope_min_at_fmax_not_valid <
+                                        mix.const_T_bg_zero_slope_min_at_fmax_pbg0 - 1e-15).sum()),
+        legacy_slope_zero_understated_n=int(((mix.const_T_bg_legacy_free_slope_min_at_fmax_not_valid == 0) &
+                                             (mix.const_T_bg_zero_slope_min_at_fmax_pbg0 > 0)).sum()),
         scaled_neutral_positive_feasible_n=int(mix.scaled_neutral_positive_feasible.sum()),
         scaled_neutral_smax_range=[float(smax_pos.min()), float(smax_pos.max())],
         scaled_neutral_s001_feasible_n=int(mix.scaled_neutral_s001_feasible.sum()),
+        scaled_neutral_dense_max_violation=float(mix.scaled_neutral_dense_max_violation.max()),
         scaled_neutral_suppression_range=[float(supp_fac.min()), float(supp_fac.max())],
         high_census_Tagg_range=[float(mix.high_census_T_agg_hi_at_fhi_pbg0.min()),
                                 float(mix.high_census_T_agg_hi_at_fhi_pbg0.max())],

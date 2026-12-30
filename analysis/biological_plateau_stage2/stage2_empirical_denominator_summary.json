@@ -184,11 +184,11 @@
       "gc_fasta_gz_total_bytes": 54464769129,
       "genome_fasta_bases_min": 311325839,
       "genome_fasta_bases_max": 8945609516,
-      "aligned_core_target_cols_min": 149798962,
-      "aligned_core_target_cols_max": 6556200298,
-      "aligned_core_over_genome_min": 0.4811645653350347,
-      "aligned_core_over_genome_median": 0.7157199231277185,
-      "aligned_core_over_genome_max": 0.9999259405247558
+      "raw_target_cols_min": 149798962,
+      "raw_target_cols_max": 6556200298,
+      "raw_target_cols_over_genome_min": 0.4811645653350347,
+      "raw_target_cols_over_genome_median": 0.7157199231277185,
+      "raw_target_cols_over_genome_max": 0.9999259405247558
     },
     "core_denominator_audit": {
       "source_dir": "/moosefs/erikg/vgp/pri_alt/results/windowed_swdef/rows_win1",

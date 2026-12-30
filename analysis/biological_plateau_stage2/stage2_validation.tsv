@@ -31,8 +31,8 @@ background_explicit_drift_error	8.271806125530277e-25	<1e-16	8.271806125530277e-
 background_dirichlet_total_identity	3.3306690738754696e-16	<1e-14	3.3306690738754696e-16	True
 background_beta_moment_max_error	1.1102230246251565e-16	<1e-12	1.1102230246251565e-16	True
 p_marginal_mpmath_max_error	5.4643789493269423e-17	<1e-8	5.4643789493269423e-17	True
-spectral_N160_vs_N200_max	2.2293139556595065e-12	<1e-7	2.2293139556595065e-12	True
-spectral_vs_FV_p1_max	1.7946523864463548e-06	<5e-6	1.7946523864463548e-06	True
+spectral_N160_vs_N200_max	2.2293208945534104e-12	<1e-7	2.2293208945534104e-12	True
+spectral_vs_FV_p1_max	1.7946523866128883e-06	<5e-6	1.7946523866128883e-06	True
 interp_T_error	2.7399211895845488e-08	<2e-5	2.7399211895845488e-08	True
 interp_beta_error	7.785515464460782e-06	<5e-5	7.785515464460782e-06	True
 interp_switching_T_error	1.5248716352112002e-09	<2e-7	1.5248716352112002e-09	True
@@ -48,14 +48,24 @@ mixture_uses_finite_pmean	True	finite p_mean differs from pstar	True	True
 stationary_p_mean_recompute_error	3.4794389591752406e-13	<1e-12	3.4794389591752406e-13	True
 mixture_constant_max_ge_endpoint	True	all >= endpoint	0.0	True
 mixture_constant_endpoint_can_be_negative	True	some <=0	16	True
+mixture_const_zero_slope_min_max	0.0146652186841	0.0146652186841	0.0	True
+mixture_const_zero_slope_min_conservative_max	0.0146706300088	0.0146706300088	0.0	True
+mixture_legacy_slope_min_understated_n	95	95	0	True
+mixture_legacy_slope_min_zero_understated_n	92	92	0	True
+mixture_const_beta_forced_zero_all	True	True	0	True
+mixture_combo55_reported_scaled_s_above_auditor_point	0.018003957334	>0.01799	1.3957333999999738e-05	True
+mixture_combo55_reported_scaled_point_direct_feasible	True	True	None	True
+mixture_combo55_independent_lp_matches_reported	0.018003957334	LP 0.0180039843611	2.7027133045476326e-08	True
+mixture_combo77_conservative_zero_slope_min_has_beta_cap	0.09999999999996746	<=0.100000001	-3.25434124093249e-14	True
+mixture_combo77_paired_and_conservative_ordering	0.0146706300088	> paired 0.0146652186841	5.411324699999831e-06	True
 mixture_combo9_example_feasible	True	True	True	True
 mixture_combo9_example_Tmax	0.0164058061733	<=0.01643	0.0164058061733	True
 mixture_combo9_example_slope	0.00907067821088	<=0.1	0.00907067821088	True
 mixture_combo49_example_feasible	True	True	True	True
 mixture_combo49_example_Tmax	0.00993258441787	<=0.01643	0.00993258441787	True
 mixture_combo49_example_slope	0.0815517994584	<=0.1	0.0815517994584	True
-mixture_scaled_neutral_positive_feasible_n	506	>0	506	True
-mixture_scaled_neutral_elasticity_not_required_to_change	True	some feasible retaining beta_bg0	506	True
+mixture_scaled_neutral_positive_feasible_n	380	380	0	True
+mixture_scaled_neutral_elasticity_not_required_to_change	True	some feasible retaining beta_bg0	380	True
 mixture_uniform_example_all_feasible	608	608	608	True
 mixture_uniform_example_comp_min	0.414292362229	0.414292...	0.414292362229	True
 mixture_uniform_example_comp_max	0.414955757984	0.414955...	0.414955757984	True

@@ -28,7 +28,7 @@ simulations are used.
   bounds, full composition-permitted fraction-interval constant-background
   and scaled-neutral-background feasibility, high-census asymptotic
   separation and high-census comparison table.
-* `validation.py` — 88 independent numerical/analytic checks and mixture
+* `validation.py` — 98 independent numerical/analytic checks and mixture
   algebra checks; writes `stage2_validation.tsv` and `stage2_validation.json`.
 * `checks.py` — executable assertions for principal quantitative claims;
   writes `stage2_checks.json`.
@@ -79,20 +79,25 @@ simulations are used.
 * Background feasibility is not decided at `f_max`: 243/608 cases have a
   larger constant-background ceiling over the permitted fraction interval
   than at `f_max`, and 16 cases have a negative endpoint ceiling while 9 of
-  those admit a positive interior ceiling.  With an arbitrary constant
-  suppressed background, 601/608 cases admit some joint feasible fraction
-  (max compatible background diversity 0.000160--0.028919; zero background
-  slope is feasible for all 601).  With a neutral background scaled by `s`
-  and retaining its original elasticity, 506/608 admit some `s>0` up to
-  `4.15e-5--0.01969` (154 cases reach the `s=0.01` example; none reaches
-  `s=1`).  Thus a further background-diversity-suppressing mechanism is
-  required, but a slope change is not required in general; this is a
-  conditional necessity statement, not an empirical identification.  The
-  zero-copying flag records only where the constant-background maximum is
-  attained, not where feasibility is possible: all 608 cases admit a
-  nondegenerate example with fixed `f=0.10`, `p_bg=0.35`, constant background
-  diversity `0.005` (GC 0.414292--0.414956, maximum diversity 0.009701,
-  `|beta|<=0.0523`).
+  those admit a positive interior ceiling.  A constant background diversity
+  necessarily has zero elasticity (`beta_bg=0`); enforcing that zero-slope
+  requirement gives a minimum background diversity (up to 0.014665 paired,
+  0.0146706 conservative at `f_max`; the earlier free-slope calculation
+  understated this in 95 cases including 92 reported as zero).  With this
+  constraint, 601/608 cases admit some joint constant-background fraction
+  (max compatible constant background diversity 0.000160--0.028919; seven
+  permanent g=.014 cases admit none).  With a neutral background scaled by
+  `s` and retaining its original elasticity, continuous LP over the full
+  fraction interval (conservative independent-corner envelope) gives
+  380/608 cases with some `s>0` up to `3.19e-5--0.019508` (122 cases reach
+  `s=0.01`; none reaches `s=1`; 228 have no positive feasible `s`).  Thus a
+  further background-diversity-suppressing mechanism is required, but a
+  slope change is not required in general; this is a conditional necessity
+  statement, not an empirical identification.  The zero-copying flag records
+  only where the constant-background maximum is attained, not where
+  feasibility is possible: all 608 cases admit a nondegenerate example with
+  fixed `f=0.10`, `p_bg=0.35`, constant background diversity `0.005`
+  (GC 0.414292--0.414956, maximum diversity 0.009701, `|beta|<=0.0523`).
 * Empirical denominator audit: the 89-species genome-wide GC values came from
   one haplotype assembly FASTA per species (all FASTA characters in the
   denominator, including ambiguous bases; 52 a-query, 37 alt-query) and range
@@ -111,8 +116,11 @@ simulations are used.
   figure-data species have benchmark `pi_core` outside the exact-GC-pair
   directional `pi_snv` range.  Published PGLS slopes are reproduced (pooled
   0.000794, p=0.0750; mammals 0.000915, p=0.0327; birds 0.000330, p=0.802).
-  Genome-wide GC and core-masked diversity denominators are not comparable,
-  so the matched-denominator mixture does not use the empirical GC range.
+  The frozen GC table/provenance now label the raw `target_cols` ratios as
+  `raw_target_cols_over_genome_*` rather than `aligned_core_*`; only the
+  reconstructed core-masked denominators are called core.  Genome-wide GC and
+  core-masked diversity denominators are not comparable, so the
+  matched-denominator mixture does not use the empirical GC range.
 
 ## Reproduce
 

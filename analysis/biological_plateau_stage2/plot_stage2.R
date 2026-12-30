@@ -91,7 +91,7 @@ pMC <- ggplot(sx0, aes(x=scenario, y=scaled_neutral_s_max_pbg0, fill=scenario)) 
   scale_fill_manual(values=scen_cols, guide="none") +
   labs(x=NULL, y="Max neutral scale s (elasticity retained)",
        title="C  Suppressed neutral background",
-       subtitle=sprintf("%d/608 feasible (s>0); 102 omitted; none reaches s=1", nrow(sx0))) + theme_lewontin()
+       subtitle=sprintf("%d/608 feasible (s>0); %d omitted; none reaches s=1", nrow(sx0), 608L - nrow(sx0))) + theme_lewontin()
 
 mx$scenario <- factor(mx$scenario, levels=scen_order)
 pMD <- ggplot(mx, aes(x=scenario, y=high_census_T_agg_hi_at_fhi_pbg0, fill=scenario)) +

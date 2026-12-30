@@ -218,35 +218,54 @@ ranges `-0.00620–0.02892`; at the endpoint `f_max` it ranges
 endpoint coexists with a positive interior maximum.  In 243/608 cases the
 full-interval maximum exceeds the endpoint value.
 
-For a constant background diversity `c` and constant background slope
-`beta_bg`, the exact bound from all `(T_c,beta_c)` corners and all `x` is
+For a **constant** background diversity `c`, its elasticity is necessarily
+zero (`beta_bg=0`); a constant-diversity background cannot have a free
+nonzero constant slope.  The conservative independent-corner aggregate-slope
+constraint then imposes a *minimum* background diversity
 
-`c >= c_slope_min(f) = max(0, f*(L_lo-U_hi)/(0.2*(1-f)))`,
+`c >= c_zero_min(f) = f*M_eff / (0.1*(1-f))`,
 `c <= c_T_max(f)`,
 
-where `L_lo=max[-T_c*(beta_c+0.1)]` and
-`U_hi=min[T_c*(0.1-beta_c)]` over corners and `x`.  The allowed background
-slope at a given `c` is a closed interval.  **601/608 cases admit some joint
-constant-background solution** over the full permitted interval; the 7 cases
-without one are all permanent `g=0.014`.  Where joint feasibility exists, the
-maximum compatible constant background diversity is `0.000160–0.028919`
-(median `0.0193125`), and the allowed constant background slope interval
-contains zero in every one of the 601 cases (worst interval lower bound
-`-16.74` to `-0.1045`; upper `0.0333` to `14.05`).  Allowing all
-composition-permitted `f` including the pure-background `f=0` boundary makes
-the maximizing constant-background ceiling occurs at the pure-background
-boundary in 243 cases (`const_max_at_zero_copying`), but this labels only
-where the maximum is attained, not a feasibility restriction: **all 608
-cases** admit a nondegenerate fixed example with `f=0.10`, `p_bg=0.35` and
-constant background diversity `0.005` (composition `0.414292–0.414956`,
-maximum aggregate diversity `0.009701`, and `|beta|<=0.0523`).
+with the independent-corner propagation
+`M_eff=max(0, max_x[prod_hi - 0.1*T_lo], max_x[-prod_lo - 0.1*T_hi])`
+(and the paired-corner version gives the slightly smaller diagnostic value
+`M_pair=max(0, max_{T_c,beta_c,x} T_c*(|beta_c|-0.1))`).  This replaces the
+earlier free-slope formula, which was inconsistent with constant diversity and
+understated the minimum in 95 cases (including 92 reported as zero).  At the
+combination 77 (`sw_g0.178_full`) endpoint `f_max=0.4572023`, the paired-corner
+minimum is `0.01466522` and the conservative binding minimum is `0.01467063`;
+constant diversity `0.005` gives aggregate elasticity about `0.1613` at
+`Nc=10^8`, far above 0.1.  All feasibility flags below use the conservative
+`0.01467063` threshold.  **601/608 cases admit some joint constant-background
+solution** over the full permitted interval; the 7 cases without one are all
+permanent `g=0.014`.  Where joint feasibility exists, the maximum compatible
+constant background diversity is `0.000160–0.028919` (median `0.0193125`),
+with background elasticity fixed at zero.  Allowing all composition-permitted
+`f` including the pure-background `f=0` boundary, the maximizing
+constant-background ceiling is attained at the pure-background boundary in
+243 cases (`const_max_at_zero_copying`), but this labels only where the
+maximum is attained, not a feasibility restriction: **all 608 cases** admit a
+nondegenerate fixed example with `f=0.10`, `p_bg=0.35` and constant background
+diversity `0.005` (composition `0.414292–0.414956`, maximum aggregate
+diversity `0.009701`, and `|beta|<=0.0523`).
 
 For a neutral `p_bg=0` background scaled by `s` while retaining its original
-census elasticity (`T_bg=s*T_bg0`, `beta_bg=beta_bg0`), 506/608 cases admit
-some positive `s`, with `s_max = 4.15e-5–0.01969` (median among positive
-`0.00769`); 154 cases reach the `s=0.01` example and none reaches `s=1`.
-The implied suppression factor `1/s_max` among feasible cases is
-`50.77–24075` (median `130.12`).  Thus a further mechanism suppressing
+census elasticity (`T_bg=s*T_bg0`, `beta_bg=beta_bg0`), the maximum `s` is
+computed by continuous linear programming over the full permitted `f`
+interval (with `t=1/(1-f)` and background weight `Z=(1-f)s`), using the same
+conservative independent-corner envelope as evaluation and active-set dense
+grid verification (maximum dense violation `<8.3e-10`).  **380/608 cases**
+admit some positive `s`, with `s_max = 3.19e-5–0.019508` (median among
+positive `0.007737`); 122 cases reach the `s=0.01` example and none reaches
+`s=1`.  The implied suppression factor `1/s_max` among feasible cases is
+`51.26–31390` (median `129.25`), with 228 cases having no positive feasible
+`s`.  The earlier reported 506/608 positive and 154 at `s=0.01` came from a
+61-fraction grid using a narrower same-corner profile that was inconsistent
+with the conservative evaluation envelope; the continuous LP reported here
+also corrects that inconsistency.  For combination 55 (`permanent_g0.014`),
+the continuous maximum is `s=0.01800396` at `f=0.4050932`, exceeding the
+auditor's feasible point `f=0.405089, s=0.01799`; an independent full dense LP
+reproduces the reported maximum.  Thus a further mechanism suppressing
 background diversity is conditionally required for the copying mixture to
 survive; **a change in background elasticity/slope is not required in
 general**, because constant zero-slope backgrounds and scaled neutral
@@ -311,6 +330,13 @@ for GC and diversity in this sample, so genome-wide GC cannot be substituted
 for `p_agg` in the matched-denominator mixture; the empirical GC range is
 descriptive context only.
 
+The frozen GC table and provenance now label the raw `target_cols` ratios as
+`raw_target_cols_over_genome_min/max` (and the provenance keys as
+`raw_target_cols_over_genome_*`); the earlier `aligned_core_*` labels on those
+raw-target ratios were incorrect and have been removed.  The valid core-masked
+denominators remain in `stage2_empirical_core_denominators.tsv`,
+`stage2_empirical_core_directions.tsv` and the summary fields above.
+
 The 89 species are all present in the full 514 survey table and
 `variant_classes/full.tsv`; 82 are in the primary 463 table and figure data,
 and 51 in the screened 192.  Seven species lack primary-table class/census
@@ -326,7 +352,7 @@ audit finding recorded here without altering the manuscript.
 
 ## Validation, Lean and reproducibility
 
-`validation.py` passes 88 independent checks, including generalized model vs
+`validation.py` passes 98 independent checks, including generalized model vs
 Stage 7 baseline `T` (`2.815e-7` max; low-Nc exact paths `2.49e-11`), p-marginal moments vs mpmath
 integration (`5.46e-17` combined in the validation sample), explicit
 asymmetric mutation drift (`8.27e-25`), full Dirichlet total identity
@@ -336,8 +362,9 @@ beta-bound identity on the stationary grid (`9.50e-13`), spectral `N=160` vs
 direct interpolation audits (`T` `2.74e-8`, `beta` `7.79e-6`; high-Nc
 switching Nseg=16384 `T` `1.52e-9`, `beta` `1.38e-5`), linear-vs-spline classification
 agreement (608/608), full-root high-census residual containment, empirical
-denominator audit reproductions, mixture example checks and the explicit
-1000x coherent-counterexample check (`beta_hi=0.14235`).  `checks.py` passes
+denominator audit reproductions, mixture example checks, independent
+continuous-LP/scaled-neutral and constant-background zero-slope checks, and
+the explicit 1000x coherent-counterexample check (`beta_hi=0.14235`).  `checks.py` passes
 all report-level assertions.
 
 The Lean file `lean/src/LewontinParadox/BiologicalPlateauStage2.lean`

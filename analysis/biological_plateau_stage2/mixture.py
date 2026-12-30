@@ -11,6 +11,7 @@ import os, sys, math, json
 import numpy as np
 import pandas as pd
 from scipy.interpolate import CubicSpline
+from scipy.optimize import linprog
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = HERE
@@ -23,8 +24,6 @@ GC_LO, GC_HI = 0.386, 0.457
 XD = np.linspace(8.0, 13.0, 4001)
 NC_D = 10.0 ** XD
 F_GRID_CONST = 201
-F_GRID_SCALED = 61
-F_GRID_ALL = 201
 PB_GRID = np.linspace(0.0, GC_HI, 13)
 
 
@@ -57,80 +56,176 @@ def _dense_case(d, gm):
                 scenario=str(d.scenario.iloc[0]), kind=str(d.kind.iloc[0]))
 
 
+def _corner_product_bounds(a):
+    prod_lo = np.minimum.reduce([a["Tlo"] * a["Blo"], a["Tlo"] * a["Bhi"],
+                                 a["Thi"] * a["Blo"], a["Thi"] * a["Bhi"]])
+    prod_hi = np.maximum.reduce([a["Tlo"] * a["Blo"], a["Tlo"] * a["Bhi"],
+                                 a["Thi"] * a["Blo"], a["Thi"] * a["Bhi"]])
+    return prod_lo, prod_hi
+
+
 def _const_background_profile(a, fgrid):
-    """Diversity ceiling and required background slope for constant c, beta_bg."""
-    f = np.asarray(fgrid, float)
-    F = f[:, None]
-    den = 1.0 - F
-    fv = 1.0 - f
-    with np.errstate(divide="ignore", invalid="ignore"):
-        c_T = np.min((TARGET - F * a["Thi"][None, :]) / den, axis=1)
-    # Global corner extrema for the slope constraints.  For constant background
-    # slope b, aggregate numerator z=(1-f)c b obeys Llo_z(c)<=z<=Lhi_z(c);
-    # max/min over x and the four (Tc,bc) corners factor into f times extrema.
-    Tc = (a["Tlo"], a["Thi"]); Bc = (a["Blo"], a["Bhi"])
-    L_lo = max(float(np.max(-t * (bb + BETA_CAP))) for t in Tc for bb in Bc)
-    U_hi = min(float(np.min(t * (BETA_CAP - bb))) for t in Tc for bb in Bc)
-    c_slope_min = np.maximum(0.0, f * (L_lo - U_hi) / (2.0 * BETA_CAP * fv))
-    feasible = np.isfinite(c_T) & (c_T >= c_slope_min)
-    # allowed constant background slope at the diversity ceiling c_T(f)
-    blo = np.full_like(f, np.nan); bhi = np.full_like(f, np.nan)
-    pos = (c_T > 0.0) & (fv > 0.0)
-    blo[pos] = (f[pos] * L_lo - BETA_CAP * fv[pos] * c_T[pos]) / (fv[pos] * c_T[pos])
-    bhi[pos] = (f[pos] * U_hi + BETA_CAP * fv[pos] * c_T[pos]) / (fv[pos] * c_T[pos])
-    b0_ok = np.isfinite(blo) & np.isfinite(bhi) & (blo <= 0.0) & (bhi >= 0.0)
-    b0_viol = np.where(np.isfinite(blo) & np.isfinite(bhi),
-                       np.maximum(0.0, np.maximum(blo, -bhi)), np.inf)
-    return dict(f=f, c_T=c_T, c_slope_min=c_slope_min,
-                feasible=feasible, b_lo=blo, b_hi=bhi,
-                b0_ok=b0_ok, b0_violation=b0_viol,
-                L_lo=L_lo, U_hi=U_hi)
+    """Constant background diversity c (hence beta_bg=0) feasibility.
 
-
-def _scaled_neutral_profile(a, gm, fgrid):
-    """Maximum scale s of a neutral p_bg=0 background retaining its elasticity."""
+    For a fixed-site copy fraction f, the conservative aggregate-slope interval
+    is formed from independent (T_c,beta_c) corner products.  Requiring
+    |beta_agg|<=B with beta_bg=0 gives a *minimum* c:
+        c >= c_zero_min(f) = f*M_eff/(B*(1-f)),
+    where M_eff is the maximum of prod_hi-B*Tlo and -prod_lo-B*Thi over x.
+    The diversity cap gives c <= c_T_max(f).  Constant background diversity
+    never has a free nonzero elasticity.
+    """
     f = np.asarray(fgrid, float)
-    bg = gm.mutation_only_background_vec(NC_D, 0.0)
-    bgT = bg["T"]
-    bbg = gm.mutation_only_background_beta_vec(NC_D, 0.0, h=5.0e-4)
-    err = np.abs(bbg - gm.mutation_only_background_beta_vec(NC_D, 0.0, h=1.0e-3)) + 1.0e-12
     F = f[:, None]; den = 1.0 - F
     with np.errstate(divide="ignore", invalid="ignore"):
-        s_T = np.min((TARGET - F * a["Thi"][None, :]) / (den * bgT[None, :]), axis=1)
-    slo = np.zeros_like(f)
-    shi = np.full_like(f, np.inf)
-    ok = np.ones_like(f, dtype=bool)
-    # Conservative over background derivative error: evaluate both bbg-err and bbg+err.
-    for bval in (bbg - err, bbg + err):
-        for Tc in (a["Tlo"], a["Thi"]):
-            for Bc in (a["Blo"], a["Bhi"]):
-                # upper: s*(1-f)*bg*(bbg-0.1) <= f*Tc*(0.1-Bc)
-                acoef = den * bgT * (bval - BETA_CAP)
-                rhs = F * Tc * (BETA_CAP - Bc)
-                pos = acoef > 1.0e-15; neg = acoef < -1.0e-15; zer = ~(pos | neg)
-                up = np.where(pos, rhs / np.where(pos, acoef, 1.0), np.inf)
-                lo = np.where(neg, rhs / np.where(neg, acoef, 1.0), -np.inf)
-                shi = np.minimum(shi, np.min(up, axis=1))
-                slo = np.maximum(slo, np.max(lo, axis=1))
-                # zero coefficient: require rhs >= 0
-                badz = np.any(zer & (rhs < 0.0), axis=1)
-                ok &= ~badz
-                # lower: s*(1-f)*bg*(bbg+0.1) >= -f*Tc*(Bc+0.1)
-                bcoef = den * bgT * (bval + BETA_CAP)
-                rhs2 = -F * Tc * (Bc + BETA_CAP)
-                pos = bcoef > 1.0e-15; neg = bcoef < -1.0e-15; zer = ~(pos | neg)
-                up2 = np.where(neg, rhs2 / np.where(neg, bcoef, 1.0), np.inf)
-                lo2 = np.where(pos, rhs2 / np.where(pos, bcoef, 1.0), -np.inf)
-                shi = np.minimum(shi, np.min(up2, axis=1))
-                slo = np.maximum(slo, np.max(lo2, axis=1))
-                badz = np.any(zer & (rhs2 > 0.0), axis=1)
-                ok &= ~badz
-    s_lo = np.maximum(0.0, slo)
-    s_hi = np.minimum(s_T, shi)
-    feas = ok & np.isfinite(s_hi) & (s_hi >= s_lo) & (s_hi >= 0.0)
-    s_best = np.where(feas, s_hi, 0.0)
-    return dict(f=f, s_T=s_T, s_lo=s_lo, s_hi=s_hi, feasible=feas,
-                s_best=s_best, bgT=bgT, bbg=bbg)
+        c_T = np.min((TARGET - F * a["Thi"][None, :]) / den, axis=1)
+    prod_lo, prod_hi = _corner_product_bounds(a)
+    M_eff_ind = max(0.0,
+                    float(np.max(prod_hi - BETA_CAP * a["Tlo"])),
+                    float(np.max(-prod_lo - BETA_CAP * a["Thi"])))
+    M_eff_pair = max(0.0, max(float(np.max(Tc * (np.abs(Bc) - BETA_CAP)))
+                              for Tc in (a["Tlo"], a["Thi"])
+                              for Bc in (a["Blo"], a["Bhi"])))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        c_zero_min = f * M_eff_ind / (BETA_CAP * (1.0 - f))
+        c_zero_min_pair = f * M_eff_pair / (BETA_CAP * (1.0 - f))
+    feasible = np.isfinite(c_T) & (c_T >= c_zero_min) & (c_T >= 0.0)
+    return dict(f=f, c_T=c_T, c_zero_min=c_zero_min,
+                c_zero_min_pair=c_zero_min_pair, feasible=feasible,
+                M_eff=float(M_eff_ind), M_eff_pair=float(M_eff_pair))
+
+
+def _lp_const_background(a, f_lo, f_hi, enforce_zero_slope=True, c_nonneg=True):
+    """Exact continuous LP for maximum constant background diversity.
+
+    With t=1/(1-f), c constant, and beta_bg=0:
+      diversity cap: t*(Thi-TARGET)+c <= Thi for every dense x;
+      zero-slope requirement: c >= (t-1)*M_eff/BETA_CAP.
+    """
+    prod_lo, prod_hi = _corner_product_bounds(a)
+    M_eff = max(0.0, float(np.max(prod_hi - BETA_CAP * a["Tlo"])),
+                float(np.max(-prod_lo - BETA_CAP * a["Thi"])))
+    t_low = 1.0 / (1.0 - f_lo); t_high = 1.0 / (1.0 - f_hi)
+    A_T = np.column_stack([a["Thi"] - TARGET, np.ones_like(a["Thi"])])
+    b_T = a["Thi"]
+    blocks = [A_T]; rhs = [b_T]
+    if enforce_zero_slope:
+        blocks.append(np.array([[M_eff / BETA_CAP, -1.0]]))
+        rhs.append(np.array([M_eff / BETA_CAP]))
+    A = np.vstack(blocks); b = np.concatenate(rhs)
+    c_bound = (0.0, None) if c_nonneg else (None, None)
+    res = linprog(np.array([0.0, -1.0]), A_ub=A, b_ub=b,
+                  bounds=[(t_low, t_high), c_bound], method="highs",
+                  options=dict(primal_feasibility_tolerance=1e-9,
+                               dual_feasibility_tolerance=1e-9))
+    if not res.success:
+        return dict(feasible=False, c_max=float("nan"), f_at_max=float("nan"))
+    t_opt = float(res.x[0]); c_opt = float(res.x[1])
+    f_opt = 1.0 - 1.0 / t_opt
+    # refine to the exact diversity ceiling at the LP-optimal fraction
+    with np.errstate(divide="ignore", invalid="ignore"):
+        c_exact = float(np.min((TARGET - f_opt * a["Thi"]) / (1.0 - f_opt)))
+    if np.isfinite(c_exact):
+        c_opt = max(c_opt, c_exact) if enforce_zero_slope else c_exact
+    return dict(feasible=True, c_max=c_opt, f_at_max=f_opt,
+                M_eff=float(M_eff), t_opt=t_opt)
+
+
+def _scaled_neutral_max_lp(a, gm, f_lo0, f_hi0):
+    """Exact continuous LP maximum of s for T_bg=s*bg0 (elasticity retained).
+
+    With t=1/(1-f), background weight u=(1-f)*s, and Z=u*t=s, all
+    conservative independent-corner constraints are linear in (t,Z):
+      T cap: t*(Thi-TARGET)+Z*bg0 <= Thi;
+      upper beta: t*(prod_hi-B*Tlo)+Z*bg0*(bbg+err-B)
+                  <= prod_hi-B*Tlo;
+      lower beta: -t*(prod_lo+B*Thi)-Z*bg0*(bbg-err+B)
+                  <= -(prod_lo+B*Thi).
+    Active-set refinement starts from a 1/8 subsample and adds violating
+    dense-grid rows until the returned optimum satisfies every 4001 dense x.
+    """
+    Nc = 10.0 ** XD
+    bg0 = gm.mutation_only_background_vec(Nc, 0.0)["T"]
+    bbg = gm.mutation_only_background_beta_vec(Nc, 0.0, h=5.0e-4)
+    berr = np.abs(bbg - gm.mutation_only_background_beta_vec(Nc, 0.0, h=1.0e-3)) + 1.0e-12
+    prod_lo, prod_hi = _corner_product_bounds(a)
+    B = BETA_CAP
+    # dense constraint rows for upper/lower slope and T cap
+    u_hi_a = prod_hi - B * a["Tlo"]; u_hi_z = bg0 * (bbg + berr - B)
+    l_lo_a = -(prod_lo + B * a["Thi"]); l_lo_z = -bg0 * (bbg - berr + B)
+    T_a = a["Thi"] - TARGET; T_z = bg0
+    A_all = np.vstack([np.column_stack([u_hi_a, u_hi_z]),
+                       np.column_stack([l_lo_a, l_lo_z]),
+                       np.column_stack([T_a, T_z])])
+    b_all = np.concatenate([u_hi_a, -(prod_lo + B * a["Thi"]), a["Thi"]])
+    t_low = 1.0 / (1.0 - f_lo0); t_high = 1.0 / (1.0 - f_hi0)
+    cvec = np.array([0.0, -1.0])
+    bounds = [(t_low, t_high), (0.0, None)]
+    sel = np.arange(0, len(a["Tlo"]), 8)
+    Ab0 = np.vstack([np.column_stack([u_hi_a[sel], u_hi_z[sel]]),
+                     np.column_stack([l_lo_a[sel], l_lo_z[sel]]),
+                     np.column_stack([T_a[sel], T_z[sel]])])
+    bb0 = np.concatenate([u_hi_a[sel], -(prod_lo + B * a["Thi"])[sel], a["Thi"][sel]])
+    lp_opts = dict(primal_feasibility_tolerance=1e-9, dual_feasibility_tolerance=1e-9)
+    res = linprog(cvec, A_ub=Ab0, b_ub=bb0, bounds=bounds, method="highs", options=lp_opts)
+    if not res.success:
+        # fall back to all constraints to distinguish genuine infeasibility
+        res = linprog(cvec, A_ub=A_all, b_ub=b_all, bounds=bounds, method="highs", options=lp_opts)
+        if not res.success:
+            return dict(s_max=0.0, f_smax=float("nan"), feasible=False, t_opt=float("nan"),
+                        dense_max_violation=float("nan"))
+        x = res.x
+    else:
+        x = res.x
+        used = sel.copy()
+        for _ in range(30):
+            v = A_all @ x - b_all
+            bad = np.where(v > 1e-11)[0]
+            if len(bad) == 0:
+                break
+            # add worst 20 violating rows not already present
+            order = bad[np.argsort(v[bad])[::-1]][:20]
+            sel = np.unique(np.concatenate([used, order]))
+            used = sel
+            Ab = np.vstack([np.column_stack([u_hi_a[sel], u_hi_z[sel]]),
+                            np.column_stack([l_lo_a[sel], l_lo_z[sel]]),
+                            np.column_stack([T_a[sel], T_z[sel]])])
+            bb = np.concatenate([u_hi_a[sel], -(prod_lo + B * a["Thi"])[sel], a["Thi"][sel]])
+            res = linprog(cvec, A_ub=Ab, b_ub=bb, bounds=bounds, method="highs", options=lp_opts)
+            if not res.success:
+                break
+            x = res.x
+        if not res.success:
+            return dict(s_max=0.0, f_smax=float("nan"), feasible=False, t_opt=float("nan"),
+                        dense_max_violation=float("nan"))
+        vfin_pre = float(np.max(A_all @ x - b_all))
+        if vfin_pre > 1e-9:
+            # final full-set solve if active-set tolerance was not reached
+            res_full = linprog(cvec, A_ub=A_all, b_ub=b_all, bounds=bounds,
+                               method="highs", options=lp_opts)
+            if res_full.success:
+                x = res_full.x
+    vfin = float(np.max(A_all @ x - b_all))
+    s_opt = float(x[1]); t_opt = float(x[0]); f_opt = 1.0 - 1.0 / t_opt
+    if s_opt < 0.0:
+        s_opt = 0.0
+    # Ensure the LP optimum passes the full conservative interval evaluation
+    # (shrink by a tiny relative tolerance only if a boundary row is violated).
+    if s_opt > 0.0:
+        for k in range(80):
+            ev = _eval_scaled_neutral_example(a, gm, f_opt, s_opt)
+            if ev["jointly_feasible"]:
+                break
+            s_opt *= 0.999999
+        else:
+            s_opt = 0.0
+    if s_opt > 0.0:
+        # report remaining dense constraint violation at the verified point
+        xx = np.array([t_opt, s_opt])
+        vfin = max(0.0, float(np.max(A_all @ xx - b_all)))
+    return dict(s_max=s_opt, f_smax=float(f_opt), feasible=bool(s_opt > 0.0),
+                t_opt=t_opt, dense_max_violation=vfin)
+
 
 
 def _eval_constant_example(a, f, c, p_bg=0.0, b_bg=0.0):
@@ -193,56 +288,59 @@ def case_mixture(d, gm, profile_out=None):
     pc_min = float(np.min(a["pd"])); pc_max = float(np.max(a["pd"]))
     f_lo0 = GC_LO / pc_min
     f_hi0 = GC_HI / pc_max
-    f_grid = np.linspace(f_lo0, f_hi0, F_GRID_CONST)
-    cprof = _const_background_profile(a, f_grid)
-    # diversity ceiling and joint constant-background feasibility over p_bg=0 interval
-    i_div = int(np.nanargmax(cprof["c_T"]))
-    const_div_max = float(cprof["c_T"][i_div])
-    f_const_div_max = float(f_grid[i_div])
-    joint = cprof["feasible"]
-    if np.any(joint):
-        idxs = np.where(joint)[0]
-        jbest = idxs[int(np.argmax(cprof["c_T"][idxs]))]
-        const_joint_feas = True
-        const_joint_max = float(cprof["c_T"][jbest])
-        f_const_joint_max = float(f_grid[jbest])
-        const_b_lo = float(cprof["b_lo"][jbest])
-        const_b_hi = float(cprof["b_hi"][jbest])
-        const_b0_ok = bool(cprof["b0_ok"][jbest])
-        const_b0_viol = float(cprof["b0_violation"][jbest])
-    else:
-        const_joint_feas = False
-        const_joint_max = np.nan; f_const_joint_max = np.nan
-        const_b_lo = np.nan; const_b_hi = np.nan
-        const_b0_ok = False; const_b0_viol = np.inf
-    # endpoint values for explicit reporting of the old endpoint-only error
-    c_at_fmin = float(cprof["c_T"][0]); c_at_fmax = float(cprof["c_T"][-1])
-    slope_min_fmax = float(cprof["c_slope_min"][-1])
-    endpoint_feas = bool(c_at_fmax >= slope_min_fmax and c_at_fmax >= 0.0)
-    # all-composition union f in [0, f_hi0] (p_bg chosen to satisfy composition;
-    # f=0 is a pure-background degenerate boundary and is labelled separately)
-    f_all = np.linspace(0.0, f_hi0, F_GRID_ALL)
-    cprof_all = _const_background_profile(a, f_all)
-    jall = cprof_all["feasible"]
-    if np.any(jall):
-        ia = np.where(jall)[0]
-        jb = ia[int(np.argmax(cprof_all["c_T"][ia]))]
-        all_joint_feas = True
-        all_joint_max = float(cprof_all["c_T"][jb])
-        f_all_joint_max = float(f_all[jb])
-        all_at_zero = bool(f_all[jb] == 0.0)
-    else:
-        all_joint_feas = False; all_joint_max = np.nan
-        f_all_joint_max = np.nan; all_at_zero = False
-    # scaled neutral mutation-only background at p_bg=0 retaining its elasticity
-    f_scaled = np.linspace(f_lo0, f_hi0, F_GRID_SCALED)
-    sprof = _scaled_neutral_profile(a, gm, f_scaled)
-    if np.any(sprof["s_best"] > 0.0):
-        js = int(np.argmax(sprof["s_best"]))
-        s_max = float(sprof["s_best"][js]); f_smax = float(f_scaled[js])
-    else:
-        s_max = 0.0; f_smax = float("nan")
+    prod_lo_a, prod_hi_a = _corner_product_bounds(a)
+    M_eff = max(0.0,
+                float(np.max(prod_hi_a - BETA_CAP * a["Tlo"])),
+                float(np.max(-prod_lo_a - BETA_CAP * a["Thi"])))
+    M_eff_pair = max(0.0, max(float(np.max(Tc * (np.abs(Bc) - BETA_CAP)))
+                              for Tc in (a["Tlo"], a["Thi"])
+                              for Bc in (a["Blo"], a["Bhi"])))
+    # exact continuous LP optima for constant background (beta_bg=0) and scaled neutral background
+    lp_allowed = _lp_const_background(a, f_lo0, f_hi0, enforce_zero_slope=False, c_nonneg=False)
+    lp_joint = _lp_const_background(a, f_lo0, f_hi0, enforce_zero_slope=True)
+    prof_f = np.linspace(f_lo0, f_hi0, F_GRID_CONST)
+    cprof = _const_background_profile(a, prof_f)
+    const_div_max = float(lp_allowed["c_max"] if lp_allowed["feasible"] else np.nan)
+    f_const_div_max = float(lp_allowed["f_at_max"] if lp_allowed["feasible"] else np.nan)
+    const_joint_feas = bool(lp_joint["feasible"] and np.isfinite(lp_joint["c_max"]))
+    const_joint_max = float(lp_joint["c_max"] if const_joint_feas else np.nan)
+    f_const_joint_max = float(lp_joint["f_at_max"] if const_joint_feas else np.nan)
+    c_at_fmin = float(np.min((TARGET - f_lo0 * a["Thi"]) / (1.0 - f_lo0)))
+    c_at_fmax = float(np.min((TARGET - f_hi0 * a["Thi"]) / (1.0 - f_hi0)))
+    zero_min_fmax = float(f_hi0 * M_eff_pair / (BETA_CAP * (1.0 - f_hi0)))
+    zero_min_fmax_cons = float(f_hi0 * M_eff / (BETA_CAP * (1.0 - f_hi0)))
+    # legacy diagnostic: minimum c that allowed an arbitrary constant nonzero
+    # background slope (invalid for a constant-diversity background, beta_bg=0)
+    L_lo_leg = max(float(np.max(-t * (bb + BETA_CAP)))
+                   for t in (a["Tlo"], a["Thi"]) for bb in (a["Blo"], a["Bhi"]))
+    U_hi_leg = min(float(np.min(t * (BETA_CAP - bb)))
+                   for t in (a["Tlo"], a["Thi"]) for bb in (a["Blo"], a["Bhi"]))
+    legacy_free_slope_min_fmax = max(0.0, f_hi0 * (L_lo_leg - U_hi_leg) /
+                                     (2.0 * BETA_CAP * (1.0 - f_hi0)))
+    endpoint_feas = bool(c_at_fmax >= zero_min_fmax_cons and c_at_fmax >= 0.0)
+    # all composition-permitted f in [0,f_hi0], with zero-slope constant background
+    lp_all = _lp_const_background(a, 0.0, f_hi0, enforce_zero_slope=True)
+    all_joint_feas = bool(lp_all["feasible"] and np.isfinite(lp_all["c_max"]))
+    all_joint_max = float(lp_all["c_max"] if all_joint_feas else np.nan)
+    f_all_joint_max = float(lp_all["f_at_max"] if all_joint_feas else np.nan)
+    # When the pure-background boundary attains the global maximum, the LP
+    # optimum can be flat across f; report it at the f=0 boundary exactly.
+    all_at_zero = bool(all_joint_feas and abs(all_joint_max - TARGET) <= 1e-9)
+    if all_at_zero:
+        all_joint_max = float(TARGET)
+        f_all_joint_max = 0.0
+    # exact continuous LP for scaled neutral background retaining its elasticity
+    sres = _scaled_neutral_max_lp(a, gm, f_lo0, f_hi0)
+    s_max = float(sres["s_max"]); f_smax = float(sres["f_smax"])
     s_supp = float(1.0 / s_max) if s_max > 0.0 else float("inf")
+    # profile for baseline figure (constant background diversity ceiling)
+    if profile_out is not None:
+        for k in range(len(prof_f)):
+            profile_out.append(dict(
+                combo_idx=int(d.combo_idx.iloc[0]), scenario=a["scenario"],
+                f=float(prof_f[k]), c_T_max=float(cprof["c_T"][k]),
+                c_zero_slope_min=float(cprof["c_zero_min"][k]),
+                joint_feasible=bool(cprof["feasible"][k])))
     # ordinary neutral backgrounds: p_bg in [0, GC_HI]
     bg0 = gm.mutation_only_background_vec(NC_D, 0.0)["T"]
     bg0_min = float(np.min(bg0)); bg0_max = float(np.max(bg0))
@@ -301,17 +399,6 @@ def case_mixture(d, gm, profile_out=None):
     Tcinf = float(a["T_large"])
     Tagg_inf_hi = f_hi_inf * Tcinf + (1.0 - f_hi_inf) * 0.5
     Tbg_allowed_inf = (TARGET - f_hi_inf * Tcinf) / (1.0 - f_hi_inf)
-    # baseline f profile for figures/checks
-    if profile_out is not None:
-        for k in range(len(f_grid)):
-            profile_out.append(dict(
-                combo_idx=int(d.combo_idx.iloc[0]), scenario=a["scenario"],
-                f=float(f_grid[k]), c_T_max=float(cprof["c_T"][k]),
-                c_slope_min=float(cprof["c_slope_min"][k]),
-                joint_feasible=bool(cprof["feasible"][k]),
-                b_lo=float(cprof["b_lo"][k]), b_hi=float(cprof["b_hi"][k]),
-                b0_feasible=bool(cprof["b0_ok"][k]),
-                b0_violation=float(cprof["b0_violation"][k])))
     # examples for combo 9 / 49 if this case matches
     ex_rows = []
     ci = int(d.combo_idx.iloc[0])
@@ -354,31 +441,33 @@ def case_mixture(d, gm, profile_out=None):
         # full p_bg=0 interval constant-background feasibility
         const_T_bg_allowed_at_fmin_pbg0=c_at_fmin,
         const_T_bg_allowed_at_fmax_pbg0=c_at_fmax,
+        const_T_bg_allowed_min_pbg0=float(np.nanmin(cprof["c_T"])),
         const_T_bg_allowed_max_pbg0=const_div_max,
         const_f_at_T_bg_allowed_max_pbg0=f_const_div_max,
-        const_T_bg_allowed_min_pbg0=float(np.nanmin(cprof["c_T"])),
-        const_T_bg_slope_min_at_fmax_pbg0=slope_min_fmax,
+        const_T_bg_zero_slope_min_at_fmax_pbg0=zero_min_fmax,
+        const_T_bg_zero_slope_min_conservative_at_fmax_pbg0=zero_min_fmax_cons,
+        const_T_bg_legacy_free_slope_min_at_fmax_not_valid=legacy_free_slope_min_fmax,
         const_endpoint_fmax_feasible=endpoint_feas,
+        const_T_bg_zero_slope_M_eff=M_eff,
+        const_T_bg_zero_slope_M_eff_paired=M_eff_pair,
+        const_background_beta_forced_zero=True,
         const_joint_feasible_pbg0=const_joint_feas,
         const_T_bg_joint_max_pbg0=const_joint_max,
         const_f_at_joint_max_pbg0=f_const_joint_max,
-        const_beta_bg_lo_at_joint_max_pbg0=const_b_lo,
-        const_beta_bg_hi_at_joint_max_pbg0=const_b_hi,
-        const_beta_bg_zero_feasible_at_joint_max_pbg0=const_b0_ok,
-        const_beta_bg_zero_violation_at_joint_max_pbg0=const_b0_viol,
         # all composition-permitted f in [0, f_hi0] (degenerate f=0 labelled)
         const_joint_feasible_all_composition=all_joint_feas,
         const_T_bg_joint_max_all_composition=all_joint_max,
         const_f_at_joint_max_all_composition=f_all_joint_max,
         const_max_at_zero_copying=all_at_zero,
-        # scaled neutral background retaining elasticity
+        # scaled neutral background retaining elasticity (continuous LP maximum)
         scaled_neutral_s_max_pbg0=s_max,
         scaled_neutral_f_at_smax_pbg0=f_smax,
         scaled_neutral_positive_feasible=bool(s_max > 0.0),
         scaled_neutral_s1_feasible=bool(s_max >= 1.0),
         scaled_neutral_s001_feasible=bool(s_max >= 0.01),
         scaled_neutral_required_suppression_factor=s_supp,
-        scaled_neutral_T_bg_max_at_smax=(float(s_max * np.max(sprof["bgT"])) if s_max > 0 else np.nan),
+        scaled_neutral_T_bg_max_at_smax=(float(s_max * bg0_max) if s_max > 0 else np.nan),
+        scaled_neutral_dense_max_violation=float(sres["dense_max_violation"]),
         # asymptotic high-census separation
         high_census_f_comp_pbg0_lo=float(f_lo_inf),
         high_census_f_comp_pbg0_hi=float(f_hi_inf),

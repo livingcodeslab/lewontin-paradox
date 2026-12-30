@@ -88,15 +88,20 @@
     0.000159755776706,
     0.0289186212655
   ],
-  "scaled_neutral_positive_feasible_n": 506,
+  "const_zero_slope_min_at_fmax_max": 0.0146652186841,
+  "const_zero_slope_min_conservative_at_fmax_max": 0.0146706300088,
+  "legacy_slope_understated_n": 95,
+  "legacy_slope_zero_understated_n": 92,
+  "scaled_neutral_positive_feasible_n": 380,
   "scaled_neutral_smax_range": [
-    4.15364017118e-05,
-    0.019694809137
+    3.18567749049e-05,
+    0.0195082695249
   ],
-  "scaled_neutral_s001_feasible_n": 154,
+  "scaled_neutral_s001_feasible_n": 122,
+  "scaled_neutral_dense_max_violation": 8.20304204175e-10,
   "scaled_neutral_suppression_range": [
-    50.7748002554,
-    24075.2679286
+    51.2603129009,
+    31390.4970916
   ],
   "high_census_Tagg_range": [
     0.272121384324,

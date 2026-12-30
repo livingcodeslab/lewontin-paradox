@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 from scipy.interpolate import CubicSpline
 from scipy.stats import beta as beta_dist
+from scipy.optimize import linprog
 import mpmath as mp
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -350,6 +351,94 @@ def main():
     add("mixture_constant_endpoint_can_be_negative", bool((mix.const_T_bg_allowed_at_fmax_pbg0 < 0).any()),
         "some <=0", int((mix.const_T_bg_allowed_at_fmax_pbg0 < 0).sum()),
         bool((mix.const_T_bg_allowed_at_fmax_pbg0 < 0).any()))
+    # constant background diversity forces beta_bg=0: minimum c from zero-slope
+    # requirement (paired-corner diagnostic and conservative independent corner binding)
+    add("mixture_const_zero_slope_min_max",
+        float(mix.const_T_bg_zero_slope_min_at_fmax_pbg0.max()),
+        "0.0146652186841",
+        abs(float(mix.const_T_bg_zero_slope_min_at_fmax_pbg0.max()) - 0.0146652186841),
+        abs(float(mix.const_T_bg_zero_slope_min_at_fmax_pbg0.max()) - 0.0146652186841) < 1e-9)
+    add("mixture_const_zero_slope_min_conservative_max",
+        float(mix.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0.max()),
+        "0.0146706300088",
+        abs(float(mix.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0.max()) - 0.0146706300088),
+        abs(float(mix.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0.max()) - 0.0146706300088) < 1e-9)
+    leg_bad = int((mix.const_T_bg_legacy_free_slope_min_at_fmax_not_valid <
+                   mix.const_T_bg_zero_slope_min_at_fmax_pbg0 - 1e-15).sum())
+    leg_zero = int(((mix.const_T_bg_legacy_free_slope_min_at_fmax_not_valid == 0) &
+                    (mix.const_T_bg_zero_slope_min_at_fmax_pbg0 > 0)).sum())
+    add("mixture_legacy_slope_min_understated_n", leg_bad, "95", leg_bad - 95, leg_bad == 95)
+    add("mixture_legacy_slope_min_zero_understated_n", leg_zero, "92", leg_zero - 92, leg_zero == 92)
+    add("mixture_const_beta_forced_zero_all", bool(mix.const_background_beta_forced_zero.all()), True,
+        int((~mix.const_background_beta_forced_zero).sum()), bool(mix.const_background_beta_forced_zero.all()))
+    # independent replay of the two audit counterexample envelopes from stationary rows
+    xd = np.linspace(8.0, 13.0, 4001); Ncd = 10.0 ** xd; logNd = xd * math.log(10.0)
+    def direct_arrays(idx, sc):
+        d0 = stat[(stat.combo_idx == idx) & (stat.scenario == sc)].sort_values("log10Nc")
+        gm0 = sm.GeneralModel(float(d0.mu.iloc[0]), float(d0.U.iloc[0]), float(d0.delta.iloc[0]))
+        x0 = d0.log10Nc.to_numpy(float); lx0 = x0 * math.log(10.0)
+        TT = CubicSpline(lx0, d0["T"].to_numpy(float), bc_type="not-a-knot")(logNd)
+        BB = CubicSpline(lx0, d0.beta.to_numpy(float), bc_type="not-a-knot")(logNd)
+        PP = CubicSpline(lx0, d0.p_mean.to_numpy(float), bc_type="not-a-knot")(logNd)
+        eT = np.interp(xd, x0, d0.T_err_base.to_numpy(float))
+        eB = np.interp(xd, x0, d0.beta_err_base.to_numpy(float))
+        cv = float(d0.coupling_err.iloc[0]); sv = sm.E_COUPLING_SLOPE_DEX if cv > 0 else 0.0
+        cb0 = sm.coherent_bounds(TT, BB, eT, eB, 1.0, coupling=cv, coupling_slope_dex=sv)
+        return gm0, TT, BB, PP, cb0["Tlo"], cb0["Thi"], cb0["beta_lo"], cb0["beta_hi"]
+    def direct_scaled(a, gm0, f, s):
+        bg0 = gm0.mutation_only_background_vec(Ncd, 0.0)["T"]
+        bbg = gm0.mutation_only_background_beta_vec(Ncd, 0.0, h=5e-4)
+        be = np.abs(bbg - gm0.mutation_only_background_beta_vec(Ncd, 0.0, h=1e-3)) + 1e-12
+        pl = np.minimum.reduce([a["Tlo"]*a["Blo"], a["Tlo"]*a["Bhi"], a["Thi"]*a["Blo"], a["Thi"]*a["Bhi"]])
+        ph = np.maximum.reduce([a["Tlo"]*a["Blo"], a["Tlo"]*a["Bhi"], a["Thi"]*a["Blo"], a["Thi"]*a["Bhi"]])
+        T_lo = f*a["Tlo"] + (1-f)*s*bg0; T_hi = f*a["Thi"] + (1-f)*s*bg0
+        Nlo = f*pl + (1-f)*s*bg0*(bbg-be); Nhi = f*ph + (1-f)*s*bg0*(bbg+be)
+        rd0 = np.vstack([Nlo/T_hi, Nlo/T_lo, Nhi/T_hi, Nhi/T_lo])
+        komp = bool(np.min(f*a["pd"]) >= GC_LO - 1e-12 and np.max(f*a["pd"]) <= GC_HI + 1e-12)
+        return (komp and bool(np.max(T_hi) <= TARGET + 1e-12) and
+                bool(np.min(rd0) >= -BETA_CAP - 1e-9 and np.max(rd0) <= BETA_CAP + 1e-9))
+    gm55, TT55, BB55, PP55, Tlo55, Thi55, Blo55, Bhi55 = direct_arrays(55, "permanent_g0.014")
+    c55 = mix[(mix.combo_idx == 55) & (mix.scenario == "permanent_g0.014")].iloc[0]
+    a55 = dict(pd=PP55, Tlo=Tlo55, Thi=Thi55, Blo=Blo55, Bhi=Bhi55)
+    add("mixture_combo55_reported_scaled_s_above_auditor_point",
+        float(c55.scaled_neutral_s_max_pbg0), ">0.01799",
+        float(c55.scaled_neutral_s_max_pbg0) - 0.01799,
+        float(c55.scaled_neutral_s_max_pbg0) > 0.01799)
+    add("mixture_combo55_reported_scaled_point_direct_feasible",
+        direct_scaled(a55, gm55, float(c55.scaled_neutral_f_at_smax_pbg0), float(c55.scaled_neutral_s_max_pbg0)),
+        True, None, direct_scaled(a55, gm55, float(c55.scaled_neutral_f_at_smax_pbg0), float(c55.scaled_neutral_s_max_pbg0)))
+    # independent full dense LP check of combo55 maximum
+    bg55 = gm55.mutation_only_background_vec(Ncd, 0.0)["T"]
+    bbg55 = gm55.mutation_only_background_beta_vec(Ncd, 0.0, h=5e-4)
+    be55 = np.abs(bbg55 - gm55.mutation_only_background_beta_vec(Ncd, 0.0, h=1e-3)) + 1e-12
+    pl55 = np.minimum.reduce([Tlo55*Blo55, Tlo55*Bhi55, Thi55*Blo55, Thi55*Bhi55])
+    ph55 = np.maximum.reduce([Tlo55*Blo55, Tlo55*Bhi55, Thi55*Blo55, Thi55*Bhi55])
+    fl55 = GC_LO / float(np.min(PP55)); fh55 = GC_HI / float(np.max(PP55))
+    tl55 = 1.0/(1.0-fl55); th55 = 1.0/(1.0-fh55)
+    A_lp = np.vstack([np.column_stack([ph55 - BETA_CAP*Tlo55, bg55*(bbg55+be55-BETA_CAP)]),
+                      np.column_stack([-(pl55 + BETA_CAP*Thi55), -bg55*(bbg55-be55+BETA_CAP)]),
+                      np.column_stack([Thi55 - TARGET, bg55])])
+    b_lp = np.concatenate([ph55 - BETA_CAP*Tlo55, -(pl55 + BETA_CAP*Thi55), Thi55])
+    rlp = linprog([0.0, -1.0], A_ub=A_lp, b_ub=b_lp,
+                  bounds=[(tl55, th55), (0.0, None)], method="highs")
+    s_lp = float(rlp.x[1]) if rlp.success else 0.0
+    add("mixture_combo55_independent_lp_matches_reported",
+        float(c55.scaled_neutral_s_max_pbg0), f"LP {s_lp:.12g}",
+        abs(float(c55.scaled_neutral_s_max_pbg0)-s_lp),
+        rlp.success and abs(float(c55.scaled_neutral_s_max_pbg0)-s_lp) < 1e-5)
+    gm77, TT77, BB77, PP77, Tlo77, Thi77, Blo77, Bhi77 = direct_arrays(77, "sw_g0.178_full")
+    c77 = mix[(mix.combo_idx == 77) & (mix.scenario == "sw_g0.178_full")].iloc[0]
+    fmax77 = GC_HI / float(np.max(PP77))
+    pl77 = np.minimum.reduce([Tlo77*Blo77, Tlo77*Bhi77, Thi77*Blo77, Thi77*Bhi77])
+    ph77 = np.maximum.reduce([Tlo77*Blo77, Tlo77*Bhi77, Thi77*Blo77, Thi77*Bhi77])
+    b77_cross = float(np.max(fmax77*ph77/(fmax77*Tlo77 + (1-fmax77)*float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0))))
+    add("mixture_combo77_conservative_zero_slope_min_has_beta_cap",
+        b77_cross, "<=0.100000001", b77_cross - BETA_CAP, b77_cross <= BETA_CAP + 1e-8)
+    add("mixture_combo77_paired_and_conservative_ordering",
+        float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0),
+        "> paired 0.0146652186841",
+        float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0) - float(c77.const_T_bg_zero_slope_min_at_fmax_pbg0),
+        float(c77.const_T_bg_zero_slope_min_conservative_at_fmax_pbg0) > float(c77.const_T_bg_zero_slope_min_at_fmax_pbg0))
     assert len(ex) == 2
     e9 = ex.iloc[0]; e49 = ex.iloc[1]
     add("mixture_combo9_example_feasible", bool(e9.jointly_feasible), True, bool(e9.jointly_feasible), bool(e9.jointly_feasible))
@@ -364,7 +453,7 @@ def main():
         float(e49.beta_agg_hi), float(e49.beta_agg_hi) <= BETA_CAP)
     # confirm scaled neutral with original elasticity is feasible for some f
     add("mixture_scaled_neutral_positive_feasible_n", int(mix.scaled_neutral_positive_feasible.sum()),
-        ">0", int(mix.scaled_neutral_positive_feasible.sum()), int(mix.scaled_neutral_positive_feasible.sum()) > 0)
+        "380", int(mix.scaled_neutral_positive_feasible.sum())-380, int(mix.scaled_neutral_positive_feasible.sum()) == 380)
     add("mixture_scaled_neutral_elasticity_not_required_to_change",
         bool(mix.scaled_neutral_positive_feasible.any()), "some feasible retaining beta_bg0",
         int(mix.scaled_neutral_positive_feasible.sum()), bool(mix.scaled_neutral_positive_feasible.any()))
