@@ -1,6 +1,6 @@
 {
-  "commit": "88ce807f1eee7911786300247a86a238bbbf9bf9",
-  "timestamp_utc": "2026-12-29T19:32:15.097239Z",
+  "commit": "0444ddf1845c2b34de7fd22eca00f453bcbcf67e",
+  "timestamp_utc": "2026-12-30T06:57:20.975059Z",
   "clean_archive_command": "git archive HEAD | tar -x -C /tmp/bioplat_stage2_clean",
   "commands": [
     "S2_WORKERS=256 bash analysis/biological_plateau_stage2/reproduce_all.sh",
@@ -13,10 +13,10 @@
   ],
   "reproduce_all_exit_code": 0,
   "checks_exit_code": 0,
-  "clean_run_start_utc": "2026-12-29T19:20:00Z",
-  "clean_run_end_utc": "2026-12-29T19:32:15Z",
-  "clean_run_elapsed_seconds": 734.37,
-  "files_compared": 54,
+  "clean_run_start_utc": "2026-12-30T06:43:52Z",
+  "clean_run_end_utc": "2026-12-30T06:57:20Z",
+  "clean_run_elapsed_seconds": 808.26,
+  "files_compared": 55,
   "hash_mismatches": [],
   "excluded_from_hash_comparison": [
     "analysis/biological_plateau_stage2/clean_checkout_evidence.json",
@@ -33,26 +33,26 @@
     },
     {
       "file": ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-2.md",
-      "repo_sha256": "fa34400be81558e3f6d1ef39afb0f3305d44e498b7b6606b8c0c3b5109b242c2",
-      "clean_sha256": "fa34400be81558e3f6d1ef39afb0f3305d44e498b7b6606b8c0c3b5109b242c2",
+      "repo_sha256": "d76bc89e8a82b4bf34ea195c64bafa4745f98d26552c6e1995e07e138e3c6674",
+      "clean_sha256": "d76bc89e8a82b4bf34ea195c64bafa4745f98d26552c6e1995e07e138e3c6674",
       "match": true
     },
     {
       "file": "analysis/biological_plateau_stage2/README.md",
-      "repo_sha256": "34ba0498ffd1c2ee7713eeb39aaf5ac0104b9f05e3c27709a7af5f61c8a663d2",
-      "clean_sha256": "34ba0498ffd1c2ee7713eeb39aaf5ac0104b9f05e3c27709a7af5f61c8a663d2",
+      "repo_sha256": "37cdb73eb16331374bb3ca464042afc73fae8a08f1512d026ab416be6451c86b",
+      "clean_sha256": "37cdb73eb16331374bb3ca464042afc73fae8a08f1512d026ab416be6451c86b",
       "match": true
     },
     {
       "file": "analysis/biological_plateau_stage2/adversarial_review.md",
-      "repo_sha256": "dfe5e1e6ff2bf670f58e585eb56c069844ddad1d175e38dbda04545331fd5ea8",
-      "clean_sha256": "dfe5e1e6ff2bf670f58e585eb56c069844ddad1d175e38dbda04545331fd5ea8",
+      "repo_sha256": "ab55f4a9d7dfc229168182909a4f7bed36f159da8fecf230ddaadf4f083d1f34",
+      "clean_sha256": "ab55f4a9d7dfc229168182909a4f7bed36f159da8fecf230ddaadf4f083d1f34",
       "match": true
     },
     {
       "file": "analysis/biological_plateau_stage2/adversarial_review_evidence.json",
-      "repo_sha256": "5f45527d476a8cf2b536b2aaae5c444b03e30856f51d785416d9a399a5df3be3",
-      "clean_sha256": "5f45527d476a8cf2b536b2aaae5c444b03e30856f51d785416d9a399a5df3be3",
+      "repo_sha256": "315da1b67ed0e7e079d5dbdf1894a8c35e38a4df23ee798c38cf05c571dbc6cb",
+      "clean_sha256": "315da1b67ed0e7e079d5dbdf1894a8c35e38a4df23ee798c38cf05c571dbc6cb",
       "match": true
     },
     {
@@ -80,9 +80,15 @@
       "match": true
     },
     {
+      "file": "analysis/biological_plateau_stage2/adversarial_review_round5_raw.md",
+      "repo_sha256": "2d96cf430be4bc4bdae049edce81871c713e0b92b5646a83d9ef12cfb28bdb0c",
+      "clean_sha256": "2d96cf430be4bc4bdae049edce81871c713e0b92b5646a83d9ef12cfb28bdb0c",
+      "match": true
+    },
+    {
       "file": "analysis/biological_plateau_stage2/checks.py",
-      "repo_sha256": "5d8d1996b7714b70e3b80cf06e28bacc9312e5b046f2b514d1b75428a803ab15",
-      "clean_sha256": "5d8d1996b7714b70e3b80cf06e28bacc9312e5b046f2b514d1b75428a803ab15",
+      "repo_sha256": "bdf8676281085f435fc448c03e3dc0830c997526ca2e890b8925437486264ba4",
+      "clean_sha256": "bdf8676281085f435fc448c03e3dc0830c997526ca2e890b8925437486264ba4",
       "match": true
     },
     {
@@ -111,8 +117,8 @@
     },
     {
       "file": "analysis/biological_plateau_stage2/figures/fig_stage2_mixture.png",
-      "repo_sha256": "cd1fe9c108ba02f79dd17d9cf42565f80143294b6dfa8d48dff5b0dbaeca77cd",
-      "clean_sha256": "cd1fe9c108ba02f79dd17d9cf42565f80143294b6dfa8d48dff5b0dbaeca77cd",
+      "repo_sha256": "1ff74bae9e6df7f00e28b7154f9f021c7dabdbdf216993171e42c7dd95773e8b",
+      "clean_sha256": "1ff74bae9e6df7f00e28b7154f9f021c7dabdbdf216993171e42c7dd95773e8b",
       "match": true
     },
     {
@@ -135,8 +141,8 @@
     },
     {
       "file": "analysis/biological_plateau_stage2/mixture.py",
-      "repo_sha256": "16948f49138436fe70147406e0a0031a7b3a41d240bb382a9acca7c341f18eae",
-      "clean_sha256": "16948f49138436fe70147406e0a0031a7b3a41d240bb382a9acca7c341f18eae",
+      "repo_sha256": "71b3dc7641e050e10e9e1b9e06fd3d02881697db347488444ef78704b7085d0a",
+      "clean_sha256": "71b3dc7641e050e10e9e1b9e06fd3d02881697db347488444ef78704b7085d0a",
       "match": true
     },
     {
@@ -147,8 +153,8 @@
     },
     {
       "file": "analysis/biological_plateau_stage2/plot_stage2.R",
-      "repo_sha256": "eada4b4b6ee15561f8c35bca5484fbfa7354f4727ff22f03b462f004dbba1ff1",
-      "clean_sha256": "eada4b4b6ee15561f8c35bca5484fbfa7354f4727ff22f03b462f004dbba1ff1",
+      "repo_sha256": "dda23d52ca5021e67f34e7361f0fa881ea1d69dcfbfdf1a6734a5bac38e4a5f9",
+      "clean_sha256": "dda23d52ca5021e67f34e7361f0fa881ea1d69dcfbfdf1a6734a5bac38e4a5f9",
       "match": true
     },
     {
@@ -165,8 +171,8 @@
     },
     {
       "file": "analysis/biological_plateau_stage2/stage2_checks.json",
-      "repo_sha256": "6d707c25964824d977f05ddea942de407fe0d37d72da2e38031b840126e2facc",
-      "clean_sha256": "6d707c25964824d977f05ddea942de407fe0d37d72da2e38031b840126e2facc",
+      "repo_sha256": "ac9ff36bae1624eef8e9aef8604772ee021a6ac50df8b16c0baa39fc440775b8",
+      "clean_sha256": "ac9ff36bae1624eef8e9aef8604772ee021a6ac50df8b16c0baa39fc440775b8",
       "match": true
     },
     {
@@ -219,14 +225,14 @@
     },
     {
       "file": "analysis/biological_plateau_stage2/stage2_empirical_denominator_summary.json",
-      "repo_sha256": "f091fcc4cb5cc0f0ac1321410abaff34d5dbe2d46d999cb8492e213d8b72f07a",
-      "clean_sha256": "f091fcc4cb5cc0f0ac1321410abaff34d5dbe2d46d999cb8492e213d8b72f07a",
+      "repo_sha256": "5636cff01c4d2d073bf97372647a809b3bd626122b605157a3b1adcbe4a41f1c",
+      "clean_sha256": "5636cff01c4d2d073bf97372647a809b3bd626122b605157a3b1adcbe4a41f1c",
       "match": true
     },
     {
       "file": "analysis/biological_plateau_stage2/stage2_empirical_gc_89.tsv",
-      "repo_sha256": "a15b63a7035611e762b977b6c1b900785da432d264da91970e8f7acd4c803c93",
-      "clean_sha256": "a15b63a7035611e762b977b6c1b900785da432d264da91970e8f7acd4c803c93",
+      "repo_sha256": "469272356169c59f76a7a9b7b72dbaa3fbec63fea86368e5348452b9c6b28540",
+      "clean_sha256": "469272356169c59f76a7a9b7b72dbaa3fbec63fea86368e5348452b9c6b28540",
       "match": true
     },
     {
@@ -237,8 +243,8 @@
     },
     {
       "file": "analysis/biological_plateau_stage2/stage2_empirical_gc_provenance.json",
-      "repo_sha256": "59c28cf85529bba3c38bd5da39b1f3b41ec56f3aa54d06ad9d18376e312f618a",
-      "clean_sha256": "59c28cf85529bba3c38bd5da39b1f3b41ec56f3aa54d06ad9d18376e312f618a",
+      "repo_sha256": "48b74c505264357c27a8f629eb938cbe54c9c7ccbd3a0e554ca1a5f9af9c0827",
+      "clean_sha256": "48b74c505264357c27a8f629eb938cbe54c9c7ccbd3a0e554ca1a5f9af9c0827",
       "match": true
     },
     {
@@ -279,8 +285,8 @@
     },
     {
       "file": "analysis/biological_plateau_stage2/stage2_mixture_baseline_profile.tsv",
-      "repo_sha256": "e5b2155dda1c06a3ab770054e0080187609025011c3a000b36cc9dc0917a29f4",
-      "clean_sha256": "e5b2155dda1c06a3ab770054e0080187609025011c3a000b36cc9dc0917a29f4",
+      "repo_sha256": "f62c09648828825d7353bebc3263ad3778f5dbf35a135079050fa2b2c86bb9f5",
+      "clean_sha256": "f62c09648828825d7353bebc3263ad3778f5dbf35a135079050fa2b2c86bb9f5",
       "match": true
     },
     {
@@ -291,8 +297,8 @@
     },
     {
       "file": "analysis/biological_plateau_stage2/stage2_mixture_summary.tsv",
-      "repo_sha256": "01d33aa7a56d7e3d0b792a0e09db9f55a326c0d86ec2f77b3b5d583a84ffd33d",
-      "clean_sha256": "01d33aa7a56d7e3d0b792a0e09db9f55a326c0d86ec2f77b3b5d583a84ffd33d",
+      "repo_sha256": "b172d9ac2b3373a7a5f8a7e551b68c70fb0c1873f13d1925879e488c73c4a1d8",
+      "clean_sha256": "b172d9ac2b3373a7a5f8a7e551b68c70fb0c1873f13d1925879e488c73c4a1d8",
       "match": true
     },
     {
@@ -315,26 +321,26 @@
     },
     {
       "file": "analysis/biological_plateau_stage2/stage2_validation.json",
-      "repo_sha256": "3947895ed553eac1e4f78cb723e32d1d2b3673b42e9954df1d32952b968d0879",
-      "clean_sha256": "3947895ed553eac1e4f78cb723e32d1d2b3673b42e9954df1d32952b968d0879",
+      "repo_sha256": "371271a37cc13016d6f03b7962ec74f46ce25840eda6111600b8fcfc6112cfdd",
+      "clean_sha256": "371271a37cc13016d6f03b7962ec74f46ce25840eda6111600b8fcfc6112cfdd",
       "match": true
     },
     {
       "file": "analysis/biological_plateau_stage2/stage2_validation.tsv",
-      "repo_sha256": "a5e93db89a665509f16446edb5a5558bff5e3947c4de559b0644950945c58d61",
-      "clean_sha256": "a5e93db89a665509f16446edb5a5558bff5e3947c4de559b0644950945c58d61",
+      "repo_sha256": "30f27a1501aa176026d1aff8ec08feeab4ff99bcc932686897629bf4f4d849ba",
+      "clean_sha256": "30f27a1501aa176026d1aff8ec08feeab4ff99bcc932686897629bf4f4d849ba",
       "match": true
     },
     {
       "file": "analysis/biological_plateau_stage2/validation.py",
-      "repo_sha256": "e97c6270ad5b5f654bdadcfb8ca938ce3918d65019ba48ae28abf84ee6f2a0b4",
-      "clean_sha256": "e97c6270ad5b5f654bdadcfb8ca938ce3918d65019ba48ae28abf84ee6f2a0b4",
+      "repo_sha256": "ecf53b949aaaf535afcd9e5077f58741b811378be4bc259c3d5aebd3f4b35ef2",
+      "clean_sha256": "ecf53b949aaaf535afcd9e5077f58741b811378be4bc259c3d5aebd3f4b35ef2",
       "match": true
     },
     {
       "file": "docs/biological-plateau-stage2.md",
-      "repo_sha256": "d55c7f2b99dc11ff0830cb591bf31ea98191c13aa16665ce501f957b91ccb61e",
-      "clean_sha256": "d55c7f2b99dc11ff0830cb591bf31ea98191c13aa16665ce501f957b91ccb61e",
+      "repo_sha256": "e3d027ae4db96dfeea3e706079049c54c772b22051487adfc7ddf4fe9807bef2",
+      "clean_sha256": "e3d027ae4db96dfeea3e706079049c54c772b22051487adfc7ddf4fe9807bef2",
       "match": true
     },
     {
