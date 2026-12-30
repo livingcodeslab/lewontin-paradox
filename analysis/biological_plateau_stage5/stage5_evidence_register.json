@@ -25,6 +25,7 @@
     "notes"
   ],
   "evidence_classes": [
+    "empirical_aggregate_context_not_independent_of_benchmark",
     "empirical_aggregate_observation",
     "empirical_clade_calibration",
     "empirical_design_anchor",
@@ -398,7 +399,7 @@
       "provenance_locator": "primary_matched_empirical.suppression_range/median; positive_feasible_n/s001_n/s1_n/infeasible_n",
       "published_source": "Stage 3 scaled-neutral LP",
       "missing_evidence": "No independent empirical measurement of background diversity suppression or persistence; no assay separating background suppression from demographic/linked effects.",
-      "notes": "Model-derived sensitivity range at p_bg=0; not empirical calibration."
+      "notes": "Model-derived sensitivity range at p_bg=0; not empirical calibration. Stage 5 joint feasibility assesses scaled-neutral backgrounds s<1 as uncalibrated alternatives (s=0.1,0.01,0.001); no independent empirical estimate of s exists."
     },
     {
       "evidence_id": "E15b_background_suppression_representative",
@@ -421,8 +422,8 @@
       "provenance_sha256": "ed927d58dd579bae6d69d2a65e2d161274c28c5c81a214f35fff5710ac79bdc7",
       "provenance_locator": "representative_matched_empirical.suppression_range/median",
       "published_source": "Stage 3 scaled-neutral LP",
-      "missing_evidence": "No independent empirical suppression measurement.",
-      "notes": ""
+      "missing_evidence": "No independent empirical suppression measurement or estimate of suppression scale s.",
+      "notes": "Model-derived at p_bg=0 only; s<1 alternatives in joint feasibility are uncalibrated sensitivity mappings, not empirical calibration."
     },
     {
       "evidence_id": "E16_p_bg_background_parameter",
@@ -458,19 +459,19 @@
       "median_or_baseline": 0.0032017412755,
       "unit": "pairwise diversity",
       "measurement_scope": "192 screened census-bearing species, 192/192 below 0.01643; 33/33 target census range below cap",
-      "evidence_class": "empirical_aggregate_observation",
+      "evidence_class": "empirical_aggregate_context_not_independent_of_benchmark",
       "range_kind": "empirical_aggregate_context",
       "empirical_constraint": false,
       "hypothetical_sensitivity_range": false,
-      "independent_of_fitted_observations": true,
+      "independent_of_fitted_observations": false,
       "parameter_mapping": "species-level core-masked pi_total context from figure_data_species.tsv; not a joint species-level model fit or direct copying measurement",
       "uncertainty": "species distribution; benchmark-compatible mask; not a causal test",
       "provenance_file": "analysis/biological_plateau_stage1/stage1_aggregate_observations.tsv",
       "provenance_sha256": "c4d2c97e6d4a6d8165c71301621440fc61b5ee5b597c831c00c2bfa22240a166",
       "provenance_locator": "screened_census_species and screened_target_census_range rows",
       "published_source": "results/vgp500/v1/swdef_audit/figure_data_species.tsv (SHA-256 in Stage 1 aggregate observations)",
-      "missing_evidence": "Independent focal copying assays and species-specific demographic/recombination covariates; aggregate context cannot validate the copying parameters.",
-      "notes": ""
+      "missing_evidence": "Independent focal copying assays and species-specific demographic/recombination covariates; aggregate context cannot validate the copying parameters. Its maximum contributes to the ceiling benchmark, so it is not an independent test of that benchmark.",
+      "notes": "Not independent of the ceiling-benchmark construction: the screened maximum supplies the benchmark ceiling; reported only as context, not as independent validation."
     },
     {
       "evidence_id": "E18_unmatched_residual_coordinate_limitation",
@@ -505,20 +506,20 @@
       "value_high": 1618744682.0,
       "median_or_baseline": 1618744682.0,
       "unit": "census individuals",
-      "measurement_scope": "maximum empirical species census endpoint; included as explicit 4002nd dense grid point (log10=9.209178354657)",
+      "measurement_scope": "maximum census in the 89-species frozen GC matched subset (Passer domesticus, 1,618,744,682); endpoint of the Stage 3 empirical-census mask/grid; NOT the global maximum among screened diversity observations (7 screened species exceed it; max 8.83e+12)",
       "evidence_class": "empirical_design_anchor",
-      "range_kind": "empirical_census_anchor",
+      "range_kind": "empirical_census_anchor_frozen_GC_subset",
       "empirical_constraint": true,
       "hypothetical_sensitivity_range": false,
       "independent_of_fitted_observations": true,
-      "parameter_mapping": "Nc evaluation anchor; included in Stage 5 dense grid and empirical-census mask",
+      "parameter_mapping": "Nc evaluation anchor from the frozen 89-species GC subset; included as explicit 4002nd dense grid point (log10=9.209178354657)",
       "uncertainty": "census estimate uncertainty not propagated in model-requirements grid",
       "provenance_file": "analysis/biological_plateau_stage3/stage3_model_summary.json",
       "provenance_sha256": "c903abbfa94df965c7f7e8585d6c48454c25b639aeb2ead1adcb216671fd6691",
-      "provenance_locator": "empirical_census_endpoint_nc/log10/grid points",
-      "published_source": "Stage 3 empirical census endpoint",
-      "missing_evidence": "Census uncertainty per species not propagated here; endpoint is the maximum observed census anchor.",
-      "notes": ""
+      "provenance_locator": "empirical_census_endpoint_nc/log10/grid points; frozen matched species max; screened species max",
+      "published_source": "Stage 3 empirical census endpoint (frozen GC subset) and Stage 1 aggregate observations (screened diversity context)",
+      "missing_evidence": "Census uncertainty per species not propagated here; scope is the frozen GC subset, not the global empirical maximum (seven screened species exceed it).",
+      "notes": "Frozen GC subset endpoint; 7 screened diversity observations exceed it (max 8.83e+12)."
     },
     {
       "evidence_id": "E20_observed_GC_envelope_source",

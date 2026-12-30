@@ -36,7 +36,7 @@ def main():
     allr = [float(x) for x in bsum["matched_empirical_envelope_union"]]
     pstar_lo = float(grid.pstar.min()); pstar_hi = float(grid.pstar.max())
     base = joint["baseline_p_bg_0"]
-    b0 = joint["status_by_pbg_envelope"]
+    b0 = joint["status_by_pbg_envelope_suppression"]
     regions = pd.read_csv(os.path.join(S5, "stage5_parameter_region_summary.tsv"), sep="\t")
     regrow = regions[(regions.parameter_region == "all_90_grid_combinations") & (regions.p_bg_label == "p_bg_0_audited_baseline")]
     row_all = regrow[regrow.envelope == "all_recovered"].iloc[0]
@@ -174,20 +174,37 @@ def main():
         model_relative_conclusion=f"All {base['model_feasible_cases']} model-feasible p_bg=0 cases have negative gap for representative envelope (range {row_rep.empirical_gap_min:.6f} to {row_rep.empirical_gap_max:.6f}); no empirical containment witness.",
         missing_measurement="Independent focal annotations, p_bg component measurement, and unmatched-residual per-site coordinates.",
         caveat="Model-relative conditional exclusion; representative envelope differs from all-recovered sparse-sensitive envelope.")
-    add(prediction_id="P10_p_bg_alternatives_joint_sweep", observation_available=True, topic="joint_feasibility_pbg",
-        model_scope="608 cases x 11 p_bg options x 2 empirical envelopes = 13376 configuration rows; p_bg alternatives labelled model/theory/measured-GC sensitivity",
-        predicted_quantity="number of model-feasible configurations and empirical containment witnesses",
-        predicted_low=0, predicted_high=joint["status_counts_all_configurations"].get("feasible_joint_witness_and_empirical_overlap", 0),
-        predicted_value_text=f"model-feasible rows {joint['model_feasible_rows_n']}; empirical containment witnesses {joint['empirical_containment_witness_n']}; statuses {joint['status_counts_all_configurations']}",
+    ord_joint = joint["ordinary_unscaled_neutral"]
+    sup_joint = joint["suppressed_background_alternatives"]
+    ce = joint["counterexample_fixed_f"]
+    add(prediction_id="P10a_ordinary_neutral_p_bg_joint_sweep", observation_available=True, topic="joint_feasibility_pbg_ordinary",
+        model_scope="ordinary unscaled neutral background s=1: 608 cases x 11 p_bg options x 2 empirical envelopes = 13376 rows; p_bg alternatives labelled model/theory/measured-GC sensitivity",
+        predicted_quantity="number of ordinary model-feasible configurations and empirical containment witnesses",
+        predicted_low=0, predicted_high=ord_joint["empirical_containment_witness_n"],
+        predicted_value_text=f"ordinary s=1 model-feasible rows {ord_joint['model_feasible_rows']}; empirical containment witnesses {ord_joint['empirical_containment_witness_n']}; statuses {ord_joint['status_counts']}",
         predicted_units="configuration count",
         observation_id="O11_empirical_GC_envelopes_and_p_bg_mapping", observed_quantity="empirical envelope constraints vs p_bg alternatives",
         observed_low=allr[0], observed_high=allr[1], observed_value_text="whole-genome/representative/all-recovered envelopes; no independent p_bg measurement",
         observed_units="GC fraction",
-        observation_source="stage5_joint_summary.json; stage5_evidence_register.tsv E12-E16",
-        observation_independent_of_model_fit=True, comparison_status="model_relative_exclusion_no_empirical_joint_witness",
-        model_relative_conclusion="Across the audited p_bg=0 baseline, symmetric p_bg=0.5, and measured-GC sensitivity mappings, no configuration has a joint model-feasible witness inside either empirical GC envelope; calibrated delta-point subset also has zero witnesses.",
+        observation_source="stage5_joint_summary.json ordinary_unscaled_neutral; stage5_evidence_register.tsv E12-E16",
+        observation_independent_of_model_fit=False, comparison_status="model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral",
+        model_relative_conclusion="For ordinary unscaled neutral backgrounds (s=1), across p_bg=0, symmetric p_bg=0.5, and measured-GC sensitivity mappings, no configuration has a joint model-feasible witness inside either empirical GC envelope; unresolved cases are not certified rather than excluded.",
         missing_measurement="Independent measurement of background-component composition p_bg, focal annotations, and unmatched residual per-site coordinates; p_bg alternatives using measured nonfocal GC are sensitivity mappings, not calibration.",
-        caveat="Measured whole-genome/matched-core GC is not p_bg; model-relative classification only; no historical definitions/results changed.")
+        caveat="GC envelopes are reused both to construct measured-GC p_bg sensitivity mappings and to evaluate them, so this is not an independent validation comparison; measured GC is not p_bg; model-relative classification only.")
+    add(prediction_id="P10b_suppressed_background_alternatives", observation_available=True, topic="joint_feasibility_pbg_suppressed",
+        model_scope="scaled-neutral backgrounds s<1 (s=0.1,0.01,0.001 retained-elasticity): 40128 rows; uncalibrated alternatives",
+        predicted_quantity="suppressed-background model-feasible configurations requiring empirical association",
+        predicted_low=0, predicted_high=sup_joint["empirical_containment_witness_n"],
+        predicted_value_text=f"suppressed rows {sup_joint['n_rows']}; model-feasible rows {sup_joint['model_feasible_rows']}; empirical containment witnesses {sup_joint['empirical_containment_witness_n']}; counterexample combo49 permanent_g0.014 p_bg=0 s=0.01 f_copy=0.45 maxT={ce['max_T_upper']:.6f} max|beta|={ce['max_abs_beta']:.6f} satisfies both envelopes={ce['satisfies_both_envelopes']}",
+        predicted_units="configuration count",
+        observation_id="O11b_empirical_GC_envelopes_suppressed_mapping", observed_quantity="empirical envelopes reused for suppressed-background sensitivity mapping",
+        observed_low=allr[0], observed_high=allr[1], observed_value_text="all-recovered/representative envelopes; no independent empirical suppression-scale s or p_bg estimate",
+        observed_units="GC fraction",
+        observation_source="stage5_joint_summary.json suppressed_background_alternatives and counterexample_fixed_f; stage5_evidence_register.tsv E15-E16",
+        observation_independent_of_model_fit=False, comparison_status="uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation",
+        model_relative_conclusion="Scaled-neutral backgrounds with s<1 include model-relative empirical witnesses (10344 rows overall; s=0.01 gives 3878; s=0.001 gives6466; s=0.1 gives0), explicitly including the reproduced combo49 counterexample; they are uncalibrated alternatives, not biological validation, and do not rescue ordinary unscaled neutral backgrounds.",
+        missing_measurement="Independent empirical estimate of background suppression scale s and background-component p_bg; independent focal annotations and unmatched residual per-site coordinates.",
+        caveat="Same empirical envelopes are used to construct sensitivity mapping and evaluate it, so not independent validation; suppression scale has no independent empirical measurement; model-relative only.")
     add(prediction_id="P11_empirical_diversity_context", observation_available=True, topic="aggregate_context",
         model_scope="benchmark-compatible species-level pi_total summaries (not a species-level joint fit)",
         predicted_quantity="diversity ceiling benchmark T<=0.01643", predicted_low=None, predicted_high=0.01643,
@@ -197,10 +214,10 @@ def main():
         observed_low=float(scr.pi_total_min), observed_high=float(scr.pi_total_max), observed_value_text=f"{int(scr.n_rows)}/{int(scr.n_rows)} below cap; target {int(scr.target_range_n)}/{int(scr.target_range_n)} below cap; mean pi_total={ctx['mean_pi_total']:.9f}",
         observed_units="pairwise diversity",
         observation_source="analysis/biological_plateau_stage1/stage1_aggregate_observations.tsv; results/vgp500/v1/swdef_audit/figure_data_species.tsv",
-        observation_independent_of_model_fit=True, comparison_status="compatible_context_not_model_validation",
-        model_relative_conclusion="Observed aggregate diversity is compatible with the benchmark ceiling at the species level but does not validate copying parameters or mechanism.",
+        observation_independent_of_model_fit=False, comparison_status="compatible_context_not_independent_of_benchmark",
+        model_relative_conclusion="Observed aggregate diversity is compatible with the benchmark ceiling at the species level but is not an independent validation: its maximum contributes to the ceiling benchmark and it does not validate copying parameters.",
         missing_measurement="Independent focal copying assays, species-specific demography/recombination covariates, and matched copying-vs-control contrasts.",
-        caveat="Species summaries not windows; context only, not causal test.")
+        caveat="Species summaries not windows; screened diversity maximum contributes to the benchmark ceiling, so this comparison is not independent of benchmark construction; context only, not causal test.")
     add(prediction_id="P12_strict_focal_boundary_equality", observation_available=False, topic="focal_analytic_identity",
         model_scope="Stage 4/5 focal aggregate benchmark and constrained vs unconstrained nonfocal assumptions",
         predicted_quantity="strict boundary equality and breakpoint distinction",

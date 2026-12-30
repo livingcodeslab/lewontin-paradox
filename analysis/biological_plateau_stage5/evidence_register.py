@@ -61,6 +61,10 @@ def main():
     tgt = agg[agg.dataset == "screened_target_census_range"].iloc[0]
     s3 = jload(os.path.join(S3, "stage3_model_summary.json"))
     endpoint_nc = int(s3["empirical_census_endpoint_nc"])
+    figd = pd.read_csv(os.path.join(REPO, "results/vgp500/v1/swdef_audit/figure_data_species.tsv"), sep="\t")
+    scr_nc = pd.to_numeric(figd.loc[(figd["has_census"] == True) & (figd["flag"] == 0), "nc"], errors="coerce")  # noqa: E712
+    screened_exceed = int((scr_nc > endpoint_nc).sum())
+    screened_max = float(scr_nc.max())
 
     src_files = [
         f"{S1}/stage1_parameter_ranges.tsv",
@@ -268,7 +272,7 @@ def main():
         provenance_locator="primary_matched_empirical.suppression_range/median; positive_feasible_n/s001_n/s1_n/infeasible_n",
         published_source="Stage 3 scaled-neutral LP",
         missing_evidence="No independent empirical measurement of background diversity suppression or persistence; no assay separating background suppression from demographic/linked effects.",
-        notes="Model-derived sensitivity range at p_bg=0; not empirical calibration.")
+        notes="Model-derived sensitivity range at p_bg=0; not empirical calibration. Stage 5 joint feasibility assesses scaled-neutral backgrounds s<1 as uncalibrated alternatives (s=0.1,0.01,0.001); no independent empirical estimate of s exists.")
     add(evidence_id="E15b_background_suppression_representative", category="background_suppression", quantity="suppression_factor_representative",
         model_role="model-derived scaled-neutral suppression factor at fixed p_bg=0", value_low=sr["suppression_range"][0], value_high=sr["suppression_range"][1],
         median_or_baseline=sr["suppression_median"], unit="fold suppression (model-derived)",
@@ -279,7 +283,8 @@ def main():
         uncertainty="model-derived; p_bg=0 scope only", provenance_file=f"{S3}/stage3_scaled_neutral_summary.json",
         provenance_locator="representative_matched_empirical.suppression_range/median",
         published_source="Stage 3 scaled-neutral LP",
-        missing_evidence="No independent empirical suppression measurement.")
+        missing_evidence="No independent empirical suppression measurement or estimate of suppression scale s.",
+        notes="Model-derived at p_bg=0 only; s<1 alternatives in joint feasibility are uncalibrated sensitivity mappings, not empirical calibration.")
     add(evidence_id="E16_p_bg_background_parameter", category="background_model_parameter", quantity="p_bg",
         model_role="mutation-only background composition model parameter in Stage 2/3 mixture", value_low=0.0, value_high=1.0,
         median_or_baseline=0.0, unit="GC fraction",
@@ -295,13 +300,14 @@ def main():
         model_role="benchmark-compatible empirical diversity context, not a model fit", value_low=float(scr.pi_total_min), value_high=float(scr.pi_total_max),
         median_or_baseline=float(scr.pi_total_median), unit="pairwise diversity",
         measurement_scope=f"{int(scr.n_rows)} screened census-bearing species, {int(scr.n_rows)}/{int(scr.n_rows)} below 0.01643; {int(scr.target_range_n)}/{int(scr.target_range_n)} target census range below cap",
-        evidence_class="empirical_aggregate_observation", range_kind="empirical_aggregate_context",
-        empirical_constraint=False, hypothetical_sensitivity_range=False, independent_of_fitted_observations=True,
+        evidence_class="empirical_aggregate_context_not_independent_of_benchmark", range_kind="empirical_aggregate_context",
+        empirical_constraint=False, hypothetical_sensitivity_range=False, independent_of_fitted_observations=False,
         parameter_mapping="species-level core-masked pi_total context from figure_data_species.tsv; not a joint species-level model fit or direct copying measurement",
         uncertainty="species distribution; benchmark-compatible mask; not a causal test", provenance_file=f"{S1}/stage1_aggregate_observations.tsv",
         provenance_locator="screened_census_species and screened_target_census_range rows",
         published_source="results/vgp500/v1/swdef_audit/figure_data_species.tsv (SHA-256 in Stage 1 aggregate observations)",
-        missing_evidence="Independent focal copying assays and species-specific demographic/recombination covariates; aggregate context cannot validate the copying parameters.")
+        missing_evidence="Independent focal copying assays and species-specific demographic/recombination covariates; aggregate context cannot validate the copying parameters. Its maximum contributes to the ceiling benchmark, so it is not an independent test of that benchmark.",
+        notes="Not independent of the ceiling-benchmark construction: the screened maximum supplies the benchmark ceiling; reported only as context, not as independent validation.")
     add(evidence_id="E18_unmatched_residual_coordinate_limitation", category="measurement_limitation", quantity="unmatched_exact_core_bases",
         model_role="unmatched residual exact-core bases after shared/coordinate recovery", value_low=float(s4res["scopes"][0]["unmatched_residual_callable"]),
         value_high=float(s4res["scopes"][0]["unmatched_residual_callable"]),
@@ -317,13 +323,17 @@ def main():
     add(evidence_id="E19_empirical_census_endpoint", category="census_sampling", quantity="Nc_endpoint",
         model_role="exact empirical census endpoint included in dense analysis grid", value_low=float(endpoint_nc), value_high=float(endpoint_nc),
         median_or_baseline=float(endpoint_nc), unit="census individuals",
-        measurement_scope="maximum empirical species census endpoint; included as explicit 4002nd dense grid point (log10=9.209178354657)",
-        evidence_class="empirical_design_anchor", range_kind="empirical_census_anchor",
+        measurement_scope=("maximum census in the 89-species frozen GC matched subset (Passer domesticus, 1,618,744,682); "
+                           "endpoint of the Stage 3 empirical-census mask/grid; NOT the global maximum among screened diversity "
+                           f"observations ({screened_exceed} screened species exceed it; max {screened_max:.6g})"),
+        evidence_class="empirical_design_anchor", range_kind="empirical_census_anchor_frozen_GC_subset",
         empirical_constraint=True, hypothetical_sensitivity_range=False, independent_of_fitted_observations=True,
-        parameter_mapping="Nc evaluation anchor; included in Stage 5 dense grid and empirical-census mask", uncertainty="census estimate uncertainty not propagated in model-requirements grid",
-        provenance_file=f"{S3}/stage3_model_summary.json", provenance_locator="empirical_census_endpoint_nc/log10/grid points",
-        published_source="Stage 3 empirical census endpoint",
-        missing_evidence="Census uncertainty per species not propagated here; endpoint is the maximum observed census anchor.")
+        parameter_mapping="Nc evaluation anchor from the frozen 89-species GC subset; included as explicit 4002nd dense grid point (log10=9.209178354657)",
+        uncertainty="census estimate uncertainty not propagated in model-requirements grid",
+        provenance_file=f"{S3}/stage3_model_summary.json", provenance_locator="empirical_census_endpoint_nc/log10/grid points; frozen matched species max; screened species max",
+        published_source="Stage 3 empirical census endpoint (frozen GC subset) and Stage 1 aggregate observations (screened diversity context)",
+        missing_evidence="Census uncertainty per species not propagated here; scope is the frozen GC subset, not the global empirical maximum (seven screened species exceed it).",
+        notes=f"Frozen GC subset endpoint; {screened_exceed} screened diversity observations exceed it (max {screened_max:.6g}).")
     add(evidence_id="E20_observed_GC_envelope_source", category="nonfocal_GC", quantity="P_observed_GC_context",
         model_role="context bridge for representative/all-recovered/whole-genome GC envelopes", value_low=wg[0], value_high=wg[1],
         median_or_baseline=0.5*(wg[0]+wg[1]), unit="GC fraction",

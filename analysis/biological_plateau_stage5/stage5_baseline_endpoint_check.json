@@ -43,5 +43,13 @@
     true
   ],
   "exact_endpoint_shift_small": true,
-  "stage4_baseline_reproduced": true
+  "stage4_baseline_reproduced": true,
+  "endpoint_scope": {
+    "endpoint_nc": 1618744682,
+    "endpoint_role": "maximum census in the 89-species frozen GC matched subset (Passer domesticus 1,618,744,682); endpoint of Stage 3 empirical census mask",
+    "not_global_empirical_max": true,
+    "screened_diversity_species_exceeding_endpoint": 7,
+    "screened_diversity_max_nc": 8830000000000.0,
+    "note": "Seven screened diversity observations exceed the frozen-GC endpoint; do not describe it as the maximum empirical census globally."
+  }
 }

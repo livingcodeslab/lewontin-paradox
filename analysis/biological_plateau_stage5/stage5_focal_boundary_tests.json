@@ -19,6 +19,10 @@
   "at_f012_unconstrained_interval_includes_1": true,
   "at_f012_unconstrained_excludes_any": false,
   "focal_composition_inferred_from_aggregate": false,
+  "benchmark_scope": "Stage 3 aggregate mixture requirement gc_req_joint=min_f[f*max_x p_copy(x)+(1-f)*p_bg] at p_bg=0; NOT a focal-site composition requirement",
+  "focal_mixture_mapping": "Conditional benchmark only: E=f*p_f+(1-f)*P matches Stage 3 aggregate p_agg=f*p_copy+(1-f)*p_bg only under declared mapping p_f=p_copy, P=p_bg (or explicitly equivalent mixture-component mapping); otherwise numeric comparison only; strict exclusion requires p_f_hi < benchmark and f strictly above breakpoint under that mapping",
+  "strict_inequality_note": "Strict exclusion requires p_f_hi < benchmark and f strictly above breakpoint under the conditional mapping; equality never excludes.",
+  "focal_annotation_inferred": false,
   "rows": [
     {
       "envelope": "representative",
@@ -36,6 +40,9 @@
       "example_strict_exclusion": true,
       "example_unconstrained_interval_lo": 0.0,
       "example_unconstrained_interval_hi": 1.0,
+      "benchmark_scope": "Stage 3 aggregate mixture requirement gc_req_joint=min_f[f*max_x p_copy(x)+(1-f)*p_bg] at p_bg=0; NOT a focal-site composition requirement",
+      "conditional_mixture_mapping": "Conditional benchmark only: E=f*p_f+(1-f)*P matches Stage 3 aggregate p_agg=f*p_copy+(1-f)*p_bg only under declared mapping p_f=p_copy, P=p_bg (or explicitly equivalent mixture-component mapping); otherwise numeric comparison only; strict exclusion requires p_f_hi < benchmark and f strictly above breakpoint under that mapping",
+      "focal_annotation_inferred": false,
       "note": "0.119718/0.762987 assume P constrained to observed whole-genome envelope [0.386310,0.457133]"
     },
     {
@@ -54,6 +61,9 @@
       "example_strict_exclusion": false,
       "example_unconstrained_interval_lo": 0.0,
       "example_unconstrained_interval_hi": 1.0,
+      "benchmark_scope": "Stage 3 aggregate mixture requirement gc_req_joint=min_f[f*max_x p_copy(x)+(1-f)*p_bg] at p_bg=0; NOT a focal-site composition requirement",
+      "conditional_mixture_mapping": "Conditional benchmark only: E=f*p_f+(1-f)*P matches Stage 3 aggregate p_agg=f*p_copy+(1-f)*p_bg only under declared mapping p_f=p_copy, P=p_bg (or explicitly equivalent mixture-component mapping); otherwise numeric comparison only; strict exclusion requires p_f_hi < benchmark and f strictly above breakpoint under that mapping",
+      "focal_annotation_inferred": false,
       "note": "unconstrained nonfocal P in [0,1]: breakpoint E_hi/benchmark = 0.464834/0.855908; at f=0.12 focal interval is [0,1]"
     },
     {
@@ -72,6 +82,9 @@
       "example_strict_exclusion": false,
       "example_unconstrained_interval_lo": 0.0,
       "example_unconstrained_interval_hi": 1.0,
+      "benchmark_scope": "Stage 3 aggregate mixture requirement gc_req_joint=min_f[f*max_x p_copy(x)+(1-f)*p_bg] at p_bg=0; NOT a focal-site composition requirement",
+      "conditional_mixture_mapping": "Conditional benchmark only: E=f*p_f+(1-f)*P matches Stage 3 aggregate p_agg=f*p_copy+(1-f)*p_bg only under declared mapping p_f=p_copy, P=p_bg (or explicitly equivalent mixture-component mapping); otherwise numeric comparison only; strict exclusion requires p_f_hi < benchmark and f strictly above breakpoint under that mapping",
+      "focal_annotation_inferred": false,
       "note": "0.119718/0.762987 assume P constrained to observed whole-genome envelope [0.386310,0.457133]"
     },
     {
@@ -90,6 +103,9 @@
       "example_strict_exclusion": false,
       "example_unconstrained_interval_lo": 0.0,
       "example_unconstrained_interval_hi": 1.0,
+      "benchmark_scope": "Stage 3 aggregate mixture requirement gc_req_joint=min_f[f*max_x p_copy(x)+(1-f)*p_bg] at p_bg=0; NOT a focal-site composition requirement",
+      "conditional_mixture_mapping": "Conditional benchmark only: E=f*p_f+(1-f)*P matches Stage 3 aggregate p_agg=f*p_copy+(1-f)*p_bg only under declared mapping p_f=p_copy, P=p_bg (or explicitly equivalent mixture-component mapping); otherwise numeric comparison only; strict exclusion requires p_f_hi < benchmark and f strictly above breakpoint under that mapping",
+      "focal_annotation_inferred": false,
       "note": "unconstrained nonfocal P in [0,1]: breakpoint E_hi/benchmark = 0.464834/0.855908; at f=0.12 focal interval is [0,1]"
     }
   ],

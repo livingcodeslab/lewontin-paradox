@@ -1,21 +1,18 @@
 {
   "all_checks_passed": true,
-  "n_checks": 59,
-  "validation_checks": 103,
+  "n_checks": 73,
+  "validation_checks": 121,
   "headline_values": {
     "baseline_min_required_gc": 0.9853552148008142,
-    "baseline_model_feasible_cases": 343,
-    "joint_rows": 13376,
-    "model_feasible_rows": 7546,
-    "empirical_containment_witnesses": 0,
-    "p_bg0_all_recovered_gap_range": [
-      -0.155719383918188,
-      -0.1419817208249105
-    ],
-    "p_bg0_representative_gap_range": [
-      -0.541066230594165,
-      -0.5273285675008875
-    ],
+    "joint_rows": 53504,
+    "ordinary_model_feasible_rows": 7546,
+    "ordinary_empirical_containment_witnesses": 0,
+    "suppressed_model_feasible_rows": 29878,
+    "suppressed_empirical_containment_witnesses": 10344,
+    "unresolved_rows": 4312,
+    "counterexample_max_T": 0.009932584417871098,
+    "counterexample_max_abs_beta": 0.0815517945090045,
+    "endpoint_scope_exceedances": 7,
     "focal_constrained_breakpoints": {
       "representative": 0.11971825419517437,
       "all_recovered": 0.7629866372071425
@@ -24,7 +21,7 @@
       "representative": 0.4648340419982605,
       "all_recovered": 0.855908084016573
     },
-    "endpoint_shift": 2.8239411413721882e-06,
-    "prediction_rows": 13
+    "prediction_rows": 14,
+    "independent_observation_rows": 4
   }
 }

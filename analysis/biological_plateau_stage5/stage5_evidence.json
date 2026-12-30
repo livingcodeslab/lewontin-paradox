@@ -3,7 +3,7 @@
   "dialectic_run": "d-20261229T121003-2056f532",
   "discovery_note": ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-5.md",
   "discovery_note_present": true,
-  "discovery_note_sha256": "afaf0941de6ad1b9700d1267f0d18ee40e6997b51c391fb4053eca6ad32157fa",
+  "discovery_note_sha256": "e51440dc1baf6c2a8bf2f0df5b28654ac234dea29309da9d7a71202567c6d05c",
   "discovery_headings": [
     "## Findings",
     "## Surprises",
@@ -23,35 +23,35 @@
   "source_manifest": "analysis/biological_plateau_stage5/stage5_source_manifest.json",
   "source_files_hashed": 20,
   "code_files": {
-    "analysis/biological_plateau_stage5/evidence_register.py": "ae2e85c5d4173b0cd46b48e823e0e38668089882c025f093dc2ec174e89fd3ec",
-    "analysis/biological_plateau_stage5/joint_feasibility.py": "7c0df7a98d5d3aaf77a3b21b77dd66c51f0e45b1a2e32d460efd4b1d99c85ce2",
-    "analysis/biological_plateau_stage5/predictions.py": "b9c5b09d888ae8f20bf88983005e33adde0c9b0695c25f30a465ed431792b4b9",
-    "analysis/biological_plateau_stage5/validation.py": "a00a53268b29724fe70f01de393820e4767c96e63a9e054958e0333f06c350ab",
-    "analysis/biological_plateau_stage5/checks.py": "68ec6ac4156e58a129cc0a34228b69eca571149f4b99fb23ddbc5be18aef486b",
-    "analysis/biological_plateau_stage5/render_stage5_report.py": "ce3a29b7cabe0697c4f7dda2649ea716f5643c2a4181ef080730fd0ea3e4a4ca",
-    "analysis/biological_plateau_stage5/make_evidence.py": "861401335e6f78ffae686a11d8da553be890f1454dfff0d6e7705d3fd4dc3ce1",
+    "analysis/biological_plateau_stage5/evidence_register.py": "4ff2fbae927eae67ce15583a3b99dcae9f249610b6bfeed618b3e7fccce8a495",
+    "analysis/biological_plateau_stage5/joint_feasibility.py": "eac638c8705b47a3c86f4dccf1a436fb8130a9b4cbef682075b29dc628892d32",
+    "analysis/biological_plateau_stage5/predictions.py": "229e6033a7e6dfb6c7303633cd4a3271d729ec9206aedb15717c496e89faa121",
+    "analysis/biological_plateau_stage5/validation.py": "761b19b31ecedb5ef9bc382a6483a050b4017a88f5e84309b48cf3148219e0f9",
+    "analysis/biological_plateau_stage5/checks.py": "2ec1ec2f90ec8c4e0743169ed74911f43e37ac1cf6068b027aa9a7e776d13e3d",
+    "analysis/biological_plateau_stage5/render_stage5_report.py": "8aae31ffd1ccab3a7cad48255d2ab26ba303fb8737757cfe3b78fbbedc37fce7",
+    "analysis/biological_plateau_stage5/make_evidence.py": "97c83279532b7272092beee357ba51bab7e821ece84578cc4d2077a5b7f37407",
     "analysis/biological_plateau_stage5/reproduce_all.sh": "fc616e76ece7c06de72ff1fadb5bfea5aa785669a2c828acbe535c26accd29af"
   },
   "output_files": {
-    "analysis/biological_plateau_stage5/README.md": "b602be7e08ab0b65ffccb5871a358f08fe98355c5ccf286a0ea43ad36deb55d6",
+    "analysis/biological_plateau_stage5/README.md": "59c4ff4040d02e4213cc5b46e2942e4fffe7d6a09808b6710af671ab0550dd65",
     "analysis/biological_plateau_stage5/stage5_source_manifest.json": "e019cc9d9ca62a3c989f581b67387eec0cb4d2e183cbf8ca6bfdc578fab41bd2",
-    "analysis/biological_plateau_stage5/stage5_evidence_register.tsv": "c67d34fb0be4b835a75c7da94984508fb19d6eefc20594bbf88a63646b7c3f2c",
-    "analysis/biological_plateau_stage5/stage5_evidence_register.json": "eca8bea6910f30e986a66862b16828fa97b117866fe0b10c98c2eea1c2d772b6",
+    "analysis/biological_plateau_stage5/stage5_evidence_register.tsv": "6c5c6c535372df919c52ddeacdc76057a7f0cf25b958f9f26391682252a3419e",
+    "analysis/biological_plateau_stage5/stage5_evidence_register.json": "ec72bc72a8be82888de9c97d25dc8a088e78c6374de09ee662ae0e17da10819c",
     "analysis/biological_plateau_stage5/stage5_calibration_summary.tsv": "f8fbb6613661f9b9ce8ef11d83389f2710d42e3c37b311856df96e71837dc0e8",
     "analysis/biological_plateau_stage5/stage5_calibration_summary.json": "a7aa0fc8bedeac86f7d7760d85f13093efb972175c1814d316f97f263233a6ed",
-    "analysis/biological_plateau_stage5/stage5_joint_feasibility.tsv": "c3c42d2a0a48af9aaf54eddfddd21c718699389a456332b0826ae6ae178fe49b",
-    "analysis/biological_plateau_stage5/stage5_joint_summary.json": "8f40fdd9c7ece1c19af0b7b7a7241e72f535a99f66d34133d1a59fabf38aa34e",
-    "analysis/biological_plateau_stage5/stage5_parameter_region_summary.tsv": "e14aa239e258e316ed9d7e87388426632005d61b9c919c2c6f5b137aad0ed435",
-    "analysis/biological_plateau_stage5/stage5_focal_boundary_tests.tsv": "831f25901a504a20e8add0d1062e309906bc91d1ff35eb0f61075782e3ed4e9e",
-    "analysis/biological_plateau_stage5/stage5_focal_boundary_tests.json": "fad98036d69f64c4d56758daceeeb1479025580e179a510b26d3780c7c711312",
+    "analysis/biological_plateau_stage5/stage5_joint_feasibility.tsv": "4c245cef42d4f51c8209160085aeba29c470b1fa47a89f32b025528955ee62c8",
+    "analysis/biological_plateau_stage5/stage5_joint_summary.json": "4dd61cf89590cb082b132cc19be884c5a73e8b1321003c57fb0b4573eba3f8f1",
+    "analysis/biological_plateau_stage5/stage5_parameter_region_summary.tsv": "751e285962c416bb35185b711ba240751e0d81bc80520715c78f30cdaaf9dee0",
+    "analysis/biological_plateau_stage5/stage5_focal_boundary_tests.tsv": "ee47f04b1f9dcb41764ce55841b85ee678b38d128dc65e0e96243b9b02c6cf5f",
+    "analysis/biological_plateau_stage5/stage5_focal_boundary_tests.json": "3d48189f37db24aa4e190ebd45129699419658af2aa7b61098da2786c4a37460",
     "analysis/biological_plateau_stage5/stage5_baseline_endpoint_check.tsv": "9162988e6b004c949bce1b96f0f8bf8c7676723dfcb5d946716b2c442d7cce94",
-    "analysis/biological_plateau_stage5/stage5_baseline_endpoint_check.json": "8457a7febd58629bc25e543b53d53b97e5a49de06149413f663373c05f8414e7",
-    "analysis/biological_plateau_stage5/stage5_predictions_vs_observations.tsv": "1430f67ed4b9bfa493b053823b2b39b0ce92ac11eb3b8d1bc9ccfe3750fc4664",
-    "analysis/biological_plateau_stage5/stage5_predictions_vs_observations.json": "6e24aaaa4031b42795ce8d2bc6982fc87b6eb5b7cdb5e871f6890e3eb8839b64",
-    "analysis/biological_plateau_stage5/stage5_validation.tsv": "2aa2875ce8b4a21d0bbad1d4be07621964e9c3ad293afec99fd851d420d5972a",
-    "analysis/biological_plateau_stage5/stage5_validation.json": "98711835c636262eaddc1559c0fc2ef6fe762f86ad46e2b6be1b5c84e581c45b",
-    "analysis/biological_plateau_stage5/stage5_checks.json": "8e0c075006f8d29dd5a55fe416590614b1903eaa0054445e0b9eb0aed33d9dc2",
-    "docs/biological-plateau-stage5.md": "20a2b794022e565447179f8eec1e6cd5a943c92baf95a9f6503612d1ab0510b9"
+    "analysis/biological_plateau_stage5/stage5_baseline_endpoint_check.json": "b4c1350ed8926d91f0e684fb113ed946accd7eced6262d46a453afc1f2ad5c97",
+    "analysis/biological_plateau_stage5/stage5_predictions_vs_observations.tsv": "be3a70a983651ea9a66a3ff37603cd066086fd06df5888903bbf40250b3edcd7",
+    "analysis/biological_plateau_stage5/stage5_predictions_vs_observations.json": "2f491c1a3840707052717904ad0f5735a7609df581d7c797e284611e94ede19f",
+    "analysis/biological_plateau_stage5/stage5_validation.tsv": "deab6412c9a3e8358556bc616e7e24c1a32f2a491ce624f1cd3d133e70d9bac8",
+    "analysis/biological_plateau_stage5/stage5_validation.json": "93ae7a51c3708b0279ce9a56cfd91b5c6257d8eff945de7c0c2d7c2c70340469",
+    "analysis/biological_plateau_stage5/stage5_checks.json": "cc6edc491210e23648ca829fcf258ef710423d7b45cfd1910db11220b0953bb4",
+    "docs/biological-plateau-stage5.md": "840e159ec723d13ae5d35ec1cfbcc4753722e498d1e41c97ece2b605943a51e6"
   },
   "deliverables": {
     "D1_evidence_register_and_calibration": {
@@ -103,7 +103,29 @@
         "analysis/biological_plateau_stage5/stage5_baseline_endpoint_check.json"
       ],
       "measurements": {
-        "joint_rows": 13376,
+        "joint_rows": 53504,
+        "suppression_scales": [
+          {
+            "label": "ordinary_neutral_unscaled",
+            "scale": 1.0,
+            "role": "ordinary neutral background, s=1; audited unscaled baseline"
+          },
+          {
+            "label": "scaled_neutral_s0.1_uncalibrated",
+            "scale": 0.1,
+            "role": "scaled-neutral background retaining elasticity; uncalibrated alternative, no independent s estimate"
+          },
+          {
+            "label": "scaled_neutral_s0.01_uncalibrated",
+            "scale": 0.01,
+            "role": "scaled-neutral background retaining elasticity; uncalibrated alternative, auditor counterexample scale, no independent s estimate"
+          },
+          {
+            "label": "scaled_neutral_s0.001_uncalibrated",
+            "scale": 0.001,
+            "role": "scaled-neutral background retaining elasticity; uncalibrated alternative, no independent s estimate"
+          }
+        ],
         "baseline_min_required_gc": 0.9853552148008142,
         "baseline_Stage4_BENCH": 0.9853552148008142,
         "baseline_absolute_difference": 0.0,
@@ -115,23 +137,160 @@
         },
         "exact_endpoint_in_grid": true,
         "exact_endpoint_nc": 1618744682,
+        "endpoint_scope": {
+          "endpoint_nc": 1618744682,
+          "endpoint_role": "maximum census in the 89-species frozen GC matched subset (Passer domesticus 1,618,744,682); endpoint of Stage 3 empirical census mask",
+          "not_global_empirical_max": true,
+          "screened_diversity_species_exceeding_endpoint": 7,
+          "screened_diversity_max_nc": 8830000000000.0,
+          "note": "Seven screened diversity observations exceed the frozen-GC endpoint; do not describe it as the maximum empirical census globally."
+        },
         "dense_grid_points": 4002,
         "status_counts_all": {
-          "excluded_empirical_gc_upper_gap_negative": 7546,
-          "excluded_model_requirements": 5830
+          "excluded_empirical_gc_upper_gap_negative": 27045,
+          "excluded_model_requirements": 11768,
+          "excluded_no_empirical_composition_witness": 35,
+          "feasible_joint_witness_and_empirical_overlap": 10344,
+          "unresolved_uncertainty_not_certified": 4312
         },
-        "model_feasible_rows": 7546,
-        "empirical_containment_witnesses": 0,
-        "any_empirical_witness": false,
-        "p_bg0_all_recovered_gap_range": [
+        "ordinary_unscaled_neutral": {
+          "n_rows": 13376,
+          "model_feasible_rows": 7546,
+          "empirical_containment_witness_n": 0,
+          "any_empirical_containment_witness": false,
+          "status_counts": {
+            "excluded_empirical_gc_upper_gap_negative": 7546,
+            "excluded_model_requirements": 3696,
+            "unresolved_uncertainty_not_certified": 2134
+          }
+        },
+        "suppressed_background_alternatives": {
+          "n_rows": 40128,
+          "model_feasible_rows": 29878,
+          "empirical_containment_witness_n": 10344,
+          "any_empirical_containment_witness": true,
+          "by_scale": [
+            {
+              "label": "ordinary_neutral_unscaled",
+              "scale": 1.0,
+              "model_type": "ordinary_neutral_unscaled",
+              "n_rows": 13376,
+              "model_feasible_rows": 7546,
+              "empirical_witnesses_n": 0,
+              "status_counts": {
+                "excluded_empirical_gc_upper_gap_negative": 7546,
+                "excluded_model_requirements": 3696,
+                "unresolved_uncertainty_not_certified": 2134
+              },
+              "witnesses_by_envelope": {
+                "all_recovered": 0,
+                "representative": 0
+              }
+            },
+            {
+              "label": "scaled_neutral_s0.001_uncalibrated",
+              "scale": 0.001,
+              "model_type": "scaled_neutral_uncalibrated_alternative",
+              "n_rows": 13376,
+              "model_feasible_rows": 11286,
+              "empirical_witnesses_n": 6466,
+              "status_counts": {
+                "excluded_empirical_gc_upper_gap_negative": 4811,
+                "excluded_model_requirements": 2068,
+                "excluded_no_empirical_composition_witness": 9,
+                "feasible_joint_witness_and_empirical_overlap": 6466,
+                "unresolved_uncertainty_not_certified": 22
+              },
+              "witnesses_by_envelope": {
+                "all_recovered": 5082,
+                "representative": 1384
+              }
+            },
+            {
+              "label": "scaled_neutral_s0.01_uncalibrated",
+              "scale": 0.01,
+              "model_type": "scaled_neutral_uncalibrated_alternative",
+              "n_rows": 13376,
+              "model_feasible_rows": 11046,
+              "empirical_witnesses_n": 3878,
+              "status_counts": {
+                "excluded_empirical_gc_upper_gap_negative": 7142,
+                "excluded_model_requirements": 2308,
+                "excluded_no_empirical_composition_witness": 26,
+                "feasible_joint_witness_and_empirical_overlap": 3878,
+                "unresolved_uncertainty_not_certified": 22
+              },
+              "witnesses_by_envelope": {
+                "all_recovered": 3720,
+                "representative": 158
+              }
+            },
+            {
+              "label": "scaled_neutral_s0.1_uncalibrated",
+              "scale": 0.1,
+              "model_type": "scaled_neutral_uncalibrated_alternative",
+              "n_rows": 13376,
+              "model_feasible_rows": 7546,
+              "empirical_witnesses_n": 0,
+              "status_counts": {
+                "excluded_empirical_gc_upper_gap_negative": 7546,
+                "excluded_model_requirements": 3696,
+                "unresolved_uncertainty_not_certified": 2134
+              },
+              "witnesses_by_envelope": {
+                "all_recovered": 0,
+                "representative": 0
+              }
+            }
+          ],
+          "assessment": "Scaled-neutral backgrounds with s<1 are uncalibrated sensitivity alternatives: no independent empirical estimate of s exists (evidence register E15a/E15b are model-derived at p_bg=0 only). Some suppressed configurations satisfy conservative T/beta and empirical GC envelopes; this does NOT validate the mechanism biologically and does NOT create an ordinary-background witness."
+        },
+        "counterexample_fixed_f": {
+          "combo_idx": 49,
+          "scenario": "permanent_g0.014",
+          "p_bg": 0.0,
+          "background_suppression_scale": 0.01,
+          "f_copy": 0.45,
+          "max_T_upper": 0.009932584417871098,
+          "min_T_lower": 0.007689073370611319,
+          "beta_lower": -4.4808038255629596e-05,
+          "beta_upper": 0.0815517945090045,
+          "max_abs_beta": 0.0815517945090045,
+          "p_agg_min": 0.44950258044315,
+          "p_agg_max": 0.44950705469864993,
+          "satisfies_T_cap": true,
+          "satisfies_beta_cap": true,
+          "satisfies_representative_envelope": true,
+          "satisfies_all_recovered_envelope": true,
+          "satisfies_both_envelopes": true,
+          "model_relative_assessment": "suppressed background s=0.01 is an uncalibrated alternative; witness is model-relative, not biological validation"
+        },
+        "unresolved_example_combo60_sw_g0.05_half": {
+          "combo_idx": 60,
+          "scenario": "sw_g0.05_half",
+          "primary_status": "unresolved",
+          "nominal_T_max": 0.0108254817357,
+          "nominal_abs_beta_max": 0.0999797665975,
+          "nominal_satisfies_T_beta": true,
+          "conservative_joint_feasible_pbg0_s1": false,
+          "configuration_status_pbg0_all_recovered": "unresolved_uncertainty_not_certified",
+          "note": "Nominal criteria can be met while conservative uncertainty envelopes prevent certification; unresolved is not proof of infeasibility."
+        },
+        "model_feasible_rows": 37424,
+        "empirical_containment_witnesses": 10344,
+        "any_empirical_witness": true,
+        "p_bg0_ordinary_all_recovered_gap_range": [
           -0.155719383918188,
-          -0.1419817208249105
+          -0.141981720824911
         ],
-        "p_bg0_representative_gap_range": [
+        "p_bg0_ordinary_representative_gap_range": [
           -0.541066230594165,
-          -0.5273285675008875
+          -0.527328567500888
         ],
-        "calibrated_subset_model_feasible_per_group": 173,
+        "calibrated_subset_ordinary_model_feasible_per_group": 173,
+        "focal_benchmark_scope": "Stage 3 aggregate mixture requirement gc_req_joint=min_f[f*max_x p_copy(x)+(1-f)*p_bg] at p_bg=0; NOT a focal-site composition requirement",
+        "focal_mixture_mapping": "Conditional benchmark only: E=f*p_f+(1-f)*P matches Stage 3 aggregate p_agg=f*p_copy+(1-f)*p_bg only under declared mapping p_f=p_copy, P=p_bg (or explicitly equivalent mixture-component mapping); otherwise numeric comparison only; strict exclusion requires p_f_hi < benchmark and f strictly above breakpoint under that mapping",
+        "focal_strict_inequality_note": "Strict exclusion requires p_f_hi < benchmark and f strictly above breakpoint under the conditional mapping; equality never excludes.",
         "focal_constrained_breakpoints": {
           "representative": 0.11971825419517437,
           "all_recovered": 0.7629866372071425
@@ -142,6 +301,7 @@
         },
         "focal_strict_boundary_equality": true,
         "focal_strict_exclusion_at_equality_any": false,
+        "focal_annotation_inferred": false,
         "focal_inferred_from_aggregate": false,
         "endpoint_thresholds": [
           0.9886247593296352,
@@ -156,19 +316,22 @@
         "analysis/biological_plateau_stage5/stage5_predictions_vs_observations.json"
       ],
       "measurements": {
-        "prediction_rows": 13,
+        "prediction_rows": 14,
         "status_counts": {
           "analytic_identity_verified_no_biological_observation": 1,
           "calibration_source_not_independent_validation": 3,
-          "compatible_context_not_model_validation": 1,
+          "compatible_context_not_independent_of_benchmark": 1,
           "incompatible_bare_genome_wide_equilibrium": 1,
-          "model_relative_exclusion_no_empirical_joint_witness": 1,
+          "model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral": 1,
           "model_relative_exclusion_not_biological_validation": 2,
           "nonidentifiable_missing_data": 1,
           "not_testable_missing_independent_data": 2,
-          "qualitative_direction_agrees_magnitude_lower": 1
+          "qualitative_direction_agrees_magnitude_lower": 1,
+          "uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation": 1
         },
-        "independent_observation_rows": 6,
+        "observation_available_rows": 10,
+        "observation_unavailable_rows": 4,
+        "independent_observation_rows": 4,
         "calibration_source_rows": 3
       }
     },
@@ -184,8 +347,8 @@
         ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-5.md"
       ],
       "measurements": {
-        "validation_checks": 103,
-        "headline_checks": 59,
+        "validation_checks": 121,
+        "headline_checks": 73,
         "all_validations_passed": true,
         "all_checks_passed": true
       }
@@ -193,12 +356,12 @@
   },
   "validation": {
     "all_validations_passed": true,
-    "n_checks": 103
+    "n_checks": 121
   },
   "checks": {
     "all_checks_passed": true,
-    "n_checks": 59
+    "n_checks": 73
   },
-  "model_relative_scope": "Model-relative classification conditional on Stage 2/3 conservative finite-population and coupling envelopes, chosen p_bg role, and empirical GC envelope. No biological validation or historical classification change is claimed.",
+  "model_relative_scope": "Model-relative classification conditional on Stage 2/3 conservative finite-population and coupling envelopes, chosen p_bg role, empirical GC envelope and background suppression scale. Suppressed backgrounds are uncalibrated alternatives; no biological validation or historical classification change is claimed.",
   "unmatched_residual_limitation": "7,607,199,763 unmatched exact-core bases (all-187; frozen scope 7,534,432,461 across 177 available directions) have per-direction overlap bounds but no per-base coordinates; model-relative exclusions do not resolve their per-site composition."
 }
