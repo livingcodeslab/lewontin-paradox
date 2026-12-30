@@ -42,7 +42,7 @@ def main():
     add("all_stage5_json_strict_valid_no_nan", len(json_bad), "0", len(json_bad), len(json_bad) == 0)
     manifest = load_json_strict(os.path.join(S5, "stage5_source_manifest.json"))
     src = manifest["source_files"]
-    add("source_manifest_file_count", len(src), "20", abs(len(src) - 20), len(src) == 20)
+    add("source_manifest_file_count", len(src), "21", abs(len(src) - 21), len(src) == 21)
     missing_src = [p for p in src if not os.path.isfile(os.path.join(REPO, p))]
     add("source_manifest_all_files_exist", len(missing_src), "0", len(missing_src), len(missing_src) == 0)
     bad_hash = [p for p in src if os.path.isfile(os.path.join(REPO, p)) and sha(os.path.join(REPO, p)) != src[p]]
@@ -60,7 +60,7 @@ def main():
     # 1 Evidence register and calibration summary
     reg = pd.read_csv(os.path.join(S5, "stage5_evidence_register.tsv"), sep="\t")
     regj = load_json_strict(os.path.join(S5, "stage5_evidence_register.json"))
-    add("evidence_register_row_count", len(reg), "25", abs(len(reg) - 25), len(reg) == 25)
+    add("evidence_register_row_count", len(reg), "27", abs(len(reg) - 27), len(reg) == 27)
     add("evidence_register_json_count_matches", int(regj["evidence_count"]), str(len(reg)), abs(int(regj["evidence_count"]) - len(reg)), int(regj["evidence_count"]) == len(reg))
     add("evidence_register_ids_unique", reg.evidence_id.nunique(), str(len(reg)), abs(reg.evidence_id.nunique() - len(reg)), reg.evidence_id.nunique() == len(reg))
     required_ids = ["E01_delta_human_marker_point", "E02_delta_human_CI_sensitivity", "E03_delta_avian_cross_class",
@@ -69,10 +69,12 @@ def main():
                     "E11_p_f_focal_GC", "E12_P_nonfocal_whole_genome_GC", "E13_P_representative_matched_core_GC",
                     "E14_P_all_recovered_GC", "E15a_background_suppression_all_recovered",
                     "E15b_background_suppression_representative", "E16_p_bg_background_parameter",
-                    "E18_unmatched_residual_coordinate_limitation", "E20_experimental_within_class_repair_evidence"]
+                    "E18_unmatched_residual_coordinate_limitation", "E20_experimental_within_class_repair_evidence",
+                    "E23_U_copying_component_unidentified", "E24_williams2015_pedigree_conversion_rate",
+                    "E25_icelandic_de_novo_mutation_spectrum"]
     missing_ids = [i for i in required_ids if i not in set(reg.evidence_id)]
     add("evidence_register_required_ids_present", len(missing_ids), "0", len(missing_ids), len(missing_ids) == 0)
-    add("evidence_register_empirical_constraint_count", int(reg.empirical_constraint.sum()), "7", abs(int(reg.empirical_constraint.sum()) - 7), int(reg.empirical_constraint.sum()) == 7)
+    add("evidence_register_empirical_constraint_count", int(reg.empirical_constraint.sum()), "9", abs(int(reg.empirical_constraint.sum()) - 9), int(reg.empirical_constraint.sum()) == 9)
     add("evidence_register_hypothetical_range_count", int(reg.hypothetical_sensitivity_range.sum()), "3", abs(int(reg.hypothetical_sensitivity_range.sum()) - 3), int(reg.hypothetical_sensitivity_range.sum()) == 3)
     prov_missing = []
     prov_hash_bad = []
@@ -201,6 +203,28 @@ def main():
         "U_aggregate = f_copy*U_component" in str(e23.parameter_mapping) and "unidentified" in str(e23.notes).lower() and bool(e23.empirical_constraint) is False)
     add("calibration_U_component_unidentified", "aggregate" in str(cal[cal.parameter == "U"].iloc[0].empirical_range_kind).lower() and "E23" in str(cal[cal.parameter == "U"].iloc[0].evidence_ids), True, 0,
         "aggregate" in str(cal[cal.parameter == "U"].iloc[0].empirical_range_kind).lower() and "E23" in str(cal[cal.parameter == "U"].iloc[0].evidence_ids))
+    e24 = rrow("E24_williams2015_pedigree_conversion_rate")
+    e25 = rrow("E25_icelandic_de_novo_mutation_spectrum")
+    add("E24_williams_values_provenance_denominator", [float(e24.value_low), float(e24.value_high), e24.provenance_file, bool(e24.empirical_constraint),
+        "5.9e-6" in str(e24.notes) and "3,188" in str(e24.notes) and "2,912" in str(e24.notes) and "3,188" in str(e24.notes) and
+        "denominator" in str(e24.parameter_mapping).lower() and "per meiosis" in str(e24.unit).lower()],
+        [5.9e-6, 5.9e-6, "main.md", True, True], 0,
+        abs(float(e24.value_low) - 5.9e-6) < 1e-18 and abs(float(e24.value_high) - 5.9e-6) < 1e-18 and
+        e24.provenance_file == "main.md" and bool(e24.empirical_constraint) is True and
+        "5.9e-6" in str(e24.notes) and "3,188" in str(e24.notes) and "2,912" in str(e24.notes) and
+        "denominator" in str(e24.parameter_mapping).lower() and "per meiosis" in str(e24.unit).lower())
+    add("E24_main_provenance_traced", all(x in open(os.path.join(REPO, "main.md")).read() for x in ["5.9", "Williams et al. (2015)"]), True, 0,
+        all(x in open(os.path.join(REPO, "main.md")).read() for x in ["5.9", "Williams et al. (2015)"]))
+    add("E25_mutation_spectrum_values_provenance", [float(e25.value_low), float(e25.value_high), e25.provenance_file, bool(e25.empirical_constraint),
+        "84.24%" in str(e25.notes) and "80.69%" in str(e25.notes) and "66.67%" in str(e25.notes)],
+        [0.8069, 0.8424, "supplement-content.typ", True, True], 0,
+        abs(float(e25.value_low) - 0.8069) < 1e-12 and abs(float(e25.value_high) - 0.8424) < 1e-12 and
+        e25.provenance_file == "supplement-content.typ" and bool(e25.empirical_constraint) is True and
+        "84.24%" in str(e25.notes) and "80.69%" in str(e25.notes) and "66.67%" in str(e25.notes))
+    add("E25_supplement_spectrum_traced", all(x in open(os.path.join(REPO, "supplement-content.typ")).read() for x in ["520,763", "84.24%", "407,157", "80.69%"]), True, 0,
+        all(x in open(os.path.join(REPO, "supplement-content.typ")).read() for x in ["520,763", "84.24%", "407,157", "80.69%"]))
+    add("calibration_U_E24_and_mu_E25", "E24" in str(cal[cal.parameter == "U"].iloc[0].evidence_ids) and "E25" in str(cal[cal.parameter == "mu"].iloc[0].evidence_ids), True, 0,
+        "E24" in str(cal[cal.parameter == "U"].iloc[0].evidence_ids) and "E25" in str(cal[cal.parameter == "mu"].iloc[0].evidence_ids))
     add("calibration_separates_empirical_hypothetical_missing", [
         "none" in cal[cal.parameter == "g"].iloc[0].empirical_range_kind.lower(),
         cal[cal.parameter == "g"].iloc[0].hypothetical_low == 0.0 and cal[cal.parameter == "g"].iloc[0].hypothetical_high == 0.5,
@@ -428,6 +452,54 @@ def main():
         bool(((jdf.loc[com_ok, "coverage_common_f_upper"] * jdf.loc[com_ok, "U"]) >= 7.0e-6 - 1e-13).all()) and
         bool((jdf.loc[com_ok, "coverage_common_f_lower"] >= jdf.loc[com_ok, "empirical_witness_f_lo"] - 1e-13).all()) and
         bool((jdf.loc[com_ok, "coverage_common_f_upper"] <= jdf.loc[com_ok, "empirical_witness_f_hi"] + 1e-13).all()))
+    wcov = js["williams_conversion_coverage_sensitivity"]
+    add("williams_sensitivity_summary_counts", [wcov["estimate_per_bp_per_meiosis"], wcov["accommodated_rows_n"], wcov["outside_reported_coverage_screen_n"],
+        wcov["in_reported_coverage_screen_overlap_n"], wcov["calibrated_delta_point_rows_n"], wcov["by_envelope"], wcov["all_all_recovered"], wcov["none_representative"]],
+        [5.9e-6, 3188, 2912, 276, 1523, {"all_recovered": 3188}, True, True], 0,
+        abs(wcov["estimate_per_bp_per_meiosis"] - 5.9e-6) < 1e-18 and wcov["accommodated_rows_n"] == 3188 and
+        wcov["outside_reported_coverage_screen_n"] == 2912 and wcov["in_reported_coverage_screen_overlap_n"] == 276 and
+        wcov["calibrated_delta_point_rows_n"] == 1523 and wcov["by_envelope"] == {"all_recovered": 3188} and
+        wcov["all_all_recovered"] is True and wcov["none_representative"] is True)
+    w_acc = jdf.williams_rate_accommodated.fillna(False).astype(bool)
+    w_in = jdf.williams_rate_in_reported_coverage_screen.fillna(False).astype(bool)
+    w_out = jdf.williams_rate_outside_reported_coverage_screen.fillna(False).astype(bool)
+    add("williams_sensitivity_table_identity", [int(w_acc.sum()), int(w_in.sum()), int(w_out.sum()), int((w_acc & jdf.parameter_region_calibrated_point.astype(bool)).sum()),
+        float((jdf.loc[w_acc, "williams_required_f_if_aggregate_coverage"] - 5.9e-6 / jdf.loc[w_acc, "U"]).abs().max()),
+        bool((w_acc == (jdf.williams_f_within_empirical_witness_interval.fillna(False).astype(bool))).all())],
+        [3188, 276, 2912, 1523, 0.0, True], 0,
+        int(w_acc.sum()) == 3188 and int(w_in.sum()) == 276 and int(w_out.sum()) == 2912 and
+        int((w_acc & jdf.parameter_region_calibrated_point.astype(bool)).sum()) == 1523 and
+        (jdf.loc[w_acc, "williams_required_f_if_aggregate_coverage"] - 5.9e-6 / jdf.loc[w_acc, "U"]).abs().max() < 1e-15 and
+        bool((w_acc == (jdf.williams_f_within_empirical_witness_interval.fillna(False).astype(bool))).all()))
+    add("williams_denominator_reconciliation_reported", all(x in json.dumps(wcov).lower() for x in ["williams", "per meiosis", "halldorsson", "narasimhan", "denominator", "3,188", "2,912"]), True, 0,
+        all(x in json.dumps(wcov).lower() for x in ["williams", "per meiosis", "halldorsson", "narasimhan", "denominator", "3,188", "2,912"]))
+    mua = js["mu_aggregate_mapping"]
+    add("mu_aggregate_mapping_summary", [mua["coverage_witness_rows_n"], mua["aggregate_mu_below_E05_lower_rows_n"],
+        mua["calibrated_delta_point_below_E05_lower_rows_n"], mua["aggregate_mu_E05_compatible_rows_n"], mua["calibrated_delta_point_compatible_rows_n"],
+        mua["example_combo32"]["mu_aggregate_max"], mua["example_combo32"]["E05_mu_lower"], mua["example_combo32"]["below_E05_lower"]],
+        [309, 42, 18, 267, 138, 3.0840247365101638e-9, 3.2532279809856056e-9, True], 0,
+        mua["coverage_witness_rows_n"] == 309 and mua["aggregate_mu_below_E05_lower_rows_n"] == 42 and
+        mua["calibrated_delta_point_below_E05_lower_rows_n"] == 18 and mua["aggregate_mu_E05_compatible_rows_n"] == 267 and
+        mua["calibrated_delta_point_compatible_rows_n"] == 138 and
+        abs(mua["example_combo32"]["mu_aggregate_max"] - 3.0840247365101638e-9) < 1e-18 and
+        abs(mua["example_combo32"]["E05_mu_lower"] - 3.2532279809856056e-9) < 1e-22 and mua["example_combo32"]["below_E05_lower"] is True)
+    mbelow = jdf.mu_aggregate_below_E05_lower.fillna(False).astype(bool)
+    mcom = jdf.coverage_common_f_exists.fillna(False).astype(bool)
+    mmax = jdf.mu * (2.0 + jdf.coverage_common_f_upper) / 3.0
+    mmin = jdf.mu * (2.0 + jdf.coverage_common_f_lower) / 3.0
+    add("mu_aggregate_table_identity", [int(mbelow.sum()), int((mbelow & jdf.parameter_region_calibrated_point.astype(bool)).sum()),
+        int((mcom & ~mbelow).sum()), bool((jdf.loc[mcom, "mu_aggregate_at_pbg0_common_f_upper"] - mmax[mcom]).abs().max() < 1e-22),
+        bool((jdf.loc[mcom, "mu_aggregate_at_pbg0_common_f_lower"] - mmin[mcom]).abs().max() < 1e-22),
+        bool(((mmax[mcom] < 3.2532279809856056e-9 - 1e-13) == mbelow[mcom]).all())],
+        [42, 18, 267, True, True, True], 0,
+        int(mbelow.sum()) == 42 and int((mbelow & jdf.parameter_region_calibrated_point.astype(bool)).sum()) == 18 and
+        int((mcom & ~mbelow).sum()) == 267 and
+        (jdf.loc[mcom, "mu_aggregate_at_pbg0_common_f_upper"] - mmax[mcom]).abs().max() < 1e-22 and
+        (jdf.loc[mcom, "mu_aggregate_at_pbg0_common_f_lower"] - mmin[mcom]).abs().max() < 1e-22 and
+        bool(((mmax[mcom] < 3.2532279809856056e-9 - 1e-13) == mbelow[mcom]).all()))
+    add("combo32_rows_aggregate_mu_below_E05", [int((jdf.combo_idx == 32).mul(mbelow).sum()), float(js["mu_aggregate_mapping"]["example_combo32"]["mu_aggregate_max"])],
+        [6, 3.0840247365101638e-9], 0,
+        int(((jdf.combo_idx == 32) & mbelow).sum()) == 6 and abs(js["mu_aggregate_mapping"]["example_combo32"]["mu_aggregate_max"] - 3.0840247365101638e-9) < 1e-18)
     add("plateau_threshold_and_coupling_assumption_present", js["plateau_criterion"]["T_ceiling_benchmark"] == 0.01643 and
         "|beta| <= 0.1" in js["plateau_criterion"]["primary_criterion"] and "Nc=1e8..1e13" in js["plateau_criterion"]["primary_criterion"] and
         js["coupling_transfer_assumption"]["T_diversity_allowance"] == 3e-6 and js["coupling_transfer_assumption"]["T_slope_allowance_per_decade"] == 1e-6 and
@@ -641,16 +713,16 @@ def main():
     # 4 Predictions table
     pred = pd.read_csv(os.path.join(S5, "stage5_predictions_vs_observations.tsv"), sep="\t")
     predj = load_json_strict(os.path.join(S5, "stage5_predictions_vs_observations.json"))
-    add("predictions_rows", len(pred), "16", abs(len(pred) - 16), len(pred) == 16)
+    add("predictions_rows", len(pred), "17", abs(len(pred) - 17), len(pred) == 17)
     add("predictions_status_counts_match", {str(k): int(v) for k, v in pred.comparison_status.value_counts().to_dict().items()}, predj["status_counts"], 0,
         {str(k): int(v) for k, v in pred.comparison_status.value_counts().to_dict().items()} == predj["status_counts"])
     p_avail = pred.observation_available.astype(bool)
     p_ind = pred.observation_independent_of_model_fit.fillna(False).astype(bool)
     add("predictions_independence_summary",
         [int(p_avail.sum()), int((~p_avail).sum()), int((p_avail & p_ind).sum()), predj["independent_observation_rows"]],
-        [12, 4, 6, 6], 0,
-        int(p_avail.sum()) == 12 and int((~p_avail).sum()) == 4 and int((p_avail & p_ind).sum()) == 6 and
-        predj["independent_observation_rows"] == 6 and predj["observation_unavailable_rows"] == 4)
+        [13, 4, 7, 7], 0,
+        int(p_avail.sum()) == 13 and int((~p_avail).sum()) == 4 and int((p_avail & p_ind).sum()) == 7 and
+        predj["independent_observation_rows"] == 7 and predj["observation_unavailable_rows"] == 4)
     add("predictions_missing_measurements_populated", bool(pred.missing_measurement.str.len().gt(5).all()), True, 0, bool(pred.missing_measurement.str.len().gt(5).all()))
     p01 = pred[pred.prediction_id == "P01_copying_class_frequency_vs_observed_GC"].iloc[0]
     add("prediction_P01_pstar_range", [float(p01.predicted_low), float(p01.predicted_high)], [float(grid.pstar.min()), float(grid.pstar.max())], 0,
@@ -710,6 +782,20 @@ def main():
         p14.comparison_status == "conditional_cotransmission_observation_not_direct_bias_test" and bool(p14.observation_independent_of_model_fit) is True and
         abs(float(p14.observed_low) - 0.578) < 1e-12 and abs(float(p14.observed_high) - 0.668) < 1e-12 and "286/459" in str(p14.observed_value_text))
 
+    p15 = pred[pred.prediction_id == "P15_mutation_spectrum_GC_changing_fraction"].iloc[0]
+    add("prediction_P15_mutation_spectrum_confrontation", [float(p15.predicted_low), float(p15.predicted_high), float(p15.observed_low), float(p15.observed_high),
+        p15.comparison_status, bool(p15.observation_independent_of_model_fit), "84.24%" in str(p15.observed_value_text) and "80.69%" in str(p15.observed_value_text)],
+        [2.0/3.0, 2.0/3.0, 0.8069, 0.8424, "independent_observation_exceeds_symmetric_prediction_context_limited", True, True], 0,
+        abs(float(p15.predicted_low) - 2.0/3.0) < 1e-12 and abs(float(p15.predicted_high) - 2.0/3.0) < 1e-12 and
+        abs(float(p15.observed_low) - 0.8069) < 1e-12 and abs(float(p15.observed_high) - 0.8424) < 1e-12 and
+        p15.comparison_status == "independent_observation_exceeds_symmetric_prediction_context_limited" and
+        bool(p15.observation_independent_of_model_fit) is True and "84.24%" in str(p15.observed_value_text) and "80.69%" in str(p15.observed_value_text))
+    add("prediction_P04_williams_caveat_and_P05_spectrum_caveat",
+        ["Williams" in str(p04.caveat) and "5.9e-6" in str(p04.caveat) and "3,188" in str(p04.caveat) and "2,912" in str(p04.caveat) and "E24" in str(p04.caveat),
+         "E25" in str(pred[pred.prediction_id == "P05_mu_clade_calibration"].iloc[0].caveat) and "80.69-84.24" in str(pred[pred.prediction_id == "P05_mu_clade_calibration"].iloc[0].caveat)],
+        [True, True], 0,
+        "Williams" in str(p04.caveat) and "5.9e-6" in str(p04.caveat) and "3,188" in str(p04.caveat) and "2,912" in str(p04.caveat) and "E24" in str(p04.caveat) and
+        "E25" in str(pred[pred.prediction_id == "P05_mu_clade_calibration"].iloc[0].caveat) and "80.69-84.24" in str(pred[pred.prediction_id == "P05_mu_clade_calibration"].iloc[0].caveat))
     # 5 Discovery note presence/terms (report checked by make_evidence after render)
     disc = os.path.join(REPO, ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-5.md")
     dtxt = open(disc).read() if os.path.isfile(disc) else ""
@@ -718,13 +804,17 @@ def main():
     add("discovery_note_key_findings", all(x in dtxt for x in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "p_bg",
         "no empirical joint witness", "ordinary", "suppressed", "10344", "unresolved", "frozen GC", "Schweiger", "Icelandic",
         "unresolved_nominal_witness_conservative_uncertainty", "0.100176", "0.01643", "coupling",
-        "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "25 rows", "six prediction rows",
-        "full-envelope", "combos 33, 49 and 83", "309", "18 of 10,344", "16"]), True, 0,
+        "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "six prediction rows",
+        "full-envelope", "combos 33, 49 and 83", "309", "18 of 10,344", "16",
+        "27 rows", "21 SHA-256", "Williams", "5.9e-6", "3,188", "2,912", "276 overlap", "84.24", "80.69", "66.67",
+        "42 rows", "3.0840247365", "17 rows", "P15"]), True, 0,
         all(x in dtxt for x in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "p_bg",
         "no empirical joint witness", "ordinary", "suppressed", "10344", "unresolved", "frozen GC", "Schweiger", "Icelandic",
         "unresolved_nominal_witness_conservative_uncertainty", "0.100176", "0.01643", "coupling",
-        "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "25 rows", "six prediction rows",
-        "full-envelope", "combos 33, 49 and 83", "309", "18 of 10,344", "16"]))
+        "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "six prediction rows",
+        "full-envelope", "combos 33, 49 and 83", "309", "18 of 10,344", "16",
+        "27 rows", "21 SHA-256", "Williams", "5.9e-6", "3,188", "2,912", "276 overlap", "84.24", "80.69", "66.67",
+        "42 rows", "3.0840247365", "17 rows", "P15"]))
     add("discovery_note_no_biological_validation_claim", "not a biological validation" in dtxt.lower() or "no biological validation" in dtxt.lower(), True, 0,
         "not a biological validation" in dtxt.lower() or "no biological validation" in dtxt.lower())
 
@@ -747,7 +837,11 @@ def main():
                model_feasible_at_min_gc_fw_in_range_n=int(cov["model_feasible_at_min_gc_fw_in_range_n"]),
                empirical_witness_midpoint_in_range_n=int(cov["empirical_witness_midpoint_in_range_n"]),
                common_fraction_coverage_and_constraints_n=int(cov["common_fraction_coverage_and_constraints_n"]),
-               common_fraction_calibrated_delta_point_n=int(cov["common_fraction_calibrated_delta_point_n"]))
+               common_fraction_calibrated_delta_point_n=int(cov["common_fraction_calibrated_delta_point_n"]),
+               williams_accommodated_rows_n=int(wcov["accommodated_rows_n"]),
+               williams_outside_reported_coverage_screen_n=int(wcov["outside_reported_coverage_screen_n"]),
+               mu_aggregate_below_E05_lower_rows_n=int(mua["aggregate_mu_below_E05_lower_rows_n"]),
+               mu_aggregate_calibrated_below_E05_lower_rows_n=int(mua["calibrated_delta_point_below_E05_lower_rows_n"]))
     with open(os.path.join(S5, "stage5_validation.json"), "w") as f:
         json.dump(out, f, indent=2, allow_nan=False); f.write("\n")
     print(json.dumps(out, indent=2))

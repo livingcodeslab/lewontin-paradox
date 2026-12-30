@@ -1,8 +1,8 @@
 {
   "all_validations_passed": true,
-  "n_checks": 150,
-  "evidence_rows": 25,
-  "empirical_constraint_rows": 7,
+  "n_checks": 163,
+  "evidence_rows": 27,
+  "empirical_constraint_rows": 9,
   "hypothetical_sensitivity_rows": 3,
   "joint_rows": 53504,
   "baseline_min_required_gc": 0.985355214800814,
@@ -12,12 +12,16 @@
   "ordinary_empirical_containment_witnesses": 0,
   "suppressed_empirical_containment_witnesses": 10344,
   "focal_strict_boundary_equality": true,
-  "prediction_rows": 16,
-  "independent_observation_rows": 6,
+  "prediction_rows": 17,
+  "independent_observation_rows": 7,
   "optimistic_witness_rows": 16,
   "optimistic_full_envelope_witness_rows": 11,
   "model_feasible_at_min_gc_fw_in_range_n": 11078,
   "empirical_witness_midpoint_in_range_n": 18,
   "common_fraction_coverage_and_constraints_n": 309,
-  "common_fraction_calibrated_delta_point_n": 156
+  "common_fraction_calibrated_delta_point_n": 156,
+  "williams_accommodated_rows_n": 3188,
+  "williams_outside_reported_coverage_screen_n": 2912,
+  "mu_aggregate_below_E05_lower_rows_n": 42,
+  "mu_aggregate_calibrated_below_E05_lower_rows_n": 18
 }

@@ -35,8 +35,8 @@ bash analysis/biological_plateau_stage5/reproduce_all.sh
 ```
 
 runs `evidence_register.py`, `joint_feasibility.py`, `predictions.py`,
-`validation.py` (150 independent checks), `checks.py`
-(101 headline assertions), `render_stage5_report.py` and
+`validation.py` (163 independent checks), `checks.py`
+(115 headline assertions), `render_stage5_report.py` and
 `make_evidence.py`. All checks pass. Evidence record:
 `analysis/biological_plateau_stage5/stage5_evidence.json`. Required discovery
 note (`## Findings`, `## Surprises`, `## Open questions`):
@@ -46,8 +46,8 @@ its tested package commit explicitly.
 
 ## 1. Evidence register and calibration
 
-`stage5_evidence_register.tsv`/`.json` has 25 evidence rows traced to
-20 SHA-256-verified source files in
+`stage5_evidence_register.tsv`/`.json` has 27 evidence rows traced to
+21 SHA-256-verified source files in
 `stage5_source_manifest.json`; `stage5_calibration_summary.tsv` summarizes 11
 parameter/quantity rows. Each row records provenance file/hash/locator,
 measurement scope, independence from fitted observations, mapping, uncertainty,
@@ -57,8 +57,8 @@ evidence.
 | parameter | baseline | empirical low | empirical high | empirical range / status | hypothetical low | hypothetical high | evidence status | IDs |
 |---|---:|---:|---:|---|---:|---:|---|---|
 | delta | 0.178 | 0.176 | 0.18 | human marker point range; CI sensitivity 0.08-0.28 |  |  | empirical cross-class human marker proxy; independent sperm/E21 and Icelandic conditional E22 observations also recorded | E01;E02;E03;E21;E22 |
-| U | 7.87e-06 | 7e-06 | 8.75e-06 | human marker-level aggregate conversion coverage; component U unidentified without f_copy mapping |  |  | empirical aggregate marker coverage; not direct component calibration (E23 unidentified) | E04;E23 |
-| mu | 4.608702686559481e-09 | 3.253227980985605e-09 | 1.17e-08 | clade neutral calibration range |  |  | clade calibration; primary clade citations not in Stage 1 table | E05;E06 |
+| U | 7.87e-06 | 7e-06 | 8.75e-06 | human marker-level aggregate conversion coverage; component U unidentified without f_copy mapping |  |  | empirical aggregate marker coverage; component calibration unidentified (E23); Williams 5.9e-6 per-meiosis point enters comparable-denominator sensitivity only (E24) | E04;E23;E24 |
+| mu | 4.608702686559481e-09 | 3.253227980985605e-09 | 1.17e-08 | clade neutral calibration range |  |  | clade calibration; primary clade citations not in Stage 1 table; independent human mutation spectrum 80.69-84.24% vs symmetric 66.67% recorded (E25) | E05;E06;E25 |
 | g | 0.05 |  |  | none | 0.0 | 0.5 | hypothetical/exploratory; no direct persistent within-class estimate (qualitative repair evidence E20 only) | E07;E20 |
 | lambda | 2.22411117097e-09 |  |  | none | 0.0 |  | hypothetical/model-derived root scale; no direct measurement | E08 |
 | f_copy |  |  |  | none | 0.0 | 1.0 | unmeasured mixture parameter; free interval solved in joint feasibility | E09 |
@@ -113,11 +113,38 @@ Provenance and scope notes:
   minimum-GC `fw` diagnostic is 11078
   of 37424. E04 is not treated as a direct component
   constraint.
+- **Williams et al. 2015 conversion-rate provenance and denominator reconciliation (E24):**
+  `main.md` records the Williams et al. (2015) pedigree conversion rate
+  **5.9e-6 per bp per meiosis** (34 three-generation pedigrees/98 meioses,
+  SNP array, observable heterozygous conversions corrected for tract length
+  and heterozygosity; silent IBD conversions are not counted). Halldorsson
+  7.0e-6 is converted SNP markers/Mb/generation (marker observations, not
+  tracts) and Narasimhan 8.75e-6 is autozygous exome segments; per-meiosis vs
+  per-generation and event ascertainment denominators differ. Under the
+  **comparable-denominator sensitivity assumption** treating 5.9e-6 as an
+  aggregate coverage point, `f_required=5.9e-6/U_component`:
+  **3,188 configurations** accommodate that rate,
+  including **2,912 outside** the
+  309-row E04 reported
+  coverage screen (276 overlap;
+  1,523 calibrated delta-point; all
+  all-recovered/none representative). This is conditional, not independent
+  validation, is not averaged into E04 endpoints, and treating 5.9e-6 as a
+  component U cannot reach the E04 aggregate lower endpoint 7.0e-6 for f<=1.
+- **Mutation-spectrum confrontation (E25/P15):** `supplement-content.typ`
+  lines 1369–1374 reports Icelandic de novo single-base substitutions:
+  520,763/618,192 = **84.24%** GC-class-changing, and excluding CpG-to-TpG
+  407,157/504,586 = **80.69%**. The Stage 2 symmetric mutation model predicts
+  2/3 = **66.67%** GC-class-changing; the observed fractions exceed this
+  prediction, evidencing asymmetric/context mutation spectrum and conditioning
+  literal symmetric-mu interpretation (de novo human vs standing diversity and
+  clade calibration scope differ; P15).
 - Clade neutral calibration gives `mu` 3.2532279809856056e-9–1.17e-8 and
   bird/fish baseline 4.608702686559481e-9, traced to
   `analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv` with
   DOI 10.1371/journal.pbio.3003799 and DOI 10.1038/s41586-023-05752-y.
-  Human GC-changing mutation context 0.72e-8–0.87e-8 is kept separate.
+  Human GC-changing mutation context 0.72e-8–0.87e-8 and the independent human
+  mutation spectrum 80.69–84.24% (E25/P15) are kept separate from symmetric mu.
 - `g` (0–0.5 exploratory; scenarios .014/.05/.178) and `lambda` are
   hypothetical with no direct persistent germline/population estimate.
   Qualitative mismatch-repair/thermodynamic evidence (E20) is physical
@@ -151,8 +178,10 @@ Provenance and scope notes:
 | `E03_delta_avian_cross_class` | copying_bias | 0.09 | empirical_external_secondary | no | no | yes | `analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv` | Avian cross-class event-level denominator and within-class persistent bias are not me... |
 | `E04_U_human_marker_coverage` | copying_conversion_coverage | 7e-06--8.75e-06 | empirical_external | yes | no | yes | `analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv` | No tract-resolved event coverage, no independent f_copy measurement, and no cross-spe... |
 | `E23_U_copying_component_unidentified` | copying_conversion_coverage |  | missing_evidence | no | no | n/a | `supplement-content.typ` | Independent measurement of f_copy and/or component-level copying-event coverage; trac... |
+| `E24_williams2015_pedigree_conversion_rate` | copying_conversion_coverage | 5.9e-06 | empirical_external_denominator_sensitivity | yes | no | yes | `main.md` | Published confidence interval/aspects and explicit per-generation denominator reconci... |
 | `E05_mu_clade_neutral` | mutation_rate | 3.253228e-09--1.17e-08 | empirical_clade_calibration | yes | no | yes | `analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv` | Clade calibration values have published DOI provenance in stage1_neutral_calibration.... |
 | `E06_mu_GC_changing_human_context` | mutation_rate | 7.2e-09--8.7e-09 | empirical_external_context | no | no | yes | `supplement-content.typ` | Not a symmetric-mutation estimate; no direct mapping to Stage 2 symmetric mu without ... |
+| `E25_icelandic_de_novo_mutation_spectrum` | mutation_spectrum | 0.8069--0.8424 | empirical_external_independent_observation | yes | no | yes | `supplement-content.typ` | Per-class/context mutation rates mapped to the Stage 2 symmetric model, clade-compara... |
 | `E07_g_within_class_bias` | within_class_copying_bias | 0--0.5 | hypothetical_sensitivity | no | yes | n/a | `analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv` | Direct reciprocal-orientation/generation-persistent b_GC transmission assay with adeq... |
 | `E08_lambda_shared_sign_flip` | switching_rate | 0-- | hypothetical_sensitivity | no | yes | n/a | `analysis/biological_plateau_stage1/stage1_parameter_ranges.tsv` | Direct persistent/sign-reversal transmission-passage or pedigree/tetrad measurement o... |
 | `E09_f_copy_mixture_fraction` | focal_mixture |  | missing_evidence | no | no | n/a | `analysis/biological_plateau_stage3/stage3_model_summary.json` | Independent measurement of copying-affected site fraction and covariance with census/... |
@@ -345,6 +374,46 @@ is 11078 of
 coverage assessment and remains a mapping test/unidentified calibration, not
 a direct constraint on component U.
 
+### Williams 5.9e-6 per-meiosis coverage sensitivity (E24)
+
+Williams et al. (2015) reported 5.9e-6 per bp per meiosis from pedigree
+observable heterozygous conversions; this is recorded in `main.md` lines
+163, 195, 393–415 and evidence E24. Because per-meiosis vs per-generation,
+SNP-array/heterozygosity corrections, marker vs tract observations and
+autozygous-segment denominators differ from E04, the estimate is evaluated
+only under an explicit comparable-denominator sensitivity assumption treating
+it as aggregate coverage per generation. Then `f_required=5.9e-6/U_component`:
+**3,188 configurations** accommodate the rate,
+**2,912 outside** the
+309-row E04 reported coverage
+screen (276 overlap;
+1,523 calibrated delta-point; all
+all-recovered, none representative; by suppression scale:
+{'0.001': 1927, '0.01': 1261}; by component U grid:
+{'8.75e-06': 2278, '7.87e-06': 624, '7e-06': 286}). This conditional sensitivity is not
+independent validation and does not replace E04 or the E23 unidentified
+component diagnosis.
+
+### Aggregate mutation-scope mapping of mu (E05)
+
+Under the Stage 2 asymmetric background equations at `p_bg=0`
+(`stage2/model.py` mutation-only background), aggregate mutation rate is
+`mu_aggregate = mu*(2+f_copy)/3`, not component `mu` directly. Component grid
+values lie in E05's clade range, but over the 309
+coverage-compatible common-f witnesses the aggregate mapping stays below the
+E05 lower endpoint 3.253227981e-9 for **42 rows** (18 calibrated
+delta-point; 267 compatible). Example
+combo 32 (`permanent_g0.178`): `mu=3.253227981e-09`,
+coverage-compatible upper f=0.843967365
+gives aggregate maximum **3.0840247365e-09**,
+below E05 lower **3.2532279810e-09**. Diagnosis:
+E05 is a clade-wide aggregate/neutral calibration, not a component-mu fit;
+without resolving `p_bg`/measurement scope/effective-size mapping, aggregate
+E05 cannot directly constrain component mu in these rows. The
+42 rows are flagged unresolved for
+aggregate-mu compatibility, not claimed jointly compatible with aggregate E05
+and not excluded from prior model/GC results; status counts are unchanged.
+
 ## 3. Focal partial identification, strict boundary equality and conditional mapping
 
 The reproduced benchmark 0.985355214801 is explicitly
@@ -394,12 +463,12 @@ refined-minus-exact 0.0e+00; membership
 
 ## 5. Calibrated predictions versus independent observations and missing measurements
 
-`stage5_predictions_vs_observations.tsv`/`.json` has 16 rows; status
-counts `{"analytic_identity_verified_no_biological_observation": 1, "calibration_source_not_independent_validation": 3, "compatible_context_not_independent_of_benchmark": 1, "conditional_cotransmission_observation_not_direct_bias_test": 1, "incompatible_bare_genome_wide_equilibrium": 1, "independent_observation_lower_than_point_calibration_within_CI_sensitivity": 1, "model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral": 1, "model_relative_exclusion_not_biological_validation": 2, "nonidentifiable_missing_data": 1, "not_testable_missing_independent_data": 2, "qualitative_direction_agrees_magnitude_lower": 1, "uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation": 1}`. Of these,
-12 rows have observations available
-(4 unavailable), and **6**
+`stage5_predictions_vs_observations.tsv`/`.json` has 17 rows; status
+counts `{"analytic_identity_verified_no_biological_observation": 1, "calibration_source_not_independent_validation": 3, "compatible_context_not_independent_of_benchmark": 1, "conditional_cotransmission_observation_not_direct_bias_test": 1, "incompatible_bare_genome_wide_equilibrium": 1, "independent_observation_exceeds_symmetric_prediction_context_limited": 1, "independent_observation_lower_than_point_calibration_within_CI_sensitivity": 1, "model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral": 1, "model_relative_exclusion_not_biological_validation": 2, "nonidentifiable_missing_data": 1, "not_testable_missing_independent_data": 2, "qualitative_direction_agrees_magnitude_lower": 1, "uncalibrated_suppressed_alternatives_empirical_witnesses_not_validation": 1}`. Of these,
+13 rows have observations available
+(4 unavailable), and **7**
 rows have an independent observation available (P01, P03, P09a, P09b, P13
-Schweiger, P14 Icelandic conditional); calibration-source rows (3) are not
+Schweiger, P14 Icelandic conditional, P15 mutation spectrum); calibration-source rows (3) are not
 independent, P10a/P10b reuse GC envelopes as both sensitivity mapping
 construction and evaluation, and P11 screened diversity context has its
 maximum supplying the benchmark ceiling (not independent of benchmark
@@ -411,8 +480,13 @@ sensitivity .08-.28). P14 evaluates Icelandic conditional co-transmission
 co-copying, cohort overlap and small event count). The bare genome-wide
 copying equilibrium p* = 0.993084–0.999558 is incompatible with observed
 whole-genome GC 0.38631–0.457133; 192/192 screened and 33/33 target-census
-species below cap are context, not validation. Strict boundary equality is
-analytic, not a biological observation.
+species below cap are context, not validation. P15 confronts the symmetric
+mutation prediction 2/3=66.67% with independent Icelandic de novo mutation
+spectrum fractions 84.24% overall and 80.69% excluding CpG-to-TpG; both exceed
+the symmetric prediction, evidencing context/asymmetry and conditioning
+literal symmetric-mu interpretation without directly fitting Stage 2 mu or
+validating copying. Strict boundary equality is analytic, not a biological
+observation.
 
 | prediction ID | comparison status | independent observation? | missing measurement |
 |---|---|---|---|
@@ -432,6 +506,7 @@ analytic, not a biological observation.
 | `P12_strict_focal_boundary_equality` | analytic_identity_verified_no_biological_observation | n/a | Independent per-site focal annotation/measurement. |
 | `P13_schweiger2026_sperm_converted_SNP_GC_bias` | independent_observation_lower_than_point_calibration_within_CI_sensitivity | True | Event-level whole-tract copying probability, cross-species replication, and direct persistent within-class b_GC/b_AT measurem... |
 | `P14_palsson2025_icelandic_pedigree_cotransmission` | conditional_cotransmission_observation_not_direct_bias_test | True | Unselected event-level directional transmission estimate, direct within-class b_GC/b_AT, and cohort-overlap audit relative to... |
+| `P15_mutation_spectrum_GC_changing_fraction` | independent_observation_exceeds_symmetric_prediction_context_limited | True | Stage-2-compatible asymmetric/context mutation rates by class, clade-comparable mutation spectra, confidence intervals, and s... |
 
 No biological validation is claimed. Missing measurements are specified row
 by row: persistent reciprocal-orientation `b_GC` (Stage 1 P1 requires n=11738
@@ -453,8 +528,8 @@ unmatched residual per-site coordinates.
   conservative envelopes, selected `p_bg`/envelope mapping, suppression scale
   and the conditional-slice coupling-transfer assumption (3e-6 T allowance,
   1e-6/dex slope allowance, beta conversion 1e-6/(T ln 10)). This is not a biological validation; no biological impossibility or historical classification change is claimed.
-- **Tests:** validation.py 150 independent checks and checks.py
-  101 headline assertions pass; all Stage 5 JSON parses strictly
+- **Tests:** validation.py 163 independent checks and checks.py
+  115 headline assertions pass; all Stage 5 JSON parses strictly
   without NaN/Infinity; source manifest hashes, calibration values, focal
   equality, counterexample, unresolved example, nominal example, independence
   flags, endpoint scope and raw exclusion certificates are asserted.

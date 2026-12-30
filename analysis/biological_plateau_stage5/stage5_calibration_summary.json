@@ -22,8 +22,8 @@
       "empirical_range_kind": "human marker-level aggregate conversion coverage; component U unidentified without f_copy mapping",
       "hypothetical_low": null,
       "hypothetical_high": null,
-      "evidence_status": "empirical aggregate marker coverage; not direct component calibration (E23 unidentified)",
-      "evidence_ids": "E04;E23",
+      "evidence_status": "empirical aggregate marker coverage; component calibration unidentified (E23); Williams 5.9e-6 per-meiosis point enters comparable-denominator sensitivity only (E24)",
+      "evidence_ids": "E04;E23;E24",
       "used_in_stage5": "mixture-denominator mapping test; not treated as direct copying-component constraint"
     },
     {
@@ -35,8 +35,8 @@
       "empirical_range_kind": "clade neutral calibration range",
       "hypothetical_low": null,
       "hypothetical_high": null,
-      "evidence_status": "clade calibration; primary clade citations not in Stage 1 table",
-      "evidence_ids": "E05;E06",
+      "evidence_status": "clade calibration; primary clade citations not in Stage 1 table; independent human mutation spectrum 80.69-84.24% vs symmetric 66.67% recorded (E25)",
+      "evidence_ids": "E05;E06;E25",
       "used_in_stage5": "parameter grid range check; keep separate from GC-changing rate"
     },
     {

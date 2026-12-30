@@ -6345,7 +6345,7 @@
     }
   ],
   "background_parameter_statement": "p_bg is a mutation-only background composition model parameter, not measured nonfocal GC. p_bg=0 is the audited Stage 3 optimum; p_bg=0.5 is a theoretical symmetric baseline; measured whole-genome/representative/all-recovered GC envelope values used as p_bg are sensitivity mappings only, not independent p_bg estimates.",
-  "calibration_statement": "delta, U and mu grid values lie in the Stage 1 external calibration ranges; g and lambda are hypothetical exploratory scenarios with no direct persistent measurement; f_copy, focal fraction and focal GC are unmeasured; background suppression scale s<1 is uncalibrated.",
+  "calibration_statement": "delta, U and mu grid values lie in the Stage 1 external calibration ranges, but mapping conditions matter: E04/E23/E24 coverage is aggregate vs component, and E05 mu aggregate-scope mapping mu*(2+f_copy)/3 at p_bg=0 flags 42/309 coverage witnesses below E05 lower; independent mutation-spectrum E25 is 80.69-84.24% GC-changing vs symmetric 66.67%; g and lambda are hypothetical exploratory scenarios; f_copy, focal fraction and focal GC are unmeasured; background suppression s<1 is uncalibrated.",
   "claim_scope": "Model-relative classification conditional on Stage 2/3 conservative finite-population and conditional-slice coupling envelopes, chosen p_bg role, empirical GC envelope and background suppression scale. Suppressed backgrounds are uncalibrated alternatives; no biological validation or historical classification change is claimed.",
   "plateau_criterion": {
     "T_ceiling_benchmark": 0.01643,
@@ -6509,5 +6509,64 @@
     },
     "component_calibration_status": "unidentified_without_independent_f_copy",
     "assessment": "Human marker-level endpoints measure aggregate coverage. Coverage is evaluated at the same common copy fraction as conservative model and empirical GC constraints, not at the minimum-GC model witness fw. Using stored empirical witness midpoints, 18 of 10,344 empirical witness rows fall in the 7.0e-6-8.75e-6 aggregate range (the earlier 8 used fw incorrectly); 309 configurations admit a common fraction satisfying coverage and conservative GC/model constraints (156 within the calibrated delta-point subset), all 309 all-recovered and none representative. Combo49 fixed f=.45 remains a headline illustration: implied aggregate 3.5415e-6 is below the evidence range, while aggregate range implies component 15.56e-6-19.44e-6 at f=.45. Component U remains unidentified without measured f_copy."
+  },
+  "williams_conversion_coverage_sensitivity": {
+    "source": "Williams et al. 2015 eLife 4:e04637; main.md lines 163, 195, 393-415 (references.bib williams2015); evidence register E24",
+    "estimate_per_bp_per_meiosis": 5.9e-06,
+    "comparable_denominator_sensitivity_assumption": "treat one transmitting meiosis per generation and Williams 5.9e-6 rate as aggregate coverage per bp per generation comparable to E04 endpoints; not a component-U measurement",
+    "mapping_equation": "U_aggregate=5.9e-6=f_copy*U_component -> f_required=5.9e-6/U_component",
+    "denominator_reconciliation": "Williams et al. 2015: 34 three-generation pedigrees/98 meioses, SNP array, observable heterozygous conversions corrected for tract length and heterozygosity; Halldorsson 2016 E04 7.0e-6: 3,176 converted SNP markers/Mb/generation (marker observations, not tracts); Narasimhan 2017 E04 8.75e-6: autozygous exome segments in 3,222 individuals; per-meiosis vs per-generation and event ascertainment denominators differ; silent IBD conversions cannot be counted, so true rate may be higher (main.md lines 399-415).",
+    "accommodated_rows_n": 3188,
+    "outside_reported_coverage_screen_n": 2912,
+    "in_reported_coverage_screen_overlap_n": 276,
+    "calibrated_delta_point_rows_n": 1523,
+    "by_envelope": {
+      "all_recovered": 3188
+    },
+    "by_suppression_scale": {
+      "0.001": 1927,
+      "0.01": 1261
+    },
+    "by_U_component_grid": {
+      "8.75e-06": 2278,
+      "7.87e-06": 624,
+      "7e-06": 286
+    },
+    "all_all_recovered": true,
+    "none_representative": true,
+    "example_combo": {
+      "combo_idx": 0,
+      "scenario": "permanent_g0.014",
+      "U_component_grid": 7e-06,
+      "williams_required_f": 0.8428571428571429,
+      "empirical_witness_f_lo": 0.4074181021858234,
+      "empirical_witness_f_hi": 0.8450066347930357,
+      "envelope": "all_recovered",
+      "p_bg_label": "p_bg_0_audited_baseline",
+      "background_suppression_scale": 0.01
+    },
+    "component_mapping_diagnosis": "Treating 5.9e-6 as component U_component cannot reach E04 aggregate coverage lower endpoint 7.0e-6 for f<=1; the comparable-denominator assumption treats it as an alternative aggregate point only and does not average it into E04 endpoints.",
+    "assessment": "Williams 5.9e-6 per bp per meiosis is included as independent empirical provenance but only conditionally evaluated under a comparable-denominator aggregate-coverage sensitivity assumption. Among 10,344 conservative empirical witnesses, 3,188 configurations accommodate f=5.9e-6/U_component; 2,912 are outside the 309-row E04 reported-coverage screen (276 overlap; 1,523 calibrated delta-point). Because event ascertainment, per-meiosis vs per-generation denominator and silent IBD conversions differ, this is not independent validation and does not replace E04 or E23."
+  },
+  "mu_aggregate_mapping": {
+    "mapping_scope": "p_bg=0 asymmetric background equations (stage2/model.py mutation_only_background); aggregate mutation rate mu_aggregate=mu*(2+f_copy)/3",
+    "coverage_witness_rows_n": 309,
+    "aggregate_mu_E05_compatible_rows_n": 267,
+    "aggregate_mu_below_E05_lower_rows_n": 42,
+    "calibrated_delta_point_below_E05_lower_rows_n": 18,
+    "calibrated_delta_point_compatible_rows_n": 138,
+    "example_combo32": {
+      "combo_idx": 32,
+      "scenario": "permanent_g0.178",
+      "delta": 0.176,
+      "mu": 3.25322798099e-09,
+      "U": 8.75e-06,
+      "common_f_upper": 0.8439673652121252,
+      "mu_aggregate_max": 3.0840247365101638e-09,
+      "E05_mu_lower": 3.2532279809856056e-09,
+      "below_E05_lower": true
+    },
+    "diagnosis": "Component mu grid values all lie inside E05 clade-neutral range, but at the aggregate measurement scope the p_bg=0 mapping mu*(2+f_copy)/3 over the coverage-compatible interval stays below the E05 lower endpoint for 42 of 309 coverage witnesses (18 calibrated-delta rows), including all six combo32 rows (max 3.0840247365e-9 < 3.2532279810e-9). E05 is a clade-wide neutral calibration, not a component-specific measurement; without resolving p_bg/effective-size/measurement scope, the aggregate calibration cannot directly constrain component mu in these rows. They are flagged unresolved for aggregate-mu compatibility, not claimed jointly compatible with E05 aggregate calibration and not excluded from prior model/GC results.",
+    "conditional_test_note": "This conditional mapping test is reported separately; it does not alter prior model/GC status counts and no biological validation is claimed."
   }
 }

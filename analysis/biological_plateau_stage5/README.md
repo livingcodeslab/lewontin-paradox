@@ -24,7 +24,7 @@ bash analysis/biological_plateau_stage5/reproduce_all.sh
 ```
 
 Runs `evidence_register.py`, `joint_feasibility.py`, `predictions.py`,
-`validation.py` (150 checks), `checks.py` (101
+`validation.py` (163 checks), `checks.py` (115
 headline checks), `render_stage5_report.py` and `make_evidence.py`. All checks
 pass; all JSON parses strictly. Required discovery note:
 `.pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-5.md`.
@@ -33,11 +33,11 @@ pass; all JSON parses strictly. Required discovery note:
 
 | Area | Files | Key results |
 |---|---|---|
-| Evidence register | `stage5_evidence_register.tsv/.json`, `stage5_source_manifest.json`, `stage5_calibration_summary.tsv/.json` | 25 rows over 20 SHA-256-verified sources; 7 empirical-constraint and 3 hypothetical rows; E17/P11/P10 not independent; E21 Schweiger 60.7%/delta .107 and E22 Icelandic 286/459 conditional co-transmission with limits; E04 aggregate coverage vs E23 component U unidentified (combo49 implied aggregate 3.5415e-6 below range); focal/p_bg/background suppression missing |
-| Joint feasibility | `stage5_joint_feasibility.tsv`, `stage5_joint_summary.json`, `stage5_parameter_region_summary.tsv`, `stage5_nominal_witnesses.tsv`, `stage5_optimistic_witnesses.tsv` | 53504 rows (608 cases × 11 p_bg × 2 envelopes × 4 suppression scales); ordinary baseline min required GC 0.9853552148008142 reproduces Stage 4; ordinary s=1: 7,546 model-feasible, 0 empirical witnesses, 3,696 excluded model, 2,134 unresolved; suppressed s<1: 10,344 empirical witnesses (uncalibrated; combo49 s=.01 f=.45 maxT 0.009933, max|β| 0.081552); 18 nominal-witness rows (combo31 conservative |β| upper 0.100176); 16 unresolved optimistic-uncertainty rows (11 full-envelope witnesses including combos33/49/83; 5 prior permissive-boundary non-certifications; auditor combo33 +2e-5 maxT 0.007071971, max|β| 0.099960574); coverage mapping combo49 implied aggregate 3.5415e-6, 18/10344 empirical witness midpoints and 309 common-fraction configs (156 calibrated, all all-recovered, none representative) |
+| Evidence register | `stage5_evidence_register.tsv/.json`, `stage5_source_manifest.json`, `stage5_calibration_summary.tsv/.json` | 27 rows over 21 SHA-256-verified sources; 9 empirical-constraint and 3 hypothetical rows; E17/P11/P10 not independent; E21 Schweiger 60.7%/delta .107 and E22 Icelandic 286/459 conditional co-transmission with limits; E04 aggregate coverage vs E23 component U unidentified; E24 Williams 5.9e-6 per-meiosis conditional sensitivity (3,188 rows, 2,912 outside E04 screen); E25 mutation spectrum 84.24%/80.69% vs symmetric 66.67%; focal/p_bg/background suppression missing |
+| Joint feasibility | `stage5_joint_feasibility.tsv`, `stage5_joint_summary.json`, `stage5_parameter_region_summary.tsv`, `stage5_nominal_witnesses.tsv`, `stage5_optimistic_witnesses.tsv` | 53504 rows (608 cases × 11 p_bg × 2 envelopes × 4 suppression scales); ordinary baseline min required GC 0.9853552148008142 reproduces Stage 4; ordinary s=1: 7,546 model-feasible, 0 empirical witnesses, 3,696 excluded model, 2,134 unresolved; suppressed s<1: 10,344 empirical witnesses (uncalibrated; combo49 s=.01 f=.45 maxT 0.009933, max|β| 0.081552); 18 nominal-witness rows (combo31 conservative |β| upper 0.100176); 16 unresolved optimistic-uncertainty rows (11 full-envelope witnesses including combos33/49/83; 5 prior permissive-boundary non-certifications; auditor combo33 +2e-5 maxT 0.007071971, max|β| 0.099960574); coverage mapping combo49 implied aggregate 3.5415e-6, 18/10344 empirical witness midpoints and 309 common-fraction configs (156 calibrated, all all-recovered, none representative); Williams 5.9e-6 conditional sensitivity 3,188 rows/2,912 outside E04 screen; aggregate-mu p_bg=0 mapping flags 42/309 rows below E05 lower (18 calibrated; combo32 max 3.084025e-09) |
 | Focal/endpoint | `stage5_focal_boundary_tests.tsv/.json`, `stage5_baseline_endpoint_check.tsv/.json` | constrained breakpoints 0.119718254/0.762986637; unconstrained 0.464834042/0.855908084; equality never excludes; explicit conditional p_f=p_copy/P=p_bg mapping; frozen-GC endpoint max, 7 screened diversity species exceed (max 8.83e12); endpoint shift 2.823941e-06 |
-| Predictions | `stage5_predictions_vs_observations.tsv/.json` | 16 rows; 12 available, 4 unavailable, 6 independent; P13 Schweiger and P14 Icelandic conditional; calibration sources/P10/P11 not independent; missing measurements specified |
-| Audit trail | `stage5_validation.tsv/.json`, `stage5_checks.json`, `stage5_evidence.json`, `clean_checkout_evidence.json` | 150 validation checks; 101 headline checks; deterministic hashes; clean-archive evidence names tested commit |
+| Predictions | `stage5_predictions_vs_observations.tsv/.json` | 17 rows; 13 available, 4 unavailable, 7 independent; P13 Schweiger, P14 Icelandic conditional and P15 mutation spectrum (84.24%/80.69% vs 66.67%); calibration sources/P10/P11 not independent; missing measurements specified |
+| Audit trail | `stage5_validation.tsv/.json`, `stage5_checks.json`, `stage5_evidence.json`, `clean_checkout_evidence.json` | 163 validation checks; 115 headline checks; deterministic hashes; clean-archive evidence names tested commit |
 
 ## Principal conclusions
 
@@ -62,6 +62,16 @@ pass; all JSON parses strictly. Required discovery note:
   and 309 configurations (156 calibrated; all all-recovered, none
   representative) admit coverage with conservative GC/model constraints; the
   minimum-GC `fw` diagnostic gives 11,078/37,424 model rows.
+- **Calibration scope corrections:** Williams 5.9e-6 per bp per meiosis enters
+  only a comparable-denominator aggregate-coverage sensitivity (3,188
+  configurations, 2,912 outside the 309-row E04 screen, 276 overlap, 1,523
+  calibrated); E05 component-mu values at aggregate p_bg=0 scope
+  `mu*(2+f_copy)/3` fall below E05 lower for 42/309 coverage witnesses (18
+  calibrated; combo32 max 3.084025e-09 <
+  3.253228e-09), flagged unresolved
+  aggregate-mu compatibility; independent mutation-spectrum fractions
+  80.69–84.24% exceed the symmetric 66.67% prediction (E25/P15). None is
+  biological validation.
 - **Suppressed backgrounds are uncalibrated alternatives:** 10,344
   scaled-neutral `s<1` rows have empirical witnesses, including the reproduced
   combo49 `s=0.01, f_copy=0.45` counterexample; no independent suppression
@@ -70,7 +80,7 @@ pass; all JSON parses strictly. Required discovery note:
 - **Independent human observations tested:** P13 Schweiger 60.7%/delta .107
   is lower than point .178 but within broad CI sensitivity .08-.28 (marker,
   sperm, multiple-SNP limitations); P14 Icelandic 62.3% conditional
-  co-transmission is not a direct unselected bias test. Only 6
+  co-transmission is not a direct unselected bias test. Only 7
   prediction rows have independent observation available; E17/P11/P10 are not
   independent.
 - **Focal and scope:** equality never excludes and depends on explicit

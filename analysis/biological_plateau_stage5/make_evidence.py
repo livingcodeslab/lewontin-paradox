@@ -64,12 +64,15 @@ def main():
                    "Schweiger", "Icelandic", "unresolved_nominal_witness_conservative_uncertainty", "nominal",
                    "unresolved_optimistic_uncertainty_conservative_exclusion", "optimistic", "aggregate coverage",
                    "3.5415e-6", "E23", "U_aggregate", "full-envelope", "full-envelope witnesses",
-                   "combos 33, 49 and 83", "309 configurations", "common fraction", "empirical witness midpoint"]:
+                   "combos 33, 49 and 83", "309 configurations", "common fraction", "empirical witness midpoint",
+                   "Williams", "5.9e-6", "84.24%", "80.69%", "66.67%", "3,188", "2,912",
+                   "42 rows", "mu*(2+f_copy)/3", "3.0840247365", "E24", "E25", "P15"]:
         assert phrase in report, phrase
     for phrase in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "0.01643",
                    "conditional-slice", "Schweiger", "Icelandic", "nominal",
                    "unresolved_optimistic_uncertainty_conservative_exclusion", "aggregate coverage", "3.5415e-6",
-                   "full-envelope", "combos33/49/83", "309 common-fraction"]:
+                   "full-envelope", "combos33/49/83", "309 common-fraction", "Williams", "5.9e-6",
+                   "84.24%/80.69%", "66.67%", "3,188", "2,912", "42/309", "E24", "E25", "P15"]:
         assert phrase in readme, phrase
 
     reg = pd.read_csv(os.path.join(S5, "stage5_evidence_register.tsv"), sep="\t")
@@ -150,6 +153,8 @@ def main():
                     "nominal_witness_conservative_uncertainty": js["nominal_witness_conservative_uncertainty"],
                     "optimistic_uncertainty_analysis": js["optimistic_uncertainty_analysis"],
                     "coverage_calibration_mapping": js["coverage_calibration_mapping"],
+                    "williams_conversion_coverage_sensitivity": js["williams_conversion_coverage_sensitivity"],
+                    "mu_aggregate_mapping": js["mu_aggregate_mapping"],
                     "uncertainty_classification_statement": js["uncertainty_classification_statement"],
                     "plateau_criterion": js["plateau_criterion"],
                     "coupling_transfer_assumption": js["coupling_transfer_assumption"],

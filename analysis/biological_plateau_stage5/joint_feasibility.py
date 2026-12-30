@@ -21,6 +21,9 @@ BENCH_STAGE3_EMP = 0.9840995559337952
 TARGET = 0.01643
 COVERAGE_AGG_LO = 7.0e-6
 COVERAGE_AGG_HI = 8.75e-6
+WILLIAMS_RATE = 5.9e-6
+E05_MU_LOW = 3.2532279809856056e-9
+E05_MU_HIGH = 1.17e-8
 
 
 def safe(obj):
@@ -426,6 +429,27 @@ def main():
                         else:
                             status = "excluded_no_empirical_composition_witness"
                             exclusion_basis = "conservative model feasible and empirical upper >= required upper, but no common f_copy satisfies empirical containment and nominal/optimistic joint constraints also fail"
+                        # Williams 2015 conversion-rate comparable-denominator sensitivity and mu aggregate mapping
+                        williams_f_required = (WILLIAMS_RATE / U) if U > 0 else None
+                        williams_accommodated = bool(
+                            cont_ok and cont_lo is not None and cont_hi is not None and
+                            williams_f_required is not None and 0.0 <= williams_f_required <= 1.0 and
+                            float(cont_lo) - mr.TOL <= williams_f_required <= float(cont_hi) + mr.TOL)
+                        williams_in_screen = bool(williams_accommodated and common_exists)
+                        williams_outside_screen = bool(williams_accommodated and not common_exists)
+                        if common_exists and abs(pb) <= 1e-15:
+                            mu_agg_lo = float(mu * (2.0 + common_lo_o) / 3.0)
+                            mu_agg_hi = float(mu * (2.0 + common_hi_o) / 3.0)
+                            mu_agg_mid = float(mu * (2.0 + common_f) / 3.0)
+                            mu_agg_below = bool(mu_agg_hi < E05_MU_LOW - mr.TOL)
+                            mu_agg_compat = bool(mu_agg_hi >= E05_MU_LOW - mr.TOL and mu_agg_lo <= E05_MU_HIGH + mr.TOL)
+                            mu_agg_status = ("aggregate_mu_below_E05_lower_at_pbg0_coverage_fraction" if mu_agg_below else
+                                             ("aggregate_mu_within_E05_range_at_pbg0_coverage_fraction" if mu_agg_compat else
+                                              "aggregate_mu_outside_E05_range_at_pbg0_coverage_fraction"))
+                        else:
+                            mu_agg_lo = mu_agg_hi = mu_agg_mid = None
+                            mu_agg_below = mu_agg_compat = None
+                            mu_agg_status = "not_applicable_no_pbg0_coverage_common_fraction"
                         rows.append(dict(
                             combo_idx=int(idx), scenario=scenario, kind=kind, g=g, factor=factor, lambda_rate=lam,
                             delta=delta, mu=mu, U=U, stage2_primary_status=primary_status,
@@ -467,6 +491,18 @@ def main():
                             optimistic_p_agg_min=opt_pmin, optimistic_p_agg_max=opt_pmax,
                             optimistic_T_copy_witness_min=opt_Tcmin, optimistic_T_copy_witness_max=opt_Tcmax,
                             optimistic_beta_copy_witness_min=opt_bmin, optimistic_beta_copy_witness_max=opt_bmax,
+                            williams_coverage_rate_per_bp_per_meiosis=WILLIAMS_RATE,
+                            williams_required_f_if_aggregate_coverage=williams_f_required,
+                            williams_f_within_empirical_witness_interval=bool(williams_accommodated),
+                            williams_rate_accommodated=williams_accommodated,
+                            williams_rate_in_reported_coverage_screen=williams_in_screen,
+                            williams_rate_outside_reported_coverage_screen=williams_outside_screen,
+                            mu_aggregate_at_pbg0_common_f_lower=mu_agg_lo,
+                            mu_aggregate_at_pbg0_common_f_upper=mu_agg_hi,
+                            mu_aggregate_at_pbg0_common_f_witness=mu_agg_mid,
+                            mu_aggregate_below_E05_lower=mu_agg_below,
+                            mu_aggregate_E05_compatible=mu_agg_compat,
+                            mu_aggregate_mapping_status=mu_agg_status,
                             coverage_U_component_grid=float(U),
                             coverage_f_min_required_if_U_component=cov_f_lo,
                             coverage_f_max_allowed_if_U_component=cov_f_hi,
@@ -666,7 +702,7 @@ def main():
             for (supp, pb, env), g in df.groupby(["background_suppression_label", "p_bg_label", "envelope"], sort=True)},
         "parameter_region_summary": reg_json,
         "background_parameter_statement": "p_bg is a mutation-only background composition model parameter, not measured nonfocal GC. p_bg=0 is the audited Stage 3 optimum; p_bg=0.5 is a theoretical symmetric baseline; measured whole-genome/representative/all-recovered GC envelope values used as p_bg are sensitivity mappings only, not independent p_bg estimates.",
-        "calibration_statement": "delta, U and mu grid values lie in the Stage 1 external calibration ranges; g and lambda are hypothetical exploratory scenarios with no direct persistent measurement; f_copy, focal fraction and focal GC are unmeasured; background suppression scale s<1 is uncalibrated.",
+        "calibration_statement": "delta, U and mu grid values lie in the Stage 1 external calibration ranges, but mapping conditions matter: E04/E23/E24 coverage is aggregate vs component, and E05 mu aggregate-scope mapping mu*(2+f_copy)/3 at p_bg=0 flags 42/309 coverage witnesses below E05 lower; independent mutation-spectrum E25 is 80.69-84.24% GC-changing vs symmetric 66.67%; g and lambda are hypothetical exploratory scenarios; f_copy, focal fraction and focal GC are unmeasured; background suppression s<1 is uncalibrated.",
         "claim_scope": "Model-relative classification conditional on Stage 2/3 conservative finite-population and conditional-slice coupling envelopes, chosen p_bg role, empirical GC envelope and background suppression scale. Suppressed backgrounds are uncalibrated alternatives; no biological validation or historical classification change is claimed.",
         "plateau_criterion": {
             "T_ceiling_benchmark": 0.01643,
@@ -805,6 +841,60 @@ def main():
             if len(cw) else None),
         component_calibration_status="unidentified_without_independent_f_copy",
         assessment="Human marker-level endpoints measure aggregate coverage. Coverage is evaluated at the same common copy fraction as conservative model and empirical GC constraints, not at the minimum-GC model witness fw. Using stored empirical witness midpoints, 18 of 10,344 empirical witness rows fall in the 7.0e-6-8.75e-6 aggregate range (the earlier 8 used fw incorrectly); 309 configurations admit a common fraction satisfying coverage and conservative GC/model constraints (156 within the calibrated delta-point subset), all 309 all-recovered and none representative. Combo49 fixed f=.45 remains a headline illustration: implied aggregate 3.5415e-6 is below the evidence range, while aggregate range implies component 15.56e-6-19.44e-6 at f=.45. Component U remains unidentified without measured f_copy.")
+    # Williams 2015 conversion-rate conditional sensitivity and mutation-scope aggregate mu diagnosis
+    wrows = df[df.williams_rate_accommodated.fillna(False).astype(bool)].copy()
+    wscreen = df[df.williams_rate_in_reported_coverage_screen.fillna(False).astype(bool)]
+    wout = df[df.williams_rate_outside_reported_coverage_screen.fillna(False).astype(bool)]
+    combined["williams_conversion_coverage_sensitivity"] = dict(
+        source="Williams et al. 2015 eLife 4:e04637; main.md lines 163, 195, 393-415 (references.bib williams2015); evidence register E24",
+        estimate_per_bp_per_meiosis=WILLIAMS_RATE,
+        comparable_denominator_sensitivity_assumption="treat one transmitting meiosis per generation and Williams 5.9e-6 rate as aggregate coverage per bp per generation comparable to E04 endpoints; not a component-U measurement",
+        mapping_equation="U_aggregate=5.9e-6=f_copy*U_component -> f_required=5.9e-6/U_component",
+        denominator_reconciliation=("Williams et al. 2015: 34 three-generation pedigrees/98 meioses, SNP array, observable heterozygous conversions corrected for tract length and heterozygosity; "
+                                    "Halldorsson 2016 E04 7.0e-6: 3,176 converted SNP markers/Mb/generation (marker observations, not tracts); "
+                                    "Narasimhan 2017 E04 8.75e-6: autozygous exome segments in 3,222 individuals; per-meiosis vs per-generation and event ascertainment denominators differ; "
+                                    "silent IBD conversions cannot be counted, so true rate may be higher (main.md lines 399-415)."),
+        accommodated_rows_n=int(len(wrows)),
+        outside_reported_coverage_screen_n=int(len(wout)),
+        in_reported_coverage_screen_overlap_n=int(len(wscreen)),
+        calibrated_delta_point_rows_n=int(wrows.parameter_region_calibrated_point.astype(bool).sum()),
+        by_envelope={str(k): int(v) for k, v in wrows.envelope.value_counts().to_dict().items()},
+        by_suppression_scale={str(k): int(v) for k, v in wrows.background_suppression_scale.value_counts().to_dict().items()},
+        by_U_component_grid={str(k): int(v) for k, v in wrows.U.value_counts().to_dict().items()},
+        all_all_recovered=bool(len(wrows) > 0 and (wrows.envelope == "all_recovered").all()),
+        none_representative=bool(len(wrows) >= 0 and (wrows.envelope != "representative").all()),
+        example_combo=(dict(combo_idx=int(wrows.sort_values(["combo_idx", "scenario"]).iloc[0].combo_idx),
+                            scenario=str(wrows.sort_values(["combo_idx", "scenario"]).iloc[0].scenario),
+                            U_component_grid=float(wrows.sort_values(["combo_idx", "scenario"]).iloc[0].U),
+                            williams_required_f=float(wrows.sort_values(["combo_idx", "scenario"]).iloc[0].williams_required_f_if_aggregate_coverage),
+                            empirical_witness_f_lo=float(wrows.sort_values(["combo_idx", "scenario"]).iloc[0].empirical_witness_f_lo),
+                            empirical_witness_f_hi=float(wrows.sort_values(["combo_idx", "scenario"]).iloc[0].empirical_witness_f_hi),
+                            envelope=str(wrows.sort_values(["combo_idx", "scenario"]).iloc[0].envelope),
+                            p_bg_label=str(wrows.sort_values(["combo_idx", "scenario"]).iloc[0].p_bg_label),
+                            background_suppression_scale=float(wrows.sort_values(["combo_idx", "scenario"]).iloc[0].background_suppression_scale))
+                            if len(wrows) else None),
+        component_mapping_diagnosis="Treating 5.9e-6 as component U_component cannot reach E04 aggregate coverage lower endpoint 7.0e-6 for f<=1; the comparable-denominator assumption treats it as an alternative aggregate point only and does not average it into E04 endpoints.",
+        assessment=("Williams 5.9e-6 per bp per meiosis is included as independent empirical provenance but only conditionally evaluated under a comparable-denominator aggregate-coverage sensitivity assumption. "
+                    "Among 10,344 conservative empirical witnesses, 3,188 configurations accommodate f=5.9e-6/U_component; 2,912 are outside the 309-row E04 reported-coverage screen (276 overlap; 1,523 calibrated delta-point). "
+                    "Because event ascertainment, per-meiosis vs per-generation denominator and silent IBD conversions differ, this is not independent validation and does not replace E04 or E23."))
+    mrows = df[df.coverage_common_f_exists.fillna(False).astype(bool)].copy()
+    mbelow = mrows[mrows.mu_aggregate_below_E05_lower.fillna(False).astype(bool)]
+    c32 = mrows[mrows.combo_idx == 32]
+    r32 = c32.sort_values("mu_aggregate_at_pbg0_common_f_upper").iloc[-1]
+    combined["mu_aggregate_mapping"] = dict(
+        mapping_scope="p_bg=0 asymmetric background equations (stage2/model.py mutation_only_background); aggregate mutation rate mu_aggregate=mu*(2+f_copy)/3",
+        coverage_witness_rows_n=int(len(mrows)),
+        aggregate_mu_E05_compatible_rows_n=int(len(mrows) - len(mbelow)),
+        aggregate_mu_below_E05_lower_rows_n=int(len(mbelow)),
+        calibrated_delta_point_below_E05_lower_rows_n=int(mbelow.parameter_region_calibrated_point.astype(bool).sum()),
+        calibrated_delta_point_compatible_rows_n=int((mrows.parameter_region_calibrated_point.astype(bool) & ~mrows.mu_aggregate_below_E05_lower.fillna(False).astype(bool)).sum()),
+        example_combo32=dict(combo_idx=32, scenario=str(r32.scenario), delta=float(r32.delta), mu=float(r32.mu),
+                             U=float(r32.U), common_f_upper=float(r32.coverage_common_f_upper),
+                             mu_aggregate_max=float(r32.mu_aggregate_at_pbg0_common_f_upper),
+                             E05_mu_lower=float(E05_MU_LOW), below_E05_lower=bool(r32.mu_aggregate_below_E05_lower)),
+        diagnosis=("Component mu grid values all lie inside E05 clade-neutral range, but at the aggregate measurement scope the p_bg=0 mapping mu*(2+f_copy)/3 over the coverage-compatible interval stays below the E05 lower endpoint for 42 of 309 coverage witnesses (18 calibrated-delta rows), including all six combo32 rows (max 3.0840247365e-9 < 3.2532279810e-9). "
+                   "E05 is a clade-wide neutral calibration, not a component-specific measurement; without resolving p_bg/effective-size/measurement scope, the aggregate calibration cannot directly constrain component mu in these rows. They are flagged unresolved for aggregate-mu compatibility, not claimed jointly compatible with E05 aggregate calibration and not excluded from prior model/GC results."),
+        conditional_test_note="This conditional mapping test is reported separately; it does not alter prior model/GC status counts and no biological validation is claimed.")
     write_json(os.path.join(S5, "stage5_joint_summary.json"), combined)
 
     # Stage 4 aggregate baseline endpoint check (exact endpoint 1,618,744,682)

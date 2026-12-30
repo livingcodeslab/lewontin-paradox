@@ -35,8 +35,8 @@ def main():
     def rr(eid): return reg[reg.evidence_id == eid].iloc[0]
 
     # Evidence register / calibration
-    check(len(reg) == 25 and int(reg.empirical_constraint.sum()) == 7 and int(reg.hypothetical_sensitivity_range.sum()) == 3, "register counts 25/7/3")
-    check(len(man["source_files"]) == 20 and len(cal) == 11, "manifest/calibration counts")
+    check(len(reg) == 27 and int(reg.empirical_constraint.sum()) == 9 and int(reg.hypothetical_sensitivity_range.sum()) == 3, "register counts 27/9/3")
+    check(len(man["source_files"]) == 21 and len(cal) == 11, "manifest/calibration counts")
     check((float(rr("E01_delta_human_marker_point").value_low), float(rr("E01_delta_human_marker_point").value_high)) == (0.176, 0.18), "delta point range")
     check((float(rr("E02_delta_human_CI_sensitivity").value_low), float(rr("E02_delta_human_CI_sensitivity").value_high)) == (0.08, 0.28), "delta CI range")
     check((float(rr("E04_U_human_marker_coverage").value_low), float(rr("E04_U_human_marker_coverage").value_high)) == (7.0e-6, 8.75e-6), "U aggregate endpoints")
@@ -44,6 +44,10 @@ def main():
     e23 = rr("E23_U_copying_component_unidentified")
     check("U_aggregate = f_copy*U_component" in str(e23.parameter_mapping) and "unidentified" in str(e23.notes).lower() and bool(e23.empirical_constraint) is False, "E23 component unidentified")
     check("E23" in str(cal[cal.parameter == "U"].iloc[0].evidence_ids) and "aggregate" in str(cal[cal.parameter == "U"].iloc[0].empirical_range_kind).lower(), "calibration U component status")
+    e24 = rr("E24_williams2015_pedigree_conversion_rate"); e25 = rr("E25_icelandic_de_novo_mutation_spectrum")
+    check(float(e24.value_low) == 5.9e-6 and float(e24.value_high) == 5.9e-6 and e24.provenance_file == "main.md" and bool(e24.empirical_constraint) is True and "3,188" in str(e24.notes) and "2,912" in str(e24.notes) and "denominator" in str(e24.parameter_mapping).lower(), "E24 Williams rate and denominator")
+    check(float(e25.value_low) == 0.8069 and float(e25.value_high) == 0.8424 and e25.provenance_file == "supplement-content.typ" and bool(e25.empirical_constraint) is True and "84.24%" in str(e25.notes) and "80.69%" in str(e25.notes) and "66.67%" in str(e25.notes), "E25 mutation spectrum")
+    check("E24" in str(cal[cal.parameter == "U"].iloc[0].evidence_ids) and "E25" in str(cal[cal.parameter == "mu"].iloc[0].evidence_ids), "calibration E24/E25 ids")
     close(rr("E05_mu_clade_neutral").value_low, 3.2532279809856056e-9, 1e-22); close(rr("E05_mu_clade_neutral").value_high, 1.17e-8, 1e-20)
     close(rr("E05_mu_clade_neutral").median_or_baseline, 4.608702686559481e-9, 1e-22)
     check(rr("E05_mu_clade_neutral").provenance_file == "analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv", "mu source")
@@ -160,6 +164,22 @@ def main():
     cex = cov["common_fraction_example"]
     close(cex["common_f_witness"], 0.8223400041675506, 1e-12); close(cex["coverage_common_f_lower"], 0.8, 1e-12); close(cex["coverage_common_f_upper"], 0.8446800083351012, 1e-12)
     check(cex["combo_idx"] == 2 and cex["scenario"] == "permanent_g0.014" and cex["envelope"] == "all_recovered", "coverage common-f example")
+    wcov = js["williams_conversion_coverage_sensitivity"]
+    check(wcov["estimate_per_bp_per_meiosis"] == 5.9e-6 and (wcov["accommodated_rows_n"], wcov["outside_reported_coverage_screen_n"],
+        wcov["in_reported_coverage_screen_overlap_n"], wcov["calibrated_delta_point_rows_n"]) == (3188, 2912, 276, 1523), "Williams sensitivity counts")
+    check(wcov["by_envelope"] == {"all_recovered": 3188} and wcov["all_all_recovered"] is True and wcov["none_representative"] is True, "Williams envelope scope")
+    w_acc = jdf.williams_rate_accommodated.fillna(False).astype(bool); w_in = jdf.williams_rate_in_reported_coverage_screen.fillna(False).astype(bool); w_out = jdf.williams_rate_outside_reported_coverage_screen.fillna(False).astype(bool)
+    check(int(w_acc.sum()) == 3188 and int(w_in.sum()) == 276 and int(w_out.sum()) == 2912 and int((w_acc & jdf.parameter_region_calibrated_point.astype(bool)).sum()) == 1523, "Williams table counts")
+    check(float((jdf.loc[w_acc, "williams_required_f_if_aggregate_coverage"] - 5.9e-6 / jdf.loc[w_acc, "U"]).abs().max()) < 1e-15, "Williams f mapping identity")
+    check("Williams" in wcov["source"] and "meiosis" in (wcov["denominator_reconciliation"] + " " + wcov["comparable_denominator_sensitivity_assumption"]).lower() and "halldorsson" in wcov["denominator_reconciliation"].lower() and "narasimhan" in wcov["denominator_reconciliation"].lower(), "Williams provenance/denominator")
+    mua = js["mu_aggregate_mapping"]
+    check((mua["coverage_witness_rows_n"], mua["aggregate_mu_below_E05_lower_rows_n"], mua["calibrated_delta_point_below_E05_lower_rows_n"],
+        mua["aggregate_mu_E05_compatible_rows_n"], mua["calibrated_delta_point_compatible_rows_n"]) == (309, 42, 18, 267, 138), "mu aggregate mapping counts")
+    close(mua["example_combo32"]["mu_aggregate_max"], 3.0840247365101638e-9, 1e-20); close(mua["example_combo32"]["E05_mu_lower"], 3.2532279809856056e-9, 1e-22)
+    check(mua["example_combo32"]["below_E05_lower"] is True and "mu*(2+f_copy)/3" in mua["mapping_scope"], "mu aggregate example formula")
+    mbelow = jdf.mu_aggregate_below_E05_lower.fillna(False).astype(bool); mcom = jdf.coverage_common_f_exists.fillna(False).astype(bool)
+    check(int(mbelow.sum()) == 42 and int((mbelow & jdf.parameter_region_calibrated_point.astype(bool)).sum()) == 18 and int((mcom & ~mbelow).sum()) == 267, "mu aggregate table counts")
+    check(int(((jdf.combo_idx == 32) & mbelow).sum()) == 6, "combo32 aggregate mu rows")
     check(js["plateau_criterion"]["T_ceiling_benchmark"] == 0.01643 and "|beta| <= 0.1" in js["plateau_criterion"]["primary_criterion"], "plateau criterion stated")
     check(js["coupling_transfer_assumption"]["T_diversity_allowance"] == 3e-6 and js["coupling_transfer_assumption"]["T_slope_allowance_per_decade"] == 1e-6 and js["coupling_transfer_assumption"]["calibrated"] is False, "coupling assumption stated")
     p0all = regdf[(regdf.parameter_region == "all_90_grid_combinations") & (regdf.background_suppression_label == "ordinary_neutral_unscaled") &
@@ -202,15 +222,22 @@ def main():
     check(float(u_all.example_unconstrained_interval_lo) == 0.0 and float(u_all.example_unconstrained_interval_hi) == 1.0 and bool(u_all.example_strict_exclusion) is False, "f=0.12 unconstrained interval")
 
     # Predictions / independence / independent human observations
-    check(len(pred) == 16, "16 prediction rows")
+    check(len(pred) == 17, "17 prediction rows")
     check({str(k): int(v) for k, v in pred.comparison_status.value_counts().to_dict().items()} == predj["status_counts"], "prediction statuses")
     check(bool(pred.missing_measurement.str.len().gt(5).all()), "missing measurements populated")
-    check((predj["observation_available_rows"], predj["observation_unavailable_rows"], predj["independent_observation_rows"]) == (12, 4, 6), "prediction availability/independence counts")
+    check((predj["observation_available_rows"], predj["observation_unavailable_rows"], predj["independent_observation_rows"]) == (13, 4, 7), "prediction availability/independence counts")
     p01 = pred[pred.prediction_id == "P01_copying_class_frequency_vs_observed_GC"].iloc[0]
     close(p01.predicted_low, 0.993084213209, 1e-12); close(p01.predicted_high, 0.999557579857, 1e-12)
     check("ordinary neutral" in str(p01.caveat).lower() and "suppressed" in str(p01.caveat).lower(), "P01 caveat qualified")
     p04 = pred[pred.prediction_id == "P04_U_conversion_coverage_calibration"].iloc[0]
-    check(p04.comparison_status == "calibration_source_not_independent_validation" and "aggregate" in str(p04.caveat).lower() and "E23" in str(p04.caveat), "P04 aggregate/component caveat")
+    check(p04.comparison_status == "calibration_source_not_independent_validation" and "aggregate" in str(p04.caveat).lower() and "E23" in str(p04.caveat) and
+          "Williams" in str(p04.caveat) and "5.9e-6" in str(p04.caveat) and "3,188" in str(p04.caveat) and "2,912" in str(p04.caveat) and "E24" in str(p04.caveat), "P04 aggregate/component/Williams caveat")
+    p05 = pred[pred.prediction_id == "P05_mu_clade_calibration"].iloc[0]
+    check("E25" in str(p05.caveat) and "80.69-84.24" in str(p05.caveat) and "66.67%" in str(p05.caveat), "P05 mutation-spectrum caveat")
+    p15 = pred[pred.prediction_id == "P15_mutation_spectrum_GC_changing_fraction"].iloc[0]
+    close(p15.predicted_low, 2.0/3.0, 1e-12); close(p15.predicted_high, 2.0/3.0, 1e-12); close(p15.observed_low, 0.8069, 1e-12); close(p15.observed_high, 0.8424, 1e-12)
+    check(p15.comparison_status == "independent_observation_exceeds_symmetric_prediction_context_limited" and bool(p15.observation_independent_of_model_fit) is True and
+          "84.24%" in str(p15.observed_value_text) and "80.69%" in str(p15.observed_value_text), "P15 mutation spectrum")
     p10a = pred[pred.prediction_id == "P10a_ordinary_neutral_p_bg_joint_sweep"].iloc[0]
     p10b = pred[pred.prediction_id == "P10b_suppressed_background_alternatives"].iloc[0]
     check(p10a.comparison_status == "model_relative_exclusion_no_empirical_joint_witness_ordinary_neutral" and bool(p10a.observation_independent_of_model_fit) is False and
@@ -235,9 +262,11 @@ def main():
     check(all(x in dtxt for x in ["0.9853552148", "0.464834", "0.855908", "7,607,199,763", "model-relative", "p_bg",
         "no empirical joint witness", "ordinary", "suppressed", "10344", "unresolved", "frozen GC", "Schweiger", "Icelandic",
         "unresolved_nominal_witness_conservative_uncertainty", "0.100176", "0.01643", "coupling",
-        "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "25 rows", "six prediction rows",
-        "full-envelope", "combos 33, 49 and 83", "309", "18 of 10,344", "16"]), "discovery key terms")
-    check(val["all_validations_passed"] and val["n_checks"] == 150, "validation count 150")
+        "unresolved_optimistic_uncertainty_conservative_exclusion", "3.5415", "U_aggregate", "six prediction rows",
+        "full-envelope", "combos 33, 49 and 83", "309", "18 of 10,344", "16",
+        "27 rows", "21 SHA-256", "Williams", "5.9e-6", "3,188", "2,912", "276 overlap", "84.24", "80.69", "66.67",
+        "42 rows", "3.0840247365", "17 rows", "P15"]), "discovery key terms")
+    check(val["all_validations_passed"] and val["n_checks"] == len(pd.read_csv(os.path.join(S5, "stage5_validation.tsv"), sep="\t")), "validation count matches validation table")
     out = dict(all_checks_passed=True, n_checks=n, validation_checks=val["n_checks"],
                headline_values={
                    "baseline_min_required_gc": BENCH,
@@ -255,6 +284,10 @@ def main():
                    "coverage_empirical_witness_midpoint_in_range": 18,
                    "coverage_common_fraction_coverage_and_constraints": 309,
                    "coverage_common_fraction_calibrated_delta_point": 156,
+                   "williams_accommodated_rows": 3188,
+                   "williams_outside_reported_coverage_screen": 2912,
+                   "mu_aggregate_below_E05_lower_rows": 42,
+                   "mu_aggregate_calibrated_below_E05_lower_rows": 18,
                    "prediction_rows": 16,
                    "independent_observation_rows": 6})
     with open(os.path.join(S5, "stage5_checks.json"), "w") as f:

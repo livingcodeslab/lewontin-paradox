@@ -1,5 +1,5 @@
 {
-  "evidence_count": 25,
+  "evidence_count": 27,
   "columns": [
     "evidence_id",
     "category",
@@ -32,6 +32,7 @@
     "empirical_external",
     "empirical_external_conditional_observation",
     "empirical_external_context",
+    "empirical_external_denominator_sensitivity",
     "empirical_external_independent_observation",
     "empirical_external_limited",
     "empirical_external_secondary",
@@ -164,6 +165,30 @@
       "notes": "Diagnosed as unidentified rather than silently treating E04 as a direct constraint on copying-component U."
     },
     {
+      "evidence_id": "E24_williams2015_pedigree_conversion_rate",
+      "category": "copying_conversion_coverage",
+      "quantity": "U_aggregate_pedigree_meiosis",
+      "model_role": "human pedigree NCO conversion-rate estimate per bp per meiosis; comparable-denominator aggregate-coverage sensitivity observation",
+      "value_low": 5.9e-06,
+      "value_high": 5.9e-06,
+      "median_or_baseline": 5.9e-06,
+      "unit": "per base per meiosis (reported); conditional comparable-denominator sensitivity treats as aggregate per generation",
+      "measurement_scope": "Williams et al. 2015 pedigree-based noncrossover conversion rate: 5.9e-6 per bp per meiosis from 34 three-generation pedigrees/98 meioses on SNP arrays; observable heterozygous conversions corrected for tract length and heterozygosity; silent IBD-to-IBD conversions are not counted. Denominator reconciliation: E04 Halldorsson 7.0e-6 uses converted SNP markers/Mb/generation (3,176 markers; marker observations not tracts), Narasimhan 8.75e-6 uses autozygous exome segments (3,222 individuals); per-meiosis vs per-generation and event ascertainment are not identical.",
+      "evidence_class": "empirical_external_denominator_sensitivity",
+      "range_kind": "empirical_pedigree_point_rate_conditional_denominator",
+      "empirical_constraint": true,
+      "hypothetical_sensitivity_range": false,
+      "independent_of_fitted_observations": true,
+      "parameter_mapping": "Reported per bp per meiosis. Under the explicit comparable-denominator sensitivity assumption (one transmitting meiosis per generation, treated as aggregate coverage per bp per generation), U_aggregate = f_copy * U_component gives required f_copy = U_aggregate / U_component = 5.9e-6 / U_component. This is not a component-U measurement and is not averaged into E04 endpoints; treating 5.9e-6 as component U cannot reach E04 aggregate 7.0e-6 for f<=1.",
+      "uncertainty": "Point estimate; no confidence interval recorded in repository; per-meiosis vs per-generation denominator and SNP-array/heterozygosity/tract-length corrections differ from E04 studies; true rate could be higher if silent IBD conversions are substantial (main.md lines 399-415).",
+      "provenance_file": "main.md",
+      "provenance_sha256": "e0537675f0187554f1db0cb1edbb5056a18529f5d0509a0d7433ed18f2e8f5ed",
+      "provenance_locator": "main.md lines 163, 195, 393-415, 410 (Williams et al. 2015 conversion-rate estimates and denominator discussion)",
+      "published_source": "Williams et al. 2015 eLife 4:e04637 (references.bib williams2015); main.md lines 163,195,393-415",
+      "missing_evidence": "Published confidence interval/aspects and explicit per-generation denominator reconciliation; tract-resolved event counts; correction for silent IBD conversions.",
+      "notes": "Conditional comparable-denominator sensitivity evaluation: among 10,344 conservative empirical witnesses, 3,188 rows accommodate 5.9e-6 as aggregate coverage at f=5.9e-6/U_component (2,912 outside the 309-row E04 reported-coverage screen; 276 overlap; 1,523 calibrated delta-point rows). Conditional model-relative assessment only, not independent validation."
+    },
+    {
       "evidence_id": "E05_mu_clade_neutral",
       "category": "mutation_rate",
       "quantity": "mu",
@@ -210,6 +235,30 @@
       "published_source": "Supplement context section (GC-to-AT mutation rate); primary citation not resolved in Stage 5 source file",
       "missing_evidence": "Not a symmetric-mutation estimate; no direct mapping to Stage 2 symmetric mu without mutation-spectrum assumptions.",
       "notes": ""
+    },
+    {
+      "evidence_id": "E25_icelandic_de_novo_mutation_spectrum",
+      "category": "mutation_spectrum",
+      "quantity": "GC_class_changing_fraction",
+      "model_role": "independent human de novo mutation-spectrum observation confronting the symmetric-mutation prediction of 2/3 GC-class-changing substitutions",
+      "value_low": 0.8069,
+      "value_high": 0.8424,
+      "median_or_baseline": 0.8424,
+      "unit": "fraction of single-base de novo substitutions changing GC class",
+      "measurement_scope": "Icelandic de novo mutation release: 520,763 of 618,192 single-base substitutions (84.24%) changed GC class; excluding CpG-to-TpG category, 407,157 of 504,586 (80.69%).",
+      "evidence_class": "empirical_external_independent_observation",
+      "range_kind": "independent_mutation_spectrum_fractions",
+      "empirical_constraint": true,
+      "hypothetical_sensitivity_range": false,
+      "independent_of_fitted_observations": true,
+      "parameter_mapping": "Under the Stage 2 symmetric mutation model (equal rate to each of the three other bases), the expected GC-class-changing fraction is 2/3 = 66.67%. Observed human de novo fractions 80.69-84.24% exceed 66.67%, demonstrating asymmetric/context mutation spectrum; this is not a direct Stage 2 mu estimate and standing diversity also depends on population history and site comparison.",
+      "uncertainty": "Counts have no CI computed in source; CpG-to-TpG context and mutation-spectrum composition; de novo human substitutions vs clade neutral calibration/standing diversity.",
+      "provenance_file": "supplement-content.typ",
+      "provenance_sha256": "aa6fc1c1e7d63d50f63b3da0484a98b858271d76cb3e7022ec1d4995fa82efc7",
+      "provenance_locator": "supplement-content.typ lines 1369-1374",
+      "published_source": "Supplement context section (Icelandic de novo mutation release); primary citation not resolved in Stage 5 source file",
+      "missing_evidence": "Per-class/context mutation rates mapped to the Stage 2 symmetric model, clade-comparable mutation spectra, and confidence intervals.",
+      "notes": "Confronts symmetric prediction 66.67%: 84.24% overall and 80.69% excluding CpG-to-TpG both exceed it; context/spectrum asymmetry (E06) means Stage 2 symmetric mu is a clade-calibrated proxy, not a literal human mutation spectrum."
     },
     {
       "evidence_id": "E07_g_within_class_bias",
@@ -645,11 +694,12 @@
     }
   ],
   "summary": {
-    "empirical_constraint_rows": 7,
+    "empirical_constraint_rows": 9,
     "hypothetical_sensitivity_rows": 3,
     "model_derived_rows": 2,
     "missing_evidence_rows": 4,
     "parameter_measurements_present": [
+      "GC_class_changing_fraction",
       "Nc_endpoint",
       "P_all_recovered",
       "P_nonfocal_whole_genome",
@@ -657,6 +707,7 @@
       "P_representative_matched_core",
       "S_linked_passenger_cotransmission",
       "U_aggregate_marker_coverage",
+      "U_aggregate_pedigree_meiosis",
       "U_component_copying_coverage",
       "delta",
       "delta_sperm_converted_SNP",

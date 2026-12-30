@@ -34,6 +34,8 @@ def main():
     oe_full = oa["full_envelope_example_combo33"]
     cov = js["coverage_calibration_mapping"]
     cex = cov["common_fraction_example"]
+    wcov = js["williams_conversion_coverage_sensitivity"]
+    mua = js["mu_aggregate_mapping"]
     es = js["endpoint_scope"]
     pc = js["plateau_criterion"]
     ca = js["coupling_transfer_assumption"]
@@ -205,11 +207,38 @@ Provenance and scope notes:
   minimum-GC `fw` diagnostic is {cov['model_feasible_at_min_gc_fw_in_range_n']}
   of {cov['model_feasible_rows']}. E04 is not treated as a direct component
   constraint.
+- **Williams et al. 2015 conversion-rate provenance and denominator reconciliation (E24):**
+  `main.md` records the Williams et al. (2015) pedigree conversion rate
+  **5.9e-6 per bp per meiosis** (34 three-generation pedigrees/98 meioses,
+  SNP array, observable heterozygous conversions corrected for tract length
+  and heterozygosity; silent IBD conversions are not counted). Halldorsson
+  7.0e-6 is converted SNP markers/Mb/generation (marker observations, not
+  tracts) and Narasimhan 8.75e-6 is autozygous exome segments; per-meiosis vs
+  per-generation and event ascertainment denominators differ. Under the
+  **comparable-denominator sensitivity assumption** treating 5.9e-6 as an
+  aggregate coverage point, `f_required=5.9e-6/U_component`:
+  **{wcov['accommodated_rows_n']:,} configurations** accommodate that rate,
+  including **{wcov['outside_reported_coverage_screen_n']:,} outside** the
+  {cov['common_fraction_coverage_and_constraints_n']}-row E04 reported
+  coverage screen ({wcov['in_reported_coverage_screen_overlap_n']:,} overlap;
+  {wcov['calibrated_delta_point_rows_n']:,} calibrated delta-point; all
+  all-recovered/none representative). This is conditional, not independent
+  validation, is not averaged into E04 endpoints, and treating 5.9e-6 as a
+  component U cannot reach the E04 aggregate lower endpoint 7.0e-6 for f<=1.
+- **Mutation-spectrum confrontation (E25/P15):** `supplement-content.typ`
+  lines 1369–1374 reports Icelandic de novo single-base substitutions:
+  520,763/618,192 = **84.24%** GC-class-changing, and excluding CpG-to-TpG
+  407,157/504,586 = **80.69%**. The Stage 2 symmetric mutation model predicts
+  2/3 = **66.67%** GC-class-changing; the observed fractions exceed this
+  prediction, evidencing asymmetric/context mutation spectrum and conditioning
+  literal symmetric-mu interpretation (de novo human vs standing diversity and
+  clade calibration scope differ; P15).
 - Clade neutral calibration gives `mu` 3.2532279809856056e-9–1.17e-8 and
   bird/fish baseline 4.608702686559481e-9, traced to
   `analysis/plateau_effective_sampling/stage1_neutral_calibration.tsv` with
   DOI 10.1371/journal.pbio.3003799 and DOI 10.1038/s41586-023-05752-y.
-  Human GC-changing mutation context 0.72e-8–0.87e-8 is kept separate.
+  Human GC-changing mutation context 0.72e-8–0.87e-8 and the independent human
+  mutation spectrum 80.69–84.24% (E25/P15) are kept separate from symmetric mu.
 - `g` (0–0.5 exploratory; scenarios .014/.05/.178) and `lambda` are
   hypothetical with no direct persistent germline/population estimate.
   Qualitative mismatch-repair/thermodynamic evidence (E20) is physical
@@ -400,6 +429,46 @@ is {cov['model_feasible_at_min_gc_fw_in_range_n']} of
 coverage assessment and remains a mapping test/unidentified calibration, not
 a direct constraint on component U.
 
+### Williams 5.9e-6 per-meiosis coverage sensitivity (E24)
+
+Williams et al. (2015) reported 5.9e-6 per bp per meiosis from pedigree
+observable heterozygous conversions; this is recorded in `main.md` lines
+163, 195, 393–415 and evidence E24. Because per-meiosis vs per-generation,
+SNP-array/heterozygosity corrections, marker vs tract observations and
+autozygous-segment denominators differ from E04, the estimate is evaluated
+only under an explicit comparable-denominator sensitivity assumption treating
+it as aggregate coverage per generation. Then `f_required=5.9e-6/U_component`:
+**{wcov['accommodated_rows_n']:,} configurations** accommodate the rate,
+**{wcov['outside_reported_coverage_screen_n']:,} outside** the
+{cov['common_fraction_coverage_and_constraints_n']}-row E04 reported coverage
+screen ({wcov['in_reported_coverage_screen_overlap_n']:,} overlap;
+{wcov['calibrated_delta_point_rows_n']:,} calibrated delta-point; all
+all-recovered, none representative; by suppression scale:
+{wcov['by_suppression_scale']}; by component U grid:
+{wcov['by_U_component_grid']}). This conditional sensitivity is not
+independent validation and does not replace E04 or the E23 unidentified
+component diagnosis.
+
+### Aggregate mutation-scope mapping of mu (E05)
+
+Under the Stage 2 asymmetric background equations at `p_bg=0`
+(`stage2/model.py` mutation-only background), aggregate mutation rate is
+`mu_aggregate = mu*(2+f_copy)/3`, not component `mu` directly. Component grid
+values lie in E05's clade range, but over the {mua['coverage_witness_rows_n']}
+coverage-compatible common-f witnesses the aggregate mapping stays below the
+E05 lower endpoint 3.253227981e-9 for **{mua['aggregate_mu_below_E05_lower_rows_n']} rows** ({mua['calibrated_delta_point_below_E05_lower_rows_n']} calibrated
+delta-point; {mua['aggregate_mu_E05_compatible_rows_n']} compatible). Example
+combo 32 (`{mua['example_combo32']['scenario']}`): `mu={mua['example_combo32']['mu']:.10g}`,
+coverage-compatible upper f={mua['example_combo32']['common_f_upper']:.9f}
+gives aggregate maximum **{mua['example_combo32']['mu_aggregate_max']:.10e}**,
+below E05 lower **{mua['example_combo32']['E05_mu_lower']:.10e}**. Diagnosis:
+E05 is a clade-wide aggregate/neutral calibration, not a component-mu fit;
+without resolving `p_bg`/measurement scope/effective-size mapping, aggregate
+E05 cannot directly constrain component mu in these rows. The
+{mua['aggregate_mu_below_E05_lower_rows_n']} rows are flagged unresolved for
+aggregate-mu compatibility, not claimed jointly compatible with aggregate E05
+and not excluded from prior model/GC results; status counts are unchanged.
+
 ## 3. Focal partial identification, strict boundary equality and conditional mapping
 
 The reproduced benchmark {fs['benchmark']:.12f} is explicitly
@@ -449,7 +518,7 @@ counts `{json.dumps(predj['status_counts'], sort_keys=True)}`. Of these,
 {predj['observation_available_rows']} rows have observations available
 ({predj['observation_unavailable_rows']} unavailable), and **{predj['independent_observation_rows']}**
 rows have an independent observation available (P01, P03, P09a, P09b, P13
-Schweiger, P14 Icelandic conditional); calibration-source rows (3) are not
+Schweiger, P14 Icelandic conditional, P15 mutation spectrum); calibration-source rows (3) are not
 independent, P10a/P10b reuse GC envelopes as both sensitivity mapping
 construction and evaluation, and P11 screened diversity context has its
 maximum supplying the benchmark ceiling (not independent of benchmark
@@ -461,8 +530,13 @@ sensitivity .08-.28). P14 evaluates Icelandic conditional co-transmission
 co-copying, cohort overlap and small event count). The bare genome-wide
 copying equilibrium p* = 0.993084–0.999558 is incompatible with observed
 whole-genome GC 0.38631–0.457133; 192/192 screened and 33/33 target-census
-species below cap are context, not validation. Strict boundary equality is
-analytic, not a biological observation.
+species below cap are context, not validation. P15 confronts the symmetric
+mutation prediction 2/3=66.67% with independent Icelandic de novo mutation
+spectrum fractions 84.24% overall and 80.69% excluding CpG-to-TpG; both exceed
+the symmetric prediction, evidencing context/asymmetry and conditioning
+literal symmetric-mu interpretation without directly fitting Stage 2 mu or
+validating copying. Strict boundary equality is analytic, not a biological
+observation.
 
 | prediction ID | comparison status | independent observation? | missing measurement |
 |---|---|---|---|
@@ -531,10 +605,10 @@ pass; all JSON parses strictly. Required discovery note:
 
 | Area | Files | Key results |
 |---|---|---|
-| Evidence register | `stage5_evidence_register.tsv/.json`, `stage5_source_manifest.json`, `stage5_calibration_summary.tsv/.json` | {len(reg)} rows over {len(man['source_files'])} SHA-256-verified sources; 7 empirical-constraint and 3 hypothetical rows; E17/P11/P10 not independent; E21 Schweiger 60.7%/delta .107 and E22 Icelandic 286/459 conditional co-transmission with limits; E04 aggregate coverage vs E23 component U unidentified (combo49 implied aggregate 3.5415e-6 below range); focal/p_bg/background suppression missing |
-| Joint feasibility | `stage5_joint_feasibility.tsv`, `stage5_joint_summary.json`, `stage5_parameter_region_summary.tsv`, `stage5_nominal_witnesses.tsv`, `stage5_optimistic_witnesses.tsv` | {js['n_configuration_rows']} rows (608 cases × 11 p_bg × 2 envelopes × 4 suppression scales); ordinary baseline min required GC {base['recomputed_min_required_gc']:.16f} reproduces Stage 4; ordinary s=1: 7,546 model-feasible, 0 empirical witnesses, 3,696 excluded model, 2,134 unresolved; suppressed s<1: 10,344 empirical witnesses (uncalibrated; combo49 s=.01 f=.45 maxT {ce['max_T_upper']:.6f}, max|β| {ce['max_abs_beta']:.6f}); 18 nominal-witness rows (combo31 conservative |β| upper {ne['conservative_beta_upper_bound']:.6f}); 16 unresolved optimistic-uncertainty rows (11 full-envelope witnesses including combos33/49/83; 5 prior permissive-boundary non-certifications; auditor combo33 +2e-5 maxT {oe['max_T']:.9f}, max|β| {oe['max_abs_beta']:.9f}); coverage mapping combo49 implied aggregate 3.5415e-6, 18/10344 empirical witness midpoints and 309 common-fraction configs (156 calibrated, all all-recovered, none representative) |
+| Evidence register | `stage5_evidence_register.tsv/.json`, `stage5_source_manifest.json`, `stage5_calibration_summary.tsv/.json` | {len(reg)} rows over {len(man['source_files'])} SHA-256-verified sources; {int(reg.empirical_constraint.sum())} empirical-constraint and 3 hypothetical rows; E17/P11/P10 not independent; E21 Schweiger 60.7%/delta .107 and E22 Icelandic 286/459 conditional co-transmission with limits; E04 aggregate coverage vs E23 component U unidentified; E24 Williams 5.9e-6 per-meiosis conditional sensitivity ({wcov['accommodated_rows_n']:,} rows, {wcov['outside_reported_coverage_screen_n']:,} outside E04 screen); E25 mutation spectrum 84.24%/80.69% vs symmetric 66.67%; focal/p_bg/background suppression missing |
+| Joint feasibility | `stage5_joint_feasibility.tsv`, `stage5_joint_summary.json`, `stage5_parameter_region_summary.tsv`, `stage5_nominal_witnesses.tsv`, `stage5_optimistic_witnesses.tsv` | {js['n_configuration_rows']} rows (608 cases × 11 p_bg × 2 envelopes × 4 suppression scales); ordinary baseline min required GC {base['recomputed_min_required_gc']:.16f} reproduces Stage 4; ordinary s=1: 7,546 model-feasible, 0 empirical witnesses, 3,696 excluded model, 2,134 unresolved; suppressed s<1: 10,344 empirical witnesses (uncalibrated; combo49 s=.01 f=.45 maxT {ce['max_T_upper']:.6f}, max|β| {ce['max_abs_beta']:.6f}); 18 nominal-witness rows (combo31 conservative |β| upper {ne['conservative_beta_upper_bound']:.6f}); 16 unresolved optimistic-uncertainty rows (11 full-envelope witnesses including combos33/49/83; 5 prior permissive-boundary non-certifications; auditor combo33 +2e-5 maxT {oe['max_T']:.9f}, max|β| {oe['max_abs_beta']:.9f}); coverage mapping combo49 implied aggregate 3.5415e-6, 18/10344 empirical witness midpoints and 309 common-fraction configs (156 calibrated, all all-recovered, none representative); Williams 5.9e-6 conditional sensitivity {wcov['accommodated_rows_n']:,} rows/{wcov['outside_reported_coverage_screen_n']:,} outside E04 screen; aggregate-mu p_bg=0 mapping flags {mua['aggregate_mu_below_E05_lower_rows_n']}/309 rows below E05 lower ({mua['calibrated_delta_point_below_E05_lower_rows_n']} calibrated; combo32 max {mua['example_combo32']['mu_aggregate_max']:.6e}) |
 | Focal/endpoint | `stage5_focal_boundary_tests.tsv/.json`, `stage5_baseline_endpoint_check.tsv/.json` | constrained breakpoints {fs['constrained_breakpoints']['representative']:.9f}/{fs['constrained_breakpoints']['all_recovered']:.9f}; unconstrained {fs['unconstrained_breakpoints']['representative']:.9f}/{fs['unconstrained_breakpoints']['all_recovered']:.9f}; equality never excludes; explicit conditional p_f=p_copy/P=p_bg mapping; frozen-GC endpoint max, 7 screened diversity species exceed (max 8.83e12); endpoint shift {eps['endpoint_minus_truncated']:.6e} |
-| Predictions | `stage5_predictions_vs_observations.tsv/.json` | {len(pred)} rows; {predj['observation_available_rows']} available, {predj['observation_unavailable_rows']} unavailable, {predj['independent_observation_rows']} independent; P13 Schweiger and P14 Icelandic conditional; calibration sources/P10/P11 not independent; missing measurements specified |
+| Predictions | `stage5_predictions_vs_observations.tsv/.json` | {len(pred)} rows; {predj['observation_available_rows']} available, {predj['observation_unavailable_rows']} unavailable, {predj['independent_observation_rows']} independent; P13 Schweiger, P14 Icelandic conditional and P15 mutation spectrum (84.24%/80.69% vs 66.67%); calibration sources/P10/P11 not independent; missing measurements specified |
 | Audit trail | `stage5_validation.tsv/.json`, `stage5_checks.json`, `stage5_evidence.json`, `clean_checkout_evidence.json` | {val['n_checks']} validation checks; {chk['n_checks']} headline checks; deterministic hashes; clean-archive evidence names tested commit |
 
 ## Principal conclusions
@@ -560,6 +634,16 @@ pass; all JSON parses strictly. Required discovery note:
   and 309 configurations (156 calibrated; all all-recovered, none
   representative) admit coverage with conservative GC/model constraints; the
   minimum-GC `fw` diagnostic gives 11,078/37,424 model rows.
+- **Calibration scope corrections:** Williams 5.9e-6 per bp per meiosis enters
+  only a comparable-denominator aggregate-coverage sensitivity (3,188
+  configurations, 2,912 outside the 309-row E04 screen, 276 overlap, 1,523
+  calibrated); E05 component-mu values at aggregate p_bg=0 scope
+  `mu*(2+f_copy)/3` fall below E05 lower for 42/309 coverage witnesses (18
+  calibrated; combo32 max {mua['example_combo32']['mu_aggregate_max']:.6e} <
+  {mua['example_combo32']['E05_mu_lower']:.6e}), flagged unresolved
+  aggregate-mu compatibility; independent mutation-spectrum fractions
+  80.69–84.24% exceed the symmetric 66.67% prediction (E25/P15). None is
+  biological validation.
 - **Suppressed backgrounds are uncalibrated alternatives:** 10,344
   scaled-neutral `s<1` rows have empirical witnesses, including the reproduced
   combo49 `s=0.01, f_copy=0.45` counterexample; no independent suppression
