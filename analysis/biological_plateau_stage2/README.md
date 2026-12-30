@@ -61,8 +61,9 @@ simulations are used.
   only differences are high-census switching rows whose Stage 7 solver used
   the biased power-law extrapolation now replaced by Nseg=16384.
 * Coherent denominator-aware coupling sensitivity gives 343 supported cases at
-  scales 0--2x, 341 at 10x, 338 at 100x and 111 at 1000x; critical scales
-  range 4.73--1565.19 (median 784.17); the permitted
+  scales 0--2x, 341 at 10x, 338 at 100x and 111 at 1000x; at 100x the full
+  split is 338 supported / 161 excluded / 109 unresolved.  Critical scales
+  range 4.717--1565.191 (median 784.134); the permitted
   1000x perturbation gives `beta_hi = 0.14235` at the low endpoint for
   baseline permanent g=0.05, which is therefore unresolved, not supported.
   High-census switching uses the 16,384-segment FV solver with a
@@ -81,9 +82,10 @@ simulations are used.
   than at `f_max`, and 16 cases have a negative endpoint ceiling while 9 of
   those admit a positive `f_min` ceiling.  A constant background diversity
   necessarily has zero elasticity (`beta_bg=0`); enforcing that zero-slope
-  requirement gives a minimum background diversity (up to 0.0146706942722
-  paired, 0.0146761194916 conservative at `f_max`; the earlier free-slope calculation
-  understated this in 95 cases including 92 reported as zero).  With this
+  requirement gives a case-specific minimum background diversity (maximum at
+  `f_max`: 0.0146706942722 paired / 0.0146761194916 conservative for
+  combination 77; 50 feasible cases have maxima below that value; the earlier
+  free-slope calculation understated this in 95 cases including 92 zeros).  With this
   constraint, 601/608 cases admit some joint constant-background fraction
   (max compatible constant background diversity 0.000160--0.028919; seven
   permanent g=.014 cases admit none).  With a neutral background scaled by

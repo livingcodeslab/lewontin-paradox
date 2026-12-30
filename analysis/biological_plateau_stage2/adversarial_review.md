@@ -120,3 +120,14 @@ recurrence residual with max full-root residual/root-error ratio `0.511`,
 historical sign counts `181/179` versus Stage 1 `183/177`, `f_min` maxima
 wording, all 111 validation checks and `checks.py`. Raw response:
 `adversarial_review_round8_raw.md`.
+
+
+## Round 9
+
+Reviewed the reporting reconciliation on 2026-12-30T08:34:05Z–08:36:43Z.
+**Verdict: APPROVE** with no blocking defects. Verified the 100x coupling
+split `338/161/109` and critical scales `4.717–1565.191` (median `784.134`),
+the corrected Nseg=16384/1e-6 methods budget, case-specific constant-background
+bounds with combo77 as the maximum and 50/601 feasible cases below it, the
+historical sign counts `181/179` versus `183/177`, and 111 validation checks
+with `checks.py` passing. Raw response: `adversarial_review_round9_raw.md`.

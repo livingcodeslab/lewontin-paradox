@@ -66,11 +66,16 @@ finest-grid-biased values exceeded the stated error by up to ~5e-7 in
 high-census switching rows; the new floor is propagated through all
 classifications and diagnostics.
 
-The non-coupling uncertainty budget includes truncation/FV extrapolation
-residual and fit spread (floor `2e-8`); p-marginal quadrature error
+The non-coupling uncertainty budget uses the implemented error terms:
+high-census switching rows use the single `Nseg=16384` finite-volume solve
+with its explicit conservative truncation floor `1e-6` (there is no
+power-law extrapolation or fit-spread term in the current budget); exact
+controls and low-census spectral rows carry their exact/spectral solver
+floors; p-marginal quadrature error
 `max(1e-9, 0.01*H_quad_err + QW_quad_err)`; propagated root half-range times
-`|dT/dlog lambda|`; and interpolation floors `2e-7/2e-5` in `T`/`beta` for
-switching cases and `2e-5/5e-5` for exact controls.  Stationary central
+`|dT/dlog lambda|` plus the Gauss-Legendre quadrature allowance
+`8*|T(1024)-T(512)| + 1e-10`; and interpolation floors `2e-7/2e-5` in
+`T`/`beta` for switching cases and `2e-5/5e-5` for exact controls.  Stationary central
 derivatives use central finite differences where the spectral/exact solvers
 apply, with spline plus local-polynomial diagnostics otherwise.
 
@@ -144,11 +149,11 @@ materially relative to the earlier nominal-denominator calculation:
 | 1 | 343 | 168 | 97 |
 | 2 | 343 | 168 | 97 |
 | 10 | 341 | 168 | 99 |
-| 100 | 338 | 162 | 108 |
+| 100 | 338 | 161 | 109 |
 | 1000 | 111 | 92 | 405 |
 
 Critical support-loss scales among the 343 baseline supported cases span
-`4.731–1565.191` (median `784.168`).  At 1000x the permitted perturbation
+`4.717–1565.191` (median `784.134`).  At 1000x the permitted perturbation
 `Delta T = -0.003 + 0.001(log10 Nc - 8)` gives a conservative beta upper
 bound of `0.14235` at the low endpoint for baseline permanent `g=0.05`, so
 that case is unresolved rather than supported.  The earlier nominal-T
@@ -245,8 +250,11 @@ understated the minimum in 95 cases (including 92 reported as zero).  At the
 combination 77 (`sw_g0.178_full`) endpoint `f_max=0.4572023`, the paired-corner
 minimum is `0.0146706942722` and the conservative binding minimum is `0.0146761194916`;
 constant diversity `0.005` gives aggregate elasticity about `0.1613` at
-`Nc=10^8`, far above 0.1.  All feasibility flags below use the conservative
-`0.0146761194916` threshold.  **601/608 cases admit some joint constant-background
+`Nc=10^8`, far above 0.1.  Feasibility uses case-specific bounds
+`c_zero_min(f)` for each model and fraction, not a universal threshold;
+`0.0146761194916` is the largest case-specific minimum (combination 77), and
+50 of the 601 jointly feasible cases have their maximum compatible constant
+background diversity below that value.  **601/608 cases admit some joint constant-background
 solution** over the full permitted interval; the 7 cases without one are all
 permanent `g=0.014`.  Where joint feasibility exists, the maximum compatible
 constant background diversity is `0.000160–0.028919` (median `0.0193125`),

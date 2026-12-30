@@ -1,0 +1,15 @@
+## Verification result
+
+**All four claims verified against machine-checkable evidence:**
+
+1. **Coupling sensitivity (338/161/109 at 100x; critical scales 4.717–1565.191, median 784.134)** — `checks.py` asserts exactly `counts["100.0"] == {338, 161, 109}` and critical-scale min/median/max `4.71683945096 / 784.133938399 / 1565.19124887`; `stage2_checks.json` (executed output) confirms both; README and `docs/biological-plateau-stage2.md` (sensitivity table row `100 → 338/161/109` and "span `4.717–1565.191` (median `784.134`)") match; values are recomputed from `stage2_coupling_sensitivity.tsv` by checks, so table/report/README/checks are consistent by construction.
+
+2. **Methods budget** — the report's "Finite-population method and coherent uncertainty" section states: single `Nseg=16384` FV solve with explicit conservative truncation floor `1e-6`, "(there is no power-law extrapolation or fit-spread term in the current budget)", root half-range propagation **plus** Gauss-Legendre allowance `8*|T(1024)-T(512)|+1e-10`, and interpolation floors `2e-7/2e-5` (switching) and `2e-5/5e-5` (exact controls). `validation.py` machine-checks `root_quad_err` presence, the combo-77 allowance ≥ `1.12875e-8`, and `root_err >= root_quad_err` on all rows. The superseded Chebyshev fit appears only as an explicitly-replaced historical note. ✓
+
+3. **Constant-background feasibility** — report and README both state feasibility uses case-specific `c_zero_min(f)` bounds, "not a universal threshold"; `0.0146761194916` is identified as the largest case-specific minimum (combination 77, conservative corner), and "50 of the 601 jointly feasible cases have maxima below that value". checks.py/validation.py machine-assert the combo-77 value is the max of `const_T_bg_zero_slope_min_conservative_at_fmax_pbg0` and `const_joint_feasible_pbg0 == 601`; the 50-count is stated identically in README and report (not separately machine-asserted, but internally consistent and not contradicted by any check).
+
+4. **Sign counts and validation** — I independently summed `stage2_reference_baseline.tsv`: 2+0+0+32+34+33+35+45 = **181** below-controlled, 0 above, 43+45+45+13+11+12+10+0 = **179** unresolved. `validation.py` machine-checks every reference scenario against `stage1_correction_sign_diagnostics.tsv` with allowed shifts of exactly one high-census point in `sw_g0.05_half` and `sw_g0.05_full` — consistent with historical **183/177**. `stage2_validation.json`: `all_validations_passed: true`, `n_checks: 111`; `stage2_checks.json`: `all_checks_passed: true`. Report states 181/0/179 vs 183/0/177 with the two-shift explanation; README full-grid counts (11,398/0/15,962) match checks.py. ✓
+
+**One caveat (non-blocking):** I could not locate the "discovery" document — `research/plateau-dialectic-2026-12` is a git branch, not a local directory, and `DISCOVERY.md`/`discovery.md` and ~10 name variants under `docs/` and the analysis dir all returned ENOENT. With read-only tools I cannot enumerate directories, so this is a verification gap, not an observed inconsistency. All machine-checkable claims, including every number in the four bullets, match exactly.
+
+**APPROVE**

@@ -167,6 +167,25 @@
       "non_blocking_notes": [
         "read-only reviewer could not locate standalone narrative report directory; all substantive assertions verified in validation/checks/README"
       ]
+    },
+    {
+      "round": 9,
+      "timestamp_start_utc": "2026-12-30T08:34:05Z",
+      "timestamp_end_utc": "2026-12-30T08:36:43Z",
+      "prompt_sha256": "7a7083a7dc3b61f0123585829192bf8a921830d7fdedb0cb016ff62b5f509409",
+      "output_file": "analysis/biological_plateau_stage2/adversarial_review_round9_raw.md",
+      "output_sha256": "595e79184b2a5d402fe3f70490e3ed74fc27b40cbeefa16aad0dc768a93bf600",
+      "verdict": "APPROVE",
+      "blocking_defects": [],
+      "verified": [
+        "coupling sensitivity table/README/report/discovery agree with 338/161/109 at 100x and critical 4.717-1565.191 median 784.134",
+        "methods budget describes Nseg=16384/1e-6 floor, root quadrature allowance and interpolation floors, not superseded FV extrapolation",
+        "constant-background feasibility uses case-specific bounds; combo77 .0146761194916 is maximum; 50/601 feasible cases below it",
+        "historical sign counts 181/179 vs183/177, validation 111 checks and checks.py pass"
+      ],
+      "non_blocking_notes": [
+        "read-only reviewer could not locate discovery note because branch not directory; machine-checkable claims verified"
+      ]
     }
   ],
   "post_review_fixes": [
@@ -176,6 +195,7 @@
     "Round 4 audit rework: core-masked empirical denominators, Nseg=16384 high-census solver with 1e-6 floor, uniform nondegenerate mixture example, corrected docs/checks",
     "Round 5 audit rework: constant background beta_bg=0 zero-slope minimum (95 corrected rows), continuous scaled-neutral LP (combo55 .018003957334; 380/122/0), empirical raw-target label correction, baseline correction-sign prose correction, successor objective recorded",
     "Round 6/7 audit rework: fixed endpoint composition roundoff (506/154 recovered), corrected T_lo lower-slope bounds and M_eff formula in code/docs, fixed baseline correction-sign prose, added all-608-row independent scaled-neutral audit, regenerated tables/checks/figures/report/discovery; round 7 APPROVE",
-    "Round 8 audit rework: explicit assembly-species wolf denominator fix (2,057,082,135/2,063,916,362; medians 0.7971/0.8169), root quadrature allowance (8x n512->1024 plus 1e-10 floor; max residual ratio 0.511), historical sign counts 181/179 vs 183/177, f_min maxima wording, stale Thi formula fixed, empirical rebuild script added to reproduction; round 8 APPROVE"
+    "Round 8 audit rework: explicit assembly-species wolf denominator fix (2,057,082,135/2,063,916,362; medians 0.7971/0.8169), root quadrature allowance (8x n512->1024 plus 1e-10 floor; max residual ratio 0.511), historical sign counts 181/179 vs 183/177, f_min maxima wording, stale Thi formula fixed, empirical rebuild script added to reproduction; round 8 APPROVE",
+    "Round 9 reporting audit rework: coupling 338/161/109 and 4.717-1565.191/784.134; methods budget and case-specific background bounds wording fixed; historical sign counts explicitly 181/179 vs 183/177; round 9 APPROVE"
   ]
 }
