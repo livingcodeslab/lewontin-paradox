@@ -1,0 +1,17 @@
+{
+  "commit": "79c39c02ed90cfbc114ad6f38289f2e27ee383e7",
+  "commit_short": "79c39c0",
+  "archive": "/tmp/bioplat_stage4_clean.tar.gz",
+  "clean_dir": "/tmp/bioplat_stage4_clean",
+  "command": "bash analysis/biological_plateau_stage4/reproduce_all.sh",
+  "started_utc": "2026-12-30T14:50:17.891031Z",
+  "finished_utc": "2026-12-30T14:50:19.921686Z",
+  "runtime_seconds": 2.03,
+  "exit_code": 0,
+  "files_compared": 27,
+  "hash_mismatches": [],
+  "all_outputs_match": true,
+  "discovery_note_present_clean": true,
+  "discovery_headings_present": true,
+  "notes": "Clean git archive of the Stage 4 commit; all Stage 4 outputs, report, README, reviews, evidence and validation/checks regenerated and compared by SHA-256. No PDFs; no timestamps inside generated artifacts."
+}
