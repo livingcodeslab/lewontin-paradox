@@ -22,6 +22,7 @@ def eval_row_at_q(s5r, q):
 def main():
     cont=pd.read_csv(os.path.join(HERE,'stage6_e04_continuous_minima.tsv'),sep='\t')
     s5=pd.read_csv(os.path.join(S5,'stage5_joint_feasibility.tsv'),sep='\t'); s5['row_idx']=np.arange(len(s5),dtype=int)
+    s2=pd.read_csv(os.path.join(S2,'stage2_stationary.tsv'),sep='\t')
     out={}
     # row8229 conservative max T at primary and doubled coupling, plus nominal max T
     z=cont[(cont.row_idx==8229)&(cont.target=='E25_all_substitutions')&(cont.pref=='e04_cons')].iloc[0]
@@ -154,6 +155,43 @@ def main():
     r32=s5[(s5.combo_idx==32)&(s5.scenario=='sw_g0.05_full')].iloc[0]
     o32=mq.stationary_beta_point(10**x32,float(r32.mu),float(r32.U),float(r32.delta),float(r32.g),float(r32.lambda_rate),1.0)
     b32=float(o32['beta']); T32=float(o32['T']); b32c=b32*T32/(T32+3.0e-6)
+
+    # auditor combo12 high-Nc quadrature-derivative and coupling-slope coverage
+    d12=qg[(qg.combo_idx==12)&(qg.scenario=='permanent_g0.014')&(np.abs(qg.q-1.0)<1e-12)].sort_values('log10Nc')
+    a12=sl.dense_case_arrays(d12.log10Nc.to_numpy(float),d12['T'].to_numpy(float),d12['beta'].to_numpy(float),
+                             d12['p_mean'].to_numpy(float),d12['T_err_base'].to_numpy(float),d12['beta_err_base'].to_numpy(float),
+                             float(d12['coupling_err'].iloc[0]),scale=1.0)
+    i12=int(np.argmin(np.abs(sl.XD-13.0))); x12=float(sl.XD[i12])
+    r12=s5[(s5.combo_idx==12)&(s5.scenario=='permanent_g0.014')].iloc[0]
+    mu12=float(r12.mu); U12=float(r12.U); de12=float(r12.delta); g12=float(r12.g); lam12=float(r12.lambda_rate)
+    def T12conv(Nc):
+        M=.2*Nc
+        ph,wh,_=mq.p_quad_q(Nc,mu12,U12,de12,1.0,32,24)
+        H=float(np.sum(wh*2*ph*(1-ph))); bW=M*mu12*(2*(1-ph)*0+1.0*ph)
+        QW=float(np.sum(wh*(1-ph)**2*(bW/(2*bW+1))))
+        p,w,_=mq.p_quad_q(Nc,mu12,U12,de12,1.0,32,32)
+        bS=M*mu12*(1.0*(1-p))
+        QS=float(sum(ww*pp*pp*mq.qs_exact_b(b,4*M*U12*abs(g12)*pp*pp) for pp,ww,b in zip(p,w,bS)))
+        return H+QW+QS
+    Nc12=10**x12; h12=1e-3; T12=T12conv(Nc12)
+    b12=((T12conv(Nc12*math.exp(h12))-T12conv(Nc12*math.exp(-h12)))/(2*h12))/T12
+    b12c=b12 - (1.0e-6/math.log(10.0))/T12
+    out['combo12_dense_beta']=dict(x=x12,Bcentral=float(a12['Bcentral'][i12]),
+        Blo=float(a12['Blo'][i12]),Bhi=float(a12['Bhi'][i12]),beta_converged=float(b12),
+        beta_with_slope_coupling=float(b12c),
+        converged_inside=bool(float(a12['Blo'][i12])<=b12<=float(a12['Bhi'][i12])),
+        coupling_inside=bool(float(a12['Blo'][i12])<=b12c<=float(a12['Bhi'][i12])))
+    # cached Williams error-column consistency at auditor combo0 row
+    wc=pd.read_csv(os.path.join(HERE,'stage6_williams_exact_qgrid_compact.tsv.gz'),sep='\t')
+    wq0=0.833060614372658
+    r0w=wc[(wc.combo_idx==0)&(wc.scenario=='permanent_g0.014')&(np.abs(wc.q-wq0)<1e-9)&(np.abs(wc.log10Nc-11.0)<1e-12)].iloc[0]
+    r0s=s2[(s2.combo_idx==0)&(s2.scenario=='permanent_g0.014')].iloc[0]
+    o0w=mq.stationary_point(10**float(r0w.log10Nc),float(r0s.mu),float(r0s.U),float(r0s.delta),float(r0s.g),float(r0s.lambda_rate),wq0,full=True)
+    out['williams_cache_combo0']=dict(q=wq0,x=float(r0w.log10Nc),
+        cached_pquad_err=float(r0w.pquad_err),exec_pquad_err=float(o0w['pquad_err']),
+        cached_T_err_base=float(r0w.T_err_base),exec_T_err_base=float(o0w['T_err_base']),
+        pquad_match=bool(abs(float(r0w.pquad_err)-float(o0w['pquad_err']))<=1e-12),
+        T_err_match=bool(abs(float(r0w.T_err_base)-float(o0w['T_err_base']))<=1e-12))
     out['combo32_dense_beta']=dict(x=x32,Bcentral=float(a32['Bcentral'][i32]),
         Blo=float(a32['Blo'][i32]),Bhi=float(a32['Bhi'][i32]),beta_direct=b32,
         beta_with_plus3e6_coupling=b32c,
@@ -183,7 +221,7 @@ def main():
         out['row8229']['max_conservative_T_scale_1']<=0.01643+1e-12 and
         out['row8229_alt']['max_conservative_T_scale_2']<=0.01643+1e-12 and
         out['row8229_alt']['max_conservative_abs_beta_scale_2']<=0.1+1e-12 and
-        bool(out['combo10_dense_beta']['direct_inside']) and bool(out['combo10_dense_beta']['converged_inside']) and bool(out['combo35_dense_beta']['direct_inside']) and bool(out['combo32_dense_beta']['direct_inside']) and bool(out['combo32_dense_beta']['coupling_inside']))
+        bool(out['combo10_dense_beta']['direct_inside']) and bool(out['combo10_dense_beta']['converged_inside']) and bool(out['combo35_dense_beta']['direct_inside']) and bool(out['combo32_dense_beta']['direct_inside']) and bool(out['combo32_dense_beta']['coupling_inside']) and bool(out['combo12_dense_beta']['converged_inside']) and bool(out['combo12_dense_beta']['coupling_inside']) and bool(out['williams_cache_combo0']['pquad_match']) and bool(out['williams_cache_combo0']['T_err_match']))
     if not ok: sys.exit(1)
 
 if __name__=='__main__': main()

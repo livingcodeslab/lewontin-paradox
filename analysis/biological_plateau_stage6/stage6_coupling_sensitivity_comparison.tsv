@@ -2,36 +2,36 @@ screen	coupling_scale	target	basis	primary_witness_n	scale_witness_n	overlap_n	l
 E04_exact_f	0	E25_all_substitutions	e04_cons	197	197	197	0	0	[]	[]	0	0
 E04_exact_f	0	E25_all_substitutions	e04_nom	200	200	200	0	0	[]	[]	0	0
 E04_exact_f	0	E25_all_substitutions	e04_opt	200	200	200	0	0	[]	[]	0.00250000000000006	0
-Williams_exact_q	0	E25_all_substitutions	will_cons	1707	1708	1707	0	1			0	0
+Williams_exact_q	0	E25_all_substitutions	will_cons	1707	1707	1707	0	0			0	0
 Williams_exact_q	0	E25_all_substitutions	will_nom	1716	1716	1716	0	0			0	0
-Williams_exact_q	0	E25_all_substitutions	will_opt	1721	1721	1721	0	0			0	0
+Williams_exact_q	0	E25_all_substitutions	will_opt	1722	1721	1721	1	0			0	0
 E04_exact_f	0	E25_excluding_CpG_to_TpG	e04_cons	212	212	212	0	0	[]	[]	0	0
 E04_exact_f	0	E25_excluding_CpG_to_TpG	e04_nom	215	215	215	0	0	[]	[]	0	0
 E04_exact_f	0	E25_excluding_CpG_to_TpG	e04_opt	216	216	216	0	0	[]	[]	0	0
-Williams_exact_q	0	E25_excluding_CpG_to_TpG	will_cons	2072	2074	2072	0	2			0	0
+Williams_exact_q	0	E25_excluding_CpG_to_TpG	will_cons	2072	2072	2072	0	0			0	0
 Williams_exact_q	0	E25_excluding_CpG_to_TpG	will_nom	2080	2080	2080	0	0			0	0
-Williams_exact_q	0	E25_excluding_CpG_to_TpG	will_opt	2092	2092	2092	0	0			0	0
+Williams_exact_q	0	E25_excluding_CpG_to_TpG	will_opt	2094	2092	2092	2	0			0	0
 E04_exact_f	1	E25_all_substitutions	e04_cons	197	197	197	0	0	[]	[]	0	0
 E04_exact_f	1	E25_all_substitutions	e04_nom	200	200	200	0	0	[]	[]	0	0
 E04_exact_f	1	E25_all_substitutions	e04_opt	200	200	200	0	0	[]	[]	0	0
 Williams_exact_q	1	E25_all_substitutions	will_cons	1707	1707	1707	0	0			0	0
 Williams_exact_q	1	E25_all_substitutions	will_nom	1716	1716	1716	0	0			0	0
-Williams_exact_q	1	E25_all_substitutions	will_opt	1721	1721	1721	0	0			0	0
+Williams_exact_q	1	E25_all_substitutions	will_opt	1722	1722	1722	0	0			0	0
 E04_exact_f	1	E25_excluding_CpG_to_TpG	e04_cons	212	212	212	0	0	[]	[]	0	0
 E04_exact_f	1	E25_excluding_CpG_to_TpG	e04_nom	215	215	215	0	0	[]	[]	0	0
 E04_exact_f	1	E25_excluding_CpG_to_TpG	e04_opt	216	216	216	0	0	[]	[]	0	0
 Williams_exact_q	1	E25_excluding_CpG_to_TpG	will_cons	2072	2072	2072	0	0			0	0
 Williams_exact_q	1	E25_excluding_CpG_to_TpG	will_nom	2080	2080	2080	0	0			0	0
-Williams_exact_q	1	E25_excluding_CpG_to_TpG	will_opt	2092	2092	2092	0	0			0	0
+Williams_exact_q	1	E25_excluding_CpG_to_TpG	will_opt	2094	2094	2094	0	0			0	0
 E04_exact_f	2	E25_all_substitutions	e04_cons	197	197	197	0	0	[]	[]	0	0
 E04_exact_f	2	E25_all_substitutions	e04_nom	200	200	200	0	0	[]	[]	0	0
 E04_exact_f	2	E25_all_substitutions	e04_opt	200	200	200	0	0	[]	[]	0	0
 Williams_exact_q	2	E25_all_substitutions	will_cons	1707	1707	1707	0	0			0	0
 Williams_exact_q	2	E25_all_substitutions	will_nom	1716	1716	1716	0	0			0	0
-Williams_exact_q	2	E25_all_substitutions	will_opt	1721	1721	1721	0	0			0	0
+Williams_exact_q	2	E25_all_substitutions	will_opt	1722	1724	1722	0	2			0	0
 E04_exact_f	2	E25_excluding_CpG_to_TpG	e04_cons	212	212	212	0	0	[]	[]	0	0
 E04_exact_f	2	E25_excluding_CpG_to_TpG	e04_nom	215	215	215	0	0	[]	[]	0	0
 E04_exact_f	2	E25_excluding_CpG_to_TpG	e04_opt	216	216	216	0	0	[]	[]	0	0
-Williams_exact_q	2	E25_excluding_CpG_to_TpG	will_cons	2072	2072	2072	0	0			0	0
+Williams_exact_q	2	E25_excluding_CpG_to_TpG	will_cons	2072	2071	2071	1	0			0	0
 Williams_exact_q	2	E25_excluding_CpG_to_TpG	will_nom	2080	2080	2080	0	0			0	0
-Williams_exact_q	2	E25_excluding_CpG_to_TpG	will_opt	2092	2093	2092	0	1			0	0
+Williams_exact_q	2	E25_excluding_CpG_to_TpG	will_opt	2094	2095	2094	0	1			0	0

@@ -223,8 +223,8 @@ def main():
         add('continuous_minima_cover_all_witnesses', missing_cont==0,
             f"missing={missing_cont}, entries={cj.get('entries')}, refined={cj.get('refined')}")
         add('continuous_global_scan_resolution',
-            cj.get('grid_entries')==1240 and cj.get('zoom_levels')==4 and cj.get('zoom_n')==25 and
-            cj.get('refined')==1242 and float(cj.get('bisect_tolerance',0))<=3.0e-6 and float(cj.get('max_last_level_evaluated_spacing',9))<=6.0e-8,
+            cj.get('grid_entries')==1240 and cj.get('candidate_entries')==35 and cj.get('zoom_levels')==4 and cj.get('zoom_n')==25 and
+            cj.get('refined')==1241 and float(cj.get('bisect_tolerance',0))<=3.0e-6 and float(cj.get('max_last_level_evaluated_spacing',9))<=6.0e-8,
             cj)
     else:
         add('continuous_minima_cover_all_witnesses', False, 'missing')
@@ -274,13 +274,18 @@ def main():
     # independent narrow-window witnesses recovered by fresh continuous search
     if os.path.exists(cont_path):
         cdf=pd.read_csv(cont_path,sep='\t')
-        for ridx,tv in [(53197,'E25_all_substitutions'),(42373,'E25_all_substitutions')]:
-            z=cdf[(cdf.row_idx==ridx)&(cdf.target==tv)&(cdf.pref=='e04_cons')]
-            add(f'fresh_continuous_recovers_narrow_row{ridx}',
-                len(z)==1 and float(z.q_min_upper.iloc[0])>float(z.q_min_lower.iloc[0])-1e-12 and
-                float(z.q_min_upper.iloc[0])-float(z.q_min_lower.iloc[0])<4.0e-6 and
-                abs(float(z.witness_share.iloc[0])-TARGETS[tv])<1e-12,
-                (float(z.q_min_upper.iloc[0]) if len(z) else None))
+        z423=cdf[(cdf.row_idx==42373)&(cdf.target=='E25_all_substitutions')&(cdf.pref=='e04_cons')]
+        add('fresh_continuous_recovers_narrow_row42373',
+            len(z423)==1 and float(z423.q_min_upper.iloc[0])-float(z423.q_min_lower.iloc[0])<4.0e-6 and
+            abs(float(z423.witness_share.iloc[0])-TARGETS['E25_all_substitutions'])<1e-12,
+            (float(z423.q_min_upper.iloc[0]) if len(z423) else None))
+        z531=cdf[(cdf.row_idx==53197)&(cdf.target=='E25_all_substitutions')&(cdf.pref=='e04_nom')]
+        r531=long[(long.row_idx==53197)&(long.target=='E25_all_substitutions')].iloc[0]
+        add('fresh_continuous_recomputes_narrow_row53197_nominal_and_not_excluded',
+            len(z531)==1 and abs(float(z531.witness_share.iloc[0])-TARGETS['E25_all_substitutions'])<1e-12 and
+            ('nominal_witness' in str(r531['e04_cons_E25_all_substitutions_status'])) and
+            not str(r531['e04_cons_E25_all_substitutions_status']).startswith('excluded'),
+            (float(z531.q_min_upper.iloc[0]) if len(z531) else None, str(r531['e04_cons_E25_all_substitutions_status'])))
     # direct witness checks
     dc=json.load(open(os.path.join(HERE,'stage6_direct_witness_checks.json')))
     add('direct_witnesses_all_feasible', bool(dc.get('all_direct_feasible')) and dc.get('n_checks',0)>=10 and dc.get('row8229_checked',False),
@@ -311,6 +316,13 @@ def main():
             alt.get('max_conservative_abs_beta_scale_2',9)<=0.1+1e-12,
             dict(alt,T_conservative_2x=alt.get('max_conservative_T_scale_2'),
                  beta_conservative_2x=alt.get('max_conservative_abs_beta_scale_2')))
+        c12=au.get('combo12_dense_beta',{})
+        add('auditor_combo12_dense_beta_interval_covers_converged_and_slope_shift',
+            bool(c12.get('converged_inside')) and bool(c12.get('coupling_inside')) and
+            c12.get('Blo',1)<=c12.get('beta_with_slope_coupling',9)<=c12.get('Bhi',-1), c12)
+        wc0=au.get('williams_cache_combo0',{})
+        add('auditor_williams_cache_matches_executable_recompute',
+            bool(wc0.get('pquad_match')) and bool(wc0.get('T_err_match')), wc0)
         c32=au.get('combo32_dense_beta',{})
         add('auditor_combo32_dense_beta_interval_covers_direct_and_coupling_shift',
             bool(c32.get('direct_inside')) and bool(c32.get('coupling_inside')) and

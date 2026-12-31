@@ -75,7 +75,7 @@ quadrature, an adaptive order scheme detects small within-class beta
 5e-8; at combo14 `sw_g0.178_full`, q=1, Nc=1e8, using 64 nodes changes T by
 2.07e-10, while the updated grid reports `qs_quad_err=2.00e-6` (conservative
 2e-6 floor covering the observed 7.97e-7 max 4-vs-16-node discrepancy),
-`T_err_base=3.21e-6`, and total allowance T_err_base + coupling = 6.21e-6. This resolves the
+`T_err_base=3.32e-6` (including `pquad_err=2.11e-6`), and total allowance T_err_base + coupling = 6.32e-6. This resolves the
 auditor quadrature objection. A direct finite-difference cross-check of generalized high-Nc switching
 beta against grid spline derivatives found discrepancies up to 3.59e-4, so a
 conservative 1e-3 beta-interpolation allowance is added for generalized
@@ -86,7 +86,7 @@ floor (1e-6 Stage-2 floor plus a 4e-6 generalized allowance): for auditor
 combo75 (`sw_g0.05_full`, q=0.93, log10Nc=9.75), stored T differs from
 converged spectral N=300/N=500 by 1.575e-06/
 1.575e-06, inside the stored numerical
-T_err_base=7.200e-06 excluding coupling. At
+T_err_base=7.220e-06 excluding coupling. At
 near-zero q=2.5e-13 the repaired quadrature retains the dominant boundary
 nodes and gives H=1.157e-15 <= stationary balance
 1.194e-15 (instead of 3.8e-4). The inherited coupling allowance is scaled coherently with its
@@ -106,7 +106,7 @@ does **not** perform a global exhaustive q search. On every reproduction it
 deletes any existing minima file, bisects the lower crossing of each of the
 1,240 grid-witnessed entries from its preceding q-grid coordinate (tolerance
 3e-6), and applies a four-level 25-point local zoom (16x refinement per level)
-to the 34 non-witness entries whose coarse-grid observed share range contains
+to the 35 non-witness entries whose coarse-grid observed share range contains
 or lies within margin 0.01 of the target. Local crossing estimates are not
 claimed as global minima or as completeness beyond that targeted candidate set
 and local zoom. Row8053 local refined witness q values are
@@ -118,7 +118,7 @@ Conservative E04 witnesses:
 
 | Target | screen witness rows | all-design witness rows | q range | bracket width | strata |
 |---|---:|---:|---:|---:|---|
-| raw | 170 | 199 | 0.9415--0.9816 | <3e-6 local | p_bg=0, suppressed s<1, all_recovered only |
+| raw | 169 | 198 | 0.9415--0.9817 | <3e-6 local | p_bg=0, suppressed s<1, all_recovered only |
 | exclCpG | 186 | 212 | 0.9020--0.9346 | <3e-6 local | p_bg=0, suppressed s<1, all_recovered only |
 
 Nominal and full-envelope optimistic witness counts are raw 200/200 and
@@ -131,9 +131,9 @@ nominal-only rows 5259, 11859 and 51437, and one optimistic-only row 26005,
 all remaining unresolved conservative non-certifications).
 
 **Auditor false-exclusion resolution:** row 8229 raw E25 is now a certified
-conservative exact-target witness at q=0.981648,
-f=0.8013108536; direct recomputation gives exact share and
-direct nominal max T=0.016421828 (|beta|<=0.044849) and conservative primary maximum T=0.016429989 within T<=0.01643. Under doubled coupling the conservative maximum rises to 0.016432393, so the refined row8229 witness is not certified at 2x; an alternative doubled-coupling witness at q=0.9825, f=0.8003378502 remains valid (conservative max T=0.016424393, conservative |beta|<=0.046693), and independently identified lost coarse-grid row 5501 is currently unresolved nominal-only at 1x for raw target rather than a current primary witness; certification of the refined witness at 1x is marginal in the inherited coupling allowance. The former q=1
+conservative exact-target witness at q=0.981650,
+f=0.8013080623; direct recomputation gives exact share and
+direct nominal max T=0.016421805 (|beta|<=0.044850) and conservative primary maximum T=0.016429982 within T<=0.01643. Under doubled coupling the conservative maximum rises to 0.016432386, so the refined row8229 witness is not certified at 2x; an alternative doubled-coupling witness at q=0.9825, f=0.8003378502 remains valid (conservative max T=0.016424409, conservative |beta|<=0.046823), and independently identified lost coarse-grid row 5501 is currently unresolved nominal-only at 1x for raw target rather than a current primary witness; certification of the refined witness at 1x is marginal in the inherited coupling allowance. The former q=1
 coverage-failure classification is no longer used to exclude any row.
 
 ## 5. Exact-q Williams fixed-f feasibility
@@ -154,7 +154,7 @@ Conservative Williams witnesses:
 | raw | 1374 | 1707 | 0.907734--0.955925 | suppressed s<1, all_recovered only |
 | exclCpG | 1753 | 2072 | 0.860606--0.986531 | suppressed s<1, all_recovered only |
 
-Nominal/optimistic witness counts: raw 1,716/1,721, exclCpG 2,080/2,092.
+Nominal/optimistic witness counts: raw 1,716/1,722, exclCpG 2,080/2,094.
 Ordinary and representative strata have zero witnesses. Structural exclusions
 are only q-independent algebraic failures: E05 aggregate mutation out of range
 at fixed f_w (10,080/target) and target above q=1 share at fixed f_w (3,936 raw
@@ -169,15 +169,15 @@ nominal or full-envelope witness; at its required q_req=0.907734 (raw) and
 
 `stage6_direct_checks.py` independently recomputed 12 boundary conservative
 witnesses from `model_q` at their q: 12/12 feasible, max nominal T
-0.016421828 <= 0.01643, max |beta|
+0.016421805 <= 0.01643, max |beta|
 0.089449189 <= 0.1, max share-target error
-3.33e-16; auditor row 8229 was checked and passed. The dense beta Akima interpolation check passes for combo10 q=0.9925 at log10Nc=10.845 (both direct and converged quadrature inside the conservative beta interval) and for combo35 q=1 at log10Nc=9.625 (direct interior peak inside interval) and combo32 q=1 at log10Nc=10.65 (direct and +3e-6 coupling shift inside interval); the continuous-minimum zoom score uses the correct (1-f) background GC weights.
+3.33e-16; auditor row 8229 was checked and passed. The dense beta Akima interpolation check passes for combo10 q=0.9925 at log10Nc=10.845 (both direct and converged quadrature inside the conservative beta interval) and for combo35 q=1 at log10Nc=9.625 (direct interior peak inside interval) and combo32 q=1 at log10Nc=10.65 (direct and +3e-6 coupling shift inside interval) and combo12 q=1 at log10Nc=13 (converged quadrature beta and slope-coupled value inside interval); the dense beta error also includes a conservative 1e-4 quadrature-derivative floor, and cached Williams error columns match executable model_q recomputation. The continuous-minimum zoom score uses the correct (1-f) background GC weights.
 
 Coupling sensitivity (`stage6_coupling_sensitivity.py`) scales both the T
 allowance and its slope allowance coherently for 0x/1x/2x (slope 0/1e-6/2e-6
 per dex). Coarse-grid witness counts change by at most 2;
 the recorded max_abs_grid_coordinate_shift=0.0025 compares coarse grid
-coordinates only, not refined continuous minima. In particular the refined row 8229 witness becomes 0.016432393 >0.01643 at 2x, but an alternative q=0.9825 witness remains valid at 2x; the earlier auditor-identified lost coarse-grid row 5501 is currently unresolved nominal-only at 1x for raw target; E04 and Williams results are reported separately in
+coordinates only, not refined continuous minima. In particular the refined row 8229 witness becomes 0.016432386 >0.01643 at 2x, but an alternative q=0.9825 witness remains valid at 2x; the earlier auditor-identified lost coarse-grid row 5501 is currently unresolved nominal-only at 1x for raw target; E04 and Williams results are reported separately in
 `stage6_coupling_sensitivity.tsv`/comparison. No witness is
 classified excluded; all structural exclusions are q-independent algebraic
 Williams checks; E04 non-certifications remain unresolved.
@@ -193,5 +193,5 @@ in Stage 5. Background suppression s<1 is uncalibrated; no witness rescues
 ordinary neutral s=1 or representative envelopes. Focal non-identifiability,
 strict focal-boundary equality and unmatched residual limitations are
 preserved; historical Stage 1--5 files and hashes are unchanged. All checks
-pass: validation 73/73, headline checks
+pass: validation 75/75, headline checks
 38/38.

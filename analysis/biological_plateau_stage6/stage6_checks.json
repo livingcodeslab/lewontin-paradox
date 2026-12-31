@@ -6,7 +6,7 @@
     {
       "check": "validation_all_passed",
       "passed": true,
-      "detail": "73/73"
+      "detail": "75/75"
     },
     {
       "check": "source_manifest_preserved",
@@ -76,12 +76,12 @@
     {
       "check": "exact_target_witness_counts",
       "passed": true,
-      "detail": "{'E25_all_substitutions/e04_cons': 199, 'E25_all_substitutions/e04_nom': 200, 'E25_all_substitutions/e04_opt': 200, 'E25_excluding_CpG_to_TpG/e04_cons': 212, 'E25_excluding_CpG_to_TpG/e04_nom': 215, 'E25_excluding_CpG_to_TpG/e04_opt': 216, 'E25_all_substitutions/will_cons': 1707, 'E25_all_substitutions/will_nom': 1716, 'E25_all_substitutions/will_opt': 1721, 'E25_excluding_CpG_to_TpG/will_cons': 2072, 'E25_excluding_CpG_to_TpG/will_nom': 2080, 'E25_excluding_CpG_to_TpG/will_opt': 2092}"
+      "detail": "{'E25_all_substitutions/e04_cons': 198, 'E25_all_substitutions/e04_nom': 200, 'E25_all_substitutions/e04_opt': 200, 'E25_excluding_CpG_to_TpG/e04_cons': 212, 'E25_excluding_CpG_to_TpG/e04_nom': 215, 'E25_excluding_CpG_to_TpG/e04_opt': 216, 'E25_all_substitutions/will_cons': 1707, 'E25_all_substitutions/will_nom': 1716, 'E25_all_substitutions/will_opt': 1722, 'E25_excluding_CpG_to_TpG/will_cons': 2072, 'E25_excluding_CpG_to_TpG/will_nom': 2080, 'E25_excluding_CpG_to_TpG/will_opt': 2094}"
     },
     {
       "check": "E04_brackets_tight_E25_all_substitutions",
       "passed": true,
-      "detail": "2.60416666597596e-06"
+      "detail": "2.4414062500532907e-06"
     },
     {
       "check": "E04_only_suppressed_all_recovered_E25_all_substitutions",
@@ -131,7 +131,7 @@
     {
       "check": "auditor_row8229_exact_witness",
       "passed": true,
-      "detail": "(0.98164794921875, 'certified_conservative_witness_exact_target')"
+      "detail": "(0.981650390625, 'certified_conservative_witness_exact_target')"
     },
     {
       "check": "auditor_row8229_direct_checked_feasible",
@@ -161,17 +161,17 @@
     {
       "check": "Williams_structural_exclusion_counts",
       "passed": true,
-      "detail": "({'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q': 14426, 'unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty': 13792, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 10080, 'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q': 9549, 'excluded_structural_williams_target_above_q1_share': 3936, 'certified_conservative_witness_exact_target_at_qreq': 1707, 'unresolved_conservative_non_certification_nominal_witness_exists_at_qreq': 9, 'unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq': 5}, {'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q': 16232, 'unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty': 13202, 'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q': 10586, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 10080, 'certified_conservative_witness_exact_target_at_qreq': 2072, 'excluded_structural_williams_target_above_q1_share': 1312, 'unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq': 12, 'unresolved_conservative_non_certification_nominal_witness_exists_at_qreq': 8})"
+      "detail": "({'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q': 14409, 'unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty': 13810, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 10080, 'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q': 9547, 'excluded_structural_williams_target_above_q1_share': 3936, 'certified_conservative_witness_exact_target_at_qreq': 1707, 'unresolved_conservative_non_certification_nominal_witness_exists_at_qreq': 9, 'unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq': 6}, {'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q': 16216, 'unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty': 13220, 'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q': 10582, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 10080, 'certified_conservative_witness_exact_target_at_qreq': 2072, 'excluded_structural_williams_target_above_q1_share': 1312, 'unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq': 14, 'unresolved_conservative_non_certification_nominal_witness_exists_at_qreq': 8})"
     },
     {
       "check": "direct_witnesses_exact_and_feasible",
       "passed": true,
-      "detail": "{'n_checks': 12, 'n_feasible': 12, 'all_direct_feasible': True, 'min_share_margin': -3.3306690738754696e-16, 'max_abs_share_error': 3.3306690738754696e-16, 'max_direct_max_T': 0.016421828264113602, 'max_direct_max_abs_beta': 0.08944918912158384, 'row8229_checked': True, 'row7529_checked': False}"
+      "detail": "{'n_checks': 12, 'n_feasible': 12, 'all_direct_feasible': True, 'min_share_margin': -3.3306690738754696e-16, 'max_abs_share_error': 3.3306690738754696e-16, 'max_direct_max_T': 0.016421805363492224, 'max_direct_max_abs_beta': 0.08944918912158384, 'row8229_checked': True, 'row7529_checked': False}"
     },
     {
       "check": "direct_witness_caps",
       "passed": true,
-      "detail": "(0.016421828264113602, 0.08944918912158384)"
+      "detail": "(0.016421805363492224, 0.08944918912158384)"
     },
     {
       "check": "q0_q1_and_quadrature_boundary_checks",

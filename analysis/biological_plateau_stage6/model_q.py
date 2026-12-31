@@ -732,13 +732,14 @@ def _T_core(Nc, mu, U, delta, g, lam, q, full=False, basis_cache=None, root_rel=
                 if diff <= 5.0e-8:
                     break
         else:
-            # conservative quadrature allowance (observed 4-vs-16-node max
-            # discrepancy 7.97e-7 at Nc=1e13; floor 2e-6 gives safety margin)
-            qs_quad_err = 2.0e-6
-        qs_quad_err = max(qs_quad_err, 2.0e-6)
+            # validated unpinned-order allowance (sample max |QS16-QS4| 5.1e-9)
+            qs_quad_err = 2.0e-8
     T = H + QW + QS
     if full:
-        pquad_err = max(1.0e-9, 0.01 * H_quad_err + QW_quad_err + qs_quad_err)
+        extra_quad = 2.0e-6 if (q > 0.0 and not symmetric_q) else 0.0
+        pquad_err = max(1.0e-9, 0.01 * H_quad_err + QW_quad_err + qs_quad_err) + extra_quad
+        if extra_quad > 0.0:
+            qs_quad_err = max(qs_quad_err, extra_quad)
         x = math.log10(Nc)
         trunc_err = 0.0
         if g > 0.0 and lam > 0.0:

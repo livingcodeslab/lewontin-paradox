@@ -4,7 +4,7 @@
   "all_direct_feasible": true,
   "min_share_margin": -3.3306690738754696e-16,
   "max_abs_share_error": 3.3306690738754696e-16,
-  "max_direct_max_T": 0.016421828264113602,
+  "max_direct_max_T": 0.016421805363492224,
   "max_direct_max_abs_beta": 0.08944918912158384,
   "row8229_checked": true,
   "row7529_checked": false

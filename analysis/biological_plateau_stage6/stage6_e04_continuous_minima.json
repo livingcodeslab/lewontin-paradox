@@ -2,14 +2,14 @@
   "entries": 1275,
   "grid_entries": 1240,
   "candidate_entries": 35,
-  "refined": 1242,
+  "refined": 1241,
   "bisect_tolerance": 3e-06,
   "zoom_n": 25,
   "zoom_levels": 4,
   "candidate_margin": 0.01,
   "found_all_grid": true,
-  "additional_candidate_witnesses": 2,
+  "additional_candidate_witnesses": 1,
   "max_candidate_initial_bracket_width": 0.0050000000000000044,
   "max_last_level_evaluated_spacing": 5.086263020944356e-08,
-  "max_bracket_width": 2.60416666597596e-06
+  "max_bracket_width": 2.4414062500532907e-06
 }
