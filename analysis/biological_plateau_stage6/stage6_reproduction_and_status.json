@@ -48,14 +48,14 @@
         "no_full_envelope_exact_target_witness": 53304
       },
       "will_cons": {
-        "certified_conservative_witness_exact_target_at_qreq": 1708,
+        "certified_conservative_witness_exact_target_at_qreq": 1707,
         "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
         "excluded_structural_williams_target_above_q1_share": 3936,
         "unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq": 5,
-        "unresolved_conservative_non_certification_nominal_witness_exists_at_qreq": 8,
+        "unresolved_conservative_non_certification_nominal_witness_exists_at_qreq": 9,
         "unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty": 13792,
-        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q": 9552,
-        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q": 14423
+        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q": 9549,
+        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q": 14426
       },
       "will_nom": {
         "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
@@ -86,14 +86,14 @@
         "no_full_envelope_exact_target_witness": 53288
       },
       "will_cons": {
-        "certified_conservative_witness_exact_target_at_qreq": 2074,
+        "certified_conservative_witness_exact_target_at_qreq": 2072,
         "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
         "excluded_structural_williams_target_above_q1_share": 1312,
         "unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq": 12,
-        "unresolved_conservative_non_certification_nominal_witness_exists_at_qreq": 6,
+        "unresolved_conservative_non_certification_nominal_witness_exists_at_qreq": 8,
         "unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty": 13202,
-        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q": 10590,
-        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q": 16228
+        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q": 10586,
+        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q": 16232
       },
       "will_nom": {
         "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,

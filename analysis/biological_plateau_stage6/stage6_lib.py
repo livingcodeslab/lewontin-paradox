@@ -3,7 +3,7 @@
 from __future__ import annotations
 import os, sys, math
 import numpy as np
-from scipy.interpolate import CubicSpline, Akima1DInterpolator
+from scipy.interpolate import CubicSpline, Akima1DInterpolator, PchipInterpolator
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
@@ -48,10 +48,11 @@ def dense_case_arrays(x, T, beta, p_mean, T_err_base, beta_err_base, coupling,
     logN = x * math.log(10.0); logNd = XD * math.log(10.0)
     splT = CubicSpline(logN, T, bc_type='not-a-knot')
     splB = Akima1DInterpolator(logN, beta)
+    splB_alt = PchipInterpolator(logN, beta)
     splP = CubicSpline(logN, p_mean, bc_type='not-a-knot')
     Td = splT(logNd); bd = splB(logNd); pd = splP(logNd)
     eTb_d = np.interp(XD, x, T_err_base)
-    eBb_d = np.interp(XD, x, beta_err_base)
+    eBb_d = np.interp(XD, x, beta_err_base) + np.abs(splB(logNd) - splB_alt(logNd))
     cv = float(coupling)
     if coupling_slope_dex is None:
         sv = coupling_slope_for(cv)

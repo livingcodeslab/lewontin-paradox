@@ -144,6 +144,21 @@ def main():
     r35=s5[(s5.combo_idx==35)&(s5.scenario=='sw_g0.178_full')].iloc[0]
     o35=mq.stationary_beta_point(10**x35,float(r35.mu),float(r35.U),float(r35.delta),float(r35.g),float(r35.lambda_rate),1.0)
     b35=float(o35['beta'])
+
+    # auditor combo32 dense beta coverage including +3e-6 constant coupling perturb
+    d32=qg[(qg.combo_idx==32)&(qg.scenario=='sw_g0.05_full')&(np.abs(qg.q-1.0)<1e-12)].sort_values('log10Nc')
+    a32=sl.dense_case_arrays(d32.log10Nc.to_numpy(float),d32['T'].to_numpy(float),d32['beta'].to_numpy(float),
+                             d32['p_mean'].to_numpy(float),d32['T_err_base'].to_numpy(float),d32['beta_err_base'].to_numpy(float),
+                             float(d32['coupling_err'].iloc[0]),scale=1.0)
+    i32=int(np.argmin(np.abs(sl.XD-10.65))); x32=float(sl.XD[i32])
+    r32=s5[(s5.combo_idx==32)&(s5.scenario=='sw_g0.05_full')].iloc[0]
+    o32=mq.stationary_beta_point(10**x32,float(r32.mu),float(r32.U),float(r32.delta),float(r32.g),float(r32.lambda_rate),1.0)
+    b32=float(o32['beta']); T32=float(o32['T']); b32c=b32*T32/(T32+3.0e-6)
+    out['combo32_dense_beta']=dict(x=x32,Bcentral=float(a32['Bcentral'][i32]),
+        Blo=float(a32['Blo'][i32]),Bhi=float(a32['Bhi'][i32]),beta_direct=b32,
+        beta_with_plus3e6_coupling=b32c,
+        direct_inside=bool(float(a32['Blo'][i32])<=b32<=float(a32['Bhi'][i32])),
+        coupling_inside=bool(float(a32['Blo'][i32])<=b32c<=float(a32['Bhi'][i32])))
     out['combo35_dense_beta']=dict(x=x35,Bcentral=float(a35['Bcentral'][i35]),
         Blo=float(a35['Blo'][i35]),Bhi=float(a35['Bhi'][i35]),beta_direct=b35,
         direct_inside=bool(float(a35['Blo'][i35])<=b35<=float(a35['Bhi'][i35])))
@@ -168,7 +183,7 @@ def main():
         out['row8229']['max_conservative_T_scale_1']<=0.01643+1e-12 and
         out['row8229_alt']['max_conservative_T_scale_2']<=0.01643+1e-12 and
         out['row8229_alt']['max_conservative_abs_beta_scale_2']<=0.1+1e-12 and
-        bool(out['combo10_dense_beta']['direct_inside']) and bool(out['combo10_dense_beta']['converged_inside']) and bool(out['combo35_dense_beta']['direct_inside']))
+        bool(out['combo10_dense_beta']['direct_inside']) and bool(out['combo10_dense_beta']['converged_inside']) and bool(out['combo35_dense_beta']['direct_inside']) and bool(out['combo32_dense_beta']['direct_inside']) and bool(out['combo32_dense_beta']['coupling_inside']))
     if not ok: sys.exit(1)
 
 if __name__=='__main__': main()

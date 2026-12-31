@@ -1,7 +1,7 @@
 {
   "rows": 107008,
   "candidate_rows": 81600,
-  "conservative_witnesses": 3782,
+  "conservative_witnesses": 3779,
   "nominal_witnesses": 3796,
   "optimistic_witnesses": 3813,
   "structural_exclusions": {

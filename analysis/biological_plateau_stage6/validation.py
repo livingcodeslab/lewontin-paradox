@@ -311,6 +311,10 @@ def main():
             alt.get('max_conservative_abs_beta_scale_2',9)<=0.1+1e-12,
             dict(alt,T_conservative_2x=alt.get('max_conservative_T_scale_2'),
                  beta_conservative_2x=alt.get('max_conservative_abs_beta_scale_2')))
+        c32=au.get('combo32_dense_beta',{})
+        add('auditor_combo32_dense_beta_interval_covers_direct_and_coupling_shift',
+            bool(c32.get('direct_inside')) and bool(c32.get('coupling_inside')) and
+            c32.get('Blo',1)<=c32.get('beta_with_plus3e6_coupling',9)<=c32.get('Bhi',-1), c32)
         c35=au.get('combo35_dense_beta',{})
         add('auditor_combo35_dense_beta_interval_covers_direct_peak',
             bool(c35.get('direct_inside')) and c35.get('Blo',1)<=c35.get('beta_direct',9)<=c35.get('Bhi',-1), c35)

@@ -4,7 +4,7 @@
   "goal": "myah7416-94fclo",
   "discovery_note": ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-6.md",
   "discovery_note_present": true,
-  "discovery_note_sha256": "1386d271bb40dc9d8aa026136311904cd10b42dbfcb78b382f5aec872d05db30",
+  "discovery_note_sha256": "7676680f6c00e4f9ffa1af8149c25802e9a988bcc21d764da1a0278b99d6f444",
   "discovery_headings": [
     "## Findings",
     "## Surprises",
@@ -31,10 +31,10 @@
     "source_files_unchanged_sha256": true
   },
   "code_files": {
-    "analysis/biological_plateau_stage6/model_q.py": "2615315ade2ad3c1db9db1e8ed09e42678ac019a2a6ab3f2ca11d2a747c75ed9",
+    "analysis/biological_plateau_stage6/model_q.py": "499339785f95b0c30b60bdf4a1c2dc6964d6283552529bc0b3740cdbc4b57d02",
     "analysis/biological_plateau_stage6/compute_q_grid.py": "95465b8060a3d6d7d8d53704afada0acf41058280e43f978921caa6b32caf736",
     "analysis/biological_plateau_stage6/spectrum_bounds.py": "3c4858a7ad6c5621bebb63dcc35984871d8b6fe13f122e899bc9c77dd3767fff",
-    "analysis/biological_plateau_stage6/stage6_lib.py": "a503b2dad4c7af5ef4e6835732d1215d84798c22c381dfec80162f299a8f397a",
+    "analysis/biological_plateau_stage6/stage6_lib.py": "b1df01ac36f0bd3d5c16f4aaf542372bff09f865c0dfb99352dd82badc36a2a6",
     "analysis/biological_plateau_stage6/stage6_feasibility.py": "e93abaaaf7c44be3f96e4a5716347527b2563d42689cc42120050d1c36c2830f",
     "analysis/biological_plateau_stage6/stage6_e04_continuous_min.py": "3ec9f675d0d3def0e18ad157607dc94e79f7064634c3c40581b0ea593a60ca16",
     "analysis/biological_plateau_stage6/stage6_refine.py": "2d7cd8f43f4d2c55567fa9ec336921fff6e3df0b258f1137ce46ffdc3a386d02",
@@ -42,46 +42,46 @@
     "analysis/biological_plateau_stage6/stage6_predictions.py": "b78b0267d4eff4720a3ffab9e3598bcfb464cc1f4e9532261418c1b60923e3ea",
     "analysis/biological_plateau_stage6/stage6_coupling_sensitivity.py": "5ed8403d09ec2fd19e9a550fa82091701e12b5fafb82e9f89a2ee8dd7bfc04be",
     "analysis/biological_plateau_stage6/stage6_direct_checks.py": "271cc1999742220a10753e10242325f32a55339d8ebccc5d9bd7ec80848f82ca",
-    "analysis/biological_plateau_stage6/stage6_audit_regressions.py": "affb7caa009a7b77a8e1b3d7e5e2d54f92e3056ef26f3c36577d32f6554d3893",
+    "analysis/biological_plateau_stage6/stage6_audit_regressions.py": "40b700371006b06d591692092396006a2911b09b12ef37369c327a1a726f6f6c",
     "analysis/biological_plateau_stage6/stage6_make_compact.py": "d4530c60455b02ada3af8369de1c8521b5a7db44a33df2171631ffb54263df90",
     "analysis/biological_plateau_stage6/stage6_rebuild_qgrid.py": "d2af216d235d8b2a7b3eba939af9cdbc9bdd8cad80c538e4f84a4d0953668f5c",
     "analysis/biological_plateau_stage6/stage6_williams_exact.py": "87cccb94a98c2136e9379fb0fd073a2bc75adb3e2e0120710dcb9f9ce7185e3f",
-    "analysis/biological_plateau_stage6/validation.py": "38dfcd748c44378d02923c2cd71eeb4322124a68415459ed232e79403c76fda3",
-    "analysis/biological_plateau_stage6/checks.py": "cc617823d29997965e78b9ff9b17808e5603dd36c7e9973baff6ebae70bcb501",
-    "analysis/biological_plateau_stage6/render_stage6_report.py": "e7c53781486241376656b1d4d4018236fe983d2492704fa3452880a9c2b824af",
+    "analysis/biological_plateau_stage6/validation.py": "89c8b8abd0228b87400394b44f945b431848c2dd4364a07c33375847981d0587",
+    "analysis/biological_plateau_stage6/checks.py": "cf26e52ac3662ac0a4647439257a2a1ce9aa05d4abf494894582ebb82a40abf3",
+    "analysis/biological_plateau_stage6/render_stage6_report.py": "c201e32ac0c02b826d4e5c30a85df9b72856b819fcdde3d74b6e5dd8d545ac5a",
     "analysis/biological_plateau_stage6/make_manifest.py": "11a6d69647e8d15cbd375984f9ab256336b62917fc8c00a7de344f10f06a407a",
     "analysis/biological_plateau_stage6/make_evidence.py": "309d2604a190bd7fc0a9e389601b885444adca614dca80a632a30abad356bff8",
     "analysis/biological_plateau_stage6/reproduce_all.sh": "08984dd9b5aed0f3c6bd611e6714fbc33a8e9af24a28585ce4c5f326f3247aba"
   },
   "output_files": {
-    "analysis/biological_plateau_stage6/README.md": "792a3594826d2637215e7686ff2bf7896e86a5cf89ec69763e7be74d51e981b9",
+    "analysis/biological_plateau_stage6/README.md": "4f64cc080e66b1c5f5e581cef08f7194e0f7dc614ea191e28322e42ff2535da5",
     "analysis/biological_plateau_stage6/stage6_source_manifest.json": "7926c046c5fd3cd7428d99379a936a84b825b5e8d30747e316e735c5bd85c0ac",
     "analysis/biological_plateau_stage6/stage6_spectrum_bounds.tsv": "f604b21dcefe7caa46d3dc0b8d5bcaed61a5d8211005bb11b0a63a47bb834d56",
     "analysis/biological_plateau_stage6/stage6_spectrum_bounds.json": "9d6b4e071c40df551487eefde4c4817f5dca2662dbf3b4aaaf95a0553e932d02",
     "analysis/biological_plateau_stage6/stage6_E25_targets.tsv": "5d32f1b07073a3f816bbd3bde7be4d4da0616926b41bfa0ac933e9ab09736159",
-    "analysis/biological_plateau_stage6/stage6_q_grid_compact.tsv.gz": "2c713aebaddc8c820e4b451426a854a585b8df91d3ab63d33999e0699c1f603d",
-    "analysis/biological_plateau_stage6/stage6_williams_exact_qgrid_compact.tsv.gz": "e3d1df29abc6355540f64e5a1db548395839f4f905ca2b1abeb77a549ee0d0ea",
-    "analysis/biological_plateau_stage6/stage6_williams_exact_results.tsv": "502e3c1b81d511297b590db0a061fa3d59f5101d160732b017348c309e48e69b",
-    "analysis/biological_plateau_stage6/stage6_williams_exact_summary.json": "8c74a5d305377bb247df1c6bbdcabf234549dfb94bf170f1aeef5bab0668b3da",
-    "analysis/biological_plateau_stage6/stage6_min_q_scan.tsv": "f2f35e25cb3e6d1bb09acf616809db97e0bd66300793acfb85f1551fbc3de1a2",
-    "analysis/biological_plateau_stage6/stage6_e04_continuous_minima.tsv": "cf85972ce47caaad2c9a83b4429ccef4a1d639cf23001401939b9bb4cbf8875f",
-    "analysis/biological_plateau_stage6/stage6_e04_continuous_minima.json": "f8d161d28347e777a9ade0d984bc351c5f7d6f295dd467b09ee84b008052087a",
-    "analysis/biological_plateau_stage6/stage6_refined_min_q.tsv": "3c73fa56410b576957886f69bac38fb78c5f12f22d2187f7d19f75d892410d21",
-    "analysis/biological_plateau_stage6/stage6_min_q_summary.tsv": "db9f5f83e61b8da406573f683308474cd5256414e981ab1c7635b69eff32e666",
-    "analysis/biological_plateau_stage6/stage6_feasibility_classifications.tsv.gz": "6dc17e682ad891f928aa13e73ac4867dd22c46d8f2c97c53d66322b49b350aa4",
-    "analysis/biological_plateau_stage6/stage6_reproduction_and_status.json": "fff5ca65eaed71233b1e03071b23f50636d6a96d067cdc159141314dbc039d7a",
-    "analysis/biological_plateau_stage6/stage6_predictions_vs_E25.tsv": "635e764798fc5d5c60a6dfd2d4142ac702be517e7fa07024a3af3154c61281fa",
+    "analysis/biological_plateau_stage6/stage6_q_grid_compact.tsv.gz": "6935fafa1bcc97167add5532c15da018ea539d13a123d48d2525085908e88a38",
+    "analysis/biological_plateau_stage6/stage6_williams_exact_qgrid_compact.tsv.gz": "01db21ba43eb09acf770e266b784c7b01225deab7215c3a0345feb322c3c6721",
+    "analysis/biological_plateau_stage6/stage6_williams_exact_results.tsv": "b5688792da6854b567e044376306032cebbd1af842badfee2af546ce653c6f6f",
+    "analysis/biological_plateau_stage6/stage6_williams_exact_summary.json": "65f6a1835e8c0b17b874f8a2b9891d4cb070029786abdf2f7332cb3289189751",
+    "analysis/biological_plateau_stage6/stage6_min_q_scan.tsv": "5892095bcac9145f2ee0b93ced09ac7bbbcbc5518389594e8afb9afa4c33c661",
+    "analysis/biological_plateau_stage6/stage6_e04_continuous_minima.tsv": "0ce65236cfcac384d0b79a12817434f733eeae9117252865e0e0f7fd10433081",
+    "analysis/biological_plateau_stage6/stage6_e04_continuous_minima.json": "6b350210ca713bb355dea6a945562a46c3dcf93adc2f6931d2ddfc04cb39858b",
+    "analysis/biological_plateau_stage6/stage6_refined_min_q.tsv": "77122b407312f4a600a046c1507e879a6ae78ebcf57bd5f8850e864889a9bcc4",
+    "analysis/biological_plateau_stage6/stage6_min_q_summary.tsv": "42bf8d936677bc13288955877d08bbbdcc6ea4c8a675115cbf6bc08035ede1ae",
+    "analysis/biological_plateau_stage6/stage6_feasibility_classifications.tsv.gz": "0e28cbaadca7a4187bf2870effa707279019d48e5a2a130c97415e66202cfb11",
+    "analysis/biological_plateau_stage6/stage6_reproduction_and_status.json": "a40ae4c56d6ae8800516e03dc2d2b337a2aea9cda3770e5dbc28c01a6952cc8a",
+    "analysis/biological_plateau_stage6/stage6_predictions_vs_E25.tsv": "6dc2fc09e6a8ccd7a18fb4122025153faab7acac0bad145b560f1ab688d474c3",
     "analysis/biological_plateau_stage6/stage6_predictions_vs_E25.json": "f5f035910d2ec1284be50d36f33499adb66c595314317da476df1fd98951fa2f",
-    "analysis/biological_plateau_stage6/stage6_direct_witness_checks.tsv": "d4772144869b5b07ea698dd7c314108736d036e3f5717d1e3a9720f5313bb924",
-    "analysis/biological_plateau_stage6/stage6_direct_witness_checks.json": "a9cd7e546df2f73789472d255b1c012ee2f28246e0f4c8c868da1ca2bef3b6cf",
-    "analysis/biological_plateau_stage6/stage6_audit_regressions.json": "226a529f0714c67f3a2ad84bb64ad511d602b9a90aaebdb032d35a08f3e09993",
-    "analysis/biological_plateau_stage6/stage6_coupling_sensitivity.tsv": "01b93d7cc3faff6000d885b191941724ac43b7ea4df55edd9978f2763b12e8c1",
-    "analysis/biological_plateau_stage6/stage6_coupling_sensitivity_comparison.tsv": "2ab089f2bb54a588bbe7c1f99045c4c34d0c4101bc5b4873532930d71e7333c7",
-    "analysis/biological_plateau_stage6/stage6_coupling_sensitivity.json": "8d2bbe944e14f37b180fc8120abfc4588ff06421b9a095479812a61fc7cc32e2",
-    "analysis/biological_plateau_stage6/stage6_validation.tsv": "71cdae522dff3add926e88a23fe5d9768d0566529edf409c4e1484cef7309aa8",
-    "analysis/biological_plateau_stage6/stage6_validation.json": "a475f3bcf04ead631911a5194e39a892aabc79d5d6edb8a8efd6c1c6ab052d84",
-    "analysis/biological_plateau_stage6/stage6_checks.json": "21d059b2a38b348783d21a54c4918f915dd470184e88e6d9acde45381fefd5d5",
-    "docs/biological-plateau-stage6.md": "bc2a6764e6338ccc0eb54336da420627568012894ac50879a9f14239340fa5d3"
+    "analysis/biological_plateau_stage6/stage6_direct_witness_checks.tsv": "a30fbbbae5bddf69b7152e37459bb028b903165892b6c50dcd89f37d6f532f38",
+    "analysis/biological_plateau_stage6/stage6_direct_witness_checks.json": "3fa18edb778cd8a8f2d9e0ea3faba6189ef1f9f223bf1b94aa526dcb6b024530",
+    "analysis/biological_plateau_stage6/stage6_audit_regressions.json": "533428a4a836ed0f9a319ee23d583cc1b0287b2c771cffb1e0bffaa054e86d4c",
+    "analysis/biological_plateau_stage6/stage6_coupling_sensitivity.tsv": "25762ed52228a510d80c5fc85a9590a600d8269ac7323231de5e5e9f61054ffb",
+    "analysis/biological_plateau_stage6/stage6_coupling_sensitivity_comparison.tsv": "20770e06ad1fc3cd4392c6e8e4bfd15c99c238464d03bc5b664a56104b4a4884",
+    "analysis/biological_plateau_stage6/stage6_coupling_sensitivity.json": "5e2aba453179ddd81c700cfb67562a43889347951603aad6d834d5482b74ed89",
+    "analysis/biological_plateau_stage6/stage6_validation.tsv": "4c1a0abbe14646aed0708a09883935748bf3ead796da71aef2dbe96d35d7ad09",
+    "analysis/biological_plateau_stage6/stage6_validation.json": "12df258c77f309beb5e768d97b7fbf8284374b484481a701207fe53ad698f00f",
+    "analysis/biological_plateau_stage6/stage6_checks.json": "aa41919ad5db841cf9c4528a3ebfbe765a1810a0efd8910f004977657cd3e216",
+    "docs/biological-plateau-stage6.md": "aa18dadc650bc9512e4e3ed51e3c48571b508ecbd298caaecad9f999e5256c66"
   },
   "deliverables": {
     "D1_spectrum_bounds": {
@@ -188,20 +188,20 @@
         "E25_all_e04_conservative": {
           "n": 199,
           "q_min": 0.94149658203125,
-          "q_max": 0.9814794921875
+          "q_max": 0.98164794921875
         },
         "E25_excl_e04_conservative": {
           "n": 212,
           "q_min": 0.9020458984375,
-          "q_max": 0.934580078125
+          "q_max": 0.934599609375
         },
         "E25_all_williams_conservative": {
-          "n": 1708,
+          "n": 1707,
           "q_min": 0.907734146593898,
           "q_max": 0.955925485076876
         },
         "E25_excl_williams_conservative": {
-          "n": 2074,
+          "n": 2072,
           "q_min": 0.860606464363403,
           "q_max": 0.986530914721362
         },
@@ -221,8 +221,8 @@
       "measurements": {
         "row8229_row": {
           "e04_cons_E25_all_substitutions_status": "certified_conservative_witness_exact_target",
-          "e04_cons_E25_all_substitutions_min_q_refined": 0.9814794921875,
-          "e04_cons_E25_all_substitutions_witness_f": 0.801503504111582
+          "e04_cons_E25_all_substitutions_min_q_refined": 0.98164794921875,
+          "e04_cons_E25_all_substitutions_witness_f": 0.801310853623866
         },
         "row7529_rows": [
           {
@@ -259,13 +259,13 @@
           "all_direct_feasible": true,
           "min_share_margin": -3.3306690738754696e-16,
           "max_abs_share_error": 3.3306690738754696e-16,
-          "max_direct_max_T": 0.016423408421354892,
+          "max_direct_max_T": 0.016421828264113602,
           "max_direct_max_abs_beta": 0.08944918912158384,
           "row8229_checked": true,
           "row7529_checked": false
         },
-        "validation_n": 72,
-        "validation_passed": 72,
+        "validation_n": 73,
+        "validation_passed": 73,
         "checks_n": 38,
         "checks_passed": 38
       }
@@ -273,7 +273,7 @@
   },
   "validation": {
     "all_validations_passed": true,
-    "n_checks": 72
+    "n_checks": 73
   },
   "checks": {
     "all_checks_passed": true,
