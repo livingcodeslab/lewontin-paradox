@@ -1,39 +1,18 @@
 {
-  "tested_commit": "96135ea946b54661fcb9d0f6a4cbaebbeb919697",
-  "tested_commit_short": "96135ea",
+  "tested_commit": "0a4d10432f8c2df0faee8ec60d51a2ebac7f4885",
+  "tested_commit_short": "0a4d104",
   "evidence_record_note": "clean_checkout_evidence.json is added in an evidence-only follow-up commit; tested_commit is the package commit reproduced in the clean git archive",
-  "archive": "/tmp/bioplat_stage6_clean3.tar.gz",
-  "clean_dir": "/tmp/bioplat_stage6_clean3",
+  "archive": "/tmp/bioplat_stage6_clean4.tar.gz",
+  "clean_dir": "/tmp/bioplat_stage6_clean4",
   "command": "S6_NPROC=180 bash analysis/biological_plateau_stage6/reproduce_all.sh",
   "reproduction_mode": "default reproduction from committed compact reconstructed q-grid artifact stage6_q_grid_compact.tsv.gz with fresh independent continuous-minima regeneration (grid-witness bisection plus three-level targeted zoom) and all downstream outputs; full coarse+fine grid rebuild is available with S6_REBUILD_GRID=1",
-  "started_utc": "2026-12-31T07:27:00.301458Z",
-  "finished_utc": "2026-12-31T07:44:56.301458Z",
-  "runtime_seconds": 1076,
+  "started_utc": "2026-12-31T07:49:40.453730Z",
+  "finished_utc": "2026-12-31T08:07:35.453730Z",
+  "runtime_seconds": 1075,
   "exit_code": 0,
   "files_compared": 51,
-  "hash_mismatches": [
-    {
-      "path": "analysis/biological_plateau_stage6/stage6_e04_continuous_minima.json",
-      "repo_sha256": "9eb36041dd96175ca5caffc9f9e0766d0857162a5004aa5cfe2da8edb68cb9e2",
-      "clean_sha256": "6195062b12a59fa177a27f7bd9a7b2704bca8483c5d7a0e70beb18ac18a43795"
-    },
-    {
-      "path": "analysis/biological_plateau_stage6/stage6_evidence.json",
-      "repo_sha256": "425e732d25ddc941565df4cd0c10e5f4fc807e8e0ecd76102e77ba8b7e485c6a",
-      "clean_sha256": "217d251e61358b2bc9a8ad2581f506ac06e6cbbb4056eb8a8017411f887bec3b"
-    },
-    {
-      "path": "analysis/biological_plateau_stage6/stage6_validation.json",
-      "repo_sha256": "d62723e36445a38093d71221237dab2b6769761fa329611d4ff9edbac5210210",
-      "clean_sha256": "747e56efa8dc2cbf61b822c1cf5ab41eb40a50dc0012a3e293c6c36fc4b31457"
-    },
-    {
-      "path": "analysis/biological_plateau_stage6/stage6_validation.tsv",
-      "repo_sha256": "91a8d64793c2228b4e68e1ceaeb96539a11156635e014f34258a958b99cc6694",
-      "clean_sha256": "a1e4bbf80758eb94d4009099bc92dcf721ce47bb83d31572be90967c0ddf8fa7"
-    }
-  ],
-  "all_outputs_match": false,
+  "hash_mismatches": [],
+  "all_outputs_match": true,
   "regenerated_files": [
     "analysis/biological_plateau_stage6/README.md",
     "analysis/biological_plateau_stage6/stage6_E25_targets.tsv",
