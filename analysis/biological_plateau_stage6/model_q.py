@@ -83,6 +83,12 @@ def p_quad_q(Nc, mu, U, delta, q, n_low=4, n_high=4):
     M = 0.2 * float(Nc)
     beta = 2.0 * M * float(q) * float(mu)
     c = 4.0 * M * float(U) * float(delta)
+    if float(q) <= 0.0:
+        # q=0 boundary: no class-changing mutation; copying drift fixes the
+        # class in the delta>0 (S-favouring) model.  Return the degenerate
+        # class marginal so stationary_point remains well defined at q=0.
+        pb = 1.0 if float(delta) > 0.0 else (0.0 if float(delta) < 0.0 else 0.5)
+        return np.array([pb], float), np.array([1.0], float), dict(method='q0_class_boundary', beta=0.0, c=c)
     if beta <= 100.0:
         x, w = roots_genlaguerre(n_low, beta - 1.0)
         x = np.asarray(x, float); w = np.asarray(w, float)
@@ -623,33 +629,7 @@ def _H_QW(Nc, mu, q, n_low, n_high, p_only=None):
     return H, QW, p, w, meta
 
 
-def _T_core(Nc, mu, U, delta, g, lam, q, full=False, basis_cache=None, root_rel=0.0,
-            root_quad_err=0.0):
-    """Core generalized stationary point; optional diagnostics and lambda sensitivity."""
-    Nc = float(Nc); mu = float(mu); U = float(U); delta = float(delta)
-    q = float(q); g = float(g); lam = float(lam)
-    symmetric_q = abs(q - 2.0 / 3.0) < 1e-12
-    high_nseg = 16384
-    # class marginal at high-order for H/QW (same convention as Stage 2 p_moments)
-    if basis_cache is None:
-        basis_cache = {}
-    p_hi, w_hi, meta_hi = p_quad_q(Nc, mu, U, delta, q, n_low=32, n_high=24)
-    M = 0.2 * Nc
-    H = float(np.sum(w_hi * 2.0 * p_hi * (1.0 - p_hi)))
-    bW_hi = M * mu * (2.0 * (1.0 - p_hi) * (1.0 - q) + q * p_hi)
-    QW = float(np.sum(w_hi * (1.0 - p_hi) ** 2 * (bW_hi / (2.0 * bW_hi + 1.0))))
-    if full:
-        p_lo, w_lo, meta_lo = p_quad_q(Nc, mu, U, delta, q, n_low=16, n_high=12)
-        H_lo = float(np.sum(w_lo * 2.0 * p_lo * (1.0 - p_lo)))
-        bW_lo = M * mu * (2.0 * (1.0 - p_lo) * (1.0 - q) + q * p_lo)
-        QW_lo = float(np.sum(w_lo * (1.0 - p_lo) ** 2 * (bW_lo / (2.0 * bW_lo + 1.0))))
-        pquad_err = max(1.0e-9, 0.01 * abs(H - H_lo) + abs(QW - QW_lo))
-        H_quad_err = abs(H - H_lo); QW_quad_err = abs(QW - QW_lo)
-    else:
-        pquad_err = H_quad_err = QW_quad_err = 0.0
-    # QS uses low-order 4/4 class quadrature as in Stage 2 conditional_slice
-    p, w, meta = p_quad_q(Nc, mu, U, delta, q, n_low=4, n_high=4)
-    bS = M * mu * (2.0 * p * (1.0 - q) + q * (1.0 - p))
+def _qs_eval_nodes(p, w, bS, M, U, g, lam, Nc, full, basis_cache, high_nseg, symmetric_q):
     QS = 0.0; dT_dloglam = 0.0
     for pp, ww, b in zip(p, w, bS):
         if b <= 0.0:
@@ -672,33 +652,82 @@ def _T_core(Nc, mu, U, delta, g, lam, q, full=False, basis_cache=None, root_rel=
         QS += ww * pp * pp * Q
         if full:
             dT_dloglam += ww * pp * pp * dQ
-    T = H + QW + QS
-    # diagnostics / uncertainty components mirroring Stage 2 conventions
+    return float(QS), float(dT_dloglam)
+
+
+def _T_core(Nc, mu, U, delta, g, lam, q, full=False, basis_cache=None, root_rel=0.0,
+            root_quad_err=0.0):
+    """Core generalized stationary point; optional diagnostics and lambda sensitivity."""
+    Nc = float(Nc); mu = float(mu); U = float(U); delta = float(delta)
+    q = float(q); g = float(g); lam = float(lam)
+    symmetric_q = abs(q - 2.0 / 3.0) < 1e-12
+    high_nseg = 16384
+    if basis_cache is None:
+        basis_cache = {}
+    M = 0.2 * Nc
+    p_hi, w_hi, meta_hi = p_quad_q(Nc, mu, U, delta, q, n_low=32, n_high=24)
+    H = float(np.sum(w_hi * 2.0 * p_hi * (1.0 - p_hi)))
+    bW_hi = M * mu * (2.0 * (1.0 - p_hi) * (1.0 - q) + q * p_hi)
+    QW = float(np.sum(w_hi * (1.0 - p_hi) ** 2 * (bW_hi / (2.0 * bW_hi + 1.0))))
+    if q <= 0.0:
+        H = 0.0; QW = 0.0
     if full:
+        p_lo, w_lo, meta_lo = p_quad_q(Nc, mu, U, delta, q, n_low=16, n_high=12)
+        H_lo = float(np.sum(w_lo * 2.0 * p_lo * (1.0 - p_lo)))
+        bW_lo = M * mu * (2.0 * (1.0 - p_lo) * (1.0 - q) + q * p_lo)
+        QW_lo = float(np.sum(w_lo * (1.0 - p_lo) ** 2 * (bW_lo / (2.0 * bW_lo + 1.0))))
+        if q <= 0.0:
+            H_lo = 0.0; QW_lo = 0.0
+        H_quad_err = abs(H - H_lo); QW_quad_err = abs(QW - QW_lo)
+    else:
+        H_quad_err = QW_quad_err = 0.0
+    # QS class quadrature: retain Stage-2 4/4 convention at q=2/3 and q=0;
+    # for generalized q use adaptive order whenever within-class beta is small.
+    p, w, meta = p_quad_q(Nc, mu, U, delta, q, n_low=4, n_high=4)
+    bS = M * mu * (2.0 * p * (1.0 - q) + q * (1.0 - p))
+    QS, dT_dloglam = _qs_eval_nodes(p, w, bS, M, U, g, lam, Nc, full, basis_cache, high_nseg, symmetric_q)
+    qs_quad_err = 0.0
+    if q > 0.0 and not symmetric_q:
+        if float(np.min(bS)) < 0.02:
+            prev = QS; qs_quad_err = 1.0e-9
+            for nord in (8, 16, 32, 64, 128):
+                pn, wn, _ = p_quad_q(Nc, mu, U, delta, q, n_low=nord, n_high=nord)
+                bn = M * mu * (2.0 * pn * (1.0 - q) + q * (1.0 - pn))
+                val, dval = _qs_eval_nodes(pn, wn, bn, M, U, g, lam, Nc, full,
+                                           basis_cache, high_nseg, symmetric_q)
+                diff = abs(val - prev)
+                prev = val; QS = val; dT_dloglam = dval
+                qs_quad_err = max(1.0e-9, 5.0 * diff)
+                if diff <= 5.0e-8:
+                    break
+        else:
+            # validated unpinned-order allowance (sample max |QS16-QS4| 5.1e-9)
+            qs_quad_err = 2.0e-8
+    T = H + QW + QS
+    if full:
+        pquad_err = max(1.0e-9, 0.01 * H_quad_err + QW_quad_err + qs_quad_err)
         x = math.log10(Nc)
         trunc_err = 0.0
         if g > 0.0 and lam > 0.0:
             if x > LOW_X + 1e-12:
                 trunc_err = float(1.0e-6 * np.sum(w * p * p))
             elif not symmetric_q:
-                # generalized-q low-Nc spectral/factored numerical allowance
                 trunc_err = float(1.0e-8 * np.sum(w * p * p))
         root_err = float(abs(dT_dloglam) * root_rel + root_quad_err) if lam > 0.0 else 0.0
         interp_T = E_INTERP_T_EXACT if (g > 0.0 and lam <= 0.0) else E_INTERP_T
         T_err_base = trunc_err + pquad_err + root_err + interp_T
     else:
-        trunc_err = pquad_err = root_err = interp_T = T_err_base = 0.0
-        H_quad_err = QW_quad_err = 0.0
+        pquad_err = trunc_err = root_err = interp_T = T_err_base = 0.0
         dT_dloglam = 0.0
-        meta = meta_hi if False else meta
     return dict(T=float(T), H=float(H), QW=float(QW), QS=float(QS),
                 p_mean=float(np.sum(w_hi * p_hi)),
                 p_min=float(np.min(p_hi)), p_max=float(np.max(p_hi)),
                 beta_class=float(meta_hi['beta']), c_class=float(meta_hi['c']),
                 pquad_err=float(pquad_err), H_quad_err=float(H_quad_err),
-                QW_quad_err=float(QW_quad_err), trunc_err=float(trunc_err),
-                root_err=float(root_err), interp_T=float(interp_T),
-                T_err_base=float(T_err_base), dT_dloglambda=float(dT_dloglam))
+                QW_quad_err=float(QW_quad_err), qs_quad_err=float(qs_quad_err),
+                trunc_err=float(trunc_err), root_err=float(root_err),
+                interp_T=float(interp_T), T_err_base=float(T_err_base),
+                dT_dloglambda=float(dT_dloglam))
 
 
 def stationary_point(Nc, mu, U, delta, g, lam, q, full=False, root_rel=0.0,

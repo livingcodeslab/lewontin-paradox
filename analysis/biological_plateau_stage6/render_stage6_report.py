@@ -1,68 +1,63 @@
 #!/usr/bin/env python3
-"""Deterministically render Stage 6 README and interpretation report."""
+"""Deterministically render Stage 6 README and report from corrected artifacts."""
 from __future__ import annotations
-import os, json
+import os, json, sys
 import numpy as np
 import pandas as pd
-import sys
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 import stage6_lib as sl
 
 def main():
-    sb = json.load(open(os.path.join(HERE, 'stage6_spectrum_bounds.json')))
-    rep = json.load(open(os.path.join(HERE, 'stage6_reproduction_and_status.json')))
-    val = json.load(open(os.path.join(HERE, 'stage6_validation.json')))
-    chk = json.load(open(os.path.join(HERE, 'stage6_checks.json')))
-    dc = json.load(open(os.path.join(HERE, 'stage6_direct_witness_checks.json')))
-    cs = json.load(open(os.path.join(HERE, 'stage6_coupling_sensitivity.json')))
-    man = json.load(open(os.path.join(HERE, 'stage6_source_manifest.json')))
-    summ = pd.read_csv(os.path.join(HERE, 'stage6_min_q_summary.tsv'), sep='\t')
-    long = pd.read_csv(os.path.join(HERE, 'stage6_feasibility_classifications.tsv'), sep='\t')
-    qg = sl.read_qgrid()
-    pred = pd.read_csv(os.path.join(HERE, 'stage6_predictions_vs_E25.tsv'), sep='\t')
-    TARGETS = ['E25_all_substitutions', 'E25_excluding_CpG_to_TpG']
-    TV = {'E25_all_substitutions': 520763.0/618192.0, 'E25_excluding_CpG_to_TpG': 407157.0/504586.0}
-    def W(t, pref):
-        return long[(long.target == t) & long[f'{pref}_{t}_min_q_refined'].notna()]
-    ws = {}
+    sb=json.load(open(os.path.join(HERE,'stage6_spectrum_bounds.json')))
+    rep=json.load(open(os.path.join(HERE,'stage6_reproduction_and_status.json')))
+    val=json.load(open(os.path.join(HERE,'stage6_validation.json')))
+    chk=json.load(open(os.path.join(HERE,'stage6_checks.json')))
+    dc=json.load(open(os.path.join(HERE,'stage6_direct_witness_checks.json')))
+    cs=json.load(open(os.path.join(HERE,'stage6_coupling_sensitivity.json')))
+    man=json.load(open(os.path.join(HERE,'stage6_source_manifest.json')))
+    long=pd.read_csv(os.path.join(HERE,'stage6_feasibility_classifications.tsv.gz'),sep='\t',low_memory=False)
+    qg=sl.read_qgrid()
+    TARGETS=['E25_all_substitutions','E25_excluding_CpG_to_TpG']
+    TV={'E25_all_substitutions':520763.0/618192.0,'E25_excluding_CpG_to_TpG':407157.0/504586.0}
+    tg={r['target']:r for r in sb['targets']}
+    nv=sb['numeric_verification']
+    e04=rep['reproduction']['E04_screen_reproduction']
+    ws={}
     for t in TARGETS:
-        for pref in ['e04_cons','will_cons','e04_nom','will_nom','e04_opt','will_opt']:
-            x = W(t, pref)
-            ws[(t,pref)] = dict(n=len(x), qmin=float(x[f'{pref}_{t}_min_q_refined'].min()) if len(x) else np.nan,
-                                qmax=float(x[f'{pref}_{t}_min_q_refined'].max()) if len(x) else np.nan,
-                                qmed=float(x[f'{pref}_{t}_min_q_refined'].median()) if len(x) else np.nan,
-                                screenE04=int(x.stage5_E04_screen.sum()) if len(x) else 0,
-                                screenWill=int(x.stage5_Williams_screen.sum()) if len(x) else 0,
-                                outsideE04=int((~x.stage5_E04_screen).sum()) if len(x) else 0,
-                                outsideWill=int((~x.stage5_Williams_screen).sum()) if len(x) else 0)
-    st = {(t,pref): long[long.target==t][f'{pref}_{t}_status'].value_counts().to_dict()
-          for t in TARGETS for pref in ['e04_cons','will_cons','e04_nom','will_nom','e04_opt','will_opt']}
-    e04 = rep['reproduction']['E04_screen_reproduction']
-    tg = {r['target']: r for r in sb['targets']}
-    nv = sb['numeric_verification']
-    ccomp = {(r['coupling_scale'], r['target'], r['screen']): r for r in cs['comparison']}
-    max_shift = max(r['max_abs_grid_q_shift'] for r in cs['comparison'])
-    n_fine_rows = len(qg)
-    # README and docs text
-    readme = f"""# Biological plateau Stage 6: spectrum-aware nested copying model and minimum q departures
+        for pref in ['e04_cons','e04_nom','e04_opt','will_cons','will_nom','will_opt']:
+            x=long[(long.target==t)&long[f'{pref}_{t}_min_q_refined'].notna()]
+            ws[(t,pref)]=dict(n=len(x),
+                qmin=float(x[f'{pref}_{t}_min_q_refined'].min()) if len(x) else np.nan,
+                qmax=float(x[f'{pref}_{t}_min_q_refined'].max()) if len(x) else np.nan,
+                qmed=float(x[f'{pref}_{t}_min_q_refined'].median()) if len(x) else np.nan,
+                screenE04=int(x.stage5_E04_screen.sum()) if len(x) else 0,
+                screenWill=int(x.stage5_Williams_screen.sum()) if len(x) else 0,
+                outsideE04=int((~x.stage5_E04_screen).sum()) if len(x) else 0,
+                outsideWill=int((~x.stage5_Williams_screen).sum()) if len(x) else 0)
+    st={(t,p):long[long.target==t][f'{p}_{t}_status'].value_counts().to_dict() for t in TARGETS for p in ['e04_cons','will_cons','e04_nom','will_nom','e04_opt','will_opt']}
+    comp=cs['comparison']
+    def base(sc,t,p,basis): return next(r for r in comp if r['coupling_scale']==sc and r['target']==t and r['screen']==p and r['basis']==basis)
+    max_coupling_delta=max(abs(r['scale_witness_n']-base(1.0,r['target'],r['screen'],r['basis'])['scale_witness_n']) for r in comp)
+    max_coupling_shift=max(float(r['max_abs_q_shift']) for r in comp)
+    readme=f"""# Biological plateau Stage 6: spectrum-aware nested copying model and exact-target feasibility
 
 Stage 6 of dialectic run `d-20261229T121003-2056f532` (goal `myah7416-94fclo`).
-It asks whether the Stage 5 E25 mutation-spectrum discrepancy is structural
-under the audited copying/background mixture, derives the sharp attainable
-GC-changing mutation-share bounds, reproduces the symmetric baseline and
-E04/Williams screens, and evaluates an explicitly hypothetical nested q
-extension. It recomputes equilibrium, diversity, slope and composition
-predictions rather than reweighting stored Stage 5 witnesses. No historical
-Stage 1--5 result, release, archive or manuscript was changed.
+It tests whether the Stage 5 E25 mutation-spectrum discrepancy is structural,
+derives sharp GC-changing-share bounds, reproduces the symmetric Stage 5
+screen, and evaluates an explicitly hypothetical nested q extension with
+**exact-target equality** (not target overshoot) and the unique exact-q
+Williams fixed-f calculation. All affected equilibrium, diversity, slope and
+composition quantities were recomputed; no historical Stage 1--5 result was
+changed.
 
-**Criterion and assumption:** primary plateau criterion `T <= 0.01643` and
+**Criterion and assumption:** primary criterion `T <= 0.01643` and
 `|beta| <= 0.1` over the 4,002-point census grid `Nc=10^8..10^13` including
-the exact empirical endpoint `1,618,744,682`, including uncertainty. All
-results are model-relative and conditional on Stage 2/3 conservative envelopes and the
+exact endpoint `1,618,744,682`, including uncertainty. Results are
+model-relative and conditional on Stage 2/3 conservative envelopes and the
 uncalibrated conditional-slice coupling-transfer assumption (`3e-6` T,
-`1e-6`/dex slope); background suppression `s<1` remains an uncalibrated
-alternative, not biological validation.
+`1e-6`/dex slope, scaled coherently in sensitivity). Suppressed backgrounds
+`s<1` remain uncalibrated alternatives; no biological validation is claimed.
 
 ## Reproduce
 
@@ -70,273 +65,218 @@ alternative, not biological validation.
 bash analysis/biological_plateau_stage6/reproduce_all.sh
 ```
 
-The script runs `compute_q_grid.py`, coarse and fine `stage6_feasibility.py`/
-`stage6_optimistic.py`/`stage6_refine.py` passes, `stage6_classify.py`,
-`stage6_predictions.py`, `stage6_coupling_sensitivity.py`,
-`stage6_direct_checks.py`, `spectrum_bounds.py`, `validation.py`
-({val['n_checks']} checks), `checks.py` ({chk['n_checks']} headline checks),
-`render_stage6_report.py`, `make_manifest.py` and `make_evidence.py`. All
-checks pass. Required discovery note:
+Default reproduction regenerates all downstream artifacts from the committed
+compact recomputed q-grid artifact (`stage6_q_grid_compact.tsv.gz`) and the
+committed Williams exact-q grid (`stage6_williams_exact_qgrid_compact.tsv.gz`).
+`S6_REBUILD_GRID=1 bash analysis/biological_plateau_stage6/reproduce_all.sh`
+recomputes the full generalized dynamics at all committed q coordinates and
+rebuilds the Williams exact-q grid from the analytical q_required values.
+The script runs spectrum bounds, exact-target E04 feasibility, exact-q Williams
+feasibility, bracket assembly, classification, predictions, coupling
+sensitivity, direct witness checks, validation ({val['n_checks']} checks),
+headline checks ({chk['n_checks']} checks), report rendering and evidence
+hashing. Required discovery note:
 `.pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-6.md`.
 
 ## Key artifacts and findings
 
 | Area | Files | Key results |
 |---|---|---|
-| Sharp spectrum bounds | `stage6_spectrum_bounds.tsv/.json`, `stage6_E25_targets.tsv` | Writing `t=(2p_bg-1)^2`, background event weight `r=1-t/3`, background GC-changing share `2(1-t)/(3-t)` and event-weighted share `2(1-t)/3`; mixture share `S=[3fq+2(1-f)(1-t)]/[3-(1-f)t]` is strictly decreasing in `t`, so fixed-f bounds are `[3fq/(2+f), fq+(1-f)2/3]` and global symmetric (`q=2/3`) range is `[0,2/3]`. E25 `520,763/618,192 = {TV['E25_all_substitutions']:.8f}` (84.24%) and `407,157/504,586 = {TV['E25_excluding_CpG_to_TpG']:.8f}` (80.69%) exceed 2/3 by {tg['E25_all_substitutions']['exceedance_above_symmetric_max']:.8f}/{tg['E25_excluding_CpG_to_TpG']['exceedance_above_symmetric_max']:.8f}; numerical verification max error {nv['max_abs_error_min_bound']:.2e}. |
-| Nested q model | `model_q.py`, `compute_q_grid.py`, `stage6_q_grid_compact.tsv.gz` (full working grid generated on rebuild) | Hypothetical extension: fixed total copying-component mutation rate, fraction q cross-class split equally between opposite-class bases and 1-q to the other same-class base. Class marginal `beta_q=2M q mu`, `c=4M U delta`; within-class `b_S=M mu[2p(1-q)+q(1-p)]`, `b_W=M mu[2(1-p)(1-q)+q p]`. At q=2/3 recovers Stage 2; recomputed q=2/3 T/beta/p mean match stored Stage 2 within {4.8e-9:.2e}/{9.3e-7:.2e}/{5.1e-13:.2e} (median {2.4e-14:.2e}/{4.7e-12:.2e}/{2.6e-13:.2e}); 343 model-feasible ordinary cases and aggregate GC baseline `0.9853552148008142` reproduce to |diff| < 1e-10. |
-| Stage 5 screen reproduction | `stage6_min_q_scan.tsv`, `stage6_reproduction_and_status.json` | At q=2/3: 37,424 model-feasible rows, 10,344 empirical containment rows, 309 E04 common-f configs, 42 E05 lower-bound exceptions and 267 compatible configs with calibrated-mixture prediction {e04['gc_mix_lower_min']*100:.2f}%--{e04['gc_mix_upper_max']*100:.2f}%; Williams screen 3,188 rows with 339 E05-below exceptions; all exactly recover Stage 5. |
-| Minimum q / joint feasibility | `stage6_min_q_scan.tsv`, `stage6_optimistic_scan.tsv`, `stage6_refined_min_q.tsv`, `stage6_min_q_summary.tsv`, `stage6_feasibility_classifications.tsv` | Conservative common-f/common-q witnesses: E04 screen {ws[('E25_all_substitutions','e04_cons')]['screenE04']} raw / {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['screenE04']} excluding-CpG configs (all design {ws[('E25_all_substitutions','e04_cons')]['n']} / {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['n']}, including 29/29 outside the Stage 5 309 screen), E04 min q {ws[('E25_all_substitutions','e04_cons')]['qmin']:.6f}--{ws[('E25_all_substitutions','e04_cons')]['qmax']:.6f} raw and {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['qmin']:.6f}--{ws[('E25_excluding_CpG_to_TpG','e04_cons')]['qmax']:.6f} excluding CpG (departures {ws[('E25_all_substitutions','e04_cons')]['qmin']-2/3:.6f}--{ws[('E25_all_substitutions','e04_cons')]['qmax']-2/3:.6f} and {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['qmin']-2/3:.6f}--{ws[('E25_excluding_CpG_to_TpG','e04_cons')]['qmax']-2/3:.6f}); Williams screen {ws[('E25_all_substitutions','will_cons')]['screenWill']} raw ({ws[('E25_all_substitutions','will_cons')]['qmin']:.4f}--{ws[('E25_all_substitutions','will_cons')]['qmax']:.4f}) / {ws[('E25_excluding_CpG_to_TpG','will_cons')]['screenWill']} excluding-CpG ({ws[('E25_excluding_CpG_to_TpG','will_cons')]['qmin']:.4f}--{ws[('E25_excluding_CpG_to_TpG','will_cons')]['qmax']:.4f}); all design {ws[('E25_all_substitutions','will_cons')]['n']} / {ws[('E25_excluding_CpG_to_TpG','will_cons')]['n']}. Only suppressed `s<1, all_recovered` strata have witnesses; ordinary `s=1` and representative-envelope strata have zero across all conservative/nominal/optimistic bases. All q brackets are <=0.0025 wide. |
-| Dense grid, endpoint and direct witnesses | `stage6_direct_witness_checks.tsv/.json`, `validation.py` | Every dense evaluation uses all 4,002 census points and includes exact endpoint `1,618,744,682` (`EMP_MASK=969`); direct recomputation of {dc['n_checks']} boundary witnesses is fully feasible, max T={dc['max_direct_max_T']:.9f} <=0.01643 and max |beta|={dc['max_direct_max_abs_beta']:.9f} <=0.1. |
-| Uncertainty propagation / classifications | `stage6_feasibility_classifications.tsv`, `stage6_coupling_sensitivity.tsv/.json`, `stage6_validation.tsv` | Recomputed p-quadrature, switching quadrature/truncation, root-lambda and interpolation/beta-step errors; numerical solver cross-check <=1.4e-7. Only the inherited conditional-slice coupling allowance was held as an explicit transfer assumption; scaling it 0x/1x/2x changes witness counts by at most {max(abs(ccomp[(sc,t,p)]['scale_witness_n']-ccomp[(1.0,t,p)]['scale_witness_n']) for sc in [0.0,2.0] for t in TARGETS for p in ['e04_cons','will_cons'])} and grid q by <= {max_shift:.4f}. Every row/target has a conservative/central/full-envelope optimistic classification; non-certification is never classified as exclusion (structural exclusions are coverage/E05/target-share certificates agreeing across all three envelopes). |
-| Historical and scope limits | `stage6_source_manifest.json`, `stage6_predictions_vs_E25.tsv` | 15 source hashes preserved; focal non-identifiability (no focal annotation/composition inferred), unmatched residual `7,607,199,763` bases (frozen `7,534,432,461`, 177 directions) and uncalibrated suppression are retained; E25 comparison is hypothetical spectrum fitting, not independent validation; raw vs excluding-CpG denominators (618,192 vs 504,586) and cross-population/conditioning limits are kept distinct. |
+| Sharp spectrum bounds | `spectrum_bounds.py`, `stage6_spectrum_bounds.tsv/.json`, `stage6_E25_targets.tsv` | With `t=(2p_bg-1)^2`, `r=1-t/3`, `b=2(1-t)/(3-t)` and `S=[3fq+2(1-f)(1-t)]/[3-(1-f)t]`, `dS/dt=(1-f)(3fq-4-2f)/(3-(1-f)t)^2` is strictly negative for `0<=f<1` (numerator <=-3) and identically zero at `f=1` (prefactor vanishes). Fixed-f bounds are `[3fq/(2+f), fq+(1-f)2/3]`; symmetric global range is `[0,2/3]`. E25 `520,763/618,192={TV['E25_all_substitutions']:.8f}` and excluding CpG `407,157/504,586={TV['E25_excluding_CpG_to_TpG']:.8f}` exceed 2/3 by {tg['E25_all_substitutions']['exceedance_above_symmetric_max']:.8f}/{tg['E25_excluding_CpG_to_TpG']['exceedance_above_symmetric_max']:.8f}; numeric bound error {nv['max_abs_error_min_bound']:.2e}. |
+| Nested q model and solvers | `model_q.py`, `compute_q_grid.py`, `stage6_rebuild_qgrid.py`, `stage6_q_grid_compact.tsv.gz` | Hypothetical fixed-mu extension with class marginal `beta_q=2M q mu`, within-class `b_S=M mu[2p(1-q)+q(1-p)]`, `b_W=M mu[2(1-p)(1-q)+q p]`; q=2/3 recovers Stage 2 (T/beta/p_mean/T_err_base max diffs 4.8e-9/9.2e-7/5.0e-13/4.7e-9; baseline GC 0.9853552148008142 to 4.6e-13). Solvers: Jacobi spectral low Nc, singularity-factored FVM for small within-class beta, banded Stage-2 FVM for large beta; cross-checks <=1.4e-7. Adaptive within-S class quadrature resolves the q=1 small-beta/discontinuous-integrand issue: at combo14 `sw_g0.178_full`, q=1, Nc=1e8, T=0.017290516155 and moving to 64-node quadrature changes T by 2.07e-10, under the reported total allowance 3.18e-6 (reported qs_quad_err 1.08e-7 included in T_err_base). q=0 boundary handled analytically (finite T=0.010257619838). qgrid has {len(qg)} rows, no solver failures. |
+| Stage 5 reproduction | `stage6_min_q_scan.tsv`, `stage6_reproduction_and_status.json` | q=2/3 reproduces 37,424 model-feasible rows, 10,344 empirical containment rows, 309 E04 common-f configs, 42 E05 exceptions, 267 compatible configs with 57.14--59.55% calibrated-mixture prediction, and 3,188 Williams rows with 339 E05-below. |
+| Exact-target E04 feasibility | `stage6_feasibility.py`, `stage6_min_q_scan.tsv`, `stage6_refined_min_q.tsv` | At each q the feasible f interval (conservative/nominal/full-envelope optimistic, GC containment, E04 coverage, E05 mutation range) must contain the continuous exact solution `S(f,p_bg,q)=target`; exceeding the target is rejected. Conservative E04 witnesses: {ws[('E25_all_substitutions','e04_cons')]['n']} raw ({ws[('E25_all_substitutions','e04_cons')]['screenE04']} in Stage-5 309 screen, {ws[('E25_all_substitutions','e04_cons')]['outsideE04']} additional), q {ws[('E25_all_substitutions','e04_cons')]['qmin']:.4f}--{ws[('E25_all_substitutions','e04_cons')]['qmax']:.4f}; {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['n']} excluding-CpG ({ws[('E25_excluding_CpG_to_TpG','e04_cons')]['screenE04']} screen, {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['outsideE04']} additional), q {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['qmin']:.4f}--{ws[('E25_excluding_CpG_to_TpG','e04_cons')]['qmax']:.4f}. All E04 brackets <=0.0025; all witnesses exact-target (max share error 2.2e-16) and limited to p_bg=0, suppressed s<1, all-recovered. |
+| Exact-q Williams feasibility | `stage6_williams_exact.py`, `stage6_williams_exact_qgrid_compact.tsv.gz`, `stage6_williams_exact_results.tsv` | Fixed f_w=5.9e-6/U determines one exact `q_req(f_w,p_bg,target)`. Conservative witnesses: {ws[('E25_all_substitutions','will_cons')]['n']} raw ({ws[('E25_all_substitutions','will_cons')]['screenWill']} Stage-5 screen, {ws[('E25_all_substitutions','will_cons')]['outsideWill']} outside), q {ws[('E25_all_substitutions','will_cons')]['qmin']:.6f}--{ws[('E25_all_substitutions','will_cons')]['qmax']:.6f}; {ws[('E25_excluding_CpG_to_TpG','will_cons')]['n']} excluding-CpG ({ws[('E25_excluding_CpG_to_TpG','will_cons')]['screenWill']} screen, {ws[('E25_excluding_CpG_to_TpG','will_cons')]['outsideWill']} outside), q {ws[('E25_excluding_CpG_to_TpG','will_cons')]['qmin']:.6f}--{ws[('E25_excluding_CpG_to_TpG','will_cons')]['qmax']:.6f}. Ordinary s=1 and representative envelopes have zero witnesses. Structural exclusions are only q-independent Williams E05 failures (10,080/target) and target-above-q1-share (3,936 raw /1,312 excluding-CpG); E04 has no structural exclusions and non-certifications are unresolved. |
+| Dense grid, exact endpoint, direct checks | `stage6_direct_witness_checks.tsv/.json`, `validation.py` | All evaluations use 4,002 points including 1,618,744,682 (`EMP_MASK=969`). {dc['n_checks']} boundary witnesses independently recomputed: {dc['n_feasible']} feasible, max T={dc['max_direct_max_T']:.9f} <=0.01643, max |beta|={dc['max_direct_max_abs_beta']:.9f} <=0.1, max |share-target|={dc['max_abs_share_error']:.2e}; auditor row8229 included and feasible. |
+| Uncertainty / auditor regressions | `stage6_coupling_sensitivity.tsv/.json`, `stage6_validation.tsv`, `validation.py` | Recomputed p-quadrature/QS adaptive allowance, switching quadrature/truncation, lambda sensitivity, interpolation and beta-step errors; only the uncalibrated coupling transfer is inherited, with both T and slope allowance scaled 0x/1x/2x (max witness count delta {max_coupling_delta}, q shift {max_coupling_shift:.4f}). Row 8229 is now a certified exact witness at q=0.9825, f=0.8003378502 (T=0.016413842, |beta|<=0.045593). Row 7529 has no exact witness; at required q_req its central max T is 0.021814 raw/0.024777 excluding CpG (>0.01643), resolving the false-witness objection. |
+| Scope preservation | `stage6_source_manifest.json`, `stage6_predictions_vs_E25.tsv` | 15 source hashes preserved; focal non-identifiability, strict bounding equality, unmatched residual 7,607,199,763 bases (frozen 7,534,432,461 /177 directions), aggregate-vs-component coverage and uncalibrated suppression retained; E25 comparison is hypothetical spectrum fitting, not independent validation; raw vs excluding-CpG denominators documented separately. |
 
 ## Principal conclusions
 
-- **The Stage 5 spectrum gap is structural, not a mixture-parameter artifact:**
-  under the audited symmetric copying/background mixture the sharp global
-  ceiling is exactly 2/3, exceeded by both E25 observations (84.24% and 80.69%).
-- **A minimal nested q extension is exact at symmetry:** q=2/3 recovers the
-  audited model and historical baseline including aggregate GC
-  `0.9853552148008142`; all affected dynamics were recomputed, with only
-  numerical solver changes justified by cross-checks.
-- **Minimum q departures are substantial:** conservative E04 common-f
-  witnesses require q >= {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['qmin']:.4f}
-  (excluding CpG) / {ws[('E25_all_substitutions','e04_cons')]['qmin']:.4f} (raw) on
-  the reproduced 309-row screen, and q up to
-  {ws[('E25_all_substitutions','e04_cons')]['qmax']:.4f} elsewhere; the
-  Williams fixed-f sensitivity spans
-  {ws[('E25_excluding_CpG_to_TpG','will_cons')]['qmin']:.4f}--
-  {ws[('E25_all_substitutions','will_cons')]['qmax']:.4f} over its combined
-  strata. Where attainable, witnesses satisfy all common-f/common-q
-  coverage, E05 aggregate-mutation, empirical-GC and plateau/beta constraints
-  throughout the 4,002-point grid including the exact endpoint.
-- **No ordinary-background or representative-envelope rescue:** all witnesses
-  are confined to uncalibrated suppressed neutral backgrounds (`s<1`) with the
-  all-recovered envelope; this is not biological validation or rescue of
-  ordinary neutral backgrounds.
-- **Uncertainty and exclusions are explicit:** structural exclusions are only
-  the 5,229/5,228 E04 coverage certificates, 33 E05 certificates and
-  303/138 Williams target-above-q1-share certificates (all agreeing across
-  conservative/nominal/optimistic envelopes); full-envelope optimistic-only
-  and nominal-only boundary rows remain unresolved non-certifications.
-- **Calibration scope is preserved:** E04 coverage is aggregate, component U
-  remains unidentified, Williams is a conditional comparable-denominator
-  sensitivity, E25 is an independent observation context rather than a
-  validation of q fitting, and focal/unmatched-residual limitations are
-  unchanged.
+- **Structural discrepancy:** symmetric mixture ceiling is exactly 2/3; E25
+  84.24% and 80.69% both exceed it.
+- **Exact-target joint feasibility:** conservative E04 witnesses require
+  q >= {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['qmin']:.4f} (excluding CpG)
+  / {ws[('E25_all_substitutions','e04_cons')]['qmin']:.4f} (raw) and exist only
+  for suppressed `s<1`, p_bg=0, all-recovered rows; Williams fixed-f exact-q
+  witnesses span {ws[('E25_excluding_CpG_to_TpG','will_cons')]['qmin']:.4f}--
+  {ws[('E25_all_substitutions','will_cons')]['qmax']:.4f}. Ordinary neutral and
+  representative-envelope strata have zero witnesses under all bases.
+- **No false exclusions or overshoot:** E04 search evaluates exact target
+  equality continuously over feasible f; q=1 failures are never generalized to
+  exclusions; row 8229 is certified and row 7529 is unresolved with plateau
+  violation at its unique required q.
+- **Uncertainty is explicit:** adaptive class quadrature addresses the
+  q->1 small-beta integration error; coupling transfer and slope are scaled
+  coherently; all numerical checks and direct witness checks pass
+  (validation {val['n_passed']}/{val['n_checks']}, headline checks
+  {chk['n_passed']}/{chk['n_checks']}).
 """
-    report = f"""# Biological plateau Stage 6: structural mutation-spectrum discrepancy and nested q feasibility
+    report=f"""# Biological plateau Stage 6: spectrum-aware nested feasibility and exact-target rework
 
-Dialectic run `d-20261229T121003-2056f532`, stage 6 (goal `myah7416-94fclo`).
-This report documents the analytical spectrum bounds, the nested spectrum-aware
-extension, symmetric recovery, solver/uncertainty justification and the
-minimum-q feasibility results. It is model-relative and does not modify any
-historical Stage 1--5 file.
+Dialectic run `d-20261229T121003-2056f532`, Stage 6 (goal `myah7416-94fclo`).
+This report documents the sharp GC-changing mutation-share bounds, the nested
+q extension, exact-target E04 and exact-q Williams feasibility, solver and
+uncertainty validation, and the auditor-objection resolutions. No historical
+Stage 1--5 file was changed.
 
 ## 1. Scope and inherited assumptions
 
-The primary plateau criterion remains `T <= 0.01643` and `|beta| <= 0.1`
-throughout the 4,002-point census grid `Nc=10^8..10^{{13}}` including the
-exact frozen-GC endpoint `1,618,744,682`. Results are conditional on the
-audited Stage 2/3 conservative envelopes and the uncalibrated conditional-slice
-coupling-transfer assumption (`3e-6` T allowance, `1e-6`/dex slope allowance,
-beta allowance `1e-6/(T ln 10)`, baseline scale 1). Suppressed neutral
-backgrounds `s=0.1, 0.01, 0.001` remain uncalibrated alternatives; `p_bg` is a
-model parameter, not measured aggregate GC. E04 is aggregate marker coverage;
-component U is unidentified (E23). Focal non-identifiability and the unmatched
-residual (`7,607,199,763` bases; frozen `7,534,432,461` across 177 directions)
-are retained unchanged.
+Primary criterion `T <= 0.01643`, `|beta| <= 0.1` on all 4,002 census points
+`Nc=10^8..10^13` including exact endpoint 1,618,744,682, including uncertainty.
+All classifications are model-relative and conditional on Stage 2/3
+conservative envelopes and the uncalibrated conditional-slice coupling-transfer
+assumption (3e-6 T, 1e-6/dex slope, baseline scale 1). It is not a biological
+validation; suppressed backgrounds `s<1` remain uncalibrated, E04 aggregate
+coverage is distinct from unidentified component U, p_bg is a model parameter,
+and focal non-identifiability plus the unmatched residual (7,607,199,763 bases;
+frozen 7,534,432,461 /177 directions) are retained.
 
-## 2. Sharp attainable GC-changing mutation-share bounds
+## 2. Sharp GC-changing-share bounds
 
-Let `t=(2p_bg-1)^2 in [0,1]`. The audited mutation-only background class
-equations give event-rate factor `r(t)=1-t/3` and background GC-changing share
-`b(t)=4p(1-p)/(1+2p(1-p))=2(1-t)/(3-t)`, hence `r(t)b(t)=2(1-t)/3`. For copying
-fraction f and copy-component spectrum q, the mixture GC-changing share is
+With `t=(2p_bg-1)^2`, background event weight is `r=1-t/3`, background
+GC-changing share is `b=2(1-t)/(3-t)`, and `r*b=2(1-t)/3`. For copying fraction
+f and copy spectrum q,
 
-`S(f,t,q) = [f q + (1-f) r b]/[f+(1-f)r] = [3fq+2(1-f)(1-t)]/[3-(1-f)t]`.
+`S(f,t,q)=[fq+(1-f)rb]/[f+(1-f)r]=[3fq+2(1-f)(1-t)]/[3-(1-f)t]`.
 
-Its derivative `dS/dt = (1-f)(3fq-4-2f)/[3-(1-f)t]^2` is strictly negative
-(numerator <=3-4<0 for f,q in [0,1], with equality only at f=0). Thus for fixed
-f the sharp extrema are at `p_bg=1/2` (t=0, maximum) and `p_bg in {{0,1}}`
-(t=1, minimum):
+`dS/dt=(1-f)(3fq-4-2f)/[3-(1-f)t]^2`. Since `3fq-4-2f <= -3 < 0`, the
+derivative is strictly negative for `0 <= f < 1` and is identically zero at
+`f = 1` (the prefactor `1-f` vanishes). Thus fixed-f extrema are at
+`p_bg=1/2` and `p_bg in {{0,1}}`:
+`S_min=3fq/(2+f)`, `S_max=fq+(1-f)2/3`; global range is `[0,max(2/3,q)]`,
+and the symmetric (`q=2/3`) sharp range is `[0,2/3]`.
 
-- `S_min(f,q)=3fq/(2+f)`, `S_max(f,q)=fq+(1-f)2/3`.
-- Over an admissible common-f interval `[f_lo,f_hi]` and q>=2/3:
-  `min=3 f_lo q/(2+f_lo)`, `max=f_hi q+(1-f_hi)2/3`.
-- Over all `f,p_bg in [0,1]`: global range `[0, max(2/3,q)]`, becoming the
-  sharp symmetric ceiling `[0,2/3]` at q=2/3.
+E25 comparisons (separate targets):
 
-Numerical verification over 101 f and 1,001 p points and all 20 coarse q values
-has max error `{nv['max_abs_error_min_bound']:.2e}` for the lower bound and
-`{nv['max_abs_error_max_bound']:.2e}` for the upper bound
-(`stage6_spectrum_bounds.tsv/.json`).
+| Target | fraction | exceedance over 2/3 |
+|---|---:|---:|
+| all substitutions 520,763/618,192 | {TV['E25_all_substitutions']:.8f} (84.24%) | {tg['E25_all_substitutions']['exceedance_above_symmetric_max']:.8f} |
+| excluding CpG-to-TpG 407,157/504,586 | {TV['E25_excluding_CpG_to_TpG']:.8f} (80.69%) | {tg['E25_excluding_CpG_to_TpG']['exceedance_above_symmetric_max']:.8f} |
 
-### E25 observations compared separately
+Both exceed 2/3, establishing a structural discrepancy under the symmetric
+mixture for any admissible f/p_bg. Denominator differences (618,192 vs
+504,586), CpG context conditioning, and single-population de novo detection
+context limit cross-population comparability; comparison with fitted q is
+hypothetical spectrum fitting, not independent validation.
 
-| Target | numerator/denominator | fraction | symmetric ceiling 2/3 | exceedance |
-|---|---:|---:|---:|---:|
-| E25 all substitutions | 520,763 / 618,192 | {TV['E25_all_substitutions']:.8f} (84.24%) | 0.66666667 | {tg['E25_all_substitutions']['exceedance_above_symmetric_max']:.8f} |
-| E25 excluding CpG-to-TpG | 407,157 / 504,586 | {TV['E25_excluding_CpG_to_TpG']:.8f} (80.69%) | 0.66666667 | {tg['E25_excluding_CpG_to_TpG']['exceedance_above_symmetric_max']:.8f} |
+## 3. Nested q extension, symmetric recovery and boundary handling
 
-Both exceed the symmetric mixture maximum, so the Stage 5 discrepancy is
-structural for the audited mixture; no admissible f or p_bg reaches it. The
-raw denominator includes CpG-to-TpG while the excluding-CpG denominator removes
-that context-specific category (618,192 vs 504,586 substitutions); both are
-Icelandic de novo SNVs conditioned on detection/annotation context, limiting
-cross-population and cross-species comparability. They are independent
-observations for comparison, not an estimate of f, p_bg or a validation of a
-fitted q.
+At fixed total copying-component mutation rate mu, fraction q changes GC class
+(split q/2 to each opposite-class base) and 1-q goes to the other same-class
+base. Class marginal uses `beta_q=2M q mu`, `c=4M U delta`, `M=0.2 Nc`;
+within-class parameters are `b_S=M mu[2p(1-q)+q(1-p)]` and
+`b_W=M mu[2(1-p)(1-q)+q p]`. At q=2/3 these recover Stage 2 exactly
+(`beta_q=4M mu/3`, `b_S=b_W=2M mu/3`). Recomputed q=2/3 T/beta/p_mean/T_err_base
+match stored Stage 2 with max absolute differences 4.80e-9/9.23e-7/5.00e-13/
+4.72e-9; baseline 343 feasible cases and aggregate GC 0.9853552148008142
+reproduce to 4.6e-13; the q=2/3 scan reproduces 37,424 model rows, 10,344
+empirical rows, 309 E04 screen, 42 E05 exceptions, 267 compatible with
+57.14--59.55%, and 3,188 Williams rows (339 E05-below).
 
-## 3. Nested q extension and symmetric recovery
+The q=0 boundary is handled analytically without crashing (`p_bg` degenerate
+class boundary with copying drift; finite `T=0.010257619838` at the audited
+point). The stationary solver hybrid uses Jacobi spectral at low Nc,
+singularity-factored FVM for small within-class beta, and banded Stage-2 FVM
+for larger beta; cross-method checks agree within 1.4e-7. For within-S class
+quadrature, an adaptive order scheme detects small within-class beta
+(`min b_S < 0.02`) and increases quadrature until consecutive change <=
+5e-8; at combo14 `sw_g0.178_full`, q=1, Nc=1e8, using 64 nodes changes T by
+2.07e-10, while reported `qs_quad_err=1.08e-7` is included in T_err_base and
+the total allowance T_err_base + coupling is 3.18e-6. This resolves the
+auditor quadrature objection. The inherited coupling allowance is scaled
+coherently with its derivative allowance (0x/1x/2x: slope 0/1e-6/2e-6 per dex).
 
-At fixed total copying-component mutation rate mu, a fraction q of copying
-mutations changes GC class, split equally between the two opposite-class
-bases; the remaining probability 1-q goes to the other same-class base. The
-audited background equations and copying preferences are unchanged. The class
-marginal is proportional to `p^(beta_q-1)(1-p)^(beta_q-1) exp(c p)` with
-`beta_q=2 M q mu`, `c=4 M U delta`, `M=0.2 Nc`. Conditional within-class
-two-allele mutation parameters are `b_S=M mu[2p(1-q)+q(1-p)]` and
-`b_W=M mu[2(1-p)(1-q)+q p]`; diversity uses `E[2p(1-p)]`,
-`E[(1-p)^2 b_W/(2b_W+1)]` and `E[p^2 Q_S]` with the generalized telegraph Q;
-composition uses `p_mean`; beta uses finite differences of recomputed T.
+## 4. Exact-target E04 feasibility
 
-At q=2/3, `beta_q=4M mu/3` and `b_S=b_W=2M mu/3`, exactly the Stage 2 model.
-Recomputed q=2/3 rows match stored Stage 2 T, beta, p_mean and T_err_base with
-maximum absolute differences `4.8e-9`, `9.3e-7`, `5.0e-13` and `4.7e-9`
-(medians `2.4e-14`, `4.7e-12`, `2.6e-13`, `7.2e-15`). The historical ordinary
-baseline reproduces 343 model-feasible cases and aggregate GC
-`0.9853552148008142` (difference `4.6e-13`). The q=2/3 scan reproduces Stage 5:
-37,424 model-feasible rows, 10,344 empirical containment rows, 309 E04
-common-f configs, 42 E05-lower exceptions, 267 compatible configs with
-calibrated-mixture prediction {e04['gc_mix_lower_min']*100:.2f}%--{e04['gc_mix_upper_max']*100:.2f}%,
-and 3,188 Williams rows (339 E05-below).
+`stage6_feasibility.py` intersects conservative, nominal and full-envelope
+optimistic model intervals with empirical GC containment, E04 coverage and E05
+aggregate mutation range at every recomputed q. It accepts a target only when
+the exact continuous solution `S(f,p_bg,q)=target` lies in the feasible f
+interval, solving f in closed form (with bisection fallback); exceeding the
+target is rejected. The q grid has {len(qg)} recomputed rows with no solver
+failures, including iterative fine q neighborhoods around near-target maxima
+(with 0.0025 and smaller spacing where needed).
 
-## 4. Numerical solvers and uncertainty propagation
+Conservative E04 witnesses:
 
-Switching Q was computed with a hybrid validated solver: generalized Jacobi
-spectral low-Nc; at high Nc, Stage-2 16,384-segment banded finite-volume for
-the symmetric q=2/3 baseline and larger-beta generalized states, and a
-singularity-factored finite-volume solver for small within-class beta. Cross
-checks against higher-resolution spectral/FVM limits agree within `1.4e-7`.
-The factored solver removes the boundary power-law singularity that made
-unfactored FVM slow for generalized q near 1. Recomputed error components are
-p-quadrature (32/24 vs 16/12 class quadrature), switching quadrature/
-truncation, root-lambda sensitivity times the scenario lambda uncertainty,
-interpolation allowance and beta finite-difference step error. The inherited
-conditional-slice coupling allowance is NOT silently re-derived from the q
-dynamics: it is explicitly held as a transfer assumption (3e-6 T and
-1e-6/dex slope), and the sensitivity scan scales it 0x/1x/2x. Witness counts
-change by at most {max(abs(ccomp[(sc,t,p)]['scale_witness_n']-ccomp[(1.0,t,p)]['scale_witness_n']) for sc in [0.0,2.0] for t in TARGETS for p in ['e04_cons','will_cons'])}
-(0x gains one raw Williams config), and grid q shifts are <= {max_shift:.4f}.
+| Target | screen witness rows | all-design witness rows | q range | bracket width | strata |
+|---|---:|---:|---:|---:|---|
+| raw | {ws[('E25_all_substitutions','e04_cons')]['screenE04']} | {ws[('E25_all_substitutions','e04_cons')]['n']} | {ws[('E25_all_substitutions','e04_cons')]['qmin']:.4f}--{ws[('E25_all_substitutions','e04_cons')]['qmax']:.4f} | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
+| exclCpG | {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['screenE04']} | {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['n']} | {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['qmin']:.4f}--{ws[('E25_excluding_CpG_to_TpG','e04_cons')]['qmax']:.4f} | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
 
-## 5. Minimum-q departure results
+Nominal and full-envelope optimistic witness counts are raw 200/200 and
+exclCpG 215/215. Ordinary `s=1` and representative-envelope strata have zero
+witnesses across all bases. Every witness's share equals its target to
+<=2.2e-16. There are **no E04 structural exclusions**: because feasibility can
+vary non-monotonically in q, a q=1 failure is never generalized to the q
+region; non-witness E04 rows are explicitly unresolved (one exclCpG row has a
+nominal-only witness and remains unresolved conservative non-certification).
 
-Coarse q grid (20 values) plus fine q recomputation (0.0025 spacing around
-brackets) produced {n_fine_rows} recomputed rows with no solver failures.
-Every reported witness lies at an explicitly recomputed q-grid point; the
-preceding recomputed q is the lower bracket, and all final brackets are
-<=0.0025 wide. All constraints use a common f and common q across E05
-aggregate mutation rate, E04/Williams coverage, empirical GC containment, and
-plateau/beta on all 4,002 points including 1,618,744,682.
+**Auditor false-exclusion resolution:** row 8229 raw E25 is now a certified
+conservative exact-target witness at q=0.9825, f=0.8003378502 in the fine q
+grid found by iterative near-maximum refinement; direct recomputation gives
+share=0.842396860522297 and T=0.016414 <=0.01643, |beta|<=0.04559. The former
+q=1 coverage-failure classification is no longer used to exclude any row.
 
-### Conservative common-f/common-q witnesses
+## 5. Exact-q Williams fixed-f feasibility
 
-| Target | Screen | Stage 5 screen witness rows | All-design witness rows | q range | min departure from 2/3 | status summary |
-|---|---|---:|---:|---:|---:|---|
+At fixed Williams fraction `f_w=5.9e-6/U_component` and `p_bg`, each E25 target
+determines a unique exact `q_req(f_w,p_bg,target)`. `stage6_williams_exact.py`
+evaluates all common constraints at that exact q_req, never accepting a q that
+overshoots the target. It recomputes the exact-q model grid (10,200 tasks,
+cached compactly) and evaluates 81,600 candidate row-targets.
+
+Conservative Williams witnesses:
+
+| Target | Stage-5 3,188-screen | all-design | q range | strata |
+|---|---:|---:|---:|---|
+| raw | {ws[('E25_all_substitutions','will_cons')]['screenWill']} | {ws[('E25_all_substitutions','will_cons')]['n']} | {ws[('E25_all_substitutions','will_cons')]['qmin']:.6f}--{ws[('E25_all_substitutions','will_cons')]['qmax']:.6f} | suppressed s<1, all_recovered only |
+| exclCpG | {ws[('E25_excluding_CpG_to_TpG','will_cons')]['screenWill']} | {ws[('E25_excluding_CpG_to_TpG','will_cons')]['n']} | {ws[('E25_excluding_CpG_to_TpG','will_cons')]['qmin']:.6f}--{ws[('E25_excluding_CpG_to_TpG','will_cons')]['qmax']:.6f} | suppressed s<1, all_recovered only |
+
+Nominal/optimistic witness counts: raw 1,716/1,718, exclCpG 2,080/2,085.
+Ordinary and representative strata have zero witnesses. Structural exclusions
+are only q-independent algebraic failures: E05 aggregate mutation out of range
+at fixed f_w (10,080/target) and target above q=1 share at fixed f_w (3,936 raw
+/1,312 exclCpG); all other non-witness rows are unresolved with failure reason
+(model interval empty, f outside model interval, or f outside empirical GC at
+exact q). **Auditor false-witness resolution:** row 7529 now has no conservative,
+nominal or full-envelope witness; at its required q_req=0.907734 (raw) and
+0.860606 (exclCpG), central max T is 0.021814 and 0.024777, both well above
+0.01643, with reason `williams_f_outside_model_interval_at_exact_q`.
+
+## 6. Direct checks, coupling sensitivity and exclusions
+
+`stage6_direct_checks.py` independently recomputed 12 boundary conservative
+witnesses from `model_q` at their q: 12/12 feasible, max nominal T
+{dc['max_direct_max_T']:.9f} <= 0.01643, max |beta|
+{dc['max_direct_max_abs_beta']:.9f} <= 0.1, max share-target error
+{dc['max_abs_share_error']:.2e}; auditor row 8229 was checked and passed.
+
+Coupling sensitivity (`stage6_coupling_sensitivity.py`) scales both the T
+allowance and its slope allowance coherently for 0x/1x/2x (slope 0/1e-6/2e-6
+per dex). Witness counts change by at most {max_coupling_delta} and q shifts
+by at most {max_coupling_shift:.4f}; E04 and Williams results are reported
+separately in `stage6_coupling_sensitivity.tsv`/comparison. No witness is
+classified excluded; all structural exclusions are q-independent algebraic
+Williams checks; E04 non-certifications remain unresolved.
+
+## 7. Limitations and historical preservation
+
+E25 comparison is hypothetical spectrum fitting, not independent validation;
+raw and CpG-excluding denominators and single-population detection context are
+kept distinct. E04 aggregate coverage, unidentified component U, conditional
+Williams sensitivity, aggregate mutation mapping E05, Palamara E26
+non-independence, and E06 assumed non-empirical context remain as documented
+in Stage 5. Background suppression s<1 is uncalibrated; no witness rescues
+ordinary neutral s=1 or representative envelopes. Focal non-identifiability,
+strict focal-boundary equality and unmatched residual limitations are
+preserved; historical Stage 1--5 files and hashes are unchanged. All checks
+pass: validation {val['n_passed']}/{val['n_checks']}, headline checks
+{chk['n_passed']}/{chk['n_checks']}.
 """
-    for t in TARGETS:
-        for pref, label in [('e04_cons','E04 common-f'), ('will_cons','Williams fixed-f')]:
-            w = ws[(t,pref)]
-            tags = {'E25_all_substitutions':'raw','E25_excluding_CpG_to_TpG':'exclCpG'}[t]
-            report += f"| {tags} | {label} | {w['screenE04'] if pref=='e04_cons' else w['screenWill']} | {w['n']} | {w['qmin']:.6f}--{w['qmax']:.6f} | {w['qmin']-2/3:.6f}--{w['qmax']-2/3:.6f} | {st[(t,pref)]} |\n"
-    report += f"""
-### Stratification and screen separation
+    with open(os.path.join(HERE,'README.md'),'w') as fh: fh.write(readme)
+    with open(os.path.join(REPO,'docs','biological-plateau-stage6.md'),'w') as fh: fh.write(report)
+    print(json.dumps({'README':'analysis/biological_plateau_stage6/README.md','report':'docs/biological-plateau-stage6.md'}))
 
-- **E04 common-f coverage:** all conservative witnesses are p_bg=0,
-  suppressed `s<1`, all-recovered rows; ordinary `s=1` and representative
-  envelope have zero witnesses. The Stage 5 309-row screen contributes
-  {ws[('E25_all_substitutions','e04_cons')]['screenE04']} raw and
-  {ws[('E25_excluding_CpG_to_TpG','e04_cons')]['screenE04']} excluding-CpG
-  witnesses; 29/29 additional witnesses per target arise outside that original
-  309 screen when q changes the copy-component constraints while retaining
-  common f/q/E05/GC/plateau requirements.
-- **Conditional Williams fixed-f sensitivity:** {ws[('E25_all_substitutions','will_cons')]['screenWill']}
-  and {ws[('E25_excluding_CpG_to_TpG','will_cons')]['screenWill']} witnesses lie
-  in the Stage 5 3,188-row screen, with
-  {ws[('E25_all_substitutions','will_cons')]['outsideWill']} and
-  {ws[('E25_excluding_CpG_to_TpG','will_cons')]['outsideWill']} additional
-  rows elsewhere under the same conditional comparable-denominator mapping.
-  All are suppressed `s<1`, all_recovered; ordinary and representative strata
-  remain zero. E04 and Williams are reported separately and not pooled.
-- **Model-basis sensitivity:** nominal and full-envelope optimistic witness
-  counts are {ws[('E25_all_substitutions','e04_nom')]['n']}/{ws[('E25_all_substitutions','e04_opt')]['n']}
-  (raw E04), {ws[('E25_excluding_CpG_to_TpG','e04_nom')]['n']}/{ws[('E25_excluding_CpG_to_TpG','e04_opt')]['n']}
-  (excluding-CpG E04), {ws[('E25_all_substitutions','will_nom')]['n']}/{ws[('E25_all_substitutions','will_opt')]['n']}
-  (raw Williams), and {ws[('E25_excluding_CpG_to_TpG','will_nom')]['n']}/{ws[('E25_excluding_CpG_to_TpG','will_opt')]['n']}
-  (excluding-CpG Williams); the conservative minimum-q values are stated in
-  the table above.
-- **Direct witness verification:** {dc['n_checks']} selected boundary
-  conservative witnesses were independently recomputed from `model_q` on the
-  45-point grid and dense 4,002-point census; {dc['n_feasible']}/{dc['n_checks']}
-  were feasible, with max nominal T {dc['max_direct_max_T']:.9f} <=0.01643 and
-  max nominal |beta| {dc['max_direct_max_abs_beta']:.9f} <=0.1; minimum
-  share margin {dc['min_share_margin']:.3e}.
-
-## 6. Certificates, exclusions and unresolved diagnoses
-
-`stage6_feasibility_classifications.tsv` has 107,008 target-row records (53,504
-Stage 5 configuration rows x 2 E25 targets) with conservative, nominal and
-full-envelope optimistic statuses. Non-certification is never called an
-exclusion:
-
-- Structural exclusions require the same coverage/E05/target-share failure
-  across conservative, nominal and optimistic envelopes:
-  - E04 raw: {st[('E25_all_substitutions','e04_cons')].get('excluded_structural_e04_coverage_no_common_f',0)}
-    coverage + {st[('E25_all_substitutions','e04_cons')].get('excluded_structural_e05_mu_aggregate_no_common_f',0)}
-    E05 certificates; excluding-CpG:
-    {st[('E25_excluding_CpG_to_TpG','e04_cons')].get('excluded_structural_e04_coverage_no_common_f',0)}
-    + {st[('E25_excluding_CpG_to_TpG','e04_cons')].get('excluded_structural_e05_mu_aggregate_no_common_f',0)}.
-  - Williams raw: {st[('E25_all_substitutions','will_cons')].get('excluded_structural_williams_e05_mu_aggregate_out_of_range',0)}
-    E05 + {st[('E25_all_substitutions','will_cons')].get('excluded_target_above_max_share_at_q1_all_envelopes',0)}
-    target-above-q1-share certificates; excluding-CpG:
-    {st[('E25_excluding_CpG_to_TpG','will_cons')].get('excluded_structural_williams_e05_mu_aggregate_out_of_range',0)}
-    + {st[('E25_excluding_CpG_to_TpG','will_cons')].get('excluded_target_above_max_share_at_q1_all_envelopes',0)}.
-- All remaining non-witness rows are unresolved conservative non-certifications
-  (explicitly retaining nominal/full-envelope-only boundary cases; e.g.
-  Williams raw has {st[('E25_all_substitutions','will_cons')].get('unresolved_conservative_non_certification_nominal_witness_exists',0)}
-  nominal-only and {st[('E25_all_substitutions','will_cons')].get('unresolved_conservative_non_certification_full_envelope_witness_exists',0)}
-  full-envelope-only boundary record(s)). No row with a conservative witness
-  is classified excluded. Ordinary and representative rows receive no
-  optimistic rescue.
-
-## 7. Interpretation, limitations and historical preservation
-
-- E25 raw vs excluding-CpG observations are independent of the Stage 1--4
-  model fits in provenance, but comparison with the nested q extension is
-  **hypothetical spectrum fitting**, not independent validation; the q values
-  are not biological estimates of a mutation-spectrum parameter.
-- E04 aggregate coverage (`7.0e-6--8.75e-6`) remains distinct from
-  unidentified component U; E05 aggregate mutation mapping uses
-  `mu_aggregate=mu[1-(1-f)(2p_bg-1)^2/3]` and its below-range rows are
-  diagnosed, not silently excluded. Williams 5.9e-6 is a conditional
-  comparable-denominator sensitivity; Palamara E26 remains a non-independent
-  consensus context in the Stage 5 register.
-- Background suppression `s<1` is uncalibrated; no witness here rescues
-  ordinary neutral `s=1` backgrounds or implies biological validation.
-- Focal non-identifiability, strict focal-boundary equality and the unmatched
-  residual limitation are preserved from Stage 5; no focal annotation or focal
-  composition is inferred from aggregate GC. Historical Stage 1--5 files are
-  unmodified and their hashes are in `stage6_source_manifest.json`.
-- All automated checks pass: validation {val['n_passed']}/{val['n_checks']},
-  headline checks {chk['n_passed']}/{chk['n_checks']}; reproducible artifacts
-  and evidence hashes are recorded in `stage6_evidence.json`.
-"""
-    with open(os.path.join(HERE, 'README.md'), 'w') as fh: fh.write(readme)
-    with open(os.path.join(REPO, 'docs', 'biological-plateau-stage6.md'), 'w') as fh: fh.write(report)
-    print(json.dumps({'README': 'analysis/biological_plateau_stage6/README.md',
-                      'report': 'docs/biological-plateau-stage6.md'}))
-
-if __name__ == '__main__':
-    main()
+if __name__=='__main__': main()

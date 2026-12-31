@@ -34,66 +34,76 @@
   },
   "status_counts": {
     "E25_all_substitutions": {
-      "E04_common_f_coverage__conservative": {
-        "certified_conservative_witness": 195,
-        "excluded_structural_e04_coverage_no_common_f": 5229,
-        "excluded_structural_e05_mu_aggregate_no_common_f": 33,
-        "unresolved_no_witness_in_conservative_nominal_or_full_envelope": 48047
+      "e04_cons": {
+        "certified_conservative_witness_exact_target": 200,
+        "unresolved_no_exact_target_common_fq_witness_in_conservative_nominal_or_full_envelope": 53304
       },
-      "E04_common_f_coverage__nominal": {
-        "no_nominal_witness": 53309,
-        "nominal_central_witness": 195
+      "e04_nom": {
+        "no_nominal_exact_target_witness": 53304,
+        "nominal_central_witness_exact_target": 200
       },
-      "E04_common_f_coverage__optimistic_full_envelope": {
-        "full_envelope_optimistic_witness": 195,
-        "no_full_envelope_witness": 53309
+      "e04_opt": {
+        "full_envelope_optimistic_witness_exact_target": 200,
+        "no_full_envelope_exact_target_witness": 53304
       },
-      "Williams_fixed_f_sensitivity__conservative": {
-        "certified_conservative_witness": 1810,
-        "excluded_structural_williams_e05_mu_aggregate_out_of_range": 222,
-        "excluded_target_above_max_share_at_q1_all_envelopes": 303,
-        "unresolved_conservative_non_certification_nominal_witness_exists": 1,
-        "unresolved_no_witness_in_conservative_nominal_or_full_envelope": 51168
+      "will_cons": {
+        "certified_conservative_witness_exact_target_at_qreq": 1712,
+        "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
+        "excluded_structural_williams_target_above_q1_share": 3936,
+        "unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq": 2,
+        "unresolved_conservative_non_certification_nominal_witness_exists_at_qreq": 4,
+        "unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty": 13698,
+        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q": 9592,
+        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q": 14480
       },
-      "Williams_fixed_f_sensitivity__nominal": {
-        "no_nominal_witness": 51693,
-        "nominal_central_witness": 1811
+      "will_nom": {
+        "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
+        "excluded_structural_williams_target_above_q1_share": 3936,
+        "no_nominal_exact_target_witness_at_qreq": 37772,
+        "nominal_central_witness_exact_target_at_qreq": 1716
       },
-      "Williams_fixed_f_sensitivity__optimistic_full_envelope": {
-        "full_envelope_optimistic_witness": 1811,
-        "no_full_envelope_witness": 51693
+      "will_opt": {
+        "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
+        "excluded_structural_williams_target_above_q1_share": 3936,
+        "full_envelope_optimistic_witness_exact_target_at_qreq": 1718,
+        "no_full_envelope_exact_target_witness_at_qreq": 37770
       }
     },
     "E25_excluding_CpG_to_TpG": {
-      "E04_common_f_coverage__conservative": {
-        "certified_conservative_witness": 215,
-        "excluded_structural_e04_coverage_no_common_f": 5228,
-        "excluded_structural_e05_mu_aggregate_no_common_f": 33,
-        "unresolved_no_witness_in_conservative_nominal_or_full_envelope": 48028
-      },
-      "E04_common_f_coverage__nominal": {
-        "no_nominal_witness": 53289,
-        "nominal_central_witness": 215
-      },
-      "E04_common_f_coverage__optimistic_full_envelope": {
-        "full_envelope_optimistic_witness": 215,
-        "no_full_envelope_witness": 53289
-      },
-      "Williams_fixed_f_sensitivity__conservative": {
-        "certified_conservative_witness": 2234,
-        "excluded_structural_williams_e05_mu_aggregate_out_of_range": 222,
-        "excluded_target_above_max_share_at_q1_all_envelopes": 138,
-        "unresolved_conservative_non_certification_full_envelope_witness_exists": 2,
+      "e04_cons": {
+        "certified_conservative_witness_exact_target": 214,
         "unresolved_conservative_non_certification_nominal_witness_exists": 1,
-        "unresolved_no_witness_in_conservative_nominal_or_full_envelope": 50907
+        "unresolved_no_exact_target_common_fq_witness_in_conservative_nominal_or_full_envelope": 53289
       },
-      "Williams_fixed_f_sensitivity__nominal": {
-        "no_nominal_witness": 51269,
-        "nominal_central_witness": 2235
+      "e04_nom": {
+        "no_nominal_exact_target_witness": 53289,
+        "nominal_central_witness_exact_target": 215
       },
-      "Williams_fixed_f_sensitivity__optimistic_full_envelope": {
-        "full_envelope_optimistic_witness": 2237,
-        "no_full_envelope_witness": 51267
+      "e04_opt": {
+        "full_envelope_optimistic_witness_exact_target": 215,
+        "no_full_envelope_exact_target_witness": 53289
+      },
+      "will_cons": {
+        "certified_conservative_witness_exact_target_at_qreq": 2077,
+        "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
+        "excluded_structural_williams_target_above_q1_share": 1312,
+        "unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq": 5,
+        "unresolved_conservative_non_certification_nominal_witness_exists_at_qreq": 3,
+        "unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty": 13110,
+        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q": 10659,
+        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q": 16258
+      },
+      "will_nom": {
+        "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
+        "excluded_structural_williams_target_above_q1_share": 1312,
+        "no_nominal_exact_target_witness_at_qreq": 40032,
+        "nominal_central_witness_exact_target_at_qreq": 2080
+      },
+      "will_opt": {
+        "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
+        "excluded_structural_williams_target_above_q1_share": 1312,
+        "full_envelope_optimistic_witness_exact_target_at_qreq": 2085,
+        "no_full_envelope_exact_target_witness_at_qreq": 40027
       }
     }
   }

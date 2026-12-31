@@ -11,8 +11,8 @@ for event-rate factor r and GC-changing background share b.  The mixture share
 at copying fraction f and copy-component spectrum q is therefore
     S(f,t,q) = [3 f q + 2(1-f)(1-t)] / [3 - (1-f)t].
 Its t-derivative is
-    dS/dt = (1-f)[N(t)-2D(t)]/D(t)^2,  N-2D = 3 f q - 4 - 2 f < 0,
-so S is strictly decreasing in t.  Consequently the sharp fixed-f extrema are
+    dS/dt = (1-f)[N(t)-2D(t)]/D(t)^2,  N-2D = 3 f q - 4 - 2 f <= -3 < 0,
+so S is strictly decreasing in t for 0<=f<1 and identically constant in t at f=1 (the prefactor 1-f is zero).  Consequently the sharp fixed-f extrema are
 attained at p_bg=1/2 (t=0, maximum) and p_bg in {0,1} (t=1, minimum):
     S_min(f,q) = 3 f q/(2+f),    S_max(f,q) = f q + (1-f)*2/3.
 Over an admissible common-f interval [f_lo,f_hi] these give sharp bounds, and
@@ -125,7 +125,7 @@ def main():
                                  bg_share='4*p*(1-p)/(1+2*p*(1-p)) = 2(1-t)/(3-t) with t=(2p-1)^2',
                                  event_weighted_bg='r*bg = 2(1-t)/3',
                                  mixture_share='[f*q+(1-f)*r*bg]/[f+(1-f)*r] = [3*f*q+2*(1-f)*(1-t)]/[3-(1-f)*t]',
-                                 derivative_t='(1-f)*(3*f*q-4-2*f)/(3-(1-f)*t)^2 < 0 on f,q in [0,1]',
+                                 derivative_t='(1-f)*(3*f*q-4-2*f)/(3-(1-f)*t)^2; strictly negative for 0<=f<1, identically zero at f=1 (prefactor 1-f vanishes; numerator <= -3)',
                                  fixed_f_bounds='[3*f*q/(2+f), f*q+(1-f)*2/3]',
                                  interval_bounds='min=3*f_lo*q/(2+f_lo); max=f_hi*q+(1-f_hi)*2/3 for q>=2/3, else f_lo*q+(1-f_lo)*2/3',
                                  global_bounds='[0, max(2/3,q)]',

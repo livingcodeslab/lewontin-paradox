@@ -30,8 +30,14 @@ EMP_MASK = mr.EMP_MASK
 TOL = mr.TOL
 
 
+def coupling_slope_for(cv):
+    """Coherent slope allowance paired with the T coupling allowance."""
+    cv = float(cv)
+    return (cv / sm.E_COUPLING) * sm.E_COUPLING_SLOPE_DEX if cv > 0.0 else 0.0
+
+
 def dense_case_arrays(x, T, beta, p_mean, T_err_base, beta_err_base, coupling,
-                      scale=1.0, coupling_slope_dex=sm.E_COUPLING_SLOPE_DEX):
+                      scale=1.0, coupling_slope_dex=None):
     """Build Stage-3-compatible dense census arrays from a 45-point q-grid case."""
     x = np.asarray(x, float); T = np.asarray(T, float); beta = np.asarray(beta, float)
     p_mean = np.asarray(p_mean, float)
@@ -47,7 +53,10 @@ def dense_case_arrays(x, T, beta, p_mean, T_err_base, beta_err_base, coupling,
     eTb_d = np.interp(XD, x, T_err_base)
     eBb_d = np.interp(XD, x, beta_err_base)
     cv = float(coupling)
-    sv = float(coupling_slope_dex) if cv > 0.0 else 0.0
+    if coupling_slope_dex is None:
+        sv = coupling_slope_for(cv)
+    else:
+        sv = float(coupling_slope_dex) if cv > 0.0 else 0.0
     cb = sm.coherent_bounds(Td, bd, eTb_d, eBb_d, float(scale),
                             coupling=cv, coupling_slope_dex=sv)
     prod_lo = np.minimum.reduce([cb['Tlo'] * cb['beta_lo'], cb['Tlo'] * cb['beta_hi'],

@@ -1,112 +1,82 @@
 {
-  "n_checks": 51,
-  "n_passed": 51,
+  "n_checks": 38,
+  "n_passed": 38,
   "all_checks_passed": true,
   "checks": [
     {
-      "check": "bound_derivative_numeric_extrema",
+      "check": "validation_all_passed",
       "passed": true,
-      "detail": "errors=3.33e-16,0.00e+00"
+      "detail": "52/52"
     },
     {
-      "check": "symmetric_sharp_ceiling",
+      "check": "source_manifest_preserved",
       "passed": true,
-      "detail": "both targets exceed 2/3"
+      "detail": "15"
     },
     {
-      "check": "E25_raw_share_value",
+      "check": "historical_row_counts_preserved",
       "passed": true,
-      "detail": "0.8423968605222972"
+      "detail": "53504"
     },
     {
-      "check": "E25_exclCpG_share_value",
+      "check": "focal_non_identifiability_preserved",
       "passed": true,
-      "detail": "0.8069129940188591"
+      "detail": "preserved"
     },
     {
-      "check": "q_extension_at_f1_can_reach_targets",
+      "check": "unmatched_residual_preserved",
       "passed": true,
-      "detail": "q=target at f=1,p=1/2"
+      "detail": "7,607,199,763 bases"
     },
     {
-      "check": "q_equals_2over3_recovers_symmetric_formula",
+      "check": "spectrum_bounds_verified",
       "passed": true,
-      "detail": "0.5714285714285714"
+      "detail": "{'f_points': 101, 'p_points': 1001, 'q_points': 20, 'max_abs_error_min_bound': 3.3306690738754696e-16, 'max_abs_error_max_bound': 0.0}"
     },
     {
-      "check": "recovery_T_max_diff_4.8e-9",
+      "check": "symmetric_ceiling_two_thirds",
       "passed": true,
-      "detail": "validation passed"
+      "detail": "2/3"
     },
     {
-      "check": "baseline_GC_exact_0.9853552148008142",
+      "check": "E25_both_exceed_ceiling",
       "passed": true,
-      "detail": "baseline check in validation"
+      "detail": "[{'target': 'E25_all_substitutions', 'numerator': 520763, 'denominator': 618192, 'target_share': 0.8423968605222972, 'symmetric_global_max': 0.6666666666666666, 'exceeds_symmetric_max': True, 'exceedance_above_symmetric_max': 0.1757301938556306, 'required_q_at_f1_p0': 0.8423968605222972, 'required_q_at_f1_pmid': 0.8423968605222972, 'q_required_with_any_f_p_ge_sym': 0.8423968605222972}, {'target': 'E25_excluding_CpG_to_TpG', 'numerator': 407157, 'denominator': 504586, 'target_share': 0.8069129940188591, 'symmetric_global_max': 0.6666666666666666, 'exceeds_symmetric_max': True, 'exceedance_above_symmetric_max': 0.14024632735219245, 'required_q_at_f1_p0': 0.8069129940188591, 'required_q_at_f1_pmid': 0.8069129940188591, 'q_required_with_any_f_p_ge_sym': 0.8069129940188591}]"
     },
     {
-      "check": "E04_screen_309_reproduced",
+      "check": "derivative_zero_at_f1",
       "passed": true,
-      "detail": "309"
+      "detail": "(1-f)*(3*f*q-4-2*f)/(3-(1-f)*t)^2; strictly negative for 0<=f<1, identically zero at f=1 (prefactor 1-f vanishes; numerator <= -3)"
     },
     {
-      "check": "E05_42_exceptions_reproduced",
+      "check": "E04_target_values_exact",
       "passed": true,
-      "detail": "42"
+      "detail": "ok"
     },
     {
-      "check": "E05_267_compatible_reproduced",
+      "check": "qgrid_rows_no_failures",
       "passed": true,
-      "detail": "267"
+      "detail": "(956340, 0)"
     },
     {
-      "check": "calibrated_mixture_57.14_59.55_reproduced",
+      "check": "E04_screen_reproduced",
+      "passed": true,
+      "detail": "{'n_common_no_e05': 309, 'n_mu_agg_below_E05_lower': 42, 'n_mu_agg_E05_compatible': 267, 'gc_mix_lower_min': 0.571428571428571, 'gc_mix_upper_max': 0.595541195044575, 'calibrated_delta_point_rows': 156, 'by_suppression': {'0.001': 157, '0.01': 152}, 'by_envelope': {'all_recovered': 309}, 'by_p_bg': {'p_bg_0_audited_baseline': 309}}"
+    },
+    {
+      "check": "calibrated_prediction_57.14_59.55",
       "passed": true,
       "detail": "0.571429-0.595541"
     },
     {
-      "check": "Williams_3188_reproduced",
+      "check": "Williams_3188_339_reproduced",
       "passed": true,
-      "detail": "3188"
+      "detail": "(3188, 339)"
     },
     {
-      "check": "Williams_E05_339_reproduced",
+      "check": "exact_target_witness_counts",
       "passed": true,
-      "detail": "339"
-    },
-    {
-      "check": "dense_grid_4002_including_exact_endpoint",
-      "passed": true,
-      "detail": "4002 points, endpoint=9.209178354657"
-    },
-    {
-      "check": "q_grid_rows_complete_no_failures",
-      "passed": true,
-      "detail": "rows=876285 failures=0"
-    },
-    {
-      "check": "coarse_q_values_20",
-      "passed": true,
-      "detail": "q_unique=65"
-    },
-    {
-      "check": "direct_witnesses_all_feasible",
-      "passed": true,
-      "detail": "15/15"
-    },
-    {
-      "check": "direct_witness_T_beta_under_caps",
-      "passed": true,
-      "detail": "maxT=0.0164115012 max|beta|=0.0863603421"
-    },
-    {
-      "check": "direct_witness_share_margin_nonnegative",
-      "passed": true,
-      "detail": "6.964040822921014e-05"
-    },
-    {
-      "check": "E04_conservative_witness_count_E25_all_substitutions",
-      "passed": true,
-      "detail": "195"
+      "detail": "{'E25_all_substitutions/e04_cons': 200, 'E25_all_substitutions/e04_nom': 200, 'E25_all_substitutions/e04_opt': 200, 'E25_excluding_CpG_to_TpG/e04_cons': 214, 'E25_excluding_CpG_to_TpG/e04_nom': 215, 'E25_excluding_CpG_to_TpG/e04_opt': 215, 'E25_all_substitutions/will_cons': 1712, 'E25_all_substitutions/will_nom': 1716, 'E25_all_substitutions/will_opt': 1718, 'E25_excluding_CpG_to_TpG/will_cons': 2077, 'E25_excluding_CpG_to_TpG/will_nom': 2080, 'E25_excluding_CpG_to_TpG/will_opt': 2085}"
     },
     {
       "check": "E04_brackets_tight_E25_all_substitutions",
@@ -116,27 +86,17 @@
     {
       "check": "E04_only_suppressed_all_recovered_E25_all_substitutions",
       "passed": true,
-      "detail": "all suppressed p_bg=0 all_recovered"
+      "detail": "suppressed pbg0 all_rec"
     },
     {
-      "check": "Williams_conservative_witness_count_E25_all_substitutions",
+      "check": "Williams_exact_q_zero_bracket_E25_all_substitutions",
       "passed": true,
-      "detail": "1810"
-    },
-    {
-      "check": "Williams_brackets_tight_E25_all_substitutions",
-      "passed": true,
-      "detail": "0.0025000000000000577"
+      "detail": "exact q"
     },
     {
       "check": "Williams_only_suppressed_all_recovered_E25_all_substitutions",
       "passed": true,
-      "detail": "suppressed all_recovered"
-    },
-    {
-      "check": "E04_conservative_witness_count_E25_excluding_CpG_to_TpG",
-      "passed": true,
-      "detail": "215"
+      "detail": "suppressed all_rec"
     },
     {
       "check": "E04_brackets_tight_E25_excluding_CpG_to_TpG",
@@ -146,47 +106,17 @@
     {
       "check": "E04_only_suppressed_all_recovered_E25_excluding_CpG_to_TpG",
       "passed": true,
-      "detail": "all suppressed p_bg=0 all_recovered"
+      "detail": "suppressed pbg0 all_rec"
     },
     {
-      "check": "Williams_conservative_witness_count_E25_excluding_CpG_to_TpG",
+      "check": "Williams_exact_q_zero_bracket_E25_excluding_CpG_to_TpG",
       "passed": true,
-      "detail": "2234"
-    },
-    {
-      "check": "Williams_brackets_tight_E25_excluding_CpG_to_TpG",
-      "passed": true,
-      "detail": "0.0025000000000000577"
+      "detail": "exact q"
     },
     {
       "check": "Williams_only_suppressed_all_recovered_E25_excluding_CpG_to_TpG",
       "passed": true,
-      "detail": "suppressed all_recovered"
-    },
-    {
-      "check": "E04_min_departure_raw_range",
-      "passed": true,
-      "detail": "0.9425"
-    },
-    {
-      "check": "E04_min_departure_excl_range",
-      "passed": true,
-      "detail": "0.9025"
-    },
-    {
-      "check": "Williams_min_departure_raw_0.91",
-      "passed": true,
-      "detail": "0.91"
-    },
-    {
-      "check": "Williams_min_departure_excl_0.8625",
-      "passed": true,
-      "detail": "0.8625"
-    },
-    {
-      "check": "extra_E04_witnesses_outside_309_screen",
-      "passed": true,
-      "detail": "29"
+      "detail": "suppressed all_rec"
     },
     {
       "check": "ordinary_and_representative_zero_witnesses",
@@ -194,69 +124,74 @@
       "detail": "zero"
     },
     {
-      "check": "E04_status_counts_present_E25_all_substitutions",
+      "check": "no_target_overshoot_all_witnesses_exact",
       "passed": true,
-      "detail": "{'unresolved_no_witness_in_conservative_nominal_or_full_envelope': 48047, 'excluded_structural_e04_coverage_no_common_f': 5229, 'certified_conservative_witness': 195, 'excluded_structural_e05_mu_aggregate_no_common_f': 33}"
+      "detail": "bad=0, max_err=2.220e-16"
     },
     {
-      "check": "Williams_status_counts_present_E25_all_substitutions",
+      "check": "auditor_row8229_exact_witness",
       "passed": true,
-      "detail": "{'unresolved_no_witness_in_conservative_nominal_or_full_envelope': 51168, 'certified_conservative_witness': 1810, 'excluded_target_above_max_share_at_q1_all_envelopes': 303, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 222, 'unresolved_conservative_non_certification_nominal_witness_exists': 1}"
+      "detail": "(0.9825, 'certified_conservative_witness_exact_target')"
     },
     {
-      "check": "E04_status_counts_present_E25_excluding_CpG_to_TpG",
+      "check": "auditor_row8229_direct_checked_feasible",
       "passed": true,
-      "detail": "{'unresolved_no_witness_in_conservative_nominal_or_full_envelope': 48028, 'excluded_structural_e04_coverage_no_common_f': 5228, 'certified_conservative_witness': 215, 'excluded_structural_e05_mu_aggregate_no_common_f': 33}"
+      "detail": "12"
     },
     {
-      "check": "Williams_status_counts_present_E25_excluding_CpG_to_TpG",
+      "check": "auditor_row7529_not_witness_E25_all_substitutions",
       "passed": true,
-      "detail": "{'unresolved_no_witness_in_conservative_nominal_or_full_envelope': 50907, 'certified_conservative_witness': 2234, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 222, 'excluded_target_above_max_share_at_q1_all_envelopes': 138, 'unresolved_conservative_non_certification_full_envelope_witness_exists': 2, 'unresolved_conservative_non_certification_nominal_witness_exists': 1}"
+      "detail": "('unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q', 0.0218141461334569)"
     },
     {
-      "check": "no_witness_marked_excluded",
+      "check": "auditor_row7529_not_witness_E25_excluding_CpG_to_TpG",
+      "passed": true,
+      "detail": "('unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q', 0.0247774614091762)"
+    },
+    {
+      "check": "no_witness_classified_excluded",
       "passed": true,
       "detail": "0"
     },
     {
-      "check": "nominal_and_optimistic_witness_sets_consistent",
+      "check": "E04_no_structural_exclusion_shortcut",
       "passed": true,
-      "detail": "opt_counts=195,2237"
+      "detail": "no E04 exclusions"
     },
     {
-      "check": "full_envelope_optimistic_boundary_cases_resolved_not_excluded",
+      "check": "Williams_structural_exclusion_counts",
       "passed": true,
-      "detail": "unresolved non-certification retained"
+      "detail": "({'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q': 14480, 'unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty': 13698, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 10080, 'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q': 9592, 'excluded_structural_williams_target_above_q1_share': 3936, 'certified_conservative_witness_exact_target_at_qreq': 1712, 'unresolved_conservative_non_certification_nominal_witness_exists_at_qreq': 4, 'unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq': 2}, {'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q': 16258, 'unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty': 13110, 'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q': 10659, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 10080, 'certified_conservative_witness_exact_target_at_qreq': 2077, 'excluded_structural_williams_target_above_q1_share': 1312, 'unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq': 5, 'unresolved_conservative_non_certification_nominal_witness_exists_at_qreq': 3})"
+    },
+    {
+      "check": "direct_witnesses_exact_and_feasible",
+      "passed": true,
+      "detail": "{'n_checks': 12, 'n_feasible': 12, 'all_direct_feasible': True, 'min_share_margin': -3.3306690738754696e-16, 'max_abs_share_error': 3.3306690738754696e-16, 'max_direct_max_T': 0.016413841705485283, 'max_direct_max_abs_beta': 0.08944918937258176, 'row8229_checked': True, 'row7529_checked': False}"
+    },
+    {
+      "check": "direct_witness_caps",
+      "passed": true,
+      "detail": "(0.016413841705485283, 0.08944918937258176)"
+    },
+    {
+      "check": "q0_q1_and_quadrature_boundary_checks",
+      "passed": true,
+      "detail": "validation"
     },
     {
       "check": "coupling_1x_matches_primary",
       "passed": true,
-      "detail": "exact"
+      "detail": "12"
     },
     {
       "check": "coupling_0x_2x_witness_stability",
       "passed": true,
-      "detail": "at most one witness difference"
+      "detail": "3"
     },
     {
-      "check": "coupling_shift_bounded_by_fine_step",
+      "check": "coupling_slope_scaled_coherently",
       "passed": true,
-      "detail": "0.0025000000000000577"
-    },
-    {
-      "check": "historical_Stage5_rows_53504_preserved",
-      "passed": true,
-      "detail": "53504"
-    },
-    {
-      "check": "historical_Stage2_rows_27360_preserved",
-      "passed": true,
-      "detail": "27360"
-    },
-    {
-      "check": "validation_all_passed",
-      "passed": true,
-      "detail": "48/48"
+      "detail": "[0.0, 1e-06, 2e-06]"
     }
   ]
 }

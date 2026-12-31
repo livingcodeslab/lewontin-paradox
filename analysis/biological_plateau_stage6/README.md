@@ -1,21 +1,21 @@
-# Biological plateau Stage 6: spectrum-aware nested copying model and minimum q departures
+# Biological plateau Stage 6: spectrum-aware nested copying model and exact-target feasibility
 
 Stage 6 of dialectic run `d-20261229T121003-2056f532` (goal `myah7416-94fclo`).
-It asks whether the Stage 5 E25 mutation-spectrum discrepancy is structural
-under the audited copying/background mixture, derives the sharp attainable
-GC-changing mutation-share bounds, reproduces the symmetric baseline and
-E04/Williams screens, and evaluates an explicitly hypothetical nested q
-extension. It recomputes equilibrium, diversity, slope and composition
-predictions rather than reweighting stored Stage 5 witnesses. No historical
-Stage 1--5 result, release, archive or manuscript was changed.
+It tests whether the Stage 5 E25 mutation-spectrum discrepancy is structural,
+derives sharp GC-changing-share bounds, reproduces the symmetric Stage 5
+screen, and evaluates an explicitly hypothetical nested q extension with
+**exact-target equality** (not target overshoot) and the unique exact-q
+Williams fixed-f calculation. All affected equilibrium, diversity, slope and
+composition quantities were recomputed; no historical Stage 1--5 result was
+changed.
 
-**Criterion and assumption:** primary plateau criterion `T <= 0.01643` and
+**Criterion and assumption:** primary criterion `T <= 0.01643` and
 `|beta| <= 0.1` over the 4,002-point census grid `Nc=10^8..10^13` including
-the exact empirical endpoint `1,618,744,682`, including uncertainty. All
-results are model-relative and conditional on Stage 2/3 conservative envelopes and the
+exact endpoint `1,618,744,682`, including uncertainty. Results are
+model-relative and conditional on Stage 2/3 conservative envelopes and the
 uncalibrated conditional-slice coupling-transfer assumption (`3e-6` T,
-`1e-6`/dex slope); background suppression `s<1` remains an uncalibrated
-alternative, not biological validation.
+`1e-6`/dex slope, scaled coherently in sensitivity). Suppressed backgrounds
+`s<1` remain uncalibrated alternatives; no biological validation is claimed.
 
 ## Reproduce
 
@@ -23,58 +23,49 @@ alternative, not biological validation.
 bash analysis/biological_plateau_stage6/reproduce_all.sh
 ```
 
-The script runs `compute_q_grid.py`, coarse and fine `stage6_feasibility.py`/
-`stage6_optimistic.py`/`stage6_refine.py` passes, `stage6_classify.py`,
-`stage6_predictions.py`, `stage6_coupling_sensitivity.py`,
-`stage6_direct_checks.py`, `spectrum_bounds.py`, `validation.py`
-(48 checks), `checks.py` (51 headline checks),
-`render_stage6_report.py`, `make_manifest.py` and `make_evidence.py`. All
-checks pass. Required discovery note:
+Default reproduction regenerates all downstream artifacts from the committed
+compact recomputed q-grid artifact (`stage6_q_grid_compact.tsv.gz`) and the
+committed Williams exact-q grid (`stage6_williams_exact_qgrid_compact.tsv.gz`).
+`S6_REBUILD_GRID=1 bash analysis/biological_plateau_stage6/reproduce_all.sh`
+recomputes the full generalized dynamics at all committed q coordinates and
+rebuilds the Williams exact-q grid from the analytical q_required values.
+The script runs spectrum bounds, exact-target E04 feasibility, exact-q Williams
+feasibility, bracket assembly, classification, predictions, coupling
+sensitivity, direct witness checks, validation (52 checks),
+headline checks (38 checks), report rendering and evidence
+hashing. Required discovery note:
 `.pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-6.md`.
 
 ## Key artifacts and findings
 
 | Area | Files | Key results |
 |---|---|---|
-| Sharp spectrum bounds | `stage6_spectrum_bounds.tsv/.json`, `stage6_E25_targets.tsv` | Writing `t=(2p_bg-1)^2`, background event weight `r=1-t/3`, background GC-changing share `2(1-t)/(3-t)` and event-weighted share `2(1-t)/3`; mixture share `S=[3fq+2(1-f)(1-t)]/[3-(1-f)t]` is strictly decreasing in `t`, so fixed-f bounds are `[3fq/(2+f), fq+(1-f)2/3]` and global symmetric (`q=2/3`) range is `[0,2/3]`. E25 `520,763/618,192 = 0.84239686` (84.24%) and `407,157/504,586 = 0.80691299` (80.69%) exceed 2/3 by 0.17573019/0.14024633; numerical verification max error 3.33e-16. |
-| Nested q model | `model_q.py`, `compute_q_grid.py`, `stage6_q_grid_compact.tsv.gz` (full working grid generated on rebuild) | Hypothetical extension: fixed total copying-component mutation rate, fraction q cross-class split equally between opposite-class bases and 1-q to the other same-class base. Class marginal `beta_q=2M q mu`, `c=4M U delta`; within-class `b_S=M mu[2p(1-q)+q(1-p)]`, `b_W=M mu[2(1-p)(1-q)+q p]`. At q=2/3 recovers Stage 2; recomputed q=2/3 T/beta/p mean match stored Stage 2 within 4.80e-09/9.30e-07/5.10e-13 (median 2.40e-14/4.70e-12/2.60e-13); 343 model-feasible ordinary cases and aggregate GC baseline `0.9853552148008142` reproduce to |diff| < 1e-10. |
-| Stage 5 screen reproduction | `stage6_min_q_scan.tsv`, `stage6_reproduction_and_status.json` | At q=2/3: 37,424 model-feasible rows, 10,344 empirical containment rows, 309 E04 common-f configs, 42 E05 lower-bound exceptions and 267 compatible configs with calibrated-mixture prediction 57.14%--59.55%; Williams screen 3,188 rows with 339 E05-below exceptions; all exactly recover Stage 5. |
-| Minimum q / joint feasibility | `stage6_min_q_scan.tsv`, `stage6_optimistic_scan.tsv`, `stage6_refined_min_q.tsv`, `stage6_min_q_summary.tsv`, `stage6_feasibility_classifications.tsv` | Conservative common-f/common-q witnesses: E04 screen 166 raw / 186 excluding-CpG configs (all design 195 / 215, including 29/29 outside the Stage 5 309 screen), E04 min q 0.942500--0.972500 raw and 0.902500--0.970000 excluding CpG (departures 0.275833--0.305833 and 0.235833--0.303333); Williams screen 1370 raw (0.9100--0.9950) / 1753 excluding-CpG (0.8625--0.9950); all design 1810 / 2234. Only suppressed `s<1, all_recovered` strata have witnesses; ordinary `s=1` and representative-envelope strata have zero across all conservative/nominal/optimistic bases. All q brackets are <=0.0025 wide. |
-| Dense grid, endpoint and direct witnesses | `stage6_direct_witness_checks.tsv/.json`, `validation.py` | Every dense evaluation uses all 4,002 census points and includes exact endpoint `1,618,744,682` (`EMP_MASK=969`); direct recomputation of 15 boundary witnesses is fully feasible, max T=0.016411501 <=0.01643 and max |beta|=0.086360342 <=0.1. |
-| Uncertainty propagation / classifications | `stage6_feasibility_classifications.tsv`, `stage6_coupling_sensitivity.tsv/.json`, `stage6_validation.tsv` | Recomputed p-quadrature, switching quadrature/truncation, root-lambda and interpolation/beta-step errors; numerical solver cross-check <=1.4e-7. Only the inherited conditional-slice coupling allowance was held as an explicit transfer assumption; scaling it 0x/1x/2x changes witness counts by at most 1 and grid q by <= 0.0025. Every row/target has a conservative/central/full-envelope optimistic classification; non-certification is never classified as exclusion (structural exclusions are coverage/E05/target-share certificates agreeing across all three envelopes). |
-| Historical and scope limits | `stage6_source_manifest.json`, `stage6_predictions_vs_E25.tsv` | 15 source hashes preserved; focal non-identifiability (no focal annotation/composition inferred), unmatched residual `7,607,199,763` bases (frozen `7,534,432,461`, 177 directions) and uncalibrated suppression are retained; E25 comparison is hypothetical spectrum fitting, not independent validation; raw vs excluding-CpG denominators (618,192 vs 504,586) and cross-population/conditioning limits are kept distinct. |
+| Sharp spectrum bounds | `spectrum_bounds.py`, `stage6_spectrum_bounds.tsv/.json`, `stage6_E25_targets.tsv` | With `t=(2p_bg-1)^2`, `r=1-t/3`, `b=2(1-t)/(3-t)` and `S=[3fq+2(1-f)(1-t)]/[3-(1-f)t]`, `dS/dt=(1-f)(3fq-4-2f)/(3-(1-f)t)^2` is strictly negative for `0<=f<1` (numerator <=-3) and identically zero at `f=1` (prefactor vanishes). Fixed-f bounds are `[3fq/(2+f), fq+(1-f)2/3]`; symmetric global range is `[0,2/3]`. E25 `520,763/618,192=0.84239686` and excluding CpG `407,157/504,586=0.80691299` exceed 2/3 by 0.17573019/0.14024633; numeric bound error 3.33e-16. |
+| Nested q model and solvers | `model_q.py`, `compute_q_grid.py`, `stage6_rebuild_qgrid.py`, `stage6_q_grid_compact.tsv.gz` | Hypothetical fixed-mu extension with class marginal `beta_q=2M q mu`, within-class `b_S=M mu[2p(1-q)+q(1-p)]`, `b_W=M mu[2(1-p)(1-q)+q p]`; q=2/3 recovers Stage 2 (T/beta/p_mean/T_err_base max diffs 4.8e-9/9.2e-7/5.0e-13/4.7e-9; baseline GC 0.9853552148008142 to 4.6e-13). Solvers: Jacobi spectral low Nc, singularity-factored FVM for small within-class beta, banded Stage-2 FVM for large beta; cross-checks <=1.4e-7. Adaptive within-S class quadrature resolves the q=1 small-beta/discontinuous-integrand issue: at combo14 `sw_g0.178_full`, q=1, Nc=1e8, T=0.017290516155 and moving to 64-node quadrature changes T by 2.07e-10, under the reported total allowance 3.18e-6 (reported qs_quad_err 1.08e-7 included in T_err_base). q=0 boundary handled analytically (finite T=0.010257619838). qgrid has 956340 rows, no solver failures. |
+| Stage 5 reproduction | `stage6_min_q_scan.tsv`, `stage6_reproduction_and_status.json` | q=2/3 reproduces 37,424 model-feasible rows, 10,344 empirical containment rows, 309 E04 common-f configs, 42 E05 exceptions, 267 compatible configs with 57.14--59.55% calibrated-mixture prediction, and 3,188 Williams rows with 339 E05-below. |
+| Exact-target E04 feasibility | `stage6_feasibility.py`, `stage6_min_q_scan.tsv`, `stage6_refined_min_q.tsv` | At each q the feasible f interval (conservative/nominal/full-envelope optimistic, GC containment, E04 coverage, E05 mutation range) must contain the continuous exact solution `S(f,p_bg,q)=target`; exceeding the target is rejected. Conservative E04 witnesses: 200 raw (171 in Stage-5 309 screen, 29 additional), q 0.9425--0.9825; 214 excluding-CpG (188 screen, 26 additional), q 0.9025--0.9350. All E04 brackets <=0.0025; all witnesses exact-target (max share error 2.2e-16) and limited to p_bg=0, suppressed s<1, all-recovered. |
+| Exact-q Williams feasibility | `stage6_williams_exact.py`, `stage6_williams_exact_qgrid_compact.tsv.gz`, `stage6_williams_exact_results.tsv` | Fixed f_w=5.9e-6/U determines one exact `q_req(f_w,p_bg,target)`. Conservative witnesses: 1712 raw (1379 Stage-5 screen, 333 outside), q 0.907734--0.955925; 2077 excluding-CpG (1758 screen, 319 outside), q 0.860606--0.986531. Ordinary s=1 and representative envelopes have zero witnesses. Structural exclusions are only q-independent Williams E05 failures (10,080/target) and target-above-q1-share (3,936 raw /1,312 excluding-CpG); E04 has no structural exclusions and non-certifications are unresolved. |
+| Dense grid, exact endpoint, direct checks | `stage6_direct_witness_checks.tsv/.json`, `validation.py` | All evaluations use 4,002 points including 1,618,744,682 (`EMP_MASK=969`). 12 boundary witnesses independently recomputed: 12 feasible, max T=0.016413842 <=0.01643, max |beta|=0.089449189 <=0.1, max |share-target|=3.33e-16; auditor row8229 included and feasible. |
+| Uncertainty / auditor regressions | `stage6_coupling_sensitivity.tsv/.json`, `stage6_validation.tsv`, `validation.py` | Recomputed p-quadrature/QS adaptive allowance, switching quadrature/truncation, lambda sensitivity, interpolation and beta-step errors; only the uncalibrated coupling transfer is inherited, with both T and slope allowance scaled 0x/1x/2x (max witness count delta 3, q shift 0.0000). Row 8229 is now a certified exact witness at q=0.9825, f=0.8003378502 (T=0.016413842, |beta|<=0.045593). Row 7529 has no exact witness; at required q_req its central max T is 0.021814 raw/0.024777 excluding CpG (>0.01643), resolving the false-witness objection. |
+| Scope preservation | `stage6_source_manifest.json`, `stage6_predictions_vs_E25.tsv` | 15 source hashes preserved; focal non-identifiability, strict bounding equality, unmatched residual 7,607,199,763 bases (frozen 7,534,432,461 /177 directions), aggregate-vs-component coverage and uncalibrated suppression retained; E25 comparison is hypothetical spectrum fitting, not independent validation; raw vs excluding-CpG denominators documented separately. |
 
 ## Principal conclusions
 
-- **The Stage 5 spectrum gap is structural, not a mixture-parameter artifact:**
-  under the audited symmetric copying/background mixture the sharp global
-  ceiling is exactly 2/3, exceeded by both E25 observations (84.24% and 80.69%).
-- **A minimal nested q extension is exact at symmetry:** q=2/3 recovers the
-  audited model and historical baseline including aggregate GC
-  `0.9853552148008142`; all affected dynamics were recomputed, with only
-  numerical solver changes justified by cross-checks.
-- **Minimum q departures are substantial:** conservative E04 common-f
-  witnesses require q >= 0.9025
-  (excluding CpG) / 0.9425 (raw) on
-  the reproduced 309-row screen, and q up to
-  0.9725 elsewhere; the
-  Williams fixed-f sensitivity spans
-  0.8625--
-  0.9950 over its combined
-  strata. Where attainable, witnesses satisfy all common-f/common-q
-  coverage, E05 aggregate-mutation, empirical-GC and plateau/beta constraints
-  throughout the 4,002-point grid including the exact endpoint.
-- **No ordinary-background or representative-envelope rescue:** all witnesses
-  are confined to uncalibrated suppressed neutral backgrounds (`s<1`) with the
-  all-recovered envelope; this is not biological validation or rescue of
-  ordinary neutral backgrounds.
-- **Uncertainty and exclusions are explicit:** structural exclusions are only
-  the 5,229/5,228 E04 coverage certificates, 33 E05 certificates and
-  303/138 Williams target-above-q1-share certificates (all agreeing across
-  conservative/nominal/optimistic envelopes); full-envelope optimistic-only
-  and nominal-only boundary rows remain unresolved non-certifications.
-- **Calibration scope is preserved:** E04 coverage is aggregate, component U
-  remains unidentified, Williams is a conditional comparable-denominator
-  sensitivity, E25 is an independent observation context rather than a
-  validation of q fitting, and focal/unmatched-residual limitations are
-  unchanged.
+- **Structural discrepancy:** symmetric mixture ceiling is exactly 2/3; E25
+  84.24% and 80.69% both exceed it.
+- **Exact-target joint feasibility:** conservative E04 witnesses require
+  q >= 0.9025 (excluding CpG)
+  / 0.9425 (raw) and exist only
+  for suppressed `s<1`, p_bg=0, all-recovered rows; Williams fixed-f exact-q
+  witnesses span 0.8606--
+  0.9559. Ordinary neutral and
+  representative-envelope strata have zero witnesses under all bases.
+- **No false exclusions or overshoot:** E04 search evaluates exact target
+  equality continuously over feasible f; q=1 failures are never generalized to
+  exclusions; row 8229 is certified and row 7529 is unresolved with plateau
+  violation at its unique required q.
+- **Uncertainty is explicit:** adaptive class quadrature addresses the
+  q->1 small-beta integration error; coupling transfer and slope are scaled
+  coherently; all numerical checks and direct witness checks pass
+  (validation 52/52, headline checks
+  38/38).

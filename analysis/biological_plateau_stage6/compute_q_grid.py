@@ -85,7 +85,7 @@ def work(args):
                 T=r['T'], beta=beta[i], beta_exact_flag=bool(exactflag[i]),
                 p_mean=r['p_mean'], p_min=r['p_min'], p_max=r['p_max'],
                 H=r['H'], QW=r['QW'], QS=r['QS'], beta_class=r['beta_class'],
-                pquad_err=r['pquad_err'], H_quad_err=r['H_quad_err'], QW_quad_err=r['QW_quad_err'],
+                pquad_err=r['pquad_err'], H_quad_err=r['H_quad_err'], QW_quad_err=r['QW_quad_err'], qs_quad_err=r.get('qs_quad_err',0.0),
                 trunc_err=r['trunc_err'], root_err=r['root_err'],
                 dT_dloglambda=r['dT_dloglambda'], interp_T=r['interp_T'],
                 coupling_err=coupling, T_err_base=T_err_base[i],

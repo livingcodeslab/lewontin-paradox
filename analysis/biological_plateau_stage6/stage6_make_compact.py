@@ -4,7 +4,7 @@ from __future__ import annotations
 import os, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLS = ['combo_idx','scenario','q','log10Nc','mu','T','beta','p_mean','T_err_base',
-        'beta_err_base','coupling_err','pquad_err','solver_ok']
+        'beta_err_base','coupling_err','pquad_err','qs_quad_err','solver_ok']
 def main():
     qg = pd.read_csv(os.path.join(HERE, 'stage6_q_grid.tsv'), sep='\t')
     missing = [c for c in COLS if c not in qg.columns]

@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Report certified recomputed q-grid brackets and witnesses without q interpolation.
-
-The generalized model is recomputed on the coarse q grid and, for high-q
-brackets, a 0.0025 fine q refinement grid.  For each row/prefix/target the
-first q on the recomputed sorted grid satisfying the condition is retained as
-the certified witness q; the preceding grid value is the lower bracket.
-No interpolation is used for the reported values.
-"""
+"""Assemble certified Stage 6 E04 q-grid brackets and exact Williams q witnesses."""
 from __future__ import annotations
 import os, sys, json, math, time
 import numpy as np
@@ -15,56 +8,65 @@ HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.abspath(os.pat
 sys.path.insert(0, HERE)
 import stage6_lib as sl
 S5 = os.path.join(REPO, 'analysis', 'biological_plateau_stage5')
-TARGET_NAMES = ['E25_all_substitutions', 'E25_excluding_CpG_to_TpG']
-PREFS = ['e04_cons', 'will_cons', 'e04_nom', 'will_nom', 'e04_opt', 'will_opt']
+TARGETS = ['E25_all_substitutions', 'E25_excluding_CpG_to_TpG']
+TARGET_VALS = sl.TARGETS
+E04_PREFS = ['e04_cons', 'e04_nom', 'e04_opt']
+WILL_PREFS = ['will_cons', 'will_nom', 'will_opt']
 
 def main():
     t0 = time.time()
     qg = sl.read_qgrid()
     scan = pd.read_csv(os.path.join(HERE, 'stage6_min_q_scan.tsv'), sep='\t')
-    optp = os.path.join(HERE, 'stage6_optimistic_scan.tsv')
-    if os.path.exists(optp):
-        opt = pd.read_csv(optp, sep='\t')
-        overlap = [c for c in opt.columns if c in scan.columns and c != 'row_idx']
-        if overlap: opt = opt.drop(columns=overlap)
-        scan = scan.merge(opt, on='row_idx', how='left')
+    will = pd.read_csv(os.path.join(HERE, 'stage6_williams_exact_results.tsv'), sep='\t')
     s5 = pd.read_csv(os.path.join(S5, 'stage5_joint_feasibility.tsv'), sep='\t')
     s5['row_idx'] = np.arange(len(s5), dtype=int)
-    meta = s5[['row_idx', 'combo_idx', 'scenario']]
-    # map case q grid sorted arrays
     qmap = {}
-    for (ci, scen), d in qg.groupby(['combo_idx', 'scenario'], sort=True):
+    for (ci, scen), d in qg.groupby(['combo_idx','scenario'], sort=True):
         qmap[(int(ci), str(scen))] = np.sort(d.q.unique().astype(float))
+    will_idx = {(int(r.row_idx), r.target): r for r in will.itertuples(index=False)}
     out_rows = []
-    for i, r in scan.iterrows():
-        row_idx = int(r['row_idx'])
-        ci = int(r['combo_idx']); scen = str(r['scenario'])
+    for r in scan.itertuples(index=False):
+        ridx = int(r.row_idx); ci = int(r.combo_idx); scen = str(r.scenario)
         qvals = qmap[(ci, scen)]
-        rec = {'row_idx': row_idx}
+        rec = {'row_idx': ridx}
         any_fin = False
-        for t in TARGET_NAMES:
-            for pref in PREFS:
-                qgv = r.get(f'{pref}_min_q_grid_{t}', np.nan)
-                if not np.isfinite(qgv):
+        for t in TARGETS:
+            for pref in E04_PREFS:
+                qgv = getattr(r, f'{pref}_min_q_grid_{t}')
+                if not (isinstance(qgv, (int,float,np.floating)) and np.isfinite(qgv)):
                     continue
                 any_fin = True
-                qhi = float(qgv)
-                lower = qvals[qvals < qhi - 1e-12]
-                qlo = float(lower[-1]) if len(lower) else 2.0 / 3.0
+                qhi = float(qgv); lo = qvals[qvals < qhi - 1e-12]
+                qlo = float(lo[-1]) if len(lo) else 2.0/3.0
                 rec[f'{pref}_refined_q_{t}'] = qhi
                 rec[f'{pref}_refined_bracket_lo_{t}'] = qlo
                 rec[f'{pref}_refined_bracket_hi_{t}'] = qhi
-                rec[f'{pref}_refined_witness_f_{t}'] = float(r.get(f'{pref}_witness_f_{t}', np.nan))
-                rec[f'{pref}_refined_interval_lo_{t}'] = float(r.get(f'{pref}_interval_lo_{t}', np.nan))
-                rec[f'{pref}_refined_interval_hi_{t}'] = float(r.get(f'{pref}_interval_hi_{t}', np.nan))
-                rec[f'{pref}_refined_share_{t}'] = float(r.get(f'{pref}_witness_share_{t}', np.nan))
-                rec[f'{pref}_refined_q_req_{t}'] = float(r.get(f'{pref}_witness_q_req_{t}', np.nan))
+                rec[f'{pref}_refined_witness_f_{t}'] = float(getattr(r, f'{pref}_witness_f_{t}'))
+                rec[f'{pref}_refined_interval_lo_{t}'] = float(getattr(r, f'{pref}_interval_lo_{t}'))
+                rec[f'{pref}_refined_interval_hi_{t}'] = float(getattr(r, f'{pref}_interval_hi_{t}'))
+                rec[f'{pref}_refined_share_{t}'] = float(getattr(r, f'{pref}_witness_share_{t}'))
+                rec[f'{pref}_refined_q_req_{t}'] = float(getattr(r, f'{pref}_witness_q_req_{t}'))
                 rec[f'{pref}_refined_lower_grid_was_feasible_{t}'] = False
-        if any_fin:
-            out_rows.append(rec)
+        for t in TARGETS:
+            wr = will_idx.get((ridx, t))
+            if wr is None: continue
+            target = TARGET_VALS[t]
+            for pref, flag in [('will_cons','cons_feasible'), ('will_nom','nom_feasible'), ('will_opt','opt_feasible')]:
+                if bool(getattr(wr, flag)):
+                    any_fin = True
+                    q = float(wr.q_req); fw = float(wr.fw)
+                    rec[f'{pref}_refined_q_{t}'] = q
+                    rec[f'{pref}_refined_bracket_lo_{t}'] = q
+                    rec[f'{pref}_refined_bracket_hi_{t}'] = q
+                    rec[f'{pref}_refined_witness_f_{t}'] = fw
+                    rec[f'{pref}_refined_interval_lo_{t}'] = fw
+                    rec[f'{pref}_refined_interval_hi_{t}'] = fw
+                    rec[f'{pref}_refined_share_{t}'] = target
+                    rec[f'{pref}_refined_q_req_{t}'] = q
+                    rec[f'{pref}_refined_lower_grid_was_feasible_{t}'] = False
+        if any_fin: out_rows.append(rec)
     out = pd.DataFrame(out_rows).sort_values('row_idx').reset_index(drop=True)
     out.to_csv(os.path.join(HERE, 'stage6_refined_min_q.tsv'), sep='\t', index=False, float_format='%.15g')
-    print(json.dumps({'rows': len(out), 'seconds': round(time.time() - t0, 2)}))
+    print(json.dumps({'rows': len(out), 'seconds': round(time.time()-t0,2)}))
 
-if __name__ == '__main__':
-    main()
+if __name__ == '__main__': main()

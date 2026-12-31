@@ -9,17 +9,14 @@ export S6_NPROC="${S6_NPROC:-180}"
 
 S6=analysis/biological_plateau_stage6
 if [ "${S6_REBUILD_GRID:-0}" = "1" ]; then
-  python3 $S6/compute_q_grid.py
-  python3 $S6/stage6_feasibility.py
-  python3 $S6/stage6_optimistic.py
-  python3 $S6/stage6_refine.py
-  python3 $S6/stage6_fine_q.py
-  python3 $S6/stage6_merge_grid.py
-  python3 $S6/stage6_make_compact.py
+  # Recompute full generalized dynamics at all committed compact q coordinates
+  # and rebuild the Williams exact-q grid from the analytical q_required values.
+  python3 $S6/stage6_rebuild_qgrid.py
+  S6_REBUILD_WILLIAMS=1 python3 $S6/stage6_williams_exact.py
 fi
 python3 $S6/spectrum_bounds.py
 python3 $S6/stage6_feasibility.py
-python3 $S6/stage6_optimistic.py
+python3 $S6/stage6_williams_exact.py
 python3 $S6/stage6_refine.py
 python3 $S6/stage6_classify.py
 python3 $S6/stage6_predictions.py

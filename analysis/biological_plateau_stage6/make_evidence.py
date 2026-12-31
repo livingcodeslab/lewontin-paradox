@@ -21,8 +21,10 @@ def main():
         f'{S6}/README.md', f'{S6}/stage6_source_manifest.json',
         f'{S6}/stage6_spectrum_bounds.tsv', f'{S6}/stage6_spectrum_bounds.json', f'{S6}/stage6_E25_targets.tsv',
         f'{S6}/stage6_q_grid_compact.tsv.gz',
-        f'{S6}/stage6_min_q_scan.tsv', f'{S6}/stage6_optimistic_scan.tsv', f'{S6}/stage6_refined_min_q.tsv',
-        f'{S6}/stage6_min_q_summary.tsv', f'{S6}/stage6_feasibility_classifications.tsv',
+        f'{S6}/stage6_williams_exact_qgrid_compact.tsv.gz',
+        f'{S6}/stage6_williams_exact_results.tsv', f'{S6}/stage6_williams_exact_summary.json',
+        f'{S6}/stage6_min_q_scan.tsv', f'{S6}/stage6_refined_min_q.tsv',
+        f'{S6}/stage6_min_q_summary.tsv', f'{S6}/stage6_feasibility_classifications.tsv.gz',
         f'{S6}/stage6_reproduction_and_status.json', f'{S6}/stage6_predictions_vs_E25.tsv',
         f'{S6}/stage6_predictions_vs_E25.json', f'{S6}/stage6_direct_witness_checks.tsv',
         f'{S6}/stage6_direct_witness_checks.json', f'{S6}/stage6_coupling_sensitivity.tsv',
@@ -32,10 +34,11 @@ def main():
     ]
     code = [
         f'{S6}/model_q.py', f'{S6}/compute_q_grid.py', f'{S6}/spectrum_bounds.py', f'{S6}/stage6_lib.py',
-        f'{S6}/stage6_feasibility.py', f'{S6}/stage6_optimistic.py', f'{S6}/stage6_refine.py',
+        f'{S6}/stage6_feasibility.py', f'{S6}/stage6_refine.py',
         f'{S6}/stage6_classify.py', f'{S6}/stage6_predictions.py', f'{S6}/stage6_coupling_sensitivity.py',
-        f'{S6}/stage6_direct_checks.py', f'{S6}/stage6_fine_q.py', f'{S6}/stage6_merge_grid.py',
-        f'{S6}/stage6_make_compact.py', f'{S6}/validation.py', f'{S6}/checks.py',
+        f'{S6}/stage6_direct_checks.py',
+        f'{S6}/stage6_make_compact.py', f'{S6}/stage6_rebuild_qgrid.py', f'{S6}/stage6_williams_exact.py',
+        f'{S6}/validation.py', f'{S6}/checks.py',
         f'{S6}/render_stage6_report.py', f'{S6}/make_manifest.py', f'{S6}/make_evidence.py',
         f'{S6}/reproduce_all.sh',
     ]
@@ -47,21 +50,21 @@ def main():
         assert h in dtxt, h
     report = open(os.path.join(REPO, 'docs/biological-plateau-stage6.md')).read()
     readme = open(os.path.join(REPO, f'{S6}/README.md')).read()
-    report_norm = ' '.join(report.split())
-    readme_norm = ' '.join(readme.split())
+    report_norm = ' '.join(report.split()).lower()
+    readme_norm = ' '.join(readme.split()).lower()
     for phrase in ['0.9853552148008142', '2/3', '520,763', '407,157', '520,763/618,192',
-                   '0.84239686', '0.80691299', '0.9425', '0.9025', '0.91', '0.8625',
-                   '166', '186', '195', '215', '1810', '2234', '4,002', '1,618,744,682',
-                   '15/15', '0.016411501', '0.086360342', 'unresolved', 'not independent validation',
+                   '0.84239686', '0.80691299', '0.9425', '0.9025', '0.907734', '0.860606',
+                   '200', '214', '1712', '2077', '4,002', '1,618,744,682',
+                   '12/12', '0.016414', '0.089449', 'unresolved', 'not independent validation',
                    'ordinary', 'suppressed', 'representative', 'uncalibrated', 'E25', 'E04', 'Williams',
                    'focal', 'unmatched residual', '7,607,199,763', 'conditional-slice', '0.01643',
-                   '|beta| <= 0.1']:
-        assert phrase in report_norm or phrase.replace(' ', '') in report_norm.replace(' ', ''), phrase
-    for phrase in ['0.9853552148008142', '2/3', '84.24%', '80.69%', '195', '215', '1810', '2234',
-                   '0.942500', '0.902500', '0.9100', '0.8625', '15 boundary', '0.016411501',
+                   '|beta| <= 0.1', 'row 8229', 'row 7529', '2.07e-10', 'f=1', 'q=0']:
+        assert phrase.lower() in report_norm or phrase.lower().replace(' ', '') in report_norm.replace(' ', ''), phrase
+    for phrase in ['0.9853552148008142', '2/3', '84.24%', '80.69%', '200', '214', '1712', '2077',
+                   '0.9425', '0.9025', '0.907734', '0.860606', '12 boundary', '0.016413842',
                    'model-relative', 'uncalibrated', 'ordinary', 'suppressed', 'not independent validation',
-                   'focal', '7,607,199,763', '0.01643']:
-        assert phrase in readme_norm or phrase.replace(' ', '') in readme_norm.replace(' ', ''), phrase
+                   'focal', '7,607,199,763', '0.01643', 'row 8229', 'row 7529']:
+        assert phrase.lower() in readme_norm or phrase.lower().replace(' ', '') in readme_norm.replace(' ', ''), phrase
 
     sb = jload(os.path.join(HERE, 'stage6_spectrum_bounds.json'))
     rep = jload(os.path.join(HERE, 'stage6_reproduction_and_status.json'))
@@ -70,7 +73,8 @@ def main():
     dc = jload(os.path.join(HERE, 'stage6_direct_witness_checks.json'))
     cs = jload(os.path.join(HERE, 'stage6_coupling_sensitivity.json'))
     man = jload(os.path.join(HERE, 'stage6_source_manifest.json'))
-    long = pd.read_csv(os.path.join(HERE, 'stage6_feasibility_classifications.tsv'), sep='\t')
+    long = pd.read_csv(os.path.join(HERE, 'stage6_feasibility_classifications.tsv.gz'), sep='\t', low_memory=False)
+    will = pd.read_csv(os.path.join(HERE, 'stage6_williams_exact_results.tsv'), sep='\t', low_memory=False)
     summ = pd.read_csv(os.path.join(HERE, 'stage6_min_q_summary.tsv'), sep='\t')
     def counts(t, pref):
         x = long[(long.target == t) & long[f'{pref}_{t}_min_q_refined'].notna()]
@@ -102,6 +106,8 @@ def main():
                                   formulas=sb['background_formulas'])),
             D2_nested_q_and_reproduction=dict(files=[f'{S6}/model_q.py', f'{S6}/compute_q_grid.py',
                                                     f'{S6}/stage6_q_grid_compact.tsv.gz',
+        f'{S6}/stage6_williams_exact_qgrid_compact.tsv.gz',
+        f'{S6}/stage6_williams_exact_results.tsv', f'{S6}/stage6_williams_exact_summary.json',
                                                     f'{S6}/stage6_min_q_scan.tsv',
                                                     f'{S6}/stage6_reproduction_and_status.json'],
                 measurements=dict(qgrid_compact_rows=len(pd.read_csv(os.path.join(HERE, 'stage6_q_grid_compact.tsv.gz'), sep='\t')),
@@ -111,7 +117,7 @@ def main():
                                                       f'{S6}/stage6_optimistic_scan.tsv',
                                                       f'{S6}/stage6_refined_min_q.tsv',
                                                       f'{S6}/stage6_min_q_summary.tsv',
-                                                      f'{S6}/stage6_feasibility_classifications.tsv',
+                                                      f'{S6}/stage6_feasibility_classifications.tsv.gz',
                                                       f'{S6}/stage6_predictions_vs_E25.tsv',
                                                       f'{S6}/stage6_coupling_sensitivity.tsv',
                                                       f'{S6}/stage6_coupling_sensitivity_comparison.tsv'],
@@ -121,6 +127,7 @@ def main():
                     E25_all_williams_conservative=counts('E25_all_substitutions','will_cons'),
                     E25_excl_williams_conservative=counts('E25_excluding_CpG_to_TpG','will_cons'),
                     summary_rows=len(summ), coupling_scales=cs['scales'])),
+            D5_auditor_regression=dict(files=[f'{S6}/stage6_williams_exact_results.tsv', f'{S6}/stage6_validation.json'], measurements=dict(row8229_row=long[(long.row_idx==8229)&(long.target=='E25_all_substitutions')].iloc[0][['e04_cons_E25_all_substitutions_status','e04_cons_E25_all_substitutions_min_q_refined','e04_cons_E25_all_substitutions_witness_f']].to_dict(), row7529_rows=will[will.row_idx==7529][['target','q_req','cons_feasible','cons_reason','central_max_T']].to_dict('records'))),
             D4_direct_validation_checks_report=dict(files=[f'{S6}/stage6_direct_witness_checks.tsv',
                                                           f'{S6}/stage6_validation.tsv', f'{S6}/stage6_validation.json',
                                                           f'{S6}/stage6_checks.json', 'docs/biological-plateau-stage6.md',
