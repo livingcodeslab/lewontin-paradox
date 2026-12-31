@@ -1,16 +1,16 @@
 {
-  "tested_commit": "dc581cc088821d49af8fdf760f9e503b4015974b",
-  "tested_commit_short": "dc581cc",
+  "tested_commit": "b08c3f8b0178b3690f64201a5b92b0f1f71307d7",
+  "tested_commit_short": "b08c3f8",
   "evidence_record_note": "clean_checkout_evidence.json is added in an evidence-only follow-up commit; tested_commit is the package commit reproduced in the clean git archive",
   "archive": "/tmp/bioplat_stage6_clean.tar.gz",
   "clean_dir": "/tmp/bioplat_stage6_clean",
   "command": "S6_NPROC=180 bash analysis/biological_plateau_stage6/reproduce_all.sh",
   "reproduction_mode": "default downstream reproduction from committed compact q-grid artifact stage6_q_grid_compact.tsv.gz; full coarse+fine grid rebuild is available with S6_REBUILD_GRID=1",
-  "started_utc": "2026-12-31T00:29:25.276352Z",
-  "finished_utc": "2026-12-31T00:37:41.276352Z",
-  "runtime_seconds": 496,
+  "started_utc": "2026-12-31T01:39:38.745195Z",
+  "finished_utc": "2026-12-31T01:48:14.745195Z",
+  "runtime_seconds": 516,
   "exit_code": 0,
-  "files_compared": 46,
+  "files_compared": 49,
   "hash_mismatches": [],
   "all_outputs_match": true,
   "regenerated_files": [
@@ -22,6 +22,8 @@
     "analysis/biological_plateau_stage6/stage6_coupling_sensitivity_comparison.tsv",
     "analysis/biological_plateau_stage6/stage6_direct_witness_checks.json",
     "analysis/biological_plateau_stage6/stage6_direct_witness_checks.tsv",
+    "analysis/biological_plateau_stage6/stage6_e04_continuous_minima.json",
+    "analysis/biological_plateau_stage6/stage6_e04_continuous_minima.tsv",
     "analysis/biological_plateau_stage6/stage6_feasibility_classifications.tsv.gz",
     "analysis/biological_plateau_stage6/stage6_min_q_scan.tsv",
     "analysis/biological_plateau_stage6/stage6_min_q_summary.tsv",
@@ -38,7 +40,7 @@
     "analysis/biological_plateau_stage6/stage6_williams_exact_summary.json",
     "docs/biological-plateau-stage6.md"
   ],
-  "regenerated_files_count": 23,
+  "regenerated_files_count": 25,
   "unchanged_code_files": [
     "analysis/biological_plateau_stage6/checks.py",
     "analysis/biological_plateau_stage6/compute_q_grid.py",
@@ -51,6 +53,7 @@
     "analysis/biological_plateau_stage6/stage6_classify.py",
     "analysis/biological_plateau_stage6/stage6_coupling_sensitivity.py",
     "analysis/biological_plateau_stage6/stage6_direct_checks.py",
+    "analysis/biological_plateau_stage6/stage6_e04_continuous_min.py",
     "analysis/biological_plateau_stage6/stage6_feasibility.py",
     "analysis/biological_plateau_stage6/stage6_lib.py",
     "analysis/biological_plateau_stage6/stage6_make_compact.py",
@@ -60,18 +63,18 @@
     "analysis/biological_plateau_stage6/stage6_williams_exact.py",
     "analysis/biological_plateau_stage6/validation.py"
   ],
-  "unchanged_code_files_count": 19,
+  "unchanged_code_files_count": 20,
   "static_files_verified": [
     {
       "path": ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-6.md",
-      "repo_sha256": "5cce683c340fc0ab3d281bc5f202d31b0a4bf2725eede4c28ea078ea31eab3bf",
-      "clean_sha256": "5cce683c340fc0ab3d281bc5f202d31b0a4bf2725eede4c28ea078ea31eab3bf",
+      "repo_sha256": "8a9cb959c07bdb36e33b47d80a7832eb503196e1b65d0a36ee74e7599278b2a5",
+      "clean_sha256": "8a9cb959c07bdb36e33b47d80a7832eb503196e1b65d0a36ee74e7599278b2a5",
       "match": true
     }
   ],
   "compact_grid_artifact_verified": {
     "path": "analysis/biological_plateau_stage6/stage6_q_grid_compact.tsv.gz",
-    "sha256": "d821291cce89cd82b0b44e3b6c35b530c576d393564708740ebbbbf7df009bf4"
+    "sha256": "f4f836ebe48c0fcacf15622dde7ee0ed7236ba080a111dd05bcc317137edc4bf"
   },
   "notes": "Clean archive extracted from the tested package commit; default reproduce_all.sh regenerates spectrum bounds, coarse/fine feasibility downstream outputs, classifications, predictions, coupling sensitivity, direct witness checks, validation (48/48), headline checks (51/51), README, report, manifest and evidence. Only the committed compact q-grid artifact (32 MB gzip, same values as full 876,285-row grid) is retained as grid input; S6_REBUILD_GRID=1 reruns the full coarse+fine grid generation. Discovery note is static dialectic state verified by SHA-256 and required headings."
 }
