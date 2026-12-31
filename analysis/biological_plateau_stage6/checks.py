@@ -69,10 +69,10 @@ def main():
 
     # exact target witness counts/ranges
     exp_counts={
-      ('E25_all_substitutions','e04_cons'):200,('E25_all_substitutions','e04_nom'):200,('E25_all_substitutions','e04_opt'):200,
-      ('E25_excluding_CpG_to_TpG','e04_cons'):214,('E25_excluding_CpG_to_TpG','e04_nom'):215,('E25_excluding_CpG_to_TpG','e04_opt'):215,
-      ('E25_all_substitutions','will_cons'):1712,('E25_all_substitutions','will_nom'):1716,('E25_all_substitutions','will_opt'):1718,
-      ('E25_excluding_CpG_to_TpG','will_cons'):2077,('E25_excluding_CpG_to_TpG','will_nom'):2080,('E25_excluding_CpG_to_TpG','will_opt'):2085}
+      ('E25_all_substitutions','e04_cons'):199,('E25_all_substitutions','e04_nom'):200,('E25_all_substitutions','e04_opt'):200,
+      ('E25_excluding_CpG_to_TpG','e04_cons'):212,('E25_excluding_CpG_to_TpG','e04_nom'):215,('E25_excluding_CpG_to_TpG','e04_opt'):216,
+      ('E25_all_substitutions','will_cons'):1708,('E25_all_substitutions','will_nom'):1716,('E25_all_substitutions','will_opt'):1721,
+      ('E25_excluding_CpG_to_TpG','will_cons'):2074,('E25_excluding_CpG_to_TpG','will_nom'):2080,('E25_excluding_CpG_to_TpG','will_opt'):2092}
     ok_counts=True; detail={}
     for (t,p),n in exp_counts.items():
         got=int(long[(long.target==t)&long[f'{p}_{t}_min_q_refined'].notna()].shape[0]); detail[f'{t}/{p}']=got
@@ -141,6 +141,7 @@ def main():
         ['stationary_solver_q0_nonunique_documented','stationary_solver_tiny_q_finite','stationary_solver_q1_finite',
          'within_class_quadrature_64_change_under_allowance','coupling_slope_allowance_coherent',
          'auditor_row10627_copy_beta_inside_envelope','auditor_row10627_aggregate_beta_inside_envelope',
+         'auditor_row8229_alt_doubled_coupling_witness','auditor_combo29_T_and_beta_within_numerical_allowance',
          'all_witness_fields_populated_and_exact','williams_qreq_fields_not_mislabeled_as_q1',
          'continuous_minimum_row8053_E25_all_substitutions','continuous_minimum_row8053_E25_excluding_CpG_to_TpG']), 'validation')
     # coupling comparisons

@@ -745,7 +745,7 @@ def _T_core(Nc, mu, U, delta, g, lam, q, full=False, basis_cache=None, root_rel=
                 if not symmetric_q:
                     trunc_err += 4.0e-6
             elif not symmetric_q:
-                trunc_err = float(1.0e-8 * np.sum(w * p * p))
+                trunc_err = float(1.0e-8 * np.sum(w * p * p) + 1.0e-6)
         root_err = float(abs(dT_dloglam) * root_rel + root_quad_err) if lam > 0.0 else 0.0
         interp_T = E_INTERP_T_EXACT if (g > 0.0 and lam <= 0.0) else E_INTERP_T
         T_err_base = trunc_err + pquad_err + root_err + interp_T

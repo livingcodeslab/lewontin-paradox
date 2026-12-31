@@ -293,6 +293,14 @@ def main():
         add('auditor_row8229_conservative_coupling_sensitivity',
             r8229['max_conservative_T_scale_1']<=0.01643+1e-12 and r8229['max_conservative_T_scale_2']>0.01643,
             (r8229['max_conservative_T_scale_1'],r8229['max_conservative_T_scale_2']))
+        alt=au.get('row8229_alt',{})
+        add('auditor_row8229_alt_doubled_coupling_witness',
+            alt.get('max_conservative_T_scale_2',9)<=0.01643+1e-12 and alt.get('max_nominal_abs_beta',9)<=0.1+1e-12,
+            alt)
+        c29=au.get('combo29',{})
+        add('auditor_combo29_T_and_beta_within_numerical_allowance',
+            bool(c29.get('diff_within_numerical_allowance')) and bool(c29.get('beta_diff_within_allowance')),
+            c29)
         add('auditor_row8229_q0_boundary_recorded',
             bool(au['q0'].get('degenerate_q0')) and bool(au['q0'].get('stationary_measure_nonunique')),
             au['q0'])

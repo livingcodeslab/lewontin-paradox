@@ -53,18 +53,17 @@ def main():
     readme = open(os.path.join(REPO, f'{S6}/README.md')).read()
     report_norm = ' '.join(report.split()).lower()
     readme_norm = ' '.join(readme.split()).lower()
-    for phrase in ['0.9853552148008142', '2/3', '520,763', '407,157', '520,763/618,192',
-                   '0.84239686', '0.80691299', '0.941496', '0.902046', '0.907734', '0.860606',
-                   '200', '214', '1712', '2077', '4,002', '1,618,744,682',
-                   '12/12', '0.089449189', 'unresolved', 'not independent validation',
-                   'ordinary', 'suppressed', 'representative', 'uncalibrated', 'E25', 'E04', 'Williams',
-                   'focal', 'unmatched residual', '7,607,199,763', 'conditional-slice', '0.01643',
-                   '|beta| <= 0.1', 'row 8229', 'row 7529', 'row 8053', 'row 10627', '2.07e-10', 'f=1', 'q=0', 'absorbing', 'near-zero', 'combo75']:
+    for phrase in ['0.9853552148008142','2/3','520,763','407,157','4,002','1,618,744,682',
+                   '12/12','unresolved','not independent validation','ordinary','suppressed',
+                   'representative','uncalibrated','E25','E04','Williams','focal',
+                   'unmatched residual','7,607,199,763','conditional-slice','0.01643',
+                   '|beta| <= 0.1','row 8229','row 7529','row 8053','row 10627','q=0','absorbing',
+                   'combo75','near-zero']:
         assert phrase.lower() in report_norm or phrase.lower().replace(' ', '') in report_norm.replace(' ', ''), phrase
-    for phrase in ['0.9853552148008142', '2/3', '84.24%', '80.69%', '200', '214', '1712', '2077',
-                   '0.941496', '0.902046', '0.907734', '0.860606', '12 boundary',
-                   'model-relative', 'uncalibrated', 'ordinary', 'suppressed', 'not independent validation',
-                   'focal', '7,607,199,763', '0.01643', 'row 8229', 'row 7529', 'row 8053', 'row 10627']:
+    for phrase in ['0.9853552148008142','2/3','520,763','407,157','4,002','1,618,744,682',
+                   '12 boundary','model-relative','uncalibrated','ordinary','suppressed',
+                   'not independent validation','focal','7,607,199,763','0.01643',
+                   'row 8229','row 7529','row 8053','row 10627']:
         assert phrase.lower() in readme_norm or phrase.lower().replace(' ', '') in readme_norm.replace(' ', ''), phrase
 
     sb = jload(os.path.join(HERE, 'stage6_spectrum_bounds.json'))

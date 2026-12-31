@@ -35,7 +35,8 @@
   "status_counts": {
     "E25_all_substitutions": {
       "e04_cons": {
-        "certified_conservative_witness_exact_target": 200,
+        "certified_conservative_witness_exact_target": 199,
+        "unresolved_conservative_non_certification_nominal_witness_exists": 1,
         "unresolved_no_exact_target_common_fq_witness_in_conservative_nominal_or_full_envelope": 53304
       },
       "e04_nom": {
@@ -47,14 +48,14 @@
         "no_full_envelope_exact_target_witness": 53304
       },
       "will_cons": {
-        "certified_conservative_witness_exact_target_at_qreq": 1712,
+        "certified_conservative_witness_exact_target_at_qreq": 1708,
         "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
         "excluded_structural_williams_target_above_q1_share": 3936,
-        "unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq": 2,
-        "unresolved_conservative_non_certification_nominal_witness_exists_at_qreq": 4,
-        "unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty": 13698,
-        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q": 9592,
-        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q": 14480
+        "unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq": 5,
+        "unresolved_conservative_non_certification_nominal_witness_exists_at_qreq": 8,
+        "unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty": 13792,
+        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q": 9552,
+        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q": 14423
       },
       "will_nom": {
         "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
@@ -65,33 +66,34 @@
       "will_opt": {
         "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
         "excluded_structural_williams_target_above_q1_share": 3936,
-        "full_envelope_optimistic_witness_exact_target_at_qreq": 1718,
-        "no_full_envelope_exact_target_witness_at_qreq": 37770
+        "full_envelope_optimistic_witness_exact_target_at_qreq": 1721,
+        "no_full_envelope_exact_target_witness_at_qreq": 37767
       }
     },
     "E25_excluding_CpG_to_TpG": {
       "e04_cons": {
-        "certified_conservative_witness_exact_target": 214,
-        "unresolved_conservative_non_certification_nominal_witness_exists": 1,
-        "unresolved_no_exact_target_common_fq_witness_in_conservative_nominal_or_full_envelope": 53289
+        "certified_conservative_witness_exact_target": 212,
+        "unresolved_conservative_non_certification_full_envelope_witness_exists": 1,
+        "unresolved_conservative_non_certification_nominal_witness_exists": 3,
+        "unresolved_no_exact_target_common_fq_witness_in_conservative_nominal_or_full_envelope": 53288
       },
       "e04_nom": {
         "no_nominal_exact_target_witness": 53289,
         "nominal_central_witness_exact_target": 215
       },
       "e04_opt": {
-        "full_envelope_optimistic_witness_exact_target": 215,
-        "no_full_envelope_exact_target_witness": 53289
+        "full_envelope_optimistic_witness_exact_target": 216,
+        "no_full_envelope_exact_target_witness": 53288
       },
       "will_cons": {
-        "certified_conservative_witness_exact_target_at_qreq": 2077,
+        "certified_conservative_witness_exact_target_at_qreq": 2074,
         "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
         "excluded_structural_williams_target_above_q1_share": 1312,
-        "unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq": 5,
-        "unresolved_conservative_non_certification_nominal_witness_exists_at_qreq": 3,
-        "unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty": 13120,
-        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q": 10659,
-        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q": 16248
+        "unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq": 12,
+        "unresolved_conservative_non_certification_nominal_witness_exists_at_qreq": 6,
+        "unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty": 13202,
+        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q": 10590,
+        "unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q": 16228
       },
       "will_nom": {
         "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
@@ -102,8 +104,8 @@
       "will_opt": {
         "excluded_structural_williams_e05_mu_aggregate_out_of_range": 10080,
         "excluded_structural_williams_target_above_q1_share": 1312,
-        "full_envelope_optimistic_witness_exact_target_at_qreq": 2085,
-        "no_full_envelope_exact_target_witness_at_qreq": 40027
+        "full_envelope_optimistic_witness_exact_target_at_qreq": 2092,
+        "no_full_envelope_exact_target_witness_at_qreq": 40020
       }
     }
   }

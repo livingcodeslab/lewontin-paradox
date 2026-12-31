@@ -84,9 +84,12 @@ def main():
                     max_q=float(fin.max()) if fin.notna().any() else np.nan))
                 b=base_e[c].notna().to_numpy(); x=e04_res[sc][c].notna().to_numpy(); both=b&x
                 dq=(e04_res[sc].loc[both,c].astype(float)-base_e.loc[both,c].astype(float))
+                lost_ids=[int(v) for v in e04_res[sc].loc[b&~x,'row_idx'].tolist()]
+                gained_ids=[int(v) for v in e04_res[sc].loc[~b&x,'row_idx'].tolist()]
                 comp.append(dict(screen='E04_exact_f', coupling_scale=sc, target=t, basis=pref,
                     primary_witness_n=int(b.sum()), scale_witness_n=int(x.sum()), overlap_n=int(both.sum()),
                     lost_vs_primary=int((b&~x).sum()), gained_vs_primary=int((~b&x).sum()),
+                    lost_row_ids_vs_primary=lost_ids, gained_row_ids_vs_primary=gained_ids,
                     max_abs_grid_coordinate_shift=float(np.max(np.abs(dq))) if len(dq) else 0.0,
                     median_q_shift=float(np.median(dq)) if len(dq) else 0.0))
             for pref, flag in [('will_cons','cons_feasible'),('will_nom','nom_feasible'),('will_opt','opt_feasible')]:

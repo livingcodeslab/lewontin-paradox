@@ -74,6 +74,41 @@ def main():
     oq0=mq.stationary_point(1e8,1.17e-8,8.75e-6,0.08,0.05,0.0,0.0,full=True)
     out['q0']={k:(bool(v) if isinstance(v,(bool,np.bool_)) else (float(v) if isinstance(v,(int,float,np.floating)) and not (isinstance(v,float) and np.isnan(v)) else None))
                for k,v in oq0.items() if k in ['degenerate_q0','stationary_measure_nonunique','boundary_T_p0','boundary_T_p1','T_right_limit_q0plus']}
+    # auditor row8229 alternative doubled-coupling witness at q=.9825, f=.8003378502
+    class DummyRow: pass
+    dr=DummyRow(); dr.combo_idx=int(r.combo_idx); dr.scenario=str(r.scenario)
+    dalt=eval_row_at_q(r,0.9825); falt=0.8003378502
+    alt={}
+    for scale in [1.0,2.0]:
+        cv=3e-6*scale
+        aa=sl.dense_case_arrays(dalt.log10Nc.to_numpy(),dalt['T'].to_numpy(),dalt['beta'].to_numpy(),dalt['p_mean'].to_numpy(),dalt['T_err_base'].to_numpy(),dalt['beta_err_base'].to_numpy(),cv,scale=1.0)
+        alt[f'max_conservative_T_scale_{scale:g}']=float(np.max(falt*aa['Thi']+(1-falt)*Tbg))
+        if scale==1.0:
+            Ta=falt*aa['Tcentral']+(1-falt)*Tbg
+            Ba=(falt*aa['Tcentral']*aa['Bcentral']+(1-falt)*Tbg*Bb)/Ta
+            alt['max_nominal_abs_beta']=float(np.max(np.abs(Ba)))
+    alt.update(q=0.9825,f=falt)
+    out['row8229_alt']=alt
+    # auditor combo29 numerical quadrature / slope check
+    r29=s5[(s5.combo_idx==29)&(s5.scenario=='sw_g0.178_full')].iloc[0]
+    q29=1.0; x29=9.35
+    st29=qg[(qg.combo_idx==29)&(qg.scenario=='sw_g0.178_full')&(np.abs(qg.q-q29)<1e-12)&(np.abs(qg.log10Nc-x29)<1e-12)].iloc[0]
+    def T_hi29(Nc):
+        Mx=.2*Nc; mu29=float(r29.mu); U29=float(r29.U); de29=float(r29.delta); g29=float(r29.g)
+        ph,wh,_=mq.p_quad_q(Nc,mu29,U29,de29,q29,32,24)
+        H=float(np.sum(wh*2*ph*(1-ph))); bW=Mx*mu29*(2*(1-ph)*(1-q29)+q29*ph); QW=float(np.sum(wh*(1-ph)**2*(bW/(2*bW+1))))
+        p,w,_=mq.p_quad_q(Nc,mu29,U29,de29,q29,32,32)
+        bs=Mx*mu29*(2*p*(1-q29)+q29*(1-p))
+        qs,d=mq._qs_eval_nodes(p,w,bs,Mx,U29,g29,float(r29.lambda_rate),Nc,False,{},16384,False)
+        return H+QW+qs
+    Nc29=10**x29; th=T_hi29(Nc29); h29=1e-3
+    tp=T_hi29(Nc29*math.exp(h29)); tm=T_hi29(Nc29*math.exp(-h29)); beta_true29=((tp-tm)/(2*h29))/th
+    out['combo29']=dict(stored_T=float(st29['T']),converged_quadrature_T=float(th),
+                        abs_diff_T=abs(float(st29['T'])-th),T_err_base=float(st29['T_err_base']),
+                        diff_within_numerical_allowance=bool(abs(float(st29['T'])-th)<=float(st29['T_err_base'])),
+                        beta_true=float(beta_true29),stored_beta=float(st29['beta']),
+                        beta_err_base=float(st29['beta_err_base']),
+                        beta_diff_within_allowance=bool(abs(float(st29['beta'])-beta_true29)<=float(st29['beta_err_base'])))
     with open(os.path.join(HERE,'stage6_audit_regressions.json'),'w') as fh:
         json.dump(out,fh,indent=2); fh.write('\n')
     print(json.dumps(out,indent=2))

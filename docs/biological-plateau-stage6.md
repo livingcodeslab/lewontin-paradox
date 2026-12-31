@@ -114,8 +114,8 @@ Conservative E04 witnesses:
 
 | Target | screen witness rows | all-design witness rows | q range | bracket width | strata |
 |---|---:|---:|---:|---:|---|
-| raw | 171 | 200 | 0.9415--0.9815 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
-| exclCpG | 188 | 214 | 0.9020--0.9346 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
+| raw | 170 | 199 | 0.9415--0.9815 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
+| exclCpG | 186 | 212 | 0.9020--0.9346 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
 
 Nominal and full-envelope optimistic witness counts are raw 200/200 and
 exclCpG 215/215. Ordinary `s=1` and representative-envelope strata have zero
@@ -128,7 +128,7 @@ nominal-only witness and remains unresolved conservative non-certification).
 **Auditor false-exclusion resolution:** row 8229 raw E25 is now a certified
 conservative exact-target witness at q=0.981478,
 f=0.8015047263; direct recomputation gives exact share and
-direct nominal max T=0.016423418 (|beta|<=0.044703) and conservative primary maximum T=0.016429994 within T<=0.01643. Under doubled coupling the conservative maximum rises to 0.016432398, so row 8229 is explicitly non-certified/lost among the 2x coupling-sensitivity witnesses; certification at 1x is marginal in the inherited coupling allowance. The former q=1
+direct nominal max T=0.016423418 (|beta|<=0.044703) and conservative primary maximum T=0.016429994 within T<=0.01643. Under doubled coupling the conservative maximum rises to 0.016432398, so the refined row8229 witness is not certified at 2x; an alternative doubled-coupling witness at q=0.9825, f=0.8003378502 remains valid (conservative max T=0.016422809, |beta|<=0.045593), and independently identified lost coarse-grid row 5501 is currently unresolved nominal-only at 1x for raw target rather than a current primary witness; certification of the refined witness at 1x is marginal in the inherited coupling allowance. The former q=1
 coverage-failure classification is no longer used to exclude any row.
 
 ## 5. Exact-q Williams fixed-f feasibility
@@ -146,8 +146,8 @@ Conservative Williams witnesses:
 
 | Target | Stage-5 3,188-screen | all-design | q range | strata |
 |---|---:|---:|---:|---|
-| raw | 1379 | 1712 | 0.907734--0.955925 | suppressed s<1, all_recovered only |
-| exclCpG | 1758 | 2077 | 0.860606--0.986531 | suppressed s<1, all_recovered only |
+| raw | 1375 | 1708 | 0.907734--0.955925 | suppressed s<1, all_recovered only |
+| exclCpG | 1755 | 2074 | 0.860606--0.986531 | suppressed s<1, all_recovered only |
 
 Nominal/optimistic witness counts: raw 1,716/1,718, exclCpG 2,080/2,085.
 Ordinary and representative strata have zero witnesses. Structural exclusions
@@ -170,10 +170,9 @@ witnesses from `model_q` at their q: 12/12 feasible, max nominal T
 
 Coupling sensitivity (`stage6_coupling_sensitivity.py`) scales both the T
 allowance and its slope allowance coherently for 0x/1x/2x (slope 0/1e-6/2e-6
-per dex). Coarse-grid witness counts change by at most 3;
+per dex). Coarse-grid witness counts change by at most 2;
 the recorded max_abs_grid_coordinate_shift=0.0025 compares coarse grid
-coordinates only, not refined continuous minima. In particular row 8229's
-conservative maximum becomes 0.016432398 >0.01643 at 2x and that witness is lost; E04 and Williams results are reported separately in
+coordinates only, not refined continuous minima. In particular the refined row 8229 witness becomes 0.016432398 >0.01643 at 2x, but an alternative q=0.9825 witness remains valid at 2x; the earlier auditor-identified lost coarse-grid row 5501 is currently unresolved nominal-only at 1x for raw target; E04 and Williams results are reported separately in
 `stage6_coupling_sensitivity.tsv`/comparison. No witness is
 classified excluded; all structural exclusions are q-independent algebraic
 Williams checks; E04 non-certifications remain unresolved.
@@ -189,5 +188,5 @@ in Stage 5. Background suppression s<1 is uncalibrated; no witness rescues
 ordinary neutral s=1 or representative envelopes. Focal non-identifiability,
 strict focal-boundary equality and unmatched residual limitations are
 preserved; historical Stage 1--5 files and hashes are unchanged. All checks
-pass: validation 66/66, headline checks
+pass: validation 68/68, headline checks
 38/38.

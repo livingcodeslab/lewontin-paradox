@@ -1,27 +1,27 @@
 {
   "row8229": {
-    "max_conservative_T_scale_1": 0.016429993935639656,
-    "max_nominal_T": 0.016423418454877166,
-    "max_nominal_abs_beta": 0.04470349889503546,
-    "max_conservative_T_scale_2": 0.01643239844981868,
-    "q": 0.9814784237065,
-    "f": 0.801504726341292,
-    "q_lo": 0.98147598230025,
-    "q_hi": 0.9814784237065
+    "max_conservative_T_scale_1": 0.016429993935067562,
+    "max_nominal_T": 0.016423418454305092,
+    "max_nominal_abs_beta": 0.04470325273222202,
+    "max_conservative_T_scale_2": 0.01643239844924659,
+    "q": 0.981478423706,
+    "f": 0.801504726341864,
+    "q_lo": 0.981475686660715,
+    "q_hi": 0.981478423706
   },
   "row8053": {
     "E25_all_substitutions": {
       "q_analytic_lower": 0.842396860522297,
-      "q_min_lower": 0.941493072144,
-      "q_min_upper": 0.94149551355025,
-      "witness_f": 0.850008825501482,
+      "q_min_lower": 0.94149347983952,
+      "q_min_upper": 0.94149551355,
+      "witness_f": 0.850008825501804,
       "witness_share": 0.842396860522297
     },
     "E25_excluding_CpG_to_TpG": {
       "q_analytic_lower": 0.806912994018859,
-      "q_min_lower": 0.902043694569457,
-      "q_min_upper": 0.902045987561571,
-      "witness_f": 0.849728712850369,
+      "q_min_lower": 0.90204390953789,
+      "q_min_upper": 0.902045987562,
+      "witness_f": 0.849728712849793,
       "witness_share": 0.806912994018859
     }
   },
@@ -49,5 +49,23 @@
     "boundary_T_p0": 0.24173553719008267,
     "boundary_T_p1": 0.026016121575868953,
     "T_right_limit_q0plus": 0.026016121575868953
+  },
+  "row8229_alt": {
+    "max_conservative_T_scale_1": 0.01642040760027691,
+    "max_nominal_abs_beta": 0.04559286776894512,
+    "max_conservative_T_scale_2": 0.01642280861382751,
+    "q": 0.9825,
+    "f": 0.8003378502
+  },
+  "combo29": {
+    "stored_T": 0.0183945029752796,
+    "converged_quadrature_T": 0.01839426964291541,
+    "abs_diff_T": 2.3333236419051384e-07,
+    "T_err_base": 1.22997534196024e-06,
+    "diff_within_numerical_allowance": true,
+    "beta_true": 0.022520106005391036,
+    "stored_beta": 0.0224749025948938,
+    "beta_err_base": 0.0010221553249608,
+    "beta_diff_within_allowance": true
   }
 }
