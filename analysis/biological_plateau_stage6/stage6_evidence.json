@@ -4,7 +4,7 @@
   "goal": "myah7416-94fclo",
   "discovery_note": ".pi/dialectic/runs/d-20261229T121003-2056f532/discoveries/stage-6.md",
   "discovery_note_present": true,
-  "discovery_note_sha256": "7676680f6c00e4f9ffa1af8149c25802e9a988bcc21d764da1a0278b99d6f444",
+  "discovery_note_sha256": "0a04289863acfc9a4f9b1b722497fa1ec6df0fcbd72c39b2b316d36055b4f30f",
   "discovery_headings": [
     "## Findings",
     "## Surprises",
@@ -48,13 +48,13 @@
     "analysis/biological_plateau_stage6/stage6_williams_exact.py": "87cccb94a98c2136e9379fb0fd073a2bc75adb3e2e0120710dcb9f9ce7185e3f",
     "analysis/biological_plateau_stage6/validation.py": "89c8b8abd0228b87400394b44f945b431848c2dd4364a07c33375847981d0587",
     "analysis/biological_plateau_stage6/checks.py": "cf26e52ac3662ac0a4647439257a2a1ce9aa05d4abf494894582ebb82a40abf3",
-    "analysis/biological_plateau_stage6/render_stage6_report.py": "c201e32ac0c02b826d4e5c30a85df9b72856b819fcdde3d74b6e5dd8d545ac5a",
+    "analysis/biological_plateau_stage6/render_stage6_report.py": "7a96a84ed9cd11afb884b84c4d275ad2dbf41b797dec83ab252d84c5c9582de7",
     "analysis/biological_plateau_stage6/make_manifest.py": "11a6d69647e8d15cbd375984f9ab256336b62917fc8c00a7de344f10f06a407a",
     "analysis/biological_plateau_stage6/make_evidence.py": "309d2604a190bd7fc0a9e389601b885444adca614dca80a632a30abad356bff8",
     "analysis/biological_plateau_stage6/reproduce_all.sh": "08984dd9b5aed0f3c6bd611e6714fbc33a8e9af24a28585ce4c5f326f3247aba"
   },
   "output_files": {
-    "analysis/biological_plateau_stage6/README.md": "4f64cc080e66b1c5f5e581cef08f7194e0f7dc614ea191e28322e42ff2535da5",
+    "analysis/biological_plateau_stage6/README.md": "4023143ba78bdf533945a3d89cd10e128776f69d15eb34af34ebb9d53b361fd3",
     "analysis/biological_plateau_stage6/stage6_source_manifest.json": "7926c046c5fd3cd7428d99379a936a84b825b5e8d30747e316e735c5bd85c0ac",
     "analysis/biological_plateau_stage6/stage6_spectrum_bounds.tsv": "f604b21dcefe7caa46d3dc0b8d5bcaed61a5d8211005bb11b0a63a47bb834d56",
     "analysis/biological_plateau_stage6/stage6_spectrum_bounds.json": "9d6b4e071c40df551487eefde4c4817f5dca2662dbf3b4aaaf95a0553e932d02",

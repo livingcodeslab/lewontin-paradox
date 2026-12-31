@@ -100,18 +100,18 @@ Primary files: `analysis/biological_plateau_stage6/`,
 
 5. **Coupling sensitivity and row8229/5501 correction.** Coupling sensitivity
    scales both T and slope allowances coherently 0x/1x/2x. The refined
-   row8229 witness (q=0.981478, f=0.801505) has nominal max T=0.016423418,
-   conservative max T=0.016429994 at 1x and 0.016432398>0.01643 at 2x, so
+   row8229 witness (q=0.981648, f=0.801311) has nominal max T=0.016421828,
+   conservative max T=0.016429989 at 1x and 0.016432393>0.01643 at 2x, so
    that refined witness is not certified at 2x. However an alternative
    doubled-coupling witness exists at q=0.9825, f=0.8003378502 with
-   conservative max T=0.016422809 and conservative |beta|<=0.046710, so row 8229 is not
+   conservative max T=0.016424393 and conservative |beta|<=0.046693, so row 8229 is not
    itself lost at doubled coupling. The previous
    auditor-identified lost coarse-grid row 5501 is currently unresolved
    nominal-only at primary 1x for the raw target under the stricter numerical
    envelope, and the current coarse-grid coupling E04 loss list is empty. Coarse-grid
    coordinate shifts are labeled diagnostics, not refined-minimum shifts.
    Direct recomputation of 12 selected boundary witnesses is 12/12 feasible:
-   max T=0.016423418, max |beta|=0.089449189, max |share-target|=3.33e-16.
+   max T=0.016421828, max |beta|=0.089449189, max |share-target|=3.33e-16.
    The fresh continuous-minima path deletes any existing minima file, uses the corrected (1-f) background GC violation score in its zoom search, bisects all 1,240 grid-witness lower crossings and applies a four-level 25-point local zoom to the 34 margin-0.01 targeted candidates, independently recovering narrow witnesses row 53197 (q≈0.945194) and row 42373 (q≈0.945105) as well as all 1,242 continuous entries. The search is explicitly local/targeted—not a global exhaustive scan—because committed grid gaps reach 0.02; local brackets are not global-minimum proofs. Dense beta interpolation now uses Akima1DInterpolator with a conservative Akima-vs-PCHIP interpolation discrepancy added to dense beta uncertainty; for combo10 permanent_g0.014 q=0.9925 at log10Nc=10.845 the conservative beta interval covers both direct recomputation (-9.283e-7) and converged 32-node quadrature (-1.514e-7), for combo35 sw_g0.178_full q=1 at log10Nc=9.625 it covers the interior direct peak (0.402072), and for combo32 sw_g0.05_full q=1 at log10Nc=10.65 it covers both direct beta (0.227135) and the +3e-6 coupling perturbation (0.227072). The continuous-search summary records the actual last-level evaluated spacing (about 5.09e-8), not spacing after the final bracket update. Within-S quadrature uses a conservative 2e-6 floor for generalized q (covering the observed 7.97e-7 max 4-vs-16-node discrepancy); raising this allowance moved raw Williams conservative witnesses from 1,708 to 1,707 and excluding-CpG from 2,074 to 2,072, with rows 32275, 40553 and 40559 becoming unresolved nominal-only at q_req (not exclusions), while E04 counts remain 199/212 conservative. Combo14 q=1 Nc=1e8 updated total allowance is 6.21e-6 (qs_quad_err 2e-6, T_err_base 3.21e-6, coupling 3e-6). Williams conservative q maxima are 0.955925 raw and 0.986531 excluding CpG; the E04 classification has three excluding-CpG nominal-only rows (5259, 11859, 51437) and one optimistic-only row (26005). Validation 73/73 and headline checks 38/38 pass, and scripts now exit non-zero on failed checks. Report counts were reconciled to E04 optimistic excluding-CpG 216 (nominal 215) and Williams nominal/optimistic 1,716/1,721 raw and 2,080/2,092 excluding-CpG; the doubled-coupling alternative row 8229 slope is reported conservatively as <=0.046710 (nominal 0.045593).
 
 6. **Scope/history preserved.** Source manifest hashes 15 Stage 2/3/5 and
