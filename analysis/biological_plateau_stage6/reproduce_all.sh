@@ -17,8 +17,13 @@ fi
 python3 $S6/spectrum_bounds.py
 python3 $S6/stage6_feasibility.py
 python3 $S6/stage6_williams_exact.py
-python3 $S6/stage6_refine.py
-python3 $S6/stage6_classify.py
+S6_IGNORE_CONTINUOUS=1 python3 $S6/stage6_refine.py
+S6_IGNORE_CONTINUOUS=1 python3 $S6/stage6_classify.py
+if [ "${S6_REBUILD_GRID:-0}" = "1" ]; then
+  python3 $S6/stage6_e04_continuous_min.py
+  python3 $S6/stage6_refine.py
+  python3 $S6/stage6_classify.py
+fi
 python3 $S6/stage6_predictions.py
 python3 $S6/stage6_coupling_sensitivity.py
 python3 $S6/stage6_direct_checks.py

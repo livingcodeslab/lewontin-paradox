@@ -84,11 +84,14 @@ def p_quad_q(Nc, mu, U, delta, q, n_low=4, n_high=4):
     beta = 2.0 * M * float(q) * float(mu)
     c = 4.0 * M * float(U) * float(delta)
     if float(q) <= 0.0:
-        # q=0 boundary: no class-changing mutation; copying drift fixes the
-        # class in the delta>0 (S-favouring) model.  Return the degenerate
-        # class marginal so stationary_point remains well defined at q=0.
-        pb = 1.0 if float(delta) > 0.0 else (0.0 if float(delta) < 0.0 else 0.5)
-        return np.array([pb], float), np.array([1.0], float), dict(method='q0_class_boundary', beta=0.0, c=c)
+        # q=0 stationary class measure is non-unique (both boundaries absorb);
+        # p=[1] is the q->0+ right-limit convention used only by direct callers
+        # of p_quad_q.  stationary_point explicitly reports the non-uniqueness.
+        return np.array([1.0], float), np.array([1.0], float), dict(method='q0_right_limit', beta=0.0, c=c)
+    if beta < 1.0e-12:
+        # gamma( beta ) quadrature is numerically singular below this scale;
+        # the q->0+ class marginal is concentrated at p=1 up to O(beta/c).
+        return np.array([1.0], float), np.array([1.0], float), dict(method='small_beta_limit', beta=beta, c=c)
     if beta <= 100.0:
         x, w = roots_genlaguerre(n_low, beta - 1.0)
         x = np.asarray(x, float); w = np.asarray(w, float)
@@ -660,6 +663,34 @@ def _T_core(Nc, mu, U, delta, g, lam, q, full=False, basis_cache=None, root_rel=
     """Core generalized stationary point; optional diagnostics and lambda sensitivity."""
     Nc = float(Nc); mu = float(mu); U = float(U); delta = float(delta)
     q = float(q); g = float(g); lam = float(lam)
+    if q == 0.0:
+        M = 0.2 * Nc
+        b0 = 2.0 * M * mu
+        if g == 0.0:
+            QS1 = b0 / (2.0 * b0 + 1.0)
+        elif lam <= 0.0:
+            QS1 = qs_exact_b(b0, 4.0 * M * U * abs(g))
+        else:
+            QS1 = switching_Q(Nc, U, b0 / (2.0 * M), g, lam, return_sens=False,
+                              basis_cache={}, high_nseg=16384, symmetric=False)
+        T_p1 = float(QS1)
+        QW0 = b0 / (2.0 * b0 + 1.0) if b0 > 0.0 else 0.0
+        T_p0 = float(QW0)
+        c = 4.0 * M * U * delta
+        if c >= 0.0:
+            e = math.exp(-c) if c < 745.0 else 0.0
+            w1 = 1.0 / (1.0 + e); w0 = 1.0 - w1
+        else:
+            e = math.exp(c) if c > -745.0 else 0.0
+            w0 = 1.0 / (1.0 + e); w1 = 1.0 - w0
+        return dict(T=float('nan'), H=float('nan'), QW=float('nan'), QS=float('nan'),
+                    p_mean=float('nan'), p_min=0.0, p_max=1.0, beta_class=0.0, c_class=float(c),
+                    pquad_err=1.0e-9, H_quad_err=0.0, QW_quad_err=0.0, qs_quad_err=0.0,
+                    trunc_err=0.0, root_err=0.0, interp_T=0.0, T_err_base=float('nan'),
+                    dT_dloglambda=0.0, degenerate_q0=True, stationary_measure_nonunique=True,
+                    boundary_T_p0=T_p0, boundary_T_p1=T_p1,
+                    boundary_weights=[float(w0), float(w1)],
+                    T_right_limit_q0plus=float(w0 * T_p0 + w1 * T_p1))
     symmetric_q = abs(q - 2.0 / 3.0) < 1e-12
     high_nseg = 16384
     if basis_cache is None:

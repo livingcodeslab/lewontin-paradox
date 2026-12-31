@@ -118,10 +118,16 @@ def main():
     # dense grid/endpoint
     add('dense_grid_4002_endpoint_969', len(sl.XD)==4002 and bool(np.any(sl.XD==sl.mr.LOG10_EMP_MAX)) and int(sl.EMP_MASK.sum())==969,
         f"{len(sl.XD)}, {sl.mr.LOG10_EMP_MAX:.12f}, {sl.EMP_MASK.sum()}")
-    # q=0 boundary and q=1 finite
+    # q=0 boundary and q=1/tiny-q finite
     r0=s5.iloc[8229]
-    add('stationary_solver_q0_finite', np.isfinite(mq.stationary_point(1e8,float(r0.mu),float(r0.U),float(r0.delta),float(r0.g),float(r0.lambda_rate),0.0,full=True)['T']), 'q=0')
+    o0=mq.stationary_point(1e8,float(r0.mu),float(r0.U),float(r0.delta),float(r0.g),float(r0.lambda_rate),0.0,full=True)
+    add('stationary_solver_q0_nonunique_documented',
+        bool(o0.get('degenerate_q0')) and bool(o0.get('stationary_measure_nonunique')) and
+        np.isfinite(o0.get('boundary_T_p0',np.nan)) and np.isfinite(o0.get('boundary_T_p1',np.nan)) and
+        np.isfinite(o0.get('T_right_limit_q0plus',np.nan)) and not np.isfinite(o0.get('T',np.nan)), o0)
     add('stationary_solver_q1_finite', np.isfinite(mq.stationary_point(1e8,float(r0.mu),float(r0.U),float(r0.delta),float(r0.g),float(r0.lambda_rate),1.0,full=True)['T']), 'q=1')
+    add('stationary_solver_tiny_q_finite',
+        np.isfinite(mq.stationary_point(1e8,1.17e-8,8.75e-6,0.08,0.05,0.0,1.0e-18,full=True)['T']), 'q=1e-18')
     # quadrature allowance auditor case combo14 sw_g0.178_full q1 Nc1e8
     out=mq.stationary_point(1e8,float(r0.mu),float(r0.U),float(r0.delta),float(r0.g),float(r0.lambda_rate),1.0,full=True)
     p64,w64,_=mq.p_quad_q(1e8,float(r0.mu),float(r0.U),float(r0.delta),1.0,64,64); M=.2e8
@@ -181,6 +187,33 @@ def main():
                 bad_exact += int((d>1e-7).sum())
     add('all_witnesses_match_exact_target', bad_exact==0 and max_overshoot<1e-7,
         f"bad={bad_exact}, max_abs_share_error={max_overshoot:.3e}")
+    missing_fields=0; n_will_w=0
+    for t in TARGETS:
+        for p in ['e04_cons','e04_nom','e04_opt','will_cons','will_nom','will_opt']:
+            x=long[(long.target==t)&long[f'{p}_{t}_min_q_refined'].notna()]
+            for col in ['witness_f','witness_share','witness_q_req']:
+                missing_fields += int(x[f'{p}_{t}_{col}'].isna().sum())
+            if p.startswith('will'):
+                n_will_w += len(x)
+                missing_fields += int((x[f'{p}_{t}_witness_share']-TARGETS[t]).abs().gt(1e-12).sum())
+    add('all_witness_fields_populated_and_exact', missing_fields==0 and n_will_w>0,
+        f"missing_or_wrong={missing_fields}, will_witnesses={n_will_w}")
+    bad_q1_cols=[]
+    for t in TARGETS:
+        for p in ['will_cons','will_nom','will_opt']:
+            if f'{p}_{t}_feasible_q1' in long.columns: bad_q1_cols.append(f'{p}_{t}_feasible_q1')
+            if f'{p}_{t}_feasible_at_qreq' not in long.columns: bad_q1_cols.append('missing:'+f'{p}_{t}_feasible_at_qreq')
+    add('williams_qreq_fields_not_mislabeled_as_q1', not bad_q1_cols, bad_q1_cols)
+    cont_path=os.path.join(HERE,'stage6_e04_continuous_minima.tsv')
+    if os.path.exists(cont_path):
+        cdf=pd.read_csv(cont_path,sep='\t')
+        for ridx,tv,lim in [(8053,'E25_all_substitutions',0.94161),(8053,'E25_excluding_CpG_to_TpG',0.90211)]:
+            z=cdf[(cdf.row_idx==ridx)&(cdf.target==tv)&(cdf.pref=='e04_cons')]
+            add(f'continuous_minimum_row8053_{tv}', len(z)==1 and float(z.q_min_upper.iloc[0])<=lim,
+                (float(z.q_min_upper.iloc[0]) if len(z) else None))
+        add('continuous_minima_found_all', len(cdf)==1244 if 'pref' in cdf else len(cdf)>0, len(cdf))
+    else:
+        add('continuous_minima_found_all', False, 'missing')
     add('ordinary_and_representative_zero_witnesses',
         int(long[(long.background_suppression_scale==1.0)|(long.envelope=='representative')][
             [f'{p}_{t}_min_q_refined' for p in ['e04_cons','will_cons','e04_nom','will_nom','e04_opt','will_opt'] for t in TARGETS]].notna().sum().sum())==0,
@@ -191,6 +224,38 @@ def main():
             mask=long[f'{p}_{t}_status'].str.startswith('excluded')
             bad_excl += int((mask & long[f'{p}_{t}_min_q_refined'].notna()).sum())
     add('no_witness_marked_excluded', bad_excl==0, bad_excl)
+    # auditor beta/slope envelope check row10627 at Nc=1e10
+    import warnings
+    wq=pd.read_csv(os.path.join(HERE,'stage6_williams_exact_qgrid_compact.tsv.gz'),sep='\t')
+    q10627=0.947101555050492
+    d10627=wq[(wq.combo_idx==18)&(wq.scenario=='sw_g0.05_half')&(np.abs(wq.q-q10627)<1e-9)].sort_values('log10Nc')
+    a10627=sl.dense_case_arrays(d10627.log10Nc.to_numpy(),d10627['T'].to_numpy(),d10627['beta'].to_numpy(),d10627['p_mean'].to_numpy(),d10627['T_err_base'].to_numpy(),d10627['beta_err_base'].to_numpy(),float(d10627['coupling_err'].iloc[0]),scale=1.0)
+    idx10=int(np.argmin(np.abs(sl.XD-10.0)))
+    s5r=s5.iloc[10627]; mu106=float(s5r.mu); U106=float(s5r.U); delta106=float(s5r.delta); g106=float(s5r.g); lam106=float(s5r.lambda_rate); supp106=float(s5r.background_suppression_scale); pb106=float(s5r.p_bg)
+    def T_spec106(Nc,N=300):
+        M=.2*Nc; p,w,_=mq.p_quad_q(Nc,mu106,U106,delta106,q10627,4,4)
+        ph,wh,_=mq.p_quad_q(Nc,mu106,U106,delta106,q10627,32,24)
+        H=float(np.sum(wh*2*ph*(1-ph))); bW=M*mu106*(2*(1-ph)*(1-q10627)+q10627*ph); QW=float(np.sum(wh*(1-ph)**2*(bW/(2*bW+1))))
+        bs=M*mu106*(2*p*(1-q10627)+q10627*(1-p)); qs=0.0
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            for pp,ww,b in zip(p,w,bs):
+                qs += ww*pp*pp*mq.switching_Q_spectral(Nc,U106,b/(2*M),g106*pp*pp,lam106*pp,N=N)
+        return H+QW+qs
+    Nc10=1e10; h=1e-3
+    tc0=T_spec106(Nc10); tc_p=T_spec106(Nc10*math.exp(h)); tc_m=T_spec106(Nc10*math.exp(-h))
+    beta_true=((tc_p-tc_m)/(2*h))/tc0
+    add('auditor_row10627_copy_beta_inside_envelope',
+        float(a10627['Blo'][idx10]) <= beta_true <= float(a10627['Bhi'][idx10]),
+        f"beta_true={beta_true:.12g} Bhi={a10627['Bhi'][idx10]:.12g}")
+    Tb106,Bb106,Eb106=sl.mr.background_arrays(mu106,pb106); Tbg=supp106*Tb106; fw106=5.9e-6/U106
+    Tagg=tc0*fw106 + Tbg[idx10]*(1-fw106)
+    Bagg_true=(fw106*tc0*beta_true + (1-fw106)*Tbg[idx10]*Bb106[idx10])/Tagg
+    upper=(fw106*a10627['prod_hi'][idx10] + (1-fw106)*Tbg[idx10]*(Bb106[idx10]+Eb106[idx10]))/(fw106*a10627['Tlo'][idx10]+(1-fw106)*Tbg[idx10])
+    lower=(fw106*a10627['prod_lo'][idx10] + (1-fw106)*Tbg[idx10]*(Bb106[idx10]-Eb106[idx10]))/(fw106*a10627['Thi'][idx10]+(1-fw106)*Tbg[idx10])
+    add('auditor_row10627_aggregate_beta_inside_envelope', lower <= Bagg_true <= upper,
+        f"Bagg_true={Bagg_true:.12g} upper={upper:.12g} lower={lower:.12g}")
+
     # direct witness checks
     dc=json.load(open(os.path.join(HERE,'stage6_direct_witness_checks.json')))
     add('direct_witnesses_all_feasible', bool(dc.get('all_direct_feasible')) and dc.get('n_checks',0)>=10 and dc.get('row8229_checked',False),

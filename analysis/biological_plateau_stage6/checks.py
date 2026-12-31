@@ -138,7 +138,11 @@ def main():
         (dc.get('max_direct_max_T'), dc.get('max_direct_max_abs_beta')))
     add('q0_q1_and_quadrature_boundary_checks', all(
         any(c['check']==n and c['passed'] for c in val['checks']) for n in
-        ['stationary_solver_q0_finite','stationary_solver_q1_finite','within_class_quadrature_64_change_under_allowance','coupling_slope_allowance_coherent']), 'validation')
+        ['stationary_solver_q0_nonunique_documented','stationary_solver_tiny_q_finite','stationary_solver_q1_finite',
+         'within_class_quadrature_64_change_under_allowance','coupling_slope_allowance_coherent',
+         'auditor_row10627_copy_beta_inside_envelope','auditor_row10627_aggregate_beta_inside_envelope',
+         'all_witness_fields_populated_and_exact','williams_qreq_fields_not_mislabeled_as_q1',
+         'continuous_minimum_row8053_E25_all_substitutions','continuous_minimum_row8053_E25_excluding_CpG_to_TpG']), 'validation')
     # coupling comparisons
     comp=cs['comparison']
     one=[r for r in comp if r['coupling_scale']==1.0]

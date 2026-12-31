@@ -60,9 +60,14 @@ reproduce to 4.6e-13; the q=2/3 scan reproduces 37,424 model rows, 10,344
 empirical rows, 309 E04 screen, 42 E05 exceptions, 267 compatible with
 57.14--59.55%, and 3,188 Williams rows (339 E05-below).
 
-The q=0 boundary is handled analytically without crashing (`p_bg` degenerate
-class boundary with copying drift; finite `T=0.010257619838` at the audited
-point). The stationary solver hybrid uses Jacobi spectral at low Nc,
+At q=0 both fixed GC classes are absorbing; because mutation cannot switch
+classes, the stationary class measure is not unique (any mixture of
+absorbing-class boundary states is stationary) and positive copying bias alone
+does not select a unique fixation. `stationary_point(q=0)` therefore returns
+`T=NaN` with `degenerate_q0=True`, `stationary_measure_nonunique=True`, finite
+boundary T values for p=0/p=1, boundary weights and the q->0+ right-limit T,
+rather than asserting fixation; tiny positive q (e.g. 1e-18) evaluates
+without crashing. The stationary solver hybrid uses Jacobi spectral at low Nc,
 singularity-factored FVM for small within-class beta, and banded Stage-2 FVM
 for larger beta; cross-method checks agree within 1.4e-7. For within-S class
 quadrature, an adaptive order scheme detects small within-class beta
@@ -70,10 +75,15 @@ quadrature, an adaptive order scheme detects small within-class beta
 5e-8; at combo14 `sw_g0.178_full`, q=1, Nc=1e8, using 64 nodes changes T by
 2.07e-10, while reported `qs_quad_err=1.08e-7` is included in T_err_base and
 the total allowance T_err_base + coupling is 3.18e-6. This resolves the
-auditor quadrature objection. The inherited coupling allowance is scaled
-coherently with its derivative allowance (0x/1x/2x: slope 0/1e-6/2e-6 per dex).
+auditor quadrature objection. A direct finite-difference cross-check of generalized high-Nc switching
+beta against grid spline derivatives found discrepancies up to 3.59e-4, so a
+conservative 1e-3 beta-interpolation allowance is added for generalized
+q!=2/3 switching at log10Nc>9.5; this places the auditor row10627 converged
+spectral copying beta 0.000951757 and its aggregate slope inside the reported
+envelopes. The inherited coupling allowance is scaled coherently with its
+derivative allowance (0x/1x/2x: slope 0/1e-6/2e-6 per dex).
 
-## 4. Exact-target E04 feasibility
+## 4. Exact-target E04 feasibility and global minima
 
 `stage6_feasibility.py` intersects conservative, nominal and full-envelope
 optimistic model intervals with empirical GC containment, E04 coverage and E05
@@ -81,15 +91,21 @@ aggregate mutation range at every recomputed q. It accepts a target only when
 the exact continuous solution `S(f,p_bg,q)=target` lies in the feasible f
 interval, solving f in closed form (with bisection fallback); exceeding the
 target is rejected. The q grid has 956340 recomputed rows with no solver
-failures, including iterative fine q neighborhoods around near-target maxima
-(with 0.0025 and smaller spacing where needed).
+failures. Because feasibility can be non-monotone in q, sampled preceding
+coordinates are never used as lower bounds: `stage6_e04_continuous_min.py`
+searches every E04 witness row from its analytic coverage/E05 lower bound to
+its certified witness on a uniform 0.0025-q recomputed grid, then bisects the
+first feasible interval directly to <=3e-6 (row8053 continuous minima raw
+0.941496,
+including-CpG-excluded 0.902046,
+each satisfying all 4,002 points).
 
 Conservative E04 witnesses:
 
 | Target | screen witness rows | all-design witness rows | q range | bracket width | strata |
 |---|---:|---:|---:|---:|---|
-| raw | 171 | 200 | 0.9425--0.9825 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
-| exclCpG | 188 | 214 | 0.9025--0.9350 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
+| raw | 171 | 200 | 0.9415--0.9811 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
+| exclCpG | 188 | 214 | 0.9020--0.9346 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
 
 Nominal and full-envelope optimistic witness counts are raw 200/200 and
 exclCpG 215/215. Ordinary `s=1` and representative-envelope strata have zero
@@ -100,10 +116,10 @@ region; non-witness E04 rows are explicitly unresolved (one exclCpG row has a
 nominal-only witness and remains unresolved conservative non-certification).
 
 **Auditor false-exclusion resolution:** row 8229 raw E25 is now a certified
-conservative exact-target witness at q=0.9825, f=0.8003378502 in the fine q
-grid found by iterative near-maximum refinement; direct recomputation gives
-share=0.842396860522297 and T=0.016414 <=0.01643, |beta|<=0.04559. The former
-q=1 coverage-failure classification is no longer used to exclude any row.
+conservative exact-target witness at q=0.981137,
+f=0.8018958974; direct recomputation gives exact share and
+T<=0.016414 (|beta|<=0.04559). The former q=1 coverage-failure classification
+is no longer used to exclude any row.
 
 ## 5. Exact-q Williams fixed-f feasibility
 
@@ -111,7 +127,10 @@ At fixed Williams fraction `f_w=5.9e-6/U_component` and `p_bg`, each E25 target
 determines a unique exact `q_req(f_w,p_bg,target)`. `stage6_williams_exact.py`
 evaluates all common constraints at that exact q_req, never accepting a q that
 overshoots the target. It recomputes the exact-q model grid (10,200 tasks,
-cached compactly) and evaluates 81,600 candidate row-targets.
+cached compactly) and evaluates 81,600 candidate row-targets. Every Williams
+witness has populated `witness_share` (=target) and `witness_q_req` (=q_req),
+and exact-q diagnostics are stored under explicit `_at_qreq` fields rather
+than mislabeled as q=1.
 
 Conservative Williams witnesses:
 
@@ -135,7 +154,7 @@ nominal or full-envelope witness; at its required q_req=0.907734 (raw) and
 
 `stage6_direct_checks.py` independently recomputed 12 boundary conservative
 witnesses from `model_q` at their q: 12/12 feasible, max nominal T
-0.016413842 <= 0.01643, max |beta|
+0.016426626 <= 0.01643, max |beta|
 0.089449189 <= 0.1, max share-target error
 3.33e-16; auditor row 8229 was checked and passed.
 
@@ -158,5 +177,5 @@ in Stage 5. Background suppression s<1 is uncalibrated; no witness rescues
 ordinary neutral s=1 or representative envelopes. Focal non-identifiability,
 strict focal-boundary equality and unmatched residual limitations are
 preserved; historical Stage 1--5 files and hashes are unchanged. All checks
-pass: validation 52/52, headline checks
+pass: validation 60/60, headline checks
 38/38.

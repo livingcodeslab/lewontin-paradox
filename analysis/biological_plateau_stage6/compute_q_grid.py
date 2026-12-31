@@ -75,8 +75,10 @@ def work(args):
                 slopes.append(abs((T_err_base[i + 1] - T_err_base[i]) / (logN[i + 1] - logN[i])))
             e_trunc_d = max(slopes) if slopes else 0.0
             e_root_d = root_err[i] / max(Tarr[i], 1e-12)
+            extra_beta_interp = 1.0e-3 if (str(kind) == 'switching' and abs(float(q) - 2.0/3.0) > 1e-12
+                                             and xvals[i] > mq.LOW_X + 1e-12) else 0.0
             be_base[i] = ((e_trunc_d + e_root_d) / max(Tarr[i], 1e-12)
-                          + interpb_pt[i] + betastep[i] + interp_b_const)
+                          + interpb_pt[i] + betastep[i] + interp_b_const + extra_beta_interp)
         for i, (x, Nc, r) in enumerate(zip(xvals, Ncs, core)):
             rows.append(dict(
                 case_id=case_id, combo_idx=ci, scenario=scen, kind=kind, delta=delta, mu=mu, U=U,

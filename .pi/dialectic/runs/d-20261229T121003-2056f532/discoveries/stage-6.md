@@ -49,8 +49,12 @@ Primary artifacts: `analysis/biological_plateau_stage6/`,
    `sw_g0.178_full`, q=1, Nc=1e8, T=0.017290516155 and 64-node versus adaptive
    T differs by 2.07e-10, under total allowance 3.18e-6 (reported
    `qs_quad_err=1.08e-7` included in T_err_base). The q=0 boundary is handled
-   analytically and finite (`T=0.010257619838` at the audited point), avoiding
-   the former crash.
+   documented as non-unique: both fixed GC classes are absorbing and positive
+   copying bias does not uniquely select fixation; `stationary_point(q=0)`
+   returns `T=NaN`, `degenerate_q0=True`,
+   `stationary_measure_nonunique=True`, finite boundary T values/weights and
+   the q->0+ right-limit. Tiny positive q (e.g. 1e-18) is finite and does not
+   crash (small-beta gamma quadrature limit).
 
 3. **Exact-target E04 feasibility and minimum departures.** At each q the
    feasible common-f interval (conservative/nominal/full-envelope optimistic,
@@ -88,9 +92,16 @@ Primary artifacts: `analysis/biological_plateau_stage6/`,
    false-witness objection. Direct recomputation of 12 selected boundary
    conservative witnesses is 12/12 feasible: max T=0.016413842, max
    |beta|=0.089449189, max |share-target|=3.33e-16; row8229 is checked.
-   Coupling sensitivity scales both T and slope allowances coherently
-   0x/1x/2x (0/1e-6/2e-6 per dex); witness counts shift by at most 3 and grid
-   q by <=0.0025. No witness is classified excluded.
+   The modified beta envelope now includes a conservative 1e-3
+   beta-interpolation allowance for generalized q!=2/3 switching at
+   log10Nc>9.5, grounded in direct finite-difference cross-checks (sample max
+   3.59e-4): the auditor row10627 converged spectral copying beta 0.000951757
+   and its aggregate slope both fall inside the corrected envelopes. All
+   Williams witness fields `witness_share` and `witness_q_req` are populated,
+   and exact-q diagnostics are stored under explicit `_at_qreq` fields rather
+   than mislabeled q=1. Coupling sensitivity scales both T and slope
+   allowances coherently 0x/1x/2x (0/1e-6/2e-6 per dex); witness counts shift
+   by at most 3 and grid q by <=0.0025. No witness is classified excluded.
 
 6. **Historical and scope preservation.** Source manifest hashes 15 Stage
    2/3/5/provenance files unchanged. Focal non-identifiability, strict
@@ -117,6 +128,12 @@ Primary artifacts: `analysis/biological_plateau_stage6/`,
 - Accepting `share >= target` produced false Williams witnesses (row 7529
   predicted 90.62% while its exact-target T exceeded the plateau ceiling);
   exact equality in continuous f and exact `q_req` for fixed f are essential.
+- Grid-sampled preceding q coordinates are not global minima under
+  non-monotone feasibility: row8053's true continuous minima are 0.941496 and
+  0.902046 versus sampled 0.9425/0.9025, requiring the global uniform scan
+  and bisection. High-Nc switching beta spline interpolation can err by up to
+  3.59e-4, requiring the 1e-3 beta allowance to cover the auditor row10627
+  spectral beta and aggregate slope.
 
 ## Open questions
 

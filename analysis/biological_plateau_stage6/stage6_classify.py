@@ -103,14 +103,18 @@ def main():
                 base[f'{prefix}_min_q_grid'] = float(wr.q_req) if feas else np.nan
                 qref = rr.get(f'{pref}_refined_q_{t}', np.nan) if rr is not None else np.nan
                 base[f'{prefix}_min_q_refined'] = float(qref) if finite(qref) else np.nan
-                for dst in ['bracket_lo','bracket_hi','witness_f','interval_lo','interval_hi','witness_share','witness_q_req']:
-                    v = rr.get(f'{pref}_refined_{dst}_{t}', np.nan) if rr is not None else np.nan
+                dst_map = {'bracket_lo':'bracket_lo','bracket_hi':'bracket_hi','witness_f':'witness_f',
+                           'interval_lo':'interval_lo','interval_hi':'interval_hi',
+                           'witness_share':'share','witness_q_req':'q_req'}
+                for dst, rkey in dst_map.items():
+                    v = rr.get(f'{pref}_refined_{rkey}_{t}', np.nan) if rr is not None else np.nan
                     base[f'{prefix}_{dst}'] = float(v) if finite(v) else np.nan
+                # exact-q Williams fields are explicitly labeled at_qreq, not q=1
                 reason_col={'will_cons':'cons_reason','will_nom':'nom_reason','will_opt':'opt_reason'}[pref]
                 st = clean_str(wr.struct_status)
-                base[f'{prefix}_fail_stage_q1'] = st if st else clean_str(getattr(wr, reason_col))
-                base[f'{prefix}_feasible_q1'] = feas if pref == 'will_cons' else bool(getattr(wr, flag))
-                base[f'{prefix}_share_q1'] = float(target) if feas else np.nan
+                base[f'{prefix}_fail_reason_at_qreq'] = st if st else clean_str(getattr(wr, reason_col))
+                base[f'{prefix}_feasible_at_qreq'] = bool(getattr(wr, flag))
+                base[f'{prefix}_share_at_qreq'] = float(target) if feas else np.nan
                 base[f'{prefix}_structural_reason'] = clean_str(wr.struct_status)
                 base[f'{prefix}_status'] = will_status(wr, pref)
             rows.append(base)

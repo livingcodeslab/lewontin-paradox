@@ -18,6 +18,12 @@ def main():
     qg = sl.read_qgrid()
     scan = pd.read_csv(os.path.join(HERE, 'stage6_min_q_scan.tsv'), sep='\t')
     will = pd.read_csv(os.path.join(HERE, 'stage6_williams_exact_results.tsv'), sep='\t')
+    cont_path = os.path.join(HERE, 'stage6_e04_continuous_minima.tsv')
+    cont = {}
+    if os.path.exists(cont_path) and os.environ.get('S6_IGNORE_CONTINUOUS','0') != '1':
+        cdf = pd.read_csv(cont_path, sep='\t')
+        for cr in cdf.itertuples(index=False):
+            cont[(int(cr.row_idx), str(cr.target), str(cr.pref))] = cr
     s5 = pd.read_csv(os.path.join(S5, 'stage5_joint_feasibility.tsv'), sep='\t')
     s5['row_idx'] = np.arange(len(s5), dtype=int)
     qmap = {}
@@ -36,17 +42,30 @@ def main():
                 if not (isinstance(qgv, (int,float,np.floating)) and np.isfinite(qgv)):
                     continue
                 any_fin = True
-                qhi = float(qgv); lo = qvals[qvals < qhi - 1e-12]
-                qlo = float(lo[-1]) if len(lo) else 2.0/3.0
-                rec[f'{pref}_refined_q_{t}'] = qhi
-                rec[f'{pref}_refined_bracket_lo_{t}'] = qlo
-                rec[f'{pref}_refined_bracket_hi_{t}'] = qhi
-                rec[f'{pref}_refined_witness_f_{t}'] = float(getattr(r, f'{pref}_witness_f_{t}'))
-                rec[f'{pref}_refined_interval_lo_{t}'] = float(getattr(r, f'{pref}_interval_lo_{t}'))
-                rec[f'{pref}_refined_interval_hi_{t}'] = float(getattr(r, f'{pref}_interval_hi_{t}'))
-                rec[f'{pref}_refined_share_{t}'] = float(getattr(r, f'{pref}_witness_share_{t}'))
-                rec[f'{pref}_refined_q_req_{t}'] = float(getattr(r, f'{pref}_witness_q_req_{t}'))
-                rec[f'{pref}_refined_lower_grid_was_feasible_{t}'] = False
+                cr = cont.get((ridx, t, pref))
+                if cr is not None:
+                    qhi = float(cr.q_min_upper); qlo = float(cr.q_min_lower)
+                    rec[f'{pref}_refined_q_{t}'] = qhi
+                    rec[f'{pref}_refined_bracket_lo_{t}'] = qlo
+                    rec[f'{pref}_refined_bracket_hi_{t}'] = qhi
+                    rec[f'{pref}_refined_witness_f_{t}'] = float(cr.witness_f)
+                    rec[f'{pref}_refined_interval_lo_{t}'] = float(cr.interval_lo)
+                    rec[f'{pref}_refined_interval_hi_{t}'] = float(cr.interval_hi)
+                    rec[f'{pref}_refined_share_{t}'] = float(cr.witness_share)
+                    rec[f'{pref}_refined_q_req_{t}'] = float(cr.q_req)
+                    rec[f'{pref}_refined_lower_grid_was_feasible_{t}'] = False
+                else:
+                    qhi = float(qgv); lo = qvals[qvals < qhi - 1e-12]
+                    qlo = float(lo[-1]) if len(lo) else 2.0/3.0
+                    rec[f'{pref}_refined_q_{t}'] = qhi
+                    rec[f'{pref}_refined_bracket_lo_{t}'] = qlo
+                    rec[f'{pref}_refined_bracket_hi_{t}'] = qhi
+                    rec[f'{pref}_refined_witness_f_{t}'] = float(getattr(r, f'{pref}_witness_f_{t}'))
+                    rec[f'{pref}_refined_interval_lo_{t}'] = float(getattr(r, f'{pref}_interval_lo_{t}'))
+                    rec[f'{pref}_refined_interval_hi_{t}'] = float(getattr(r, f'{pref}_interval_hi_{t}'))
+                    rec[f'{pref}_refined_share_{t}'] = float(getattr(r, f'{pref}_witness_share_{t}'))
+                    rec[f'{pref}_refined_q_req_{t}'] = float(getattr(r, f'{pref}_witness_q_req_{t}'))
+                    rec[f'{pref}_refined_lower_grid_was_feasible_{t}'] = False
         for t in TARGETS:
             wr = will_idx.get((ridx, t))
             if wr is None: continue
