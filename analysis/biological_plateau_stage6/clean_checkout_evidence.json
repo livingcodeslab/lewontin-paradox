@@ -1,6 +1,6 @@
 {
-  "tested_commit": "173e91a982f93231578c5feac664005fd9fc9b9f",
-  "tested_commit_short": "173e91a",
+  "tested_commit": "29f87bf0a1a2f7bf02621c550d3baf831fedca76",
+  "tested_commit_short": "29f87bf",
   "evidence_record_note": "clean_checkout_evidence.json is added in an evidence-only follow-up commit; tested_commit is the package commit reproduced in the clean git archive",
   "archive": "/tmp/bioplat_stage6_clean.tar.gz",
   "clean_dir": "/tmp/bioplat_stage6_clean",
@@ -11,19 +11,8 @@
   "runtime_seconds": 519,
   "exit_code": 0,
   "files_compared": 51,
-  "hash_mismatches": [
-    {
-      "path": "analysis/biological_plateau_stage6/stage6_audit_regressions.json",
-      "repo_sha256": "4050fb47ed3aae12cc2f276b3f1a1fa7dbafc82949323e7d3162f864a318edb7",
-      "clean_sha256": "bc94d91abea2b219c82ee42923dba23e36e28a562390b42983147903ac6f5d82"
-    },
-    {
-      "path": "analysis/biological_plateau_stage6/stage6_evidence.json",
-      "repo_sha256": "9d79915c06aab2aff7db0860c9ea1957448b87f6bd2dd60241849a597409f139",
-      "clean_sha256": "92de24167993ec2f6e533dd2278d24001e4671455738c27ad7922a445abde686"
-    }
-  ],
-  "all_outputs_match": false,
+  "hash_mismatches": [],
+  "all_outputs_match": true,
   "regenerated_files": [
     "analysis/biological_plateau_stage6/README.md",
     "analysis/biological_plateau_stage6/stage6_E25_targets.tsv",
