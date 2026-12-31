@@ -1,27 +1,29 @@
 {
   "row8229": {
-    "max_conservative_T_scale_1": 0.016429993935067562,
-    "max_nominal_T": 0.016423418454305092,
-    "max_nominal_abs_beta": 0.04470325273222202,
-    "max_conservative_T_scale_2": 0.01643239844924659,
-    "q": 0.981478423706,
-    "f": 0.801504726341864,
-    "q_lo": 0.981475686660715,
-    "q_hi": 0.981478423706
+    "max_conservative_T_scale_1": 0.01642998389207629,
+    "max_conservative_abs_beta_scale_1": 0.04577611561162604,
+    "max_nominal_T": 0.016423408421354896,
+    "max_nominal_abs_beta": 0.04470465206369265,
+    "max_conservative_T_scale_2": 0.016432388402588625,
+    "max_conservative_abs_beta_scale_2": 0.04581597609201877,
+    "q": 0.9814794921875,
+    "f": 0.801503504111582,
+    "q_lo": 0.98147705078125,
+    "q_hi": 0.9814794921875
   },
   "row8053": {
     "E25_all_substitutions": {
       "q_analytic_lower": 0.842396860522297,
-      "q_min_lower": 0.94149347983952,
-      "q_min_upper": 0.94149551355,
-      "witness_f": 0.850008825501804,
+      "q_min_lower": 0.941494140625,
+      "q_min_upper": 0.94149658203125,
+      "witness_f": 0.850007450866187,
       "witness_share": 0.842396860522297
     },
     "E25_excluding_CpG_to_TpG": {
       "q_analytic_lower": 0.806912994018859,
-      "q_min_lower": 0.90204390953789,
-      "q_min_upper": 0.902045987562,
-      "witness_f": 0.849728712849793,
+      "q_min_lower": 0.90204345703125,
+      "q_min_upper": 0.9020458984375,
+      "witness_f": 0.84972883247489,
       "witness_share": 0.806912994018859
     }
   },
@@ -52,8 +54,10 @@
   },
   "row8229_alt": {
     "max_conservative_T_scale_1": 0.01642040760027691,
+    "max_conservative_abs_beta_scale_1": 0.04666972400692128,
     "max_nominal_abs_beta": 0.04559286776894512,
     "max_conservative_T_scale_2": 0.01642280861382751,
+    "max_conservative_abs_beta_scale_2": 0.046710003503529426,
     "q": 0.9825,
     "f": 0.8003378502
   },

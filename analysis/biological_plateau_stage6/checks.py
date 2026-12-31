@@ -157,5 +157,6 @@ def main():
     with open(os.path.join(HERE,'stage6_checks.json'),'w') as fh:
         json.dump(dict(n_checks=len(checks),n_passed=npass,all_checks_passed=bool(npass==len(checks)),checks=checks),fh,indent=2); fh.write('\n')
     print(json.dumps(dict(n_checks=len(checks),n_passed=npass,all_checks_passed=bool(npass==len(checks))),indent=2))
+    if npass != len(checks): sys.exit(1)
 
 if __name__=='__main__': main()

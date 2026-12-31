@@ -100,7 +100,7 @@ Primary files: `analysis/biological_plateau_stage6/`,
    conservative max T=0.016429994 at 1x and 0.016432398>0.01643 at 2x, so
    that refined witness is not certified at 2x. However an alternative
    doubled-coupling witness exists at q=0.9825, f=0.8003378502 with
-   conservative max T=0.016422809 and |beta|<=0.045593, so row 8229 is not
+   conservative max T=0.016422809 and conservative |beta|<=0.046710, so row 8229 is not
    itself lost at doubled coupling. The previous
    auditor-identified lost coarse-grid row 5501 is currently unresolved
    nominal-only at primary 1x for the raw target under the stricter numerical
@@ -108,7 +108,7 @@ Primary files: `analysis/biological_plateau_stage6/`,
    coordinate shifts are labeled diagnostics, not refined-minimum shifts.
    Direct recomputation of 12 selected boundary witnesses is 12/12 feasible:
    max T=0.016423418, max |beta|=0.089449189, max |share-target|=3.33e-16.
-   Validation 68/68 and headline checks 38/38 pass.
+   The fresh continuous-minima path deletes any existing minima file, bisects all 1,240 grid-witness lower crossings and applies a three-level 25-point local zoom to near-target non-witness candidates, independently recovering narrow witnesses row 53197 (q≈0.945194) and row 42373 (q≈0.945105) as well as all 1,242 continuous entries; validation 70/70 and headline checks 38/38 pass, and scripts now exit non-zero on failed checks. Report counts were reconciled to E04 optimistic excluding-CpG 216 (nominal 215) and Williams nominal/optimistic 1,716/1,721 raw and 2,080/2,092 excluding-CpG; the doubled-coupling alternative row 8229 slope is reported conservatively as <=0.046710 (nominal 0.045593).
 
 6. **Scope/history preserved.** Source manifest hashes 15 Stage 2/3/5 and
    provenance files unchanged. Focal non-identifiability, strict boundary
@@ -144,8 +144,9 @@ Primary files: `analysis/biological_plateau_stage6/`,
   U/coverage measurements distinguish q, p_bg and uncalibrated suppression
   `s<1`, and replace the conditional-slice coupling-transfer allowance with a
   calibrated generalized-q error model?
-- Do additional E04/Williams witness rows (199/212 E04 conservative; 1,708/
-  2,074 Williams conservative) have biological support beyond uncalibrated
+- Do additional E04/Williams witness rows (199/212 E04 conservative;
+  1,708/2,074 Williams conservative; Williams nominal 1,716/2,080 and
+  optimistic 1,721/2,092) have biological support beyond uncalibrated
   suppressed `s<1` all-recovered envelopes? Ordinary neutral backgrounds
   remain zero.
 - How should future work resolve focal annotation, conditional mixture mapping

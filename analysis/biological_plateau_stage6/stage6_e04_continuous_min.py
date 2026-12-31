@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Global uniform-q scan and continuous bisection for E04 exact-target minima.
+"""Independent fresh continuous-q search and bisection for E04 exact-target minima.
 
-Every E04 witness row is searched from its analytic coverage/E05 lower bound
-q_lb to its previously certified witness q_hi on a uniform 0.0025 (configurable
-S6_E04_SCAN_STEP) recomputed q grid, evaluating all four census-point model
-constraints by the supplied generalized model.  The first feasible sampled
-interval is refined by direct bisection to <2.5e-6, and a feasible witness is
-reported at the upper bracket; no sampled preceding coordinate is presented
-as a global lower bound.
+Every run recomputes continuous feasibility from the generalized model; it never
+reads a pre-existing stage6_e04_continuous_minima.tsv.  Grid-witnessed entries
+have their lower crossing bisected from the preceding q-grid coordinate.  An
+additional targeted multilevel local search (uniform 25-point zooms from the
+coarse q-grid neighbourhood of near-target non-witness entries) detects narrow
+interior feasible windows that a coarse uniform scan can alias past.  The
+reported bracket is the local bisection estimate; no global proof beyond the
+explicit scan/zoom resolution is claimed.
 """
 from __future__ import annotations
 import os, sys, json, math, time
@@ -24,13 +25,60 @@ S5 = os.path.join(REPO, 'analysis', 'biological_plateau_stage5')
 TARGETS = {'E25_all_substitutions': 520763.0/618192.0,
            'E25_excluding_CpG_to_TpG': 407157.0/504586.0}
 PREFS = ['e04_cons','e04_nom','e04_opt']
-STEP = float(os.environ.get('S6_E04_SCAN_STEP','0.0025'))
+PREFS_REQ = ['e04_cons','e04_nom','e04_opt']
+BISECT_TOL = 3.0e-6
+ZOOM_N = 25
+ZOOM_LEVELS = 3
+CAND_MARGIN = 0.01
 _BG = {}
 
 def get_bg(mu, pb):
     k=(float(mu),round(float(pb),15))
     if k not in _BG: _BG[k]=sl.mr.background_arrays(float(mu),float(pb))
     return _BG[k]
+
+def required_f(pb, q, target):
+    t=(2.0*float(pb)-1.0)**2
+    r=1.0-t/3.0
+    bg=2.0*(1.0-t)/(3.0-t) if t < 1.0-1e-15 else 0.0
+    den=float(q)-r*bg-float(target)*(1.0-r)
+    if abs(den) < 1e-300:
+        return np.nan
+    return r*(float(target)-bg)/den
+
+def violation_at_f(a, Tbg, Bb, Eb, pb, supp, pref, emp_lo, emp_hi, U, mu, q, target, f):
+    if not np.isfinite(f):
+        return 1e9
+    v = max(-float(f), float(f)-1.0)
+    if pref == 'e04_cons':
+        m = sl.model_interval_conservative(a, Tbg, Bb, Eb)
+        rawlo = float(m.get('raw_lo', m.get('lo', np.nan)))
+        rawhi = float(m.get('raw_hi', m.get('hi', np.nan)))
+        if not (np.isfinite(rawlo) and np.isfinite(rawhi)):
+            return 1e9
+        v = max(v, rawlo-float(f), float(f)-rawhi)
+        v = max(v, float(f)*(float(a['p_max'])-emp_hi) + (pb-emp_hi),
+                float(f)*(emp_lo-float(a['p_min'])) + (emp_lo-pb))
+    elif pref == 'e04_nom':
+        m = sl.model_interval_nominal(a, Tbg, Bb)
+        rawlo = float(m.get('lo', np.nan)); rawhi = float(m.get('hi', np.nan))
+        if not (np.isfinite(rawlo) and np.isfinite(rawhi)):
+            return 1e9
+        v = max(v, rawlo-float(f), float(f)-rawhi)
+        v = max(v, float(f)*(float(a['p_max'])-emp_hi) + (pb-emp_hi),
+                float(f)*(emp_lo-float(a['p_min'])) + (emp_lo-pb))
+    else:
+        opt = sl.full_envelope_interval(a, Tb=None, Bb=None, pb=pb, supp=supp,
+                                        pc_min=None, pc_max=None, emp_lo=None, emp_hi=None) if False else None
+        # full_envelope_interval needs raw copying background Tb; caller stores it in extra
+        # (handled below through optional argument replacement)
+        raise RuntimeError('opt violation handled in eval_case_q')
+    cov = sl.e04_coverage_f_interval(U)
+    e05 = sl.e05_f_interval(mu, pb)
+    if cov is None or e05 is None:
+        return 1e9
+    v = max(v, cov[0]-float(f), float(f)-cov[1], e05[0]-float(f), float(f)-e05[1])
+    return float(v)
 
 def eval_case_q(args):
     ci, scen, q, case_params, specs = args
@@ -42,7 +90,8 @@ def eval_case_q(args):
                            d['beta_err_base'].to_numpy(),float(d['coupling_err'].iloc[0]),scale=1.0)
     out={}
     for sp in specs:
-        row=sp['row']; pref=sp['pref']; target=TARGETS[sp['target']]; pb=float(row['p_bg']); supp=float(row['background_suppression_scale'])
+        row=sp['row']; pref=sp['pref']; target=TARGETS[sp['target']]
+        pb=float(row['p_bg']); supp=float(row['background_suppression_scale'])
         emp_lo=float(row['envelope_low']); emp_hi=float(row['envelope_high'])
         Tb,Bb,Eb=get_bg(mu,pb); Tbg=supp*Tb
         cov=sl.e04_coverage_f_interval(U); e05=sl.e05_f_interval(mu,pb)
@@ -67,144 +116,213 @@ def eval_case_q(args):
                 noe=sl.intersect_interval(opt['lo'],opt['hi'],cov[0],cov[1])
                 if noe is not None: inter=sl.intersect_interval(noe[0],noe[1],e05[0],e05[1])
         res=sf.exact_witness(inter[0],inter[1],pb,q,target) if inter is not None else None
+        f_req=required_f(pb,q,target)
+        # signed feasibility margin at the exact-target-required f (usable even if inter is None)
+        if not np.isfinite(f_req):
+            v=1e9
+        else:
+            v=max(-f_req, f_req-1.0)
+            if pref=='e04_cons':
+                m2=sl.model_interval_conservative(a,Tbg,Bb,Eb)
+                rl=float(m2.get('raw_lo',m2.get('lo',np.nan))); rh=float(m2.get('raw_hi',m2.get('hi',np.nan)))
+                if np.isfinite(rl) and np.isfinite(rh): v=max(v, rl-f_req, f_req-rh)
+                else: v=max(v,1e9)
+                v=max(v, f_req*(float(a['p_max'])-emp_hi)+(pb-emp_hi),
+                          f_req*(emp_lo-float(a['p_min']))+(emp_lo-pb))
+            elif pref=='e04_nom':
+                m2=sl.model_interval_nominal(a,Tbg,Bb)
+                rl=float(m2.get('lo',np.nan)); rh=float(m2.get('hi',np.nan))
+                if np.isfinite(rl) and np.isfinite(rh): v=max(v, rl-f_req, f_req-rh)
+                else: v=max(v,1e9)
+                v=max(v, f_req*(float(a['p_max'])-emp_hi)+(pb-emp_hi),
+                          f_req*(emp_lo-float(a['p_min']))+(emp_lo-pb))
+            else:
+                opt2=sl.full_envelope_interval(a,Tb,Bb,pb,supp,a['p_min'],a['p_max'],emp_lo,emp_hi)
+                rl=float(opt2.get('raw_lo',opt2.get('lo',np.nan))); rh=float(opt2.get('raw_hi',opt2.get('hi',np.nan)))
+                if np.isfinite(rl) and np.isfinite(rh): v=max(v, rl-f_req, f_req-rh)
+                else: v=max(v,1e9)
+            if cov is None or e05 is None:
+                v=max(v,1e9)
+            else:
+                v=max(v, cov[0]-f_req, f_req-cov[1], e05[0]-f_req, f_req-e05[1])
+            v=float(v)
         out[(sp['key'], float(q))] = (res is not None, res[0] if res else np.nan, res[1] if res else np.nan,
-                          inter[0] if inter is not None else np.nan, inter[1] if inter is not None else np.nan)
+                          inter[0] if inter is not None else np.nan, inter[1] if inter is not None else np.nan,
+                          float(v))
     return out
 
 def eval_batch(tasks, nproc):
     res={}
+    if not tasks: return res
     with Pool(nproc) as pool:
         for i,part in enumerate(pool.imap_unordered(eval_case_q,tasks,chunksize=1)):
             res.update(part)
             if (i+1)%200==0: print('evaluated tasks',i+1,'/',len(tasks),flush=True)
     return res
 
+def make_spec(e):
+    return dict(key=e['key'],row=e['row'],pref=e['pref'],target=e['target'])
+
 def main():
     t0=time.time()
-    long=pd.read_csv(os.path.join(HERE,'stage6_feasibility_classifications.tsv.gz'),sep='\t',low_memory=False)
+    # Remove stale output first so this run cannot accidentally reuse it.
+    out_path=os.path.join(HERE,'stage6_e04_continuous_minima.tsv')
+    if os.path.exists(out_path):
+        os.remove(out_path)
     scan=pd.read_csv(os.path.join(HERE,'stage6_min_q_scan.tsv'),sep='\t')
     s5=pd.read_csv(os.path.join(S5,'stage5_joint_feasibility.tsv'),sep='\t'); s5['row_idx']=np.arange(len(s5),dtype=int)
     s2=pd.read_csv(os.path.join(S2,'stage2_stationary.tsv'),sep='\t'); xvals=sorted(s2.log10Nc.unique().tolist())
-    # setup entries for every E04 row/base/target that has either a refined witness or
-    # any nonempty sampled interval over the committed q grid (all potential rows).
-    entries=[]; bycase={}
-    long_idx={(int(r.row_idx),str(r.target)):r for r in long.itertuples(index=False)}
-    for t,tv in TARGETS.items():
-        for pref in PREFS:
-            for row_idx in range(len(s5)):
-                lr=long_idx[(row_idx,t)]
-                qref=float(getattr(lr,f'{pref}_{t}_min_q_refined'))
-                bsh=float(scan.iloc[row_idx][f'{pref}_best_share_high_{t}']) if row_idx < len(scan) else np.nan
-                if not (np.isfinite(qref) or np.isfinite(bsh)):
-                    continue
-                row=s5.iloc[row_idx]; mu=float(row.mu); U=float(row.U); pb=float(row.p_bg)
-                cov=sl.e04_coverage_f_interval(U); e05=sl.e05_f_interval(mu,pb)
-                ce=sl.intersect_interval(cov[0],cov[1],e05[0],e05[1]) if (cov and e05) else None
-                qlb=max(2.0/3.0, sl.q_required(ce[1],pb,tv)) if (ce is not None and ce[1]>0) else 2.0/3.0
-                qhi=float(qref) if np.isfinite(qref) else 1.0
-                if qlb>qhi: qlb=qhi
-                key=(int(row_idx),t,pref)
-                ent=dict(key=key,row_idx=int(row_idx),target=t,pref=pref,case=(int(row.combo_idx),str(row.scenario)),
-                         qlb=float(qlb),qhi=float(qhi),row=row.to_dict())
-                entries.append(ent); bycase.setdefault(ent['case'],[]).append(ent)
-    print('entries',len(entries),'cases',len(bycase),flush=True)
-    # build uniform scan points per case plus all entry qlb/qhi
-    cand_by_case={}
-    for case,ents in bycase.items():
-        lo=min(e['qlb'] for e in ents); hi=max(e['qhi'] for e in ents)
-        qs=set()
-        n=int(math.ceil((hi-lo)/STEP))
-        for k in range(n+1): qs.add(round(lo+k*STEP,12))
-        for e in ents:
-            qs.add(round(e['qlb'],12)); qs.add(round(e['qhi'],12))
-        cand_by_case[case]=sorted(q for q in qs if lo-1e-12<=q<=hi+1e-12)
-    # case params
+    qg=pd.read_csv(os.path.join(HERE,'stage6_q_grid_compact.tsv.gz'),sep='\t',usecols=['combo_idx','scenario','q']).drop_duplicates()
+    qmap={}
+    for (ci,sc),d in qg.groupby(['combo_idx','scenario'],sort=True):
+        qmap[(int(ci),str(sc))]=np.sort(d.q.unique().astype(float))
     params={}
     for (ci,sc),d in s2.groupby(['combo_idx','scenario']):
         r=d.iloc[0]
         params[(int(ci),str(sc))]=(str(r.kind),float(r.delta),float(r['mu']),float(r.U),float(r.g),
                                    float(r.factor),float(r.lambda_rate),float(r.lambda_unc_rel),float(r.root_quad_err),xvals)
-    tasks=[]; key_eval={}
-    for case,ents in bycase.items():
-        for q in cand_by_case[case]:
-            specs=[]
-            for e in ents:
-                spec=dict(key=e['key'],row=e['row'],pref=e['pref'],target=e['target'])
-                specs.append(spec)
-            tasks.append((case[0],case[1],q,params[case],specs))
-    print('scan tasks',len(tasks),flush=True)
-    res=eval_batch(tasks,int(os.environ.get('S6_NPROC','180')))
-    # find first feasible sample per entry; collect bracket
-    brackets={}
+    entries=[]; bycase={}
+    for row_idx in range(len(scan)):
+        sr=scan.iloc[row_idx]; row=s5.iloc[row_idx]; ci=int(row.combo_idx); sc=str(row.scenario)
+        qlist=qmap[(ci,sc)]
+        for t,tv in TARGETS.items():
+            for pref in PREFS:
+                qgv=float(sr[f'{pref}_min_q_grid_{t}'])
+                bsh=float(sr[f'{pref}_best_share_high_{t}'])
+                bsl=float(sr[f'{pref}_best_share_low_{t}'])
+                qc=float(sr[f'{pref}_best_share_high_q_{t}']) if f'{pref}_best_share_high_q_{t}' in sr else np.nan
+                mu=float(row.mu); U=float(row.U); pb=float(row.p_bg)
+                cov=sl.e04_coverage_f_interval(U); e05=sl.e05_f_interval(mu,pb)
+                ce=sl.intersect_interval(cov[0],cov[1],e05[0],e05[1]) if (cov and e05) else None
+                qlb=max(2.0/3.0, sl.q_required(ce[1],pb,tv)) if (ce is not None and ce[1]>0) else 2.0/3.0
+                key=(int(row_idx),t,pref)
+                ent=dict(key=key,row_idx=int(row_idx),target=t,pref=pref,case=(ci,sc),
+                         qlb=float(qlb),row=row.to_dict())
+                if np.isfinite(qgv):
+                    qlist_c=list(qlist)
+                    prev=[q for q in qlist_c if q < qgv-1e-12]
+                    qlo=max(ent['qlb'], float(prev[-1]) if prev else ent['qlb'])
+                    qhi=min(1.0,float(qgv))
+                    if qlo>qhi: qlo=ent['qlb']
+                    ent.update(mode='grid',qcenter=qhi,search_lo=qlo,search_hi=qhi)
+                    entries.append(ent); bycase.setdefault(ent['case'],[]).append(ent)
+                elif np.isfinite(bsh):
+                    is_cand=bool((bsl<=tv<=bsh) or ((tv>bsh) and (tv-bsh<CAND_MARGIN)) or ((tv<bsl) and (bsl-tv<CAND_MARGIN)))
+                    if is_cand and np.isfinite(qc):
+                        idx=int(np.argmin(np.abs(qlist-qc)))
+                        loq=float(qlist[max(0,idx-1)]); hiq=float(qlist[min(len(qlist)-1,idx+1)])
+                        loq=max(ent['qlb'],loq); hiq=min(1.0,hiq)
+                        if hiq<=loq:
+                            loq=max(ent['qlb'],min(loq,qc)); hiq=min(1.0,max(loq+1e-4,qc+1e-4))
+                        ent.update(mode='cand',qcenter=float(qc),search_lo=float(loq),search_hi=float(hiq))
+                        entries.append(ent); bycase.setdefault(ent['case'],[]).append(ent)
+    print('entries grid',sum(e['mode']=='grid' for e in entries),'candidates',sum(e['mode']=='cand' for e in entries),
+          'cases',len(bycase),flush=True)
+    probes={}
+    # Targeted multilevel local zoom for candidate non-witness entries.
+    cands=[e for e in entries if e['mode']=='cand']
+    if cands:
+        for lev in range(ZOOM_LEVELS):
+            task_specs={}
+            for e in cands:
+                lo=e['search_lo']; hi=e['search_hi']
+                qs=np.linspace(lo,hi,ZOOM_N)
+                for q in qs:
+                    keytask=(e['case'][0],e['case'][1],round(float(q),15))
+                    task_specs.setdefault(keytask,{})[e['key']]=make_spec(e)
+            tasks=[]
+            for (ci,sc,qr),spmap in task_specs.items():
+                tasks.append((ci,sc,qr,params[(ci,sc)],list(spmap.values())))
+            print('zoom level',lev,'tasks',len(tasks),flush=True)
+            res=eval_batch(tasks,int(os.environ.get('S6_NPROC','180')))
+            for (key,q),val in res.items():
+                probes.setdefault(key,{})[q]=val
+            for e in cands:
+                lo=e['search_lo']; hi=e['search_hi']
+                pr=probes.get(e['key'],{})
+                inb=[(float(q),v) for q,v in pr.items() if lo-1e-12<=q<=hi+1e-12]
+                if not inb: continue
+                qstar,vstar=min(inb,key=lambda z:z[1][5])
+                h=0.5*(hi-lo)/(ZOOM_N-1)*1.5
+                e['search_lo']=max(e['qlb'],qstar-h)
+                e['search_hi']=min(1.0,qstar+h)
+    # Build initial brackets for grid entries and feasible candidate discoveries.
+    brackets={}; meta={}
     for e in entries:
-        case=e['case']; qs=[q for q in cand_by_case[case] if e['qlb']-1e-12<=q<=e['qhi']+1e-12]
-        feasible=[q for q in qs if res.get((e['key'],q),(False,))[0]]
-        if not feasible:
-            # require qhi evaluation maybe absent due rounding; evaluate qhi directly next round
-            brackets[e['key']]=dict(lo=e['qlb'],hi=e['qhi'],found=False,info=None)
-            continue
-        qfirst=min(feasible)
-        lower=[q for q in qs if q<qfirst-1e-12]
-        qlo=lower[-1] if lower else e['qlb']
-        info=res[(e['key'],qfirst)]
-        brackets[e['key']]=dict(lo=qlo,hi=qfirst,found=True,info=info,q_analytic_lower=e['qlb'])
-    print('found samples',sum(1 for v in brackets.values() if v['found']),'/',len(entries),flush=True)
-    # bisection rounds for found entries to tolerance 2.5e-6
-    for rnd in range(11):
-        need={}
+        k=e['key']
+        if e['mode']=='grid':
+            brackets[k]=dict(lo=e['search_lo'],hi=e['search_hi'],info=None,found=True)
+            meta[k]=dict(q_analytic_lower=e['qlb'])
+        else:
+            pr=probes.get(k,{})
+            feas=[(float(q),v) for q,v in pr.items() if v[0]]
+            if not feas: continue
+            qf,vf=min(feas,key=lambda z:z[0])
+            lower=[(float(q),v) for q,v in pr.items() if q<qf-1e-15 and not v[0]]
+            qlo=max(lower,key=lambda z:z[0])[0] if lower else e['qlb']
+            brackets[k]=dict(lo=float(qlo),hi=float(qf),info=vf,found=True)
+            meta[k]=dict(q_analytic_lower=e['qlb'])
+    # Common parallel bisection of all lower brackets.
+    for rnd in range(12):
+        task_specs={}
+        mids={}
         for e in entries:
-            k=e['key']; b=brackets[k]
-            if not b['found']: continue
-            if (b['hi']-b['lo'])>3.0e-6:
-                mid=0.5*(b['lo']+b['hi'])
-                need.setdefault(e['case'],[]).append((e,mid))
-        if not need: break
-        btasks=[]
-        # one task per unique (case,q)
-        case_mid={}
-        for case,items in need.items():
-            for e,mid in items:
-                case_mid.setdefault((case,round(mid,15)),[]).append(e)
-        for (case,q),items in case_mid.items():
-            specs=[dict(key=e['key'],row=e['row'],pref=e['pref'],target=e['target']) for e in items]
-            btasks.append((case[0],case[1],q,params[case],specs))
-        print('bisection round',rnd,'tasks',len(btasks),flush=True)
-        rres=eval_batch(btasks,int(os.environ.get('S6_NPROC','180')))
-        for (case,q),items in case_mid.items():
-            for e in items:
-                k=e['key']; val=rres.get((k,q),(False,np.nan,np.nan,np.nan,np.nan))
-                if val[0]:
-                    brackets[k]['hi']=q; brackets[k]['info']=val
-                else:
-                    brackets[k]['lo']=q
-    # finalize; for entries not found initially verify at qhi directly
-    missing=[e for e in entries if not brackets[e['key']]['found']]
+            k=e['key']; b=brackets.get(k)
+            if b is None or not b['found']: continue
+            if (b['hi']-b['lo'])>BISECT_TOL:
+                mid=0.5*(b['lo']+b['hi']); mids[k]=mid
+                keytask=(e['case'][0],e['case'][1],round(float(mid),15))
+                task_specs.setdefault(keytask,{})[k]=make_spec(e)
+        if not mids: break
+        tasks=[(ci,sc,qr,params[(ci,sc)],list(spmap.values())) for (ci,sc,qr),spmap in task_specs.items()]
+        print('bisection round',rnd,'tasks',len(tasks),flush=True)
+        res=eval_batch(tasks,int(os.environ.get('S6_NPROC','180')))
+        for (key,q),val in res.items():
+            probes.setdefault(key,{})[q]=val
+        for k,mid in mids.items():
+            pri=probes.get(k,{})
+            # find result at the rounded task q nearest mid
+            cand=[(q,v) for q,v in pri.items() if abs(q-mid)<1e-12]
+            if not cand: continue
+            val=cand[0][1]
+            b=brackets[k]
+            if val[0]:
+                b['hi']=mid; b['info']=val
+            else:
+                b['lo']=mid
+    # Verify fresh feasibility at any bracket high that lacks a fresh feasible info.
+    missing=[e for e in entries if e['key'] in brackets and brackets[e['key']]['found'] and brackets[e['key']]['info'] is None]
     if missing:
-        mtasks=[]
+        task_specs={}
         for e in missing:
-            mtasks.append((e['case'][0],e['case'][1],e['qhi'],params[e['case']],
-                           [dict(key=e['key'],row=e['row'],pref=e['pref'],target=e['target'])]))
-        mr=eval_batch(mtasks,int(os.environ.get('S6_NPROC','180')))
-        for e in missing:
-            info=mr.get((e['key'],e['qhi']))
-            if info and info[0]:
-                brackets[e['key']]=dict(lo=e['qlb'],hi=e['qhi'],found=True,info=info,q_analytic_lower=e['qlb'])
+            b=brackets[e['key']]; keytask=(e['case'][0],e['case'][1],round(float(b['hi']),15))
+            task_specs.setdefault(keytask,{})[e['key']]=make_spec(e)
+        tasks=[(ci,sc,qr,params[(ci,sc)],list(spmap.values())) for (ci,sc,qr),spmap in task_specs.items()]
+        print('verify-high tasks',len(tasks),flush=True)
+        res=eval_batch(tasks,int(os.environ.get('S6_NPROC','180')))
+        for (key,q),val in res.items():
+            probes.setdefault(key,{})[q]=val
+            if key in brackets and val[0]: brackets[key]['info']=val
     rows=[]
     for e in entries:
-        b=brackets[e['key']]
-        if not b['found']:
-            continue
+        k=e['key']; b=brackets.get(k)
+        if b is None or not b['found'] or b['info'] is None: continue
         info=b['info']
         rows.append(dict(row_idx=e['row_idx'],target=e['target'],pref=e['pref'],
-                         q_analytic_lower=float(b.get('q_analytic_lower',e['qlb'])),
+                         q_analytic_lower=float(meta[k]['q_analytic_lower']),
                          q_min_lower=float(b['lo']),q_min_upper=float(b['hi']),
                          witness_f=float(info[1]),witness_share=float(info[2]),
                          interval_lo=float(info[3]),interval_hi=float(info[4]),
                          q_req=float(sl.q_required(info[1],float(e['row']['p_bg']),TARGETS[e['target']]))))
     out=pd.DataFrame(rows).sort_values(['target','pref','row_idx']).reset_index(drop=True)
-    out.to_csv(os.path.join(HERE,'stage6_e04_continuous_minima.tsv'),sep='\t',index=False,float_format='%.15g')
-    summary=dict(entries=len(entries),refined=len(out),scan_step=STEP,tasks=len(tasks),
-                 found_all=bool(len(out)==len(entries)),seconds=round(time.time()-t0,1),
+    out.to_csv(out_path,sep='\t',index=False,float_format='%.15g')
+    summary=dict(entries=len(entries),grid_entries=sum(e['mode']=='grid' for e in entries),
+                 candidate_entries=sum(e['mode']=='cand' for e in entries),
+                 refined=len(out),bisect_tolerance=BISECT_TOL,zoom_n=ZOOM_N,zoom_levels=ZOOM_LEVELS,
+                 candidate_margin=CAND_MARGIN,
+                 found_all_grid=bool(len(out)>=sum(e['mode']=='grid' for e in entries)),
+                 additional_candidate_witnesses=int(sum(1 for e in entries if e['mode']=='cand' and e['key'] in brackets and brackets[e['key']]['info'] is not None)),
+                 seconds=round(time.time()-t0,1),
                  max_bracket_width=float((out.q_min_upper-out.q_min_lower).max()) if len(out) else None)
     with open(os.path.join(HERE,'stage6_e04_continuous_minima.json'),'w') as fh:
         json.dump(summary,fh,indent=2); fh.write('\n')

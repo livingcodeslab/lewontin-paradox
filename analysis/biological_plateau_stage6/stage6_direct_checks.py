@@ -153,5 +153,8 @@ def main():
     with open(os.path.join(HERE,'stage6_direct_witness_checks.json'),'w') as fh:
         json.dump(summary,fh,indent=2); fh.write('\n')
     print(json.dumps(summary,default=str))
+    if not bool(df.direct_feasible.all()):
+        raise SystemExit(1)
+
 
 if __name__=='__main__': main()

@@ -32,6 +32,10 @@ def main():
         cv=3.0e-6*scale
         a=sl.dense_case_arrays(d.log10Nc.to_numpy(),d['T'].to_numpy(),d['beta'].to_numpy(),d['p_mean'].to_numpy(),d['T_err_base'].to_numpy(),d['beta_err_base'].to_numpy(),cv,scale=1.0)
         vals[f'max_conservative_T_scale_{scale:g}']=float(np.max(f*a['Thi']+(1-f)*Tbg))
+        denlo=f*a['Tlo']+(1-f)*Tbg; denhi=f*a['Thi']+(1-f)*Tbg
+        bup=(f*a['prod_hi']+(1-f)*Tbg*(Bb+Eb))/denlo
+        blo=(f*a['prod_lo']+(1-f)*Tbg*(Bb-Eb))/denhi
+        vals[f'max_conservative_abs_beta_scale_{scale:g}']=float(max(np.max(bup),np.max(-blo)))
         if scale==1.0:
             Tagg=f*a['Tcentral']+(1-f)*Tbg
             Bagg=(f*a['Tcentral']*a['Bcentral']+(1-f)*Tbg*Bb)/Tagg
@@ -83,6 +87,10 @@ def main():
         cv=3e-6*scale
         aa=sl.dense_case_arrays(dalt.log10Nc.to_numpy(),dalt['T'].to_numpy(),dalt['beta'].to_numpy(),dalt['p_mean'].to_numpy(),dalt['T_err_base'].to_numpy(),dalt['beta_err_base'].to_numpy(),cv,scale=1.0)
         alt[f'max_conservative_T_scale_{scale:g}']=float(np.max(falt*aa['Thi']+(1-falt)*Tbg))
+        denlo=falt*aa['Tlo']+(1-falt)*Tbg; denhi=falt*aa['Thi']+(1-falt)*Tbg
+        bup=(falt*aa['prod_hi']+(1-falt)*Tbg*(Bb+Eb))/denlo
+        blo=(falt*aa['prod_lo']+(1-falt)*Tbg*(Bb-Eb))/denhi
+        alt[f'max_conservative_abs_beta_scale_{scale:g}']=float(max(np.max(bup),np.max(-blo)))
         if scale==1.0:
             Ta=falt*aa['Tcentral']+(1-falt)*Tbg
             Ba=(falt*aa['Tcentral']*aa['Bcentral']+(1-falt)*Tbg*Bb)/Ta
@@ -112,5 +120,13 @@ def main():
     with open(os.path.join(HERE,'stage6_audit_regressions.json'),'w') as fh:
         json.dump(out,fh,indent=2); fh.write('\n')
     print(json.dumps(out,indent=2))
+    ok=(bool(out['combo75']['diff_within_numerical_allowance']) and
+        bool(out['near_zero']['H_within_balance']) and
+        bool(out['combo29']['diff_within_numerical_allowance']) and
+        bool(out['combo29']['beta_diff_within_allowance']) and
+        out['row8229']['max_conservative_T_scale_1']<=0.01643+1e-12 and
+        out['row8229_alt']['max_conservative_T_scale_2']<=0.01643+1e-12 and
+        out['row8229_alt']['max_conservative_abs_beta_scale_2']<=0.1+1e-12)
+    if not ok: sys.exit(1)
 
 if __name__=='__main__': main()

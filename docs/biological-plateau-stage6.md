@@ -106,7 +106,7 @@ and locally bisections the first feasible sampled interval to obtain a tight
 witness coordinate; the global scan resolution is 0.0025 and local crossing
 coordinates are not represented as certified global brackets beyond that
 resolution. Row8053 local refined witness q values are
-0.941496 raw and
+0.941497 raw and
 0.902046 excluding CpG, each satisfying all
 4,002 points and inside the global-scan brackets.
 
@@ -118,7 +118,7 @@ Conservative E04 witnesses:
 | exclCpG | 186 | 212 | 0.9020--0.9346 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
 
 Nominal and full-envelope optimistic witness counts are raw 200/200 and
-exclCpG 215/215. Ordinary `s=1` and representative-envelope strata have zero
+exclCpG 215/216. Ordinary `s=1` and representative-envelope strata have zero
 witnesses across all bases. Every witness's share equals its target to
 <=2.2e-16. There are **no E04 structural exclusions**: because feasibility can
 vary non-monotonically in q, a q=1 failure is never generalized to the q
@@ -126,9 +126,9 @@ region; non-witness E04 rows are explicitly unresolved (one exclCpG row has a
 nominal-only witness and remains unresolved conservative non-certification).
 
 **Auditor false-exclusion resolution:** row 8229 raw E25 is now a certified
-conservative exact-target witness at q=0.981478,
-f=0.8015047263; direct recomputation gives exact share and
-direct nominal max T=0.016423418 (|beta|<=0.044703) and conservative primary maximum T=0.016429994 within T<=0.01643. Under doubled coupling the conservative maximum rises to 0.016432398, so the refined row8229 witness is not certified at 2x; an alternative doubled-coupling witness at q=0.9825, f=0.8003378502 remains valid (conservative max T=0.016422809, |beta|<=0.045593), and independently identified lost coarse-grid row 5501 is currently unresolved nominal-only at 1x for raw target rather than a current primary witness; certification of the refined witness at 1x is marginal in the inherited coupling allowance. The former q=1
+conservative exact-target witness at q=0.981479,
+f=0.8015035041; direct recomputation gives exact share and
+direct nominal max T=0.016423408 (|beta|<=0.044705) and conservative primary maximum T=0.016429984 within T<=0.01643. Under doubled coupling the conservative maximum rises to 0.016432388, so the refined row8229 witness is not certified at 2x; an alternative doubled-coupling witness at q=0.9825, f=0.8003378502 remains valid (conservative max T=0.016422809, conservative |beta|<=0.046710), and independently identified lost coarse-grid row 5501 is currently unresolved nominal-only at 1x for raw target rather than a current primary witness; certification of the refined witness at 1x is marginal in the inherited coupling allowance. The former q=1
 coverage-failure classification is no longer used to exclude any row.
 
 ## 5. Exact-q Williams fixed-f feasibility
@@ -149,7 +149,7 @@ Conservative Williams witnesses:
 | raw | 1375 | 1708 | 0.907734--0.955925 | suppressed s<1, all_recovered only |
 | exclCpG | 1755 | 2074 | 0.860606--0.986531 | suppressed s<1, all_recovered only |
 
-Nominal/optimistic witness counts: raw 1,716/1,718, exclCpG 2,080/2,085.
+Nominal/optimistic witness counts: raw 1,716/1,721, exclCpG 2,080/2,092.
 Ordinary and representative strata have zero witnesses. Structural exclusions
 are only q-independent algebraic failures: E05 aggregate mutation out of range
 at fixed f_w (10,080/target) and target above q=1 share at fixed f_w (3,936 raw
@@ -164,7 +164,7 @@ nominal or full-envelope witness; at its required q_req=0.907734 (raw) and
 
 `stage6_direct_checks.py` independently recomputed 12 boundary conservative
 witnesses from `model_q` at their q: 12/12 feasible, max nominal T
-0.016423418 <= 0.01643, max |beta|
+0.016423408 <= 0.01643, max |beta|
 0.089449189 <= 0.1, max share-target error
 3.33e-16; auditor row 8229 was checked and passed.
 
@@ -172,7 +172,7 @@ Coupling sensitivity (`stage6_coupling_sensitivity.py`) scales both the T
 allowance and its slope allowance coherently for 0x/1x/2x (slope 0/1e-6/2e-6
 per dex). Coarse-grid witness counts change by at most 2;
 the recorded max_abs_grid_coordinate_shift=0.0025 compares coarse grid
-coordinates only, not refined continuous minima. In particular the refined row 8229 witness becomes 0.016432398 >0.01643 at 2x, but an alternative q=0.9825 witness remains valid at 2x; the earlier auditor-identified lost coarse-grid row 5501 is currently unresolved nominal-only at 1x for raw target; E04 and Williams results are reported separately in
+coordinates only, not refined continuous minima. In particular the refined row 8229 witness becomes 0.016432388 >0.01643 at 2x, but an alternative q=0.9825 witness remains valid at 2x; the earlier auditor-identified lost coarse-grid row 5501 is currently unresolved nominal-only at 1x for raw target; E04 and Williams results are reported separately in
 `stage6_coupling_sensitivity.tsv`/comparison. No witness is
 classified excluded; all structural exclusions are q-independent algebraic
 Williams checks; E04 non-certifications remain unresolved.
@@ -188,5 +188,5 @@ in Stage 5. Background suppression s<1 is uncalibrated; no witness rescues
 ordinary neutral s=1 or representative envelopes. Focal non-identifiability,
 strict focal-boundary equality and unmatched residual limitations are
 preserved; historical Stage 1--5 files and hashes are unchanged. All checks
-pass: validation 68/68, headline checks
+pass: validation 70/70, headline checks
 38/38.

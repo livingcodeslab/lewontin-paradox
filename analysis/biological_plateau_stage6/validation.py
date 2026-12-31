@@ -222,8 +222,10 @@ def main():
                 missing_cont += int((mg._merge!='both').sum())
         add('continuous_minima_cover_all_witnesses', missing_cont==0,
             f"missing={missing_cont}, entries={cj.get('entries')}, refined={cj.get('refined')}")
-        add('continuous_global_scan_resolution', abs(float(cj.get('scan_step',0))-0.0025)<1e-12,
-            cj.get('scan_step'))
+        add('continuous_global_scan_resolution',
+            cj.get('grid_entries')==1240 and cj.get('zoom_levels')==3 and cj.get('zoom_n')==25 and
+            cj.get('refined')==1242 and float(cj.get('bisect_tolerance',0))<=3.0e-6,
+            cj)
     else:
         add('continuous_minima_cover_all_witnesses', False, 'missing')
         add('continuous_global_scan_resolution', False, 'missing')
@@ -269,6 +271,16 @@ def main():
     add('auditor_row10627_aggregate_beta_inside_envelope', lower <= Bagg_true <= upper,
         f"Bagg_true={Bagg_true:.9g} upper={upper:.9g} lower={lower:.9g}")
 
+    # independent narrow-window witnesses recovered by fresh continuous search
+    if os.path.exists(cont_path):
+        cdf=pd.read_csv(cont_path,sep='\t')
+        for ridx,tv in [(53197,'E25_all_substitutions'),(42373,'E25_all_substitutions')]:
+            z=cdf[(cdf.row_idx==ridx)&(cdf.target==tv)&(cdf.pref=='e04_cons')]
+            add(f'fresh_continuous_recovers_narrow_row{ridx}',
+                len(z)==1 and float(z.q_min_upper.iloc[0])>float(z.q_min_lower.iloc[0])-1e-12 and
+                float(z.q_min_upper.iloc[0])-float(z.q_min_lower.iloc[0])<4.0e-6 and
+                abs(float(z.witness_share.iloc[0])-TARGETS[tv])<1e-12,
+                (float(z.q_min_upper.iloc[0]) if len(z) else None))
     # direct witness checks
     dc=json.load(open(os.path.join(HERE,'stage6_direct_witness_checks.json')))
     add('direct_witnesses_all_feasible', bool(dc.get('all_direct_feasible')) and dc.get('n_checks',0)>=10 and dc.get('row8229_checked',False),
@@ -295,8 +307,10 @@ def main():
             (r8229['max_conservative_T_scale_1'],r8229['max_conservative_T_scale_2']))
         alt=au.get('row8229_alt',{})
         add('auditor_row8229_alt_doubled_coupling_witness',
-            alt.get('max_conservative_T_scale_2',9)<=0.01643+1e-12 and alt.get('max_nominal_abs_beta',9)<=0.1+1e-12,
-            alt)
+            alt.get('max_conservative_T_scale_2',9)<=0.01643+1e-12 and
+            alt.get('max_conservative_abs_beta_scale_2',9)<=0.1+1e-12,
+            dict(alt,T_conservative_2x=alt.get('max_conservative_T_scale_2'),
+                 beta_conservative_2x=alt.get('max_conservative_abs_beta_scale_2')))
         c29=au.get('combo29',{})
         add('auditor_combo29_T_and_beta_within_numerical_allowance',
             bool(c29.get('diff_within_numerical_allowance')) and bool(c29.get('beta_diff_within_allowance')),
@@ -312,5 +326,6 @@ def main():
     with open(os.path.join(HERE,'stage6_validation.json'),'w') as fh:
         json.dump(dict(n_checks=len(checks),n_passed=npass,all_validations_passed=bool(npass==len(checks)),checks=checks),fh,indent=2); fh.write('\n')
     print(json.dumps(dict(n_checks=len(checks),n_passed=npass,all_validations_passed=bool(npass==len(checks))),indent=2))
+    if npass != len(checks): sys.exit(1)
 
 if __name__=='__main__': main()
