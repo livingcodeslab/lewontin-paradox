@@ -52,21 +52,22 @@ williams_qreq_fields_not_mislabeled_as_q1	True	[]
 continuous_minimum_row8053_E25_all_substitutions	True	0.94149658203125
 continuous_minimum_row8053_E25_excluding_CpG_to_TpG	True	0.9020458984375
 continuous_minima_cover_all_witnesses	True	missing=0, entries=1274, refined=1242
-continuous_global_scan_resolution	True	{'entries': 1274, 'grid_entries': 1240, 'candidate_entries': 34, 'refined': 1242, 'bisect_tolerance': 3e-06, 'zoom_n': 25, 'zoom_levels': 4, 'candidate_margin': 0.01, 'found_all_grid': True, 'additional_candidate_witnesses': 2, 'max_candidate_initial_bracket_width': 0.0050000000000000044, 'max_candidate_final_grid_spacing': 3.178914390981428e-09, 'max_bracket_width': 2.6041666665310714e-06}
+continuous_global_scan_resolution	True	{'entries': 1274, 'grid_entries': 1240, 'candidate_entries': 34, 'refined': 1242, 'bisect_tolerance': 3e-06, 'zoom_n': 25, 'zoom_levels': 4, 'candidate_margin': 0.01, 'found_all_grid': True, 'additional_candidate_witnesses': 2, 'max_candidate_initial_bracket_width': 0.0050000000000000044, 'max_last_level_evaluated_spacing': 5.086263020944356e-08, 'max_bracket_width': 2.6041666665310714e-06}
 ordinary_and_representative_zero_witnesses	True	zero
 no_witness_marked_excluded	True	0
 auditor_row10627_copy_beta_inside_envelope	True	beta_true=0.000951756683 Bhi=0.00194507088
 auditor_row10627_aggregate_beta_inside_envelope	True	Bagg_true=0.00125110712 upper=0.00223963539 lower=0.000106208703
 fresh_continuous_recovers_narrow_row53197	True	0.9451953125
 fresh_continuous_recovers_narrow_row42373	True	0.945105794270833
-direct_witnesses_all_feasible	True	{'n_checks': 12, 'n_feasible': 12, 'all_direct_feasible': True, 'min_share_margin': -3.3306690738754696e-16, 'max_abs_share_error': 3.3306690738754696e-16, 'max_direct_max_T': 0.016423408421354892, 'max_direct_max_abs_beta': 0.08944918932363567, 'row8229_checked': True, 'row7529_checked': False}
-direct_witness_T_beta_caps	True	(0.016423408421354892, 0.08944918932363567)
+direct_witnesses_all_feasible	True	{'n_checks': 12, 'n_feasible': 12, 'all_direct_feasible': True, 'min_share_margin': -3.3306690738754696e-16, 'max_abs_share_error': 3.3306690738754696e-16, 'max_direct_max_T': 0.016423408421354892, 'max_direct_max_abs_beta': 0.08944918912158384, 'row8229_checked': True, 'row7529_checked': False}
+direct_witness_T_beta_caps	True	(0.016423408421354892, 0.08944918912158384)
 direct_witness_exact_target	True	3.3306690738754696e-16
 auditor_combo75_T_error_within_numerical_allowance	True	diff=1.575e-06, T_err_base=5.220e-06
 auditor_near_zero_H_within_stationary_balance	True	H=1.157e-15, balance=1.194e-15
 auditor_row8229_nominal_T_actual	True	0.016423408421354896
 auditor_row8229_conservative_coupling_sensitivity	True	(0.01642998389207629, 0.016432388402588625)
 auditor_row8229_alt_doubled_coupling_witness	True	{'max_conservative_T_scale_1': 0.01642040760027691, 'max_conservative_abs_beta_scale_1': 0.04666972400692128, 'max_nominal_abs_beta': 0.04559286776894512, 'max_conservative_T_scale_2': 0.01642280861382751, 'max_conservative_abs_beta_scale_2': 0.046710003503529426, 'q': 0.9825, 'f': 0.8003378502, 'T_conservative_2x': 0.01642280861382751, 'beta_conservative_2x': 0.046710003503529426}
-auditor_combo10_dense_beta_interval_covers_direct_and_converged	True	{'x': 10.845, 'Bcentral': -1.0418369548290345e-06, 'Blo': -8.419451505707277e-05, 'Bhi': 8.210402963248899e-05, 'beta_direct': -9.283036777193362e-07, 'beta_converged': -1.5137395106135668e-07, 'direct_inside': True, 'converged_inside': True}
+auditor_combo35_dense_beta_interval_covers_direct_peak	True	{'x': 9.625, 'Bcentral': 0.4018566529295308, 'Blo': 0.3988822967831916, 'Bhi': 0.4048385838511927, 'beta_direct': 0.4020715698227484, 'direct_inside': True}
+auditor_combo10_dense_beta_interval_covers_direct_and_converged	True	{'x': 10.845, 'Bcentral': -9.711896522854315e-07, 'Blo': -8.412363680900862e-05, 'Bhi': 8.217490788055317e-05, 'beta_direct': -9.283036777193362e-07, 'beta_converged': -1.5137395106135668e-07, 'direct_inside': True, 'converged_inside': True}
 auditor_combo29_T_and_beta_within_numerical_allowance	True	{'stored_T': 0.0183945029752796, 'converged_quadrature_T': 0.01839426964291541, 'abs_diff_T': 2.3333236419051384e-07, 'T_err_base': 1.22997534196024e-06, 'diff_within_numerical_allowance': True, 'beta_true': 0.022520106005391036, 'stored_beta': 0.0224749025948938, 'beta_err_base': 0.0010221553249608, 'beta_diff_within_allowance': True}
 auditor_row8229_q0_boundary_recorded	True	{'degenerate_q0': True, 'stationary_measure_nonunique': True, 'boundary_T_p0': 0.24173553719008267, 'boundary_T_p1': 0.026016121575868953, 'T_right_limit_q0plus': 0.026016121575868953}

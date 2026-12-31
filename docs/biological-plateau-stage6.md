@@ -125,8 +125,9 @@ exclCpG 215/216. Ordinary `s=1` and representative-envelope strata have zero
 witnesses across all bases. Every witness's share equals its target to
 <=2.2e-16. There are **no E04 structural exclusions**: because feasibility can
 vary non-monotonically in q, a q=1 failure is never generalized to the q
-region; non-witness E04 rows are explicitly unresolved (one exclCpG row has a
-nominal-only witness and remains unresolved conservative non-certification).
+region; non-witness E04 rows are explicitly unresolved (excluding CpG has three
+nominal-only rows 5259, 11859 and 51437, and one optimistic-only row 26005,
+all remaining unresolved conservative non-certifications).
 
 **Auditor false-exclusion resolution:** row 8229 raw E25 is now a certified
 conservative exact-target witness at q=0.981479,
@@ -169,7 +170,7 @@ nominal or full-envelope witness; at its required q_req=0.907734 (raw) and
 witnesses from `model_q` at their q: 12/12 feasible, max nominal T
 0.016423408 <= 0.01643, max |beta|
 0.089449189 <= 0.1, max share-target error
-3.33e-16; auditor row 8229 was checked and passed. The dense beta PCHIP interpolation check passes for combo10 q=0.9925 at log10Nc=10.845 (both direct and converged quadrature inside the conservative beta interval), and the continuous-minimum zoom score uses the correct (1-f) background GC weights.
+3.33e-16; auditor row 8229 was checked and passed. The dense beta Akima interpolation check passes for combo10 q=0.9925 at log10Nc=10.845 (both direct and converged quadrature inside the conservative beta interval) and for combo35 q=1 at log10Nc=9.625 (direct interior peak inside interval), and the continuous-minimum zoom score uses the correct (1-f) background GC weights.
 
 Coupling sensitivity (`stage6_coupling_sensitivity.py`) scales both the T
 allowance and its slope allowance coherently for 0x/1x/2x (slope 0/1e-6/2e-6
@@ -191,5 +192,5 @@ in Stage 5. Background suppression s<1 is uncalibrated; no witness rescues
 ordinary neutral s=1 or representative envelopes. Focal non-identifiability,
 strict focal-boundary equality and unmatched residual limitations are
 preserved; historical Stage 1--5 files and hashes are unchanged. All checks
-pass: validation 71/71, headline checks
+pass: validation 72/72, headline checks
 38/38.

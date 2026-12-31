@@ -221,11 +221,14 @@ def main():
     probes={}
     # Targeted multilevel local zoom for candidate non-witness entries.
     cands=[e for e in entries if e['mode']=='cand']
+    max_last_level_eval_spacing=0.0
     if cands:
         for lev in range(ZOOM_LEVELS):
             task_specs={}
             for e in cands:
                 lo=e['search_lo']; hi=e['search_hi']
+                if lev==ZOOM_LEVELS-1:
+                    max_last_level_eval_spacing=max(max_last_level_eval_spacing,(hi-lo)/(ZOOM_N-1))
                 qs=np.linspace(lo,hi,ZOOM_N)
                 for q in qs:
                     keytask=(e['case'][0],e['case'][1],round(float(q),15))
@@ -323,7 +326,7 @@ def main():
                  found_all_grid=bool(len(out)>=sum(e['mode']=='grid' for e in entries)),
                  additional_candidate_witnesses=int(sum(1 for e in entries if e['mode']=='cand' and e['key'] in brackets and brackets[e['key']]['info'] is not None)),
                  max_candidate_initial_bracket_width=float(max((e.get('initial_zoom_width',0.0) for e in entries if e['mode']=='cand'),default=0.0)),
-                 max_candidate_final_grid_spacing=float(max(((e['search_hi']-e['search_lo'])/(ZOOM_N-1) for e in entries if e['mode']=='cand'),default=0.0)),
+                 max_last_level_evaluated_spacing=float(max_last_level_eval_spacing),
                  max_bracket_width=float((out.q_min_upper-out.q_min_lower).max()) if len(out) else None)
     with open(os.path.join(HERE,'stage6_e04_continuous_minima.json'),'w') as fh:
         json.dump(summary,fh,indent=2); fh.write('\n')

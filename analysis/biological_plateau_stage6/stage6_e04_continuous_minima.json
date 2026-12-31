@@ -10,6 +10,6 @@
   "found_all_grid": true,
   "additional_candidate_witnesses": 2,
   "max_candidate_initial_bracket_width": 0.0050000000000000044,
-  "max_candidate_final_grid_spacing": 3.178914390981428e-09,
+  "max_last_level_evaluated_spacing": 5.086263020944356e-08,
   "max_bracket_width": 2.6041666665310714e-06
 }

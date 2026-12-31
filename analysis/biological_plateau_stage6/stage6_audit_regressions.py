@@ -134,6 +134,19 @@ def main():
         QS=float(sum(ww*pp*pp*mq.qs_exact_b(b,4*M*U10*abs(g10)*pp*pp) for pp,ww,b in zip(p,w,bS)))
         return H+QW+QS
     b10_conv=beta10_for(T10conv)
+
+    # auditor combo35 dense beta interior-peak coverage at q=1 x=9.625
+    d35=qg[(qg.combo_idx==35)&(qg.scenario=='sw_g0.178_full')&(np.abs(qg.q-1.0)<1e-12)].sort_values('log10Nc')
+    a35=sl.dense_case_arrays(d35.log10Nc.to_numpy(float),d35['T'].to_numpy(float),d35['beta'].to_numpy(float),
+                             d35['p_mean'].to_numpy(float),d35['T_err_base'].to_numpy(float),d35['beta_err_base'].to_numpy(float),
+                             float(d35['coupling_err'].iloc[0]),scale=1.0)
+    i35=int(np.argmin(np.abs(sl.XD-9.625))); x35=float(sl.XD[i35])
+    r35=s5[(s5.combo_idx==35)&(s5.scenario=='sw_g0.178_full')].iloc[0]
+    o35=mq.stationary_beta_point(10**x35,float(r35.mu),float(r35.U),float(r35.delta),float(r35.g),float(r35.lambda_rate),1.0)
+    b35=float(o35['beta'])
+    out['combo35_dense_beta']=dict(x=x35,Bcentral=float(a35['Bcentral'][i35]),
+        Blo=float(a35['Blo'][i35]),Bhi=float(a35['Bhi'][i35]),beta_direct=b35,
+        direct_inside=bool(float(a35['Blo'][i35])<=b35<=float(a35['Bhi'][i35])))
     out['combo10_dense_beta']=dict(x=x10,
         Bcentral=float(a10['Bcentral'][i10]), Blo=float(a10['Blo'][i10]), Bhi=float(a10['Bhi'][i10]),
         beta_direct=b10_direct, beta_converged=b10_conv,
@@ -155,7 +168,7 @@ def main():
         out['row8229']['max_conservative_T_scale_1']<=0.01643+1e-12 and
         out['row8229_alt']['max_conservative_T_scale_2']<=0.01643+1e-12 and
         out['row8229_alt']['max_conservative_abs_beta_scale_2']<=0.1+1e-12 and
-        bool(out['combo10_dense_beta']['direct_inside']) and bool(out['combo10_dense_beta']['converged_inside']))
+        bool(out['combo10_dense_beta']['direct_inside']) and bool(out['combo10_dense_beta']['converged_inside']) and bool(out['combo35_dense_beta']['direct_inside']))
     if not ok: sys.exit(1)
 
 if __name__=='__main__': main()

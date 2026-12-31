@@ -224,7 +224,7 @@ def main():
             f"missing={missing_cont}, entries={cj.get('entries')}, refined={cj.get('refined')}")
         add('continuous_global_scan_resolution',
             cj.get('grid_entries')==1240 and cj.get('zoom_levels')==4 and cj.get('zoom_n')==25 and
-            cj.get('refined')==1242 and float(cj.get('bisect_tolerance',0))<=3.0e-6,
+            cj.get('refined')==1242 and float(cj.get('bisect_tolerance',0))<=3.0e-6 and float(cj.get('max_last_level_evaluated_spacing',9))<=6.0e-8,
             cj)
     else:
         add('continuous_minima_cover_all_witnesses', False, 'missing')
@@ -311,6 +311,9 @@ def main():
             alt.get('max_conservative_abs_beta_scale_2',9)<=0.1+1e-12,
             dict(alt,T_conservative_2x=alt.get('max_conservative_T_scale_2'),
                  beta_conservative_2x=alt.get('max_conservative_abs_beta_scale_2')))
+        c35=au.get('combo35_dense_beta',{})
+        add('auditor_combo35_dense_beta_interval_covers_direct_peak',
+            bool(c35.get('direct_inside')) and c35.get('Blo',1)<=c35.get('beta_direct',9)<=c35.get('Bhi',-1), c35)
         c10=au.get('combo10_dense_beta',{})
         add('auditor_combo10_dense_beta_interval_covers_direct_and_converged',
             bool(c10.get('direct_inside')) and bool(c10.get('converged_inside')) and
