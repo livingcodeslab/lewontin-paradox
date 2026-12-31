@@ -52,7 +52,7 @@ williams_qreq_fields_not_mislabeled_as_q1	True	[]
 continuous_minimum_row8053_E25_all_substitutions	True	0.94149658203125
 continuous_minimum_row8053_E25_excluding_CpG_to_TpG	True	0.9020458984375
 continuous_minima_cover_all_witnesses	True	missing=0, entries=1274, refined=1242
-continuous_global_scan_resolution	True	{'entries': 1274, 'grid_entries': 1240, 'candidate_entries': 34, 'refined': 1242, 'bisect_tolerance': 3e-06, 'zoom_n': 25, 'zoom_levels': 3, 'candidate_margin': 0.01, 'seconds': 498.0, 'max_bracket_width': 2.6041666665310714e-06, 'found_all_grid': True, 'additional_candidate_witnesses': 2}
+continuous_global_scan_resolution	True	{'entries': 1274, 'grid_entries': 1240, 'candidate_entries': 34, 'refined': 1242, 'bisect_tolerance': 3e-06, 'zoom_n': 25, 'zoom_levels': 3, 'candidate_margin': 0.01, 'max_bracket_width': 2.6041666665310714e-06, 'found_all_grid': True, 'additional_candidate_witnesses': 2}
 ordinary_and_representative_zero_witnesses	True	zero
 no_witness_marked_excluded	True	0
 auditor_row10627_copy_beta_inside_envelope	True	beta_true=0.000951756683 Bhi=0.00194507088

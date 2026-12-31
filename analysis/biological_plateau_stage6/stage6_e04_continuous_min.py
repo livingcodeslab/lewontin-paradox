@@ -322,7 +322,6 @@ def main():
                  candidate_margin=CAND_MARGIN,
                  found_all_grid=bool(len(out)>=sum(e['mode']=='grid' for e in entries)),
                  additional_candidate_witnesses=int(sum(1 for e in entries if e['mode']=='cand' and e['key'] in brackets and brackets[e['key']]['info'] is not None)),
-                 seconds=round(time.time()-t0,1),
                  max_bracket_width=float((out.q_min_upper-out.q_min_lower).max()) if len(out) else None)
     with open(os.path.join(HERE,'stage6_e04_continuous_minima.json'),'w') as fh:
         json.dump(summary,fh,indent=2); fh.write('\n')

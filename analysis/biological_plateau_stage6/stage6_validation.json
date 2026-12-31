@@ -271,7 +271,7 @@
     {
       "check": "continuous_global_scan_resolution",
       "passed": true,
-      "detail": "{'entries': 1274, 'grid_entries': 1240, 'candidate_entries': 34, 'refined': 1242, 'bisect_tolerance': 3e-06, 'zoom_n': 25, 'zoom_levels': 3, 'candidate_margin': 0.01, 'seconds': 498.0, 'max_bracket_width': 2.6041666665310714e-06, 'found_all_grid': True, 'additional_candidate_witnesses': 2}"
+      "detail": "{'entries': 1274, 'grid_entries': 1240, 'candidate_entries': 34, 'refined': 1242, 'bisect_tolerance': 3e-06, 'zoom_n': 25, 'zoom_levels': 3, 'candidate_margin': 0.01, 'max_bracket_width': 2.6041666665310714e-06, 'found_all_grid': True, 'additional_candidate_witnesses': 2}"
     },
     {
       "check": "ordinary_and_representative_zero_witnesses",
