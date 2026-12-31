@@ -115,7 +115,11 @@ def main():
                 base[f'{prefix}_status'] = will_status(wr, pref)
             rows.append(base)
     long = pd.DataFrame(rows)
-    long.to_csv(os.path.join(HERE, 'stage6_feasibility_classifications.tsv.gz'), sep='\t', index=False, float_format='%.15g', compression='gzip')
+    import gzip, io
+    csv_text = long.to_csv(sep='\t', index=False, float_format='%.15g')
+    with open(os.path.join(HERE, 'stage6_feasibility_classifications.tsv.gz'), 'wb') as raw:
+        with gzip.GzipFile(filename='', mode='wb', fileobj=raw, mtime=0) as gz:
+            gz.write(csv_text.encode('utf-8'))
     # reproduction comparison
     rep = {}
     rep['baseline_counts_vs_Stage5'] = {
