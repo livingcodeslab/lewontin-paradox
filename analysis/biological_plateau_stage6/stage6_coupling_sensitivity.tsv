@@ -25,7 +25,7 @@ Williams_exact_q	1	E25_excluding_CpG_to_TpG	will_nom	53504	2080	0.86060646436340
 Williams_exact_q	1	E25_excluding_CpG_to_TpG	will_opt	53504	2085	0.860606464363403	0.879367667606895	0.986530914721362
 E04_exact_f	2	E25_all_substitutions	e04_cons	53504	199	0.9425	0.945	0.9825
 E04_exact_f	2	E25_all_substitutions	e04_nom	53504	200	0.9425	0.945	0.9825
-E04_exact_f	2	E25_all_substitutions	e04_opt	53504	200	0.9425	0.945	0.9825
+E04_exact_f	2	E25_all_substitutions	e04_opt	53504	200	0.9425	0.945	0.98
 Williams_exact_q	2	E25_all_substitutions	will_cons	53504	1711	0.907734146593898	0.931834830525861	0.955925485076876
 Williams_exact_q	2	E25_all_substitutions	will_nom	53504	1716	0.907734146593898	0.931834830525861	0.955925485076876
 Williams_exact_q	2	E25_all_substitutions	will_opt	53504	1719	0.907734146593898	0.931834830525861	0.955925485076876

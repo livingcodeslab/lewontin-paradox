@@ -82,22 +82,29 @@ def eval_batch(tasks, nproc):
 def main():
     t0=time.time()
     long=pd.read_csv(os.path.join(HERE,'stage6_feasibility_classifications.tsv.gz'),sep='\t',low_memory=False)
+    scan=pd.read_csv(os.path.join(HERE,'stage6_min_q_scan.tsv'),sep='\t')
     s5=pd.read_csv(os.path.join(S5,'stage5_joint_feasibility.tsv'),sep='\t'); s5['row_idx']=np.arange(len(s5),dtype=int)
     s2=pd.read_csv(os.path.join(S2,'stage2_stationary.tsv'),sep='\t'); xvals=sorted(s2.log10Nc.unique().tolist())
-    # setup entries for all E04 bases with current grid witness
+    # setup entries for every E04 row/base/target that has either a refined witness or
+    # any nonempty sampled interval over the committed q grid (all potential rows).
     entries=[]; bycase={}
+    long_idx={(int(r.row_idx),str(r.target)):r for r in long.itertuples(index=False)}
     for t,tv in TARGETS.items():
         for pref in PREFS:
-            x=long[(long.target==t)&long[f'{pref}_{t}_min_q_refined'].notna()]
-            for r in x.itertuples(index=False):
-                row=s5.iloc[int(r.row_idx)]; mu=float(row.mu); U=float(row.U); pb=float(row.p_bg)
+            for row_idx in range(len(s5)):
+                lr=long_idx[(row_idx,t)]
+                qref=float(getattr(lr,f'{pref}_{t}_min_q_refined'))
+                bsh=float(scan.iloc[row_idx][f'{pref}_best_share_high_{t}']) if row_idx < len(scan) else np.nan
+                if not (np.isfinite(qref) or np.isfinite(bsh)):
+                    continue
+                row=s5.iloc[row_idx]; mu=float(row.mu); U=float(row.U); pb=float(row.p_bg)
                 cov=sl.e04_coverage_f_interval(U); e05=sl.e05_f_interval(mu,pb)
                 ce=sl.intersect_interval(cov[0],cov[1],e05[0],e05[1]) if (cov and e05) else None
                 qlb=max(2.0/3.0, sl.q_required(ce[1],pb,tv)) if (ce is not None and ce[1]>0) else 2.0/3.0
-                qhi=float(getattr(r,f'{pref}_{t}_min_q_refined'))
+                qhi=float(qref) if np.isfinite(qref) else 1.0
                 if qlb>qhi: qlb=qhi
-                key=(int(r.row_idx),t,pref)
-                ent=dict(key=key,row_idx=int(r.row_idx),target=t,pref=pref,case=(int(r.combo_idx),str(r.scenario)),
+                key=(int(row_idx),t,pref)
+                ent=dict(key=key,row_idx=int(row_idx),target=t,pref=pref,case=(int(row.combo_idx),str(row.scenario)),
                          qlb=float(qlb),qhi=float(qhi),row=row.to_dict())
                 entries.append(ent); bycase.setdefault(ent['case'],[]).append(ent)
     print('entries',len(entries),'cases',len(bycase),flush=True)

@@ -54,7 +54,9 @@ Primary artifacts: `analysis/biological_plateau_stage6/`,
    returns `T=NaN`, `degenerate_q0=True`,
    `stationary_measure_nonunique=True`, finite boundary T values/weights and
    the q->0+ right-limit. Tiny positive q (e.g. 1e-18) is finite and does not
-   crash (small-beta gamma quadrature limit).
+   crash. Near-zero quadrature now retains dominant boundary nodes: at the
+   auditor point q=2.5e-13, Nc=1e9, mu=1.17e-8, U=8.75e-6, delta=0.28,
+   H=1.157e-15 <= stationary balance 1.194e-15 (previously 3.839e-4).
 
 3. **Exact-target E04 feasibility and minimum departures.** At each q the
    feasible common-f interval (conservative/nominal/full-envelope optimistic,

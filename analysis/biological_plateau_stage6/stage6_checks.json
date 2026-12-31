@@ -6,7 +6,7 @@
     {
       "check": "validation_all_passed",
       "passed": true,
-      "detail": "60/60"
+      "detail": "66/66"
     },
     {
       "check": "source_manifest_preserved",
@@ -131,7 +131,7 @@
     {
       "check": "auditor_row8229_exact_witness",
       "passed": true,
-      "detail": "(0.9811366268315, 'certified_conservative_witness_exact_target')"
+      "detail": "(0.9814784237065, 'certified_conservative_witness_exact_target')"
     },
     {
       "check": "auditor_row8229_direct_checked_feasible",
@@ -161,17 +161,17 @@
     {
       "check": "Williams_structural_exclusion_counts",
       "passed": true,
-      "detail": "({'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q': 14480, 'unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty': 13698, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 10080, 'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q': 9592, 'excluded_structural_williams_target_above_q1_share': 3936, 'certified_conservative_witness_exact_target_at_qreq': 1712, 'unresolved_conservative_non_certification_nominal_witness_exists_at_qreq': 4, 'unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq': 2}, {'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q': 16258, 'unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty': 13110, 'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q': 10659, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 10080, 'certified_conservative_witness_exact_target_at_qreq': 2077, 'excluded_structural_williams_target_above_q1_share': 1312, 'unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq': 5, 'unresolved_conservative_non_certification_nominal_witness_exists_at_qreq': 3})"
+      "detail": "({'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q': 14480, 'unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty': 13698, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 10080, 'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q': 9592, 'excluded_structural_williams_target_above_q1_share': 3936, 'certified_conservative_witness_exact_target_at_qreq': 1712, 'unresolved_conservative_non_certification_nominal_witness_exists_at_qreq': 4, 'unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq': 2}, {'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_model_interval_at_exact_q': 16248, 'unresolved_no_exact_target_witness_at_required_q_exact_q_model_plateau_beta_interval_empty': 13120, 'unresolved_no_exact_target_witness_at_required_q_williams_f_outside_empirical_gc_at_exact_q': 10659, 'excluded_structural_williams_e05_mu_aggregate_out_of_range': 10080, 'certified_conservative_witness_exact_target_at_qreq': 2077, 'excluded_structural_williams_target_above_q1_share': 1312, 'unresolved_conservative_non_certification_full_envelope_witness_exists_at_qreq': 5, 'unresolved_conservative_non_certification_nominal_witness_exists_at_qreq': 3})"
     },
     {
       "check": "direct_witnesses_exact_and_feasible",
       "passed": true,
-      "detail": "{'n_checks': 12, 'n_feasible': 12, 'all_direct_feasible': True, 'min_share_margin': -3.3306690738754696e-16, 'max_abs_share_error': 3.3306690738754696e-16, 'max_direct_max_T': 0.016426625767304658, 'max_direct_max_abs_beta': 0.08944918937258176, 'row8229_checked': True, 'row7529_checked': False}"
+      "detail": "{'n_checks': 12, 'n_feasible': 12, 'all_direct_feasible': True, 'min_share_margin': -3.3306690738754696e-16, 'max_abs_share_error': 3.3306690738754696e-16, 'max_direct_max_T': 0.01642341845487716, 'max_direct_max_abs_beta': 0.08944918937258176, 'row8229_checked': True, 'row7529_checked': False}"
     },
     {
       "check": "direct_witness_caps",
       "passed": true,
-      "detail": "(0.016426625767304658, 0.08944918937258176)"
+      "detail": "(0.01642341845487716, 0.08944918937258176)"
     },
     {
       "check": "q0_q1_and_quadrature_boundary_checks",

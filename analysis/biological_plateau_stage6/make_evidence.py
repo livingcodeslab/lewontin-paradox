@@ -28,7 +28,7 @@ def main():
         f'{S6}/stage6_min_q_summary.tsv', f'{S6}/stage6_feasibility_classifications.tsv.gz',
         f'{S6}/stage6_reproduction_and_status.json', f'{S6}/stage6_predictions_vs_E25.tsv',
         f'{S6}/stage6_predictions_vs_E25.json', f'{S6}/stage6_direct_witness_checks.tsv',
-        f'{S6}/stage6_direct_witness_checks.json', f'{S6}/stage6_coupling_sensitivity.tsv',
+        f'{S6}/stage6_direct_witness_checks.json', f'{S6}/stage6_audit_regressions.json', f'{S6}/stage6_coupling_sensitivity.tsv',
         f'{S6}/stage6_coupling_sensitivity_comparison.tsv', f'{S6}/stage6_coupling_sensitivity.json',
         f'{S6}/stage6_validation.tsv', f'{S6}/stage6_validation.json', f'{S6}/stage6_checks.json',
         'docs/biological-plateau-stage6.md',
@@ -37,7 +37,7 @@ def main():
         f'{S6}/model_q.py', f'{S6}/compute_q_grid.py', f'{S6}/spectrum_bounds.py', f'{S6}/stage6_lib.py',
         f'{S6}/stage6_feasibility.py', f'{S6}/stage6_e04_continuous_min.py', f'{S6}/stage6_refine.py',
         f'{S6}/stage6_classify.py', f'{S6}/stage6_predictions.py', f'{S6}/stage6_coupling_sensitivity.py',
-        f'{S6}/stage6_direct_checks.py',
+        f'{S6}/stage6_direct_checks.py', f'{S6}/stage6_audit_regressions.py',
         f'{S6}/stage6_make_compact.py', f'{S6}/stage6_rebuild_qgrid.py', f'{S6}/stage6_williams_exact.py',
         f'{S6}/validation.py', f'{S6}/checks.py',
         f'{S6}/render_stage6_report.py', f'{S6}/make_manifest.py', f'{S6}/make_evidence.py',
@@ -56,13 +56,13 @@ def main():
     for phrase in ['0.9853552148008142', '2/3', '520,763', '407,157', '520,763/618,192',
                    '0.84239686', '0.80691299', '0.941496', '0.902046', '0.907734', '0.860606',
                    '200', '214', '1712', '2077', '4,002', '1,618,744,682',
-                   '12/12', '0.016426626', '0.089449189', 'unresolved', 'not independent validation',
+                   '12/12', '0.089449189', 'unresolved', 'not independent validation',
                    'ordinary', 'suppressed', 'representative', 'uncalibrated', 'E25', 'E04', 'Williams',
                    'focal', 'unmatched residual', '7,607,199,763', 'conditional-slice', '0.01643',
-                   '|beta| <= 0.1', 'row 8229', 'row 7529', 'row 8053', 'row 10627', '2.07e-10', 'f=1', 'q=0', 'absorbing']:
+                   '|beta| <= 0.1', 'row 8229', 'row 7529', 'row 8053', 'row 10627', '2.07e-10', 'f=1', 'q=0', 'absorbing', 'near-zero', 'combo75']:
         assert phrase.lower() in report_norm or phrase.lower().replace(' ', '') in report_norm.replace(' ', ''), phrase
     for phrase in ['0.9853552148008142', '2/3', '84.24%', '80.69%', '200', '214', '1712', '2077',
-                   '0.941496', '0.902046', '0.907734', '0.860606', '12 boundary', '0.016426626',
+                   '0.941496', '0.902046', '0.907734', '0.860606', '12 boundary',
                    'model-relative', 'uncalibrated', 'ordinary', 'suppressed', 'not independent validation',
                    'focal', '7,607,199,763', '0.01643', 'row 8229', 'row 7529', 'row 8053', 'row 10627']:
         assert phrase.lower() in readme_norm or phrase.lower().replace(' ', '') in readme_norm.replace(' ', ''), phrase

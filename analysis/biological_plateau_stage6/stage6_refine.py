@@ -39,10 +39,10 @@ def main():
         for t in TARGETS:
             for pref in E04_PREFS:
                 qgv = getattr(r, f'{pref}_min_q_grid_{t}')
-                if not (isinstance(qgv, (int,float,np.floating)) and np.isfinite(qgv)):
+                cr = cont.get((ridx, t, pref))
+                if not (isinstance(qgv, (int,float,np.floating)) and np.isfinite(qgv)) and cr is None:
                     continue
                 any_fin = True
-                cr = cont.get((ridx, t, pref))
                 if cr is not None:
                     qhi = float(cr.q_min_upper); qlo = float(cr.q_min_lower)
                     rec[f'{pref}_refined_q_{t}'] = qhi

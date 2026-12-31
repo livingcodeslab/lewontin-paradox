@@ -87,7 +87,7 @@ def main():
                 comp.append(dict(screen='E04_exact_f', coupling_scale=sc, target=t, basis=pref,
                     primary_witness_n=int(b.sum()), scale_witness_n=int(x.sum()), overlap_n=int(both.sum()),
                     lost_vs_primary=int((b&~x).sum()), gained_vs_primary=int((~b&x).sum()),
-                    max_abs_q_shift=float(np.max(np.abs(dq))) if len(dq) else 0.0,
+                    max_abs_grid_coordinate_shift=float(np.max(np.abs(dq))) if len(dq) else 0.0,
                     median_q_shift=float(np.median(dq)) if len(dq) else 0.0))
             for pref, flag in [('will_cons','cons_feasible'),('will_nom','nom_feasible'),('will_opt','opt_feasible')]:
                 d=will_res[sc][will_res[sc].target==t]; fin=d[d[flag].astype(bool)]
@@ -101,7 +101,7 @@ def main():
                 comp.append(dict(screen='Williams_exact_q', coupling_scale=sc, target=t, basis=pref,
                     primary_witness_n=int(b.sum()), scale_witness_n=int(x.sum()), overlap_n=int(both.sum()),
                     lost_vs_primary=int((b&~x).sum()), gained_vs_primary=int((~b&x).sum()),
-                    max_abs_q_shift=float(np.max(np.abs(dq))) if len(dq) else 0.0,
+                    max_abs_grid_coordinate_shift=float(np.max(np.abs(dq))) if len(dq) else 0.0,
                     median_q_shift=float(np.median(dq)) if len(dq) else 0.0))
     pd.DataFrame(summary).to_csv(os.path.join(HERE,'stage6_coupling_sensitivity.tsv'),sep='\t',index=False,float_format='%.15g')
     pd.DataFrame(comp).to_csv(os.path.join(HERE,'stage6_coupling_sensitivity_comparison.tsv'),sep='\t',index=False,float_format='%.15g')

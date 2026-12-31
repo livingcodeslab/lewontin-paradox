@@ -1,0 +1,53 @@
+{
+  "row8229": {
+    "max_conservative_T_scale_1": 0.016429993935639656,
+    "max_nominal_T": 0.016423418454877166,
+    "max_nominal_abs_beta": 0.044703498895126516,
+    "max_conservative_T_scale_2": 0.01643239844981868,
+    "q": 0.9814784237065,
+    "f": 0.801504726341292,
+    "q_lo": 0.98147598230025,
+    "q_hi": 0.9814784237065
+  },
+  "row8053": {
+    "E25_all_substitutions": {
+      "q_analytic_lower": 0.842396860522297,
+      "q_min_lower": 0.941493072144,
+      "q_min_upper": 0.94149551355025,
+      "witness_f": 0.850008825501482,
+      "witness_share": 0.842396860522297
+    },
+    "E25_excluding_CpG_to_TpG": {
+      "q_analytic_lower": 0.806912994018859,
+      "q_min_lower": 0.902043694569457,
+      "q_min_upper": 0.902045987561571,
+      "witness_f": 0.849728712850369,
+      "witness_share": 0.806912994018859
+    }
+  },
+  "combo75": {
+    "stored_T": 0.0141970414809349,
+    "spectral_N300": 0.014195466419107204,
+    "spectral_N500": 0.014195466419325876,
+    "abs_diff_N300": 1.5750618276959283e-06,
+    "abs_diff_N500": 1.5750616090236258e-06,
+    "T_err_base": 5.21983374226807e-06,
+    "includes_coupling": false,
+    "diff_within_numerical_allowance": true
+  },
+  "near_zero": {
+    "q": 2.5e-13,
+    "H": 1.1565224401737382e-15,
+    "p_mean": 0.9999999999999997,
+    "T": 0.02603523860608533,
+    "stationary_balance_H_upper": 1.193877551020408e-15,
+    "H_within_balance": true
+  },
+  "q0": {
+    "degenerate_q0": true,
+    "stationary_measure_nonunique": true,
+    "boundary_T_p0": 0.24173553719008267,
+    "boundary_T_p1": 0.026016121575868953,
+    "T_right_limit_q0plus": 0.026016121575868953
+  }
+}

@@ -28,7 +28,8 @@ def clean_str(x):
 
 def e04_status(scan_row, refined, target, pref):
     qg = getattr(scan_row, f'{pref}_min_q_grid_{target}')
-    if finite(qg):
+    qref = refined.get(f'{pref}_refined_q_{target}', np.nan) if refined is not None else np.nan
+    if finite(qg) or finite(qref):
         return 'certified_conservative_witness_exact_target' if pref == 'e04_cons' else (
                'nominal_central_witness_exact_target' if pref == 'e04_nom' else 'full_envelope_optimistic_witness_exact_target')
     if pref != 'e04_cons':
@@ -36,9 +37,9 @@ def e04_status(scan_row, refined, target, pref):
     struct = clean_str(getattr(scan_row, f'{pref}_structural_reason_{target}'))
     if struct:
         return struct
-    if finite(getattr(scan_row, f'e04_nom_min_q_grid_{target}')):
+    if finite(getattr(scan_row, f'e04_nom_min_q_grid_{target}')) or (refined is not None and finite(refined.get(f'e04_nom_refined_q_{target}',np.nan))):
         return 'unresolved_conservative_non_certification_nominal_witness_exists'
-    if finite(getattr(scan_row, f'e04_opt_min_q_grid_{target}')):
+    if finite(getattr(scan_row, f'e04_opt_min_q_grid_{target}')) or (refined is not None and finite(refined.get(f'e04_opt_refined_q_{target}',np.nan))):
         return 'unresolved_conservative_non_certification_full_envelope_witness_exists'
     return 'unresolved_no_exact_target_common_fq_witness_in_conservative_nominal_or_full_envelope'
 

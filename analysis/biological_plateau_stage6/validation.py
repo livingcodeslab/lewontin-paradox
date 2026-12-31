@@ -205,15 +205,28 @@ def main():
             if f'{p}_{t}_feasible_at_qreq' not in long.columns: bad_q1_cols.append('missing:'+f'{p}_{t}_feasible_at_qreq')
     add('williams_qreq_fields_not_mislabeled_as_q1', not bad_q1_cols, bad_q1_cols)
     cont_path=os.path.join(HERE,'stage6_e04_continuous_minima.tsv')
-    if os.path.exists(cont_path):
-        cdf=pd.read_csv(cont_path,sep='\t')
+    cont_json=os.path.join(HERE,'stage6_e04_continuous_minima.json')
+    if os.path.exists(cont_path) and os.path.exists(cont_json):
+        cdf=pd.read_csv(cont_path,sep='\t'); cj=json.load(open(cont_json))
         for ridx,tv,lim in [(8053,'E25_all_substitutions',0.94161),(8053,'E25_excluding_CpG_to_TpG',0.90211)]:
             z=cdf[(cdf.row_idx==ridx)&(cdf.target==tv)&(cdf.pref=='e04_cons')]
             add(f'continuous_minimum_row8053_{tv}', len(z)==1 and float(z.q_min_upper.iloc[0])<=lim,
                 (float(z.q_min_upper.iloc[0]) if len(z) else None))
-        add('continuous_minima_found_all', len(cdf)==1244 if 'pref' in cdf else len(cdf)>0, len(cdf))
+        # every current witness must have a continuous result; non-witness potential rows may add more witnesses
+        missing_cont=0
+        for t in TARGETS:
+            for pref in ['e04_cons','e04_nom','e04_opt']:
+                wv=long[(long.target==t)&long[f'{pref}_{t}_min_q_refined'].notna()][['row_idx']].copy()
+                wv['target']=t; wv['pref']=pref
+                mg=wv.merge(cdf[['row_idx','target','pref']],on=['row_idx','target','pref'],how='left',indicator=True)
+                missing_cont += int((mg._merge!='both').sum())
+        add('continuous_minima_cover_all_witnesses', missing_cont==0,
+            f"missing={missing_cont}, entries={cj.get('entries')}, refined={cj.get('refined')}")
+        add('continuous_global_scan_resolution', abs(float(cj.get('scan_step',0))-0.0025)<1e-12,
+            cj.get('scan_step'))
     else:
-        add('continuous_minima_found_all', False, 'missing')
+        add('continuous_minima_cover_all_witnesses', False, 'missing')
+        add('continuous_global_scan_resolution', False, 'missing')
     add('ordinary_and_representative_zero_witnesses',
         int(long[(long.background_suppression_scale==1.0)|(long.envelope=='representative')][
             [f'{p}_{t}_min_q_refined' for p in ['e04_cons','will_cons','e04_nom','will_nom','e04_opt','will_opt'] for t in TARGETS]].notna().sum().sum())==0,
@@ -263,6 +276,28 @@ def main():
     add('direct_witness_T_beta_caps', dc.get('max_direct_max_T',9)<=0.01643+1e-12 and dc.get('max_direct_max_abs_beta',9)<=0.1+1e-12,
         (dc.get('max_direct_max_T'),dc.get('max_direct_max_abs_beta')))
     add('direct_witness_exact_target', dc.get('max_abs_share_error',9)<1e-7, dc.get('max_abs_share_error'))
+
+    audit_path=os.path.join(HERE,'stage6_audit_regressions.json')
+    if os.path.exists(audit_path):
+        au=json.load(open(audit_path))
+        c75=au['combo75']
+        add('auditor_combo75_T_error_within_numerical_allowance',
+            bool(c75['diff_within_numerical_allowance']) and c75['abs_diff_N300']<=c75['T_err_base'],
+            f"diff={c75['abs_diff_N300']:.3e}, T_err_base={c75['T_err_base']:.3e}")
+        nz=au['near_zero']
+        add('auditor_near_zero_H_within_stationary_balance', bool(nz['H_within_balance']),
+            f"H={nz['H']:.3e}, balance={nz['stationary_balance_H_upper']:.3e}")
+        r8229=au['row8229']
+        add('auditor_row8229_nominal_T_actual',
+            0.0163 < r8229['max_nominal_T'] <= 0.01643, r8229['max_nominal_T'])
+        add('auditor_row8229_conservative_coupling_sensitivity',
+            r8229['max_conservative_T_scale_1']<=0.01643+1e-12 and r8229['max_conservative_T_scale_2']>0.01643,
+            (r8229['max_conservative_T_scale_1'],r8229['max_conservative_T_scale_2']))
+        add('auditor_row8229_q0_boundary_recorded',
+            bool(au['q0'].get('degenerate_q0')) and bool(au['q0'].get('stationary_measure_nonunique')),
+            au['q0'])
+    else:
+        add('auditor_regressions_present', False, 'missing stage6_audit_regressions.json')
 
     npass=sum(c['passed'] for c in checks)
     pd.DataFrame(checks).to_csv(os.path.join(HERE,'stage6_validation.tsv'),sep='\t',index=False)

@@ -96,7 +96,7 @@ def p_quad_q(Nc, mu, U, delta, q, n_low=4, n_high=4):
         x, w = roots_genlaguerre(n_low, beta - 1.0)
         x = np.asarray(x, float); w = np.asarray(w, float)
         y = x; p = 1.0 - y / c
-        ok = (p > 0.0) & (p < 1.0) & (w > 0.0) & np.isfinite(w)
+        ok = (p > 0.0) & (p <= 1.0) & (w > 0.0) & np.isfinite(w)
         y = y[ok]; p = p[ok]; w = w[ok]
         logw = np.log(w) + (beta - 1.0) * np.log(p)
         logw -= np.max(logw); ww = np.exp(logw); ww /= ww.sum()
@@ -105,7 +105,7 @@ def p_quad_q(Nc, mu, U, delta, q, n_low=4, n_high=4):
     z = np.asarray(z, float); wh = np.asarray(wh, float)
     y = beta + math.sqrt(beta) * z
     p = 1.0 - y / c
-    ok = (y > 0.0) & (p > 0.0) & (p < 1.0) & np.isfinite(wh)
+    ok = (y > 0.0) & (p > 0.0) & (p <= 1.0) & np.isfinite(wh)
     y = y[ok]; p = p[ok]; z = z[ok]; wh = wh[ok]
     logpdf = (beta - 1.0) * np.log(y) - y - gammaln(beta)
     logw = np.log(np.clip(wh, 1e-300, None)) + logpdf + (beta - 1.0) * np.log(p) + 0.5 * z * z
@@ -742,6 +742,8 @@ def _T_core(Nc, mu, U, delta, g, lam, q, full=False, basis_cache=None, root_rel=
         if g > 0.0 and lam > 0.0:
             if x > LOW_X + 1e-12:
                 trunc_err = float(1.0e-6 * np.sum(w * p * p))
+                if not symmetric_q:
+                    trunc_err += 4.0e-6
             elif not symmetric_q:
                 trunc_err = float(1.0e-8 * np.sum(w * p * p))
         root_err = float(abs(dT_dloglam) * root_rel + root_quad_err) if lam > 0.0 else 0.0

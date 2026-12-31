@@ -80,7 +80,15 @@ beta against grid spline derivatives found discrepancies up to 3.59e-4, so a
 conservative 1e-3 beta-interpolation allowance is added for generalized
 q!=2/3 switching at log10Nc>9.5; this places the auditor row10627 converged
 spectral copying beta 0.000951757 and its aggregate slope inside the reported
-envelopes. The inherited coupling allowance is scaled coherently with its
+envelopes. Generalized high-Nc switching additionally uses a 5e-6 T truncation
+floor (1e-6 Stage-2 floor plus a 4e-6 generalized allowance): for auditor
+combo75 (`sw_g0.05_full`, q=0.93, log10Nc=9.75), stored T differs from
+converged spectral N=300/N=500 by 1.575e-06/
+1.575e-06, inside the stored numerical
+T_err_base=5.220e-06 excluding coupling. At
+near-zero q=2.5e-13 the repaired quadrature retains the dominant boundary
+nodes and gives H=1.157e-15 <= stationary balance
+1.194e-15 (instead of 3.8e-4). The inherited coupling allowance is scaled coherently with its
 derivative allowance (0x/1x/2x: slope 0/1e-6/2e-6 per dex).
 
 ## 4. Exact-target E04 feasibility and global minima
@@ -91,20 +99,22 @@ aggregate mutation range at every recomputed q. It accepts a target only when
 the exact continuous solution `S(f,p_bg,q)=target` lies in the feasible f
 interval, solving f in closed form (with bisection fallback); exceeding the
 target is rejected. The q grid has 956340 recomputed rows with no solver
-failures. Because feasibility can be non-monotone in q, sampled preceding
-coordinates are never used as lower bounds: `stage6_e04_continuous_min.py`
-searches every E04 witness row from its analytic coverage/E05 lower bound to
-its certified witness on a uniform 0.0025-q recomputed grid, then bisects the
-first feasible interval directly to <=3e-6 (row8053 continuous minima raw
-0.941496,
-including-CpG-excluded 0.902046,
-each satisfying all 4,002 points).
+failures. Because feasibility can be non-monotone in q, `stage6_e04_continuous_min.py`
+searches all rows with any sampled feasible interval over a global uniform
+0.0025-q recomputed grid from each analytic coverage/E05 lower bound to q=1,
+and locally bisections the first feasible sampled interval to obtain a tight
+witness coordinate; the global scan resolution is 0.0025 and local crossing
+coordinates are not represented as certified global brackets beyond that
+resolution. Row8053 local refined witness q values are
+0.941496 raw and
+0.902046 excluding CpG, each satisfying all
+4,002 points and inside the global-scan brackets.
 
 Conservative E04 witnesses:
 
 | Target | screen witness rows | all-design witness rows | q range | bracket width | strata |
 |---|---:|---:|---:|---:|---|
-| raw | 171 | 200 | 0.9415--0.9811 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
+| raw | 171 | 200 | 0.9415--0.9815 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
 | exclCpG | 188 | 214 | 0.9020--0.9346 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
 
 Nominal and full-envelope optimistic witness counts are raw 200/200 and
@@ -116,10 +126,10 @@ region; non-witness E04 rows are explicitly unresolved (one exclCpG row has a
 nominal-only witness and remains unresolved conservative non-certification).
 
 **Auditor false-exclusion resolution:** row 8229 raw E25 is now a certified
-conservative exact-target witness at q=0.981137,
-f=0.8018958974; direct recomputation gives exact share and
-T<=0.016414 (|beta|<=0.04559). The former q=1 coverage-failure classification
-is no longer used to exclude any row.
+conservative exact-target witness at q=0.981478,
+f=0.8015047263; direct recomputation gives exact share and
+direct nominal max T=0.016423418 (|beta|<=0.044703) and conservative primary maximum T=0.016429994 within T<=0.01643. Under doubled coupling the conservative maximum rises to 0.016432398, so row 8229 is explicitly non-certified/lost among the 2x coupling-sensitivity witnesses; certification at 1x is marginal in the inherited coupling allowance. The former q=1
+coverage-failure classification is no longer used to exclude any row.
 
 ## 5. Exact-q Williams fixed-f feasibility
 
@@ -154,15 +164,17 @@ nominal or full-envelope witness; at its required q_req=0.907734 (raw) and
 
 `stage6_direct_checks.py` independently recomputed 12 boundary conservative
 witnesses from `model_q` at their q: 12/12 feasible, max nominal T
-0.016426626 <= 0.01643, max |beta|
+0.016423418 <= 0.01643, max |beta|
 0.089449189 <= 0.1, max share-target error
 3.33e-16; auditor row 8229 was checked and passed.
 
 Coupling sensitivity (`stage6_coupling_sensitivity.py`) scales both the T
 allowance and its slope allowance coherently for 0x/1x/2x (slope 0/1e-6/2e-6
-per dex). Witness counts change by at most 3 and q shifts
-by at most 0.0000; E04 and Williams results are reported
-separately in `stage6_coupling_sensitivity.tsv`/comparison. No witness is
+per dex). Coarse-grid witness counts change by at most 3;
+the recorded max_abs_grid_coordinate_shift=0.0025 compares coarse grid
+coordinates only, not refined continuous minima. In particular row 8229's
+conservative maximum becomes 0.016432398 >0.01643 at 2x and that witness is lost; E04 and Williams results are reported separately in
+`stage6_coupling_sensitivity.tsv`/comparison. No witness is
 classified excluded; all structural exclusions are q-independent algebraic
 Williams checks; E04 non-certifications remain unresolved.
 
@@ -177,5 +189,5 @@ in Stage 5. Background suppression s<1 is uncalibrated; no witness rescues
 ordinary neutral s=1 or representative envelopes. Focal non-identifiability,
 strict focal-boundary equality and unmatched residual limitations are
 preserved; historical Stage 1--5 files and hashes are unchanged. All checks
-pass: validation 60/60, headline checks
+pass: validation 66/66, headline checks
 38/38.

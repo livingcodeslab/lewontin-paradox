@@ -28,6 +28,7 @@ python3 $S6/stage6_classify.py
 python3 $S6/stage6_predictions.py
 python3 $S6/stage6_coupling_sensitivity.py
 python3 $S6/stage6_direct_checks.py
+python3 $S6/stage6_audit_regressions.py
 python3 $S6/validation.py
 python3 $S6/checks.py
 python3 $S6/render_stage6_report.py

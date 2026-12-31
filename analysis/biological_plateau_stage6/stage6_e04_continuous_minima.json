@@ -1,9 +1,9 @@
 {
-  "entries": 1244,
+  "entries": 1776,
   "refined": 1244,
   "scan_step": 0.0025,
-  "tasks": 6506,
-  "found_all": true,
-  "seconds": 442.9,
+  "tasks": 9957,
+  "found_all": false,
+  "seconds": 1374.5,
   "max_bracket_width": 2.9043085560953585e-06
 }
