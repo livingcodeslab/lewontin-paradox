@@ -33,7 +33,7 @@ stationary_solver_q0_nonunique_documented	True	{'T': nan, 'H': nan, 'QW': nan, '
 stationary_solver_q1_finite	True	q=1
 stationary_solver_tiny_q_finite	True	q=1e-18
 within_class_quadrature_64_change_under_allowance	True	change=2.066e-10, allowance=3.318e-06
-quadrature_error_reported	True	(1.0830873264011318e-07, 1.0830873264092904e-07)
+quadrature_error_reported	True	('1.083087e-07', '1.083087e-07')
 coupling_slope_allowance_coherent	True	[0.0, 1e-06, 2e-06]
 solver_crosschecks_under_2e6	True	max=1.397e-07
 classification_rows_107008	True	107008
@@ -55,8 +55,8 @@ continuous_minima_cover_all_witnesses	True	missing=0, entries=1776, refined=1244
 continuous_global_scan_resolution	True	0.0025
 ordinary_and_representative_zero_witnesses	True	zero
 no_witness_marked_excluded	True	0
-auditor_row10627_copy_beta_inside_envelope	True	beta_true=0.000951756683427 Bhi=0.00194507088253
-auditor_row10627_aggregate_beta_inside_envelope	True	Bagg_true=0.00125110712274 upper=0.00223963539163 lower=0.000106208702933
+auditor_row10627_copy_beta_inside_envelope	True	beta_true=0.000951756683 Bhi=0.00194507088
+auditor_row10627_aggregate_beta_inside_envelope	True	Bagg_true=0.00125110712 upper=0.00223963539 lower=0.000106208703
 direct_witnesses_all_feasible	True	{'n_checks': 12, 'n_feasible': 12, 'all_direct_feasible': True, 'min_share_margin': -3.3306690738754696e-16, 'max_abs_share_error': 3.3306690738754696e-16, 'max_direct_max_T': 0.01642341845487716, 'max_direct_max_abs_beta': 0.08944918937258176, 'row8229_checked': True, 'row7529_checked': False}
 direct_witness_T_beta_caps	True	(0.01642341845487716, 0.08944918937258176)
 direct_witness_exact_target	True	3.3306690738754696e-16

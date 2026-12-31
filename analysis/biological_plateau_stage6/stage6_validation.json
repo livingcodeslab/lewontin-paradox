@@ -176,7 +176,7 @@
     {
       "check": "quadrature_error_reported",
       "passed": true,
-      "detail": "(1.0830873264011318e-07, 1.0830873264092904e-07)"
+      "detail": "('1.083087e-07', '1.083087e-07')"
     },
     {
       "check": "coupling_slope_allowance_coherent",
@@ -286,12 +286,12 @@
     {
       "check": "auditor_row10627_copy_beta_inside_envelope",
       "passed": true,
-      "detail": "beta_true=0.000951756683427 Bhi=0.00194507088253"
+      "detail": "beta_true=0.000951756683 Bhi=0.00194507088"
     },
     {
       "check": "auditor_row10627_aggregate_beta_inside_envelope",
       "passed": true,
-      "detail": "Bagg_true=0.00125110712274 upper=0.00223963539163 lower=0.000106208702933"
+      "detail": "Bagg_true=0.00125110712 upper=0.00223963539 lower=0.000106208703"
     },
     {
       "check": "direct_witnesses_all_feasible",

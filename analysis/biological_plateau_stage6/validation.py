@@ -135,7 +135,7 @@ def main():
     T64=out['H']+out['QW']+qs64; qchange=abs(T64-out['T'])
     add('within_class_quadrature_64_change_under_allowance',
         qchange <= out['T_err_base'] + mq.E_COUPLING, f"change={qchange:.3e}, allowance={out['T_err_base']+mq.E_COUPLING:.3e}")
-    add('quadrature_error_reported', out['qs_quad_err']>0 and out['pquad_err']>=out['qs_quad_err'], (out['qs_quad_err'],out['pquad_err']))
+    add('quadrature_error_reported', out['qs_quad_err']>0 and out['pquad_err']>=out['qs_quad_err'], (f"{out['qs_quad_err']:.6e}", f"{out['pquad_err']:.6e}"))
     add('coupling_slope_allowance_coherent',
         abs(sl.coupling_slope_for(0.0))<1e-20 and abs(sl.coupling_slope_for(3e-6)-1e-6)<1e-20 and abs(sl.coupling_slope_for(6e-6)-2e-6)<1e-20,
         [sl.coupling_slope_for(x) for x in (0,3e-6,6e-6)])
@@ -260,14 +260,14 @@ def main():
     beta_true=((tc_p-tc_m)/(2*h))/tc0
     add('auditor_row10627_copy_beta_inside_envelope',
         float(a10627['Blo'][idx10]) <= beta_true <= float(a10627['Bhi'][idx10]),
-        f"beta_true={beta_true:.12g} Bhi={a10627['Bhi'][idx10]:.12g}")
+        f"beta_true={beta_true:.9g} Bhi={a10627['Bhi'][idx10]:.9g}")
     Tb106,Bb106,Eb106=sl.mr.background_arrays(mu106,pb106); Tbg=supp106*Tb106; fw106=5.9e-6/U106
     Tagg=tc0*fw106 + Tbg[idx10]*(1-fw106)
     Bagg_true=(fw106*tc0*beta_true + (1-fw106)*Tbg[idx10]*Bb106[idx10])/Tagg
     upper=(fw106*a10627['prod_hi'][idx10] + (1-fw106)*Tbg[idx10]*(Bb106[idx10]+Eb106[idx10]))/(fw106*a10627['Tlo'][idx10]+(1-fw106)*Tbg[idx10])
     lower=(fw106*a10627['prod_lo'][idx10] + (1-fw106)*Tbg[idx10]*(Bb106[idx10]-Eb106[idx10]))/(fw106*a10627['Thi'][idx10]+(1-fw106)*Tbg[idx10])
     add('auditor_row10627_aggregate_beta_inside_envelope', lower <= Bagg_true <= upper,
-        f"Bagg_true={Bagg_true:.12g} upper={upper:.12g} lower={lower:.12g}")
+        f"Bagg_true={Bagg_true:.9g} upper={upper:.9g} lower={lower:.9g}")
 
     # direct witness checks
     dc=json.load(open(os.path.join(HERE,'stage6_direct_witness_checks.json')))
