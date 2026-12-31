@@ -91,7 +91,7 @@ nodes and gives H=1.157e-15 <= stationary balance
 1.194e-15 (instead of 3.8e-4). The inherited coupling allowance is scaled coherently with its
 derivative allowance (0x/1x/2x: slope 0/1e-6/2e-6 per dex).
 
-## 4. Exact-target E04 feasibility and global minima
+## 4. Exact-target E04 feasibility and local continuous-minimum estimates
 
 `stage6_feasibility.py` intersects conservative, nominal and full-envelope
 optimistic model intervals with empirical GC containment, E04 coverage and E05
@@ -99,23 +99,26 @@ aggregate mutation range at every recomputed q. It accepts a target only when
 the exact continuous solution `S(f,p_bg,q)=target` lies in the feasible f
 interval, solving f in closed form (with bisection fallback); exceeding the
 target is rejected. The q grid has 956340 recomputed rows with no solver
-failures. Because feasibility can be non-monotone in q, `stage6_e04_continuous_min.py`
-searches all rows with any sampled feasible interval over a global uniform
-0.0025-q recomputed grid from each analytic coverage/E05 lower bound to q=1,
-and locally bisections the first feasible sampled interval to obtain a tight
-witness coordinate; the global scan resolution is 0.0025 and local crossing
-coordinates are not represented as certified global brackets beyond that
-resolution. Row8053 local refined witness q values are
+failures. Because feasibility can be non-monotone in q and the committed q-grid is
+irregular (gaps up to 0.02 among relevant rows), `stage6_e04_continuous_min.py`
+does **not** perform a global exhaustive q search. On every reproduction it
+deletes any existing minima file, bisects the lower crossing of each of the
+1,240 grid-witnessed entries from its preceding q-grid coordinate (tolerance
+3e-6), and applies a four-level 25-point local zoom (16x refinement per level)
+to the 34 non-witness entries whose coarse-grid observed share range contains
+or lies within margin 0.01 of the target. Local crossing estimates are not
+claimed as global minima or as completeness beyond that targeted candidate set
+and local zoom. Row8053 local refined witness q values are
 0.941497 raw and
 0.902046 excluding CpG, each satisfying all
-4,002 points and inside the global-scan brackets.
+4,002 points and inside their local bisection brackets.
 
 Conservative E04 witnesses:
 
 | Target | screen witness rows | all-design witness rows | q range | bracket width | strata |
 |---|---:|---:|---:|---:|---|
-| raw | 170 | 199 | 0.9415--0.9815 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
-| exclCpG | 186 | 212 | 0.9020--0.9346 | <=0.0025 | p_bg=0, suppressed s<1, all_recovered only |
+| raw | 170 | 199 | 0.9415--0.9815 | <3e-6 local | p_bg=0, suppressed s<1, all_recovered only |
+| exclCpG | 186 | 212 | 0.9020--0.9346 | <3e-6 local | p_bg=0, suppressed s<1, all_recovered only |
 
 Nominal and full-envelope optimistic witness counts are raw 200/200 and
 exclCpG 215/216. Ordinary `s=1` and representative-envelope strata have zero
@@ -166,7 +169,7 @@ nominal or full-envelope witness; at its required q_req=0.907734 (raw) and
 witnesses from `model_q` at their q: 12/12 feasible, max nominal T
 0.016423408 <= 0.01643, max |beta|
 0.089449189 <= 0.1, max share-target error
-3.33e-16; auditor row 8229 was checked and passed.
+3.33e-16; auditor row 8229 was checked and passed. The dense beta PCHIP interpolation check passes for combo10 q=0.9925 at log10Nc=10.845 (both direct and converged quadrature inside the conservative beta interval), and the continuous-minimum zoom score uses the correct (1-f) background GC weights.
 
 Coupling sensitivity (`stage6_coupling_sensitivity.py`) scales both the T
 allowance and its slope allowance coherently for 0x/1x/2x (slope 0/1e-6/2e-6
@@ -188,5 +191,5 @@ in Stage 5. Background suppression s<1 is uncalibrated; no witness rescues
 ordinary neutral s=1 or representative envelopes. Focal non-identifiability,
 strict focal-boundary equality and unmatched residual limitations are
 preserved; historical Stage 1--5 files and hashes are unchanged. All checks
-pass: validation 70/70, headline checks
+pass: validation 71/71, headline checks
 38/38.

@@ -223,7 +223,7 @@ def main():
         add('continuous_minima_cover_all_witnesses', missing_cont==0,
             f"missing={missing_cont}, entries={cj.get('entries')}, refined={cj.get('refined')}")
         add('continuous_global_scan_resolution',
-            cj.get('grid_entries')==1240 and cj.get('zoom_levels')==3 and cj.get('zoom_n')==25 and
+            cj.get('grid_entries')==1240 and cj.get('zoom_levels')==4 and cj.get('zoom_n')==25 and
             cj.get('refined')==1242 and float(cj.get('bisect_tolerance',0))<=3.0e-6,
             cj)
     else:
@@ -311,6 +311,11 @@ def main():
             alt.get('max_conservative_abs_beta_scale_2',9)<=0.1+1e-12,
             dict(alt,T_conservative_2x=alt.get('max_conservative_T_scale_2'),
                  beta_conservative_2x=alt.get('max_conservative_abs_beta_scale_2')))
+        c10=au.get('combo10_dense_beta',{})
+        add('auditor_combo10_dense_beta_interval_covers_direct_and_converged',
+            bool(c10.get('direct_inside')) and bool(c10.get('converged_inside')) and
+            c10.get('Blo',1)<=c10.get('beta_direct',9)<=c10.get('Bhi',-1) and
+            c10.get('Blo',1)<=c10.get('beta_converged',9)<=c10.get('Bhi',-1), c10)
         c29=au.get('combo29',{})
         add('auditor_combo29_T_and_beta_within_numerical_allowance',
             bool(c29.get('diff_within_numerical_allowance')) and bool(c29.get('beta_diff_within_allowance')),

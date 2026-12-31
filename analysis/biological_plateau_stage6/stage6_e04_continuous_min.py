@@ -28,7 +28,7 @@ PREFS = ['e04_cons','e04_nom','e04_opt']
 PREFS_REQ = ['e04_cons','e04_nom','e04_opt']
 BISECT_TOL = 3.0e-6
 ZOOM_N = 25
-ZOOM_LEVELS = 3
+ZOOM_LEVELS = 4
 CAND_MARGIN = 0.01
 _BG = {}
 
@@ -57,16 +57,16 @@ def violation_at_f(a, Tbg, Bb, Eb, pb, supp, pref, emp_lo, emp_hi, U, mu, q, tar
         if not (np.isfinite(rawlo) and np.isfinite(rawhi)):
             return 1e9
         v = max(v, rawlo-float(f), float(f)-rawhi)
-        v = max(v, float(f)*(float(a['p_max'])-emp_hi) + (pb-emp_hi),
-                float(f)*(emp_lo-float(a['p_min'])) + (emp_lo-pb))
+        v = max(v, float(f)*(float(a['p_max'])-emp_hi) + (1.0-float(f))*(pb-emp_hi),
+                float(f)*(emp_lo-float(a['p_min'])) + (1.0-float(f))*(emp_lo-pb))
     elif pref == 'e04_nom':
         m = sl.model_interval_nominal(a, Tbg, Bb)
         rawlo = float(m.get('lo', np.nan)); rawhi = float(m.get('hi', np.nan))
         if not (np.isfinite(rawlo) and np.isfinite(rawhi)):
             return 1e9
         v = max(v, rawlo-float(f), float(f)-rawhi)
-        v = max(v, float(f)*(float(a['p_max'])-emp_hi) + (pb-emp_hi),
-                float(f)*(emp_lo-float(a['p_min'])) + (emp_lo-pb))
+        v = max(v, float(f)*(float(a['p_max'])-emp_hi) + (1.0-float(f))*(pb-emp_hi),
+                float(f)*(emp_lo-float(a['p_min'])) + (1.0-float(f))*(emp_lo-pb))
     else:
         opt = sl.full_envelope_interval(a, Tb=None, Bb=None, pb=pb, supp=supp,
                                         pc_min=None, pc_max=None, emp_lo=None, emp_hi=None) if False else None
@@ -127,15 +127,15 @@ def eval_case_q(args):
                 rl=float(m2.get('raw_lo',m2.get('lo',np.nan))); rh=float(m2.get('raw_hi',m2.get('hi',np.nan)))
                 if np.isfinite(rl) and np.isfinite(rh): v=max(v, rl-f_req, f_req-rh)
                 else: v=max(v,1e9)
-                v=max(v, f_req*(float(a['p_max'])-emp_hi)+(pb-emp_hi),
-                          f_req*(emp_lo-float(a['p_min']))+(emp_lo-pb))
+                v=max(v, f_req*(float(a['p_max'])-emp_hi)+(1.0-f_req)*(pb-emp_hi),
+                          f_req*(emp_lo-float(a['p_min']))+(1.0-f_req)*(emp_lo-pb))
             elif pref=='e04_nom':
                 m2=sl.model_interval_nominal(a,Tbg,Bb)
                 rl=float(m2.get('lo',np.nan)); rh=float(m2.get('hi',np.nan))
                 if np.isfinite(rl) and np.isfinite(rh): v=max(v, rl-f_req, f_req-rh)
                 else: v=max(v,1e9)
-                v=max(v, f_req*(float(a['p_max'])-emp_hi)+(pb-emp_hi),
-                          f_req*(emp_lo-float(a['p_min']))+(emp_lo-pb))
+                v=max(v, f_req*(float(a['p_max'])-emp_hi)+(1.0-f_req)*(pb-emp_hi),
+                          f_req*(emp_lo-float(a['p_min']))+(1.0-f_req)*(emp_lo-pb))
             else:
                 opt2=sl.full_envelope_interval(a,Tb,Bb,pb,supp,a['p_min'],a['p_max'],emp_lo,emp_hi)
                 rl=float(opt2.get('raw_lo',opt2.get('lo',np.nan))); rh=float(opt2.get('raw_hi',opt2.get('hi',np.nan)))
@@ -214,7 +214,7 @@ def main():
                         loq=max(ent['qlb'],loq); hiq=min(1.0,hiq)
                         if hiq<=loq:
                             loq=max(ent['qlb'],min(loq,qc)); hiq=min(1.0,max(loq+1e-4,qc+1e-4))
-                        ent.update(mode='cand',qcenter=float(qc),search_lo=float(loq),search_hi=float(hiq))
+                        ent.update(mode='cand',qcenter=float(qc),search_lo=float(loq),search_hi=float(hiq),initial_zoom_width=float(hiq-loq))
                         entries.append(ent); bycase.setdefault(ent['case'],[]).append(ent)
     print('entries grid',sum(e['mode']=='grid' for e in entries),'candidates',sum(e['mode']=='cand' for e in entries),
           'cases',len(bycase),flush=True)
@@ -322,6 +322,8 @@ def main():
                  candidate_margin=CAND_MARGIN,
                  found_all_grid=bool(len(out)>=sum(e['mode']=='grid' for e in entries)),
                  additional_candidate_witnesses=int(sum(1 for e in entries if e['mode']=='cand' and e['key'] in brackets and brackets[e['key']]['info'] is not None)),
+                 max_candidate_initial_bracket_width=float(max((e.get('initial_zoom_width',0.0) for e in entries if e['mode']=='cand'),default=0.0)),
+                 max_candidate_final_grid_spacing=float(max(((e['search_hi']-e['search_lo'])/(ZOOM_N-1) for e in entries if e['mode']=='cand'),default=0.0)),
                  max_bracket_width=float((out.q_min_upper-out.q_min_lower).max()) if len(out) else None)
     with open(os.path.join(HERE,'stage6_e04_continuous_minima.json'),'w') as fh:
         json.dump(summary,fh,indent=2); fh.write('\n')

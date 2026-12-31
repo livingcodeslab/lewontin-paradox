@@ -72,16 +72,20 @@ Primary files: `analysis/biological_plateau_stage6/`,
    ordinary `s=1` and representative envelopes have zero. There are no E04
    structural exclusions; non-certifications remain unresolved.
 
-   `stage6_e04_continuous_min.py` searches all 296 rows/bases/targets with any
-   sampled feasible interval (1,776 entries, 149 cases) on a uniform 0.0025-q
-   recomputed grid from each analytic coverage/E05 lower bound to its
-   existing witness q (to q=1 for non-witness potential entries), and locally
-   bisects the first feasible sampled interval. It finds 1,242
-   witness entries (no additional hidden sampled witnesses). These are
-   scan-resolution-bounded estimates, not proofs of global minimality beyond
-   the 0.0025 scan resolution. Row 8053 has estimate q=0.941496 raw
-   (f=0.850009) and q=0.902046 excluding CpG (f=0.849729), each exact-target
-   and satisfying all 4,002 points.
+   The fresh continuous-minima path deletes any existing minima file and does
+   not claim a global exhaustive q search: committed q-grid gaps reach 0.02
+   among relevant rows. It bisects the lower crossing of each of 1,240
+   grid-witnessed entries from its preceding q-grid coordinate (tolerance
+   3e-6), and runs a four-level 25-point local zoom (16x refinement/level) on
+   34 non-witness candidates selected by an explicit coarse-grid share-range
+   margin-0.01 criterion. This targeted local search recovers narrow raw
+   conservative witnesses row 53197 (q≈0.945194, f≈0.845275) and row 42373
+   (q≈0.945105), reproducing 1,242 continuous witness entries (199/212
+   conservative). Local brackets are estimates, not proofs of global
+   minimality or completeness beyond the targeted candidates and local zoom.
+   Row 8053 has local estimates q=0.941497 raw (f=0.850009) and q=0.902046
+   excluding CpG (f=0.849729), each exact-target and satisfying all 4,002
+   points.
 
 4. **Exact-q Williams feasibility.** At fixed `f_w=5.9e-6/U`, each target
    determines unique `q_req(f_w,p_bg,target)`. Conservative exact-q witnesses:
@@ -108,7 +112,7 @@ Primary files: `analysis/biological_plateau_stage6/`,
    coordinate shifts are labeled diagnostics, not refined-minimum shifts.
    Direct recomputation of 12 selected boundary witnesses is 12/12 feasible:
    max T=0.016423418, max |beta|=0.089449189, max |share-target|=3.33e-16.
-   The fresh continuous-minima path deletes any existing minima file, bisects all 1,240 grid-witness lower crossings and applies a three-level 25-point local zoom to near-target non-witness candidates, independently recovering narrow witnesses row 53197 (q≈0.945194) and row 42373 (q≈0.945105) as well as all 1,242 continuous entries; validation 70/70 and headline checks 38/38 pass, and scripts now exit non-zero on failed checks. Report counts were reconciled to E04 optimistic excluding-CpG 216 (nominal 215) and Williams nominal/optimistic 1,716/1,721 raw and 2,080/2,092 excluding-CpG; the doubled-coupling alternative row 8229 slope is reported conservatively as <=0.046710 (nominal 0.045593).
+   The fresh continuous-minima path deletes any existing minima file, uses the corrected (1-f) background GC violation score in its zoom search, bisects all 1,240 grid-witness lower crossings and applies a four-level 25-point local zoom to the 34 margin-0.01 targeted candidates, independently recovering narrow witnesses row 53197 (q≈0.945194) and row 42373 (q≈0.945105) as well as all 1,242 continuous entries. The search is explicitly local/targeted—not a global exhaustive scan—because committed grid gaps reach 0.02; local brackets are not global-minimum proofs. Dense beta interpolation now uses shape-preserving PCHIP; for combo10 permanent_g0.014 q=0.9925 at log10Nc=10.845 the conservative beta interval covers both direct recomputation (-9.283e-7) and converged 32-node quadrature (-1.514e-7), removing the cubic-spline overshoot from the beta=100 quadrature-transition node. Validation 71/71 and headline checks 38/38 pass, and scripts now exit non-zero on failed checks. Report counts were reconciled to E04 optimistic excluding-CpG 216 (nominal 215) and Williams nominal/optimistic 1,716/1,721 raw and 2,080/2,092 excluding-CpG; the doubled-coupling alternative row 8229 slope is reported conservatively as <=0.046710 (nominal 0.045593).
 
 6. **Scope/history preserved.** Source manifest hashes 15 Stage 2/3/5 and
    provenance files unchanged. Focal non-identifiability, strict boundary

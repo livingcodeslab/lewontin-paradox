@@ -6,7 +6,7 @@
     {
       "check": "validation_all_passed",
       "passed": true,
-      "detail": "70/70"
+      "detail": "71/71"
     },
     {
       "check": "source_manifest_preserved",
@@ -166,12 +166,12 @@
     {
       "check": "direct_witnesses_exact_and_feasible",
       "passed": true,
-      "detail": "{'n_checks': 12, 'n_feasible': 12, 'all_direct_feasible': True, 'min_share_margin': -3.3306690738754696e-16, 'max_abs_share_error': 3.3306690738754696e-16, 'max_direct_max_T': 0.016423408421354892, 'max_direct_max_abs_beta': 0.08944918937258176, 'row8229_checked': True, 'row7529_checked': False}"
+      "detail": "{'n_checks': 12, 'n_feasible': 12, 'all_direct_feasible': True, 'min_share_margin': -3.3306690738754696e-16, 'max_abs_share_error': 3.3306690738754696e-16, 'max_direct_max_T': 0.016423408421354892, 'max_direct_max_abs_beta': 0.08944918932363567, 'row8229_checked': True, 'row7529_checked': False}"
     },
     {
       "check": "direct_witness_caps",
       "passed": true,
-      "detail": "(0.016423408421354892, 0.08944918937258176)"
+      "detail": "(0.016423408421354892, 0.08944918932363567)"
     },
     {
       "check": "q0_q1_and_quadrature_boundary_checks",

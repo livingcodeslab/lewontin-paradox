@@ -111,6 +111,34 @@ def main():
         return H+QW+qs
     Nc29=10**x29; th=T_hi29(Nc29); h29=1e-3
     tp=T_hi29(Nc29*math.exp(h29)); tm=T_hi29(Nc29*math.exp(-h29)); beta_true29=((tp-tm)/(2*h29))/th
+
+    # auditor combo10 dense beta interpolation check at q=.9925 x=10.845
+    d10=qg[(qg.combo_idx==10)&(qg.scenario=='permanent_g0.014')&(np.abs(qg.q-0.9925)<1e-12)].sort_values('log10Nc')
+    a10=sl.dense_case_arrays(d10.log10Nc.to_numpy(float),d10['T'].to_numpy(float),d10['beta'].to_numpy(float),
+                             d10['p_mean'].to_numpy(float),d10['T_err_base'].to_numpy(float),d10['beta_err_base'].to_numpy(float),
+                             float(d10['coupling_err'].iloc[0]),scale=1.0)
+    i10=int(np.argmin(np.abs(sl.XD-10.845))); x10=float(sl.XD[i10])
+    r10=s5[(s5.combo_idx==10)&(s5.scenario=='permanent_g0.014')].iloc[0]
+    mu10=float(r10.mu); U10=float(r10.U); de10=float(r10.delta); g10=float(r10.g); lam10=float(r10.lambda_rate); q10=0.9925
+    def beta10_for(fn):
+        Nc=10**x10; hh=1.0e-3; t0=fn(Nc); tp=fn(Nc*math.exp(hh)); tm=fn(Nc*math.exp(-hh))
+        return float(((tp-tm)/(2*hh))/t0)
+    b10_direct=beta10_for(lambda Nc: mq.stationary_T_only(Nc,mu10,U10,de10,g10,lam10,q10))
+    def T10conv(Nc):
+        M=.2*Nc
+        ph,wh,_=mq.p_quad_q(Nc,mu10,U10,de10,q10,32,24)
+        H=float(np.sum(wh*2*ph*(1-ph))); bW=M*mu10*(2*(1-ph)*(1-q10)+q10*ph)
+        QW=float(np.sum(wh*(1-ph)**2*(bW/(2*bW+1))))
+        p,w,_=mq.p_quad_q(Nc,mu10,U10,de10,q10,32,32)
+        bS=M*mu10*(2*p*(1-q10)+q10*(1-p))
+        QS=float(sum(ww*pp*pp*mq.qs_exact_b(b,4*M*U10*abs(g10)*pp*pp) for pp,ww,b in zip(p,w,bS)))
+        return H+QW+QS
+    b10_conv=beta10_for(T10conv)
+    out['combo10_dense_beta']=dict(x=x10,
+        Bcentral=float(a10['Bcentral'][i10]), Blo=float(a10['Blo'][i10]), Bhi=float(a10['Bhi'][i10]),
+        beta_direct=b10_direct, beta_converged=b10_conv,
+        direct_inside=bool(float(a10['Blo'][i10])<=b10_direct<=float(a10['Bhi'][i10])),
+        converged_inside=bool(float(a10['Blo'][i10])<=b10_conv<=float(a10['Bhi'][i10])))
     out['combo29']=dict(stored_T=float(st29['T']),converged_quadrature_T=float(th),
                         abs_diff_T=abs(float(st29['T'])-th),T_err_base=float(st29['T_err_base']),
                         diff_within_numerical_allowance=bool(abs(float(st29['T'])-th)<=float(st29['T_err_base'])),
@@ -126,7 +154,8 @@ def main():
         bool(out['combo29']['beta_diff_within_allowance']) and
         out['row8229']['max_conservative_T_scale_1']<=0.01643+1e-12 and
         out['row8229_alt']['max_conservative_T_scale_2']<=0.01643+1e-12 and
-        out['row8229_alt']['max_conservative_abs_beta_scale_2']<=0.1+1e-12)
+        out['row8229_alt']['max_conservative_abs_beta_scale_2']<=0.1+1e-12 and
+        bool(out['combo10_dense_beta']['direct_inside']) and bool(out['combo10_dense_beta']['converged_inside']))
     if not ok: sys.exit(1)
 
 if __name__=='__main__': main()

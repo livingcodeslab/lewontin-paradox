@@ -141,7 +141,7 @@ def main():
         ['stationary_solver_q0_nonunique_documented','stationary_solver_tiny_q_finite','stationary_solver_q1_finite',
          'within_class_quadrature_64_change_under_allowance','coupling_slope_allowance_coherent',
          'auditor_row10627_copy_beta_inside_envelope','auditor_row10627_aggregate_beta_inside_envelope',
-         'auditor_row8229_alt_doubled_coupling_witness','auditor_combo29_T_and_beta_within_numerical_allowance',
+         'auditor_row8229_alt_doubled_coupling_witness','auditor_combo29_T_and_beta_within_numerical_allowance','auditor_combo10_dense_beta_interval_covers_direct_and_converged',
          'all_witness_fields_populated_and_exact','williams_qreq_fields_not_mislabeled_as_q1',
          'continuous_minimum_row8053_E25_all_substitutions','continuous_minimum_row8053_E25_excluding_CpG_to_TpG']), 'validation')
     # coupling comparisons
