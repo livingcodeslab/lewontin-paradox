@@ -166,6 +166,13 @@ def _check_U(U: float) -> float:
     return u
 
 
+def _check_Nc(Nc: float) -> float:
+    n = float(Nc)
+    if not np.isfinite(n) or n <= 0.0:
+        raise ValueError("census size Nc must be finite and positive")
+    return n
+
+
 def check_switching_rate(lam: float) -> float:
     l = float(lam)
     if not np.isfinite(l) or l < 0.0:
@@ -812,6 +819,10 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
     flags = dict(boundary_class=False, class_stationary_nonunique=False,
                  u_W_undefined=False, v_S_undefined=False,
                  u_W_nonunique=False, v_S_nonunique=False)
+    _cross_rates_all = [R[s_idx, w_idx] for s_idx in S_INDICES for w_idx in W_INDICES] + \
+                       [R[w_idx, s_idx] for s_idx in S_INDICES for w_idx in W_INDICES]
+    if float(sum(_cross_rates_all)) == 0.0:
+        flags["class_stationary_nonunique"] = True
 
     if _decoupled_solver_allowed(B, R, ucov):
         p, p_nonunique, p_boundary = _class_coord_root_mp(B, R, ucov)
@@ -863,7 +874,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                     converged=bool(residual <= 1e-8 * rate_scale),
                     method=method, flags=flags)
 
-    if not np.any(B != 0.0):
+    if (not np.any(B != 0.0)) or ucov == 0.0:
         x = _linear_mutation_stationary(R)
         residual = float(np.max(np.abs(drift(x, B, R, ucov))))
         m = diversity_metrics(x)
@@ -1161,8 +1172,9 @@ def class_target_stationary_exponents(M: float, mu: float, p_bg: float,
         raise ValueError("mutation rate mu must be finite and non-negative")
     if abs(float(delta)) > BMAX + 1e-15:
         raise ValueError("delta outside physical bound |delta|<=1/2")
-    if not (0.0 <= float(p_bg) <= 1.0):
+    if not np.isfinite(float(p_bg)) or not (0.0 <= float(p_bg) <= 1.0):
         raise ValueError("p_bg must lie in [0,1]")
+    mutation_matrix_class_target(float(mu), float(p_bg))
     alpha_S = 4.0 * float(M) * float(mu) / 3.0 * float(p_bg)
     alpha_W = 4.0 * float(M) * float(mu) / 3.0 * (1.0 - float(p_bg))
     return dict(a_S=2.0 * alpha_S, a_W=2.0 * alpha_W,
@@ -1179,8 +1191,9 @@ def q_class_stationary_exponents(M: float, mu: float, q: float,
         raise ValueError("mutation rate mu must be finite and non-negative")
     if abs(float(delta)) > BMAX + 1e-15:
         raise ValueError("delta outside physical bound |delta|<=1/2")
-    if not (0.0 <= float(q) <= 1.0):
-        raise ValueError("q must lie in [0,1]")
+    if not np.isfinite(float(q)) or not (0.0 <= float(q) <= 1.0):
+        raise ValueError("q must be finite and lie in [0,1]")
+    mutation_matrix_q(float(mu), float(q))
     return dict(beta=2.0 * float(M) * float(q) * float(mu),
                 c=4.0 * float(M) * float(U) * float(delta))
 
@@ -1913,6 +1926,7 @@ def reduced_fixed_p_telegraph_Q(Nc: float, B_plus: np.ndarray, B_minus: np.ndarr
     limiting expressions; general asymmetric switching is handled by the exact
     two-layer WF transition matrix and full four-base generator.
     """
+    Nc = _check_Nc(Nc)
     U = _check_U(U); l = check_switching_rate(lam)
     p = float(p)
     if not (0.0 < p <= 1.0):
@@ -1951,10 +1965,11 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
     """
     from scipy.special import roots_jacobi, eval_jacobi
     from scipy.linalg import solve as dense_solve
+    Nc = _check_Nc(Nc)
     U = _check_U(U)
     l = check_switching_rate(lam)
-    if not (0.0 <= float(q) <= 1.0):
-        raise ValueError("q must lie in [0,1]")
+    if not np.isfinite(float(q)) or not (0.0 <= float(q) <= 1.0):
+        raise ValueError("q must be finite and lie in [0,1]")
     mu = float(mu); p = float(p); g = float(g)
     if not (0.0 < p <= 1.0):
         raise ValueError("class frequency p must lie in (0,1]")
@@ -1994,19 +2009,25 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
             return float(v0)
         raise RuntimeError("factored FVM produced negative or non-finite Q")
     if math.log10(float(Nc)) > 9.502:
-        if lam_eff >= max(abs(2.0 * U * g_eff), 1e-30):
-            n_unif = int(min(65536, max(16384, 40.0 * math.sqrt(max(beta, 1.0)))))
-            return float(_stage1_q_switching_coupled_uniform(
-                Nc, U, c_eff, abs(g_eff), lam_eff, N=n_unif))
-        if (not symmetric_q) and beta < 0.5:
-            for ns in (2048, 1024, 512, 256):
+        if beta < 0.5:
+            vals = []
+            for ns in (256, 128, 64):
                 try:
                     vv = float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=ns))
                 except Exception:
                     continue
                 if np.isfinite(vv) and vv >= 0.0:
-                    return vv
+                    vals.append(vv)
+            if vals:
+                v0 = vals[0]; v1 = vals[1] if len(vals) > 1 else vals[0]
+                if abs(v0 - v1) <= 0.05 * max(v0, v1, 1e-300):
+                    return float(0.5 * (v0 + v1))
+                return float(v0)
             raise RuntimeError("factored FVM produced negative or non-finite Q")
+        if lam_eff >= max(abs(2.0 * U * g_eff), 1e-30):
+            n_unif = int(min(65536, max(16384, 40.0 * math.sqrt(max(beta, 1.0)))))
+            return float(_stage1_q_switching_coupled_uniform(
+                Nc, U, c_eff, abs(g_eff), lam_eff, N=n_unif))
         return float(_stage1_q_fvm_banded(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=16384))
     a = beta - 1.0
     A = 2.0 * U * g_eff

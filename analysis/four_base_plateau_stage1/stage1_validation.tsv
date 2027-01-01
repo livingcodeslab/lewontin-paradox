@@ -87,4 +87,7 @@ auditor_high_census_q09_coupled_and_continuity	true	(0.49933512638565924, 0.4997
 auditor_tiny_beta_nonnegative_moment_scale	true	1.8434838883851485e-08
 auditor_directed_tiny_rates_symmetric_equilibrium	true	(0.5, 0.5009980029960049, 8.763784755546419e-20)
 auditor_note_switching_errors_match_tsv	true	['2.84e-10', '4.48e-10', '5.65e-09', '8.76e-07']
+auditor_fast_switch_q9999_and_dispatch_continuity	true	(0.001836783624606082, 0.0005837012509697315, 0.0005855412257928948)
+auditor_U0_inactive_bias_and_q0_class_flags	true	([{'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}], {'boundary_class': False, 'class_stationary_nonunique': True, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'within_boundary': False})
+auditor_negative_Nc_and_exponent_rate_admissibility	true	negative Nc and mu=1.5 exponent rates all rejected
 all_json_outputs_strict_no_nan	true	[]

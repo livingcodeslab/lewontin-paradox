@@ -672,6 +672,50 @@ def main():
     add("auditor_note_switching_errors_match_tsv",
         all(frag.lower() in note_txt.lower() for frag in expect_frags),
         expect_frags)
+    # latest auditor round: fast switching q=.9999 and dispatch continuity
+    Bp_m, Bm_m = fm.switching_bias_pair_stage6(0.178)
+    q_m01 = fm.reduced_fixed_p_telegraph_Q(
+        1e10, Bp_m, Bm_m, fm.mutation_matrix_q(fm.MU, 0.9999), fm.U_COPY,
+        p=1.0, lam=1.0)["Q"]
+    q_m_lo = fm.reduced_fixed_p_telegraph_Q(
+        3.17e9, Bp_m, Bm_m, fm.mutation_matrix_q(fm.MU, 0.9999), fm.U_COPY,
+        p=1.0, lam=1.0)["Q"]
+    q_m_hi = fm.reduced_fixed_p_telegraph_Q(
+        3.18e9, Bp_m, Bm_m, fm.mutation_matrix_q(fm.MU, 0.9999), fm.U_COPY,
+        p=1.0, lam=1.0)["Q"]
+    add("auditor_fast_switch_q9999_and_dispatch_continuity",
+        np.isfinite(q_m01) and 0.0 < q_m01 <= 0.00379192 and
+        abs(q_m01 - 0.00183670) < 1e-6 and
+        abs(q_m_hi - q_m_lo) < 1e-4,
+        (q_m01, q_m_lo, q_m_hi))
+    # latest auditor round: U=0 inactive bias invariance and q=0 class flag
+    R_dm = np.zeros((4, 4)); R_dm[0, 2] = fm.MU; R_dm[1, 3] = fm.MU
+    r_u0a = fm.deterministic_fixed_point(fm.bias_matrix_general(), R_dm, 0.0)
+    r_u0b = fm.deterministic_fixed_point(fm.bias_matrix_structured(0.0, 0.0, 0.178), R_dm, 0.0)
+    r_u0c = fm.deterministic_fixed_point(fm.bias_matrix_general(.1, .2, .3, .1, .2, .3), R_dm, 0.0)
+    B_un = fm.bias_matrix_general(.178, -4e-13, -4e-13, 4e-13, 4e-13, .178)
+    r_q0u = fm.deterministic_fixed_point(B_un, fm.mutation_matrix_q(fm.MU, 0.0), fm.U_COPY)
+    add("auditor_U0_inactive_bias_and_q0_class_flags",
+        all(np.allclose(r["x"], [.5, .5, 0.0, 0.0], atol=1e-12) for r in (r_u0a, r_u0b, r_u0c)) and
+        all(r["flags"]["boundary_class"] and r["flags"]["v_S_undefined"] and
+            r["flags"]["u_W_nonunique"] for r in (r_u0a, r_u0b, r_u0c)) and
+        r_q0u["flags"]["class_stationary_nonunique"] is True,
+        ([r["flags"] for r in (r_u0a, r_u0b, r_u0c)], r_q0u["flags"]))
+    # latest auditor round: negative Nc and inadmissible exponent rates rejected
+    def raises5(f):
+        try:
+            f(); return False
+        except Exception:
+            return True
+    add("auditor_negative_Nc_and_exponent_rate_admissibility",
+        all([
+            raises5(lambda: fm.reduced_fixed_p_telegraph_Q(
+                -1.0, Bp_m, Bm_m, fm.mutation_matrix_q(fm.MU, 0.9), fm.U_COPY, p=1.0, lam=1.0)),
+            raises5(lambda: fm.reduced_p1_switching_Q_spectral(-1.0, 0.178, 1.0)),
+            raises5(lambda: fm.class_target_stationary_exponents(1.0, 1.5, 0.5)),
+            raises5(lambda: fm.q_class_stationary_exponents(1.0, 1.5, 0.5)),
+        ]),
+        "negative Nc and mu=1.5 exponent rates all rejected")
 
     # strict JSON parsing for every machine-readable json output
     strict_files = ["stage1_model_spec.json", "stage1_analysis_summary.json",

@@ -442,11 +442,26 @@
       "passed": true
     },
     {
+      "check": "auditor_fast_switch_q9999_and_dispatch_continuity",
+      "detail": "(0.001836783624606082, 0.0005837012509697315, 0.0005855412257928948)",
+      "passed": true
+    },
+    {
+      "check": "auditor_U0_inactive_bias_and_q0_class_flags",
+      "detail": "([{'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}], {'boundary_class': False, 'class_stationary_nonunique': True, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'within_boundary': False})",
+      "passed": true
+    },
+    {
+      "check": "auditor_negative_Nc_and_exponent_rate_admissibility",
+      "detail": "negative Nc and mu=1.5 exponent rates all rejected",
+      "passed": true
+    },
+    {
       "check": "all_json_outputs_strict_no_nan",
       "detail": "[]",
       "passed": true
     }
   ],
-  "n_checks": 89,
-  "n_passed": 89
+  "n_checks": 92,
+  "n_passed": 92
 }

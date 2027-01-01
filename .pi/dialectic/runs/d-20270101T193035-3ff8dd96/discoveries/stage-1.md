@@ -93,7 +93,10 @@
   Nc=1e9,q=.99999999,lambda=1e-8 gives positive Q=1.8434839e-8; directed slow
   rates (A→T,G→C μ/1000; reverses μ; T↔C 1e-25) give p=.5,T=.5009980;
   G→A,C→T linear-mutation boundary flags boundary_class/v_S_undefined/
-  u_W_nonunique true. All 19 admissibility probes raise ValueError (U outside
+  u_W_nonunique true. Latest round: small-beta factored dispatch before coupled
+  switching gives q=.9999,Nc=1e10,lambda=1 Q=.00183678 (bound .00379192) and
+  continuous Nc=3.17e9→3.18e9 (.00058370→.00058554); U=0 invariances and q=0
+  unequal-cross class flag pass; negative Nc and mu=1.5 reject. All 19 admissibility probes raise ValueError (U outside
   [0,1], exponent functions, zero-switching spectral path, JC/q mu=1.5, negative
   q, p_bg>1 and out-of-bound bias in deterministic map).
 - Finite-rate switching: `switching_bias_pair_stage6` reproduces molecular
@@ -119,7 +122,7 @@
   aggregate p,H,Q,T 3/3; aggregate mixture constraints leave at least three
   unidentifiable directions. All JSON outputs parse under strict no-NaN
   parsing.
-- Validation: 89/89 checks pass; 21/21 headline checks pass. All historical
+- Validation: 92/92 checks pass; 21/21 headline checks pass. All historical
   files and manuscripts unchanged; no empirical validation or census
   reclassification claimed at Stage 1.
 
