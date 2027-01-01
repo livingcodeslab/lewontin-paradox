@@ -574,15 +574,8 @@ def _root_unit_interval(f, rate_scale: float = 1e-9, prefer_stable: bool = True)
     return float(roots[0]), info
 
 
-def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
-    """Stationary distribution of mutation-only dynamics, including reducible graphs.
-
-    Decomposes the directed substitution graph into terminal strongly connected
-    classes, solves the stationary equations inside each terminal class in
-    arbitrary precision, and combines multiple terminal classes with equal
-    weights.  Transient bases receive zero stationary mass.
-    """
-    import mpmath as mp
+def _mutation_terminal_classes(R: np.ndarray):
+    """Return terminal strongly connected classes of the mutation graph."""
     R = _validate_rate_matrix(np.asarray(R, float))
     from scipy.sparse import csr_matrix
     from scipy.sparse.csgraph import connected_components
@@ -594,18 +587,34 @@ def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
         outside = np.where(labels != c)[0]
         if outside.size == 0 or float(np.max(R[np.ix_(outside, inds)])) == 0.0:
             terminal.append(inds)
+    if not terminal:
+        terminal = [np.arange(4)]
+    return terminal
+
+
+def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
+    """Stationary distribution of mutation-only dynamics, including reducible graphs.
+
+    Decomposes the directed substitution graph into terminal strongly connected
+    classes, solves the stationary equations inside each terminal class in
+    arbitrary precision, and combines multiple terminal classes with equal
+    weights.  Transient bases receive zero stationary mass.
+    """
+    import mpmath as mp
+    R = _validate_rate_matrix(np.asarray(R, float))
+    terminal = _mutation_terminal_classes(R)
     def solve_class(inds):
         m = len(inds)
         if m == 1:
             return np.ones(1, float)
         sub = R[np.ix_(inds, inds)]
-        out = sub.sum(axis=0)
         mp.mp.dps = 100
+        Rm = [[mp.mpf(repr(float(sub[i, j]))) for j in range(m)] for i in range(m)]
+        outm = [mp.fsum(Rm[i][j] for i in range(m)) for j in range(m)]
         A = mp.matrix(m, m)
         for i in range(m):
             for j in range(m):
-                v = mp.mpf(repr(float(sub[i, j]))) - (mp.mpf(repr(float(out[j]))) if i == j else 0)
-                A[i, j] = v
+                A[i, j] = Rm[i][j] - (outm[j] if i == j else mp.mpf(0))
         for j in range(m):
             A[m - 1, j] = mp.mpf(1)
         b = mp.matrix([0] * (m - 1) + [1])
@@ -617,7 +626,6 @@ def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
                 return x / x.sum()
         except Exception:
             pass
-        # fallback NNLS inside the class
         P = mutation_transition_matrix(sub)
         A2 = P - np.eye(m)
         M2 = np.vstack([A2[:m - 1, :], np.ones((1, m))])
@@ -626,8 +634,6 @@ def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
         q = nnls(M2, b2)[0]
         q = np.maximum(q, 0.0)
         return q / q.sum()
-    if not terminal:
-        terminal = [np.arange(4)]
     x = np.zeros(4, float)
     for inds in terminal:
         x[inds] += solve_class(inds) / float(len(terminal))
@@ -826,7 +832,8 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
             val, nonunique, wscale = _within_coord_root_mp(cls, pval, B, R, ucov)
             return val, bool(nonunique)
         if p <= 0.0:
-            u, _ = solve_within('W', float(B[0, 1]), 'W', 0.0)
+            u, un = solve_within('W', float(B[0, 1]), 'W', 0.0)
+            flags["u_W_nonunique"] = bool(un)
             flags["v_S_undefined"] = True
             v = 0.5
         elif p >= 1.0:
@@ -860,6 +867,21 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         x = _linear_mutation_stationary(R)
         residual = float(np.max(np.abs(drift(x, B, R, ucov))))
         m = diversity_metrics(x)
+        term = _mutation_terminal_classes(R)
+        w_mass = float(x[0] + x[1]); s_mass = float(x[2] + x[3])
+        if w_mass <= 1e-300:
+            flags["boundary_class"] = True; flags["u_W_undefined"] = True
+        elif s_mass <= 1e-300:
+            flags["boundary_class"] = True; flags["v_S_undefined"] = True
+        if len(term) > 1:
+            wterms = [c for c in term if any(int(i) in W_INDICES for i in c)]
+            sterms = [c for c in term if any(int(i) in S_INDICES for i in c)]
+            if w_mass > 1e-300 and len(wterms) > 1:
+                flags["u_W_nonunique"] = True
+            if s_mass > 1e-300 and len(sterms) > 1:
+                flags["v_S_nonunique"] = True
+            if w_mass > 1e-300 and s_mass > 1e-300:
+                flags["class_stationary_nonunique"] = True
         return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
                     residual=residual, rate_scale=rate_scale,
                     relative_residual=float(residual / rate_scale),
@@ -1956,7 +1978,7 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
     if abs(g_eff) <= 1e-15:
         return float(beta / (2.0 * beta + 1.0))
     symmetric_q = abs(float(q) - 2.0 / 3.0) < 1e-12
-    if math.log10(float(Nc)) <= 9.502 and beta <= 1e-8:
+    if math.log10(float(Nc)) <= 9.502 and beta <= 1e-6:
         vals = []
         for ns in (256, 128, 64):
             try:
@@ -1966,14 +1988,14 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
             if np.isfinite(vv) and vv >= 0.0:
                 vals.append((ns, vv))
         if vals:
-            return float(vals[0][1])
-        vv = float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=256))
-        if np.isfinite(vv) and vv >= 0.0:
-            return vv
+            v0, v1 = vals[0][1], vals[1][1] if len(vals) > 1 else vals[0][1]
+            if abs(v0 - v1) <= 0.05 * max(v0, v1, 1e-300):
+                return float(0.5 * (v0 + v1))
+            return float(v0)
         raise RuntimeError("factored FVM produced negative or non-finite Q")
     if math.log10(float(Nc)) > 9.502:
-        if symmetric_q and lam_eff >= max(abs(2.0 * U * g_eff), 1e-30):
-            n_unif = int(min(65536, max(8192, 40.0 * math.sqrt(max(beta, 1.0)))))
+        if lam_eff >= max(abs(2.0 * U * g_eff), 1e-30):
+            n_unif = int(min(65536, max(16384, 40.0 * math.sqrt(max(beta, 1.0)))))
             return float(_stage1_q_switching_coupled_uniform(
                 Nc, U, c_eff, abs(g_eff), lam_eff, N=n_unif))
         if (not symmetric_q) and beta < 0.5:
@@ -2026,9 +2048,20 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
     for Nord in orders:
         val = spectral_at(Nord)
         if prev is not None and abs(val - prev) <= 1e-9 * max(1.0, abs(val)):
-            return float(val)
+            if np.isfinite(val) and val >= 0.0:
+                return float(val)
+            break
         prev = val
-    return float(prev)
+    if prev is not None and np.isfinite(prev) and prev >= 0.0:
+        return float(prev)
+    for ns in (256, 128, 64):
+        try:
+            vv = float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=ns))
+        except Exception:
+            continue
+        if np.isfinite(vv) and vv >= 0.0:
+            return vv
+    raise RuntimeError("switching solver produced negative or non-finite Q")
 
 
 def switching_p1_limits(Nc: float, g: float, delta: float = DELTA,

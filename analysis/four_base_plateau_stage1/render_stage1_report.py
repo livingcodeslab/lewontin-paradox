@@ -248,7 +248,13 @@ U baseline, g=.178, lambda=1 (generator lower bound .49979895). Mutation-only
 linear stationarity decomposes terminal classes (G→A,C→T gives p=0 with
 mean .5/.5/0/0); q=1e-12 and q=1e-13 with delta=.178 preserve u_W=.5 and
 remain interior. Negative M in diffusion_covariance/exponent helpers and
-negative off-diagonal mutation rates are rejected. All 19
+negative off-diagonal mutation rates are rejected. Fast high-census switching
+uses the coupled sum/difference solver for q=.9 too (Q=.4993351264 at
+Nc=1e13, g=.178, lambda=1; bound .49933161) with continuity from q=2/3.
+Tiny-beta high-selection switching is positive (Q=1.8434839e-8 at Nc=1e9,
+q=.99999999, lambda=1e-8). Directed slow-rate mutation gives symmetric
+p=.5,T=.5009980; the G→A,C→T linear path flags boundary_class,
+v_S_undefined and u_W_nonunique. All 19
 admissibility probes (U outside [0,1] in drift, map, fixed-point, Q-generator,
 class/q stationary exponents and zero-switching spectral path; JC mu=1.5,
 q-spectrum mu=1.5, negative q, p_bg>1 and out-of-bound bias in map) raise

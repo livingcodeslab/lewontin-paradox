@@ -160,7 +160,13 @@ U baseline, g=.178, lambda=1 (generator lower bound .49979895). Mutation-only
 linear stationarity decomposes terminal classes (G→A,C→T gives p=0 with
 mean .5/.5/0/0); q=1e-12 and q=1e-13 with delta=.178 preserve u_W=.5 and
 remain interior. Negative M in diffusion_covariance/exponent helpers and
-negative off-diagonal mutation rates are rejected. All 19
+negative off-diagonal mutation rates are rejected. Fast high-census switching
+uses the coupled sum/difference solver for q=.9 too (Q=.4993351264 at
+Nc=1e13, g=.178, lambda=1; bound .49933161) with continuity from q=2/3.
+Tiny-beta high-selection switching is positive (Q=1.8434839e-8 at Nc=1e9,
+q=.99999999, lambda=1e-8). Directed slow-rate mutation gives symmetric
+p=.5,T=.5009980; the G→A,C→T linear path flags boundary_class,
+v_S_undefined and u_W_nonunique. All 19
 admissibility probes (U outside [0,1] in drift, map, fixed-point, Q-generator,
 class/q stationary exponents and zero-switching spectral path; JC mu=1.5,
 q-spectrum mu=1.5, negative q, p_bg>1 and out-of-bound bias in map) raise
@@ -237,7 +243,7 @@ observables `(p,H,Q,T)`. For structured copying:
 | `observed_gc_within_biases` | 3 | 2 | 625.326283773, 0.181644737938, 0.133113776679 | [0, -0.584978667557, 0.811048678257] | 1.38645855522 |
 | `observed_gc_mutation_only` | 3 | 1 | 624.580241886, 370.450914523, 269.913674108 | [0, 0, 1]; [0, 1, 0] | — |
 | `general_six_bias_observed_gc` | 3 | — | 458.337033829, 458.333515765, 312.278893936 | — | — |
-| `general_target_rates_observed_gc` | 3 | — | 273004618.684, 198913477.573, 164729026.369 | — | — |
+| `general_target_rates_observed_gc` | 3 | — | 273004618.682, 198913477.573, 164729026.371 | — | — |
 
 - In the high-GC calibrated-copying regime (`p≈0.9989`), `alpha` changes
   `T` only at relative leverage `7.31679166072e-12`
@@ -261,7 +267,7 @@ observables `(p,H,Q,T)`. For structured copying:
   contrasts.
 - Four general target-rate mutation parameters at B=0 have state rank
   `3` and one exact null direction
-  `[0.571499431892905, 0.5714994318865602, 0.41639932677901026, 0.41639932679750213]`: uniform
+  `[0.5714994318847267, 0.5714994319037616, 0.4163993267843754, 0.41639932677975244]`: uniform
   scaling of all mutation rates leaves the deterministic equilibrium unchanged.
 - W/S copying delta and mutation class bias p_bg are exactly degenerate at fixed
   class p: `dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)`. At p=0.4215 this is
@@ -292,7 +298,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **85/85**
+  tables and JSON; `validation.py` passes **89/89**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:

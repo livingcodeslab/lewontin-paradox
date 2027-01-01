@@ -603,9 +603,13 @@ def main():
     add("auditor_directional_linear_support_and_q_tiny_flags",
         abs(r_dir["p"]) < 1e-12 and abs(r_dir["u_W"] - 0.5) < 1e-12 and
         np.allclose(r_dir["x"], [0.5, 0.5, 0.0, 0.0], atol=1e-12) and
+        r_dir["flags"]["boundary_class"] is True and
+        r_dir["flags"]["v_S_undefined"] is True and
+        r_dir["flags"]["u_W_undefined"] is False and
+        r_dir["flags"]["u_W_nonunique"] is True and
         abs(r_q12["u_W"] - 0.5) < 1e-12 and not r_q12["flags"]["boundary_class"] and
         abs(r_q13["u_W"] - 0.5) < 1e-12 and not r_q13["flags"]["boundary_class"],
-        (r_dir["x"].tolist(), r_q12["u_W"], r_q13["flags"]))
+        (r_dir["x"].tolist(), r_dir["flags"], r_q12["u_W"], r_q13["flags"]))
     # latest auditor round: negative M and negative off-diagonal rates rejected
     def raises4(f):
         try:
@@ -621,6 +625,53 @@ def main():
             raises4(lambda: fm.mutation_matrix_general(Rneg)),
         ]),
         "negative M and negative off-diagonal rate all rejected")
+    # latest auditor round: fast high-census switching for q=.9 and continuity
+    Bp_l, Bm_l = fm.switching_bias_pair_stage6(0.178)
+    q_l9 = fm.reduced_fixed_p_telegraph_Q(
+        1e13, Bp_l, Bm_l, fm.mutation_matrix_q(fm.MU, 0.9), fm.U_COPY,
+        p=1.0, lam=1.0)["Q"]
+    q_l23 = fm.reduced_fixed_p_telegraph_Q(
+        1e13, Bp_l, Bm_l, fm.mutation_matrix_q(fm.MU, 2.0 / 3.0), fm.U_COPY,
+        p=1.0, lam=1.0)["Q"]
+    q_lnear = fm.reduced_fixed_p_telegraph_Q(
+        1e13, Bp_l, Bm_l, fm.mutation_matrix_q(fm.MU, 2.0 / 3.0 + 1e-10), fm.U_COPY,
+        p=1.0, lam=1.0)["Q"]
+    add("auditor_high_census_q09_coupled_and_continuity",
+        abs(q_l9 - 0.49933513) < 1e-7 and q_l9 >= 0.49933161 and
+        abs(q_lnear - q_l23) < 1e-9,
+        (q_l9, q_l23, q_lnear))
+    # latest auditor round: tiny-beta negative Q regression
+    q_negtest = fm.reduced_fixed_p_telegraph_Q(
+        1e9, Bp_l, Bm_l, fm.mutation_matrix_q(fm.MU, 0.99999999), fm.U_COPY,
+        p=1.0, lam=1e-8)["Q"]
+    add("auditor_tiny_beta_nonnegative_moment_scale",
+        np.isfinite(q_negtest) and q_negtest > 0.0 and
+        abs(q_negtest - 1.84348e-8) < 1e-11,
+        q_negtest)
+    # latest auditor round: directed slow-rate exact symmetric equilibrium
+    R_slow = np.zeros((4, 4))
+    R_slow[1, 0] = fm.MU / 1000.0; R_slow[3, 2] = fm.MU / 1000.0
+    R_slow[0, 1] = fm.MU; R_slow[2, 3] = fm.MU
+    R_slow[3, 1] = 1e-25; R_slow[1, 3] = 1e-25
+    r_slow = fm.deterministic_fixed_point(fm.bias_matrix_general(), R_slow, fm.U_COPY)
+    m_slow = fm.diversity_metrics(r_slow["x"])
+    add("auditor_directed_tiny_rates_symmetric_equilibrium",
+        abs(r_slow["p"] - 0.5) < 1e-12 and abs(m_slow["T"] - 0.500998002996) < 1e-10 and
+        r_slow["converged"] and r_slow["relative_residual"] < 1e-16,
+        (r_slow["p"], m_slow["T"], r_slow["relative_residual"]))
+    # discovery note switching-error citation consistency with TSV
+    from pathlib import Path
+    note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"
+    note_txt = note_path.read_text()
+    expect_frags = [
+        f"{float(swrows['fixed_p_switching_spectral_matches_molecular_stage6']['abs_error']):.2e}",
+        f"{float(swrows['q_spectrum_switching_matches_biological_stage6']['abs_error']):.2e}",
+        f"{float(swrows['switching_fast_limit_matches_neutral_W_S_only']['abs_error']):.2e}",
+        f"{float(swrows['q_spectrum_switching_high_Nc_independent']['abs_error']):.2e}",
+    ]
+    add("auditor_note_switching_errors_match_tsv",
+        all(frag.lower() in note_txt.lower() for frag in expect_frags),
+        expect_frags)
 
     # strict JSON parsing for every machine-readable json output
     strict_files = ["stage1_model_spec.json", "stage1_analysis_summary.json",

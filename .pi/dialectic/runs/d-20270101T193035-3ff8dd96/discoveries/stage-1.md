@@ -87,19 +87,25 @@
   T=.0078843347); high-census fast switching coupled sum/difference FVM gives
   Q=.4997998817 at Nc=1e13/g=.178/lambda=1; directional mutation-only linear
   stationarity has terminal support A/T (p=0); q=1e-12/1e-13 with delta=.178
-  keep u_W=.5 and interior flags; negative M and -1e-19 mutation rates reject. All 19 admissibility probes raise ValueError (U outside
+  keep u_W=.5 and interior flags; negative M and -1e-19 mutation rates reject.
+  Latest round: fast high-census q=.9 gives coupled sum/difference Q=.4993351264
+  (generator bound .49933161; q=2/3→+1e-10 continuous); tiny-beta point
+  Nc=1e9,q=.99999999,lambda=1e-8 gives positive Q=1.8434839e-8; directed slow
+  rates (A→T,G→C μ/1000; reverses μ; T↔C 1e-25) give p=.5,T=.5009980;
+  G→A,C→T linear-mutation boundary flags boundary_class/v_S_undefined/
+  u_W_nonunique true. All 19 admissibility probes raise ValueError (U outside
   [0,1], exponent functions, zero-switching spectral path, JC/q mu=1.5, negative
   q, p_bg>1 and out-of-bound bias in deterministic map).
 - Finite-rate switching: `switching_bias_pair_stage6` reproduces molecular
   Stage 5 bias matrices exactly; shared sign flip rate lambda has one-generation
   flip probability (1-exp(-2 lambda))/2 and class drift copy 2U delta p(1-p)
   independent of sign/lambda. Jacobi spectral fixed-p solver matches molecular
-  Stage 6 JC switching to 6.05e-11, Stage 5 static Q exactly, neutral fast limit
-  to 5.88e-9; at auditor q point Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8
+  Stage 6 JC switching to 2.84e-10, Stage 5 static Q exactly, neutral fast limit
+  to 5.65e-09; at auditor q point Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8
   `reduced_fixed_p_telegraph_Q` matches biological Stage 6 switching_Q
-  (0.0108374956) to 1.13e-14; an independent uniform logit-grid FVM with
+  (0.0108374956) to 4.48e-10; an independent uniform logit-grid FVM with
   corrected transformed flux b/g and exponential fitting (Y=30) agrees with
-  the high-Nc local FVM at Nc=1e11/1e13 to 8.76e-7 (Q=0.02271056/0.02272408)
+  the high-Nc local FVM at Nc=1e11/1e13 to 8.76e-07 (Q=0.02271056/0.02272408)
   with nonnegative mass; exchanging bias layers leaves Q unchanged;
   small-beta q=.999999999 and q=.9999999999 at Nc=1e9/lambda=1e-5 return
   positive finite Q; q=.9 at Nc=3e9/U=5e-5/g=.178/lambda=1.8e-7 uses
@@ -113,7 +119,7 @@
   aggregate p,H,Q,T 3/3; aggregate mixture constraints leave at least three
   unidentifiable directions. All JSON outputs parse under strict no-NaN
   parsing.
-- Validation: 85/85 checks pass; 21/21 headline checks pass. All historical
+- Validation: 89/89 checks pass; 21/21 headline checks pass. All historical
   files and manuscripts unchanged; no empirical validation or census
   reclassification claimed at Stage 1.
 

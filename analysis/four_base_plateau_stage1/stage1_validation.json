@@ -213,7 +213,7 @@
     },
     {
       "check": "general_target_rate_mutation_rank_and_scale_nullity",
-      "detail": "([[0.571499431892905, 0.5714994318865602, 0.41639932677901026, 0.41639932679750213]], [0.5714994318942442, 0.5714994318942442, 0.41639932678206387, 0.41639932678206387])",
+      "detail": "([[0.5714994318847267, 0.5714994319037616, 0.4163993267843754, 0.41639932677975244]], [0.5714994318942442, 0.5714994318942442, 0.41639932678206387, 0.41639932678206387])",
       "passed": true
     },
     {
@@ -238,7 +238,7 @@
     },
     {
       "check": "general_directed_mutation_equilibrium_exact",
-      "detail": "('mutation_linear_stationary', 1.4432899320127035e-15, 4.9563527885051634e-17)",
+      "detail": "('mutation_linear_stationary', 1.4710455076283324e-15, 4.9563527885051634e-17)",
       "passed": true
     },
     {
@@ -328,7 +328,7 @@
     },
     {
       "check": "auditor_switching_layer_swap_and_small_q_positive",
-      "detail": "(0.022710559906687276, 0.022710559906687276, 1.821372921998234e-10)",
+      "detail": "(0.022710559906687276, 0.022710559906687276, 1.8340623952502115e-10)",
       "passed": true
     },
     {
@@ -373,7 +373,7 @@
     },
     {
       "check": "auditor_switching_small_beta_nonnegative_and_g0_limit",
-      "detail": "(1.8450788765215911e-10, 1.8072124089541468e-10, 0.48688617765993025, 0.48688617765993025)",
+      "detail": "(1.843119512225828e-10, 1.816633265014495e-10, 0.48688617765993025, 0.48688617765993025)",
       "passed": true
     },
     {
@@ -408,12 +408,12 @@
     },
     {
       "check": "auditor_high_census_switching_generator_lower_bound",
-      "detail": "{'Q': 0.4997998816747701, 'mean_v': nan, 'method': 'spectral_lowNc_or_stage6_FVM_highNc', 'p': 1.0, 'gamma': 0.178, 'q': 0.6666666666666667, 'mu': 4.608702686559481e-09, 'lambda_rate': 1.0, 'N': 160}",
+      "detail": "{'Q': 0.49979990356680426, 'mean_v': nan, 'method': 'spectral_lowNc_or_stage6_FVM_highNc', 'p': 1.0, 'gamma': 0.178, 'q': 0.6666666666666667, 'mu': 4.608702686559481e-09, 'lambda_rate': 1.0, 'N': 160}",
       "passed": true
     },
     {
       "check": "auditor_directional_linear_support_and_q_tiny_flags",
-      "detail": "([0.5, 0.5, 0.0, 0.0], 0.5, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False})",
+      "detail": "([0.5, 0.5, 0.0, 0.0], {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, 0.5, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False})",
       "passed": true
     },
     {
@@ -422,11 +422,31 @@
       "passed": true
     },
     {
+      "check": "auditor_high_census_q09_coupled_and_continuity",
+      "detail": "(0.49933512638565924, 0.49979990356680415, 0.4997999035667444)",
+      "passed": true
+    },
+    {
+      "check": "auditor_tiny_beta_nonnegative_moment_scale",
+      "detail": "1.8434838883851485e-08",
+      "passed": true
+    },
+    {
+      "check": "auditor_directed_tiny_rates_symmetric_equilibrium",
+      "detail": "(0.5, 0.5009980029960049, 8.763784755546419e-20)",
+      "passed": true
+    },
+    {
+      "check": "auditor_note_switching_errors_match_tsv",
+      "detail": "['2.84e-10', '4.48e-10', '5.65e-09', '8.76e-07']",
+      "passed": true
+    },
+    {
       "check": "all_json_outputs_strict_no_nan",
       "detail": "[]",
       "passed": true
     }
   ],
-  "n_checks": 85,
-  "n_passed": 85
+  "n_checks": 89,
+  "n_passed": 89
 }
