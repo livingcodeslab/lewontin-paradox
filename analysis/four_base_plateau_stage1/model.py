@@ -27,11 +27,14 @@ from __future__ import annotations
 
 import itertools
 import math
+import warnings
 from typing import Dict, Iterable, List, Sequence, Tuple
 
 import numpy as np
 from scipy.optimize import brentq, least_squares
-from scipy.special import gammaln
+from scipy.linalg import solve_banded
+from scipy import sparse
+from scipy.special import gammaln, betainc, beta as betafun
 
 BASES: Tuple[str, ...] = ("A", "T", "G", "C")
 BASE_INDEX: Dict[str, int] = {b: i for i, b in enumerate(BASES)}
@@ -451,37 +454,51 @@ def x_from_coords(p: float, u_W: float = 0.5, v_S: float = 0.5) -> np.ndarray:
                      p * v, p * (1.0 - v)], float)
 
 
+def _mutation_is_class_decoupled_family(R: np.ndarray) -> bool:
+    """Recognize exact mutation families whose structured-B dynamics decouple.
+
+    Supported: parent-independent target-rate mutations (each target row has
+    equal rates from all other sources) and class-symmetric q/JC spectra (all
+    within-class ordered entries equal and all cross-class entries equal).
+    Arbitrary directed mutation is not treated as decoupled even if its weak
+    cross-class flows are numerically tiny.
+    """
+    R = _validate_rate_matrix(np.asarray(R, float))
+    maxrate = float(np.max(R))
+    if maxrate <= 0.0:
+        return True
+    rtol = 1e-10 * maxrate
+    # parent-independent target rates: row i constant across j != i
+    target_rate = True
+    for i in range(4):
+        vals = [float(R[i, j]) for j in range(4) if j != i]
+        if max(vals) - min(vals) > rtol:
+            target_rate = False; break
+    if target_rate:
+        return True
+    # class-symmetric q-spectrum / JC
+    within = [float(R[i, j]) for i in range(4) for j in range(4)
+              if i != j and CLASS_OF[i] == CLASS_OF[j]]
+    cross = [float(R[i, j]) for i in range(4) for j in range(4)
+             if i != j and CLASS_OF[i] != CLASS_OF[j]]
+    if within and cross and (max(within) - min(within) <= rtol) and (max(cross) - min(cross) <= rtol):
+        return True
+    # symmetric JC also has all entries equal; covered above if classes exist
+    return False
+
+
 def _decoupled_solver_allowed(B: np.ndarray, R: np.ndarray, U: float,
                               tol: float | None = None) -> bool:
-    """Return True only if class and both within-class coordinates decouple.
+    """Allow the analytic class/within sequential solver only for exact
+    structured-B + class-decoupled mutation families.
 
-    Class autonomy alone is insufficient: a general directed mutation matrix can
-    leave class drift independent of within-class frequencies while coupling
-    u_W and v_S.  Tolerances are relative to the drift-rate scale so very weak
-    cross-class rates cannot be mistaken for exact decoupling.
+    Arbitrary directed mutation must use the full coupled solver or (at B=0)
+    the high-precision linear stationary solve, even when tiny cross flows make
+    numerical decoupling tests look satisfied at absolute tolerance.
     """
     if not is_structured_bias(B):
         return False
-    rate_scale = max(float(U) * max(float(np.max(np.abs(B))), 0.0),
-                     float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
-    if tol is None:
-        tol = 1e-10 * rate_scale
-    for p in (0.2, 0.5, 0.8):
-        vals = [class_drift(x_from_coords(p, u, v), B, R, U)
-                for (u, v) in ((0.2, 0.2), (0.8, 0.8), (0.3, 0.7))]
-        if max(abs(vals[i] - vals[0]) for i in range(1, len(vals))) > tol:
-            return False
-        for u in (0.2, 0.8):
-            du1 = drift_coords(x_from_coords(p, u, 0.2), B, R, U)[1]
-            du2 = drift_coords(x_from_coords(p, u, 0.8), B, R, U)[1]
-            if not (np.isfinite(du1) and np.isfinite(du2)) or abs(du1 - du2) > tol:
-                return False
-        for v in (0.2, 0.8):
-            dv1 = drift_coords(x_from_coords(p, 0.2, v), B, R, U)[2]
-            dv2 = drift_coords(x_from_coords(p, 0.8, v), B, R, U)[2]
-            if not (np.isfinite(dv1) and np.isfinite(dv2)) or abs(dv1 - dv2) > tol:
-                return False
-    return True
+    return _mutation_is_class_decoupled_family(R)
 
 
 def _find_scalar_roots(f, rate_scale: float, grid_n: int = 201):
@@ -499,10 +516,9 @@ def _find_scalar_roots(f, rate_scale: float, grid_n: int = 201):
     else:
         maxabs = float(np.max(np.abs(vals)))
         rtol = 0.0
-    scale = max(float(rate_scale), 1e-18)
-    if maxabs <= 1e-14 * scale:
+    if maxabs == 0.0:
         return [], dict(nonunique=True)
-    tol = 1e-13 * scale
+    tol = 1e-12 * maxabs
     roots = []
     if finite[0] and abs(vals[0]) <= tol:
         roots.append(0.0)
@@ -609,6 +625,30 @@ def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
     return x / x.sum()
 
 
+def _decoupled_class_drift(p: float, B: np.ndarray, R: np.ndarray, U: float) -> float:
+    """Cancellation-free class drift for recognized decoupled mutation families."""
+    B = np.asarray(B, float); R = _validate_rate_matrix(np.asarray(R, float))
+    copy_part = float(class_drift_copy(x_from_coords(p), B, U))
+    maxrate = float(np.max(R))
+    if maxrate <= 0.0:
+        return copy_part
+    rtol = 1e-10 * maxrate
+    # parent-independent target rates
+    target_rate = True
+    for i in range(4):
+        vals = [float(R[i, j]) for j in range(4) if j != i]
+        if max(vals) - min(vals) > rtol:
+            target_rate = False; break
+    if target_rate:
+        theta = [float(R[i, next(j for j in range(4) if j != i)]) for i in range(4)]
+        return copy_part + theta[2] + theta[3] - sum(theta) * float(p)
+    # class-symmetric q / JC
+    cross = [float(R[i, j]) for i in range(4) for j in range(4)
+             if i != j and CLASS_OF[i] != CLASS_OF[j]]
+    opp = float(np.mean(cross))
+    return copy_part + 2.0 * opp * (1.0 - 2.0 * float(p))
+
+
 def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                               x0: Sequence[float] | None = None,
                               tol: float = 1e-12) -> Dict[str, object]:
@@ -633,7 +673,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                  u_W_undefined=False, v_S_undefined=False)
 
     if _decoupled_solver_allowed(B, R, ucov):
-        f_p = lambda pp: class_drift(x_from_coords(pp), B, R, ucov)
+        f_p = lambda pp: _decoupled_class_drift(pp, B, R, ucov)
         p, pinfo = _root_unit_interval(f_p, rate_scale, prefer_stable=True)
         if pinfo.get("nonunique"):
             flags["class_stationary_nonunique"] = True
@@ -694,14 +734,107 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                     converged=bool(residual <= 1e-9 * rate_scale),
                     method="mutation_linear_stationary", flags=flags)
 
-    x = _fixed_point_numeric(B, R, ucov, None if x0 is None else np.asarray(x0, float))
+    x, mp_res, mp_ok = _fixed_point_high_precision(B, R, ucov)
     residual = float(np.max(np.abs(drift(x, B, R, ucov))))
     m = diversity_metrics(x)
     return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
-                residual=residual, rate_scale=rate_scale,
-                relative_residual=float(residual / rate_scale),
-                converged=bool(residual <= 1e-8 * rate_scale),
-                method="numeric_full", flags=flags)
+                residual=residual, mp_residual=float(mp_res), rate_scale=rate_scale,
+                relative_residual=float(mp_res / rate_scale) if rate_scale > 0 else float(mp_res),
+                converged=bool(mp_ok), method="numeric_high_precision_newton", flags=flags)
+
+
+def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float):
+    """Arbitrary-precision Newton solve for coupled general B/R equilibria.
+
+    A double-precision least-squares candidate supplies one start, followed by
+    boundary-aware starts in p,u_W,v_S coordinates.  Only roots with 80-digit
+    residual < 1e-40 are accepted; among accepted roots the stable one
+    (all coordinate-drift eigenvalues Re<0 where possible) is selected.
+    """
+    import mpmath as mp
+    B = np.asarray(B, float); R = _validate_rate_matrix(np.asarray(R, float))
+    U = _check_U(U)
+    mp.mp.dps = 80
+    Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
+    Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
+    Um = mp.mpf(repr(float(U)))
+    out = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
+    def F(z):
+        p, u, v = z; w = 1 - p
+        x = [w * u, w * (1 - u), p * v, p * (1 - v)]
+        bx = [mp.fsum(Bm[i][j] * x[j] for j in range(4)) for i in range(4)]
+        dx = [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - out[i] * x[i]
+              for i in range(4)]
+        dp = dx[2] + dx[3]
+        return [dp, (dx[0] + u * dp) / w, (dx[2] - v * dp) / p]
+    def jac(z, h=mp.mpf('1e-25')):
+        f0 = F(z); J = mp.matrix(3, 3)
+        for j in range(3):
+            zp = list(z); zp[j] += h
+            f1 = F(zp)
+            for i in range(3):
+                J[i, j] = (f1[i] - f0[i]) / h
+        return J, f0
+    starts = []
+    try:
+        xd = _fixed_point_numeric(B, R, U)
+        wd = within_coords(xd)
+        if all(np.isfinite([wd["p"], wd["u_W"], wd["v_S"]])):
+            starts.append([mp.mpf(repr(float(wd["p"]))), mp.mpf(repr(float(wd["u_W"]))),
+                           mp.mpf(repr(float(wd["v_S"])))])
+    except Exception:
+        pass
+    for pp, uu, vv in [(1e-4, .5, .5), (1e-3, .99, .1), (1e-3, .1, .99),
+                       (0.01, .5, .5), (0.5, .5, .5), (0.99, .5, .5),
+                       (1 - 1e-4, .5, .5), (0.1, .2, .8), (0.9, .8, .2),
+                       (1e-5, .5, .5), (1 - 1e-6, .5, .5)]:
+        starts.append([mp.mpf(repr(pp)), mp.mpf(repr(uu)), mp.mpf(repr(vv))])
+    accepted = []
+    for st in starts:
+        z = list(st); ok = True
+        for _ in range(45):
+            try:
+                J, f = jac(z)
+                norm = max(abs(v) for v in f)
+                if norm < mp.mpf('1e-45'):
+                    break
+                d = mp.lu_solve(J, [-v for v in f])
+            except Exception:
+                ok = False; break
+            alpha = mp.mpf(1); stepped = False
+            for _ls in range(30):
+                zn = [z[i] + alpha * d[i] for i in range(3)]
+                if not all(mp.mpf(0) < zn[i] < mp.mpf(1) for i in range(3)):
+                    alpha *= mp.mpf('0.5'); continue
+                try:
+                    fn = max(abs(v) for v in F(zn))
+                except Exception:
+                    alpha *= mp.mpf('0.5'); continue
+                if fn < norm:
+                    z = zn; stepped = True; break
+                alpha *= mp.mpf('0.5')
+            if not stepped:
+                ok = False; break
+        if not ok:
+            continue
+        res = max(abs(v) for v in F(z))
+        if res < mp.mpf('1e-40'):
+            if not any(max(abs(z[i] - q[i]) for i in range(3)) < mp.mpf('1e-24') for q in accepted):
+                accepted.append(z)
+    if not accepted:
+        raise RuntimeError("high-precision fixed point did not converge")
+    best = None; best_score = None
+    for z in accepted:
+        x = np.array([float((1 - z[0]) * z[1]), float((1 - z[0]) * (1 - z[1])),
+                      float(z[0] * z[2]), float(z[0] * (1 - z[2]))])
+        Jm, _ = jac(z, h=mp.mpf('1e-25'))
+        Jd = np.array([[float(Jm[i, j]) for j in range(3)] for i in range(3)], float)
+        eig = np.linalg.eigvals(Jd)
+        maxre = float(np.max(np.real(eig)))
+        score = (maxre, float(max(abs(v) for v in F(z))))
+        if best_score is None or score < best_score:
+            best_score = score; best = x
+    return best, float(best_score[1]), True
 
 
 def _fixed_point_numeric(B: np.ndarray, R: np.ndarray, U: float,
@@ -713,9 +846,22 @@ def _fixed_point_numeric(B: np.ndarray, R: np.ndarray, U: float,
                np.array([0.01, 0.01, 0.49, 0.49]),
                np.array([0.49, 0.49, 0.01, 0.01]),
                np.array([0.1, 0.2, 0.3, 0.4])]
+    for pp in (1e-5, 1e-3, 0.01, 0.5, 0.99, 0.999, 0.99999):
+        starts.append(x_from_coords(pp, 0.5, 0.5))
+        starts.append(x_from_coords(pp, 0.1, 0.9))
+        starts.append(x_from_coords(pp, 0.9, 0.1))
     best = None; bestres = np.inf
     out_rate = float(np.max(R.sum(axis=0))) if R.size else 0.0
-    scale = max(float(U) * max(float(np.max(np.abs(B))), 1e-3), out_rate, 1e-18)
+    crossB = max([abs(float(B[s_i, w_i])) for s_i in S_INDICES for w_i in W_INDICES] +
+                 [abs(float(B[w_i, s_i])) for s_i in S_INDICES for w_i in W_INDICES])
+    crossR = sum(float(R[s_i, w_i]) for s_i in S_INDICES for w_i in W_INDICES) + \
+             sum(float(R[w_i, s_i]) for s_i in S_INDICES for w_i in W_INDICES)
+    class_scale = max(2.0 * float(U) * crossB, crossR, 1e-30)
+    within_W_scale = max(2.0 * float(U) * abs(float(B[0, 1])),
+                         float(R[0, 1] + R[1, 0]), 1e-30)
+    within_S_scale = max(2.0 * float(U) * abs(float(B[2, 3])),
+                         float(R[2, 3] + R[3, 2]), 1e-30)
+    scale = max(class_scale, within_W_scale, within_S_scale)
     for st in starts:
         w = within_coords(st)
         if not np.isfinite(w["u_W"]) or not np.isfinite(w["v_S"]):
@@ -724,15 +870,18 @@ def _fixed_point_numeric(B: np.ndarray, R: np.ndarray, U: float,
             z0 = np.array([w["p"], w["u_W"], w["v_S"]])
         def fun(z):
             p, u, v = z
-            return drift_coords(x_from_coords(p, u, v), B, R, U) / scale
+            d = drift_coords(x_from_coords(p, u, v), B, R, U)
+            return np.array([d[0] / class_scale, d[1] / within_W_scale,
+                             d[2] / within_S_scale], float)
         res = least_squares(fun, z0,
-                            bounds=([1e-12, 1e-12, 1e-12], [1.0 - 1e-12, 1.0 - 1e-12, 1.0 - 1e-12]),
-                            xtol=1e-15, ftol=1e-15, gtol=1e-15, diff_step=1e-6, max_nfev=8000)
+                            bounds=([1e-14, 1e-12, 1e-12], [1.0 - 1e-14, 1.0 - 1e-12, 1.0 - 1e-12]),
+                            xtol=1e-15, ftol=1e-15, gtol=1e-15, diff_step=1e-6, max_nfev=12000)
         x = x_from_coords(*res.x)
         r = float(np.max(np.abs(drift(x, B, R, U))))
-        if r < bestres:
-            bestres = r; best = x
-        if r <= 1e-12 * scale + 1e-18:
+        scaled_r = float(np.max(np.abs(fun(res.x))))
+        if scaled_r < bestres:
+            bestres = scaled_r; best = x
+        if scaled_r <= 1e-11:
             break
     assert best is not None
     return best
@@ -801,6 +950,10 @@ def structured_implicit_jacobian(delta: float, alpha: float, gamma: float,
 def class_target_stationary_exponents(M: float, mu: float, p_bg: float,
                                       U: float = 0.0, delta: float = 0.0) -> Dict[str, float]:
     U = _check_U(U)
+    if not np.isfinite(float(mu)) or float(mu) < 0.0:
+        raise ValueError("mutation rate mu must be finite and non-negative")
+    if abs(float(delta)) > BMAX + 1e-15:
+        raise ValueError("delta outside physical bound |delta|<=1/2")
     if not (0.0 <= float(p_bg) <= 1.0):
         raise ValueError("p_bg must lie in [0,1]")
     alpha_S = 4.0 * float(M) * float(mu) / 3.0 * float(p_bg)
@@ -813,6 +966,10 @@ def class_target_stationary_exponents(M: float, mu: float, p_bg: float,
 def q_class_stationary_exponents(M: float, mu: float, q: float,
                                  U: float = 0.0, delta: float = 0.0) -> Dict[str, float]:
     U = _check_U(U)
+    if not np.isfinite(float(mu)) or float(mu) < 0.0:
+        raise ValueError("mutation rate mu must be finite and non-negative")
+    if abs(float(delta)) > BMAX + 1e-15:
+        raise ValueError("delta outside physical bound |delta|<=1/2")
     if not (0.0 <= float(q) <= 1.0):
         raise ValueError("q must lie in [0,1]")
     return dict(beta=2.0 * float(M) * float(q) * float(mu),
@@ -872,10 +1029,38 @@ def exact_wf_transition(M: int, B: np.ndarray, R: np.ndarray, U: float) -> Tuple
     return states, P
 
 
-def stationary_distribution(P: np.ndarray) -> np.ndarray:
-    """Solve P^T pi = pi and sum(pi)=1 for a row-stochastic matrix."""
+def stationary_distribution(P: np.ndarray, dps: int = 80) -> np.ndarray:
+    """Solve P^T pi = pi, sum pi=1, with high precision for small chains.
+
+    Fixed transition rows are reconstructed from their off-diagonal entries in
+    arbitrary precision (diag = 1 - sum offdiag), preventing catastrophic loss
+    of very small transition probabilities when rates are near-reducible.
+    """
     P = np.asarray(P, float)
     n = P.shape[0]
+    if n <= 120:
+        import mpmath as mp
+        mp.mp.dps = int(dps)
+        A = mp.matrix(n, n)
+        diag = []
+        for i in range(n):
+            off_row = mp.fsum(mp.mpf(repr(float(P[i, k]))) for k in range(n) if k != i)
+            diag.append(mp.mpf(1) - off_row)
+        for j in range(n):
+            for i in range(n):
+                v = diag[i] if i == j else mp.mpf(repr(float(P[i, j])))
+                A[j, i] = v - (mp.mpf(1) if i == j else 0)
+        for j in range(n):
+            A[n - 1, j] = mp.mpf(1)
+        b = mp.matrix([0] * (n - 1) + [1])
+        try:
+            sol = mp.lu_solve(A, b)
+            pi = np.array([float(sol[i]) for i in range(n)], float)
+            if np.all(np.isfinite(pi)) and np.min(pi) >= -1e-30:
+                pi = np.maximum(pi, 0.0)
+                return pi / pi.sum()
+        except Exception:
+            pass
     A = P.T - np.eye(n)
     A[-1, :] = 1.0
     b = np.zeros(n); b[-1] = 1.0
@@ -1087,6 +1272,194 @@ def _high_nc_stage6_switching_Q(Nc: float, U: float, c_eff: float,
                                 symmetric=False))
 
 
+def _stage1_q_fvm_banded(Nc, U, c_eff, g_eff, lam_eff, Nseg=16384):
+    """Fast interleaved block-tridiagonal (bandwidth-2) FVM telegraph Q.
+
+    Equivalent to the Stage 2 16,384-segment finite-volume solve, but assembled
+    in cell-interleaved ordering so the conservative telegraph system has
+    bandwidth 2.  A rank-one diagonal normalization at a central cell fixes the
+    additive nullspace scale without destroying the banded structure.  The
+    returned Q=2 E[v(1-v)] is independent of the normalization choice.
+    """
+    from scipy.linalg import solve_banded
+    Nc = float(Nc); U = float(U); c_eff = abs(float(c_eff)); g = float(g_eff); lam = float(lam_eff)
+    M = 0.2 * Nc; a = 2.0 * U * abs(g)
+    if g > 0.0:
+        roots = np.sort(np.roots([-a, a - 2.0 * c_eff, c_eff]))
+        r1, r2 = map(float, roots); vlo = 1.0 - r2; vhi = r2
+    else:
+        vlo, vhi = 0.0, 1.0; r1, r2 = 0.0, 1.0
+    if not (r1 < 0.0 < r2 < 1.0):
+        raise ValueError("invalid telegraph roots")
+    Fp = abs(a * (r2 - r1)) if g > 0.0 else abs(2.0 * c_eff)
+    delta = math.sqrt(max(vlo * (1.0 - vlo), 1e-12) / (M * max(Fp, 1e-30))) if Fp > 0 else 0.01
+    def seg(x0, x1, N, target_end):
+        L = x1 - x0; target = max(delta / 20.0, 1e-10)
+        if target >= L / N:
+            return np.linspace(x0, x1, N + 1)
+        lo, hi = 1e-12, 2.0
+        for _ in range(90):
+            mid = 0.5 * (lo + hi)
+            val = float('inf') if mid * N > 500 else target * math.expm1(mid * N) / math.expm1(mid)
+            if val < L: lo = mid
+            else: hi = mid
+        aa = 0.5 * (lo + hi); h = target * np.exp(aa * np.arange(N, dtype=float)); h *= L / h.sum()
+        if target_end == 'left':
+            return x0 + np.concatenate([[0.0], np.cumsum(h)])
+        h = h[::-1]
+        return x0 + np.concatenate([[0.0], np.cumsum(h)])
+    e1 = seg(0.0, vlo, Nseg, 'right') if vlo > 0.0 else np.array([0.0])
+    e2 = seg(vlo, 0.5, Nseg, 'left'); e3 = seg(0.5, vhi, Nseg, 'right')
+    e4 = seg(vhi, 1.0, Nseg, 'left') if vhi < 1.0 else np.array([1.0])
+    edges = np.unique(np.concatenate([e1, e2, e3, e4]))
+    Nv = len(edges) - 1
+    cent = 0.5 * (edges[:-1] + edges[1:]); hcell = edges[1:] - edges[:-1]
+    xf = edges[1:-1]; xL = cent[:-1]; xR = cent[1:]; hf = xR - xL
+    D = xf * (1.0 - xf) / (2.0 * M); Dp = (1.0 - 2.0 * xf) / (2.0 * M); vv = xf * (1.0 - xf)
+    CLs = []; CRs = []
+    for sgn in (1.0, -1.0):
+        bb = 2.0 * U * g * sgn * vv + float(c_eff) * (1.0 - 2.0 * xf)
+        cx = bb - Dp
+        ca = np.zeros_like(cx); cb = np.zeros_like(cx)
+        m0 = D <= 0
+        ca[m0] = np.where(cx[m0] >= 0, cx[m0], 0.0); cb[m0] = np.where(cx[m0] >= 0, 0.0, cx[m0])
+        mD = ~m0; lm = np.zeros_like(cx); np.divide(cx * hf, D, out=lm, where=mD)
+        ms = mD & (np.abs(lm) < 1e-14)
+        ca[ms] = D[ms] / hf[ms] + cx[ms] / 2.0; cb[ms] = -D[ms] / hf[ms] + cx[ms] / 2.0
+        mp_ = mD & (lm >= 1e-14); e = np.zeros_like(cx); idx = mp_ & (lm < 700.0); e[idx] = np.exp(-lm[idx]); den = 1.0 - e
+        ca[mp_] = cx[mp_] / den[mp_]; cb[mp_] = -cx[mp_] * e[mp_] / den[mp_]
+        mn = mD & (lm <= -1e-14); e2 = np.zeros_like(cx); idx2 = mn & (lm > -700.0); e2[idx2] = np.exp(lm[idx2]); den2 = e2 - 1.0
+        ca[mn] = cx[mn] * e2[mn] / den2[mn]; cb[mn] = -cx[mn] / den2[mn]
+        CLs.append(ca); CRs.append(cb)
+    d_sp0 = np.zeros(Nv); d_sp1 = np.zeros(Nv)
+    l0 = np.zeros(Nv); l1 = np.zeros(Nv); u0 = np.zeros(Nv); u1 = np.zeros(Nv)
+    for si, (cl, cr) in enumerate(zip(CLs, CRs)):
+        ds = d_sp0 if si == 0 else d_sp1
+        ls = l0 if si == 0 else l1; us = u0 if si == 0 else u1
+        ds[:-1] += -cl; ds[1:] += cr
+        ls[1:] = cl; us[:-1] = -cr
+    N2 = 2 * Nv; j = np.arange(Nv); r0 = 2 * j
+    diag = np.zeros(N2); upper1 = np.zeros(N2 - 1); lower1 = np.zeros(N2 - 1)
+    upper2 = np.zeros(N2 - 2); lower2 = np.zeros(N2 - 2)
+    diag[r0] = d_sp0 - lam * hcell; diag[r0 + 1] = d_sp1 - lam * hcell
+    upper1[r0] = lam * hcell; lower1[r0] = lam * hcell
+    if Nv > 1:
+        j2 = j[:-1]
+        upper2[2 * j2] = u0[:-1]; lower2[2 * j2] = l0[1:]
+        upper2[2 * j2 + 1] = u1[:-1]; lower2[2 * j2 + 1] = l1[1:]
+    rowmax = np.maximum.reduce([
+        np.abs(diag), np.r_[np.abs(upper1), 0.0], np.r_[0.0, np.abs(lower1)],
+        np.r_[np.abs(upper2), 0.0, 0.0], np.r_[0.0, 0.0, np.abs(lower2)]])
+    rowmax[rowmax == 0] = 1.0
+    diag /= rowmax; upper1 /= rowmax[:-1]; lower1 /= rowmax[1:]
+    upper2 /= rowmax[:-2]; lower2 /= rowmax[2:]
+    ab = np.zeros((5, N2))
+    ab[2, :] = diag
+    ab[1, 1:] = upper1; ab[3, :-1] = lower1
+    ab[0, 2:] = upper2; ab[4, :-2] = lower2
+    # Rank-one normalization via additive diagonal (keeps bandwidth 2).
+    kfix = Nv if Nv < N2 else (N2 // 2)
+    ab[2, kfix] += 1.0
+    rhs = np.zeros(N2); rhs[kfix] = 1.0
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore')
+        sol = solve_banded((2, 2), ab, rhs)
+    qv = sol.reshape(Nv, 2).T
+    Z = float(np.sum(qv.sum(axis=0) * hcell))
+    if not (np.isfinite(Z) and abs(Z) > 0.0):
+        raise RuntimeError("banded FVM normalization failed")
+    return float(2.0 * np.sum(qv.sum(axis=0) * cent * (1.0 - cent) * hcell) / Z)
+
+
+def _stage1_q_fvm_factored(Nc, U, c_eff, g_eff, lam_eff, Nseg=2048):
+    """Factored finite-volume telegraph Q for small within-class mutation beta.
+
+    Factoring the mutation-only stationary weight
+    W(v)=v^(beta-1)(1-v)^(beta-1) from P=W Q eliminates the boundary power-law
+    singularity for small beta=2 M c_eff.  The Q equation is discretized in
+    conservative form with exact cell weights int W dv and face factors
+    [v(1-v)]^beta, giving fast convergence where the unfactored FVM is slow.
+    """
+    from scipy.linalg import solve_banded
+    from scipy.special import betainc, beta as betafun
+    Nc = float(Nc); U = float(U); c_eff = abs(float(c_eff)); g = float(g_eff); lam = float(lam_eff)
+    M = 0.2 * Nc; a = 2.0 * U * abs(g)
+    if g > 0.0:
+        roots = np.sort(np.roots([-a, a - 2.0 * c_eff, c_eff]))
+        r1, r2 = map(float, roots); vlo = 1.0 - r2; vhi = r2
+    else:
+        vlo, vhi = 0.0, 1.0; r1, r2 = 0.0, 1.0
+    if not (r1 < 0.0 < r2 < 1.0):
+        raise ValueError("invalid telegraph roots")
+    Fp = abs(a * (r2 - r1)) if g > 0.0 else abs(2.0 * c_eff)
+    delta = math.sqrt(max(vlo * (1.0 - vlo), 1e-12) / (M * max(Fp, 1e-30))) if Fp > 0 else 0.01
+    def seg(x0, x1, N, target_end):
+        L = x1 - x0; target = max(delta / 20.0, 1e-10)
+        if target >= L / N:
+            return np.linspace(x0, x1, N + 1)
+        lo, hi = 1e-12, 2.0
+        for _ in range(90):
+            mid = 0.5 * (lo + hi)
+            val = float('inf') if mid * N > 500 else target * math.expm1(mid * N) / math.expm1(mid)
+            if val < L: lo = mid
+            else: hi = mid
+        aa = 0.5 * (lo + hi); h = target * np.exp(aa * np.arange(N, dtype=float)); h *= L / h.sum()
+        if target_end == 'left':
+            return x0 + np.concatenate([[0.0], np.cumsum(h)])
+        h = h[::-1]
+        return x0 + np.concatenate([[0.0], np.cumsum(h)])
+    e1 = seg(0.0, vlo, Nseg, 'right') if vlo > 0 else np.array([0.0])
+    e2 = seg(vlo, 0.5, Nseg, 'left'); e3 = seg(0.5, vhi, Nseg, 'right')
+    e4 = seg(vhi, 1.0, Nseg, 'left') if vhi < 1 else np.array([1.0])
+    edges = np.unique(np.concatenate([e1, e2, e3, e4]))
+    Nv = len(edges) - 1
+    cent = 0.5 * (edges[:-1] + edges[1:]); hf = cent[1:] - cent[:-1]
+    vf = edges[1:-1]
+    beta = 2.0 * M * c_eff
+    Bb = betafun(beta, beta)
+    wcell = Bb * (betainc(beta, beta, edges[1:]) - betainc(beta, beta, edges[:-1]))
+    B1 = betafun(beta + 1.0, beta + 1.0)
+    mcell = 2.0 * B1 * (betainc(beta + 1.0, beta + 1.0, edges[1:]) - betainc(beta + 1.0, beta + 1.0, edges[:-1]))
+    gface = np.power(vf * (1.0 - vf), beta)
+    N2 = 2 * Nv
+    diag = np.zeros(N2); upper1 = np.zeros(N2 - 1); lower1 = np.zeros(N2 - 1)
+    upper2 = np.zeros(N2 - 2); lower2 = np.zeros(N2 - 2)
+    j = np.arange(Nv); r0 = 2 * j
+    diag[r0] += lam * wcell; diag[r0 + 1] += lam * wcell
+    upper1[r0] = -lam * wcell; lower1[r0] = -lam * wcell
+    jj = np.arange(Nv - 1)
+    for si, sgn in [(0, 1.0), (1, -1.0)]:
+        cj = gface * (sgn * a / 2.0 + 1.0 / (2.0 * M * hf))
+        cjp = gface * (sgn * a / 2.0 - 1.0 / (2.0 * M * hf))
+        if si == 0:
+            diag[2 * jj] += cj; upper2[2 * jj] += cjp
+            lower2[2 * jj] -= cj; diag[2 * jj + 2] -= cjp
+        else:
+            diag[2 * jj + 1] += cj; upper2[2 * jj + 1] += cjp
+            lower2[2 * jj + 1] -= cj; diag[2 * jj + 3] -= cjp
+    rowmax = np.maximum.reduce([
+        np.abs(diag), np.r_[np.abs(upper1), 0.0], np.r_[0.0, np.abs(lower1)],
+        np.r_[np.abs(upper2), 0.0, 0.0], np.r_[0.0, 0.0, np.abs(lower2)]])
+    rowmax[rowmax == 0] = 1.0
+    diag /= rowmax; upper1 /= rowmax[:-1]; lower1 /= rowmax[1:]
+    upper2 /= rowmax[:-2]; lower2 /= rowmax[2:]
+    ab = np.zeros((5, N2)); ab[2, :] = diag
+    ab[1, 1:] = upper1; ab[3, :-1] = lower1
+    ab[0, 2:] = upper2; ab[4, :-2] = lower2
+    kfix = 2 * (Nv // 2)
+    ab[2, kfix] += 1.0; rhs = np.zeros(N2); rhs[kfix] = 1.0
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore')
+        sol = solve_banded((2, 2), ab, rhs)
+    Qv = sol.reshape(Nv, 2).T
+    Z = float(np.sum((Qv[0] + Qv[1]) * wcell))
+    num = float(np.sum((Qv[0] + Qv[1]) * mcell))
+    if not (np.isfinite(Z) and abs(Z) > 0.0):
+        raise RuntimeError("factored FVM normalization failed")
+    return float(num / Z)
+
+
+
 def _extract_q_mutation_params(R: np.ndarray):
     """Return (mu, q) if R is a Stage-6 q-spectrum/JC matrix, else raise."""
     R = _validate_rate_matrix(np.asarray(R, float))
@@ -1121,9 +1494,9 @@ def _extract_switching_gamma(B_plus: np.ndarray, B_minus: np.ndarray) -> float:
         raise ValueError("cross-class bias must be sign-invariant for reduced fixed-p switching")
     gp = float(Bp[2, 3]); gm = float(Bm[2, 3])
     if abs(gp + gm) <= 1e-14:
-        return 0.5 * (gp - gm)
+        return abs(0.5 * (gp - gm))
     if abs(gp - gm) <= 1e-14:
-        return gp
+        return abs(gp)
     raise ValueError("B_plus and B_minus must be opposite or equal gamma")
 
 
@@ -1134,6 +1507,12 @@ def static_fixed_p_q_Q_exact(Nc: float, g: float, p: float, q: float,
     U = _check_U(U)
     if not (0.0 <= float(q) <= 1.0):
         raise ValueError("q must lie in [0,1]")
+    if not (0.0 < float(p) <= 1.0):
+        raise ValueError("class frequency p must lie in (0,1]")
+    if abs(float(g)) > BMAX + 1e-15:
+        raise ValueError("within-class bias g outside |g|<=1/2")
+    if not np.isfinite(float(mu)) or float(mu) < 0.0:
+        raise ValueError("mutation rate mu must be finite and non-negative")
     M = M_OVER_NC * float(Nc)
     bS = M * float(mu) * (2.0 * float(p) * (1.0 - float(q)) + float(q) * (1.0 - float(p)))
     if bS <= 0.0:
@@ -1165,8 +1544,8 @@ def reduced_fixed_p_telegraph_Q(Nc: float, B_plus: np.ndarray, B_minus: np.ndarr
     """
     U = _check_U(U); l = check_switching_rate(lam)
     p = float(p)
-    if p <= 0.0:
-        raise ValueError("p must be positive")
+    if not (0.0 < p <= 1.0):
+        raise ValueError("class frequency p must lie in (0,1]")
     g = _extract_switching_gamma(B_plus, B_minus)
     mu, q = _extract_q_mutation_params(R)
     equal_sign = bool(np.max(np.abs(np.asarray(B_plus, float) - np.asarray(B_minus, float))) <= 1e-14)
@@ -1206,8 +1585,12 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
     if not (0.0 <= float(q) <= 1.0):
         raise ValueError("q must lie in [0,1]")
     mu = float(mu); p = float(p); g = float(g)
-    if p <= 0.0:
-        raise ValueError("p must be positive")
+    if not (0.0 < p <= 1.0):
+        raise ValueError("class frequency p must lie in (0,1]")
+    if abs(g) > BMAX + 1e-15:
+        raise ValueError("within-class bias g outside |g|<=1/2")
+    if not np.isfinite(mu) or mu < 0.0:
+        raise ValueError("mutation rate mu must be finite and non-negative")
     if l == 0.0 or U == 0.0:
         return static_fixed_p_q_Q_exact(Nc, g, p, q, mu=mu, U=U)
     M = M_OVER_NC * float(Nc)
@@ -1217,11 +1600,17 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
     c_eff = bS / (2.0 * M)
     g_eff = g * p * p
     lam_eff = l * p
-    # Preserve the historical Stage 6 hybrid choice: Jacobi spectral below
-    # log10 Nc=9.5, Stage-6 banded/factored FVM above.
-    if math.log10(float(Nc)) > 9.502:
-        return _high_nc_stage6_switching_Q(Nc, U, c_eff, g_eff, lam_eff)
+    # Local hybrid solver matching historical Stage 6 selection:
+    # low-Nc Jacobi spectral for beta>1e-8; factored FVM for tiny beta;
+    # high-Nc banded FVM for beta>=0.5 (or q=2/3) and factored FVM otherwise.
     beta = bS
+    symmetric_q = abs(float(q) - 2.0 / 3.0) < 1e-12
+    if math.log10(float(Nc)) <= 9.502 and beta <= 1e-8:
+        return float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=2048))
+    if math.log10(float(Nc)) > 9.502:
+        if (not symmetric_q) and beta < 0.5:
+            return float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=2048))
+        return float(_stage1_q_fvm_banded(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=16384))
     a = beta - 1.0
     A = 2.0 * U * g_eff
     N = int(N)

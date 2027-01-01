@@ -10,7 +10,7 @@ switching_fast_limit_matches_neutral_W_S_only	5.87811505026181e-09	0	5.878115050
 switching_flip_probability_limits	0	0	0	true	Pflip(0)=0.0, Pflip(100)=0.5
 switching_generator_Q_sign_1	0	0	0	true	Q is sign-independent; switching commutator term vanishes
 switching_generator_Q_sign_-1	0	0	0	true	Q is sign-independent; switching commutator term vanishes
-exact_wf_switching_chain_stochastic_stationary	8.88178419700125e-16	0	8.88178419700125e-16	true	"{""matrix_dim"": 70, ""min_probability"": 1.2333341559672358e-13, ""n_states"": 35, ""row_sum_error"": 8.881784197001252e-16, ""stationary_residual"": 2.3592239273284576e-16}"
+exact_wf_switching_chain_stochastic_stationary	8.88178419700125e-16	0	8.88178419700125e-16	true	"{""matrix_dim"": 70, ""min_probability"": 1.2333341559672358e-13, ""n_states"": 35, ""row_sum_error"": 8.881784197001252e-16, ""stationary_residual"": 5.551115123125783e-17}"
 exact_wf_switching_chain_lambda_zero_blocks	0	0	0	true	lambda=0 disconnects the two persistent-sign layers
 q_spectrum_switching_high_Nc_stage6	0	0	0	true	"{""100000000000"": {""ours"": 0.022710559906687276, ""ref"": 0.022710559906687276}, ""10000000000000"": {""ours"": 0.0227240813903563, ""ref"": 0.0227240813903563}}"
 switching_equal_sign_matrices_are_static	0.0011826888855688	0.0011826888855688	0	true	equal B_plus/B_minus returns static q fixed-p Q independent of lambda

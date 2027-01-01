@@ -145,9 +145,9 @@ q-spectrum mu=1.5, negative q, p_bg>1 and out-of-bound bias in map) raise
 
 The exact discrete WF transition matrix at M=4 has 35 states, row-sum error
 `2.22044604925e-16`, stationary residual
-`8.32667268469e-17`, minimum transition probability
+`5.55111512313e-17`, minimum transition probability
 `1.23456790123e-10`, and neutral base-mean spread
-`1.02973185534e-14`. At the scaled validation point,
+`5.55111512313e-17`. At the scaled validation point,
 expected stationary moments are p=0.505447411692, H=0.036806835754,
 Q=0.018404050954, T=0.055210886708.
 
@@ -162,7 +162,7 @@ Q=0.018404050954, T=0.055210886708.
 | `stage6_q_2of3` | structured 0,gamma,delta | q-spectrum q=2/3 (=JC) | true | Stage2/6 symmetric mutation baseline | `reference_error_x`=3.33066907388e-16 |
 | `stage6_q_general` | structured alpha=0,gamma,delta | q-spectrum q in [0,1] | true | Stage6 nested q mutation extension with alpha=0 | `class_drift_error`=6.20385459415e-25 |
 | `class_target_mutation` | structured any | class-target p_bg | true | Stage2 mutation-only background when delta=0; p_bg=.5 gives JC | `class_drift_error`=4.13590306277e-25 |
-| `general_six_bias` | general six contrasts | JC | false | strict generalization of Stage5 structured matrix | `drift_residual`=3.11309423534e-21 |
+| `general_six_bias` | general six contrasts | JC | false | strict generalization of Stage5 structured matrix | `drift_residual`=4.2765237669e-22 |
 | `general_directed_mutation` | structured or general | arbitrary 4x4 R | false | strict generalization of JC/q/class-target mutation | `target_rate_rank`=3 |
 | `switching_molecular_stage6_7` | structured 0,g*sigma(t),delta | JC | true | molecular-origins Stages 6-7 finite-rate telegraph switching | `spectral_vs_stage6_error`=6.04888916733e-11 |
 | `switching_biological_stage6_q` | structured 0,g*sigma(t),delta | q-spectrum with alpha=0 | true | biological-plateau Stage 6 finite-rate switching q extension | `q_stage6_switching_error`=1.13416220859e-14 |
@@ -176,15 +176,15 @@ Deterministic equilibria (baseline `mu=4.608702686559481e-09`,
 | `ws_only_jc` | 0.998904566095 | 0.5 | 0.5 | 0.00218846785936 | 0.49890576607 | 0.50109423393 | 5.00237475441e-22 |
 | `within_S_jc` | 0.998904566095 | 0.5 | 0.999450780447 | 0.00218846785936 | 0.00109603191461 | 0.00328449977397 | 4.35924182815e-22 |
 | `within_WS_jc` | 0.998904566095 | 0.500076842176 | 0.999450780447 | 0.00218846785936 | 0.00109603191459 | 0.00328449977395 | 4.76249237677e-22 |
-| `stage6_q_2of3_g` | 0.998904566095 | 0.5 | 0.998047530445 | 0.00218846785936 | 0.00388938099847 | 0.00607784885783 | 7.14890844399e-22 |
+| `stage6_q_2of3_g` | 0.998904566095 | 0.5 | 0.998047530445 | 0.00218846785936 | 0.00388938099847 | 0.00607784885783 | 3.82157442999e-22 |
 | `stage6_q_0.5_g` | 0.999178199082 | 0.5 | 0.997076961569 | 0.0016422511223 | 0.00581974963414 | 0.00746200075644 | 7.80031317638e-22 |
 | `class_target_pbg0.5` | 0.998904566095 | 0.5 | 0.5 | 0.00218846785936 | 0.49890576607 | 0.50109423393 | 5.00237475441e-22 |
 | `mutation_only_pbg0.4215` | 0.4215 | 0.5 | 0.5 | 0.4876755 | 0.25616225 | 0.74383775 | 2.06795153138e-25 |
 | `class_target_copying` | 0.998732364923 | 0.500088936991 | 0.998352994782 | 0.0025320563568 | 0.00328105646502 | 0.00581311282182 | 3.97046694025e-22 |
-| `general_unequal_cross` | 0.997971096401 | 0.599743762124 | 0.999449702963 | 0.00404957429932 | 0.00109750572525 | 0.00514708002456 | 3.11309423534e-21 |
+| `general_unequal_cross` | 0.997971096401 | 0.599743762124 | 0.999449702963 | 0.00404957429932 | 0.00109750572524 | 0.00514708002456 | 4.2765237669e-22 |
 
 All ten equilibria converged with maximum drift residual
-`3.11309423534e-21`. Reference
+`7.80031317638e-22`. Reference
 comparisons to the molecular-origins Stage 5 deterministic fixed point are
 below `1e-12` in both frequencies and T, including JC, W/S-only, within-S and
 within-W+S cases and the Stage 6 q=2/3 reduction. The q=2/3 W/S + gamma=.05
@@ -213,8 +213,8 @@ observables `(p,H,Q,T)`. For structured copying:
 | `high_gc_structured_jc` | 3 | 2 | 0.0389728576245, 0.00621147507407, 0.00152098149239 | [-0, 1, -7.31681382149e-12] | 7.31679165041e-12 |
 | `observed_gc_within_biases` | 3 | 2 | 625.326283773, 0.181644737938, 0.133113776679 | [0, -0.584978667557, 0.811048678257] | 1.38645855522 |
 | `observed_gc_mutation_only` | 3 | 1 | 624.580241886, 370.450914523, 269.913674108 | [0, 0, 1]; [0, 1, 0] | — |
-| `general_six_bias_observed_gc` | 3 | — | 458.337033824, 458.333515767, 312.278893933 | — | — |
-| `general_target_rates_observed_gc` | 3 | — | 230142893.552, 230142893.548, 162735600.673 | — | — |
+| `general_six_bias_observed_gc` | 3 | — | 458.337033827, 458.333515765, 312.278893936 | — | — |
+| `general_target_rates_observed_gc` | 3 | — | 273004618.688, 198913477.869, 164729026.371 | — | — |
 
 - In the high-GC calibrated-copying regime (`p≈0.9989`), `alpha` changes
   `T` only at relative leverage `7.31679165041e-12`
@@ -238,7 +238,7 @@ observables `(p,H,Q,T)`. For structured copying:
   contrasts.
 - Four general target-rate mutation parameters at B=0 have state rank
   `3` and one exact null direction
-  `[0.49999999999444883, 0.5000000000055511, 0.5000000000083266, 0.49999999999167344]`: uniform
+  `[0.5714994327218332, 0.57149943105312, 0.4163993267890409, 0.41639932679366376]`: uniform
   scaling of all mutation rates leaves the deterministic equilibrium unchanged.
 - W/S copying delta and mutation class bias p_bg are exactly degenerate at fixed
   class p: `dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)`. At p=0.4215 this is
@@ -269,7 +269,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **62/62**
+  tables and JSON; `validation.py` passes **68/68**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:
@@ -282,6 +282,22 @@ required.
   `stage1_boundary_cases.tsv`, `stage1_switching_checks.tsv`,
   `stage1_mixture_identifiability.tsv`, `stage1_validation.tsv/.json`,
   `stage1_checks.json`, `stage1_source_manifest.json`, `stage1_evidence.json`.
+
+## 6.1 Interpretation limits retained
+
+At `p_bg=0` with class-target mutation, the interior deterministic roots
+(for example p=.995/T=.0099625 and p=.0045/T=.0167063) are deterministic ODE
+fixed points under strong W/S copying balance, **not** evidence of an ergodic
+interior finite-population stationary class.  The class boundary p=0 remains
+absorbing when no mutation target enters S; finite-population stationary
+analysis must keep boundary mass and must not equate a deterministic interior
+root with a finite-population interior stationary mean.
+
+The conditional-slice coupling-transfer envelope inherited from Stage 2/5
+(`3e-6` T allowance and `1e-6`/dex slope allowance) remains an uncalibrated
+assumption throughout Stage 1 and subsequent feasibility work; Stage 1 neither
+calibrates nor removes it.  Full 4,002-point finite-population reclassification
+and empirical calibration remain deferred to later stages.
 
 ## 7. What Stage 1 establishes and what remains
 

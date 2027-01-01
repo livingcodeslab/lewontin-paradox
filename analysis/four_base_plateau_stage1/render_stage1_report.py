@@ -342,6 +342,22 @@ required.
   `stage1_mixture_identifiability.tsv`, `stage1_validation.tsv/.json`,
   `stage1_checks.json`, `stage1_source_manifest.json`, `stage1_evidence.json`.
 
+## 6.1 Interpretation limits retained
+
+At `p_bg=0` with class-target mutation, the interior deterministic roots
+(for example p=.995/T=.0099625 and p=.0045/T=.0167063) are deterministic ODE
+fixed points under strong W/S copying balance, **not** evidence of an ergodic
+interior finite-population stationary class.  The class boundary p=0 remains
+absorbing when no mutation target enters S; finite-population stationary
+analysis must keep boundary mass and must not equate a deterministic interior
+root with a finite-population interior stationary mean.
+
+The conditional-slice coupling-transfer envelope inherited from Stage 2/5
+(`3e-6` T allowance and `1e-6`/dex slope allowance) remains an uncalibrated
+assumption throughout Stage 1 and subsequent feasibility work; Stage 1 neither
+calibrates nor removes it.  Full 4,002-point finite-population reclassification
+and empirical calibration remain deferred to later stages.
+
 ## 7. What Stage 1 establishes and what remains
 
 Established: an executable unified four-base model specification that nests
@@ -375,6 +391,8 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
 - Exact nesting: symmetric JC, Stage 5/6 within-S (gamma) and within-W+S
   (alpha,gamma), Stage 6 q-spectrum (q=2/3=JC), Stage 2/6 class-target
   background p_bg; Stage 5 deterministic fixed-point errors <1e-12.
+  The target-rate identifiability regime uses class-biased target rates at
+  p_bg=.4215 (not uniform p=.5).
 - Exact generator identities for Q, class zero-flux densities, and exact M=4
   Wright-Fisher stationary validation (35 states; residual {fnum(ex['stationary_residual'])}).
 - Admissibility: 91 checked corners (27 structured + 64 general); minimum
@@ -391,7 +409,7 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
 - Directed mutation with B=0 is solved in 100-digit precision; the auditor nearly reducible matrix returns p=0.1, T=0.3276 (not uniform). Boundary roots include exact-grid/adjacent stable p=0.995 and p=0.0045; 19 admissibility probes rejected.
 - Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error {fnum(schk['spectral_stage6_max_error'])}, q at Nc1e8 error {fnum(schk['q_stage6_switching_error'])}, high-Nc (1e11/1e13) error {fnum(schk['q_stage6_high_Nc_error'])}, static Stage 5 error {fnum(schk['static_stage5_error'])}, fast neutral error {fnum(schk['fast_neutral_error'])}; equal-sign static and U=0 static limits verified; exact 70-state two-layer WF chain validated.
 - Implicit-differentiation high-GC alpha/gamma leverage ratio {fnum(hg['T_alpha_over_gamma_abs_ratio'])}; mixture Jacobian nullities: p-only {mix['observable_subsets']['p_agg_only']['nullity']}, p+T {mix['observable_subsets']['p_agg_and_T_agg']['nullity']}, p+H+T {mix['observable_subsets']['p_agg_H_agg_T_agg']['nullity']}.
-- Validation {val['n_passed']}/{val['n_checks']}; checks {chk['n_passed']}/{chk['n_checks']}. No historical files or manuscripts were modified.
+- Validation {val['n_passed']}/{val['n_checks']}; checks {chk['n_passed']}/{chk['n_checks']}. All JSON strict. No historical files or manuscripts were modified. Conditional-slice coupling transfer remains an explicit uncalibrated assumption; deterministic p_bg=0 interior roots are not finite-population stationary classes.
 
 Reproduce:
 ```bash

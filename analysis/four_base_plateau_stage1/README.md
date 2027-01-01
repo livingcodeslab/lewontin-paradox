@@ -13,8 +13,10 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
 - Exact nesting: symmetric JC, Stage 5/6 within-S (gamma) and within-W+S
   (alpha,gamma), Stage 6 q-spectrum (q=2/3=JC), Stage 2/6 class-target
   background p_bg; Stage 5 deterministic fixed-point errors <1e-12.
+  The target-rate identifiability regime uses class-biased target rates at
+  p_bg=.4215 (not uniform p=.5).
 - Exact generator identities for Q, class zero-flux densities, and exact M=4
-  Wright-Fisher stationary validation (35 states; residual 8.32667268469e-17).
+  Wright-Fisher stationary validation (35 states; residual 5.55111512313e-17).
 - Admissibility: 91 checked corners (27 structured + 64 general); minimum
   event frequency 0, max sum error
   0; |b|>1/2 rejected.
@@ -29,7 +31,7 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
 - Directed mutation with B=0 is solved in 100-digit precision; the auditor nearly reducible matrix returns p=0.1, T=0.3276 (not uniform). Boundary roots include exact-grid/adjacent stable p=0.995 and p=0.0045; 19 admissibility probes rejected.
 - Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error 6.04888916733e-11, q at Nc1e8 error 1.13416220859e-14, high-Nc (1e11/1e13) error 0, static Stage 5 error 4.33680868994e-19, fast neutral error 5.87811505026e-09; equal-sign static and U=0 static limits verified; exact 70-state two-layer WF chain validated.
 - Implicit-differentiation high-GC alpha/gamma leverage ratio 7.31679165041e-12; mixture Jacobian nullities: p-only 5, p+T 4, p+H+T 3.
-- Validation 62/62; checks 21/21. No historical files or manuscripts were modified.
+- Validation 68/68; checks 21/21. All JSON strict. No historical files or manuscripts were modified. Conditional-slice coupling transfer remains an explicit uncalibrated assumption; deterministic p_bg=0 interior roots are not finite-population stationary classes.
 
 Reproduce:
 ```bash

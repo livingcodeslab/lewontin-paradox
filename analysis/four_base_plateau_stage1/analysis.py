@@ -843,8 +843,10 @@ def build_identifiability(s5):
               ["b_AT", "b_AG", "b_AC", "b_TG", "b_TC", "b_GC"], np.zeros(6),
               "finite_difference_central")
 
-    # four target-rate mutation parameters at B=0
-    theta0 = np.array([fm.MU / 3.0] * 4)
+    # four target-rate mutation parameters at B=0 with class bias p_bg=0.4215
+    theta_W0 = 2.0 * fm.MU / 3.0 * (1.0 - 0.4215)
+    theta_S0 = 2.0 * fm.MU / 3.0 * 0.4215
+    theta0 = np.array([theta_W0, theta_W0, theta_S0, theta_S0])
     def target_obs(th):
         R = fm.mutation_matrix_target_rates(th)
         r = fm.deterministic_fixed_point(fm.bias_matrix_general(), R, fm.U_COPY)

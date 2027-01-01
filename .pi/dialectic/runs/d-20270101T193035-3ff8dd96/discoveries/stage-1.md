@@ -51,22 +51,30 @@
   occupancy with within-class biases (p=.4215, alpha=gamma=.05), the ratio is
   `1.386` and the aggregate null vector mixes alpha/gamma (`[-0.585, 0.811]`).
   At genuine zero copying bias (alpha=gamma=delta=0), state rank is3 but
-  aggregate rank is1 (nullity2) with zero alpha/gamma T sensitivity. General six-bias matrix
+  aggregate rank is1 (nullity2) with zero alpha/gamma T sensitivity. Target-rate
+  mutation regime uses class-biased rates at p_bg=.4215. Deterministic interior
+  roots at p_bg=0 are ODE roots, not ergodic finite-population stationary
+  classes (p=0 remains absorbing); conditional-slice coupling transfer remains an
+  explicit uncalibrated assumption. General six-bias matrix
   has state rank 3 and nullity 3; four target-rate mutation parameters have
   rank 3 with uniform scale null vector `[.5,.5,.5,.5]`. At fixed p, delta and
   p_bg are exactly degenerate: `dp_bg/ddelta = -(3 U p(1-p))/(2 mu) =
   -624.58024` at p=.4215 (numeric -624.57934, absolute error 8.98e-4).
 - Directed mutation regression: B=0 uses 100-digit mpmath linear stationary
-  solution (method `mutation_linear_stationary`) with relative decoupling
-  tolerance. The auditor's nearly reducible matrices return (0.45,0.05,0.45,0.05)
-  T=0.59 and (0.81,0.09,0.09,0.01) p=0.1,T=0.3276, not uniform. Non-decoupled R
-  with copying uses numeric_full with relative residual <1e-16.
+  solution (method `mutation_linear_stationary`) with structural decoupled-family
+  recognition. The auditor's nearly reducible matrices return
+  (0.45,0.05,0.45,0.05) T=0.59 and (0.81,0.09,0.09,0.01) p=0.1,T=0.3276;
+  with copying alpha=gamma=.05,delta=0 the second matrix gives
+  p=.00069491387,T=.00265068005 via arbitrary-precision Newton. The M=4 exact
+  finite WF stationary distribution gives mean GC .1 (residual 1.11e-16), fixing
+  the high-precision diagonal-renormalized stationary solve.
 - Boundary regressions: ten cases include exact-grid roots p=.995/T=.0099625
   and boundary-adjacent p=.0045/T=.0167063, plus q=0/1e-9/1e-7 and class-target
   endpoints; all finite with relative residual <1e-12; q=0 at delta=0 and .178
-  flag non-unique class measure. All 19 admissibility probes raise ValueError
-  (including U outside [0,1], exponent functions, zero-switching spectral path,
-  JC/q mu=1.5, negative q, p_bg>1 and out-of-bound bias in deterministic map).
+  flag non-unique class measure; q=1e-12 and q=1e-13 give symmetric p=.5 without
+  false non-uniqueness. All 19 admissibility probes raise ValueError (U outside
+  [0,1], exponent functions, zero-switching spectral path, JC/q mu=1.5, negative
+  q, p_bg>1 and out-of-bound bias in deterministic map).
 - Finite-rate switching: `switching_bias_pair_stage6` reproduces molecular
   Stage 5 bias matrices exactly; shared sign flip rate lambda has one-generation
   flip probability (1-exp(-2 lambda))/2 and class drift copy 2U delta p(1-p)
@@ -74,17 +82,18 @@
   Stage 6 JC switching to 6.05e-11, Stage 5 static Q exactly, neutral fast limit
   to 5.88e-9; at auditor q point Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8
   `reduced_fixed_p_telegraph_Q` matches biological Stage 6 switching_Q
-  (0.0108374956) to 1.13e-14, high-Nc (1e11/1e13) FVM to exact preserved Stage 6,
-  static to exact; p=1 JC static matches Stage 5 to4.3e-19; equal-sign bias
-  matrices return static result independent of lambda and U=0 gives finite static
-  limit. Exact two-layer M=4 WF chain has 70 states, residual <=8.9e-16 and
-  lambda=0 block disconnection.
+  (0.0108374956) to 1.13e-14; local high-Nc FVM matches preserved Stage 6 at
+  Nc=1e11/1e13 (Q=0.02271056/0.02272408); exchanging bias layers leaves Q
+  unchanged; small-beta q=.999999999 returns positive finite Q; equal-sign bias
+  matrices return static result independent of lambda; U=0 gives finite static
+  limit without overflow. Exact two-layer M=4 WF chain has 70 states, residual
+  <=8.9e-16 and lambda=0 block disconnection.
 - Mixture identifiability (parameters delta,alpha,gamma,f,p_bg,s): Jacobian
   ranks/nullities (of 6) are p-only 1/5, p+T 2/4, p+H+T 3/3, and all four
   aggregate p,H,Q,T 3/3; aggregate mixture constraints leave at least three
   unidentifiable directions. All JSON outputs parse under strict no-NaN
   parsing.
-- Validation: 62/62 checks pass; 21/21 headline checks pass. All historical
+- Validation: 68/68 checks pass; 21/21 headline checks pass. All historical
   files and manuscripts unchanged; no empirical validation or census
   reclassification claimed at Stage 1.
 

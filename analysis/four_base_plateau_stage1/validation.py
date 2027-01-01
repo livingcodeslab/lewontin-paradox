@@ -246,10 +246,15 @@ def main():
         gs["rank_state"] == 3 and len(gs["nullspace_state"]) == 3 and
         all(s > 0 for s in gs["singular_values_state"]),
         (gs["rank_state"], len(gs["nullspace_state"])))
+    theta_norm = np.array([1.7774230027831066e-09, 1.7774230027831066e-09,
+                           1.2950454549232142e-09, 1.2950454549232142e-09], float)
+    theta_norm = theta_norm / np.linalg.norm(theta_norm)
+    null_t = np.abs(np.asarray(gt["nullspace_state"][0], float))
+    null_t = null_t / np.linalg.norm(null_t)
     add("general_target_rate_mutation_rank_and_scale_nullity",
         gt["rank_state"] == 3 and len(gt["nullspace_state"]) == 1 and
-        max(abs(abs(v) - 0.5) for v in gt["nullspace_state"][0]) < 1e-9,
-        gt["nullspace_state"])
+        float(np.max(np.abs(null_t - theta_norm))) < 1e-8,
+        (gt["nullspace_state"], theta_norm.tolist()))
     deg = ident["degeneracies"]["class_p_delta_pbg"]
     add("delta_pbg_identifiability_degeneracy",
         abs(deg["analytic_error"]) < 1e-2 and
@@ -315,9 +320,29 @@ def main():
         (raud2["x"], maud2["p"], maud2["T"], raud2["relative_residual"]))
     rdir_copy = fm.deterministic_fixed_point(fm.bias_matrix_structured(0.05, fm.DELTA, fm.DELTA), Rdir, 0.02)
     add("general_directed_mutation_with_copying_uses_full_solver",
-        rdir_copy["method"] == "numeric_full" and rdir_copy["converged"] and
+        str(rdir_copy["method"]).startswith("numeric_") and rdir_copy["converged"] and
         rdir_copy["relative_residual"] < 1e-10,
         (rdir_copy["method"], rdir_copy["relative_residual"]))
+    B_aud = fm.bias_matrix_structured(0.05, 0.05, 0.0)
+    r_aud = fm.deterministic_fixed_point(B_aud, Raud2, fm.U_COPY)
+    m_aud = fm.diversity_metrics(r_aud["x"])
+    add("auditor_directed_mutation_with_copying_exact",
+        abs(m_aud["p"] - 0.0006949138695994) < 1e-12 and
+        abs(m_aud["T"] - 0.002650680049724) < 1e-12 and r_aud["converged"],
+        (m_aud["p"], m_aud["T"], r_aud["method"]))
+    states_m4, P_m4 = fm.exact_wf_transition(4, fm.bias_matrix_general(), Raud2, 0.0)
+    pi_m4 = fm.stationary_distribution(P_m4)
+    meanp_m4 = float(sum(prob * (s[2] + s[3]) / 4.0 for s, prob in zip(states_m4, pi_m4)))
+    add("auditor_finite_M_stationary_mean_GC",
+        abs(meanp_m4 - 0.1) < 1e-10 and
+        float(np.max(np.abs(P_m4.T @ pi_m4 - pi_m4))) < 1e-12 and
+        float(np.max(np.abs(P_m4.sum(axis=1) - 1.0))) < 1e-12,
+        (meanp_m4, float(np.max(np.abs(P_m4.T @ pi_m4 - pi_m4)))))
+    for q_tiny in (1e-12, 1e-13):
+        rq_tiny = fm.deterministic_fixed_point(B_aud, fm.mutation_matrix_q(fm.MU, q_tiny), fm.U_COPY)
+        add(f"auditor_positive_q_tiny_{q_tiny:g}_symmetric_p",
+            abs(rq_tiny["p"] - 0.5) < 1e-12 and not rq_tiny["flags"]["class_stationary_nonunique"],
+            (rq_tiny["p"], rq_tiny["flags"]))
 
     bnd = read_tsv("stage1_boundary_cases.tsv")
     add("boundary_cases_finite_and_converged",
@@ -394,6 +419,36 @@ def main():
         mixsub["p_agg_H_agg_T_agg"]["rank"] == 3 and mixsub["p_agg_H_agg_T_agg"]["nullity"] == 3 and
         mixsub["p_agg_H_agg_Q_agg_T_agg"]["rank"] == 3 and mixsub["p_agg_H_agg_Q_agg_T_agg"]["nullity"] == 3,
         {k: (v["rank"], v["nullity"]) for k, v in mixsub.items()})
+    # additional auditor boundary-switch/admissibility checks
+    Bsw_p, Bsw_m = fm.switching_bias_pair_stage6(0.05)
+    Rsw_q = fm.mutation_matrix_q(fm.MU, 0.9)
+    q_pos = fm.reduced_fixed_p_telegraph_Q(1e11, Bsw_p, Bsw_m, Rsw_q, fm.U_COPY,
+                                           p=0.998, lam=1e-8, Nseg=128)["Q"]
+    q_neg = fm.reduced_fixed_p_telegraph_Q(1e11, Bsw_m, Bsw_p, Rsw_q, fm.U_COPY,
+                                           p=0.998, lam=1e-8, Nseg=128)["Q"]
+    q_tinyq = fm.reduced_p1_switching_Q_spectral(1e8, 0.05, 1e-8, p=1.0,
+                                                 mu=fm.MU, U=fm.U_COPY, q=0.999999999)
+    add("auditor_switching_layer_swap_and_small_q_positive",
+        abs(q_pos - q_neg) < 1e-12 and abs(q_pos - 0.022710559906687276) < 1e-9 and
+        np.isfinite(q_tinyq) and q_tinyq >= 0.0,
+        (q_pos, q_neg, q_tinyq))
+    invalid_ok = True
+    for fn in [
+        lambda: fm.mutation_matrix_q(1.5, 0.9),
+        lambda: fm.q_class_stationary_exponents(1e7, -1.0, 0.8),
+        lambda: fm.class_target_stationary_exponents(1e7, fm.MU, 1.1),
+        lambda: fm.q_class_stationary_exponents(1e7, fm.MU, -0.1),
+        lambda: fm.static_fixed_p_q_Q_exact(1e8, 0.05, 0.0, 0.9),
+        lambda: fm.reduced_p1_switching_Q_spectral(1e8, 0.05, 1e-8, p=1.1),
+        lambda: fm.deterministic_map([0.25]*4, fm.bias_matrix_structured(0.6, 0.1, 0.1),
+                                     fm.mutation_matrix_jc(fm.MU), fm.U_COPY),
+    ]:
+        try:
+            fn(); invalid_ok = False
+        except Exception:
+            pass
+    add("auditor_admissibility_validation_complete", invalid_ok, "all invalid inputs rejected")
+
     # strict JSON parsing for every machine-readable json output
     strict_files = ["stage1_model_spec.json", "stage1_analysis_summary.json",
                     "stage1_identifiability.json", "stage1_stationary_exponents.json",
