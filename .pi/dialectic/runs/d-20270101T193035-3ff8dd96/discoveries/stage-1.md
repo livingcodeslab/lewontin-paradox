@@ -96,7 +96,12 @@
   u_W_nonunique true. Latest round: small-beta factored dispatch before coupled
   switching gives q=.9999,Nc=1e10,lambda=1 Q=.00183678 (bound .00379192) and
   continuous Nc=3.17e9→3.18e9 (.00058370→.00058554); U=0 invariances and q=0
-  unequal-cross class flag pass; negative Nc and mu=1.5 reject. All 19 admissibility probes raise ValueError (U outside
+  unequal-cross class flag pass; negative Nc and mu=1.5 reject. Latest round: low-Nc unconverged spectral
+  falls back to factored FVM (Q=.01673172 at Nc=3e9,U=5e-4,g=.5,q=.9,
+  lambda=5.5e-6); high-Nc q=.999 declines coupled-uniform negativity
+  (Q=.0880244); A↔G/T↔C mutation flags u_W/v_S nonunique under copying and
+  class_stationary_nonunique=False without copying; static/spectral negative
+  Nc, mu=1.5 and NaN delta reject. All 19 admissibility probes raise ValueError (U outside
   [0,1], exponent functions, zero-switching spectral path, JC/q mu=1.5, negative
   q, p_bg>1 and out-of-bound bias in deterministic map).
 - Finite-rate switching: `switching_bias_pair_stage6` reproduces molecular
@@ -108,7 +113,7 @@
   `reduced_fixed_p_telegraph_Q` matches biological Stage 6 switching_Q
   (0.0108374956) to 4.48e-10; an independent uniform logit-grid FVM with
   corrected transformed flux b/g and exponential fitting (Y=30) agrees with
-  the high-Nc local FVM at Nc=1e11/1e13 to 8.76e-07 (Q=0.02271056/0.02272408)
+  the high-Nc local FVM at Nc=1e11/1e13 to 5.88e-07 (Q=0.02271050/0.02272379)
   with nonnegative mass; exchanging bias layers leaves Q unchanged;
   small-beta q=.999999999 and q=.9999999999 at Nc=1e9/lambda=1e-5 return
   positive finite Q; q=.9 at Nc=3e9/U=5e-5/g=.178/lambda=1.8e-7 uses
@@ -122,7 +127,7 @@
   aggregate p,H,Q,T 3/3; aggregate mixture constraints leave at least three
   unidentifiable directions. All JSON outputs parse under strict no-NaN
   parsing.
-- Validation: 92/92 checks pass; 21/21 headline checks pass. All historical
+- Validation: 95/95 checks pass; 21/21 headline checks pass. All historical
   files and manuscripts unchanged; no empirical validation or census
   reclassification claimed at Stage 1.
 

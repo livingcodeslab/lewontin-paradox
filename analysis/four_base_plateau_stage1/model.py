@@ -599,51 +599,55 @@ def _mutation_terminal_classes(R: np.ndarray):
     return terminal
 
 
-def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
-    """Stationary distribution of mutation-only dynamics, including reducible graphs.
-
-    Decomposes the directed substitution graph into terminal strongly connected
-    classes, solves the stationary equations inside each terminal class in
-    arbitrary precision, and combines multiple terminal classes with equal
-    weights.  Transient bases receive zero stationary mass.
-    """
+def _solve_mutation_class(R: np.ndarray, inds: np.ndarray) -> np.ndarray:
+    """Stationary distribution inside one closed mutation class (high precision)."""
     import mpmath as mp
-    R = _validate_rate_matrix(np.asarray(R, float))
-    terminal = _mutation_terminal_classes(R)
-    def solve_class(inds):
-        m = len(inds)
-        if m == 1:
-            return np.ones(1, float)
-        sub = R[np.ix_(inds, inds)]
-        mp.mp.dps = 100
-        Rm = [[mp.mpf(repr(float(sub[i, j]))) for j in range(m)] for i in range(m)]
-        outm = [mp.fsum(Rm[i][j] for i in range(m)) for j in range(m)]
-        A = mp.matrix(m, m)
-        for i in range(m):
-            for j in range(m):
-                A[i, j] = Rm[i][j] - (outm[j] if i == j else mp.mpf(0))
+    m = len(inds)
+    if m == 1:
+        return np.ones(1, float)
+    sub = R[np.ix_(inds, inds)]
+    mp.mp.dps = 100
+    Rm = [[mp.mpf(repr(float(sub[i, j]))) for j in range(m)] for i in range(m)]
+    outm = [mp.fsum(Rm[i][j] for i in range(m)) for j in range(m)]
+    A = mp.matrix(m, m)
+    for i in range(m):
         for j in range(m):
-            A[m - 1, j] = mp.mpf(1)
-        b = mp.matrix([0] * (m - 1) + [1])
-        try:
-            sol = mp.lu_solve(A, b)
-            x = np.array([float(sol[i]) for i in range(m)], float)
-            if np.all(np.isfinite(x)) and np.min(x) >= -1e-25 and np.sum(x) > 0.0:
-                x = np.maximum(x, 0.0)
-                return x / x.sum()
-        except Exception:
-            pass
-        P = mutation_transition_matrix(sub)
-        A2 = P - np.eye(m)
-        M2 = np.vstack([A2[:m - 1, :], np.ones((1, m))])
-        b2 = np.array([0.0] * (m - 1) + [1.0])
-        from scipy.optimize import nnls
-        q = nnls(M2, b2)[0]
-        q = np.maximum(q, 0.0)
-        return q / q.sum()
+            A[i, j] = Rm[i][j] - (outm[j] if i == j else mp.mpf(0))
+    for j in range(m):
+        A[m - 1, j] = mp.mpf(1)
+    b = mp.matrix([0] * (m - 1) + [1])
+    try:
+        sol = mp.lu_solve(A, b)
+        x = np.array([float(sol[i]) for i in range(m)], float)
+        if np.all(np.isfinite(x)) and np.min(x) >= -1e-25 and np.sum(x) > 0.0:
+            x = np.maximum(x, 0.0)
+            return x / x.sum()
+    except Exception:
+        pass
+    P = mutation_transition_matrix(sub)
+    A2 = P - np.eye(m)
+    M2 = np.vstack([A2[:m - 1, :], np.ones((1, m))])
+    b2 = np.array([0.0] * (m - 1) + [1.0])
+    from scipy.optimize import nnls
+    q = nnls(M2, b2)[0]
+    q = np.maximum(q, 0.0)
+    return q / q.sum()
+
+
+def _mutation_terminal_distributions(R: np.ndarray):
+    """Return list of (terminal indices, within-class stationary vector)."""
+    R = _validate_rate_matrix(np.asarray(R, float))
+    term = _mutation_terminal_classes(R)
+    return [(inds, _solve_mutation_class(R, inds)) for inds in term]
+
+
+def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
+    """Stationary distribution of mutation-only dynamics, including reducible graphs."""
+    R = _validate_rate_matrix(np.asarray(R, float))
+    dists = _mutation_terminal_distributions(R)
     x = np.zeros(4, float)
-    for inds in terminal:
-        x[inds] += solve_class(inds) / float(len(terminal))
+    for inds, vec in dists:
+        x[inds] += vec / float(len(dists))
     return x / x.sum()
 
 def _decoupled_class_drift(p: float, B: np.ndarray, R: np.ndarray, U: float) -> float:
@@ -796,6 +800,40 @@ def _class_coord_root_mp(B: np.ndarray, R: np.ndarray, U: float):
     return float(best), False, boundary
 
 
+def _jacobian_within_nonunique(B: np.ndarray, R: np.ndarray, U: float,
+                                p: float, u: float, v: float):
+    """Detect zero-eigenvalue continuum directions of the (p,u,v) drift Jacobian."""
+    if not (0.0 < p < 1.0 and 0.0 < u < 1.0 and 0.0 < v < 1.0):
+        return False, False
+    def F(z):
+        d = drift_coords(x_from_coords(z[0], z[1], z[2]), B, R, U)
+        return np.array([d[0], d[1], d[2]], float)
+    z = np.array([p, u, v], float)
+    J = np.zeros((3, 3), float)
+    for j in range(3):
+        h = min(1e-7, 0.1 * z[j], 0.1 * (1.0 - z[j]))
+        if h <= 1e-14:
+            continue
+        zp = z.copy(); zm = z.copy(); zp[j] += h; zm[j] -= h
+        J[:, j] = (F(zp) - F(zm)) / (2.0 * h)
+    scale = float(np.max(np.abs(J)))
+    if not np.isfinite(scale) or scale <= 1e-30:
+        return True, True
+    try:
+        eig, vec = np.linalg.eig(J)
+    except Exception:
+        return False, False
+    u_non = False; v_non = False
+    for k in range(3):
+        if abs(eig[k]) <= 1e-9 * scale and abs(complex(eig[k]).imag) <= 1e-9 * scale:
+            vv = np.abs(vec[:, k])
+            if vv[1] > 1e-7:
+                u_non = True
+            if vv[2] > 1e-7:
+                v_non = True
+    return bool(u_non), bool(v_non)
+
+
 def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                               x0: Sequence[float] | None = None,
                               tol: float = 1e-12) -> Dict[str, object]:
@@ -866,6 +904,9 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         else:
             method = "structured_decoupled"
         m = diversity_metrics(x)
+        un_u, un_v = _jacobian_within_nonunique(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]))
+        flags["u_W_nonunique"] = bool(flags["u_W_nonunique"] or un_u)
+        flags["v_S_nonunique"] = bool(flags["v_S_nonunique"] or un_v)
         u_ret = 0.5 if flags["u_W_undefined"] else float(m["u_W"])
         v_ret = 0.5 if flags["v_S_undefined"] else float(m["v_S"])
         return dict(x=x, p=float(m["p"]), u_W=u_ret, v_S=v_ret,
@@ -879,6 +920,15 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         residual = float(np.max(np.abs(drift(x, B, R, ucov))))
         m = diversity_metrics(x)
         term = _mutation_terminal_classes(R)
+        dists = _mutation_terminal_distributions(R)
+        pmeans = []
+        for inds_t, vec_t in dists:
+            mass = float(np.sum(vec_t))
+            if mass > 0.0:
+                pmeans.append(float(sum(vec_t[j] for j, i in enumerate(inds_t)
+                                         if int(i) in S_INDICES)) / mass)
+        class_nonunique = bool(len(pmeans) > 1 and (max(pmeans) - min(pmeans)) > 1e-12)
+        flags["class_stationary_nonunique"] = class_nonunique
         w_mass = float(x[0] + x[1]); s_mass = float(x[2] + x[3])
         if w_mass <= 1e-300:
             flags["boundary_class"] = True; flags["u_W_undefined"] = True
@@ -891,8 +941,6 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                 flags["u_W_nonunique"] = True
             if s_mass > 1e-300 and len(sterms) > 1:
                 flags["v_S_nonunique"] = True
-            if w_mass > 1e-300 and s_mass > 1e-300:
-                flags["class_stationary_nonunique"] = True
         return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
                     residual=residual, rate_scale=rate_scale,
                     relative_residual=float(residual / rate_scale),
@@ -906,6 +954,9 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         flags["boundary_class"] = True; flags["v_S_undefined"] = True
     elif float(x[0] + x[1]) <= 1e-300:
         flags["boundary_class"] = True; flags["u_W_undefined"] = True
+    un_u, un_v = _jacobian_within_nonunique(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]))
+    flags["u_W_nonunique"] = bool(flags["u_W_nonunique"] or un_u)
+    flags["v_S_nonunique"] = bool(flags["v_S_nonunique"] or un_v)
     flags["within_boundary"] = bool(np.min(x) <= 1e-12 and not flags.get("boundary_class", False))
     return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
                 residual=residual, mp_residual=float(mp_res), rate_scale=rate_scale,
@@ -1170,7 +1221,7 @@ def class_target_stationary_exponents(M: float, mu: float, p_bg: float,
     U = _check_U(U)
     if not np.isfinite(float(mu)) or float(mu) < 0.0:
         raise ValueError("mutation rate mu must be finite and non-negative")
-    if abs(float(delta)) > BMAX + 1e-15:
+    if not np.isfinite(float(delta)) or abs(float(delta)) > BMAX + 1e-15:
         raise ValueError("delta outside physical bound |delta|<=1/2")
     if not np.isfinite(float(p_bg)) or not (0.0 <= float(p_bg) <= 1.0):
         raise ValueError("p_bg must lie in [0,1]")
@@ -1189,7 +1240,7 @@ def q_class_stationary_exponents(M: float, mu: float, q: float,
     U = _check_U(U)
     if not np.isfinite(float(mu)) or float(mu) < 0.0:
         raise ValueError("mutation rate mu must be finite and non-negative")
-    if abs(float(delta)) > BMAX + 1e-15:
+    if not np.isfinite(float(delta)) or abs(float(delta)) > BMAX + 1e-15:
         raise ValueError("delta outside physical bound |delta|<=1/2")
     if not np.isfinite(float(q)) or not (0.0 <= float(q) <= 1.0):
         raise ValueError("q must be finite and lie in [0,1]")
@@ -1888,15 +1939,17 @@ def static_fixed_p_q_Q_exact(Nc: float, g: float, p: float, q: float,
                              mu: float = MU, U: float = U_COPY) -> float:
     """Exact static fixed-p q-spectrum within-class Q=2E[v(1-v)]."""
     import mpmath as mp
+    Nc = _check_Nc(Nc)
     U = _check_U(U)
-    if not (0.0 <= float(q) <= 1.0):
-        raise ValueError("q must lie in [0,1]")
+    if not np.isfinite(float(q)) or not (0.0 <= float(q) <= 1.0):
+        raise ValueError("q must be finite and lie in [0,1]")
     if not (0.0 < float(p) <= 1.0):
         raise ValueError("class frequency p must lie in (0,1]")
     if abs(float(g)) > BMAX + 1e-15:
         raise ValueError("within-class bias g outside |g|<=1/2")
     if not np.isfinite(float(mu)) or float(mu) < 0.0:
         raise ValueError("mutation rate mu must be finite and non-negative")
+    mutation_matrix_q(float(mu), float(q))
     M = M_OVER_NC * float(Nc)
     bS = M * float(mu) * (2.0 * float(p) * (1.0 - float(q)) + float(q) * (1.0 - float(p)))
     if bS <= 0.0:
@@ -1947,6 +2000,7 @@ def reduced_fixed_p_telegraph_Q(Nc: float, B_plus: np.ndarray, B_minus: np.ndarr
 def static_p1_Q_exact(Nc: float, g: float, mu: float = MU,
                       U: float = U_COPY) -> float:
     """Exact fixed-p=1 static JC two-allele Q (Stage 5 formula)."""
+    Nc = _check_Nc(Nc)
     U = _check_U(U)
     return static_fixed_p_q_Q_exact(Nc, g, 1.0, 2.0 / 3.0, mu=mu, U=U)
 
@@ -1977,6 +2031,7 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
         raise ValueError("within-class bias g outside |g|<=1/2")
     if not np.isfinite(mu) or mu < 0.0:
         raise ValueError("mutation rate mu must be finite and non-negative")
+    mutation_matrix_q(float(mu), float(q))
     if l == 0.0 or U == 0.0:
         return static_fixed_p_q_Q_exact(Nc, g, p, q, mu=mu, U=U)
     M = M_OVER_NC * float(Nc)
@@ -2024,11 +2079,20 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
                     return float(0.5 * (v0 + v1))
                 return float(v0)
             raise RuntimeError("factored FVM produced negative or non-finite Q")
-        if lam_eff >= max(abs(2.0 * U * g_eff), 1e-30):
+        if lam_eff >= 10.0 * abs(2.0 * U * g_eff):
             n_unif = int(min(65536, max(16384, 40.0 * math.sqrt(max(beta, 1.0)))))
-            return float(_stage1_q_switching_coupled_uniform(
-                Nc, U, c_eff, abs(g_eff), lam_eff, N=n_unif))
-        return float(_stage1_q_fvm_banded(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=16384))
+            try:
+                return float(_stage1_q_switching_coupled_uniform(
+                    Nc, U, c_eff, abs(g_eff), lam_eff, N=n_unif))
+            except Exception:
+                pass
+        try:
+            vv = float(_stage1_q_fvm_banded(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=65536))
+            if np.isfinite(vv) and vv >= 0.0:
+                return vv
+        except Exception:
+            pass
+        raise RuntimeError("high-Nc switching solver produced negative or non-finite Q")
     a = beta - 1.0
     A = 2.0 * U * g_eff
     def spectral_at(Nord):
@@ -2066,23 +2130,30 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
         if cand >= int(N) and cand not in orders:
             orders.append(cand)
     prev = None
+    converged = False
     for Nord in orders:
         val = spectral_at(Nord)
         if prev is not None and abs(val - prev) <= 1e-9 * max(1.0, abs(val)):
             if np.isfinite(val) and val >= 0.0:
                 return float(val)
+            converged = True
             break
         prev = val
-    if prev is not None and np.isfinite(prev) and prev >= 0.0:
-        return float(prev)
-    for ns in (256, 128, 64):
+    if not converged:
+        for ns in (2048, 1024, 512, 256, 128, 64):
+            try:
+                vv = float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=ns))
+            except Exception:
+                continue
+            if np.isfinite(vv) and vv >= 0.0:
+                return vv
         try:
-            vv = float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=ns))
+            vv = float(_stage1_q_fvm_banded(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=65536))
+            if np.isfinite(vv) and vv >= 0.0:
+                return vv
         except Exception:
-            continue
-        if np.isfinite(vv) and vv >= 0.0:
-            return vv
-    raise RuntimeError("switching solver produced negative or non-finite Q")
+            pass
+    raise RuntimeError("switching solver did not converge to a nonnegative Q")
 
 
 def switching_p1_limits(Nc: float, g: float, delta: float = DELTA,

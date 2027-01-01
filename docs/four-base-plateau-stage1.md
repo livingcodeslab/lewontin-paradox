@@ -105,7 +105,7 @@ reduced solver returns `reduced_fixed_p_telegraph_Q` Q=0.0108374956, matching
 biological Stage 6 `switching_Q` to `4.48194930822e-10`;
 at Nc=1e11 and 1e13 an independent uniform logit-grid finite-volume
 discretization (correct transformed flux b/g and exponential fitting, Y=30)
-agrees with the high-Nc FVM to `8.76320859936e-07`;
+agrees with the high-Nc FVM to `5.87973651701e-07`;
 the local high-Nc FVM is not reported as an independent check of itself; the q static limit matches
 biological Stage 6 to `0`, and the p=1 JC
 static limit matches molecular Stage 5 exactly to
@@ -304,7 +304,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **92/92**
+  tables and JSON; `validation.py` passes **95/95**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:

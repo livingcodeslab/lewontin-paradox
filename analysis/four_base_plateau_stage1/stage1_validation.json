@@ -268,7 +268,7 @@
     },
     {
       "check": "auditor_positive_q_tiny_1e-12_symmetric_p",
-      "detail": "(0.5, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False})",
+      "detail": "(0.5, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True})",
       "passed": true
     },
     {
@@ -303,7 +303,7 @@
     },
     {
       "check": "switching_all_checks_passed",
-      "detail": "{'switching_bias_pair_matches_stage5': '0', 'class_drift_independent_of_sign': '0', 'fixed_p_switching_spectral_matches_molecular_stage6': '2.84108549186701e-10', 'switching_slow_limit_matches_molecular_stage5': '4.33680868994202e-19', 'q_spectrum_switching_matches_biological_stage6': '4.48194930821599e-10', 'q_spectrum_static_matches_biological_stage6': '0', 'jc_static_p1_matches_molecular_stage5': '4.33680868994202e-19', 'switching_fast_limit_matches_neutral_W_S_only': '5.65449539274843e-09', 'switching_flip_probability_limits': '0', 'switching_generator_Q_sign_1': '0', 'switching_generator_Q_sign_-1': '0', 'exact_wf_switching_chain_stochastic_stationary': '8.88178419700125e-16', 'exact_wf_switching_chain_lambda_zero_blocks': '0', 'q_spectrum_switching_high_Nc_independent': '8.76320859936192e-07', 'switching_equal_sign_matrices_are_static': '0', 'switching_zero_coverage_static_limit_finite': '0'}",
+      "detail": "{'switching_bias_pair_matches_stage5': '0', 'class_drift_independent_of_sign': '0', 'fixed_p_switching_spectral_matches_molecular_stage6': '2.84108549186701e-10', 'switching_slow_limit_matches_molecular_stage5': '4.33680868994202e-19', 'q_spectrum_switching_matches_biological_stage6': '4.48194930821599e-10', 'q_spectrum_static_matches_biological_stage6': '0', 'jc_static_p1_matches_molecular_stage5': '4.33680868994202e-19', 'switching_fast_limit_matches_neutral_W_S_only': '5.65449539274843e-09', 'switching_flip_probability_limits': '0', 'switching_generator_Q_sign_1': '0', 'switching_generator_Q_sign_-1': '0', 'exact_wf_switching_chain_stochastic_stationary': '8.88178419700125e-16', 'exact_wf_switching_chain_lambda_zero_blocks': '0', 'q_spectrum_switching_high_Nc_independent': '5.87973651700741e-07', 'switching_equal_sign_matrices_are_static': '0', 'switching_zero_coverage_static_limit_finite': '0'}",
       "passed": true
     },
     {
@@ -328,7 +328,7 @@
     },
     {
       "check": "auditor_switching_layer_swap_and_small_q_positive",
-      "detail": "(0.022710559906687276, 0.022710559906687276, 1.8340623952502115e-10)",
+      "detail": "(0.022710497364071193, 0.022710497364071193, 1.8340623952502115e-10)",
       "passed": true
     },
     {
@@ -338,12 +338,12 @@
     },
     {
       "check": "auditor_boundary_pbg1e-14_gamma1e-15",
-      "detail": "{'case': 'class_target_pbg1e-14_gamma1e-15_delta=.178', 'U_test': '7.87e-06', 'p': '0.997806726969357', 'u_W': '0.5', 'v_S': '0.998043240107695', 'H': '0.00437692516811163', 'Q': '0.00389115273486851', 'T': '0.00826807790298014', 'relative_residual': '5.07813290975261e-17', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}'}",
+      "detail": "{'case': 'class_target_pbg1e-14_gamma1e-15_delta=.178', 'U_test': '7.87e-06', 'p': '0.997806726969357', 'u_W': '0.5', 'v_S': '0.998043240107695', 'H': '0.00437692516811163', 'Q': '0.00389115273486851', 'T': '0.00826807790298014', 'relative_residual': '5.07813290975261e-17', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": true, \"u_W_undefined\": false, \"v_S_nonunique\": true, \"v_S_undefined\": false}'}",
       "passed": true
     },
     {
       "check": "auditor_boundary_pbg1e-14_symmetric_v",
-      "detail": "{'case': 'class_target_pbg1e-14_delta=.178_symmetric', 'U_test': '7.87e-06', 'p': '0.997806726969357', 'u_W': '0.5', 'v_S': '0.5', 'H': '0.00437692516811163', 'Q': '0.497811537415944', 'T': '0.502188462584056', 'relative_residual': '1.20162796178448e-16', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}'}",
+      "detail": "{'case': 'class_target_pbg1e-14_delta=.178_symmetric', 'U_test': '7.87e-06', 'p': '0.997806726969357', 'u_W': '0.5', 'v_S': '0.5', 'H': '0.00437692516811163', 'Q': '0.497811537415944', 'T': '0.502188462584056', 'relative_residual': '1.20162796178448e-16', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": true, \"v_S_undefined\": false}'}",
       "passed": true
     },
     {
@@ -378,7 +378,7 @@
     },
     {
       "check": "auditor_switching_independent_highNc_check",
-      "detail": "{'check': 'q_spectrum_switching_high_Nc_independent', 'value': '8.76320859936192e-07', 'reference': '0', 'abs_error': '8.76320859936192e-07', 'passed': 'true', 'detail': '{\"100000000000\": {\"independent\": 0.02271047163852467, \"ours\": 0.022710559906687276}, \"10000000000000\": {\"independent\": 0.022723205069496363, \"ours\": 0.0227240813903563}}'}",
+      "detail": "{'check': 'q_spectrum_switching_high_Nc_independent', 'value': '5.87973651700741e-07', 'reference': '0', 'abs_error': '5.87973651700741e-07', 'passed': 'true', 'detail': '{\"100000000000\": {\"independent\": 0.02271047163852467, \"ours\": 0.022710497364071193}, \"10000000000000\": {\"independent\": 0.022723205069496363, \"ours\": 0.022723793043148064}}'}",
       "passed": true
     },
     {
@@ -398,7 +398,7 @@
     },
     {
       "check": "auditor_issue4_admissibility_and_q_boundary_flags",
-      "detail": "(0.9999999999998355, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False}, True)",
+      "detail": "(0.9999999999998355, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True}, True)",
       "passed": true
     },
     {
@@ -438,7 +438,7 @@
     },
     {
       "check": "auditor_note_switching_errors_match_tsv",
-      "detail": "['2.84e-10', '4.48e-10', '5.65e-09', '8.76e-07']",
+      "detail": "['2.84e-10', '4.48e-10', '5.65e-09', '5.88e-07']",
       "passed": true
     },
     {
@@ -448,7 +448,7 @@
     },
     {
       "check": "auditor_U0_inactive_bias_and_q0_class_flags",
-      "detail": "([{'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}], {'boundary_class': False, 'class_stationary_nonunique': True, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'within_boundary': False})",
+      "detail": "([{'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}], {'boundary_class': False, 'class_stationary_nonunique': True, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': False, 'within_boundary': False})",
       "passed": true
     },
     {
@@ -457,11 +457,26 @@
       "passed": true
     },
     {
+      "check": "auditor_switching_convergence_and_highNc_nonnegative",
+      "detail": "(0.01673172349047403, 0.08802438000777142)",
+      "passed": true
+    },
+    {
+      "check": "auditor_directional_degeneracy_flags",
+      "detail": "(0.18268907503725582, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True, 'within_boundary': False}, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True})",
+      "passed": true
+    },
+    {
+      "check": "auditor_static_spectral_exponent_admissibility",
+      "detail": "negative Nc, mu=1.5 and NaN delta all rejected",
+      "passed": true
+    },
+    {
       "check": "all_json_outputs_strict_no_nan",
       "detail": "[]",
       "passed": true
     }
   ],
-  "n_checks": 92,
-  "n_passed": 92
+  "n_checks": 95,
+  "n_passed": 95
 }

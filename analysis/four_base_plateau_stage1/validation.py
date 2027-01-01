@@ -429,7 +429,7 @@ def main():
     q_tinyq = fm.reduced_p1_switching_Q_spectral(1e8, 0.05, 1e-8, p=1.0,
                                                  mu=fm.MU, U=fm.U_COPY, q=0.999999999)
     add("auditor_switching_layer_swap_and_small_q_positive",
-        abs(q_pos - q_neg) < 1e-12 and abs(q_pos - 0.022710559906687276) < 1e-9 and
+        abs(q_pos - q_neg) < 1e-12 and abs(q_pos - 0.022710497364071193) < 1e-9 and
         np.isfinite(q_tinyq) and q_tinyq >= 0.0,
         (q_pos, q_neg, q_tinyq))
     invalid_ok = True
@@ -716,6 +716,46 @@ def main():
             raises5(lambda: fm.q_class_stationary_exponents(1.0, 1.5, 0.5)),
         ]),
         "negative Nc and mu=1.5 exponent rates all rejected")
+    # latest auditor round: switching convergence fallback and high-Nc no negative error
+    Bp_n, Bm_n = fm.switching_bias_pair_stage6(0.5)
+    q_conv = fm.reduced_fixed_p_telegraph_Q(
+        3e9, Bp_n, Bm_n, fm.mutation_matrix_q(fm.MU, 0.9), 5e-4,
+        p=1.0, lam=5.5e-6)["Q"]
+    Bp_o, Bm_o = fm.switching_bias_pair_stage6(0.178)
+    q_hc2 = fm.reduced_fixed_p_telegraph_Q(
+        1e13, Bp_o, Bm_o, fm.mutation_matrix_q(fm.MU, 0.999), fm.U_COPY,
+        p=0.998, lam=3e-6)["Q"]
+    add("auditor_switching_convergence_and_highNc_nonnegative",
+        np.isfinite(q_conv) and abs(q_conv - 0.01673178) < 2e-7 and
+        np.isfinite(q_hc2) and 0.0 < q_hc2 < 1.0,
+        (q_conv, q_hc2))
+    # latest auditor round: directional mutation degeneracies
+    R_ag = np.zeros((4, 4)); R_ag[0, 2] = R_ag[2, 0] = fm.MU
+    R_ag[1, 3] = R_ag[3, 1] = fm.MU
+    r_agws = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178), R_ag, fm.U_COPY)
+    r_ag0 = fm.deterministic_fixed_point(fm.bias_matrix_general(), R_ag, fm.U_COPY)
+    T_agws = fm.diversity_metrics(r_agws["x"])["T"]
+    add("auditor_directional_degeneracy_flags",
+        r_agws["flags"]["u_W_nonunique"] is True and
+        r_agws["flags"]["v_S_nonunique"] is True and
+        r_agws["flags"]["class_stationary_nonunique"] is False and
+        0.00327910 <= T_agws <= 0.50163955 and
+        r_ag0["flags"]["class_stationary_nonunique"] is False and
+        r_ag0["flags"]["u_W_nonunique"] is True and
+        r_ag0["flags"]["v_S_nonunique"] is True and
+        abs(r_ag0["p"] - 0.5) < 1e-12,
+        (T_agws, r_agws["flags"], r_ag0["flags"]))
+    # latest auditor round: static/spectral mu=1.5, negative Nc, NaN delta
+    add("auditor_static_spectral_exponent_admissibility",
+        all([
+            raises5(lambda: fm.static_p1_Q_exact(-1.0, 0.178)),
+            raises5(lambda: fm.static_p1_Q_exact(1e8, 0.178, mu=1.5)),
+            raises5(lambda: fm.reduced_p1_switching_Q_spectral(1e8, 0.178, 1.0, mu=1.5)),
+            raises5(lambda: fm.class_target_stationary_exponents(1.0, fm.MU, 0.5, delta=np.nan)),
+            raises5(lambda: fm.q_class_stationary_exponents(1.0, fm.MU, 0.5, delta=np.nan)),
+        ]),
+        "negative Nc, mu=1.5 and NaN delta all rejected")
 
     # strict JSON parsing for every machine-readable json output
     strict_files = ["stage1_model_spec.json", "stage1_analysis_summary.json",
