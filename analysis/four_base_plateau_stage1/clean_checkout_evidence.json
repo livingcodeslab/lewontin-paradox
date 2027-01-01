@@ -1,26 +1,26 @@
 {
   "all_outputs_match": true,
-  "archive": "/tmp/fourbase_s1_clean2.tar.gz",
+  "archive": "/tmp/fourbase_s1_clean3.tar.gz",
   "checks": {
     "all_checks_passed": true,
-    "n_checks": 20,
-    "n_passed": 20
+    "n_checks": 21,
+    "n_passed": 21
   },
-  "clean_dir": "/tmp/fourbase_s1_clean2",
+  "clean_dir": "/tmp/fourbase_s1_clean3",
   "command": "bash analysis/four_base_plateau_stage1/reproduce_all.sh",
   "exit_code": 0,
   "files_compared": 31,
-  "finished_utc": "2027-01-01T20:02:51Z",
+  "finished_utc": "2027-01-01T20:14:31Z",
   "hash_mismatches": [],
-  "notes": "Exact git archive of package commit 927fc21; default reproduce_all.sh regenerated all outputs including directed-mutation/boundary/switching/mixture regressions; results deterministic; historical files untouched.",
-  "runtime_seconds": 3,
+  "notes": "Exact git archive of package commit d21b21b; default reproduce_all.sh regenerated all Stage 1 outputs including auditor directed-mutation, boundary, switching/q-spectrum and implicit/mixture regressions; zero mismatches; historical files untouched.",
+  "runtime_seconds": 4,
   "source_files_hashed": 13,
-  "started_utc": "2027-01-01T20:02:48Z",
-  "tested_commit": "927fc21fe2a3d722db26df9518149211036d7271",
-  "tested_commit_short": "927fc21",
+  "started_utc": "2027-01-01T20:14:27Z",
+  "tested_commit": "d21b21b211a7d588ae74f8ffcd587d69458ac68f",
+  "tested_commit_short": "d21b21b",
   "validation": {
     "all_validations_passed": true,
-    "n_checks": 58,
-    "n_passed": 58
+    "n_checks": 60,
+    "n_passed": 60
   }
 }
