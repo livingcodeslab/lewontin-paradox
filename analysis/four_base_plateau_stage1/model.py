@@ -130,7 +130,7 @@ def validate_bias_matrix(B: np.ndarray) -> Dict[str, float]:
                 max_copy_prob=float(q.max()))
 
 
-def is_structured_bias(B: np.ndarray, tol: float = 1e-12) -> bool:
+def is_structured_bias(B: np.ndarray, tol: float = 0.0) -> bool:
     B = np.asarray(B, float)
     if B.shape != (4, 4) or not np.allclose(B, -B.T, atol=tol, rtol=0.0):
         return False
@@ -182,7 +182,7 @@ def _validate_rate_matrix(R: np.ndarray) -> np.ndarray:
         raise ValueError("mutation rate matrix must be 4x4")
     if not np.all(np.isfinite(R)):
         raise ValueError("mutation rates must be finite")
-    if np.any(R < -1e-18):
+    if np.any(R < 0.0):
         raise ValueError("mutation rates must be non-negative")
     if np.max(np.abs(np.diag(R))) > 1e-18:
         raise ValueError("mutation rate matrix diagonal must be zero")
@@ -332,7 +332,11 @@ def drift(x: Sequence[float], B: np.ndarray, R: np.ndarray, U: float) -> np.ndar
 
 def diffusion_covariance(x: Sequence[float], M: float) -> np.ndarray:
     """Wright-Fisher covariance matrix a_ij=(x_i delta_ij-x_i x_j)/M."""
+    if not np.isfinite(float(M)) or float(M) <= 0.0:
+        raise ValueError("M must be finite and positive")
     xv = np.asarray(x, float)
+    if xv.shape != (4,) or not np.all(np.isfinite(xv)):
+        raise ValueError("x must be a finite four-vector")
     return (np.diag(xv) - np.outer(xv, xv)) / float(M)
 
 
@@ -472,9 +476,9 @@ def _mutation_is_class_decoupled_family(R: np.ndarray) -> bool:
     w_to_s = [float(R[s_i, w_i]) for s_i in S_INDICES for w_i in W_INDICES]
     s_to_w = [float(R[w_i, s_i]) for s_i in S_INDICES for w_i in W_INDICES]
     def uniform(vals):
-        m = max(vals) if vals else 0.0
-        mn = min(vals) if vals else 0.0
-        return (m - mn) <= 1e-12 * max(abs(m), abs(mn), 1e-300)
+        if not vals:
+            return True
+        return all(v == vals[0] for v in vals)
     return bool(uniform(w_to_s) and uniform(s_to_w))
 
 
@@ -571,46 +575,63 @@ def _root_unit_interval(f, rate_scale: float = 1e-9, prefer_stable: bool = True)
 
 
 def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
-    """High-precision stationary distribution of mutation-only dynamics (B=0).
+    """Stationary distribution of mutation-only dynamics, including reducible graphs.
 
-    Solves (R - diag(out)) x = 0, sum x = 1 in arbitrary precision so nearly
-    reducible rate matrices (e.g. components coupled at 1e-17 while internal
-    rates are 4e-9) do not collapse to an artificial uniform solution.
+    Decomposes the directed substitution graph into terminal strongly connected
+    classes, solves the stationary equations inside each terminal class in
+    arbitrary precision, and combines multiple terminal classes with equal
+    weights.  Transient bases receive zero stationary mass.
     """
     import mpmath as mp
     R = _validate_rate_matrix(np.asarray(R, float))
-    try:
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+    adj = csr_matrix((R.T > 0.0).astype(int))
+    ncomp, labels = connected_components(adj, directed=True, connection='strong')
+    terminal = []
+    for c in range(ncomp):
+        inds = np.where(labels == c)[0]
+        outside = np.where(labels != c)[0]
+        if outside.size == 0 or float(np.max(R[np.ix_(outside, inds)])) == 0.0:
+            terminal.append(inds)
+    def solve_class(inds):
+        m = len(inds)
+        if m == 1:
+            return np.ones(1, float)
+        sub = R[np.ix_(inds, inds)]
+        out = sub.sum(axis=0)
         mp.mp.dps = 100
-        A = mp.matrix(4, 4)
-        for i in range(4):
-            for j in range(4):
-                v = mp.mpf(repr(float(R[i, j])))
-                if i == j:
-                    v -= mp.fsum(mp.mpf(repr(float(R[k, j]))) for k in range(4))
+        A = mp.matrix(m, m)
+        for i in range(m):
+            for j in range(m):
+                v = mp.mpf(repr(float(sub[i, j]))) - (mp.mpf(repr(float(out[j]))) if i == j else 0)
                 A[i, j] = v
-        # replace last equation by sum x = 1
-        for j in range(4):
-            A[3, j] = mp.mpf(1)
-        b = mp.matrix([0, 0, 0, 1])
-        sol = mp.lu_solve(A, b)
-        x = np.array([float(sol[i]) for i in range(4)], float)
-        if np.all(np.isfinite(x)) and np.min(x) >= -1e-25 and abs(float(x.sum()) - 1.0) < 1e-12:
-            x = np.maximum(x, 0.0)
-            return x / x.sum()
-    except Exception:
-        pass
-    # Fallback for singular/reducible systems: non-negative least squares.
-    P = mutation_transition_matrix(R)
-    A = P - np.eye(4)
-    M = np.vstack([A[:3, :], np.ones((1, 4))])
-    b = np.array([0.0, 0.0, 0.0, 1.0])
-    from scipy.optimize import nnls
-    A_aug = np.vstack([np.eye(4), 10.0 * M])
-    b_aug = np.concatenate([np.zeros(4), 10.0 * b])
-    x, _ = nnls(A_aug, b_aug)
-    x = np.maximum(x, 0.0)
+        for j in range(m):
+            A[m - 1, j] = mp.mpf(1)
+        b = mp.matrix([0] * (m - 1) + [1])
+        try:
+            sol = mp.lu_solve(A, b)
+            x = np.array([float(sol[i]) for i in range(m)], float)
+            if np.all(np.isfinite(x)) and np.min(x) >= -1e-25 and np.sum(x) > 0.0:
+                x = np.maximum(x, 0.0)
+                return x / x.sum()
+        except Exception:
+            pass
+        # fallback NNLS inside the class
+        P = mutation_transition_matrix(sub)
+        A2 = P - np.eye(m)
+        M2 = np.vstack([A2[:m - 1, :], np.ones((1, m))])
+        b2 = np.array([0.0] * (m - 1) + [1.0])
+        from scipy.optimize import nnls
+        q = nnls(M2, b2)[0]
+        q = np.maximum(q, 0.0)
+        return q / q.sum()
+    if not terminal:
+        terminal = [np.arange(4)]
+    x = np.zeros(4, float)
+    for inds in terminal:
+        x[inds] += solve_class(inds) / float(len(terminal))
     return x / x.sum()
-
 
 def _decoupled_class_drift(p: float, B: np.ndarray, R: np.ndarray, U: float) -> float:
     """Cancellation-free class drift for class-decoupled mutation matrices."""
@@ -706,6 +727,62 @@ def _within_coord_root_mp(cls: str, pval: float, B: np.ndarray, R: np.ndarray, U
     return float(best), False, float(scale)
 
 
+def _class_coord_root_mp(B: np.ndarray, R: np.ndarray, U: float):
+    """High-precision quadratic class-frequency equilibrium for decoupled solver."""
+    import mpmath as mp
+    mp.mp.dps = 80
+    Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
+    Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
+    Um = mp.mpf(repr(float(U)))
+    def F(p):
+        x = [(1 - p) / 2, (1 - p) / 2, p / 2, p / 2]
+        bx = [mp.fsum(Bm[i][j] * x[j] for j in range(4)) for i in range(4)]
+        out = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
+        dx = [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - out[i] * x[i]
+              for i in range(4)]
+        return dx[2] + dx[3]
+    f0 = F(mp.mpf(0)); f1 = F(mp.mpf(1)); fh = F(mp.mpf('0.5'))
+    a = 2 * (f0 + f1 - 2 * fh)
+    b = f1 - f0 - a
+    c = f0
+    scale = max(abs(a), abs(b), abs(c))
+    if scale < mp.mpf('1e-70'):
+        return 0.5, True, False
+    tol = mp.mpf('1e-55') * scale
+    if abs(a) <= tol:
+        if abs(b) <= tol:
+            return 0.5, True, False
+        roots = [-c / b]
+    else:
+        disc = b * b - 4 * a * c
+        if disc < 0:
+            if abs(disc) <= tol * scale:
+                disc = mp.mpf(0)
+            else:
+                return 0.5, False, False
+        sd = mp.sqrt(disc)
+        roots = [(-b + sd) / (2 * a), (-b - sd) / (2 * a)]
+    valid = []
+    for rr in roots:
+        if rr < -mp.mpf('1e-35') or rr > 1 + mp.mpf('1e-35'):
+            continue
+        rr = min(mp.mpf(1), max(mp.mpf(0), rr))
+        if not any(abs(rr - q) < mp.mpf('1e-30') for q in valid):
+            valid.append(rr)
+    if not valid:
+        return 0.5, False, False
+    scored = []
+    for rr in valid:
+        h = mp.mpf('1e-25')
+        lo = max(mp.mpf(0), rr - h); hi = min(mp.mpf(1), rr + h)
+        der = (F(hi) - F(lo)) / (hi - lo) if hi > lo else mp.mpf(0)
+        scored.append((float(der), abs(float(rr) - 0.5), rr))
+    scored.sort(key=lambda t: (t[0], t[1]))
+    best = scored[0][2]
+    boundary = bool(abs(best) <= mp.mpf('1e-45') or abs(best - 1) <= mp.mpf('1e-45'))
+    return float(best), False, boundary
+
+
 def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                               x0: Sequence[float] | None = None,
                               tol: float = 1e-12) -> Dict[str, object]:
@@ -731,9 +808,8 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                  u_W_nonunique=False, v_S_nonunique=False)
 
     if _decoupled_solver_allowed(B, R, ucov):
-        f_p = lambda pp: _decoupled_class_drift(pp, B, R, ucov)
-        p, pinfo = _root_unit_interval(f_p, rate_scale, prefer_stable=True)
-        if pinfo.get("nonunique"):
+        p, p_nonunique, p_boundary = _class_coord_root_mp(B, R, ucov)
+        if p_nonunique:
             flags["class_stationary_nonunique"] = True
         # If there are no cross-class mutation transitions, both p=0 and p=1
         # are absorbing (q=0 spectrum): the class stationary measure is nonunique
@@ -742,21 +818,12 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                       [R[w_idx, s_idx] for s_idx in S_INDICES for w_idx in W_INDICES]
         if float(sum(cross_rates)) == 0.0:
             flags["class_stationary_nonunique"] = True
-        if p <= 1e-300:
+        if p_boundary and p <= 0.5:
             p = 0.0; flags["boundary_class"] = True
-        elif p >= 1.0 - 1e-300:
+        elif p_boundary and p >= 0.5:
             p = 1.0; flags["boundary_class"] = True
         def solve_within(kind, alpha_or_gamma, cls, pval):
             val, nonunique, wscale = _within_coord_root_mp(cls, pval, B, R, ucov)
-            if (not nonunique) and wscale > 0.0:
-                xchk = x_from_coords(pval, val if cls == 'W' else 0.5,
-                                     val if cls == 'S' else 0.5)
-                res = float(np.max(np.abs(drift_coords(xchk, B, R, ucov)[1 if cls == 'W' else 2])))
-                if res > max(1e-9 * wscale, 1e-13 * rate_scale):
-                    val = float(_root_unit_interval(
-                        lambda ww: drift_coords(x_from_coords(pval, ww if cls == 'W' else 0.5,
-                                                              ww if cls == 'S' else 0.5), B, R, ucov)[1 if cls == 'W' else 2],
-                        rate_scale, prefer_stable=True)[0])
             return val, bool(nonunique)
         if p <= 0.0:
             u, _ = solve_within('W', float(B[0, 1]), 'W', 0.0)
@@ -1065,6 +1132,8 @@ def structured_implicit_jacobian(delta: float, alpha: float, gamma: float,
 
 def class_target_stationary_exponents(M: float, mu: float, p_bg: float,
                                       U: float = 0.0, delta: float = 0.0) -> Dict[str, float]:
+    if not np.isfinite(float(M)) or float(M) <= 0.0:
+        raise ValueError("M must be finite and positive")
     U = _check_U(U)
     if not np.isfinite(float(mu)) or float(mu) < 0.0:
         raise ValueError("mutation rate mu must be finite and non-negative")
@@ -1081,6 +1150,8 @@ def class_target_stationary_exponents(M: float, mu: float, p_bg: float,
 
 def q_class_stationary_exponents(M: float, mu: float, q: float,
                                  U: float = 0.0, delta: float = 0.0) -> Dict[str, float]:
+    if not np.isfinite(float(M)) or float(M) <= 0.0:
+        raise ValueError("M must be finite and positive")
     U = _check_U(U)
     if not np.isfinite(float(mu)) or float(mu) < 0.0:
         raise ValueError("mutation rate mu must be finite and non-negative")
@@ -1535,6 +1606,78 @@ def _stage1_q_fvm_banded(Nc, U, c_eff, g_eff, lam_eff, Nseg=16384):
     return float(2.0 * np.sum(qv.sum(axis=0) * cent * (1.0 - cent) * hcell) / Z)
 
 
+def _stage1_q_switching_coupled_uniform(Nc, U, c_eff, g_eff, lam_eff, N=16384):
+    """Fast-switching symmetric telegraph Q via coupled sum/difference FVM.
+
+    In variables s=rho_+ + rho_- and d=rho_+ - rho_- the large opposite
+    selection drifts cancel from the advective flux, leaving the neutral
+    mutation advection plus a centered coupling term and damping 2*lambda on d.
+    A uniform grid with exponential fitting for the neutral advection avoids
+    the artificial numerical diffusion that afflicts separate-sign upwinding
+    when switching is fast.  The sum density is required nonnegative.
+    """
+    from scipy import sparse
+    from scipy.sparse.linalg import spsolve
+    Nc = float(Nc); U = float(U); c_eff = abs(float(c_eff))
+    g = float(g_eff); lam = float(lam_eff); M = 0.2 * Nc
+    a = 2.0 * U * abs(g)
+    N = int(N)
+    edges = np.linspace(0.0, 1.0, N + 1)
+    cent = 0.5 * (edges[:-1] + edges[1:])
+    hcell = edges[1:] - edges[:-1]
+    hf = cent[1:] - cent[:-1]
+    vf = edges[1:-1]
+    D = vf * (1.0 - vf) / (2.0 * M)
+    cadv = (c_eff - 1.0 / (2.0 * M)) * (1.0 - 2.0 * vf)
+    ac = a * vf * (1.0 - vf)
+    pe = np.zeros_like(cadv)
+    np.divide(cadv * hf, D, out=pe, where=D > 0.0)
+    ca = np.empty_like(cadv); cb = np.empty_like(cadv)
+    sm = np.abs(pe) < 1e-12
+    ca[sm] = cadv[sm] / 2.0 + D[sm] / hf[sm]
+    cb[sm] = cadv[sm] / 2.0 - D[sm] / hf[sm]
+    ns = ~sm
+    pc = np.clip(pe[ns], -700.0, 700.0)
+    den = 1.0 - np.exp(-pc)
+    ca[ns] = cadv[ns] / den
+    cb[ns] = -cadv[ns] * np.exp(-pc) / den
+    N2 = 2 * N
+    diag = np.zeros(N2); up1 = np.zeros(N2); up2 = np.zeros(N2); up3 = np.zeros(N2)
+    lo1 = np.zeros(N2); lo2 = np.zeros(N2); lo3 = np.zeros(N2)
+    f = np.arange(N - 1); ah = ac / 2.0
+    diag[2 * f] += -ca; up2[2 * f] += -cb; up1[2 * f] += -ah; up3[2 * f] += -ah
+    diag[2 * f + 1] += -ca; up1[2 * f + 1] += -ah; up2[2 * f + 1] += -cb; lo1[2 * f + 1] += -ah
+    diag[2 * f + 2] += cb; lo2[2 * f + 2] += ca; lo1[2 * f + 2] += ah; up1[2 * f + 2] += ah
+    diag[2 * f + 3] += cb; lo3[2 * f + 3] += ah; lo2[2 * f + 3] += ca; lo1[2 * f + 3] += ah
+    diag[1::2] += -2.0 * lam * hcell
+    rowmax = np.maximum.reduce([
+        np.abs(diag), np.r_[np.abs(up1[:-1]), 0.0],
+        np.r_[np.abs(up2[:-2]), 0.0, 0.0], np.r_[np.abs(up3[:-3]), 0.0, 0.0, 0.0],
+        np.r_[0.0, np.abs(lo1[1:])], np.r_[0.0, 0.0, np.abs(lo2[2:])],
+        np.r_[0.0, 0.0, 0.0, np.abs(lo3[3:])]])
+    rowmax[rowmax == 0] = 1.0
+    diag /= rowmax
+    up1[:-1] /= rowmax[:-1]; up2[:-2] /= rowmax[:-2]; up3[:-3] /= rowmax[:-3]
+    lo1[1:] /= rowmax[1:]; lo2[2:] /= rowmax[2:]; lo3[3:] /= rowmax[3:]
+    A = sparse.diags([lo3[3:], lo2[2:], lo1[1:], diag, up1[:-1], up2[:-2], up3[:-3]],
+                     offsets=[-3, -2, -1, 0, 1, 2, 3], shape=(N2, N2), format='lil')
+    k = N2 // 2
+    A[k, :] = 0.0; A[k, k] = 1.0
+    rhs = np.zeros(N2); rhs[k] = 1.0
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore')
+        sol = spsolve(A.tocsc(), rhs)
+    if not np.all(np.isfinite(sol)):
+        raise RuntimeError("coupled uniform FVM non-finite")
+    s = sol[0::2]
+    Z = float(np.sum(s * hcell))
+    if not (np.isfinite(Z) and abs(Z) > 0.0):
+        raise RuntimeError("coupled uniform FVM normalization failed")
+    if float(np.min(s) / Z) < -1e-10:
+        raise RuntimeError("coupled uniform FVM negative sum density")
+    return float(2.0 * np.sum(s * cent * (1.0 - cent) * hcell) / Z)
+
+
 def _stage1_q_fvm_factored(Nc, U, c_eff, g_eff, lam_eff, Nseg=2048):
     """Factored finite-volume telegraph Q for small within-class mutation beta.
 
@@ -1829,6 +1972,10 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
             return vv
         raise RuntimeError("factored FVM produced negative or non-finite Q")
     if math.log10(float(Nc)) > 9.502:
+        if symmetric_q and lam_eff >= max(abs(2.0 * U * g_eff), 1e-30):
+            n_unif = int(min(65536, max(8192, 40.0 * math.sqrt(max(beta, 1.0)))))
+            return float(_stage1_q_switching_coupled_uniform(
+                Nc, U, c_eff, abs(g_eff), lam_eff, N=n_unif))
         if (not symmetric_q) and beta < 0.5:
             for ns in (2048, 1024, 512, 256):
                 try:

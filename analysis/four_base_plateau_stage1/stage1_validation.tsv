@@ -11,9 +11,9 @@ mutation_matrices_nonnegative_and_zero_diagonal	true	rows=6
 mutation_transition_matches_drift	true	4.19072278282135e-17
 mutation_class_drift_closed_forms	true	6.20385459414771e-25
 neutral_jc_deterministic_exact	true	{'p': '0.5', 'Q': '0.25', 'T': '0.75'}
-ws_only_stage5_reference_match	true	('1.11022302462516e-16', '3.33066907387547e-16')
-within_S_and_WS_stage5_reference_match	true	['2.22044604925031e-16', '2.22044604925031e-16']
-stage6_q_2of3_nests_JC_stage5_match	true	2.22044604925031e-16
+ws_only_stage5_reference_match	true	('0', '1.11022302462516e-16')
+within_S_and_WS_stage5_reference_match	true	['0', '0']
+stage6_q_2of3_nests_JC_stage5_match	true	0
 all_stage1_deterministic_fixed_points_converged	true	7.80031317637505e-22
 mutation_only_observed_gc_p_equals_pbg	true	0.4215
 stage6_class_marginal_exponents_nested	true	{'beta': 0.12289873830825282, 'beta_error': 0.0, 'beta_stage2_expected': 0.12289873830825282, 'c': 112.06879999999998}
@@ -34,21 +34,21 @@ stationary_density_class_zero_flux_density_class_target_0.4215	true	2.8421709430
 map_first_order_scaling_quadratic	true	(99.99999599065774, 99.9998621211015)
 exact_wf_small_M_stochastic_and_stationary	true	{'M': 4, 'exp_H': 0.036806835753991164, 'exp_Q': 0.018404050953960357, 'exp_T': 0.05521088670795152, 'exp_p': 0.5054474116915905, 'max_pi': 0.21978326772107576, 'min_pi': 1.9319830024627916e-05, 'min_probability': 1.2345679012345679e-10, 'n_states': 35, 'neutral_base_mean_spread': 5.551115123125783e-17, 'neutral_base_means': [0.25, 0.25000000000000006, 0.25, 0.25000000000000006], 'row_sum_error': 2.220446049250313e-16, 'stationary_residual': 5.551115123125783e-17}
 exact_wf_neutral_base_symmetry	true	[0.25, 0.25000000000000006, 0.25, 0.25000000000000006]
-A_T_and_G_C_and_reverse_complement_invariance	true	['0', '9.64939933512099e-18', '9.64939933512099e-18']
+A_T_and_G_C_and_reverse_complement_invariance	true	['0', '9.43255890062389e-18', '9.43255890062389e-18']
 eventwise_orientation_average_is_WS_only	true	{'symmetry': 'eventwise_orientation_average', 'max_x_error': '0', 'H_error': '0', 'Q_error': '0', 'T_error': '0', 'T_eventwise': '', 'T_persistent': '', 'T_pooled': '', 'Q_eventwise': '', 'Q_persistent': '', 'Q_pooled': ''}
-persistent_within_site_differs_from_pooled	true	{'symmetry': 'persistent_vs_event_and_pooled', 'max_x_error': '9.54097911787244e-18', 'H_error': '0', 'Q_error': '9.54097911787244e-18', 'T_error': '0.497809734155727', 'T_eventwise': '0.50109423392968', 'T_persistent': '0.00328449977395339', 'T_pooled': '0.50109423392968', 'Q_eventwise': '0.49890576607032', 'Q_persistent': '0.001096031914593', 'Q_pooled': '0.49890576607032'}
+persistent_within_site_differs_from_pooled	true	{'symmetry': 'persistent_vs_event_and_pooled', 'max_x_error': '9.54097911787244e-18', 'H_error': '0', 'Q_error': '9.32413868337534e-18', 'T_error': '0.497809734155726', 'T_eventwise': '0.50109423392968', 'T_persistent': '0.00328449977395383', 'T_pooled': '0.50109423392968', 'Q_eventwise': '0.49890576607032', 'Q_persistent': '0.001096031914593', 'Q_pooled': '0.49890576607032'}
 structured_state_jacobians_full_rank	true	(3, 3, 3)
 aggregate_observables_lose_bias_directions	true	(2, 2, 1, 2)
-high_gc_suppresses_AT_bias_leverage	true	(7.316791660715641e-12, 1.3864585552217863, 0.0, 0.0)
+high_gc_suppresses_AT_bias_leverage	true	(7.316791660721576e-12, 1.3864585552217863, 0.0, 0.0)
 general_six_bias_rank_and_nullity	true	(3, 3)
-general_target_rate_mutation_rank_and_scale_nullity	true	([[0.5714994318847267, 0.5714994319037616, 0.4163993267843754, 0.41639932677975244]], [0.5714994318942442, 0.5714994318942442, 0.41639932678206387, 0.41639932678206387])
-delta_pbg_identifiability_degeneracy	true	{'analytic_error': 0.000898194120509288, 'dp_bg_ddelta_at_fixed_p': -624.5802418855707, 'formula': 'dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)', 'note': 'At fixed aggregate GC frequency p, W/S copying delta and mutation class-target bias p_bg are exactly degenerate in the deterministic class equilibrium.', 'numeric_dp_bg_ddelta': -624.5793436914502, 'numeric_jacobian': [[624.5793436711612, 0.9999999999675158]], 'p': 0.4215}
+general_target_rate_mutation_rank_and_scale_nullity	true	([[0.571499431892905, 0.5714994318865602, 0.41639932677901026, 0.41639932679750213]], [0.5714994318942442, 0.5714994318942442, 0.41639932678206387, 0.41639932678206387])
+delta_pbg_identifiability_degeneracy	true	{'analytic_error': 0.0008981529922493792, 'dp_bg_ddelta_at_fixed_p': -624.5802418855707, 'formula': 'dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)', 'note': 'At fixed aggregate GC frequency p, W/S copying delta and mutation class-target bias p_bg are exactly degenerate in the deterministic class equilibrium.', 'numeric_dp_bg_ddelta': -624.5793437325784, 'numeric_jacobian': [[624.5793436711612, 0.9999999999016662]], 'p': 0.4215}
 model_dimension_counts	true	{'aggregate_equilibrium_observables_independent': 2, 'general_copying_bias_parameters': 6, 'general_mutation_offdiagonal_rates': 12, 'mixture_parameter_names': ['delta', 'alpha', 'gamma', 'f', 'p_bg', 's'], 'mixture_parameters': 6, 'note': 'On the 3-simplex deterministic equilibrium state has at most 3 independent coordinates; equilibrium aggregate observables p and T/H/Q give at most 2 independent functions of state. Mixture constraints add nuisance fraction f, background p_bg and suppression s.', 'state_constraints': 3, 'structured_bias_parameters': 3, 'target_rate_mutation_parameters': 4}
 no_nan_in_critical_limit_outputs	true	all finite
 historical_reference_files_present	true	['DIRECTION.md', 'docs/molecular-origins-dialectic-charter.md', 'analysis/molecular_origins_stage5/model.py', 'analysis/biological_plateau_stage2/model.py', 'analysis/biological_plateau_stage6/model_q.py']
-general_directed_mutation_equilibrium_exact	true	('mutation_linear_stationary', 1.4710455076283324e-15, 4.9563527885051634e-17)
+general_directed_mutation_equilibrium_exact	true	('mutation_linear_stationary', 1.4432899320127035e-15, 4.9563527885051634e-17)
 auditor_nearly_reducible_directed_mutation_exact	true	(array([0.45, 0.05, 0.45, 0.05]), 0.59, 5.169878712134151e-17)
-auditor_directed_mutation_rel_tolerance_exact	true	(array([0.81, 0.09, 0.09, 0.01]), 0.1, 0.3275999997696001, 1.1488619593261786e-17)
+auditor_directed_mutation_rel_tolerance_exact	true	(array([0.81, 0.09, 0.09, 0.01]), 0.09999999999999999, 0.32759999976959997, 1.1488619593261786e-17)
 general_directed_mutation_with_copying_uses_full_solver	true	('numeric_high_precision_newton', 1.1948139651406739e-58)
 auditor_directed_mutation_with_copying_exact	true	(0.0006949138695994286, 0.0026506800497243807, 'numeric_high_precision_newton')
 auditor_finite_M_stationary_mean_GC	true	(0.0999999999999995, 1.1102230246251565e-16)
@@ -57,12 +57,12 @@ auditor_positive_q_tiny_1e-13_symmetric_p	true	(0.5, {'boundary_class': False, '
 boundary_cases_finite_and_converged	true	12
 boundary_q_zero_and_class_endpoints_flags	true	"{'q=0_delta=0': '{""boundary_class"": false, ""class_stationary_nonunique"": true, ""u_W_nonunique"": false, ""u_W_undefined"": false, ""v_S_nonunique"": false, ""v_S_undefined"": false}', 'q=0_delta=.178': '{""boundary_class"": true, ""class_stationary_nonunique"": true, ""u_W_nonunique"": false, ""u_W_undefined"": true, ""v_S_nonunique"": false, ""v_S_undefined"": false}', 'class_target_pbg=0_delta=0': '{""boundary_class"": true, ""class_stationary_nonunique"": false, ""u_W_nonunique"": false, ""u_W_undefined"": false, ""v_S_nonunique"": false, ""v_S_undefined"": true}', 'class_target_pbg=1_delta=0': '{""boundary_class"": true, ""class_stationary_nonunique"": false, ""u_W_nonunique"": false, ""u_W_undefined"": true, ""v_S_nonunique"": false, ""v_S_undefined"": false}'}"
 auditor_interior_grid_root_not_skipped	true	"{'case': 'class_target_pbg0_gamma.05_scalar_root_on_grid', 'U_test': '7.87e-06', 'p': '0.995', 'u_W': '0.5', 'v_S': '1', 'H': '0.00995000000000001', 'Q': '1.25e-05', 'T': '0.00996250000000001', 'relative_residual': '1.83071958029463e-16', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{""boundary_class"": false, ""class_stationary_nonunique"": false, ""u_W_nonunique"": false, ""u_W_undefined"": false, ""v_S_nonunique"": false, ""v_S_undefined"": false}'}"
-auditor_boundary_adjacent_stable_root	true	"{'case': 'class_target_pbg0_alpha_gamma.05_boundary_adjacent', 'U_test': '7.87e-06', 'p': '0.00449999999999975', 'u_W': '0.996076117808925', 'v_S': '1', 'H': '0.00895949999999951', 'Q': '0.00774677623679452', 'T': '0.016706276236794', 'relative_residual': '4.43545385638345e-16', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{""boundary_class"": false, ""class_stationary_nonunique"": false, ""u_W_nonunique"": false, ""u_W_undefined"": false, ""v_S_nonunique"": false, ""v_S_undefined"": false}'}"
+auditor_boundary_adjacent_stable_root	true	"{'case': 'class_target_pbg0_alpha_gamma.05_boundary_adjacent', 'U_test': '7.87e-06', 'p': '0.00449999999999988', 'u_W': '0.996076117808925', 'v_S': '1', 'H': '0.00895949999999977', 'Q': '0.00774677623679452', 'T': '0.0167062762367943', 'relative_residual': '4.41443274805936e-16', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{""boundary_class"": false, ""class_stationary_nonunique"": false, ""u_W_nonunique"": false, ""u_W_undefined"": false, ""v_S_nonunique"": false, ""v_S_undefined"": false}'}"
 coverage_and_mutation_rate_admissibility_rejected	true	{'class_target_exponents_U=-0.1': True, 'class_target_exponents_U=1.1': True, 'class_target_exponents_pbg_gt1': True, 'drift_U=-0.1': True, 'drift_U=1.1': True, 'fixed_point_U=-0.1': True, 'fixed_point_U=1.1': True, 'generator_Q_U=-0.1': True, 'generator_Q_U=1.1': True, 'jc_mu_1.5_fixed_point': True, 'map_U=-0.1': True, 'map_U=1.1': True, 'map_out_of_bound_bias': True, 'q_class_exponents_U=-0.1': True, 'q_class_exponents_U=1.1': True, 'q_mu_1.5_matrix': True, 'q_stationary_exponents_negative_q': True, 'spectral_zero_U=-0.1': True, 'spectral_zero_U=1.1': True}
 switching_all_checks_passed	true	{'switching_bias_pair_matches_stage5': '0', 'class_drift_independent_of_sign': '0', 'fixed_p_switching_spectral_matches_molecular_stage6': '2.84108549186701e-10', 'switching_slow_limit_matches_molecular_stage5': '4.33680868994202e-19', 'q_spectrum_switching_matches_biological_stage6': '4.48194930821599e-10', 'q_spectrum_static_matches_biological_stage6': '0', 'jc_static_p1_matches_molecular_stage5': '4.33680868994202e-19', 'switching_fast_limit_matches_neutral_W_S_only': '5.65449539274843e-09', 'switching_flip_probability_limits': '0', 'switching_generator_Q_sign_1': '0', 'switching_generator_Q_sign_-1': '0', 'exact_wf_switching_chain_stochastic_stationary': '8.88178419700125e-16', 'exact_wf_switching_chain_lambda_zero_blocks': '0', 'q_spectrum_switching_high_Nc_independent': '8.76320859936192e-07', 'switching_equal_sign_matrices_are_static': '0', 'switching_zero_coverage_static_limit_finite': '0'}
 switching_fast_limit_independent_recompute	true	(0.054723868420477176, 0.05472387407497257)
 switching_nests_molecular_stages6_7_and_biological_stage6	true	{'fixed_p_switching_spectral_matches_molecular_stage6': '2.84108549186701e-10', 'q_spectrum_switching_matches_biological_stage6': '4.48194930821599e-10', 'q_spectrum_static_matches_biological_stage6': '0'}
-implicit_high_gc_leverage_recomputed	true	(7.316791660715641e-12, 7.316791660715641e-12)
+implicit_high_gc_leverage_recomputed	true	(7.316791660721576e-12, 7.316791660721576e-12)
 mixture_constraint_identifiability_ranks	true	{'p_agg_H_agg_Q_agg_T_agg': (3, 3), 'p_agg_H_agg_T_agg': (3, 3), 'p_agg_and_T_agg': (2, 4), 'p_agg_only': (1, 5)}
 auditor_switching_layer_swap_and_small_q_positive	true	(0.022710559906687276, 0.022710559906687276, 1.821372921998234e-10)
 auditor_admissibility_validation_complete	true	all invalid inputs rejected
@@ -79,4 +79,8 @@ auditor_issue1_tiny_gamma_copying_preserved	true	(0.005250012771998446, 'numeric
 auditor_issue2_reducible_stationary_order_independent	true	([0.5000000000000001, 0.5, 0.0, 0.0], [0.5000000000000001, 0.5, 0.0, 0.0])
 auditor_issue3_switching_adaptive_spectral_order	true	0.016590160398437387
 auditor_issue4_admissibility_and_q_boundary_flags	true	(0.9999999999998355, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False}, True)
+auditor_unequal_cross_bias_full_solver	true	(0.9976894465301669, 0.007884334652173489, 'numeric_high_precision_newton')
+auditor_high_census_switching_generator_lower_bound	true	{'Q': 0.4997998816747701, 'mean_v': nan, 'method': 'spectral_lowNc_or_stage6_FVM_highNc', 'p': 1.0, 'gamma': 0.178, 'q': 0.6666666666666667, 'mu': 4.608702686559481e-09, 'lambda_rate': 1.0, 'N': 160}
+auditor_directional_linear_support_and_q_tiny_flags	true	([0.5, 0.5, 0.0, 0.0], 0.5, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False})
+auditor_negative_M_and_rate_rejection	true	negative M and negative off-diagonal rate all rejected
 all_json_outputs_strict_no_nan	true	[]

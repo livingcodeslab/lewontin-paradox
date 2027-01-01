@@ -239,7 +239,16 @@ A/T->G, G->A/T, G<->C case gives T=.0052500128 rather than the mutation-only
 solves them by GTH/arbitrary precision; M=11 neutral mean GC is .5 to <1e-14
 and reducible chains are independent of state ordering (mean .5/.5/0/0).
 Positive q=1e-10 with delta=.178 is interior (not an absorbing-class boundary);
-NaN mutation rates, inadmissible B and negative M are rejected. All 19
+NaN mutation rates, inadmissible B and negative M are rejected. Structured
+solver dispatch now requires exact structural equality: unequal cross-class
+biases 4e-13 in the six-contrast matrix go through the full high-precision
+solver (p=.9976894465,T=.0078843347). High-census fast switching uses the
+coupled sum/difference uniform-grid FVM, giving Q=.4997998817 at Nc=1e13,
+U baseline, g=.178, lambda=1 (generator lower bound .49979895). Mutation-only
+linear stationarity decomposes terminal classes (G→A,C→T gives p=0 with
+mean .5/.5/0/0); q=1e-12 and q=1e-13 with delta=.178 preserve u_W=.5 and
+remain interior. Negative M in diffusion_covariance/exponent helpers and
+negative off-diagonal mutation rates are rejected. All 19
 admissibility probes (U outside [0,1] in drift, map, fixed-point, Q-generator,
 class/q stationary exponents and zero-switching spectral path; JC mu=1.5,
 q-spectrum mu=1.5, negative q, p_bg>1 and out-of-bound bias in map) raise

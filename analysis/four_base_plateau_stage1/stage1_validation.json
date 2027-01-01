@@ -63,17 +63,17 @@
     },
     {
       "check": "ws_only_stage5_reference_match",
-      "detail": "('1.11022302462516e-16', '3.33066907387547e-16')",
+      "detail": "('0', '1.11022302462516e-16')",
       "passed": true
     },
     {
       "check": "within_S_and_WS_stage5_reference_match",
-      "detail": "['2.22044604925031e-16', '2.22044604925031e-16']",
+      "detail": "['0', '0']",
       "passed": true
     },
     {
       "check": "stage6_q_2of3_nests_JC_stage5_match",
-      "detail": "2.22044604925031e-16",
+      "detail": "0",
       "passed": true
     },
     {
@@ -178,7 +178,7 @@
     },
     {
       "check": "A_T_and_G_C_and_reverse_complement_invariance",
-      "detail": "['0', '9.64939933512099e-18', '9.64939933512099e-18']",
+      "detail": "['0', '9.43255890062389e-18', '9.43255890062389e-18']",
       "passed": true
     },
     {
@@ -188,7 +188,7 @@
     },
     {
       "check": "persistent_within_site_differs_from_pooled",
-      "detail": "{'symmetry': 'persistent_vs_event_and_pooled', 'max_x_error': '9.54097911787244e-18', 'H_error': '0', 'Q_error': '9.54097911787244e-18', 'T_error': '0.497809734155727', 'T_eventwise': '0.50109423392968', 'T_persistent': '0.00328449977395339', 'T_pooled': '0.50109423392968', 'Q_eventwise': '0.49890576607032', 'Q_persistent': '0.001096031914593', 'Q_pooled': '0.49890576607032'}",
+      "detail": "{'symmetry': 'persistent_vs_event_and_pooled', 'max_x_error': '9.54097911787244e-18', 'H_error': '0', 'Q_error': '9.32413868337534e-18', 'T_error': '0.497809734155726', 'T_eventwise': '0.50109423392968', 'T_persistent': '0.00328449977395383', 'T_pooled': '0.50109423392968', 'Q_eventwise': '0.49890576607032', 'Q_persistent': '0.001096031914593', 'Q_pooled': '0.49890576607032'}",
       "passed": true
     },
     {
@@ -203,7 +203,7 @@
     },
     {
       "check": "high_gc_suppresses_AT_bias_leverage",
-      "detail": "(7.316791660715641e-12, 1.3864585552217863, 0.0, 0.0)",
+      "detail": "(7.316791660721576e-12, 1.3864585552217863, 0.0, 0.0)",
       "passed": true
     },
     {
@@ -213,12 +213,12 @@
     },
     {
       "check": "general_target_rate_mutation_rank_and_scale_nullity",
-      "detail": "([[0.5714994318847267, 0.5714994319037616, 0.4163993267843754, 0.41639932677975244]], [0.5714994318942442, 0.5714994318942442, 0.41639932678206387, 0.41639932678206387])",
+      "detail": "([[0.571499431892905, 0.5714994318865602, 0.41639932677901026, 0.41639932679750213]], [0.5714994318942442, 0.5714994318942442, 0.41639932678206387, 0.41639932678206387])",
       "passed": true
     },
     {
       "check": "delta_pbg_identifiability_degeneracy",
-      "detail": "{'analytic_error': 0.000898194120509288, 'dp_bg_ddelta_at_fixed_p': -624.5802418855707, 'formula': 'dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)', 'note': 'At fixed aggregate GC frequency p, W/S copying delta and mutation class-target bias p_bg are exactly degenerate in the deterministic class equilibrium.', 'numeric_dp_bg_ddelta': -624.5793436914502, 'numeric_jacobian': [[624.5793436711612, 0.9999999999675158]], 'p': 0.4215}",
+      "detail": "{'analytic_error': 0.0008981529922493792, 'dp_bg_ddelta_at_fixed_p': -624.5802418855707, 'formula': 'dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)', 'note': 'At fixed aggregate GC frequency p, W/S copying delta and mutation class-target bias p_bg are exactly degenerate in the deterministic class equilibrium.', 'numeric_dp_bg_ddelta': -624.5793437325784, 'numeric_jacobian': [[624.5793436711612, 0.9999999999016662]], 'p': 0.4215}",
       "passed": true
     },
     {
@@ -238,7 +238,7 @@
     },
     {
       "check": "general_directed_mutation_equilibrium_exact",
-      "detail": "('mutation_linear_stationary', 1.4710455076283324e-15, 4.9563527885051634e-17)",
+      "detail": "('mutation_linear_stationary', 1.4432899320127035e-15, 4.9563527885051634e-17)",
       "passed": true
     },
     {
@@ -248,7 +248,7 @@
     },
     {
       "check": "auditor_directed_mutation_rel_tolerance_exact",
-      "detail": "(array([0.81, 0.09, 0.09, 0.01]), 0.1, 0.3275999997696001, 1.1488619593261786e-17)",
+      "detail": "(array([0.81, 0.09, 0.09, 0.01]), 0.09999999999999999, 0.32759999976959997, 1.1488619593261786e-17)",
       "passed": true
     },
     {
@@ -293,7 +293,7 @@
     },
     {
       "check": "auditor_boundary_adjacent_stable_root",
-      "detail": "{'case': 'class_target_pbg0_alpha_gamma.05_boundary_adjacent', 'U_test': '7.87e-06', 'p': '0.00449999999999975', 'u_W': '0.996076117808925', 'v_S': '1', 'H': '0.00895949999999951', 'Q': '0.00774677623679452', 'T': '0.016706276236794', 'relative_residual': '4.43545385638345e-16', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}'}",
+      "detail": "{'case': 'class_target_pbg0_alpha_gamma.05_boundary_adjacent', 'U_test': '7.87e-06', 'p': '0.00449999999999988', 'u_W': '0.996076117808925', 'v_S': '1', 'H': '0.00895949999999977', 'Q': '0.00774677623679452', 'T': '0.0167062762367943', 'relative_residual': '4.41443274805936e-16', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}'}",
       "passed": true
     },
     {
@@ -318,7 +318,7 @@
     },
     {
       "check": "implicit_high_gc_leverage_recomputed",
-      "detail": "(7.316791660715641e-12, 7.316791660715641e-12)",
+      "detail": "(7.316791660721576e-12, 7.316791660721576e-12)",
       "passed": true
     },
     {
@@ -402,11 +402,31 @@
       "passed": true
     },
     {
+      "check": "auditor_unequal_cross_bias_full_solver",
+      "detail": "(0.9976894465301669, 0.007884334652173489, 'numeric_high_precision_newton')",
+      "passed": true
+    },
+    {
+      "check": "auditor_high_census_switching_generator_lower_bound",
+      "detail": "{'Q': 0.4997998816747701, 'mean_v': nan, 'method': 'spectral_lowNc_or_stage6_FVM_highNc', 'p': 1.0, 'gamma': 0.178, 'q': 0.6666666666666667, 'mu': 4.608702686559481e-09, 'lambda_rate': 1.0, 'N': 160}",
+      "passed": true
+    },
+    {
+      "check": "auditor_directional_linear_support_and_q_tiny_flags",
+      "detail": "([0.5, 0.5, 0.0, 0.0], 0.5, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False})",
+      "passed": true
+    },
+    {
+      "check": "auditor_negative_M_and_rate_rejection",
+      "detail": "negative M and negative off-diagonal rate all rejected",
+      "passed": true
+    },
+    {
       "check": "all_json_outputs_strict_no_nan",
       "detail": "[]",
       "passed": true
     }
   ],
-  "n_checks": 81,
-  "n_passed": 81
+  "n_checks": 85,
+  "n_passed": 85
 }

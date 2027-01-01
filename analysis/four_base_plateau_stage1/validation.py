@@ -572,6 +572,55 @@ def main():
         r_i4["flags"]["class_stationary_nonunique"] is False and
         invalid_ok,
         (r_i4["p"], r_i4["flags"], invalid_ok))
+    # latest auditor round: unequal cross-class biases must not use structured solver
+    B_u = fm.bias_matrix_general(.178, -4e-13, -4e-13, 4e-13, 4e-13, .178)
+    r_u = fm.deterministic_fixed_point(B_u, fm.mutation_matrix_q(fm.MU, 1e-12), fm.U_COPY)
+    m_u = fm.diversity_metrics(r_u["x"])
+    add("auditor_unequal_cross_bias_full_solver",
+        fm.is_structured_bias(B_u) is False and r_u["converged"] and
+        abs(r_u["p"] - 0.9976894465301669) < 1e-8 and
+        abs(m_u["T"] - 0.007884334652173489) < 1e-8 and
+        r_u["method"] != "structured_decoupled",
+        (r_u["p"], m_u["T"], r_u["method"]))
+    # latest auditor round: high-census fast-switching generator consistency
+    Bp_hi, Bm_hi = fm.switching_bias_pair_stage6(0.178)
+    Rjc_hi = fm.mutation_matrix_jc(fm.MU)
+    q_hi = fm.reduced_fixed_p_telegraph_Q(
+        1e13, Bp_hi, Bm_hi, Rjc_hi, fm.U_COPY, p=1.0, lam=1.0)
+    add("auditor_high_census_switching_generator_lower_bound",
+        abs(q_hi["Q"] - 0.49979991) < 1e-7 and q_hi["Q"] >= 0.49979895 and
+        q_hi["Q"] <= 0.50002,
+        q_hi)
+    # latest auditor round: directional mutation stationary support and q symmetry
+    R_dir = np.zeros((4, 4)); R_dir[0, 2] = fm.MU; R_dir[1, 3] = fm.MU
+    r_dir = fm.deterministic_fixed_point(fm.bias_matrix_general(), R_dir, fm.U_COPY)
+    r_q12 = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178),
+        fm.mutation_matrix_q(fm.MU, 1e-12), fm.U_COPY)
+    r_q13 = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178),
+        fm.mutation_matrix_q(fm.MU, 1e-13), fm.U_COPY)
+    add("auditor_directional_linear_support_and_q_tiny_flags",
+        abs(r_dir["p"]) < 1e-12 and abs(r_dir["u_W"] - 0.5) < 1e-12 and
+        np.allclose(r_dir["x"], [0.5, 0.5, 0.0, 0.0], atol=1e-12) and
+        abs(r_q12["u_W"] - 0.5) < 1e-12 and not r_q12["flags"]["boundary_class"] and
+        abs(r_q13["u_W"] - 0.5) < 1e-12 and not r_q13["flags"]["boundary_class"],
+        (r_dir["x"].tolist(), r_q12["u_W"], r_q13["flags"]))
+    # latest auditor round: negative M and negative off-diagonal rates rejected
+    def raises4(f):
+        try:
+            f(); return False
+        except Exception:
+            return True
+    Rneg = np.zeros((4, 4)); Rneg[2, 0] = -1e-19
+    add("auditor_negative_M_and_rate_rejection",
+        all([
+            raises4(lambda: fm.diffusion_covariance([0.25] * 4, -1.0)),
+            raises4(lambda: fm.class_target_stationary_exponents(-1.0, fm.MU, 0.5)),
+            raises4(lambda: fm.q_class_stationary_exponents(-1.0, fm.MU, 0.5)),
+            raises4(lambda: fm.mutation_matrix_general(Rneg)),
+        ]),
+        "negative M and negative off-diagonal rate all rejected")
 
     # strict JSON parsing for every machine-readable json output
     strict_files = ["stage1_model_spec.json", "stage1_analysis_summary.json",

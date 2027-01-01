@@ -4,8 +4,8 @@
     {
       "check": "all_validations_pass",
       "detail": [
-        81,
-        81
+        85,
+        85
       ],
       "passed": true
     },
@@ -43,14 +43,14 @@
     },
     {
       "check": "stage5_and_stage2_nesting_errors_sub_1e-12",
-      "detail": 2.22044604925031e-16,
+      "detail": 0.0,
       "passed": true
     },
     {
       "check": "stage7_reference_totals_reproduced",
       "detail": {
-        "stage6_q_2of3_g": "0.00607784885783081",
-        "within_S_jc": "0.00328449977396757",
+        "stage6_q_2of3_g": "0.00607784885783125",
+        "within_S_jc": "0.00328449977396801",
         "ws_only_jc": "0.50109423392968"
       },
       "passed": true
@@ -138,13 +138,13 @@
       "check": "symmetry_and_orientation_invariance",
       "detail": {
         "H_error": "0",
-        "Q_error": "9.54097911787244e-18",
+        "Q_error": "9.32413868337534e-18",
         "Q_eventwise": "0.49890576607032",
         "Q_persistent": "0.001096031914593",
         "Q_pooled": "0.49890576607032",
-        "T_error": "0.497809734155727",
+        "T_error": "0.497809734155726",
         "T_eventwise": "0.50109423392968",
-        "T_persistent": "0.00328449977395339",
+        "T_persistent": "0.00328449977395383",
         "T_pooled": "0.50109423392968",
         "max_x_error": "9.54097911787244e-18",
         "symmetry": "persistent_vs_event_and_pooled"
@@ -176,7 +176,7 @@
     {
       "check": "AT_bias_leverage_depends_on_GC_occupancy",
       "detail": [
-        7.316791660715641e-12,
+        7.316791660721576e-12,
         1.3864585552217863,
         0.0,
         0.0
@@ -186,15 +186,15 @@
     {
       "check": "delta_pbg_exact_degeneracy_verified",
       "detail": {
-        "analytic_error": 0.000898194120509288,
+        "analytic_error": 0.0008981529922493792,
         "dp_bg_ddelta_at_fixed_p": -624.5802418855707,
         "formula": "dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)",
         "note": "At fixed aggregate GC frequency p, W/S copying delta and mutation class-target bias p_bg are exactly degenerate in the deterministic class equilibrium.",
-        "numeric_dp_bg_ddelta": -624.5793436914502,
+        "numeric_dp_bg_ddelta": -624.5793437325784,
         "numeric_jacobian": [
           [
             624.5793436711612,
-            0.9999999999675158
+            0.9999999999016662
           ]
         ],
         "p": 0.4215

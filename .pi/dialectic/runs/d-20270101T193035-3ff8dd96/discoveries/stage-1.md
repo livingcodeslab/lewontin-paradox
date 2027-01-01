@@ -82,7 +82,12 @@
   rates μ with A↔T 1e-17 gives mean .5/.5/0/0). Tiny gamma=1e-15 copying
   with directional mutation gives T=.0052500128, not mutation-only .500998;
   q=1e-10 with delta=.178 is interior (boundary_class=False); NaN rates,
-  inadmissible B and negative M are rejected. All 19 admissibility probes raise ValueError (U outside
+  inadmissible B and negative M are rejected. Exact structured dispatch sends
+  unequal cross-class contrasts 4e-13 to the full solver (p=.9976894465,
+  T=.0078843347); high-census fast switching coupled sum/difference FVM gives
+  Q=.4997998817 at Nc=1e13/g=.178/lambda=1; directional mutation-only linear
+  stationarity has terminal support A/T (p=0); q=1e-12/1e-13 with delta=.178
+  keep u_W=.5 and interior flags; negative M and -1e-19 mutation rates reject. All 19 admissibility probes raise ValueError (U outside
   [0,1], exponent functions, zero-switching spectral path, JC/q mu=1.5, negative
   q, p_bg>1 and out-of-bound bias in deterministic map).
 - Finite-rate switching: `switching_bias_pair_stage6` reproduces molecular
@@ -108,7 +113,7 @@
   aggregate p,H,Q,T 3/3; aggregate mixture constraints leave at least three
   unidentifiable directions. All JSON outputs parse under strict no-NaN
   parsing.
-- Validation: 81/81 checks pass; 21/21 headline checks pass. All historical
+- Validation: 85/85 checks pass; 21/21 headline checks pass. All historical
   files and manuscripts unchanged; no empirical validation or census
   reclassification claimed at Stage 1.
 
