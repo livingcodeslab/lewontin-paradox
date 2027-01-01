@@ -1,0 +1,27 @@
+{
+  "all_outputs_match": true,
+  "archive": "/tmp/fourbase_stage1_clean.tar.gz",
+  "checks": {
+    "all_checks_passed": true,
+    "n_checks": 17,
+    "n_passed": 17
+  },
+  "clean_dir": "/tmp/fourbase_stage1_clean",
+  "clean_log_tail": "{\"source_files\": 13}\n{\n  \"evidence_written\": \"stage1_evidence.json\",\n  \"outputs_hashed\": 17,\n  \"code_files_hashed\": 8,\n  \"validation_checks\": 47,\n  \"headline_checks\": 17\n}",
+  "command": "bash analysis/four_base_plateau_stage1/reproduce_all.sh",
+  "exit_code": 0,
+  "files_compared": 28,
+  "finished_utc": "2027-01-01T19:44:03Z",
+  "hash_mismatches": [],
+  "notes": "Clean git archive of exact tested Stage 1 package commit; default reproduce_all.sh regenerated all machine-readable tables, validation, checks, README, report, manifest and evidence deterministically; historical files untouched.",
+  "runtime_seconds": 2,
+  "source_files_hashed": 13,
+  "started_utc": "2027-01-01T19:44:01Z",
+  "tested_commit": "d33ec9d29c6d81ce5b79687fdf8c02298955bec1",
+  "tested_commit_short": "d33ec9d",
+  "validation": {
+    "all_validations_passed": true,
+    "n_checks": 47,
+    "n_passed": 47
+  }
+}
