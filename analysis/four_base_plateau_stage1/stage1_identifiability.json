@@ -1,0 +1,319 @@
+{
+  "degeneracies": {
+    "class_p_delta_pbg": {
+      "analytic_error": 0.0008982356929436719,
+      "dp_bg_ddelta_at_fixed_p": -624.5802418855707,
+      "formula": "dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)",
+      "note": "At fixed aggregate GC frequency p, W/S copying delta and mutation class-target bias p_bg are exactly degenerate in the deterministic class equilibrium.",
+      "numeric_dp_bg_ddelta": -624.5793436498777,
+      "numeric_jacobian": [
+        [
+          624.579343670717,
+          1.0000000000333653
+        ]
+      ],
+      "p": 0.4215
+    }
+  },
+  "dimensions": {
+    "aggregate_equilibrium_observables_independent": 2,
+    "general_copying_bias_parameters": 6,
+    "general_mutation_offdiagonal_rates": 12,
+    "note": "On the 3-simplex the deterministic equilibrium state has at most 3 independent coordinates; equilibrium aggregate observables p and T/H/Q give at most 2 independent functions of state.",
+    "state_constraints": 3,
+    "structured_bias_parameters": 3,
+    "target_rate_mutation_parameters": 4
+  },
+  "regimes": {
+    "general_six_bias_observed_gc": {
+      "jacobian": [
+        [
+          0.0,
+          -156.13944696649395,
+          -156.13944696654946,
+          -156.13944696649395,
+          -156.13944696651336,
+          0.0
+        ],
+        [
+          370.4305813884395,
+          134.95443309802235,
+          134.95443309805842,
+          -134.95443309188835,
+          -134.95443309189668,
+          0.0
+        ],
+        [
+          0.0,
+          -185.21858093215047,
+          185.2185809322171,
+          -185.21858093215047,
+          185.21858093217267,
+          269.9058089123157
+        ]
+      ],
+      "jacobian_columns": [
+        "b_AT",
+        "b_AG",
+        "b_AC",
+        "b_TG",
+        "b_TC",
+        "b_GC"
+      ],
+      "jacobian_rows": [
+        "p",
+        "u_W",
+        "v_S"
+      ],
+      "nullspace_aggregate": [],
+      "nullspace_state": [
+        [
+          0.40638826526700633,
+          -0.578298382191734,
+          0.02055960355384881,
+          0.6815878219280125,
+          -0.12384904329011918,
+          0.1417614799053505
+        ],
+        [
+          0.4259564451171517,
+          -0.0205538413025253,
+          -0.5640408622291364,
+          -0.09699298292742248,
+          0.6815876864591998,
+          -0.16132928790742954
+        ],
+        [
+          0.014257655427452512,
+          0.4063806415034536,
+          -0.4259482520964092,
+          0.16132918920294886,
+          -0.14176157860982422,
+          0.7791637360337923
+        ]
+      ],
+      "parameters": {
+        "b_AC": 0.0,
+        "b_AG": 0.0,
+        "b_AT": 0.0,
+        "b_GC": 0.0,
+        "b_TC": 0.0,
+        "b_TG": 0.0
+      },
+      "rank_aggregate": null,
+      "rank_state": 3,
+      "singular_values_aggregate": [],
+      "singular_values_state": [
+        458.3370338241529,
+        458.3335157674072,
+        312.27889393302536
+      ]
+    },
+    "general_target_rates_observed_gc": {
+      "jacobian": [
+        [
+          -81367800.33480617,
+          -81367800.33480617,
+          81367800.33480617,
+          81367800.33299945
+        ],
+        [
+          162735600.66419217,
+          -162735600.66961235,
+          0.0,
+          0.0036134562157685013
+        ],
+        [
+          0.0,
+          0.0,
+          162735600.66238543,
+          -162735600.66238543
+        ]
+      ],
+      "jacobian_columns": [
+        "theta_A",
+        "theta_T",
+        "theta_G",
+        "theta_C"
+      ],
+      "jacobian_rows": [
+        "p",
+        "u_W",
+        "v_S"
+      ],
+      "nullspace_aggregate": [],
+      "nullspace_state": [
+        [
+          0.5,
+          0.4999999999944489,
+          0.5000000000027757,
+          0.5000000000027753
+        ]
+      ],
+      "parameters": {
+        "theta_A": 1.5362342288531604e-09,
+        "theta_C": 1.5362342288531604e-09,
+        "theta_G": 1.5362342288531604e-09,
+        "theta_T": 1.5362342288531604e-09
+      },
+      "rank_aggregate": null,
+      "rank_state": 3,
+      "singular_values_aggregate": [],
+      "singular_values_state": [
+        230142893.54431134,
+        230142893.53743148,
+        162735600.668709
+      ]
+    },
+    "high_gc_structured_jc": {
+      "T_alpha_over_gamma_abs_ratio": 2.2391815662541793e-11,
+      "T_sensitivity_alpha": -1.7347234759768069e-12,
+      "T_sensitivity_gamma": -0.07747131818697238,
+      "jacobian": [
+        [
+          0.006147366822824967,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0008624453523377551,
+          0.0015368434302942544,
+          4.218847493575594e-09
+        ],
+        [
+          2.3984310168385346e-05,
+          0.0,
+          0.038972850058271995
+        ],
+        [
+          -0.012267797509427166,
+          0.0,
+          0.0
+        ],
+        [
+          -6.546755763907669e-06,
+          -8.673617379884034e-13,
+          -0.07747131818740606
+        ],
+        [
+          -0.012274344265312894,
+          -1.7347234759768069e-12,
+          -0.07747131818697238
+        ]
+      ],
+      "jacobian_columns": [
+        "delta",
+        "alpha",
+        "gamma"
+      ],
+      "jacobian_rows": [
+        "p",
+        "u_W",
+        "v_S",
+        "H",
+        "Q",
+        "T"
+      ],
+      "nullspace_aggregate": [
+        [
+          -2.018815536513872e-11,
+          0.9999999999999999,
+          -1.5193735158902655e-11
+        ]
+      ],
+      "nullspace_state": [],
+      "parameters": {
+        "alpha": 0.05,
+        "delta": 0.178,
+        "gamma": 0.05
+      },
+      "rank_aggregate": 2,
+      "rank_state": 3,
+      "singular_values_aggregate": [
+        0.10991224759551606,
+        0.016181985552258703,
+        5.184123161304333e-13
+      ],
+      "singular_values_state": [
+        0.038972857630425475,
+        0.006211474763776646,
+        0.0015209815444749972
+      ]
+    },
+    "observed_gc_mutation_only": {
+      "T_alpha_over_gamma_abs_ratio": 1.3864585741467654,
+      "T_sensitivity_alpha": -0.08792521916101136,
+      "T_sensitivity_gamma": -0.06341712677215837,
+      "jacobian": [
+        [
+          624.4904426547654,
+          0.0,
+          0.0
+        ],
+        [
+          -14.378575857348917,
+          0.13314910762840523,
+          -4.4408920985006256e-10
+        ],
+        [
+          26.944049818972136,
+          0.0,
+          0.18181345196044416
+        ],
+        [
+          196.02728569886594,
+          0.0,
+          0.0
+        ],
+        [
+          0.047455948237263075,
+          -0.0879252191714197,
+          -0.06341712675654586
+        ],
+        [
+          196.07474164710368,
+          -0.08792521916101136,
+          -0.06341712677215837
+        ]
+      ],
+      "jacobian_columns": [
+        "delta",
+        "alpha",
+        "gamma"
+      ],
+      "jacobian_rows": [
+        "p",
+        "u_W",
+        "v_S",
+        "H",
+        "Q",
+        "T"
+      ],
+      "nullspace_aggregate": [
+        [
+          4.1057930611953935e-15,
+          -0.5849786622317962,
+          0.8110486820983671
+        ]
+      ],
+      "nullspace_state": [],
+      "parameters": {
+        "alpha": 0.05,
+        "delta": 0.0,
+        "gamma": 0.05
+      },
+      "rank_aggregate": 2,
+      "rank_state": 3,
+      "singular_values_aggregate": [
+        683.2717740679269,
+        0.1501228670781738,
+        1.2971405105306746e-11
+      ],
+      "singular_values_state": [
+        625.2367857877864,
+        0.18164465378147912,
+        0.13311375265811565
+      ]
+    }
+  }
+}

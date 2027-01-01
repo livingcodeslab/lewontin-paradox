@@ -1,0 +1,86 @@
+{
+  "base_branch_head_at_creation": "55fd072",
+  "baseline_parameters": {
+    "M_over_Nc": 0.2,
+    "Ne_over_Nc": 0.1,
+    "U": 7.87e-06,
+    "delta": 0.178,
+    "mu": 4.608702686559481e-09,
+    "source": "molecular-origins Stage 5 and biological-plateau Stage 2 constants",
+    "target": 0.01643
+  },
+  "basis_order": [
+    "A",
+    "T",
+    "G",
+    "C"
+  ],
+  "class_map": {
+    "S": [
+      "G",
+      "C"
+    ],
+    "W": [
+      "A",
+      "T"
+    ]
+  },
+  "copy_preference": {
+    "antisymmetry": "B[r,a]=-B[a,r]",
+    "copy_drift": "U*(M_i(x)-x_i)=2 U x_i (B x)_i",
+    "coverage_semantics": "U is per-generation conversion coverage; copying drift is first order in U.",
+    "definition": "q(a,r)=1/2+B[a,r]",
+    "event_map": "M_i(x)=x_i*(1+2*(B x)_i)",
+    "general_parameters": [
+      "b_AT=B[A,T]",
+      "b_AG=B[A,G]",
+      "b_AC=B[A,C]",
+      "b_TG=B[T,G]",
+      "b_TC=B[T,C]",
+      "b_GC=B[G,C]"
+    ],
+    "physical_bound": "|B[a,r]|<=1/2",
+    "structured_parameters": [
+      "alpha=B[A,T] (A over T)",
+      "gamma=B[G,C] (G over C)",
+      "delta=B[S,W] for all four S/W pairs (GC over AT)"
+    ]
+  },
+  "dialectic_run": "d-20270101T193035-3ff8dd96",
+  "diffusion_generator": {
+    "M_definition": "M=2Ne=0.2 Nc",
+    "covariance": "a_ij(x)=(x_i delta_ij-x_i x_j)/M",
+    "drift": "b_i(x)=2 U x_i (B x)_i + (R x - out*x)_i",
+    "generator": "Lf=sum_i b_i df/dx_i + 1/2 sum_ij a_ij d2f/dx_i dx_j"
+  },
+  "empirical_scope": "Stage 1 is a model specification, nesting and identifiability stage; it makes no empirical calibration or biological validation claim.",
+  "exact_finite_population": {
+    "one_generation_map": "F(x)=P @ ((1-U)x + U M(x))",
+    "state_space": "integer compositions (n_A,n_T,n_G,n_C) with sum M",
+    "stationary": "pi=P_WF^T pi, sum pi=1",
+    "transition": "P_WF[from,to]=Multinomial(to; M, F(from/M))"
+  },
+  "mutation": {
+    "asymmetric_mutation_distinct_from_copying": true,
+    "class_target": "theta_S=2mu/3*p_bg, theta_W=2mu/3*(1-p_bg); R[i,j]=theta_class(i) for i!=j; p_bg=1/2 is JC",
+    "drift": "m_i=(P-I)x_i=R x - out*x",
+    "general": "arbitrary nonnegative directed 4x4 off-diagonal rate matrix",
+    "jc": "R[i,j]=mu/3 for i!=j (mu/3 to each other base)",
+    "rate_matrix": "R[target,source], off-diagonal rates per generation, R[i,i]=0, R[i,j]>=0",
+    "stage6_q": "R[target i, source j]=mu*(1-q) if class(i)=class(j), else mu*q/2; q=2/3 is JC",
+    "transition_matrix": "P=I+R-diag(sum(R,axis=0)) (columns sum to one)"
+  },
+  "observables": {
+    "H": "2 p(1-p) (class-changing heterozygosity)",
+    "Q": "2(x_A x_T+x_G x_C) (GC-conserving within-class diversity)",
+    "T": "H+Q=1-sum_i x_i^2 (total heterozygosity)",
+    "p": "GC class frequency x_G+x_C",
+    "u_W": "x_A/(1-p)",
+    "v_S": "x_G/p"
+  },
+  "preserved_histories": [
+    "analysis/molecular_origins_stage1..7",
+    "analysis/biological_plateau_stage1..6"
+  ],
+  "stage": "four-base-plateau-stage1"
+}

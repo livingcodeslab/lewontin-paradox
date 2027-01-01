@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+"""Render Stage 1 README and interpretation report from machine-readable outputs."""
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+
+
+def read_tsv(name):
+    with open(HERE / name, newline="") as fh:
+        return list(csv.DictReader(fh, delimiter="\t"))
+
+
+def fnum(x):
+    return f"{float(x):.12g}"
+
+
+def main():
+    spec = json.load(open(HERE / "stage1_model_spec.json"))
+    summary = json.load(open(HERE / "stage1_analysis_summary.json"))
+    ident = json.load(open(HERE / "stage1_identifiability.json"))
+    exp = json.load(open(HERE / "stage1_stationary_exponents.json"))
+    val = json.load(open(HERE / "stage1_validation.json"))
+    chk = json.load(open(HERE / "stage1_checks.json"))
+    cases = {r["case_id"]: r for r in read_tsv("stage1_limit_cases.tsv")}
+    nests = read_tsv("stage1_nesting_map.tsv")
+    auto = read_tsv("stage1_class_autonomy.tsv")
+    gen = {r["check"]: r for r in read_tsv("stage1_generator_checks.tsv")}
+    mut = {r["mutation_case"]: r for r in read_tsv("stage1_mutation_nesting.tsv")}
+    sym = {r["symmetry"]: r for r in read_tsv("stage1_symmetry_checks.tsv")}
+    hg = ident["regimes"]["high_gc_structured_jc"]
+    og = ident["regimes"]["observed_gc_mutation_only"]
+    gs = ident["regimes"]["general_six_bias_observed_gc"]
+    gt = ident["regimes"]["general_target_rates_observed_gc"]
+    deg = ident["degeneracies"]["class_p_delta_pbg"]
+    ex = summary["identity_checks"]["exact_wf"]
+    adm = summary["admissibility"]
+    op = sym["persistent_vs_event_and_pooled"]
+
+    nesting_lines = [
+        "| Model case | Bias family | Mutation | Class autonomous | Nested reference | Verification value |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in nests:
+        nesting_lines.append(
+            f"| `{r['model_case']}` | {r['bias']} | {r['mutation']} | {r['class_autonomous']} | "
+            f"{r['reduced_equivalent']} | `{r['verified_metric']}`={fnum(r['verified_value'])} |"
+        )
+    nesting_table = "\n".join(nesting_lines)
+
+    limit_lines = [
+        "| Case | p (GC) | u_W | v_S | H | Q | T | drift residual |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for k in ("neutral_jc", "ws_only_jc", "within_S_jc", "within_WS_jc",
+              "stage6_q_2of3_g", "stage6_q_0.5_g", "class_target_pbg0.5",
+              "mutation_only_pbg0.4215", "class_target_copying", "general_unequal_cross"):
+        r = cases[k]
+        limit_lines.append(
+            f"| `{k}` | {fnum(r['p'])} | {fnum(r['u_W'])} | {fnum(r['v_S'])} | "
+            f"{fnum(r['H'])} | {fnum(r['Q'])} | {fnum(r['T'])} | {fnum(r['drift_residual'])} |"
+        )
+    limit_table = "\n".join(limit_lines)
+
+    ident_lines = [
+        "| Regime | Rank (state) | Rank (aggregate) | Singular values (state) | Nullspace (aggregate) | T alpha/gamma leverage ratio |",
+        "|---|---:|---:|---|---|---:|",
+    ]
+    for name in ("high_gc_structured_jc", "observed_gc_mutation_only",
+                 "general_six_bias_observed_gc", "general_target_rates_observed_gc"):
+        v = ident["regimes"][name]
+        sv = ", ".join(fnum(z) for z in v["singular_values_state"])
+        null = "; ".join("[" + ", ".join(fnum(z) for z in row) + "]" for row in v["nullspace_aggregate"]) if v["nullspace_aggregate"] else "—"
+        lev = v.get("T_alpha_over_gamma_abs_ratio")
+        levs = fnum(lev) if lev is not None else "—"
+        ag = str(v["rank_aggregate"]) if v["rank_aggregate"] is not None else "—"
+        ident_lines.append(f"| `{name}` | {v['rank_state']} | {ag} | {sv} | {null} | {levs} |")
+    ident_table = "\n".join(ident_lines)
+
+    theorem = f"""# Four-base plateau Stage 1: unified copying/mutation model, nesting and identifiability
+
+Dialectic run `d-20270101T193035-3ff8dd96`, Stage 1 (goal `myde13vv-uhpgtu`).
+This directory starts the unified four-base programme requested by the
+dialectic objective. It does not modify the completed biological-plateau
+Stages 1–6 or molecular-origins Stages 1–7, and it makes no biological
+validation or empirical calibration claim.
+
+## 1. Scope and model
+
+The state is a four-nucleotide frequency vector `x=(x_A,x_T,x_G,x_C)` in the
+order A,T,G,C, with classes W={{A,T}} and S={{G,C}}, GC frequency
+`p=x_G+x_C`, within-W A fraction `u_W=x_A/(1-p)` and within-S G fraction
+`v_S=x_G/p`. Copying preference is an antisymmetric matrix
+`q(a,r)=1/2+B[a,r]`, `B[r,a]=-B[a,r]`, `|B[a,r]|<=1/2`. The structured
+three-contrast matrix has `B[A,T]=alpha`, `B[G,C]=gamma` and all four
+`B[S,W]=delta`; the general six-contrast matrix allows all six upper-triangle
+entries independently.
+
+For one copy event, `M_i(x)=x_i(1+2(Bx)_i)`. For conversion coverage U the copy
+drift is `2U x_i (Bx)_i`. Mutation is specified by an arbitrary non-negative
+off-diagonal rate matrix R (rows target, columns source; diagonal zero), with
+one-generation transition matrix `P=I+R-diag(sum(R,axis=0))` and drift
+`m(x)=(P-I)x=Rx-out*x`. Thus mutation asymmetry is explicitly separate from
+copying preference. Supported constructors are symmetric JC (`mu/3` to each
+other base), the Stage 6 q spectrum (probability q of GC-class change split
+equally between the two opposite-class bases, `1-q` to the other same-class
+base; `q=2/3` equals JC), parent-independent class-target mutation with
+background GC `p_bg`, and arbitrary directed 4x4 R.
+
+The Wright-Fisher diffusion generator (`M=2Ne=0.2Nc`) is
+`Lf = sum_i b_i df/dx_i + (1/(2M)) sum_ij x_i(delta_ij-x_j) d2f/dx_i dx_j`,
+where `b_i = 2U x_i(Bx)_i + (Rx-out*x)_i`. The exact small-M discrete
+Wright-Fisher transition matrix is also implemented on integer compositions,
+using `F(x)=P@((1-U)x+U M(x))` and multinomial sampling.
+
+## 2. Exact reductions and generator identities
+
+For a general antisymmetric matrix, the GC-class copy drift is
+`dp/dt|copy = 2U[x_A(x_G B_GA+x_C B_CA)+x_T(x_G B_GT+x_C B_CT)]`.
+When all four S-over-W entries equal `delta`, this reduces to `2U delta
+p(1-p)` and is independent of alpha, gamma and within-class coordinates.
+With class-symmetric mutation, the class drift is closed in p:
+
+- JC: `dp/dt = (2mu/3)(1-2p) + 2U delta p(1-p)`.
+- Stage 6 q spectrum: `dp/dt = mu q(1-2p) + 2U delta p(1-p)`.
+- Class-target background: `dp/dt = (4mu/3)(p_bg-p) + 2U delta p(1-p)`.
+
+For structured copying with JC mutation, the within-class coordinates obey the
+Stage 5 equations
+`dv_S/dt = 2U gamma p v_S(1-v_S) + (mu/(3p))(1-2v_S)` and
+`du_W/dt = 2U alpha (1-p) u_W(1-u_W) + (mu/(3(1-p)))(1-2u_W)`.
+The class stationary density is
+`p^(beta-1)(1-p)^(beta-1) exp(c p)` with `beta=4Mmu/3`, `c=4MU delta` for JC,
+and `beta=2M q mu` for the q spectrum; class-target mutation gives Beta
+exponents `a_S=8Mmu p_bg/3`, `a_W=8Mmu(1-p_bg)/3` plus `exp(c p)`. At
+`Nc=1e8`, `M=2e7`, the q=2/3 exponents reproduce Stage 2:
+`beta={fnum(exp['stage6_q2of3']['beta'])}`, `beta_error={fnum(exp['stage6_q2of3']['beta_error'])}`,
+and `c={fnum(exp['stage6_q2of3']['c'])}`.
+
+For `Q=2(x_A x_T+x_G x_C)`, the exact diffusion generator is
+`LQ = copy_Q + mutation_Q - Q/M`, with structured-JC copying term
+`4U[alpha q_W(x_T-x_A)+gamma q_S(x_C-x_G)+2 delta((1-p)q_S-p q_W)]`,
+JC mutation term `2mu/3-(8mu/3)Q`, Stage 6 q mutation term
+`2mu[(1-q)(p^2+w^2)+q p w-(2-q)Q]`, and class-target mutation term
+`2(theta_W w+theta_S p)-4(theta_W+theta_S)Q`. For arbitrary R the mutation
+term is `grad Q . (Rx-out*x)`. Numerical check residuals are in
+`stage1_generator_checks.tsv`: maximum LQ-identity residual
+`{fnum(summary['identity_checks']['generator_max_error'])}`, maximum
+class-copy-formula error `{fnum(summary['identity_checks']['class_copy_formula_error'])}`,
+and class zero-flux density residuals
+`{fnum(max(float(gen[k]['abs_error']) for k in gen if k.startswith('class_zero_flux')))}`.
+The one-generation map differs from `x+drift` quadratically in scaled rates
+(errors at eps=.1/.01/.001:
+`{fnum(gen['map_first_order_eps_0.1']['abs_error'])}`,
+`{fnum(gen['map_first_order_eps_0.01']['abs_error'])}`,
+`{fnum(gen['map_first_order_eps_0.001']['abs_error'])}`).
+
+## 3. Admissibility and finite-population boundary
+
+The physical copying bound `|B[a,r]|<=1/2` guarantees `q(a,r) in [0,1]` and
+`M_i(x)=x_i[1+2 sum_j B_ij x_j] >= x_i[1-sum_{{j!=i}}x_j] = x_i^2 >= 0`,
+while `sum_i M_i=1` follows from antisymmetry. All 27 structured corners and
+64 general six-contrast corners passed the simplex-grid check:
+minimum event frequency `{fnum(adm['min_event_frequency'])}`, maximum sum error
+`{fnum(adm['max_event_sum_error'])}`; every tested |b|>1/2 was rejected.
+Mutation matrices require non-negative off-diagonal rates, zero diagonal and
+non-negative transition entries. At q=0 class mutation vanishes and p=0 and
+p=1 are absorbing (non-unique class stationary measure); at q=1 same-class
+mutation vanishes; at q=2/3 the spectrum is symmetric JC.
+
+The exact discrete WF transition matrix at M=4 has 35 states, row-sum error
+`{fnum(ex['row_sum_error'])}`, stationary residual
+`{fnum(ex['stationary_residual'])}`, minimum transition probability
+`{fnum(ex['min_probability'])}`, and neutral base-mean spread
+`{fnum(ex['neutral_base_mean_spread'])}`. At the scaled validation point,
+expected stationary moments are p={fnum(ex['exp_p'])}, H={fnum(ex['exp_H'])},
+Q={fnum(ex['exp_Q'])}, T={fnum(ex['exp_T'])}.
+
+## 4. Nesting map and deterministic limit cases
+
+{nesting_table}
+
+Deterministic equilibria (baseline `mu={spec['baseline_parameters']['mu']}`,
+`U={spec['baseline_parameters']['U']}`, `delta={spec['baseline_parameters']['delta']}`):
+
+{limit_table}
+
+All ten equilibria converged with maximum drift residual
+`{fnum(max(float(r['drift_residual']) for r in cases.values()))}`. Reference
+comparisons to the molecular-origins Stage 5 deterministic fixed point are
+below `1e-12` in both frequencies and T, including JC, W/S-only, within-S and
+within-W+S cases and the Stage 6 q=2/3 reduction. The q=2/3 W/S + gamma=.05
+case gives T={fnum(cases['stage6_q_2of3_g']['T'])}, reproducing the Stage 7
+permanent g=.05 high-census total; within-S gamma=.178 gives
+T={fnum(cases['within_S_jc']['T'])}, reproducing the Stage 7 permanent g=.178
+total. W/S-only gives T={fnum(cases['ws_only_jc']['T'])}.
+
+Symmetry checks (`stage1_symmetry_checks.tsv`): A<->T flips alpha, G<->C flips
+gamma, reverse complement flips both while preserving delta; max frequency
+invariance error is
+`{fnum(max(float(sym[k]['max_x_error']) for k in ('A<->T','G<->C','reverse_complement')))}`.
+Event-wise reverse-complement orientation averages alpha, gamma to zero and
+recovers W/S-only exactly. Persistent opposite-sign sites retain within-site
+T={fnum(op['T_persistent'])}, whereas event-wise orientation gives
+T={fnum(op['T_eventwise'])} and pooled-frequency diversity gives
+T={fnum(op['T_pooled'])}.
+
+## 5. Identifiability and degeneracies
+
+State observables `(p,u_W,v_S)` are compared with aggregate equilibrium
+observables `(p,H,Q,T)`. For structured copying:
+
+{ident_table}
+
+- In the high-GC calibrated-copying regime (`p≈0.9989`), `alpha` changes
+  `T` only at relative leverage `{fnum(hg['T_alpha_over_gamma_abs_ratio'])}`
+  of `gamma`; the aggregate Jacobian has rank 2 and its null vector is
+  essentially pure `alpha` (`{hg['T_alpha_over_gamma_abs_ratio']:.3g}`).
+- At observed-GC mutation-only occupancy (`p=0.4215`), the same leverage ratio
+  is `{fnum(og['T_alpha_over_gamma_abs_ratio'])}`; the aggregate null vector
+  mixes alpha and gamma
+  `{og['nullspace_aggregate'][0] if og['nullspace_aggregate'] else 'n/a'}`.
+  Thus single-class within-bias effects are strongly GC-occupancy dependent and
+  aggregate `T` alone cannot separate them even when both are active.
+- The general six-contrast copying matrix has state rank
+  `{gs['rank_state']}` with nullity `{len(gs['nullspace_state'])}` at zero base:
+  at most three independent equilibrium state coordinates constrain six copying
+  contrasts.
+- Four general target-rate mutation parameters at B=0 have state rank
+  `{gt['rank_state']}` and one exact null direction
+  `{gt['nullspace_state'][0] if gt['nullspace_state'] else 'n/a'}`: uniform
+  scaling of all mutation rates leaves the deterministic equilibrium unchanged.
+- W/S copying delta and mutation class bias p_bg are exactly degenerate at fixed
+  class p: `dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)`. At p=0.4215 this is
+  `{fnum(deg['dp_bg_ddelta_at_fixed_p'])}`; numerical Jacobian gives
+  `{fnum(deg['numeric_dp_bg_ddelta'])}` (absolute check error
+  `{fnum(deg['analytic_error'])}`). Aggregate composition alone therefore cannot
+  identify delta without an independent mutation-asymmetry constraint.
+
+## 6. Validation and reproduction
+
+- `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
+  tables and JSON; `validation.py` passes **{val['n_passed']}/{val['n_checks']}**
+  independent checks; `checks.py` passes **{chk['n_passed']}/{chk['n_checks']}**
+  headline assertions.
+- Reproduce from repository root:
+  `bash analysis/four_base_plateau_stage1/reproduce_all.sh`.
+- Outputs: `stage1_model_spec.json`, `stage1_admissibility.tsv`,
+  `stage1_mutation_nesting.tsv`, `stage1_limit_cases.tsv`,
+  `stage1_nesting_map.tsv`, `stage1_class_autonomy.tsv`,
+  `stage1_generator_checks.tsv`, `stage1_symmetry_checks.tsv`,
+  `stage1_identifiability.tsv/.json`, `stage1_stationary_exponents.json`,
+  `stage1_validation.tsv/.json`, `stage1_checks.json`,
+  `stage1_source_manifest.json`, `stage1_evidence.json`.
+
+## 7. What Stage 1 establishes and what remains
+
+Established: an executable unified four-base model specification that nests
+symmetric JC, W/S-only, Stage 5/6 within-class bias (including both alpha and
+gamma), Stage 6 q-spectrum mutation, and class-target mutation; exact
+admissibility bounds; exact class/within-coordinate drift and Q-generator
+identities; an exact small-M Wright-Fisher generator; and quantified
+identifiability limits.
+
+Not established in Stage 1: finite-population plateau classifications across
+the full 4,002-point census grid for the general four-base model, empirical
+parameter calibration, biological validation, or a claim that additional A/T
+bias or asymmetric mutation resolves Lewontin's paradox. Those are the tasks of
+subsequent stages; historical Stage 1–6 and molecular-origins results remain
+unchanged and serve as nested controls.
+"""
+
+    (REPO / "docs/four-base-plateau-stage1.md").write_text(theorem)
+    readme = f"""# Four-base plateau Stage 1
+
+Stage 1 of dialectic run `d-20270101T193035-3ff8dd96` (goal `myde13vv-uhpgtu`).
+It defines the unified four-base copying/mutation/bias model, proves and checks
+its exact reductions and finite-population generator, and quantifies parameter
+identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
+
+## Key results
+
+- Basis A,T,G,C (W={{A,T}}, S={{G,C}}); antisymmetric copying matrix B with
+  q(a,r)=1/2+B[a,r], |B|<=1/2; structured `(delta, alpha, gamma)` and general
+  six-contrast forms; mutation rate matrix R separated from copying.
+- Exact nesting: symmetric JC, Stage 5/6 within-S (gamma) and within-W+S
+  (alpha,gamma), Stage 6 q-spectrum (q=2/3=JC), Stage 2/6 class-target
+  background p_bg; Stage 5 deterministic fixed-point errors <1e-12.
+- Exact generator identities for Q, class zero-flux densities, and exact M=4
+  Wright-Fisher stationary validation (35 states; residual {fnum(ex['stationary_residual'])}).
+- Admissibility: 91 checked corners (27 structured + 64 general); minimum
+  event frequency {fnum(adm['min_event_frequency'])}, max sum error
+  {fnum(adm['max_event_sum_error'])}; |b|>1/2 rejected.
+- Identifiability: aggregate observables rank 2 vs state rank 3; high-GC
+  alpha/gamma leverage ratio {fnum(hg['T_alpha_over_gamma_abs_ratio'])} vs
+  observed-GC {fnum(og['T_alpha_over_gamma_abs_ratio'])}; six-bias nullity
+  {len(gs['nullspace_state'])}; target-rate mutation scale nullity 1;
+  delta/p_bg degeneracy `dp_bg/ddelta = {fnum(deg['dp_bg_ddelta_at_fixed_p'])}`
+  at p=0.4215.
+- Validation {val['n_passed']}/{val['n_checks']}; checks
+  {chk['n_passed']}/{chk['n_checks']}. No historical files or manuscripts were
+  modified.
+
+Reproduce:
+```bash
+bash analysis/four_base_plateau_stage1/reproduce_all.sh
+```
+"""
+    (HERE / "README.md").write_text(readme)
+    print(json.dumps({"README": str(HERE / "README.md"),
+                      "report": str(REPO / "docs/four-base-plateau-stage1.md")}))
+
+
+if __name__ == "__main__":
+    main()

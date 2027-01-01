@@ -1,0 +1,242 @@
+{
+  "all_validations_passed": true,
+  "checks": [
+    {
+      "check": "spec_basis_and_classes",
+      "detail": "{'S': ['G', 'C'], 'W': ['A', 'T']}",
+      "passed": true
+    },
+    {
+      "check": "spec_contains_finite_population_generator",
+      "detail": "keys present",
+      "passed": true
+    },
+    {
+      "check": "structured_bias_admissibility_corners",
+      "detail": "27 structured corners",
+      "passed": true
+    },
+    {
+      "check": "admissibility_table_valid",
+      "detail": "rows=91, min_event=0.0, max_sum=0.0",
+      "passed": true
+    },
+    {
+      "check": "out_of_bound_bias_rejected",
+      "detail": "{'general_ATC_gt_half': True, 'structured_alpha_gt_half': True, 'structured_delta_gt_half': True, 'structured_gamma_gt_half': True}",
+      "passed": true
+    },
+    {
+      "check": "copy_event_map_conserves_probability",
+      "detail": "[0.07508000000000001, 0.15016000000000002, 0.33204, 0.44272]",
+      "passed": true
+    },
+    {
+      "check": "mutation_q_2of3_equals_jc",
+      "detail": "2.0679515313825692e-25",
+      "passed": true
+    },
+    {
+      "check": "mutation_class_target_pbg_half_equals_jc",
+      "detail": "0.0",
+      "passed": true
+    },
+    {
+      "check": "mutation_matrices_nonnegative_and_zero_diagonal",
+      "detail": "rows=6",
+      "passed": true
+    },
+    {
+      "check": "mutation_transition_matches_drift",
+      "detail": "4.19072278282135e-17",
+      "passed": true
+    },
+    {
+      "check": "mutation_class_drift_closed_forms",
+      "detail": "6.20385459414771e-25",
+      "passed": true
+    },
+    {
+      "check": "neutral_jc_deterministic_exact",
+      "detail": "{'p': '0.5', 'Q': '0.25', 'T': '0.75'}",
+      "passed": true
+    },
+    {
+      "check": "ws_only_stage5_reference_match",
+      "detail": "('1.52872506320456e-16', '1.11022302462516e-16')",
+      "passed": true
+    },
+    {
+      "check": "within_S_and_WS_stage5_reference_match",
+      "detail": "['6.91720986045752e-17', '6.89552581700781e-17']",
+      "passed": true
+    },
+    {
+      "check": "stage6_q_2of3_nests_JC_stage5_match",
+      "detail": "1.11022302462516e-16",
+      "passed": true
+    },
+    {
+      "check": "all_stage1_deterministic_fixed_points_converged",
+      "detail": "3.11309423534332e-21",
+      "passed": true
+    },
+    {
+      "check": "mutation_only_observed_gc_p_equals_pbg",
+      "detail": "0.4215",
+      "passed": true
+    },
+    {
+      "check": "stage6_class_marginal_exponents_nested",
+      "detail": "{'beta': 0.12289873830825282, 'beta_error': 0.0, 'beta_stage2_expected': 0.12289873830825282, 'c': 112.06879999999998}",
+      "passed": true
+    },
+    {
+      "check": "nesting_map_complete",
+      "detail": "9",
+      "passed": true
+    },
+    {
+      "check": "structured_bias_class_autonomy_exact",
+      "detail": "2.11758236813575e-22",
+      "passed": true
+    },
+    {
+      "check": "general_unequal_cross_breaks_class_autonomy",
+      "detail": "4.0924e-08",
+      "passed": true
+    },
+    {
+      "check": "class_copy_formula_matches_S_sum",
+      "detail": "4.235164736271502e-22",
+      "passed": true
+    },
+    {
+      "check": "generator_identity_LQ_copy_matches_molecular_stage5",
+      "detail": "1.05879118406788e-22",
+      "passed": true
+    },
+    {
+      "check": "generator_identity_LQ_JC_mutation_matches_stage5",
+      "detail": "4.13590306276514e-25",
+      "passed": true
+    },
+    {
+      "check": "generator_identity_LQ_q_mutation_closed_form",
+      "detail": "3.10192729707385e-25",
+      "passed": true
+    },
+    {
+      "check": "generator_identity_LQ_class_target_mutation_closed_form",
+      "detail": "4.13590306276514e-25",
+      "passed": true
+    },
+    {
+      "check": "generator_identity_general_class_copy_vs_direct_sum",
+      "detail": "4.76456032830544e-22",
+      "passed": true
+    },
+    {
+      "check": "generator_identity_LQ_sampling_term_minus_Q_over_M",
+      "detail": "0",
+      "passed": true
+    },
+    {
+      "check": "stationary_density_class_zero_flux_density_jc",
+      "detail": "2.8421709430404e-14",
+      "passed": true
+    },
+    {
+      "check": "stationary_density_class_zero_flux_density_q_2of3",
+      "detail": "2.8421709430404e-14",
+      "passed": true
+    },
+    {
+      "check": "stationary_density_class_zero_flux_density_q_0.8",
+      "detail": "2.8421709430404e-14",
+      "passed": true
+    },
+    {
+      "check": "stationary_density_class_zero_flux_density_class_target_0.4215",
+      "detail": "2.8421709430404e-14",
+      "passed": true
+    },
+    {
+      "check": "map_first_order_scaling_quadratic",
+      "detail": "(99.99999599065774, 99.9998621211015)",
+      "passed": true
+    },
+    {
+      "check": "exact_wf_small_M_stochastic_and_stationary",
+      "detail": "{'M': 4, 'exp_H': 0.03680683575399117, 'exp_Q': 0.018404050953960353, 'exp_T': 0.055210886707951524, 'exp_p': 0.5054474116915847, 'max_pi': 0.21978326772107473, 'min_pi': 1.931983002462792e-05, 'min_probability': 1.2345679012345679e-10, 'n_states': 35, 'neutral_base_mean_spread': 1.0297318553398327e-14, 'neutral_base_means': [0.2500000000000056, 0.249999999999999, 0.2500000000000002, 0.2499999999999953], 'row_sum_error': 2.220446049250313e-16, 'stationary_residual': 8.326672684688674e-17}",
+      "passed": true
+    },
+    {
+      "check": "exact_wf_neutral_base_symmetry",
+      "detail": "[0.2500000000000056, 0.249999999999999, 0.2500000000000002, 0.2499999999999953]",
+      "passed": true
+    },
+    {
+      "check": "A_T_and_G_C_and_reverse_complement_invariance",
+      "detail": "['1.37910516340156e-16', '9.32413868337534e-18', '1.37910516340156e-16']",
+      "passed": true
+    },
+    {
+      "check": "eventwise_orientation_average_is_WS_only",
+      "detail": "{'symmetry': 'eventwise_orientation_average', 'max_x_error': '0', 'H_error': '0', 'Q_error': '0', 'T_error': '0', 'T_eventwise': '', 'T_persistent': '', 'T_pooled': '', 'Q_eventwise': '', 'Q_persistent': '', 'Q_pooled': ''}",
+      "passed": true
+    },
+    {
+      "check": "persistent_within_site_differs_from_pooled",
+      "detail": "{'symmetry': 'persistent_vs_event_and_pooled', 'max_x_error': '9.10729824887824e-18', 'H_error': '0', 'Q_error': '9.32413868337534e-18', 'T_error': '0.497809734155726', 'T_eventwise': '0.50109423392968', 'T_persistent': '0.00328449977395383', 'T_pooled': '0.50109423392968', 'Q_eventwise': '0.49890576607032', 'Q_persistent': '0.001096031914593', 'Q_pooled': '0.49890576607032'}",
+      "passed": true
+    },
+    {
+      "check": "structured_state_jacobians_full_rank",
+      "detail": "(3, 3)",
+      "passed": true
+    },
+    {
+      "check": "aggregate_observables_lose_one_bias_direction",
+      "detail": "(2, 2)",
+      "passed": true
+    },
+    {
+      "check": "high_gc_suppresses_AT_bias_leverage",
+      "detail": "(2.2391815662541793e-11, 1.3864585741467654)",
+      "passed": true
+    },
+    {
+      "check": "general_six_bias_rank_and_nullity",
+      "detail": "(3, 3)",
+      "passed": true
+    },
+    {
+      "check": "general_target_rate_mutation_rank_and_scale_nullity",
+      "detail": "[[0.5, 0.4999999999944489, 0.5000000000027757, 0.5000000000027753]]",
+      "passed": true
+    },
+    {
+      "check": "delta_pbg_identifiability_degeneracy",
+      "detail": "{'analytic_error': 0.0008982356929436719, 'dp_bg_ddelta_at_fixed_p': -624.5802418855707, 'formula': 'dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)', 'note': 'At fixed aggregate GC frequency p, W/S copying delta and mutation class-target bias p_bg are exactly degenerate in the deterministic class equilibrium.', 'numeric_dp_bg_ddelta': -624.5793436498777, 'numeric_jacobian': [[624.579343670717, 1.0000000000333653]], 'p': 0.4215}",
+      "passed": true
+    },
+    {
+      "check": "model_dimension_counts",
+      "detail": "{'aggregate_equilibrium_observables_independent': 2, 'general_copying_bias_parameters': 6, 'general_mutation_offdiagonal_rates': 12, 'note': 'On the 3-simplex the deterministic equilibrium state has at most 3 independent coordinates; equilibrium aggregate observables p and T/H/Q give at most 2 independent functions of state.', 'state_constraints': 3, 'structured_bias_parameters': 3, 'target_rate_mutation_parameters': 4}",
+      "passed": true
+    },
+    {
+      "check": "no_nan_in_critical_limit_outputs",
+      "detail": "all finite",
+      "passed": true
+    },
+    {
+      "check": "historical_reference_files_present",
+      "detail": "['DIRECTION.md', 'docs/molecular-origins-dialectic-charter.md', 'analysis/molecular_origins_stage5/model.py', 'analysis/biological_plateau_stage2/model.py', 'analysis/biological_plateau_stage6/model_q.py']",
+      "passed": true
+    }
+  ],
+  "n_checks": 47,
+  "n_passed": 47
+}

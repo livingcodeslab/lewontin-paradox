@@ -1,0 +1,217 @@
+# Four-base plateau Stage 1: unified copying/mutation model, nesting and identifiability
+
+Dialectic run `d-20270101T193035-3ff8dd96`, Stage 1 (goal `myde13vv-uhpgtu`).
+This directory starts the unified four-base programme requested by the
+dialectic objective. It does not modify the completed biological-plateau
+Stages 1–6 or molecular-origins Stages 1–7, and it makes no biological
+validation or empirical calibration claim.
+
+## 1. Scope and model
+
+The state is a four-nucleotide frequency vector `x=(x_A,x_T,x_G,x_C)` in the
+order A,T,G,C, with classes W={A,T} and S={G,C}, GC frequency
+`p=x_G+x_C`, within-W A fraction `u_W=x_A/(1-p)` and within-S G fraction
+`v_S=x_G/p`. Copying preference is an antisymmetric matrix
+`q(a,r)=1/2+B[a,r]`, `B[r,a]=-B[a,r]`, `|B[a,r]|<=1/2`. The structured
+three-contrast matrix has `B[A,T]=alpha`, `B[G,C]=gamma` and all four
+`B[S,W]=delta`; the general six-contrast matrix allows all six upper-triangle
+entries independently.
+
+For one copy event, `M_i(x)=x_i(1+2(Bx)_i)`. For conversion coverage U the copy
+drift is `2U x_i (Bx)_i`. Mutation is specified by an arbitrary non-negative
+off-diagonal rate matrix R (rows target, columns source; diagonal zero), with
+one-generation transition matrix `P=I+R-diag(sum(R,axis=0))` and drift
+`m(x)=(P-I)x=Rx-out*x`. Thus mutation asymmetry is explicitly separate from
+copying preference. Supported constructors are symmetric JC (`mu/3` to each
+other base), the Stage 6 q spectrum (probability q of GC-class change split
+equally between the two opposite-class bases, `1-q` to the other same-class
+base; `q=2/3` equals JC), parent-independent class-target mutation with
+background GC `p_bg`, and arbitrary directed 4x4 R.
+
+The Wright-Fisher diffusion generator (`M=2Ne=0.2Nc`) is
+`Lf = sum_i b_i df/dx_i + (1/(2M)) sum_ij x_i(delta_ij-x_j) d2f/dx_i dx_j`,
+where `b_i = 2U x_i(Bx)_i + (Rx-out*x)_i`. The exact small-M discrete
+Wright-Fisher transition matrix is also implemented on integer compositions,
+using `F(x)=P@((1-U)x+U M(x))` and multinomial sampling.
+
+## 2. Exact reductions and generator identities
+
+For a general antisymmetric matrix, the GC-class copy drift is
+`dp/dt|copy = 2U[x_A(x_G B_GA+x_C B_CA)+x_T(x_G B_GT+x_C B_CT)]`.
+When all four S-over-W entries equal `delta`, this reduces to `2U delta
+p(1-p)` and is independent of alpha, gamma and within-class coordinates.
+With class-symmetric mutation, the class drift is closed in p:
+
+- JC: `dp/dt = (2mu/3)(1-2p) + 2U delta p(1-p)`.
+- Stage 6 q spectrum: `dp/dt = mu q(1-2p) + 2U delta p(1-p)`.
+- Class-target background: `dp/dt = (4mu/3)(p_bg-p) + 2U delta p(1-p)`.
+
+For structured copying with JC mutation, the within-class coordinates obey the
+Stage 5 equations
+`dv_S/dt = 2U gamma p v_S(1-v_S) + (mu/(3p))(1-2v_S)` and
+`du_W/dt = 2U alpha (1-p) u_W(1-u_W) + (mu/(3(1-p)))(1-2u_W)`.
+The class stationary density is
+`p^(beta-1)(1-p)^(beta-1) exp(c p)` with `beta=4Mmu/3`, `c=4MU delta` for JC,
+and `beta=2M q mu` for the q spectrum; class-target mutation gives Beta
+exponents `a_S=8Mmu p_bg/3`, `a_W=8Mmu(1-p_bg)/3` plus `exp(c p)`. At
+`Nc=1e8`, `M=2e7`, the q=2/3 exponents reproduce Stage 2:
+`beta=0.122898738308`, `beta_error=0`,
+and `c=112.0688`.
+
+For `Q=2(x_A x_T+x_G x_C)`, the exact diffusion generator is
+`LQ = copy_Q + mutation_Q - Q/M`, with structured-JC copying term
+`4U[alpha q_W(x_T-x_A)+gamma q_S(x_C-x_G)+2 delta((1-p)q_S-p q_W)]`,
+JC mutation term `2mu/3-(8mu/3)Q`, Stage 6 q mutation term
+`2mu[(1-q)(p^2+w^2)+q p w-(2-q)Q]`, and class-target mutation term
+`2(theta_W w+theta_S p)-4(theta_W+theta_S)Q`. For arbitrary R the mutation
+term is `grad Q . (Rx-out*x)`. Numerical check residuals are in
+`stage1_generator_checks.tsv`: maximum LQ-identity residual
+`1.05879118407e-22`, maximum
+class-copy-formula error `4.23516473627e-22`,
+and class zero-flux density residuals
+`2.84217094304e-14`.
+The one-generation map differs from `x+drift` quadratically in scaled rates
+(errors at eps=.1/.01/.001:
+`8.77066666722e-08`,
+`8.77066701887e-10`,
+`8.77067911179e-12`).
+
+## 3. Admissibility and finite-population boundary
+
+The physical copying bound `|B[a,r]|<=1/2` guarantees `q(a,r) in [0,1]` and
+`M_i(x)=x_i[1+2 sum_j B_ij x_j] >= x_i[1-sum_{j!=i}x_j] = x_i^2 >= 0`,
+while `sum_i M_i=1` follows from antisymmetry. All 27 structured corners and
+64 general six-contrast corners passed the simplex-grid check:
+minimum event frequency `0`, maximum sum error
+`0`; every tested |b|>1/2 was rejected.
+Mutation matrices require non-negative off-diagonal rates, zero diagonal and
+non-negative transition entries. At q=0 class mutation vanishes and p=0 and
+p=1 are absorbing (non-unique class stationary measure); at q=1 same-class
+mutation vanishes; at q=2/3 the spectrum is symmetric JC.
+
+The exact discrete WF transition matrix at M=4 has 35 states, row-sum error
+`2.22044604925e-16`, stationary residual
+`8.32667268469e-17`, minimum transition probability
+`1.23456790123e-10`, and neutral base-mean spread
+`1.02973185534e-14`. At the scaled validation point,
+expected stationary moments are p=0.505447411692, H=0.036806835754,
+Q=0.018404050954, T=0.055210886708.
+
+## 4. Nesting map and deterministic limit cases
+
+| Model case | Bias family | Mutation | Class autonomous | Nested reference | Verification value |
+|---|---|---|---|---|---|
+| `neutral_jc` | structured 0,0,0 | JC | true | Stage2 neutral / Stage5 neutral | `reference_error_x`=0 |
+| `ws_only_jc` | structured 0,0,delta | JC | true | Stage2/6 W/S-only (g=0); Stage5 alpha=gamma=0 | `reference_error_x`=1.5287250632e-16 |
+| `within_S_jc` | structured 0,gamma,delta | JC | true | Stage2/6 permanent within-S g=gamma | `reference_error_x`=6.91720986046e-17 |
+| `within_WS_jc` | structured alpha,gamma,delta | JC | true | molecular-origins Stage5 persistent within-class model | `reference_error_x`=6.89552581701e-17 |
+| `stage6_q_2of3` | structured 0,gamma,delta | q-spectrum q=2/3 (=JC) | true | Stage2/6 symmetric mutation baseline | `reference_error_x`=1.11022302463e-16 |
+| `stage6_q_general` | structured alpha=0,gamma,delta | q-spectrum q in [0,1] | true | Stage6 nested q mutation extension with alpha=0 | `class_drift_error`=6.20385459415e-25 |
+| `class_target_mutation` | structured any | class-target p_bg | true | Stage2 mutation-only background when delta=0; p_bg=.5 gives JC | `class_drift_error`=4.13590306277e-25 |
+| `general_six_bias` | general six contrasts | JC | false | strict generalization of Stage5 structured matrix | `drift_residual`=3.11309423534e-21 |
+| `general_directed_mutation` | structured or general | arbitrary 4x4 R | false | strict generalization of JC/q/class-target mutation | `target_rate_rank`=3 |
+
+Deterministic equilibria (baseline `mu=4.608702686559481e-09`,
+`U=7.87e-06`, `delta=0.178`):
+
+| Case | p (GC) | u_W | v_S | H | Q | T | drift residual |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `neutral_jc` | 0.5 | 0.5 | 0.5 | 0.5 | 0.25 | 0.75 | 0 |
+| `ws_only_jc` | 0.998904566095 | 0.5 | 0.5 | 0.00218846785936 | 0.49890576607 | 0.50109423393 | 4.99823885135e-22 |
+| `within_S_jc` | 0.998904566095 | 0.5 | 0.999450780447 | 0.00218846785936 | 0.00109603191461 | 0.00328449977397 | 4.40887266491e-22 |
+| `within_WS_jc` | 0.998904566095 | 0.500076842176 | 0.999450780447 | 0.00218846785936 | 0.00109603191459 | 0.00328449977395 | 4.40887266491e-22 |
+| `stage6_q_2of3_g` | 0.998904566095 | 0.5 | 0.998047530445 | 0.00218846785936 | 0.00388938099847 | 0.00607784885783 | 2.77932685818e-22 |
+| `stage6_q_0.5_g` | 0.999178199082 | 0.5 | 0.997076961569 | 0.0016422511223 | 0.00581974963414 | 0.00746200075644 | 9.76073122813e-22 |
+| `class_target_pbg0.5` | 0.998904566095 | 0.5 | 0.5 | 0.00218846785936 | 0.49890576607 | 0.50109423393 | 4.99823885135e-22 |
+| `mutation_only_pbg0.4215` | 0.4215 | 0.5 | 0.5 | 0.4876755 | 0.25616225 | 0.74383775 | 2.06795153138e-25 |
+| `class_target_copying` | 0.998732364923 | 0.500088936991 | 0.998352994782 | 0.0025320563568 | 0.00328105646502 | 0.00581311282182 | 3.97873874638e-22 |
+| `general_unequal_cross` | 0.997971096401 | 0.599743762124 | 0.999449702963 | 0.00404957429932 | 0.00109750572525 | 0.00514708002456 | 3.11309423534e-21 |
+
+All ten equilibria converged with maximum drift residual
+`3.11309423534e-21`. Reference
+comparisons to the molecular-origins Stage 5 deterministic fixed point are
+below `1e-12` in both frequencies and T, including JC, W/S-only, within-S and
+within-W+S cases and the Stage 6 q=2/3 reduction. The q=2/3 W/S + gamma=.05
+case gives T=0.00607784885783, reproducing the Stage 7
+permanent g=.05 high-census total; within-S gamma=.178 gives
+T=0.00328449977397, reproducing the Stage 7 permanent g=.178
+total. W/S-only gives T=0.50109423393.
+
+Symmetry checks (`stage1_symmetry_checks.tsv`): A<->T flips alpha, G<->C flips
+gamma, reverse complement flips both while preserving delta; max frequency
+invariance error is
+`1.3791051634e-16`.
+Event-wise reverse-complement orientation averages alpha, gamma to zero and
+recovers W/S-only exactly. Persistent opposite-sign sites retain within-site
+T=0.00328449977395, whereas event-wise orientation gives
+T=0.50109423393 and pooled-frequency diversity gives
+T=0.50109423393.
+
+## 5. Identifiability and degeneracies
+
+State observables `(p,u_W,v_S)` are compared with aggregate equilibrium
+observables `(p,H,Q,T)`. For structured copying:
+
+| Regime | Rank (state) | Rank (aggregate) | Singular values (state) | Nullspace (aggregate) | T alpha/gamma leverage ratio |
+|---|---:|---:|---|---|---:|
+| `high_gc_structured_jc` | 3 | 2 | 0.0389728576304, 0.00621147476378, 0.00152098154447 | [-2.01881553651e-11, 1, -1.51937351589e-11] | 2.23918156625e-11 |
+| `observed_gc_mutation_only` | 3 | 2 | 625.236785788, 0.181644653781, 0.133113752658 | [4.1057930612e-15, -0.584978662232, 0.811048682098] | 1.38645857415 |
+| `general_six_bias_observed_gc` | 3 | — | 458.337033824, 458.333515767, 312.278893933 | — | — |
+| `general_target_rates_observed_gc` | 3 | — | 230142893.544, 230142893.537, 162735600.669 | — | — |
+
+- In the high-GC calibrated-copying regime (`p≈0.9989`), `alpha` changes
+  `T` only at relative leverage `2.23918156625e-11`
+  of `gamma`; the aggregate Jacobian has rank 2 and its null vector is
+  essentially pure `alpha` (`2.24e-11`).
+- At observed-GC mutation-only occupancy (`p=0.4215`), the same leverage ratio
+  is `1.38645857415`; the aggregate null vector
+  mixes alpha and gamma
+  `[4.1057930611953935e-15, -0.5849786622317962, 0.8110486820983671]`.
+  Thus single-class within-bias effects are strongly GC-occupancy dependent and
+  aggregate `T` alone cannot separate them even when both are active.
+- The general six-contrast copying matrix has state rank
+  `3` with nullity `3` at zero base:
+  at most three independent equilibrium state coordinates constrain six copying
+  contrasts.
+- Four general target-rate mutation parameters at B=0 have state rank
+  `3` and one exact null direction
+  `[0.5, 0.4999999999944489, 0.5000000000027757, 0.5000000000027753]`: uniform
+  scaling of all mutation rates leaves the deterministic equilibrium unchanged.
+- W/S copying delta and mutation class bias p_bg are exactly degenerate at fixed
+  class p: `dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)`. At p=0.4215 this is
+  `-624.580241886`; numerical Jacobian gives
+  `-624.57934365` (absolute check error
+  `0.000898235692944`). Aggregate composition alone therefore cannot
+  identify delta without an independent mutation-asymmetry constraint.
+
+## 6. Validation and reproduction
+
+- `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
+  tables and JSON; `validation.py` passes **47/47**
+  independent checks; `checks.py` passes **17/17**
+  headline assertions.
+- Reproduce from repository root:
+  `bash analysis/four_base_plateau_stage1/reproduce_all.sh`.
+- Outputs: `stage1_model_spec.json`, `stage1_admissibility.tsv`,
+  `stage1_mutation_nesting.tsv`, `stage1_limit_cases.tsv`,
+  `stage1_nesting_map.tsv`, `stage1_class_autonomy.tsv`,
+  `stage1_generator_checks.tsv`, `stage1_symmetry_checks.tsv`,
+  `stage1_identifiability.tsv/.json`, `stage1_stationary_exponents.json`,
+  `stage1_validation.tsv/.json`, `stage1_checks.json`,
+  `stage1_source_manifest.json`, `stage1_evidence.json`.
+
+## 7. What Stage 1 establishes and what remains
+
+Established: an executable unified four-base model specification that nests
+symmetric JC, W/S-only, Stage 5/6 within-class bias (including both alpha and
+gamma), Stage 6 q-spectrum mutation, and class-target mutation; exact
+admissibility bounds; exact class/within-coordinate drift and Q-generator
+identities; an exact small-M Wright-Fisher generator; and quantified
+identifiability limits.
+
+Not established in Stage 1: finite-population plateau classifications across
+the full 4,002-point census grid for the general four-base model, empirical
+parameter calibration, biological validation, or a claim that additional A/T
+bias or asymmetric mutation resolves Lewontin's paradox. Those are the tasks of
+subsequent stages; historical Stage 1–6 and molecular-origins results remain
+unchanged and serve as nested controls.
