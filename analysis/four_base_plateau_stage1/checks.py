@@ -35,7 +35,7 @@ def main():
     sym = {r["symmetry"]: r for r in read_tsv("stage1_symmetry_checks.tsv")}
 
     add("all_validations_pass",
-        val["all_validations_passed"] and val["n_passed"] == val["n_checks"] == 58,
+        val["all_validations_passed"] and val["n_passed"] == val["n_checks"] == 60,
         (val["n_passed"], val["n_checks"]))
     add("model_spec_complete",
         spec["copy_preference"]["physical_bound"] == "|B[a,r]|<=1/2" and
@@ -114,6 +114,12 @@ def main():
     add("delta_pbg_exact_degeneracy_verified",
         abs(ident["degeneracies"]["class_p_delta_pbg"]["analytic_error"]) < 1e-2,
         ident["degeneracies"]["class_p_delta_pbg"])
+    add("auditor_nearly_reducible_directed_and_boundary_cases",
+        bool(summary["boundary_checks"]["invalid_U_rejected"].get("jc_mu_1.5_fixed_point",False)) and
+        bool(summary["boundary_checks"]["all_invalid_U_rejected"]) and
+        any("q=0_delta=.178" == r["case"] and json.loads(r["flags"])["class_stationary_nonunique"]
+            for r in summary["boundary_checks"]["cases"]),
+        summary["boundary_checks"]["invalid_U_rejected"])
     add("nesting_map_has_general_strict_extensions",
         len(nests) == 11 and nests["general_six_bias"]["class_autonomous"] == "false" and
         nests["general_directed_mutation"]["class_autonomous"] == "false" and
@@ -124,16 +130,21 @@ def main():
     bchk = summary.get("boundary_checks", {})
     add("directed_mutation_and_boundaries_verified",
         bool(bchk.get("all_invalid_U_rejected")) and
-        bool(bchk.get("all_boundary_finite")) and len(bchk.get("cases", [])) == 8 and
-        bchk["cases"][0]["flags"].find("u_W_undefined") >= 0,
+        bool(bchk.get("all_boundary_finite")) and len(bchk.get("cases", [])) == 9 and
+        any("u_W_undefined" in str(r["flags"]) for r in bchk.get("cases", [])) and
+        any(r["case"] == "q=0_delta=.178" and json.loads(r["flags"]).get("class_stationary_nonunique") is True
+            for r in bchk.get("cases", [])),
         (len(bchk.get("cases", [])), bchk.get("all_invalid_U_rejected")))
     schk = summary.get("switching_checks", {})
     add("switching_generator_and_nesting_verified",
-        bool(schk.get("all_passed")) and len(schk.get("rows", [])) == 10 and
+        bool(schk.get("all_passed")) and len(schk.get("rows", [])) == 13 and
         float(schk.get("spectral_stage6_max_error", 1)) < 1e-9 and
         float(schk.get("static_stage5_error", 1)) < 1e-7 and
-        float(schk.get("fast_neutral_error", 1)) < 1e-7,
-        (schk.get("spectral_stage6_max_error"), schk.get("static_stage5_error"), schk.get("fast_neutral_error")))
+        float(schk.get("fast_neutral_error", 1)) < 1e-7 and
+        float(schk.get("q_stage6_switching_error", 1)) < 1e-9 and
+        float(schk.get("q_stage6_static_error", 1)) < 1e-9,
+        (schk.get("spectral_stage6_max_error"), schk.get("q_stage6_switching_error"),
+         schk.get("q_stage6_static_error")))
     mixsub = ident["mixture_constraints"]["observable_subsets"]
     add("mixture_constraints_leave_unidentifiable_directions",
         mixsub["p_agg_and_T_agg"]["rank"] == 2 and mixsub["p_agg_and_T_agg"]["nullity"] == 4 and

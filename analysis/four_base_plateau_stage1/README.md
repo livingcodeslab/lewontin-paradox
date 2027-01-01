@@ -25,9 +25,9 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
   delta/p_bg degeneracy `dp_bg/ddelta = -624.580241886`
   at p=0.4215.
 - Directed mutation with B=0 is solved exactly by linear stationary equations; boundary cases (q=0/1e-9/1e-7 and class-target endpoints) are finite and coverage outside [0,1] is rejected.
-- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error 6.04888916733e-11, static Stage 5 error 2.33795684908e-08, fast neutral error 5.87811505026e-09; exact 70-state two-layer WF chain validated.
+- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error 6.04888916733e-11, static Stage 5 error 4.33680868994e-19, fast neutral error 5.87811505026e-09; exact 70-state two-layer WF chain validated.
 - Implicit-differentiation high-GC alpha/gamma leverage ratio 7.31679165431e-12; mixture Jacobian nullities: p-only 5, p+T 4, p+H+T 3.
-- Validation 58/58; checks 20/20. No historical files or manuscripts were modified.
+- Validation 60/60; checks 21/21. No historical files or manuscripts were modified.
 
 Reproduce:
 ```bash

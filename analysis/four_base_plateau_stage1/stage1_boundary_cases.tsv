@@ -1,5 +1,5 @@
 case	U_test	p	u_W	v_S	H	Q	T	relative_residual	converged	method	flags
-q=0_delta=.178	7.87e-06	1	0.5	0.5	0	0.5	0.5	0	true	structured_decoupled	"{""boundary_class"": true, ""class_stationary_nonunique"": false, ""u_W_undefined"": true, ""v_S_undefined"": false}"
+q=0_delta=.178	7.87e-06	1	0.5	0.5	0	0.5	0.5	0	true	structured_decoupled	"{""boundary_class"": true, ""class_stationary_nonunique"": true, ""u_W_undefined"": true, ""v_S_undefined"": false}"
 q=1e-9_delta=.178	7.87e-06	0.999999999998357	0.500079726653086	0.5	3.28648219748999e-12	0.499999999998357	0.500000000001643	1.97655648060183e-15	true	structured_decoupled	"{""boundary_class"": false, ""class_stationary_nonunique"": false, ""u_W_undefined"": false, ""v_S_undefined"": false}"
 q=1e-7_delta=.178	7.87e-06	0.999999999835504	0.500000695550031	0.5	3.28991056565426e-10	0.499999999835504	0.500000000164496	2.80621186331508e-16	true	structured_decoupled	"{""boundary_class"": false, ""class_stationary_nonunique"": false, ""u_W_undefined"": false, ""v_S_undefined"": false}"
 q=0_delta=0	7.87e-06	0.5	0.5	0.5	0.5	0.25	0.75	0	true	structured_decoupled	"{""boundary_class"": false, ""class_stationary_nonunique"": true, ""u_W_undefined"": false, ""v_S_undefined"": false}"
@@ -7,3 +7,4 @@ class_target_pbg=0_delta=.178	7.87e-06	0.997806726969358	0.5	0.5	0.0043769251681
 class_target_pbg=1_delta=.178	7.87e-06	1	0.5	0.5	0	0.5	0.5	0	true	structured_decoupled	"{""boundary_class"": true, ""class_stationary_nonunique"": false, ""u_W_undefined"": true, ""v_S_undefined"": false}"
 class_target_pbg=0_delta=0	7.87e-06	0	0.5	0.5	0	0.5	0.5	0	true	structured_decoupled	"{""boundary_class"": true, ""class_stationary_nonunique"": false, ""u_W_undefined"": false, ""v_S_undefined"": true}"
 class_target_pbg=1_delta=0	7.87e-06	1	0.5	0.5	0	0.5	0.5	0	true	structured_decoupled	"{""boundary_class"": true, ""class_stationary_nonunique"": false, ""u_W_undefined"": true, ""v_S_undefined"": false}"
+class_target_pbg0_gamma.05_scalar_root_on_grid	7.87e-06	0.995	0.5	1	0.00995000000000001	1.25e-05	0.00996250000000001	1.83071958029463e-16	true	structured_decoupled	"{""boundary_class"": false, ""class_stationary_nonunique"": false, ""u_W_undefined"": false, ""v_S_undefined"": false}"

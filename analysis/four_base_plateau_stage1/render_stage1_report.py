@@ -123,8 +123,10 @@ using `F(x)=P@((1-U)x+U M(x))` and multinomial sampling.
 ## 2. Exact reductions and generator identities
 
 With B=0, an arbitrary directed mutation matrix is solved by the exact linear
-stationary system `(P-I)x=0, sum x=1` (method `mutation_linear_stationary`);
-nonzero general copying/mutation uses a
+stationary system `(P-I)x=0, sum x=1` in 100-digit mpmath precision (method
+`mutation_linear_stationary`); the auditor's nearly reducible directed matrix
+(internal 4e-9, coupling 1e-17/9e-17) returns `(0.45,0.05,0.45,0.05)`,
+T=0.59 exactly. Nonzero general copying/mutation uses a
 full three-coordinate nonlinear solve judged on relative drift residual.  This
 fixes the earlier sequential-solver error for non-decoupled directed mutation.
 All public entry points enforce `0 <= U <= 1`.
@@ -183,7 +185,13 @@ reproduces molecular-origins Stage 6 to
 `{fnum(schk['spectral_stage6_max_error'])}` over lambda=1e-8..1; its slow
 limit matches molecular-origins Stage 5 static Q to
 `{fnum(schk['static_stage5_error'])}` and its fast limit matches the neutral
-W/S-only Beta expectation to `{fnum(schk['fast_neutral_error'])}`.  The exact
+W/S-only Beta expectation to `{fnum(schk['fast_neutral_error'])}`.  At the
+auditor q-spectrum point (`Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8`) the spectral
+reduced solver returns `reduced_fixed_p_telegraph_Q` Q=0.0108374956, matching
+biological Stage 6 `switching_Q` to `{fnum(schk['q_stage6_switching_error'])}`;
+the q static limit matches biological Stage 6 to
+`{fnum(schk['q_stage6_static_error'])}`, and the p=1 JC static limit matches
+molecular Stage 5 exactly to `{fnum(schk['jc_static_stage5_error'])}`.  The exact
 two-layer small-M WF switching chain has
 {schk['exact_wf_states']} composition states x2 signs ({schk['exact_wf_matrix_dim']} matrix),
 row-sum/stationary residual <=8.9e-16, and lambda=0 disconnects the two
@@ -203,12 +211,17 @@ minimum event frequency `{fnum(adm['min_event_frequency'])}`, maximum sum error
 Mutation matrices require non-negative off-diagonal rates, zero diagonal and
 non-negative transition entries. At q=0 class mutation vanishes and p=0 and
 p=1 are absorbing (non-unique class stationary measure); at q=1 same-class
-mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Eight explicit
+mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Nine explicit
 boundary cases (q=0, 1e-9, 1e-7; class-target p_bg=0/1 at delta=0/.178;
-q=0/delta=0) all return finite state and relative drift residuals <1e-12,
-with non-uniqueness/undefined-coordinate flags where appropriate.  All 8
-coverage-outside-[0,1] probes (`U=-0.1` and `U=1.1` across drift, map,
-fixed-point and Q-generator) raise `ValueError`.
+q=0/delta=0; exact-grid scalar root p_bg=0,gamma=.05,delta=.07808051989088483)
+all return finite state and relative drift residuals <1e-12, with
+non-uniqueness/undefined-coordinate flags where appropriate.  The exact-grid
+case returns the stable interior p=0.995, T=0.0099625 rather than the unstable
+boundary p=0; q=0 at delta=.178 explicitly flags non-unique class stationary
+measure.  All 15 admissibility probes (U outside [0,1] in drift, map,
+fixed-point, Q-generator, class/q stationary exponents and zero-switching
+spectral path; plus JC mu=1.5 which makes negative transition probabilities)
+raise `ValueError`.
 
 The exact discrete WF transition matrix at M=4 has 35 states, row-sum error
 `{fnum(ex['row_sum_error'])}`, stationary residual

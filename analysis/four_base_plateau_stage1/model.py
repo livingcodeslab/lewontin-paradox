@@ -181,6 +181,9 @@ def _validate_rate_matrix(R: np.ndarray) -> np.ndarray:
         raise ValueError("mutation rates must be non-negative")
     if np.max(np.abs(np.diag(R))) > 1e-18:
         raise ValueError("mutation rate matrix diagonal must be zero")
+    out = R.sum(axis=0)
+    if np.any(out > 1.0 + 1e-12):
+        raise ValueError("mutation outgoing rate exceeds 1; transition matrix would have negative probabilities")
     return R
 
 
@@ -203,7 +206,7 @@ def mutation_matrix_target_rates(theta: Sequence[float]) -> np.ndarray:
         for j in range(4):
             if i != j:
                 R[i, j] = th[i]
-    return R
+    return _validate_rate_matrix(R)
 
 
 def mutation_matrix_jc(mu: float = MU) -> np.ndarray:
@@ -495,6 +498,9 @@ def _find_scalar_roots(f, rate_scale: float, grid_n: int = 201):
         roots.append(0.0)
     if finite[-1] and abs(vals[-1]) <= tol:
         roots.append(1.0)
+    for i in range(1, len(grid) - 1):
+        if finite[i] and abs(vals[i]) <= tol:
+            roots.append(float(grid[i]))
     for i in range(len(grid) - 1):
         if not (finite[i] and finite[i + 1]):
             continue
@@ -552,21 +558,43 @@ def _root_unit_interval(f, rate_scale: float = 1e-9, prefer_stable: bool = True)
 
 
 def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
-    """Stationary distribution of mutation-only dynamics (B=0): (P-I)x=0."""
+    """High-precision stationary distribution of mutation-only dynamics (B=0).
+
+    Solves (R - diag(out)) x = 0, sum x = 1 in arbitrary precision so nearly
+    reducible rate matrices (e.g. components coupled at 1e-17 while internal
+    rates are 4e-9) do not collapse to an artificial uniform solution.
+    """
+    import mpmath as mp
+    R = _validate_rate_matrix(np.asarray(R, float))
+    try:
+        mp.mp.dps = 100
+        A = mp.matrix(4, 4)
+        for i in range(4):
+            for j in range(4):
+                v = mp.mpf(repr(float(R[i, j])))
+                if i == j:
+                    v -= mp.fsum(mp.mpf(repr(float(R[k, j]))) for k in range(4))
+                A[i, j] = v
+        # replace last equation by sum x = 1
+        for j in range(4):
+            A[3, j] = mp.mpf(1)
+        b = mp.matrix([0, 0, 0, 1])
+        sol = mp.lu_solve(A, b)
+        x = np.array([float(sol[i]) for i in range(4)], float)
+        if np.all(np.isfinite(x)) and np.min(x) >= -1e-25 and abs(float(x.sum()) - 1.0) < 1e-12:
+            x = np.maximum(x, 0.0)
+            return x / x.sum()
+    except Exception:
+        pass
+    # Fallback for singular/reducible systems: non-negative least squares.
     P = mutation_transition_matrix(R)
     A = P - np.eye(4)
     M = np.vstack([A[:3, :], np.ones((1, 4))])
     b = np.array([0.0, 0.0, 0.0, 1.0])
-    try:
-        x = np.linalg.solve(M, b)
-    except np.linalg.LinAlgError:
-        x, *_ = np.linalg.lstsq(M, b, rcond=None)
-    if np.min(x) < -1e-10 or abs(float(x.sum()) - 1.0) > 1e-8:
-        # Rank-deficient/reducible chain: non-negative linear least squares.
-        from scipy.optimize import nnls
-        A_aug = np.vstack([np.eye(4), 10.0 * M])
-        b_aug = np.concatenate([np.zeros(4), 10.0 * b])
-        x, _ = nnls(A_aug, b_aug)
+    from scipy.optimize import nnls
+    A_aug = np.vstack([np.eye(4), 10.0 * M])
+    b_aug = np.concatenate([np.zeros(4), 10.0 * b])
+    x, _ = nnls(A_aug, b_aug)
     x = np.maximum(x, 0.0)
     return x / x.sum()
 
@@ -598,6 +626,13 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         f_p = lambda pp: class_drift(x_from_coords(pp), B, R, ucov)
         p, pinfo = _root_unit_interval(f_p, rate_scale, prefer_stable=True)
         if pinfo.get("nonunique"):
+            flags["class_stationary_nonunique"] = True
+        # If there are no cross-class mutation transitions, both p=0 and p=1
+        # are absorbing (q=0 spectrum): the class stationary measure is nonunique
+        # even when a stable deterministic boundary is selected.
+        cross_rates = [R[s_idx, w_idx] for s_idx in S_INDICES for w_idx in W_INDICES] + \
+                      [R[w_idx, s_idx] for s_idx in S_INDICES for w_idx in W_INDICES]
+        if float(sum(cross_rates)) == 0.0:
             flags["class_stationary_nonunique"] = True
         if p <= 1e-12:
             p = 0.0; flags["boundary_class"] = True
@@ -636,7 +671,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         return dict(x=x, p=float(m["p"]), u_W=u_ret, v_S=v_ret,
                     residual=residual, rate_scale=rate_scale,
                     relative_residual=float(residual / rate_scale),
-                    converged=bool(residual <= 1e-8 * rate_scale + 1e-16),
+                    converged=bool(residual <= 1e-8 * rate_scale),
                     method=method, flags=flags)
 
     if float(np.max(np.abs(B))) <= 1e-15:
@@ -646,7 +681,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
                     residual=residual, rate_scale=rate_scale,
                     relative_residual=float(residual / rate_scale),
-                    converged=bool(residual <= 1e-9 * rate_scale + 1e-16),
+                    converged=bool(residual <= 1e-9 * rate_scale),
                     method="mutation_linear_stationary", flags=flags)
 
     x = _fixed_point_numeric(B, R, ucov, None if x0 is None else np.asarray(x0, float))
@@ -655,7 +690,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
     return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
                 residual=residual, rate_scale=rate_scale,
                 relative_residual=float(residual / rate_scale),
-                converged=bool(residual <= 1e-8 * rate_scale + 1e-16),
+                converged=bool(residual <= 1e-8 * rate_scale),
                 method="numeric_full", flags=flags)
 
 
@@ -755,6 +790,7 @@ def structured_implicit_jacobian(delta: float, alpha: float, gamma: float,
 
 def class_target_stationary_exponents(M: float, mu: float, p_bg: float,
                                       U: float = 0.0, delta: float = 0.0) -> Dict[str, float]:
+    U = _check_U(U)
     alpha_S = 4.0 * float(M) * float(mu) / 3.0 * float(p_bg)
     alpha_W = 4.0 * float(M) * float(mu) / 3.0 * (1.0 - float(p_bg))
     return dict(a_S=2.0 * alpha_S, a_W=2.0 * alpha_W,
@@ -764,6 +800,7 @@ def class_target_stationary_exponents(M: float, mu: float, p_bg: float,
 
 def q_class_stationary_exponents(M: float, mu: float, q: float,
                                  U: float = 0.0, delta: float = 0.0) -> Dict[str, float]:
+    U = _check_U(U)
     return dict(beta=2.0 * float(M) * float(q) * float(mu),
                 c=4.0 * float(M) * float(U) * float(delta))
 
@@ -1011,59 +1048,131 @@ def _telegraph_fixed_p_fv_matrix(Nc: float, B_plus: np.ndarray, B_minus: np.ndar
                 Nseg=Nv)
 
 
+def _extract_q_mutation_params(R: np.ndarray):
+    """Return (mu, q) if R is a Stage-6 q-spectrum/JC matrix, else raise."""
+    R = _validate_rate_matrix(np.asarray(R, float))
+    within = []
+    cross = []
+    for i in range(4):
+        for j in range(4):
+            if i == j:
+                continue
+            if CLASS_OF[i] == CLASS_OF[j]:
+                within.append(float(R[i, j]))
+            else:
+                cross.append(float(R[i, j]))
+    if not within or not cross:
+        raise ValueError("rate matrix lacks within/cross class entries")
+    if max(within) - min(within) > 1e-18 or max(cross) - min(cross) > 1e-18:
+        raise ValueError("reduced fixed-p telegraph requires a class-symmetric q-spectrum/JC mutation matrix")
+    same = float(np.mean(within)); opp = float(np.mean(cross))
+    mu = same + 2.0 * opp
+    if mu <= 0.0:
+        raise ValueError("zero total mutation rate")
+    q = 2.0 * opp / mu
+    return float(mu), float(q)
+
+
+def _extract_switching_gamma(B_plus: np.ndarray, B_minus: np.ndarray) -> float:
+    Bp = np.asarray(B_plus, float); Bm = np.asarray(B_minus, float)
+    validate_bias_matrix(Bp); validate_bias_matrix(Bm)
+    if not (is_structured_bias(Bp) and is_structured_bias(Bm)):
+        raise ValueError("reduced fixed-p telegraph requires structured bias matrices")
+    if np.max(np.abs(Bp[:, 0:2] - Bm[:, 0:2])) > 1e-14:
+        raise ValueError("cross-class bias must be sign-invariant for reduced fixed-p switching")
+    gp = float(Bp[2, 3]); gm = float(Bm[2, 3])
+    if abs(gp + gm) <= 1e-14:
+        return 0.5 * (gp - gm)
+    if abs(gp - gm) <= 1e-14:
+        return gp
+    raise ValueError("B_plus and B_minus must be opposite or equal gamma")
+
+
+def static_fixed_p_q_Q_exact(Nc: float, g: float, p: float, q: float,
+                             mu: float = MU, U: float = U_COPY) -> float:
+    """Exact static fixed-p q-spectrum within-class Q=2E[v(1-v)]."""
+    import mpmath as mp
+    U = _check_U(U)
+    if not (0.0 <= float(q) <= 1.0):
+        raise ValueError("q must lie in [0,1]")
+    M = M_OVER_NC * float(Nc)
+    bS = M * float(mu) * (2.0 * float(p) * (1.0 - float(q)) + float(q) * (1.0 - float(p)))
+    if bS <= 0.0:
+        return 0.0
+    if g == 0.0:
+        return float(bS / (2.0 * bS + 1.0))
+    k = 4.0 * M * float(U) * abs(float(g)) * float(p) * float(p)
+    mp.mp.dps = max(80, int(3.0 * bS * bS / max(k, 1e-300) / math.log(10.0)) + 80)
+    b = mp.mpf(bS); km = mp.mpf(k)
+    Z = mp.hyp1f1(b, 2.0 * b, km)
+    Z2 = mp.hyp1f1(b + 1.0, 2.0 * b + 2.0, km)
+    return float((b / (2.0 * b + 1.0)) * Z2 / Z)
+
+
 def reduced_fixed_p_telegraph_Q(Nc: float, B_plus: np.ndarray, B_minus: np.ndarray,
                                 R: np.ndarray, U: float, p: float = 1.0,
                                 lam: float = 0.0, Nseg: int = 1024) -> Dict[str, float]:
-    """Stationary reduced fixed-p within-class diversity Q=2E[v(1-v)]."""
-    fv = _telegraph_fixed_p_fv_matrix(Nc, B_plus, B_minus, R, U, p, lam, Nseg=Nseg)
-    cent = fv["cent"]; h = fv["h"]; rho = fv["rho_plus"] + fv["rho_minus"]
-    Z = fv["Z"]
-    Q = float(2.0 * np.sum(rho * cent * (1.0 - cent) * h) / Z)
-    mean = float(np.sum(rho * cent * h) / Z)
-    return dict(Q=Q, mean_v=mean, Z=Z, solver_residual=fv["solver_residual"],
-                min_probability=fv["min_probability"], Nseg=fv["Nseg"],
-                rho_plus=fv["rho_plus"], rho_minus=fv["rho_minus"],
-                cent=cent, h=h)
+    """Spectral reduced fixed-p within-class Q for q/JC switching models.
+
+    This is the faithful Stage 6/7 reduced conditional-slice solver for the
+    class-symmetric switching family.  B_plus/B_minus must have opposite (or
+    equal static) gamma and sign-invariant cross-class delta; R must be a JC or
+    Stage-6 q-spectrum mutation matrix.  It matches molecular-origins Stage 6
+    switching_Q (after the p-dependent coordinate mapping) and exact static
+    limiting expressions; general asymmetric switching is handled by the exact
+    two-layer WF transition matrix and full four-base generator.
+    """
+    U = _check_U(U); l = check_switching_rate(lam)
+    p = float(p)
+    if p <= 0.0:
+        raise ValueError("p must be positive")
+    g = _extract_switching_gamma(B_plus, B_minus)
+    mu, q = _extract_q_mutation_params(R)
+    Q = reduced_p1_switching_Q_spectral(Nc, g, l, p=p, mu=mu, U=U, N=128, q=q)
+    return dict(Q=float(Q), mean_v=float("nan"), method="spectral_jacobi_q",
+                p=p, gamma=g, q=q, mu=mu, lambda_rate=l, N=128)
 
 
 def static_p1_Q_exact(Nc: float, g: float, mu: float = MU,
                       U: float = U_COPY) -> float:
-    """Exact fixed-p=1 static two-allele Q=2E[v(1-v)] (Stage 5 formula)."""
-    import mpmath as mp
-    M = M_OVER_NC * float(Nc)
-    b = 2.0 * M * float(mu) / 3.0
-    if g == 0.0:
-        return float(b / (2.0 * b + 1.0))
-    k = 4.0 * M * float(U) * abs(float(g))
-    mp.mp.dps = max(80, int(3.0 * b * b / max(k, 1e-300) / math.log(10.0)) + 80)
-    bm = mp.mpf(b); km = mp.mpf(k)
-    Z = mp.hyp1f1(bm, 2.0 * bm, km)
-    Z2 = mp.hyp1f1(bm + 1.0, 2.0 * bm + 2.0, km)
-    return float((bm / (2.0 * bm + 1.0)) * Z2 / Z)
+    """Exact fixed-p=1 static JC two-allele Q (Stage 5 formula)."""
+    U = _check_U(U)
+    return static_fixed_p_q_Q_exact(Nc, g, 1.0, 2.0 / 3.0, mu=mu, U=U)
 
 
 def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
                                     p: float = 1.0, mu: float = MU,
-                                    U: float = U_COPY, N: int = 128) -> float:
+                                    U: float = U_COPY, N: int = 128,
+                                    q: float = 2.0 / 3.0) -> float:
     """Spectral Jacobi-moment stationary Q for the Stage 6/7 fixed-p telegraph.
 
-    Solves the same two-state switching diffusion as molecular-origins Stage 6
-    (and the finite-rate generator used by Stage 7) with a fixed converged
-    polynomial order.  At p=1, g=0 or lam->infinity it reduces to the exact
-    neutral Beta expectation beta/(2beta+1); at lam->0 to Stage 5 static Q.
+    Uses the historical Stage-6 coordinate mapping for q-spectrum mutation:
+    beta = M mu [2p(1-q)+q(1-p)], selection amplitude g*p^2, and
+    switching rate lambda*p in the full-M generator; this is equivalent to the
+    conditional v generator with effective M*p.  q=2/3 is JC; at p=1 this
+    reproduces molecular-origins Stage 6 switching_Q and Stage 5 static Q.
     """
     from scipy.special import roots_jacobi, eval_jacobi
     from scipy.linalg import solve as dense_solve
+    U = _check_U(U)
     l = check_switching_rate(lam)
-    if l == 0.0:
-        return static_p1_Q_exact(Nc, g, mu=mu, U=U)
-    U = _check_U(U); mu = float(mu); p = float(p); g = float(g)
+    if not (0.0 <= float(q) <= 1.0):
+        raise ValueError("q must lie in [0,1]")
+    mu = float(mu); p = float(p); g = float(g)
     if p <= 0.0:
         raise ValueError("p must be positive")
-    M = M_OVER_NC * float(Nc) * p
-    beta = 2.0 * M * (mu / (3.0 * p))
+    if l == 0.0:
+        return static_fixed_p_q_Q_exact(Nc, g, p, q, mu=mu, U=U)
+    M = M_OVER_NC * float(Nc)
+    bS = M * mu * (2.0 * p * (1.0 - float(q)) + float(q) * (1.0 - p))
+    if bS <= 0.0:
+        return 0.0
+    c_eff = bS / (2.0 * M)
+    g_eff = g * p * p
+    lam_eff = l * p
+    beta = bS
     a = beta - 1.0
-    A = 2.0 * U * g * p
+    A = 2.0 * U * g_eff
     N = int(N)
     Nq = max(2 * N + 10, 50)
     xx, w = roots_jacobi(Nq, a, a)
@@ -1087,7 +1196,7 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
     for n in range(K):
         row = K + n
         L[row, :K] = C1[:K, n]; L[row, K:] = C0[:K, n]
-        L[row, K + n] -= 2.0 * l
+        L[row, K + n] -= 2.0 * lam_eff
     with np.errstate(all="ignore"):
         sol = dense_solve(L, rhs, assume_a="gen")
     xm = sol[:K]

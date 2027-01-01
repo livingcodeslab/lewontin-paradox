@@ -25,7 +25,7 @@
         "U_test": 7.87e-06,
         "case": "q=0_delta=.178",
         "converged": true,
-        "flags": "{\"boundary_class\": true, \"class_stationary_nonunique\": false, \"u_W_undefined\": true, \"v_S_undefined\": false}",
+        "flags": "{\"boundary_class\": true, \"class_stationary_nonunique\": true, \"u_W_undefined\": true, \"v_S_undefined\": false}",
         "method": "structured_decoupled",
         "p": 1.0,
         "relative_residual": 0.0,
@@ -129,17 +129,38 @@
         "relative_residual": 0.0,
         "u_W": 0.5,
         "v_S": 0.5
+      },
+      {
+        "H": 0.00995000000000001,
+        "Q": 1.2500000000000023e-05,
+        "T": 0.00996250000000001,
+        "U_test": 7.87e-06,
+        "case": "class_target_pbg0_gamma.05_scalar_root_on_grid",
+        "converged": true,
+        "flags": "{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_undefined\": false, \"v_S_undefined\": false}",
+        "method": "structured_decoupled",
+        "p": 0.995,
+        "relative_residual": 1.8307195802946266e-16,
+        "u_W": 0.5,
+        "v_S": 1.0
       }
     ],
     "invalid_U_rejected": {
+      "class_target_exponents_U=-0.1": true,
+      "class_target_exponents_U=1.1": true,
       "drift_U=-0.1": true,
       "drift_U=1.1": true,
       "fixed_point_U=-0.1": true,
       "fixed_point_U=1.1": true,
       "generator_Q_U=-0.1": true,
       "generator_Q_U=1.1": true,
+      "jc_mu_1.5_fixed_point": true,
       "map_U=-0.1": true,
-      "map_U=1.1": true
+      "map_U=1.1": true,
+      "q_class_exponents_U=-0.1": true,
+      "q_class_exponents_U=1.1": true,
+      "spectral_zero_U=-0.1": true,
+      "spectral_zero_U=1.1": true
     }
   },
   "identifiability": {
@@ -962,7 +983,10 @@
     "exact_wf_matrix_dim": 70,
     "exact_wf_states": 35,
     "fast_neutral_error": 5.878115050261812e-09,
-    "max_error": 2.3379568490824315e-08,
+    "jc_static_stage5_error": 4.336808689942018e-19,
+    "max_error": 5.878115050261812e-09,
+    "q_stage6_static_error": 0.0,
+    "q_stage6_switching_error": 1.7122301840255538e-11,
     "rows": [
       {
         "abs_error": 0.0,
@@ -989,12 +1013,36 @@
         "value": 6.048889167331595e-11
       },
       {
-        "abs_error": 2.3379568490824315e-08,
+        "abs_error": 4.336808689942018e-19,
         "check": "switching_slow_limit_matches_molecular_stage5",
-        "detail": "lambda=1e-14 Q=0.00388832146953866, stage5=0.00388829808997017",
+        "detail": "lambda=0 Q=0.00388829808997017, stage5=0.00388829808997017",
         "passed": true,
         "reference": 0.0,
-        "value": 2.3379568490824315e-08
+        "value": 4.336808689942018e-19
+      },
+      {
+        "abs_error": 1.7122301840255538e-11,
+        "check": "q_spectrum_switching_matches_biological_stage6",
+        "detail": "{\"Nc\": 100000000.0, \"g\": 0.05, \"lambda_rate\": 1e-08, \"our_q\": 0.010837495612923914, \"p\": 0.998, \"q\": 0.9, \"stage6_ref\": 0.010837495595801612}",
+        "passed": true,
+        "reference": 0.010837495595801612,
+        "value": 0.010837495612923914
+      },
+      {
+        "abs_error": 0.0,
+        "check": "q_spectrum_static_matches_biological_stage6",
+        "detail": "{\"Nc\": 100000000.0, \"g\": 0.05, \"our_static\": 0.0011826888855688044, \"p\": 0.998, \"q\": 0.9, \"stage6_static_ref\": 0.0011826888855688044}",
+        "passed": true,
+        "reference": 0.0011826888855688044,
+        "value": 0.0011826888855688044
+      },
+      {
+        "abs_error": 4.336808689942018e-19,
+        "check": "jc_static_p1_matches_molecular_stage5",
+        "detail": "our_static=0.00388829808997017, stage5=0.00388829808997017",
+        "passed": true,
+        "reference": 0.0038882980899701673,
+        "value": 0.0038882980899701677
       },
       {
         "abs_error": 5.878115050261812e-09,
@@ -1046,7 +1094,7 @@
       }
     ],
     "spectral_stage6_max_error": 6.048889167331595e-11,
-    "static_stage5_error": 2.3379568490824315e-08
+    "static_stage5_error": 4.336808689942018e-19
   },
   "symmetry": {
     "event_average_matrix": [

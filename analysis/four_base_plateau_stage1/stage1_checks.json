@@ -4,8 +4,8 @@
     {
       "check": "all_validations_pass",
       "detail": [
-        58,
-        58
+        60,
+        60
       ],
       "passed": true
     },
@@ -200,6 +200,27 @@
       "passed": true
     },
     {
+      "check": "auditor_nearly_reducible_directed_and_boundary_cases",
+      "detail": {
+        "class_target_exponents_U=-0.1": true,
+        "class_target_exponents_U=1.1": true,
+        "drift_U=-0.1": true,
+        "drift_U=1.1": true,
+        "fixed_point_U=-0.1": true,
+        "fixed_point_U=1.1": true,
+        "generator_Q_U=-0.1": true,
+        "generator_Q_U=1.1": true,
+        "jc_mu_1.5_fixed_point": true,
+        "map_U=-0.1": true,
+        "map_U=1.1": true,
+        "q_class_exponents_U=-0.1": true,
+        "q_class_exponents_U=1.1": true,
+        "spectral_zero_U=-0.1": true,
+        "spectral_zero_U=1.1": true
+      },
+      "passed": true
+    },
+    {
       "check": "nesting_map_has_general_strict_extensions",
       "detail": 11,
       "passed": true
@@ -207,7 +228,7 @@
     {
       "check": "directed_mutation_and_boundaries_verified",
       "detail": [
-        8,
+        9,
         true
       ],
       "passed": true
@@ -216,8 +237,8 @@
       "check": "switching_generator_and_nesting_verified",
       "detail": [
         6.048889167331595e-11,
-        2.3379568490824315e-08,
-        5.878115050261812e-09
+        1.7122301840255538e-11,
+        0.0
       ],
       "passed": true
     },
@@ -244,6 +265,6 @@
       "passed": true
     }
   ],
-  "n_checks": 20,
-  "n_passed": 20
+  "n_checks": 21,
+  "n_passed": 21
 }

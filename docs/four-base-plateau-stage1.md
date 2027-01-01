@@ -37,8 +37,10 @@ using `F(x)=P@((1-U)x+U M(x))` and multinomial sampling.
 ## 2. Exact reductions and generator identities
 
 With B=0, an arbitrary directed mutation matrix is solved by the exact linear
-stationary system `(P-I)x=0, sum x=1` (method `mutation_linear_stationary`);
-nonzero general copying/mutation uses a
+stationary system `(P-I)x=0, sum x=1` in 100-digit mpmath precision (method
+`mutation_linear_stationary`); the auditor's nearly reducible directed matrix
+(internal 4e-9, coupling 1e-17/9e-17) returns `(0.45,0.05,0.45,0.05)`,
+T=0.59 exactly. Nonzero general copying/mutation uses a
 full three-coordinate nonlinear solve judged on relative drift residual.  This
 fixes the earlier sequential-solver error for non-decoupled directed mutation.
 All public entry points enforce `0 <= U <= 1`.
@@ -96,8 +98,14 @@ telegraph diffusion; a Jacobi spectral solver (`reduced_p1_switching_Q_spectral`
 reproduces molecular-origins Stage 6 to
 `6.04888916733e-11` over lambda=1e-8..1; its slow
 limit matches molecular-origins Stage 5 static Q to
-`2.33795684908e-08` and its fast limit matches the neutral
-W/S-only Beta expectation to `5.87811505026e-09`.  The exact
+`4.33680868994e-19` and its fast limit matches the neutral
+W/S-only Beta expectation to `5.87811505026e-09`.  At the
+auditor q-spectrum point (`Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8`) the spectral
+reduced solver returns `reduced_fixed_p_telegraph_Q` Q=0.0108374956, matching
+biological Stage 6 `switching_Q` to `1.71223018403e-11`;
+the q static limit matches biological Stage 6 to
+`0`, and the p=1 JC static limit matches
+molecular Stage 5 exactly to `4.33680868994e-19`.  The exact
 two-layer small-M WF switching chain has
 35 composition states x2 signs (70 matrix),
 row-sum/stationary residual <=8.9e-16, and lambda=0 disconnects the two
@@ -117,12 +125,17 @@ minimum event frequency `0`, maximum sum error
 Mutation matrices require non-negative off-diagonal rates, zero diagonal and
 non-negative transition entries. At q=0 class mutation vanishes and p=0 and
 p=1 are absorbing (non-unique class stationary measure); at q=1 same-class
-mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Eight explicit
+mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Nine explicit
 boundary cases (q=0, 1e-9, 1e-7; class-target p_bg=0/1 at delta=0/.178;
-q=0/delta=0) all return finite state and relative drift residuals <1e-12,
-with non-uniqueness/undefined-coordinate flags where appropriate.  All 8
-coverage-outside-[0,1] probes (`U=-0.1` and `U=1.1` across drift, map,
-fixed-point and Q-generator) raise `ValueError`.
+q=0/delta=0; exact-grid scalar root p_bg=0,gamma=.05,delta=.07808051989088483)
+all return finite state and relative drift residuals <1e-12, with
+non-uniqueness/undefined-coordinate flags where appropriate.  The exact-grid
+case returns the stable interior p=0.995, T=0.0099625 rather than the unstable
+boundary p=0; q=0 at delta=.178 explicitly flags non-unique class stationary
+measure.  All 15 admissibility probes (U outside [0,1] in drift, map,
+fixed-point, Q-generator, class/q stationary exponents and zero-switching
+spectral path; plus JC mu=1.5 which makes negative transition probabilities)
+raise `ValueError`.
 
 The exact discrete WF transition matrix at M=4 has 35 states, row-sum error
 `2.22044604925e-16`, stationary residual
@@ -146,7 +159,7 @@ Q=0.018404050954, T=0.055210886708.
 | `general_six_bias` | general six contrasts | JC | false | strict generalization of Stage5 structured matrix | `drift_residual`=3.11309423534e-21 |
 | `general_directed_mutation` | structured or general | arbitrary 4x4 R | false | strict generalization of JC/q/class-target mutation | `target_rate_rank`=3 |
 | `switching_molecular_stage6_7` | structured 0,g*sigma(t),delta | JC | true | molecular-origins Stages 6-7 finite-rate telegraph switching | `spectral_vs_stage6_error`=6.04888916733e-11 |
-| `switching_biological_stage6_q` | structured 0,g*sigma(t),delta | q-spectrum with alpha=0 | true | biological-plateau Stage 6 finite-rate switching q extension | `class_drift_sign_invariance`=0 |
+| `switching_biological_stage6_q` | structured 0,g*sigma(t),delta | q-spectrum with alpha=0 | true | biological-plateau Stage 6 finite-rate switching q extension | `q_stage6_switching_error`=1.71223018403e-11 |
 
 Deterministic equilibria (baseline `mu=4.608702686559481e-09`,
 `U=7.87e-06`, `delta=0.178`):
@@ -243,8 +256,8 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **58/58**
-  independent checks; `checks.py` passes **20/20**
+  tables and JSON; `validation.py` passes **60/60**
+  independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:
   `bash analysis/four_base_plateau_stage1/reproduce_all.sh`.

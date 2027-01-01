@@ -282,6 +282,19 @@ def main():
         abs(fm.diversity_metrics(rdir["x"])["T"] - fm.diversity_metrics(xdir)["T"]) < 1e-12 and
         rdir["relative_residual"] < 1e-12,
         (rdir["method"], float(np.max(np.abs(np.asarray(rdir["x"]) - xdir))), rdir["relative_residual"]))
+    Raud = np.zeros((4, 4), float)
+    Raud[2, 0] = 4e-9; Raud[0, 2] = 4e-9       # A<->G
+    Raud[3, 1] = 4e-9; Raud[1, 3] = 4e-9       # T<->C
+    Raud[1, 0] = 1e-17; Raud[0, 1] = 9e-17     # A->T / T->A
+    Raud[3, 2] = 1e-17; Raud[2, 3] = 9e-17     # G->C / C->G
+    raud = fm.deterministic_fixed_point(fm.bias_matrix_general(), Raud, 0.0)
+    xaud = np.array([0.45, 0.05, 0.45, 0.05])
+    add("auditor_nearly_reducible_directed_mutation_exact",
+        raud["method"] == "mutation_linear_stationary" and
+        float(np.max(np.abs(np.asarray(raud["x"]) - xaud))) < 1e-12 and
+        abs(fm.diversity_metrics(raud["x"])["T"] - 0.59) < 1e-12 and
+        raud["relative_residual"] < 1e-12 and raud["converged"],
+        (raud["x"], fm.diversity_metrics(raud["x"])["T"], raud["relative_residual"]))
     rdir_copy = fm.deterministic_fixed_point(fm.bias_matrix_structured(0.05, fm.DELTA, fm.DELTA), Rdir, 0.02)
     add("general_directed_mutation_with_copying_uses_full_solver",
         rdir_copy["method"] == "numeric_full" and rdir_copy["converged"] and
@@ -290,25 +303,30 @@ def main():
 
     bnd = read_tsv("stage1_boundary_cases.tsv")
     add("boundary_cases_finite_and_converged",
-        len(bnd) == 8 and all(all(math.isfinite(float(r[k])) for k in ("p", "u_W", "v_S", "H", "Q", "T")) and
+        len(bnd) == 9 and all(all(math.isfinite(float(r[k])) for k in ("p", "u_W", "v_S", "H", "Q", "T")) and
                               r["converged"] == "true" and float(r["relative_residual"]) < 1e-12 for r in bnd),
         len(bnd))
     bmap = {r["case"]: r for r in bnd}
     add("boundary_q_zero_and_class_endpoints_flags",
         json.loads(bmap["q=0_delta=0"]["flags"])["class_stationary_nonunique"] is True and
+        json.loads(bmap["q=0_delta=.178"]["flags"])["class_stationary_nonunique"] is True and
         json.loads(bmap["class_target_pbg=0_delta=0"]["flags"])["boundary_class"] is True and
         json.loads(bmap["class_target_pbg=1_delta=0"]["flags"])["boundary_class"] is True and
         float(bmap["q=1e-9_delta=.178"]["p"]) > 0.999999 and
         float(bmap["q=1e-7_delta=.178"]["p"]) > 0.999999,
-        {k: bmap[k]["flags"] for k in ("q=0_delta=0", "class_target_pbg=0_delta=0", "class_target_pbg=1_delta=0")})
+        {k: bmap[k]["flags"] for k in ("q=0_delta=0", "q=0_delta=.178", "class_target_pbg=0_delta=0", "class_target_pbg=1_delta=0")})
+    add("auditor_interior_grid_root_not_skipped",
+        abs(float(bmap["class_target_pbg0_gamma.05_scalar_root_on_grid"]["p"]) - 0.995) < 1e-10 and
+        abs(float(bmap["class_target_pbg0_gamma.05_scalar_root_on_grid"]["T"]) - 0.0099625) < 1e-10,
+        bmap["class_target_pbg0_gamma.05_scalar_root_on_grid"])
     Urej = summary["boundary_checks"]["invalid_U_rejected"]
-    add("coverage_outside_unit_interval_rejected",
-        summary["boundary_checks"]["all_invalid_U_rejected"] and len(Urej) == 8 and all(Urej.values()),
+    add("coverage_and_mutation_rate_admissibility_rejected",
+        summary["boundary_checks"]["all_invalid_U_rejected"] and len(Urej) == 15 and all(Urej.values()),
         Urej)
 
     swrows = {r["check"]: r for r in read_tsv("stage1_switching_checks.tsv")}
     add("switching_all_checks_passed",
-        len(swrows) == 10 and all(r["passed"] == "true" for r in swrows.values()),
+        len(swrows) == 13 and all(r["passed"] == "true" for r in swrows.values()),
         {k: r["abs_error"] for k, r in swrows.items()})
     qsw = fm.reduced_p1_switching_Q_spectral(1.0e8, 0.05, 1.0, N=128)
     beta_b = 2.0 * fm.M_OVER_NC * 1.0e8 * fm.MU / 3.0
@@ -327,9 +345,14 @@ def main():
         float(swrows["fixed_p_switching_spectral_matches_molecular_stage6"]["abs_error"]) < 1e-9 and
         float(swrows["switching_slow_limit_matches_molecular_stage5"]["abs_error"]) < 1e-7 and
         float(swrows["switching_fast_limit_matches_neutral_W_S_only"]["abs_error"]) < 1e-7 and
+        float(swrows["q_spectrum_switching_matches_biological_stage6"]["abs_error"]) < 1e-9 and
+        float(swrows["q_spectrum_static_matches_biological_stage6"]["abs_error"]) < 1e-9 and
+        float(swrows["jc_static_p1_matches_molecular_stage5"]["abs_error"]) < 1e-12 and
         swrows["class_drift_independent_of_sign"]["passed"] == "true" and
         float(swrows["exact_wf_switching_chain_stochastic_stationary"]["abs_error"]) < 1e-12,
-        swrows["fixed_p_switching_spectral_matches_molecular_stage6"])
+        {k: swrows[k]["abs_error"] for k in ("fixed_p_switching_spectral_matches_molecular_stage6",
+                                             "q_spectrum_switching_matches_biological_stage6",
+                                             "q_spectrum_static_matches_biological_stage6")})
 
     # implicit derivative and mixture identifiability
     rec = fm.structured_implicit_jacobian(fm.DELTA, 0.05, 0.05, mutation="jc")
@@ -349,7 +372,8 @@ def main():
     # strict JSON parsing for every machine-readable json output
     strict_files = ["stage1_model_spec.json", "stage1_analysis_summary.json",
                     "stage1_identifiability.json", "stage1_stationary_exponents.json",
-                    "stage1_validation.json", "stage1_checks.json"]
+                    "stage1_validation.json", "stage1_checks.json",
+                    "stage1_source_manifest.json", "stage1_evidence.json"]
     strict_ok = True; strict_bad = []
     for f in strict_files:
         pth = HERE / f

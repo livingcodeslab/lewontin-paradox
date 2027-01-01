@@ -142,7 +142,7 @@ def build_spec(s5, s2):
             generator="L_sw f(x,sigma)=L_{B_sigma} f(x,sigma)+lambda*(f(x,-sigma)-f(x,sigma))",
             flip_probability="(1-exp(-2 lambda))/2",
             class_result="class drift 2 U delta p(1-p) is independent of sign and lambda when cross entries equal",
-            fixed_p_reduction="two-state telegraph diffusion for v_S; spectral Jacobi solution nests molecular-origins Stages 6-7 and biological Stage 6",
+            fixed_p_reduction="two-state telegraph diffusion for v_S; spectral Jacobi solution reproduces molecular-origins Stage 6 switching_Q, Stage 5 static Q, and biological Stage 6 q-spectrum switching/static at p=0.998, q=0.9, g=0.05, lambda=1e-8",
             limits=dict(lambda_zero="permanent sign sigma fixed", lambda_large="averaged bias B_plus+B_minus /2 (W/S-only at alpha=g=0)")),
         admissibility=dict(
             bias_bound="|B[a,r]|<=1/2 is necessary and sufficient for q(a,r)=1/2+B[a,r] in [0,1]",
@@ -562,6 +562,9 @@ def build_boundary_checks():
                      fm.mutation_matrix_class_target(fm.MU, 0.0), fm.U_COPY))
     cases.append(add("class_target_pbg=1_delta=0", fm.bias_matrix_structured(0, 0, 0),
                      fm.mutation_matrix_class_target(fm.MU, 1.0), fm.U_COPY))
+    cases.append(add("class_target_pbg0_gamma.05_scalar_root_on_grid",
+                     fm.bias_matrix_structured(0.0, 0.05, 0.07808051989088483),
+                     fm.mutation_matrix_class_target(fm.MU, 0.0), fm.U_COPY))
     write_tsv("stage1_boundary_cases.tsv", cases)
     # invalid coverage rejection tests
     reject = {}
@@ -576,6 +579,13 @@ def build_boundary_checks():
         ("map_U=1.1", lambda: fm.deterministic_map([0.25] * 4, B0, R0, 1.1)),
         ("generator_Q_U=-0.1", lambda: fm.generator_Q([0.25] * 4, B0, R0, -0.1, 1e7)),
         ("generator_Q_U=1.1", lambda: fm.generator_Q([0.25] * 4, B0, R0, 1.1, 1e7)),
+        ("q_class_exponents_U=-0.1", lambda: fm.q_class_stationary_exponents(1e7, fm.MU, 0.8, -0.1, 0.1)),
+        ("q_class_exponents_U=1.1", lambda: fm.q_class_stationary_exponents(1e7, fm.MU, 0.8, 1.1, 0.1)),
+        ("class_target_exponents_U=-0.1", lambda: fm.class_target_stationary_exponents(1e7, fm.MU, 0.3, -0.1, 0.1)),
+        ("class_target_exponents_U=1.1", lambda: fm.class_target_stationary_exponents(1e7, fm.MU, 0.3, 1.1, 0.1)),
+        ("spectral_zero_U=-0.1", lambda: fm.reduced_p1_switching_Q_spectral(1e8, 0.05, 0.0, p=1.0, U=-0.1, q=0.9)),
+        ("spectral_zero_U=1.1", lambda: fm.reduced_p1_switching_Q_spectral(1e8, 0.05, 0.0, p=1.0, U=1.1, q=0.9)),
+        ("jc_mu_1.5_fixed_point", lambda: fm.deterministic_fixed_point(B0, fm.mutation_matrix_jc(1.5), fm.U_COPY)),
     ]:
         try:
             fn(); reject[name] = False
@@ -618,12 +628,45 @@ def build_switching_checks(s5):
                      reference=0.0, abs_error=max(errs), passed=bool(max(errs) < 1e-9),
                      detail=json.dumps(dict(lambdas=lams, N=128, Nc=Nc, g=g))))
     # static limit matches molecular Stage 5
-    q_low = fm.reduced_p1_switching_Q_spectral(Nc, g, 1e-14, N=128)
+    q_low = fm.reduced_p1_switching_Q_spectral(Nc, g, 0.0, N=128)
     q_static = s5.q_s_exact_1d(fm.M_OVER_NC * Nc, g)
     err_static = abs(q_low - q_static)
     rows.append(dict(check="switching_slow_limit_matches_molecular_stage5", value=err_static,
-                     reference=0.0, abs_error=err_static, passed=bool(err_static < 1e-7),
-                     detail=f"lambda=1e-14 Q={q_low:.15g}, stage5={q_static:.15g}"))
+                     reference=0.0, abs_error=err_static, passed=bool(err_static < 1e-12),
+                     detail=f"lambda=0 Q={q_low:.15g}, stage5={q_static:.15g}"))
+    # historical biological Stage 6 q-spectrum switching/static nesting at auditor point
+    mqref = _load("biological_stage6_q_ref", "analysis/biological_plateau_stage6/model_q.py")
+    Nc_q = 1.0e8; p_q = 0.998; q_q = 0.9; g_q = 0.05; lam_q = 1.0e-8
+    M_q = fm.M_OVER_NC * Nc_q
+    bS_q = M_q * fm.MU * (2.0 * p_q * (1.0 - q_q) + q_q * (1.0 - p_q))
+    c_eff_q = bS_q / (2.0 * M_q)
+    ref_q = float(mqref.switching_Q(Nc_q, fm.U_COPY, c_eff_q, g_q * p_q * p_q,
+                                    lam_q * p_q, basis_cache={}, symmetric=False))
+    Bpq, Bmq = fm.switching_bias_pair_stage6(g_q, delta=fm.DELTA)
+    Rq = fm.mutation_matrix_q(fm.MU, q_q)
+    ours_q = fm.reduced_fixed_p_telegraph_Q(Nc_q, Bpq, Bmq, Rq, fm.U_COPY,
+                                            p=p_q, lam=lam_q, Nseg=128)["Q"]
+    err_q = abs(ours_q - ref_q)
+    rows.append(dict(check="q_spectrum_switching_matches_biological_stage6", value=ours_q,
+                     reference=ref_q, abs_error=err_q, passed=bool(err_q < 1e-9),
+                     detail=json.dumps(dict(Nc=Nc_q, p=p_q, q=q_q, g=g_q, lambda_rate=lam_q,
+                                            stage6_ref=ref_q, our_q=ours_q), sort_keys=True)))
+    ref_qs = float(mqref.qs_exact_b(bS_q, 4.0 * M_q * fm.U_COPY * g_q * p_q * p_q))
+    ours_qs = fm.reduced_fixed_p_telegraph_Q(Nc_q, Bpq, Bmq, Rq, fm.U_COPY,
+                                             p=p_q, lam=0.0, Nseg=128)["Q"]
+    err_qs = abs(ours_qs - ref_qs)
+    rows.append(dict(check="q_spectrum_static_matches_biological_stage6", value=ours_qs,
+                     reference=ref_qs, abs_error=err_qs, passed=bool(err_qs < 1e-9),
+                     detail=json.dumps(dict(Nc=Nc_q, p=p_q, q=q_q, g=g_q,
+                                            stage6_static_ref=ref_qs, our_static=ours_qs), sort_keys=True)))
+    # JC static p=1 exact match to Stage 5 q_s_exact
+    ours_jcs = fm.reduced_p1_switching_Q_spectral(Nc_q, g_q, 0.0, p=1.0,
+                                                  mu=fm.MU, U=fm.U_COPY, q=2.0/3.0)
+    ref_jcs = float(s5.q_s_exact_1d(M_q, g_q))
+    err_jcs = abs(ours_jcs - ref_jcs)
+    rows.append(dict(check="jc_static_p1_matches_molecular_stage5", value=ours_jcs,
+                     reference=ref_jcs, abs_error=err_jcs, passed=bool(err_jcs < 1e-12),
+                     detail=f"our_static={ours_jcs:.15g}, stage5={ref_jcs:.15g}"))
     # fast limit matches neutral W/S-only exact Beta expectation
     q_fast = fm.reduced_p1_switching_Q_spectral(Nc, g, 1.0, N=128)
     beta = 2.0 * fm.M_OVER_NC * Nc * fm.MU / 3.0
@@ -674,7 +717,10 @@ def build_switching_checks(s5):
                 spectral_stage6_max_error=max(errs),
                 static_stage5_error=float(err_static),
                 fast_neutral_error=float(err_fast),
-                exact_wf_states=len(states), exact_wf_matrix_dim=int(Psw.shape[0]))
+                exact_wf_states=len(states), exact_wf_matrix_dim=int(Psw.shape[0]),
+                q_stage6_switching_error=float(err_q),
+                q_stage6_static_error=float(err_qs),
+                jc_static_stage5_error=float(err_jcs))
 
 
 # ---------------------------------------------------------------------------
@@ -902,7 +948,7 @@ def main():
              mutation="q-spectrum with alpha=0", class_autonomous=True,
              reduced_equivalent="biological-plateau Stage 6 finite-rate switching q extension",
              reference="analysis/biological_plateau_stage6/model_q.py; model.py",
-             verified_metric="class_drift_sign_invariance", verified_value=next(float(r["abs_error"]) for r in switching["rows"] if r["check"] == "class_drift_independent_of_sign")),
+             verified_metric="q_stage6_switching_error", verified_value=switching["q_stage6_switching_error"]),
     ]
     write_tsv("stage1_nesting_map.tsv", nested,
               fields=["model_case", "bias", "mutation", "class_autonomous", "reduced_equivalent",

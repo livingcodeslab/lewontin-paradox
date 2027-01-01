@@ -45,9 +45,9 @@ def main():
     report = (REPO / "docs/four-base-plateau-stage1.md").read_text()
     readme = (HERE / "README.md").read_text()
     for phrase in ["A,T,G,C", "0.50109423393", "0.00328449977395", "1e-12",
-                   "7.31679165431e-12", "624.580241886", "58/58", "20/20",
+                   "7.31679165431e-12", "624.580241886", "60/60", "21/21", "0.010837",
                    "M=4", "W/S-only", "Stage 6", "switching", "mixture",
-                   "U=-0.1", "mutation_linear_stationary"]:
+                   "mutation_linear_stationary", "p=0.995"]:
         assert phrase.lower() in report.lower() or phrase.lower() in readme.lower(), phrase
     val = jload("stage1_validation.json")
     chk = jload("stage1_checks.json")
