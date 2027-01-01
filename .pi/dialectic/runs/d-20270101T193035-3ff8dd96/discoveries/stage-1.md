@@ -83,9 +83,10 @@
   Stage 6 JC switching to 6.05e-11, Stage 5 static Q exactly, neutral fast limit
   to 5.88e-9; at auditor q point Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8
   `reduced_fixed_p_telegraph_Q` matches biological Stage 6 switching_Q
-  (0.0108374956) to 1.13e-14; local high-Nc FVM matches preserved Stage 6 at
-  Nc=1e11/1e13 (Q=0.02271056/0.02272408); exchanging bias layers leaves Q
-  unchanged; small-beta q=.999999999 returns positive finite Q; equal-sign bias
+  (0.0108374956) to 1.13e-14; an independent uniform logit-grid FVM agrees
+  with the high-Nc local FVM at Nc=1e11/1e13 to 4.76e-7 (Q=0.02271056/0.02272408);
+  exchanging bias layers leaves Q unchanged; small-beta q=.999999999 returns
+  positive finite Q; g=0 high census returns exact neutral Q; equal-sign bias
   matrices return static result independent of lambda; U=0 gives finite static
   limit without overflow. Exact two-layer M=4 WF chain has 70 states, residual
   <=8.9e-16 and lambda=0 block disconnection.
