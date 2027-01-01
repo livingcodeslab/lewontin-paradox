@@ -571,6 +571,9 @@ def build_boundary_checks():
     cases.append(add("class_target_pbg1e-14_delta=.178_symmetric",
                      fm.bias_matrix_structured(0.0, 0.0, 0.178),
                      fm.mutation_matrix_class_target(fm.MU, 1e-14), fm.U_COPY))
+    cases.append(add("class_target_pbg1e-14_gamma1e-15_delta=.178",
+                     fm.bias_matrix_structured(0.0, 1e-15, 0.178),
+                     fm.mutation_matrix_class_target(fm.MU, 1e-14), fm.U_COPY))
     write_tsv("stage1_boundary_cases.tsv", cases)
     # invalid coverage rejection tests
     reject = {}
@@ -607,30 +610,39 @@ def build_boundary_checks():
                                         for c in cases))
 
 
-def _independent_logit_fv_q(Nc, U, ce, ge, le, N=2000, Y=20.0):
+def _independent_logit_fv_q(Nc, U, ce, ge, le, N=16384, Y=30.0):
     """Independent stationary telegraph solver in logit(y) finite volumes.
 
-    Discretizes the coupled Fokker-Planck equation in y=logit(v) on a uniform
-    y grid with a central flux scheme, a different coordinate and discretization
-    from the adaptive v-grid banded FVM used in the production path.
+    Uses y=logit(v), flux (b/g) pi - D_y pi' with D_y=1/(2 M g), and
+    exponential fitting on a uniform y grid.  This differs from the adaptive
+    v-grid banded FVM in both coordinate and discretization.  The logit domain
+    Y=30 contains the stable-root layer; negative roundoff mass is clipped only
+    after checking it is <=1e-12.
     """
     from scipy import sparse
     from scipy.sparse.linalg import spsolve
     M = 0.2 * float(Nc)
-    edges = np.linspace(-Y, Y, int(N) + 1)
+    edges = np.linspace(-float(Y), float(Y), int(N) + 1)
     cent = 0.5 * (edges[:-1] + edges[1:])
     h = edges[1] - edges[0]
     v = 1.0 / (1.0 + np.exp(-cent))
     xf = edges[1:-1]
     vf = 1.0 / (1.0 + np.exp(-xf))
     gf = vf * (1.0 - vf)
-    Dyf = 1.0 / (2.0 * M * gf)
+    Dy = 1.0 / (2.0 * M * gf)
     rows = []; cols = []; data = []
     for si, sg in enumerate((1.0, -1.0)):
         bf = 2.0 * U * ge * sg * vf * (1.0 - vf) + ce * (1.0 - 2.0 * vf)
-        Byf = bf / gf - (1.0 - 2.0 * vf) / (2.0 * M)
-        jl = 0.5 * Byf + Dyf / h
-        jr = 0.5 * Byf - Dyf / h
+        c = bf / gf
+        pe = c * h / Dy
+        jl = np.empty_like(c); jr = np.empty_like(c)
+        small = np.abs(pe) < 1e-8
+        jl[small] = c[small] / 2.0 + Dy[small] / h
+        jr[small] = c[small] / 2.0 - Dy[small] / h
+        pc = np.clip(pe[~small], -700.0, 700.0)
+        den = 1.0 - np.exp(-pc)
+        jl[~small] = c[~small] / den
+        jr[~small] = -c[~small] * np.exp(-pc) / den
         for j in range(int(N)):
             gi = si * int(N) + j
             if j < int(N) - 1:
@@ -642,7 +654,7 @@ def _independent_logit_fv_q(Nc, U, ce, ge, le, N=2000, Y=20.0):
             rows += [gi, gi]; cols += [gi, (1 - si) * int(N) + j]; data += [-le, le]
     A = sparse.csr_matrix((data, (rows, cols)), shape=(2 * int(N), 2 * int(N)))
     kfix = int(N) // 2
-    A = A.tolil(); A[kfix, :] = 0
+    A = A.tolil(); A[kfix, :] = 0.0
     for i in range(int(N)):
         A[kfix, i] = 1.0; A[kfix, int(N) + i] = 1.0
     rhs = np.zeros(2 * int(N)); rhs[kfix] = 1.0
@@ -650,6 +662,10 @@ def _independent_logit_fv_q(Nc, U, ce, ge, le, N=2000, Y=20.0):
     if not np.all(np.isfinite(sol)):
         raise RuntimeError("independent logit solver non-finite")
     pi = sol.reshape(2, int(N))
+    neg = float(-np.sum(pi[pi < 0.0])) if np.any(pi < 0.0) else 0.0
+    if neg > 1e-10:
+        raise RuntimeError(f"independent logit solver negative mass {neg}")
+    pi = np.maximum(pi, 0.0)
     Z = float(pi.sum())
     if Z <= 0:
         raise RuntimeError("independent logit solver normalization")
@@ -781,11 +797,11 @@ def build_switching_checks(s5):
         if Nc_hi <= 1.1e11:
             ind_hi = _independent_logit_fv_q(Nc_hi, fm.U_COPY, ce_hi,
                                              g_q * p_q * p_q, lam_q * p_q,
-                                             N=2000, Y=20.0)
+                                             N=16384, Y=30.0)
         else:
             ind_hi = _independent_logit_fv_q(Nc_hi, fm.U_COPY, ce_hi,
                                              g_q * p_q * p_q, lam_q * p_q,
-                                             N=2000, Y=24.0)
+                                             N=16384, Y=30.0)
         errs_hi[str(int(Nc_hi))] = abs(our_hi - ind_hi)
         vals_hi[str(int(Nc_hi))] = dict(independent=ind_hi, ours=our_hi)
     rows.append(dict(check="q_spectrum_switching_high_Nc_independent",

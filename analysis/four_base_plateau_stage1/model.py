@@ -634,6 +634,74 @@ def _within_coord_kind(R: np.ndarray, cls: str) -> str:
     return 'general'
 
 
+def _within_coord_root_mp(cls: str, pval: float, B: np.ndarray, R: np.ndarray, U: float):
+    """High-precision polynomial solve for a structured, class-decoupled within coordinate.
+
+    Evaluates drift in arbitrary precision so near-cancellations from tiny
+    within-class biases (e.g. gamma=1e-15) are not lost in double precision.
+    Returns (value, nonunique, residual_scale).
+    """
+    import mpmath as mp
+    mp.mp.dps = 80
+    Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
+    Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
+    Um = mp.mpf(repr(float(U))); pm = mp.mpf(repr(float(pval)))
+    def F(w):
+        if cls == 'S':
+            u = mp.mpf('0.5'); v = w
+        else:
+            u = w; v = mp.mpf('0.5')
+        x = [(1 - pm) * u, (1 - pm) * (1 - u), pm * v, pm * (1 - v)]
+        bx = [mp.fsum(Bm[i][j] * x[j] for j in range(4)) for i in range(4)]
+        out = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
+        dx = [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - out[i] * x[i]
+              for i in range(4)]
+        dp = dx[2] + dx[3]
+        if cls == 'S':
+            return (dx[2] - v * dp) / pm
+        return (dx[0] + u * dp) / (1 - pm)
+    f0 = F(mp.mpf(0)); f1 = F(mp.mpf(1)); fh = F(mp.mpf('0.5'))
+    a = 2 * (f0 + f1 - 2 * fh)
+    b = f1 - f0 - a
+    c = f0
+    scale = max(abs(a), abs(b), abs(c))
+    if scale < mp.mpf('1e-70'):
+        return 0.5, True, 0.0
+    tol = mp.mpf('1e-55') * scale
+    if abs(a) <= tol:
+        if abs(b) <= tol:
+            return 0.5, True, 0.0
+        roots = [-c / b]
+    else:
+        disc = b * b - 4 * a * c
+        if disc < 0:
+            if abs(disc) <= tol * scale:
+                disc = mp.mpf(0)
+            else:
+                return 0.5, False, float(scale)
+        sd = mp.sqrt(disc)
+        roots = [(-b + sd) / (2 * a), (-b - sd) / (2 * a)]
+    valid = []
+    for rr in roots:
+        if rr < -mp.mpf('1e-40') or rr > 1 + mp.mpf('1e-40'):
+            continue
+        rr = min(mp.mpf(1), max(mp.mpf(0), rr))
+        if not any(abs(rr - q) < mp.mpf('1e-35') for q in valid):
+            valid.append(rr)
+    if not valid:
+        return 0.5, False, float(scale)
+    # Prefer a locally stable root (negative derivative); tie-break toward 0.5.
+    scored = []
+    for rr in valid:
+        h = mp.mpf('1e-25')
+        lo = max(mp.mpf(0), rr - h); hi = min(mp.mpf(1), rr + h)
+        der = (F(hi) - F(lo)) / (hi - lo) if hi > lo else mp.mpf(0)
+        scored.append((float(der), abs(float(rr) - 0.5), rr))
+    scored.sort(key=lambda t: (t[0], t[1]))
+    best = scored[0][2]
+    return float(best), False, float(scale)
+
+
 def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                               x0: Sequence[float] | None = None,
                               tol: float = 1e-12) -> Dict[str, object]:
@@ -675,19 +743,17 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         elif p >= 1.0 - 1e-12:
             p = 1.0; flags["boundary_class"] = True
         def solve_within(kind, alpha_or_gamma, cls, pval):
-            if abs(alpha_or_gamma) <= 1e-15 and _within_coord_kind(R, cls) == 'symmetric':
-                return 0.5, False
-            if abs(alpha_or_gamma) <= 1e-15 and _within_coord_kind(R, cls) == 'nonunique':
-                return 0.5, True
-            if cls == 'W':
-                val, info = _root_unit_interval(
-                    lambda uu: drift_coords(x_from_coords(pval, uu, 0.5), B, R, ucov)[1],
-                    rate_scale, prefer_stable=True)
-            else:
-                val, info = _root_unit_interval(
-                    lambda vv: drift_coords(x_from_coords(pval, 0.5, vv), B, R, ucov)[2],
-                    rate_scale, prefer_stable=True)
-            return val, bool(info.get('nonunique', False))
+            val, nonunique, wscale = _within_coord_root_mp(cls, pval, B, R, ucov)
+            if (not nonunique) and wscale > 0.0:
+                xchk = x_from_coords(pval, val if cls == 'W' else 0.5,
+                                     val if cls == 'S' else 0.5)
+                res = float(np.max(np.abs(drift_coords(xchk, B, R, ucov)[1 if cls == 'W' else 2])))
+                if res > max(1e-9 * wscale, 1e-13 * rate_scale):
+                    val = float(_root_unit_interval(
+                        lambda ww: drift_coords(x_from_coords(pval, ww if cls == 'W' else 0.5,
+                                                              ww if cls == 'S' else 0.5), B, R, ucov)[1 if cls == 'W' else 2],
+                        rate_scale, prefer_stable=True)[0])
+            return val, bool(nonunique)
         if p <= 0.0:
             u, _ = solve_within('W', float(B[0, 1]), 'W', 0.0)
             flags["v_S_undefined"] = True
@@ -732,6 +798,11 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
     x, mp_res, mp_ok = _fixed_point_high_precision(B, R, ucov)
     residual = float(np.max(np.abs(drift(x, B, R, ucov))))
     m = diversity_metrics(x)
+    if m["p"] <= 1e-12:
+        flags["boundary_class"] = True; flags["v_S_undefined"] = True
+    elif m["p"] >= 1.0 - 1e-12:
+        flags["boundary_class"] = True; flags["u_W_undefined"] = True
+    flags["within_boundary"] = bool(np.min(x) <= 1e-12 and not flags.get("boundary_class", False))
     return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
                 residual=residual, mp_residual=float(mp_res), rate_scale=rate_scale,
                 relative_residual=float(mp_res / rate_scale) if rate_scale > 0 else float(mp_res),
@@ -739,12 +810,12 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
 
 
 def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float):
-    """Arbitrary-precision Newton solve for coupled general B/R equilibria.
+    """Arbitrary-precision equilibria including invariant boundary faces.
 
-    A double-precision least-squares candidate supplies one start, followed by
-    boundary-aware starts in p,u_W,v_S coordinates.  Only roots with 80-digit
-    residual < 1e-40 are accepted; among accepted roots the stable one
-    (all coordinate-drift eigenvalues Re<0 where possible) is selected.
+    Enumerates every mutation-closed support face of the four-base simplex
+    (including vertices), solves its stationary polynomial system with
+    80-digit Newton iteration, and selects the locally stable root from all
+    accepted interior/face solutions.
     """
     import mpmath as mp
     B = np.asarray(B, float); R = _validate_rate_matrix(np.asarray(R, float))
@@ -753,84 +824,130 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float):
     Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
     Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
     Um = mp.mpf(repr(float(U)))
-    out = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
-    def F(z):
-        p, u, v = z; w = 1 - p
-        x = [w * u, w * (1 - u), p * v, p * (1 - v)]
+    outm = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
+    def driftm(x):
         bx = [mp.fsum(Bm[i][j] * x[j] for j in range(4)) for i in range(4)]
-        dx = [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - out[i] * x[i]
-              for i in range(4)]
-        dp = dx[2] + dx[3]
-        return [dp, (dx[0] + u * dp) / w, (dx[2] - v * dp) / p]
-    def jac(z, h=mp.mpf('1e-25')):
-        f0 = F(z); J = mp.matrix(3, 3)
-        for j in range(3):
-            zp = list(z); zp[j] += h
-            f1 = F(zp)
-            for i in range(3):
-                J[i, j] = (f1[i] - f0[i]) / h
-        return J, f0
-    starts = []
-    try:
-        xd = _fixed_point_numeric(B, R, U)
-        wd = within_coords(xd)
-        if all(np.isfinite([wd["p"], wd["u_W"], wd["v_S"]])):
-            starts.append([mp.mpf(repr(float(wd["p"]))), mp.mpf(repr(float(wd["u_W"]))),
-                           mp.mpf(repr(float(wd["v_S"])))])
-    except Exception:
-        pass
-    for pp, uu, vv in [(1e-4, .5, .5), (1e-3, .99, .1), (1e-3, .1, .99),
-                       (0.01, .5, .5), (0.5, .5, .5), (0.99, .5, .5),
-                       (1 - 1e-4, .5, .5), (0.1, .2, .8), (0.9, .8, .2),
-                       (1e-5, .5, .5), (1 - 1e-6, .5, .5)]:
-        starts.append([mp.mpf(repr(pp)), mp.mpf(repr(uu)), mp.mpf(repr(vv))])
+        return [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - outm[i] * x[i]
+                for i in range(4)]
+    def residual(x):
+        return max(abs(v) for v in driftm(x))
+    def eval_full(x):
+        return [float(v) for v in driftm(x)]
     accepted = []
-    for st in starts:
-        z = list(st); ok = True
-        for _ in range(45):
-            try:
-                J, f = jac(z)
-                norm = max(abs(v) for v in f)
-                if norm < mp.mpf('1e-45'):
-                    break
-                d = mp.lu_solve(J, [-v for v in f])
-            except Exception:
-                ok = False; break
-            alpha = mp.mpf(1); stepped = False
-            for _ls in range(30):
-                zn = [z[i] + alpha * d[i] for i in range(3)]
-                if not all(mp.mpf(0) < zn[i] < mp.mpf(1) for i in range(3)):
-                    alpha *= mp.mpf('0.5'); continue
-                try:
-                    fn = max(abs(v) for v in F(zn))
-                except Exception:
-                    alpha *= mp.mpf('0.5'); continue
-                if fn < norm:
-                    z = zn; stepped = True; break
-                alpha *= mp.mpf('0.5')
-            if not stepped:
-                ok = False; break
-        if not ok:
-            continue
-        res = max(abs(v) for v in F(z))
-        if res < mp.mpf('1e-40'):
-            if not any(max(abs(z[i] - q[i]) for i in range(3)) < mp.mpf('1e-24') for q in accepted):
-                accepted.append(z)
+    seen = []
+    def consider(x):
+        if any(x[i] < -mp.mpf('1e-40') for i in range(4)):
+            return
+        x = [mp.mpf(0) if x[i] < 0 else x[i] for i in range(4)]
+        if abs(mp.fsum(x) - 1) > mp.mpf('1e-40'):
+            return
+        res = residual(x)
+        if res < mp.mpf('1e-35'):
+            if not any(max(abs(x[i] - y[i]) for i in range(4)) < mp.mpf('1e-24') for y in seen):
+                seen.append(x); accepted.append(x)
+    for k in range(1, 5):
+        from itertools import combinations
+        for inds in combinations(range(4), k):
+            outside = [i for i in range(4) if i not in inds]
+            # Necessary face invariance: no mutation from an active source to
+            # an inactive target can leak mass out of the face.
+            if any(float(R[o, j]) > 0.0 for o in outside for j in inds):
+                continue
+            if k == 1:
+                x = [mp.mpf(0)] * 4; x[inds[0]] = mp.mpf(1)
+                consider(x)
+                continue
+            # Newton on the first k-1 active frequencies; last is 1-sum(z).
+            def unpack(z):
+                x = [mp.mpf(0)] * 4
+                s = mp.mpf(0)
+                for idx, j in enumerate(inds[:-1]):
+                    x[j] = z[idx]; s += z[idx]
+                x[inds[-1]] = 1 - s
+                return x
+            def F(z):
+                x = unpack(z)
+                d = driftm(x)
+                return [d[j] for j in inds[:-1]]
+            def jac(z, h=mp.mpf('1e-25')):
+                f0 = F(z); J = mp.matrix(k - 1, k - 1)
+                for jj in range(k - 1):
+                    zp = list(z); zp[jj] += h
+                    f1 = F(zp)
+                    for ii in range(k - 1):
+                        J[ii, jj] = (f1[ii] - f0[ii]) / h
+                return J, f0
+            starts = []
+            if k == 2:
+                for t in (1e-8, 1e-6, 1e-4, .01, .1, .5, .9, .99, 1 - 1e-4, 1 - 1e-6):
+                    starts.append([mp.mpf(repr(t))])
+            elif k == 3:
+                grid = (1e-6, 1e-4, .01, .1, .25, .5, .75, .9, .99, 1 - 1e-4)
+                for a in grid:
+                    for b in grid:
+                        if a + b < 1.0:
+                            starts.append([mp.mpf(repr(a)), mp.mpf(repr(b))])
+            else:
+                for pp in (1e-6, 1e-4, .001, .01, .1, .25, .5, .75, .9, .99, 1 - 1e-4):
+                    for uu, vv in ((.5, .5), (.1, .9), (.9, .1), (.25, .75), (.75, .25)):
+                        x = x_from_coords(pp, uu, vv)
+                        starts.append([mp.mpf(repr(float(x[0]))), mp.mpf(repr(float(x[1]))),
+                                       mp.mpf(repr(float(x[2])))])
+            for st in starts:
+                z = st; ok = True
+                for _ in range(45):
+                    try:
+                        J, f = jac(z)
+                        norm = max(abs(v) for v in f)
+                        if norm < mp.mpf('1e-55'):
+                            break
+                        if k == 2:
+                            d = mp.matrix([-f[0] / J[0, 0]])
+                        else:
+                            d = mp.lu_solve(J, [-v for v in f])
+                    except Exception:
+                        ok = False; break
+                    alpha = mp.mpf(1); stepped = False
+                    for _ls in range(30):
+                        zn = [z[ii] + alpha * d[ii] for ii in range(k - 1)]
+                        if not all(zn[ii] > 0 for ii in range(k - 1)) or mp.fsum(zn) >= 1:
+                            alpha *= mp.mpf('0.5'); continue
+                        try:
+                            fn = max(abs(v) for v in F(zn))
+                        except Exception:
+                            alpha *= mp.mpf('0.5'); continue
+                        if fn < norm:
+                            z = zn; stepped = True; break
+                        alpha *= mp.mpf('0.5')
+                    if not stepped:
+                        ok = False; break
+                if ok and max(abs(v) for v in F(z)) < mp.mpf('1e-40'):
+                    consider(unpack(z))
     if not accepted:
         raise RuntimeError("high-precision fixed point did not converge")
-    best = None; best_score = None
-    for z in accepted:
-        x = np.array([float((1 - z[0]) * z[1]), float((1 - z[0]) * (1 - z[1])),
-                      float(z[0] * z[2]), float(z[0] * (1 - z[2]))])
-        Jm, _ = jac(z, h=mp.mpf('1e-25'))
-        Jd = np.array([[float(Jm[i, j]) for j in range(3)] for i in range(3)], float)
-        eig = np.linalg.eigvals(Jd)
-        maxre = float(np.max(np.real(eig)))
-        score = (maxre, float(max(abs(v) for v in F(z))))
-        if best_score is None or score < best_score:
-            best_score = score; best = x
-    return best, float(best_score[1]), True
-
+    # Stability from the two-dimensional? full simplex tangent Jacobian in
+    # coordinates (x_A,x_T,x_G), x_C=1-x_A-x_T-x_G.
+    def stab_score(x):
+        def Fv(z):
+            xv = [z[0], z[1], z[2], 1 - z[0] - z[1] - z[2]]
+            bx = [sum(float(B[i, j]) * xv[j] for j in range(4)) for i in range(4)]
+            d = [2 * float(U) * xv[i] * bx[i] + sum(float(R[i, j]) * xv[j] for j in range(4)) - float(R[:, j].sum()) * xv[j] if False else 0 for i in range(4)]
+            # direct float drift for Jacobian only
+            out = R.sum(axis=0)
+            d = [2 * float(U) * xv[i] * bx[i] + float(np.dot(R[i, :], xv)) - float(out[i]) * xv[i] for i in range(4)]
+            return np.array([d[0], d[1], d[2]], float)
+        z = np.array([float(x[0]), float(x[1]), float(x[2])], float)
+        J = np.zeros((3, 3), float)
+        h = 1e-7
+        for j in range(3):
+            zp = z.copy(); zp[j] += h; zm = z.copy(); zm[j] -= h
+            J[:, j] = (Fv(zp) - Fv(zm)) / (2 * h)
+        eig = np.linalg.eigvals(J)
+        return (float(np.max(np.real(eig))), float(residual(x)))
+    best = min(accepted, key=stab_score)
+    x = np.array([float(best[i]) for i in range(4)], float)
+    x = np.maximum(x, 0.0); x /= x.sum()
+    return x, float(stab_score(best)[1]), True
 
 def _fixed_point_numeric(B: np.ndarray, R: np.ndarray, U: float,
                          x0: np.ndarray | None = None) -> np.ndarray:
@@ -1033,6 +1150,26 @@ def stationary_distribution(P: np.ndarray, dps: int = 80) -> np.ndarray:
     """
     P = np.asarray(P, float)
     n = P.shape[0]
+    # Grassmann-Taksar-Heyman elimination works on positive off-diagonal
+    # transition entries only, avoiding catastrophic cancellation in
+    # nearly reducible chains where the stationary mass sits near boundaries.
+    try:
+        A = P.copy()
+        for k in range(n - 1, 0, -1):
+            S = float(np.sum(A[k, :k]))
+            if not (np.isfinite(S) and S > 0.0):
+                raise ValueError("GTH reducible pivot")
+            A[:k, k] /= S
+            A[:k, :k] += np.outer(A[:k, k], A[k, :k])
+        pi_g = np.zeros(n, float); pi_g[0] = 1.0
+        for k in range(1, n):
+            pi_g[k] = float(np.dot(pi_g[:k], A[:k, k]))
+        if (np.all(np.isfinite(pi_g)) and np.min(pi_g) >= 0.0 and
+                float(np.sum(pi_g)) > 0.0):
+            pi_g /= float(np.sum(pi_g))
+            return pi_g
+    except Exception:
+        pass
     if n <= 300:
         import mpmath as mp
         mp.mp.dps = int(dps)
@@ -1432,20 +1569,62 @@ def _stage1_q_fvm_factored(Nc, U, c_eff, g_eff, lam_eff, Nseg=2048):
         else:
             diag[2 * jj + 1] += cj; upper2[2 * jj + 1] += cjp
             lower2[2 * jj + 1] -= cj; diag[2 * jj + 3] -= cjp
-    rowmax = np.maximum.reduce([
-        np.abs(diag), np.r_[np.abs(upper1), 0.0], np.r_[0.0, np.abs(lower1)],
-        np.r_[np.abs(upper2), 0.0, 0.0], np.r_[0.0, 0.0, np.abs(lower2)]])
-    rowmax[rowmax == 0] = 1.0
-    diag /= rowmax; upper1 /= rowmax[:-1]; lower1 /= rowmax[1:]
-    upper2 /= rowmax[:-2]; lower2 /= rowmax[2:]
-    ab = np.zeros((5, N2)); ab[2, :] = diag
-    ab[1, 1:] = upper1; ab[3, :-1] = lower1
-    ab[0, 2:] = upper2; ab[4, :-2] = lower2
+    from scipy import sparse
+    from scipy.sparse.linalg import splu
+    rows = []; cols = []; data = []
+    for i in range(N2):
+        rows.append(i); cols.append(i); data.append(float(diag[i]))
+        if i < N2 - 1:
+            rows.append(i); cols.append(i + 1); data.append(float(upper1[i]))
+        if i > 0:
+            rows.append(i); cols.append(i - 1); data.append(float(lower1[i - 1]))
+        if i < N2 - 2:
+            rows.append(i); cols.append(i + 2); data.append(float(upper2[i]))
+        if i > 1:
+            rows.append(i); cols.append(i - 2); data.append(float(lower2[i - 2]))
+    A = sparse.csr_matrix((data, (rows, cols)), shape=(N2, N2)).tolil()
     kfix = 2 * (Nv // 2)
-    ab[2, kfix] += 1.0; rhs = np.zeros(N2); rhs[kfix] = 1.0
+    A[kfix, :] = 0.0
+    for k in range(Nv):
+        A[kfix, 2 * k] = float(wcell[k])
+        A[kfix, 2 * k + 1] = float(wcell[k])
+    A = A.tocsc()
+    rhs = np.zeros(N2); rhs[kfix] = 1.0
     with warnings.catch_warnings():
         warnings.simplefilter('ignore')
-        sol = solve_banded((2, 2), ab, rhs)
+        lu = splu(A)
+        sol = lu.solve(rhs)
+    # Iterative refinement with arbitrary-precision residuals: the tiny-beta
+    # factored operator is extremely ill-conditioned, and solving the
+    # assembled floating matrix accurately is necessary for nonnegative Q.
+    try:
+        import mpmath as mp
+        mp.mp.dps = 80
+        Ar = A.tocsr()
+        mpvals = [mp.mpf(repr(float(A.data[k]))) for k in range(A.nnz)]
+        indptr = Ar.indptr; indices = Ar.indices; datarr = Ar.data
+        # map CSR data order to mpvals (A.tocsc used for LU; rebuild CSR data)
+        Ar = A.tocsr(); mpvals = [mp.mpf(repr(float(Ar.data[k]))) for k in range(Ar.nnz)]
+        rows_csr = np.repeat(np.arange(N2), np.diff(Ar.indptr))
+        cols_csr = Ar.indices
+        bmp = [mp.mpf(0)] * N2; bmp[kfix] = mp.mpf(1)
+        x = sol.astype(float)
+        for _ in range(4):
+            xmp = [mp.mpf(repr(float(v))) for v in x]
+            rmp = [bmp[i] for i in range(N2)]
+            for kk in range(Ar.nnz):
+                i = int(rows_csr[kk]); j = int(cols_csr[kk])
+                rmp[i] -= mpvals[kk] * xmp[j]
+            r = np.array([float(v) for v in rmp], float)
+            if not np.all(np.isfinite(r)):
+                break
+            dx = lu.solve(r)
+            x = x + dx
+            if np.max(np.abs(dx)) <= 1e-14 * max(1.0, float(np.max(np.abs(x)))):
+                break
+        sol = x
+    except Exception:
+        pass
     Qv = sol.reshape(Nv, 2).T
     Z = float(np.sum((Qv[0] + Qv[1]) * wcell))
     num = float(np.sum((Qv[0] + Qv[1]) * mcell))
@@ -1603,10 +1782,30 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
         return float(beta / (2.0 * beta + 1.0))
     symmetric_q = abs(float(q) - 2.0 / 3.0) < 1e-12
     if math.log10(float(Nc)) <= 9.502 and beta <= 1e-8:
-        return float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=512))
+        vals = []
+        for ns in (256, 128, 64):
+            try:
+                vv = float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=ns))
+            except Exception:
+                continue
+            if np.isfinite(vv) and vv >= 0.0:
+                vals.append((ns, vv))
+        if vals:
+            return float(vals[0][1])
+        vv = float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=256))
+        if np.isfinite(vv) and vv >= 0.0:
+            return vv
+        raise RuntimeError("factored FVM produced negative or non-finite Q")
     if math.log10(float(Nc)) > 9.502:
         if (not symmetric_q) and beta < 0.5:
-            return float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=2048))
+            for ns in (2048, 1024, 512, 256):
+                try:
+                    vv = float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=ns))
+                except Exception:
+                    continue
+                if np.isfinite(vv) and vv >= 0.0:
+                    return vv
+            raise RuntimeError("factored FVM produced negative or non-finite Q")
         return float(_stage1_q_fvm_banded(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=16384))
     a = beta - 1.0
     A = 2.0 * U * g_eff

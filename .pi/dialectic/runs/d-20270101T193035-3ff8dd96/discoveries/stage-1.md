@@ -46,7 +46,7 @@
 - Identifiability: state observables `(p,u_W,v_S)` have rank 3 for structured
   bias, but aggregate `(p,H,Q,T)` have rank 2 with one null direction. At
   high-GC calibrated copying (p=.9989), implicit differentiation gives T
-  sensitivity to alpha vs gamma `7.31679e-12` (aggregate null vector
+  sensitivity to alpha vs gamma `7.31679166072e-12` (aggregate null vector
   `[-0,1,-7.317e-12]`, essentially alpha); at observed-GC mutation-only
   occupancy with within-class biases (p=.4215, alpha=gamma=.05), the ratio is
   `1.386` and the aggregate null vector mixes alpha/gamma (`[-0.585, 0.811]`).
@@ -72,8 +72,12 @@
   and boundary-adjacent p=.0045/T=.0167063, p_bg=1e-14/delta=.178 gives
   v_S=.5,T=.5021884626, plus q=0/1e-9/1e-7 and class-target endpoints; all
   finite with relative residual <1e-12; q=0 at delta=0 and .178 flag non-unique
-  class measure; p_bg=0/delta=.178 flags v_S_nonunique=True; q=1e-12 and
-  q=1e-13 give symmetric p=.5 without false non-uniqueness. All 19 admissibility probes raise ValueError (U outside
+  class measure; p_bg=0/delta=.178 flags v_S_nonunique=True; p_bg=1e-14,
+  gamma=1e-15, delta=.178 gives v_S=.9980432401,T=.0082680779; q=1 zero-bias
+  gives unique u_W=v_S=.5; directional mutation A,T,C->G returns boundary
+  fixation G; q=1e-12 and q=1e-13 give symmetric p=.5 without false
+  non-uniqueness. The >300-state WF stationary fallback uses GTH elimination;
+  neutral M=11 mean GC=.5 (residual 2.8e-17). All 19 admissibility probes raise ValueError (U outside
   [0,1], exponent functions, zero-switching spectral path, JC/q mu=1.5, negative
   q, p_bg>1 and out-of-bound bias in deterministic map).
 - Finite-rate switching: `switching_bias_pair_stage6` reproduces molecular
@@ -83,9 +87,11 @@
   Stage 6 JC switching to 6.05e-11, Stage 5 static Q exactly, neutral fast limit
   to 5.88e-9; at auditor q point Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8
   `reduced_fixed_p_telegraph_Q` matches biological Stage 6 switching_Q
-  (0.0108374956) to 1.13e-14; an independent uniform logit-grid FVM agrees
-  with the high-Nc local FVM at Nc=1e11/1e13 to 4.76e-7 (Q=0.02271056/0.02272408);
-  exchanging bias layers leaves Q unchanged; small-beta q=.999999999 returns
+  (0.0108374956) to 1.13e-14; an independent uniform logit-grid FVM with
+  corrected transformed flux b/g and exponential fitting (Y=30) agrees with
+  the high-Nc local FVM at Nc=1e11/1e13 to 8.76e-7 (Q=0.02271056/0.02272408)
+  with nonnegative mass; exchanging bias layers leaves Q unchanged;
+  small-beta q=.999999999 and q=.9999999999 at Nc=1e9/lambda=1e-5 return
   positive finite Q; g=0 high census returns exact neutral Q; equal-sign bias
   matrices return static result independent of lambda; U=0 gives finite static
   limit without overflow. Exact two-layer M=4 WF chain has 70 states, residual
@@ -95,7 +101,7 @@
   aggregate p,H,Q,T 3/3; aggregate mixture constraints leave at least three
   unidentifiable directions. All JSON outputs parse under strict no-NaN
   parsing.
-- Validation: 73/73 checks pass; 21/21 headline checks pass. All historical
+- Validation: 77/77 checks pass; 21/21 headline checks pass. All historical
   files and manuscripts unchanged; no empirical validation or census
   reclassification claimed at Stage 1.
 
@@ -104,7 +110,7 @@
 - The aggregate diversity Jacobian loses a full parameter direction even when
   all three equilibrium state coordinates are locally identifiable; at high GC
   the missing direction is almost purely A/T bias alpha (implicit leverage ratio
-  7.31679e-12), whereas at moderate GC alpha and gamma are mixed. This quantifies
+  7.31679166072e-12), whereas at moderate GC alpha and gamma are mixed. This quantifies
   why the reduced GC-rich model can ignore alpha yet a full four-base model
   must keep it when class occupancy changes.
 - Unequal cross-class entries break the exact autonomy of GC class frequency;

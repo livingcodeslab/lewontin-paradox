@@ -346,7 +346,7 @@ def main():
 
     bnd = read_tsv("stage1_boundary_cases.tsv")
     add("boundary_cases_finite_and_converged",
-        len(bnd) == 11 and all(all(math.isfinite(float(r[k])) for k in ("p", "u_W", "v_S", "H", "Q", "T")) and
+        len(bnd) == 12 and all(all(math.isfinite(float(r[k])) for k in ("p", "u_W", "v_S", "H", "Q", "T")) and
                               r["converged"] == "true" and float(r["relative_residual"]) < 1e-12 for r in bnd),
         len(bnd))
     bmap = {r["case"]: r for r in bnd}
@@ -451,6 +451,10 @@ def main():
 
     # latest auditor regressions
     bmap_latest = {r["case"]: r for r in bnd}
+    add("auditor_boundary_pbg1e-14_gamma1e-15",
+        abs(float(bmap_latest["class_target_pbg1e-14_gamma1e-15_delta=.178"]["v_S"]) - 0.9980432401) < 1e-8 and
+        abs(float(bmap_latest["class_target_pbg1e-14_gamma1e-15_delta=.178"]["T"]) - 0.0082680779) < 1e-8,
+        bmap_latest["class_target_pbg1e-14_gamma1e-15_delta=.178"])
     add("auditor_boundary_pbg1e-14_symmetric_v",
         abs(float(bmap_latest["class_target_pbg1e-14_delta=.178_symmetric"]["v_S"]) - 0.5) < 1e-12 and
         abs(float(bmap_latest["class_target_pbg1e-14_delta=.178_symmetric"]["T"]) - 0.50218846) < 1e-7,
@@ -458,6 +462,28 @@ def main():
     add("auditor_pbg0_within_S_degeneracy_flagged",
         json.loads(bmap_latest["class_target_pbg=0_delta=.178"]["flags"]).get("v_S_nonunique") is True,
         bmap_latest["class_target_pbg=0_delta=.178"])
+    # M=11 exact finite-state neutrality through GTH fallback (>300 states)
+    rq11 = fm.mutation_matrix_q(fm.MU, 1e-9)
+    states11, P11 = fm.exact_wf_transition(11, fm.bias_matrix_general(), rq11, 0.0)
+    pi11 = fm.stationary_distribution(P11)
+    meanp11 = float(sum(prob * (s[2] + s[3]) / 11.0 for s, prob in zip(states11, pi11)))
+    add("auditor_M11_stationary_symmetric_mean_GC",
+        len(states11) == 364 and abs(meanp11 - 0.5) < 1e-10 and
+        float(np.max(np.abs(P11.T @ pi11 - pi11))) < 1e-12,
+        (len(states11), meanp11))
+    # q=1 zero copying bias: symmetric incoming mutation makes both within coords unique
+    r_q1 = fm.deterministic_fixed_point(fm.bias_matrix_general(),
+                                        fm.mutation_matrix_q(fm.MU, 1.0), fm.U_COPY)
+    add("auditor_q1_zero_bias_within_coords_unique",
+        r_q1["flags"]["u_W_nonunique"] is False and r_q1["flags"]["v_S_nonunique"] is False and
+        abs(r_q1["p"] - 0.5) < 1e-12 and abs(r_q1["u_W"] - 0.5) < 1e-12 and abs(r_q1["v_S"] - 0.5) < 1e-12,
+        r_q1)
+    # general directional mutation fixation boundary (A,T,C -> G)
+    Rd = np.zeros((4, 4)); Rd[2, :3] = fm.MU; Rd[2, 2] = 0.0
+    rd = fm.deterministic_fixed_point(fm.bias_matrix_structured(.05, .05, .178), Rd, fm.U_COPY)
+    add("auditor_directional_mutation_fixation_G",
+        bool(np.allclose(rd["x"], [0.0, 0.0, 1.0, 0.0], atol=1e-12)) and bool(rd["converged"]),
+        rd)
     # M=8 exact finite-state neutrality (high-precision >120-state path)
     rq8 = fm.mutation_matrix_q(fm.MU, 1e-9)
     states8, P8 = fm.exact_wf_transition(8, fm.bias_matrix_general(), rq8, 0.0)
@@ -475,10 +501,14 @@ def main():
     q_g0 = fm.reduced_p1_switching_Q_spectral(1e11, 0.0, 1e-8, p=0.998,
                                               mu=fm.MU, U=fm.U_COPY, q=0.9)
     bS_g0 = 0.2e11 * fm.MU * (2.0 * 0.998 * 0.1 + 0.9 * 0.002)
+    q_tiny2 = fm.reduced_fixed_p_telegraph_Q(
+        1e9, Bswp, Bswm, fm.mutation_matrix_q(fm.MU, 1.0 - 1e-10),
+        fm.U_COPY, p=1.0, lam=1e-5)["Q"]
     add("auditor_switching_small_beta_nonnegative_and_g0_limit",
         np.isfinite(q_small) and q_small >= 0.0 and
+        np.isfinite(q_tiny2) and q_tiny2 >= 0.0 and
         abs(q_g0 - bS_g0 / (2.0 * bS_g0 + 1.0)) < 1e-12,
-        (q_small, q_g0, bS_g0 / (2.0 * bS_g0 + 1.0)))
+        (q_small, q_tiny2, q_g0, bS_g0 / (2.0 * bS_g0 + 1.0)))
     add("auditor_switching_independent_highNc_check",
         float(swrows["q_spectrum_switching_high_Nc_independent"]["abs_error"]) < 1e-5,
         swrows["q_spectrum_switching_high_Nc_independent"])

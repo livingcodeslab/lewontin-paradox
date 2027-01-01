@@ -192,7 +192,8 @@ auditor q-spectrum point (`Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8`) the spectral
 reduced solver returns `reduced_fixed_p_telegraph_Q` Q=0.0108374956, matching
 biological Stage 6 `switching_Q` to `{fnum(schk['q_stage6_switching_error'])}`;
 at Nc=1e11 and 1e13 an independent uniform logit-grid finite-volume
-discretization agrees with the high-Nc FVM to `{fnum(schk['q_stage6_high_Nc_error'])}`;
+discretization (correct transformed flux b/g and exponential fitting, Y=30)
+agrees with the high-Nc FVM to `{fnum(schk['q_stage6_high_Nc_error'])}`;
 the local high-Nc FVM is not reported as an independent check of itself; the q static limit matches
 biological Stage 6 to `{fnum(schk['q_stage6_static_error'])}`, and the p=1 JC
 static limit matches molecular Stage 5 exactly to
@@ -219,15 +220,21 @@ minimum event frequency `{fnum(adm['min_event_frequency'])}`, maximum sum error
 Mutation matrices require non-negative off-diagonal rates, zero diagonal and
 non-negative transition entries. At q=0 class mutation vanishes and p=0 and
 p=1 are absorbing (non-unique class stationary measure); at q=1 same-class
-mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Eleven explicit
+mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Twelve explicit
 boundary cases (including q=0, 1e-9, 1e-7, class-target p_bg=0/1 at
 delta=0/.178, q=0/delta=0, exact-grid roots p=0.995/T=0.0099625 and
-p=0.0045/T=0.0167063, and p_bg=1e-14/delta=.178 giving v_S=.5 and
-T=.5021884626) all return finite state with relative drift residuals <1e-12,
-with non-uniqueness/undefined-coordinate flags where appropriate. At exactly
-p_bg=0, delta=.178, within-S mutation is absent and the table flags
-v_S_nonunique=True; its v_S=.5 is an arbitrary representative, not a unique
-equilibrium. All 19
+p=0.0045/T=0.0167063, p_bg=1e-14/delta=.178 giving v_S=.5/T=.5021884626,
+and p_bg=1e-14, gamma=1e-15, delta=.178 giving v_S=.9980432401 and
+T=.0082680779) all return finite state with high-precision/analytic
+within-coordinate solves, with non-uniqueness/undefined-coordinate flags
+where appropriate. At exactly p_bg=0, delta=.178, within-S mutation is absent
+and the table flags v_S_nonunique=True; its v_S=.5 is an arbitrary
+representative, not a unique equilibrium. For q=1 with zero copying bias both
+within coordinates are unique (u_W=v_S=.5) because symmetric incoming mutation
+determines them. General directional mutation into G is solved on the
+simplex boundary and returns fixation G with zero residual. The >300-state WF
+stationary fallback uses GTH elimination; M=11 neutral mean GC is .5 to
+<1e-14. All 19
 admissibility probes (U outside [0,1] in drift, map, fixed-point, Q-generator,
 class/q stationary exponents and zero-switching spectral path; JC mu=1.5,
 q-spectrum mu=1.5, negative q, p_bg>1 and out-of-bound bias in map) raise

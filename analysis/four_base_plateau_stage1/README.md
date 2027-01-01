@@ -22,17 +22,17 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
   0; |b|>1/2 rejected.
 - Identifiability: aggregate observables rank 2 vs state rank 3 at high GC and
   observed-GC within-bias regimes; high-GC alpha/gamma leverage ratio
-  7.31679165041e-12 vs observed-GC within-bias
+  7.31679166072e-12 vs observed-GC within-bias
   1.38645855522; genuine mutation-only zero-bias
   point has aggregate rank 1 (nullity 2) with zero
   alpha/gamma T sensitivity; six-bias nullity 3;
   target-rate mutation scale nullity 1; delta/p_bg degeneracy
   `dp_bg/ddelta = -624.580241886` at p=0.4215.
 - Directed mutation with B=0 is solved in 100-digit precision; the auditor nearly reducible matrix returns p=0.1, T=0.3276 (not uniform). Boundary roots include exact-grid/adjacent stable p=0.995 and p=0.0045; 19 admissibility probes rejected.
-- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error 6.04888916733e-11, q at Nc1e8 error 1.13416220859e-14, independent logit-grid FVM high-Nc (1e11/1e13) agreement 4.76325364915e-07, static Stage 5 error 4.33680868994e-19, fast neutral error 5.87811505026e-09; equal-sign static, small-beta nonnegative, g=0 neutral and U=0 limits verified; exact 70-state two-layer WF chain validated.
-- Implicit-differentiation high-GC alpha/gamma leverage ratio 7.31679165041e-12; mixture Jacobian nullities: p-only 5, p+T 4, p+H+T 3.
+- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error 6.04888916733e-11, q at Nc1e8 error 1.13416220859e-14, independent logit-grid FVM high-Nc (1e11/1e13) agreement 8.76320859936e-07, static Stage 5 error 4.33680868994e-19, fast neutral error 5.87811505026e-09; equal-sign static, small-beta nonnegative, g=0 neutral and U=0 limits verified; exact 70-state two-layer WF chain validated.
+- Implicit-differentiation high-GC alpha/gamma leverage ratio 7.31679166072e-12; mixture Jacobian nullities: p-only 5, p+T 4, p+H+T 3.
 - Boundary degeneracy: at p_bg=0/delta=.178 within-S mutation is zero and v_S_nonunique=True; v=.5 is an arbitrary representative. At p_bg=1e-14/delta=.178 symmetry gives v_S=.5,T=.5021884626.
-- Validation 73/73; checks 21/21. All JSON strict. No historical files or manuscripts were modified. Conditional-slice coupling transfer remains an explicit uncalibrated assumption; deterministic p_bg=0 interior roots are not finite-population stationary classes.
+- Validation 77/77; checks 21/21. All JSON strict. No historical files or manuscripts were modified. Conditional-slice coupling transfer remains an explicit uncalibrated assumption; deterministic p_bg=0 interior roots are not finite-population stationary classes.
 
 Reproduce:
 ```bash

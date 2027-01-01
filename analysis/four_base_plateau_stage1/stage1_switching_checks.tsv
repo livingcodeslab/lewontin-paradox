@@ -12,6 +12,6 @@ switching_generator_Q_sign_1	0	0	0	true	Q is sign-independent; switching commuta
 switching_generator_Q_sign_-1	0	0	0	true	Q is sign-independent; switching commutator term vanishes
 exact_wf_switching_chain_stochastic_stationary	8.88178419700125e-16	0	8.88178419700125e-16	true	"{""matrix_dim"": 70, ""min_probability"": 1.2333341559672358e-13, ""n_states"": 35, ""row_sum_error"": 8.881784197001252e-16, ""stationary_residual"": 5.551115123125783e-17}"
 exact_wf_switching_chain_lambda_zero_blocks	0	0	0	true	lambda=0 disconnects the two persistent-sign layers
-q_spectrum_switching_high_Nc_independent	4.7632536491482e-07	0	4.7632536491482e-07	true	"{""100000000000"": {""independent"": 0.022710237521298676, ""ours"": 0.022710559906687276}, ""10000000000000"": {""independent"": 0.022723605064991385, ""ours"": 0.0227240813903563}}"
+q_spectrum_switching_high_Nc_independent	8.76320859936192e-07	0	8.76320859936192e-07	true	"{""100000000000"": {""independent"": 0.02271047163852467, ""ours"": 0.022710559906687276}, ""10000000000000"": {""independent"": 0.022723205069496363, ""ours"": 0.0227240813903563}}"
 switching_equal_sign_matrices_are_static	0.0011826888855688	0.0011826888855688	0	true	equal B_plus/B_minus returns static q fixed-p Q independent of lambda
 switching_zero_coverage_static_limit_finite	0.0178992946222336	0.0178992946222336	0	true	U=0 static limit returns neutral Beta expectation without overflow
