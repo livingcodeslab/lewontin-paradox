@@ -220,21 +220,28 @@ def main():
 
     # -- identifiability -----------------------------------------------------
     hg = ident["regimes"]["high_gc_structured_jc"]
+    wb = ident["regimes"]["observed_gc_within_biases"]
     og = ident["regimes"]["observed_gc_mutation_only"]
     gs = ident["regimes"]["general_six_bias_observed_gc"]
     gt = ident["regimes"]["general_target_rates_observed_gc"]
     add("structured_state_jacobians_full_rank",
-        hg["rank_state"] == 3 and og["rank_state"] == 3 and
-        len(hg["singular_values_state"]) == 3 and len(og["singular_values_state"]) == 3,
-        (hg["rank_state"], og["rank_state"]))
-    add("aggregate_observables_lose_one_bias_direction",
-        hg["rank_aggregate"] == 2 and og["rank_aggregate"] == 2 and
-        len(hg["nullspace_aggregate"]) == 1 and len(og["nullspace_aggregate"]) == 1,
-        (hg["rank_aggregate"], og["rank_aggregate"]))
+        hg["rank_state"] == 3 and wb["rank_state"] == 3 and og["rank_state"] == 3 and
+        len(hg["singular_values_state"]) == 3 and len(wb["singular_values_state"]) == 3 and
+        len(og["singular_values_state"]) == 3,
+        (hg["rank_state"], wb["rank_state"], og["rank_state"]))
+    add("aggregate_observables_lose_bias_directions",
+        hg["rank_aggregate"] == 2 and wb["rank_aggregate"] == 2 and
+        len(hg["nullspace_aggregate"]) == 1 and len(wb["nullspace_aggregate"]) == 1 and
+        og["rank_aggregate"] == 1 and len(og["nullspace_aggregate"]) == 2,
+        (hg["rank_aggregate"], wb["rank_aggregate"], og["rank_aggregate"],
+         len(og["nullspace_aggregate"])))
     add("high_gc_suppresses_AT_bias_leverage",
         hg["T_alpha_over_gamma_abs_ratio"] < 1e-8 and
-        og["T_alpha_over_gamma_abs_ratio"] > 1.0,
-        (hg["T_alpha_over_gamma_abs_ratio"], og["T_alpha_over_gamma_abs_ratio"]))
+        wb["T_alpha_over_gamma_abs_ratio"] > 1.0 and
+        og["T_alpha_over_gamma_abs_ratio"] is None and
+        abs(og["T_sensitivity_alpha"]) < 1e-25 and abs(og["T_sensitivity_gamma"]) < 1e-25,
+        (hg["T_alpha_over_gamma_abs_ratio"], wb["T_alpha_over_gamma_abs_ratio"],
+         og["T_sensitivity_alpha"], og["T_sensitivity_gamma"]))
     add("general_six_bias_rank_and_nullity",
         gs["rank_state"] == 3 and len(gs["nullspace_state"]) == 3 and
         all(s > 0 for s in gs["singular_values_state"]),
@@ -295,6 +302,17 @@ def main():
         abs(fm.diversity_metrics(raud["x"])["T"] - 0.59) < 1e-12 and
         raud["relative_residual"] < 1e-12 and raud["converged"],
         (raud["x"], fm.diversity_metrics(raud["x"])["T"], raud["relative_residual"]))
+    Raud2 = np.zeros((4, 4), float)
+    Raud2[1, 0] = 5e-10; Raud2[0, 1] = 4.5e-9
+    Raud2[3, 2] = 5e-10; Raud2[2, 3] = 4.5e-9
+    Raud2[3, 1] = 1e-17; Raud2[0, 2] = 1e-17
+    raud2 = fm.deterministic_fixed_point(fm.bias_matrix_general(), Raud2, 0.0)
+    maud2 = fm.diversity_metrics(raud2["x"])
+    add("auditor_directed_mutation_rel_tolerance_exact",
+        raud2["method"] == "mutation_linear_stationary" and
+        abs(maud2["p"] - 0.1) < 1e-8 and abs(maud2["T"] - 0.3276) < 1e-8 and
+        raud2["relative_residual"] < 1e-12 and raud2["converged"],
+        (raud2["x"], maud2["p"], maud2["T"], raud2["relative_residual"]))
     rdir_copy = fm.deterministic_fixed_point(fm.bias_matrix_structured(0.05, fm.DELTA, fm.DELTA), Rdir, 0.02)
     add("general_directed_mutation_with_copying_uses_full_solver",
         rdir_copy["method"] == "numeric_full" and rdir_copy["converged"] and
@@ -303,7 +321,7 @@ def main():
 
     bnd = read_tsv("stage1_boundary_cases.tsv")
     add("boundary_cases_finite_and_converged",
-        len(bnd) == 9 and all(all(math.isfinite(float(r[k])) for k in ("p", "u_W", "v_S", "H", "Q", "T")) and
+        len(bnd) == 10 and all(all(math.isfinite(float(r[k])) for k in ("p", "u_W", "v_S", "H", "Q", "T")) and
                               r["converged"] == "true" and float(r["relative_residual"]) < 1e-12 for r in bnd),
         len(bnd))
     bmap = {r["case"]: r for r in bnd}
@@ -319,14 +337,18 @@ def main():
         abs(float(bmap["class_target_pbg0_gamma.05_scalar_root_on_grid"]["p"]) - 0.995) < 1e-10 and
         abs(float(bmap["class_target_pbg0_gamma.05_scalar_root_on_grid"]["T"]) - 0.0099625) < 1e-10,
         bmap["class_target_pbg0_gamma.05_scalar_root_on_grid"])
+    add("auditor_boundary_adjacent_stable_root",
+        abs(float(bmap["class_target_pbg0_alpha_gamma.05_boundary_adjacent"]["p"]) - 0.0045) < 1e-9 and
+        abs(float(bmap["class_target_pbg0_alpha_gamma.05_boundary_adjacent"]["T"]) - 0.0167063) < 1e-6,
+        bmap["class_target_pbg0_alpha_gamma.05_boundary_adjacent"])
     Urej = summary["boundary_checks"]["invalid_U_rejected"]
     add("coverage_and_mutation_rate_admissibility_rejected",
-        summary["boundary_checks"]["all_invalid_U_rejected"] and len(Urej) == 15 and all(Urej.values()),
+        summary["boundary_checks"]["all_invalid_U_rejected"] and len(Urej) == 19 and all(Urej.values()),
         Urej)
 
     swrows = {r["check"]: r for r in read_tsv("stage1_switching_checks.tsv")}
     add("switching_all_checks_passed",
-        len(swrows) == 13 and all(r["passed"] == "true" for r in swrows.values()),
+        len(swrows) == 16 and all(r["passed"] == "true" for r in swrows.values()),
         {k: r["abs_error"] for k, r in swrows.items()})
     qsw = fm.reduced_p1_switching_Q_spectral(1.0e8, 0.05, 1.0, N=128)
     beta_b = 2.0 * fm.M_OVER_NC * 1.0e8 * fm.MU / 3.0
@@ -348,6 +370,9 @@ def main():
         float(swrows["q_spectrum_switching_matches_biological_stage6"]["abs_error"]) < 1e-9 and
         float(swrows["q_spectrum_static_matches_biological_stage6"]["abs_error"]) < 1e-9 and
         float(swrows["jc_static_p1_matches_molecular_stage5"]["abs_error"]) < 1e-12 and
+        float(swrows["q_spectrum_switching_high_Nc_stage6"]["abs_error"]) < 1e-9 and
+        float(swrows["switching_equal_sign_matrices_are_static"]["abs_error"]) < 1e-12 and
+        float(swrows["switching_zero_coverage_static_limit_finite"]["abs_error"]) < 1e-12 and
         swrows["class_drift_independent_of_sign"]["passed"] == "true" and
         float(swrows["exact_wf_switching_chain_stochastic_stationary"]["abs_error"]) < 1e-12,
         {k: swrows[k]["abs_error"] for k in ("fixed_p_switching_spectral_matches_molecular_stage6",

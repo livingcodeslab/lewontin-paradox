@@ -18,16 +18,18 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
 - Admissibility: 91 checked corners (27 structured + 64 general); minimum
   event frequency 0, max sum error
   0; |b|>1/2 rejected.
-- Identifiability: aggregate observables rank 2 vs state rank 3; high-GC
-  alpha/gamma leverage ratio 7.31679165431e-12 vs
-  observed-GC 1.38645855522; six-bias nullity
-  3; target-rate mutation scale nullity 1;
-  delta/p_bg degeneracy `dp_bg/ddelta = -624.580241886`
-  at p=0.4215.
-- Directed mutation with B=0 is solved exactly by linear stationary equations; boundary cases (q=0/1e-9/1e-7 and class-target endpoints) are finite and coverage outside [0,1] is rejected.
-- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error 6.04888916733e-11, static Stage 5 error 4.33680868994e-19, fast neutral error 5.87811505026e-09; exact 70-state two-layer WF chain validated.
-- Implicit-differentiation high-GC alpha/gamma leverage ratio 7.31679165431e-12; mixture Jacobian nullities: p-only 5, p+T 4, p+H+T 3.
-- Validation 60/60; checks 21/21. No historical files or manuscripts were modified.
+- Identifiability: aggregate observables rank 2 vs state rank 3 at high GC and
+  observed-GC within-bias regimes; high-GC alpha/gamma leverage ratio
+  7.31679165041e-12 vs observed-GC within-bias
+  1.38645855522; genuine mutation-only zero-bias
+  point has aggregate rank 1 (nullity 2) with zero
+  alpha/gamma T sensitivity; six-bias nullity 3;
+  target-rate mutation scale nullity 1; delta/p_bg degeneracy
+  `dp_bg/ddelta = -624.580241886` at p=0.4215.
+- Directed mutation with B=0 is solved in 100-digit precision; the auditor nearly reducible matrix returns p=0.1, T=0.3276 (not uniform). Boundary roots include exact-grid/adjacent stable p=0.995 and p=0.0045; 19 admissibility probes rejected.
+- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error 6.04888916733e-11, q at Nc1e8 error 1.13416220859e-14, high-Nc (1e11/1e13) error 0, static Stage 5 error 4.33680868994e-19, fast neutral error 5.87811505026e-09; equal-sign static and U=0 static limits verified; exact 70-state two-layer WF chain validated.
+- Implicit-differentiation high-GC alpha/gamma leverage ratio 7.31679165041e-12; mixture Jacobian nullities: p-only 5, p+T 4, p+H+T 3.
+- Validation 62/62; checks 21/21. No historical files or manuscripts were modified.
 
 Reproduce:
 ```bash

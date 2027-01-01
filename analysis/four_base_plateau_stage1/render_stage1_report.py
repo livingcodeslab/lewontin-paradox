@@ -33,6 +33,7 @@ def main():
     mut = {r["mutation_case"]: r for r in read_tsv("stage1_mutation_nesting.tsv")}
     sym = {r["symmetry"]: r for r in read_tsv("stage1_symmetry_checks.tsv")}
     hg = ident["regimes"]["high_gc_structured_jc"]
+    wb = ident["regimes"]["observed_gc_within_biases"]
     og = ident["regimes"]["observed_gc_mutation_only"]
     gs = ident["regimes"]["general_six_bias_observed_gc"]
     gt = ident["regimes"]["general_target_rates_observed_gc"]
@@ -73,8 +74,9 @@ def main():
         "| Regime | Rank (state) | Rank (aggregate) | Singular values (state) | Nullspace (aggregate) | T alpha/gamma leverage ratio |",
         "|---|---:|---:|---|---|---:|",
     ]
-    for name in ("high_gc_structured_jc", "observed_gc_mutation_only",
-                 "general_six_bias_observed_gc", "general_target_rates_observed_gc"):
+    for name in ("high_gc_structured_jc", "observed_gc_within_biases",
+                 "observed_gc_mutation_only", "general_six_bias_observed_gc",
+                 "general_target_rates_observed_gc"):
         v = ident["regimes"][name]
         sv = ", ".join(fnum(z) for z in v["singular_values_state"])
         null = "; ".join("[" + ", ".join(fnum(z) for z in row) + "]" for row in v["nullspace_aggregate"]) if v["nullspace_aggregate"] else "—"
@@ -189,9 +191,14 @@ W/S-only Beta expectation to `{fnum(schk['fast_neutral_error'])}`.  At the
 auditor q-spectrum point (`Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8`) the spectral
 reduced solver returns `reduced_fixed_p_telegraph_Q` Q=0.0108374956, matching
 biological Stage 6 `switching_Q` to `{fnum(schk['q_stage6_switching_error'])}`;
-the q static limit matches biological Stage 6 to
-`{fnum(schk['q_stage6_static_error'])}`, and the p=1 JC static limit matches
-molecular Stage 5 exactly to `{fnum(schk['jc_static_stage5_error'])}`.  The exact
+at Nc=1e11 and 1e13 the high-Nc FVM branch matches preserved biological Stage 6
+to `{fnum(schk['q_stage6_high_Nc_error'])}`; the q static limit matches
+biological Stage 6 to `{fnum(schk['q_stage6_static_error'])}`, and the p=1 JC
+static limit matches molecular Stage 5 exactly to
+`{fnum(schk['jc_static_stage5_error'])}`. Equal-sign bias matrices return the
+static bias result independent of lambda (error
+`{fnum(schk['equal_sign_static_error'])}`), and U=0 returns the finite neutral
+static limit (error `{fnum(schk['zero_coverage_static_error'])}`).  The exact
 two-layer small-M WF switching chain has
 {schk['exact_wf_states']} composition states x2 signs ({schk['exact_wf_matrix_dim']} matrix),
 row-sum/stationary residual <=8.9e-16, and lambda=0 disconnects the two
@@ -211,17 +218,18 @@ minimum event frequency `{fnum(adm['min_event_frequency'])}`, maximum sum error
 Mutation matrices require non-negative off-diagonal rates, zero diagonal and
 non-negative transition entries. At q=0 class mutation vanishes and p=0 and
 p=1 are absorbing (non-unique class stationary measure); at q=1 same-class
-mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Nine explicit
+mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Ten explicit
 boundary cases (q=0, 1e-9, 1e-7; class-target p_bg=0/1 at delta=0/.178;
-q=0/delta=0; exact-grid scalar root p_bg=0,gamma=.05,delta=.07808051989088483)
-all return finite state and relative drift residuals <1e-12, with
-non-uniqueness/undefined-coordinate flags where appropriate.  The exact-grid
-case returns the stable interior p=0.995, T=0.0099625 rather than the unstable
-boundary p=0; q=0 at delta=.178 explicitly flags non-unique class stationary
-measure.  All 15 admissibility probes (U outside [0,1] in drift, map,
-fixed-point, Q-generator, class/q stationary exponents and zero-switching
-spectral path; plus JC mu=1.5 which makes negative transition probabilities)
-raise `ValueError`.
+q=0/delta=0; exact-grid scalar roots p_bg=0,gamma=.05,delta=.07808051989088483
+and p_bg=0,alpha=gamma=.05,delta=.00039216735254085834) all return finite state
+and relative drift residuals <1e-12, with non-uniqueness/undefined-coordinate
+flags where appropriate.  The exact-grid cases return stable interiors
+p=0.995/T=0.0099625 and p=0.0045/T=0.0167063 rather than unstable p=0; q=0 at
+delta=.178 explicitly flags non-unique class stationary measure. All 19
+admissibility probes (U outside [0,1] in drift, map, fixed-point, Q-generator,
+class/q stationary exponents and zero-switching spectral path; JC mu=1.5,
+q-spectrum mu=1.5, negative q, p_bg>1 and out-of-bound bias in map) raise
+`ValueError`.
 
 The exact discrete WF transition matrix at M=4 has 35 states, row-sum error
 `{fnum(ex['row_sum_error'])}`, stationary residual
@@ -271,12 +279,18 @@ observables `(p,H,Q,T)`. For structured copying:
   `T` only at relative leverage `{fnum(hg['T_alpha_over_gamma_abs_ratio'])}`
   of `gamma`; the aggregate Jacobian has rank 2 and its null vector is
   essentially pure `alpha` (`{hg['nullspace_aggregate'][0] if hg['nullspace_aggregate'] else 'n/a'}`).
-- At observed-GC mutation-only occupancy (`p=0.4215`), the same leverage ratio
-  is `{fnum(og['T_alpha_over_gamma_abs_ratio'])}`; the aggregate null vector
+- At observed-GC occupancy with within-class biases (`p=0.4215`,
+  `alpha=gamma=.05`, class-target mutation), the leverage ratio is
+  `{fnum(wb['T_alpha_over_gamma_abs_ratio'])}`; the aggregate null vector
   mixes alpha and gamma
-  `{og['nullspace_aggregate'][0] if og['nullspace_aggregate'] else 'n/a'}`.
-  Thus single-class within-bias effects are strongly GC-occupancy dependent and
-  aggregate `T` alone cannot separate them even when both are active.
+  `{wb['nullspace_aggregate'][0] if wb['nullspace_aggregate'] else 'n/a'}`.
+- At genuine zero copying bias (`alpha=gamma=delta=0`, p=.4215), the state
+  Jacobian has rank {og['rank_state']} but aggregate `(p,H,Q,T)` has rank
+  {og['rank_aggregate']} with nullity 2; both T alpha and T gamma sensitivities
+  are zero to machine precision (`{fnum(og['T_sensitivity_alpha'])}`,
+  `{fnum(og['T_sensitivity_gamma'])}`). This is the symmetry-protected
+  A<->T/G<->C neutrality of the mutation-only neutral point, distinct from the
+  within-bias regime.
 - The general six-contrast copying matrix has state rank
   `{gs['rank_state']}` with nullity `{len(gs['nullspace_state'])}` at zero base:
   at most three independent equilibrium state coordinates constrain six copying
@@ -366,14 +380,16 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
 - Admissibility: 91 checked corners (27 structured + 64 general); minimum
   event frequency {fnum(adm['min_event_frequency'])}, max sum error
   {fnum(adm['max_event_sum_error'])}; |b|>1/2 rejected.
-- Identifiability: aggregate observables rank 2 vs state rank 3; high-GC
-  alpha/gamma leverage ratio {fnum(hg['T_alpha_over_gamma_abs_ratio'])} vs
-  observed-GC {fnum(og['T_alpha_over_gamma_abs_ratio'])}; six-bias nullity
-  {len(gs['nullspace_state'])}; target-rate mutation scale nullity 1;
-  delta/p_bg degeneracy `dp_bg/ddelta = {fnum(deg['dp_bg_ddelta_at_fixed_p'])}`
-  at p=0.4215.
-- Directed mutation with B=0 is solved exactly by linear stationary equations; boundary cases (q=0/1e-9/1e-7 and class-target endpoints) are finite and coverage outside [0,1] is rejected.
-- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error {fnum(schk['spectral_stage6_max_error'])}, static Stage 5 error {fnum(schk['static_stage5_error'])}, fast neutral error {fnum(schk['fast_neutral_error'])}; exact 70-state two-layer WF chain validated.
+- Identifiability: aggregate observables rank 2 vs state rank 3 at high GC and
+  observed-GC within-bias regimes; high-GC alpha/gamma leverage ratio
+  {fnum(hg['T_alpha_over_gamma_abs_ratio'])} vs observed-GC within-bias
+  {fnum(wb['T_alpha_over_gamma_abs_ratio'])}; genuine mutation-only zero-bias
+  point has aggregate rank {og['rank_aggregate']} (nullity 2) with zero
+  alpha/gamma T sensitivity; six-bias nullity {len(gs['nullspace_state'])};
+  target-rate mutation scale nullity 1; delta/p_bg degeneracy
+  `dp_bg/ddelta = {fnum(deg['dp_bg_ddelta_at_fixed_p'])}` at p=0.4215.
+- Directed mutation with B=0 is solved in 100-digit precision; the auditor nearly reducible matrix returns p=0.1, T=0.3276 (not uniform). Boundary roots include exact-grid/adjacent stable p=0.995 and p=0.0045; 19 admissibility probes rejected.
+- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error {fnum(schk['spectral_stage6_max_error'])}, q at Nc1e8 error {fnum(schk['q_stage6_switching_error'])}, high-Nc (1e11/1e13) error {fnum(schk['q_stage6_high_Nc_error'])}, static Stage 5 error {fnum(schk['static_stage5_error'])}, fast neutral error {fnum(schk['fast_neutral_error'])}; equal-sign static and U=0 static limits verified; exact 70-state two-layer WF chain validated.
 - Implicit-differentiation high-GC alpha/gamma leverage ratio {fnum(hg['T_alpha_over_gamma_abs_ratio'])}; mixture Jacobian nullities: p-only {mix['observable_subsets']['p_agg_only']['nullity']}, p+T {mix['observable_subsets']['p_agg_and_T_agg']['nullity']}, p+H+T {mix['observable_subsets']['p_agg_H_agg_T_agg']['nullity']}.
 - Validation {val['n_passed']}/{val['n_checks']}; checks {chk['n_passed']}/{chk['n_checks']}. No historical files or manuscripts were modified.
 

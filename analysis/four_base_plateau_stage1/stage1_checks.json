@@ -4,8 +4,8 @@
     {
       "check": "all_validations_pass",
       "detail": [
-        60,
-        60
+        62,
+        62
       ],
       "passed": true
     },
@@ -50,7 +50,7 @@
       "check": "stage7_reference_totals_reproduced",
       "detail": {
         "stage6_q_2of3_g": "0.00607784885783059",
-        "within_S_jc": "0.00328449977396801",
+        "within_S_jc": "0.00328449977396757",
         "ws_only_jc": "0.50109423392968"
       },
       "passed": true
@@ -138,15 +138,15 @@
       "check": "symmetry_and_orientation_invariance",
       "detail": {
         "H_error": "0",
-        "Q_error": "1.30104260698261e-17",
+        "Q_error": "1.12757025938492e-17",
         "Q_eventwise": "0.49890576607032",
         "Q_persistent": "0.001096031914593",
         "Q_pooled": "0.49890576607032",
-        "T_error": "0.497809734155726",
+        "T_error": "0.497809734155727",
         "T_eventwise": "0.50109423392968",
-        "T_persistent": "0.00328449977395383",
+        "T_persistent": "0.00328449977395339",
         "T_pooled": "0.50109423392968",
-        "max_x_error": "1.30104260698261e-17",
+        "max_x_error": "1.12757025938492e-17",
         "symmetry": "persistent_vs_event_and_pooled"
       },
       "passed": true
@@ -176,8 +176,10 @@
     {
       "check": "AT_bias_leverage_depends_on_GC_occupancy",
       "detail": [
-        7.316791654306003e-12,
-        1.3864585552218156
+        7.316791650408976e-12,
+        1.3864585552217863,
+        0.0,
+        0.0
       ],
       "passed": true
     },
@@ -204,6 +206,7 @@
       "detail": {
         "class_target_exponents_U=-0.1": true,
         "class_target_exponents_U=1.1": true,
+        "class_target_exponents_pbg_gt1": true,
         "drift_U=-0.1": true,
         "drift_U=1.1": true,
         "fixed_point_U=-0.1": true,
@@ -213,8 +216,11 @@
         "jc_mu_1.5_fixed_point": true,
         "map_U=-0.1": true,
         "map_U=1.1": true,
+        "map_out_of_bound_bias": true,
         "q_class_exponents_U=-0.1": true,
         "q_class_exponents_U=1.1": true,
+        "q_mu_1.5_matrix": true,
+        "q_stationary_exponents_negative_q": true,
         "spectral_zero_U=-0.1": true,
         "spectral_zero_U=1.1": true
       },
@@ -228,7 +234,7 @@
     {
       "check": "directed_mutation_and_boundaries_verified",
       "detail": [
-        9,
+        10,
         true
       ],
       "passed": true
@@ -237,7 +243,8 @@
       "check": "switching_generator_and_nesting_verified",
       "detail": [
         6.048889167331595e-11,
-        1.7122301840255538e-11,
+        1.1341622085936365e-14,
+        0.0,
         0.0
       ],
       "passed": true

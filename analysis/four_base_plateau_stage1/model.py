@@ -236,7 +236,7 @@ def mutation_matrix_q(mu: float, q: float) -> np.ndarray:
                 R[i, j] = float(mu) * (1.0 - float(q))
             else:
                 R[i, j] = float(mu) * float(q) / 2.0
-    return R
+    return _validate_rate_matrix(R)
 
 
 def mutation_matrix_class_target(mu: float = MU, p_bg: float = 0.5) -> np.ndarray:
@@ -286,6 +286,7 @@ def mutation_total_rates(R: np.ndarray) -> np.ndarray:
 def copy_event_map(x: Sequence[float], B: np.ndarray) -> np.ndarray:
     """Exact expected allele frequencies after one copy event."""
     B = np.asarray(B, float)
+    validate_bias_matrix(B)
     xv = np.asarray(x, float).reshape(4)
     if np.any(xv < -1e-14) or abs(float(xv.sum()) - 1.0) > 1e-12:
         raise ValueError("x must be a probability vector on four bases")
@@ -363,6 +364,7 @@ def diversity_metrics(x: Sequence[float]) -> Dict[str, float]:
 def class_drift_copy(x: Sequence[float], B: np.ndarray, U: float) -> float:
     """Exact GC-class copy drift for a general antisymmetric matrix B."""
     u = _check_U(U)
+    validate_bias_matrix(B)
     x0, x1, x2, x3 = np.asarray(x, float)
     return float(2.0 * u * (
         x0 * (x2 * B[2, 0] + x3 * B[3, 0]) +
@@ -450,15 +452,20 @@ def x_from_coords(p: float, u_W: float = 0.5, v_S: float = 0.5) -> np.ndarray:
 
 
 def _decoupled_solver_allowed(B: np.ndarray, R: np.ndarray, U: float,
-                              tol: float = 1e-13) -> bool:
+                              tol: float | None = None) -> bool:
     """Return True only if class and both within-class coordinates decouple.
 
     Class autonomy alone is insufficient: a general directed mutation matrix can
     leave class drift independent of within-class frequencies while coupling
-    u_W and v_S.  We test both class autonomy and within-coordinate separation.
+    u_W and v_S.  Tolerances are relative to the drift-rate scale so very weak
+    cross-class rates cannot be mistaken for exact decoupling.
     """
     if not is_structured_bias(B):
         return False
+    rate_scale = max(float(U) * max(float(np.max(np.abs(B))), 0.0),
+                     float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
+    if tol is None:
+        tol = 1e-10 * rate_scale
     for p in (0.2, 0.5, 0.8):
         vals = [class_drift(x_from_coords(p, u, v), B, R, U)
                 for (u, v) in ((0.2, 0.2), (0.8, 0.8), (0.3, 0.7))]
@@ -478,7 +485,10 @@ def _decoupled_solver_allowed(B: np.ndarray, R: np.ndarray, U: float,
 
 
 def _find_scalar_roots(f, rate_scale: float, grid_n: int = 201):
-    grid = np.linspace(0.0, 1.0, grid_n)
+    base = np.linspace(0.0, 1.0, grid_n)
+    geo = np.concatenate([np.geomspace(1e-14, 0.02, 80),
+                          1.0 - np.geomspace(1e-14, 0.02, 80)[::-1]])
+    grid = np.unique(np.concatenate([base, geo, [0.0, 1.0]]))
     vals = np.array([float(f(float(z))) for z in grid], float)
     finite = np.isfinite(vals)
     if not np.all(finite):
@@ -791,6 +801,8 @@ def structured_implicit_jacobian(delta: float, alpha: float, gamma: float,
 def class_target_stationary_exponents(M: float, mu: float, p_bg: float,
                                       U: float = 0.0, delta: float = 0.0) -> Dict[str, float]:
     U = _check_U(U)
+    if not (0.0 <= float(p_bg) <= 1.0):
+        raise ValueError("p_bg must lie in [0,1]")
     alpha_S = 4.0 * float(M) * float(mu) / 3.0 * float(p_bg)
     alpha_W = 4.0 * float(M) * float(mu) / 3.0 * (1.0 - float(p_bg))
     return dict(a_S=2.0 * alpha_S, a_W=2.0 * alpha_W,
@@ -801,6 +813,8 @@ def class_target_stationary_exponents(M: float, mu: float, p_bg: float,
 def q_class_stationary_exponents(M: float, mu: float, q: float,
                                  U: float = 0.0, delta: float = 0.0) -> Dict[str, float]:
     U = _check_U(U)
+    if not (0.0 <= float(q) <= 1.0):
+        raise ValueError("q must lie in [0,1]")
     return dict(beta=2.0 * float(M) * float(q) * float(mu),
                 c=4.0 * float(M) * float(U) * float(delta))
 
@@ -1048,6 +1062,31 @@ def _telegraph_fixed_p_fv_matrix(Nc: float, B_plus: np.ndarray, B_minus: np.ndar
                 Nseg=Nv)
 
 
+_STAGE6_Q_MODULE = None
+
+
+def _stage6_q_reference_module():
+    global _STAGE6_Q_MODULE
+    if _STAGE6_Q_MODULE is None:
+        import importlib.util
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[1] / "biological_plateau_stage6" / "model_q.py"
+        spec = importlib.util.spec_from_file_location("stage6_q_reference_for_four_base_s1", str(path))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _STAGE6_Q_MODULE = mod
+    return _STAGE6_Q_MODULE
+
+
+def _high_nc_stage6_switching_Q(Nc: float, U: float, c_eff: float,
+                                g_eff: float, lam_eff: float) -> float:
+    """Preserved biological Stage-6 high-Nc FVM telegraph reference."""
+    mq = _stage6_q_reference_module()
+    return float(mq.switching_Q(float(Nc), float(U), float(c_eff), float(g_eff),
+                                float(lam_eff), return_sens=False, basis_cache={},
+                                symmetric=False))
+
+
 def _extract_q_mutation_params(R: np.ndarray):
     """Return (mu, q) if R is a Stage-6 q-spectrum/JC matrix, else raise."""
     R = _validate_rate_matrix(np.asarray(R, float))
@@ -1099,9 +1138,11 @@ def static_fixed_p_q_Q_exact(Nc: float, g: float, p: float, q: float,
     bS = M * float(mu) * (2.0 * float(p) * (1.0 - float(q)) + float(q) * (1.0 - float(p)))
     if bS <= 0.0:
         return 0.0
-    if g == 0.0:
+    if g == 0.0 or float(U) == 0.0:
         return float(bS / (2.0 * bS + 1.0))
     k = 4.0 * M * float(U) * abs(float(g)) * float(p) * float(p)
+    if k <= 1e-14:
+        return float(bS / (2.0 * bS + 1.0))
     mp.mp.dps = max(80, int(3.0 * bS * bS / max(k, 1e-300) / math.log(10.0)) + 80)
     b = mp.mpf(bS); km = mp.mpf(k)
     Z = mp.hyp1f1(b, 2.0 * b, km)
@@ -1128,9 +1169,15 @@ def reduced_fixed_p_telegraph_Q(Nc: float, B_plus: np.ndarray, B_minus: np.ndarr
         raise ValueError("p must be positive")
     g = _extract_switching_gamma(B_plus, B_minus)
     mu, q = _extract_q_mutation_params(R)
-    Q = reduced_p1_switching_Q_spectral(Nc, g, l, p=p, mu=mu, U=U, N=128, q=q)
-    return dict(Q=float(Q), mean_v=float("nan"), method="spectral_jacobi_q",
-                p=p, gamma=g, q=q, mu=mu, lambda_rate=l, N=128)
+    equal_sign = bool(np.max(np.abs(np.asarray(B_plus, float) - np.asarray(B_minus, float))) <= 1e-14)
+    if equal_sign or l == 0.0 or U == 0.0:
+        Q = static_fixed_p_q_Q_exact(Nc, g, p, q, mu=mu, U=U)
+        return dict(Q=float(Q), mean_v=float("nan"),
+                    method="static_equal_sign" if equal_sign else "static_zero_switching",
+                    p=p, gamma=g, q=q, mu=mu, lambda_rate=l, N=0)
+    Q = reduced_p1_switching_Q_spectral(Nc, g, l, p=p, mu=mu, U=U, N=160, q=q)
+    return dict(Q=float(Q), mean_v=float("nan"), method="spectral_lowNc_or_stage6_FVM_highNc",
+                p=p, gamma=g, q=q, mu=mu, lambda_rate=l, N=160)
 
 
 def static_p1_Q_exact(Nc: float, g: float, mu: float = MU,
@@ -1142,7 +1189,7 @@ def static_p1_Q_exact(Nc: float, g: float, mu: float = MU,
 
 def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
                                     p: float = 1.0, mu: float = MU,
-                                    U: float = U_COPY, N: int = 128,
+                                    U: float = U_COPY, N: int = 160,
                                     q: float = 2.0 / 3.0) -> float:
     """Spectral Jacobi-moment stationary Q for the Stage 6/7 fixed-p telegraph.
 
@@ -1161,7 +1208,7 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
     mu = float(mu); p = float(p); g = float(g)
     if p <= 0.0:
         raise ValueError("p must be positive")
-    if l == 0.0:
+    if l == 0.0 or U == 0.0:
         return static_fixed_p_q_Q_exact(Nc, g, p, q, mu=mu, U=U)
     M = M_OVER_NC * float(Nc)
     bS = M * mu * (2.0 * p * (1.0 - float(q)) + float(q) * (1.0 - p))
@@ -1170,6 +1217,10 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
     c_eff = bS / (2.0 * M)
     g_eff = g * p * p
     lam_eff = l * p
+    # Preserve the historical Stage 6 hybrid choice: Jacobi spectral below
+    # log10 Nc=9.5, Stage-6 banded/factored FVM above.
+    if math.log10(float(Nc)) > 9.502:
+        return _high_nc_stage6_switching_Q(Nc, U, c_eff, g_eff, lam_eff)
     beta = bS
     a = beta - 1.0
     A = 2.0 * U * g_eff

@@ -565,6 +565,9 @@ def build_boundary_checks():
     cases.append(add("class_target_pbg0_gamma.05_scalar_root_on_grid",
                      fm.bias_matrix_structured(0.0, 0.05, 0.07808051989088483),
                      fm.mutation_matrix_class_target(fm.MU, 0.0), fm.U_COPY))
+    cases.append(add("class_target_pbg0_alpha_gamma.05_boundary_adjacent",
+                     fm.bias_matrix_structured(0.05, 0.05, 0.00039216735254085834),
+                     fm.mutation_matrix_class_target(fm.MU, 0.0), fm.U_COPY))
     write_tsv("stage1_boundary_cases.tsv", cases)
     # invalid coverage rejection tests
     reject = {}
@@ -586,6 +589,11 @@ def build_boundary_checks():
         ("spectral_zero_U=-0.1", lambda: fm.reduced_p1_switching_Q_spectral(1e8, 0.05, 0.0, p=1.0, U=-0.1, q=0.9)),
         ("spectral_zero_U=1.1", lambda: fm.reduced_p1_switching_Q_spectral(1e8, 0.05, 0.0, p=1.0, U=1.1, q=0.9)),
         ("jc_mu_1.5_fixed_point", lambda: fm.deterministic_fixed_point(B0, fm.mutation_matrix_jc(1.5), fm.U_COPY)),
+        ("q_mu_1.5_matrix", lambda: fm.mutation_matrix_q(1.5, 0.9)),
+        ("q_stationary_exponents_negative_q", lambda: fm.q_class_stationary_exponents(1e7, fm.MU, -0.1)),
+        ("class_target_exponents_pbg_gt1", lambda: fm.class_target_stationary_exponents(1e7, fm.MU, 1.1)),
+        ("map_out_of_bound_bias", lambda: fm.deterministic_map([0.25]*4, fm.bias_matrix_structured(0.6, 0.1, 0.1),
+                                                              fm.mutation_matrix_jc(fm.MU), fm.U_COPY)),
     ]:
         try:
             fn(); reject[name] = False
@@ -683,11 +691,11 @@ def build_switching_checks(s5):
                      passed=bool(p0 == 0.0 and abs(pbig - 0.5) < 1e-30),
                      detail=f"Pflip(0)={p0}, Pflip(100)={pbig}"))
     # full four-base switching generator Q switching term vanishes
-    Rq = fm.mutation_matrix_class_target(fm.MU, 0.4215)
+    Rct = fm.mutation_matrix_class_target(fm.MU, 0.4215)
     x = np.array([0.11, 0.23, 0.31, 0.35]); M = 2.0e7
     for sign, B in ((1, Bp), (-1, Bm)):
-        qs = fm.switching_generator_Q(x, sign, Bp, Bm, Rq, fm.U_COPY, M, 1e-6)
-        qg = fm.generator_Q(x, B, Rq, fm.U_COPY, M)
+        qs = fm.switching_generator_Q(x, sign, Bp, Bm, Rct, fm.U_COPY, M, 1e-6)
+        qg = fm.generator_Q(x, B, Rct, fm.U_COPY, M)
         rows.append(dict(check=f"switching_generator_Q_sign_{sign}", value=abs(qs - qg),
                          reference=0.0, abs_error=abs(qs - qg), passed=bool(abs(qs - qg) < 1e-22),
                          detail="Q is sign-independent; switching commutator term vanishes"))
@@ -710,6 +718,38 @@ def build_switching_checks(s5):
     rows.append(dict(check="exact_wf_switching_chain_lambda_zero_blocks", value=cross,
                      reference=0.0, abs_error=cross, passed=bool(cross == 0.0),
                      detail="lambda=0 disconnects the two persistent-sign layers"))
+    # high-Nc q-spectrum nesting at 1e11 and 1e13
+    errs_hi = {}; vals_hi = {}
+    for Nc_hi in (1.0e11, 1.0e13):
+        M_hi = fm.M_OVER_NC * Nc_hi
+        bS_hi = M_hi * fm.MU * (2.0 * p_q * (1.0 - q_q) + q_q * (1.0 - p_q))
+        ce_hi = bS_hi / (2.0 * M_hi)
+        ref_hi = float(mqref.switching_Q(Nc_hi, fm.U_COPY, ce_hi, g_q * p_q * p_q,
+                                         lam_q * p_q, basis_cache={}, symmetric=False))
+        our_hi = fm.reduced_fixed_p_telegraph_Q(Nc_hi, Bpq, Bmq, Rq, fm.U_COPY,
+                                                p=p_q, lam=lam_q, Nseg=128)["Q"]
+        errs_hi[str(int(Nc_hi))] = abs(our_hi - ref_hi)
+        vals_hi[str(int(Nc_hi))] = dict(ref=ref_hi, ours=our_hi)
+    rows.append(dict(check="q_spectrum_switching_high_Nc_stage6", value=max(errs_hi.values()),
+                     reference=0.0, abs_error=max(errs_hi.values()),
+                     passed=bool(max(errs_hi.values()) < 1e-9),
+                     detail=json.dumps(vals_hi, sort_keys=True)))
+    # equal-sign bias matrices are static, not opposite-sign switching
+    eq_val = fm.reduced_fixed_p_telegraph_Q(Nc_q, Bpq, Bpq, Rq, fm.U_COPY,
+                                            p=p_q, lam=lam_q, Nseg=128)["Q"]
+    eq_ref = fm.static_fixed_p_q_Q_exact(Nc_q, g_q, p_q, q_q, mu=fm.MU, U=fm.U_COPY)
+    rows.append(dict(check="switching_equal_sign_matrices_are_static", value=eq_val,
+                     reference=eq_ref, abs_error=abs(eq_val - eq_ref),
+                     passed=bool(abs(eq_val - eq_ref) < 1e-12),
+                     detail="equal B_plus/B_minus returns static q fixed-p Q independent of lambda"))
+    # zero coverage static limit no overflow
+    u0_val = fm.reduced_fixed_p_telegraph_Q(Nc_q, Bpq, Bmq, Rq, 0.0,
+                                            p=p_q, lam=lam_q, Nseg=128)["Q"]
+    u0_ref = fm.static_fixed_p_q_Q_exact(Nc_q, g_q, p_q, q_q, mu=fm.MU, U=0.0)
+    rows.append(dict(check="switching_zero_coverage_static_limit_finite", value=u0_val,
+                     reference=u0_ref, abs_error=abs(u0_val - u0_ref),
+                     passed=bool(abs(u0_val - u0_ref) < 1e-12),
+                     detail="U=0 static limit returns neutral Beta expectation without overflow"))
     write_tsv("stage1_switching_checks.tsv", rows,
               fields=["check", "value", "reference", "abs_error", "passed", "detail"])
     return dict(rows=rows, max_error=max(float(r["abs_error"]) for r in rows),
@@ -720,7 +760,10 @@ def build_switching_checks(s5):
                 exact_wf_states=len(states), exact_wf_matrix_dim=int(Psw.shape[0]),
                 q_stage6_switching_error=float(err_q),
                 q_stage6_static_error=float(err_qs),
-                jc_static_stage5_error=float(err_jcs))
+                jc_static_stage5_error=float(err_jcs),
+                q_stage6_high_Nc_error=float(max(errs_hi.values())),
+                equal_sign_static_error=float(abs(eq_val - eq_ref)),
+                zero_coverage_static_error=float(abs(u0_val - u0_ref)))
 
 
 # ---------------------------------------------------------------------------
@@ -767,7 +810,8 @@ def build_identifiability(s5):
     implicit_results = {}
     for regime, mutation, p_bg, params in (
         ("high_gc_structured_jc", "jc", 0.5, [fm.DELTA, 0.05, 0.05]),
-        ("observed_gc_mutation_only", "class_target", 0.4215, [0.0, 0.05, 0.05]),
+        ("observed_gc_within_biases", "class_target", 0.4215, [0.0, 0.05, 0.05]),
+        ("observed_gc_mutation_only", "class_target", 0.4215, [0.0, 0.0, 0.0]),
     ):
         res = fm.structured_implicit_jacobian(delta=params[0], alpha=params[1],
                                               gamma=params[2], mutation=mutation,
@@ -781,7 +825,11 @@ def build_identifiability(s5):
         dT = J_agg[3, :]
         out["regimes"][regime]["T_sensitivity_alpha"] = float(dT[1])
         out["regimes"][regime]["T_sensitivity_gamma"] = float(dT[2])
-        out["regimes"][regime]["T_alpha_over_gamma_abs_ratio"] = float(abs(dT[1]) / max(abs(dT[2]), 1e-300))
+        if abs(dT[2]) > 1e-300:
+            ratio = float(abs(dT[1]) / abs(dT[2]))
+        else:
+            ratio = None
+        out["regimes"][regime]["T_alpha_over_gamma_abs_ratio"] = ratio
 
     # general six-contrast bias at all-zero base with observed-GC mutation background
     Rb = fm.mutation_matrix_class_target(fm.MU, 0.4215)

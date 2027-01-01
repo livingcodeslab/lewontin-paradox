@@ -35,7 +35,7 @@ def main():
     sym = {r["symmetry"]: r for r in read_tsv("stage1_symmetry_checks.tsv")}
 
     add("all_validations_pass",
-        val["all_validations_passed"] and val["n_passed"] == val["n_checks"] == 60,
+        val["all_validations_passed"] and val["n_passed"] == val["n_checks"] == 62,
         (val["n_passed"], val["n_checks"]))
     add("model_spec_complete",
         spec["copy_preference"]["physical_bound"] == "|B[a,r]|<=1/2" and
@@ -99,8 +99,11 @@ def main():
     add("identifiability_ranks_and_degeneracy",
         ident["regimes"]["high_gc_structured_jc"]["rank_state"] == 3 and
         ident["regimes"]["high_gc_structured_jc"]["rank_aggregate"] == 2 and
+        ident["regimes"]["observed_gc_within_biases"]["rank_state"] == 3 and
+        ident["regimes"]["observed_gc_within_biases"]["rank_aggregate"] == 2 and
         ident["regimes"]["observed_gc_mutation_only"]["rank_state"] == 3 and
-        ident["regimes"]["observed_gc_mutation_only"]["rank_aggregate"] == 2 and
+        ident["regimes"]["observed_gc_mutation_only"]["rank_aggregate"] == 1 and
+        len(ident["regimes"]["observed_gc_mutation_only"]["nullspace_aggregate"]) == 2 and
         ident["regimes"]["general_six_bias_observed_gc"]["rank_state"] == 3 and
         len(ident["regimes"]["general_six_bias_observed_gc"]["nullspace_state"]) == 3 and
         ident["regimes"]["general_target_rates_observed_gc"]["rank_state"] == 3 and
@@ -108,9 +111,12 @@ def main():
         ident["dimensions"])
     add("AT_bias_leverage_depends_on_GC_occupancy",
         ident["regimes"]["high_gc_structured_jc"]["T_alpha_over_gamma_abs_ratio"] < 1e-8 and
-        ident["regimes"]["observed_gc_mutation_only"]["T_alpha_over_gamma_abs_ratio"] > 1.0,
+        ident["regimes"]["observed_gc_within_biases"]["T_alpha_over_gamma_abs_ratio"] > 1.0 and
+        ident["regimes"]["observed_gc_mutation_only"]["T_alpha_over_gamma_abs_ratio"] is None,
         (ident["regimes"]["high_gc_structured_jc"]["T_alpha_over_gamma_abs_ratio"],
-         ident["regimes"]["observed_gc_mutation_only"]["T_alpha_over_gamma_abs_ratio"]))
+         ident["regimes"]["observed_gc_within_biases"]["T_alpha_over_gamma_abs_ratio"],
+         ident["regimes"]["observed_gc_mutation_only"]["T_sensitivity_alpha"],
+         ident["regimes"]["observed_gc_mutation_only"]["T_sensitivity_gamma"]))
     add("delta_pbg_exact_degeneracy_verified",
         abs(ident["degeneracies"]["class_p_delta_pbg"]["analytic_error"]) < 1e-2,
         ident["degeneracies"]["class_p_delta_pbg"])
@@ -130,21 +136,24 @@ def main():
     bchk = summary.get("boundary_checks", {})
     add("directed_mutation_and_boundaries_verified",
         bool(bchk.get("all_invalid_U_rejected")) and
-        bool(bchk.get("all_boundary_finite")) and len(bchk.get("cases", [])) == 9 and
+        bool(bchk.get("all_boundary_finite")) and len(bchk.get("cases", [])) == 10 and
         any("u_W_undefined" in str(r["flags"]) for r in bchk.get("cases", [])) and
         any(r["case"] == "q=0_delta=.178" and json.loads(r["flags"]).get("class_stationary_nonunique") is True
             for r in bchk.get("cases", [])),
         (len(bchk.get("cases", [])), bchk.get("all_invalid_U_rejected")))
     schk = summary.get("switching_checks", {})
     add("switching_generator_and_nesting_verified",
-        bool(schk.get("all_passed")) and len(schk.get("rows", [])) == 13 and
+        bool(schk.get("all_passed")) and len(schk.get("rows", [])) == 16 and
         float(schk.get("spectral_stage6_max_error", 1)) < 1e-9 and
         float(schk.get("static_stage5_error", 1)) < 1e-7 and
         float(schk.get("fast_neutral_error", 1)) < 1e-7 and
         float(schk.get("q_stage6_switching_error", 1)) < 1e-9 and
-        float(schk.get("q_stage6_static_error", 1)) < 1e-9,
+        float(schk.get("q_stage6_static_error", 1)) < 1e-9 and
+        float(schk.get("q_stage6_high_Nc_error", 1)) < 1e-9 and
+        float(schk.get("equal_sign_static_error", 1)) < 1e-12 and
+        float(schk.get("zero_coverage_static_error", 1)) < 1e-12,
         (schk.get("spectral_stage6_max_error"), schk.get("q_stage6_switching_error"),
-         schk.get("q_stage6_static_error")))
+         schk.get("q_stage6_static_error"), schk.get("q_stage6_high_Nc_error")))
     mixsub = ident["mixture_constraints"]["observable_subsets"]
     add("mixture_constraints_leave_unidentifiable_directions",
         mixsub["p_agg_and_T_agg"]["rank"] == 2 and mixsub["p_agg_and_T_agg"]["nullity"] == 4 and

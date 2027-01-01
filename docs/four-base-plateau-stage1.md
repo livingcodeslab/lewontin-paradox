@@ -102,10 +102,15 @@ limit matches molecular-origins Stage 5 static Q to
 W/S-only Beta expectation to `5.87811505026e-09`.  At the
 auditor q-spectrum point (`Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8`) the spectral
 reduced solver returns `reduced_fixed_p_telegraph_Q` Q=0.0108374956, matching
-biological Stage 6 `switching_Q` to `1.71223018403e-11`;
-the q static limit matches biological Stage 6 to
-`0`, and the p=1 JC static limit matches
-molecular Stage 5 exactly to `4.33680868994e-19`.  The exact
+biological Stage 6 `switching_Q` to `1.13416220859e-14`;
+at Nc=1e11 and 1e13 the high-Nc FVM branch matches preserved biological Stage 6
+to `0`; the q static limit matches
+biological Stage 6 to `0`, and the p=1 JC
+static limit matches molecular Stage 5 exactly to
+`4.33680868994e-19`. Equal-sign bias matrices return the
+static bias result independent of lambda (error
+`0`), and U=0 returns the finite neutral
+static limit (error `0`).  The exact
 two-layer small-M WF switching chain has
 35 composition states x2 signs (70 matrix),
 row-sum/stationary residual <=8.9e-16, and lambda=0 disconnects the two
@@ -125,17 +130,18 @@ minimum event frequency `0`, maximum sum error
 Mutation matrices require non-negative off-diagonal rates, zero diagonal and
 non-negative transition entries. At q=0 class mutation vanishes and p=0 and
 p=1 are absorbing (non-unique class stationary measure); at q=1 same-class
-mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Nine explicit
+mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Ten explicit
 boundary cases (q=0, 1e-9, 1e-7; class-target p_bg=0/1 at delta=0/.178;
-q=0/delta=0; exact-grid scalar root p_bg=0,gamma=.05,delta=.07808051989088483)
-all return finite state and relative drift residuals <1e-12, with
-non-uniqueness/undefined-coordinate flags where appropriate.  The exact-grid
-case returns the stable interior p=0.995, T=0.0099625 rather than the unstable
-boundary p=0; q=0 at delta=.178 explicitly flags non-unique class stationary
-measure.  All 15 admissibility probes (U outside [0,1] in drift, map,
-fixed-point, Q-generator, class/q stationary exponents and zero-switching
-spectral path; plus JC mu=1.5 which makes negative transition probabilities)
-raise `ValueError`.
+q=0/delta=0; exact-grid scalar roots p_bg=0,gamma=.05,delta=.07808051989088483
+and p_bg=0,alpha=gamma=.05,delta=.00039216735254085834) all return finite state
+and relative drift residuals <1e-12, with non-uniqueness/undefined-coordinate
+flags where appropriate.  The exact-grid cases return stable interiors
+p=0.995/T=0.0099625 and p=0.0045/T=0.0167063 rather than unstable p=0; q=0 at
+delta=.178 explicitly flags non-unique class stationary measure. All 19
+admissibility probes (U outside [0,1] in drift, map, fixed-point, Q-generator,
+class/q stationary exponents and zero-switching spectral path; JC mu=1.5,
+q-spectrum mu=1.5, negative q, p_bg>1 and out-of-bound bias in map) raise
+`ValueError`.
 
 The exact discrete WF transition matrix at M=4 has 35 states, row-sum error
 `2.22044604925e-16`, stationary residual
@@ -150,16 +156,16 @@ Q=0.018404050954, T=0.055210886708.
 | Model case | Bias family | Mutation | Class autonomous | Nested reference | Verification value |
 |---|---|---|---|---|---|
 | `neutral_jc` | structured 0,0,0 | JC | true | Stage2 neutral / Stage5 neutral | `reference_error_x`=0 |
-| `ws_only_jc` | structured 0,0,delta | JC | true | Stage2/6 W/S-only (g=0); Stage5 alpha=gamma=0 | `reference_error_x`=1.52980926538e-16 |
-| `within_S_jc` | structured 0,gamma,delta | JC | true | Stage2/6 permanent within-S g=gamma | `reference_error_x`=6.91720986046e-17 |
-| `within_WS_jc` | structured alpha,gamma,delta | JC | true | molecular-origins Stage5 persistent within-class model | `reference_error_x`=6.90636783873e-17 |
+| `ws_only_jc` | structured 0,0,delta | JC | true | Stage2/6 W/S-only (g=0); Stage5 alpha=gamma=0 | `reference_error_x`=1.11022302463e-16 |
+| `within_S_jc` | structured 0,gamma,delta | JC | true | Stage2/6 permanent within-S g=gamma | `reference_error_x`=2.22044604925e-16 |
+| `within_WS_jc` | structured alpha,gamma,delta | JC | true | molecular-origins Stage5 persistent within-class model | `reference_error_x`=2.22044604925e-16 |
 | `stage6_q_2of3` | structured 0,gamma,delta | q-spectrum q=2/3 (=JC) | true | Stage2/6 symmetric mutation baseline | `reference_error_x`=3.33066907388e-16 |
 | `stage6_q_general` | structured alpha=0,gamma,delta | q-spectrum q in [0,1] | true | Stage6 nested q mutation extension with alpha=0 | `class_drift_error`=6.20385459415e-25 |
 | `class_target_mutation` | structured any | class-target p_bg | true | Stage2 mutation-only background when delta=0; p_bg=.5 gives JC | `class_drift_error`=4.13590306277e-25 |
 | `general_six_bias` | general six contrasts | JC | false | strict generalization of Stage5 structured matrix | `drift_residual`=3.11309423534e-21 |
 | `general_directed_mutation` | structured or general | arbitrary 4x4 R | false | strict generalization of JC/q/class-target mutation | `target_rate_rank`=3 |
 | `switching_molecular_stage6_7` | structured 0,g*sigma(t),delta | JC | true | molecular-origins Stages 6-7 finite-rate telegraph switching | `spectral_vs_stage6_error`=6.04888916733e-11 |
-| `switching_biological_stage6_q` | structured 0,g*sigma(t),delta | q-spectrum with alpha=0 | true | biological-plateau Stage 6 finite-rate switching q extension | `q_stage6_switching_error`=1.71223018403e-11 |
+| `switching_biological_stage6_q` | structured 0,g*sigma(t),delta | q-spectrum with alpha=0 | true | biological-plateau Stage 6 finite-rate switching q extension | `q_stage6_switching_error`=1.13416220859e-14 |
 
 Deterministic equilibria (baseline `mu=4.608702686559481e-09`,
 `U=7.87e-06`, `delta=0.178`):
@@ -168,13 +174,13 @@ Deterministic equilibria (baseline `mu=4.608702686559481e-09`,
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `neutral_jc` | 0.5 | 0.5 | 0.5 | 0.5 | 0.25 | 0.75 | 0 |
 | `ws_only_jc` | 0.998904566095 | 0.5 | 0.5 | 0.00218846785936 | 0.49890576607 | 0.50109423393 | 5.00237475441e-22 |
-| `within_S_jc` | 0.998904566095 | 0.5 | 0.999450780447 | 0.00218846785936 | 0.00109603191461 | 0.00328449977397 | 4.40887266491e-22 |
-| `within_WS_jc` | 0.998904566095 | 0.500076842176 | 0.999450780447 | 0.00218846785936 | 0.00109603191459 | 0.00328449977395 | 4.40887266491e-22 |
-| `stage6_q_2of3_g` | 0.998904566095 | 0.5 | 0.998047530445 | 0.00218846785936 | 0.00388938099847 | 0.00607784885783 | 2.77932685818e-22 |
-| `stage6_q_0.5_g` | 0.999178199082 | 0.5 | 0.997076961569 | 0.0016422511223 | 0.00581974963414 | 0.00746200075644 | 9.70282858525e-22 |
+| `within_S_jc` | 0.998904566095 | 0.5 | 0.999450780447 | 0.00218846785936 | 0.00109603191461 | 0.00328449977397 | 4.35924182815e-22 |
+| `within_WS_jc` | 0.998904566095 | 0.500076842176 | 0.999450780447 | 0.00218846785936 | 0.00109603191459 | 0.00328449977395 | 4.76249237677e-22 |
+| `stage6_q_2of3_g` | 0.998904566095 | 0.5 | 0.998047530445 | 0.00218846785936 | 0.00388938099847 | 0.00607784885783 | 7.14890844399e-22 |
+| `stage6_q_0.5_g` | 0.999178199082 | 0.5 | 0.997076961569 | 0.0016422511223 | 0.00581974963414 | 0.00746200075644 | 7.80031317638e-22 |
 | `class_target_pbg0.5` | 0.998904566095 | 0.5 | 0.5 | 0.00218846785936 | 0.49890576607 | 0.50109423393 | 5.00237475441e-22 |
 | `mutation_only_pbg0.4215` | 0.4215 | 0.5 | 0.5 | 0.4876755 | 0.25616225 | 0.74383775 | 2.06795153138e-25 |
-| `class_target_copying` | 0.998732364923 | 0.500088936991 | 0.998352994782 | 0.0025320563568 | 0.00328105646502 | 0.00581311282182 | 4.77283213443e-22 |
+| `class_target_copying` | 0.998732364923 | 0.500088936991 | 0.998352994782 | 0.0025320563568 | 0.00328105646502 | 0.00581311282182 | 3.97046694025e-22 |
 | `general_unequal_cross` | 0.997971096401 | 0.599743762124 | 0.999449702963 | 0.00404957429932 | 0.00109750572525 | 0.00514708002456 | 3.11309423534e-21 |
 
 All ten equilibria converged with maximum drift residual
@@ -190,7 +196,7 @@ total. W/S-only gives T=0.50109423393.
 Symmetry checks (`stage1_symmetry_checks.tsv`): A<->T flips alpha, G<->C flips
 gamma, reverse complement flips both while preserving delta; max frequency
 invariance error is
-`1.38127356775e-16`.
+`6.72205346941e-17`.
 Event-wise reverse-complement orientation averages alpha, gamma to zero and
 recovers W/S-only exactly. Persistent opposite-sign sites retain within-site
 T=0.00328449977395, whereas event-wise orientation gives
@@ -204,21 +210,28 @@ observables `(p,H,Q,T)`. For structured copying:
 
 | Regime | Rank (state) | Rank (aggregate) | Singular values (state) | Nullspace (aggregate) | T alpha/gamma leverage ratio |
 |---|---:|---:|---|---|---:|
-| `high_gc_structured_jc` | 3 | 2 | 0.0389728576245, 0.0062114750741, 0.00152098149238 | [-0, 1, -7.31670279919e-12] | 7.31679165431e-12 |
-| `observed_gc_mutation_only` | 3 | 2 | 625.326283773, 0.181644737938, 0.133113776679 | [0, -0.584978667557, 0.811048678257] | 1.38645855522 |
+| `high_gc_structured_jc` | 3 | 2 | 0.0389728576245, 0.00621147507407, 0.00152098149239 | [-0, 1, -7.31681382149e-12] | 7.31679165041e-12 |
+| `observed_gc_within_biases` | 3 | 2 | 625.326283773, 0.181644737938, 0.133113776679 | [0, -0.584978667557, 0.811048678257] | 1.38645855522 |
+| `observed_gc_mutation_only` | 3 | 1 | 624.580241886, 370.450914523, 269.913674108 | [0, 0, 1]; [0, 1, 0] | — |
 | `general_six_bias_observed_gc` | 3 | — | 458.337033824, 458.333515767, 312.278893933 | — | — |
 | `general_target_rates_observed_gc` | 3 | — | 230142893.552, 230142893.548, 162735600.673 | — | — |
 
 - In the high-GC calibrated-copying regime (`p≈0.9989`), `alpha` changes
-  `T` only at relative leverage `7.31679165431e-12`
+  `T` only at relative leverage `7.31679165041e-12`
   of `gamma`; the aggregate Jacobian has rank 2 and its null vector is
-  essentially pure `alpha` (`[-0.0, 1.0, -7.316702799187169e-12]`).
-- At observed-GC mutation-only occupancy (`p=0.4215`), the same leverage ratio
-  is `1.38645855522`; the aggregate null vector
+  essentially pure `alpha` (`[-0.0, 1.0, -7.316813821489632e-12]`).
+- At observed-GC occupancy with within-class biases (`p=0.4215`,
+  `alpha=gamma=.05`, class-target mutation), the leverage ratio is
+  `1.38645855522`; the aggregate null vector
   mixes alpha and gamma
-  `[0.0, -0.584978667557398, 0.8110486782572124]`.
-  Thus single-class within-bias effects are strongly GC-occupancy dependent and
-  aggregate `T` alone cannot separate them even when both are active.
+  `[0.0, -0.584978667557406, 0.8110486782572066]`.
+- At genuine zero copying bias (`alpha=gamma=delta=0`, p=.4215), the state
+  Jacobian has rank 3 but aggregate `(p,H,Q,T)` has rank
+  1 with nullity 2; both T alpha and T gamma sensitivities
+  are zero to machine precision (`0`,
+  `0`). This is the symmetry-protected
+  A<->T/G<->C neutrality of the mutation-only neutral point, distinct from the
+  within-bias regime.
 - The general six-contrast copying matrix has state rank
   `3` with nullity `3` at zero base:
   at most three independent equilibrium state coordinates constrain six copying
@@ -256,7 +269,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **60/60**
+  tables and JSON; `validation.py` passes **62/62**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:
