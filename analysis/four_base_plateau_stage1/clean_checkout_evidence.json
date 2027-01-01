@@ -1,26 +1,26 @@
 {
   "all_outputs_match": true,
-  "archive": "/tmp/fourbase_s1_clean8.tar.gz",
+  "archive": "/tmp/fourbase_s1_clean9.tar.gz",
   "checks": {
     "all_checks_passed": true,
     "n_checks": 21,
     "n_passed": 21
   },
-  "clean_dir": "/tmp/fourbase_s1_clean8",
+  "clean_dir": "/tmp/fourbase_s1_clean9",
   "command": "bash analysis/four_base_plateau_stage1/reproduce_all.sh",
   "exit_code": 0,
   "files_compared": 31,
-  "finished_utc": "2027-01-01T21:02:20Z",
+  "finished_utc": "2027-01-01T21:21:23Z",
   "hash_mismatches": [],
-  "notes": "Exact git archive of final Stage 1 package commit; default reproduce_all.sh regenerated all Stage 1 outputs including precision directed-mutation/stationary fixes, p_bg=1e-14 symmetry, p_bg=0 v_S degeneracy, small-beta positivity, g=0 neutral switching, and independent uniform logit-grid high-Nc FVM cross-check; zero SHA-256 mismatches; historical files untouched.",
-  "runtime_seconds": 21,
+  "notes": "Exact git archive of final Stage 1 package commit; default reproduce_all.sh regenerated all outputs including GTH finite-state stationarity (M=11), analytic high-precision within-coordinate equilibria (p_bg=1e-14/gamma=1e-15 and q=1 unique flags), invariant-face directional-mutation fixation G, corrected logit FVM flux/positivity, and tiny-beta nonnegative switching; zero SHA-256 mismatches; historical files untouched.",
+  "runtime_seconds": 24,
   "source_files_hashed": 13,
-  "started_utc": "2027-01-01T21:01:59Z",
-  "tested_commit": "e4d30b0247ea0277fb5f240081121be4683e78c3",
-  "tested_commit_short": "e4d30b0",
+  "started_utc": "2027-01-01T21:20:59Z",
+  "tested_commit": "ecf3a459f99756504a044a6bf831c11d13d4423d",
+  "tested_commit_short": "ecf3a45",
   "validation": {
     "all_validations_passed": true,
-    "n_checks": 73,
-    "n_passed": 73
+    "n_checks": 77,
+    "n_passed": 77
   }
 }
