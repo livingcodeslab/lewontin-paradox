@@ -232,9 +232,14 @@ and the table flags v_S_nonunique=True; its v_S=.5 is an arbitrary
 representative, not a unique equilibrium. For q=1 with zero copying bias both
 within coordinates are unique (u_W=v_S=.5) because symmetric incoming mutation
 determines them. General directional mutation into G is solved on the
-simplex boundary and returns fixation G with zero residual. The >300-state WF
-stationary fallback uses GTH elimination; M=11 neutral mean GC is .5 to
-<1e-14. All 19
+simplex boundary and returns fixation G with zero residual. Tiny copying bias
+gamma=1e-15 is preserved (no absolute zero-bias shortcut): the directional
+A/T->G, G->A/T, G<->C case gives T=.0052500128 rather than the mutation-only
+.500998. The >300-state WF stationary fallback decomposes terminal SCCs and
+solves them by GTH/arbitrary precision; M=11 neutral mean GC is .5 to <1e-14
+and reducible chains are independent of state ordering (mean .5/.5/0/0).
+Positive q=1e-10 with delta=.178 is interior (not an absorbing-class boundary);
+NaN mutation rates, inadmissible B and negative M are rejected. All 19
 admissibility probes (U outside [0,1] in drift, map, fixed-point, Q-generator,
 class/q stationary exponents and zero-switching spectral path; JC mu=1.5,
 q-spectrum mu=1.5, negative q, p_bg>1 and out-of-bound bias in map) raise
@@ -416,7 +421,7 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
   target-rate mutation scale nullity 1; delta/p_bg degeneracy
   `dp_bg/ddelta = {fnum(deg['dp_bg_ddelta_at_fixed_p'])}` at p=0.4215.
 - Directed mutation with B=0 is solved in 100-digit precision; the auditor nearly reducible matrix returns p=0.1, T=0.3276 (not uniform). Boundary roots include exact-grid/adjacent stable p=0.995 and p=0.0045; 19 admissibility probes rejected.
-- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error {fnum(schk['spectral_stage6_max_error'])}, q at Nc1e8 error {fnum(schk['q_stage6_switching_error'])}, independent logit-grid FVM high-Nc (1e11/1e13) agreement {fnum(schk['q_stage6_high_Nc_error'])}, static Stage 5 error {fnum(schk['static_stage5_error'])}, fast neutral error {fnum(schk['fast_neutral_error'])}; equal-sign static, small-beta nonnegative, g=0 neutral and U=0 limits verified; exact 70-state two-layer WF chain validated.
+- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6 (adaptive spectral order reaches Q=.0165901604 at the Nc=3e9/U=5e-5/g=.178/lambda=1.8e-7 point): spectral vs Stage 6 error {fnum(schk['spectral_stage6_max_error'])}, q at Nc1e8 error {fnum(schk['q_stage6_switching_error'])}, independent logit-grid FVM high-Nc (1e11/1e13) agreement {fnum(schk['q_stage6_high_Nc_error'])}, static Stage 5 error {fnum(schk['static_stage5_error'])}, fast neutral error {fnum(schk['fast_neutral_error'])}; equal-sign static, small-beta nonnegative, g=0 neutral and U=0 limits verified; exact 70-state two-layer WF chain validated.
 - Implicit-differentiation high-GC alpha/gamma leverage ratio {fnum(hg['T_alpha_over_gamma_abs_ratio'])}; mixture Jacobian nullities: p-only {mix['observable_subsets']['p_agg_only']['nullity']}, p+T {mix['observable_subsets']['p_agg_and_T_agg']['nullity']}, p+H+T {mix['observable_subsets']['p_agg_H_agg_T_agg']['nullity']}.
 - Boundary degeneracy: at p_bg=0/delta=.178 within-S mutation is zero and v_S_nonunique=True; v=.5 is an arbitrary representative. At p_bg=1e-14/delta=.178 symmetry gives v_S=.5,T=.5021884626.
 - Validation {val['n_passed']}/{val['n_checks']}; checks {chk['n_passed']}/{chk['n_checks']}. All JSON strict. No historical files or manuscripts were modified. Conditional-slice coupling transfer remains an explicit uncalibrated assumption; deterministic p_bg=0 interior roots are not finite-population stationary classes.

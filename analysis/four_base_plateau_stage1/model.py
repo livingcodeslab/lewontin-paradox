@@ -180,6 +180,8 @@ def _validate_rate_matrix(R: np.ndarray) -> np.ndarray:
     R = np.asarray(R, float)
     if R.shape != (4, 4):
         raise ValueError("mutation rate matrix must be 4x4")
+    if not np.all(np.isfinite(R)):
+        raise ValueError("mutation rates must be finite")
     if np.any(R < -1e-18):
         raise ValueError("mutation rates must be non-negative")
     if np.max(np.abs(np.diag(R))) > 1e-18:
@@ -202,8 +204,8 @@ def mutation_matrix_general(R: np.ndarray) -> np.ndarray:
 def mutation_matrix_target_rates(theta: Sequence[float]) -> np.ndarray:
     """Parent-independent target-rate matrix R[target,source] = theta[target]."""
     th = np.asarray(theta, float)
-    if th.shape != (4,) or np.any(th < 0):
-        raise ValueError("four non-negative target rates required")
+    if th.shape != (4,) or not np.all(np.isfinite(th)) or np.any(th < 0):
+        raise ValueError("four finite non-negative target rates required")
     R = np.zeros((4, 4), float)
     for i in range(4):
         for j in range(4):
@@ -214,8 +216,8 @@ def mutation_matrix_target_rates(theta: Sequence[float]) -> np.ndarray:
 
 def mutation_matrix_jc(mu: float = MU) -> np.ndarray:
     """Symmetric Jukes-Cantor mutation: rate mu/3 to each other base."""
-    if mu < 0:
-        raise ValueError("mu must be non-negative")
+    if not np.isfinite(float(mu)) or mu < 0:
+        raise ValueError("mu must be finite and non-negative")
     return mutation_matrix_target_rates([mu / 3.0] * 4)
 
 
@@ -226,10 +228,10 @@ def mutation_matrix_q(mu: float, q: float) -> np.ndarray:
     between the two opposite-class bases; with probability ``1-q`` it changes
     to the other same-class base.  At ``q=2/3`` this is symmetric JC.
     """
-    if not (0.0 <= float(q) <= 1.0):
-        raise ValueError("q must lie in [0,1]")
-    if mu < 0:
-        raise ValueError("mu must be non-negative")
+    if not np.isfinite(float(q)) or not (0.0 <= float(q) <= 1.0):
+        raise ValueError("q must be finite and lie in [0,1]")
+    if not np.isfinite(float(mu)) or mu < 0:
+        raise ValueError("mu must be finite and non-negative")
     R = np.zeros((4, 4), float)
     for j in range(4):
         for i in range(4):
@@ -404,6 +406,9 @@ def generator_Q(x: Sequence[float], B: np.ndarray, R: np.ndarray,
                 U: float, M: float) -> float:
     """Exact diffusion generator applied to Q=2(x_A x_T+x_G x_C)."""
     u = _check_U(U)
+    B = np.asarray(B, float); validate_bias_matrix(B)
+    if not np.isfinite(float(M)) or float(M) <= 0.0:
+        raise ValueError("M must be finite and positive")
     xv = np.asarray(x, float).reshape(4)
     m = diversity_metrics(xv)
     grad = np.array([2.0 * xv[1], 2.0 * xv[0], 2.0 * xv[3], 2.0 * xv[2]])
@@ -416,6 +421,9 @@ def generator_Q(x: Sequence[float], B: np.ndarray, R: np.ndarray,
 def generator_Q_components(x: Sequence[float], B: np.ndarray, R: np.ndarray,
                            U: float, M: float) -> Dict[str, float]:
     u = _check_U(U)
+    B = np.asarray(B, float); validate_bias_matrix(B)
+    if not np.isfinite(float(M)) or float(M) <= 0.0:
+        raise ValueError("M must be finite and positive")
     xv = np.asarray(x, float).reshape(4)
     grad = np.array([2.0 * xv[1], 2.0 * xv[0], 2.0 * xv[3], 2.0 * xv[2]])
     copy_part = float(np.dot(2.0 * u * xv * (B @ xv), grad))
@@ -503,23 +511,23 @@ def _find_scalar_roots(f, rate_scale: float, grid_n: int = 201):
         return [], dict(nonunique=True)
     tol = 1e-12 * maxabs
     roots = []
-    if finite[0] and abs(vals[0]) <= tol:
+    if finite[0] and vals[0] == 0.0:
         roots.append(0.0)
-    if finite[-1] and abs(vals[-1]) <= tol:
+    if finite[-1] and vals[-1] == 0.0:
         roots.append(1.0)
     for i in range(1, len(grid) - 1):
-        if finite[i] and abs(vals[i]) <= tol:
+        if finite[i] and vals[i] == 0.0:
             roots.append(float(grid[i]))
     for i in range(len(grid) - 1):
         if not (finite[i] and finite[i + 1]):
             continue
         vi, vj = vals[i], vals[i + 1]
-        if abs(vi) <= tol or abs(vj) <= tol:
+        if vi == 0.0 or vj == 0.0:
             continue
         if vi * vj < 0:
             try:
                 r = float(brentq(f, float(grid[i]), float(grid[i + 1]),
-                                 xtol=1e-14, rtol=1e-14))
+                                 xtol=1e-15, rtol=1e-15))
                 roots.append(r)
             except ValueError:
                 pass
@@ -550,10 +558,6 @@ def _choose_stable_root(roots, f, nonunique=False):
     # choose the most negative slope, breaking ties toward the interior.
     best_idx = min(range(len(roots)), key=lambda i: (derivatives[i], abs(roots[i] - 0.5)))
     r = float(roots[best_idx])
-    if r <= 1e-12:
-        r = 0.0
-    elif r >= 1.0 - 1e-12:
-        r = 1.0
     return r, dict(nonunique=False, root_count=len(roots), derivatives=derivatives)
 
 
@@ -738,9 +742,9 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                       [R[w_idx, s_idx] for s_idx in S_INDICES for w_idx in W_INDICES]
         if float(sum(cross_rates)) == 0.0:
             flags["class_stationary_nonunique"] = True
-        if p <= 1e-12:
+        if p <= 1e-300:
             p = 0.0; flags["boundary_class"] = True
-        elif p >= 1.0 - 1e-12:
+        elif p >= 1.0 - 1e-300:
             p = 1.0; flags["boundary_class"] = True
         def solve_within(kind, alpha_or_gamma, cls, pval):
             val, nonunique, wscale = _within_coord_root_mp(cls, pval, B, R, ucov)
@@ -785,7 +789,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                     converged=bool(residual <= 1e-8 * rate_scale),
                     method=method, flags=flags)
 
-    if float(np.max(np.abs(B))) <= 1e-15:
+    if not np.any(B != 0.0):
         x = _linear_mutation_stationary(R)
         residual = float(np.max(np.abs(drift(x, B, R, ucov))))
         m = diversity_metrics(x)
@@ -798,9 +802,9 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
     x, mp_res, mp_ok = _fixed_point_high_precision(B, R, ucov)
     residual = float(np.max(np.abs(drift(x, B, R, ucov))))
     m = diversity_metrics(x)
-    if m["p"] <= 1e-12:
+    if float(x[2] + x[3]) <= 1e-300:
         flags["boundary_class"] = True; flags["v_S_undefined"] = True
-    elif m["p"] >= 1.0 - 1e-12:
+    elif float(x[0] + x[1]) <= 1e-300:
         flags["boundary_class"] = True; flags["u_W_undefined"] = True
     flags["within_boundary"] = bool(np.min(x) <= 1e-12 and not flags.get("boundary_class", False))
     return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
@@ -1142,65 +1146,93 @@ def exact_wf_transition(M: int, B: np.ndarray, R: np.ndarray, U: float) -> Tuple
 
 
 def stationary_distribution(P: np.ndarray, dps: int = 80) -> np.ndarray:
-    """Solve P^T pi = pi, sum pi=1, with high precision for small chains.
+    """Order-independent stationary distribution, including reducible chains.
 
-    Fixed transition rows are reconstructed from their off-diagonal entries in
-    arbitrary precision (diag = 1 - sum offdiag), preventing catastrophic loss
-    of very small transition probabilities when rates are near-reducible.
+    Decomposes the positive-transition graph into strongly connected
+    components, solves only terminal classes, and combines them with equal
+    weights when more than one recurrent class exists.  Small terminal classes
+    are solved in arbitrary precision from off-diagonal entries (diag =
+    1-sum); larger irreducible classes use GTH elimination.
     """
     P = np.asarray(P, float)
+    if P.ndim != 2 or P.shape[0] != P.shape[1]:
+        raise ValueError("transition matrix must be square")
+    if not np.all(np.isfinite(P)):
+        raise ValueError("transition matrix must be finite")
+    if np.min(P) < -1e-12:
+        raise ValueError("transition matrix has negative entries")
+    P = np.maximum(P, 0.0)
     n = P.shape[0]
-    # Grassmann-Taksar-Heyman elimination works on positive off-diagonal
-    # transition entries only, avoiding catastrophic cancellation in
-    # nearly reducible chains where the stationary mass sits near boundaries.
-    try:
-        A = P.copy()
-        for k in range(n - 1, 0, -1):
-            S = float(np.sum(A[k, :k]))
-            if not (np.isfinite(S) and S > 0.0):
-                raise ValueError("GTH reducible pivot")
-            A[:k, k] /= S
-            A[:k, :k] += np.outer(A[:k, k], A[k, :k])
-        pi_g = np.zeros(n, float); pi_g[0] = 1.0
-        for k in range(1, n):
-            pi_g[k] = float(np.dot(pi_g[:k], A[:k, k]))
-        if (np.all(np.isfinite(pi_g)) and np.min(pi_g) >= 0.0 and
-                float(np.sum(pi_g)) > 0.0):
-            pi_g /= float(np.sum(pi_g))
-            return pi_g
-    except Exception:
-        pass
-    if n <= 300:
-        import mpmath as mp
-        mp.mp.dps = int(dps)
-        A = mp.matrix(n, n)
-        diag = []
-        for i in range(n):
-            off_row = mp.fsum(mp.mpf(repr(float(P[i, k]))) for k in range(n) if k != i)
-            diag.append(mp.mpf(1) - off_row)
-        for j in range(n):
-            for i in range(n):
-                v = diag[i] if i == j else mp.mpf(repr(float(P[i, j])))
-                A[j, i] = v - (mp.mpf(1) if i == j else 0)
-        for j in range(n):
-            A[n - 1, j] = mp.mpf(1)
-        b = mp.matrix([0] * (n - 1) + [1])
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+    adj = csr_matrix(P > 0.0)
+    ncomp, labels = connected_components(adj, directed=True, connection='strong')
+    terminal = []
+    for c in range(ncomp):
+        inds = np.where(labels == c)[0]
+        outside = np.where(labels != c)[0]
+        if outside.size == 0 or float(np.max(P[np.ix_(inds, outside)].sum(axis=1))) == 0.0:
+            terminal.append(inds)
+    def solve_irreducible(inds):
+        m = len(inds)
+        if m == 1:
+            return np.ones(1, float)
+        sub = P[np.ix_(inds, inds)]
+        if m <= 300:
+            import mpmath as mp
+            mp.mp.dps = int(dps)
+            A = mp.matrix(m, m)
+            diag = []
+            for i in range(m):
+                off_row = mp.fsum(mp.mpf(repr(float(sub[i, k]))) for k in range(m) if k != i)
+                diag.append(mp.mpf(1) - off_row)
+            for j in range(m):
+                for i in range(m):
+                    v = diag[i] if i == j else mp.mpf(repr(float(sub[i, j])))
+                    A[j, i] = v - (mp.mpf(1) if i == j else 0)
+            for j in range(m):
+                A[m - 1, j] = mp.mpf(1)
+            b = mp.matrix([0] * (m - 1) + [1])
+            try:
+                sol = mp.lu_solve(A, b)
+                pi = np.array([float(sol[i]) for i in range(m)], float)
+                if np.all(np.isfinite(pi)) and np.min(pi) >= -1e-30:
+                    pi = np.maximum(pi, 0.0)
+                    if pi.sum() > 0:
+                        return pi / pi.sum()
+            except Exception:
+                pass
         try:
-            sol = mp.lu_solve(A, b)
-            pi = np.array([float(sol[i]) for i in range(n)], float)
-            if np.all(np.isfinite(pi)) and np.min(pi) >= -1e-30:
-                pi = np.maximum(pi, 0.0)
-                return pi / pi.sum()
+            A = sub.copy()
+            for k in range(m - 1, 0, -1):
+                S = float(np.sum(A[k, :k]))
+                if not (np.isfinite(S) and S > 0.0):
+                    raise ValueError("GTH reducible pivot")
+                A[:k, k] /= S
+                A[:k, :k] += np.outer(A[:k, k], A[k, :k])
+            pi_g = np.zeros(m, float); pi_g[0] = 1.0
+            for k in range(1, m):
+                pi_g[k] = float(np.dot(pi_g[:k], A[:k, k]))
+            if (np.all(np.isfinite(pi_g)) and np.min(pi_g) >= 0.0 and
+                    float(np.sum(pi_g)) > 0.0):
+                pi_g /= float(np.sum(pi_g))
+                return pi_g
         except Exception:
             pass
-    A = P.T - np.eye(n)
-    A[-1, :] = 1.0
-    b = np.zeros(n); b[-1] = 1.0
-    try:
-        pi = np.linalg.solve(A, b)
-    except np.linalg.LinAlgError:
-        pi, *_ = np.linalg.lstsq(A, b, rcond=None)
-    pi = np.where(pi < 0, 0.0, pi)
+        A2 = sub.T - np.eye(m)
+        A2[-1, :] = 1.0
+        b2 = np.zeros(m); b2[-1] = 1.0
+        try:
+            pi = np.linalg.solve(A2, b2)
+        except np.linalg.LinAlgError:
+            pi, *_ = np.linalg.lstsq(A2, b2, rcond=None)
+        pi = np.where(pi < 0.0, 0.0, pi)
+        return pi / pi.sum()
+    if not terminal:
+        terminal = [np.arange(n)]
+    pi = np.zeros(n, float)
+    for inds in terminal:
+        pi[inds] += solve_irreducible(inds) / float(len(terminal))
     return pi / pi.sum()
 
 
@@ -1809,36 +1841,47 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
         return float(_stage1_q_fvm_banded(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=16384))
     a = beta - 1.0
     A = 2.0 * U * g_eff
-    N = int(N)
-    Nq = max(2 * N + 10, 50)
-    xx, w = roots_jacobi(Nq, a, a)
-    P = np.empty((N + 2, Nq)); P[0] = 1.0
-    for n in range(1, N + 2):
-        P[n] = eval_jacobi(n, a, a, xx)
-    dPdx = np.zeros((N + 2, Nq))
-    for n in range(1, N + 2):
-        dPdx[n] = (n + 2.0 * a + 1.0) / 2.0 * eval_jacobi(n - 1, a + 1.0, a + 1.0, xx)
-    norms = np.array([np.sum(w * P[n] * P[n]) for n in range(N + 2)])
-    L1 = A * (1.0 - xx * xx) / 2.0 * dPdx[:N + 1]
-    C1 = (P * w) @ L1.T / norms[:, None]
-    C0 = np.zeros((N + 2, N + 1))
-    for n in range(N + 1):
-        C0[n, n] = -n * (n - 1.0 + 2.0 * beta) / (2.0 * M)
-    K = N + 1
-    L = np.zeros((2 * K, 2 * K)); rhs = np.zeros(2 * K)
-    L[0, 0] = 1.0; rhs[0] = 1.0
-    for n in range(1, N + 1):
-        L[n, :K] = C0[:K, n]; L[n, K:] = C1[:K, n]
-    for n in range(K):
-        row = K + n
-        L[row, :K] = C1[:K, n]; L[row, K:] = C0[:K, n]
-        L[row, K + n] -= 2.0 * lam_eff
-    with np.errstate(all="ignore"):
-        sol = dense_solve(L, rhs, assume_a="gen")
-    xm = sol[:K]
-    f = (1.0 - xx * xx) / 4.0
-    cf = (P[:3] * w) @ f / norms[:3]
-    return float(2.0 * (cf @ xm[:3]))
+    def spectral_at(Nord):
+        Nq = max(2 * Nord + 10, 50)
+        xx, w = roots_jacobi(Nq, a, a)
+        P = np.empty((Nord + 2, Nq)); P[0] = 1.0
+        for n in range(1, Nord + 2):
+            P[n] = eval_jacobi(n, a, a, xx)
+        dPdx = np.zeros((Nord + 2, Nq))
+        for n in range(1, Nord + 2):
+            dPdx[n] = (n + 2.0 * a + 1.0) / 2.0 * eval_jacobi(n - 1, a + 1.0, a + 1.0, xx)
+        norms = np.array([np.sum(w * P[n] * P[n]) for n in range(Nord + 2)])
+        L1 = A * (1.0 - xx * xx) / 2.0 * dPdx[:Nord + 1]
+        C1 = (P * w) @ L1.T / norms[:, None]
+        C0 = np.zeros((Nord + 2, Nord + 1))
+        for n in range(Nord + 1):
+            C0[n, n] = -n * (n - 1.0 + 2.0 * beta) / (2.0 * M)
+        K = Nord + 1
+        L = np.zeros((2 * K, 2 * K)); rhs = np.zeros(2 * K)
+        L[0, 0] = 1.0; rhs[0] = 1.0
+        for n in range(1, Nord + 1):
+            L[n, :K] = C0[:K, n]; L[n, K:] = C1[:K, n]
+        for n in range(K):
+            row = K + n
+            L[row, :K] = C1[:K, n]; L[row, K:] = C0[:K, n]
+            L[row, K + n] -= 2.0 * lam_eff
+        with np.errstate(all="ignore"):
+            sol = dense_solve(L, rhs, assume_a="gen")
+        xm = sol[:K]
+        f = (1.0 - xx * xx) / 4.0
+        cf = (P[:3] * w) @ f / norms[:3]
+        return float(2.0 * (cf @ xm[:3]))
+    orders = []
+    for cand in (int(N), 160, 320, 480, 640, 800):
+        if cand >= int(N) and cand not in orders:
+            orders.append(cand)
+    prev = None
+    for Nord in orders:
+        val = spectral_at(Nord)
+        if prev is not None and abs(val - prev) <= 1e-9 * max(1.0, abs(val)):
+            return float(val)
+        prev = val
+    return float(prev)
 
 
 def switching_p1_limits(Nc: float, g: float, delta: float = DELTA,

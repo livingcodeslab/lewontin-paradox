@@ -168,12 +168,12 @@
     },
     {
       "check": "exact_wf_small_M_stochastic_and_stationary",
-      "detail": "{'M': 4, 'exp_H': 0.036806835753991185, 'exp_Q': 0.018404050953960364, 'exp_T': 0.055210886707951545, 'exp_p': 0.5054474116915906, 'max_pi': 0.21978326772107584, 'min_pi': 1.931983002462792e-05, 'min_probability': 1.2345679012345679e-10, 'n_states': 35, 'neutral_base_mean_spread': 8.326672684688674e-17, 'neutral_base_means': [0.24999999999999997, 0.25000000000000006, 0.25000000000000006, 0.25], 'row_sum_error': 2.220446049250313e-16, 'stationary_residual': 5.551115123125783e-17}",
+      "detail": "{'M': 4, 'exp_H': 0.036806835753991164, 'exp_Q': 0.018404050953960357, 'exp_T': 0.05521088670795152, 'exp_p': 0.5054474116915905, 'max_pi': 0.21978326772107576, 'min_pi': 1.9319830024627916e-05, 'min_probability': 1.2345679012345679e-10, 'n_states': 35, 'neutral_base_mean_spread': 5.551115123125783e-17, 'neutral_base_means': [0.25, 0.25000000000000006, 0.25, 0.25000000000000006], 'row_sum_error': 2.220446049250313e-16, 'stationary_residual': 5.551115123125783e-17}",
       "passed": true
     },
     {
       "check": "exact_wf_neutral_base_symmetry",
-      "detail": "[0.24999999999999997, 0.25000000000000006, 0.25000000000000006, 0.25]",
+      "detail": "[0.25, 0.25000000000000006, 0.25, 0.25000000000000006]",
       "passed": true
     },
     {
@@ -263,7 +263,7 @@
     },
     {
       "check": "auditor_finite_M_stationary_mean_GC",
-      "detail": "(0.09999999999999944, 1.1102230246251565e-16)",
+      "detail": "(0.0999999999999995, 1.1102230246251565e-16)",
       "passed": true
     },
     {
@@ -303,17 +303,17 @@
     },
     {
       "check": "switching_all_checks_passed",
-      "detail": "{'switching_bias_pair_matches_stage5': '0', 'class_drift_independent_of_sign': '0', 'fixed_p_switching_spectral_matches_molecular_stage6': '6.04888916733159e-11', 'switching_slow_limit_matches_molecular_stage5': '4.33680868994202e-19', 'q_spectrum_switching_matches_biological_stage6': '1.13416220859364e-14', 'q_spectrum_static_matches_biological_stage6': '0', 'jc_static_p1_matches_molecular_stage5': '4.33680868994202e-19', 'switching_fast_limit_matches_neutral_W_S_only': '5.87811505026181e-09', 'switching_flip_probability_limits': '0', 'switching_generator_Q_sign_1': '0', 'switching_generator_Q_sign_-1': '0', 'exact_wf_switching_chain_stochastic_stationary': '8.88178419700125e-16', 'exact_wf_switching_chain_lambda_zero_blocks': '0', 'q_spectrum_switching_high_Nc_independent': '8.76320859936192e-07', 'switching_equal_sign_matrices_are_static': '0', 'switching_zero_coverage_static_limit_finite': '0'}",
+      "detail": "{'switching_bias_pair_matches_stage5': '0', 'class_drift_independent_of_sign': '0', 'fixed_p_switching_spectral_matches_molecular_stage6': '2.84108549186701e-10', 'switching_slow_limit_matches_molecular_stage5': '4.33680868994202e-19', 'q_spectrum_switching_matches_biological_stage6': '4.48194930821599e-10', 'q_spectrum_static_matches_biological_stage6': '0', 'jc_static_p1_matches_molecular_stage5': '4.33680868994202e-19', 'switching_fast_limit_matches_neutral_W_S_only': '5.65449539274843e-09', 'switching_flip_probability_limits': '0', 'switching_generator_Q_sign_1': '0', 'switching_generator_Q_sign_-1': '0', 'exact_wf_switching_chain_stochastic_stationary': '8.88178419700125e-16', 'exact_wf_switching_chain_lambda_zero_blocks': '0', 'q_spectrum_switching_high_Nc_independent': '8.76320859936192e-07', 'switching_equal_sign_matrices_are_static': '0', 'switching_zero_coverage_static_limit_finite': '0'}",
       "passed": true
     },
     {
       "check": "switching_fast_limit_independent_recompute",
-      "detail": "(0.05472386819685752, 0.05472387407497257)",
+      "detail": "(0.054723868420477176, 0.05472387407497257)",
       "passed": true
     },
     {
       "check": "switching_nests_molecular_stages6_7_and_biological_stage6",
-      "detail": "{'fixed_p_switching_spectral_matches_molecular_stage6': '6.04888916733159e-11', 'q_spectrum_switching_matches_biological_stage6': '1.13416220859364e-14', 'q_spectrum_static_matches_biological_stage6': '0'}",
+      "detail": "{'fixed_p_switching_spectral_matches_molecular_stage6': '2.84108549186701e-10', 'q_spectrum_switching_matches_biological_stage6': '4.48194930821599e-10', 'q_spectrum_static_matches_biological_stage6': '0'}",
       "passed": true
     },
     {
@@ -382,11 +382,31 @@
       "passed": true
     },
     {
+      "check": "auditor_issue1_tiny_gamma_copying_preserved",
+      "detail": "(0.005250012771998446, 'numeric_high_precision_newton', 1.588182682634745e-66)",
+      "passed": true
+    },
+    {
+      "check": "auditor_issue2_reducible_stationary_order_independent",
+      "detail": "([0.5000000000000001, 0.5, 0.0, 0.0], [0.5000000000000001, 0.5, 0.0, 0.0])",
+      "passed": true
+    },
+    {
+      "check": "auditor_issue3_switching_adaptive_spectral_order",
+      "detail": "0.016590160398437387",
+      "passed": true
+    },
+    {
+      "check": "auditor_issue4_admissibility_and_q_boundary_flags",
+      "detail": "(0.9999999999998355, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False}, True)",
+      "passed": true
+    },
+    {
       "check": "all_json_outputs_strict_no_nan",
       "detail": "[]",
       "passed": true
     }
   ],
-  "n_checks": 77,
-  "n_passed": 77
+  "n_checks": 81,
+  "n_passed": 81
 }

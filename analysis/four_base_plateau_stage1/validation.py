@@ -512,6 +512,66 @@ def main():
     add("auditor_switching_independent_highNc_check",
         float(swrows["q_spectrum_switching_high_Nc_independent"]["abs_error"]) < 1e-5,
         swrows["q_spectrum_switching_high_Nc_independent"])
+    # latest auditor regressions: tiny gamma must not be dropped as zero bias
+    R_issue1 = np.zeros((4, 4))
+    R_issue1[2, 0] = fm.MU; R_issue1[2, 1] = fm.MU
+    R_issue1[0, 2] = fm.MU / 1000.0; R_issue1[1, 2] = fm.MU / 1000.0
+    R_issue1[2, 3] = 1e-23; R_issue1[3, 2] = 1e-23
+    B_issue1 = fm.bias_matrix_structured(0.0, 1e-15, 0.0)
+    r_issue1 = fm.deterministic_fixed_point(B_issue1, R_issue1, fm.U_COPY)
+    T_issue1 = fm.diversity_metrics(r_issue1["x"])["T"]
+    add("auditor_issue1_tiny_gamma_copying_preserved",
+        abs(T_issue1 - 0.005250012771998446) < 1e-10 and r_issue1["converged"] and
+        r_issue1["method"] != "mutation_linear_stationary",
+        (T_issue1, r_issue1["method"], r_issue1["relative_residual"]))
+    # reducible/transient state ordering independence
+    R_issue2 = np.zeros((4, 4))
+    R_issue2[0, 2] = fm.MU; R_issue2[1, 3] = fm.MU
+    R_issue2[0, 1] = 1e-17; R_issue2[1, 0] = 1e-17
+    states_i2, P_i2 = fm.exact_wf_transition(11, fm.bias_matrix_general(), R_issue2, 0.0)
+    pi_i2 = fm.stationary_distribution(P_i2)
+    means_i2 = np.array([sum(pr * s[i] / 11.0 for s, pr in zip(states_i2, pi_i2)) for i in range(4)])
+    rngp = np.random.default_rng(7)
+    perm = rngp.permutation(P_i2.shape[0])
+    P_perm = P_i2[np.ix_(perm, perm)]
+    pi_perm = fm.stationary_distribution(P_perm)
+    pi_back = np.empty_like(pi_perm); pi_back[perm] = pi_perm
+    means_back = np.array([sum(pr * s[i] / 11.0 for s, pr in zip(states_i2, pi_back)) for i in range(4)])
+    add("auditor_issue2_reducible_stationary_order_independent",
+        np.allclose(means_i2, [0.5, 0.5, 0.0, 0.0], atol=1e-12) and
+        np.allclose(means_back, means_i2, atol=1e-12) and
+        float(np.max(np.abs(P_i2.T @ pi_i2 - pi_i2))) < 1e-12,
+        (means_i2.tolist(), means_back.tolist()))
+    # switching high-order spectral convergence point
+    Bp_i3, Bm_i3 = fm.switching_bias_pair_stage6(0.178)
+    Rq_i3 = fm.mutation_matrix_q(fm.MU, 0.9)
+    Q_i3 = fm.reduced_fixed_p_telegraph_Q(
+        3e9, Bp_i3, Bm_i3, Rq_i3, 5e-5, p=1.0, lam=1.8e-7)["Q"]
+    add("auditor_issue3_switching_adaptive_spectral_order",
+        abs(Q_i3 - 0.01659016039843675) < 2e-7,
+        Q_i3)
+    # admissibility and boundary flags
+    r_i4 = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178),
+        fm.mutation_matrix_q(fm.MU, 1e-10), fm.U_COPY)
+    def raises(f):
+        try:
+            f(); return False
+        except Exception:
+            return True
+    Bbad_i4 = np.zeros((4, 4)); Bbad_i4[2, 0] = 2.0; Bbad_i4[0, 2] = -2.0
+    invalid_ok = all([
+        raises(lambda: fm.mutation_matrix_target_rates([np.nan, 1.0, 1.0, 1.0])),
+        raises(lambda: fm.mutation_matrix_q(np.nan, 0.5)),
+        raises(lambda: fm.mutation_matrix_jc(np.nan)),
+        raises(lambda: fm.generator_Q([0.25] * 4, Bbad_i4, fm.mutation_matrix_jc(1e-9), 1e-6, 1.0)),
+        raises(lambda: fm.generator_Q([0.25] * 4, fm.bias_matrix_general(), fm.mutation_matrix_jc(1e-9), 1e-6, -1.0)),
+    ])
+    add("auditor_issue4_admissibility_and_q_boundary_flags",
+        r_i4["flags"]["boundary_class"] is False and
+        r_i4["flags"]["class_stationary_nonunique"] is False and
+        invalid_ok,
+        (r_i4["p"], r_i4["flags"], invalid_ok))
 
     # strict JSON parsing for every machine-readable json output
     strict_files = ["stage1_model_spec.json", "stage1_analysis_summary.json",

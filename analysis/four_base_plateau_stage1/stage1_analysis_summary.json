@@ -33,17 +33,17 @@
         "v_S": 0.5
       },
       {
-        "H": 3.026690009728521e-12,
-        "Q": 0.49999999999848665,
-        "T": 0.5000000000015133,
+        "H": 3.2898128665638525e-12,
+        "Q": 0.4999999999983551,
+        "T": 0.5000000000016449,
         "U_test": 7.87e-06,
         "case": "q=1e-9_delta=.178",
         "converged": true,
         "flags": "{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}",
         "method": "structured_decoupled",
-        "p": 0.9999999999984867,
-        "relative_residual": 1.3180820795955601e-13,
-        "u_W": 0.4999398715227163,
+        "p": 0.9999999999983551,
+        "relative_residual": 2.0311908545034472e-16,
+        "u_W": 0.49995311196373904,
         "v_S": 0.5
       },
       {
@@ -884,20 +884,20 @@
     "class_copy_formula_error": 4.235164736271502e-22,
     "exact_wf": {
       "M": 4,
-      "exp_H": 0.036806835753991185,
-      "exp_Q": 0.018404050953960364,
-      "exp_T": 0.055210886707951545,
-      "exp_p": 0.5054474116915906,
-      "max_pi": 0.21978326772107584,
-      "min_pi": 1.931983002462792e-05,
+      "exp_H": 0.036806835753991164,
+      "exp_Q": 0.018404050953960357,
+      "exp_T": 0.05521088670795152,
+      "exp_p": 0.5054474116915905,
+      "max_pi": 0.21978326772107576,
+      "min_pi": 1.9319830024627916e-05,
       "min_probability": 1.2345679012345679e-10,
       "n_states": 35,
-      "neutral_base_mean_spread": 8.326672684688674e-17,
+      "neutral_base_mean_spread": 5.551115123125783e-17,
       "neutral_base_means": [
-        0.24999999999999997,
+        0.25,
         0.25000000000000006,
-        0.25000000000000006,
-        0.25
+        0.25,
+        0.25000000000000006
       ],
       "row_sum_error": 2.220446049250313e-16,
       "stationary_residual": 5.551115123125783e-17
@@ -1110,12 +1110,12 @@
     "equal_sign_static_error": 0.0,
     "exact_wf_matrix_dim": 70,
     "exact_wf_states": 35,
-    "fast_neutral_error": 5.878115050261812e-09,
+    "fast_neutral_error": 5.6544953927484265e-09,
     "jc_static_stage5_error": 4.336808689942018e-19,
     "max_error": 8.763208599361916e-07,
     "q_stage6_high_Nc_error": 8.763208599361916e-07,
     "q_stage6_static_error": 0.0,
-    "q_stage6_switching_error": 1.1341622085936365e-14,
+    "q_stage6_switching_error": 4.4819493082159934e-10,
     "rows": [
       {
         "abs_error": 0.0,
@@ -1134,12 +1134,12 @@
         "value": 0.0
       },
       {
-        "abs_error": 6.048889167331595e-11,
+        "abs_error": 2.8410854918670125e-10,
         "check": "fixed_p_switching_spectral_matches_molecular_stage6",
         "detail": "{\"lambdas\": [1e-08, 1e-06, 0.0001, 1.0], \"N\": 128, \"Nc\": 100000000.0, \"g\": 0.05}",
         "passed": true,
         "reference": 0.0,
-        "value": 6.048889167331595e-11
+        "value": 2.8410854918670125e-10
       },
       {
         "abs_error": 4.336808689942018e-19,
@@ -1150,12 +1150,12 @@
         "value": 4.336808689942018e-19
       },
       {
-        "abs_error": 1.1341622085936365e-14,
+        "abs_error": 4.4819493082159934e-10,
         "check": "q_spectrum_switching_matches_biological_stage6",
-        "detail": "{\"Nc\": 100000000.0, \"g\": 0.05, \"lambda_rate\": 1e-08, \"our_q\": 0.010837495595812954, \"p\": 0.998, \"q\": 0.9, \"stage6_ref\": 0.010837495595801612}",
+        "detail": "{\"Nc\": 100000000.0, \"g\": 0.05, \"lambda_rate\": 1e-08, \"our_q\": 0.010837495147606681, \"p\": 0.998, \"q\": 0.9, \"stage6_ref\": 0.010837495595801612}",
         "passed": true,
         "reference": 0.010837495595801612,
-        "value": 0.010837495595812954
+        "value": 0.010837495147606681
       },
       {
         "abs_error": 0.0,
@@ -1174,12 +1174,12 @@
         "value": 0.0038882980899701677
       },
       {
-        "abs_error": 5.878115050261812e-09,
+        "abs_error": 5.6544953927484265e-09,
         "check": "switching_fast_limit_matches_neutral_W_S_only",
-        "detail": "lambda=1 Q=0.0547238681968575, neutral=0.0547238740749726",
+        "detail": "lambda=1 Q=0.0547238684204772, neutral=0.0547238740749726",
         "passed": true,
         "reference": 0.0,
-        "value": 5.878115050261812e-09
+        "value": 5.6544953927484265e-09
       },
       {
         "abs_error": 0.0,
@@ -1246,7 +1246,7 @@
         "value": 0.017899294622233594
       }
     ],
-    "spectral_stage6_max_error": 6.048889167331595e-11,
+    "spectral_stage6_max_error": 2.8410854918670125e-10,
     "static_stage5_error": 4.336808689942018e-19,
     "zero_coverage_static_error": 0.0
   },

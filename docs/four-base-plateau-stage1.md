@@ -96,13 +96,13 @@ marginal `p` is identical to the persistent/Stage-6/7 class marginal and is
 independent of `lambda`.  At fixed p=1 the within-S coordinate is the coupled
 telegraph diffusion; a Jacobi spectral solver (`reduced_p1_switching_Q_spectral`)
 reproduces molecular-origins Stage 6 to
-`6.04888916733e-11` over lambda=1e-8..1; its slow
+`2.84108549187e-10` over lambda=1e-8..1; its slow
 limit matches molecular-origins Stage 5 static Q to
 `4.33680868994e-19` and its fast limit matches the neutral
-W/S-only Beta expectation to `5.87811505026e-09`.  At the
+W/S-only Beta expectation to `5.65449539275e-09`.  At the
 auditor q-spectrum point (`Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8`) the spectral
 reduced solver returns `reduced_fixed_p_telegraph_Q` Q=0.0108374956, matching
-biological Stage 6 `switching_Q` to `1.13416220859e-14`;
+biological Stage 6 `switching_Q` to `4.48194930822e-10`;
 at Nc=1e11 and 1e13 an independent uniform logit-grid finite-volume
 discretization (correct transformed flux b/g and exponential fitting, Y=30)
 agrees with the high-Nc FVM to `8.76320859936e-07`;
@@ -144,9 +144,14 @@ and the table flags v_S_nonunique=True; its v_S=.5 is an arbitrary
 representative, not a unique equilibrium. For q=1 with zero copying bias both
 within coordinates are unique (u_W=v_S=.5) because symmetric incoming mutation
 determines them. General directional mutation into G is solved on the
-simplex boundary and returns fixation G with zero residual. The >300-state WF
-stationary fallback uses GTH elimination; M=11 neutral mean GC is .5 to
-<1e-14. All 19
+simplex boundary and returns fixation G with zero residual. Tiny copying bias
+gamma=1e-15 is preserved (no absolute zero-bias shortcut): the directional
+A/T->G, G->A/T, G<->C case gives T=.0052500128 rather than the mutation-only
+.500998. The >300-state WF stationary fallback decomposes terminal SCCs and
+solves them by GTH/arbitrary precision; M=11 neutral mean GC is .5 to <1e-14
+and reducible chains are independent of state ordering (mean .5/.5/0/0).
+Positive q=1e-10 with delta=.178 is interior (not an absorbing-class boundary);
+NaN mutation rates, inadmissible B and negative M are rejected. All 19
 admissibility probes (U outside [0,1] in drift, map, fixed-point, Q-generator,
 class/q stationary exponents and zero-switching spectral path; JC mu=1.5,
 q-spectrum mu=1.5, negative q, p_bg>1 and out-of-bound bias in map) raise
@@ -156,7 +161,7 @@ The exact discrete WF transition matrix at M=4 has 35 states, row-sum error
 `2.22044604925e-16`, stationary residual
 `5.55111512313e-17`, minimum transition probability
 `1.23456790123e-10`, and neutral base-mean spread
-`8.32667268469e-17`. At the scaled validation point,
+`5.55111512313e-17`. At the scaled validation point,
 expected stationary moments are p=0.505447411692, H=0.036806835754,
 Q=0.018404050954, T=0.055210886708.
 
@@ -173,8 +178,8 @@ Q=0.018404050954, T=0.055210886708.
 | `class_target_mutation` | structured any | class-target p_bg | true | Stage2 mutation-only background when delta=0; p_bg=.5 gives JC | `class_drift_error`=4.13590306277e-25 |
 | `general_six_bias` | general six contrasts | JC | false | strict generalization of Stage5 structured matrix | `drift_residual`=4.2765237669e-22 |
 | `general_directed_mutation` | structured or general | arbitrary 4x4 R | false | strict generalization of JC/q/class-target mutation | `target_rate_rank`=3 |
-| `switching_molecular_stage6_7` | structured 0,g*sigma(t),delta | JC | true | molecular-origins Stages 6-7 finite-rate telegraph switching | `spectral_vs_stage6_error`=6.04888916733e-11 |
-| `switching_biological_stage6_q` | structured 0,g*sigma(t),delta | q-spectrum with alpha=0 | true | biological-plateau Stage 6 finite-rate switching q extension | `q_stage6_switching_error`=1.13416220859e-14 |
+| `switching_molecular_stage6_7` | structured 0,g*sigma(t),delta | JC | true | molecular-origins Stages 6-7 finite-rate telegraph switching | `spectral_vs_stage6_error`=2.84108549187e-10 |
+| `switching_biological_stage6_q` | structured 0,g*sigma(t),delta | q-spectrum with alpha=0 | true | biological-plateau Stage 6 finite-rate switching q extension | `q_stage6_switching_error`=4.48194930822e-10 |
 
 Deterministic equilibria (baseline `mu=4.608702686559481e-09`,
 `U=7.87e-06`, `delta=0.178`):
@@ -278,7 +283,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **77/77**
+  tables and JSON; `validation.py` passes **81/81**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:

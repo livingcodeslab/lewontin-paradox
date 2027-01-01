@@ -77,7 +77,12 @@
   gives unique u_W=v_S=.5; directional mutation A,T,C->G returns boundary
   fixation G; q=1e-12 and q=1e-13 give symmetric p=.5 without false
   non-uniqueness. The >300-state WF stationary fallback uses GTH elimination;
-  neutral M=11 mean GC=.5 (residual 2.8e-17). All 19 admissibility probes raise ValueError (U outside
+  neutral M=11 mean GC=.5 (residual 2.8e-17); terminal-SCC decomposition
+  makes reducible stationary distributions ordering-independent (G→A,C→T
+  rates μ with A↔T 1e-17 gives mean .5/.5/0/0). Tiny gamma=1e-15 copying
+  with directional mutation gives T=.0052500128, not mutation-only .500998;
+  q=1e-10 with delta=.178 is interior (boundary_class=False); NaN rates,
+  inadmissible B and negative M are rejected. All 19 admissibility probes raise ValueError (U outside
   [0,1], exponent functions, zero-switching spectral path, JC/q mu=1.5, negative
   q, p_bg>1 and out-of-bound bias in deterministic map).
 - Finite-rate switching: `switching_bias_pair_stage6` reproduces molecular
@@ -92,7 +97,9 @@
   the high-Nc local FVM at Nc=1e11/1e13 to 8.76e-7 (Q=0.02271056/0.02272408)
   with nonnegative mass; exchanging bias layers leaves Q unchanged;
   small-beta q=.999999999 and q=.9999999999 at Nc=1e9/lambda=1e-5 return
-  positive finite Q; g=0 high census returns exact neutral Q; equal-sign bias
+  positive finite Q; q=.9 at Nc=3e9/U=5e-5/g=.178/lambda=1.8e-7 uses
+  adaptive spectral orders 320/480/640 and gives Q=.0165901604 (not fixed
+  order .01438035); g=0 high census returns exact neutral Q; equal-sign bias
   matrices return static result independent of lambda; U=0 gives finite static
   limit without overflow. Exact two-layer M=4 WF chain has 70 states, residual
   <=8.9e-16 and lambda=0 block disconnection.
@@ -101,7 +108,7 @@
   aggregate p,H,Q,T 3/3; aggregate mixture constraints leave at least three
   unidentifiable directions. All JSON outputs parse under strict no-NaN
   parsing.
-- Validation: 77/77 checks pass; 21/21 headline checks pass. All historical
+- Validation: 81/81 checks pass; 21/21 headline checks pass. All historical
   files and manuscripts unchanged; no empirical validation or census
   reclassification claimed at Stage 1.
 

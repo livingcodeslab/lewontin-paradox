@@ -15,4 +15,4 @@ class_zero_flux_density_class_target_0.4215	2.8421709430404e-14	0	2.842170943040
 exact_wf_row_sum_error	2.22044604925031e-16	0	2.22044604925031e-16
 exact_wf_stationary_residual	5.55111512312578e-17	0	5.55111512312578e-17
 exact_wf_min_probability	1.23456790123457e-10	0	0
-exact_wf_neutral_base_mean_spread	8.32667268468867e-17	0	8.32667268468867e-17
+exact_wf_neutral_base_mean_spread	5.55111512312578e-17	0	5.55111512312578e-17
