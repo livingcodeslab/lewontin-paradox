@@ -57,7 +57,7 @@
   classes (p=0 remains absorbing); conditional-slice coupling transfer remains an
   explicit uncalibrated assumption. General six-bias matrix
   has state rank 3 and nullity 3; four target-rate mutation parameters have
-  rank 3 with uniform scale null vector `[.5,.5,.5,.5]`. At fixed p, delta and
+  rank 3 with class-biased scale null vector proportional to `[theta_W,theta_W,theta_S,theta_S]` at p_bg=.4215 (not uniform .5). At fixed p, delta and
   p_bg are exactly degenerate: `dp_bg/ddelta = -(3 U p(1-p))/(2 mu) =
   -624.58024` at p=.4215 (numeric -624.57934, absolute error 8.98e-4).
 - Directed mutation regression: B=0 uses 100-digit mpmath linear stationary
@@ -69,10 +69,11 @@
   finite WF stationary distribution gives mean GC .1 (residual 1.11e-16), fixing
   the high-precision diagonal-renormalized stationary solve.
 - Boundary regressions: ten cases include exact-grid roots p=.995/T=.0099625
-  and boundary-adjacent p=.0045/T=.0167063, plus q=0/1e-9/1e-7 and class-target
-  endpoints; all finite with relative residual <1e-12; q=0 at delta=0 and .178
-  flag non-unique class measure; q=1e-12 and q=1e-13 give symmetric p=.5 without
-  false non-uniqueness. All 19 admissibility probes raise ValueError (U outside
+  and boundary-adjacent p=.0045/T=.0167063, p_bg=1e-14/delta=.178 gives
+  v_S=.5,T=.5021884626, plus q=0/1e-9/1e-7 and class-target endpoints; all
+  finite with relative residual <1e-12; q=0 at delta=0 and .178 flag non-unique
+  class measure; p_bg=0/delta=.178 flags v_S_nonunique=True; q=1e-12 and
+  q=1e-13 give symmetric p=.5 without false non-uniqueness. All 19 admissibility probes raise ValueError (U outside
   [0,1], exponent functions, zero-switching spectral path, JC/q mu=1.5, negative
   q, p_bg>1 and out-of-bound bias in deterministic map).
 - Finite-rate switching: `switching_bias_pair_stage6` reproduces molecular
@@ -93,7 +94,7 @@
   aggregate p,H,Q,T 3/3; aggregate mixture constraints leave at least three
   unidentifiable directions. All JSON outputs parse under strict no-NaN
   parsing.
-- Validation: 68/68 checks pass; 21/21 headline checks pass. All historical
+- Validation: 73/73 checks pass; 21/21 headline checks pass. All historical
   files and manuscripts unchanged; no empirical validation or census
   reclassification claimed at Stage 1.
 

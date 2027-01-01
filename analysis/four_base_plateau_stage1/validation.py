@@ -346,7 +346,7 @@ def main():
 
     bnd = read_tsv("stage1_boundary_cases.tsv")
     add("boundary_cases_finite_and_converged",
-        len(bnd) == 10 and all(all(math.isfinite(float(r[k])) for k in ("p", "u_W", "v_S", "H", "Q", "T")) and
+        len(bnd) == 11 and all(all(math.isfinite(float(r[k])) for k in ("p", "u_W", "v_S", "H", "Q", "T")) and
                               r["converged"] == "true" and float(r["relative_residual"]) < 1e-12 for r in bnd),
         len(bnd))
     bmap = {r["case"]: r for r in bnd}
@@ -395,7 +395,7 @@ def main():
         float(swrows["q_spectrum_switching_matches_biological_stage6"]["abs_error"]) < 1e-9 and
         float(swrows["q_spectrum_static_matches_biological_stage6"]["abs_error"]) < 1e-9 and
         float(swrows["jc_static_p1_matches_molecular_stage5"]["abs_error"]) < 1e-12 and
-        float(swrows["q_spectrum_switching_high_Nc_stage6"]["abs_error"]) < 1e-9 and
+        float(swrows["q_spectrum_switching_high_Nc_independent"]["abs_error"]) < 1e-5 and
         float(swrows["switching_equal_sign_matrices_are_static"]["abs_error"]) < 1e-12 and
         float(swrows["switching_zero_coverage_static_limit_finite"]["abs_error"]) < 1e-12 and
         swrows["class_drift_independent_of_sign"]["passed"] == "true" and
@@ -448,6 +448,40 @@ def main():
         except Exception:
             pass
     add("auditor_admissibility_validation_complete", invalid_ok, "all invalid inputs rejected")
+
+    # latest auditor regressions
+    bmap_latest = {r["case"]: r for r in bnd}
+    add("auditor_boundary_pbg1e-14_symmetric_v",
+        abs(float(bmap_latest["class_target_pbg1e-14_delta=.178_symmetric"]["v_S"]) - 0.5) < 1e-12 and
+        abs(float(bmap_latest["class_target_pbg1e-14_delta=.178_symmetric"]["T"]) - 0.50218846) < 1e-7,
+        bmap_latest["class_target_pbg1e-14_delta=.178_symmetric"])
+    add("auditor_pbg0_within_S_degeneracy_flagged",
+        json.loads(bmap_latest["class_target_pbg=0_delta=.178"]["flags"]).get("v_S_nonunique") is True,
+        bmap_latest["class_target_pbg=0_delta=.178"])
+    # M=8 exact finite-state neutrality (high-precision >120-state path)
+    rq8 = fm.mutation_matrix_q(fm.MU, 1e-9)
+    states8, P8 = fm.exact_wf_transition(8, fm.bias_matrix_general(), rq8, 0.0)
+    pi8 = fm.stationary_distribution(P8)
+    meanp8 = float(sum(prob * (s[2] + s[3]) / 8.0 for s, prob in zip(states8, pi8)))
+    add("auditor_M8_stationary_symmetric_mean_GC",
+        len(states8) == 165 and abs(meanp8 - 0.5) < 1e-10 and
+        float(np.max(np.abs(P8.T @ pi8 - pi8))) < 1e-12,
+        (len(states8), meanp8))
+    # switching small-beta nonnegative and g=0 high-Nc neutral limit
+    Bswp, Bswm = fm.switching_bias_pair_stage6(0.05)
+    Rsw_small = fm.mutation_matrix_q(fm.MU, 0.999999999)
+    q_small = fm.reduced_fixed_p_telegraph_Q(1e8, Bswp, Bswm, Rsw_small,
+                                             fm.U_COPY, p=1.0, lam=1e-6)["Q"]
+    q_g0 = fm.reduced_p1_switching_Q_spectral(1e11, 0.0, 1e-8, p=0.998,
+                                              mu=fm.MU, U=fm.U_COPY, q=0.9)
+    bS_g0 = 0.2e11 * fm.MU * (2.0 * 0.998 * 0.1 + 0.9 * 0.002)
+    add("auditor_switching_small_beta_nonnegative_and_g0_limit",
+        np.isfinite(q_small) and q_small >= 0.0 and
+        abs(q_g0 - bS_g0 / (2.0 * bS_g0 + 1.0)) < 1e-12,
+        (q_small, q_g0, bS_g0 / (2.0 * bS_g0 + 1.0)))
+    add("auditor_switching_independent_highNc_check",
+        float(swrows["q_spectrum_switching_high_Nc_independent"]["abs_error"]) < 1e-5,
+        swrows["q_spectrum_switching_high_Nc_independent"])
 
     # strict JSON parsing for every machine-readable json output
     strict_files = ["stage1_model_spec.json", "stage1_analysis_summary.json",

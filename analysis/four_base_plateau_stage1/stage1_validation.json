@@ -213,7 +213,7 @@
     },
     {
       "check": "general_target_rate_mutation_rank_and_scale_nullity",
-      "detail": "([[0.5714994327218332, 0.57149943105312, 0.4163993267890409, 0.41639932679366376]], [0.5714994318942442, 0.5714994318942442, 0.41639932678206387, 0.41639932678206387])",
+      "detail": "([[0.5714994318847267, 0.5714994319037616, 0.4163993267843754, 0.41639932677975244]], [0.5714994318942442, 0.5714994318942442, 0.41639932678206387, 0.41639932678206387])",
       "passed": true
     },
     {
@@ -268,32 +268,32 @@
     },
     {
       "check": "auditor_positive_q_tiny_1e-12_symmetric_p",
-      "detail": "(0.5, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False})",
+      "detail": "(0.5, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False})",
       "passed": true
     },
     {
       "check": "auditor_positive_q_tiny_1e-13_symmetric_p",
-      "detail": "(0.5, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False})",
+      "detail": "(0.5, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False})",
       "passed": true
     },
     {
       "check": "boundary_cases_finite_and_converged",
-      "detail": "10",
+      "detail": "11",
       "passed": true
     },
     {
       "check": "boundary_q_zero_and_class_endpoints_flags",
-      "detail": "{'q=0_delta=0': '{\"boundary_class\": false, \"class_stationary_nonunique\": true, \"u_W_undefined\": false, \"v_S_undefined\": false}', 'q=0_delta=.178': '{\"boundary_class\": true, \"class_stationary_nonunique\": true, \"u_W_undefined\": true, \"v_S_undefined\": false}', 'class_target_pbg=0_delta=0': '{\"boundary_class\": true, \"class_stationary_nonunique\": false, \"u_W_undefined\": false, \"v_S_undefined\": true}', 'class_target_pbg=1_delta=0': '{\"boundary_class\": true, \"class_stationary_nonunique\": false, \"u_W_undefined\": true, \"v_S_undefined\": false}'}",
+      "detail": "{'q=0_delta=0': '{\"boundary_class\": false, \"class_stationary_nonunique\": true, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}', 'q=0_delta=.178': '{\"boundary_class\": true, \"class_stationary_nonunique\": true, \"u_W_nonunique\": false, \"u_W_undefined\": true, \"v_S_nonunique\": false, \"v_S_undefined\": false}', 'class_target_pbg=0_delta=0': '{\"boundary_class\": true, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": true}', 'class_target_pbg=1_delta=0': '{\"boundary_class\": true, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": true, \"v_S_nonunique\": false, \"v_S_undefined\": false}'}",
       "passed": true
     },
     {
       "check": "auditor_interior_grid_root_not_skipped",
-      "detail": "{'case': 'class_target_pbg0_gamma.05_scalar_root_on_grid', 'U_test': '7.87e-06', 'p': '0.995', 'u_W': '0.5', 'v_S': '1', 'H': '0.00995000000000001', 'Q': '1.25e-05', 'T': '0.00996250000000001', 'relative_residual': '1.83071958029463e-16', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_undefined\": false, \"v_S_undefined\": false}'}",
+      "detail": "{'case': 'class_target_pbg0_gamma.05_scalar_root_on_grid', 'U_test': '7.87e-06', 'p': '0.995', 'u_W': '0.5', 'v_S': '1', 'H': '0.00995000000000001', 'Q': '1.25e-05', 'T': '0.00996250000000001', 'relative_residual': '1.83071958029463e-16', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}'}",
       "passed": true
     },
     {
       "check": "auditor_boundary_adjacent_stable_root",
-      "detail": "{'case': 'class_target_pbg0_alpha_gamma.05_boundary_adjacent', 'U_test': '7.87e-06', 'p': '0.00449999999999975', 'u_W': '0.996076117808924', 'v_S': '1', 'H': '0.00895949999999951', 'Q': '0.00774677623679649', 'T': '0.016706276236796', 'relative_residual': '4.01503168990161e-15', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_undefined\": false, \"v_S_undefined\": false}'}",
+      "detail": "{'case': 'class_target_pbg0_alpha_gamma.05_boundary_adjacent', 'U_test': '7.87e-06', 'p': '0.00449999999999975', 'u_W': '0.996076117808924', 'v_S': '1', 'H': '0.00895949999999951', 'Q': '0.00774677623679649', 'T': '0.016706276236796', 'relative_residual': '4.01503168990161e-15', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}'}",
       "passed": true
     },
     {
@@ -303,7 +303,7 @@
     },
     {
       "check": "switching_all_checks_passed",
-      "detail": "{'switching_bias_pair_matches_stage5': '0', 'class_drift_independent_of_sign': '0', 'fixed_p_switching_spectral_matches_molecular_stage6': '6.04888916733159e-11', 'switching_slow_limit_matches_molecular_stage5': '4.33680868994202e-19', 'q_spectrum_switching_matches_biological_stage6': '1.13416220859364e-14', 'q_spectrum_static_matches_biological_stage6': '0', 'jc_static_p1_matches_molecular_stage5': '4.33680868994202e-19', 'switching_fast_limit_matches_neutral_W_S_only': '5.87811505026181e-09', 'switching_flip_probability_limits': '0', 'switching_generator_Q_sign_1': '0', 'switching_generator_Q_sign_-1': '0', 'exact_wf_switching_chain_stochastic_stationary': '8.88178419700125e-16', 'exact_wf_switching_chain_lambda_zero_blocks': '0', 'q_spectrum_switching_high_Nc_stage6': '0', 'switching_equal_sign_matrices_are_static': '0', 'switching_zero_coverage_static_limit_finite': '0'}",
+      "detail": "{'switching_bias_pair_matches_stage5': '0', 'class_drift_independent_of_sign': '0', 'fixed_p_switching_spectral_matches_molecular_stage6': '6.04888916733159e-11', 'switching_slow_limit_matches_molecular_stage5': '4.33680868994202e-19', 'q_spectrum_switching_matches_biological_stage6': '1.13416220859364e-14', 'q_spectrum_static_matches_biological_stage6': '0', 'jc_static_p1_matches_molecular_stage5': '4.33680868994202e-19', 'switching_fast_limit_matches_neutral_W_S_only': '5.87811505026181e-09', 'switching_flip_probability_limits': '0', 'switching_generator_Q_sign_1': '0', 'switching_generator_Q_sign_-1': '0', 'exact_wf_switching_chain_stochastic_stationary': '8.88178419700125e-16', 'exact_wf_switching_chain_lambda_zero_blocks': '0', 'q_spectrum_switching_high_Nc_independent': '4.7632536491482e-07', 'switching_equal_sign_matrices_are_static': '0', 'switching_zero_coverage_static_limit_finite': '0'}",
       "passed": true
     },
     {
@@ -328,7 +328,7 @@
     },
     {
       "check": "auditor_switching_layer_swap_and_small_q_positive",
-      "detail": "(0.022710559906687276, 0.022710559906687276, 1.323491965088487e-10)",
+      "detail": "(0.022710559906687276, 0.022710559906687276, 1.782061594480279e-10)",
       "passed": true
     },
     {
@@ -337,11 +337,36 @@
       "passed": true
     },
     {
+      "check": "auditor_boundary_pbg1e-14_symmetric_v",
+      "detail": "{'case': 'class_target_pbg1e-14_delta=.178_symmetric', 'U_test': '7.87e-06', 'p': '0.997806726969357', 'u_W': '0.5', 'v_S': '0.5', 'H': '0.00437692516811163', 'Q': '0.497811537415944', 'T': '0.502188462584056', 'relative_residual': '1.20162796178448e-16', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}'}",
+      "passed": true
+    },
+    {
+      "check": "auditor_pbg0_within_S_degeneracy_flagged",
+      "detail": "{'case': 'class_target_pbg=0_delta=.178', 'U_test': '7.87e-06', 'p': '0.997806726969357', 'u_W': '0.5', 'v_S': '0.5', 'H': '0.00437692516811185', 'Q': '0.497811537415944', 'T': '0.502188462584056', 'relative_residual': '9.86102553405448e-17', 'converged': 'true', 'method': 'structured_decoupled', 'flags': '{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": true, \"v_S_undefined\": false}'}",
+      "passed": true
+    },
+    {
+      "check": "auditor_M8_stationary_symmetric_mean_GC",
+      "detail": "(165, 0.5000000000000017)",
+      "passed": true
+    },
+    {
+      "check": "auditor_switching_small_beta_nonnegative_and_g0_limit",
+      "detail": "(1.7919968061465305e-10, 0.48688617765993025, 0.48688617765993025)",
+      "passed": true
+    },
+    {
+      "check": "auditor_switching_independent_highNc_check",
+      "detail": "{'check': 'q_spectrum_switching_high_Nc_independent', 'value': '4.7632536491482e-07', 'reference': '0', 'abs_error': '4.7632536491482e-07', 'passed': 'true', 'detail': '{\"100000000000\": {\"independent\": 0.022710237521298676, \"ours\": 0.022710559906687276}, \"10000000000000\": {\"independent\": 0.022723605064991385, \"ours\": 0.0227240813903563}}'}",
+      "passed": true
+    },
+    {
       "check": "all_json_outputs_strict_no_nan",
       "detail": "[]",
       "passed": true
     }
   ],
-  "n_checks": 68,
-  "n_passed": 68
+  "n_checks": 73,
+  "n_passed": 73
 }

@@ -103,8 +103,9 @@ W/S-only Beta expectation to `5.87811505026e-09`.  At the
 auditor q-spectrum point (`Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8`) the spectral
 reduced solver returns `reduced_fixed_p_telegraph_Q` Q=0.0108374956, matching
 biological Stage 6 `switching_Q` to `1.13416220859e-14`;
-at Nc=1e11 and 1e13 the high-Nc FVM branch matches preserved biological Stage 6
-to `0`; the q static limit matches
+at Nc=1e11 and 1e13 an independent uniform logit-grid finite-volume
+discretization agrees with the high-Nc FVM to `4.76325364915e-07`;
+the local high-Nc FVM is not reported as an independent check of itself; the q static limit matches
 biological Stage 6 to `0`, and the p=1 JC
 static limit matches molecular Stage 5 exactly to
 `4.33680868994e-19`. Equal-sign bias matrices return the
@@ -130,14 +131,15 @@ minimum event frequency `0`, maximum sum error
 Mutation matrices require non-negative off-diagonal rates, zero diagonal and
 non-negative transition entries. At q=0 class mutation vanishes and p=0 and
 p=1 are absorbing (non-unique class stationary measure); at q=1 same-class
-mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Ten explicit
-boundary cases (q=0, 1e-9, 1e-7; class-target p_bg=0/1 at delta=0/.178;
-q=0/delta=0; exact-grid scalar roots p_bg=0,gamma=.05,delta=.07808051989088483
-and p_bg=0,alpha=gamma=.05,delta=.00039216735254085834) all return finite state
-and relative drift residuals <1e-12, with non-uniqueness/undefined-coordinate
-flags where appropriate.  The exact-grid cases return stable interiors
-p=0.995/T=0.0099625 and p=0.0045/T=0.0167063 rather than unstable p=0; q=0 at
-delta=.178 explicitly flags non-unique class stationary measure. All 19
+mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Eleven explicit
+boundary cases (including q=0, 1e-9, 1e-7, class-target p_bg=0/1 at
+delta=0/.178, q=0/delta=0, exact-grid roots p=0.995/T=0.0099625 and
+p=0.0045/T=0.0167063, and p_bg=1e-14/delta=.178 giving v_S=.5 and
+T=.5021884626) all return finite state with relative drift residuals <1e-12,
+with non-uniqueness/undefined-coordinate flags where appropriate. At exactly
+p_bg=0, delta=.178, within-S mutation is absent and the table flags
+v_S_nonunique=True; its v_S=.5 is an arbitrary representative, not a unique
+equilibrium. All 19
 admissibility probes (U outside [0,1] in drift, map, fixed-point, Q-generator,
 class/q stationary exponents and zero-switching spectral path; JC mu=1.5,
 q-spectrum mu=1.5, negative q, p_bg>1 and out-of-bound bias in map) raise
@@ -214,7 +216,7 @@ observables `(p,H,Q,T)`. For structured copying:
 | `observed_gc_within_biases` | 3 | 2 | 625.326283773, 0.181644737938, 0.133113776679 | [0, -0.584978667557, 0.811048678257] | 1.38645855522 |
 | `observed_gc_mutation_only` | 3 | 1 | 624.580241886, 370.450914523, 269.913674108 | [0, 0, 1]; [0, 1, 0] | — |
 | `general_six_bias_observed_gc` | 3 | — | 458.337033827, 458.333515765, 312.278893936 | — | — |
-| `general_target_rates_observed_gc` | 3 | — | 273004618.688, 198913477.869, 164729026.371 | — | — |
+| `general_target_rates_observed_gc` | 3 | — | 273004618.682, 198913477.573, 164729026.371 | — | — |
 
 - In the high-GC calibrated-copying regime (`p≈0.9989`), `alpha` changes
   `T` only at relative leverage `7.31679165041e-12`
@@ -238,7 +240,7 @@ observables `(p,H,Q,T)`. For structured copying:
   contrasts.
 - Four general target-rate mutation parameters at B=0 have state rank
   `3` and one exact null direction
-  `[0.5714994327218332, 0.57149943105312, 0.4163993267890409, 0.41639932679366376]`: uniform
+  `[0.5714994318847267, 0.5714994319037616, 0.4163993267843754, 0.41639932677975244]`: uniform
   scaling of all mutation rates leaves the deterministic equilibrium unchanged.
 - W/S copying delta and mutation class bias p_bg are exactly degenerate at fixed
   class p: `dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)`. At p=0.4215 this is
@@ -269,7 +271,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **68/68**
+  tables and JSON; `validation.py` passes **73/73**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:

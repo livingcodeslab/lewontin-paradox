@@ -568,6 +568,9 @@ def build_boundary_checks():
     cases.append(add("class_target_pbg0_alpha_gamma.05_boundary_adjacent",
                      fm.bias_matrix_structured(0.05, 0.05, 0.00039216735254085834),
                      fm.mutation_matrix_class_target(fm.MU, 0.0), fm.U_COPY))
+    cases.append(add("class_target_pbg1e-14_delta=.178_symmetric",
+                     fm.bias_matrix_structured(0.0, 0.0, 0.178),
+                     fm.mutation_matrix_class_target(fm.MU, 1e-14), fm.U_COPY))
     write_tsv("stage1_boundary_cases.tsv", cases)
     # invalid coverage rejection tests
     reject = {}
@@ -602,6 +605,55 @@ def build_boundary_checks():
     return dict(cases=cases, invalid_U_rejected=reject, all_invalid_U_rejected=all(reject.values()),
                 all_boundary_finite=all(all(math.isfinite(float(c[k])) for k in ("p", "u_W", "v_S", "H", "Q", "T"))
                                         for c in cases))
+
+
+def _independent_logit_fv_q(Nc, U, ce, ge, le, N=2000, Y=20.0):
+    """Independent stationary telegraph solver in logit(y) finite volumes.
+
+    Discretizes the coupled Fokker-Planck equation in y=logit(v) on a uniform
+    y grid with a central flux scheme, a different coordinate and discretization
+    from the adaptive v-grid banded FVM used in the production path.
+    """
+    from scipy import sparse
+    from scipy.sparse.linalg import spsolve
+    M = 0.2 * float(Nc)
+    edges = np.linspace(-Y, Y, int(N) + 1)
+    cent = 0.5 * (edges[:-1] + edges[1:])
+    h = edges[1] - edges[0]
+    v = 1.0 / (1.0 + np.exp(-cent))
+    xf = edges[1:-1]
+    vf = 1.0 / (1.0 + np.exp(-xf))
+    gf = vf * (1.0 - vf)
+    Dyf = 1.0 / (2.0 * M * gf)
+    rows = []; cols = []; data = []
+    for si, sg in enumerate((1.0, -1.0)):
+        bf = 2.0 * U * ge * sg * vf * (1.0 - vf) + ce * (1.0 - 2.0 * vf)
+        Byf = bf / gf - (1.0 - 2.0 * vf) / (2.0 * M)
+        jl = 0.5 * Byf + Dyf / h
+        jr = 0.5 * Byf - Dyf / h
+        for j in range(int(N)):
+            gi = si * int(N) + j
+            if j < int(N) - 1:
+                rows += [gi, gi]; cols += [si * int(N) + j, si * int(N) + j + 1]
+                data += [-jl[j] / h, -jr[j] / h]
+            if j > 0:
+                rows += [gi, gi]; cols += [si * int(N) + j - 1, si * int(N) + j]
+                data += [jl[j - 1] / h, jr[j - 1] / h]
+            rows += [gi, gi]; cols += [gi, (1 - si) * int(N) + j]; data += [-le, le]
+    A = sparse.csr_matrix((data, (rows, cols)), shape=(2 * int(N), 2 * int(N)))
+    kfix = int(N) // 2
+    A = A.tolil(); A[kfix, :] = 0
+    for i in range(int(N)):
+        A[kfix, i] = 1.0; A[kfix, int(N) + i] = 1.0
+    rhs = np.zeros(2 * int(N)); rhs[kfix] = 1.0
+    sol = spsolve(A.tocsr(), rhs)
+    if not np.all(np.isfinite(sol)):
+        raise RuntimeError("independent logit solver non-finite")
+    pi = sol.reshape(2, int(N))
+    Z = float(pi.sum())
+    if Z <= 0:
+        raise RuntimeError("independent logit solver normalization")
+    return float(2.0 * np.sum(pi.sum(axis=0) * v * (1.0 - v)) / Z)
 
 
 def build_switching_checks(s5):
@@ -718,21 +770,28 @@ def build_switching_checks(s5):
     rows.append(dict(check="exact_wf_switching_chain_lambda_zero_blocks", value=cross,
                      reference=0.0, abs_error=cross, passed=bool(cross == 0.0),
                      detail="lambda=0 disconnects the two persistent-sign layers"))
-    # high-Nc q-spectrum nesting at 1e11 and 1e13
+    # high-Nc q-spectrum check with genuinely independent logit-grid FVM
     errs_hi = {}; vals_hi = {}
     for Nc_hi in (1.0e11, 1.0e13):
         M_hi = fm.M_OVER_NC * Nc_hi
         bS_hi = M_hi * fm.MU * (2.0 * p_q * (1.0 - q_q) + q_q * (1.0 - p_q))
         ce_hi = bS_hi / (2.0 * M_hi)
-        ref_hi = float(mqref.switching_Q(Nc_hi, fm.U_COPY, ce_hi, g_q * p_q * p_q,
-                                         lam_q * p_q, basis_cache={}, symmetric=False))
         our_hi = fm.reduced_fixed_p_telegraph_Q(Nc_hi, Bpq, Bmq, Rq, fm.U_COPY,
                                                 p=p_q, lam=lam_q, Nseg=128)["Q"]
-        errs_hi[str(int(Nc_hi))] = abs(our_hi - ref_hi)
-        vals_hi[str(int(Nc_hi))] = dict(ref=ref_hi, ours=our_hi)
-    rows.append(dict(check="q_spectrum_switching_high_Nc_stage6", value=max(errs_hi.values()),
+        if Nc_hi <= 1.1e11:
+            ind_hi = _independent_logit_fv_q(Nc_hi, fm.U_COPY, ce_hi,
+                                             g_q * p_q * p_q, lam_q * p_q,
+                                             N=2000, Y=20.0)
+        else:
+            ind_hi = _independent_logit_fv_q(Nc_hi, fm.U_COPY, ce_hi,
+                                             g_q * p_q * p_q, lam_q * p_q,
+                                             N=2000, Y=24.0)
+        errs_hi[str(int(Nc_hi))] = abs(our_hi - ind_hi)
+        vals_hi[str(int(Nc_hi))] = dict(independent=ind_hi, ours=our_hi)
+    rows.append(dict(check="q_spectrum_switching_high_Nc_independent",
+                     value=max(errs_hi.values()),
                      reference=0.0, abs_error=max(errs_hi.values()),
-                     passed=bool(max(errs_hi.values()) < 1e-9),
+                     passed=bool(max(errs_hi.values()) < 1e-5),
                      detail=json.dumps(vals_hi, sort_keys=True)))
     # equal-sign bias matrices are static, not opposite-sign switching
     eq_val = fm.reduced_fixed_p_telegraph_Q(Nc_q, Bpq, Bpq, Rq, fm.U_COPY,

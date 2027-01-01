@@ -455,36 +455,19 @@ def x_from_coords(p: float, u_W: float = 0.5, v_S: float = 0.5) -> np.ndarray:
 
 
 def _mutation_is_class_decoupled_family(R: np.ndarray) -> bool:
-    """Recognize exact mutation families whose structured-B dynamics decouple.
+    """True iff mutation cross-class rates depend only on source/target class.
 
-    Supported: parent-independent target-rate mutations (each target row has
-    equal rates from all other sources) and class-symmetric q/JC spectra (all
-    within-class ordered entries equal and all cross-class entries equal).
     Arbitrary directed mutation is not treated as decoupled even if its weak
-    cross-class flows are numerically tiny.
+    cross-class flows are numerically tiny relative to within-class rates.
     """
     R = _validate_rate_matrix(np.asarray(R, float))
-    maxrate = float(np.max(R))
-    if maxrate <= 0.0:
-        return True
-    rtol = 1e-10 * maxrate
-    # parent-independent target rates: row i constant across j != i
-    target_rate = True
-    for i in range(4):
-        vals = [float(R[i, j]) for j in range(4) if j != i]
-        if max(vals) - min(vals) > rtol:
-            target_rate = False; break
-    if target_rate:
-        return True
-    # class-symmetric q-spectrum / JC
-    within = [float(R[i, j]) for i in range(4) for j in range(4)
-              if i != j and CLASS_OF[i] == CLASS_OF[j]]
-    cross = [float(R[i, j]) for i in range(4) for j in range(4)
-             if i != j and CLASS_OF[i] != CLASS_OF[j]]
-    if within and cross and (max(within) - min(within) <= rtol) and (max(cross) - min(cross) <= rtol):
-        return True
-    # symmetric JC also has all entries equal; covered above if classes exist
-    return False
+    w_to_s = [float(R[s_i, w_i]) for s_i in S_INDICES for w_i in W_INDICES]
+    s_to_w = [float(R[w_i, s_i]) for s_i in S_INDICES for w_i in W_INDICES]
+    def uniform(vals):
+        m = max(vals) if vals else 0.0
+        mn = min(vals) if vals else 0.0
+        return (m - mn) <= 1e-12 * max(abs(m), abs(mn), 1e-300)
+    return bool(uniform(w_to_s) and uniform(s_to_w))
 
 
 def _decoupled_solver_allowed(B: np.ndarray, R: np.ndarray, U: float,
@@ -626,27 +609,29 @@ def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
 
 
 def _decoupled_class_drift(p: float, B: np.ndarray, R: np.ndarray, U: float) -> float:
-    """Cancellation-free class drift for recognized decoupled mutation families."""
+    """Cancellation-free class drift for class-decoupled mutation matrices."""
     B = np.asarray(B, float); R = _validate_rate_matrix(np.asarray(R, float))
+    p = float(p)
     copy_part = float(class_drift_copy(x_from_coords(p), B, U))
-    maxrate = float(np.max(R))
-    if maxrate <= 0.0:
-        return copy_part
-    rtol = 1e-10 * maxrate
-    # parent-independent target rates
-    target_rate = True
-    for i in range(4):
-        vals = [float(R[i, j]) for j in range(4) if j != i]
-        if max(vals) - min(vals) > rtol:
-            target_rate = False; break
-    if target_rate:
-        theta = [float(R[i, next(j for j in range(4) if j != i)]) for i in range(4)]
-        return copy_part + theta[2] + theta[3] - sum(theta) * float(p)
-    # class-symmetric q / JC
-    cross = [float(R[i, j]) for i in range(4) for j in range(4)
-             if i != j and CLASS_OF[i] != CLASS_OF[j]]
-    opp = float(np.mean(cross))
-    return copy_part + 2.0 * opp * (1.0 - 2.0 * float(p))
+    w_to_s = float(np.mean([R[s_i, w_i] for s_i in S_INDICES for w_i in W_INDICES]))
+    s_to_w = float(np.mean([R[w_i, s_i] for s_i in S_INDICES for w_i in W_INDICES]))
+    return copy_part + 2.0 * w_to_s * (1.0 - p) - 2.0 * s_to_w * p
+
+
+def _within_coord_kind(R: np.ndarray, cls: str) -> str:
+    """Classify within-coordinate equilibrium as symmetric, nonunique or general."""
+    if cls == 'S':
+        i, j = S_INDICES
+        x1, x2 = float(R[i, j]), float(R[j, i])
+    else:
+        i, j = W_INDICES
+        x1, x2 = float(R[i, j]), float(R[j, i])
+    scale = max(abs(x1), abs(x2), 1e-300)
+    if abs(x1 - x2) <= 1e-12 * scale:
+        if max(abs(x1), abs(x2)) == 0.0:
+            return 'nonunique'
+        return 'symmetric'
+    return 'general'
 
 
 def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
@@ -670,7 +655,8 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                      float(np.max(out_rates)) if out_rates.size else 0.0,
                      1e-18)
     flags = dict(boundary_class=False, class_stationary_nonunique=False,
-                 u_W_undefined=False, v_S_undefined=False)
+                 u_W_undefined=False, v_S_undefined=False,
+                 u_W_nonunique=False, v_S_nonunique=False)
 
     if _decoupled_solver_allowed(B, R, ucov):
         f_p = lambda pp: _decoupled_class_drift(pp, B, R, ucov)
@@ -688,25 +674,34 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
             p = 0.0; flags["boundary_class"] = True
         elif p >= 1.0 - 1e-12:
             p = 1.0; flags["boundary_class"] = True
+        def solve_within(kind, alpha_or_gamma, cls, pval):
+            if abs(alpha_or_gamma) <= 1e-15 and _within_coord_kind(R, cls) == 'symmetric':
+                return 0.5, False
+            if abs(alpha_or_gamma) <= 1e-15 and _within_coord_kind(R, cls) == 'nonunique':
+                return 0.5, True
+            if cls == 'W':
+                val, info = _root_unit_interval(
+                    lambda uu: drift_coords(x_from_coords(pval, uu, 0.5), B, R, ucov)[1],
+                    rate_scale, prefer_stable=True)
+            else:
+                val, info = _root_unit_interval(
+                    lambda vv: drift_coords(x_from_coords(pval, 0.5, vv), B, R, ucov)[2],
+                    rate_scale, prefer_stable=True)
+            return val, bool(info.get('nonunique', False))
         if p <= 0.0:
-            u, _ = _root_unit_interval(
-                lambda uu: drift_coords(x_from_coords(0.0, uu, 0.5), B, R, ucov)[1],
-                rate_scale, prefer_stable=True)
+            u, _ = solve_within('W', float(B[0, 1]), 'W', 0.0)
             flags["v_S_undefined"] = True
             v = 0.5
         elif p >= 1.0:
-            v, _ = _root_unit_interval(
-                lambda vv: drift_coords(x_from_coords(1.0, 0.5, vv), B, R, ucov)[2],
-                rate_scale, prefer_stable=True)
+            v, vn = solve_within('S', float(B[2, 3]), 'S', 1.0)
             flags["u_W_undefined"] = True
+            flags["v_S_nonunique"] = vn
             u = 0.5
         else:
-            u, _ = _root_unit_interval(
-                lambda uu: drift_coords(x_from_coords(p, uu, 0.5), B, R, ucov)[1],
-                rate_scale, prefer_stable=True)
-            v, _ = _root_unit_interval(
-                lambda vv: drift_coords(x_from_coords(p, 0.5, vv), B, R, ucov)[2],
-                rate_scale, prefer_stable=True)
+            u, un = solve_within('W', float(B[0, 1]), 'W', p)
+            v, vn = solve_within('S', float(B[2, 3]), 'S', p)
+            flags["u_W_nonunique"] = un
+            flags["v_S_nonunique"] = vn
         x = x_from_coords(p, u, v)
         residual = float(np.max(np.abs(drift(x, B, R, ucov))))
         if residual > 1e-8 * rate_scale:
@@ -1038,7 +1033,7 @@ def stationary_distribution(P: np.ndarray, dps: int = 80) -> np.ndarray:
     """
     P = np.asarray(P, float)
     n = P.shape[0]
-    if n <= 120:
+    if n <= 300:
         import mpmath as mp
         mp.mp.dps = int(dps)
         A = mp.matrix(n, n)
@@ -1604,9 +1599,11 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
     # low-Nc Jacobi spectral for beta>1e-8; factored FVM for tiny beta;
     # high-Nc banded FVM for beta>=0.5 (or q=2/3) and factored FVM otherwise.
     beta = bS
+    if abs(g_eff) <= 1e-15:
+        return float(beta / (2.0 * beta + 1.0))
     symmetric_q = abs(float(q) - 2.0 / 3.0) < 1e-12
     if math.log10(float(Nc)) <= 9.502 and beta <= 1e-8:
-        return float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=2048))
+        return float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=512))
     if math.log10(float(Nc)) > 9.502:
         if (not symmetric_q) and beta < 0.5:
             return float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=2048))
