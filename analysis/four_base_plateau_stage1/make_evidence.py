@@ -29,6 +29,8 @@ def main():
         "stage1_nesting_map.tsv", "stage1_class_autonomy.tsv",
         "stage1_generator_checks.tsv", "stage1_symmetry_checks.tsv",
         "stage1_identifiability.tsv", "stage1_identifiability.json",
+        "stage1_boundary_cases.tsv", "stage1_switching_checks.tsv",
+        "stage1_mixture_identifiability.tsv",
         "stage1_stationary_exponents.json", "stage1_analysis_summary.json",
         "stage1_validation.tsv", "stage1_validation.json",
         "stage1_checks.json", "stage1_source_manifest.json",
@@ -43,8 +45,9 @@ def main():
     report = (REPO / "docs/four-base-plateau-stage1.md").read_text()
     readme = (HERE / "README.md").read_text()
     for phrase in ["A,T,G,C", "0.50109423393", "0.00328449977395", "1e-12",
-                   "2.24e-11", "624.580241886", "47/47", "17/17",
-                   "M=4", "W/S-only", "Stage 6"]:
+                   "7.31679165431e-12", "624.580241886", "58/58", "20/20",
+                   "M=4", "W/S-only", "Stage 6", "switching", "mixture",
+                   "U=-0.1", "mutation_linear_stationary"]:
         assert phrase.lower() in report.lower() or phrase.lower() in readme.lower(), phrase
     val = jload("stage1_validation.json")
     chk = jload("stage1_checks.json")

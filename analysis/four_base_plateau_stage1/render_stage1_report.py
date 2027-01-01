@@ -40,6 +40,9 @@ def main():
     ex = summary["identity_checks"]["exact_wf"]
     adm = summary["admissibility"]
     op = sym["persistent_vs_event_and_pooled"]
+    bchk = summary["boundary_checks"]
+    schk = summary["switching_checks"]
+    mix = ident["mixture_constraints"]
 
     nesting_lines = [
         "| Model case | Bias family | Mutation | Class autonomous | Nested reference | Verification value |",
@@ -119,6 +122,13 @@ using `F(x)=P@((1-U)x+U M(x))` and multinomial sampling.
 
 ## 2. Exact reductions and generator identities
 
+With B=0, an arbitrary directed mutation matrix is solved by the exact linear
+stationary system `(P-I)x=0, sum x=1` (method `mutation_linear_stationary`);
+nonzero general copying/mutation uses a
+full three-coordinate nonlinear solve judged on relative drift residual.  This
+fixes the earlier sequential-solver error for non-decoupled directed mutation.
+All public entry points enforce `0 <= U <= 1`.
+
 For a general antisymmetric matrix, the GC-class copy drift is
 `dp/dt|copy = 2U[x_A(x_G B_GA+x_C B_CA)+x_T(x_G B_GT+x_C B_CT)]`.
 When all four S-over-W entries equal `delta`, this reduces to `2U delta
@@ -159,6 +169,29 @@ The one-generation map differs from `x+drift` quadratically in scaled rates
 `{fnum(gen['map_first_order_eps_0.01']['abs_error'])}`,
 `{fnum(gen['map_first_order_eps_0.001']['abs_error'])}`).
 
+### 2.1 Finite-rate temporal switching and historical nesting
+
+The shared two-state sign process `sigma(t) in {{+1,-1}}` has generator
+`L_sw f(x,sigma)=L_{{B_sigma}} f(x,sigma)+lambda(f(x,-sigma)-f(x,sigma))`,
+with `B_plus=structured(0,+g,delta)`, `B_minus=structured(0,-g,delta)` and
+one-generation flip probability `(1-exp(-2 lambda))/2`.  Class drift is
+unchanged by sign (copy drift depends only on cross-class delta), so the class
+marginal `p` is identical to the persistent/Stage-6/7 class marginal and is
+independent of `lambda`.  At fixed p=1 the within-S coordinate is the coupled
+telegraph diffusion; a Jacobi spectral solver (`reduced_p1_switching_Q_spectral`)
+reproduces molecular-origins Stage 6 to
+`{fnum(schk['spectral_stage6_max_error'])}` over lambda=1e-8..1; its slow
+limit matches molecular-origins Stage 5 static Q to
+`{fnum(schk['static_stage5_error'])}` and its fast limit matches the neutral
+W/S-only Beta expectation to `{fnum(schk['fast_neutral_error'])}`.  The exact
+two-layer small-M WF switching chain has
+{schk['exact_wf_states']} composition states x2 signs ({schk['exact_wf_matrix_dim']} matrix),
+row-sum/stationary residual <=8.9e-16, and lambda=0 disconnects the two
+persistent-sign layers.  This nests molecular-origins Stages 6–7
+(`alpha=0`, `gamma=g sigma(t)`) and biological Stage 6 (same bias pair with
+optional q-spectrum mutation) without conflating switching with event-wise
+orientation averaging.
+
 ## 3. Admissibility and finite-population boundary
 
 The physical copying bound `|B[a,r]|<=1/2` guarantees `q(a,r) in [0,1]` and
@@ -170,7 +203,12 @@ minimum event frequency `{fnum(adm['min_event_frequency'])}`, maximum sum error
 Mutation matrices require non-negative off-diagonal rates, zero diagonal and
 non-negative transition entries. At q=0 class mutation vanishes and p=0 and
 p=1 are absorbing (non-unique class stationary measure); at q=1 same-class
-mutation vanishes; at q=2/3 the spectrum is symmetric JC.
+mutation vanishes; at q=2/3 the spectrum is symmetric JC.  Eight explicit
+boundary cases (q=0, 1e-9, 1e-7; class-target p_bg=0/1 at delta=0/.178;
+q=0/delta=0) all return finite state and relative drift residuals <1e-12,
+with non-uniqueness/undefined-coordinate flags where appropriate.  All 8
+coverage-outside-[0,1] probes (`U=-0.1` and `U=1.1` across drift, map,
+fixed-point and Q-generator) raise `ValueError`.
 
 The exact discrete WF transition matrix at M=4 has 35 states, row-sum error
 `{fnum(ex['row_sum_error'])}`, stationary residual
@@ -219,7 +257,7 @@ observables `(p,H,Q,T)`. For structured copying:
 - In the high-GC calibrated-copying regime (`p≈0.9989`), `alpha` changes
   `T` only at relative leverage `{fnum(hg['T_alpha_over_gamma_abs_ratio'])}`
   of `gamma`; the aggregate Jacobian has rank 2 and its null vector is
-  essentially pure `alpha` (`{hg['T_alpha_over_gamma_abs_ratio']:.3g}`).
+  essentially pure `alpha` (`{hg['nullspace_aggregate'][0] if hg['nullspace_aggregate'] else 'n/a'}`).
 - At observed-GC mutation-only occupancy (`p=0.4215`), the same leverage ratio
   is `{fnum(og['T_alpha_over_gamma_abs_ratio'])}`; the aggregate null vector
   mixes alpha and gamma
@@ -241,6 +279,25 @@ observables `(p,H,Q,T)`. For structured copying:
   `{fnum(deg['analytic_error'])}`). Aggregate composition alone therefore cannot
   identify delta without an independent mutation-asymmetry constraint.
 
+### 5.1 Mixture constraints and aggregate observations
+
+A deterministic focal-copying + neutral-background mixture with six parameters
+`(delta, alpha, gamma, f, p_bg, s)` was differentiated analytically at
+`f=0.4, p_bg=0.4215, s=0.5` (focal high-GC equilibrium).  Even with
+component-separated aggregate observations, the Jacobian ranks are:
+
+| Observables | Rank | Nullity (of 6) |
+|---|---:|---:|
+| `p_agg` only | {mix['observable_subsets']['p_agg_only']['rank']} | {mix['observable_subsets']['p_agg_only']['nullity']} |
+| `p_agg, T_agg` | {mix['observable_subsets']['p_agg_and_T_agg']['rank']} | {mix['observable_subsets']['p_agg_and_T_agg']['nullity']} |
+| `p_agg, H_agg, T_agg` | {mix['observable_subsets']['p_agg_H_agg_T_agg']['rank']} | {mix['observable_subsets']['p_agg_H_agg_T_agg']['nullity']} |
+| `p_agg, H_agg, Q_agg, T_agg` | {mix['observable_subsets']['p_agg_H_agg_Q_agg_T_agg']['rank']} | {mix['observable_subsets']['p_agg_H_agg_Q_agg_T_agg']['nullity']} |
+
+Thus available aggregate composition/diversity observations and unknown mixture
+fraction/background composition/suppression cannot identify all four-base bias
+and mutation contrasts; component-resolved or independent calibration is
+required.
+
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
@@ -254,8 +311,9 @@ observables `(p,H,Q,T)`. For structured copying:
   `stage1_nesting_map.tsv`, `stage1_class_autonomy.tsv`,
   `stage1_generator_checks.tsv`, `stage1_symmetry_checks.tsv`,
   `stage1_identifiability.tsv/.json`, `stage1_stationary_exponents.json`,
-  `stage1_validation.tsv/.json`, `stage1_checks.json`,
-  `stage1_source_manifest.json`, `stage1_evidence.json`.
+  `stage1_boundary_cases.tsv`, `stage1_switching_checks.tsv`,
+  `stage1_mixture_identifiability.tsv`, `stage1_validation.tsv/.json`,
+  `stage1_checks.json`, `stage1_source_manifest.json`, `stage1_evidence.json`.
 
 ## 7. What Stage 1 establishes and what remains
 
@@ -301,9 +359,10 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
   {len(gs['nullspace_state'])}; target-rate mutation scale nullity 1;
   delta/p_bg degeneracy `dp_bg/ddelta = {fnum(deg['dp_bg_ddelta_at_fixed_p'])}`
   at p=0.4215.
-- Validation {val['n_passed']}/{val['n_checks']}; checks
-  {chk['n_passed']}/{chk['n_checks']}. No historical files or manuscripts were
-  modified.
+- Directed mutation with B=0 is solved exactly by linear stationary equations; boundary cases (q=0/1e-9/1e-7 and class-target endpoints) are finite and coverage outside [0,1] is rejected.
+- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error {fnum(schk['spectral_stage6_max_error'])}, static Stage 5 error {fnum(schk['static_stage5_error'])}, fast neutral error {fnum(schk['fast_neutral_error'])}; exact 70-state two-layer WF chain validated.
+- Implicit-differentiation high-GC alpha/gamma leverage ratio {fnum(hg['T_alpha_over_gamma_abs_ratio'])}; mixture Jacobian nullities: p-only {mix['observable_subsets']['p_agg_only']['nullity']}, p+T {mix['observable_subsets']['p_agg_and_T_agg']['nullity']}, p+H+T {mix['observable_subsets']['p_agg_H_agg_T_agg']['nullity']}.
+- Validation {val['n_passed']}/{val['n_checks']}; checks {chk['n_passed']}/{chk['n_checks']}. No historical files or manuscripts were modified.
 
 Reproduce:
 ```bash

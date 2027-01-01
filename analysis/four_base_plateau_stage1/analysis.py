@@ -27,10 +27,25 @@ def _load(name, rel):
     return mod
 
 
+def _sanitize(obj):
+    if isinstance(obj, dict):
+        return {str(k): _sanitize(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_sanitize(v) for v in obj]
+    if isinstance(obj, (bool, np.bool_)):
+        return bool(obj)
+    if isinstance(obj, (int, np.integer)):
+        return int(obj)
+    if isinstance(obj, (float, np.floating)):
+        v = float(obj)
+        return v if math.isfinite(v) else None
+    return obj
+
+
 def dump_json(name, obj):
     p = HERE / name
     with open(p, "w") as fh:
-        json.dump(obj, fh, indent=2, sort_keys=True)
+        json.dump(_sanitize(obj), fh, indent=2, sort_keys=True, allow_nan=False)
         fh.write("\n")
 
 
@@ -121,6 +136,19 @@ def build_spec(s5, s2):
             one_generation_map="F(x)=P @ ((1-U)x + U M(x))",
             transition="P_WF[from,to]=Multinomial(to; M, F(from/M))",
             stationary="pi=P_WF^T pi, sum pi=1"),
+        temporal_switching=dict(
+            process="shared two-state sign sigma(t) in {+1,-1} with flip rate lambda per generation",
+            bias_pair="B_plus=structured(0,+g,delta), B_minus=structured(0,-g,delta); general optional alpha switch",
+            generator="L_sw f(x,sigma)=L_{B_sigma} f(x,sigma)+lambda*(f(x,-sigma)-f(x,sigma))",
+            flip_probability="(1-exp(-2 lambda))/2",
+            class_result="class drift 2 U delta p(1-p) is independent of sign and lambda when cross entries equal",
+            fixed_p_reduction="two-state telegraph diffusion for v_S; spectral Jacobi solution nests molecular-origins Stages 6-7 and biological Stage 6",
+            limits=dict(lambda_zero="permanent sign sigma fixed", lambda_large="averaged bias B_plus+B_minus /2 (W/S-only at alpha=g=0)")),
+        admissibility=dict(
+            bias_bound="|B[a,r]|<=1/2 is necessary and sufficient for q(a,r)=1/2+B[a,r] in [0,1]",
+            coverage_bounds="0 <= U <= 1; values outside are rejected",
+            mutation="R off-diagonal rates >=0, diagonal 0, and transition P=I+R-diag(col sums) nonnegative",
+            boundary_notes="q=0 class mutation vanishes and p=0,1 are absorbing (non-unique class stationary measure); q=1 same-class mutation vanishes; class-target p_bg=0/1 can reach class boundaries"),
         observables=dict(
             p="GC class frequency x_G+x_C",
             H="2 p(1-p) (class-changing heterozygosity)",
@@ -506,48 +534,178 @@ def build_symmetry():
 
 
 # ---------------------------------------------------------------------------
+# Boundary regression cases and temporal switching checks
+# ---------------------------------------------------------------------------
+def build_boundary_checks():
+    cases = []
+    def add(name, B, R, U, expect_boundary=None):
+        r = fm.deterministic_fixed_point(B, R, U)
+        m = fm.diversity_metrics(r["x"]) if np.all(np.isfinite(r["x"])) else {}
+        return dict(case=name, U_test=U, p=r["p"], u_W=r["u_W"], v_S=r["v_S"],
+                    H=float(m.get("H", np.nan)), Q=float(m.get("Q", np.nan)),
+                    T=float(m.get("T", np.nan)), relative_residual=r["relative_residual"],
+                    converged=r["converged"], method=r["method"],
+                    flags=json.dumps(r["flags"], sort_keys=True))
+    cases.append(add("q=0_delta=.178", fm.bias_matrix_structured(0, 0, fm.DELTA),
+                     fm.mutation_matrix_q(fm.MU, 0.0), fm.U_COPY))
+    cases.append(add("q=1e-9_delta=.178", fm.bias_matrix_structured(0, 0, fm.DELTA),
+                     fm.mutation_matrix_q(fm.MU, 1e-9), fm.U_COPY))
+    cases.append(add("q=1e-7_delta=.178", fm.bias_matrix_structured(0, 0, fm.DELTA),
+                     fm.mutation_matrix_q(fm.MU, 1e-7), fm.U_COPY))
+    cases.append(add("q=0_delta=0", fm.bias_matrix_structured(0, 0, 0),
+                     fm.mutation_matrix_q(fm.MU, 0.0), fm.U_COPY))
+    cases.append(add("class_target_pbg=0_delta=.178", fm.bias_matrix_structured(0, 0, fm.DELTA),
+                     fm.mutation_matrix_class_target(fm.MU, 0.0), fm.U_COPY))
+    cases.append(add("class_target_pbg=1_delta=.178", fm.bias_matrix_structured(0, 0, fm.DELTA),
+                     fm.mutation_matrix_class_target(fm.MU, 1.0), fm.U_COPY))
+    cases.append(add("class_target_pbg=0_delta=0", fm.bias_matrix_structured(0, 0, 0),
+                     fm.mutation_matrix_class_target(fm.MU, 0.0), fm.U_COPY))
+    cases.append(add("class_target_pbg=1_delta=0", fm.bias_matrix_structured(0, 0, 0),
+                     fm.mutation_matrix_class_target(fm.MU, 1.0), fm.U_COPY))
+    write_tsv("stage1_boundary_cases.tsv", cases)
+    # invalid coverage rejection tests
+    reject = {}
+    B0 = fm.bias_matrix_structured(0, 0, fm.DELTA)
+    R0 = fm.mutation_matrix_jc(fm.MU)
+    for name, fn in [
+        ("drift_U=-0.1", lambda: fm.drift([0.25] * 4, B0, R0, -0.1)),
+        ("drift_U=1.1", lambda: fm.drift([0.25] * 4, B0, R0, 1.1)),
+        ("fixed_point_U=-0.1", lambda: fm.deterministic_fixed_point(B0, R0, -0.1)),
+        ("fixed_point_U=1.1", lambda: fm.deterministic_fixed_point(B0, R0, 1.1)),
+        ("map_U=-0.1", lambda: fm.deterministic_map([0.25] * 4, B0, R0, -0.1)),
+        ("map_U=1.1", lambda: fm.deterministic_map([0.25] * 4, B0, R0, 1.1)),
+        ("generator_Q_U=-0.1", lambda: fm.generator_Q([0.25] * 4, B0, R0, -0.1, 1e7)),
+        ("generator_Q_U=1.1", lambda: fm.generator_Q([0.25] * 4, B0, R0, 1.1, 1e7)),
+    ]:
+        try:
+            fn(); reject[name] = False
+        except ValueError:
+            reject[name] = True
+    return dict(cases=cases, invalid_U_rejected=reject, all_invalid_U_rejected=all(reject.values()),
+                all_boundary_finite=all(all(math.isfinite(float(c[k])) for k in ("p", "u_W", "v_S", "H", "Q", "T"))
+                                        for c in cases))
+
+
+def build_switching_checks(s5):
+    s6 = _load("stage6_ref_for_switching", "analysis/molecular_origins_stage6/model.py")
+    rows = []
+    g = 0.05; Nc = 1.0e8; delta = fm.DELTA
+    Bp, Bm = fm.switching_bias_pair_stage6(g, delta=delta)
+    Bp5 = s5.bias_matrix(alpha=0.0, gamma=g, delta=delta)
+    Bm5 = s5.bias_matrix(alpha=0.0, gamma=-g, delta=delta)
+    pair_err = max(float(np.max(np.abs(Bp - Bp5))), float(np.max(np.abs(Bm - Bm5))))
+    rows.append(dict(check="switching_bias_pair_matches_stage5", value=pair_err,
+                     reference=0.0, abs_error=pair_err, passed=bool(pair_err < 1e-15),
+                     detail="B_plus/B_minus = structured(0, +/-g, delta)"))
+    # class drift independent of sign and lambda-compatible
+    cdiffs = []
+    for p in (0.1, 0.5, 0.9):
+        for u, v in ((0.2, 0.3), (0.8, 0.7)):
+            R = fm.mutation_matrix_jc(fm.MU)
+            x = fm.x_from_coords(p, u, v)
+            cdiffs.append(abs(fm.class_drift(x, Bp, R, fm.U_COPY) - fm.class_drift(x, Bm, R, fm.U_COPY)))
+    rows.append(dict(check="class_drift_independent_of_sign", value=max(cdiffs), reference=0.0,
+                     abs_error=max(cdiffs), passed=bool(max(cdiffs) < 1e-20),
+                     detail="sign flip affects only within-class gamma; class drift unchanged"))
+    # spectral solver matches molecular-origins Stage 6 reference
+    errs = []
+    lams = (1e-8, 1e-6, 1e-4, 1.0)
+    for lam in lams:
+        q = fm.reduced_p1_switching_Q_spectral(Nc, g, lam, N=128)
+        q6 = s6.reduced_p1_switching_Q(Nc, g, lam)
+        errs.append(abs(q - q6))
+    rows.append(dict(check="fixed_p_switching_spectral_matches_molecular_stage6", value=max(errs),
+                     reference=0.0, abs_error=max(errs), passed=bool(max(errs) < 1e-9),
+                     detail=json.dumps(dict(lambdas=lams, N=128, Nc=Nc, g=g))))
+    # static limit matches molecular Stage 5
+    q_low = fm.reduced_p1_switching_Q_spectral(Nc, g, 1e-14, N=128)
+    q_static = s5.q_s_exact_1d(fm.M_OVER_NC * Nc, g)
+    err_static = abs(q_low - q_static)
+    rows.append(dict(check="switching_slow_limit_matches_molecular_stage5", value=err_static,
+                     reference=0.0, abs_error=err_static, passed=bool(err_static < 1e-7),
+                     detail=f"lambda=1e-14 Q={q_low:.15g}, stage5={q_static:.15g}"))
+    # fast limit matches neutral W/S-only exact Beta expectation
+    q_fast = fm.reduced_p1_switching_Q_spectral(Nc, g, 1.0, N=128)
+    beta = 2.0 * fm.M_OVER_NC * Nc * fm.MU / 3.0
+    q_neutral = float(beta / (2.0 * beta + 1.0))
+    err_fast = abs(q_fast - q_neutral)
+    rows.append(dict(check="switching_fast_limit_matches_neutral_W_S_only", value=err_fast,
+                     reference=0.0, abs_error=err_fast, passed=bool(err_fast < 1e-7),
+                     detail=f"lambda=1 Q={q_fast:.15g}, neutral={q_neutral:.15g}"))
+    # flip probability limits
+    p0 = fm.switching_transition_probability(0.0)
+    pbig = fm.switching_transition_probability(100.0)
+    rows.append(dict(check="switching_flip_probability_limits", value=abs(pbig - 0.5),
+                     reference=0.0, abs_error=abs(pbig - 0.5),
+                     passed=bool(p0 == 0.0 and abs(pbig - 0.5) < 1e-30),
+                     detail=f"Pflip(0)={p0}, Pflip(100)={pbig}"))
+    # full four-base switching generator Q switching term vanishes
+    Rq = fm.mutation_matrix_class_target(fm.MU, 0.4215)
+    x = np.array([0.11, 0.23, 0.31, 0.35]); M = 2.0e7
+    for sign, B in ((1, Bp), (-1, Bm)):
+        qs = fm.switching_generator_Q(x, sign, Bp, Bm, Rq, fm.U_COPY, M, 1e-6)
+        qg = fm.generator_Q(x, B, Rq, fm.U_COPY, M)
+        rows.append(dict(check=f"switching_generator_Q_sign_{sign}", value=abs(qs - qg),
+                         reference=0.0, abs_error=abs(qs - qg), passed=bool(abs(qs - qg) < 1e-22),
+                         detail="Q is sign-independent; switching commutator term vanishes"))
+    # exact two-layer small-M WF switching chain
+    Bs_p, Bs_m = fm.switching_bias_pair_stage6(0.05, delta=0.1)
+    states, Psw = fm.exact_wf_switching_transition(4, Bs_p, Bs_m,
+                                                   fm.mutation_matrix_jc(0.01), 0.02, 1e-3)
+    pi = fm.stationary_distribution(Psw)
+    row_sum = float(np.max(np.abs(Psw.sum(axis=1) - 1.0)))
+    stat_res = float(np.max(np.abs(Psw.T @ pi - pi)))
+    minp = float(np.min(Psw))
+    rows.append(dict(check="exact_wf_switching_chain_stochastic_stationary", value=max(row_sum, stat_res),
+                     reference=0.0, abs_error=max(row_sum, stat_res),
+                     passed=bool(row_sum < 1e-12 and stat_res < 1e-12 and minp >= 0.0),
+                     detail=json.dumps(dict(n_states=len(states), matrix_dim=Psw.shape[0],
+                                            row_sum_error=row_sum, stationary_residual=stat_res,
+                                            min_probability=minp), sort_keys=True)))
+    _, P0 = fm.exact_wf_switching_transition(4, Bs_p, Bs_m, fm.mutation_matrix_jc(0.01), 0.02, 0.0)
+    cross = float(np.max(np.abs(P0[:len(states), len(states):])) + np.max(np.abs(P0[len(states):, :len(states)])))
+    rows.append(dict(check="exact_wf_switching_chain_lambda_zero_blocks", value=cross,
+                     reference=0.0, abs_error=cross, passed=bool(cross == 0.0),
+                     detail="lambda=0 disconnects the two persistent-sign layers"))
+    write_tsv("stage1_switching_checks.tsv", rows,
+              fields=["check", "value", "reference", "abs_error", "passed", "detail"])
+    return dict(rows=rows, max_error=max(float(r["abs_error"]) for r in rows),
+                all_passed=all(bool(r["passed"]) for r in rows),
+                spectral_stage6_max_error=max(errs),
+                static_stage5_error=float(err_static),
+                fast_neutral_error=float(err_fast),
+                exact_wf_states=len(states), exact_wf_matrix_dim=int(Psw.shape[0]))
+
+
+# ---------------------------------------------------------------------------
 # Identifiability and degeneracy diagnostics
 # ---------------------------------------------------------------------------
 def build_identifiability(s5):
-    def structured_obs_factory(mutation_name, p_bg=0.4215):
-        if mutation_name == "jc":
-            R = fm.mutation_matrix_jc(fm.MU)
-        else:
-            R = fm.mutation_matrix_class_target(fm.MU, p_bg)
-        def f(params):
-            delta, alpha, gamma = params
-            B = fm.bias_matrix_structured(alpha=alpha, gamma=gamma, delta=delta)
-            r = fm.deterministic_fixed_point(B, R, fm.U_COPY)
-            m = fm.diversity_metrics(r["x"])
-            return np.array([m["p"], m["u_W"], m["v_S"], m["H"], m["Q"], m["T"]], float)
-        return f
-
-    regimes = [
-        ("high_gc_structured_jc", structured_obs_factory("jc"), np.array([fm.DELTA, 0.05, 0.05])),
-        ("observed_gc_mutation_only", structured_obs_factory("class_target", 0.4215), np.array([0.0, 0.05, 0.05])),
-    ]
-    out = dict(regimes={}, degeneracies={}, dimensions={
-        "state_constraints": 3,
-        "structured_bias_parameters": 3,
-        "general_copying_bias_parameters": 6,
-        "general_mutation_offdiagonal_rates": 12,
-        "target_rate_mutation_parameters": 4,
-        "aggregate_equilibrium_observables_independent": 2,
-        "note": "On the 3-simplex the deterministic equilibrium state has at most 3 independent coordinates; equilibrium aggregate observables p and T/H/Q give at most 2 independent functions of state."})
+    out = dict(regimes={}, degeneracies={},
+               dimensions={
+                   "state_constraints": 3,
+                   "structured_bias_parameters": 3,
+                   "general_copying_bias_parameters": 6,
+                   "general_mutation_offdiagonal_rates": 12,
+                   "target_rate_mutation_parameters": 4,
+                   "mixture_parameters": 6,
+                   "aggregate_equilibrium_observables_independent": 2,
+                   "mixture_parameter_names": ["delta", "alpha", "gamma", "f", "p_bg", "s"],
+                   "note": "On the 3-simplex deterministic equilibrium state has at most 3 independent coordinates; equilibrium aggregate observables p and T/H/Q give at most 2 independent functions of state. Mixture constraints add nuisance fraction f, background p_bg and suppression s."})
     tsv_rows = []
-    labels = ["p", "u_W", "v_S", "H", "Q", "T"]
 
-    def summarize(regime, J, params, names):
-        row_names = labels if J.shape[0] == 6 else ["p", "u_W", "v_S"]
+    def summarize(regime, J, row_names, col_names, params, method):
+        J = np.asarray(J, float)
         rank_state, sv_state, _, null_state = rank_nullspace(J[:3, :])
-        if J.shape[0] == 6:
+        if len(row_names) == 6:
             rank_agg, sv_agg, _, null_agg = rank_nullspace(J[[0, 3, 4, 5], :])
         else:
             rank_agg, sv_agg, null_agg = None, [], []
         out["regimes"][regime] = dict(
-            parameters=dict(zip(names, map(float, params))),
+            parameters=dict(zip(col_names, map(float, params))),
+            derivative_method=method,
             jacobian_rows=row_names,
-            jacobian_columns=names,
+            jacobian_columns=col_names,
             jacobian=J.tolist(),
             singular_values_state=sv_state,
             rank_state=rank_state,
@@ -555,19 +713,29 @@ def build_identifiability(s5):
             singular_values_aggregate=sv_agg,
             rank_aggregate=rank_agg,
             nullspace_aggregate=null_agg)
-        for j, nm in enumerate(names):
+        for j, nm in enumerate(col_names):
             for i, lab in enumerate(row_names):
                 tsv_rows.append(dict(regime=regime, parameter=nm, observable=lab,
                                      derivative=float(J[i, j])))
-        return J, rank_state, sv_state, rank_agg, sv_agg
 
-    for regime, func, params in regimes:
-        J = fm.numeric_jacobian(func, params, rel_step=1e-5)
-        summarize(regime, J, params, ["delta", "alpha", "gamma"])
-        # leverage ratio for total diversity
-        out["regimes"][regime]["T_sensitivity_alpha"] = float(J[5, 1])
-        out["regimes"][regime]["T_sensitivity_gamma"] = float(J[5, 2])
-        out["regimes"][regime]["T_alpha_over_gamma_abs_ratio"] = float(abs(J[5, 1]) / max(abs(J[5, 2]), 1e-300))
+    implicit_results = {}
+    for regime, mutation, p_bg, params in (
+        ("high_gc_structured_jc", "jc", 0.5, [fm.DELTA, 0.05, 0.05]),
+        ("observed_gc_mutation_only", "class_target", 0.4215, [0.0, 0.05, 0.05]),
+    ):
+        res = fm.structured_implicit_jacobian(delta=params[0], alpha=params[1],
+                                              gamma=params[2], mutation=mutation,
+                                              p_bg=p_bg)
+        implicit_results[regime] = res
+        J_state = res["J_state"]
+        J_agg = res["J_agg"]
+        J_full = np.vstack([J_state, J_agg[1:, :]])  # p,u,v,H,Q,T
+        summarize(regime, J_full, ["p", "u_W", "v_S", "H", "Q", "T"],
+                  ["delta", "alpha", "gamma"], params, "implicit_chain_rule")
+        dT = J_agg[3, :]
+        out["regimes"][regime]["T_sensitivity_alpha"] = float(dT[1])
+        out["regimes"][regime]["T_sensitivity_gamma"] = float(dT[2])
+        out["regimes"][regime]["T_alpha_over_gamma_abs_ratio"] = float(abs(dT[1]) / max(abs(dT[2]), 1e-300))
 
     # general six-contrast bias at all-zero base with observed-GC mutation background
     Rb = fm.mutation_matrix_class_target(fm.MU, 0.4215)
@@ -577,8 +745,9 @@ def build_identifiability(s5):
         m = fm.diversity_metrics(r["x"])
         return np.array([m["p"], m["u_W"], m["v_S"]], float)
     Jg = fm.numeric_jacobian(general_obs, np.zeros(6), rel_step=1e-5)
-    summarize("general_six_bias_observed_gc", Jg, np.zeros(6),
-              ["b_AT", "b_AG", "b_AC", "b_TG", "b_TC", "b_GC"])
+    summarize("general_six_bias_observed_gc", Jg, ["p", "u_W", "v_S"],
+              ["b_AT", "b_AG", "b_AC", "b_TG", "b_TC", "b_GC"], np.zeros(6),
+              "finite_difference_central")
 
     # four target-rate mutation parameters at B=0
     theta0 = np.array([fm.MU / 3.0] * 4)
@@ -588,8 +757,9 @@ def build_identifiability(s5):
         m = fm.diversity_metrics(r["x"])
         return np.array([m["p"], m["u_W"], m["v_S"]], float)
     Jt = fm.numeric_jacobian(target_obs, theta0, rel_step=1e-5)
-    summarize("general_target_rates_observed_gc", Jt, theta0,
-              ["theta_A", "theta_T", "theta_G", "theta_C"])
+    summarize("general_target_rates_observed_gc", Jt, ["p", "u_W", "v_S"],
+              ["theta_A", "theta_T", "theta_G", "theta_C"], theta0,
+              "finite_difference_central")
 
     # delta versus p_bg degeneracy at fixed class p for class-target mutation
     p = 0.4215
@@ -598,7 +768,6 @@ def build_identifiability(s5):
         p=p, dp_bg_ddelta_at_fixed_p=float(dpbg_ddelta),
         formula="dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)",
         note="At fixed aggregate GC frequency p, W/S copying delta and mutation class-target bias p_bg are exactly degenerate in the deterministic class equilibrium.")
-    # numerical confirmation through p Jacobian at delta=0,p_bg=.4215
     def class_p(params):
         delta, pb = params
         B = fm.bias_matrix_structured(0, 0, delta)
@@ -609,6 +778,66 @@ def build_identifiability(s5):
         numeric_jacobian=Jp.tolist(),
         numeric_dp_bg_ddelta=float(-Jp[0, 0] / Jp[0, 1]),
         analytic_error=float(abs(dpbg_ddelta - (-Jp[0, 0] / Jp[0, 1]))))
+
+    # Mixture constraints: focal high-GC four-base site + neutral mutation-only background.
+    jh = implicit_results["high_gc_structured_jc"]
+    mf = fm.diversity_metrics(fm.x_from_coords(jh["p"], jh["u_W"], jh["v_S"]))
+    pb = 0.4215; f = 0.4; s_scale = 0.5
+    wb = 1.0 - pb
+    Hbg = 2.0 * pb * wb
+    Qbg = 0.5 * (wb * wb + pb * pb)
+    Tbg = Hbg + Qbg
+    dHbg = 2.0 * (1.0 - 2.0 * pb)
+    dQbg = 2.0 * pb - 1.0
+    dTbg = dHbg + dQbg
+    pagg = f * mf["p"] + (1.0 - f) * pb
+    Hagg = f * mf["H"] + (1.0 - f) * s_scale * Hbg
+    Qagg = f * mf["Q"] + (1.0 - f) * s_scale * Qbg
+    Tagg = Hagg + Qagg
+    Jf = jh["J_agg"]  # rows p,H,Q,T x cols delta,alpha,gamma
+    Jmix = np.zeros((4, 6), float)
+    # columns: delta, alpha, gamma, f, p_bg, s
+    Jmix[0, :3] = f * Jf[0, :3]
+    Jmix[0, 3] = mf["p"] - pb
+    Jmix[0, 4] = 1.0 - f
+    Jmix[1, :3] = f * Jf[1, :3]
+    Jmix[1, 3] = mf["H"] - s_scale * Hbg
+    Jmix[1, 4] = (1.0 - f) * s_scale * dHbg
+    Jmix[1, 5] = (1.0 - f) * Hbg
+    Jmix[2, :3] = f * Jf[2, :3]
+    Jmix[2, 3] = mf["Q"] - s_scale * Qbg
+    Jmix[2, 4] = (1.0 - f) * s_scale * dQbg
+    Jmix[2, 5] = (1.0 - f) * Qbg
+    Jmix[3, :] = Jmix[1, :] + Jmix[2, :]
+    col_names = ["delta", "alpha", "gamma", "f", "p_bg", "s"]
+    row_names = ["p_agg", "H_agg", "Q_agg", "T_agg"]
+    subsets = {
+        "p_agg_only": [0],
+        "p_agg_and_T_agg": [0, 3],
+        "p_agg_H_agg_T_agg": [0, 1, 3],
+        "p_agg_H_agg_Q_agg_T_agg": [0, 1, 2, 3],
+    }
+    mix_out = dict(parameters=dict(delta=fm.DELTA, alpha=0.05, gamma=0.05,
+                                    f=f, p_bg=pb, s=s_scale),
+                   focals=dict(p=mf["p"], H=mf["H"], Q=mf["Q"], T=mf["T"]),
+                   background=dict(p=pb, H=Hbg, Q=Qbg, T=Tbg),
+                   aggregate=dict(p=pagg, H=Hagg, Q=Qagg, T=Tagg),
+                   jacobian_columns=col_names, jacobian_rows=row_names,
+                   jacobian=Jmix.tolist(), observable_subsets={})
+    for label, idx in subsets.items():
+        Js = Jmix[idx, :]
+        rnk, sv, _, null = rank_nullspace(Js)
+        mix_out["observable_subsets"][label] = dict(
+            rows=[row_names[i] for i in idx], rank=rnk,
+            nullity=int(len(col_names) - rnk),
+            singular_values=sv, nullspace_basis=null)
+    out["mixture_constraints"] = mix_out
+    # write mixture derivative table
+    mix_rows = []
+    for j, nm in enumerate(col_names):
+        for i, lab in enumerate(row_names):
+            mix_rows.append(dict(parameter=nm, observable=lab, derivative=float(Jmix[i, j])))
+    write_tsv("stage1_mixture_identifiability.tsv", mix_rows)
     write_tsv("stage1_identifiability.tsv", tsv_rows)
     dump_json("stage1_identifiability.json", out)
     return out
@@ -624,6 +853,8 @@ def main():
     gen = build_generator_checks(s5)
     sym = build_symmetry()
     ident = build_identifiability(s5)
+    boundary = build_boundary_checks()
+    switching = build_switching_checks(s5)
     # nesting map summary table
     nested = [
         dict(model_case="neutral_jc", bias="structured 0,0,0", mutation="JC",
@@ -662,6 +893,16 @@ def main():
              class_autonomous=False, reduced_equivalent="strict generalization of JC/q/class-target mutation",
              reference="four_base_plateau_stage1/model.py",
              verified_metric="target_rate_rank", verified_value=ident["regimes"]["general_target_rates_observed_gc"]["rank_state"]),
+        dict(model_case="switching_molecular_stage6_7", bias="structured 0,g*sigma(t),delta",
+             mutation="JC", class_autonomous=True,
+             reduced_equivalent="molecular-origins Stages 6-7 finite-rate telegraph switching",
+             reference="analysis/molecular_origins_stage6/model.py; molecular_origins_stage7/model.py",
+             verified_metric="spectral_vs_stage6_error", verified_value=switching["spectral_stage6_max_error"]),
+        dict(model_case="switching_biological_stage6_q", bias="structured 0,g*sigma(t),delta",
+             mutation="q-spectrum with alpha=0", class_autonomous=True,
+             reduced_equivalent="biological-plateau Stage 6 finite-rate switching q extension",
+             reference="analysis/biological_plateau_stage6/model_q.py; model.py",
+             verified_metric="class_drift_sign_invariance", verified_value=next(float(r["abs_error"]) for r in switching["rows"] if r["check"] == "class_drift_independent_of_sign")),
     ]
     write_tsv("stage1_nesting_map.tsv", nested,
               fields=["model_case", "bias", "mutation", "class_autonomous", "reduced_equivalent",
@@ -679,13 +920,18 @@ def main():
             class_copy_formula_error=auto["max_class_copy_formula_error"]),
         symmetry=sym,
         identifiability=ident,
+        boundary_checks=boundary,
+        switching_checks=switching,
         stationary_exponents=exp,
         limit_cases=cases,
-        verification_note="All numerical comparisons are deterministic; no random simulations are used.")
+        verification_note="All numerical comparisons are deterministic; no random simulations are used; JSON outputs contain no NaN/Infinity.")
     dump_json("stage1_analysis_summary.json", summary)
     print(json.dumps(dict(cases=len(cases), admissibility_rows=adm["stage1_corner_rows"],
                           identifiability_regimes=len(ident["regimes"]),
-                          exact_wf_states=gen["exact_wf"]["n_states"]), indent=2))
+                          exact_wf_states=gen["exact_wf"]["n_states"],
+                          boundary_cases=len(boundary["cases"]),
+                          switching_checks=len(switching["rows"]),
+                          switching_all_passed=switching["all_passed"]), indent=2))
 
 
 if __name__ == "__main__":

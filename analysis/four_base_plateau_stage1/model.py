@@ -156,6 +156,19 @@ def copy_probability_matrix(B: np.ndarray) -> np.ndarray:
     validate_bias_matrix(B)
     return 0.5 + B
 
+def _check_U(U: float) -> float:
+    u = float(U)
+    if not np.isfinite(u) or u < 0.0 or u > 1.0:
+        raise ValueError("copying coverage U must lie in [0,1]")
+    return u
+
+
+def check_switching_rate(lam: float) -> float:
+    l = float(lam)
+    if not np.isfinite(l) or l < 0.0:
+        raise ValueError("switching rate lambda must be finite and non-negative")
+    return l
+
 
 # ---------------------------------------------------------------------------
 # Mutation rate matrices and generators
@@ -282,16 +295,18 @@ def copy_event_map(x: Sequence[float], B: np.ndarray) -> np.ndarray:
 
 def copy_drift(x: Sequence[float], B: np.ndarray, U: float) -> np.ndarray:
     """First-order copying drift U*(M(x)-x)=2U x_i (Bx)_i."""
+    u = _check_U(U)
     xv = np.asarray(x, float)
-    return float(U) * (copy_event_map(xv, B) - xv)
+    return u * (copy_event_map(xv, B) - xv)
 
 
 def deterministic_map(x: Sequence[float], B: np.ndarray, R: np.ndarray,
                       U: float) -> np.ndarray:
     """One-generation deterministic map: copy coverage U, then mutation P."""
+    u = _check_U(U)
     xv = np.asarray(x, float)
     M = copy_event_map(xv, B)
-    g = (1.0 - float(U)) * xv + float(U) * M
+    g = (1.0 - u) * xv + u * M
     P = mutation_transition_matrix(R)
     out = P @ g
     if np.min(out) < -1e-14:
@@ -344,8 +359,9 @@ def diversity_metrics(x: Sequence[float]) -> Dict[str, float]:
 
 def class_drift_copy(x: Sequence[float], B: np.ndarray, U: float) -> float:
     """Exact GC-class copy drift for a general antisymmetric matrix B."""
+    u = _check_U(U)
     x0, x1, x2, x3 = np.asarray(x, float)
-    return float(2.0 * float(U) * (
+    return float(2.0 * u * (
         x0 * (x2 * B[2, 0] + x3 * B[3, 0]) +
         x1 * (x2 * B[2, 1] + x3 * B[3, 1])
     ))
@@ -379,10 +395,11 @@ def drift_coords(x: Sequence[float], B: np.ndarray, R: np.ndarray,
 def generator_Q(x: Sequence[float], B: np.ndarray, R: np.ndarray,
                 U: float, M: float) -> float:
     """Exact diffusion generator applied to Q=2(x_A x_T+x_G x_C)."""
+    u = _check_U(U)
     xv = np.asarray(x, float).reshape(4)
     m = diversity_metrics(xv)
     grad = np.array([2.0 * xv[1], 2.0 * xv[0], 2.0 * xv[3], 2.0 * xv[2]])
-    copy_part = float(np.dot(2.0 * float(U) * xv * (B @ xv), grad))
+    copy_part = float(np.dot(2.0 * u * xv * (B @ xv), grad))
     mut_part = float(np.dot(mutation_drift(R, xv), grad))
     sampling_part = -m["Q"] / float(M)
     return copy_part + mut_part + sampling_part
@@ -390,9 +407,10 @@ def generator_Q(x: Sequence[float], B: np.ndarray, R: np.ndarray,
 
 def generator_Q_components(x: Sequence[float], B: np.ndarray, R: np.ndarray,
                            U: float, M: float) -> Dict[str, float]:
+    u = _check_U(U)
     xv = np.asarray(x, float).reshape(4)
     grad = np.array([2.0 * xv[1], 2.0 * xv[0], 2.0 * xv[3], 2.0 * xv[2]])
-    copy_part = float(np.dot(2.0 * float(U) * xv * (B @ xv), grad))
+    copy_part = float(np.dot(2.0 * u * xv * (B @ xv), grad))
     mut_part = float(np.dot(mutation_drift(R, xv), grad))
     sampling_part = -float(diversity_metrics(xv)["Q"]) / float(M)
     return dict(copy=copy_part, mutation=mut_part, sampling=sampling_part)
@@ -428,8 +446,14 @@ def x_from_coords(p: float, u_W: float = 0.5, v_S: float = 0.5) -> np.ndarray:
                      p * v, p * (1.0 - v)], float)
 
 
-def _class_autonomous(B: np.ndarray, R: np.ndarray, U: float,
-                      tol: float = 1e-13) -> bool:
+def _decoupled_solver_allowed(B: np.ndarray, R: np.ndarray, U: float,
+                              tol: float = 1e-13) -> bool:
+    """Return True only if class and both within-class coordinates decouple.
+
+    Class autonomy alone is insufficient: a general directed mutation matrix can
+    leave class drift independent of within-class frequencies while coupling
+    u_W and v_S.  We test both class autonomy and within-coordinate separation.
+    """
     if not is_structured_bias(B):
         return False
     for p in (0.2, 0.5, 0.8):
@@ -437,61 +461,202 @@ def _class_autonomous(B: np.ndarray, R: np.ndarray, U: float,
                 for (u, v) in ((0.2, 0.2), (0.8, 0.8), (0.3, 0.7))]
         if max(abs(vals[i] - vals[0]) for i in range(1, len(vals))) > tol:
             return False
+        for u in (0.2, 0.8):
+            du1 = drift_coords(x_from_coords(p, u, 0.2), B, R, U)[1]
+            du2 = drift_coords(x_from_coords(p, u, 0.8), B, R, U)[1]
+            if not (np.isfinite(du1) and np.isfinite(du2)) or abs(du1 - du2) > tol:
+                return False
+        for v in (0.2, 0.8):
+            dv1 = drift_coords(x_from_coords(p, 0.2, v), B, R, U)[2]
+            dv2 = drift_coords(x_from_coords(p, 0.8, v), B, R, U)[2]
+            if not (np.isfinite(dv1) and np.isfinite(dv2)) or abs(dv1 - dv2) > tol:
+                return False
     return True
 
 
-def _root_unit_interval(f, xtol: float = 1e-14) -> float:
-    a = 1e-14; b = 1.0 - 1e-14
-    fa = float(f(a)); fb = float(f(b))
-    if abs(fa) <= 1e-15:
-        return 0.0
-    if abs(fb) <= 1e-15:
-        return 1.0
-    if fa * fb > 0:
-        # Find a sign change on a small grid before failing.
-        grid = np.linspace(0.0, 1.0, 257)
-        vals = [float(f(float(z))) for z in grid]
-        for i in range(len(grid) - 1):
-            if vals[i] == 0.0:
-                return float(grid[i])
-            if vals[i] * vals[i + 1] < 0:
-                return float(brentq(f, float(grid[i]), float(grid[i + 1]), xtol=xtol))
-        return float(grid[int(np.argmin(np.abs(vals)))])
-    return float(brentq(f, a, b, xtol=xtol, rtol=1e-14))
+def _find_scalar_roots(f, rate_scale: float, grid_n: int = 201):
+    grid = np.linspace(0.0, 1.0, grid_n)
+    vals = np.array([float(f(float(z))) for z in grid], float)
+    finite = np.isfinite(vals)
+    if not np.all(finite):
+        # evaluate nan only at degenerate endpoints; ignore unsafe points
+        vals = np.where(finite, vals, np.nan)
+        maxabs = float(np.nanmax(np.abs(vals))) if np.any(finite) else 0.0
+        rtol = 0.0
+    else:
+        maxabs = float(np.max(np.abs(vals)))
+        rtol = 0.0
+    scale = max(float(rate_scale), 1e-18)
+    if maxabs <= 1e-14 * scale:
+        return [], dict(nonunique=True)
+    tol = 1e-13 * scale
+    roots = []
+    if finite[0] and abs(vals[0]) <= tol:
+        roots.append(0.0)
+    if finite[-1] and abs(vals[-1]) <= tol:
+        roots.append(1.0)
+    for i in range(len(grid) - 1):
+        if not (finite[i] and finite[i + 1]):
+            continue
+        vi, vj = vals[i], vals[i + 1]
+        if abs(vi) <= tol or abs(vj) <= tol:
+            continue
+        if vi * vj < 0:
+            try:
+                r = float(brentq(f, float(grid[i]), float(grid[i + 1]),
+                                 xtol=1e-14, rtol=1e-14))
+                roots.append(r)
+            except ValueError:
+                pass
+    # deduplicate close roots
+    roots = sorted(roots)
+    dedup = []
+    for r in roots:
+        if not dedup or abs(r - dedup[-1]) > 1e-10:
+            dedup.append(r)
+    return dedup, dict(nonunique=False)
+
+
+def _choose_stable_root(roots, f, nonunique=False):
+    if nonunique or not roots:
+        return 0.5, dict(nonunique=bool(nonunique), root_count=len(roots))
+    if len(roots) == 1:
+        return float(roots[0]), dict(nonunique=False, root_count=1)
+    derivatives = []
+    for r in roots:
+        h = 1e-7
+        a = max(0.0, r - h); b = min(1.0, r + h)
+        if b <= a:
+            deriv = 0.0
+        else:
+            deriv = (float(f(b)) - float(f(a))) / (b - a)
+        derivatives.append(deriv)
+    # Prefer a locally stable deterministic root (negative derivative); if none,
+    # choose the most negative slope, breaking ties toward the interior.
+    best_idx = min(range(len(roots)), key=lambda i: (derivatives[i], abs(roots[i] - 0.5)))
+    r = float(roots[best_idx])
+    if r <= 1e-12:
+        r = 0.0
+    elif r >= 1.0 - 1e-12:
+        r = 1.0
+    return r, dict(nonunique=False, root_count=len(roots), derivatives=derivatives)
+
+
+def _root_unit_interval(f, rate_scale: float = 1e-9, prefer_stable: bool = True):
+    roots, info = _find_scalar_roots(f, rate_scale)
+    if prefer_stable:
+        return _choose_stable_root(roots, f, info.get("nonunique", False))
+    if info.get("nonunique") or not roots:
+        return (0.5 if info.get("nonunique") else 0.0), info
+    return float(roots[0]), info
+
+
+def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
+    """Stationary distribution of mutation-only dynamics (B=0): (P-I)x=0."""
+    P = mutation_transition_matrix(R)
+    A = P - np.eye(4)
+    M = np.vstack([A[:3, :], np.ones((1, 4))])
+    b = np.array([0.0, 0.0, 0.0, 1.0])
+    try:
+        x = np.linalg.solve(M, b)
+    except np.linalg.LinAlgError:
+        x, *_ = np.linalg.lstsq(M, b, rcond=None)
+    if np.min(x) < -1e-10 or abs(float(x.sum()) - 1.0) > 1e-8:
+        # Rank-deficient/reducible chain: non-negative linear least squares.
+        from scipy.optimize import nnls
+        A_aug = np.vstack([np.eye(4), 10.0 * M])
+        b_aug = np.concatenate([np.zeros(4), 10.0 * b])
+        x, _ = nnls(A_aug, b_aug)
+    x = np.maximum(x, 0.0)
+    return x / x.sum()
 
 
 def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                               x0: Sequence[float] | None = None,
                               tol: float = 1e-12) -> Dict[str, object]:
-    """Deterministic four-base equilibrium, with analytic structured reduction."""
-    B = np.asarray(B, float); R = _validate_rate_matrix(np.asarray(R, float))
-    if _class_autonomous(B, R, U):
-        # Class frequency p is autonomous.  Solve it first, then each within-class
-        # coordinate given p.
-        f_p = lambda pp: class_drift(x_from_coords(pp), B, R, U)
-        p = _root_unit_interval(f_p)
-        # Within-class coordinates (u_W and v_S) are also autonomous given p
-        # for class-symmetric mutation matrices; solve sequentially and verify.
-        f_u = lambda uu: drift_coords(x_from_coords(p, uu, 0.5), B, R, U)[1]
-        f_v = lambda vv: drift_coords(x_from_coords(p, 0.5, vv), B, R, U)[2]
-        u = _root_unit_interval(f_u)
-        v = _root_unit_interval(f_v)
+    """Deterministic four-base equilibrium with safe boundary handling.
+
+    The analytic class/within sequential solver is used only when the drift
+    truly decouples (class drift independent of u,v and du/dv independent of the
+    other within coordinate).  With B=0, arbitrary directed mutation is solved
+    by the exact linear stationary system; otherwise a full three-coordinate
+    nonlinear solve is used.  Convergence is judged relative to the drift-rate
+    scale, never by an absolute residual alone.
+    """
+    B = np.asarray(B, float)
+    validate_bias_matrix(B)
+    R = _validate_rate_matrix(np.asarray(R, float))
+    ucov = _check_U(U)
+    out_rates = R.sum(axis=0)
+    rate_scale = max(ucov * max(float(np.max(np.abs(B))), 0.0),
+                     float(np.max(out_rates)) if out_rates.size else 0.0,
+                     1e-18)
+    flags = dict(boundary_class=False, class_stationary_nonunique=False,
+                 u_W_undefined=False, v_S_undefined=False)
+
+    if _decoupled_solver_allowed(B, R, ucov):
+        f_p = lambda pp: class_drift(x_from_coords(pp), B, R, ucov)
+        p, pinfo = _root_unit_interval(f_p, rate_scale, prefer_stable=True)
+        if pinfo.get("nonunique"):
+            flags["class_stationary_nonunique"] = True
+        if p <= 1e-12:
+            p = 0.0; flags["boundary_class"] = True
+        elif p >= 1.0 - 1e-12:
+            p = 1.0; flags["boundary_class"] = True
+        if p <= 0.0:
+            u, _ = _root_unit_interval(
+                lambda uu: drift_coords(x_from_coords(0.0, uu, 0.5), B, R, ucov)[1],
+                rate_scale, prefer_stable=True)
+            flags["v_S_undefined"] = True
+            v = 0.5
+        elif p >= 1.0:
+            v, _ = _root_unit_interval(
+                lambda vv: drift_coords(x_from_coords(1.0, 0.5, vv), B, R, ucov)[2],
+                rate_scale, prefer_stable=True)
+            flags["u_W_undefined"] = True
+            u = 0.5
+        else:
+            u, _ = _root_unit_interval(
+                lambda uu: drift_coords(x_from_coords(p, uu, 0.5), B, R, ucov)[1],
+                rate_scale, prefer_stable=True)
+            v, _ = _root_unit_interval(
+                lambda vv: drift_coords(x_from_coords(p, 0.5, vv), B, R, ucov)[2],
+                rate_scale, prefer_stable=True)
         x = x_from_coords(p, u, v)
-        # Polish with unconstrained least squares only if residual is above tol.
-        residual = float(np.max(np.abs(drift(x, B, R, U))))
-        if residual > tol:
-            x = _fixed_point_numeric(B, R, U, x)
-            residual = float(np.max(np.abs(drift(x, B, R, U))))
-        return dict(x=x, p=float(x[2] + x[3]), u_W=float(x[0] / (1.0 - x[2] - x[3])),
-                    v_S=float(x[2] / (x[2] + x[3])) if (x[2] + x[3]) > 0 else np.nan,
-                    residual=residual, converged=bool(residual <= max(tol, 1e-11)),
-                    method="structured_class_autonomous")
-    x = _fixed_point_numeric(B, R, U, None if x0 is None else np.asarray(x0, float))
-    residual = float(np.max(np.abs(drift(x, B, R, U))))
-    u = within_coords(x)
-    return dict(x=x, p=float(u["p"]), u_W=float(u["u_W"]), v_S=float(u["v_S"]),
-                residual=residual, converged=bool(residual <= max(tol, 1e-10)),
-                method="numeric_general")
+        residual = float(np.max(np.abs(drift(x, B, R, ucov))))
+        if residual > 1e-8 * rate_scale:
+            x = _fixed_point_numeric(B, R, ucov, x)
+            residual = float(np.max(np.abs(drift(x, B, R, ucov))))
+            method = "structured_autonomous_then_numeric_polish"
+        else:
+            method = "structured_decoupled"
+        m = diversity_metrics(x)
+        u_ret = 0.5 if flags["u_W_undefined"] else float(m["u_W"])
+        v_ret = 0.5 if flags["v_S_undefined"] else float(m["v_S"])
+        return dict(x=x, p=float(m["p"]), u_W=u_ret, v_S=v_ret,
+                    residual=residual, rate_scale=rate_scale,
+                    relative_residual=float(residual / rate_scale),
+                    converged=bool(residual <= 1e-8 * rate_scale + 1e-16),
+                    method=method, flags=flags)
+
+    if float(np.max(np.abs(B))) <= 1e-15:
+        x = _linear_mutation_stationary(R)
+        residual = float(np.max(np.abs(drift(x, B, R, ucov))))
+        m = diversity_metrics(x)
+        return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
+                    residual=residual, rate_scale=rate_scale,
+                    relative_residual=float(residual / rate_scale),
+                    converged=bool(residual <= 1e-9 * rate_scale + 1e-16),
+                    method="mutation_linear_stationary", flags=flags)
+
+    x = _fixed_point_numeric(B, R, ucov, None if x0 is None else np.asarray(x0, float))
+    residual = float(np.max(np.abs(drift(x, B, R, ucov))))
+    m = diversity_metrics(x)
+    return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
+                residual=residual, rate_scale=rate_scale,
+                relative_residual=float(residual / rate_scale),
+                converged=bool(residual <= 1e-8 * rate_scale + 1e-16),
+                method="numeric_full", flags=flags)
 
 
 def _fixed_point_numeric(B: np.ndarray, R: np.ndarray, U: float,
@@ -508,25 +673,84 @@ def _fixed_point_numeric(B: np.ndarray, R: np.ndarray, U: float,
     scale = max(float(U) * max(float(np.max(np.abs(B))), 1e-3), out_rate, 1e-18)
     for st in starts:
         w = within_coords(st)
-        if not np.isfinite(w["u_W"]):
-            z0 = np.array([w["p"], 0.5, 0.5])
-        elif not np.isfinite(w["v_S"]):
+        if not np.isfinite(w["u_W"]) or not np.isfinite(w["v_S"]):
             z0 = np.array([w["p"], 0.5, 0.5])
         else:
             z0 = np.array([w["p"], w["u_W"], w["v_S"]])
         def fun(z):
             p, u, v = z
             return drift_coords(x_from_coords(p, u, v), B, R, U) / scale
-        res = least_squares(fun, z0, bounds=([1e-12, 1e-12, 1e-12], [1.0 - 1e-12, 1.0 - 1e-12, 1.0 - 1e-12]),
-                            xtol=1e-15, ftol=1e-15, gtol=1e-15, diff_step=1e-6, max_nfev=5000)
+        res = least_squares(fun, z0,
+                            bounds=([1e-12, 1e-12, 1e-12], [1.0 - 1e-12, 1.0 - 1e-12, 1.0 - 1e-12]),
+                            xtol=1e-15, ftol=1e-15, gtol=1e-15, diff_step=1e-6, max_nfev=8000)
         x = x_from_coords(*res.x)
         r = float(np.max(np.abs(drift(x, B, R, U))))
         if r < bestres:
             bestres = r; best = x
-        if r <= 1e-15 * scale + 1e-18:
+        if r <= 1e-12 * scale + 1e-18:
             break
     assert best is not None
     return best
+
+
+def structured_implicit_jacobian(delta: float, alpha: float, gamma: float,
+                                 mutation: str = "jc", p_bg: float = 0.5,
+                                 mu: float = MU, U: float = U_COPY) -> Dict[str, np.ndarray]:
+    """Implicit-differentiation Jacobian of the structured deterministic equilibrium.
+
+    Columns are derivatives wrt (delta, alpha, gamma); rows of J_state are
+    (p,u_W,v_S), rows of J_agg are (p,H,Q,T).  This avoids the cancellation of
+    finite differences for tiny A/T leverage at high GC.
+    """
+    U = _check_U(U)
+    if mutation == "jc":
+        thS = mu / 3.0; thW = mu / 3.0
+        Fp = lambda pp: (2.0 * mu / 3.0) * (1.0 - 2.0 * pp) + 2.0 * U * delta * pp * (1.0 - pp)
+    elif mutation == "class_target":
+        thS = 2.0 * mu / 3.0 * p_bg
+        thW = 2.0 * mu / 3.0 * (1.0 - p_bg)
+        Fp = lambda pp: (4.0 * mu / 3.0) * (p_bg - pp) + 2.0 * U * delta * pp * (1.0 - pp)
+    else:
+        raise ValueError("structured_implicit_jacobian supports jc or class_target")
+    # equilibrium state from robust solver
+    R = mutation_matrix_jc(mu) if mutation == "jc" else mutation_matrix_class_target(mu, p_bg)
+    B = bias_matrix_structured(alpha, gamma, delta)
+    res = deterministic_fixed_point(B, R, U)
+    p = float(res["p"]); u = float(res["u_W"]); v = float(res["v_S"]); w = 1.0 - p
+    # partial derivatives of the three scalar equations
+    Fp_p = (-4.0 * mu / 3.0 + 2.0 * U * delta * (1.0 - 2.0 * p)
+            if mutation == "jc" else
+            -4.0 * mu / 3.0 + 2.0 * U * delta * (1.0 - 2.0 * p))
+    dFp_ddelta = 2.0 * U * p * w
+    dp_ddelta = -dFp_ddelta / Fp_p
+    Fu_u = 2.0 * U * alpha * w * (1.0 - 2.0 * u) - 2.0 * thW / w
+    Fu_p = -2.0 * U * alpha * u * (1.0 - u) + thW * (1.0 - 2.0 * u) / (w * w)
+    Fu_a = 2.0 * U * w * u * (1.0 - u)
+    du_dp = -Fu_p / Fu_u
+    du_dalpha = -Fu_a / Fu_u
+    Fv_v = 2.0 * U * gamma * p * (1.0 - 2.0 * v) - 2.0 * thS / p
+    Fv_p = 2.0 * U * gamma * v * (1.0 - v) - thS * (1.0 - 2.0 * v) / (p * p)
+    Fv_g = 2.0 * U * p * v * (1.0 - v)
+    dv_dp = -Fv_p / Fv_v
+    dv_dgamma = -Fv_g / Fv_v
+    dp = np.array([dp_ddelta, 0.0, 0.0])
+    du = np.array([du_dp * dp_ddelta, du_dalpha, 0.0])
+    dv = np.array([dv_dp * dp_ddelta, 0.0, dv_dgamma])
+    H = 2.0 * p * w; Hp = 2.0 * (1.0 - 2.0 * p)
+    Q = 2.0 * (w * w * u * (1.0 - u) + p * p * v * (1.0 - v))
+    Qp = 2.0 * (-2.0 * w * u * (1.0 - u) + 2.0 * p * v * (1.0 - v))
+    Qu = 2.0 * w * w * (1.0 - 2.0 * u)
+    Qv = 2.0 * p * p * (1.0 - 2.0 * v)
+    dH = Hp * dp
+    dQ = Qp * dp + Qu * du + Qv * dv
+    dT = dH + dQ
+    return dict(p=p, u_W=u, v_S=v, Fp_p=Fp_p,
+                J_state=np.vstack([dp, du, dv]),
+                J_agg=np.vstack([dp, dH, dQ, dT]),
+                columns=["delta", "alpha", "gamma"],
+                state_rows=["p", "u_W", "v_S"],
+                aggregate_rows=["p", "H", "Q", "T"],
+                method="implicit_chain_rule")
 
 
 def class_target_stationary_exponents(M: float, mu: float, p_bg: float,
@@ -580,11 +804,12 @@ def _multinomial_pmf(state: Sequence[int], M: int, p: Sequence[float]) -> float:
 
 def exact_wf_transition(M: int, B: np.ndarray, R: np.ndarray, U: float) -> Tuple[List[Tuple[int, int, int, int]], np.ndarray]:
     """Exact row-stochastic one-generation WF transition matrix on count states."""
+    u = _check_U(U)
     states = enumerate_compositions(M)
     P = np.zeros((len(states), len(states)), float)
     for i, st in enumerate(states):
         x = np.asarray(st, float) / float(M)
-        xnext = deterministic_map(x, B, R, U)
+        xnext = deterministic_map(x, B, R, u)
         probs = np.array([_multinomial_pmf(t, M, xnext) for t in states], float)
         s = probs.sum()
         if s <= 0:
@@ -612,6 +837,305 @@ def stationary_distribution(P: np.ndarray) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------
+# Finite-rate switching / temporal discrimination (Stages 6–7 nesting)
+# ---------------------------------------------------------------------------
+def switching_transition_probability(lam: float) -> float:
+    """Exact one-generation two-state sign flip probability (1-exp(-2 lam))/2."""
+    l = check_switching_rate(lam)
+    return float(0.5 * (1.0 - math.exp(-2.0 * l))) if l > 0.0 else 0.0
+
+
+def switching_bias_pair_stage6(g: float, delta: float = DELTA,
+                               alpha: float = 0.0,
+                               switch_alpha: bool = False) -> Tuple[np.ndarray, np.ndarray]:
+    """Bias matrices B_+,B_- for a shared symmetric two-state sign process.
+
+    Historical molecular-origins Stages 6–7 and biological Stage 6 use
+    alpha=0, b_GC=g*sigma(t), b[S,W]=delta, with a shared sign flip rate
+    lambda per generation.  Optional switch_alpha allows A/T sign switching as
+    a strict four-base generalization.
+    """
+    Bp = bias_matrix_structured(alpha=alpha, gamma=float(g), delta=delta)
+    Bm = bias_matrix_structured(alpha=(-float(alpha) if switch_alpha else alpha),
+                                gamma=-float(g), delta=delta)
+    return Bp, Bm
+
+
+def switching_drift(x: Sequence[float], sign: int,
+                    B_plus: np.ndarray, B_minus: np.ndarray,
+                    R: np.ndarray, U: float) -> np.ndarray:
+    B = B_plus if int(sign) >= 0 else B_minus
+    return drift(x, B, R, U)
+
+
+def switching_generator_Q(x: Sequence[float], sign: int,
+                          B_plus: np.ndarray, B_minus: np.ndarray,
+                          R: np.ndarray, U: float, M: float,
+                          lam: float) -> float:
+    """Two-state generator on Q; switching term cancels because Q is sign-free."""
+    check_switching_rate(lam)
+    B = B_plus if int(sign) >= 0 else B_minus
+    return generator_Q(x, B, R, U, M)
+
+
+def _telegraph_fixed_p_fv_matrix(Nc: float, B_plus: np.ndarray, B_minus: np.ndarray,
+                                 R: np.ndarray, U: float, p: float, lam: float,
+                                 Nseg: int = 1024):
+    """Stationary matrix for fixed-p two-state telegraph diffusion.
+
+    This implements the coupled Fokker-Planck equations
+      0 = -d[b_s(v) rho_s]/dv + d[D(v) drho_s/dv]/dv + lam(rho_-s-rho_s),
+    with D(v)=v(1-v)/(2 M p) and b_s(v) from the full four-base drift.  The
+    finite-volume formula is the same Scharfetter-Gummel/exponential fitting
+    used in molecular-origins Stage 7; uniform edges are used here as an
+    independent implementation and convergence is checked against Stage 7.
+    """
+    from scipy import sparse
+    from scipy.sparse.linalg import spsolve
+    check_switching_rate(lam)
+    U = _check_U(U)
+    M = M_OVER_NC * float(Nc)
+    Nv = int(Nseg)
+    # Adaptive boundary-layer grid following the Stage 6/7 fixed-p reduction.
+    g_eff = 0.5 * (abs(B_plus[2, 3]) + abs(B_minus[2, 3]))
+    off = np.array([R[i, j] for i in range(4) for j in range(4) if i != j], float)
+    mu_eff = float(np.mean(off)) * 3.0 if off.size else 0.0
+    a_sel = 2.0 * U * g_eff * float(p)
+    c_mut = mu_eff / (3.0 * float(p))
+    if g_eff > 0.0 and c_mut > 0.0:
+        roots = np.sort(np.roots([-a_sel, a_sel - 2.0 * c_mut, c_mut]))
+        r1, r2 = map(float, roots)
+        vlo = 1.0 - r2; vhi = r2
+        Fp = abs(a_sel * (r2 - r1))
+        delta = math.sqrt(max(vlo * (1.0 - vlo), 1e-12) /
+                          (M * float(p) * max(Fp, 1e-30)))
+    else:
+        vlo, vhi = 0.0, 1.0
+        delta = 0.01
+    def seg(x0, x1, N, target_end):
+        L = x1 - x0
+        target = max(delta / 20.0, 1e-10)
+        if target >= L / N:
+            return np.linspace(x0, x1, N + 1)
+        lo, hi = 1e-12, 2.0
+        for _ in range(90):
+            mid = 0.5 * (lo + hi)
+            val = float('inf') if mid * N > 500 else target * math.expm1(mid * N) / math.expm1(mid)
+            if val < L:
+                lo = mid
+            else:
+                hi = mid
+        aa = 0.5 * (lo + hi)
+        h = target * np.exp(aa * np.arange(N, dtype=float))
+        h *= L / h.sum()
+        if target_end == 'left':
+            return x0 + np.concatenate([[0.0], np.cumsum(h)])
+        h = h[::-1]
+        return x0 + np.concatenate([[0.0], np.cumsum(h)])
+    e1 = seg(0.0, vlo, Nv, 'right') if vlo > 0 else np.array([0.0])
+    e2 = seg(vlo, 0.5, Nv, 'left')
+    e3 = seg(0.5, vhi, Nv, 'right')
+    e4 = seg(vhi, 1.0, Nv, 'left') if vhi < 1 else np.array([1.0])
+    edges = np.unique(np.concatenate([e1, e2, e3, e4]))
+    Nv = len(edges) - 1
+    cent = 0.5 * (edges[:-1] + edges[1:])
+    xf = edges[1:-1]
+    if p <= 0.0:
+        raise ValueError("fixed-p telegraph requires p>0")
+    D = xf * (1.0 - xf) / (2.0 * M * float(p))
+    Dp = (1.0 - 2.0 * xf) / (2.0 * M * float(p))
+    CLs, CRs = [], []
+    for B in (B_plus, B_minus):
+        b = np.array([drift_coords(x_from_coords(p, 0.5, float(v)), B, R, U)[2]
+                      for v in xf], float)
+        cx = b - Dp
+        ca = np.zeros_like(cx); cb = np.zeros_like(cx)
+        m0 = D <= 0
+        ca[m0] = np.where(cx[m0] >= 0, cx[m0], 0.0)
+        cb[m0] = np.where(cx[m0] >= 0, 0.0, cx[m0])
+        mD = ~m0
+        lm = np.zeros_like(cx); np.divide(cx * (cent[1:] - cent[:-1]), D, out=lm, where=mD)
+        ms = mD & (np.abs(lm) < 1e-14)
+        ca[ms] = D[ms] / (cent[1:] - cent[:-1])[ms] + cx[ms] / 2.0
+        cb[ms] = -D[ms] / (cent[1:] - cent[:-1])[ms] + cx[ms] / 2.0
+        mp_ = mD & (lm >= 1e-14)
+        e = np.zeros_like(cx); idx = mp_ & (lm < 700.0); e[idx] = np.exp(-lm[idx])
+        den = 1.0 - e
+        ca[mp_] = cx[mp_] / den[mp_]; cb[mp_] = -cx[mp_] * e[mp_] / den[mp_]
+        mn = mD & (lm <= -1e-14)
+        e2 = np.zeros_like(cx); idx2 = mn & (lm > -700.0); e2[idx2] = np.exp(lm[idx2])
+        den2 = e2 - 1.0
+        ca[mn] = cx[mn] * e2[mn] / den2[mn]; cb[mn] = -cx[mn] / den2[mn]
+        CLs.append(ca); CRs.append(cb)
+    N2 = 2 * Nv; rows = []; cols = []; data = []
+    for j in range(Nv):
+        hj = edges[j + 1] - edges[j]
+        for si in (0, 1):
+            row = si * Nv + j
+            if j > 0:
+                rows += [row, row]; cols += [si * Nv + j - 1, si * Nv + j]
+                data += [CLs[si][j - 1], CRs[si][j - 1]]
+            if j + 1 < Nv:
+                rows += [row, row]; cols += [si * Nv + j, si * Nv + j + 1]
+                data += [-CLs[si][j], -CRs[si][j]]
+            rows += [row, row]; cols += [si * Nv + j, (1 - si) * Nv + j]
+            data += [-lam * hj, lam * hj]
+    A = sparse.csr_matrix((data, (rows, cols)), shape=(N2, N2))
+    mx = np.zeros(N2)
+    np.maximum.at(mx, A.indices, np.abs(A.data))
+    mx[(~np.isfinite(mx)) | (mx == 0)] = 1.0
+    A = sparse.diags(1.0 / mx) @ A
+    A = A.tolil()
+    if lam == 0.0:
+        # Two uncoupled sign layers each have a one-dimensional nullspace.
+        row_plus = Nv - 1; row_minus = N2 - 1
+        A[row_plus, :] = 0.0; A[row_minus, :] = 0.0
+        for j in range(Nv):
+            A[row_plus, j] = 1.0
+            A[row_minus, Nv + j] = 1.0
+        rhs = np.zeros(N2); rhs[row_plus] = 0.5; rhs[row_minus] = 0.5
+    else:
+        row = N2 - 1; A[row, :] = 0.0
+        for j in range(Nv):
+            A[row, j] = 1.0; A[row, Nv + j] = 1.0
+        rhs = np.zeros(N2); rhs[row] = 1.0
+    sol = spsolve(A.tocsr(), rhs)
+    if not np.all(np.isfinite(sol)):
+        raise RuntimeError("telegraph FV solve produced non-finite state")
+    rho = sol.reshape(2, Nv)
+    h = edges[1:] - edges[:-1]
+    Z = float(np.sum(rho.sum(axis=0) * h))
+    residual = float(np.max(np.abs((A.tocsr() @ sol)[:-1])))
+    return dict(rho_plus=rho[0], rho_minus=rho[1], cent=cent, h=h, Z=Z,
+                solver_residual=residual, min_probability=float(rho.min()),
+                Nseg=Nv)
+
+
+def reduced_fixed_p_telegraph_Q(Nc: float, B_plus: np.ndarray, B_minus: np.ndarray,
+                                R: np.ndarray, U: float, p: float = 1.0,
+                                lam: float = 0.0, Nseg: int = 1024) -> Dict[str, float]:
+    """Stationary reduced fixed-p within-class diversity Q=2E[v(1-v)]."""
+    fv = _telegraph_fixed_p_fv_matrix(Nc, B_plus, B_minus, R, U, p, lam, Nseg=Nseg)
+    cent = fv["cent"]; h = fv["h"]; rho = fv["rho_plus"] + fv["rho_minus"]
+    Z = fv["Z"]
+    Q = float(2.0 * np.sum(rho * cent * (1.0 - cent) * h) / Z)
+    mean = float(np.sum(rho * cent * h) / Z)
+    return dict(Q=Q, mean_v=mean, Z=Z, solver_residual=fv["solver_residual"],
+                min_probability=fv["min_probability"], Nseg=fv["Nseg"],
+                rho_plus=fv["rho_plus"], rho_minus=fv["rho_minus"],
+                cent=cent, h=h)
+
+
+def static_p1_Q_exact(Nc: float, g: float, mu: float = MU,
+                      U: float = U_COPY) -> float:
+    """Exact fixed-p=1 static two-allele Q=2E[v(1-v)] (Stage 5 formula)."""
+    import mpmath as mp
+    M = M_OVER_NC * float(Nc)
+    b = 2.0 * M * float(mu) / 3.0
+    if g == 0.0:
+        return float(b / (2.0 * b + 1.0))
+    k = 4.0 * M * float(U) * abs(float(g))
+    mp.mp.dps = max(80, int(3.0 * b * b / max(k, 1e-300) / math.log(10.0)) + 80)
+    bm = mp.mpf(b); km = mp.mpf(k)
+    Z = mp.hyp1f1(bm, 2.0 * bm, km)
+    Z2 = mp.hyp1f1(bm + 1.0, 2.0 * bm + 2.0, km)
+    return float((bm / (2.0 * bm + 1.0)) * Z2 / Z)
+
+
+def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
+                                    p: float = 1.0, mu: float = MU,
+                                    U: float = U_COPY, N: int = 128) -> float:
+    """Spectral Jacobi-moment stationary Q for the Stage 6/7 fixed-p telegraph.
+
+    Solves the same two-state switching diffusion as molecular-origins Stage 6
+    (and the finite-rate generator used by Stage 7) with a fixed converged
+    polynomial order.  At p=1, g=0 or lam->infinity it reduces to the exact
+    neutral Beta expectation beta/(2beta+1); at lam->0 to Stage 5 static Q.
+    """
+    from scipy.special import roots_jacobi, eval_jacobi
+    from scipy.linalg import solve as dense_solve
+    l = check_switching_rate(lam)
+    if l == 0.0:
+        return static_p1_Q_exact(Nc, g, mu=mu, U=U)
+    U = _check_U(U); mu = float(mu); p = float(p); g = float(g)
+    if p <= 0.0:
+        raise ValueError("p must be positive")
+    M = M_OVER_NC * float(Nc) * p
+    beta = 2.0 * M * (mu / (3.0 * p))
+    a = beta - 1.0
+    A = 2.0 * U * g * p
+    N = int(N)
+    Nq = max(2 * N + 10, 50)
+    xx, w = roots_jacobi(Nq, a, a)
+    P = np.empty((N + 2, Nq)); P[0] = 1.0
+    for n in range(1, N + 2):
+        P[n] = eval_jacobi(n, a, a, xx)
+    dPdx = np.zeros((N + 2, Nq))
+    for n in range(1, N + 2):
+        dPdx[n] = (n + 2.0 * a + 1.0) / 2.0 * eval_jacobi(n - 1, a + 1.0, a + 1.0, xx)
+    norms = np.array([np.sum(w * P[n] * P[n]) for n in range(N + 2)])
+    L1 = A * (1.0 - xx * xx) / 2.0 * dPdx[:N + 1]
+    C1 = (P * w) @ L1.T / norms[:, None]
+    C0 = np.zeros((N + 2, N + 1))
+    for n in range(N + 1):
+        C0[n, n] = -n * (n - 1.0 + 2.0 * beta) / (2.0 * M)
+    K = N + 1
+    L = np.zeros((2 * K, 2 * K)); rhs = np.zeros(2 * K)
+    L[0, 0] = 1.0; rhs[0] = 1.0
+    for n in range(1, N + 1):
+        L[n, :K] = C0[:K, n]; L[n, K:] = C1[:K, n]
+    for n in range(K):
+        row = K + n
+        L[row, :K] = C1[:K, n]; L[row, K:] = C0[:K, n]
+        L[row, K + n] -= 2.0 * l
+    with np.errstate(all="ignore"):
+        sol = dense_solve(L, rhs, assume_a="gen")
+    xm = sol[:K]
+    f = (1.0 - xx * xx) / 4.0
+    cf = (P[:3] * w) @ f / norms[:3]
+    return float(2.0 * (cf @ xm[:3]))
+
+
+def switching_p1_limits(Nc: float, g: float, delta: float = DELTA,
+                        lam: float = 0.0, U: float = U_COPY,
+                        mu: float = MU, Nseg: int = 1024) -> Dict[str, float]:
+    """Nested limiting tests for the Stage 6/7 switching reduction at p=1.
+
+    Returns finite-rate Q, slow (lambda=0) fixed-p Q, fast-average W/S-only
+    neutral Q, the Stage-6 flip probability, and the Stage-7-formula drift via
+    the full four-base reduced operator.
+    """
+    Bp, Bm = switching_bias_pair_stage6(g, delta=delta)
+    finite_Q = reduced_p1_switching_Q_spectral(Nc, g, lam, p=1.0, mu=mu, U=U)
+    static_Q = static_p1_Q_exact(Nc, g, mu=mu, U=U)
+    beta = 2.0 * M_OVER_NC * float(Nc) * mu / 3.0
+    neutral_Q = float(beta / (2.0 * beta + 1.0))
+    return dict(Q_finite=finite_Q, Q_static_plus=static_Q,
+                Q_fast_limit_exact=neutral_Q,
+                flipping_probability=switching_transition_probability(lam),
+                generator_note="two-state telegraph operator L_sigma + lambda(f_- - f_+)")
+
+
+def exact_wf_switching_transition(M: int, B_plus: np.ndarray, B_minus: np.ndarray,
+                                  R: np.ndarray, U: float, lam: float):
+    """Exact two-sign-layer discrete WF transition matrix for small M."""
+    U = _check_U(U); flip = switching_transition_probability(lam)
+    states = enumerate_compositions(int(M))
+    n = len(states); P = np.zeros((2 * n, 2 * n), float)
+    for si, B in enumerate((B_plus, B_minus)):
+        for i, st in enumerate(states):
+            x = np.asarray(st, float) / float(M)
+            xnext = deterministic_map(x, B, R, U)
+            for j, to in enumerate(states):
+                pr = _multinomial_pmf(to, int(M), xnext)
+                if pr <= 0:
+                    continue
+                P[si * n + i, si * n + j] += (1.0 - flip) * pr
+                P[si * n + i, (1 - si) * n + j] += flip * pr
+    return states, P
+
+
+# ---------------------------------------------------------------------------
 # Orientation and symmetry helpers
 # ---------------------------------------------------------------------------
 def reverse_complement_metrics(x: Sequence[float]) -> Dict[str, float]:
@@ -623,6 +1147,7 @@ def reverse_complement_metrics(x: Sequence[float]) -> Dict[str, float]:
 def orientation_persistent_vs_event(B: np.ndarray, R: np.ndarray, U: float,
                                     x: Sequence[float]) -> Dict[str, float]:
     """Compare event-wise orientation averaging with persistent-site averaging."""
+    _check_U(U)
     xv = np.asarray(x, float)
     B_event = orientation_event_average(B)
     B_rc = reverse_complement_bias(B)

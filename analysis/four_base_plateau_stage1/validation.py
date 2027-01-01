@@ -149,10 +149,11 @@ def main():
         abs(exp["stage6_q2of3"]["c"] - 4.0 * exp["M"] * fm.U_COPY * fm.DELTA) < 1e-9,
         exp["stage6_q2of3"])
     add("nesting_map_complete",
-        len(nest_rows) == 9 and all(k in nest_rows for k in
+        len(nest_rows) == 11 and all(k in nest_rows for k in
             ("neutral_jc", "ws_only_jc", "within_S_jc", "within_WS_jc",
              "stage6_q_2of3", "stage6_q_general", "class_target_mutation",
-             "general_six_bias", "general_directed_mutation")) and
+             "general_six_bias", "general_directed_mutation",
+             "switching_molecular_stage6_7", "switching_biological_stage6_q")) and
         nest_rows["general_six_bias"]["class_autonomous"] == "false" and
         nest_rows["general_directed_mutation"]["class_autonomous"] == "false",
         len(nest_rows))
@@ -264,6 +265,101 @@ def main():
             "analysis/biological_plateau_stage2/model.py",
             "analysis/biological_plateau_stage6/model_q.py"]
     add("historical_reference_files_present", all((REPO / p).is_file() for p in refs), refs)
+
+    # -- auditor rework regressions: directed mutation, boundaries, switching, implicit ID, strict JSON
+    Rdir = np.array([[0.0, 0.02, 0.005, 0.01],
+                     [0.03, 0.0, 0.02, 0.005],
+                     [0.01, 0.04, 0.0, 0.03],
+                     [0.02, 0.01, 0.04, 0.0]], float)
+    rdir = fm.deterministic_fixed_point(fm.bias_matrix_general(), Rdir, 0.02)
+    Pdir = fm.mutation_transition_matrix(Rdir)
+    vals_eig, vecs_eig = np.linalg.eig(Pdir)
+    idx_eig = int(np.argmin(np.abs(vals_eig - 1.0)))
+    xdir = np.real(vecs_eig[:, idx_eig]); xdir = xdir / xdir.sum()
+    add("general_directed_mutation_equilibrium_exact",
+        rdir["method"] == "mutation_linear_stationary" and
+        float(np.max(np.abs(np.asarray(rdir["x"]) - xdir))) < 1e-12 and
+        abs(fm.diversity_metrics(rdir["x"])["T"] - fm.diversity_metrics(xdir)["T"]) < 1e-12 and
+        rdir["relative_residual"] < 1e-12,
+        (rdir["method"], float(np.max(np.abs(np.asarray(rdir["x"]) - xdir))), rdir["relative_residual"]))
+    rdir_copy = fm.deterministic_fixed_point(fm.bias_matrix_structured(0.05, fm.DELTA, fm.DELTA), Rdir, 0.02)
+    add("general_directed_mutation_with_copying_uses_full_solver",
+        rdir_copy["method"] == "numeric_full" and rdir_copy["converged"] and
+        rdir_copy["relative_residual"] < 1e-10,
+        (rdir_copy["method"], rdir_copy["relative_residual"]))
+
+    bnd = read_tsv("stage1_boundary_cases.tsv")
+    add("boundary_cases_finite_and_converged",
+        len(bnd) == 8 and all(all(math.isfinite(float(r[k])) for k in ("p", "u_W", "v_S", "H", "Q", "T")) and
+                              r["converged"] == "true" and float(r["relative_residual"]) < 1e-12 for r in bnd),
+        len(bnd))
+    bmap = {r["case"]: r for r in bnd}
+    add("boundary_q_zero_and_class_endpoints_flags",
+        json.loads(bmap["q=0_delta=0"]["flags"])["class_stationary_nonunique"] is True and
+        json.loads(bmap["class_target_pbg=0_delta=0"]["flags"])["boundary_class"] is True and
+        json.loads(bmap["class_target_pbg=1_delta=0"]["flags"])["boundary_class"] is True and
+        float(bmap["q=1e-9_delta=.178"]["p"]) > 0.999999 and
+        float(bmap["q=1e-7_delta=.178"]["p"]) > 0.999999,
+        {k: bmap[k]["flags"] for k in ("q=0_delta=0", "class_target_pbg=0_delta=0", "class_target_pbg=1_delta=0")})
+    Urej = summary["boundary_checks"]["invalid_U_rejected"]
+    add("coverage_outside_unit_interval_rejected",
+        summary["boundary_checks"]["all_invalid_U_rejected"] and len(Urej) == 8 and all(Urej.values()),
+        Urej)
+
+    swrows = {r["check"]: r for r in read_tsv("stage1_switching_checks.tsv")}
+    add("switching_all_checks_passed",
+        len(swrows) == 10 and all(r["passed"] == "true" for r in swrows.values()),
+        {k: r["abs_error"] for k, r in swrows.items()})
+    qsw = fm.reduced_p1_switching_Q_spectral(1.0e8, 0.05, 1.0, N=128)
+    beta_b = 2.0 * fm.M_OVER_NC * 1.0e8 * fm.MU / 3.0
+    q_neutral_b = float(beta_b / (2.0 * beta_b + 1.0))
+    add("switching_fast_limit_independent_recompute",
+        abs(qsw - q_neutral_b) < 1e-7 and
+        fm.switching_transition_probability(0.0) == 0.0 and
+        abs(fm.switching_transition_probability(100.0) - 0.5) < 1e-30 and
+        abs(fm.switching_generator_Q([0.11,0.23,0.31,0.35], 1,
+                                     *fm.switching_bias_pair_stage6(0.05),
+                                     fm.mutation_matrix_jc(fm.MU), fm.U_COPY, 2e7, 1e-6) -
+            fm.generator_Q([0.11,0.23,0.31,0.35], fm.switching_bias_pair_stage6(0.05)[0],
+                           fm.mutation_matrix_jc(fm.MU), fm.U_COPY, 2e7)) < 1e-22,
+        (qsw, q_neutral_b))
+    add("switching_nests_molecular_stages6_7_and_biological_stage6",
+        float(swrows["fixed_p_switching_spectral_matches_molecular_stage6"]["abs_error"]) < 1e-9 and
+        float(swrows["switching_slow_limit_matches_molecular_stage5"]["abs_error"]) < 1e-7 and
+        float(swrows["switching_fast_limit_matches_neutral_W_S_only"]["abs_error"]) < 1e-7 and
+        swrows["class_drift_independent_of_sign"]["passed"] == "true" and
+        float(swrows["exact_wf_switching_chain_stochastic_stationary"]["abs_error"]) < 1e-12,
+        swrows["fixed_p_switching_spectral_matches_molecular_stage6"])
+
+    # implicit derivative and mixture identifiability
+    rec = fm.structured_implicit_jacobian(fm.DELTA, 0.05, 0.05, mutation="jc")
+    ratio_rec = abs(rec["J_agg"][3, 1] / rec["J_agg"][3, 2])
+    add("implicit_high_gc_leverage_recomputed",
+        hg["derivative_method"] == "implicit_chain_rule" and
+        abs(hg["T_alpha_over_gamma_abs_ratio"] - ratio_rec) < 1e-20 and
+        7.0e-12 < ratio_rec < 7.7e-12,
+        (hg["T_alpha_over_gamma_abs_ratio"], ratio_rec))
+    mixsub = ident["mixture_constraints"]["observable_subsets"]
+    add("mixture_constraint_identifiability_ranks",
+        mixsub["p_agg_only"]["rank"] == 1 and mixsub["p_agg_only"]["nullity"] == 5 and
+        mixsub["p_agg_and_T_agg"]["rank"] == 2 and mixsub["p_agg_and_T_agg"]["nullity"] == 4 and
+        mixsub["p_agg_H_agg_T_agg"]["rank"] == 3 and mixsub["p_agg_H_agg_T_agg"]["nullity"] == 3 and
+        mixsub["p_agg_H_agg_Q_agg_T_agg"]["rank"] == 3 and mixsub["p_agg_H_agg_Q_agg_T_agg"]["nullity"] == 3,
+        {k: (v["rank"], v["nullity"]) for k, v in mixsub.items()})
+    # strict JSON parsing for every machine-readable json output
+    strict_files = ["stage1_model_spec.json", "stage1_analysis_summary.json",
+                    "stage1_identifiability.json", "stage1_stationary_exponents.json",
+                    "stage1_validation.json", "stage1_checks.json"]
+    strict_ok = True; strict_bad = []
+    for f in strict_files:
+        pth = HERE / f
+        if not pth.exists():
+            continue
+        try:
+            json.loads(pth.read_text(), parse_constant=lambda z: (_ for _ in ()).throw(ValueError(z)))
+        except Exception as e:
+            strict_ok = False; strict_bad.append((f, str(e)))
+    add("all_json_outputs_strict_no_nan", strict_ok, strict_bad)
 
     npass = sum(c["passed"] for c in checks)
     out = dict(n_checks=len(checks), n_passed=npass,

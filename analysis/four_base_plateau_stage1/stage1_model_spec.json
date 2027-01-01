@@ -1,4 +1,10 @@
 {
+  "admissibility": {
+    "bias_bound": "|B[a,r]|<=1/2 is necessary and sufficient for q(a,r)=1/2+B[a,r] in [0,1]",
+    "boundary_notes": "q=0 class mutation vanishes and p=0,1 are absorbing (non-unique class stationary measure); q=1 same-class mutation vanishes; class-target p_bg=0/1 can reach class boundaries",
+    "coverage_bounds": "0 <= U <= 1; values outside are rejected",
+    "mutation": "R off-diagonal rates >=0, diagonal 0, and transition P=I+R-diag(col sums) nonnegative"
+  },
   "base_branch_head_at_creation": "55fd072",
   "baseline_parameters": {
     "M_over_Nc": 0.2,
@@ -82,5 +88,17 @@
     "analysis/molecular_origins_stage1..7",
     "analysis/biological_plateau_stage1..6"
   ],
-  "stage": "four-base-plateau-stage1"
+  "stage": "four-base-plateau-stage1",
+  "temporal_switching": {
+    "bias_pair": "B_plus=structured(0,+g,delta), B_minus=structured(0,-g,delta); general optional alpha switch",
+    "class_result": "class drift 2 U delta p(1-p) is independent of sign and lambda when cross entries equal",
+    "fixed_p_reduction": "two-state telegraph diffusion for v_S; spectral Jacobi solution nests molecular-origins Stages 6-7 and biological Stage 6",
+    "flip_probability": "(1-exp(-2 lambda))/2",
+    "generator": "L_sw f(x,sigma)=L_{B_sigma} f(x,sigma)+lambda*(f(x,-sigma)-f(x,sigma))",
+    "limits": {
+      "lambda_large": "averaged bias B_plus+B_minus /2 (W/S-only at alpha=g=0)",
+      "lambda_zero": "permanent sign sigma fixed"
+    },
+    "process": "shared two-state sign sigma(t) in {+1,-1} with flip rate lambda per generation"
+  }
 }

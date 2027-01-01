@@ -2,10 +2,10 @@
   "all_checks_passed": true,
   "checks": [
     {
-      "check": "all_47_validations_pass",
+      "check": "all_validations_pass",
       "detail": [
-        47,
-        47
+        58,
+        58
       ],
       "passed": true
     },
@@ -43,13 +43,13 @@
     },
     {
       "check": "stage5_and_stage2_nesting_errors_sub_1e-12",
-      "detail": 1.52872506320456e-16,
+      "detail": 3.33066907387547e-16,
       "passed": true
     },
     {
       "check": "stage7_reference_totals_reproduced",
       "detail": {
-        "stage6_q_2of3_g": "0.00607784885783147",
+        "stage6_q_2of3_g": "0.00607784885783059",
         "within_S_jc": "0.00328449977396801",
         "ws_only_jc": "0.50109423392968"
       },
@@ -138,7 +138,7 @@
       "check": "symmetry_and_orientation_invariance",
       "detail": {
         "H_error": "0",
-        "Q_error": "9.32413868337534e-18",
+        "Q_error": "1.30104260698261e-17",
         "Q_eventwise": "0.49890576607032",
         "Q_persistent": "0.001096031914593",
         "Q_pooled": "0.49890576607032",
@@ -146,7 +146,7 @@
         "T_eventwise": "0.50109423392968",
         "T_persistent": "0.00328449977395383",
         "T_pooled": "0.50109423392968",
-        "max_x_error": "9.10729824887824e-18",
+        "max_x_error": "1.30104260698261e-17",
         "symmetry": "persistent_vs_event_and_pooled"
       },
       "passed": true
@@ -157,7 +157,16 @@
         "aggregate_equilibrium_observables_independent": 2,
         "general_copying_bias_parameters": 6,
         "general_mutation_offdiagonal_rates": 12,
-        "note": "On the 3-simplex the deterministic equilibrium state has at most 3 independent coordinates; equilibrium aggregate observables p and T/H/Q give at most 2 independent functions of state.",
+        "mixture_parameter_names": [
+          "delta",
+          "alpha",
+          "gamma",
+          "f",
+          "p_bg",
+          "s"
+        ],
+        "mixture_parameters": 6,
+        "note": "On the 3-simplex deterministic equilibrium state has at most 3 independent coordinates; equilibrium aggregate observables p and T/H/Q give at most 2 independent functions of state. Mixture constraints add nuisance fraction f, background p_bg and suppression s.",
         "state_constraints": 3,
         "structured_bias_parameters": 3,
         "target_rate_mutation_parameters": 4
@@ -167,23 +176,23 @@
     {
       "check": "AT_bias_leverage_depends_on_GC_occupancy",
       "detail": [
-        2.2391815662541793e-11,
-        1.3864585741467654
+        7.316791654306003e-12,
+        1.3864585552218156
       ],
       "passed": true
     },
     {
       "check": "delta_pbg_exact_degeneracy_verified",
       "detail": {
-        "analytic_error": 0.0008982356929436719,
+        "analytic_error": 0.000898194120509288,
         "dp_bg_ddelta_at_fixed_p": -624.5802418855707,
         "formula": "dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)",
         "note": "At fixed aggregate GC frequency p, W/S copying delta and mutation class-target bias p_bg are exactly degenerate in the deterministic class equilibrium.",
-        "numeric_dp_bg_ddelta": -624.5793436498777,
+        "numeric_dp_bg_ddelta": -624.5793436914502,
         "numeric_jacobian": [
           [
-            624.579343670717,
-            1.0000000000333653
+            624.5793436711612,
+            0.9999999999675158
           ]
         ],
         "p": 0.4215
@@ -192,10 +201,49 @@
     },
     {
       "check": "nesting_map_has_general_strict_extensions",
-      "detail": 9,
+      "detail": 11,
+      "passed": true
+    },
+    {
+      "check": "directed_mutation_and_boundaries_verified",
+      "detail": [
+        8,
+        true
+      ],
+      "passed": true
+    },
+    {
+      "check": "switching_generator_and_nesting_verified",
+      "detail": [
+        6.048889167331595e-11,
+        2.3379568490824315e-08,
+        5.878115050261812e-09
+      ],
+      "passed": true
+    },
+    {
+      "check": "mixture_constraints_leave_unidentifiable_directions",
+      "detail": {
+        "p_agg_H_agg_Q_agg_T_agg": [
+          3,
+          3
+        ],
+        "p_agg_H_agg_T_agg": [
+          3,
+          3
+        ],
+        "p_agg_and_T_agg": [
+          2,
+          4
+        ],
+        "p_agg_only": [
+          1,
+          5
+        ]
+      },
       "passed": true
     }
   ],
-  "n_checks": 17,
-  "n_passed": 17
+  "n_checks": 20,
+  "n_passed": 20
 }

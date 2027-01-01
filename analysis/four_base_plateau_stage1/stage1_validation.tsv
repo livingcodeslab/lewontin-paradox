@@ -11,13 +11,13 @@ mutation_matrices_nonnegative_and_zero_diagonal	true	rows=6
 mutation_transition_matches_drift	true	4.19072278282135e-17
 mutation_class_drift_closed_forms	true	6.20385459414771e-25
 neutral_jc_deterministic_exact	true	{'p': '0.5', 'Q': '0.25', 'T': '0.75'}
-ws_only_stage5_reference_match	true	('1.52872506320456e-16', '1.11022302462516e-16')
-within_S_and_WS_stage5_reference_match	true	['6.91720986045752e-17', '6.89552581700781e-17']
-stage6_q_2of3_nests_JC_stage5_match	true	1.11022302462516e-16
+ws_only_stage5_reference_match	true	('1.52980926537705e-16', '1.11022302462516e-16')
+within_S_and_WS_stage5_reference_match	true	['6.91720986045752e-17', '6.90636783873266e-17']
+stage6_q_2of3_nests_JC_stage5_match	true	3.33066907387547e-16
 all_stage1_deterministic_fixed_points_converged	true	3.11309423534332e-21
 mutation_only_observed_gc_p_equals_pbg	true	0.4215
 stage6_class_marginal_exponents_nested	true	{'beta': 0.12289873830825282, 'beta_error': 0.0, 'beta_stage2_expected': 0.12289873830825282, 'c': 112.06879999999998}
-nesting_map_complete	true	9
+nesting_map_complete	true	11
 structured_bias_class_autonomy_exact	true	2.11758236813575e-22
 general_unequal_cross_breaks_class_autonomy	true	4.0924e-08
 class_copy_formula_matches_S_sum	true	4.235164736271502e-22
@@ -34,15 +34,26 @@ stationary_density_class_zero_flux_density_class_target_0.4215	true	2.8421709430
 map_first_order_scaling_quadratic	true	(99.99999599065774, 99.9998621211015)
 exact_wf_small_M_stochastic_and_stationary	true	{'M': 4, 'exp_H': 0.03680683575399117, 'exp_Q': 0.018404050953960353, 'exp_T': 0.055210886707951524, 'exp_p': 0.5054474116915847, 'max_pi': 0.21978326772107473, 'min_pi': 1.931983002462792e-05, 'min_probability': 1.2345679012345679e-10, 'n_states': 35, 'neutral_base_mean_spread': 1.0297318553398327e-14, 'neutral_base_means': [0.2500000000000056, 0.249999999999999, 0.2500000000000002, 0.2499999999999953], 'row_sum_error': 2.220446049250313e-16, 'stationary_residual': 8.326672684688674e-17}
 exact_wf_neutral_base_symmetry	true	[0.2500000000000056, 0.249999999999999, 0.2500000000000002, 0.2499999999999953]
-A_T_and_G_C_and_reverse_complement_invariance	true	['1.37910516340156e-16', '9.32413868337534e-18', '1.37910516340156e-16']
+A_T_and_G_C_and_reverse_complement_invariance	true	['1.38127356774653e-16', '1.30104260698261e-17', '1.38127356774653e-16']
 eventwise_orientation_average_is_WS_only	true	{'symmetry': 'eventwise_orientation_average', 'max_x_error': '0', 'H_error': '0', 'Q_error': '0', 'T_error': '0', 'T_eventwise': '', 'T_persistent': '', 'T_pooled': '', 'Q_eventwise': '', 'Q_persistent': '', 'Q_pooled': ''}
-persistent_within_site_differs_from_pooled	true	{'symmetry': 'persistent_vs_event_and_pooled', 'max_x_error': '9.10729824887824e-18', 'H_error': '0', 'Q_error': '9.32413868337534e-18', 'T_error': '0.497809734155726', 'T_eventwise': '0.50109423392968', 'T_persistent': '0.00328449977395383', 'T_pooled': '0.50109423392968', 'Q_eventwise': '0.49890576607032', 'Q_persistent': '0.001096031914593', 'Q_pooled': '0.49890576607032'}
+persistent_within_site_differs_from_pooled	true	{'symmetry': 'persistent_vs_event_and_pooled', 'max_x_error': '1.30104260698261e-17', 'H_error': '0', 'Q_error': '1.30104260698261e-17', 'T_error': '0.497809734155726', 'T_eventwise': '0.50109423392968', 'T_persistent': '0.00328449977395383', 'T_pooled': '0.50109423392968', 'Q_eventwise': '0.49890576607032', 'Q_persistent': '0.001096031914593', 'Q_pooled': '0.49890576607032'}
 structured_state_jacobians_full_rank	true	(3, 3)
 aggregate_observables_lose_one_bias_direction	true	(2, 2)
-high_gc_suppresses_AT_bias_leverage	true	(2.2391815662541793e-11, 1.3864585741467654)
+high_gc_suppresses_AT_bias_leverage	true	(7.316791654306003e-12, 1.3864585552218156)
 general_six_bias_rank_and_nullity	true	(3, 3)
-general_target_rate_mutation_rank_and_scale_nullity	true	[[0.5, 0.4999999999944489, 0.5000000000027757, 0.5000000000027753]]
-delta_pbg_identifiability_degeneracy	true	{'analytic_error': 0.0008982356929436719, 'dp_bg_ddelta_at_fixed_p': -624.5802418855707, 'formula': 'dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)', 'note': 'At fixed aggregate GC frequency p, W/S copying delta and mutation class-target bias p_bg are exactly degenerate in the deterministic class equilibrium.', 'numeric_dp_bg_ddelta': -624.5793436498777, 'numeric_jacobian': [[624.579343670717, 1.0000000000333653]], 'p': 0.4215}
-model_dimension_counts	true	{'aggregate_equilibrium_observables_independent': 2, 'general_copying_bias_parameters': 6, 'general_mutation_offdiagonal_rates': 12, 'note': 'On the 3-simplex the deterministic equilibrium state has at most 3 independent coordinates; equilibrium aggregate observables p and T/H/Q give at most 2 independent functions of state.', 'state_constraints': 3, 'structured_bias_parameters': 3, 'target_rate_mutation_parameters': 4}
+general_target_rate_mutation_rank_and_scale_nullity	true	[[0.49999999999444883, 0.5000000000055511, 0.5000000000083266, 0.49999999999167344]]
+delta_pbg_identifiability_degeneracy	true	{'analytic_error': 0.000898194120509288, 'dp_bg_ddelta_at_fixed_p': -624.5802418855707, 'formula': 'dp_bg/ddelta|_p = -(3 U p (1-p))/(2 mu)', 'note': 'At fixed aggregate GC frequency p, W/S copying delta and mutation class-target bias p_bg are exactly degenerate in the deterministic class equilibrium.', 'numeric_dp_bg_ddelta': -624.5793436914502, 'numeric_jacobian': [[624.5793436711612, 0.9999999999675158]], 'p': 0.4215}
+model_dimension_counts	true	{'aggregate_equilibrium_observables_independent': 2, 'general_copying_bias_parameters': 6, 'general_mutation_offdiagonal_rates': 12, 'mixture_parameter_names': ['delta', 'alpha', 'gamma', 'f', 'p_bg', 's'], 'mixture_parameters': 6, 'note': 'On the 3-simplex deterministic equilibrium state has at most 3 independent coordinates; equilibrium aggregate observables p and T/H/Q give at most 2 independent functions of state. Mixture constraints add nuisance fraction f, background p_bg and suppression s.', 'state_constraints': 3, 'structured_bias_parameters': 3, 'target_rate_mutation_parameters': 4}
 no_nan_in_critical_limit_outputs	true	all finite
 historical_reference_files_present	true	['DIRECTION.md', 'docs/molecular-origins-dialectic-charter.md', 'analysis/molecular_origins_stage5/model.py', 'analysis/biological_plateau_stage2/model.py', 'analysis/biological_plateau_stage6/model_q.py']
+general_directed_mutation_equilibrium_exact	true	('mutation_linear_stationary', 1.304512053934559e-15, 2.973811673103098e-16)
+general_directed_mutation_with_copying_uses_full_solver	true	('numeric_full', 7.531332948158237e-17)
+boundary_cases_finite_and_converged	true	8
+boundary_q_zero_and_class_endpoints_flags	true	"{'q=0_delta=0': '{""boundary_class"": false, ""class_stationary_nonunique"": true, ""u_W_undefined"": false, ""v_S_undefined"": false}', 'class_target_pbg=0_delta=0': '{""boundary_class"": true, ""class_stationary_nonunique"": false, ""u_W_undefined"": false, ""v_S_undefined"": true}', 'class_target_pbg=1_delta=0': '{""boundary_class"": true, ""class_stationary_nonunique"": false, ""u_W_undefined"": true, ""v_S_undefined"": false}'}"
+coverage_outside_unit_interval_rejected	true	{'drift_U=-0.1': True, 'drift_U=1.1': True, 'fixed_point_U=-0.1': True, 'fixed_point_U=1.1': True, 'generator_Q_U=-0.1': True, 'generator_Q_U=1.1': True, 'map_U=-0.1': True, 'map_U=1.1': True}
+switching_all_checks_passed	true	{'switching_bias_pair_matches_stage5': '0', 'class_drift_independent_of_sign': '0', 'fixed_p_switching_spectral_matches_molecular_stage6': '6.04888916733159e-11', 'switching_slow_limit_matches_molecular_stage5': '2.33795684908243e-08', 'switching_fast_limit_matches_neutral_W_S_only': '5.87811505026181e-09', 'switching_flip_probability_limits': '0', 'switching_generator_Q_sign_1': '0', 'switching_generator_Q_sign_-1': '0', 'exact_wf_switching_chain_stochastic_stationary': '8.88178419700125e-16', 'exact_wf_switching_chain_lambda_zero_blocks': '0'}
+switching_fast_limit_independent_recompute	true	(0.05472386819685752, 0.05472387407497257)
+switching_nests_molecular_stages6_7_and_biological_stage6	true	"{'check': 'fixed_p_switching_spectral_matches_molecular_stage6', 'value': '6.04888916733159e-11', 'reference': '0', 'abs_error': '6.04888916733159e-11', 'passed': 'true', 'detail': '{""lambdas"": [1e-08, 1e-06, 0.0001, 1.0], ""N"": 128, ""Nc"": 100000000.0, ""g"": 0.05}'}"
+implicit_high_gc_leverage_recomputed	true	(7.316791654306003e-12, 7.316791654306003e-12)
+mixture_constraint_identifiability_ranks	true	{'p_agg_H_agg_Q_agg_T_agg': (3, 3), 'p_agg_H_agg_T_agg': (3, 3), 'p_agg_and_T_agg': (2, 4), 'p_agg_only': (1, 5)}
+all_json_outputs_strict_no_nan	true	[]

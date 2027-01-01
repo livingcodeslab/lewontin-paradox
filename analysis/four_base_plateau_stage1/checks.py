@@ -34,8 +34,8 @@ def main():
     mut = {r["mutation_case"]: r for r in read_tsv("stage1_mutation_nesting.tsv")}
     sym = {r["symmetry"]: r for r in read_tsv("stage1_symmetry_checks.tsv")}
 
-    add("all_47_validations_pass",
-        val["all_validations_passed"] and val["n_passed"] == val["n_checks"] == 47,
+    add("all_validations_pass",
+        val["all_validations_passed"] and val["n_passed"] == val["n_checks"] == 58,
         (val["n_passed"], val["n_checks"]))
     add("model_spec_complete",
         spec["copy_preference"]["physical_bound"] == "|B[a,r]|<=1/2" and
@@ -115,9 +115,31 @@ def main():
         abs(ident["degeneracies"]["class_p_delta_pbg"]["analytic_error"]) < 1e-2,
         ident["degeneracies"]["class_p_delta_pbg"])
     add("nesting_map_has_general_strict_extensions",
-        len(nests) == 9 and nests["general_six_bias"]["class_autonomous"] == "false" and
-        nests["general_directed_mutation"]["class_autonomous"] == "false",
+        len(nests) == 11 and nests["general_six_bias"]["class_autonomous"] == "false" and
+        nests["general_directed_mutation"]["class_autonomous"] == "false" and
+        nests["switching_molecular_stage6_7"]["class_autonomous"] == "true" and
+        nests["switching_biological_stage6_q"]["class_autonomous"] == "true",
         len(nests))
+
+    bchk = summary.get("boundary_checks", {})
+    add("directed_mutation_and_boundaries_verified",
+        bool(bchk.get("all_invalid_U_rejected")) and
+        bool(bchk.get("all_boundary_finite")) and len(bchk.get("cases", [])) == 8 and
+        bchk["cases"][0]["flags"].find("u_W_undefined") >= 0,
+        (len(bchk.get("cases", [])), bchk.get("all_invalid_U_rejected")))
+    schk = summary.get("switching_checks", {})
+    add("switching_generator_and_nesting_verified",
+        bool(schk.get("all_passed")) and len(schk.get("rows", [])) == 10 and
+        float(schk.get("spectral_stage6_max_error", 1)) < 1e-9 and
+        float(schk.get("static_stage5_error", 1)) < 1e-7 and
+        float(schk.get("fast_neutral_error", 1)) < 1e-7,
+        (schk.get("spectral_stage6_max_error"), schk.get("static_stage5_error"), schk.get("fast_neutral_error")))
+    mixsub = ident["mixture_constraints"]["observable_subsets"]
+    add("mixture_constraints_leave_unidentifiable_directions",
+        mixsub["p_agg_and_T_agg"]["rank"] == 2 and mixsub["p_agg_and_T_agg"]["nullity"] == 4 and
+        mixsub["p_agg_H_agg_T_agg"]["nullity"] == 3 and
+        abs(ident["regimes"]["high_gc_structured_jc"]["T_alpha_over_gamma_abs_ratio"] - 7.3167916543e-12) < 1e-20,
+        {k: (v["rank"], v["nullity"]) for k, v in mixsub.items()})
 
     npass = sum(c["passed"] for c in checks)
     out = dict(n_checks=len(checks), n_passed=npass,

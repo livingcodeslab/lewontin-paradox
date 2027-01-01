@@ -2,19 +2,19 @@
   "base_branch_head": "55fd072",
   "checks": {
     "all_checks_passed": true,
-    "n_checks": 17,
-    "n_passed": 17
+    "n_checks": 20,
+    "n_passed": 20
   },
   "clean_checkout_note": "clean_checkout_evidence.json is added in an evidence-only follow-up naming the tested package commit.",
   "code": {
-    "analysis.py": "b701dca0410945be691393a34330db2943446dcb487c216d927d0b3ff9c60e91",
-    "checks.py": "a275b084416be938b4735359b38d0305042a132f6804521dd20507a24aa6f8c3",
-    "make_evidence.py": "d4a077741c592071675ee4b5bdd7da4bab8428e4db2dda9a59b89007a5026bdf",
+    "analysis.py": "f10bffda083957ee969db03763d8d03f06d6761a17269b3d1ef5e88510fe4168",
+    "checks.py": "c706bc27df6f15222be8a44c44634416912b03dcbb8e2267f4caf645b64a6756",
+    "make_evidence.py": "954d245ea7d87a169efda505ee2d61b05d85845465d7d8f49bb9d86d122fcf7f",
     "make_manifest.py": "da306fde277d9e6d05ca90ddfecee2fe236acdeafe3da5a17de1320cf2154cfc",
-    "model.py": "9e18b1b7f4e1b1fc3ee39a6cc367222a6eea3e43fdd7f8c456d9fe9f14d051f7",
-    "render_stage1_report.py": "bef02a4c4d4f556fbbd6ae05c9d3b33058ba3b138b7552ff63df95834abe134f",
+    "model.py": "47d2835e02dc2bf321a1942727d94b777f37afd42cd8e10046b3e3f99f64092d",
+    "render_stage1_report.py": "27bad123d86c453aa21bfc2c4b52bdfd3e7b46ccbe9b7c7c7f80c5e247992178",
     "reproduce_all.sh": "2a0f65ccc452e312a2a882f8891a29ab032b867eae606a382dd33f570c8b29ba",
-    "validation.py": "fe861300588c85578c5b31b751ef05bb2ed55abd45b858ff99baba45974460b9"
+    "validation.py": "acd65758493057dc04077a66f83b4024893b5e5a085348f4e649baf2b9546852"
   },
   "commands": [
     "bash analysis/four_base_plateau_stage1/reproduce_all.sh"
@@ -26,29 +26,32 @@
     "## Open questions"
   ],
   "discovery_note": ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md",
-  "discovery_note_sha256": "927e202f3f81e60a8517215d28b02879a50e3075544dc031f7c4b6c026a5b397",
+  "discovery_note_sha256": "e2ed7c26b0f9bcf8f3c46b550be909064768b6c47722c7672206900c8861087a",
   "docs_report": {
-    "docs/four-base-plateau-stage1.md": "6f04d289094bf13f4da30e5dd25de4718b494e720db8d8cb3007e0c266d41307"
+    "docs/four-base-plateau-stage1.md": "40c263ba5062b0dfecb674c5c632c4abde8cb5a88c181f74dede288b0cfe3a25"
   },
   "goal": "myde13vv-uhpgtu",
   "outputs": {
-    "README.md": "f8d1934e95f58362f50aede4b5906dcc32759a0a60122d8196c1920339495f88",
+    "README.md": "54012647563e53ce866509654b0b5f10185a57e1365330087b18d3b48bfaa4b2",
     "stage1_admissibility.tsv": "b529248290277f65fb182a2029580fef29b405d95a3d47b4e76589236f064ee3",
-    "stage1_analysis_summary.json": "c9b17833a00a1bc032748bacc01fb0fb7424e0c4817fdfd828937ca40c432f25",
-    "stage1_checks.json": "9340506700c9920c0bf52526c9543ce9964e212c6227805a0962cf0f31e8ca38",
+    "stage1_analysis_summary.json": "efc06d2a7136798d4739d26fea2101f2bead801f8cc394d38cf2dde22a7a23f5",
+    "stage1_boundary_cases.tsv": "6393b2af02cb76a8c3dfa96ab675654a0a0b4fc86247e992415c3b6933415b87",
+    "stage1_checks.json": "1b581bfc29ea13cab2678d3dee85886e2b315198bd5b96d99dcd912e73ade016",
     "stage1_class_autonomy.tsv": "53668215ee16b9e26e9340bd5223a9ad10a8579f11ce8437ebe1d31ffed23631",
     "stage1_generator_checks.tsv": "8a049568833bdae19074d1598527a9c87c55f3c411a1273a6c1e4bbee2083533",
-    "stage1_identifiability.json": "cf7adecd5c83979f019e6c2ba381fc30e27e6aa0c43bf30ccea3e7c4e66c91c1",
-    "stage1_identifiability.tsv": "5a9270e83eb672f5b80574024c4a6e5c610288429589931c47ef6d4a4bbfae6c",
-    "stage1_limit_cases.tsv": "e4464400bc6882ab53c1b9e1673e549fe3c9882fda84006c2256761ebc484c92",
-    "stage1_model_spec.json": "7dade84714ce4bc30f3d86d057b8b6695845e9c6fcb90c8103eec39b5a935d68",
+    "stage1_identifiability.json": "0278eed7121c4f2df51d4bf5ceb7d82f8a98634fe0fe9c82a9caf17969900b8e",
+    "stage1_identifiability.tsv": "b53bb1e0659a1999066f530e2596eff187c5d2c5166b63bc8ab8b404b440116d",
+    "stage1_limit_cases.tsv": "f79dd2ca910661271860f9fca475211220ab5aa14fb304b046604ae84ae4cbb7",
+    "stage1_mixture_identifiability.tsv": "f498fd59216b48e2859244ce3e4275f7f2ecd7caa399228b4567beec7049df1e",
+    "stage1_model_spec.json": "8fc9ac076fe009178d5cd49ba97ae422dcb16618b331327729973f4dac874265",
     "stage1_mutation_nesting.tsv": "1c42153a4beb6c55b8392b7c682463e29cc42de54c63de6d2221fe69cbf6ed0c",
-    "stage1_nesting_map.tsv": "fb763ad51046f0511032d538ab2e4fc3689190821ab7905c2cde05444431be88",
-    "stage1_source_manifest.json": "c838dc9d6b3dfac687cc92a5c0937c3c50becffa64217d35fceb844e8138b79a",
+    "stage1_nesting_map.tsv": "ec4e43eb0e560b4d27f7cb75cccbb79908f5cd07f2d37058fea5d5de91e7eb57",
+    "stage1_source_manifest.json": "8185f1ecdbd8e17b0c0bd97820107015a1e2a94e6f344fc6ac70242aa8e3c783",
     "stage1_stationary_exponents.json": "0e1d45438772e481f0b10b1728c192f0c19299b31987dbe322cf00615f6a7906",
-    "stage1_symmetry_checks.tsv": "cf5587019bd4ae1e97c56e7d86c9c58bbe47690be97fe27c3e82d054e3365a51",
-    "stage1_validation.json": "53a4439fa2b1051a1fe753a5b5808d540e50461def8a5c7602e1f02919d30ec4",
-    "stage1_validation.tsv": "ea225fc4e5a6eda9f9d8fc2f645e4b61275d6ed56a12eaeaf321ab435383a493"
+    "stage1_switching_checks.tsv": "643c5eb6272b2b2506533c116fbef893d0ec2fa561de88b5d979b4024232ad1a",
+    "stage1_symmetry_checks.tsv": "89f55843b08f4d8eb8206c1488364d419070318d2d47669b989e0b70470eaac0",
+    "stage1_validation.json": "f0848505a9d1801ed4b17197cca8f86164b7a8a288932c2af3dc46369829d8f4",
+    "stage1_validation.tsv": "94b20231de52b002cabb7bf6e6ba864d3f0a06229aaf37e8fe01b0cdcb5fee03"
   },
   "scope": {
     "census_reclassification_performed": false,
@@ -64,7 +67,7 @@
   "stage": "four-base-plateau-stage1",
   "validation": {
     "all_validations_passed": true,
-    "n_checks": 47,
-    "n_passed": 47
+    "n_checks": 58,
+    "n_passed": 58
   }
 }

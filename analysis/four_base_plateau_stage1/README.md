@@ -19,14 +19,15 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
   event frequency 0, max sum error
   0; |b|>1/2 rejected.
 - Identifiability: aggregate observables rank 2 vs state rank 3; high-GC
-  alpha/gamma leverage ratio 2.23918156625e-11 vs
-  observed-GC 1.38645857415; six-bias nullity
+  alpha/gamma leverage ratio 7.31679165431e-12 vs
+  observed-GC 1.38645855522; six-bias nullity
   3; target-rate mutation scale nullity 1;
   delta/p_bg degeneracy `dp_bg/ddelta = -624.580241886`
   at p=0.4215.
-- Validation 47/47; checks
-  17/17. No historical files or manuscripts were
-  modified.
+- Directed mutation with B=0 is solved exactly by linear stationary equations; boundary cases (q=0/1e-9/1e-7 and class-target endpoints) are finite and coverage outside [0,1] is rejected.
+- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6: spectral vs Stage 6 error 6.04888916733e-11, static Stage 5 error 2.33795684908e-08, fast neutral error 5.87811505026e-09; exact 70-state two-layer WF chain validated.
+- Implicit-differentiation high-GC alpha/gamma leverage ratio 7.31679165431e-12; mixture Jacobian nullities: p-only 5, p+T 4, p+H+T 3.
+- Validation 58/58; checks 20/20. No historical files or manuscripts were modified.
 
 Reproduce:
 ```bash

@@ -45,15 +45,40 @@
   q=1 same-class mutation vanishes.
 - Identifiability: state observables `(p,u_W,v_S)` have rank 3 for structured
   bias, but aggregate `(p,H,Q,T)` have rank 2 with one null direction. At
-  high-GC calibrated copying (p=.9989), T sensitivity to alpha vs gamma is
-  `2.24e-11` (aggregate null vector essentially alpha); at observed-GC
-  mutation-only occupancy (p=.4215), the ratio is `1.386` and the aggregate
-  null vector mixes alpha/gamma (`[-0.585, 0.811]`). General six-bias matrix
+  high-GC calibrated copying (p=.9989), implicit differentiation gives T
+  sensitivity to alpha vs gamma `7.31679e-12` (aggregate null vector
+  `[-0,1,-7.317e-12]`, essentially alpha); at observed-GC mutation-only
+  occupancy (p=.4215), the ratio is `1.386` and the aggregate null vector
+  mixes alpha/gamma (`[-0.585, 0.811]`). General six-bias matrix
   has state rank 3 and nullity 3; four target-rate mutation parameters have
   rank 3 with uniform scale null vector `[.5,.5,.5,.5]`. At fixed p, delta and
   p_bg are exactly degenerate: `dp_bg/ddelta = -(3 U p(1-p))/(2 mu) =
   -624.58024` at p=.4215 (numeric -624.57934, absolute error 8.98e-4).
-- Validation: 47/47 checks pass; 17/17 headline checks pass. All historical
+- Directed mutation regression: B=0 with an explicit admissible directed R gives
+  exact linear stationary solution (method `mutation_linear_stationary`), x
+  matching independent eigenvector solution to 1.30e-15 and T=0.715564662422;
+  non-decoupled R with copying uses the full 3-coordinate nonlinear solver
+  (method `numeric_full`, relative drift residual 7.53e-17), not the sequential
+  class/within assumption.
+- Boundary regressions: eight cases at q=0, 1e-9, 1e-7, class-target p_bg=0/1
+  (delta=0 and .178) and q=0/delta=0 return finite state with relative residual
+  <1e-12; q=0/delta=0 reports non-unique class measure, class-target boundaries
+  report boundary/undefined-within flags. All eight U outside [0,1] probes
+  across drift/map/fixed-point/Q-generator raise ValueError.
+- Finite-rate switching: `switching_bias_pair_stage6` reproduces molecular
+  Stage 5 bias matrices exactly; shared sign flip rate lambda has one-generation
+  flip probability (1-exp(-2 lambda))/2 and class drift copy 2U delta p(1-p)
+  independent of sign/lambda. Jacobi spectral fixed-p solver matches molecular
+  Stage 6 Q at lambda=1e-8..1 to 6.05e-11, slow limit matches Stage 5 static Q
+  to 2.34e-8, fast limit matches neutral W/S-only Beta Q to 5.88e-9; exact
+  two-layer M=4 WF chain has 70 states, row-sum/stationary residual <=8.9e-16
+  and lambda=0 block disconnection.
+- Mixture identifiability (parameters delta,alpha,gamma,f,p_bg,s): Jacobian
+  ranks/nullities (of 6) are p-only 1/5, p+T 2/4, p+H+T 3/3, and all four
+  aggregate p,H,Q,T 3/3; aggregate mixture constraints leave at least three
+  unidentifiable directions. All JSON outputs parse under strict no-NaN
+  parsing.
+- Validation: 58/58 checks pass; 20/20 headline checks pass. All historical
   files and manuscripts unchanged; no empirical validation or census
   reclassification claimed at Stage 1.
 
@@ -61,8 +86,8 @@
 
 - The aggregate diversity Jacobian loses a full parameter direction even when
   all three equilibrium state coordinates are locally identifiable; at high GC
-  the missing direction is almost purely A/T bias alpha (leverage ratio
-  2.24e-11), whereas at moderate GC alpha and gamma are mixed. This quantifies
+  the missing direction is almost purely A/T bias alpha (implicit leverage ratio
+  7.31679e-12), whereas at moderate GC alpha and gamma are mixed. This quantifies
   why the reduced GC-rich model can ignore alpha yet a full four-base model
   must keep it when class occupancy changes.
 - Unequal cross-class entries break the exact autonomy of GC class frequency;
