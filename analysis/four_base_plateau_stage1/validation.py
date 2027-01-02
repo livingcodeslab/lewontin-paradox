@@ -1044,6 +1044,48 @@ def main():
         r_c2["flags"]["v_S_nonunique"] is True and
         r_c2["flags"]["u_W_nonunique"] is False,
         ([r["flags"] for r in r_c1_end], r_c2["flags"]))
+    # latest auditor round: B=0 stationary restricted-class x0 preservation
+    s_small = 2.0 ** -36
+    R_restrict = np.zeros((4, 4))
+    R_restrict[2, 0] = 255.0 * s_small; R_restrict[0, 2] = s_small
+    R_restrict[3, 1] = 255.0 * s_small; R_restrict[1, 3] = s_small
+    x0_restrict = np.array([1.0, 0.0, 255.0, 0.0]) / 256.0
+    r_restrict = fm.deterministic_fixed_point(
+        np.zeros((4, 4)), R_restrict, fm.U_COPY, x0=x0_restrict)
+    add("auditor_linear_restricted_support_x0_preserved",
+        np.allclose(r_restrict["x"], x0_restrict, atol=1e-12) and
+        abs(fm.diversity_metrics(r_restrict["x"])["T"] - 0.007782) < 1e-5 and
+        r_restrict["method"] == "preserved_stationary_x0_linear" and
+        r_restrict["residual"] < 1e-14,
+        (fm.diversity_metrics(r_restrict["x"])["T"], r_restrict["method"]))
+    # latest auditor round: invariant W support and dynamical basin selection
+    B_face = fm.bias_matrix_structured(0.0, 0.05, 0.178)
+    R_face = fm.mutation_matrix_class_target(fm.MU, 0.0)
+    r_face_A = fm.deterministic_fixed_point(
+        B_face, R_face, fm.U_COPY, x0=[1.0, 0.0, 0.0, 0.0])
+    B_multi = fm.bias_matrix_general(.178, 0.0, .005, -.005, 0.0, .014)
+    R_multi = fm.mutation_matrix_q(fm.MU, .005)
+    r_multi_uniform = fm.deterministic_fixed_point(
+        B_multi, R_multi, fm.U_COPY, x0=[0.25, 0.25, 0.25, 0.25])
+    add("auditor_invariant_support_and_dynamical_attraction",
+        abs(r_face_A["p"]) < 1e-300 and
+        abs(fm.diversity_metrics(r_face_A["x"])["T"] - 0.5) < 1e-12 and
+        r_face_A["method"] == "invariant_support_face" and
+        abs(fm.diversity_metrics(r_multi_uniform["x"])["T"] - 0.009648) < 2e-6,
+        (r_face_A["p"], fm.diversity_metrics(r_face_A["x"])["T"],
+         fm.diversity_metrics(r_multi_uniform["x"])["T"]))
+    # latest auditor round: double-root boundary is not a continuum
+    r_dbl_const = 3.935e-9
+    B_dbl = fm.bias_matrix_structured(0.0, 0.0005, 0.0)
+    R_dbl = np.zeros((4, 4))
+    R_dbl[3, 0] = R_dbl[3, 1] = r_dbl_const
+    R_dbl[0, 2] = R_dbl[0, 3] = R_dbl[1, 2] = R_dbl[1, 3] = r_dbl_const / 2.0
+    r_dbl = fm.deterministic_fixed_point(B_dbl, R_dbl, fm.U_COPY)
+    add("auditor_double_root_not_flagged_nonunique",
+        np.allclose(r_dbl["x"], [0.25, 0.25, 0.0, 0.5], atol=1e-12) and
+        r_dbl["flags"]["u_W_nonunique"] is False and
+        r_dbl["flags"]["v_S_nonunique"] is False,
+        (r_dbl["x"].tolist(), r_dbl["flags"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

@@ -278,7 +278,10 @@ Jacobi moment recurrence gives Q=.0169203394 at Nc=1e13,q=.99999905,g=.178,
 lambda=1e4 (order 512). Weak gamma=.05/q=1e-10 x0 returns T=.011575708;
 absorbing C-fixation x0 is preserved at T=0; p_bg=0,delta=0,alpha=.05 gives
 u_W=.9961112 with only v_S_undefined. Absorbing W-only equilibrium
-(0.5,0.5,0,0) at p_bg=0,gamma=.05 is preserved at T=.5; slow-rate mutation
+(0.5,0.5,0,0) at p_bg=0,gamma=.05 is preserved at T=.5; B=0 restricted-class
+x0 (1,0,255,0)/256 stays T=.007782; fixation A with W-only invariant support
+returns p=0 (T=.5); uniform multistable x0 follows dynamics to T=.009648;
+double-root boundary gamma=.0005 is unique (no false v_S_nonunique); slow-rate mutation
 x0 returns unique symmetric T=.500998; gamma=.05/q=1e-10 equilibrium passback
 keeps boundary_class/u_W_undefined false; C1 continuum endpoints preserve both
 u_W/v_S nonunique flags and C2 concerns v_S_nonunique. Directional G→A,C→A,T→A

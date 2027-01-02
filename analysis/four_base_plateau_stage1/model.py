@@ -918,6 +918,21 @@ def _face_degeneracy_flags(B: np.ndarray, R: np.ndarray, U: float, x_mp):
         bx = [mp.fsum(Bm[i][j] * x[j] for j in range(4)) for i in range(4)]
         return [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - outm[i] * x[i]
                 for i in range(4)]
+    rate_scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
+                     float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
+    tol_line = mp.mpf('1e-14') * mp.mpf(repr(rate_scale))
+    def continuum_confirmed(dx):
+        nrm = mp.sqrt(mp.fsum(q * q for q in dx))
+        if nrm == 0:
+            return False
+        unit = [q / nrm for q in dx]
+        for ss in (mp.mpf('0.1'), mp.mpf('-0.1')):
+            xline = [xm[i] + ss * unit[i] for i in range(4)]
+            dline = drift(xline)
+            if max(abs(q) for q in dline) > tol_line:
+                return False
+        return True
+
     # Outside drift must vanish on an invariant face.
     outside = [i for i in range(4) if i not in active]
     outside_scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
@@ -971,7 +986,7 @@ def _face_degeneracy_flags(B: np.ndarray, R: np.ndarray, U: float, x_mp):
                     vn = True
                 if abs(dpf) > mp.mpf('1e-8') * nrm:
                     cn = True
-                if un or vn or cn:
+                if (un or vn or cn) and continuum_confirmed(dxf):
                     return bool(un), bool(vn), bool(cn)
     m = k - 1
     def unpack(y):
@@ -1048,7 +1063,7 @@ def _face_degeneracy_flags(B: np.ndarray, R: np.ndarray, U: float, x_mp):
             v_non = True
     if abs(dp) > mp.mpf('1e-8') * norm:
         class_non = True
-    if u_non or v_non or class_non:
+    if (u_non or v_non or class_non) and continuum_confirmed(dx):
         return bool(u_non), bool(v_non), bool(class_non)
     # Boundary endpoints of a continuum can have an active face with
     # nonsingular restriction while the full-simplex tangent Jacobian still
@@ -1247,8 +1262,8 @@ def _mutation_drift_residual_mp(R: np.ndarray, xval):
     """Exact mpmath mutation-only drift residual max norm at float x."""
     import mpmath as mp
     mp.mp.dps = 80
-    Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
-    xm = [mp.mpf(repr(float(v))) for v in xval]
+    Rm = [[mp.mpf(float(R[i, j])) for j in range(4)] for i in range(4)]
+    xm = [mp.mpf(float(v)) for v in xval]
     out = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
     dx = [mp.fsum(Rm[i][j] * xm[j] for j in range(4)) - out[i] * xm[i] for i in range(4)]
     return max(abs(v) for v in dx)
@@ -1288,6 +1303,65 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         cross_rates = [R[s_idx, w_idx] for s_idx in S_INDICES for w_idx in W_INDICES] + \
                       [R[w_idx, s_idx] for s_idx in S_INDICES for w_idx in W_INDICES]
         cross_zero = bool(float(sum(cross_rates)) == 0.0)
+        # Preserve a closed support face implied by x0 (e.g. W-only with no
+        # W->S mutation) even when an interior stable class root exists.
+        inv_face = None
+        if x0 is not None:
+            try:
+                x0a = np.asarray(x0, float).reshape(4)
+                if (np.all(np.isfinite(x0a)) and np.min(x0a) >= -1e-12 and
+                        abs(float(x0a.sum()) - 1.0) <= 1e-12):
+                    x0a = np.maximum(x0a, 0.0); x0a /= float(x0a.sum())
+                    p0 = float(x0a[2] + x0a[3]); w0 = 1.0 - p0
+                    w_to_s = sum(float(R[s_i, w_i]) for s_i in S_INDICES for w_i in W_INDICES)
+                    s_to_w = sum(float(R[w_i, s_i]) for s_i in S_INDICES for w_i in W_INDICES)
+                    if p0 <= 1e-300 and w_to_s == 0.0:
+                        inv_face = 'W'
+                    elif w0 <= 1e-300 and s_to_w == 0.0:
+                        inv_face = 'S'
+            except Exception:
+                inv_face = None
+        if inv_face is not None:
+            if inv_face == 'W':
+                u_, un_ = _within_coord_root_mp('W', 0.0, B, R, ucov)[:2]
+                x_face = x_from_coords(0.0, float(u_), 0.5)
+                flags_face = dict(boundary_class=True, class_stationary_nonunique=bool(cross_zero),
+                                  u_W_undefined=False, v_S_undefined=True,
+                                  u_W_nonunique=bool(un_), v_S_nonunique=False,
+                                  multiple_stable_equilibria=False)
+            else:
+                v_, vn_ = _within_coord_root_mp('S', 1.0, B, R, ucov)[:2]
+                x_face = x_from_coords(1.0, 0.5, float(v_))
+                flags_face = dict(boundary_class=True, class_stationary_nonunique=bool(cross_zero),
+                                  u_W_undefined=True, v_S_undefined=False,
+                                  u_W_nonunique=False, v_S_nonunique=bool(vn_),
+                                  multiple_stable_equilibria=False)
+            # Preserve exact supplied x0 if it already matches the face root,
+            # or is any exact stationary point of the invariant face (e.g. a
+            # boundary fixation adjacent to an interior face root).
+            x_out = x_face
+            if np.max(np.abs(x0a - x_face)) <= 1e-10:
+                x_out = x0a
+            else:
+                try:
+                    if inv_face == 'W':
+                        ux = float(x0a[0] / (x0a[0] + x0a[1])) if (x0a[0] + x0a[1]) > 0 else 0.5
+                        rx = abs(float(_within_coord_residual_mp(B, R, ucov, 'W', 0.0, ux)))
+                    else:
+                        vx = float(x0a[2] / p0) if p0 > 0 else 0.5
+                        rx = abs(float(_within_coord_residual_mp(B, R, ucov, 'S', 1.0, vx)))
+                    if rx <= 1e-30:
+                        x_out = x0a
+                except Exception:
+                    pass
+            res_face = float(np.max(np.abs(drift(x_out, B, R, ucov))))
+            m_face = diversity_metrics(x_out)
+            return dict(x=x_out, p=float(m_face["p"]),
+                        u_W=0.5 if flags_face["u_W_undefined"] else float(m_face["u_W"]),
+                        v_S=0.5 if flags_face["v_S_undefined"] else float(m_face["v_S"]),
+                        residual=res_face, rate_scale=rate_scale,
+                        relative_residual=float(res_face / rate_scale), converged=True,
+                        method="invariant_support_face", flags=flags_face)
         p = p_root
         if p_boundary and p <= 0.5:
             p = 0.0
@@ -1673,9 +1747,36 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None)
         best_info = next(q for q in infos if q["is_x0"])
         sel_method = "preserved_stationary_x0"
     elif x0_valid is not None:
-        pool = strict_stable if strict_stable else infos
-        best_info = min(pool, key=lambda q: float(np.linalg.norm(q["x"] - x0_valid)))
-        sel_method = "nearest_x0"
+        if len(strict_stable) == 1:
+            best_info = strict_stable[0]
+            sel_method = "unique_stable_from_x0"
+        elif len(strict_stable) > 1:
+            # Follow the deterministic flow from x0 to its attractor rather than
+            # choosing a nearby root by Euclidean distance.
+            xf = x0_valid.copy()
+            try:
+                from scipy.integrate import solve_ivp
+                scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
+                            float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
+                def fode(t, xx):
+                    xx = np.clip(xx, 0.0, 1.0); xx = xx / xx.sum()
+                    return drift(xx, B, R, U) / scale
+                for meth in ('LSODA', 'BDF', 'Radau'):
+                    try:
+                        sol = solve_ivp(fode, [0.0, 10000.0], x0_valid, method=meth,
+                                        rtol=1e-9, atol=1e-14)
+                        if sol.success:
+                            xf = np.clip(sol.y[:, -1], 0.0, 1.0); xf /= xf.sum()
+                            break
+                    except Exception:
+                        continue
+            except Exception:
+                pass
+            best_info = min(strict_stable, key=lambda q: float(np.linalg.norm(q["x"] - xf)))
+            sel_method = "dynamical_basin_from_x0"
+        else:
+            best_info = min(infos, key=lambda q: float(np.linalg.norm(q["x"] - x0_valid)))
+            sel_method = "nearest_x0"
     elif strict_stable:
         best_info = min(strict_stable, key=lambda q: (q["maxre"], q["residual"]))
         sel_method = "most_stable"
