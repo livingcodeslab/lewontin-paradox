@@ -1331,6 +1331,31 @@ def _mutation_drift_residual_mp(R: np.ndarray, xval):
     return max(abs(v) for v in dx)
 
 
+def _integrate_deterministic_flow(B: np.ndarray, R: np.ndarray, U: float,
+                                    x0: np.ndarray, t_end: float = 10000.0):
+    """Follow the deterministic copying/mutation flow from x0 to an attractor."""
+    from scipy.integrate import solve_ivp
+    B = np.asarray(B, float); R = _validate_rate_matrix(np.asarray(R, float)); U = _check_U(U)
+    x0 = np.maximum(np.asarray(x0, float), 0.0); x0 = x0 / x0.sum()
+    scale = max(2.0 * U * float(np.max(np.abs(B))),
+                float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
+    def fode(t, xx):
+        xx = np.clip(xx, 0.0, 1.0); xx = xx / xx.sum()
+        return drift(xx, B, R, U) / scale
+    xf = x0.copy(); ok = False
+    for meth in ('LSODA', 'BDF', 'Radau'):
+        try:
+            sol = solve_ivp(fode, [0.0, float(t_end)], x0, method=meth,
+                            rtol=1e-9, atol=1e-14)
+            if sol.success:
+                xf = np.clip(sol.y[:, -1], 0.0, 1.0); xf /= xf.sum(); ok = True
+                break
+        except Exception:
+            continue
+    res = float(np.max(np.abs(drift(xf, B, R, U))))
+    return xf, res, bool(ok and res <= 1e-8 * scale), res / scale
+
+
 def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                               x0: Sequence[float] | None = None,
                               tol: float = 1e-12) -> Dict[str, object]:
@@ -1508,7 +1533,9 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                     p0 = float(x0a[2] + x0a[3]); w0 = 1.0 - p0
                     cd0 = abs(float(_decoupled_class_drift(p0, B, R, ucov)))
                     p_ok = False
-                    if p_nonunique or abs(p0 - p_root) <= 1e-14:
+                    cdmp = abs(float(_class_drift_residual_mp(B, R, ucov, p0)))
+                    if p_nonunique or (abs(p0 - p_root) <= 1e-14 and
+                                       cdmp <= 1e-15 * rate_scale):
                         p_ok = True
                     elif cross_zero and (p0 <= 1e-300 or p0 >= 1.0 - 1e-300):
                         p_ok = True
@@ -1557,6 +1584,26 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                             x = x0a; use_x0 = True
             except Exception:
                 use_x0 = False
+        if ((not use_x0) and x0_norm is not None and
+                (p_nonunique or un_def or vn_def)):
+            xf, dyn_res, dyn_ok, dyn_rel = _integrate_deterministic_flow(B, R, ucov, x0_norm)
+            if dyn_ok:
+                pf = float(xf[2] + xf[3]); wf = 1.0 - pf
+                mf = diversity_metrics(xf)
+                if pf <= 1e-300:
+                    _, unf = solve_within('W', 0.0) if force_u is None else (float(force_u), False)
+                    flags_dyn = flags_for(0.0, unf, False, False, True, True)
+                elif wf <= 1e-300:
+                    _, vnf = solve_within('S', 1.0) if force_v is None else (float(force_v), False)
+                    flags_dyn = flags_for(1.0, False, vnf, True, False, True)
+                else:
+                    _, unf = solve_within('W', pf) if force_u is None else (float(force_u), False)
+                    _, vnf = solve_within('S', pf) if force_v is None else (float(force_v), False)
+                    flags_dyn = flags_for(pf, unf, vnf, False, False, False)
+                return dict(x=xf, p=pf, u_W=float(mf["u_W"]), v_S=float(mf["v_S"]),
+                            residual=dyn_res, rate_scale=rate_scale,
+                            relative_residual=dyn_rel, converged=True,
+                            method="dynamical_flow_from_x0", flags=flags_dyn)
         if not use_x0:
             x = x_def
             flags = flags_for(p, un_def, vn_def, u_undef, v_undef, bnd)
@@ -1640,6 +1687,12 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
     elif w_mass <= 1e-300:
         flags["boundary_class"] = True; flags["u_W_undefined"] = True
     bu, bv = _boundary_within_continuum(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]), x_mp=x_mp)
+    if allowed_support is not None:
+        allowed_set = set(int(i) for i in allowed_support)
+        if w_mass <= 1e-300 and len([i for i in S_INDICES if i in allowed_set]) < 2:
+            bv = False
+        if s_mass <= 1e-300 and len([i for i in W_INDICES if i in allowed_set]) < 2:
+            bu = False
     # Use the full-drift boundary test only; undefined-coordinate artifacts must
     # not turn a unique fixation into a continuum. Replace only when the full
     # drift vector actually vanishes along the coordinate line.
@@ -1668,7 +1721,6 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         if _terminal_pdistinguishable(B, R, ucov):
             flags["class_stationary_nonunique"] = True
     un_u, un_v = _jacobian_within_nonunique(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]), x_mp=x_mp)
-    bu, bv = _boundary_within_continuum(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]), x_mp=x_mp)
     fu, fv, fc = _face_degeneracy_flags(B, R, ucov, x_mp)
     flags["u_W_nonunique"] = bool(flags["u_W_nonunique"] or un_u or bu or fu)
     flags["v_S_nonunique"] = bool(flags["v_S_nonunique"] or un_v or bv or fv)
@@ -1936,7 +1988,10 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None,
     best_mp = best_info["x_mp"]
     meta = dict(stable_equilibria=[q["x"] for q in strict_stable],
                 n_stable=len(strict_stable), selected_method=sel_method)
-    return x, float(best_info["residual"]), True, best_mp, meta
+    rate_scale_final = max(2.0 * float(U) * float(np.max(np.abs(B))),
+                           float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
+    mp_ok_final = bool(best_info["residual"] <= 1e-8 * rate_scale_final)
+    return x, float(best_info["residual"]), mp_ok_final, best_mp, meta
 
 def _fixed_point_numeric(B: np.ndarray, R: np.ndarray, U: float,
                          x0: np.ndarray | None = None) -> np.ndarray:

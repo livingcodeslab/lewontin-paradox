@@ -1188,6 +1188,44 @@ def main():
         abs(fm.diversity_metrics(r_q0b["x"])["T"] - 0.003279103845) < 1e-6,
         (r_q10s["p"], r_q10s["flags"], r_q0b["p"],
          fm.diversity_metrics(r_q0b["x"])["T"]))
+    # latest auditor round: transient W->S mutation dynamic Ts
+    R_tr = np.zeros((4, 4))
+    R_tr[2, 0] = R_tr[3, 0] = R_tr[2, 1] = R_tr[3, 1] = fm.MU / 2.0
+    x0_tr = np.array([.99, 0.0, .01, 0.0])
+    r_tr0 = fm.deterministic_fixed_point(
+        np.zeros((4, 4)), R_tr, fm.U_COPY, x0=x0_tr)
+    r_trd = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178), R_tr, fm.U_COPY, x0=x0_tr)
+    add("auditor_transient_mutation_dynamic_limits",
+        abs(fm.diversity_metrics(r_tr0["x"])["T"] - 0.49995) < 1e-6 and
+        abs(fm.diversity_metrics(r_trd["x"])["T"] - 0.130068) < 1e-6,
+        (fm.diversity_metrics(r_tr0["x"])["T"],
+         fm.diversity_metrics(r_trd["x"])["T"]))
+    # latest auditor round: inaccessible C closed support fixation G
+    R_inacc = np.zeros((4, 4)); R_inacc[2, 0] = fm.MU; R_inacc[2, 1] = fm.MU
+    r_inacc = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178), R_inacc, fm.U_COPY,
+        x0=[1.0, 0.0, 0.0, 0.0])
+    add("auditor_inaccessible_C_fixation_G",
+        np.allclose(r_inacc["x"], [0.0, 0.0, 1.0, 0.0], atol=1e-12) and
+        fm.diversity_metrics(r_inacc["x"])["T"] == 0.0 and
+        r_inacc["flags"]["v_S_nonunique"] is False,
+        (r_inacc["x"].tolist(), r_inacc["flags"]))
+    # latest auditor round: cyclic copying dynamics not falsely converged
+    B_cyc = fm.bias_matrix_general(.178, -.178, .178, .178, .178, .178)
+    r_cyc = fm.deterministic_fixed_point(
+        B_cyc, np.zeros((4, 4)), fm.U_COPY, x0=[.2, .3, .5, 0.0])
+    add("auditor_cyclic_dynamics_not_certified",
+        r_cyc["converged"] is False and r_cyc["relative_residual"] > 1e-3,
+        (r_cyc["converged"], r_cyc["relative_residual"], r_cyc["x"].tolist()))
+    # latest auditor round: q=1e-12 positive mutation boundary not preserved
+    r_q12b = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178),
+        fm.mutation_matrix_q(fm.MU, 1e-12), fm.U_COPY, x0=[0.0, 0.0, .5, .5])
+    add("auditor_q1e12_positive_mutation_boundary_interior",
+        r_q12b["flags"]["boundary_class"] is False and
+        0.999 < r_q12b["p"] < 1.0,
+        (r_q12b["p"], r_q12b["flags"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

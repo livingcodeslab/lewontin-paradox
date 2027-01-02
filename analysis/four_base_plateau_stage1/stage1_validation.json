@@ -603,7 +603,7 @@
     },
     {
       "check": "auditor_conserved_class_frequency_q0delta0",
-      "detail": "(0.997, 0.00925505852529708)",
+      "detail": "(0.9969999999999888, 0.009255058525318587)",
       "passed": true
     },
     {
@@ -618,7 +618,7 @@
     },
     {
       "check": "auditor_conserved_within_class_and_gamma05_C",
-      "detail": "(0.006368575683647161, 0.999, [0.0010966365153214364, 0.0010966365153214364, 0.0, 0.9978067269693571])",
+      "detail": "(0.006368575683646754, 0.9990000000000002, [0.0010966365153214364, 0.0010966365153214364, 0.0, 0.9978067269693571])",
       "passed": true
     },
     {
@@ -629,6 +629,26 @@
     {
       "check": "auditor_positive_mutation_and_repelling_boundary",
       "detail": "(0.9999999999998355, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'multiple_stable_equilibria': False}, 1.0, 0.0032791038452713683)",
+      "passed": true
+    },
+    {
+      "check": "auditor_transient_mutation_dynamic_limits",
+      "detail": "(0.4999499999999997, 0.1300679086080259)",
+      "passed": true
+    },
+    {
+      "check": "auditor_inaccessible_C_fixation_G",
+      "detail": "([0.0, 0.0, 1.0, 0.0], {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': True, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'multiple_stable_equilibria': False, 'within_boundary': False})",
+      "passed": true
+    },
+    {
+      "check": "auditor_cyclic_dynamics_not_certified",
+      "detail": "(False, 0.17638956392129027, [0.29352130132535503, 0.503475092982526, 0.20300360569211906, 0.0])",
+      "passed": true
+    },
+    {
+      "check": "auditor_q1e12_positive_mutation_boundary_interior",
+      "detail": "(0.9999999999999983, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'multiple_stable_equilibria': False})",
       "passed": true
     },
     {
@@ -702,6 +722,6 @@
       "passed": true
     }
   ],
-  "n_checks": 140,
-  "n_passed": 140
+  "n_checks": 144,
+  "n_passed": 144
 }

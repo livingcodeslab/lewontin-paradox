@@ -284,7 +284,9 @@ absorbing C-fixation x0 is preserved at T=0; p_bg=0,delta=0,alpha=.05 gives
 u_W=.9961112 with only v_S_undefined. Absorbing W-only equilibrium
 (0.5,0.5,0,0) at p_bg=0,gamma=.05 is preserved at T=.5; B=0 restricted-class
 x0 (1,0,255,0)/256 stays T=.007782; conserved within-class v_S=.999
-at p_bg=0 gives T=.006369; gamma=.05 fixation C leaves G=0; symmetric
+at p_bg=0 gives T=.006369; transient W->S mutation gives T=.49995/0.130068;
+inaccessible C fixation A reaches G fixation T=0; cyclic copying x0 is not
+reported converged (residual .176); q=1e-12 boundary init stays interior; gamma=.05 fixation C leaves G=0; symmetric
 A↔G/T↔C continuum x0 follows dynamics to T=.005271; q=1e-10 boundary init
 stays interior; q=0 gamma=delta=.178 from p=1e-13 reaches T=.003279; fixation A with W-only invariant support
 returns p=0 (T=.5); restricted A↔G/T↔C linear x0 gives T=.007782; conserved
