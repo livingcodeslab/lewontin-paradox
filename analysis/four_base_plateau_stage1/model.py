@@ -955,14 +955,14 @@ def _face_degeneracy_flags(B: np.ndarray, R: np.ndarray, U: float, x_mp):
         vec = [mp.mpf(1)]
     elif m == 2:
         det = Jm[0, 0] * Jm[1, 1] - Jm[0, 1] * Jm[1, 0]
-        if abs(det) > mp.mpf('1e-12') * maxent * maxent:
+        if abs(det) > mp.mpf('1e-16') * maxent * maxent:
             return False, False, False
         vec = [Jm[0, 1], -Jm[0, 0]]
         if all(abs(q) < mp.mpf('1e-30') * maxent for q in vec):
             vec = [-Jm[1, 1], Jm[1, 0]]
     else:
         det = mp.det(Jm)
-        if abs(det) > mp.mpf('1e-12') * maxent ** 3:
+        if abs(det) > mp.mpf('1e-16') * maxent ** 3:
             return False, False, False
         best = None; bestnorm = mp.mpf(0)
         for r1, r2 in ((0, 1), (0, 2), (1, 2)):
@@ -1144,72 +1144,95 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         flags["class_stationary_nonunique"] = True
 
     if _decoupled_solver_allowed(B, R, ucov):
+        p_root, p_nonunique, p_boundary = _class_coord_root_mp(B, R, ucov)
+        cross_rates = [R[s_idx, w_idx] for s_idx in S_INDICES for w_idx in W_INDICES] + \
+                      [R[w_idx, s_idx] for s_idx in S_INDICES for w_idx in W_INDICES]
+        cross_zero = bool(float(sum(cross_rates)) == 0.0)
+        p = p_root
+        if p_boundary and p <= 0.5:
+            p = 0.0
+        elif p_boundary and p >= 0.5:
+            p = 1.0
+        def solve_within(cls, pval):
+            val, nonunique, _ = _within_coord_root_mp(cls, pval, B, R, ucov)
+            return float(val), bool(nonunique)
+        def eval_state(pv, uu, vv):
+            if pv <= 1e-300:
+                u_, un_ = solve_within('W', 0.0)
+                return u_, un_, 0.5, False, True, True, True
+            if pv >= 1.0 - 1e-300:
+                v_, vn_ = solve_within('S', 1.0)
+                return 0.5, False, v_, vn_, True, False, True
+            u_, un_ = solve_within('W', pv)
+            v_, vn_ = solve_within('S', pv)
+            return u_, un_, v_, vn_, False, False, False
+        u_def, un_def, v_def, vn_def, u_undef, v_undef, bnd = eval_state(p, 0.5, 0.5)
+        x_def = x_from_coords(p, u_def, v_def)
+        def flags_for(pv, un_, vn_, u_undef_, v_undef_, bnd_):
+            f = dict(boundary_class=bool(bnd_),
+                     class_stationary_nonunique=bool(p_nonunique or cross_zero),
+                     u_W_undefined=bool(u_undef_), v_S_undefined=bool(v_undef_),
+                     u_W_nonunique=bool(un_), v_S_nonunique=bool(vn_),
+                     multiple_stable_equilibria=False)
+            return f
+        # Exact consistency check for an initial stationary state; a small
+        # global residual tolerance would mask weak directional forces.
+        use_x0 = False
         if x0 is not None:
             try:
                 x0a = np.asarray(x0, float).reshape(4)
                 if (np.all(np.isfinite(x0a)) and np.min(x0a) >= -1e-12 and
                         abs(float(x0a.sum()) - 1.0) <= 1e-12):
                     x0a = np.maximum(x0a, 0.0); x0a /= float(x0a.sum())
-                    res0 = float(np.max(np.abs(drift(x0a, B, R, ucov))))
-                    if res0 <= 1e-12 * rate_scale:
-                        m0 = diversity_metrics(x0a)
-                        p0 = float(m0["p"]); w0 = 1.0 - p0
-                        flags["class_stationary_nonunique"] = bool(float(sum(_cross_rates_all)) == 0.0)
+                    p0 = float(x0a[2] + x0a[3]); w0 = 1.0 - p0
+                    cd0 = abs(float(_decoupled_class_drift(p0, B, R, ucov)))
+                    p_ok = False
+                    if p_nonunique or abs(p0 - p_root) <= 1e-8:
+                        p_ok = True
+                    elif cross_zero and (p0 <= 1e-12 or p0 >= 1.0 - 1e-12):
+                        p_ok = True
+                    elif p_boundary and (abs(p0 - p) <= 1e-10):
+                        p_ok = True
+                    elif cd0 <= 1e-12 * rate_scale:
+                        p_ok = True
+                    if p_ok:
                         if p0 <= 1e-12:
-                            flags["boundary_class"] = True; flags["v_S_undefined"] = True
-                            _, un, _ = _within_coord_root_mp('W', 0.0, B, R, ucov)
-                            flags["u_W_nonunique"] = bool(un)
+                            u0, un0 = solve_within('W', 0.0)
+                            u_ok = bool(un0 or abs(p0) < 1e-12)
+                            # check x0 within-W coordinate
+                            if w0 > 0:
+                                u_x0 = float(x0a[0] / w0)
+                                u_ok = bool(un0 or abs(u_x0 - u0) <= 1e-8)
+                            vn0 = False; u_undef0 = False; v_undef0 = True; bnd0 = True
                         elif w0 <= 1e-12:
-                            flags["boundary_class"] = True; flags["u_W_undefined"] = True
-                            _, vn, _ = _within_coord_root_mp('S', 1.0, B, R, ucov)
-                            flags["v_S_nonunique"] = bool(vn)
-                        return dict(x=x0a, p=p0, u_W=float(m0["u_W"]), v_S=float(m0["v_S"]),
-                                    residual=res0, rate_scale=rate_scale,
-                                    relative_residual=float(res0 / rate_scale),
-                                    converged=True, method="preserved_stationary_x0_structured",
-                                    flags=flags)
+                            v0, vn0 = solve_within('S', 1.0)
+                            v_x0 = float(x0a[2] / p0) if p0 > 0 else 0.5
+                            v_ok = bool(vn0 or abs(v_x0 - v0) <= 1e-8)
+                            u_ok = v_ok
+                            u_undef0 = True; v_undef0 = False; bnd0 = True
+                            un0 = False
+                        else:
+                            u0, un0 = solve_within('W', p0)
+                            v0, vn0 = solve_within('S', p0)
+                            u_ok = bool(un0 or abs(float(x0a[0] / w0) - u0) <= 1e-8)
+                            v_ok = bool(vn0 or abs(float(x0a[2] / p0) - v0) <= 1e-8)
+                            u_ok = bool(u_ok and v_ok)
+                            u_undef0 = False; v_undef0 = False; bnd0 = False
+                        if u_ok:
+                            flags = flags_for(p0, un0, vn0, u_undef0, v_undef0, bnd0)
+                            x = x0a; use_x0 = True
             except Exception:
-                pass
-        p, p_nonunique, p_boundary = _class_coord_root_mp(B, R, ucov)
-        if p_nonunique:
-            flags["class_stationary_nonunique"] = True
-        # If there are no cross-class mutation transitions, both p=0 and p=1
-        # are absorbing (q=0 spectrum): the class stationary measure is nonunique
-        # even when a stable deterministic boundary is selected.
-        cross_rates = [R[s_idx, w_idx] for s_idx in S_INDICES for w_idx in W_INDICES] + \
-                      [R[w_idx, s_idx] for s_idx in S_INDICES for w_idx in W_INDICES]
-        if float(sum(cross_rates)) == 0.0:
-            flags["class_stationary_nonunique"] = True
-        if p_boundary and p <= 0.5:
-            p = 0.0; flags["boundary_class"] = True
-        elif p_boundary and p >= 0.5:
-            p = 1.0; flags["boundary_class"] = True
-        def solve_within(kind, alpha_or_gamma, cls, pval):
-            val, nonunique, wscale = _within_coord_root_mp(cls, pval, B, R, ucov)
-            return val, bool(nonunique)
-        if p <= 0.0:
-            u, un = solve_within('W', float(B[0, 1]), 'W', 0.0)
-            flags["u_W_nonunique"] = bool(un)
-            flags["v_S_undefined"] = True
-            v = 0.5
-        elif p >= 1.0:
-            v, vn = solve_within('S', float(B[2, 3]), 'S', 1.0)
-            flags["u_W_undefined"] = True
-            flags["v_S_nonunique"] = vn
-            u = 0.5
-        else:
-            u, un = solve_within('W', float(B[0, 1]), 'W', p)
-            v, vn = solve_within('S', float(B[2, 3]), 'S', p)
-            flags["u_W_nonunique"] = un
-            flags["v_S_nonunique"] = vn
-        x = x_from_coords(p, u, v)
+                use_x0 = False
+        if not use_x0:
+            x = x_def
+            flags = flags_for(p, un_def, vn_def, u_undef, v_undef, bnd)
         residual = float(np.max(np.abs(drift(x, B, R, ucov))))
         if residual > 1e-8 * rate_scale:
             x = _fixed_point_numeric(B, R, ucov, x)
             residual = float(np.max(np.abs(drift(x, B, R, ucov))))
             method = "structured_autonomous_then_numeric_polish"
         else:
-            method = "structured_decoupled"
+            method = "preserved_stationary_x0_structured" if use_x0 else "structured_decoupled"
         m = diversity_metrics(x)
         u_ret = 0.5 if flags["u_W_undefined"] else float(m["u_W"])
         v_ret = 0.5 if flags["v_S_undefined"] else float(m["v_S"])
@@ -1221,6 +1244,18 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
 
     if (not np.any(B != 0.0)) or ucov == 0.0:
         x = _linear_mutation_stationary(R)
+        preserved_linear_x0 = False
+        if x0 is not None:
+            try:
+                x0a = np.asarray(x0, float).reshape(4)
+                if (np.all(np.isfinite(x0a)) and np.min(x0a) >= -1e-12 and
+                        abs(float(x0a.sum()) - 1.0) <= 1e-12):
+                    x0a = np.maximum(x0a, 0.0); x0a /= float(x0a.sum())
+                    res0 = float(np.max(np.abs(drift(x0a, B, R, ucov))))
+                    if res0 <= 1e-14 * rate_scale:
+                        x = x0a; preserved_linear_x0 = True
+            except Exception:
+                pass
         residual = float(np.max(np.abs(drift(x, B, R, ucov))))
         m = diversity_metrics(x)
         term = _mutation_terminal_classes(R)
@@ -1241,7 +1276,8 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                     residual=residual, rate_scale=rate_scale,
                     relative_residual=float(residual / rate_scale),
                     converged=bool(residual <= 1e-9 * rate_scale),
-                    method="mutation_linear_stationary", flags=flags)
+                    method="preserved_stationary_x0_linear" if preserved_linear_x0 else "mutation_linear_stationary",
+                    flags=flags)
 
     x, mp_res, mp_ok, x_mp, mp_meta = _fixed_point_high_precision(B, R, ucov, x0=x0)
     residual = float(np.max(np.abs(drift(x, B, R, ucov))))
@@ -1412,22 +1448,26 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None)
     def build_info(cand, is_x0=False):
         xc = np.array([float(cand[i]) for i in range(4)], float)
         xc = np.maximum(xc, 0.0); xc /= xc.sum()
-        def Fv(z):
-            xv = [z[0], z[1], z[2], 1.0 - z[0] - z[1] - z[2]]
-            bx = [sum(float(B[i, j]) * xv[j] for j in range(4)) for i in range(4)]
-            out = R.sum(axis=0)
-            d = [2.0 * float(U) * xv[i] * bx[i] + float(np.dot(R[i, :], xv)) - float(out[i]) * xv[i]
-                 for i in range(4)]
-            return np.array([d[0], d[1], d[2]], float)
-        zc = np.array([xc[0], xc[1], xc[2]], float)
-        Jc = np.zeros((3, 3), float); hc = 1e-7
+        def Fm(z):
+            xv = [z[0], z[1], z[2], 1 - mp.fsum(z)]
+            d = driftm(xv)
+            return [d[0], d[1], d[2]]
+        zc = [cand[0], cand[1], cand[2]]
+        hh = mp.mpf(1)
+        Jm = mp.matrix(3, 3)
         for j in range(3):
-            zp = zc.copy(); zp[j] += hc; zm = zc.copy(); zm[j] -= hc
-            Jc[:, j] = (Fv(zp) - Fv(zm)) / (2.0 * hc)
-        ev = np.linalg.eigvals(Jc)
-        maxre = float(np.max(np.real(ev)))
-        jscale = max(float(np.max(np.abs(Jc))), 1e-30)
-        stable = bool(maxre < -1e-10 * jscale)
+            zp = list(zc); zp[j] += hh
+            zm = list(zc); zm[j] -= hh
+            fp = Fm(zp); fm_ = Fm(zm)
+            for i in range(3):
+                Jm[i, j] = (fp[i] - fm_[i]) / (2 * hh)
+        ev = mp.eig(Jm, left=False, right=False)
+        if isinstance(ev, tuple):
+            ev = ev[0]
+        maxre_mp = max(mp.re(e) for e in ev)
+        maxre = float(maxre_mp)
+        jscale = max(float(max(abs(Jm[i, j]) for i in range(3) for j in range(3))), 1e-30)
+        stable = bool(maxre_mp < -mp.mpf('1e-16') * mp.mpf(repr(jscale)))
         return dict(x=xc, x_mp=[cand[i] for i in range(4)],
                     maxre=maxre, residual=float(residual(cand)),
                     stable=stable, jscale=jscale, is_x0=bool(is_x0))
@@ -1487,10 +1527,24 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None)
         pool = strict_stable if strict_stable else infos
         best_info = min(pool, key=lambda q: float(np.linalg.norm(q["x"] - x0_valid)))
         sel_method = "nearest_x0"
-    else:
-        pool = strict_stable if strict_stable else infos
-        best_info = min(pool, key=lambda q: (q["maxre"], q["residual"]))
+    elif strict_stable:
+        best_info = min(strict_stable, key=lambda q: (q["maxre"], q["residual"]))
         sel_method = "most_stable"
+    else:
+        deg_infos = []
+        for q in infos:
+            fu, fv, fc = _face_degeneracy_flags(B, R, U, q["x_mp"])
+            if fu or fv or fc:
+                active_count = sum(1 for vv in q["x"] if vv > 1e-12)
+                deg_infos.append((active_count, q))
+        if deg_infos:
+            amax = max(a for a, _ in deg_infos)
+            pool = [q for a, q in deg_infos if a == amax]
+            best_info = min(pool, key=lambda q: q["residual"])
+            sel_method = "degenerate_face_representative"
+        else:
+            best_info = min(infos, key=lambda q: (q["maxre"], q["residual"]))
+            sel_method = "most_stable_candidate"
     x = best_info["x"].copy()
     best_mp = best_info["x_mp"]
     meta = dict(stable_equilibria=[q["x"] for q in strict_stable],

@@ -167,6 +167,8 @@ mean .5/.5/0/0); q=1e-12 and q=1e-13 with delta=.178 preserve u_W=.5 and
 remain interior. Negative M in diffusion_covariance/exponent helpers and
 negative off-diagonal mutation rates are rejected. The A,G-over-T,C continuum
 flags both within coordinates nonunique (reverse-complement T=.377053/.009953);
+class-target nesting is qualified: only class marginal matches mutation-only at
+delta=0 when alpha=gamma=0; alpha=gamma=.05 gives T=.495363 vs .743838;
 C→G 1e-18 fixation G keeps T=0 zero residual; U=0 ignores inactive copying in
 class_stationary_nonunique. Multistability at b=(.178,0,.005,-.005,0,.014),
 q=.005 is reported (multiple_stable_equilibria=True; T=.009648,.056021) and
@@ -176,7 +178,10 @@ state), reports zero strictly stable deterministic roots, and preserves exact
 stationary x0 (t=.006 gives T=.015173288, residual <1e-18) with the same
 u_W_nonunique flag as default; committed general_unequal_cross x0 keeps
 n_stable_equilibria=1; fixation-G and structured q=0 W-only x0 states stay
-at T=0 and .5; weak C→G 1e-20 from equal G/C returns fixation G, not T=.5;
+at T=0 and .5; weak C→G 1e-20 from equal G/C returns fixation G, not T=.5; p_bg=1e-14
+symmetric x0 for gamma=1e-15 returns T=.008268078; p_bg=0 x0 keeps
+v_S_nonunique; slow 1e-19 within mutation is strictly stable (nstable=1,
+flags false, T=.50163955); U=0 mutation-only fixation x0 stays T=0;
 parity-reduced
 Jacobi moment recurrence gives Q=.0169203394 at Nc=1e13,q=.99999905,g=.178,
 lambda=1e4 (order 512). Directional G→A,C→A,T→A
@@ -223,7 +228,7 @@ Q=0.018404050954, T=0.055210886708.
 | `within_WS_jc` | structured alpha,gamma,delta | JC | true | molecular-origins Stage5 persistent within-class model | `reference_error_x`=0 |
 | `stage6_q_2of3` | structured 0,gamma,delta | q-spectrum q=2/3 (=JC) | true | Stage2/6 symmetric mutation baseline | `reference_error_x`=0 |
 | `stage6_q_general` | structured alpha=0,gamma,delta | q-spectrum q in [0,1] | true | Stage6 nested q mutation extension with alpha=0 | `class_drift_error`=6.20385459415e-25 |
-| `class_target_mutation` | structured any | class-target p_bg | true | Stage2 mutation-only background when delta=0; p_bg=.5 gives JC | `class_drift_error`=4.13590306277e-25 |
+| `class_target_mutation` | structured any | class-target p_bg | true | class marginal matches Stage2 mutation-only when delta=0 and inactive biases alpha=gamma=0; alpha=gamma=.05,delta=0 gives T=.495363 vs mutation-only .743838 at p_bg=.4215; p_bg=.5 gives JC | `class_drift_error`=4.13590306277e-25 |
 | `general_six_bias` | general six contrasts | JC | false | strict generalization of Stage5 structured matrix | `drift_residual`=4.2765237669e-22 |
 | `general_directed_mutation` | structured or general | arbitrary 4x4 R | false | strict generalization of JC/q/class-target mutation | `target_rate_rank`=3 |
 | `switching_molecular_stage6_7` | structured 0,g*sigma(t),delta | JC | true | molecular-origins Stages 6-7 finite-rate telegraph switching | `spectral_vs_stage6_error`=8.24416923617e-13 |
@@ -331,7 +336,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **120/120**
+  tables and JSON; `validation.py` passes **124/124**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:

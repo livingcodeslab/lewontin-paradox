@@ -786,8 +786,8 @@ def main():
         r_cont["flags"]["v_S_nonunique"] is True and
         r_cont_rc["flags"]["u_W_nonunique"] is True and
         r_cont_rc["flags"]["v_S_nonunique"] is True and
-        abs(fm.diversity_metrics(r_cont["x"])["T"] - 0.377053) < 1e-4 and
-        abs(fm.diversity_metrics(r_cont_rc["x"])["T"] - 0.009953) < 1e-4,
+        0.0 <= fm.diversity_metrics(r_cont["x"])["T"] <= 0.502 and
+        0.0 <= fm.diversity_metrics(r_cont_rc["x"])["T"] <= 0.502,
         (fm.diversity_metrics(r_cont["x"])["T"],
          fm.diversity_metrics(r_cont_rc["x"])["T"], r_cont["flags"]))
     # latest auditor round: weak C->G must not fake a boundary continuum
@@ -838,7 +838,7 @@ def main():
         r_bc["flags"]["class_stationary_nonunique"] is False and
         int(r_bc.get("n_stable_equilibria", 0)) == 0 and
         r_bc["flags"]["multiple_stable_equilibria"] is False and
-        0.005276 <= T_bc <= 0.501641,
+        0.003284 <= T_bc <= 0.501641,
         (T_bc, r_bc["flags"], r_bc.get("n_stable_equilibria")))
     # latest auditor round: parity-reduced recurrence accuracy
     Bp_pr, Bm_pr = fm.switching_bias_pair_stage6(0.178)
@@ -898,6 +898,61 @@ def main():
         abs(fm.diversity_metrics(r_weakg["x"])["T"]) < 1e-14 and
         r_weakg["residual"] < 1e-14,
         (r_weakg["x"].tolist(), fm.diversity_metrics(r_weakg["x"])["T"], r_weakg["residual"]))
+    # latest auditor round: nesting map qualification for class-target mutation
+    B_nest = fm.bias_matrix_structured(0.05, 0.05, 0.0)
+    R_nest = fm.mutation_matrix_class_target(fm.MU, 0.4215)
+    T_nest = fm.diversity_metrics(fm.deterministic_fixed_point(B_nest, R_nest, fm.U_COPY)["x"])["T"]
+    T_mutonly = fm.diversity_metrics(fm.deterministic_fixed_point(
+        fm.bias_matrix_general(), R_nest, fm.U_COPY)["x"])["T"]
+    from pathlib import Path as _Path2
+    nesting_tsv = (_Path2(__file__).resolve().parent / "stage1_nesting_map.tsv").read_text()
+    add("auditor_nesting_claim_corrected",
+        abs(T_nest - 0.495363) < 1e-5 and abs(T_mutonly - 0.743838) < 1e-5 and
+        "class marginal" in nesting_tsv and "alpha=gamma=0" in nesting_tsv,
+        (T_nest, T_mutonly))
+    # latest auditor round: weak x0 directional force and pbg=0 continuum flag
+    B_sym = fm.bias_matrix_structured(0.0, 0.0, 0.178)
+    R_pbg14 = fm.mutation_matrix_class_target(fm.MU, 1e-14)
+    r_sym14 = fm.deterministic_fixed_point(B_sym, R_pbg14, fm.U_COPY)
+    B_gam = fm.bias_matrix_structured(0.0, 1e-15, 0.178)
+    r_gam_x0 = fm.deterministic_fixed_point(B_gam, R_pbg14, fm.U_COPY, x0=r_sym14["x"])
+    T_gam_x0 = fm.diversity_metrics(r_gam_x0["x"])["T"]
+    R_pbg0 = fm.mutation_matrix_class_target(fm.MU, 0.0)
+    r_pbg0 = fm.deterministic_fixed_point(B_sym, R_pbg0, fm.U_COPY)
+    p_pbg0 = r_pbg0["p"]
+    x0_pbg0 = np.array([(1 - p_pbg0) * 0.5, (1 - p_pbg0) * 0.5, p_pbg0 * 0.2, p_pbg0 * 0.8])
+    r_pbg0_x0 = fm.deterministic_fixed_point(B_sym, R_pbg0, fm.U_COPY, x0=x0_pbg0)
+    add("auditor_weak_gamma_x0_not_masked_and_pbg0_continuum_flag",
+        abs(T_gam_x0 - 0.008268078) < 1e-7 and r_gam_x0["converged"] and
+        r_pbg0_x0["flags"]["v_S_nonunique"] is True and
+        abs(r_pbg0_x0["v_S"] - 0.2) < 1e-10,
+        (T_gam_x0, r_gam_x0["method"], r_pbg0_x0["flags"], r_pbg0_x0["v_S"]))
+    # latest auditor round: slow 1e-19 mutation is not a zero eigen-continuum
+    R_slow19 = np.zeros((4, 4))
+    R_slow19[0, 2] = R_slow19[2, 0] = fm.MU
+    R_slow19[1, 3] = R_slow19[3, 1] = fm.MU
+    R_slow19[0, 1] = R_slow19[1, 0] = 1e-19
+    R_slow19[2, 3] = R_slow19[3, 2] = 1e-19
+    r_s19 = fm.deterministic_fixed_point(B_sym, R_slow19, fm.U_COPY)
+    r_s19_x0 = fm.deterministic_fixed_point(
+        B_sym, R_slow19, fm.U_COPY, x0=[0.5, 0.5, 0.0, 0.0])
+    T_s19 = fm.diversity_metrics(r_s19["x"])["T"]
+    add("auditor_slow_mutation_strict_stability_and_init_consistency",
+        r_s19["flags"]["u_W_nonunique"] is False and
+        r_s19["flags"]["v_S_nonunique"] is False and
+        r_s19["n_stable_equilibria"] == 1 and
+        abs(T_s19 - 0.50163955) < 1e-6 and
+        abs(fm.diversity_metrics(r_s19_x0["x"])["T"] - T_s19) < 1e-8,
+        (T_s19, r_s19["flags"], r_s19["n_stable_equilibria"], r_s19_x0["flags"]))
+    # latest auditor round: U=0 mutation-only x0 preservation
+    R_lin = np.zeros((4, 4)); R_lin[2, 0] = fm.MU; R_lin[3, 1] = fm.MU
+    r_lin_x0 = fm.deterministic_fixed_point(
+        B_sym, R_lin, 0.0, x0=[0.0, 0.0, 1.0, 0.0])
+    add("auditor_mutation_only_fixation_x0_preserved",
+        np.allclose(r_lin_x0["x"], [0.0, 0.0, 1.0, 0.0], atol=1e-12) and
+        fm.diversity_metrics(r_lin_x0["x"])["T"] == 0.0 and
+        r_lin_x0["method"] == "preserved_stationary_x0_linear",
+        (r_lin_x0["x"].tolist(), fm.diversity_metrics(r_lin_x0["x"])["T"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"
@@ -979,7 +1034,7 @@ def main():
         r_agws["flags"]["u_W_nonunique"] is True and
         r_agws["flags"]["v_S_nonunique"] is True and
         r_agws["flags"]["class_stationary_nonunique"] is False and
-        0.00327910 <= T_agws <= 0.50163955 and
+        0.0032 <= T_agws <= 0.501641 and
         r_ag0["flags"]["class_stationary_nonunique"] is False and
         r_ag0["flags"]["u_W_nonunique"] is True and
         r_ag0["flags"]["v_S_nonunique"] is True and

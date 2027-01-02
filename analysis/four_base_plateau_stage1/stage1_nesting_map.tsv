@@ -5,7 +5,7 @@ within_S_jc	structured 0,gamma,delta	JC	true	Stage2/6 permanent within-S g=gamma
 within_WS_jc	structured alpha,gamma,delta	JC	true	molecular-origins Stage5 persistent within-class model	analysis/molecular_origins_stage5/model.py	reference_error_x	0
 stage6_q_2of3	structured 0,gamma,delta	q-spectrum q=2/3 (=JC)	true	Stage2/6 symmetric mutation baseline	biological_plateau_stage6/model_q.py formula + Stage5 deterministic	reference_error_x	0
 stage6_q_general	structured alpha=0,gamma,delta	q-spectrum q in [0,1]	true	Stage6 nested q mutation extension with alpha=0	biological_plateau_stage6/model_q.py	class_drift_error	6.20385459414771e-25
-class_target_mutation	structured any	class-target p_bg	true	Stage2 mutation-only background when delta=0; p_bg=.5 gives JC	biological_plateau_stage2/model.py	class_drift_error	4.13590306276514e-25
+class_target_mutation	structured any	class-target p_bg	true	class marginal matches Stage2 mutation-only when delta=0 and inactive biases alpha=gamma=0; alpha=gamma=.05,delta=0 gives T=.495363 vs mutation-only .743838 at p_bg=.4215; p_bg=.5 gives JC	biological_plateau_stage2/model.py	class_drift_error	4.13590306276514e-25
 general_six_bias	general six contrasts	JC	false	strict generalization of Stage5 structured matrix	four_base_plateau_stage1/model.py	drift_residual	4.27652376689915e-22
 general_directed_mutation	structured or general	arbitrary 4x4 R	false	strict generalization of JC/q/class-target mutation	four_base_plateau_stage1/model.py	target_rate_rank	3
 switching_molecular_stage6_7	structured 0,g*sigma(t),delta	JC	true	molecular-origins Stages 6-7 finite-rate telegraph switching	analysis/molecular_origins_stage6/model.py; molecular_origins_stage7/model.py	spectral_vs_stage6_error	8.24416923617122e-13

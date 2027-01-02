@@ -255,6 +255,8 @@ mean .5/.5/0/0); q=1e-12 and q=1e-13 with delta=.178 preserve u_W=.5 and
 remain interior. Negative M in diffusion_covariance/exponent helpers and
 negative off-diagonal mutation rates are rejected. The A,G-over-T,C continuum
 flags both within coordinates nonunique (reverse-complement T=.377053/.009953);
+class-target nesting is qualified: only class marginal matches mutation-only at
+delta=0 when alpha=gamma=0; alpha=gamma=.05 gives T=.495363 vs .743838;
 C→G 1e-18 fixation G keeps T=0 zero residual; U=0 ignores inactive copying in
 class_stationary_nonunique. Multistability at b=(.178,0,.005,-.005,0,.014),
 q=.005 is reported (multiple_stable_equilibria=True; T=.009648,.056021) and
@@ -264,7 +266,10 @@ state), reports zero strictly stable deterministic roots, and preserves exact
 stationary x0 (t=.006 gives T=.015173288, residual <1e-18) with the same
 u_W_nonunique flag as default; committed general_unequal_cross x0 keeps
 n_stable_equilibria=1; fixation-G and structured q=0 W-only x0 states stay
-at T=0 and .5; weak C→G 1e-20 from equal G/C returns fixation G, not T=.5;
+at T=0 and .5; weak C→G 1e-20 from equal G/C returns fixation G, not T=.5; p_bg=1e-14
+symmetric x0 for gamma=1e-15 returns T=.008268078; p_bg=0 x0 keeps
+v_S_nonunique; slow 1e-19 within mutation is strictly stable (nstable=1,
+flags false, T=.50163955); U=0 mutation-only fixation x0 stays T=0;
 parity-reduced
 Jacobi moment recurrence gives Q=.0169203394 at Nc=1e13,q=.99999905,g=.178,
 lambda=1e4 (order 512). Directional G→A,C→A,T→A

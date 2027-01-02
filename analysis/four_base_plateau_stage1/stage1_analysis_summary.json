@@ -109,7 +109,7 @@
         "U_test": 7.87e-06,
         "case": "class_target_pbg=0_delta=0",
         "converged": true,
-        "flags": "{\"boundary_class\": true, \"class_stationary_nonunique\": false, \"multiple_stable_equilibria\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": true}",
+        "flags": "{\"boundary_class\": true, \"class_stationary_nonunique\": false, \"multiple_stable_equilibria\": false, \"u_W_nonunique\": false, \"u_W_undefined\": true, \"v_S_nonunique\": false, \"v_S_undefined\": true}",
         "method": "structured_decoupled",
         "p": 0.0,
         "relative_residual": 0.0,
