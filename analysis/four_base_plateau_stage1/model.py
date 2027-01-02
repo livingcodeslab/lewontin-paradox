@@ -697,7 +697,8 @@ def _terminal_pdistinguishable(B: np.ndarray, R: np.ndarray, U: float) -> bool:
             if len(s) == 0:
                 sigs.append(("const", 0)); continue
             wi, si = w[0], s[0]
-            sigs.append(("two", float(R[si, wi]), float(R[wi, si]), float(B[si, wi])))
+            b_sig = 0.0 if float(U) == 0.0 else float(B[si, wi])
+            sigs.append(("two", float(R[si, wi]), float(R[wi, si]), b_sig))
             continue
         sigs.append(None)
     if all(sig is not None for sig in sigs):
@@ -892,10 +893,8 @@ def _class_coord_root_mp(B: np.ndarray, R: np.ndarray, U: float):
 
 
 def _jacobian_within_nonunique(B: np.ndarray, R: np.ndarray, U: float,
-                                p: float, u: float, v: float):
+                                p: float, u: float, v: float, x_mp=None):
     """High-precision algebraic null-direction test for within continua."""
-    if not (0.0 < p < 1.0 and 0.0 < u < 1.0 and 0.0 < v < 1.0):
-        return False, False
     import mpmath as mp
     mp.mp.dps = 100
     Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
@@ -910,7 +909,17 @@ def _jacobian_within_nonunique(B: np.ndarray, R: np.ndarray, U: float,
               for i in range(4)]
         dp = dx[2] + dx[3]
         return [dp, (dx[0] + uu * dp) / (1 - pp), (dx[2] - vv * dp) / pp]
-    z = [mp.mpf(repr(float(p))), mp.mpf(repr(float(u))), mp.mpf(repr(float(v)))]
+    if x_mp is not None:
+        xm = [mp.mpf(q) for q in x_mp]
+        wm = xm[0] + xm[1]; pm_ = xm[2] + xm[3]
+        if wm <= 0 or pm_ <= 0 or min(xm) <= 0:
+            return False, False
+        pm = xm[2] + xm[3]; um = xm[0] / wm; vm = xm[2] / pm_
+        z = [pm, um, vm]
+    else:
+        if not (0.0 < p < 1.0 and 0.0 < u < 1.0 and 0.0 < v < 1.0):
+            return False, False
+        z = [mp.mpf(repr(float(p))), mp.mpf(repr(float(u))), mp.mpf(repr(float(v)))]
     h = mp.mpf('1e-30')
     Jm = mp.matrix(3, 3)
     for j in range(3):
@@ -922,8 +931,7 @@ def _jacobian_within_nonunique(B: np.ndarray, R: np.ndarray, U: float,
     det = mp.det(Jm)
     maxent = max(abs(Jm[i, j]) for i in range(3) for j in range(3))
     scale3 = maxent ** 3 if maxent > 0 else mp.mpf(0)
-    if scale3 == 0 or abs(det) <= mp.mpf('1e-35') * scale3:
-        # Null vector from largest cross product of two Jacobian rows.
+    if scale3 == 0 or abs(det) <= mp.mpf('1e-30') * scale3:
         best = None; bestnorm = mp.mpf(0)
         for r1, r2 in ((0, 1), (0, 2), (1, 2)):
             a1 = [Jm[r1, j] for j in range(3)]; a2 = [Jm[r2, j] for j in range(3)]
@@ -936,51 +944,77 @@ def _jacobian_within_nonunique(B: np.ndarray, R: np.ndarray, U: float,
         if best is None or bestnorm == 0:
             return True, True
         vv = [float(abs(q) / bestnorm) for q in best]
-        return bool(vv[1] > 1e-7), bool(vv[2] > 1e-7)
+        return bool(vv[1] > 1e-7), bool(vv[2] > 1e-6)
     return False, False
 
 
 def _boundary_within_continuum(B: np.ndarray, R: np.ndarray, U: float,
-                                p: float, u: float, v: float):
-    """Exact zero-drift line check for boundary/inactive within coordinates."""
+                                p: float, u: float, v: float, x_mp=None):
+    """Exact-zero line check for boundary/inactive within coordinates."""
     import mpmath as mp
-    mp.mp.dps = 80
-    if not all(np.isfinite(float(q)) for q in (p, u, v)):
-        # Replace undefined coordinates by harmless midpoint values; they enter
-        # only through absent-class terms with zero weight at a boundary.
-        p = float(p); u = 0.5 if not np.isfinite(float(u)) else float(u)
-        v = 0.5 if not np.isfinite(float(v)) else float(v)
-        if not np.isfinite(p):
-            return False, False
+    mp.mp.dps = 100
     Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
     Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
     Um = mp.mpf(repr(float(U)))
     outm = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
-    pm = mp.mpf(repr(float(p))); um = mp.mpf(repr(float(u))); vm = mp.mpf(repr(float(v)))
+    if x_mp is not None:
+        xm = [mp.mpf(q) for q in x_mp]
+        wm = xm[0] + xm[1]; sm = xm[2] + xm[3]
+        if not np.isfinite(float(p)):
+            return False, False
+        pm = sm if sm > 0 else mp.mpf(0)
+        if wm > 0:
+            um = xm[0] / wm
+        else:
+            um = mp.mpf('0.5')
+        if sm > 0:
+            vm = xm[2] / sm
+        else:
+            vm = mp.mpf('0.5')
+    else:
+        p0 = float(p)
+        if not np.isfinite(p0):
+            return False, False
+        if not np.isfinite(float(u)):
+            u = 0.5
+        if not np.isfinite(float(v)):
+            v = 0.5
+        pm = mp.mpf(repr(p0)); um = mp.mpf(repr(float(u))); vm = mp.mpf(repr(float(v)))
     def drift_x(x):
         bx = [mp.fsum(Bm[i][j] * x[j] for j in range(4)) for i in range(4)]
         return [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - outm[i] * x[i]
                 for i in range(4)]
     scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
                 float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
-    tol = 1e-12 * scale
-    grid = [mp.mpf('0.1'), mp.mpf('0.3'), mp.mpf('0.5'), mp.mpf('0.7'), mp.mpf('0.9')]
-    do_u = (0.0 < p < 1.0) or (abs(p) <= 1e-12)
-    do_v = (0.0 < p <= 1.0)
-    u_non = bool(do_u); v_non = bool(do_v)
-    for w in grid:
-        if do_u:
-            x = [(1 - pm) * w, (1 - pm) * (1 - w), pm * vm, pm * (1 - vm)]
-            vals = [float(q) for q in drift_x(x)]
-            if (not all(np.isfinite(vals))) or max(abs(q) for q in vals) > tol:
-                u_non = False
-        if do_v:
-            y = [(1 - pm) * um, (1 - pm) * (1 - um), pm * w, pm * (1 - w)]
-            vals = [float(q) for q in drift_x(y)]
-            if (not all(np.isfinite(vals))) or max(abs(q) for q in vals) > tol:
-                v_non = False
+    tol = 1e-30 * scale
+    pts = [mp.mpf('0'), mp.mpf('0.5'), mp.mpf('1')]
+    def max_line_resid(make_x):
+        vals = []
+        for w in pts:
+            x = make_x(w)
+            d = drift_x(x)
+            vals.append(max(abs(q) for q in d))
+        return max(vals)
+    # p is boundary if no W or no S mass; otherwise both coordinates defined.
+    pf = float(pm)
+    if pf <= 1e-12:
+        # p=0: only W present; v absent. Test varying u with absent S zero.
+        do_u = True; do_v = False
+        u_non = max_line_resid(lambda w: [(1 - pm) * w, (1 - pm) * (1 - w),
+                                          mp.mpf(0), mp.mpf(0)]) <= tol
+        v_non = False
+    elif pf >= 1.0 - 1e-12:
+        do_u = False; do_v = True
+        v_non = max_line_resid(lambda w: [mp.mpf(0), mp.mpf(0),
+                                          pm * w, pm * (1 - w)]) <= tol
+        u_non = False
+    else:
+        do_u = True; do_v = True
+        u_non = max_line_resid(lambda w: [(1 - pm) * w, (1 - pm) * (1 - w),
+                                          pm * vm, pm * (1 - vm)]) <= tol
+        v_non = max_line_resid(lambda w: [(1 - pm) * um, (1 - pm) * (1 - um),
+                                          pm * w, pm * (1 - w)]) <= tol
     return bool(u_non), bool(v_non)
-
 
 
 def _terminal_face_p(B: np.ndarray, R: np.ndarray, U: float, inds: np.ndarray):
@@ -1128,7 +1162,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                     converged=bool(residual <= 1e-9 * rate_scale),
                     method="mutation_linear_stationary", flags=flags)
 
-    x, mp_res, mp_ok = _fixed_point_high_precision(B, R, ucov)
+    x, mp_res, mp_ok, x_mp = _fixed_point_high_precision(B, R, ucov)
     residual = float(np.max(np.abs(drift(x, B, R, ucov))))
     m = diversity_metrics(x)
     s_mass = float(x[2] + x[3]); w_mass = float(x[0] + x[1])
@@ -1136,7 +1170,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         flags["boundary_class"] = True; flags["v_S_undefined"] = True
     elif w_mass <= 1e-300:
         flags["boundary_class"] = True; flags["u_W_undefined"] = True
-    bu, bv = _boundary_within_continuum(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]))
+    bu, bv = _boundary_within_continuum(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]), x_mp=x_mp)
     # Use the full-drift boundary test only; undefined-coordinate artifacts must
     # not turn a unique fixation into a continuum. Replace only when the full
     # drift vector actually vanishes along the coordinate line.
@@ -1161,8 +1195,8 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
             flags["class_stationary_nonunique"] = True
         if _terminal_pdistinguishable(B, R, ucov):
             flags["class_stationary_nonunique"] = True
-    un_u, un_v = _jacobian_within_nonunique(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]))
-    bu, bv = _boundary_within_continuum(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]))
+    un_u, un_v = _jacobian_within_nonunique(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]), x_mp=x_mp)
+    bu, bv = _boundary_within_continuum(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]), x_mp=x_mp)
     flags["u_W_nonunique"] = bool(flags["u_W_nonunique"] or un_u or bu)
     flags["v_S_nonunique"] = bool(flags["v_S_nonunique"] or un_v or bv)
     flags["within_boundary"] = bool(np.min(x) <= 1e-12 and not flags.get("boundary_class", False))
@@ -1310,7 +1344,8 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float):
     best = min(accepted, key=stab_score)
     x = np.array([float(best[i]) for i in range(4)], float)
     x = np.maximum(x, 0.0); x /= x.sum()
-    return x, float(stab_score(best)[1]), True
+    best_mp = [best[i] for i in range(4)]
+    return x, float(stab_score(best)[1]), True, best_mp
 
 def _fixed_point_numeric(B: np.ndarray, R: np.ndarray, U: float,
                          x0: np.ndarray | None = None) -> np.ndarray:

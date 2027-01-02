@@ -165,7 +165,10 @@ U baseline, g=.178, lambda=1 (generator lower bound .49979895). Mutation-only
 linear stationarity decomposes terminal classes (G→A,C→T gives p=0 with
 mean .5/.5/0/0); q=1e-12 and q=1e-13 with delta=.178 preserve u_W=.5 and
 remain interior. Negative M in diffusion_covariance/exponent helpers and
-negative off-diagonal mutation rates are rejected. Directional G→A,C→A,T→A
+negative off-diagonal mutation rates are rejected. The A,G-over-T,C continuum
+flags both within coordinates nonunique (reverse-complement T=.377053/.009953);
+C→G 1e-18 fixation G keeps T=0 zero residual; U=0 ignores inactive copying in
+class_stationary_nonunique. Directional G→A,C→A,T→A
 mutation preserves the G/C continuum flag (T=.44627 within .00328450–.50164090);
 weak 1e-14 within-class mutation stays unique at .5. Fixation G from A,T,C→G
 has no false nonunique flags; fixation G with alpha=0,gamma=-.0003,delta=.001
@@ -317,7 +320,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **110/110**
+  tables and JSON; `validation.py` passes **113/113**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:

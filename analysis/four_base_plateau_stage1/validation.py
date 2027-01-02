@@ -768,6 +768,51 @@ def main():
         abs(Q_fs_avg - 0.0185449922) < 1e-7 and
         "diffusion limit only" in spec_txt and "generally differ" in spec_txt,
         (Q_fs_sw, Q_fs_avg))
+    # latest auditor round: missed equilibrium continuum (A,G over T,C)
+    B_cont = fm.bias_matrix_general(.178, 0.0, .178, -.178, 0.0, .178)
+    R_cont = np.zeros((4, 4))
+    R_cont[1, 0] = R_cont[3, 0] = R_cont[1, 2] = R_cont[3, 2] = fm.MU / 2.0
+    R_cont[3, 1] = R_cont[1, 3] = fm.MU
+    r_cont = fm.deterministic_fixed_point(B_cont, R_cont, fm.U_COPY)
+    B_cont_rc = fm.reverse_complement_bias(B_cont)
+    R_cont_rc = np.zeros((4, 4)); perm = fm.REVCOMP_PERM
+    for i in range(4):
+        for j in range(4):
+            if R_cont[i, j] != 0.0:
+                R_cont_rc[perm[i], perm[j]] = R_cont[i, j]
+    r_cont_rc = fm.deterministic_fixed_point(B_cont_rc, R_cont_rc, fm.U_COPY)
+    add("auditor_equilibrium_continuum_detected",
+        r_cont["flags"]["u_W_nonunique"] is True and
+        r_cont["flags"]["v_S_nonunique"] is True and
+        r_cont_rc["flags"]["u_W_nonunique"] is True and
+        r_cont_rc["flags"]["v_S_nonunique"] is True and
+        abs(fm.diversity_metrics(r_cont["x"])["T"] - 0.377053) < 1e-4 and
+        abs(fm.diversity_metrics(r_cont_rc["x"])["T"] - 0.009953) < 1e-4,
+        (fm.diversity_metrics(r_cont["x"])["T"],
+         fm.diversity_metrics(r_cont_rc["x"])["T"], r_cont["flags"]))
+    # latest auditor round: weak C->G must not fake a boundary continuum
+    R_wg = np.zeros((4, 4))
+    R_wg[2, 0] = fm.MU; R_wg[2, 1] = fm.MU; R_wg[2, 3] = 1e-18
+    r_wg = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178), R_wg, fm.U_COPY)
+    add("auditor_weak_C_to_G_fixation_integrity",
+        np.allclose(r_wg["x"], [0.0, 0.0, 1.0, 0.0], atol=1e-12) and
+        fm.diversity_metrics(r_wg["x"])["T"] == 0.0 and
+        r_wg["residual"] < 1e-14 and r_wg["converged"] and
+        r_wg["flags"]["v_S_nonunique"] is False and
+        r_wg["flags"]["u_W_nonunique"] is False,
+        (r_wg["x"].tolist(), r_wg["residual"], r_wg["flags"]))
+    # latest auditor round: U=0 ignores inactive copying diagnostics
+    R_u0 = np.zeros((4, 4))
+    R_u0[0, 2] = R_u0[2, 0] = fm.MU
+    R_u0[1, 3] = R_u0[3, 1] = fm.MU
+    u0_flags = []
+    for Bv in (fm.bias_matrix_general(), fm.bias_matrix_structured(.1, .2, .3),
+               fm.bias_matrix_general(.178, -4e-13, -4e-13, 4e-13, 4e-13, .178)):
+        u0_flags.append(fm.deterministic_fixed_point(Bv, R_u0, 0.0)["flags"]["class_stationary_nonunique"])
+    add("auditor_U0_inactive_copying_invariance",
+        all(v is False for v in u0_flags),
+        u0_flags)
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"
