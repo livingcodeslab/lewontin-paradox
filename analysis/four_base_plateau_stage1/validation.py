@@ -429,7 +429,7 @@ def main():
     q_tinyq = fm.reduced_p1_switching_Q_spectral(1e8, 0.05, 1e-8, p=1.0,
                                                  mu=fm.MU, U=fm.U_COPY, q=0.999999999)
     add("auditor_switching_layer_swap_and_small_q_positive",
-        abs(q_pos - q_neg) < 1e-12 and abs(q_pos - 0.022710497364071193) < 1e-9 and
+        abs(q_pos - q_neg) < 1e-12 and abs(q_pos - 0.022710407448163827) < 1e-9 and
         np.isfinite(q_tinyq) and q_tinyq >= 0.0,
         (q_pos, q_neg, q_tinyq))
     invalid_ok = True
@@ -756,6 +756,46 @@ def main():
             raises5(lambda: fm.q_class_stationary_exponents(1.0, fm.MU, 0.5, delta=np.nan)),
         ]),
         "negative Nc, mu=1.5 and NaN delta all rejected")
+    # latest auditor round: high-census switching accuracy vs moment recurrence
+    Bp_q1, Bm_q1 = fm.switching_bias_pair_stage6(0.5)
+    q_mr1 = fm.reduced_fixed_p_telegraph_Q(
+        1e13, Bp_q1, Bm_q1, fm.mutation_matrix_q(fm.MU, 0.9999), 5e-4,
+        p=1.0, lam=1.0)["Q"]
+    Bp_q2, Bm_q2 = fm.switching_bias_pair_stage6(0.178)
+    q_mr2 = fm.reduced_fixed_p_telegraph_Q(
+        1e13, Bp_q2, Bm_q2, fm.mutation_matrix_q(fm.MU, 0.99997), fm.U_COPY,
+        p=1.0, lam=3e-4)["Q"]
+    add("auditor_high_census_moment_recurrence_accuracy",
+        abs(q_mr1 - 0.08176845) < 1e-7 and
+        abs(q_mr2 - 0.08323628) < 1e-7,
+        (q_mr1, q_mr2))
+    # false nonunique flags at symmetric within-S equilibria
+    r_fn1 = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178),
+        fm.mutation_matrix_q(fm.MU, 1e-9), fm.U_COPY)
+    r_fn2 = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178),
+        fm.mutation_matrix_class_target(fm.MU, 1e-14), fm.U_COPY)
+    r_fn3 = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 1e-15, 0.178),
+        fm.mutation_matrix_class_target(fm.MU, 1e-14), fm.U_COPY)
+    add("auditor_no_false_within_nonunique_flags",
+        all(not r["flags"]["v_S_nonunique"] and not r["flags"]["u_W_nonunique"]
+            for r in (r_fn1, r_fn2, r_fn3)),
+        [r["flags"] for r in (r_fn1, r_fn2, r_fn3)])
+    # genuine directional two-class degeneracy
+    R_two = np.zeros((4, 4))
+    R_two[0, 2] = R_two[2, 0] = fm.MU
+    R_two[3, 1] = fm.MU; R_two[1, 3] = 10.0 * fm.MU
+    r_two = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178), R_two, fm.U_COPY)
+    pme = [fm._terminal_face_p(fm.bias_matrix_structured(0.0, 0.0, 0.178), R_two,
+                               fm.U_COPY, inds) for inds in fm._mutation_terminal_classes(R_two)]
+    add("auditor_directional_two_class_degeneracy",
+        r_two["flags"]["class_stationary_nonunique"] is True and
+        all(p is not None for p in pme) and (max(pme) - min(pme)) > 1e-6 and
+        abs(fm.diversity_metrics(r_two["x"])["T"] - 0.003279103845) < 1e-7,
+        (r_two["flags"], pme))
 
     # strict JSON parsing for every machine-readable json output
     strict_files = ["stage1_model_spec.json", "stage1_analysis_summary.json",

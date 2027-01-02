@@ -4,8 +4,8 @@
     {
       "check": "all_validations_pass",
       "detail": [
-        95,
-        95
+        98,
+        98
       ],
       "passed": true
     },
@@ -242,8 +242,8 @@
     {
       "check": "switching_generator_and_nesting_verified",
       "detail": [
-        2.8410854918670125e-10,
-        4.4819493082159934e-10,
+        8.244169236171217e-13,
+        1.669043028784678e-11,
         0.0,
         5.879736517007406e-07
       ],

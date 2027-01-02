@@ -802,20 +802,32 @@ def _class_coord_root_mp(B: np.ndarray, R: np.ndarray, U: float):
 
 def _jacobian_within_nonunique(B: np.ndarray, R: np.ndarray, U: float,
                                 p: float, u: float, v: float):
-    """Detect zero-eigenvalue continuum directions of the (p,u,v) drift Jacobian."""
+    """High-precision Jacobian null-direction test for within-coordinate continua."""
     if not (0.0 < p < 1.0 and 0.0 < u < 1.0 and 0.0 < v < 1.0):
         return False, False
+    import mpmath as mp
+    mp.mp.dps = 80
+    Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
+    Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
+    Um = mp.mpf(repr(float(U)))
+    outm = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
     def F(z):
-        d = drift_coords(x_from_coords(z[0], z[1], z[2]), B, R, U)
-        return np.array([d[0], d[1], d[2]], float)
-    z = np.array([p, u, v], float)
+        pp, uu, vv = z
+        x = [(1 - pp) * uu, (1 - pp) * (1 - uu), pp * vv, pp * (1 - vv)]
+        bx = [mp.fsum(Bm[i][j] * x[j] for j in range(4)) for i in range(4)]
+        dx = [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - outm[i] * x[i]
+              for i in range(4)]
+        dp = dx[2] + dx[3]
+        return [dp, (dx[0] + uu * dp) / (1 - pp), (dx[2] - vv * dp) / pp]
+    z = [mp.mpf(repr(float(p))), mp.mpf(repr(float(u))), mp.mpf(repr(float(v)))]
+    h = mp.mpf('1e-25')
     J = np.zeros((3, 3), float)
     for j in range(3):
-        h = min(1e-7, 0.1 * z[j], 0.1 * (1.0 - z[j]))
-        if h <= 1e-14:
-            continue
-        zp = z.copy(); zm = z.copy(); zp[j] += h; zm[j] -= h
-        J[:, j] = (F(zp) - F(zm)) / (2.0 * h)
+        zp = list(z); zp[j] += h
+        zm = list(z); zm[j] -= h
+        fp = F(zp); fm = F(zm)
+        for i in range(3):
+            J[i, j] = float((fp[i] - fm[i]) / (2 * h))
     scale = float(np.max(np.abs(J)))
     if not np.isfinite(scale) or scale <= 1e-30:
         return True, True
@@ -825,13 +837,56 @@ def _jacobian_within_nonunique(B: np.ndarray, R: np.ndarray, U: float,
         return False, False
     u_non = False; v_non = False
     for k in range(3):
-        if abs(eig[k]) <= 1e-9 * scale and abs(complex(eig[k]).imag) <= 1e-9 * scale:
+        if abs(eig[k]) <= 1e-8 * scale:
             vv = np.abs(vec[:, k])
             if vv[1] > 1e-7:
                 u_non = True
             if vv[2] > 1e-7:
                 v_non = True
     return bool(u_non), bool(v_non)
+
+
+def _terminal_face_p(B: np.ndarray, R: np.ndarray, U: float, inds: np.ndarray):
+    """Solve deterministic equilibrium restricted to one terminal mutation class."""
+    from scipy.optimize import least_squares
+    inds = list(inds); k = len(inds)
+    if k == 1:
+        return 1.0 if int(inds[0]) in S_INDICES else 0.0
+    def unpack(z):
+        x = np.zeros(4, float)
+        for j in range(k - 1):
+            x[inds[j]] = z[j]
+        x[inds[-1]] = 1.0 - float(np.sum(z))
+        return x
+    out_scale = float(np.max(R.sum(axis=0))) if R.size else 1.0
+    use_scale = max(U * float(np.max(np.abs(B))) * 2.0, out_scale, 1e-18)
+    def fun(z):
+        x = unpack(z)
+        d = drift(x, B, R, U)
+        return np.array([d[inds[j]] / use_scale for j in range(k - 1)], float)
+    starts = []
+    if k == 2:
+        starts = [np.array([t]) for t in (1e-4, .1, .5, .9, 1 - 1e-4)]
+    else:
+        grid = (1e-4, .1, .3, .5, .7, .9, 1 - 1e-4)
+        for a in grid:
+            for b in grid:
+                if a + b < 1.0:
+                    starts.append(np.array([a, b]))
+    best = None; bestres = np.inf; bestx = None
+    for st in starts:
+        try:
+            res = least_squares(fun, st, bounds=(1e-12, 1.0 - 1e-12),
+                                xtol=1e-14, ftol=1e-14, gtol=1e-14, max_nfev=2000)
+        except Exception:
+            continue
+        x = unpack(res.x)
+        rr = float(np.max(np.abs(drift(x, B, R, U))))
+        if rr < bestres:
+            bestres = rr; bestx = x
+    if bestx is None or bestres > 1e-6 * use_scale:
+        return None
+    return float(sum(bestx[i] for i in S_INDICES))
 
 
 def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
@@ -904,9 +959,6 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         else:
             method = "structured_decoupled"
         m = diversity_metrics(x)
-        un_u, un_v = _jacobian_within_nonunique(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]))
-        flags["u_W_nonunique"] = bool(flags["u_W_nonunique"] or un_u)
-        flags["v_S_nonunique"] = bool(flags["v_S_nonunique"] or un_v)
         u_ret = 0.5 if flags["u_W_undefined"] else float(m["u_W"])
         v_ret = 0.5 if flags["v_S_undefined"] else float(m["v_S"])
         return dict(x=x, p=float(m["p"]), u_W=u_ret, v_S=v_ret,
@@ -954,6 +1006,15 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         flags["boundary_class"] = True; flags["v_S_undefined"] = True
     elif float(x[0] + x[1]) <= 1e-300:
         flags["boundary_class"] = True; flags["u_W_undefined"] = True
+    term_h = _mutation_terminal_classes(R)
+    if len(term_h) > 1:
+        pmeans_h = []
+        for inds_t in term_h:
+            pv = _terminal_face_p(B, R, ucov, inds_t)
+            if pv is not None and np.isfinite(pv):
+                pmeans_h.append(float(pv))
+        if len(pmeans_h) > 1 and (max(pmeans_h) - min(pmeans_h)) > 1e-7:
+            flags["class_stationary_nonunique"] = True
     un_u, un_v = _jacobian_within_nonunique(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]))
     flags["u_W_nonunique"] = bool(flags["u_W_nonunique"] or un_u)
     flags["v_S_nonunique"] = bool(flags["v_S_nonunique"] or un_v)
@@ -1764,6 +1825,77 @@ def _stage1_q_switching_coupled_uniform(Nc, U, c_eff, g_eff, lam_eff, N=16384):
     return float(2.0 * np.sum(s * cent * (1.0 - cent) * hcell) / Z)
 
 
+def _stage1_q_switching_moment_recurrence(Nc, U, c_eff, g_eff, lam_eff, N):
+    """Stationary telegraph Q via shifted-Jacobi moment recurrence.
+
+    Jacobi polynomials P_n^{(beta-1,beta-1)} diagonalize the neutral
+    mutation/diffusion operator; selection couples only n±1, yielding a
+    banded block-tridiagonal recurrence for the two-sign moments E_s[P_n].
+    """
+    from scipy.linalg import solve_banded
+    M = 0.2 * float(Nc)
+    beta = 2.0 * M * abs(float(c_eff))
+    a = 2.0 * float(U) * float(g_eff)
+    lam = float(lam_eff)
+    if not (np.isfinite(beta) and beta > 0.0 and np.isfinite(a) and np.isfinite(lam)):
+        raise ValueError("invalid moment recurrence parameters")
+    N = int(N); aa = beta - 1.0; N2 = 2 * N
+    diag = np.zeros(N2); u1 = np.zeros(N2); u2 = np.zeros(N2)
+    l1 = np.zeros(N2); l2 = np.zeros(N2); rhs = np.zeros(N2)
+    for n in range(1, N + 1):
+        d_n = -n * (n - 1.0 + 2.0 * beta) / (2.0 * M)
+        cm = (n + 2.0 * aa + 1.0) * (n + aa) / (2.0 * (2.0 * n + 2.0 * aa + 1.0))
+        cp = -n * (n + 1.0) * (n + 2.0 * aa + 1.0) / (
+            2.0 * (2.0 * n + 2.0 * aa + 1.0) * (n + aa + 1.0))
+        ip = 2 * (n - 1); im = ip + 1
+        diag[ip] = d_n - lam; diag[im] = d_n - lam
+        u1[ip] = lam; l1[im] = lam
+        if n == 1:
+            rhs[ip] -= a * cm * 0.5
+            rhs[im] += a * cm * 0.5
+        else:
+            l2[ip] = a * cm; l2[im] = -a * cm
+        if n < N:
+            u2[ip] = a * cp; u2[im] = -a * cp
+    rowmax = np.maximum.reduce([
+        np.abs(diag), np.r_[np.abs(u1[:-1]), 0.0], np.r_[np.abs(u2[:-2]), 0.0, 0.0],
+        np.r_[0.0, np.abs(l1[1:])], np.r_[0.0, 0.0, np.abs(l2[2:])]])
+    rowmax[rowmax == 0] = 1.0
+    diag /= rowmax; rhs /= rowmax
+    u1[:-1] /= rowmax[:-1]; u2[:-2] /= rowmax[:-2]
+    l1[1:] /= rowmax[1:]; l2[2:] /= rowmax[2:]
+    ab = np.zeros((5, N2)); ab[2, :] = diag
+    ab[1, 1:] = u1[:-1]; ab[0, 2:] = u2[:-2]
+    ab[3, :-1] = l1[1:]; ab[4, :-2] = l2[2:]
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore')
+        sol = solve_banded((2, 2), ab, rhs)
+    if not np.all(np.isfinite(sol)):
+        raise RuntimeError("moment recurrence non-finite")
+    m2sum = float(sol[2] + sol[3]) if N >= 2 else 0.0
+    m1sum = float(sol[0] + sol[1])
+    cf0 = beta / (2.0 * (2.0 * beta + 1.0))
+    cf2 = -1.0 / ((beta + 1.0) * (2.0 * beta + 1.0))
+    Q = float(2.0 * (cf0 + cf2 * m2sum))
+    if not np.isfinite(Q):
+        raise RuntimeError("moment recurrence non-finite Q")
+    return Q, m1sum, m2sum
+
+
+def _stage1_q_switching_moment_adaptive(Nc, U, c_eff, g_eff, lam_eff):
+    """Adaptive-order Jacobi-moment recurrence with explicit convergence."""
+    prev = None
+    for N in (256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072):
+        val, _, _ = _stage1_q_switching_moment_recurrence(
+            Nc, U, c_eff, g_eff, lam_eff, N)
+        if not (np.isfinite(val) and val >= 0.0):
+            raise RuntimeError("moment recurrence negative/non-finite Q")
+        if prev is not None and abs(val - prev) <= 1e-10 * max(abs(val), 1e-300):
+            return float(val)
+        prev = val
+    raise RuntimeError("moment recurrence did not converge through order 131072")
+
+
 def _stage1_q_fvm_factored(Nc, U, c_eff, g_eff, lam_eff, Nseg=2048):
     """Factored finite-volume telegraph Q for small within-class mutation beta.
 
@@ -2047,6 +2179,12 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
     beta = bS
     if abs(g_eff) <= 1e-15:
         return float(beta / (2.0 * beta + 1.0))
+    if beta <= 1000.0:
+        try:
+            return _stage1_q_switching_moment_adaptive(
+                Nc, U, c_eff, abs(g_eff), lam_eff)
+        except Exception:
+            pass
     symmetric_q = abs(float(q) - 2.0 / 3.0) < 1e-12
     if math.log10(float(Nc)) <= 9.502 and beta <= 1e-6:
         vals = []

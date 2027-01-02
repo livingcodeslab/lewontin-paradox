@@ -1,17 +1,17 @@
 check	value	reference	abs_error	passed	detail
 switching_bias_pair_matches_stage5	0	0	0	true	B_plus/B_minus = structured(0, +/-g, delta)
 class_drift_independent_of_sign	0	0	0	true	sign flip affects only within-class gamma; class drift unchanged
-fixed_p_switching_spectral_matches_molecular_stage6	2.84108549186701e-10	0	2.84108549186701e-10	true	"{""lambdas"": [1e-08, 1e-06, 0.0001, 1.0], ""N"": 128, ""Nc"": 100000000.0, ""g"": 0.05}"
+fixed_p_switching_spectral_matches_molecular_stage6	8.24416923617122e-13	0	8.24416923617122e-13	true	"{""lambdas"": [1e-08, 1e-06, 0.0001, 1.0], ""N"": 128, ""Nc"": 100000000.0, ""g"": 0.05}"
 switching_slow_limit_matches_molecular_stage5	4.33680868994202e-19	0	4.33680868994202e-19	true	lambda=0 Q=0.00388829808997017, stage5=0.00388829808997017
-q_spectrum_switching_matches_biological_stage6	0.0108374951476067	0.0108374955958016	4.48194930821599e-10	true	"{""Nc"": 100000000.0, ""g"": 0.05, ""lambda_rate"": 1e-08, ""our_q"": 0.010837495147606681, ""p"": 0.998, ""q"": 0.9, ""stage6_ref"": 0.010837495595801612}"
+q_spectrum_switching_matches_biological_stage6	0.010837495612492	0.0108374955958016	1.66904302878468e-11	true	"{""Nc"": 100000000.0, ""g"": 0.05, ""lambda_rate"": 1e-08, ""our_q"": 0.010837495612492042, ""p"": 0.998, ""q"": 0.9, ""stage6_ref"": 0.010837495595801612}"
 q_spectrum_static_matches_biological_stage6	0.0011826888855688	0.0011826888855688	0	true	"{""Nc"": 100000000.0, ""g"": 0.05, ""our_static"": 0.0011826888855688044, ""p"": 0.998, ""q"": 0.9, ""stage6_static_ref"": 0.0011826888855688044}"
 jc_static_p1_matches_molecular_stage5	0.00388829808997017	0.00388829808997017	4.33680868994202e-19	true	our_static=0.00388829808997017, stage5=0.00388829808997017
-switching_fast_limit_matches_neutral_W_S_only	5.65449539274843e-09	0	5.65449539274843e-09	true	lambda=1 Q=0.0547238684204772, neutral=0.0547238740749726
+switching_fast_limit_matches_neutral_W_S_only	5.93942835885874e-09	0	5.93942835885874e-09	true	lambda=1 Q=0.0547238681355442, neutral=0.0547238740749726
 switching_flip_probability_limits	0	0	0	true	Pflip(0)=0.0, Pflip(100)=0.5
 switching_generator_Q_sign_1	0	0	0	true	Q is sign-independent; switching commutator term vanishes
 switching_generator_Q_sign_-1	0	0	0	true	Q is sign-independent; switching commutator term vanishes
 exact_wf_switching_chain_stochastic_stationary	8.88178419700125e-16	0	8.88178419700125e-16	true	"{""matrix_dim"": 70, ""min_probability"": 1.2333341559672358e-13, ""n_states"": 35, ""row_sum_error"": 8.881784197001252e-16, ""stationary_residual"": 5.551115123125783e-17}"
 exact_wf_switching_chain_lambda_zero_blocks	0	0	0	true	lambda=0 disconnects the two persistent-sign layers
-q_spectrum_switching_high_Nc_independent	5.87973651700741e-07	0	5.87973651700741e-07	true	"{""100000000000"": {""independent"": 0.02271047163852467, ""ours"": 0.022710497364071193}, ""10000000000000"": {""independent"": 0.022723205069496363, ""ours"": 0.022723793043148064}}"
+q_spectrum_switching_high_Nc_independent	5.87973651700741e-07	0	5.87973651700741e-07	true	"{""100000000000"": {""independent"": 0.02271047163852467, ""ours"": 0.022710407448163827}, ""10000000000000"": {""independent"": 0.022723205069496363, ""ours"": 0.022723793043148064}}"
 switching_equal_sign_matrices_are_static	0.0011826888855688	0.0011826888855688	0	true	equal B_plus/B_minus returns static q fixed-p Q independent of lambda
 switching_zero_coverage_static_limit_finite	0.0178992946222336	0.0178992946222336	0	true	U=0 static limit returns neutral Beta expectation without overflow

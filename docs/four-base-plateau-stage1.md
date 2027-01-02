@@ -96,13 +96,13 @@ marginal `p` is identical to the persistent/Stage-6/7 class marginal and is
 independent of `lambda`.  At fixed p=1 the within-S coordinate is the coupled
 telegraph diffusion; a Jacobi spectral solver (`reduced_p1_switching_Q_spectral`)
 reproduces molecular-origins Stage 6 to
-`2.84108549187e-10` over lambda=1e-8..1; its slow
+`8.24416923617e-13` over lambda=1e-8..1; its slow
 limit matches molecular-origins Stage 5 static Q to
 `4.33680868994e-19` and its fast limit matches the neutral
-W/S-only Beta expectation to `5.65449539275e-09`.  At the
+W/S-only Beta expectation to `5.93942835886e-09`.  At the
 auditor q-spectrum point (`Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8`) the spectral
 reduced solver returns `reduced_fixed_p_telegraph_Q` Q=0.0108374956, matching
-biological Stage 6 `switching_Q` to `4.48194930822e-10`;
+biological Stage 6 `switching_Q` to `1.66904302878e-11`;
 at Nc=1e11 and 1e13 an independent uniform logit-grid finite-volume
 discretization (correct transformed flux b/g and exponential fitting, Y=30)
 agrees with the high-Nc FVM to `5.87973651701e-07`;
@@ -199,8 +199,8 @@ Q=0.018404050954, T=0.055210886708.
 | `class_target_mutation` | structured any | class-target p_bg | true | Stage2 mutation-only background when delta=0; p_bg=.5 gives JC | `class_drift_error`=4.13590306277e-25 |
 | `general_six_bias` | general six contrasts | JC | false | strict generalization of Stage5 structured matrix | `drift_residual`=4.2765237669e-22 |
 | `general_directed_mutation` | structured or general | arbitrary 4x4 R | false | strict generalization of JC/q/class-target mutation | `target_rate_rank`=3 |
-| `switching_molecular_stage6_7` | structured 0,g*sigma(t),delta | JC | true | molecular-origins Stages 6-7 finite-rate telegraph switching | `spectral_vs_stage6_error`=2.84108549187e-10 |
-| `switching_biological_stage6_q` | structured 0,g*sigma(t),delta | q-spectrum with alpha=0 | true | biological-plateau Stage 6 finite-rate switching q extension | `q_stage6_switching_error`=4.48194930822e-10 |
+| `switching_molecular_stage6_7` | structured 0,g*sigma(t),delta | JC | true | molecular-origins Stages 6-7 finite-rate telegraph switching | `spectral_vs_stage6_error`=8.24416923617e-13 |
+| `switching_biological_stage6_q` | structured 0,g*sigma(t),delta | q-spectrum with alpha=0 | true | biological-plateau Stage 6 finite-rate switching q extension | `q_stage6_switching_error`=1.66904302878e-11 |
 
 Deterministic equilibria (baseline `mu=4.608702686559481e-09`,
 `U=7.87e-06`, `delta=0.178`):
@@ -304,7 +304,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **95/95**
+  tables and JSON; `validation.py` passes **98/98**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:

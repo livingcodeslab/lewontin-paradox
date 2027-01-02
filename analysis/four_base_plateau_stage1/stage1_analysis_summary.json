@@ -39,7 +39,7 @@
         "U_test": 7.87e-06,
         "case": "q=1e-9_delta=.178",
         "converged": true,
-        "flags": "{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": true, \"v_S_undefined\": false}",
+        "flags": "{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}",
         "method": "structured_decoupled",
         "p": 0.9999999999983551,
         "relative_residual": 2.0311908545034472e-16,
@@ -165,7 +165,7 @@
         "U_test": 7.87e-06,
         "case": "class_target_pbg1e-14_delta=.178_symmetric",
         "converged": true,
-        "flags": "{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": true, \"v_S_undefined\": false}",
+        "flags": "{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}",
         "method": "structured_decoupled",
         "p": 0.9978067269693572,
         "relative_residual": 1.2016279617844835e-16,
@@ -179,7 +179,7 @@
         "U_test": 7.87e-06,
         "case": "class_target_pbg1e-14_gamma1e-15_delta=.178",
         "converged": true,
-        "flags": "{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": true, \"u_W_undefined\": false, \"v_S_nonunique\": true, \"v_S_undefined\": false}",
+        "flags": "{\"boundary_class\": false, \"class_stationary_nonunique\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}",
         "method": "structured_decoupled",
         "p": 0.9978067269693572,
         "relative_residual": 5.078132909752609e-17,
@@ -1110,12 +1110,12 @@
     "equal_sign_static_error": 0.0,
     "exact_wf_matrix_dim": 70,
     "exact_wf_states": 35,
-    "fast_neutral_error": 5.6544953927484265e-09,
+    "fast_neutral_error": 5.939428358858745e-09,
     "jc_static_stage5_error": 4.336808689942018e-19,
     "max_error": 5.879736517007406e-07,
     "q_stage6_high_Nc_error": 5.879736517007406e-07,
     "q_stage6_static_error": 0.0,
-    "q_stage6_switching_error": 4.4819493082159934e-10,
+    "q_stage6_switching_error": 1.669043028784678e-11,
     "rows": [
       {
         "abs_error": 0.0,
@@ -1134,12 +1134,12 @@
         "value": 0.0
       },
       {
-        "abs_error": 2.8410854918670125e-10,
+        "abs_error": 8.244169236171217e-13,
         "check": "fixed_p_switching_spectral_matches_molecular_stage6",
         "detail": "{\"lambdas\": [1e-08, 1e-06, 0.0001, 1.0], \"N\": 128, \"Nc\": 100000000.0, \"g\": 0.05}",
         "passed": true,
         "reference": 0.0,
-        "value": 2.8410854918670125e-10
+        "value": 8.244169236171217e-13
       },
       {
         "abs_error": 4.336808689942018e-19,
@@ -1150,12 +1150,12 @@
         "value": 4.336808689942018e-19
       },
       {
-        "abs_error": 4.4819493082159934e-10,
+        "abs_error": 1.669043028784678e-11,
         "check": "q_spectrum_switching_matches_biological_stage6",
-        "detail": "{\"Nc\": 100000000.0, \"g\": 0.05, \"lambda_rate\": 1e-08, \"our_q\": 0.010837495147606681, \"p\": 0.998, \"q\": 0.9, \"stage6_ref\": 0.010837495595801612}",
+        "detail": "{\"Nc\": 100000000.0, \"g\": 0.05, \"lambda_rate\": 1e-08, \"our_q\": 0.010837495612492042, \"p\": 0.998, \"q\": 0.9, \"stage6_ref\": 0.010837495595801612}",
         "passed": true,
         "reference": 0.010837495595801612,
-        "value": 0.010837495147606681
+        "value": 0.010837495612492042
       },
       {
         "abs_error": 0.0,
@@ -1174,12 +1174,12 @@
         "value": 0.0038882980899701677
       },
       {
-        "abs_error": 5.6544953927484265e-09,
+        "abs_error": 5.939428358858745e-09,
         "check": "switching_fast_limit_matches_neutral_W_S_only",
-        "detail": "lambda=1 Q=0.0547238684204772, neutral=0.0547238740749726",
+        "detail": "lambda=1 Q=0.0547238681355442, neutral=0.0547238740749726",
         "passed": true,
         "reference": 0.0,
-        "value": 5.6544953927484265e-09
+        "value": 5.939428358858745e-09
       },
       {
         "abs_error": 0.0,
@@ -1224,7 +1224,7 @@
       {
         "abs_error": 5.879736517007406e-07,
         "check": "q_spectrum_switching_high_Nc_independent",
-        "detail": "{\"100000000000\": {\"independent\": 0.02271047163852467, \"ours\": 0.022710497364071193}, \"10000000000000\": {\"independent\": 0.022723205069496363, \"ours\": 0.022723793043148064}}",
+        "detail": "{\"100000000000\": {\"independent\": 0.02271047163852467, \"ours\": 0.022710407448163827}, \"10000000000000\": {\"independent\": 0.022723205069496363, \"ours\": 0.022723793043148064}}",
         "passed": true,
         "reference": 0.0,
         "value": 5.879736517007406e-07
@@ -1246,7 +1246,7 @@
         "value": 0.017899294622233594
       }
     ],
-    "spectral_stage6_max_error": 2.8410854918670125e-10,
+    "spectral_stage6_max_error": 8.244169236171217e-13,
     "static_stage5_error": 4.336808689942018e-19,
     "zero_coverage_static_error": 0.0
   },
