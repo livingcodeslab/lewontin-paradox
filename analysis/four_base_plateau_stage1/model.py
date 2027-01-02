@@ -634,6 +634,54 @@ def _solve_mutation_class(R: np.ndarray, inds: np.ndarray) -> np.ndarray:
     return q / q.sum()
 
 
+def _terminal_class_p_distributions(B: np.ndarray, R: np.ndarray, U: float, M: int = 4):
+    """Stationary GC-frequency distributions for terminal mutation classes.
+
+    Uses a small exact Wright-Fisher chain restricted to each terminal class so
+    equality of means is not mistaken for equality of stationary distributions.
+    """
+    B = np.asarray(B, float); validate_bias_matrix(B)
+    R = _validate_rate_matrix(np.asarray(R, float)); _check_U(U)
+    out = []
+    for inds in _mutation_terminal_classes(R):
+        inds_set = set(int(i) for i in inds)
+        R_sub = np.zeros((4, 4), float)
+        for i in inds_set:
+            for j in inds_set:
+                if i != j:
+                    R_sub[i, j] = R[i, j]
+        states, P = exact_wf_transition(int(M), B, R_sub, U)
+        st_arr = np.asarray(states, int)
+        mask = np.array([all(st_arr[k, j] == 0 for j in range(4) if j not in inds_set)
+                         for k in range(st_arr.shape[0])], bool)
+        if not np.any(mask):
+            continue
+        Psub = P[np.ix_(mask, mask)]
+        # Rows of states supported in the closed class sum to one; normalize defensively.
+        rs = Psub.sum(axis=1)
+        if np.min(rs) > 0:
+            Psub = Psub / rs[:, None]
+        pi = stationary_distribution(Psub)
+        dist = np.zeros(int(M) + 1, float)
+        for st, pr in zip(st_arr[mask], pi):
+            pidx = int(round((int(st[2]) + int(st[3])) * int(M) / float(M)))
+            dist[pidx] += float(pr)
+        out.append((inds, dist))
+    return out
+
+
+def _terminal_pdistinguishable(B: np.ndarray, R: np.ndarray, U: float) -> bool:
+    dists = _terminal_class_p_distributions(B, R, U, M=4)
+    if len(dists) < 2:
+        return False
+    arrs = [d for _, d in dists]
+    maxdiff = 0.0
+    for i in range(len(arrs)):
+        for j in range(i + 1, len(arrs)):
+            maxdiff = max(maxdiff, float(np.max(np.abs(arrs[i] - arrs[j]))))
+    return bool(maxdiff > 1e-8)
+
+
 def _mutation_terminal_distributions(R: np.ndarray):
     """Return list of (terminal indices, within-class stationary vector)."""
     R = _validate_rate_matrix(np.asarray(R, float))
@@ -851,9 +899,16 @@ def _jacobian_within_nonunique(B: np.ndarray, R: np.ndarray, U: float,
 
 def _boundary_within_continuum(B: np.ndarray, R: np.ndarray, U: float,
                                 p: float, u: float, v: float):
-    """Exact zero-drift line check for boundary within coordinates (mpmath)."""
+    """Exact zero-drift line check for boundary/inactive within coordinates."""
     import mpmath as mp
     mp.mp.dps = 80
+    if not all(np.isfinite(float(q)) for q in (p, u, v)):
+        # Replace undefined coordinates by harmless midpoint values; they enter
+        # only through absent-class terms with zero weight at a boundary.
+        p = float(p); u = 0.5 if not np.isfinite(float(u)) else float(u)
+        v = 0.5 if not np.isfinite(float(v)) else float(v)
+        if not np.isfinite(p):
+            return False, False
     Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
     Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
     Um = mp.mpf(repr(float(U)))
@@ -867,15 +922,22 @@ def _boundary_within_continuum(B: np.ndarray, R: np.ndarray, U: float,
                 float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
     tol = 1e-12 * scale
     grid = [mp.mpf('0.1'), mp.mpf('0.3'), mp.mpf('0.5'), mp.mpf('0.7'), mp.mpf('0.9')]
-    u_non = True; v_non = True
+    do_u = (0.0 < p < 1.0) or (abs(p) <= 1e-12)
+    do_v = (0.0 < p <= 1.0)
+    u_non = bool(do_u); v_non = bool(do_v)
     for w in grid:
-        x = [(1 - pm) * w, (1 - pm) * (1 - w), pm * vm, pm * (1 - vm)]
-        if max(abs(q) for q in drift_x(x)) > tol:
-            u_non = False
-        y = [(1 - pm) * um, (1 - pm) * (1 - um), pm * w, pm * (1 - w)]
-        if max(abs(q) for q in drift_x(y)) > tol:
-            v_non = False
+        if do_u:
+            x = [(1 - pm) * w, (1 - pm) * (1 - w), pm * vm, pm * (1 - vm)]
+            vals = [float(q) for q in drift_x(x)]
+            if (not all(np.isfinite(vals))) or max(abs(q) for q in vals) > tol:
+                u_non = False
+        if do_v:
+            y = [(1 - pm) * um, (1 - pm) * (1 - um), pm * w, pm * (1 - w)]
+            vals = [float(q) for q in drift_x(y)]
+            if (not all(np.isfinite(vals))) or max(abs(q) for q in vals) > tol:
+                v_non = False
     return bool(u_non), bool(v_non)
+
 
 
 def _terminal_face_p(B: np.ndarray, R: np.ndarray, U: float, inds: np.ndarray):
@@ -1004,15 +1066,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         residual = float(np.max(np.abs(drift(x, B, R, ucov))))
         m = diversity_metrics(x)
         term = _mutation_terminal_classes(R)
-        dists = _mutation_terminal_distributions(R)
-        pmeans = []
-        for inds_t, vec_t in dists:
-            mass = float(np.sum(vec_t))
-            if mass > 0.0:
-                pmeans.append(float(sum(vec_t[j] for j, i in enumerate(inds_t)
-                                         if int(i) in S_INDICES)) / mass)
-        class_nonunique = bool(len(pmeans) > 1 and (max(pmeans) - min(pmeans)) > 1e-12)
-        flags["class_stationary_nonunique"] = class_nonunique
+        flags["class_stationary_nonunique"] = _terminal_pdistinguishable(B, R, ucov)
         w_mass = float(x[0] + x[1]); s_mass = float(x[2] + x[3])
         if w_mass <= 1e-300:
             flags["boundary_class"] = True; flags["u_W_undefined"] = True
@@ -1057,6 +1111,8 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
             if pv is not None and np.isfinite(pv):
                 pmeans_h.append(float(pv))
         if len(pmeans_h) > 1 and (max(pmeans_h) - min(pmeans_h)) > 1e-7:
+            flags["class_stationary_nonunique"] = True
+        if _terminal_pdistinguishable(B, R, ucov):
             flags["class_stationary_nonunique"] = True
     un_u, un_v = _jacobian_within_nonunique(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]))
     bu, bv = _boundary_within_continuum(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]))
@@ -1504,7 +1560,9 @@ def stationary_distribution(P: np.ndarray, dps: int = 80) -> np.ndarray:
 def switching_transition_probability(lam: float) -> float:
     """Exact one-generation two-state sign flip probability (1-exp(-2 lam))/2."""
     l = check_switching_rate(lam)
-    return float(0.5 * (1.0 - math.exp(-2.0 * l))) if l > 0.0 else 0.0
+    if l == 0.0:
+        return 0.0
+    return float(0.5 * (-math.expm1(-2.0 * l)))
 
 
 def switching_bias_pair_stage6(g: float, delta: float = DELTA,

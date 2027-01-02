@@ -682,6 +682,52 @@ def main():
         bool(r_gca["flags"]["v_S_nonunique"]) and
         0.00328450 <= T_gca <= 0.50164090,
         (T_gca, r_gca["flags"]))
+    # latest auditor round: A,T,C->G fixation G must not inherit undefined-coordinate flags
+    R_atcg = np.zeros((4, 4))
+    R_atcg[2, 0] = fm.MU; R_atcg[2, 1] = fm.MU; R_atcg[2, 3] = fm.MU
+    r_atcg = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178), R_atcg, fm.U_COPY)
+    add("auditor_fixation_G_no_false_nonunique",
+        np.allclose(r_atcg["x"], [0.0, 0.0, 1.0, 0.0], atol=1e-12) and
+        r_atcg["flags"]["v_S_nonunique"] is False and
+        r_atcg["flags"]["u_W_nonunique"] is False and
+        r_atcg["flags"]["u_W_undefined"] is True and
+        r_atcg["flags"]["boundary_class"] is True,
+        (r_atcg["x"].tolist(), r_atcg["flags"]))
+    # latest auditor round: same GC mean but different stationary diversity
+    R_rates = np.zeros((4, 4))
+    R_rates[0, 2] = R_rates[2, 0] = fm.MU
+    R_rates[1, 3] = R_rates[3, 1] = fm.MU / 100.0
+    r_rates = fm.deterministic_fixed_point(
+        fm.bias_matrix_general(), R_rates, fm.U_COPY)
+    dists_rates = fm._terminal_class_p_distributions(
+        fm.bias_matrix_general(), R_rates, fm.U_COPY)
+    R_eq = np.zeros((4, 4))
+    R_eq[0, 2] = R_eq[2, 0] = fm.MU; R_eq[1, 3] = R_eq[3, 1] = fm.MU
+    r_eq = fm.deterministic_fixed_point(fm.bias_matrix_general(), R_eq, fm.U_COPY)
+    add("auditor_stationary_distribution_not_only_mean",
+        r_rates["flags"]["class_stationary_nonunique"] is True and
+        len(dists_rates) == 2 and
+        float(np.max(np.abs(dists_rates[0][1] - dists_rates[1][1]))) > 1e-8 and
+        r_eq["flags"]["class_stationary_nonunique"] is False,
+        (r_rates["flags"], r_eq["flags"]))
+    # latest auditor round: tiny positive switching rate never rounds to zero
+    p_flip_tiny = fm.switching_transition_probability(1e-17)
+    states_fl, P_fl = fm.exact_wf_switching_transition(
+        4, fm.switching_bias_pair_stage6(0.05, delta=0.1)[0],
+        fm.switching_bias_pair_stage6(0.05, delta=0.1)[1],
+        fm.mutation_matrix_jc(0.01), 0.02, 1e-17)
+    add("auditor_tiny_positive_flip_probability",
+        p_flip_tiny > 0.0 and abs(p_flip_tiny - 1e-17) < 1e-30 and
+        float(np.max(P_fl[:len(states_fl), len(states_fl):])) > 0.0 and
+        float(np.max(P_fl[len(states_fl):, :len(states_fl)])) > 0.0,
+        p_flip_tiny)
+    # latest auditor round: TSV switching order provenance no stale N=128
+    swdetail = json.loads(swrows["fixed_p_switching_spectral_matches_molecular_stage6"]["detail"])
+    add("auditor_switching_tsv_order_provenance",
+        all(int(o["N"]) >= 256 and o["method"] == "jacobi_moment_recurrence"
+            for o in swdetail["orders"]),
+        swdetail["orders"])
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

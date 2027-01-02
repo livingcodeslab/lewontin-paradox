@@ -696,13 +696,17 @@ def build_switching_checks(s5):
     # spectral solver matches molecular-origins Stage 6 reference
     errs = []
     lams = (1e-8, 1e-6, 1e-4, 1.0)
+    q_details = []
     for lam in lams:
-        q = fm.reduced_p1_switching_Q_spectral(Nc, g, lam, N=128)
+        info = fm._reduced_p1_switching_Q_detailed(Nc, g, lam, N=128)
+        q = float(info["Q"])
         q6 = s6.reduced_p1_switching_Q(Nc, g, lam)
         errs.append(abs(q - q6))
+        q_details.append(dict(lambda_rate=lam, N=int(info["N"]), method=info["method"]))
     rows.append(dict(check="fixed_p_switching_spectral_matches_molecular_stage6", value=max(errs),
                      reference=0.0, abs_error=max(errs), passed=bool(max(errs) < 1e-9),
-                     detail=json.dumps(dict(lambdas=lams, N=128, Nc=Nc, g=g))))
+                     detail=json.dumps(dict(lambdas=lams, orders=q_details, Nc=Nc, g=g),
+                                       sort_keys=True)))
     # static limit matches molecular Stage 5
     q_low = fm.reduced_p1_switching_Q_spectral(Nc, g, 0.0, N=128)
     q_static = s5.q_s_exact_1d(fm.M_OVER_NC * Nc, g)

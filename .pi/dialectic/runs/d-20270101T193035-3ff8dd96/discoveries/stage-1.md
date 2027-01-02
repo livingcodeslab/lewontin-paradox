@@ -116,9 +116,8 @@
   (Q=0.02271041/0.02272379)
   with nonnegative mass; exchanging bias layers leaves Q unchanged;
   small-beta q=.999999999 and q=.9999999999 at Nc=1e9/lambda=1e-5 return
-  positive finite Q; q=.9 at Nc=3e9/U=5e-5/g=.178/lambda=1.8e-7 uses
-  adaptive spectral orders 320/480/640 and gives Q=.0165901604 (not fixed
-  order .01438035); g=0 high census returns exact neutral Q; equal-sign bias
+  positive finite Q; all finite switching uses normalized Jacobi moment recurrence with adaptive
+  order provenance (Q=.0164808282 at the latest high-census target); g=0 high census returns exact neutral Q; equal-sign bias
   matrices return static result independent of lambda; U=0 gives finite static
   limit without overflow. Exact two-layer M=4 WF chain has 70 states, residual
   <=8.9e-16 and lambda=0 block disconnection.
@@ -127,7 +126,7 @@
   aggregate p,H,Q,T 3/3; aggregate mixture constraints leave at least three
   unidentifiable directions. All JSON outputs parse under strict no-NaN
   parsing.
-- Validation: 104/104 checks pass; 21/21 headline checks pass. All historical
+- Validation: 108/108 checks pass; 21/21 headline checks pass. All historical
   files and manuscripts unchanged; no empirical validation or census
   reclassification claimed at Stage 1.
 

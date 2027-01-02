@@ -1136,7 +1136,7 @@
       {
         "abs_error": 8.244169236171217e-13,
         "check": "fixed_p_switching_spectral_matches_molecular_stage6",
-        "detail": "{\"lambdas\": [1e-08, 1e-06, 0.0001, 1.0], \"N\": 128, \"Nc\": 100000000.0, \"g\": 0.05}",
+        "detail": "{\"Nc\": 100000000.0, \"g\": 0.05, \"lambdas\": [1e-08, 1e-06, 0.0001, 1.0], \"orders\": [{\"N\": 512, \"lambda_rate\": 1e-08, \"method\": \"jacobi_moment_recurrence\"}, {\"N\": 512, \"lambda_rate\": 1e-06, \"method\": \"jacobi_moment_recurrence\"}, {\"N\": 512, \"lambda_rate\": 0.0001, \"method\": \"jacobi_moment_recurrence\"}, {\"N\": 512, \"lambda_rate\": 1.0, \"method\": \"jacobi_moment_recurrence\"}]}",
         "passed": true,
         "reference": 0.0,
         "value": 8.244169236171217e-13
@@ -1208,7 +1208,7 @@
       {
         "abs_error": 8.881784197001252e-16,
         "check": "exact_wf_switching_chain_stochastic_stationary",
-        "detail": "{\"matrix_dim\": 70, \"min_probability\": 1.2333341559672358e-13, \"n_states\": 35, \"row_sum_error\": 8.881784197001252e-16, \"stationary_residual\": 5.551115123125783e-17}",
+        "detail": "{\"matrix_dim\": 70, \"min_probability\": 1.2333341559672434e-13, \"n_states\": 35, \"row_sum_error\": 8.881784197001252e-16, \"stationary_residual\": 4.163336342344337e-17}",
         "passed": true,
         "reference": 0.0,
         "value": 8.881784197001252e-16

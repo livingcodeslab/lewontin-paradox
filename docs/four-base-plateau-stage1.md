@@ -162,9 +162,14 @@ U baseline, g=.178, lambda=1 (generator lower bound .49979895). Mutation-only
 linear stationarity decomposes terminal classes (G→A,C→T gives p=0 with
 mean .5/.5/0/0); q=1e-12 and q=1e-13 with delta=.178 preserve u_W=.5 and
 remain interior. Negative M in diffusion_covariance/exponent helpers and
-negative off-diagonal mutation rates are rejected. The latest directional
-G→A,C→A,T→A mutation preserves the G/C continuum flag (T=.44627 within
-.00328450–.50164090) and weak 1e-14 within-class mutation stays unique at .5. Fast high-census switching
+negative off-diagonal mutation rates are rejected. Directional G→A,C→A,T→A
+mutation preserves the G/C continuum flag (T=.44627 within .00328450–.50164090);
+weak 1e-14 within-class mutation stays unique at .5. Fixation G from A,T,C→G
+has no false nonunique flags; A↔G μ/T↔C μ/100 has distinct GC-frequency
+stationary distributions (T=.134689 vs .001837 at Nc=1e8) and flags
+class_stationary_nonunique=True, while equal rates remain False. λ=1e-17 flip
+probability is positive (1e-17); switching TSV reports actual adaptive
+moment-recurrence orders/methods (no fixed N=128). Fast high-census switching
 uses normalized moment recurrence for q=.9 too (Q=.4993351336 at
 Nc=1e13, g=.178, lambda=1; bound .49933161) with continuity from q=2/3.
 Tiny-beta high-selection switching is positive (Q=1.8434839e-8 at Nc=1e9,
@@ -308,7 +313,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **104/104**
+  tables and JSON; `validation.py` passes **108/108**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:
