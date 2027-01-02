@@ -659,6 +659,29 @@ def main():
         abs(r_slow["p"] - 0.5) < 1e-12 and abs(m_slow["T"] - 0.500998002996) < 1e-10 and
         r_slow["converged"] and r_slow["relative_residual"] < 1e-16,
         (r_slow["p"], m_slow["T"], r_slow["relative_residual"]))
+    # latest auditor round: high-order normalized recurrence target and metadata
+    Bp_h, Bm_h = fm.switching_bias_pair_stage6(0.5)
+    res_h = fm.reduced_fixed_p_telegraph_Q(
+        1e13, Bp_h, Bm_h, fm.mutation_matrix_q(fm.MU, 0.99999), 0.01,
+        p=1.0, lam=0.00016)
+    add("auditor_high_order_moment_recurrence_target",
+        abs(float(res_h["Q"]) - 0.01648083) < 1e-7 and
+        float(res_h["Q"]) >= 0.0 and
+        res_h["method"] == "jacobi_moment_recurrence",
+        (res_h["Q"], res_h["method"], res_h["N"]))
+    add("auditor_switching_method_metadata_provenance",
+        int(res_h["N"]) >= 1200001 and int(res_h["N"]) != 160,
+        (res_h["method"], res_h["N"]))
+    # latest auditor round: G/C/T -> A directional boundary continuum
+    R_gca = np.zeros((4, 4)); R_gca[0, 2] = fm.MU
+    R_gca[0, 3] = fm.MU; R_gca[0, 1] = fm.MU
+    r_gca = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178), R_gca, fm.U_COPY)
+    T_gca = fm.diversity_metrics(r_gca["x"])["T"]
+    add("auditor_boundary_GC_A_directional_continuum",
+        bool(r_gca["flags"]["v_S_nonunique"]) and
+        0.00328450 <= T_gca <= 0.50164090,
+        (T_gca, r_gca["flags"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

@@ -4,8 +4,8 @@
     {
       "check": "all_validations_pass",
       "detail": [
-        101,
-        101
+        104,
+        104
       ],
       "passed": true
     },

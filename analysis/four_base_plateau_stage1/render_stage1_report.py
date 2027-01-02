@@ -193,8 +193,10 @@ reduced solver returns `reduced_fixed_p_telegraph_Q` Q=0.0108374956, matching
 biological Stage 6 `switching_Q` to `{fnum(schk['q_stage6_switching_error'])}`;
 at Nc=1e11 and 1e13 an independent uniform logit-grid finite-volume
 discretization (correct transformed flux b/g and exponential fitting, Y=30)
-agrees with the high-Nc FVM to `{fnum(schk['q_stage6_high_Nc_error'])}`;
-the local high-Nc FVM is not reported as an independent check of itself; the q static limit matches
+agrees with the normalized shifted-Jacobi moment-recurrence solver to
+`{fnum(schk['q_stage6_high_Nc_error'])}`; the public solver reports actual
+method and adaptive order metadata (e.g. order 1,200,001 for the latest
+high-census target, not a fixed N=160 label); the q static limit matches
 biological Stage 6 to `{fnum(schk['q_stage6_static_error'])}`, and the p=1 JC
 static limit matches molecular Stage 5 exactly to
 `{fnum(schk['jc_static_stage5_error'])}`. Equal-sign bias matrices return the
@@ -242,20 +244,22 @@ Positive q=1e-10 with delta=.178 is interior (not an absorbing-class boundary);
 NaN mutation rates, inadmissible B and negative M are rejected. Structured
 solver dispatch now requires exact structural equality: unequal cross-class
 biases 4e-13 in the six-contrast matrix go through the full high-precision
-solver (p=.9976894465,T=.0078843347). High-census fast switching uses the
-coupled sum/difference uniform-grid FVM, giving Q=.4997998817 at Nc=1e13,
+solver (p=.9976894465,T=.0078843347). High-census fast switching uses the normalized shifted-Jacobi
+moment recurrence with adaptive convergence, giving Q=.49979991 at Nc=1e13,
 U baseline, g=.178, lambda=1 (generator lower bound .49979895). Mutation-only
 linear stationarity decomposes terminal classes (G→A,C→T gives p=0 with
 mean .5/.5/0/0); q=1e-12 and q=1e-13 with delta=.178 preserve u_W=.5 and
 remain interior. Negative M in diffusion_covariance/exponent helpers and
-negative off-diagonal mutation rates are rejected. Fast high-census switching
-uses the coupled sum/difference solver for q=.9 too (Q=.4993351264 at
+negative off-diagonal mutation rates are rejected. The latest directional
+G→A,C→A,T→A mutation preserves the G/C continuum flag (T=.44627 within
+.00328450–.50164090) and weak 1e-14 within-class mutation stays unique at .5. Fast high-census switching
+uses normalized moment recurrence for q=.9 too (Q=.4993351336 at
 Nc=1e13, g=.178, lambda=1; bound .49933161) with continuity from q=2/3.
 Tiny-beta high-selection switching is positive (Q=1.8434839e-8 at Nc=1e9,
 q=.99999999, lambda=1e-8). Directed slow-rate mutation gives symmetric
 p=.5,T=.5009980; the G→A,C→T linear path flags boundary_class,
 v_S_undefined and u_W_nonunique. Small-beta high-census dispatch uses the
-factored solver before coupled switching, so q=.9999,Nc=1e10,lambda=1 gives
+same normalized moment recurrence, so q=.9999,Nc=1e10,lambda=1 gives
 Q=.00183678 (bound .00379192) and Nc=3.17e9→3.18e9 changes continuously
 (.00058370→.00058554). With U=0 inactive copying bias leaves T=.5 and flags
 unchanged; q=0 unequal cross-class bias flags class_stationary_nonunique.
@@ -442,7 +446,7 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
   target-rate mutation scale nullity 1; delta/p_bg degeneracy
   `dp_bg/ddelta = {fnum(deg['dp_bg_ddelta_at_fixed_p'])}` at p=0.4215.
 - Directed mutation with B=0 is solved in 100-digit precision; the auditor nearly reducible matrix returns p=0.1, T=0.3276 (not uniform). Boundary roots include exact-grid/adjacent stable p=0.995 and p=0.0045; 19 admissibility probes rejected.
-- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6 (adaptive spectral order reaches Q=.0165901604 at the Nc=3e9/U=5e-5/g=.178/lambda=1.8e-7 point): spectral vs Stage 6 error {fnum(schk['spectral_stage6_max_error'])}, q at Nc1e8 error {fnum(schk['q_stage6_switching_error'])}, independent logit-grid FVM high-Nc (1e11/1e13) agreement {fnum(schk['q_stage6_high_Nc_error'])}, static Stage 5 error {fnum(schk['static_stage5_error'])}, fast neutral error {fnum(schk['fast_neutral_error'])}; equal-sign static, small-beta nonnegative, g=0 neutral and U=0 limits verified; exact 70-state two-layer WF chain validated.
+- Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6 (normalized Jacobi moment recurrence with adaptive convergence; public method/N metadata actual): spectral vs Stage 6 error {fnum(schk['spectral_stage6_max_error'])}, q at Nc1e8 error {fnum(schk['q_stage6_switching_error'])}, independent logit-grid FVM high-Nc (1e11/1e13) agreement {fnum(schk['q_stage6_high_Nc_error'])}, static Stage 5 error {fnum(schk['static_stage5_error'])}, fast neutral error {fnum(schk['fast_neutral_error'])}; equal-sign static, small-beta nonnegative, g=0 neutral and U=0 limits verified; exact 70-state two-layer WF chain validated.
 - Implicit-differentiation high-GC alpha/gamma leverage ratio {fnum(hg['T_alpha_over_gamma_abs_ratio'])}; mixture Jacobian nullities: p-only {mix['observable_subsets']['p_agg_only']['nullity']}, p+T {mix['observable_subsets']['p_agg_and_T_agg']['nullity']}, p+H+T {mix['observable_subsets']['p_agg_H_agg_T_agg']['nullity']}.
 - Boundary degeneracy: at p_bg=0/delta=.178 within-S mutation is zero and v_S_nonunique=True; v=.5 is an arbitrary representative. At p_bg=1e-14/delta=.178 symmetry gives v_S=.5,T=.5021884626.
 - Validation {val['n_passed']}/{val['n_checks']}; checks {chk['n_passed']}/{chk['n_checks']}. All JSON strict. No historical files or manuscripts were modified. Conditional-slice coupling transfer remains an explicit uncalibrated assumption; deterministic p_bg=0 interior roots are not finite-population stationary classes.

@@ -84,11 +84,11 @@
   q=1e-10 with delta=.178 is interior (boundary_class=False); NaN rates,
   inadmissible B and negative M are rejected. Exact structured dispatch sends
   unequal cross-class contrasts 4e-13 to the full solver (p=.9976894465,
-  T=.0078843347); high-census fast switching coupled sum/difference FVM gives
-  Q=.4997998817 at Nc=1e13/g=.178/lambda=1; directional mutation-only linear
+  T=.0078843347); high-census fast switching now uses the normalized Jacobi moment recurrence
+  (adaptive order convergence; Q=.49979991 at Nc=1e13/g=.178/lambda=1); directional mutation-only linear
   stationarity has terminal support A/T (p=0); q=1e-12/1e-13 with delta=.178
   keep u_W=.5 and interior flags; negative M and -1e-19 mutation rates reject.
-  Latest round: fast high-census q=.9 gives coupled sum/difference Q=.4993351264
+  Latest round: fast high-census q=.9 gives normalized moment recurrence Q=.4993351336
   (generator bound .49933161; q=2/3→+1e-10 continuous); tiny-beta point
   Nc=1e9,q=.99999999,lambda=1e-8 gives positive Q=1.8434839e-8; directed slow
   rates (A→T,G→C μ/1000; reverses μ; T↔C 1e-25) give p=.5,T=.5009980;
@@ -97,9 +97,8 @@
   switching gives q=.9999,Nc=1e10,lambda=1 Q=.00183678 (bound .00379192) and
   continuous Nc=3.17e9→3.18e9 (.00058370→.00058554); U=0 invariances and q=0
   unequal-cross class flag pass; negative Nc and mu=1.5 reject. Latest round: low-Nc unconverged spectral
-  falls back to factored FVM (Q=.01673172 at Nc=3e9,U=5e-4,g=.5,q=.9,
-  lambda=5.5e-6); high-Nc q=.999 declines coupled-uniform negativity
-  (Q=.0880244); A↔G/T↔C mutation flags u_W/v_S nonunique under copying and
+  uses normalized Jacobi moment recurrence (Q=.0167317824 at Nc=3e9,U=5e-4,g=.5,q=.9,
+  lambda=5.5e-6); high-Nc q=.999 recurrence converges to Q=.0880244; A↔G/T↔C mutation flags u_W/v_S nonunique under copying and
   class_stationary_nonunique=False without copying; static/spectral negative
   Nc, mu=1.5 and NaN delta reject. All 19 admissibility probes raise ValueError (U outside
   [0,1], exponent functions, zero-switching spectral path, JC/q mu=1.5, negative
@@ -111,7 +110,7 @@
   Stage 6 JC switching to 8.24e-13, Stage 5 static Q exactly, neutral fast limit
   to 5.94e-09; at auditor q point Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8
   `reduced_fixed_p_telegraph_Q` matches biological Stage 6 switching_Q
-  (0.0108374956) to 1.67e-11; an independent uniform logit-grid FVM with
+  (0.0108374956) to 1.67e-11; an independent uniform logit-grid FVM validation with
   corrected transformed flux b/g and exponential fitting (Y=30) agrees with
   the high-Nc moment-recurrence/local solver at Nc=1e11/1e13 to 4.80e-07
   (Q=0.02271041/0.02272379)
@@ -128,7 +127,7 @@
   aggregate p,H,Q,T 3/3; aggregate mixture constraints leave at least three
   unidentifiable directions. All JSON outputs parse under strict no-NaN
   parsing.
-- Validation: 101/101 checks pass; 21/21 headline checks pass. All historical
+- Validation: 104/104 checks pass; 21/21 headline checks pass. All historical
   files and manuscripts unchanged; no empirical validation or census
   reclassification claimed at Stage 1.
 

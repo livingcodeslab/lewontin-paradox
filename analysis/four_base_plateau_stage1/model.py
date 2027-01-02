@@ -849,6 +849,35 @@ def _jacobian_within_nonunique(B: np.ndarray, R: np.ndarray, U: float,
     return False, False
 
 
+def _boundary_within_continuum(B: np.ndarray, R: np.ndarray, U: float,
+                                p: float, u: float, v: float):
+    """Exact zero-drift line check for boundary within coordinates (mpmath)."""
+    import mpmath as mp
+    mp.mp.dps = 80
+    Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
+    Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
+    Um = mp.mpf(repr(float(U)))
+    outm = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
+    pm = mp.mpf(repr(float(p))); um = mp.mpf(repr(float(u))); vm = mp.mpf(repr(float(v)))
+    def drift_x(x):
+        bx = [mp.fsum(Bm[i][j] * x[j] for j in range(4)) for i in range(4)]
+        return [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - outm[i] * x[i]
+                for i in range(4)]
+    scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
+                float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
+    tol = 1e-12 * scale
+    grid = [mp.mpf('0.1'), mp.mpf('0.3'), mp.mpf('0.5'), mp.mpf('0.7'), mp.mpf('0.9')]
+    u_non = True; v_non = True
+    for w in grid:
+        x = [(1 - pm) * w, (1 - pm) * (1 - w), pm * vm, pm * (1 - vm)]
+        if max(abs(q) for q in drift_x(x)) > tol:
+            u_non = False
+        y = [(1 - pm) * um, (1 - pm) * (1 - um), pm * w, pm * (1 - w)]
+        if max(abs(q) for q in drift_x(y)) > tol:
+            v_non = False
+    return bool(u_non), bool(v_non)
+
+
 def _terminal_face_p(B: np.ndarray, R: np.ndarray, U: float, inds: np.ndarray):
     """Solve deterministic equilibrium restricted to one terminal mutation class."""
     from scipy.optimize import least_squares
@@ -1030,8 +1059,9 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         if len(pmeans_h) > 1 and (max(pmeans_h) - min(pmeans_h)) > 1e-7:
             flags["class_stationary_nonunique"] = True
     un_u, un_v = _jacobian_within_nonunique(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]))
-    flags["u_W_nonunique"] = bool(flags["u_W_nonunique"] or un_u)
-    flags["v_S_nonunique"] = bool(flags["v_S_nonunique"] or un_v)
+    bu, bv = _boundary_within_continuum(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]))
+    flags["u_W_nonunique"] = bool(flags["u_W_nonunique"] or un_u or bu)
+    flags["v_S_nonunique"] = bool(flags["v_S_nonunique"] or un_v or bv)
     flags["within_boundary"] = bool(np.min(x) <= 1e-12 and not flags.get("boundary_class", False))
     return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
                 residual=residual, mp_residual=float(mp_res), rate_scale=rate_scale,
@@ -1853,21 +1883,20 @@ def _stage1_q_switching_moment_recurrence(Nc, U, c_eff, g_eff, lam_eff, N):
     if not (np.isfinite(beta) and beta > 0.0 and np.isfinite(a) and np.isfinite(lam)):
         raise ValueError("invalid moment recurrence parameters")
     N = int(N); N2 = 2 * N
+    n = np.arange(1, N + 1, dtype=float)
+    d_n = -n * (n - 1.0 + 2.0 * beta) / (2.0 * M)
+    A_n = n * (n + 2.0 * beta - 1.0) / (2.0 * (2.0 * n + 2.0 * beta - 1.0))
+    idx = 2 * (np.arange(N))
     diag = np.zeros(N2); u1 = np.zeros(N2); u2 = np.zeros(N2)
     l1 = np.zeros(N2); l2 = np.zeros(N2); rhs = np.zeros(N2)
-    for n in range(1, N + 1):
-        d_n = -n * (n - 1.0 + 2.0 * beta) / (2.0 * M)
-        A_n = n * (n + 2.0 * beta - 1.0) / (2.0 * (2.0 * n + 2.0 * beta - 1.0))
-        ip = 2 * (n - 1); im = ip + 1
-        diag[ip] = d_n - lam; diag[im] = d_n - lam
-        u1[ip] = lam; l1[im] = lam
-        if n == 1:
-            rhs[ip] -= a * A_n * 0.5
-            rhs[im] += a * A_n * 0.5
-        else:
-            l2[ip] = a * A_n; l2[im] = -a * A_n
-        if n < N:
-            u2[ip] = -a * A_n; u2[im] = a * A_n
+    diag[idx] = d_n - lam; diag[idx + 1] = d_n - lam
+    u1[idx] = lam; l1[idx + 1] = lam
+    rhs[idx[0]] -= a * A_n[0] * 0.5
+    rhs[idx[0] + 1] += a * A_n[0] * 0.5
+    if N > 1:
+        l2[idx[1:]] = a * A_n[1:]; l2[idx[1:] + 1] = -a * A_n[1:]
+    if N > 1:
+        u2[idx[:-1]] = -a * A_n[:-1]; u2[idx[:-1] + 1] = a * A_n[:-1]
     rowmax = np.maximum.reduce([
         np.abs(diag), np.r_[np.abs(u1[:-1]), 0.0], np.r_[np.abs(u2[:-2]), 0.0, 0.0],
         np.r_[0.0, np.abs(l1[1:])], np.r_[0.0, 0.0, np.abs(l2[2:])]])
@@ -1895,15 +1924,15 @@ def _stage1_q_switching_moment_adaptive(Nc, U, c_eff, g_eff, lam_eff):
     """Adaptive-order normalized Jacobi-moment recurrence with convergence."""
     prev = None
     for N in (256, 512, 1024, 2048, 4096, 8192, 16384, 32768,
-              65536, 131072, 200000, 400001):
+              65536, 131072, 200000, 400001, 800001, 1200001):
         val, _, _ = _stage1_q_switching_moment_recurrence(
             Nc, U, c_eff, g_eff, lam_eff, N)
         if not (np.isfinite(val) and val >= 0.0):
             raise RuntimeError("moment recurrence negative/non-finite Q")
         if prev is not None and abs(val - prev) <= 1e-10 * max(abs(val), 1e-300):
-            return float(val)
+            return float(val), int(N)
         prev = val
-    raise RuntimeError("moment recurrence did not converge through order 400001")
+    raise RuntimeError("moment recurrence did not converge through order 1200001")
 
 
 
@@ -2135,9 +2164,10 @@ def reduced_fixed_p_telegraph_Q(Nc: float, B_plus: np.ndarray, B_minus: np.ndarr
         return dict(Q=float(Q), mean_v=float("nan"),
                     method="static_equal_sign" if equal_sign else "static_zero_switching",
                     p=p, gamma=g, q=q, mu=mu, lambda_rate=l, N=0)
-    Q = reduced_p1_switching_Q_spectral(Nc, g, l, p=p, mu=mu, U=U, N=160, q=q)
-    return dict(Q=float(Q), mean_v=float("nan"), method="spectral_lowNc_or_stage6_FVM_highNc",
-                p=p, gamma=g, q=q, mu=mu, lambda_rate=l, N=160)
+    res = _reduced_p1_switching_Q_detailed(
+        Nc, g, l, p=p, mu=mu, U=U, N=160, q=q)
+    return dict(Q=float(res["Q"]), mean_v=float("nan"), method=res["method"],
+                p=p, gamma=g, q=q, mu=mu, lambda_rate=l, N=res["N"])
 
 
 def static_p1_Q_exact(Nc: float, g: float, mu: float = MU,
@@ -2148,20 +2178,10 @@ def static_p1_Q_exact(Nc: float, g: float, mu: float = MU,
     return static_fixed_p_q_Q_exact(Nc, g, 1.0, 2.0 / 3.0, mu=mu, U=U)
 
 
-def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
-                                    p: float = 1.0, mu: float = MU,
-                                    U: float = U_COPY, N: int = 160,
-                                    q: float = 2.0 / 3.0) -> float:
-    """Spectral Jacobi-moment stationary Q for the Stage 6/7 fixed-p telegraph.
-
-    Uses the historical Stage-6 coordinate mapping for q-spectrum mutation:
-    beta = M mu [2p(1-q)+q(1-p)], selection amplitude g*p^2, and
-    switching rate lambda*p in the full-M generator; this is equivalent to the
-    conditional v generator with effective M*p.  q=2/3 is JC; at p=1 this
-    reproduces molecular-origins Stage 6 switching_Q and Stage 5 static Q.
-    """
-    from scipy.special import roots_jacobi, eval_jacobi
-    from scipy.linalg import solve as dense_solve
+def _reduced_p1_switching_Q_detailed(Nc: float, g: float, lam: float,
+                                     p: float = 1.0, mu: float = MU,
+                                     U: float = U_COPY, N: int = 160,
+                                     q: float = 2.0 / 3.0) -> Dict[str, object]:
     Nc = _check_Nc(Nc)
     U = _check_U(U)
     l = check_switching_rate(lam)
@@ -2176,133 +2196,31 @@ def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
         raise ValueError("mutation rate mu must be finite and non-negative")
     mutation_matrix_q(float(mu), float(q))
     if l == 0.0 or U == 0.0:
-        return static_fixed_p_q_Q_exact(Nc, g, p, q, mu=mu, U=U)
+        return dict(Q=static_fixed_p_q_Q_exact(Nc, g, p, q, mu=mu, U=U),
+                    method="static_zero_switching", N=0)
     M = M_OVER_NC * float(Nc)
     bS = M * mu * (2.0 * p * (1.0 - float(q)) + float(q) * (1.0 - p))
     if bS <= 0.0:
-        return 0.0
+        return dict(Q=0.0, method="zero_mutation", N=0)
     c_eff = bS / (2.0 * M)
     g_eff = g * p * p
     lam_eff = l * p
-    # Local hybrid solver matching historical Stage 6 selection:
-    # low-Nc Jacobi spectral for beta>1e-8; factored FVM for tiny beta;
-    # high-Nc banded FVM for beta>=0.5 (or q=2/3) and factored FVM otherwise.
     beta = bS
     if abs(g_eff) <= 1e-15:
-        return float(beta / (2.0 * beta + 1.0))
-    try:
-        return _stage1_q_switching_moment_adaptive(
-            Nc, U, c_eff, abs(g_eff), lam_eff)
-    except Exception:
-        pass
-    symmetric_q = abs(float(q) - 2.0 / 3.0) < 1e-12
-    if math.log10(float(Nc)) <= 9.502 and beta <= 1e-6:
-        vals = []
-        for ns in (256, 128, 64):
-            try:
-                vv = float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=ns))
-            except Exception:
-                continue
-            if np.isfinite(vv) and vv >= 0.0:
-                vals.append((ns, vv))
-        if vals:
-            v0, v1 = vals[0][1], vals[1][1] if len(vals) > 1 else vals[0][1]
-            if abs(v0 - v1) <= 0.05 * max(v0, v1, 1e-300):
-                return float(0.5 * (v0 + v1))
-            return float(v0)
-        raise RuntimeError("factored FVM produced negative or non-finite Q")
-    if math.log10(float(Nc)) > 9.502:
-        if beta < 0.5:
-            vals = []
-            for ns in (256, 128, 64):
-                try:
-                    vv = float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=ns))
-                except Exception:
-                    continue
-                if np.isfinite(vv) and vv >= 0.0:
-                    vals.append(vv)
-            if vals:
-                v0 = vals[0]; v1 = vals[1] if len(vals) > 1 else vals[0]
-                if abs(v0 - v1) <= 0.05 * max(v0, v1, 1e-300):
-                    return float(0.5 * (v0 + v1))
-                return float(v0)
-            raise RuntimeError("factored FVM produced negative or non-finite Q")
-        if lam_eff >= 10.0 * abs(2.0 * U * g_eff):
-            n_unif = int(min(65536, max(16384, 40.0 * math.sqrt(max(beta, 1.0)))))
-            try:
-                return float(_stage1_q_switching_coupled_uniform(
-                    Nc, U, c_eff, abs(g_eff), lam_eff, N=n_unif))
-            except Exception:
-                pass
-        try:
-            vv = float(_stage1_q_fvm_banded(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=65536))
-            if np.isfinite(vv) and vv >= 0.0:
-                return vv
-        except Exception:
-            pass
-        raise RuntimeError("high-Nc switching solver produced negative or non-finite Q")
-    a = beta - 1.0
-    A = 2.0 * U * g_eff
-    def spectral_at(Nord):
-        Nq = max(2 * Nord + 10, 50)
-        xx, w = roots_jacobi(Nq, a, a)
-        P = np.empty((Nord + 2, Nq)); P[0] = 1.0
-        for n in range(1, Nord + 2):
-            P[n] = eval_jacobi(n, a, a, xx)
-        dPdx = np.zeros((Nord + 2, Nq))
-        for n in range(1, Nord + 2):
-            dPdx[n] = (n + 2.0 * a + 1.0) / 2.0 * eval_jacobi(n - 1, a + 1.0, a + 1.0, xx)
-        norms = np.array([np.sum(w * P[n] * P[n]) for n in range(Nord + 2)])
-        L1 = A * (1.0 - xx * xx) / 2.0 * dPdx[:Nord + 1]
-        C1 = (P * w) @ L1.T / norms[:, None]
-        C0 = np.zeros((Nord + 2, Nord + 1))
-        for n in range(Nord + 1):
-            C0[n, n] = -n * (n - 1.0 + 2.0 * beta) / (2.0 * M)
-        K = Nord + 1
-        L = np.zeros((2 * K, 2 * K)); rhs = np.zeros(2 * K)
-        L[0, 0] = 1.0; rhs[0] = 1.0
-        for n in range(1, Nord + 1):
-            L[n, :K] = C0[:K, n]; L[n, K:] = C1[:K, n]
-        for n in range(K):
-            row = K + n
-            L[row, :K] = C1[:K, n]; L[row, K:] = C0[:K, n]
-            L[row, K + n] -= 2.0 * lam_eff
-        with np.errstate(all="ignore"):
-            sol = dense_solve(L, rhs, assume_a="gen")
-        xm = sol[:K]
-        f = (1.0 - xx * xx) / 4.0
-        cf = (P[:3] * w) @ f / norms[:3]
-        return float(2.0 * (cf @ xm[:3]))
-    orders = []
-    for cand in (int(N), 160, 320, 480, 640, 800):
-        if cand >= int(N) and cand not in orders:
-            orders.append(cand)
-    prev = None
-    converged = False
-    for Nord in orders:
-        val = spectral_at(Nord)
-        if prev is not None and abs(val - prev) <= 1e-9 * max(1.0, abs(val)):
-            if np.isfinite(val) and val >= 0.0:
-                return float(val)
-            converged = True
-            break
-        prev = val
-    if not converged:
-        for ns in (2048, 1024, 512, 256, 128, 64):
-            try:
-                vv = float(_stage1_q_fvm_factored(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=ns))
-            except Exception:
-                continue
-            if np.isfinite(vv) and vv >= 0.0:
-                return vv
-        try:
-            vv = float(_stage1_q_fvm_banded(Nc, U, c_eff, abs(g_eff), lam_eff, Nseg=65536))
-            if np.isfinite(vv) and vv >= 0.0:
-                return vv
-        except Exception:
-            pass
-    raise RuntimeError("switching solver did not converge to a nonnegative Q")
+        return dict(Q=float(beta / (2.0 * beta + 1.0)),
+                    method="neutral_neutral_limit", N=0)
+    Q, order = _stage1_q_switching_moment_adaptive(
+        Nc, U, c_eff, abs(g_eff), lam_eff)
+    return dict(Q=float(Q), method="jacobi_moment_recurrence", N=int(order))
 
+
+def reduced_p1_switching_Q_spectral(Nc: float, g: float, lam: float,
+                                    p: float = 1.0, mu: float = MU,
+                                    U: float = U_COPY, N: int = 160,
+                                    q: float = 2.0 / 3.0) -> float:
+    """Public scalar wrapper for fixed-p telegraph Q (see detailed method)."""
+    return float(_reduced_p1_switching_Q_detailed(
+        Nc, g, lam, p=p, mu=mu, U=U, N=N, q=q)["Q"])
 
 def switching_p1_limits(Nc: float, g: float, delta: float = DELTA,
                         lam: float = 0.0, U: float = U_COPY,

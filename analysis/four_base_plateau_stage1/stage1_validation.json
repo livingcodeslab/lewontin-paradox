@@ -363,7 +363,7 @@
     },
     {
       "check": "auditor_directional_mutation_fixation_G",
-      "detail": "{'x': array([0., 0., 1., 0.]), 'p': 1.0, 'u_W': nan, 'v_S': 1.0, 'residual': 0.0, 'mp_residual': 0.0, 'rate_scale': 1.4008599999999997e-06, 'relative_residual': 0.0, 'converged': True, 'method': 'numeric_high_precision_newton', 'flags': {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': True, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'within_boundary': False}}",
+      "detail": "{'x': array([0., 0., 1., 0.]), 'p': 1.0, 'u_W': nan, 'v_S': 1.0, 'residual': 0.0, 'mp_residual': 0.0, 'rate_scale': 1.4008599999999997e-06, 'relative_residual': 0.0, 'converged': True, 'method': 'numeric_high_precision_newton', 'flags': {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': True, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True, 'within_boundary': False}}",
       "passed": true
     },
     {
@@ -408,7 +408,7 @@
     },
     {
       "check": "auditor_high_census_switching_generator_lower_bound",
-      "detail": "{'Q': 0.499799910862948, 'mean_v': nan, 'method': 'spectral_lowNc_or_stage6_FVM_highNc', 'p': 1.0, 'gamma': 0.178, 'q': 0.6666666666666667, 'mu': 4.608702686559481e-09, 'lambda_rate': 1.0, 'N': 160}",
+      "detail": "{'Q': 0.499799910862948, 'mean_v': nan, 'method': 'jacobi_moment_recurrence', 'p': 1.0, 'gamma': 0.178, 'q': 0.6666666666666667, 'mu': 4.608702686559481e-09, 'lambda_rate': 1.0, 'N': 512}",
       "passed": true
     },
     {
@@ -437,6 +437,21 @@
       "passed": true
     },
     {
+      "check": "auditor_high_order_moment_recurrence_target",
+      "detail": "(0.016480828181840396, 'jacobi_moment_recurrence', 1200001)",
+      "passed": true
+    },
+    {
+      "check": "auditor_switching_method_metadata_provenance",
+      "detail": "('jacobi_moment_recurrence', 1200001)",
+      "passed": true
+    },
+    {
+      "check": "auditor_boundary_GC_A_directional_continuum",
+      "detail": "(0.4462679628292164, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': True, 'within_boundary': True})",
+      "passed": true
+    },
+    {
       "check": "auditor_note_switching_errors_match_tsv",
       "detail": "['8.24e-13', '1.67e-11', '5.94e-09', '4.80e-07']",
       "passed": true
@@ -448,7 +463,7 @@
     },
     {
       "check": "auditor_U0_inactive_bias_and_q0_class_flags",
-      "detail": "([{'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}], {'boundary_class': False, 'class_stationary_nonunique': True, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'within_boundary': False})",
+      "detail": "([{'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}], {'boundary_class': False, 'class_stationary_nonunique': True, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': False, 'within_boundary': False})",
       "passed": true
     },
     {
@@ -493,7 +508,7 @@
     },
     {
       "check": "auditor_boundary_GC_continuum_detected",
-      "detail": "([0.0, 0.0, 0.5, 0.5], {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': True, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': True, 'within_boundary': False})",
+      "detail": "([0.0, 0.0, 0.5, 0.5], {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': True, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True, 'within_boundary': False})",
       "passed": true
     },
     {
@@ -507,6 +522,6 @@
       "passed": true
     }
   ],
-  "n_checks": 101,
-  "n_passed": 101
+  "n_checks": 104,
+  "n_passed": 104
 }
