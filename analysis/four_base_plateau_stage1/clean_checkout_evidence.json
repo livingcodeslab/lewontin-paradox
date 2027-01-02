@@ -1,26 +1,26 @@
 {
   "all_outputs_match": true,
-  "archive": "/tmp/fourbase_s1_clean33.tar.gz",
+  "archive": "/tmp/fourbase_s1_clean34.tar.gz",
   "checks": {
     "all_checks_passed": true,
     "n_checks": 21,
     "n_passed": 21
   },
-  "clean_dir": "/tmp/fourbase_s1_clean33",
+  "clean_dir": "/tmp/fourbase_s1_clean34",
   "command": "bash analysis/four_base_plateau_stage1/reproduce_all.sh",
   "exit_code": 0,
   "files_compared": 31,
-  "finished_utc": "2027-01-02T08:57:13Z",
+  "finished_utc": "2027-01-02T09:35:02Z",
   "hash_mismatches": [],
-  "notes": "Exact git archive of final Stage 1 package commit; default reproduce_all.sh regenerated all outputs including symmetry-invariant dynamic selection, slow-rate horizon, exact-stationarity x0 preservation, rendered diffusion weak-rate derivation and all prior regressions; zero SHA-256 mismatches; historical files untouched.",
-  "runtime_seconds": 137,
+  "notes": "Exact git archive of final Stage 1 package commit; default reproduce_all.sh regenerated all outputs including symmetry-projected dynamics, slow degenerate-continuum convergence certification, corrected weak-rate derivation and all prior regressions; zero SHA-256 mismatches; historical files untouched.",
+  "runtime_seconds": 138,
   "source_files_hashed": 13,
-  "started_utc": "2027-01-02T08:54:56Z",
-  "tested_commit": "b673b1d87a29d9b8d1d2a6407976a9fe8142a321",
-  "tested_commit_short": "b673b1d",
+  "started_utc": "2027-01-02T09:32:44Z",
+  "tested_commit": "60ee12a6908d3bdf2cc44a549ea372f4274be363",
+  "tested_commit_short": "60ee12a",
   "validation": {
     "all_validations_passed": true,
-    "n_checks": 154,
-    "n_passed": 154
+    "n_checks": 156,
+    "n_passed": 156
   }
 }
