@@ -908,7 +908,8 @@ def main():
     nesting_tsv = (_Path2(__file__).resolve().parent / "stage1_nesting_map.tsv").read_text()
     add("auditor_nesting_claim_corrected",
         abs(T_nest - 0.495363) < 1e-5 and abs(T_mutonly - 0.743838) < 1e-5 and
-        "class marginal" in nesting_tsv and "alpha=gamma=0" in nesting_tsv,
+        ("class-marginal" in nesting_tsv or "class marginal" in nesting_tsv) and
+        "delta=0 suffices" in nesting_tsv and "inactive within-class biases" in nesting_tsv,
         (T_nest, T_mutonly))
     # latest auditor round: weak x0 directional force and pbg=0 continuum flag
     B_sym = fm.bias_matrix_structured(0.0, 0.0, 0.178)
@@ -953,6 +954,39 @@ def main():
         fm.diversity_metrics(r_lin_x0["x"])["T"] == 0.0 and
         r_lin_x0["method"] == "preserved_stationary_x0_linear",
         (r_lin_x0["x"].tolist(), fm.diversity_metrics(r_lin_x0["x"])["T"]))
+    # latest auditor round: weak gamma x0 must not be accepted at ceiling
+    B_g05 = fm.bias_matrix_structured(0.0, 0.05, fm.DELTA)
+    R_q10 = fm.mutation_matrix_q(fm.MU, 1e-10)
+    r_g05_x0 = fm.deterministic_fixed_point(
+        B_g05, R_q10, fm.U_COPY, x0=[0.5, 0.5, 0.0, 0.0])
+    T_g05 = fm.diversity_metrics(r_g05_x0["x"])["T"]
+    add("auditor_gamma05_q10_x0_not_false_convergence",
+        abs(T_g05 - 0.011575708) < 1e-7 and
+        r_g05_x0["method"] != "preserved_stationary_x0_structured",
+        (T_g05, r_g05_x0["method"]))
+    # latest auditor round: absorbing C fixation x0 preserved
+    B_cfix = fm.bias_matrix_structured(0.0, 0.014, fm.DELTA)
+    R_cfix = np.zeros((4, 4))
+    R_cfix[2, 0] = R_cfix[2, 1] = fm.MU / 2.0
+    R_cfix[3, 0] = R_cfix[3, 1] = fm.MU / 2.0
+    R_cfix[3, 2] = fm.MU
+    r_cfix = fm.deterministic_fixed_point(
+        B_cfix, R_cfix, fm.U_COPY, x0=[0.0, 0.0, 0.0, 1.0])
+    add("auditor_absorbing_C_fixation_x0_preserved",
+        np.allclose(r_cfix["x"], [0.0, 0.0, 0.0, 1.0], atol=1e-12) and
+        fm.diversity_metrics(r_cfix["x"])["T"] == 0.0 and
+        r_cfix["residual"] < 1e-14,
+        (r_cfix["x"].tolist(), fm.diversity_metrics(r_cfix["x"])["T"], r_cfix["residual"]))
+    # latest auditor round: p_bg=0, delta=0, alpha=.05 boundary coordinates
+    B_pb3 = fm.bias_matrix_structured(0.05, 0.0, 0.0)
+    R_pb3 = fm.mutation_matrix_class_target(fm.MU, 0.0)
+    r_pb3 = fm.deterministic_fixed_point(B_pb3, R_pb3, fm.U_COPY)
+    add("auditor_pbg0_delta0_alpha05_coordinates",
+        abs(r_pb3["u_W"] - 0.9961112152) < 1e-8 and
+        r_pb3["flags"]["u_W_undefined"] is False and
+        r_pb3["flags"]["v_S_undefined"] is True and
+        r_pb3["flags"]["boundary_class"] is True,
+        (r_pb3["u_W"], r_pb3["v_S"], r_pb3["flags"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

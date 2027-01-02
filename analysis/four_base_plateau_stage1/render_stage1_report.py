@@ -254,9 +254,12 @@ linear stationarity decomposes terminal classes (G→A,C→T gives p=0 with
 mean .5/.5/0/0); q=1e-12 and q=1e-13 with delta=.178 preserve u_W=.5 and
 remain interior. Negative M in diffusion_covariance/exponent helpers and
 negative off-diagonal mutation rates are rejected. The A,G-over-T,C continuum
-flags both within coordinates nonunique (reverse-complement T=.377053/.009953);
-class-target nesting is qualified: only class marginal matches mutation-only at
-delta=0 when alpha=gamma=0; alpha=gamma=.05 gives T=.495363 vs .743838;
+flags both within coordinates nonunique across its representative range
+(continuum spans T=.0032845–.5016409); class-target nesting is qualified:
+delta=0 suffices for class-marginal agreement with the mutation-only background
+regardless of alpha/gamma, while full four-base mutation-only equivalence
+requires inactive within-class biases alpha=gamma=0; at p_bg=.4215
+alpha=gamma=.05 gives T=.495363 vs .743838;
 C→G 1e-18 fixation G keeps T=0 zero residual; U=0 ignores inactive copying in
 class_stationary_nonunique. Multistability at b=(.178,0,.005,-.005,0,.014),
 q=.005 is reported (multiple_stable_equilibria=True; T=.009648,.056021) and
@@ -272,9 +275,11 @@ v_S_nonunique; slow 1e-19 within mutation is strictly stable (nstable=1,
 flags false, T=.50163955); U=0 mutation-only fixation x0 stays T=0;
 parity-reduced
 Jacobi moment recurrence gives Q=.0169203394 at Nc=1e13,q=.99999905,g=.178,
-lambda=1e4 (order 512). Directional G→A,C→A,T→A
-mutation preserves the G/C continuum flag (T=.44627 within .00328450–.50164090);
-weak 1e-14 within-class mutation stays unique at .5. Fixation G from A,T,C→G
+lambda=1e4 (order 512). Weak gamma=.05/q=1e-10 x0 returns T=.011575708;
+absorbing C-fixation x0 is preserved at T=0; p_bg=0,delta=0,alpha=.05 gives
+u_W=.9961112 with only v_S_undefined. Directional G→A,C→A,T→A
+mutation preserves the G/C continuum u_W flag (representative T varies across
+.00328450–.50164090); weak 1e-14 within-class mutation stays unique at .5. Fixation G from A,T,C→G
 has no false nonunique flags; fixation G with alpha=0,gamma=-.0003,delta=.001
 and C→A leakage returns G with zero residual (no stale .5 replacement); A↔G μ/T↔C μ/100 has distinct GC-frequency
 stationary distributions (T=.134689 vs .001837 at Nc=1e8) and flags

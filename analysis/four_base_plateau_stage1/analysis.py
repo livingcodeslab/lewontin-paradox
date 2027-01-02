@@ -1057,7 +1057,7 @@ def main():
              reference="biological_plateau_stage6/model_q.py",
              verified_metric="class_drift_error", verified_value=max(r["class_drift_error"] for r in mut if r["mutation_case"].startswith("q_"))),
         dict(model_case="class_target_mutation", bias="structured any", mutation="class-target p_bg",
-             class_autonomous=True, reduced_equivalent="class marginal matches Stage2 mutation-only when delta=0 and inactive biases alpha=gamma=0; alpha=gamma=.05,delta=0 gives T=.495363 vs mutation-only .743838 at p_bg=.4215; p_bg=.5 gives JC",
+             class_autonomous=True, reduced_equivalent="delta=0 suffices for class-marginal agreement with the Stage2 mutation-only background regardless of alpha/gamma; full four-base mutation-only equivalence requires inactive within-class biases alpha=gamma=0; at p_bg=.4215 alpha=gamma=.05 gives T=.495363 vs mutation-only .743838; p_bg=.5 gives JC",
              reference="biological_plateau_stage2/model.py",
              verified_metric="class_drift_error", verified_value=max(r["class_drift_error"] for r in mut if r["mutation_case"].startswith("class_target"))),
         dict(model_case="general_six_bias", bias="general six contrasts", mutation="JC",

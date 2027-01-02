@@ -283,7 +283,7 @@
     },
     {
       "check": "boundary_q_zero_and_class_endpoints_flags",
-      "detail": "{'q=0_delta=0': '{\"boundary_class\": false, \"class_stationary_nonunique\": true, \"multiple_stable_equilibria\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}', 'q=0_delta=.178': '{\"boundary_class\": true, \"class_stationary_nonunique\": true, \"multiple_stable_equilibria\": false, \"u_W_nonunique\": false, \"u_W_undefined\": true, \"v_S_nonunique\": false, \"v_S_undefined\": false}', 'class_target_pbg=0_delta=0': '{\"boundary_class\": true, \"class_stationary_nonunique\": false, \"multiple_stable_equilibria\": false, \"u_W_nonunique\": false, \"u_W_undefined\": true, \"v_S_nonunique\": false, \"v_S_undefined\": true}', 'class_target_pbg=1_delta=0': '{\"boundary_class\": true, \"class_stationary_nonunique\": false, \"multiple_stable_equilibria\": false, \"u_W_nonunique\": false, \"u_W_undefined\": true, \"v_S_nonunique\": false, \"v_S_undefined\": false}'}",
+      "detail": "{'q=0_delta=0': '{\"boundary_class\": false, \"class_stationary_nonunique\": true, \"multiple_stable_equilibria\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": false}', 'q=0_delta=.178': '{\"boundary_class\": true, \"class_stationary_nonunique\": true, \"multiple_stable_equilibria\": false, \"u_W_nonunique\": false, \"u_W_undefined\": true, \"v_S_nonunique\": false, \"v_S_undefined\": false}', 'class_target_pbg=0_delta=0': '{\"boundary_class\": true, \"class_stationary_nonunique\": false, \"multiple_stable_equilibria\": false, \"u_W_nonunique\": false, \"u_W_undefined\": false, \"v_S_nonunique\": false, \"v_S_undefined\": true}', 'class_target_pbg=1_delta=0': '{\"boundary_class\": true, \"class_stationary_nonunique\": false, \"multiple_stable_equilibria\": false, \"u_W_nonunique\": false, \"u_W_undefined\": true, \"v_S_nonunique\": false, \"v_S_undefined\": false}'}",
       "passed": true
     },
     {
@@ -552,6 +552,21 @@
       "passed": true
     },
     {
+      "check": "auditor_gamma05_q10_x0_not_false_convergence",
+      "detail": "(0.011575708473669542, 'structured_decoupled')",
+      "passed": true
+    },
+    {
+      "check": "auditor_absorbing_C_fixation_x0_preserved",
+      "detail": "([0.0, 0.0, 0.0, 1.0], 0.0, 0.0)",
+      "passed": true
+    },
+    {
+      "check": "auditor_pbg0_delta0_alpha05_coordinates",
+      "detail": "(0.9961112151921281, 0.5, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': False, 'v_S_nonunique': False, 'multiple_stable_equilibria': False})",
+      "passed": true
+    },
+    {
       "check": "auditor_note_switching_errors_match_tsv",
       "detail": "['8.24e-13', '1.67e-11', '5.94e-09', '4.80e-07']",
       "passed": true
@@ -622,6 +637,6 @@
       "passed": true
     }
   ],
-  "n_checks": 124,
-  "n_passed": 124
+  "n_checks": 127,
+  "n_passed": 127
 }

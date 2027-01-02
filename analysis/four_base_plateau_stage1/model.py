@@ -1114,6 +1114,29 @@ def _terminal_face_p(B: np.ndarray, R: np.ndarray, U: float, inds: np.ndarray):
     return float(sum(bestx[i] for i in S_INDICES))
 
 
+def _within_coord_residual_mp(B: np.ndarray, R: np.ndarray, U: float,
+                                cls: str, pval: float, wval: float):
+    """Return the exact mpmath within-coordinate drift at a supplied value."""
+    import mpmath as mp
+    mp.mp.dps = 80
+    Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
+    Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
+    Um = mp.mpf(repr(float(U))); pm = mp.mpf(repr(float(pval))); w = mp.mpf(repr(float(wval)))
+    if cls == 'S':
+        u = mp.mpf('0.5'); v = w
+    else:
+        u = w; v = mp.mpf('0.5')
+    x = [(1 - pm) * u, (1 - pm) * (1 - u), pm * v, pm * (1 - v)]
+    bx = [mp.fsum(Bm[i][j] * x[j] for j in range(4)) for i in range(4)]
+    out = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
+    dx = [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - out[i] * x[i]
+          for i in range(4)]
+    dp = dx[2] + dx[3]
+    if cls == 'S':
+        return (dx[2] - v * dp) / pm
+    return (dx[0] + u * dp) / (1 - pm)
+
+
 def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                               x0: Sequence[float] | None = None,
                               tol: float = 1e-12) -> Dict[str, object]:
@@ -1159,7 +1182,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         def eval_state(pv, uu, vv):
             if pv <= 1e-300:
                 u_, un_ = solve_within('W', 0.0)
-                return u_, un_, 0.5, False, True, True, True
+                return u_, un_, 0.5, False, False, True, True
             if pv >= 1.0 - 1e-300:
                 v_, vn_ = solve_within('S', 1.0)
                 return 0.5, False, v_, vn_, True, False, True
@@ -1193,8 +1216,6 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                         p_ok = True
                     elif p_boundary and (abs(p0 - p) <= 1e-10):
                         p_ok = True
-                    elif cd0 <= 1e-12 * rate_scale:
-                        p_ok = True
                     if p_ok:
                         if p0 <= 1e-12:
                             u0, un0 = solve_within('W', 0.0)
@@ -1202,20 +1223,29 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                             # check x0 within-W coordinate
                             if w0 > 0:
                                 u_x0 = float(x0a[0] / w0)
-                                u_ok = bool(un0 or abs(u_x0 - u0) <= 1e-8)
+                                u_ok = bool(un0 or abs(u_x0 - u0) <= 1e-8 or
+                                            abs(float(_within_coord_residual_mp(
+                                                B, R, ucov, 'W', 0.0, u_x0))) <= 1e-30)
                             vn0 = False; u_undef0 = False; v_undef0 = True; bnd0 = True
                         elif w0 <= 1e-12:
                             v0, vn0 = solve_within('S', 1.0)
                             v_x0 = float(x0a[2] / p0) if p0 > 0 else 0.5
-                            v_ok = bool(vn0 or abs(v_x0 - v0) <= 1e-8)
+                            v_ok = bool(vn0 or abs(v_x0 - v0) <= 1e-8 or
+                                        abs(float(_within_coord_residual_mp(
+                                            B, R, ucov, 'S', 1.0, v_x0))) <= 1e-30)
                             u_ok = v_ok
                             u_undef0 = True; v_undef0 = False; bnd0 = True
                             un0 = False
                         else:
                             u0, un0 = solve_within('W', p0)
                             v0, vn0 = solve_within('S', p0)
-                            u_ok = bool(un0 or abs(float(x0a[0] / w0) - u0) <= 1e-8)
-                            v_ok = bool(vn0 or abs(float(x0a[2] / p0) - v0) <= 1e-8)
+                            u_x0 = float(x0a[0] / w0); v_x0 = float(x0a[2] / p0)
+                            u_ok = bool(un0 or abs(u_x0 - u0) <= 1e-8 or
+                                        abs(float(_within_coord_residual_mp(
+                                            B, R, ucov, 'W', p0, u_x0))) <= 1e-30)
+                            v_ok = bool(vn0 or abs(v_x0 - v0) <= 1e-8 or
+                                        abs(float(_within_coord_residual_mp(
+                                            B, R, ucov, 'S', p0, v_x0))) <= 1e-30)
                             u_ok = bool(u_ok and v_ok)
                             u_undef0 = False; v_undef0 = False; bnd0 = False
                         if u_ok:
