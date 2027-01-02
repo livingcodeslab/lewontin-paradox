@@ -96,7 +96,7 @@
     "flip_probability": "(1-exp(-2 lambda))/2",
     "generator": "L_sw f(x,sigma)=L_{B_sigma} f(x,sigma)+lambda*(f(x,-sigma)-f(x,sigma))",
     "limits": {
-      "lambda_large": "averaged bias B_plus+B_minus /2 (W/S-only at alpha=g=0)",
+      "lambda_large": "diffusion limit only: averaged bias B_plus+B_minus /2 (W/S-only at alpha=g=0); exact finite-M shared-sign discrete WF chains generally differ and retain finite-generation sign correlations (M=4,U=1,g=.5,JC mu=.01: Q=.012744 vs averaged .018545)",
       "lambda_zero": "permanent sign sigma fixed"
     },
     "process": "shared two-state sign sigma(t) in {+1,-1} with flip rate lambda per generation"

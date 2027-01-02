@@ -186,8 +186,11 @@ telegraph diffusion; a Jacobi spectral solver (`reduced_p1_switching_Q_spectral`
 reproduces molecular-origins Stage 6 to
 `{fnum(schk['spectral_stage6_max_error'])}` over lambda=1e-8..1; its slow
 limit matches molecular-origins Stage 5 static Q to
-`{fnum(schk['static_stage5_error'])}` and its fast limit matches the neutral
-W/S-only Beta expectation to `{fnum(schk['fast_neutral_error'])}`.  At the
+`{fnum(schk['static_stage5_error'])}` and its diffusion fast-switching limit
+matches the neutral W/S-only Beta expectation to
+`{fnum(schk['fast_neutral_error'])}`; this averaged-bias limit is a diffusion
+statement only, not a general law of the exact shared-sign finite-M WF chain
+(M=4,U=1,g=.5,JC mu=.01 gives Q=.012744 versus averaged-bias .018545).  At the
 auditor q-spectrum point (`Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8`) the spectral
 reduced solver returns `reduced_fixed_p_telegraph_Q` Q=0.0108374956, matching
 biological Stage 6 `switching_Q` to `{fnum(schk['q_stage6_switching_error'])}`;
@@ -253,9 +256,10 @@ remain interior. Negative M in diffusion_covariance/exponent helpers and
 negative off-diagonal mutation rates are rejected. Directional G→A,C→A,T→A
 mutation preserves the G/C continuum flag (T=.44627 within .00328450–.50164090);
 weak 1e-14 within-class mutation stays unique at .5. Fixation G from A,T,C→G
-has no false nonunique flags; A↔G μ/T↔C μ/100 has distinct GC-frequency
+has no false nonunique flags; fixation G with alpha=0,gamma=-.0003,delta=.001
+and C→A leakage returns G with zero residual (no stale .5 replacement); A↔G μ/T↔C μ/100 has distinct GC-frequency
 stationary distributions (T=.134689 vs .001837 at Nc=1e8) and flags
-class_stationary_nonunique=True, while equal rates remain False. λ=1e-17 flip
+class_stationary_nonunique=True, while equal rates remain False (updated μ/4 vs μ/100 check). λ=1e-17 flip
 probability is positive (1e-17); switching TSV reports actual adaptive
 moment-recurrence orders/methods (no fixed N=128). Fast high-census switching
 uses normalized moment recurrence for q=.9 too (Q=.4993351336 at

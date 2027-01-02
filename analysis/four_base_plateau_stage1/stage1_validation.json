@@ -458,7 +458,7 @@
     },
     {
       "check": "auditor_stationary_distribution_not_only_mean",
-      "detail": "({'boundary_class': False, 'class_stationary_nonunique': True, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True}, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True})",
+      "detail": "({'boundary_class': False, 'class_stationary_nonunique': True, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True}, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True}, 0.04219751120084559, 0.0018367091973340468)",
       "passed": true
     },
     {
@@ -469,6 +469,16 @@
     {
       "check": "auditor_switching_tsv_order_provenance",
       "detail": "[{'N': 512, 'lambda_rate': 1e-08, 'method': 'jacobi_moment_recurrence'}, {'N': 512, 'lambda_rate': 1e-06, 'method': 'jacobi_moment_recurrence'}, {'N': 512, 'lambda_rate': 0.0001, 'method': 'jacobi_moment_recurrence'}, {'N': 512, 'lambda_rate': 1.0, 'method': 'jacobi_moment_recurrence'}]",
+      "passed": true
+    },
+    {
+      "check": "auditor_fixation_G_no_stale_residual_or_nonunique",
+      "detail": "([0.0, 0.0, 1.0, 0.0], 0.0, 0.0, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': True, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'within_boundary': False})",
+      "passed": true
+    },
+    {
+      "check": "auditor_fast_switching_limit_qualified",
+      "detail": "(0.012744161719309558, 0.018544992205043933)",
       "passed": true
     },
     {
@@ -542,6 +552,6 @@
       "passed": true
     }
   ],
-  "n_checks": 108,
-  "n_passed": 108
+  "n_checks": 110,
+  "n_passed": 110
 }

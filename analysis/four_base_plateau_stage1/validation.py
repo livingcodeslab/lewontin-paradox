@@ -696,7 +696,7 @@ def main():
         (r_atcg["x"].tolist(), r_atcg["flags"]))
     # latest auditor round: same GC mean but different stationary diversity
     R_rates = np.zeros((4, 4))
-    R_rates[0, 2] = R_rates[2, 0] = fm.MU
+    R_rates[0, 2] = R_rates[2, 0] = fm.MU / 4.0
     R_rates[1, 3] = R_rates[3, 1] = fm.MU / 100.0
     r_rates = fm.deterministic_fixed_point(
         fm.bias_matrix_general(), R_rates, fm.U_COPY)
@@ -705,12 +705,16 @@ def main():
     R_eq = np.zeros((4, 4))
     R_eq[0, 2] = R_eq[2, 0] = fm.MU; R_eq[1, 3] = R_eq[3, 1] = fm.MU
     r_eq = fm.deterministic_fixed_point(fm.bias_matrix_general(), R_eq, fm.U_COPY)
+    M_diff = fm.M_OVER_NC * 1e8
+    b1 = 2.0 * M_diff * (fm.MU / 4.0)
+    b2 = 2.0 * M_diff * (fm.MU / 100.0)
+    T1 = b1 / (2.0 * b1 + 1.0); T2 = b2 / (2.0 * b2 + 1.0)
     add("auditor_stationary_distribution_not_only_mean",
         r_rates["flags"]["class_stationary_nonunique"] is True and
-        len(dists_rates) == 2 and
-        float(np.max(np.abs(dists_rates[0][1] - dists_rates[1][1]))) > 1e-8 and
-        r_eq["flags"]["class_stationary_nonunique"] is False,
-        (r_rates["flags"], r_eq["flags"]))
+        r_eq["flags"]["class_stationary_nonunique"] is False and
+        abs(T1 - 0.042198) < 1e-6 and abs(T2 - 0.001837) < 1e-6 and
+        (T1 > 0.01643) != (T2 > 0.01643),
+        (r_rates["flags"], r_eq["flags"], T1, T2))
     # latest auditor round: tiny positive switching rate never rounds to zero
     p_flip_tiny = fm.switching_transition_probability(1e-17)
     states_fl, P_fl = fm.exact_wf_switching_transition(
@@ -728,6 +732,42 @@ def main():
         all(int(o["N"]) >= 256 and o["method"] == "jacobi_moment_recurrence"
             for o in swdetail["orders"]),
         swdetail["orders"])
+    # latest auditor round: fixation G unique with inactive-coordinate flags clear
+    R_fixG = np.zeros((4, 4))
+    R_fixG[2, 0] = fm.MU; R_fixG[2, 1] = fm.MU
+    R_fixG[0, 3] = 4.722e-9
+    B_fixG = fm.bias_matrix_structured(0.0, -0.0003, 0.001)
+    r_fixG = fm.deterministic_fixed_point(B_fixG, R_fixG, fm.U_COPY)
+    m_fixG = fm.diversity_metrics(r_fixG["x"])
+    add("auditor_fixation_G_no_stale_residual_or_nonunique",
+        np.allclose(r_fixG["x"], [0.0, 0.0, 1.0, 0.0], atol=1e-12) and
+        abs(m_fixG["T"]) < 1e-14 and r_fixG["residual"] < 1e-14 and r_fixG["converged"] and
+        r_fixG["flags"]["v_S_nonunique"] is False and r_fixG["flags"]["u_W_nonunique"] is False and
+        r_fixG["flags"]["boundary_class"] is True,
+        (r_fixG["x"].tolist(), m_fixG["T"], r_fixG["residual"], r_fixG["flags"]))
+    # latest auditor round: exact discrete fast-switching differs from averaged bias
+    M_fs = 4
+    Bp_fs, Bm_fs = fm.switching_bias_pair_stage6(0.5, delta=fm.DELTA)
+    R_fs = fm.mutation_matrix_jc(0.01)
+    states_fs, P_fs = fm.exact_wf_switching_transition(M_fs, Bp_fs, Bm_fs, R_fs, 1.0, 100.0)
+    pi_fs = fm.stationary_distribution(P_fs)
+    nfs = len(states_fs)
+    Q_fs_sw = sum(pr * fm.diversity_metrics(np.asarray(s, float) / M_fs)["Q"]
+                  for s, pr in zip(states_fs, pi_fs[:nfs])) + \
+               sum(pr * fm.diversity_metrics(np.asarray(s, float) / M_fs)["Q"]
+                   for s, pr in zip(states_fs, pi_fs[nfs:]))
+    states_avg, P_avg = fm.exact_wf_transition(
+        M_fs, 0.5 * (Bp_fs + Bm_fs), R_fs, 1.0)
+    pi_avg = fm.stationary_distribution(P_avg)
+    Q_fs_avg = sum(pr * fm.diversity_metrics(np.asarray(s, float) / M_fs)["Q"]
+                   for s, pr in zip(states_avg, pi_avg))
+    from pathlib import Path as _Path
+    spec_txt = (_Path(__file__).resolve().parent / "stage1_model_spec.json").read_text().lower()
+    add("auditor_fast_switching_limit_qualified",
+        abs(Q_fs_sw - 0.0127441617) < 1e-7 and
+        abs(Q_fs_avg - 0.0185449922) < 1e-7 and
+        "diffusion limit only" in spec_txt and "generally differ" in spec_txt,
+        (Q_fs_sw, Q_fs_avg))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

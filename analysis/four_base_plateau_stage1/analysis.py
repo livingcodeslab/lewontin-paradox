@@ -143,7 +143,7 @@ def build_spec(s5, s2):
             flip_probability="(1-exp(-2 lambda))/2",
             class_result="class drift 2 U delta p(1-p) is independent of sign and lambda when cross entries equal",
             fixed_p_reduction="two-state telegraph diffusion for v_S; spectral Jacobi solution reproduces molecular-origins Stage 6 switching_Q, Stage 5 static Q, and biological Stage 6 q-spectrum switching/static at p=0.998, q=0.9, g=0.05, lambda=1e-8",
-            limits=dict(lambda_zero="permanent sign sigma fixed", lambda_large="averaged bias B_plus+B_minus /2 (W/S-only at alpha=g=0)")),
+            limits=dict(lambda_zero="permanent sign sigma fixed", lambda_large="diffusion limit only: averaged bias B_plus+B_minus /2 (W/S-only at alpha=g=0); exact finite-M shared-sign discrete WF chains generally differ and retain finite-generation sign correlations (M=4,U=1,g=.5,JC mu=.01: Q=.012744 vs averaged .018545)")),
         admissibility=dict(
             bias_bound="|B[a,r]|<=1/2 is necessary and sufficient for q(a,r)=1/2+B[a,r] in [0,1]",
             coverage_bounds="0 <= U <= 1; values outside are rejected",

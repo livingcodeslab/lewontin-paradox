@@ -671,6 +671,49 @@ def _terminal_class_p_distributions(B: np.ndarray, R: np.ndarray, U: float, M: i
 
 
 def _terminal_pdistinguishable(B: np.ndarray, R: np.ndarray, U: float) -> bool:
+    """Whether terminal classes induce distinct stationary GC-frequency laws.
+
+    For two-base classes the class-frequency diffusion is characterized by its
+    two directed mutation rates and within-class copying contrast; comparing
+    those signatures avoids fixed-M enumeration tolerances.  Larger classes
+    fall back to small-M exact stationary p distributions.
+    """
+    B = np.asarray(B, float); validate_bias_matrix(B)
+    R = _validate_rate_matrix(np.asarray(R, float)); _check_U(U)
+    term = _mutation_terminal_classes(R)
+    if len(term) < 2:
+        return False
+    sigs = []
+    for inds in term:
+        inds_list = [int(i) for i in inds]
+        if len(inds_list) == 1:
+            sigs.append(("const", 1 if inds_list[0] in S_INDICES else 0))
+            continue
+        w = [i for i in inds_list if i in W_INDICES]
+        s = [i for i in inds_list if i in S_INDICES]
+        if len(inds_list) == 2:
+            if len(w) == 0:
+                sigs.append(("const", 1)); continue
+            if len(s) == 0:
+                sigs.append(("const", 0)); continue
+            wi, si = w[0], s[0]
+            sigs.append(("two", float(R[si, wi]), float(R[wi, si]), float(B[si, wi])))
+            continue
+        sigs.append(None)
+    if all(sig is not None for sig in sigs):
+        base = sigs[0]
+        for sig in sigs[1:]:
+            if sig[0] != base[0]:
+                return True
+            if sig[0] == "const":
+                if sig[1] != base[1]:
+                    return True
+            else:
+                vals_a = sig[1:]; vals_b = base[1:]
+                if any(abs(float(a) - float(b)) > 1e-15 * max(abs(float(a)), abs(float(b)), 1e-300)
+                       for a, b in zip(vals_a, vals_b)):
+                    return True
+        return False
     dists = _terminal_class_p_distributions(B, R, U, M=4)
     if len(dists) < 2:
         return False
@@ -679,7 +722,7 @@ def _terminal_pdistinguishable(B: np.ndarray, R: np.ndarray, U: float) -> bool:
     for i in range(len(arrs)):
         for j in range(i + 1, len(arrs)):
             maxdiff = max(maxdiff, float(np.max(np.abs(arrs[i] - arrs[j]))))
-    return bool(maxdiff > 1e-8)
+    return bool(maxdiff > 1e-12)
 
 
 def _mutation_terminal_distributions(R: np.ndarray):
@@ -1088,21 +1131,25 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
     x, mp_res, mp_ok = _fixed_point_high_precision(B, R, ucov)
     residual = float(np.max(np.abs(drift(x, B, R, ucov))))
     m = diversity_metrics(x)
-    if float(x[2] + x[3]) <= 1e-300:
+    s_mass = float(x[2] + x[3]); w_mass = float(x[0] + x[1])
+    if s_mass <= 1e-300:
         flags["boundary_class"] = True; flags["v_S_undefined"] = True
-    elif float(x[0] + x[1]) <= 1e-300:
+    elif w_mass <= 1e-300:
         flags["boundary_class"] = True; flags["u_W_undefined"] = True
-        _, vn_b, _ = _within_coord_root_mp('S', 1.0, B, R, ucov)
-        flags["v_S_nonunique"] = bool(vn_b)
-        if vn_b:
-            x = np.array([0.0, 0.0, 0.5, 0.5], float)
-            m = diversity_metrics(x)
-    if float(x[2] + x[3]) <= 1e-300 and float(x[0] + x[1]) > 0:
-        _, un_b, _ = _within_coord_root_mp('W', 0.0, B, R, ucov)
-        flags["u_W_nonunique"] = bool(un_b)
-        if un_b:
-            x = np.array([0.5, 0.5, 0.0, 0.0], float)
-            m = diversity_metrics(x)
+    bu, bv = _boundary_within_continuum(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]))
+    # Use the full-drift boundary test only; undefined-coordinate artifacts must
+    # not turn a unique fixation into a continuum. Replace only when the full
+    # drift vector actually vanishes along the coordinate line.
+    if w_mass <= 1e-300 and bv:
+        flags["v_S_nonunique"] = True
+        x = np.array([0.0, 0.0, 0.5, 0.5], float)
+        m = diversity_metrics(x)
+        residual = float(np.max(np.abs(drift(x, B, R, ucov))))
+    elif s_mass <= 1e-300 and bu:
+        flags["u_W_nonunique"] = True
+        x = np.array([0.5, 0.5, 0.0, 0.0], float)
+        m = diversity_metrics(x)
+        residual = float(np.max(np.abs(drift(x, B, R, ucov))))
     term_h = _mutation_terminal_classes(R)
     if len(term_h) > 1:
         pmeans_h = []
