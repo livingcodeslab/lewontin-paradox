@@ -652,6 +652,26 @@
       "passed": true
     },
     {
+      "check": "auditor_multistable_basin_converged",
+      "detail": "(0.009647692343719821, True, 'numeric_high_precision_newton')",
+      "passed": true
+    },
+    {
+      "check": "auditor_alpha_transient_mutation_dynamic_limit",
+      "detail": "(0.4999500032972411, True, 'dynamical_flow_from_x0')",
+      "passed": true
+    },
+    {
+      "check": "auditor_dynamically_attained_gc_ratio_retained",
+      "detail": "([0.0, 0.0, 0.999, 0.001000000000000019], 0.0019980000000000384)",
+      "passed": true
+    },
+    {
+      "check": "auditor_q1e13_positive_mutation_boundary_interior",
+      "detail": "(0.9999999999999999, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'multiple_stable_equilibria': False})",
+      "passed": true
+    },
+    {
       "check": "auditor_note_switching_errors_match_tsv",
       "detail": "['8.24e-13', '1.67e-11', '5.94e-09', '4.80e-07']",
       "passed": true
@@ -722,6 +742,6 @@
       "passed": true
     }
   ],
-  "n_checks": 144,
-  "n_passed": 144
+  "n_checks": 148,
+  "n_passed": 148
 }

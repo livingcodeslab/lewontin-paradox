@@ -1332,8 +1332,9 @@ def _mutation_drift_residual_mp(R: np.ndarray, xval):
 
 
 def _integrate_deterministic_flow(B: np.ndarray, R: np.ndarray, U: float,
-                                    x0: np.ndarray, t_end: float = 10000.0):
-    """Follow the deterministic copying/mutation flow from x0 to an attractor."""
+                                    x0: np.ndarray, t_end: float = 10000.0,
+                                    max_time: float = 200000.0):
+    """Follow the deterministic flow until residual convergence, not a fixed horizon."""
     from scipy.integrate import solve_ivp
     B = np.asarray(B, float); R = _validate_rate_matrix(np.asarray(R, float)); U = _check_U(U)
     x0 = np.maximum(np.asarray(x0, float), 0.0); x0 = x0 / x0.sum()
@@ -1342,17 +1343,28 @@ def _integrate_deterministic_flow(B: np.ndarray, R: np.ndarray, U: float,
     def fode(t, xx):
         xx = np.clip(xx, 0.0, 1.0); xx = xx / xx.sum()
         return drift(xx, B, R, U) / scale
-    xf = x0.copy(); ok = False
-    for meth in ('LSODA', 'BDF', 'Radau'):
-        try:
-            sol = solve_ivp(fode, [0.0, float(t_end)], x0, method=meth,
-                            rtol=1e-9, atol=1e-14)
-            if sol.success:
-                xf = np.clip(sol.y[:, -1], 0.0, 1.0); xf /= xf.sum(); ok = True
-                break
-        except Exception:
-            continue
-    res = float(np.max(np.abs(drift(xf, B, R, U))))
+    xf = x0.copy(); ok = False; res = float(np.max(np.abs(drift(xf, B, R, U))))
+    t_cur = 0.0; target = min(max(float(t_end), 1.0), float(max_time))
+    while t_cur < target and res > 1e-10 * scale:
+        dt = target - t_cur
+        sol = None
+        for meth in ('LSODA', 'BDF', 'Radau'):
+            try:
+                sol = solve_ivp(fode, [0.0, dt], xf, method=meth,
+                                rtol=1e-9, atol=1e-14)
+                if sol.success:
+                    break
+                sol = None
+            except Exception:
+                sol = None
+        if sol is None:
+            break
+        xf = np.clip(sol.y[:, -1], 0.0, 1.0); xf /= xf.sum(); ok = True
+        t_cur = target
+        res = float(np.max(np.abs(drift(xf, B, R, U))))
+        if res <= 1e-10 * scale or target >= max_time:
+            break
+        target = min(target * 2.0, float(max_time))
     return xf, res, bool(ok and res <= 1e-8 * scale), res / scale
 
 
@@ -1534,14 +1546,23 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                     cd0 = abs(float(_decoupled_class_drift(p0, B, R, ucov)))
                     p_ok = False
                     cdmp = abs(float(_class_drift_residual_mp(B, R, ucov, p0)))
-                    if p_nonunique or (abs(p0 - p_root) <= 1e-14 and
-                                       cdmp <= 1e-15 * rate_scale):
+                    w_to_s_sum = sum(float(R[s_i, w_i]) for s_i in S_INDICES for w_i in W_INDICES)
+                    s_to_w_sum = sum(float(R[w_i, s_i]) for s_i in S_INDICES for w_i in W_INDICES)
+                    boundary_x0_nonstationary = bool(
+                        (p0 <= 1e-12 and w_to_s_sum > 0.0) or
+                        (p0 >= 1.0 - 1e-12 and s_to_w_sum > 0.0))
+                    if (not boundary_x0_nonstationary) and (
+                            p_nonunique or (abs(p0 - p_root) <= 1e-14 and
+                                            cdmp <= 1e-15 * rate_scale)):
                         p_ok = True
-                    elif cross_zero and (p0 <= 1e-300 or p0 >= 1.0 - 1e-300):
+                    elif (not boundary_x0_nonstationary) and cross_zero and (
+                            p0 <= 1e-300 or p0 >= 1.0 - 1e-300):
                         p_ok = True
-                    elif p_boundary and (abs(p0 - p) <= 1e-10):
+                    elif (not boundary_x0_nonstationary) and p_boundary and (
+                            abs(p0 - p) <= 1e-10):
                         p_ok = True
-                    elif abs(float(_class_drift_residual_mp(B, R, ucov, p0))) <= 1e-30:
+                    elif (not boundary_x0_nonstationary) and abs(
+                            float(_class_drift_residual_mp(B, R, ucov, p0))) <= 1e-30:
                         p_ok = True
                     if p_ok:
                         if p0 <= 1e-300:
@@ -1699,13 +1720,13 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
     preserve_x0 = bool(mp_meta.get("selected_method") == "preserved_stationary_x0")
     if w_mass <= 1e-300 and bv:
         flags["v_S_nonunique"] = True
-        if not preserve_x0:
+        if (not preserve_x0) and x0 is None:
             x = np.array([0.0, 0.0, 0.5, 0.5], float)
             m = diversity_metrics(x)
             residual = float(np.max(np.abs(drift(x, B, R, ucov))))
     elif s_mass <= 1e-300 and bu:
         flags["u_W_nonunique"] = True
-        if not preserve_x0:
+        if (not preserve_x0) and x0 is None:
             x = np.array([0.5, 0.5, 0.0, 0.0], float)
             m = diversity_metrics(x)
             residual = float(np.max(np.abs(drift(x, B, R, ucov))))
@@ -1939,21 +1960,13 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None,
             # attained representative instead of an arbitrary nearest root.
             xf = x0_valid.copy()
             try:
-                from scipy.integrate import solve_ivp
-                scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
-                            float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
-                def fode(t, xx):
-                    xx = np.clip(xx, 0.0, 1.0); xx = xx / xx.sum()
-                    return drift(xx, B, R, U) / scale
-                for meth in ('LSODA', 'BDF', 'Radau'):
-                    try:
-                        sol = solve_ivp(fode, [0.0, 10000.0], x0_valid, method=meth,
-                                        rtol=1e-9, atol=1e-14)
-                        if sol.success:
-                            xf = np.clip(sol.y[:, -1], 0.0, 1.0); xf /= xf.sum()
-                            break
-                    except Exception:
-                        continue
+                # Multistable attraction basins may converge slowly; extend the
+                # horizon until the drift converges rather than selecting from a
+                # partially relaxed trajectory. Continuum/cyclic cases retain a
+                # bounded horizon so non-convergent dynamics are reported honestly.
+                max_h = 200000.0 if len(strict_stable) > 1 else 10000.0
+                xf, _, _, _ = _integrate_deterministic_flow(
+                    B, R, U, x0_valid, t_end=10000.0, max_time=max_h)
             except Exception:
                 pass
             if len(strict_stable) > 1:

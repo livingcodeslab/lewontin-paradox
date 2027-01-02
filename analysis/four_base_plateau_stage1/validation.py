@@ -1226,6 +1226,43 @@ def main():
         r_q12b["flags"]["boundary_class"] is False and
         0.999 < r_q12b["p"] < 1.0,
         (r_q12b["p"], r_q12b["flags"]))
+    # latest auditor round: multistable x0 basin convergence, transient alpha
+    # mutation, dynamically attained G/C ratio, and q=1e-13 positive-mutation boundary
+    B_mb = fm.bias_matrix_general(.178, 0.0, .005, -.005, 0.0, .014)
+    R_mb = fm.mutation_matrix_q(fm.MU, .005)
+    r_mb = fm.deterministic_fixed_point(
+        B_mb, R_mb, fm.U_COPY, x0=[.018, .018, .482, .482])
+    add("auditor_multistable_basin_converged",
+        abs(fm.diversity_metrics(r_mb["x"])["T"] - 0.0096476923437) < 1e-6 and
+        r_mb["converged"] is True,
+        (fm.diversity_metrics(r_mb["x"])["T"], r_mb["converged"], r_mb["method"]))
+    B_tr = fm.bias_matrix_structured(.3, 0.0, 0.0)
+    R_tr = np.zeros((4, 4))
+    R_tr[2, 0] = R_tr[3, 0] = R_tr[2, 1] = R_tr[3, 1] = fm.MU / 2.0
+    r_tr = fm.deterministic_fixed_point(
+        B_tr, R_tr, fm.U_COPY, x0=[.495, .495, .01, 0.0])
+    add("auditor_alpha_transient_mutation_dynamic_limit",
+        abs(fm.diversity_metrics(r_tr["x"])["T"] - 0.49995) < 1e-6 and
+        r_tr["converged"] is True,
+        (fm.diversity_metrics(r_tr["x"])["T"], r_tr["converged"], r_tr["method"]))
+    B_gc = fm.bias_matrix_structured(0.0, 0.0, .178)
+    R_gc = np.zeros((4, 4))
+    R_gc[2, 0] = R_gc[2, 1] = .999 * fm.MU
+    R_gc[3, 0] = R_gc[3, 1] = .001 * fm.MU
+    r_gc = fm.deterministic_fixed_point(
+        B_gc, R_gc, fm.U_COPY, x0=[1.0, 0.0, 0.0, 0.0])
+    add("auditor_dynamically_attained_gc_ratio_retained",
+        abs(fm.diversity_metrics(r_gc["x"])["T"] - 0.001998) < 1e-8 and
+        abs(float(r_gc["x"][2]) - .999) < 1e-7 and
+        abs(float(r_gc["x"][3]) - .001) < 1e-7,
+        (r_gc["x"].tolist(), fm.diversity_metrics(r_gc["x"])["T"]))
+    r_q13 = fm.deterministic_fixed_point(
+        B_gc, fm.mutation_matrix_q(fm.MU, 1e-13), fm.U_COPY,
+        x0=[0.0, 0.0, .5, .5])
+    add("auditor_q1e13_positive_mutation_boundary_interior",
+        r_q13["flags"]["boundary_class"] is False and r_q13["p"] < 1.0 and
+        abs(r_q13["p"] - 1.0) < 1e-10,
+        (r_q13["p"], r_q13["flags"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"
