@@ -283,7 +283,10 @@ lambda=1e4 (order 512). Weak gamma=.05/q=1e-10 x0 returns T=.011575708;
 absorbing C-fixation x0 is preserved at T=0; p_bg=0,delta=0,alpha=.05 gives
 u_W=.9961112 with only v_S_undefined. Absorbing W-only equilibrium
 (0.5,0.5,0,0) at p_bg=0,gamma=.05 is preserved at T=.5; B=0 restricted-class
-x0 (1,0,255,0)/256 stays T=.007782; fixation A with W-only invariant support
+x0 (1,0,255,0)/256 stays T=.007782; conserved within-class v_S=.999
+at p_bg=0 gives T=.006369; gamma=.05 fixation C leaves G=0; symmetric
+A↔G/T↔C continuum x0 follows dynamics to T=.005271; q=1e-10 boundary init
+stays interior; q=0 gamma=delta=.178 from p=1e-13 reaches T=.003279; fixation A with W-only invariant support
 returns p=0 (T=.5); restricted A↔G/T↔C linear x0 gives T=.007782; conserved
 q=δ=0 class p=.997 gives T=.009255; uniform multistable x0 follows dynamics
 to T=.009648; positive q=1e-6/4e-6 boundary cases remain interior (no

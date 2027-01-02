@@ -1146,6 +1146,48 @@ def main():
     add("auditor_switching_mutation_symmetry_requirement",
         abs(mgc[0] - 0.570445) < 1e-5 and abs(mgc[1] - 0.583406) < 1e-5,
         mgc)
+    # latest auditor round: conserved within-class composition and gamma=.05 face
+    B_cw = fm.bias_matrix_structured(0.0, 0.0, 0.178)
+    R_cw = fm.mutation_matrix_class_target(fm.MU, 0.0)
+    x0_cw = np.array([0.5 * 0.999, 0.5 * 0.001, 0.5 * 0.999, 0.5 * 0.001])
+    r_cw = fm.deterministic_fixed_point(B_cw, R_cw, fm.U_COPY, x0=x0_cw)
+    B_gc05 = fm.bias_matrix_structured(0.0, 0.05, 0.178)
+    r_gc05 = fm.deterministic_fixed_point(
+        B_gc05, R_cw, fm.U_COPY, x0=[0.0, 0.0, 0.0, 1.0])
+    add("auditor_conserved_within_class_and_gamma05_C",
+        abs(fm.diversity_metrics(r_cw["x"])["T"] - 0.006369) < 1e-6 and
+        abs(r_cw["v_S"] - 0.999) < 1e-12 and
+        r_cw["flags"]["v_S_nonunique"] is True and
+        abs(r_gc05["x"][2]) < 1e-12 and r_gc05["x"][3] > 0.99,
+        (fm.diversity_metrics(r_cw["x"])["T"], r_cw["v_S"],
+         r_gc05["x"].tolist()))
+    # latest auditor round: dynamical selection on within-coordinate continuum
+    R_sw = np.zeros((4, 4))
+    R_sw[0, 2] = R_sw[2, 0] = fm.MU
+    R_sw[1, 3] = R_sw[3, 1] = fm.MU
+    x0_sw = np.array([0.5 * 0.999, 0.5 * 0.001, 0.5 * 0.999, 0.5 * 0.001])
+    r_sw = fm.deterministic_fixed_point(B_cw, R_sw, fm.U_COPY, x0=x0_sw)
+    add("auditor_continuum_dynamical_representative",
+        abs(fm.diversity_metrics(r_sw["x"])["T"] - 0.005271) < 1e-6 and
+        r_sw["flags"]["u_W_nonunique"] is True and
+        r_sw["flags"]["v_S_nonunique"] is True,
+        (fm.diversity_metrics(r_sw["x"])["T"], r_sw["flags"]))
+    # latest auditor round: positive mutation boundary and repelling p=1e-13
+    R_q10s = fm.mutation_matrix_q(fm.MU, 1e-10)
+    r_q10s = fm.deterministic_fixed_point(
+        B_cw, R_q10s, fm.U_COPY, x0=[0.0, 0.0, 0.5, 0.5])
+    B_q0b = fm.bias_matrix_structured(0.0, 0.178, 0.178)
+    x0_q0b = np.array([(1 - 1e-13) * 0.5, (1 - 1e-13) * 0.5,
+                       1e-13 * 0.5, 1e-13 * 0.5])
+    r_q0b = fm.deterministic_fixed_point(
+        B_q0b, fm.mutation_matrix_q(fm.MU, 0.0), fm.U_COPY, x0=x0_q0b)
+    add("auditor_positive_mutation_and_repelling_boundary",
+        r_q10s["flags"]["boundary_class"] is False and
+        0.999 < r_q10s["p"] < 1.0 and
+        abs(r_q0b["p"] - 1.0) < 1e-12 and
+        abs(fm.diversity_metrics(r_q0b["x"])["T"] - 0.003279103845) < 1e-6,
+        (r_q10s["p"], r_q10s["flags"], r_q0b["p"],
+         fm.diversity_metrics(r_q0b["x"])["T"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

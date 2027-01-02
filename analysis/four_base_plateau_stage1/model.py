@@ -1365,17 +1365,35 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         cross_rates = [R[s_idx, w_idx] for s_idx in S_INDICES for w_idx in W_INDICES] + \
                       [R[w_idx, s_idx] for s_idx in S_INDICES for w_idx in W_INDICES]
         cross_zero = bool(float(sum(cross_rates)) == 0.0)
-        # If class drift is identically zero, p is conserved and fixed by x0.
-        p_selected = p_root
-        if p_nonunique and x0 is not None:
+        # Parse x0 once for conserved coordinates and reachable support face.
+        x0_norm = None
+        if x0 is not None:
             try:
                 x0c = np.asarray(x0, float).reshape(4)
                 if (np.all(np.isfinite(x0c)) and np.min(x0c) >= -1e-12 and
                         abs(float(x0c.sum()) - 1.0) <= 1e-12):
                     x0c = np.maximum(x0c, 0.0); x0c /= float(x0c.sum())
-                    p_selected = float(x0c[2] + x0c[3])
+                    x0_norm = x0c
             except Exception:
-                pass
+                x0_norm = None
+        u_init = None; v_init = None
+        if x0_norm is not None:
+            w_init = float(x0_norm[0] + x0_norm[1]); s_init = float(x0_norm[2] + x0_norm[3])
+            if w_init > 0:
+                u_init = float(x0_norm[0] / w_init)
+            if s_init > 0:
+                v_init = float(x0_norm[2] / s_init)
+        p_selected = p_root
+        if p_nonunique and x0_norm is not None:
+            p_selected = float(x0_norm[2] + x0_norm[3])
+        # Mutation-closure face can exclude an absent base that copying cannot create.
+        force_u = None; force_v = None
+        if x0_norm is not None:
+            allowed = _mutation_closure(R, x0_norm)
+            if 0 not in allowed: force_u = 0.0
+            elif 1 not in allowed: force_u = 1.0
+            if 2 not in allowed: force_v = 0.0
+            elif 3 not in allowed: force_v = 1.0
         # Preserve a closed support face implied by x0 (e.g. W-only with no
         # W->S mutation) even when an interior stable class root exists.
         inv_face = None
@@ -1445,13 +1463,29 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
             return float(val), bool(nonunique)
         def eval_state(pv, uu, vv):
             if pv <= 1e-300:
-                u_, un_ = solve_within('W', 0.0)
+                if force_u is not None:
+                    u_, un_ = float(force_u), False
+                elif pv <= 1e-300:
+                    u_, un_ = solve_within('W', 0.0)
+                else:
+                    u_, un_ = solve_within('W', max(pv, 1e-12))
+                if un_ and u_init is not None:
+                    u_ = u_init
                 return u_, un_, 0.5, False, False, True, True
             if pv >= 1.0 - 1e-300:
-                v_, vn_ = solve_within('S', 1.0)
+                if force_v is not None:
+                    v_, vn_ = float(force_v), False
+                else:
+                    v_, vn_ = solve_within('S', 1.0)
+                if vn_ and v_init is not None:
+                    v_ = v_init
                 return 0.5, False, v_, vn_, True, False, True
-            u_, un_ = solve_within('W', pv)
-            v_, vn_ = solve_within('S', pv)
+            u_, un_ = (float(force_u), False) if force_u is not None else solve_within('W', pv)
+            v_, vn_ = (float(force_v), False) if force_v is not None else solve_within('S', pv)
+            if un_ and u_init is not None:
+                u_ = u_init
+            if vn_ and v_init is not None:
+                v_ = v_init
             return u_, un_, v_, vn_, False, False, False
         u_def, un_def, v_def, vn_def, u_undef, v_undef, bnd = eval_state(p, 0.5, 0.5)
         x_def = x_from_coords(p, u_def, v_def)
@@ -1474,9 +1508,9 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                     p0 = float(x0a[2] + x0a[3]); w0 = 1.0 - p0
                     cd0 = abs(float(_decoupled_class_drift(p0, B, R, ucov)))
                     p_ok = False
-                    if p_nonunique or abs(p0 - p_root) <= 1e-12:
+                    if p_nonunique or abs(p0 - p_root) <= 1e-14:
                         p_ok = True
-                    elif cross_zero and (p0 <= 1e-12 or p0 >= 1.0 - 1e-12):
+                    elif cross_zero and (p0 <= 1e-300 or p0 >= 1.0 - 1e-300):
                         p_ok = True
                     elif p_boundary and (abs(p0 - p) <= 1e-10):
                         p_ok = True
@@ -1503,8 +1537,8 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                             u_undef0 = True; v_undef0 = False; bnd0 = True
                             un0 = False
                         else:
-                            u0, un0 = solve_within('W', p0)
-                            v0, vn0 = solve_within('S', p0)
+                            u0, un0 = (float(force_u), False) if force_u is not None else solve_within('W', p0)
+                            v0, vn0 = (float(force_v), False) if force_v is not None else solve_within('S', p0)
                             u_x0 = float(x0a[0] / w0); v_x0 = float(x0a[2] / p0)
                             u_ok = bool(un0 or abs(u_x0 - u0) <= 1e-8 or
                                         abs(float(_within_coord_residual_mp(
@@ -1512,6 +1546,10 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                             v_ok = bool(vn0 or abs(v_x0 - v0) <= 1e-8 or
                                         abs(float(_within_coord_residual_mp(
                                             B, R, ucov, 'S', p0, v_x0))) <= 1e-30)
+                            if force_u is not None:
+                                u_ok = abs(u_x0 - force_u) <= 1e-8
+                            if force_v is not None:
+                                v_ok = abs(v_x0 - force_v) <= 1e-8
                             u_ok = bool(u_ok and v_ok)
                             u_undef0 = False; v_undef0 = False; bnd0 = False
                         if u_ok:
@@ -1843,9 +1881,10 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None,
         if len(strict_stable) == 1:
             best_info = strict_stable[0]
             sel_method = "unique_stable_from_x0"
-        elif len(strict_stable) > 1:
-            # Follow the deterministic flow from x0 to its attractor rather than
-            # choosing a nearby root by Euclidean distance.
+        else:
+            # Follow deterministic flow from x0. For isolated multistable roots
+            # choose the attractor; for continuum equilibria keep the dynamically
+            # attained representative instead of an arbitrary nearest root.
             xf = x0_valid.copy()
             try:
                 from scipy.integrate import solve_ivp
@@ -1865,11 +1904,16 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None,
                         continue
             except Exception:
                 pass
-            best_info = min(strict_stable, key=lambda q: float(np.linalg.norm(q["x"] - xf)))
-            sel_method = "dynamical_basin_from_x0"
-        else:
-            best_info = min(infos, key=lambda q: float(np.linalg.norm(q["x"] - x0_valid)))
-            sel_method = "nearest_x0"
+            if len(strict_stable) > 1:
+                best_info = min(strict_stable, key=lambda q: float(np.linalg.norm(q["x"] - xf)))
+                sel_method = "dynamical_basin_from_x0"
+            elif len(strict_stable) == 0:
+                xfmp = [mp.mpf(repr(float(v))) for v in xf]
+                best_info = build_info(xfmp)
+                sel_method = "dynamical_continuum_from_x0"
+            else:
+                best_info = strict_stable[0]
+                sel_method = "unique_stable_from_x0"
     elif strict_stable:
         best_info = min(strict_stable, key=lambda q: (q["maxre"], q["residual"]))
         sel_method = "most_stable"
