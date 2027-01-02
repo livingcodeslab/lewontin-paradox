@@ -1298,8 +1298,6 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
     fu, fv, fc = _face_degeneracy_flags(B, R, ucov, x_mp)
     flags["u_W_nonunique"] = bool(flags["u_W_nonunique"] or un_u or bu or fu)
     flags["v_S_nonunique"] = bool(flags["v_S_nonunique"] or un_v or bv or fv)
-    if fc:
-        flags["class_stationary_nonunique"] = True
     flags["multiple_stable_equilibria"] = bool(mp_meta["n_stable"] > 1)
     flags["within_boundary"] = bool(np.min(x) <= 1e-12 and not flags.get("boundary_class", False))
     return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
@@ -1424,32 +1422,29 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None)
                         ok = False; break
                 if ok and max(abs(v) for v in F(z)) < mp.mpf('1e-40'):
                     consider(unpack(z))
+    # If x0 is already a stationary point, preserve it exactly rather than
+    # snapping to a nearby point on a continuum.
+    forced_x0 = None
+    if x0 is not None:
+        try:
+            x0a = np.asarray(x0, float).reshape(4)
+            if np.all(np.isfinite(x0a)) and np.min(x0a) >= -1e-12 and abs(float(x0a.sum()) - 1.0) <= 1e-12:
+                x0a = np.maximum(x0a, 0.0); x0a /= float(x0a.sum())
+                cand0 = [mp.mpf(repr(float(v))) for v in x0a]
+                rate_scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
+                                 float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
+                if residual(cand0) <= mp.mpf('1e-14') * mp.mpf(repr(rate_scale)):
+                    forced_x0 = cand0
+        except Exception:
+            forced_x0 = None
+    if forced_x0 is not None:
+        accepted.append(forced_x0)
     if not accepted:
         raise RuntimeError("high-precision fixed point did not converge")
-    # Stability from the two-dimensional? full simplex tangent Jacobian in
-    # coordinates (x_A,x_T,x_G), x_C=1-x_A-x_T-x_G.
-    def stab_score(x):
-        def Fv(z):
-            xv = [z[0], z[1], z[2], 1 - z[0] - z[1] - z[2]]
-            bx = [sum(float(B[i, j]) * xv[j] for j in range(4)) for i in range(4)]
-            d = [2 * float(U) * xv[i] * bx[i] + sum(float(R[i, j]) * xv[j] for j in range(4)) - float(R[:, j].sum()) * xv[j] if False else 0 for i in range(4)]
-            # direct float drift for Jacobian only
-            out = R.sum(axis=0)
-            d = [2 * float(U) * xv[i] * bx[i] + float(np.dot(R[i, :], xv)) - float(out[i]) * xv[i] for i in range(4)]
-            return np.array([d[0], d[1], d[2]], float)
-        z = np.array([float(x[0]), float(x[1]), float(x[2])], float)
-        J = np.zeros((3, 3), float)
-        h = 1e-7
-        for j in range(3):
-            zp = z.copy(); zp[j] += h; zm = z.copy(); zm[j] -= h
-            J[:, j] = (Fv(zp) - Fv(zm)) / (2 * h)
-        eig = np.linalg.eigvals(J)
-        return (float(np.max(np.real(eig))), float(residual(x)))
-    infos = []
-    for cand in accepted:
+    # Tangent stability and x0 metadata.
+    def build_info(cand):
         xc = np.array([float(cand[i]) for i in range(4)], float)
         xc = np.maximum(xc, 0.0); xc /= xc.sum()
-        # tangent Jacobian at xc in coordinates (x_A,x_T,x_G)
         def Fv(z):
             xv = [z[0], z[1], z[2], 1.0 - z[0] - z[1] - z[2]]
             bx = [sum(float(B[i, j]) * xv[j] for j in range(4)) for i in range(4)]
@@ -1466,24 +1461,29 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None)
         maxre = float(np.max(np.real(ev)))
         jscale = max(float(np.max(np.abs(Jc))), 1e-30)
         stable = bool(maxre < -1e-10 * jscale)
-        infos.append(dict(x=xc, x_mp=[cand[i] for i in range(4)],
-                          maxre=maxre, residual=float(residual(cand)),
-                          stable=stable, jscale=jscale))
-    stable_infos = [q for q in infos if q["stable"]]
-    if not stable_infos:
-        stable_infos = infos
-    if x0 is not None:
+        is_x0 = bool(forced_x0 is not None and
+                     max(abs(cand[i] - forced_x0[i]) for i in range(4)) < mp.mpf('1e-25'))
+        return dict(x=xc, x_mp=[cand[i] for i in range(4)],
+                    maxre=maxre, residual=float(residual(cand)),
+                    stable=stable, jscale=jscale, is_x0=is_x0)
+    infos = [build_info(cand) for cand in accepted]
+    strict_stable = [q for q in infos if q["stable"]]
+    if forced_x0 is not None:
+        best_info = next(q for q in infos if q["is_x0"])
+        sel_method = "preserved_stationary_x0"
+    elif x0 is not None and np.all(np.isfinite(np.asarray(x0, float))):
         x0a = np.asarray(x0, float).reshape(4)
-        if np.all(np.isfinite(x0a)):
-            best_info = min(stable_infos, key=lambda q: float(np.linalg.norm(q["x"] - x0a)))
-        else:
-            best_info = min(stable_infos, key=lambda q: (q["maxre"], q["residual"]))
+        pool = strict_stable if strict_stable else infos
+        best_info = min(pool, key=lambda q: float(np.linalg.norm(q["x"] - x0a)))
+        sel_method = "nearest_x0"
     else:
-        best_info = min(stable_infos, key=lambda q: (q["maxre"], q["residual"]))
+        pool = strict_stable if strict_stable else infos
+        best_info = min(pool, key=lambda q: (q["maxre"], q["residual"]))
+        sel_method = "most_stable"
     x = best_info["x"].copy()
     best_mp = best_info["x_mp"]
-    meta = dict(stable_equilibria=[q["x"] for q in stable_infos],
-                n_stable=len(stable_infos), selected_method="nearest_x0" if x0 is not None else "most_stable")
+    meta = dict(stable_equilibria=[q["x"] for q in strict_stable],
+                n_stable=len(strict_stable), selected_method=sel_method)
     return x, float(best_info["residual"]), True, best_mp, meta
 
 def _fixed_point_numeric(B: np.ndarray, R: np.ndarray, U: float,

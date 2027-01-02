@@ -834,9 +834,11 @@ def main():
     T_bc = fm.diversity_metrics(r_bc["x"])["T"]
     add("auditor_boundary_face_continuum_uW_flag",
         r_bc["flags"]["u_W_nonunique"] is True and
-        r_bc["flags"]["class_stationary_nonunique"] is True and
+        r_bc["flags"]["class_stationary_nonunique"] is False and
+        int(r_bc.get("n_stable_equilibria", 0)) == 0 and
+        r_bc["flags"]["multiple_stable_equilibria"] is False and
         0.005276 <= T_bc <= 0.501641,
-        (T_bc, r_bc["flags"]))
+        (T_bc, r_bc["flags"], r_bc.get("n_stable_equilibria")))
     # latest auditor round: parity-reduced recurrence accuracy
     Bp_pr, Bm_pr = fm.switching_bias_pair_stage6(0.178)
     q_pr = fm.reduced_fixed_p_telegraph_Q(
@@ -847,6 +849,19 @@ def main():
         float(q_pr["Q"]) >= 0.0165412 and
         q_pr["method"] == "jacobi_moment_recurrence",
         (q_pr["Q"], q_pr["method"], q_pr["N"]))
+    # latest auditor round: exact stationary x0 preserved on continuum
+    c_x0 = fm.MU / (2.0 * fm.U_COPY * 0.178)
+    t_x0 = 0.006
+    x0_exact = np.array([t_x0 * (1.0 - c_x0), c_x0,
+                         (1.0 - t_x0) * (1.0 - c_x0), 0.0])
+    r_x0 = fm.deterministic_fixed_point(B_bc, R_bc, fm.U_COPY, x0=x0_exact)
+    T_x0 = fm.diversity_metrics(r_x0["x"])["T"]
+    add("auditor_x0_stationary_continuum_preserved",
+        abs(T_x0 - 0.015173288) < 1e-7 and
+        abs(float(fm.diversity_metrics(x0_exact)["T"]) - T_x0) < 1e-12 and
+        r_x0["residual"] < 1e-18 and
+        r_x0["flags"]["class_stationary_nonunique"] is False,
+        (T_x0, r_x0["residual"], r_x0["flags"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

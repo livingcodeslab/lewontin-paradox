@@ -258,9 +258,12 @@ flags both within coordinates nonunique (reverse-complement T=.377053/.009953);
 C→G 1e-18 fixation G keeps T=0 zero residual; U=0 ignores inactive copying in
 class_stationary_nonunique. Multistability at b=(.178,0,.005,-.005,0,.014),
 q=.005 is reported (multiple_stable_equilibria=True; T=.009648,.056021) and
-honors x0; the C=0 boundary-face continuum flags u_W/class nonunique;
-parity-reduced Jacobi moment recurrence gives Q=.0169203394 at Nc=1e13,
-q=.99999905,g=.178,lambda=1e4 (order 512). Directional G→A,C→A,T→A
+honors x0; the C=0 boundary-face continuum flags u_W nonunique but not
+class_stationary_nonunique (fixation T is the unique absorbing finite-population
+state), reports zero strictly stable deterministic roots, and preserves exact
+stationary x0 (t=.006 gives T=.015173288, residual <1e-18); parity-reduced
+Jacobi moment recurrence gives Q=.0169203394 at Nc=1e13,q=.99999905,g=.178,
+lambda=1e4 (order 512). Directional G→A,C→A,T→A
 mutation preserves the G/C continuum flag (T=.44627 within .00328450–.50164090);
 weak 1e-14 within-class mutation stays unique at .5. Fixation G from A,T,C→G
 has no false nonunique flags; fixation G with alpha=0,gamma=-.0003,delta=.001
