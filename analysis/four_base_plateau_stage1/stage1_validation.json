@@ -303,7 +303,7 @@
     },
     {
       "check": "switching_all_checks_passed",
-      "detail": "{'switching_bias_pair_matches_stage5': '0', 'class_drift_independent_of_sign': '0', 'fixed_p_switching_spectral_matches_molecular_stage6': '8.24416923617122e-13', 'switching_slow_limit_matches_molecular_stage5': '4.33680868994202e-19', 'q_spectrum_switching_matches_biological_stage6': '1.66904302878468e-11', 'q_spectrum_static_matches_biological_stage6': '0', 'jc_static_p1_matches_molecular_stage5': '4.33680868994202e-19', 'switching_fast_limit_matches_neutral_W_S_only': '5.93942835885874e-09', 'switching_flip_probability_limits': '0', 'switching_generator_Q_sign_1': '0', 'switching_generator_Q_sign_-1': '0', 'exact_wf_switching_chain_stochastic_stationary': '8.88178419700125e-16', 'exact_wf_switching_chain_lambda_zero_blocks': '0', 'q_spectrum_switching_high_Nc_independent': '5.87973651700741e-07', 'switching_equal_sign_matrices_are_static': '0', 'switching_zero_coverage_static_limit_finite': '0'}",
+      "detail": "{'switching_bias_pair_matches_stage5': '0', 'class_drift_independent_of_sign': '0', 'fixed_p_switching_spectral_matches_molecular_stage6': '8.24416923617122e-13', 'switching_slow_limit_matches_molecular_stage5': '4.33680868994202e-19', 'q_spectrum_switching_matches_biological_stage6': '1.66904285531233e-11', 'q_spectrum_static_matches_biological_stage6': '0', 'jc_static_p1_matches_molecular_stage5': '4.33680868994202e-19', 'switching_fast_limit_matches_neutral_W_S_only': '5.93942835885874e-09', 'switching_flip_probability_limits': '0', 'switching_generator_Q_sign_1': '0', 'switching_generator_Q_sign_-1': '0', 'exact_wf_switching_chain_stochastic_stationary': '8.88178419700125e-16', 'exact_wf_switching_chain_lambda_zero_blocks': '0', 'q_spectrum_switching_high_Nc_independent': '4.80443144712517e-07', 'switching_equal_sign_matrices_are_static': '0', 'switching_zero_coverage_static_limit_finite': '0'}",
       "passed": true
     },
     {
@@ -313,7 +313,7 @@
     },
     {
       "check": "switching_nests_molecular_stages6_7_and_biological_stage6",
-      "detail": "{'fixed_p_switching_spectral_matches_molecular_stage6': '8.24416923617122e-13', 'q_spectrum_switching_matches_biological_stage6': '1.66904302878468e-11', 'q_spectrum_static_matches_biological_stage6': '0'}",
+      "detail": "{'fixed_p_switching_spectral_matches_molecular_stage6': '8.24416923617122e-13', 'q_spectrum_switching_matches_biological_stage6': '1.66904285531233e-11', 'q_spectrum_static_matches_biological_stage6': '0'}",
       "passed": true
     },
     {
@@ -328,7 +328,7 @@
     },
     {
       "check": "auditor_switching_layer_swap_and_small_q_positive",
-      "detail": "(0.022710407448163827, 0.022710407448163827, 1.8434810088075729e-10)",
+      "detail": "(0.022710407448163872, 0.022710407448163872, 1.843481008807572e-10)",
       "passed": true
     },
     {
@@ -373,12 +373,12 @@
     },
     {
       "check": "auditor_switching_small_beta_nonnegative_and_g0_limit",
-      "detail": "(1.8434812261009223e-10, 1.8434812261136418e-10, 0.48688617765993025, 0.48688617765993025)",
+      "detail": "(1.8434812261009223e-10, 1.8434812261136415e-10, 0.48688617765993025, 0.48688617765993025)",
       "passed": true
     },
     {
       "check": "auditor_switching_independent_highNc_check",
-      "detail": "{'check': 'q_spectrum_switching_high_Nc_independent', 'value': '5.87973651700741e-07', 'reference': '0', 'abs_error': '5.87973651700741e-07', 'passed': 'true', 'detail': '{\"100000000000\": {\"independent\": 0.02271047163852467, \"ours\": 0.022710407448163827}, \"10000000000000\": {\"independent\": 0.022723205069496363, \"ours\": 0.022723793043148064}}'}",
+      "detail": "{'check': 'q_spectrum_switching_high_Nc_independent', 'value': '4.80443144712517e-07', 'reference': '0', 'abs_error': '4.80443144712517e-07', 'passed': 'true', 'detail': '{\"100000000000\": {\"independent\": 0.02271047163852467, \"ours\": 0.022710407448163872}, \"10000000000000\": {\"independent\": 0.022723205069496363, \"ours\": 0.022723685512641076}}'}",
       "passed": true
     },
     {
@@ -393,7 +393,7 @@
     },
     {
       "check": "auditor_issue3_switching_adaptive_spectral_order",
-      "detail": "0.0165901603985181",
+      "detail": "0.016590160398518",
       "passed": true
     },
     {
@@ -408,7 +408,7 @@
     },
     {
       "check": "auditor_high_census_switching_generator_lower_bound",
-      "detail": "{'Q': 0.49979990356680426, 'mean_v': nan, 'method': 'spectral_lowNc_or_stage6_FVM_highNc', 'p': 1.0, 'gamma': 0.178, 'q': 0.6666666666666667, 'mu': 4.608702686559481e-09, 'lambda_rate': 1.0, 'N': 160}",
+      "detail": "{'Q': 0.499799910862948, 'mean_v': nan, 'method': 'spectral_lowNc_or_stage6_FVM_highNc', 'p': 1.0, 'gamma': 0.178, 'q': 0.6666666666666667, 'mu': 4.608702686559481e-09, 'lambda_rate': 1.0, 'N': 160}",
       "passed": true
     },
     {
@@ -423,12 +423,12 @@
     },
     {
       "check": "auditor_high_census_q09_coupled_and_continuity",
-      "detail": "(0.49933512638565924, 0.49979990356680415, 0.4997999035667444)",
+      "detail": "(0.4993351336148115, 0.499799910862948, 0.4997999108629358)",
       "passed": true
     },
     {
       "check": "auditor_tiny_beta_nonnegative_moment_scale",
-      "detail": "1.8434760971149842e-08",
+      "detail": "1.8434760971149706e-08",
       "passed": true
     },
     {
@@ -438,7 +438,7 @@
     },
     {
       "check": "auditor_note_switching_errors_match_tsv",
-      "detail": "['8.24e-13', '1.67e-11', '5.94e-09', '5.88e-07']",
+      "detail": "['8.24e-13', '1.67e-11', '5.94e-09', '4.80e-07']",
       "passed": true
     },
     {
@@ -448,7 +448,7 @@
     },
     {
       "check": "auditor_U0_inactive_bias_and_q0_class_flags",
-      "detail": "([{'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}], {'boundary_class': False, 'class_stationary_nonunique': True, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True, 'within_boundary': False})",
+      "detail": "([{'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False}], {'boundary_class': False, 'class_stationary_nonunique': True, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'within_boundary': False})",
       "passed": true
     },
     {
@@ -458,7 +458,7 @@
     },
     {
       "check": "auditor_switching_convergence_and_highNc_nonnegative",
-      "detail": "(0.01673178238172593, 0.08799355344871934)",
+      "detail": "(0.016731782381725877, 0.08799355344872052)",
       "passed": true
     },
     {
@@ -473,7 +473,7 @@
     },
     {
       "check": "auditor_high_census_moment_recurrence_accuracy",
-      "detail": "(0.08176845353470485, 0.08323627642793299)",
+      "detail": "(0.08176845413700899, 0.08323627642732784)",
       "passed": true
     },
     {
@@ -487,11 +487,26 @@
       "passed": true
     },
     {
+      "check": "auditor_switching_normalized_moment_continuity",
+      "detail": "(0.09681395957801336, 0.09681395957821237)",
+      "passed": true
+    },
+    {
+      "check": "auditor_boundary_GC_continuum_detected",
+      "detail": "([0.0, 0.0, 0.5, 0.5], {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': True, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': True, 'within_boundary': False})",
+      "passed": true
+    },
+    {
+      "check": "auditor_weak_mutation_unique_within_flags",
+      "detail": "(0.49999999999999933, 0.5, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'within_boundary': False})",
+      "passed": true
+    },
+    {
       "check": "all_json_outputs_strict_no_nan",
       "detail": "[]",
       "passed": true
     }
   ],
-  "n_checks": 98,
-  "n_passed": 98
+  "n_checks": 101,
+  "n_passed": 101
 }

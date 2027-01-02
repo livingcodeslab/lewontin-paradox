@@ -796,6 +796,42 @@ def main():
         all(p is not None for p in pme) and (max(pme) - min(pme)) > 1e-6 and
         abs(fm.diversity_metrics(r_two["x"])["T"] - 0.003279103845) < 1e-7,
         (r_two["flags"], pme))
+    # latest auditor round: normalized moment recurrence removes lambda step jump
+    Bp_sw, Bm_sw = fm.switching_bias_pair_stage6(0.5)
+    q_sw_lo = fm.reduced_fixed_p_telegraph_Q(
+        1e13, Bp_sw, Bm_sw, fm.mutation_matrix_q(fm.MU, 0.9), 5e-4,
+        p=1.0, lam=0.0049999999999)["Q"]
+    q_sw_hi = fm.reduced_fixed_p_telegraph_Q(
+        1e13, Bp_sw, Bm_sw, fm.mutation_matrix_q(fm.MU, 0.9), 5e-4,
+        p=1.0, lam=0.005)["Q"]
+    add("auditor_switching_normalized_moment_continuity",
+        abs(q_sw_lo - 0.09681396) < 1e-7 and
+        abs(q_sw_hi - 0.09681396) < 1e-7 and
+        abs(q_sw_hi - q_sw_lo) < 1e-9,
+        (q_sw_lo, q_sw_hi))
+    # latest auditor round: boundary G/C continuum under directional mutation
+    R_gc = np.zeros((4, 4)); R_gc[2, 0] = fm.MU; R_gc[3, 1] = fm.MU
+    r_gc = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178), R_gc, fm.U_COPY)
+    add("auditor_boundary_GC_continuum_detected",
+        r_gc["p"] == 1.0 and r_gc["flags"]["boundary_class"] is True and
+        r_gc["flags"]["u_W_undefined"] is True and
+        r_gc["flags"]["v_S_nonunique"] is True and
+        np.allclose(r_gc["x"], [0.0, 0.0, 0.5, 0.5], atol=1e-12),
+        (r_gc["x"].tolist(), r_gc["flags"]))
+    # latest auditor round: weak within mutation must not create false continuum
+    R_wk = np.zeros((4, 4))
+    R_wk[0, 2] = R_wk[2, 0] = fm.MU
+    R_wk[1, 3] = R_wk[3, 1] = fm.MU
+    R_wk[0, 1] = R_wk[1, 0] = 1e-14
+    R_wk[2, 3] = R_wk[3, 2] = 1e-14
+    r_wk = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178), R_wk, fm.U_COPY)
+    add("auditor_weak_mutation_unique_within_flags",
+        r_wk["flags"]["u_W_nonunique"] is False and
+        r_wk["flags"]["v_S_nonunique"] is False and
+        abs(r_wk["u_W"] - 0.5) < 1e-10 and abs(r_wk["v_S"] - 0.5) < 1e-10,
+        (r_wk["u_W"], r_wk["v_S"], r_wk["flags"]))
 
     # strict JSON parsing for every machine-readable json output
     strict_files = ["stage1_model_spec.json", "stage1_analysis_summary.json",

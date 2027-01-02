@@ -113,7 +113,7 @@
   `reduced_fixed_p_telegraph_Q` matches biological Stage 6 switching_Q
   (0.0108374956) to 1.67e-11; an independent uniform logit-grid FVM with
   corrected transformed flux b/g and exponential fitting (Y=30) agrees with
-  the high-Nc moment-recurrence/local solver at Nc=1e11/1e13 to 5.88e-07
+  the high-Nc moment-recurrence/local solver at Nc=1e11/1e13 to 4.80e-07
   (Q=0.02271041/0.02272379)
   with nonnegative mass; exchanging bias layers leaves Q unchanged;
   small-beta q=.999999999 and q=.9999999999 at Nc=1e9/lambda=1e-5 return
@@ -128,7 +128,7 @@
   aggregate p,H,Q,T 3/3; aggregate mixture constraints leave at least three
   unidentifiable directions. All JSON outputs parse under strict no-NaN
   parsing.
-- Validation: 98/98 checks pass; 21/21 headline checks pass. All historical
+- Validation: 101/101 checks pass; 21/21 headline checks pass. All historical
   files and manuscripts unchanged; no empirical validation or census
   reclassification claimed at Stage 1.
 

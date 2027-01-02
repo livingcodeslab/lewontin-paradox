@@ -1112,10 +1112,10 @@
     "exact_wf_states": 35,
     "fast_neutral_error": 5.939428358858745e-09,
     "jc_static_stage5_error": 4.336808689942018e-19,
-    "max_error": 5.879736517007406e-07,
-    "q_stage6_high_Nc_error": 5.879736517007406e-07,
+    "max_error": 4.804431447125168e-07,
+    "q_stage6_high_Nc_error": 4.804431447125168e-07,
     "q_stage6_static_error": 0.0,
-    "q_stage6_switching_error": 1.669043028784678e-11,
+    "q_stage6_switching_error": 1.6690428553123304e-11,
     "rows": [
       {
         "abs_error": 0.0,
@@ -1150,12 +1150,12 @@
         "value": 4.336808689942018e-19
       },
       {
-        "abs_error": 1.669043028784678e-11,
+        "abs_error": 1.6690428553123304e-11,
         "check": "q_spectrum_switching_matches_biological_stage6",
-        "detail": "{\"Nc\": 100000000.0, \"g\": 0.05, \"lambda_rate\": 1e-08, \"our_q\": 0.010837495612492042, \"p\": 0.998, \"q\": 0.9, \"stage6_ref\": 0.010837495595801612}",
+        "detail": "{\"Nc\": 100000000.0, \"g\": 0.05, \"lambda_rate\": 1e-08, \"our_q\": 0.01083749561249204, \"p\": 0.998, \"q\": 0.9, \"stage6_ref\": 0.010837495595801612}",
         "passed": true,
         "reference": 0.010837495595801612,
-        "value": 0.010837495612492042
+        "value": 0.01083749561249204
       },
       {
         "abs_error": 0.0,
@@ -1222,12 +1222,12 @@
         "value": 0.0
       },
       {
-        "abs_error": 5.879736517007406e-07,
+        "abs_error": 4.804431447125168e-07,
         "check": "q_spectrum_switching_high_Nc_independent",
-        "detail": "{\"100000000000\": {\"independent\": 0.02271047163852467, \"ours\": 0.022710407448163827}, \"10000000000000\": {\"independent\": 0.022723205069496363, \"ours\": 0.022723793043148064}}",
+        "detail": "{\"100000000000\": {\"independent\": 0.02271047163852467, \"ours\": 0.022710407448163872}, \"10000000000000\": {\"independent\": 0.022723205069496363, \"ours\": 0.022723685512641076}}",
         "passed": true,
         "reference": 0.0,
-        "value": 5.879736517007406e-07
+        "value": 4.804431447125168e-07
       },
       {
         "abs_error": 0.0,

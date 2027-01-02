@@ -102,10 +102,10 @@ limit matches molecular-origins Stage 5 static Q to
 W/S-only Beta expectation to `5.93942835886e-09`.  At the
 auditor q-spectrum point (`Nc=1e8,p=.998,q=.9,g=.05,lambda=1e-8`) the spectral
 reduced solver returns `reduced_fixed_p_telegraph_Q` Q=0.0108374956, matching
-biological Stage 6 `switching_Q` to `1.66904302878e-11`;
+biological Stage 6 `switching_Q` to `1.66904285531e-11`;
 at Nc=1e11 and 1e13 an independent uniform logit-grid finite-volume
 discretization (correct transformed flux b/g and exponential fitting, Y=30)
-agrees with the high-Nc FVM to `5.87973651701e-07`;
+agrees with the high-Nc FVM to `4.80443144713e-07`;
 the local high-Nc FVM is not reported as an independent check of itself; the q static limit matches
 biological Stage 6 to `0`, and the p=1 JC
 static limit matches molecular Stage 5 exactly to
@@ -200,7 +200,7 @@ Q=0.018404050954, T=0.055210886708.
 | `general_six_bias` | general six contrasts | JC | false | strict generalization of Stage5 structured matrix | `drift_residual`=4.2765237669e-22 |
 | `general_directed_mutation` | structured or general | arbitrary 4x4 R | false | strict generalization of JC/q/class-target mutation | `target_rate_rank`=3 |
 | `switching_molecular_stage6_7` | structured 0,g*sigma(t),delta | JC | true | molecular-origins Stages 6-7 finite-rate telegraph switching | `spectral_vs_stage6_error`=8.24416923617e-13 |
-| `switching_biological_stage6_q` | structured 0,g*sigma(t),delta | q-spectrum with alpha=0 | true | biological-plateau Stage 6 finite-rate switching q extension | `q_stage6_switching_error`=1.66904302878e-11 |
+| `switching_biological_stage6_q` | structured 0,g*sigma(t),delta | q-spectrum with alpha=0 | true | biological-plateau Stage 6 finite-rate switching q extension | `q_stage6_switching_error`=1.66904285531e-11 |
 
 Deterministic equilibria (baseline `mu=4.608702686559481e-09`,
 `U=7.87e-06`, `delta=0.178`):
@@ -304,7 +304,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **98/98**
+  tables and JSON; `validation.py` passes **101/101**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:
