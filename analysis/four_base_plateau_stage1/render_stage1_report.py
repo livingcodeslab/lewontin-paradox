@@ -353,7 +353,9 @@ near-boundary x0 reaches interior T=.00437933; symmetric six-contrast uniform
 trajectory stays at p=.5/T=.5031717; very slow alpha transient (mu/200000)
 gives T=.49995; repelling x0 at p=1e-14 reaches interior T=.00437933;
 symmetry x0=(.1,.4,.1,.4) stays at p=.5/T=.5031717; directional slow W->S
-mutation converges to p~1/G=C=.5/T=.5; gamma=.05 fixation C leaves G=0; symmetric
+mutation converges to p~1/G=C=.5/T=.5; directional mutation with 1000:1
+G:C asymmetry gives T=.001996; near-symmetric x0=(.1+4e-12,.4,.1-4e-12,.4)
+is not projected and reaches T=.0108655; gamma=.05 fixation C leaves G=0; symmetric
 A↔G/T↔C continuum x0 follows dynamics to T=.005271; q=1e-10 boundary init
 stays interior; q=0 gamma=delta=.178 from p=1e-13 reaches T=.003279; fixation A with W-only invariant support
 returns p=0 (T=.5); restricted A↔G/T↔C linear x0 gives T=.007782; conserved

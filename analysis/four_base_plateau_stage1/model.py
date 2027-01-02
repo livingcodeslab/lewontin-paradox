@@ -1342,9 +1342,12 @@ def _symmetry_projector(B: np.ndarray, R: np.ndarray, x0: np.ndarray):
     """
     import itertools
     B = np.asarray(B, float); R = np.asarray(R, float)
-    tolB = 1e-13 * max(1.0, float(np.max(np.abs(B))))
-    tolR = 1e-13 * max(1.0, float(np.max(np.abs(R))))
-    tolX = 1e-11
+    scaleB = float(np.max(np.abs(B))) if B.size else 0.0
+    scaleR = float(np.max(np.abs(R))) if R.size else 0.0
+    # Relative tolerances only: tiny mutation rates or near-symmetric initial
+    # frequencies must not be promoted to exact symmetries.
+    tolB = 1e-13 * scaleB
+    tolR = 1e-13 * scaleR
     syms = []
     for perm in itertools.permutations(range(4)):
         perm = tuple(perm)
@@ -1352,7 +1355,7 @@ def _symmetry_projector(B: np.ndarray, R: np.ndarray, x0: np.ndarray):
             continue
         if np.max(np.abs(R[np.ix_(perm, perm)] - R)) > tolR:
             continue
-        if np.max(np.abs(x0[list(perm)] - x0)) > tolX:
+        if not np.array_equal(x0[list(perm)], x0):
             continue
         syms.append(perm)
     if len(syms) <= 1:

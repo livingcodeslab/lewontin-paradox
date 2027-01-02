@@ -712,6 +712,16 @@
       "passed": true
     },
     {
+      "check": "auditor_directional_mutation_gc_ratio_1000",
+      "detail": "([1.2644234284354878e-09, 0.0, 0.9990009971690863, 0.000999001566490333], 0.0019960096510413285, 999.9994301097558, 'numeric_high_precision_newton')",
+      "passed": true
+    },
+    {
+      "check": "auditor_near_symmetric_x0_not_projected",
+      "detail": "(0.00382133750721377, 0.010865504589735984, 'numeric_high_precision_newton')",
+      "passed": true
+    },
+    {
       "check": "auditor_note_switching_errors_match_tsv",
       "detail": "['8.24e-13', '1.67e-11', '5.94e-09', '4.80e-07']",
       "passed": true
@@ -782,6 +792,6 @@
       "passed": true
     }
   ],
-  "n_checks": 156,
-  "n_passed": 156
+  "n_checks": 158,
+  "n_passed": 158
 }

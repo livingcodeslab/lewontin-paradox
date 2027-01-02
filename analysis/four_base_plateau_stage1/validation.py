@@ -1351,6 +1351,33 @@ def main():
         r_dslow["converged"] is True,
         (r_dslow["x"].tolist(), fm.diversity_metrics(r_dslow["x"])["T"],
          r_dslow["method"], r_dslow["converged"]))
+    # latest auditor round: directional G:C ratio 1000:1 and near-symmetric
+    # x0 not projected onto exact symmetry
+    B_dg = fm.bias_matrix_structured(.3, 0.0, 0.0)
+    R_dg = np.zeros((4, 4))
+    R_dg[2, 0] = fm.MU / 1e6
+    R_dg[3, 0] = .001 * fm.MU / 1e6
+    R_dg[2, 1] = fm.MU / 5e5
+    R_dg[3, 1] = .001 * fm.MU / 5e5
+    r_dg = fm.deterministic_fixed_point(
+        B_dg, R_dg, fm.U_COPY, x0=[.5, .5, 0.0, 0.0])
+    gc_ratio = float(r_dg["x"][2] / r_dg["x"][3])
+    add("auditor_directional_mutation_gc_ratio_1000",
+        abs(fm.diversity_metrics(r_dg["x"])["T"] - 0.001996) < 1e-5 and
+        abs(gc_ratio - 1000.0) < 1.0 and r_dg["p"] > 0.999999 and
+        r_dg["converged"] is True,
+        (r_dg["x"].tolist(), fm.diversity_metrics(r_dg["x"])["T"],
+         gc_ratio, r_dg["method"]))
+    B_asym = fm.bias_matrix_general(.178, 0.0, .005, -.005, 0.0, .178)
+    R_asym = fm.mutation_matrix_q(fm.MU, .005)
+    r_asym = fm.deterministic_fixed_point(
+        B_asym, R_asym, fm.U_COPY,
+        x0=[.1 + 4e-12, .4, .1 - 4e-12, .4])
+    add("auditor_near_symmetric_x0_not_projected",
+        abs(fm.diversity_metrics(r_asym["x"])["T"] - 0.0108655046) < 1e-6 and
+        r_asym["p"] < 0.01 and r_asym["converged"] is True,
+        (r_asym["p"], fm.diversity_metrics(r_asym["x"])["T"],
+         r_asym["method"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"
