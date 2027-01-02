@@ -513,7 +513,7 @@
     },
     {
       "check": "auditor_x0_stationary_continuum_preserved",
-      "detail": "(0.015173288028180949, 2.8620449194334758e-22, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False, 'within_boundary': True}, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False, 'within_boundary': True})",
+      "detail": "(0.015173288028187081, 6.013603053260511e-22, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False, 'within_boundary': True}, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False, 'within_boundary': True})",
       "passed": true
     },
     {
@@ -603,7 +603,7 @@
     },
     {
       "check": "auditor_conserved_class_frequency_q0delta0",
-      "detail": "(0.9969999999999888, 0.009255058525318587)",
+      "detail": "(0.9969999999999776, 0.009255058525341751)",
       "passed": true
     },
     {
@@ -678,11 +678,26 @@
     },
     {
       "check": "auditor_slow_alpha_transient_mutation_limit",
-      "detail": "(0.4999500000138631, [1.3946291531244765e-11, 0.0, 0.5049999999971875, 0.49499999998886623], 'dynamical_flow_from_x0')",
+      "detail": "(0.49994999999991685, [0.0, 0.0, 0.5050000000041607, 0.4949999999958394], 'dynamical_flow_from_x0')",
       "passed": true
     },
     {
       "check": "auditor_repelling_near_boundary_not_preserved",
+      "detail": "([0.0010966365153214173, 0.0010966365153214173, 0.9978067269693571, 0.0], 0.004379330391405327, 'numeric_high_precision_newton')",
+      "passed": true
+    },
+    {
+      "check": "auditor_symmetry_invariant_trajectory_retained",
+      "detail": "(0.5, 0.5031717083007117, 'numeric_high_precision_newton')",
+      "passed": true
+    },
+    {
+      "check": "auditor_very_slow_alpha_transient_limit",
+      "detail": "(0.49994999988030697, [7.66080065007012e-12, 0.0, 0.5050000063638539, 0.49499999362848535], 'dynamical_flow_from_x0', 7.476991219223801e-20)",
+      "passed": true
+    },
+    {
+      "check": "auditor_repelling_boundary_1e14_not_preserved",
       "detail": "([0.0010966365153214173, 0.0010966365153214173, 0.9978067269693571, 0.0], 0.004379330391405327, 'numeric_high_precision_newton')",
       "passed": true
     },
@@ -757,6 +772,6 @@
       "passed": true
     }
   ],
-  "n_checks": 151,
-  "n_passed": 151
+  "n_checks": 154,
+  "n_passed": 154
 }

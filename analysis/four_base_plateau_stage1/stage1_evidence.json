@@ -8,13 +8,13 @@
   "clean_checkout_note": "clean_checkout_evidence.json is added in an evidence-only follow-up naming the tested package commit.",
   "code": {
     "analysis.py": "0529b9f23362ee913da8325d872c88cc4e31dab7eb06270683c60e19d6171e36",
-    "checks.py": "3b035d7346e87609da18e6672f479363f85f5c1cebf5bfc3b3d6a38a30c97e8e",
-    "make_evidence.py": "62e95d4574c07cb986d102714ce709b4d21fc5aee480fb02ff8dc4b54bbf62a4",
+    "checks.py": "c6e33fd667a1252f28e81b37c4cfec5ae099c53caddb7aa454d2c944e9c1850f",
+    "make_evidence.py": "f2d93ad32681584b10f966c4e9302792db5e18be7cb54d51ae93d3ef2e0bf161",
     "make_manifest.py": "da306fde277d9e6d05ca90ddfecee2fe236acdeafe3da5a17de1320cf2154cfc",
-    "model.py": "62b5b0152ef540215a552208e1d6df97cf1d2db94503885ea5846e7f0a04a900",
-    "render_stage1_report.py": "3ea560c07e6485539a43f96f27b2c8af7aee666c48454c6b57e6c2f41d6232f5",
+    "model.py": "222062704c6a26ee30301e4a257516f5773b8732ff47ba1cb8db5d83af0ceb0e",
+    "render_stage1_report.py": "6bb160eaeffa95ee1daa8720539b3d59fae70f9dfee7fde3e3875909c3a4356f",
     "reproduce_all.sh": "2a0f65ccc452e312a2a882f8891a29ab032b867eae606a382dd33f570c8b29ba",
-    "validation.py": "b5817899a94b36474f8377b2c9d68309f28ec74e84f0c2835f1c0c9f59d042a6"
+    "validation.py": "afe179e4515316baca3b9f9e298f59d113c858ac2883ad96b80d647207b01e96"
   },
   "commands": [
     "bash analysis/four_base_plateau_stage1/reproduce_all.sh"
@@ -26,17 +26,17 @@
     "## Open questions"
   ],
   "discovery_note": ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md",
-  "discovery_note_sha256": "9588908617eb49297a41c1687e03cfe45a4e2fbc34f13cfb62bd3f085a2e4eb5",
+  "discovery_note_sha256": "46b6f0df0372f82c628b320911b8286cc3e78098b9ed65546209e405d6a68313",
   "docs_report": {
-    "docs/four-base-plateau-stage1.md": "31cb881664c8ede312f43fbf5d623a86e46d8073d9469bab34fe3f9cbfb62e0c"
+    "docs/four-base-plateau-stage1.md": "92b2fd082426e7b58de6c8c663f09162d5e168ae506d658e58fb852e3d5b2a1d"
   },
   "goal": "myde13vv-uhpgtu",
   "outputs": {
-    "README.md": "e80b9449ef991651d324cd731fd3f2dc2bf334b30f64801e620d40b3b4799405",
+    "README.md": "7b8f5ebe6125e0540f3ba3a061c9e56eb1f077e8be172f159aadda970d862b8a",
     "stage1_admissibility.tsv": "b529248290277f65fb182a2029580fef29b405d95a3d47b4e76589236f064ee3",
     "stage1_analysis_summary.json": "ddb71cee932719d1c522295d04c6ecf0dcafb5e5e708420ae3216983f996315e",
     "stage1_boundary_cases.tsv": "c08851505fce2e8734a62cb6015d8ed4b029c335ba26c23a0ff1b6bcdfa4fb7b",
-    "stage1_checks.json": "75f745b0c6a562d8b3736cab0d9e13dd4ae7baca9f13c9c09a108be98daaf7f4",
+    "stage1_checks.json": "4ea96a8d6e2af2bfa820066adea4701521aa72cbcc1fe43037861e80194fadbe",
     "stage1_class_autonomy.tsv": "53668215ee16b9e26e9340bd5223a9ad10a8579f11ce8437ebe1d31ffed23631",
     "stage1_generator_checks.tsv": "ff5502799ef57af12442ef86dda949f0a343323d1ac4bde1359c8e5d8afa9e6b",
     "stage1_identifiability.json": "9f9582455b4354c9b2a1575ce4014ed01d303fbb1d293e988ac7ad19526c4560",
@@ -46,12 +46,12 @@
     "stage1_model_spec.json": "df114cf48755970786a0db778e171c37491aa230b89af675f3fc428e93ce434f",
     "stage1_mutation_nesting.tsv": "1c42153a4beb6c55b8392b7c682463e29cc42de54c63de6d2221fe69cbf6ed0c",
     "stage1_nesting_map.tsv": "03f1fadeb2d258cee172cf4a0a18d8f352174a51b9792cd64a24889390733bda",
-    "stage1_source_manifest.json": "86b55e63e5d01404fa7d9282c8699726d268d108df1ea9b143bc1bb37e3ead6f",
+    "stage1_source_manifest.json": "dfb482cae68c27851ad7411d0429375b897024a2073c6b5239a7bb6be4a0b8ad",
     "stage1_stationary_exponents.json": "0e1d45438772e481f0b10b1728c192f0c19299b31987dbe322cf00615f6a7906",
     "stage1_switching_checks.tsv": "1e506042507bc81b9e70d75307dd550820a9ca2205efd6f2265fe3bc43bb5b3e",
     "stage1_symmetry_checks.tsv": "5452b4a366a3ccfef6ce93c1a48c2d7bc3658c8e94d8c69a838138fb410fcb5f",
-    "stage1_validation.json": "0bd11b8a9fde259a043f34d2a7bffcd3134b7a50bf881dfb19406e1213e6a0d2",
-    "stage1_validation.tsv": "024f59f8d567ebb0bc938cdf9fe63c38dee6140baf9ba8e454ad2ae00c35ff4d"
+    "stage1_validation.json": "b2e1aafa4bdde247714362f1b0e2d013212519950e478bef456979b0eae03d46",
+    "stage1_validation.tsv": "545f1181933518b966b21e6468c53bfffd826d0a7c72553087c74fa7b775831b"
   },
   "scope": {
     "census_reclassification_performed": false,
@@ -67,7 +67,7 @@
   "stage": "four-base-plateau-stage1",
   "validation": {
     "all_validations_passed": true,
-    "n_checks": 151,
-    "n_passed": 151
+    "n_checks": 154,
+    "n_passed": 154
   }
 }

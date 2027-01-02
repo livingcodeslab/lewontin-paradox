@@ -1293,6 +1293,38 @@ def main():
         r_repp["method"] != "preserved_stationary_x0",
         (r_repp["x"].tolist(), fm.diversity_metrics(r_repp["x"])["T"],
          r_repp["method"]))
+    # latest auditor round: symmetry-invariant trajectory, very slow transient
+    # mutation and near-boundary repelling state
+    B_sym6 = fm.bias_matrix_general(.178, 0.0, .005, -.005, 0.0, .178)
+    R_sym6 = fm.mutation_matrix_q(fm.MU, .005)
+    r_sym6 = fm.deterministic_fixed_point(
+        B_sym6, R_sym6, fm.U_COPY, x0=[.25, .25, .25, .25])
+    add("auditor_symmetry_invariant_trajectory_retained",
+        abs(r_sym6["p"] - 0.5) < 1e-10 and
+        abs(fm.diversity_metrics(r_sym6["x"])["T"] - 0.5031717083) < 1e-6 and
+        r_sym6["converged"] is True,
+        (r_sym6["p"], fm.diversity_metrics(r_sym6["x"])["T"],
+         r_sym6["method"]))
+    B_vslow = fm.bias_matrix_structured(.3, 0.0, 0.0)
+    R_vslow = np.zeros((4, 4))
+    R_vslow[2, 0] = R_vslow[3, 0] = R_vslow[2, 1] = R_vslow[3, 1] = fm.MU / 200000.0
+    r_vslow = fm.deterministic_fixed_point(
+        B_vslow, R_vslow, fm.U_COPY, x0=[.495, .495, .01, 0.0])
+    add("auditor_very_slow_alpha_transient_limit",
+        abs(fm.diversity_metrics(r_vslow["x"])["T"] - 0.49995) < 1e-6 and
+        r_vslow["converged"] is True,
+        (fm.diversity_metrics(r_vslow["x"])["T"], r_vslow["x"].tolist(),
+         r_vslow["method"], r_vslow["relative_residual"]))
+    B_repp2 = fm.bias_matrix_general(0.0, -.178, -.16, -.178, -.16, .05)
+    R_repp2 = fm.mutation_matrix_class_target(fm.MU, 0.0)
+    r_repp2 = fm.deterministic_fixed_point(
+        B_repp2, R_repp2, fm.U_COPY, x0=fm.x_from_coords(1e-14))
+    add("auditor_repelling_boundary_1e14_not_preserved",
+        abs(fm.diversity_metrics(r_repp2["x"])["T"] - 0.00437933) < 1e-5 and
+        r_repp2["p"] > 0.9 and
+        r_repp2["method"] != "preserved_stationary_x0",
+        (r_repp2["x"].tolist(), fm.diversity_metrics(r_repp2["x"])["T"],
+         r_repp2["method"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

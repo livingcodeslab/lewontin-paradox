@@ -34,6 +34,48 @@ where `b_i = 2U x_i(Bx)_i + (Rx-out*x)_i`. The exact small-M discrete
 Wright-Fisher transition matrix is also implemented on integer compositions,
 using `F(x)=P@((1-U)x+U M(x))` and multinomial sampling.
 
+#### Weak-rate derivation from the exact discrete sampling kernel
+
+Let `C_i(x)=x_i(1+2(Bx)_i)` denote the normalized copy-event map (antisymmetry
+of `B` makes its entries sum to one) and let `P=I+R-diag(out)` with
+`out=sum(R,axis=0)`, so the implemented one-generation deterministic probability
+map is `F(x)=P[(1-U)x+U C(x)]`. For `M=2Ne` integer gene copies the exact
+discrete kernel is `K | x ~ Multinomial(M, F(x))`, `x'=K/M`. Its one-step
+generator on a smooth observable `f` is
+
+`A_M f(x) = E[f(x')-f(x)|x] = sum_i (F_i-x_i) df/dx_i
+ + (1/(2M)) sum_ij (F_i delta_ij - F_i F_j) d2f/dx_i dx_j
+ + (1/(6M^2)) sum_ijk kappa_3,ijk d3f/dx_i dx_j dx_k + O(M^-3)`,
+
+where the third and higher cumulants of the multinomial sample are `O(M^-2)`
+and `O(M^-3)`. Since `(1-U)x+U C(x)=x+2U x*(Bx)` exactly and
+`(P-I)z=Rz-out*z`, the discrete conditional mean is
+
+`F_i-x_i = b_i + 2U[(P-I)(x*(Bx))]_i
+ = b_i + O(U*epsilon_R)`,
+
+where `epsilon_R=max_j out_j` bounds the mutation outflow. The multinomial
+covariance satisfies
+
+`(1/M)(diag(F)-F F^T) = (1/M)(diag(x)-x x^T) + O(epsilon/M)`,
+
+with `epsilon=max(epsilon_R, U*||B||_inf)`. Substituting into the Taylor
+expansion and keeping the first derivative of the mean and second derivative of
+the covariance gives the displayed diffusion generator, with remainder
+`O(epsilon^2 + epsilon/M + M^-2)` per generation (under the weak-rate scaling
+`epsilon=O(1/M)`, this is `O(M^-2)`). This derivation assumes: independent
+multinomial sampling of `M` copies with no recombination or spatial structure;
+the implemented copy-then-mutation map `F`; weak per-generation copy and
+mutation rates (`epsilon_R` and `U||B||_inf` small) and large `M`, so third- and
+higher-order Krawtchouk/Taylor terms and the `O(U*epsilon_R)` cross term are
+negligible; smooth `f`; and no boundary/rare-event claim where the diffusion
+approximation can lose accuracy (the exact discrete chain is retained for
+small-M validation). If a continuous-time mutation matrix `exp(P-I)` replaces
+`P`, the change is `O(epsilon_R^2)` and enters the same remainder. In standard
+diffusion time `tau=t/M` the coefficients multiply by `M`
+(`M b_i df/dx_i + (1/2) sum_ij x_i(delta_ij-x_j) d2f/dx_i dx_j`); the
+stationary exponents in Section 2 are invariant under this time rescaling.
+
 ## 2. Exact reductions and generator identities
 
 With B=0, an arbitrary directed mutation matrix is solved by the exact linear
@@ -203,7 +245,9 @@ multistable x0=.018,.018,.482,.482 converges to T=.0096477; alpha=.3
 transient W->S gives T=.49995; dynamically attained G/C=.999/.001 is retained
 (T=.001998); q=1e-13 boundary init is interior; slow multistable x0 converges
 to T=.00456078; slow alpha transient W->S (mu/200) gives T=.49995; repelling
-near-boundary x0 reaches interior T=.00437933; gamma=.05 fixation C leaves G=0; symmetric
+near-boundary x0 reaches interior T=.00437933; symmetric six-contrast uniform
+trajectory stays at p=.5/T=.5031717; very slow alpha transient (mu/200000)
+gives T=.49995; repelling x0 at p=1e-14 reaches interior T=.00437933; gamma=.05 fixation C leaves G=0; symmetric
 A↔G/T↔C continuum x0 follows dynamics to T=.005271; q=1e-10 boundary init
 stays interior; q=0 gamma=delta=.178 from p=1e-13 reaches T=.003279; fixation A with W-only invariant support
 returns p=0 (T=.5); restricted A↔G/T↔C linear x0 gives T=.007782; conserved
@@ -366,7 +410,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **151/151**
+  tables and JSON; `validation.py` passes **154/154**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:
