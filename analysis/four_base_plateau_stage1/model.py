@@ -742,6 +742,68 @@ def _linear_mutation_stationary(R: np.ndarray) -> np.ndarray:
         x[inds] += vec / float(len(dists))
     return x / x.sum()
 
+def _linear_mutation_stationary_from_x0(R: np.ndarray, x0: np.ndarray) -> np.ndarray:
+    """Asymptotic mutation-only stationary distribution reachable from x0."""
+    import mpmath as mp
+    R = _validate_rate_matrix(np.asarray(R, float))
+    x0 = np.maximum(np.asarray(x0, float), 0.0); x0 = x0 / x0.sum()
+    term = _mutation_terminal_classes(R)
+    term_set = set(int(i) for inds in term for i in inds)
+    transient = [i for i in range(4) if i not in term_set]
+    weights = {}
+    if transient:
+        mp.mp.dps = 100
+        Rm = [[mp.mpf(float(R[i, j])) for j in range(4)] for i in range(4)]
+        outm = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
+        for ci, inds in enumerate(term):
+            inds_set = set(int(i) for i in inds)
+            nt = len(transient)
+            A = mp.matrix(nt, nt)
+            b = mp.matrix(nt, 1)
+            for ri, j in enumerate(transient):
+                # backward harmonic equation: sum_i R[i,j](h_i-h_j)=0
+                for ci2, i in enumerate(transient):
+                    A[ri, ci2] += Rm[i][j] - (outm[j] if i == j else 0)
+                rhs = mp.mpf(0)
+                for i in inds_set:
+                    rhs -= Rm[i][j] * 1
+                b[ri] = rhs
+            try:
+                sol = mp.lu_solve(A, b)
+                h = {j: (1.0 if j in inds_set else 0.0) for j in range(4)}
+                for ri, j in enumerate(transient):
+                    h[j] = float(sol[ri])
+                w = sum(float(x0[j]) * h[j] for j in range(4))
+            except Exception:
+                # fallback: positive mass directly in this class
+                w = float(sum(x0[j] for j in inds))
+            weights[ci] = max(0.0, w)
+    else:
+        for ci, inds in enumerate(term):
+            weights[ci] = float(sum(x0[j] for j in inds))
+    total = sum(weights.values())
+    if total <= 0:
+        return _linear_mutation_stationary(R)
+    out = np.zeros(4, float)
+    for ci, (inds, w) in enumerate(zip(term, weights.values())):
+        out[inds] += _solve_mutation_class(R, inds) * (w / total)
+    return out / out.sum()
+
+
+def _mutation_closure(R: np.ndarray, x0: np.ndarray):
+    """Small closed support face reachable from x0 via positive mutation rates."""
+    R = np.asarray(R, float)
+    active = {int(i) for i in range(4) if float(x0[i]) > 0.0}
+    changed = True
+    while changed:
+        changed = False
+        for j in list(active):
+            for i in range(4):
+                if float(R[i, j]) > 0.0 and i not in active:
+                    active.add(i); changed = True
+    return sorted(active)
+
+
 def _decoupled_class_drift(p: float, B: np.ndarray, R: np.ndarray, U: float) -> float:
     """Cancellation-free class drift for class-decoupled mutation matrices."""
     B = np.asarray(B, float); R = _validate_rate_matrix(np.asarray(R, float))
@@ -1303,6 +1365,17 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         cross_rates = [R[s_idx, w_idx] for s_idx in S_INDICES for w_idx in W_INDICES] + \
                       [R[w_idx, s_idx] for s_idx in S_INDICES for w_idx in W_INDICES]
         cross_zero = bool(float(sum(cross_rates)) == 0.0)
+        # If class drift is identically zero, p is conserved and fixed by x0.
+        p_selected = p_root
+        if p_nonunique and x0 is not None:
+            try:
+                x0c = np.asarray(x0, float).reshape(4)
+                if (np.all(np.isfinite(x0c)) and np.min(x0c) >= -1e-12 and
+                        abs(float(x0c.sum()) - 1.0) <= 1e-12):
+                    x0c = np.maximum(x0c, 0.0); x0c /= float(x0c.sum())
+                    p_selected = float(x0c[2] + x0c[3])
+            except Exception:
+                pass
         # Preserve a closed support face implied by x0 (e.g. W-only with no
         # W->S mutation) even when an interior stable class root exists.
         inv_face = None
@@ -1362,7 +1435,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                         residual=res_face, rate_scale=rate_scale,
                         relative_residual=float(res_face / rate_scale), converged=True,
                         method="invariant_support_face", flags=flags_face)
-        p = p_root
+        p = p_selected
         if p_boundary and p <= 0.5:
             p = 0.0
         elif p_boundary and p >= 0.5:
@@ -1401,7 +1474,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                     p0 = float(x0a[2] + x0a[3]); w0 = 1.0 - p0
                     cd0 = abs(float(_decoupled_class_drift(p0, B, R, ucov)))
                     p_ok = False
-                    if p_nonunique or abs(p0 - p_root) <= 1e-8:
+                    if p_nonunique or abs(p0 - p_root) <= 1e-12:
                         p_ok = True
                     elif cross_zero and (p0 <= 1e-12 or p0 >= 1.0 - 1e-12):
                         p_ok = True
@@ -1468,6 +1541,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
     if (not np.any(B != 0.0)) or ucov == 0.0:
         x = _linear_mutation_stationary(R)
         preserved_linear_x0 = False
+        reachable_linear_x0 = False
         if x0 is not None:
             try:
                 x0a = np.asarray(x0, float).reshape(4)
@@ -1477,6 +1551,9 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                     res0_mp = float(_mutation_drift_residual_mp(R, x0a))
                     if res0_mp <= 1e-35:
                         x = x0a; preserved_linear_x0 = True
+                    else:
+                        x = _linear_mutation_stationary_from_x0(R, x0a)
+                        reachable_linear_x0 = True
             except Exception:
                 pass
         residual = float(np.max(np.abs(drift(x, B, R, ucov))))
@@ -1499,10 +1576,24 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                     residual=residual, rate_scale=rate_scale,
                     relative_residual=float(residual / rate_scale),
                     converged=bool(residual <= 1e-9 * rate_scale),
-                    method="preserved_stationary_x0_linear" if preserved_linear_x0 else "mutation_linear_stationary",
+                    method=("preserved_stationary_x0_linear" if preserved_linear_x0 else
+                            ("reachable_linear_stationary_from_x0" if reachable_linear_x0 else "mutation_linear_stationary")),
                     flags=flags)
 
-    x, mp_res, mp_ok, x_mp, mp_meta = _fixed_point_high_precision(B, R, ucov, x0=x0)
+    allowed_support = None
+    if x0 is not None:
+        try:
+            x0v = np.asarray(x0, float).reshape(4)
+            if (np.all(np.isfinite(x0v)) and np.min(x0v) >= -1e-12 and
+                    abs(float(x0v.sum()) - 1.0) <= 1e-12 and np.max(x0v) > 0):
+                x0v = np.maximum(x0v, 0.0); x0v /= float(x0v.sum())
+                clos = _mutation_closure(R, x0v)
+                if len(clos) < 4:
+                    allowed_support = tuple(clos)
+        except Exception:
+            allowed_support = None
+    x, mp_res, mp_ok, x_mp, mp_meta = _fixed_point_high_precision(B, R, ucov, x0=x0,
+                                                                 allowed_support=allowed_support)
     residual = float(np.max(np.abs(drift(x, B, R, ucov))))
     m = diversity_metrics(x)
     s_mass = float(x[2] + x[3]); w_mass = float(x[0] + x[1])
@@ -1553,7 +1644,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                 n_stable_equilibria=int(mp_meta["n_stable"]))
 
 
-def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None):
+def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None, allowed_support=None):
     """Arbitrary-precision equilibria including invariant boundary faces.
 
     Enumerates every mutation-closed support face of the four-base simplex
@@ -1592,6 +1683,8 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None)
     for k in range(1, 5):
         from itertools import combinations
         for inds in combinations(range(4), k):
+            if allowed_support is not None and any(int(i) not in allowed_support for i in inds):
+                continue
             outside = [i for i in range(4) if i not in inds]
             # Necessary face invariance: no mutation from an active source to
             # an inactive target can leak mass out of the face.
@@ -1837,6 +1930,7 @@ def _fixed_point_numeric(B: np.ndarray, R: np.ndarray, U: float,
             d = drift_coords(x_from_coords(p, u, v), B, R, U)
             return np.array([d[0] / class_scale, d[1] / within_W_scale,
                              d[2] / within_S_scale], float)
+        z0 = np.clip(z0, [1e-13, 1e-11, 1e-11], [1.0 - 1e-13, 1.0 - 1e-11, 1.0 - 1e-11])
         res = least_squares(fun, z0,
                             bounds=([1e-14, 1e-12, 1e-12], [1.0 - 1e-14, 1.0 - 1e-12, 1.0 - 1e-12]),
                             xtol=1e-15, ftol=1e-15, gtol=1e-15, diff_step=1e-6, max_nfev=12000)

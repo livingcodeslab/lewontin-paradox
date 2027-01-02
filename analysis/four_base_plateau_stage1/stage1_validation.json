@@ -597,6 +597,26 @@
       "passed": true
     },
     {
+      "check": "auditor_inaccessible_linear_and_invariant_support",
+      "detail": "(0.007781982421875, 'reachable_linear_stationary_from_x0', 0.0, 0.5)",
+      "passed": true
+    },
+    {
+      "check": "auditor_conserved_class_frequency_q0delta0",
+      "detail": "(0.997, 0.00925505852529708)",
+      "passed": true
+    },
+    {
+      "check": "auditor_positive_mutation_boundary_interior",
+      "detail": "(0.9999999983550453, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'multiple_stable_equilibria': False}, True)",
+      "passed": true
+    },
+    {
+      "check": "auditor_switching_mutation_symmetry_requirement",
+      "detail": "[0.5704452891640102, 0.5834055854330985]",
+      "passed": true
+    },
+    {
       "check": "auditor_note_switching_errors_match_tsv",
       "detail": "['8.24e-13', '1.67e-11', '5.94e-09', '4.80e-07']",
       "passed": true
@@ -667,6 +687,6 @@
       "passed": true
     }
   ],
-  "n_checks": 133,
-  "n_passed": 133
+  "n_checks": 137,
+  "n_passed": 137
 }

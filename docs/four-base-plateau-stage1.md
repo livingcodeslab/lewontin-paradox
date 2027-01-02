@@ -90,10 +90,14 @@ The one-generation map differs from `x+drift` quadratically in scaled rates
 The shared two-state sign process `sigma(t) in {+1,-1}` has generator
 `L_sw f(x,sigma)=L_{B_sigma} f(x,sigma)+lambda(f(x,-sigma)-f(x,sigma))`,
 with `B_plus=structured(0,+g,delta)`, `B_minus=structured(0,-g,delta)` and
-one-generation flip probability `(1-exp(-2 lambda))/2`.  Class drift is
-unchanged by sign (copy drift depends only on cross-class delta), so the class
-marginal `p` is identical to the persistent/Stage-6/7 class marginal and is
-independent of `lambda`.  At fixed p=1 the within-S coordinate is the coupled
+one-generation flip probability `(1-exp(-2 lambda))/2`.  The copying
+contribution to class drift is unchanged by sign when cross-class copying
+preferences are equal, but λ-independence of the full GC-class composition
+additionally requires the mutation class drift to be independent of
+within-class coordinates (for example JC, the q-spectrum, or parent-independent
+class-target mutation).  With directional mutation, class composition can
+depend on λ: an exact M=4 chain with U=1, g=.5, δ=.178, JC(.03) modified to
+C→A,C→T=.2 each gives mean GC .570445 at λ=.005 vs .583406 at λ=100.  At fixed p=1 the within-S coordinate is the coupled
 telegraph diffusion; a Jacobi spectral solver (`reduced_p1_switching_Q_spectral`)
 reproduces molecular-origins Stage 6 to
 `8.24416923617e-13` over lambda=1e-8..1; its slow
@@ -192,7 +196,10 @@ absorbing C-fixation x0 is preserved at T=0; p_bg=0,delta=0,alpha=.05 gives
 u_W=.9961112 with only v_S_undefined. Absorbing W-only equilibrium
 (0.5,0.5,0,0) at p_bg=0,gamma=.05 is preserved at T=.5; B=0 restricted-class
 x0 (1,0,255,0)/256 stays T=.007782; fixation A with W-only invariant support
-returns p=0 (T=.5); uniform multistable x0 follows dynamics to T=.009648;
+returns p=0 (T=.5); restricted A↔G/T↔C linear x0 gives T=.007782; conserved
+q=δ=0 class p=.997 gives T=.009255; uniform multistable x0 follows dynamics
+to T=.009648; positive q=1e-6/4e-6 boundary cases remain interior (no
+absorbing-boundary report or infeasible-x0 error);
 double-root boundary gamma=.0005 is unique (no false v_S_nonunique); slow-rate mutation
 x0 returns unique symmetric T=.500998; gamma=.05/q=1e-10 equilibrium passback
 keeps boundary_class/u_W_undefined false; C1 continuum endpoints preserve both
@@ -349,7 +356,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **133/133**
+  tables and JSON; `validation.py` passes **137/137**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:

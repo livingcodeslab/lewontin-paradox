@@ -1086,6 +1086,66 @@ def main():
         r_dbl["flags"]["u_W_nonunique"] is False and
         r_dbl["flags"]["v_S_nonunique"] is False,
         (r_dbl["x"].tolist(), r_dbl["flags"]))
+    # latest auditor round: restricted linear support and invariant W face
+    s_lin = 2.0 ** -36
+    R_lin = np.zeros((4, 4))
+    R_lin[2, 0] = 255.0 * s_lin; R_lin[0, 2] = s_lin
+    R_lin[3, 1] = 255.0 * s_lin; R_lin[1, 3] = s_lin
+    r_lin_A = fm.deterministic_fixed_point(
+        np.zeros((4, 4)), R_lin, fm.U_COPY, x0=[1.0, 0.0, 0.0, 0.0])
+    B_ix = fm.bias_matrix_general(0.0, -.178, -.16, -.178, -.16, .05)
+    r_ix_A = fm.deterministic_fixed_point(
+        B_ix, fm.mutation_matrix_class_target(fm.MU, 0.0), fm.U_COPY,
+        x0=[1.0, 0.0, 0.0, 0.0])
+    add("auditor_inaccessible_linear_and_invariant_support",
+        abs(fm.diversity_metrics(r_lin_A["x"])["T"] - 0.007782) < 1e-5 and
+        r_lin_A["method"] == "reachable_linear_stationary_from_x0" and
+        abs(r_ix_A["p"]) < 1e-300 and
+        abs(fm.diversity_metrics(r_ix_A["x"])["T"] - 0.5) < 1e-12,
+        (fm.diversity_metrics(r_lin_A["x"])["T"], r_lin_A["method"],
+         r_ix_A["p"], fm.diversity_metrics(r_ix_A["x"])["T"]))
+    # latest auditor round: conserved class p at q=delta=0
+    B_cp = fm.bias_matrix_structured(.178, .178, 0.0)
+    R_cp = fm.mutation_matrix_q(fm.MU, 0.0)
+    x0_cp = np.array([.003 * .5, .003 * .5, .997 * .5, .997 * .5])
+    r_cp = fm.deterministic_fixed_point(B_cp, R_cp, fm.U_COPY, x0=x0_cp)
+    add("auditor_conserved_class_frequency_q0delta0",
+        abs(r_cp["p"] - 0.997) < 1e-12 and
+        abs(fm.diversity_metrics(r_cp["x"])["T"] - 0.0092550585) < 1e-8,
+        (r_cp["p"], fm.diversity_metrics(r_cp["x"])["T"]))
+    # latest auditor round: positive mutation into W at boundary init
+    B_pm = fm.bias_matrix_structured(0.0, 0.0, 0.178)
+    r_pm1 = fm.deterministic_fixed_point(
+        B_pm, fm.mutation_matrix_q(fm.MU, 1e-6), fm.U_COPY, x0=[0.0, 0.0, .5, .5])
+    B_pm2 = fm.bias_matrix_structured(0.0, .05, fm.DELTA)
+    r_pm2_def = fm.deterministic_fixed_point(
+        B_pm2, fm.mutation_matrix_q(fm.MU, 4e-6), fm.U_COPY)
+    x0_pm2 = fm.x_from_coords(1.0, .5, r_pm2_def["v_S"])
+    try:
+        r_pm2 = fm.deterministic_fixed_point(
+            B_pm2, fm.mutation_matrix_q(fm.MU, 4e-6), fm.U_COPY, x0=x0_pm2)
+        pm2_ok = r_pm2["flags"]["boundary_class"] is False
+    except Exception:
+        r_pm2 = None; pm2_ok = False
+    add("auditor_positive_mutation_boundary_interior",
+        r_pm1["flags"]["boundary_class"] is False and
+        r_pm1["p"] < 1.0 and pm2_ok,
+        (r_pm1["p"], r_pm1["flags"], r_pm2 is not None))
+    # latest auditor round: switching lam-independence requires mutation symmetry
+    R_sw_dir = fm.mutation_matrix_jc(0.03)
+    R_sw_dir[0, 3] = 0.2; R_sw_dir[1, 3] = 0.2
+    Bswp, Bswm = fm.switching_bias_pair_stage6(.5, delta=.178)
+    mgc = []
+    for lam_sw in (.005, 100.0):
+        st_sw, P_sw = fm.exact_wf_switching_transition(
+            4, Bswp, Bswm, R_sw_dir, 1.0, lam_sw)
+        pi_sw = fm.stationary_distribution(P_sw); n_sw = len(st_sw)
+        mgc.append(
+            sum(pr * (s[2] + s[3]) / 4.0 for s, pr in zip(st_sw, pi_sw[:n_sw])) +
+            sum(pr * (s[2] + s[3]) / 4.0 for s, pr in zip(st_sw, pi_sw[n_sw:])))
+    add("auditor_switching_mutation_symmetry_requirement",
+        abs(mgc[0] - 0.570445) < 1e-5 and abs(mgc[1] - 0.583406) < 1e-5,
+        mgc)
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"
