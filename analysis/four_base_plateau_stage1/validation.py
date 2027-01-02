@@ -1263,6 +1263,36 @@ def main():
         r_q13["flags"]["boundary_class"] is False and r_q13["p"] < 1.0 and
         abs(r_q13["p"] - 1.0) < 1e-10,
         (r_q13["p"], r_q13["flags"]))
+    # latest auditor round: slow multistable convergence, slow transient
+    # alpha mutation and repelling near-boundary initial state
+    B_sm = fm.bias_matrix_general(.178, 0.0, .0001, -.0001, 0.0, .014)
+    R_sm = fm.mutation_matrix_q(fm.MU, .0001)
+    r_sm = fm.deterministic_fixed_point(
+        B_sm, R_sm, fm.U_COPY, x0=[.035, .035, .465, .465])
+    add("auditor_slow_multistable_basin_converged",
+        abs(fm.diversity_metrics(r_sm["x"])["T"] - 0.0045607799768) < 1e-6 and
+        r_sm["converged"] is True,
+        (fm.diversity_metrics(r_sm["x"])["T"], r_sm["converged"], r_sm["method"]))
+    B_st2 = fm.bias_matrix_structured(.3, 0.0, 0.0)
+    R_st2 = np.zeros((4, 4))
+    R_st2[2, 0] = R_st2[3, 0] = R_st2[2, 1] = R_st2[3, 1] = fm.MU / 200.0
+    r_st2 = fm.deterministic_fixed_point(
+        B_st2, R_st2, fm.U_COPY, x0=[.495, .495, .01, 0.0])
+    add("auditor_slow_alpha_transient_mutation_limit",
+        abs(fm.diversity_metrics(r_st2["x"])["T"] - 0.49995) < 1e-6 and
+        r_st2["converged"] is True,
+        (fm.diversity_metrics(r_st2["x"])["T"], r_st2["x"].tolist(),
+         r_st2["method"]))
+    B_repp = fm.bias_matrix_general(0.0, -.178, -.16, -.178, -.16, .05)
+    R_repp = fm.mutation_matrix_class_target(fm.MU, 0.0)
+    r_repp = fm.deterministic_fixed_point(
+        B_repp, R_repp, fm.U_COPY, x0=fm.x_from_coords(1e-10))
+    add("auditor_repelling_near_boundary_not_preserved",
+        abs(fm.diversity_metrics(r_repp["x"])["T"] - 0.00437933) < 1e-5 and
+        r_repp["p"] > 0.9 and
+        r_repp["method"] != "preserved_stationary_x0",
+        (r_repp["x"].tolist(), fm.diversity_metrics(r_repp["x"])["T"],
+         r_repp["method"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

@@ -658,7 +658,7 @@
     },
     {
       "check": "auditor_alpha_transient_mutation_dynamic_limit",
-      "detail": "(0.4999500032972411, True, 'dynamical_flow_from_x0')",
+      "detail": "(0.4999500000000003, True, 'dynamical_flow_from_x0')",
       "passed": true
     },
     {
@@ -669,6 +669,21 @@
     {
       "check": "auditor_q1e13_positive_mutation_boundary_interior",
       "detail": "(0.9999999999999999, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'multiple_stable_equilibria': False})",
+      "passed": true
+    },
+    {
+      "check": "auditor_slow_multistable_basin_converged",
+      "detail": "(0.004560779976799274, True, 'numeric_high_precision_newton')",
+      "passed": true
+    },
+    {
+      "check": "auditor_slow_alpha_transient_mutation_limit",
+      "detail": "(0.4999500000138631, [1.3946291531244765e-11, 0.0, 0.5049999999971875, 0.49499999998886623], 'dynamical_flow_from_x0')",
+      "passed": true
+    },
+    {
+      "check": "auditor_repelling_near_boundary_not_preserved",
+      "detail": "([0.0010966365153214173, 0.0010966365153214173, 0.9978067269693571, 0.0], 0.004379330391405327, 'numeric_high_precision_newton')",
       "passed": true
     },
     {
@@ -742,6 +757,6 @@
       "passed": true
     }
   ],
-  "n_checks": 148,
-  "n_passed": 148
+  "n_checks": 151,
+  "n_passed": 151
 }

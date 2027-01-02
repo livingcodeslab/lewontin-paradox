@@ -289,7 +289,9 @@ inaccessible C fixation A reaches G fixation T=0; cyclic copying x0 is not
 reported converged (residual .176); q=1e-12 boundary init stays interior;
 multistable x0=.018,.018,.482,.482 converges to T=.0096477; alpha=.3
 transient W->S gives T=.49995; dynamically attained G/C=.999/.001 is retained
-(T=.001998); q=1e-13 boundary init is interior; gamma=.05 fixation C leaves G=0; symmetric
+(T=.001998); q=1e-13 boundary init is interior; slow multistable x0 converges
+to T=.00456078; slow alpha transient W->S (mu/200) gives T=.49995; repelling
+near-boundary x0 reaches interior T=.00437933; gamma=.05 fixation C leaves G=0; symmetric
 A↔G/T↔C continuum x0 follows dynamics to T=.005271; q=1e-10 boundary init
 stays interior; q=0 gamma=delta=.178 from p=1e-13 reaches T=.003279; fixation A with W-only invariant support
 returns p=0 (T=.5); restricted A↔G/T↔C linear x0 gives T=.007782; conserved

@@ -1333,7 +1333,7 @@ def _mutation_drift_residual_mp(R: np.ndarray, xval):
 
 def _integrate_deterministic_flow(B: np.ndarray, R: np.ndarray, U: float,
                                     x0: np.ndarray, t_end: float = 10000.0,
-                                    max_time: float = 200000.0):
+                                    max_time: float = 1.0e8):
     """Follow the deterministic flow until residual convergence, not a fixed horizon."""
     from scipy.integrate import solve_ivp
     B = np.asarray(B, float); R = _validate_rate_matrix(np.asarray(R, float)); U = _check_U(U)
@@ -1345,7 +1345,7 @@ def _integrate_deterministic_flow(B: np.ndarray, R: np.ndarray, U: float,
         return drift(xx, B, R, U) / scale
     xf = x0.copy(); ok = False; res = float(np.max(np.abs(drift(xf, B, R, U))))
     t_cur = 0.0; target = min(max(float(t_end), 1.0), float(max_time))
-    while t_cur < target and res > 1e-10 * scale:
+    while t_cur < target and res > 1e-13 * scale:
         dt = target - t_cur
         sol = None
         for meth in ('LSODA', 'BDF', 'Radau'):
@@ -1362,10 +1362,10 @@ def _integrate_deterministic_flow(B: np.ndarray, R: np.ndarray, U: float,
         xf = np.clip(sol.y[:, -1], 0.0, 1.0); xf /= xf.sum(); ok = True
         t_cur = target
         res = float(np.max(np.abs(drift(xf, B, R, U))))
-        if res <= 1e-10 * scale or target >= max_time:
+        if res <= 1e-13 * scale or target >= max_time:
             break
         target = min(target * 2.0, float(max_time))
-    return xf, res, bool(ok and res <= 1e-8 * scale), res / scale
+    return xf, res, bool(ok and res <= 1e-11 * scale), res / scale
 
 
 def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
@@ -1910,17 +1910,22 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None,
             x0_valid = None
     matched_x0 = False
     if x0_valid is not None:
-        # Existing accepted root match (no duplicate multiplicity).
-        for q in infos:
-            if float(np.max(np.abs(q["x"] - x0_valid))) <= 1e-9:
-                q["is_x0"] = True; matched_x0 = True; break
+        cand0 = [mp.mpf(repr(float(v))) for v in x0_valid]
+        rate_scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
+                         float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
+        res0 = residual(cand0)
+        res0_rel = res0 / mp.mpf(repr(rate_scale))
+        # Coincidence with an accepted root is only a stationary-state match
+        # when x0 itself has negligible drift relative to the dynamics scale.
+        # Near a repelling boundary, a tiny coordinate distance can otherwise
+        # substitute an unstable equilibrium for the flow's actual attractor.
+        if res0_rel <= mp.mpf('1e-14'):
+            for q in infos:
+                if float(np.max(np.abs(q["x"] - x0_valid))) <= 1e-12:
+                    q["is_x0"] = True; matched_x0 = True; break
         if not matched_x0:
-            cand0 = [mp.mpf(repr(float(v))) for v in x0_valid]
-            rate_scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
-                             float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
-            res0 = residual(cand0)
             forced = bool(res0 < mp.mpf('1e-35'))
-            if not forced and res0 <= mp.mpf('1e-12') * mp.mpf(repr(rate_scale)):
+            if not forced and res0_rel <= mp.mpf('1e-14'):
                 fu, fv, fc = _face_degeneracy_flags(B, R, U, cand0)
                 p0 = float(x0_valid[2] + x0_valid[3]); w0 = float(x0_valid[0] + x0_valid[1])
                 u0 = float(x0_valid[0] / w0) if w0 > 0 else float('nan')
@@ -1959,19 +1964,25 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None,
             # choose the attractor; for continuum equilibria keep the dynamically
             # attained representative instead of an arbitrary nearest root.
             xf = x0_valid.copy()
+            dyn_ok = False
             try:
                 # Multistable attraction basins may converge slowly; extend the
                 # horizon until the drift converges rather than selecting from a
                 # partially relaxed trajectory. Continuum/cyclic cases retain a
                 # bounded horizon so non-convergent dynamics are reported honestly.
-                max_h = 200000.0 if len(strict_stable) > 1 else 10000.0
-                xf, _, _, _ = _integrate_deterministic_flow(
+                max_h = 1.0e8 if len(strict_stable) > 1 else 10000.0
+                xf, _, dyn_ok, _ = _integrate_deterministic_flow(
                     B, R, U, x0_valid, t_end=10000.0, max_time=max_h)
             except Exception:
-                pass
+                dyn_ok = False
             if len(strict_stable) > 1:
-                best_info = min(strict_stable, key=lambda q: float(np.linalg.norm(q["x"] - xf)))
-                sel_method = "dynamical_basin_from_x0"
+                if dyn_ok:
+                    best_info = min(strict_stable, key=lambda q: float(np.linalg.norm(q["x"] - xf)))
+                    sel_method = "dynamical_basin_from_x0"
+                else:
+                    xfmp = [mp.mpf(repr(float(v))) for v in xf]
+                    best_info = build_info(xfmp)
+                    sel_method = "dynamical_unresolved_from_x0"
             elif len(strict_stable) == 0:
                 xfmp = [mp.mpf(repr(float(v))) for v in xf]
                 best_info = build_info(xfmp)
