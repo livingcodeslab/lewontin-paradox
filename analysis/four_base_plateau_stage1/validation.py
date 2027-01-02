@@ -987,6 +987,63 @@ def main():
         r_pb3["flags"]["v_S_undefined"] is True and
         r_pb3["flags"]["boundary_class"] is True,
         (r_pb3["u_W"], r_pb3["v_S"], r_pb3["flags"]))
+    # latest auditor round: absorbing W-only and slow-rate x0 handling
+    B_abs = fm.bias_matrix_structured(0.0, 0.05, 0.178)
+    R_abs = fm.mutation_matrix_class_target(fm.MU, 0.0)
+    r_abs_x0 = fm.deterministic_fixed_point(
+        B_abs, R_abs, fm.U_COPY, x0=[0.5, 0.5, 0.0, 0.0])
+    R_slow2 = np.zeros((4, 4))
+    R_slow2[1, 0] = fm.MU / 1000.0; R_slow2[3, 2] = fm.MU / 1000.0
+    R_slow2[0, 1] = fm.MU; R_slow2[2, 3] = fm.MU
+    R_slow2[3, 1] = 1e-25; R_slow2[1, 3] = 1e-25
+    x0_slow = np.array([1000.0 / 1001.0, 1.0 / 1001.0, 0.0, 0.0])
+    r_slow_x0 = fm.deterministic_fixed_point(
+        fm.bias_matrix_general(), R_slow2, fm.U_COPY, x0=x0_slow)
+    add("auditor_absorbing_W_only_and_slow_rate_x0",
+        abs(r_abs_x0["p"]) < 1e-300 and
+        abs(fm.diversity_metrics(r_abs_x0["x"])["T"] - 0.5) < 1e-12 and
+        r_abs_x0["residual"] < 1e-14 and
+        abs(r_slow_x0["p"] - 0.5) < 1e-12 and
+        abs(fm.diversity_metrics(r_slow_x0["x"])["T"] - 0.500998002996) < 1e-10 and
+        r_slow_x0["converged"],
+        (fm.diversity_metrics(r_abs_x0["x"])["T"], r_slow_x0["p"],
+         fm.diversity_metrics(r_slow_x0["x"])["T"]))
+    # latest auditor round: gamma=.05 q=1e-10 x0 must not change diagnostics
+    B_gq = fm.bias_matrix_structured(0.0, 0.05, fm.DELTA)
+    R_gq = fm.mutation_matrix_q(fm.MU, 1e-10)
+    r_gq = fm.deterministic_fixed_point(B_gq, R_gq, fm.U_COPY)
+    r_gq_x0 = fm.deterministic_fixed_point(B_gq, R_gq, fm.U_COPY, x0=r_gq["x"])
+    add("auditor_gamma_q10_x0_diagnostics_consistent",
+        r_gq["flags"]["boundary_class"] is False and
+        r_gq["flags"]["u_W_undefined"] is False and
+        r_gq_x0["flags"]["boundary_class"] == r_gq["flags"]["boundary_class"] and
+        r_gq_x0["flags"]["u_W_undefined"] == r_gq["flags"]["u_W_undefined"] and
+        abs(fm.diversity_metrics(r_gq["x"])["T"] - 0.011575708) < 1e-7 and
+        abs(fm.diversity_metrics(r_gq_x0["x"])["T"] - 0.011575708) < 1e-7,
+        (fm.diversity_metrics(r_gq["x"])["T"],
+         fm.diversity_metrics(r_gq_x0["x"])["T"], r_gq["flags"], r_gq_x0["flags"]))
+    # latest auditor round: C1 continuum endpoints and C2 v_S/report wording
+    B_c1 = fm.bias_matrix_general(.178, 0.0, .178, -.178, 0.0, .178)
+    R_c1 = np.zeros((4, 4))
+    R_c1[1, 0] = R_c1[3, 0] = R_c1[1, 2] = R_c1[3, 2] = fm.MU / 2.0
+    R_c1[3, 1] = R_c1[1, 3] = fm.MU
+    c_c1 = fm.MU / (2.0 * fm.U_COPY * 0.178)
+    r_c1_end = []
+    for tt in (0.0, 1.0):
+        x0_c1 = np.array([tt * (1 - c_c1), c_c1 / 2.0,
+                          (1 - tt) * (1 - c_c1), c_c1 / 2.0])
+        r_c1_end.append(fm.deterministic_fixed_point(
+            B_c1, R_c1, fm.U_COPY, x0=x0_c1))
+    R_c2 = np.zeros((4, 4))
+    R_c2[0, 2] = fm.MU; R_c2[0, 3] = fm.MU; R_c2[0, 1] = fm.MU
+    r_c2 = fm.deterministic_fixed_point(
+        fm.bias_matrix_structured(0.0, 0.0, 0.178), R_c2, fm.U_COPY)
+    add("auditor_continuum_endpoints_and_report",
+        all(r["flags"]["u_W_nonunique"] and r["flags"]["v_S_nonunique"]
+            for r in r_c1_end) and
+        r_c2["flags"]["v_S_nonunique"] is True and
+        r_c2["flags"]["u_W_nonunique"] is False,
+        ([r["flags"] for r in r_c1_end], r_c2["flags"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

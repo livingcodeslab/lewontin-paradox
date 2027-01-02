@@ -32,7 +32,7 @@ identifiability. See `docs/four-base-plateau-stage1.md` for the full report.
 - Finite-rate switching nests molecular-origins Stages 6–7 and biological Stage 6 (normalized Jacobi moment recurrence with adaptive convergence; public method/N metadata actual): spectral vs Stage 6 error 8.24416923617e-13, q at Nc1e8 error 1.66904285531e-11, independent logit-grid FVM high-Nc (1e11/1e13) agreement 4.80443144824e-07, static Stage 5 error 4.33680868994e-19, fast neutral error 5.93942835886e-09; equal-sign static, small-beta nonnegative, g=0 neutral and U=0 limits verified; exact 70-state two-layer WF chain validated.
 - Implicit-differentiation high-GC alpha/gamma leverage ratio 7.31679166072e-12; mixture Jacobian nullities: p-only 5, p+T 4, p+H+T 3.
 - Boundary degeneracy: at p_bg=0/delta=.178 within-S mutation is zero and v_S_nonunique=True; v=.5 is an arbitrary representative. At p_bg=1e-14/delta=.178 symmetry gives v_S=.5,T=.5021884626.
-- Validation 127/127; checks 21/21. All JSON strict. No historical files or manuscripts were modified. Conditional-slice coupling transfer remains an explicit uncalibrated assumption; deterministic p_bg=0 interior roots are not finite-population stationary classes.
+- Validation 130/130; checks 21/21. All JSON strict. No historical files or manuscripts were modified. Conditional-slice coupling transfer remains an explicit uncalibrated assumption; deterministic p_bg=0 interior roots are not finite-population stationary classes.
 
 Reproduce:
 ```bash

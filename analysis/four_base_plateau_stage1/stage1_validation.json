@@ -567,6 +567,21 @@
       "passed": true
     },
     {
+      "check": "auditor_absorbing_W_only_and_slow_rate_x0",
+      "detail": "(0.5, 0.5, 0.5009980029960049)",
+      "passed": true
+    },
+    {
+      "check": "auditor_gamma_q10_x0_diagnostics_consistent",
+      "detail": "(0.011575708473669542, 0.011575708473669542, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'multiple_stable_equilibria': False}, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'multiple_stable_equilibria': False})",
+      "passed": true
+    },
+    {
+      "check": "auditor_continuum_endpoints_and_report",
+      "detail": "([{'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True, 'multiple_stable_equilibria': False, 'within_boundary': True}, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True, 'multiple_stable_equilibria': False, 'within_boundary': True}], {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': True, 'multiple_stable_equilibria': False, 'within_boundary': True})",
+      "passed": true
+    },
+    {
       "check": "auditor_note_switching_errors_match_tsv",
       "detail": "['8.24e-13', '1.67e-11', '5.94e-09', '4.80e-07']",
       "passed": true
@@ -578,7 +593,7 @@
     },
     {
       "check": "auditor_U0_inactive_bias_and_q0_class_flags",
-      "detail": "([{'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False}], {'boundary_class': True, 'class_stationary_nonunique': True, 'u_W_undefined': True, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': False, 'multiple_stable_equilibria': False, 'within_boundary': False})",
+      "detail": "([{'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False}, {'boundary_class': True, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': True, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False}], {'boundary_class': True, 'class_stationary_nonunique': True, 'u_W_undefined': True, 'v_S_undefined': False, 'u_W_nonunique': False, 'v_S_nonunique': True, 'multiple_stable_equilibria': False, 'within_boundary': False})",
       "passed": true
     },
     {
@@ -637,6 +652,6 @@
       "passed": true
     }
   ],
-  "n_checks": 127,
-  "n_passed": 127
+  "n_checks": 130,
+  "n_passed": 130
 }

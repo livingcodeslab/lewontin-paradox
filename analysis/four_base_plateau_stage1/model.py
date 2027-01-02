@@ -922,8 +922,57 @@ def _face_degeneracy_flags(B: np.ndarray, R: np.ndarray, U: float, x_mp):
     outside = [i for i in range(4) if i not in active]
     outside_scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
                         float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
-    if any(abs(drift(xm)[i]) > mp.mpf('1e-25') * mp.mpf(repr(outside_scale)) for i in outside):
+    if any(abs(drift(xm)[i]) > mp.mpf('1e-15') * mp.mpf(repr(outside_scale)) for i in outside):
         return False, False, False
+    # Check the full-simplex tangent Jacobian first for boundary points: a
+    # continuum can end at a support boundary whose restricted face Jacobian
+    # is nonsingular (the null direction enters the interior).
+    if k < 4:
+        def drift_full_y(y):
+            x = [y[0], y[1], y[2], 1 - mp.fsum(y)]
+            d = drift(x)
+            return [d[0], d[1], d[2]]
+        y0 = [xm[0], xm[1], xm[2]]
+        Jfull = mp.matrix(3, 3)
+        hf = mp.mpf(1)
+        for j in range(3):
+            yp = list(y0); yp[j] += hf
+            ym = list(y0); ym[j] -= hf
+            fp = drift_full_y(yp); fm_ = drift_full_y(ym)
+            for i in range(3):
+                Jfull[i, j] = (fp[i] - fm_[i]) / (2 * hf)
+        maxf = max(abs(Jfull[i, j]) for i in range(3) for j in range(3))
+        if maxf > 0 and abs(mp.det(Jfull)) <= mp.mpf('1e-16') * maxf ** 3:
+            best = None; bestnorm = mp.mpf(0)
+            for r1, r2 in ((0, 1), (0, 2), (1, 2)):
+                a1 = [Jfull[r1, j] for j in range(3)]; a2 = [Jfull[r2, j] for j in range(3)]
+                vv = [a1[1] * a2[2] - a1[2] * a2[1],
+                      a1[2] * a2[0] - a1[0] * a2[2],
+                      a1[0] * a2[1] - a1[1] * a2[0]]
+                nv = mp.sqrt(mp.fsum(q * q for q in vv))
+                if nv > bestnorm:
+                    bestnorm = nv; best = vv
+            if best is not None and bestnorm > 0:
+                dxf = [best[0], best[1], best[2], -mp.fsum(best)]
+                nrm = mp.sqrt(mp.fsum(q * q for q in dxf))
+                # orient feasible entering direction at the support boundary
+                zero_idx = [i for i in range(4) if xm[i] <= mp.mpf('1e-25')]
+                if zero_idx:
+                    min_pos = min(dxf[i] for i in zero_idx)
+                    min_neg = min(-dxf[i] for i in zero_idx)
+                    if min_pos < -mp.mpf('1e-8') * nrm and min_neg >= -mp.mpf('1e-8') * nrm:
+                        dxf = [-q for q in dxf]
+                dpf = dxf[2] + dxf[3]
+                w = xm[0] + xm[1]; p = xm[2] + xm[3]
+                un = False; vn = False; cn = False
+                if w > 0 and abs((dxf[0] - (xm[0] / w) * (-dpf)) / w) > mp.mpf('1e-8') * nrm:
+                    un = True
+                if p > 0 and abs((dxf[2] - (xm[2] / p) * dpf) / p) > mp.mpf('1e-8') * nrm:
+                    vn = True
+                if abs(dpf) > mp.mpf('1e-8') * nrm:
+                    cn = True
+                if un or vn or cn:
+                    return bool(un), bool(vn), bool(cn)
     m = k - 1
     def unpack(y):
         x = [mp.mpf(0)] * 4
@@ -999,6 +1048,48 @@ def _face_degeneracy_flags(B: np.ndarray, R: np.ndarray, U: float, x_mp):
             v_non = True
     if abs(dp) > mp.mpf('1e-8') * norm:
         class_non = True
+    if u_non or v_non or class_non:
+        return bool(u_non), bool(v_non), bool(class_non)
+    # Boundary endpoints of a continuum can have an active face with
+    # nonsingular restriction while the full-simplex tangent Jacobian still
+    # has a null direction into the interior.
+    if k < 4:
+        def drift_full_y(y):
+            x = [y[0], y[1], y[2], 1 - mp.fsum(y)]
+            d = drift(x)
+            return [d[0], d[1], d[2]]
+        y0 = [xm[0], xm[1], xm[2]]
+        Jfull = mp.matrix(3, 3)
+        hf = mp.mpf(1)
+        for j in range(3):
+            yp = list(y0); yp[j] += hf
+            ym = list(y0); ym[j] -= hf
+            fp = drift_full_y(yp); fm_ = drift_full_y(ym)
+            for i in range(3):
+                Jfull[i, j] = (fp[i] - fm_[i]) / (2 * hf)
+        maxf = max(abs(Jfull[i, j]) for i in range(3) for j in range(3))
+        if maxf > 0 and abs(mp.det(Jfull)) <= mp.mpf('1e-16') * maxf ** 3:
+            best = None; bestnorm = mp.mpf(0)
+            for r1, r2 in ((0, 1), (0, 2), (1, 2)):
+                a1 = [Jfull[r1, j] for j in range(3)]; a2 = [Jfull[r2, j] for j in range(3)]
+                vv = [a1[1] * a2[2] - a1[2] * a2[1],
+                      a1[2] * a2[0] - a1[0] * a2[2],
+                      a1[0] * a2[1] - a1[1] * a2[0]]
+                nv = mp.sqrt(mp.fsum(q * q for q in vv))
+                if nv > bestnorm:
+                    bestnorm = nv; best = vv
+            if best is not None and bestnorm > 0:
+                dxf = [best[0], best[1], best[2], -mp.fsum(best)]
+                nrm = mp.sqrt(mp.fsum(q * q for q in dxf))
+                dpf = dxf[2] + dxf[3]
+                un = False; vn = False; cn = False
+                if w > 0 and abs((dxf[0] - (xm[0] / w) * (-dpf)) / w) > mp.mpf('1e-8') * nrm:
+                    un = True
+                if p > 0 and abs((dxf[2] - (xm[2] / p) * dpf) / p) > mp.mpf('1e-8') * nrm:
+                    vn = True
+                if abs(dpf) > mp.mpf('1e-8') * nrm:
+                    cn = True
+                return bool(un), bool(vn), bool(cn)
     return bool(u_non), bool(v_non), bool(class_non)
 
 
@@ -1137,6 +1228,32 @@ def _within_coord_residual_mp(B: np.ndarray, R: np.ndarray, U: float,
     return (dx[0] + u * dp) / (1 - pm)
 
 
+def _class_drift_residual_mp(B: np.ndarray, R: np.ndarray, U: float, pval: float):
+    """Exact mpmath decoupled class marginal drift at a supplied p."""
+    import mpmath as mp
+    mp.mp.dps = 80
+    Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
+    Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
+    Um = mp.mpf(repr(float(U))); pm = mp.mpf(repr(float(pval)))
+    x = [(1 - pm) / 2, (1 - pm) / 2, pm / 2, pm / 2]
+    bx = [mp.fsum(Bm[i][j] * x[j] for j in range(4)) for i in range(4)]
+    out = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
+    dx = [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - out[i] * x[i]
+          for i in range(4)]
+    return dx[2] + dx[3]
+
+
+def _mutation_drift_residual_mp(R: np.ndarray, xval):
+    """Exact mpmath mutation-only drift residual max norm at float x."""
+    import mpmath as mp
+    mp.mp.dps = 80
+    Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
+    xm = [mp.mpf(repr(float(v))) for v in xval]
+    out = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
+    dx = [mp.fsum(Rm[i][j] * xm[j] for j in range(4)) - out[i] * xm[i] for i in range(4)]
+    return max(abs(v) for v in dx)
+
+
 def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                               x0: Sequence[float] | None = None,
                               tol: float = 1e-12) -> Dict[str, object]:
@@ -1216,10 +1333,12 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                         p_ok = True
                     elif p_boundary and (abs(p0 - p) <= 1e-10):
                         p_ok = True
+                    elif abs(float(_class_drift_residual_mp(B, R, ucov, p0))) <= 1e-30:
+                        p_ok = True
                     if p_ok:
-                        if p0 <= 1e-12:
+                        if p0 <= 1e-300:
                             u0, un0 = solve_within('W', 0.0)
-                            u_ok = bool(un0 or abs(p0) < 1e-12)
+                            u_ok = True
                             # check x0 within-W coordinate
                             if w0 > 0:
                                 u_x0 = float(x0a[0] / w0)
@@ -1227,7 +1346,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                                             abs(float(_within_coord_residual_mp(
                                                 B, R, ucov, 'W', 0.0, u_x0))) <= 1e-30)
                             vn0 = False; u_undef0 = False; v_undef0 = True; bnd0 = True
-                        elif w0 <= 1e-12:
+                        elif w0 <= 1e-300:
                             v0, vn0 = solve_within('S', 1.0)
                             v_x0 = float(x0a[2] / p0) if p0 > 0 else 0.5
                             v_ok = bool(vn0 or abs(v_x0 - v0) <= 1e-8 or
@@ -1281,8 +1400,8 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                 if (np.all(np.isfinite(x0a)) and np.min(x0a) >= -1e-12 and
                         abs(float(x0a.sum()) - 1.0) <= 1e-12):
                     x0a = np.maximum(x0a, 0.0); x0a /= float(x0a.sum())
-                    res0 = float(np.max(np.abs(drift(x0a, B, R, ucov))))
-                    if res0 <= 1e-14 * rate_scale:
+                    res0_mp = float(_mutation_drift_residual_mp(R, x0a))
+                    if res0_mp <= 1e-35:
                         x = x0a; preserved_linear_x0 = True
             except Exception:
                 pass
