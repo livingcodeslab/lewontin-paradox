@@ -823,6 +823,7 @@ def main():
     add("auditor_multistability_reported_and_x0_honored",
         r_ms["flags"]["multiple_stable_equilibria"] is True and
         r_ms["n_stable_equilibria"] == 2 and
+        r_ms_x0["n_stable_equilibria"] == 2 and
         abs(Ts_ms[0] - 0.009648) < 1e-5 and abs(Ts_ms[1] - 0.056021) < 1e-5 and
         abs(fm.diversity_metrics(r_ms_x0["x"])["T"] - Ts_ms[1]) < 1e-6,
         (Ts_ms, fm.diversity_metrics(r_ms_x0["x"])["T"], r_ms["flags"]))
@@ -860,8 +861,43 @@ def main():
         abs(T_x0 - 0.015173288) < 1e-7 and
         abs(float(fm.diversity_metrics(x0_exact)["T"]) - T_x0) < 1e-12 and
         r_x0["residual"] < 1e-18 and
-        r_x0["flags"]["class_stationary_nonunique"] is False,
-        (T_x0, r_x0["residual"], r_x0["flags"]))
+        r_x0["flags"]["class_stationary_nonunique"] is False and
+        r_x0["flags"]["u_W_nonunique"] is True and
+        r_x0["flags"]["u_W_nonunique"] == r_bc["flags"]["u_W_nonunique"],
+        (T_x0, r_x0["residual"], r_x0["flags"], r_bc["flags"]))
+    # latest auditor round: committed general_unequal_cross x0 deduplication
+    B_gu = fm.bias_matrix_general(0.05, -0.08, -0.12, -0.12, -0.08, 0.178)
+    R_gu = fm.mutation_matrix_jc(fm.MU)
+    r_gu = fm.deterministic_fixed_point(B_gu, R_gu, fm.U_COPY)
+    r_gu_x0 = fm.deterministic_fixed_point(B_gu, R_gu, fm.U_COPY, x0=r_gu["x"])
+    add("auditor_committed_equilibrium_x0_no_duplicate",
+        r_gu["n_stable_equilibria"] == 1 and
+        r_gu_x0["n_stable_equilibria"] == 1 and
+        np.max(np.abs(r_gu_x0["x"] - r_gu["x"])) == 0.0,
+        (r_gu["n_stable_equilibria"], r_gu_x0["n_stable_equilibria"]))
+    # latest auditor round: preserve stationary x0 at absorbing boundaries
+    B_st = fm.bias_matrix_structured(0.0, 0.0, 0.178)
+    R_gtc = np.zeros((4, 4)); R_gtc[2, 0] = fm.MU; R_gtc[3, 1] = fm.MU
+    r_gfix = fm.deterministic_fixed_point(B_st, R_gtc, fm.U_COPY, x0=[0.0, 0.0, 1.0, 0.0])
+    R_q0 = fm.mutation_matrix_q(fm.MU, 0.0)
+    r_wonly = fm.deterministic_fixed_point(B_st, R_q0, fm.U_COPY, x0=[0.5, 0.5, 0.0, 0.0])
+    add("auditor_stationary_x0_absorbing_preserved",
+        np.allclose(r_gfix["x"], [0.0, 0.0, 1.0, 0.0], atol=1e-12) and
+        abs(fm.diversity_metrics(r_gfix["x"])["T"]) < 1e-14 and
+        np.allclose(r_wonly["x"], [0.5, 0.5, 0.0, 0.0], atol=1e-12) and
+        abs(fm.diversity_metrics(r_wonly["x"])["T"] - 0.5) < 1e-12,
+        (fm.diversity_metrics(r_gfix["x"])["T"],
+         fm.diversity_metrics(r_wonly["x"])["T"]))
+    # latest auditor round: weak C->G x0 cannot be mistaken for stationarity
+    R_weakg = np.zeros((4, 4))
+    R_weakg[2, 0] = fm.MU; R_weakg[2, 1] = fm.MU; R_weakg[2, 3] = 1e-20
+    r_weakg = fm.deterministic_fixed_point(
+        B_st, R_weakg, fm.U_COPY, x0=[0.0, 0.0, 0.5, 0.5])
+    add("auditor_weak_mutation_not_stationary_x0",
+        np.allclose(r_weakg["x"], [0.0, 0.0, 1.0, 0.0], atol=1e-12) and
+        abs(fm.diversity_metrics(r_weakg["x"])["T"]) < 1e-14 and
+        r_weakg["residual"] < 1e-14,
+        (r_weakg["x"].tolist(), fm.diversity_metrics(r_weakg["x"])["T"], r_weakg["residual"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

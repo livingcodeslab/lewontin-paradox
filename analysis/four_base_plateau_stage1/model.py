@@ -894,58 +894,11 @@ def _class_coord_root_mp(B: np.ndarray, R: np.ndarray, U: float):
 
 def _jacobian_within_nonunique(B: np.ndarray, R: np.ndarray, U: float,
                                 p: float, u: float, v: float, x_mp=None):
-    """High-precision algebraic null-direction test for within continua."""
-    import mpmath as mp
-    mp.mp.dps = 100
-    Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
-    Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
-    Um = mp.mpf(repr(float(U)))
-    outm = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
-    def F(z):
-        pp, uu, vv = z
-        x = [(1 - pp) * uu, (1 - pp) * (1 - uu), pp * vv, pp * (1 - vv)]
-        bx = [mp.fsum(Bm[i][j] * x[j] for j in range(4)) for i in range(4)]
-        dx = [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - outm[i] * x[i]
-              for i in range(4)]
-        dp = dx[2] + dx[3]
-        return [dp, (dx[0] + uu * dp) / (1 - pp), (dx[2] - vv * dp) / pp]
-    if x_mp is not None:
-        xm = [mp.mpf(q) for q in x_mp]
-        wm = xm[0] + xm[1]; pm_ = xm[2] + xm[3]
-        if wm <= 0 or pm_ <= 0 or min(xm) <= 0:
-            return False, False
-        pm = xm[2] + xm[3]; um = xm[0] / wm; vm = xm[2] / pm_
-        z = [pm, um, vm]
-    else:
-        if not (0.0 < p < 1.0 and 0.0 < u < 1.0 and 0.0 < v < 1.0):
-            return False, False
-        z = [mp.mpf(repr(float(p))), mp.mpf(repr(float(u))), mp.mpf(repr(float(v)))]
-    h = mp.mpf('1e-30')
-    Jm = mp.matrix(3, 3)
-    for j in range(3):
-        zp = list(z); zp[j] += h
-        zm = list(z); zm[j] -= h
-        fp = F(zp); fm = F(zm)
-        for i in range(3):
-            Jm[i, j] = (fp[i] - fm[i]) / (2 * h)
-    det = mp.det(Jm)
-    maxent = max(abs(Jm[i, j]) for i in range(3) for j in range(3))
-    scale3 = maxent ** 3 if maxent > 0 else mp.mpf(0)
-    if scale3 == 0 or abs(det) <= mp.mpf('1e-30') * scale3:
-        best = None; bestnorm = mp.mpf(0)
-        for r1, r2 in ((0, 1), (0, 2), (1, 2)):
-            a1 = [Jm[r1, j] for j in range(3)]; a2 = [Jm[r2, j] for j in range(3)]
-            vec = [a1[1] * a2[2] - a1[2] * a2[1],
-                   a1[2] * a2[0] - a1[0] * a2[2],
-                   a1[0] * a2[1] - a1[1] * a2[0]]
-            norm = mp.sqrt(mp.fsum(q * q for q in vec))
-            if norm > bestnorm:
-                bestnorm = norm; best = vec
-        if best is None or bestnorm == 0:
-            return True, True
-        vv = [float(abs(q) / bestnorm) for q in best]
-        return bool(vv[1] > 1e-7), bool(vv[2] > 1e-6)
-    return False, False
+    """High-precision algebraic null-direction test (delegates to face test)."""
+    if x_mp is None:
+        return False, False
+    fu, fv, _ = _face_degeneracy_flags(B, R, U, x_mp)
+    return bool(fu), bool(fv)
 
 
 def _face_degeneracy_flags(B: np.ndarray, R: np.ndarray, U: float, x_mp):
@@ -967,7 +920,9 @@ def _face_degeneracy_flags(B: np.ndarray, R: np.ndarray, U: float, x_mp):
                 for i in range(4)]
     # Outside drift must vanish on an invariant face.
     outside = [i for i in range(4) if i not in active]
-    if any(abs(drift(xm)[i]) > mp.mpf('1e-40') for i in outside):
+    outside_scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
+                        float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
+    if any(abs(drift(xm)[i]) > mp.mpf('1e-25') * mp.mpf(repr(outside_scale)) for i in outside):
         return False, False, False
     m = k - 1
     def unpack(y):
@@ -981,7 +936,9 @@ def _face_degeneracy_flags(B: np.ndarray, R: np.ndarray, U: float, x_mp):
         d = drift(x)
         return [d[active[j]] for j in range(m)]
     z0 = [xm[active[j]] for j in range(m)]
-    h = mp.mpf('1e-30')
+    # Drift on an affine face is degree <= 2, so central difference at h=1 is
+    # exact and avoids residual-noise amplification for approximate x0.
+    h = mp.mpf(1)
     Jm = mp.matrix(m, m)
     for j in range(m):
         zp = list(z0); zp[j] += h
@@ -998,14 +955,14 @@ def _face_degeneracy_flags(B: np.ndarray, R: np.ndarray, U: float, x_mp):
         vec = [mp.mpf(1)]
     elif m == 2:
         det = Jm[0, 0] * Jm[1, 1] - Jm[0, 1] * Jm[1, 0]
-        if abs(det) > mp.mpf('1e-30') * maxent * maxent:
+        if abs(det) > mp.mpf('1e-12') * maxent * maxent:
             return False, False, False
         vec = [Jm[0, 1], -Jm[0, 0]]
-        if all(abs(q) < mp.mpf('1e-40') for q in vec):
+        if all(abs(q) < mp.mpf('1e-30') * maxent for q in vec):
             vec = [-Jm[1, 1], Jm[1, 0]]
     else:
         det = mp.det(Jm)
-        if abs(det) > mp.mpf('1e-30') * maxent ** 3:
+        if abs(det) > mp.mpf('1e-12') * maxent ** 3:
             return False, False, False
         best = None; bestnorm = mp.mpf(0)
         for r1, r2 in ((0, 1), (0, 2), (1, 2)):
@@ -1187,6 +1144,32 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
         flags["class_stationary_nonunique"] = True
 
     if _decoupled_solver_allowed(B, R, ucov):
+        if x0 is not None:
+            try:
+                x0a = np.asarray(x0, float).reshape(4)
+                if (np.all(np.isfinite(x0a)) and np.min(x0a) >= -1e-12 and
+                        abs(float(x0a.sum()) - 1.0) <= 1e-12):
+                    x0a = np.maximum(x0a, 0.0); x0a /= float(x0a.sum())
+                    res0 = float(np.max(np.abs(drift(x0a, B, R, ucov))))
+                    if res0 <= 1e-12 * rate_scale:
+                        m0 = diversity_metrics(x0a)
+                        p0 = float(m0["p"]); w0 = 1.0 - p0
+                        flags["class_stationary_nonunique"] = bool(float(sum(_cross_rates_all)) == 0.0)
+                        if p0 <= 1e-12:
+                            flags["boundary_class"] = True; flags["v_S_undefined"] = True
+                            _, un, _ = _within_coord_root_mp('W', 0.0, B, R, ucov)
+                            flags["u_W_nonunique"] = bool(un)
+                        elif w0 <= 1e-12:
+                            flags["boundary_class"] = True; flags["u_W_undefined"] = True
+                            _, vn, _ = _within_coord_root_mp('S', 1.0, B, R, ucov)
+                            flags["v_S_nonunique"] = bool(vn)
+                        return dict(x=x0a, p=p0, u_W=float(m0["u_W"]), v_S=float(m0["v_S"]),
+                                    residual=res0, rate_scale=rate_scale,
+                                    relative_residual=float(res0 / rate_scale),
+                                    converged=True, method="preserved_stationary_x0_structured",
+                                    flags=flags)
+            except Exception:
+                pass
         p, p_nonunique, p_boundary = _class_coord_root_mp(B, R, ucov)
         if p_nonunique:
             flags["class_stationary_nonunique"] = True
@@ -1272,16 +1255,19 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
     # Use the full-drift boundary test only; undefined-coordinate artifacts must
     # not turn a unique fixation into a continuum. Replace only when the full
     # drift vector actually vanishes along the coordinate line.
+    preserve_x0 = bool(mp_meta.get("selected_method") == "preserved_stationary_x0")
     if w_mass <= 1e-300 and bv:
         flags["v_S_nonunique"] = True
-        x = np.array([0.0, 0.0, 0.5, 0.5], float)
-        m = diversity_metrics(x)
-        residual = float(np.max(np.abs(drift(x, B, R, ucov))))
+        if not preserve_x0:
+            x = np.array([0.0, 0.0, 0.5, 0.5], float)
+            m = diversity_metrics(x)
+            residual = float(np.max(np.abs(drift(x, B, R, ucov))))
     elif s_mass <= 1e-300 and bu:
         flags["u_W_nonunique"] = True
-        x = np.array([0.5, 0.5, 0.0, 0.0], float)
-        m = diversity_metrics(x)
-        residual = float(np.max(np.abs(drift(x, B, R, ucov))))
+        if not preserve_x0:
+            x = np.array([0.5, 0.5, 0.0, 0.0], float)
+            m = diversity_metrics(x)
+            residual = float(np.max(np.abs(drift(x, B, R, ucov))))
     term_h = _mutation_terminal_classes(R)
     if len(term_h) > 1:
         pmeans_h = []
@@ -1422,27 +1408,8 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None)
                         ok = False; break
                 if ok and max(abs(v) for v in F(z)) < mp.mpf('1e-40'):
                     consider(unpack(z))
-    # If x0 is already a stationary point, preserve it exactly rather than
-    # snapping to a nearby point on a continuum.
-    forced_x0 = None
-    if x0 is not None:
-        try:
-            x0a = np.asarray(x0, float).reshape(4)
-            if np.all(np.isfinite(x0a)) and np.min(x0a) >= -1e-12 and abs(float(x0a.sum()) - 1.0) <= 1e-12:
-                x0a = np.maximum(x0a, 0.0); x0a /= float(x0a.sum())
-                cand0 = [mp.mpf(repr(float(v))) for v in x0a]
-                rate_scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
-                                 float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
-                if residual(cand0) <= mp.mpf('1e-14') * mp.mpf(repr(rate_scale)):
-                    forced_x0 = cand0
-        except Exception:
-            forced_x0 = None
-    if forced_x0 is not None:
-        accepted.append(forced_x0)
-    if not accepted:
-        raise RuntimeError("high-precision fixed point did not converge")
-    # Tangent stability and x0 metadata.
-    def build_info(cand):
+    # Build exact accepted roots and deduplicate identical frequency vectors.
+    def build_info(cand, is_x0=False):
         xc = np.array([float(cand[i]) for i in range(4)], float)
         xc = np.maximum(xc, 0.0); xc /= xc.sum()
         def Fv(z):
@@ -1461,20 +1428,64 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None)
         maxre = float(np.max(np.real(ev)))
         jscale = max(float(np.max(np.abs(Jc))), 1e-30)
         stable = bool(maxre < -1e-10 * jscale)
-        is_x0 = bool(forced_x0 is not None and
-                     max(abs(cand[i] - forced_x0[i]) for i in range(4)) < mp.mpf('1e-25'))
         return dict(x=xc, x_mp=[cand[i] for i in range(4)],
                     maxre=maxre, residual=float(residual(cand)),
-                    stable=stable, jscale=jscale, is_x0=is_x0)
+                    stable=stable, jscale=jscale, is_x0=bool(is_x0))
     infos = [build_info(cand) for cand in accepted]
+    x0_valid = None
+    if x0 is not None:
+        try:
+            x0a = np.asarray(x0, float).reshape(4)
+            if np.all(np.isfinite(x0a)) and np.min(x0a) >= -1e-12 and abs(float(x0a.sum()) - 1.0) <= 1e-12:
+                x0a = np.maximum(x0a, 0.0); x0a /= float(x0a.sum())
+                x0_valid = x0a
+        except Exception:
+            x0_valid = None
+    matched_x0 = False
+    if x0_valid is not None:
+        # Existing accepted root match (no duplicate multiplicity).
+        for q in infos:
+            if float(np.max(np.abs(q["x"] - x0_valid))) <= 1e-9:
+                q["is_x0"] = True; matched_x0 = True; break
+        if not matched_x0:
+            cand0 = [mp.mpf(repr(float(v))) for v in x0_valid]
+            rate_scale = max(2.0 * float(U) * float(np.max(np.abs(B))),
+                             float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
+            res0 = residual(cand0)
+            forced = bool(res0 < mp.mpf('1e-35'))
+            if not forced and res0 <= mp.mpf('1e-12') * mp.mpf(repr(rate_scale)):
+                fu, fv, fc = _face_degeneracy_flags(B, R, U, cand0)
+                p0 = float(x0_valid[2] + x0_valid[3]); w0 = float(x0_valid[0] + x0_valid[1])
+                u0 = float(x0_valid[0] / w0) if w0 > 0 else float('nan')
+                v0 = float(x0_valid[2] / p0) if p0 > 0 else float('nan')
+                bu0, bv0 = _boundary_within_continuum(B, R, U, p0, u0, v0, x_mp=cand0)
+                forced = bool(fu or fv or bu0 or bv0)
+            if forced:
+                infos.append(build_info(cand0, is_x0=True))
+                matched_x0 = True
+    # Deduplicate identical root vectors, merging x0 tag.
+    uniq = []
+    for q in infos:
+        hit = None
+        for j, uq in enumerate(uniq):
+            if float(np.max(np.abs(q["x"] - uq["x"]))) < 1e-10:
+                hit = j; break
+        if hit is None:
+            uniq.append(q)
+        else:
+            if q["is_x0"]:
+                uniq[hit]["is_x0"] = True
+                uniq[hit]["x"] = q["x"].copy()
+                uniq[hit]["x_mp"] = q["x_mp"]
+                uniq[hit]["residual"] = q["residual"]
+    infos = uniq
     strict_stable = [q for q in infos if q["stable"]]
-    if forced_x0 is not None:
+    if any(q["is_x0"] for q in infos):
         best_info = next(q for q in infos if q["is_x0"])
         sel_method = "preserved_stationary_x0"
-    elif x0 is not None and np.all(np.isfinite(np.asarray(x0, float))):
-        x0a = np.asarray(x0, float).reshape(4)
+    elif x0_valid is not None:
         pool = strict_stable if strict_stable else infos
-        best_info = min(pool, key=lambda q: float(np.linalg.norm(q["x"] - x0a)))
+        best_info = min(pool, key=lambda q: float(np.linalg.norm(q["x"] - x0_valid)))
         sel_method = "nearest_x0"
     else:
         pool = strict_stable if strict_stable else infos

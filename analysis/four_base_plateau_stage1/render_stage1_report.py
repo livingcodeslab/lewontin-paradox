@@ -261,7 +261,11 @@ q=.005 is reported (multiple_stable_equilibria=True; T=.009648,.056021) and
 honors x0; the C=0 boundary-face continuum flags u_W nonunique but not
 class_stationary_nonunique (fixation T is the unique absorbing finite-population
 state), reports zero strictly stable deterministic roots, and preserves exact
-stationary x0 (t=.006 gives T=.015173288, residual <1e-18); parity-reduced
+stationary x0 (t=.006 gives T=.015173288, residual <1e-18) with the same
+u_W_nonunique flag as default; committed general_unequal_cross x0 keeps
+n_stable_equilibria=1; fixation-G and structured q=0 W-only x0 states stay
+at T=0 and .5; weak C→G 1e-20 from equal G/C returns fixation G, not T=.5;
+parity-reduced
 Jacobi moment recurrence gives Q=.0169203394 at Nc=1e13,q=.99999905,g=.178,
 lambda=1e4 (order 512). Directional G→A,C→A,T→A
 mutation preserves the G/C continuum flag (T=.44627 within .00328450–.50164090);
