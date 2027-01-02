@@ -813,6 +813,40 @@ def main():
     add("auditor_U0_inactive_copying_invariance",
         all(v is False for v in u0_flags),
         u0_flags)
+    # latest auditor round: multistability reporting and x0 selection
+    B_ms = fm.bias_matrix_general(.178, 0.0, .005, -.005, 0.0, .014)
+    R_ms = fm.mutation_matrix_q(fm.MU, .005)
+    r_ms = fm.deterministic_fixed_point(B_ms, R_ms, fm.U_COPY)
+    Ts_ms = sorted(float(fm.diversity_metrics(np.asarray(x))["T"]) for x in r_ms["stable_equilibria"])
+    x0_second = np.asarray(r_ms["stable_equilibria"][1], float)
+    r_ms_x0 = fm.deterministic_fixed_point(B_ms, R_ms, fm.U_COPY, x0=x0_second)
+    add("auditor_multistability_reported_and_x0_honored",
+        r_ms["flags"]["multiple_stable_equilibria"] is True and
+        r_ms["n_stable_equilibria"] == 2 and
+        abs(Ts_ms[0] - 0.009648) < 1e-5 and abs(Ts_ms[1] - 0.056021) < 1e-5 and
+        abs(fm.diversity_metrics(r_ms_x0["x"])["T"] - Ts_ms[1]) < 1e-6,
+        (Ts_ms, fm.diversity_metrics(r_ms_x0["x"])["T"], r_ms["flags"]))
+    # latest auditor round: boundary continuum with C absent but p varying
+    B_bc = fm.bias_matrix_general(.178, 0.0, .178, -.178, 0.0, .178)
+    R_bc = np.zeros((4, 4))
+    R_bc[1, 0] = fm.MU; R_bc[1, 2] = fm.MU; R_bc[1, 3] = fm.MU
+    r_bc = fm.deterministic_fixed_point(B_bc, R_bc, fm.U_COPY)
+    T_bc = fm.diversity_metrics(r_bc["x"])["T"]
+    add("auditor_boundary_face_continuum_uW_flag",
+        r_bc["flags"]["u_W_nonunique"] is True and
+        r_bc["flags"]["class_stationary_nonunique"] is True and
+        0.005276 <= T_bc <= 0.501641,
+        (T_bc, r_bc["flags"]))
+    # latest auditor round: parity-reduced recurrence accuracy
+    Bp_pr, Bm_pr = fm.switching_bias_pair_stage6(0.178)
+    q_pr = fm.reduced_fixed_p_telegraph_Q(
+        1e13, Bp_pr, Bm_pr, fm.mutation_matrix_q(fm.MU, 0.99999905), fm.U_COPY,
+        p=1.0, lam=1e4)
+    add("auditor_parity_reduced_switching_convergence",
+        abs(float(q_pr["Q"]) - 0.01692034) < 1e-7 and
+        float(q_pr["Q"]) >= 0.0165412 and
+        q_pr["method"] == "jacobi_moment_recurrence",
+        (q_pr["Q"], q_pr["method"], q_pr["N"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

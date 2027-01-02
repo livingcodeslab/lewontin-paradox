@@ -948,6 +948,103 @@ def _jacobian_within_nonunique(B: np.ndarray, R: np.ndarray, U: float,
     return False, False
 
 
+def _face_degeneracy_flags(B: np.ndarray, R: np.ndarray, U: float, x_mp):
+    """Detect exact equilibrium continua on the active support face."""
+    import mpmath as mp
+    mp.mp.dps = 100
+    xm = [mp.mpf(q) for q in x_mp]
+    active = [i for i in range(4) if float(xm[i]) > 1e-25]
+    k = len(active)
+    if k < 2:
+        return False, False, False
+    Bm = [[mp.mpf(repr(float(B[i, j]))) for j in range(4)] for i in range(4)]
+    Rm = [[mp.mpf(repr(float(R[i, j]))) for j in range(4)] for i in range(4)]
+    Um = mp.mpf(repr(float(U)))
+    outm = [mp.fsum(Rm[i][j] for i in range(4)) for j in range(4)]
+    def drift(x):
+        bx = [mp.fsum(Bm[i][j] * x[j] for j in range(4)) for i in range(4)]
+        return [2 * Um * x[i] * bx[i] + mp.fsum(Rm[i][j] * x[j] for j in range(4)) - outm[i] * x[i]
+                for i in range(4)]
+    # Outside drift must vanish on an invariant face.
+    outside = [i for i in range(4) if i not in active]
+    if any(abs(drift(xm)[i]) > mp.mpf('1e-40') for i in outside):
+        return False, False, False
+    m = k - 1
+    def unpack(y):
+        x = [mp.mpf(0)] * 4
+        for j in range(m):
+            x[active[j]] = y[j]
+        x[active[-1]] = 1 - mp.fsum(y)
+        return x
+    def F(y):
+        x = unpack(y)
+        d = drift(x)
+        return [d[active[j]] for j in range(m)]
+    z0 = [xm[active[j]] for j in range(m)]
+    h = mp.mpf('1e-30')
+    Jm = mp.matrix(m, m)
+    for j in range(m):
+        zp = list(z0); zp[j] += h
+        zm = list(z0); zm[j] -= h
+        fp = F(zp); fm = F(zm)
+        for i in range(m):
+            Jm[i, j] = (fp[i] - fm[i]) / (2 * h)
+    maxent = max(abs(Jm[i, j]) for i in range(m) for j in range(m))
+    if maxent == 0:
+        vec = [mp.mpf(1)] + [mp.mpf(0)] * (m - 1)
+    elif m == 1:
+        if abs(Jm[0, 0]) > mp.mpf('1e-30') * maxent:
+            return False, False, False
+        vec = [mp.mpf(1)]
+    elif m == 2:
+        det = Jm[0, 0] * Jm[1, 1] - Jm[0, 1] * Jm[1, 0]
+        if abs(det) > mp.mpf('1e-30') * maxent * maxent:
+            return False, False, False
+        vec = [Jm[0, 1], -Jm[0, 0]]
+        if all(abs(q) < mp.mpf('1e-40') for q in vec):
+            vec = [-Jm[1, 1], Jm[1, 0]]
+    else:
+        det = mp.det(Jm)
+        if abs(det) > mp.mpf('1e-30') * maxent ** 3:
+            return False, False, False
+        best = None; bestnorm = mp.mpf(0)
+        for r1, r2 in ((0, 1), (0, 2), (1, 2)):
+            a1 = [Jm[r1, j] for j in range(m)]; a2 = [Jm[r2, j] for j in range(m)]
+            vv = [a1[1] * a2[2] - a1[2] * a2[1],
+                  a1[2] * a2[0] - a1[0] * a2[2],
+                  a1[0] * a2[1] - a1[1] * a2[0]]
+            norm = mp.sqrt(mp.fsum(q * q for q in vv))
+            if norm > bestnorm:
+                bestnorm = norm; best = vv
+        if best is None or bestnorm == 0:
+            return True, True, True
+        vec = best
+    # Map tangent vector to coordinate changes.
+    dx = [mp.mpf(0)] * 4
+    for j in range(m):
+        dx[active[j]] = vec[j]
+    dx[active[-1]] = -mp.fsum(vec)
+    norm = mp.sqrt(mp.fsum(q * q for q in dx))
+    if norm == 0:
+        return False, False, False
+    p = xm[2] + xm[3]; w = xm[0] + xm[1]
+    dp = dx[2] + dx[3]
+    u_non = False; v_non = False; class_non = False
+    if w > 0:
+        u = xm[0] / w
+        du = (dx[0] - u * (-dp)) / w
+        if abs(du) > mp.mpf('1e-8') * norm:
+            u_non = True
+    if p > 0:
+        v = xm[2] / p
+        dv = (dx[2] - v * dp) / p
+        if abs(dv) > mp.mpf('1e-8') * norm:
+            v_non = True
+    if abs(dp) > mp.mpf('1e-8') * norm:
+        class_non = True
+    return bool(u_non), bool(v_non), bool(class_non)
+
+
 def _boundary_within_continuum(B: np.ndarray, R: np.ndarray, U: float,
                                 p: float, u: float, v: float, x_mp=None):
     """Exact-zero line check for boundary/inactive within coordinates."""
@@ -1082,7 +1179,8 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                      1e-18)
     flags = dict(boundary_class=False, class_stationary_nonunique=False,
                  u_W_undefined=False, v_S_undefined=False,
-                 u_W_nonunique=False, v_S_nonunique=False)
+                 u_W_nonunique=False, v_S_nonunique=False,
+                 multiple_stable_equilibria=False)
     _cross_rates_all = [R[s_idx, w_idx] for s_idx in S_INDICES for w_idx in W_INDICES] + \
                        [R[w_idx, s_idx] for s_idx in S_INDICES for w_idx in W_INDICES]
     if float(sum(_cross_rates_all)) == 0.0:
@@ -1162,7 +1260,7 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
                     converged=bool(residual <= 1e-9 * rate_scale),
                     method="mutation_linear_stationary", flags=flags)
 
-    x, mp_res, mp_ok, x_mp = _fixed_point_high_precision(B, R, ucov)
+    x, mp_res, mp_ok, x_mp, mp_meta = _fixed_point_high_precision(B, R, ucov, x0=x0)
     residual = float(np.max(np.abs(drift(x, B, R, ucov))))
     m = diversity_metrics(x)
     s_mass = float(x[2] + x[3]); w_mass = float(x[0] + x[1])
@@ -1197,16 +1295,22 @@ def deterministic_fixed_point(B: np.ndarray, R: np.ndarray, U: float,
             flags["class_stationary_nonunique"] = True
     un_u, un_v = _jacobian_within_nonunique(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]), x_mp=x_mp)
     bu, bv = _boundary_within_continuum(B, R, ucov, float(m["p"]), float(m["u_W"]), float(m["v_S"]), x_mp=x_mp)
-    flags["u_W_nonunique"] = bool(flags["u_W_nonunique"] or un_u or bu)
-    flags["v_S_nonunique"] = bool(flags["v_S_nonunique"] or un_v or bv)
+    fu, fv, fc = _face_degeneracy_flags(B, R, ucov, x_mp)
+    flags["u_W_nonunique"] = bool(flags["u_W_nonunique"] or un_u or bu or fu)
+    flags["v_S_nonunique"] = bool(flags["v_S_nonunique"] or un_v or bv or fv)
+    if fc:
+        flags["class_stationary_nonunique"] = True
+    flags["multiple_stable_equilibria"] = bool(mp_meta["n_stable"] > 1)
     flags["within_boundary"] = bool(np.min(x) <= 1e-12 and not flags.get("boundary_class", False))
     return dict(x=x, p=float(m["p"]), u_W=float(m["u_W"]), v_S=float(m["v_S"]),
                 residual=residual, mp_residual=float(mp_res), rate_scale=rate_scale,
                 relative_residual=float(mp_res / rate_scale) if rate_scale > 0 else float(mp_res),
-                converged=bool(mp_ok), method="numeric_high_precision_newton", flags=flags)
+                converged=bool(mp_ok), method="numeric_high_precision_newton", flags=flags,
+                stable_equilibria=[arr.tolist() for arr in mp_meta["stable_equilibria"]],
+                n_stable_equilibria=int(mp_meta["n_stable"]))
 
 
-def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float):
+def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None):
     """Arbitrary-precision equilibria including invariant boundary faces.
 
     Enumerates every mutation-closed support face of the four-base simplex
@@ -1341,11 +1445,46 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float):
             J[:, j] = (Fv(zp) - Fv(zm)) / (2 * h)
         eig = np.linalg.eigvals(J)
         return (float(np.max(np.real(eig))), float(residual(x)))
-    best = min(accepted, key=stab_score)
-    x = np.array([float(best[i]) for i in range(4)], float)
-    x = np.maximum(x, 0.0); x /= x.sum()
-    best_mp = [best[i] for i in range(4)]
-    return x, float(stab_score(best)[1]), True, best_mp
+    infos = []
+    for cand in accepted:
+        xc = np.array([float(cand[i]) for i in range(4)], float)
+        xc = np.maximum(xc, 0.0); xc /= xc.sum()
+        # tangent Jacobian at xc in coordinates (x_A,x_T,x_G)
+        def Fv(z):
+            xv = [z[0], z[1], z[2], 1.0 - z[0] - z[1] - z[2]]
+            bx = [sum(float(B[i, j]) * xv[j] for j in range(4)) for i in range(4)]
+            out = R.sum(axis=0)
+            d = [2.0 * float(U) * xv[i] * bx[i] + float(np.dot(R[i, :], xv)) - float(out[i]) * xv[i]
+                 for i in range(4)]
+            return np.array([d[0], d[1], d[2]], float)
+        zc = np.array([xc[0], xc[1], xc[2]], float)
+        Jc = np.zeros((3, 3), float); hc = 1e-7
+        for j in range(3):
+            zp = zc.copy(); zp[j] += hc; zm = zc.copy(); zm[j] -= hc
+            Jc[:, j] = (Fv(zp) - Fv(zm)) / (2.0 * hc)
+        ev = np.linalg.eigvals(Jc)
+        maxre = float(np.max(np.real(ev)))
+        jscale = max(float(np.max(np.abs(Jc))), 1e-30)
+        stable = bool(maxre < -1e-10 * jscale)
+        infos.append(dict(x=xc, x_mp=[cand[i] for i in range(4)],
+                          maxre=maxre, residual=float(residual(cand)),
+                          stable=stable, jscale=jscale))
+    stable_infos = [q for q in infos if q["stable"]]
+    if not stable_infos:
+        stable_infos = infos
+    if x0 is not None:
+        x0a = np.asarray(x0, float).reshape(4)
+        if np.all(np.isfinite(x0a)):
+            best_info = min(stable_infos, key=lambda q: float(np.linalg.norm(q["x"] - x0a)))
+        else:
+            best_info = min(stable_infos, key=lambda q: (q["maxre"], q["residual"]))
+    else:
+        best_info = min(stable_infos, key=lambda q: (q["maxre"], q["residual"]))
+    x = best_info["x"].copy()
+    best_mp = best_info["x_mp"]
+    meta = dict(stable_equilibria=[q["x"] for q in stable_infos],
+                n_stable=len(stable_infos), selected_method="nearest_x0" if x0 is not None else "most_stable")
+    return x, float(best_info["residual"]), True, best_mp, meta
 
 def _fixed_point_numeric(B: np.ndarray, R: np.ndarray, U: float,
                          x0: np.ndarray | None = None) -> np.ndarray:
@@ -2010,10 +2149,10 @@ def _stage1_q_switching_coupled_uniform(Nc, U, c_eff, g_eff, lam_eff, N=16384):
 
 
 def _stage1_q_switching_moment_recurrence(Nc, U, c_eff, g_eff, lam_eff, N):
-    """Stationary telegraph Q via normalized shifted-Jacobi moments.
+    """Stationary telegraph Q via parity-reduced shifted-Jacobi moments.
 
-    Polynomials q_n=P_n^{(beta-1,beta-1)}(x)/P_n(1) keep moments O(1);
-    selection couples only n±1 with coefficient A_n=n(n+2beta-1)/(2(2n+2beta-1)).
+    Works with S_n=m_+^n+m_-^n and D_n=m_+^n-m_-^n of normalized Jacobi
+    moments; switching couples S_n only to D_{n±1} and D_n to S_{n±1}.
     """
     from scipy.linalg import solve_banded
     M = 0.2 * float(Nc)
@@ -2026,38 +2165,39 @@ def _stage1_q_switching_moment_recurrence(Nc, U, c_eff, g_eff, lam_eff, N):
     n = np.arange(1, N + 1, dtype=float)
     d_n = -n * (n - 1.0 + 2.0 * beta) / (2.0 * M)
     A_n = n * (n + 2.0 * beta - 1.0) / (2.0 * (2.0 * n + 2.0 * beta - 1.0))
-    idx = 2 * (np.arange(N))
-    diag = np.zeros(N2); u1 = np.zeros(N2); u2 = np.zeros(N2)
-    l1 = np.zeros(N2); l2 = np.zeros(N2); rhs = np.zeros(N2)
-    diag[idx] = d_n - lam; diag[idx + 1] = d_n - lam
-    u1[idx] = lam; l1[idx + 1] = lam
-    rhs[idx[0]] -= a * A_n[0] * 0.5
-    rhs[idx[0] + 1] += a * A_n[0] * 0.5
+    idx = 2 * np.arange(N)
+    diag = np.zeros(N2); u1 = np.zeros(N2); u3 = np.zeros(N2)
+    l1 = np.zeros(N2); l3 = np.zeros(N2); rhs = np.zeros(N2)
+    diag[idx] = d_n
+    diag[idx + 1] = d_n - 2.0 * lam
+    rhs[idx[0] + 1] = -a * A_n[0]  # S_0=1 enters D_1 equation
     if N > 1:
-        l2[idx[1:]] = a * A_n[1:]; l2[idx[1:] + 1] = -a * A_n[1:]
-    if N > 1:
-        u2[idx[:-1]] = -a * A_n[:-1]; u2[idx[:-1] + 1] = a * A_n[:-1]
+        l1[idx[1:]] = a * A_n[1:]       # S_n -> D_{n-1}
+        u3[idx[:-1]] = -a * A_n[:-1]    # S_n -> D_{n+1}
+        l3[idx[1:] + 1] = a * A_n[1:]   # D_n -> S_{n-1}
+        u1[idx[:-1] + 1] = -a * A_n[:-1]  # D_n -> S_{n+1}
     rowmax = np.maximum.reduce([
-        np.abs(diag), np.r_[np.abs(u1[:-1]), 0.0], np.r_[np.abs(u2[:-2]), 0.0, 0.0],
-        np.r_[0.0, np.abs(l1[1:])], np.r_[0.0, 0.0, np.abs(l2[2:])]])
+        np.abs(diag), np.r_[np.abs(u1[:-1]), 0.0],
+        np.r_[np.abs(u3[:-3]), 0.0, 0.0, 0.0],
+        np.r_[0.0, np.abs(l1[1:])], np.r_[0.0, 0.0, 0.0, np.abs(l3[3:])]])
     rowmax[rowmax == 0] = 1.0
     diag /= rowmax; rhs /= rowmax
-    u1[:-1] /= rowmax[:-1]; u2[:-2] /= rowmax[:-2]
-    l1[1:] /= rowmax[1:]; l2[2:] /= rowmax[2:]
-    ab = np.zeros((5, N2)); ab[2, :] = diag
-    ab[1, 1:] = u1[:-1]; ab[0, 2:] = u2[:-2]
-    ab[3, :-1] = l1[1:]; ab[4, :-2] = l2[2:]
+    u1[:-1] /= rowmax[:-1]; u3[:-3] /= rowmax[:-3]
+    l1[1:] /= rowmax[1:]; l3[3:] /= rowmax[3:]
+    ab = np.zeros((7, N2)); ab[3, :] = diag
+    ab[2, 1:] = u1[:-1]; ab[0, 3:] = u3[:-3]
+    ab[4, :-1] = l1[1:]; ab[6, :-3] = l3[3:]
     with warnings.catch_warnings():
         warnings.simplefilter('ignore')
-        sol = solve_banded((2, 2), ab, rhs)
+        sol = solve_banded((3, 3), ab, rhs)
     if not np.all(np.isfinite(sol)):
         raise RuntimeError("moment recurrence non-finite")
-    mu2sum = float(sol[2] + sol[3]) if N >= 2 else 0.0
-    mu1sum = float(sol[0] + sol[1])
-    Q = float(beta / (2.0 * beta + 1.0) * (1.0 - mu2sum))
+    S = sol[0::2]; D = sol[1::2]
+    S2 = float(S[1]) if N >= 2 else 0.0
+    Q = float(beta / (2.0 * beta + 1.0) * (1.0 - S2))
     if not np.isfinite(Q):
         raise RuntimeError("moment recurrence non-finite Q")
-    return Q, mu1sum, mu2sum
+    return Q, float(S[0]), S2
 
 
 def _stage1_q_switching_moment_adaptive(Nc, U, c_eff, g_eff, lam_eff):

@@ -109,7 +109,7 @@ biological Stage 6 `switching_Q` to `1.66904285531e-11`;
 at Nc=1e11 and 1e13 an independent uniform logit-grid finite-volume
 discretization (correct transformed flux b/g and exponential fitting, Y=30)
 agrees with the normalized shifted-Jacobi moment-recurrence solver to
-`4.80443144713e-07`; the public solver reports actual
+`4.80443144824e-07`; the public solver reports actual
 method and adaptive order metadata (e.g. order 1,200,001 for the latest
 high-census target, not a fixed N=160 label); the q static limit matches
 biological Stage 6 to `0`, and the p=1 JC
@@ -168,7 +168,11 @@ remain interior. Negative M in diffusion_covariance/exponent helpers and
 negative off-diagonal mutation rates are rejected. The A,G-over-T,C continuum
 flags both within coordinates nonunique (reverse-complement T=.377053/.009953);
 C→G 1e-18 fixation G keeps T=0 zero residual; U=0 ignores inactive copying in
-class_stationary_nonunique. Directional G→A,C→A,T→A
+class_stationary_nonunique. Multistability at b=(.178,0,.005,-.005,0,.014),
+q=.005 is reported (multiple_stable_equilibria=True; T=.009648,.056021) and
+honors x0; the C=0 boundary-face continuum flags u_W/class nonunique;
+parity-reduced Jacobi moment recurrence gives Q=.0169203394 at Nc=1e13,
+q=.99999905,g=.178,lambda=1e4 (order 512). Directional G→A,C→A,T→A
 mutation preserves the G/C continuum flag (T=.44627 within .00328450–.50164090);
 weak 1e-14 within-class mutation stays unique at .5. Fixation G from A,T,C→G
 has no false nonunique flags; fixation G with alpha=0,gamma=-.0003,delta=.001
@@ -320,7 +324,7 @@ required.
 ## 6. Validation and reproduction
 
 - `analysis/four_base_plateau_stage1/analysis.py` writes all machine-readable
-  tables and JSON; `validation.py` passes **113/113**
+  tables and JSON; `validation.py` passes **116/116**
   independent checks; `checks.py` passes **21/21**
   headline assertions.
 - Reproduce from repository root:
