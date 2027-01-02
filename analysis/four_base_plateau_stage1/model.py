@@ -1331,6 +1331,40 @@ def _mutation_drift_residual_mp(R: np.ndarray, xval):
     return max(abs(v) for v in dx)
 
 
+def _symmetry_projector(B: np.ndarray, R: np.ndarray, x0: np.ndarray):
+    """Return a projector onto model/x0 permutation-invariant coordinates.
+
+    When the copying and mutation matrices and the initial state are invariant
+    under a nontrivial permutation of the four bases, the exact deterministic
+    trajectory stays in that invariant subspace. Projecting the right-hand side
+    prevents floating-point symmetry breaking from amplifying along an unstable
+    transverse direction during long integrations.
+    """
+    import itertools
+    B = np.asarray(B, float); R = np.asarray(R, float)
+    tolB = 1e-13 * max(1.0, float(np.max(np.abs(B))))
+    tolR = 1e-13 * max(1.0, float(np.max(np.abs(R))))
+    tolX = 1e-11
+    syms = []
+    for perm in itertools.permutations(range(4)):
+        perm = tuple(perm)
+        if np.max(np.abs(B[np.ix_(perm, perm)] - B)) > tolB:
+            continue
+        if np.max(np.abs(R[np.ix_(perm, perm)] - R)) > tolR:
+            continue
+        if np.max(np.abs(x0[list(perm)] - x0)) > tolX:
+            continue
+        syms.append(perm)
+    if len(syms) <= 1:
+        return None
+    def proj(xx):
+        y = np.zeros(4, float)
+        for perm in syms:
+            y += np.asarray(xx, float)[list(perm)]
+        return y / float(len(syms))
+    return proj
+
+
 def _integrate_deterministic_flow(B: np.ndarray, R: np.ndarray, U: float,
                                     x0: np.ndarray, t_end: float = 10000.0,
                                     max_time: float = 1.0e8):
@@ -1338,11 +1372,19 @@ def _integrate_deterministic_flow(B: np.ndarray, R: np.ndarray, U: float,
     from scipy.integrate import solve_ivp
     B = np.asarray(B, float); R = _validate_rate_matrix(np.asarray(R, float)); U = _check_U(U)
     x0 = np.maximum(np.asarray(x0, float), 0.0); x0 = x0 / x0.sum()
+    proj = _symmetry_projector(B, R, x0)
+    if proj is not None:
+        x0 = proj(x0); x0 = np.maximum(x0, 0.0); x0 /= x0.sum()
     scale = max(2.0 * U * float(np.max(np.abs(B))),
                 float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
     def fode(t, xx):
         xx = np.clip(xx, 0.0, 1.0); xx = xx / xx.sum()
-        return drift(xx, B, R, U) / scale
+        if proj is not None:
+            xx = proj(xx); xx = np.maximum(xx, 0.0); xx /= xx.sum()
+        dd = drift(xx, B, R, U) / scale
+        if proj is not None:
+            dd = proj(dd)
+        return dd
     xf = x0.copy(); ok = False; res = float(np.max(np.abs(drift(xf, B, R, U))))
     t_cur = 0.0; target = min(max(float(t_end), 1.0), float(max_time))
     while t_cur < target and res > 1e-16 * scale:
@@ -1359,7 +1401,10 @@ def _integrate_deterministic_flow(B: np.ndarray, R: np.ndarray, U: float,
                 sol = None
         if sol is None:
             break
-        xf = np.clip(sol.y[:, -1], 0.0, 1.0); xf /= xf.sum(); ok = True
+        xf = np.clip(sol.y[:, -1], 0.0, 1.0); xf /= xf.sum()
+        if proj is not None:
+            xf = proj(xf); xf = np.maximum(xf, 0.0); xf /= xf.sum()
+        ok = True
         t_cur = target
         res = float(np.max(np.abs(drift(xf, B, R, U))))
         if res <= 1e-16 * scale or target >= max_time:
@@ -1962,6 +2007,11 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None,
                 uniq[hit]["residual"] = q["residual"]
     infos = uniq
     strict_stable = [q for q in infos if q["stable"]]
+    has_degenerate_infos = False
+    for q in infos:
+        fu_q, fv_q, fc_q = _face_degeneracy_flags(B, R, U, q["x_mp"])
+        if fu_q or fv_q or fc_q:
+            has_degenerate_infos = True; break
     if any(q["is_x0"] for q in infos):
         best_info = next(q for q in infos if q["is_x0"])
         sel_method = "preserved_stationary_x0"
@@ -1981,7 +2031,8 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None,
                 # non-convergent dynamics are reported honestly.
                 rsc = max(2.0 * float(U) * float(np.max(np.abs(B))),
                           float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
-                max_h = _slow_rate_horizon(B, R, U, rsc) if len(strict_stable) > 1 else 10000.0
+                max_h = (_slow_rate_horizon(B, R, U, rsc)
+                         if (len(strict_stable) > 1 or has_degenerate_infos) else 10000.0)
                 xf, _, dyn_ok, _ = _integrate_deterministic_flow(
                     B, R, U, x0_valid, t_end=10000.0, max_time=max_h)
             except Exception:
@@ -2012,7 +2063,8 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None,
             elif len(strict_stable) == 0:
                 xfmp = [mp.mpf(repr(float(v))) for v in xf]
                 best_info = build_info(xfmp)
-                sel_method = "dynamical_continuum_from_x0"
+                sel_method = ("dynamical_continuum_from_x0" if dyn_ok else
+                              "dynamical_unresolved_from_x0")
             else:
                 best_info = strict_stable[0]
                 sel_method = "unique_stable_from_x0"
@@ -2040,7 +2092,8 @@ def _fixed_point_high_precision(B: np.ndarray, R: np.ndarray, U: float, x0=None,
                 n_stable=len(strict_stable), selected_method=sel_method)
     rate_scale_final = max(2.0 * float(U) * float(np.max(np.abs(B))),
                            float(np.max(R.sum(axis=0))) if R.size else 0.0, 1e-18)
-    mp_ok_final = bool(best_info["residual"] <= 1e-8 * rate_scale_final)
+    mp_ok_final = bool(sel_method != "dynamical_unresolved_from_x0" and
+                       best_info["residual"] <= 1e-8 * rate_scale_final)
     return x, float(best_info["residual"]), mp_ok_final, best_mp, meta
 
 def _fixed_point_numeric(B: np.ndarray, R: np.ndarray, U: float,

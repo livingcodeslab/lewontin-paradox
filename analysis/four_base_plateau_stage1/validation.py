@@ -1325,6 +1325,32 @@ def main():
         r_repp2["method"] != "preserved_stationary_x0",
         (r_repp2["x"].tolist(), fm.diversity_metrics(r_repp2["x"])["T"],
          r_repp2["method"]))
+    # latest auditor round: symmetry-invariant x0=(.1,.4,.1,.4) and
+    # directional slow W->S mutation
+    B_sy2 = fm.bias_matrix_general(.178, 0.0, .005, -.005, 0.0, .178)
+    R_sy2 = fm.mutation_matrix_q(fm.MU, .005)
+    r_sy2 = fm.deterministic_fixed_point(
+        B_sy2, R_sy2, fm.U_COPY, x0=[.1, .4, .1, .4])
+    add("auditor_symmetry_x0_1_4_retained",
+        abs(r_sy2["p"] - 0.5) < 1e-10 and
+        abs(fm.diversity_metrics(r_sy2["x"])["T"] - 0.5031717083) < 1e-6 and
+        r_sy2["converged"] is True,
+        (r_sy2["p"], fm.diversity_metrics(r_sy2["x"])["T"],
+         r_sy2["method"]))
+    B_dslow = fm.bias_matrix_structured(.3, 0.0, 0.0)
+    R_dslow = np.zeros((4, 4))
+    R_dslow[2, 0] = R_dslow[3, 0] = fm.MU / 1e6
+    R_dslow[2, 1] = R_dslow[3, 1] = fm.MU / 5e5
+    r_dslow = fm.deterministic_fixed_point(
+        B_dslow, R_dslow, fm.U_COPY, x0=[.5, .5, 0.0, 0.0])
+    add("auditor_directional_slow_transient_limit",
+        r_dslow["p"] > 1.0 - 1e-6 and
+        abs(float(r_dslow["x"][2]) - 0.5) < 1e-6 and
+        abs(float(r_dslow["x"][3]) - 0.5) < 1e-6 and
+        abs(fm.diversity_metrics(r_dslow["x"])["T"] - 0.5) < 1e-6 and
+        r_dslow["converged"] is True,
+        (r_dslow["x"].tolist(), fm.diversity_metrics(r_dslow["x"])["T"],
+         r_dslow["method"], r_dslow["converged"]))
     # discovery note switching-error citation consistency with TSV
     from pathlib import Path
     note_path = Path(__file__).resolve().parents[2] / ".pi/dialectic/runs/d-20270101T193035-3ff8dd96/discoveries/stage-1.md"

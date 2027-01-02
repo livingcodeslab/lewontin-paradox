@@ -128,40 +128,56 @@ Let `C_i(x)=x_i(1+2(Bx)_i)` denote the normalized copy-event map (antisymmetry
 of `B` makes its entries sum to one) and let `P=I+R-diag(out)` with
 `out=sum(R,axis=0)`, so the implemented one-generation deterministic probability
 map is `F(x)=P[(1-U)x+U C(x)]`. For `M=2Ne` integer gene copies the exact
-discrete kernel is `K | x ~ Multinomial(M, F(x))`, `x'=K/M`. Its one-step
-generator on a smooth observable `f` is
+discrete kernel is `K | x ~ Multinomial(M, F(x))`, `x'=K/M`. Write
+`Delta=x'-x=m+eta`, where `m=F(x)-x` is the deterministic mean displacement
+and `eta=x'-F(x)` is the centered multinomial sampling error. Its moments are
+`E[eta]=0`, `Cov(eta)=M^-1 Sigma_F` with
+`Sigma_F=diag(F)-F F^T`, third central moments `E[eta_i eta_j eta_k]=O(M^-2)`,
+fourth central moments `E[eta_i eta_j eta_k eta_l]=O(M^-2)`, and higher
+central moments decaying at least as fast. The exact one-step Taylor expansion
+is therefore
 
-`A_M f(x) = E[f(x')-f(x)|x] = sum_i (F_i-x_i) df/dx_i
- + (1/(2M)) sum_ij (F_i delta_ij - F_i F_j) d2f/dx_i dx_j
- + (1/(6M^2)) sum_ijk kappa_3,ijk d3f/dx_i dx_j dx_k + O(M^-3)`,
+`A_M f(x) = E[f(x+Delta)-f(x)|x]
+ = sum_i m_i df/dx_i
+ + (1/2) sum_ij (Sigma_F,ij/M + m_i m_j) d2f/dx_i dx_j + R_3`,
 
-where the third and higher cumulants of the multinomial sample are `O(M^-2)`
-and `O(M^-3)`. Since `(1-U)x+U C(x)=x+2U x*(Bx)` exactly and
-`(P-I)z=Rz-out*z`, the discrete conditional mean is
+where the second-derivative term explicitly includes both the multinomial
+covariance and the squared mean displacement `m_i m_j=O(epsilon^2)`, and
+
+`R_3 = O(epsilon^3 + epsilon/M + M^-2)`
+
+collects third- and higher-derivative terms. In particular, the raw third
+moment is `m^3+3m Cov(eta)+E[eta^3]=O(epsilon^3+epsilon/M+M^-2)`, while the
+fourth-derivative contribution contains
+`m^4+6m^2 Cov(eta)+4m E[eta^3]+E[eta^4]=O(epsilon^4+epsilon^2/M+M^-2)`;
+the fourth central moment is `O(M^-2)` and is not an `O(M^-3)` remainder.
+Since `(1-U)x+U C(x)=x+2U x*(Bx)` exactly and `(P-I)z=Rz-out*z`, the
+discrete mean is
 
 `F_i-x_i = b_i + 2U[(P-I)(x*(Bx))]_i
  = b_i + O(U*epsilon_R)`,
 
-where `epsilon_R=max_j out_j` bounds the mutation outflow. The multinomial
-covariance satisfies
+where `epsilon_R=max_j out_j` bounds the mutation outflow, and
+`Sigma_F=Sigma_x+O(epsilon)` with
+`epsilon=max(epsilon_R, U*||B||_inf)`. Substituting into the expansion gives
+the displayed diffusion generator with per-generation remainder
 
-`(1/M)(diag(F)-F F^T) = (1/M)(diag(x)-x x^T) + O(epsilon/M)`,
+`O(epsilon^2 + epsilon/M + M^-2)`.
 
-with `epsilon=max(epsilon_R, U*||B||_inf)`. Substituting into the Taylor
-expansion and keeping the first derivative of the mean and second derivative of
-the covariance gives the displayed diffusion generator, with remainder
-`O(epsilon^2 + epsilon/M + M^-2)` per generation (under the weak-rate scaling
-`epsilon=O(1/M)`, this is `O(M^-2)`). This derivation assumes: independent
-multinomial sampling of `M` copies with no recombination or spatial structure;
-the implemented copy-then-mutation map `F`; weak per-generation copy and
-mutation rates (`epsilon_R` and `U||B||_inf` small) and large `M`, so third- and
-higher-order Krawtchouk/Taylor terms and the `O(U*epsilon_R)` cross term are
-negligible; smooth `f`; and no boundary/rare-event claim where the diffusion
-approximation can lose accuracy (the exact discrete chain is retained for
-small-M validation). If a continuous-time mutation matrix `exp(P-I)` replaces
-`P`, the change is `O(epsilon_R^2)` and enters the same remainder. In standard
-diffusion time `tau=t/M` the coefficients multiply by `M`
-(`M b_i df/dx_i + (1/2) sum_ij x_i(delta_ij-x_j) d2f/dx_i dx_j`); the
+Under the weak-rate scaling `epsilon=O(1/M)`, the squared mean displacement
+`O(epsilon^2)`, the covariance correction `O(epsilon/M)`, the third/fourth
+multinomial terms and the fourth central moment are all `O(M^-2)`; the leading
+remainder is therefore `O(M^-2)` per generation, not `O(M^-3)` (and over
+`O(M)` generations accumulates to `O(M^-1)` for fixed scaled rates). This
+derivation assumes independent multinomial sampling of `M` copies with no
+recombination or spatial structure; the implemented copy-then-mutation map
+`F`; weak per-generation copy and mutation rates (`epsilon_R` and
+`U*||B||_inf` small) and large `M`; smooth `f`; and no boundary/rare-event
+claim where the diffusion approximation loses accuracy (the exact discrete
+chain is retained for small-M validation). If a continuous-time mutation
+matrix `exp(P-I)` replaces `P`, the change is `O(epsilon_R^2)` and enters the
+same remainder. In standard diffusion time `tau=t/M` the coefficients multiply
+by `M` (`M b_i df/dx_i + (1/2) sum_ij x_i(delta_ij-x_j) d2f/dx_i dx_j`); the
 stationary exponents in Section 2 are invariant under this time rescaling.
 
 ## 2. Exact reductions and generator identities
@@ -335,7 +351,9 @@ transient W->S gives T=.49995; dynamically attained G/C=.999/.001 is retained
 to T=.00456078; slow alpha transient W->S (mu/200) gives T=.49995; repelling
 near-boundary x0 reaches interior T=.00437933; symmetric six-contrast uniform
 trajectory stays at p=.5/T=.5031717; very slow alpha transient (mu/200000)
-gives T=.49995; repelling x0 at p=1e-14 reaches interior T=.00437933; gamma=.05 fixation C leaves G=0; symmetric
+gives T=.49995; repelling x0 at p=1e-14 reaches interior T=.00437933;
+symmetry x0=(.1,.4,.1,.4) stays at p=.5/T=.5031717; directional slow W->S
+mutation converges to p~1/G=C=.5/T=.5; gamma=.05 fixation C leaves G=0; symmetric
 A↔G/T↔C continuum x0 follows dynamics to T=.005271; q=1e-10 boundary init
 stays interior; q=0 gamma=delta=.178 from p=1e-13 reaches T=.003279; fixation A with W-only invariant support
 returns p=0 (T=.5); restricted A↔G/T↔C linear x0 gives T=.007782; conserved

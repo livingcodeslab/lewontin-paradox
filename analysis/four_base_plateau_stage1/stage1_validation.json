@@ -513,7 +513,7 @@
     },
     {
       "check": "auditor_x0_stationary_continuum_preserved",
-      "detail": "(0.015173288028187081, 6.013603053260511e-22, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False, 'within_boundary': True}, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False, 'within_boundary': True})",
+      "detail": "(0.015173288028195623, 2.5229008682867344e-22, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False, 'within_boundary': True}, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': False, 'multiple_stable_equilibria': False, 'within_boundary': True})",
       "passed": true
     },
     {
@@ -623,7 +623,7 @@
     },
     {
       "check": "auditor_continuum_dynamical_representative",
-      "detail": "(0.005270552195789565, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True, 'multiple_stable_equilibria': False, 'within_boundary': False})",
+      "detail": "(0.005270552195778114, {'boundary_class': False, 'class_stationary_nonunique': False, 'u_W_undefined': False, 'v_S_undefined': False, 'u_W_nonunique': True, 'v_S_nonunique': True, 'multiple_stable_equilibria': False, 'within_boundary': False})",
       "passed": true
     },
     {
@@ -702,6 +702,16 @@
       "passed": true
     },
     {
+      "check": "auditor_symmetry_x0_1_4_retained",
+      "detail": "(0.5, 0.5031717083007117, 'numeric_high_precision_newton')",
+      "passed": true
+    },
+    {
+      "check": "auditor_directional_slow_transient_limit",
+      "detail": "([1.2903667663444592e-09, 0.0, 0.4999999993548166, 0.4999999993548166], 0.5000000012903668, 'numeric_high_precision_newton', True)",
+      "passed": true
+    },
+    {
       "check": "auditor_note_switching_errors_match_tsv",
       "detail": "['8.24e-13', '1.67e-11', '5.94e-09', '4.80e-07']",
       "passed": true
@@ -772,6 +782,6 @@
       "passed": true
     }
   ],
-  "n_checks": 154,
-  "n_passed": 154
+  "n_checks": 156,
+  "n_passed": 156
 }

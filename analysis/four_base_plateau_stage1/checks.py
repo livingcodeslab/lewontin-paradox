@@ -35,7 +35,7 @@ def main():
     sym = {r["symmetry"]: r for r in read_tsv("stage1_symmetry_checks.tsv")}
 
     add("all_validations_pass",
-        val["all_validations_passed"] and val["n_passed"] == val["n_checks"] == 154,
+        val["all_validations_passed"] and val["n_passed"] == val["n_checks"] == 156,
         (val["n_passed"], val["n_checks"]))
     add("model_spec_complete",
         spec["copy_preference"]["physical_bound"] == "|B[a,r]|<=1/2" and
